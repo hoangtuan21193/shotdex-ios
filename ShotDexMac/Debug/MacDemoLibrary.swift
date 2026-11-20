@@ -1,5 +1,6 @@
 #if DEBUG
 import ShotDexKit
+import AVFoundation
 import CoreGraphics
 import Photos
 import Foundation
@@ -517,11 +518,60 @@ enum MacDemoLibrary {
                 return clip
             })
             recipe.aspect = shape.aspect
+            // The board's project (`MAC_VideoStudio`): two titles, two
+            // pieces of music, three dissolves and two markers.
+            if index == 0 { decorateBoardProject(&recipe) }
             let stamp = now
             guard let creation = try? Creation.video(recipe: recipe, assetId: nil, id: "demo-project-\(index)", createdAt: stamp - 3600,
                                                      now: stamp, exportedAt: shape.draft ? nil : stamp) else { continue }
             try? store.upsert(creation)
         }
+    }
+
+    /// Board `MAC_VideoStudio`'s timeline on the demo's first project.
+    private static func decorateBoardProject(_ recipe: inout VideoProjectRecipe) {
+        recipe.syncTransitionsWithClips()
+        for seam in [0, 1, 3] where seam < recipe.transitions.count {
+            recipe.transitions[seam] = VideoBoundaryTransition(kind: .crossfade, duration: 0.5)
+        }
+        recipe.markers = [TimedMarker(time: 3.4), TimedMarker(time: 13.8)]
+        for (text, start, length) in [("GOLDEN HOUR", 1.0, 4.0), ("Day 3 · Vík", 14.0, 4.0)] {
+            var overlay = PhotoOverlay.text()
+            overlay.text = text
+            recipe.overlays.append(TimedOverlay(overlay: overlay, start: start, duration: length))
+        }
+        if let morning = demoMusicFile(named: "Morning Drive", seconds: 24, pulse: 1.6) {
+            var track = MusicTrack(source: .imported(url: morning, displayName: "Morning Drive"))
+            track.sourceDuration = 24
+            recipe.musicTracks.append(track)
+        }
+        if let waves = demoMusicFile(named: "Waves", seconds: 8, pulse: 0.5) {
+            var track = MusicTrack(source: .imported(url: waves, displayName: "Waves"))
+            track.start = 16
+            track.sourceDuration = 8
+            track.fadeIn = 0
+            recipe.musicTracks.append(track)
+        }
+    }
+
+    /// A tone that swells `pulse` times a second, as a .caf in the temporary
+    /// folder — music for the demo with no recording in the repo.
+    private static func demoMusicFile(named name: String, seconds: Double, pulse: Double) -> URL? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ShotDexDemo-\(name).caf")
+        if FileManager.default.fileExists(atPath: url.path) { return url }
+        let rate = 22_050.0
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(seconds * rate)),
+              let file = try? AVAudioFile(forWriting: url, settings: format.settings) else { return nil }
+        buffer.frameLength = buffer.frameCapacity
+        let samples = buffer.floatChannelData![0]
+        for frame in 0..<Int(buffer.frameLength) {
+            let t = Double(frame) / rate
+            let swell = 0.35 + 0.65 * abs(sin(.pi * pulse * t)) * (0.6 + 0.4 * sin(t * 0.7))
+            samples[frame] = Float(0.5 * swell * sin(2 * .pi * 220 * t))
+        }
+        do { try file.write(from: buffer) } catch { return nil }
+        return url
     }
 
     private static func seedDuplicates(_ dependencies: MacDependencies) {

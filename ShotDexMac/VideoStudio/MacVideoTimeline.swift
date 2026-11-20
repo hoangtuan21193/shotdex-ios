@@ -1,0 +1,928 @@
+import AppKit
+import Photos
+import SwiftUI
+
+/// The board's timeline numbers at 1440×900 (`MAC_VideoStudio`, y 556…900):
+/// tool row 44, ruler 28, lanes T 28 · V 76 · A 36 under a 140 header
+/// column, the drop row last.
+enum MacVideoTimelineMetrics {
+    static let toolRowHeight: CGFloat = 44
+    static let toolButton: CGFloat = 28
+    static let toolPitch: CGFloat = 30
+    static let rulerHeight: CGFloat = 28
+    static let headerLeading: CGFloat = 8
+    static let headerWidth: CGFloat = 140
+    /// Header column to the first second of the lanes (x 148 → 157).
+    static let headerGap: CGFloat = 9
+    static let overlayLaneHeight: CGFloat = 28
+    static let videoLaneHeight: CGFloat = 76
+    static let musicLaneHeight: CGFloat = 36
+    static let laneGap: CGFloat = 6
+    static let dropRowHeight: CGFloat = 40
+    /// Between two music lanes the board leaves 8, elsewhere 6; none under the ruler.
+    static let musicLaneGap: CGFloat = 8
+    static let headerChip = CGSize(width: 26, height: 20)
+    /// The header's fixed slots: name at x 44, Lock 96, Mute 122 (from the window's edge).
+    static let headerNameWidth: CGFloat = 52
+    static let headerSwitch: CGFloat = 22
+    static let headerSwitchGap: CGFloat = 4
+    static let toolGroupGap: CGFloat = 17
+    static let addButtonHeight: CGFloat = 26
+    static let addButtonGap: CGFloat = 6
+    static let zoomSliderSize = CGSize(width: 110, height: 18)
+    static let rulerTick: CGFloat = 8
+    static let marker = CGSize(width: 10, height: 12)
+    static let markerTop: CGFloat = 4
+    static let playheadHead = CGSize(width: 12, height: 14)
+    /// The head stands 2pt above the ruler (board y 598 on a ruler at 600).
+    static let playheadRise: CGFloat = 2
+    static let fadeHandle: CGFloat = 8
+    static let chipInset: CGFloat = 6
+    static let durationChipTrailing: CGFloat = 7
+    static let dropDash: [CGFloat] = [4, 4]
+    /// A locked lane, its header and its items.
+    static let lockedOpacity: Double = 0.5
+    /// Playback follow: page when the playhead is this close to the right
+    /// edge, and land it this far into the view.
+    static let followMargin: CGFloat = 40
+    static let followLead: CGFloat = 0.2
+    /// One zoom step (Zoom In/Out, ⌘= / ⌘-).
+    static let zoomStep: CGFloat = 1.25
+
+    /// The gap above `lane` in `lanes` (none under the ruler).
+    static func gap(before lane: VideoTimelineLane, in lanes: [VideoTimelineLane]) -> CGFloat {
+        guard let index = lanes.firstIndex(of: lane), index > 0 else { return 0 }
+        if case .music = lane, case .music = lanes[index - 1] { return musicLaneGap }
+        return laneGap
+    }
+    static let blockRadius: CGFloat = 6
+    static let chipRadius: CGFloat = 4
+    static let transitionBadge: CGFloat = 20
+    /// The zoom the board draws (24 s across 1248 pt), and the slider's ends.
+    static let defaultPointsPerSecond: CGFloat = 52
+    static let pointsPerSecondRange: ClosedRange<CGFloat> = TimelineZoomMath.floor...TimelineZoomMath.standardCeiling
+    /// Room after the last second, so the end can be seen and dropped on.
+    static let trailingRoom: CGFloat = 24
+
+    static func height(of lane: VideoTimelineLane) -> CGFloat {
+        switch lane {
+        case .captions, .overlay: overlayLaneHeight
+        case .video: videoLaneHeight
+        case .music: musicLaneHeight
+        }
+    }
+}
+
+/// What the lanes hold, worked out once per change of the project rather
+/// than once per lane and per block (the model's lane assignments are
+/// computed properties).
+struct MacTimelineLayout {
+    let placements: [VideoTimelineMath.Placement]
+    let overlayLane: [UUID: Int]
+    let musicLane: [UUID: Int]
+    let lanes: [VideoTimelineLane]
+
+    @MainActor
+    init(_ model: VideoStudioModel) {
+        placements = model.clipPlacements
+        overlayLane = model.overlayLaneAssignment
+        musicLane = model.musicLaneAssignment
+        let overlayLanes = max(1, (overlayLane.values.max() ?? -1) + 1)
+        let musicLanes = max(1, (musicLane.values.max() ?? -1) + 1)
+        lanes = (0..<overlayLanes).map { .overlay($0) } + [.video] + (0..<musicLanes).map { .music($0) }
+    }
+
+    func musicTracks(_ tracks: [MusicTrack], inLane lane: Int) -> [MusicTrack] {
+        tracks.filter { (musicLane[$0.id] ?? 0) == lane }
+    }
+}
+
+/// The timeline (FS-12.03/03b on the Mac, row 49b2): what is in the project,
+/// where the playhead is, and the switches of each lane. Clicking selects an
+/// item or moves the playhead; editing on it is row 49c.
+struct MacVideoTimeline: View {
+    @Bindable var model: VideoStudioModel
+    @Environment(MacDependencies.self) private var dependencies
+    /// Points a second. Starts fitted to the window, as the board draws it.
+    @State private var pointsPerSecond = MacVideoTimelineMetrics.defaultPointsPerSecond
+    @State private var hasFitted = false
+    @State private var laneWidth: CGFloat = 0
+    @State private var scroll = ScrollPosition(edge: .leading)
+    /// The lanes' x on screen (content points): what is drawn and loaded.
+    @State private var visible: ClosedRange<CGFloat> = 0...1440
+    /// Pinch: the zoom when the pinch began.
+    @State private var pinchStart: CGFloat?
+
+    private typealias M = MacVideoTimelineMetrics
+
+    var body: some View {
+        let layout = MacTimelineLayout(model)
+        VStack(spacing: 0) {
+            MacVideoTimelineToolRow(model: model, pointsPerSecond: pointsPerSecond, zoom: zoom, fit: fit)
+                .frame(height: M.toolRowHeight)
+            HStack(alignment: .top, spacing: 0) {
+                headers(layout)
+                    .frame(width: M.headerWidth)
+                    .padding(.leading, M.headerLeading)
+                    .padding(.trailing, M.headerGap)
+                GeometryReader { proxy in
+                    ScrollView(.horizontal) {
+                        MacVideoTimelineCanvas(model: model, photoLibrary: dependencies.photoLibrary,
+                                               pointsPerSecond: pointsPerSecond, layout: layout, visible: drawn)
+                            .frame(width: max(proxy.size.width, contentWidth), alignment: .leading)
+                    }
+                    .scrollPosition($scroll)
+                    .scrollIndicators(.automatic)
+                    .onScrollGeometryChange(for: CGRect.self, of: \.visibleRect) { _, rect in
+                        visible = rect.minX...max(rect.minX + 1, rect.maxX)
+                    }
+                    // Pinch on the trackpad zooms around the playhead.
+                    .gesture(MagnifyGesture()
+                        .onChanged { value in
+                            let start = pinchStart ?? pointsPerSecond
+                            pinchStart = start
+                            zoom(to: start * value.magnification)
+                        }
+                        .onEnded { _ in pinchStart = nil })
+                    .onAppear { laneWidth = proxy.size.width; fitOnce() }
+                    .onChange(of: proxy.size.width) { _, width in laneWidth = width }
+                }
+            }
+        }
+        .onChange(of: model.totalDuration) { fitOnce() }
+        .onChange(of: model.fitToWindowToken) { fit() }
+        // Playing past the visible edge: the lanes page along so the
+        // playhead stays in view (a hand scroll in between is left alone
+        // until the playhead leaves the view again).
+        .onChange(of: model.currentTime) { _, time in
+            guard model.isPlaying, !model.isScrubbing else { return }
+            let x = CGFloat(time) * pointsPerSecond
+            let width = visible.upperBound - visible.lowerBound
+            if x > visible.upperBound - M.followMargin || x < visible.lowerBound {
+                scroll.scrollTo(x: max(0, x - width * M.followLead))
+            }
+        }
+    }
+
+    /// One viewport each side of the visible part: drawn ahead of a scroll.
+    private var drawn: ClosedRange<CGFloat> {
+        let width = visible.upperBound - visible.lowerBound
+        return max(0, visible.lowerBound - width)...(visible.upperBound + width)
+    }
+
+    private var contentWidth: CGFloat {
+        CGFloat(model.totalDuration) * pointsPerSecond + M.trailingRoom
+    }
+
+    private func headers(_ layout: MacTimelineLayout) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Color.clear.frame(height: M.rulerHeight)
+            ForEach(layout.lanes, id: \.self) { lane in
+                MacVideoLaneHeader(model: model, lane: lane, layout: layout)
+                    .frame(height: M.height(of: lane))
+                    .padding(.top, M.gap(before: lane, in: layout.lanes))
+            }
+        }
+    }
+
+    /// A new zoom, keeping the playhead where it is on screen.
+    private func zoom(to target: CGFloat) {
+        let new = min(max(target, M.pointsPerSecondRange.lowerBound), M.pointsPerSecondRange.upperBound)
+        guard abs(new - pointsPerSecond) > 0.01 else { return }
+        let time = CGFloat(model.currentTime)
+        let onScreen = time * pointsPerSecond - visible.lowerBound
+        pointsPerSecond = new
+        scroll.scrollTo(x: max(0, time * new - onScreen))
+    }
+
+    /// The whole project across the lanes' width (Fit Timeline).
+    private func fit() {
+        guard model.totalDuration > 0, laneWidth > 0 else { return }
+        let fitted = (laneWidth - M.trailingRoom) / CGFloat(model.totalDuration)
+        pointsPerSecond = min(max(fitted, M.pointsPerSecondRange.lowerBound), M.pointsPerSecondRange.upperBound)
+        scroll.scrollTo(x: 0)
+    }
+
+    private func fitOnce() {
+        guard !hasFitted, model.totalDuration > 0, laneWidth > 0 else { return }
+        hasFitted = true
+        fit()
+    }
+}
+
+// MARK: Tool row
+
+/// Select, the edit tools at the playhead, Marker, Snapping; Text, Music…,
+/// Sticker…; zoom. The edit tools are wired in row 49c, the add buttons in
+/// rows 50/51 — drawn now, faded, with a help tag.
+private struct MacVideoTimelineToolRow: View {
+    @Bindable var model: VideoStudioModel
+    let pointsPerSecond: CGFloat
+    let zoom: (CGFloat) -> Void
+    let fit: () -> Void
+
+    private typealias M = MacVideoTimelineMetrics
+
+    var body: some View {
+        HStack(spacing: 0) {
+            later {
+                HStack(spacing: 6) {
+                    Image(systemName: "cursorarrow")
+                    Text("Select", comment: "Mac Video Studio timeline: the Select tool")
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold))
+                }
+                .font(.system(size: 12, weight: .medium))
+                .padding(.horizontal, 10)
+                .frame(height: M.toolButton)
+                .background(MacTheme.Editor.fill, in: RoundedRectangle(cornerRadius: MacTheme.Editor.buttonRadius, style: .continuous))
+            }
+            .accessibilityLabel(String(localized: "Select Tool", comment: "Mac Video Studio timeline"))
+            .padding(.trailing, M.toolGroupGap)
+            HStack(spacing: M.toolPitch - M.toolButton) {
+                tool("scissors", String(localized: "Split at Playhead", comment: "Mac Video Studio timeline"))
+                tool("arrow.left.to.line", String(localized: "Trim Start to Playhead", comment: "Mac Video Studio timeline"))
+                tool("arrow.right.to.line", String(localized: "Trim End to Playhead", comment: "Mac Video Studio timeline"))
+                tool("snowflake", String(localized: "Freeze Frame", comment: "Mac Video Studio timeline"))
+                tool("trash", String(localized: "Delete", comment: "Mac Video Studio timeline"), tint: MacTheme.Timeline.destructive)
+            }
+            HStack(spacing: M.toolPitch - M.toolButton) {
+                tool("bookmark", String(localized: "Add Marker", comment: "Mac Video Studio timeline"))
+                tool("magnet", String(localized: "Snapping", comment: "Mac Video Studio timeline"))
+            }
+            .padding(.leading, M.toolGroupGap)
+            Spacer(minLength: 16)
+            HStack(spacing: M.addButtonGap) {
+                addButton("textformat", String(localized: "Text", comment: "Mac Video Studio timeline: adds a text"),
+                          label: String(localized: "Add Text", comment: "Mac Video Studio timeline"))
+                addButton("music.note", String(localized: "Music…", comment: "Mac Video Studio timeline: adds music"),
+                          label: String(localized: "Add Music…", comment: "Mac Video Studio timeline"))
+                addButton("face.smiling", String(localized: "Sticker…", comment: "Mac Video Studio timeline: adds a sticker"),
+                          label: String(localized: "Add Sticker…", comment: "Mac Video Studio timeline"))
+            }
+            .padding(.trailing, 18)
+            zoomControls
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 16)
+    }
+
+    private var zoomControls: some View {
+        HStack(spacing: 6) {
+            MacVideoIconButton(systemImage: "minus.magnifyingglass", label: String(localized: "Zoom Out", comment: "Mac Video Studio timeline")) {
+                zoom(pointsPerSecond / M.zoomStep)
+            }
+            .keyboardShortcut("-", modifiers: .command)
+            // A log slider: each step is the same share of the zoom.
+            Slider(value: Binding(
+                get: { log(pointsPerSecond) },
+                set: { zoom(exp($0)) }
+            ), in: log(M.pointsPerSecondRange.lowerBound)...log(M.pointsPerSecondRange.upperBound))
+            .controlSize(.small)
+            .frame(width: M.zoomSliderSize.width, height: M.zoomSliderSize.height)
+            .accessibilityLabel(String(localized: "Timeline Zoom", comment: "Mac Video Studio timeline"))
+            MacVideoIconButton(systemImage: "plus.magnifyingglass", label: String(localized: "Zoom In", comment: "Mac Video Studio timeline")) {
+                zoom(pointsPerSecond * M.zoomStep)
+            }
+            .keyboardShortcut("=", modifiers: .command)
+            MacVideoIconButton(systemImage: "arrow.left.and.right", label: String(localized: "Fit Timeline", comment: "Mac Video Studio timeline"), action: fit)
+        }
+    }
+
+    private func tool(_ symbol: String, _ label: String, tint: Color? = nil) -> some View {
+        later {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(tint ?? MacTheme.Editor.label)
+                .frame(width: M.toolButton, height: M.toolButton)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+    }
+
+    private func addButton(_ symbol: String, _ title: String, label: String) -> some View {
+        later {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 12, weight: .medium))
+                .padding(.horizontal, 10)
+                .frame(height: M.addButtonHeight)
+                .background(MacTheme.Editor.fill, in: RoundedRectangle(cornerRadius: MacTheme.Editor.buttonRadius, style: .continuous))
+        }
+        .accessibilityLabel(label)
+    }
+
+    /// A control of a later row: its board look, faded, disabled, said.
+    private func later(@ViewBuilder _ content: () -> some View) -> some View {
+        Button {} label: { content() }
+            .buttonStyle(.plain)
+            .foregroundStyle(MacTheme.Editor.label)
+            .opacity(MacVideoStudioMetrics.laterOpacity)
+            .disabled(true)
+            .help(MacVideoStudioTopBar.laterHelp)
+    }
+}
+
+// MARK: Lane headers
+
+/// "V1 Video" with Lock and Mute (Mute only where there is sound).
+private struct MacVideoLaneHeader: View {
+    @Bindable var model: VideoStudioModel
+    let lane: VideoTimelineLane
+    let layout: MacTimelineLayout
+
+    private typealias M = MacVideoTimelineMetrics
+
+    var body: some View {
+        let locked = model.isLaneLocked(lane)
+        // Fixed slots as the board: chip x 14, name 44, Lock 96, Mute 122.
+        HStack(spacing: 0) {
+            Text(verbatim: lane.badge)
+                .font(.system(size: 11, weight: .bold).monospacedDigit())
+                .foregroundStyle(MacTheme.Editor.label)
+                .frame(width: M.headerChip.width, height: M.headerChip.height)
+                .background(MacTheme.Timeline.trackChip, in: RoundedRectangle(cornerRadius: M.chipRadius))
+                .padding(.trailing, 4)
+            Text(verbatim: lane.switchName)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(MacTheme.Editor.label)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(width: M.headerNameWidth, alignment: .leading)
+            MacVideoIconButton(systemImage: locked ? "lock.fill" : "lock",
+                               label: locked ? String(localized: "Unlock \(lane.switchName)", comment: "Mac Video Studio timeline: lane switch")
+                                             : String(localized: "Lock \(lane.switchName)", comment: "Mac Video Studio timeline: lane switch"),
+                               isOn: locked, size: CGSize(width: M.headerSwitch, height: M.headerSwitch)) {
+                model.toggleLaneLock(lane)
+            }
+            if let muted = isMuted {
+                let empty = isEmptyMusicLane
+                MacVideoIconButton(systemImage: muted ? "speaker.slash.fill" : "speaker.wave.2",
+                                   label: muted ? String(localized: "Unmute \(lane.switchName)", comment: "Mac Video Studio timeline: lane switch")
+                                                : String(localized: "Mute \(lane.switchName)", comment: "Mac Video Studio timeline: lane switch"),
+                                   isEnabled: !empty, isOn: muted,
+                                   help: empty ? String(localized: "No music in this lane yet", comment: "Mac Video Studio timeline: Mute on an empty music lane") : nil,
+                                   size: CGSize(width: M.headerSwitch, height: M.headerSwitch)) {
+                    toggleMute()
+                }
+                .padding(.leading, M.headerSwitchGap)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, 6)
+        .background(MacTheme.Timeline.emptyLane, in: RoundedRectangle(cornerRadius: M.blockRadius, style: .continuous))
+        .opacity(locked ? M.lockedOpacity : 1)
+    }
+
+    /// nil where the lane has no sound to switch off (text, captions).
+    private var isMuted: Bool? {
+        switch lane {
+        case .video: model.isVideoTrackMuted
+        case .music(let index): model.isMusicLaneMuted(index)
+        case .overlay, .captions: nil
+        }
+    }
+
+    /// An empty music lane: its Mute is there, off (nothing to switch off).
+    private var isEmptyMusicLane: Bool {
+        guard case .music(let index) = lane else { return false }
+        return layout.musicTracks(model.recipe.musicTracks, inLane: index).isEmpty
+    }
+
+    private func toggleMute() {
+        switch lane {
+        case .video: model.toggleVideoTrackMuted()
+        case .music(let index): model.toggleMusicLaneMuted(index)
+        case .overlay, .captions: break
+        }
+    }
+}
+
+// MARK: The lanes
+
+/// Ruler, lanes, drop row and the playhead over them, in time × pps.
+struct MacVideoTimelineCanvas: View {
+    @Bindable var model: VideoStudioModel
+    let photoLibrary: PhotoLibraryService
+    let pointsPerSecond: CGFloat
+    let layout: MacTimelineLayout
+    /// The x range worth building (the view and one view each side): blocks
+    /// outside it are not made, so their pictures are not loaded either.
+    let visible: ClosedRange<CGFloat>
+
+    private typealias M = MacVideoTimelineMetrics
+    private var lanes: [VideoTimelineLane] { layout.lanes }
+
+    /// Whether the span `start…end` seconds is near enough the view to build.
+    private func isNear(_ start: Double, _ end: Double) -> Bool {
+        CGFloat(end) * pointsPerSecond >= visible.lowerBound && CGFloat(start) * pointsPerSecond <= visible.upperBound
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MacVideoRuler(model: model, pointsPerSecond: pointsPerSecond, visible: visible)
+                .frame(height: M.rulerHeight)
+            ForEach(lanes, id: \.self) { lane in
+                laneRow(lane)
+                    .frame(height: M.height(of: lane))
+                    .opacity(model.isLaneLocked(lane) ? M.lockedOpacity : 1)
+                    .padding(.top, M.gap(before: lane, in: lanes))
+            }
+            dropRow.padding(.top, M.laneGap)
+        }
+        .overlay(alignment: .topLeading) {
+            MacVideoPlayhead(model: model, pointsPerSecond: pointsPerSecond)
+        }
+    }
+
+    @ViewBuilder
+    private func laneRow(_ lane: VideoTimelineLane) -> some View {
+        ZStack(alignment: .topLeading) {
+            // A click on the lane's empty ground clears the selection — not
+            // on a locked lane, where nothing answers a click.
+            Color.clear.contentShape(Rectangle())
+                .onTapGesture { if !model.isLaneLocked(lane) { model.clearSelection() } }
+                .help(model.isLaneLocked(lane) ? Self.lockedHelp : "")
+            if case .music(let index) = lane, layout.musicTracks(model.recipe.musicTracks, inLane: index).isEmpty {
+                Text("No music yet", comment: "Mac Video Studio timeline: an empty music lane")
+                    .font(.system(size: 11))
+                    .foregroundStyle(MacTheme.Editor.dim)
+                    .padding(.leading, 8)
+                    .frame(maxHeight: .infinity)
+                    .allowsHitTesting(false)
+            }
+            switch lane {
+            case .video: videoLane
+            case .overlay(let index): overlayLane(index)
+            case .music(let index): musicLane(index)
+            case .captions: EmptyView()
+            }
+        }
+    }
+
+    static let lockedHelp = String(localized: "This lane is locked. Unlock it in its header to select what is in it.",
+                                   comment: "Mac Video Studio timeline: help on a locked lane")
+
+    private var videoLane: some View {
+        let placements = layout.placements
+        let clips = model.recipe.clips
+        // Only the clips near the view are built.
+        let near = clips.indices.filter { $0 < placements.count && isNear(placements[$0].start, placements[$0].end) }
+        return ZStack(alignment: .topLeading) {
+            ForEach(near.map { MacTimelineClipSlot(index: $0, clip: clips[$0]) }, id: \.clip.id) { slot in
+                let index = slot.index
+                let clip = slot.clip
+                if index < placements.count {
+                    let placement = placements[index]
+                    // A dissolve overlaps two clips: each block runs to the
+                    // next one's start, the badge marks the seam (board).
+                    let shown = index + 1 < placements.count ? min(placement.duration, placements[index + 1].start - placement.start) : placement.duration
+                    MacVideoClipBlock(model: model, clip: clip, index: index, photoLibrary: photoLibrary,
+                                      width: max(2, CGFloat(shown) * pointsPerSecond - 2),
+                                      visible: (visible.lowerBound - CGFloat(placement.start) * pointsPerSecond)...(visible.upperBound - CGFloat(placement.start) * pointsPerSecond))
+                        .offset(x: CGFloat(placement.start) * pointsPerSecond)
+                }
+            }
+            // Keyed by the clip after the seam, so inserting one does not re-key the rest.
+            ForEach(near.filter { $0 + 1 < clips.count && $0 < model.recipe.transitions.count }, id: \.self) { index in
+                let transition = model.recipe.transitions[index]
+                if transition.kind != .none, index + 1 < placements.count {
+                    MacVideoTransitionBadge(transition: transition)
+                        .offset(x: CGFloat(placements[index + 1].start) * pointsPerSecond - M.transitionBadge / 2 - 1,
+                                y: (M.videoLaneHeight - M.transitionBadge) / 2)
+                }
+            }
+        }
+    }
+
+    private func overlayLane(_ lane: Int) -> some View {
+        let total = model.totalDuration
+        let shown = model.recipe.overlays.filter {
+            (layout.overlayLane[$0.id] ?? 0) == lane && isNear($0.start, $0.start + ($0.duration ?? max(0.1, total - $0.start)))
+        }
+        return ZStack(alignment: .topLeading) {
+            ForEach(shown, id: \.id) { timed in
+                let end = timed.start + (timed.duration ?? max(0.1, total - timed.start))
+                MacVideoOverlayBlock(model: model, timed: timed, end: end,
+                                     width: max(2, CGFloat(end - timed.start) * pointsPerSecond - 2),
+                                     isLocked: model.isLaneLocked(.overlay(lane)))
+                    .offset(x: CGFloat(timed.start) * pointsPerSecond)
+            }
+        }
+    }
+
+    private func musicLane(_ lane: Int) -> some View {
+        ZStack(alignment: .topLeading) {
+            // Music starting past the end is not heard (export stops there) and not drawn.
+            ForEach(layout.musicTracks(model.recipe.musicTracks, inLane: lane)
+                .filter { $0.start < model.totalDuration && isNear($0.start, $0.end) }, id: \.id) { track in
+                let end = min(track.end, max(track.start, model.totalDuration))
+                MacVideoMusicBlock(model: model, track: track, end: end, pointsPerSecond: pointsPerSecond,
+                                   width: max(2, CGFloat(end - track.start) * pointsPerSecond - 2),
+                                   samples: model.musicWaveforms[track.id] ?? [],
+                                   visible: (visible.lowerBound - CGFloat(track.start) * pointsPerSecond)...(visible.upperBound - CGFloat(track.start) * pointsPerSecond),
+                                   isLocked: model.isLaneLocked(.music(lane)))
+                    .offset(x: CGFloat(track.start) * pointsPerSecond)
+            }
+        }
+    }
+
+    /// Where a drop will add a lane (drops land in row 49c).
+    private var dropRow: some View {
+        Text("Drop music or a title to add a lane", comment: "Mac Video Studio timeline: the empty row under the lanes")
+            .font(.system(size: 12))
+            .foregroundStyle(MacTheme.Editor.secondaryText)
+            .padding(.leading, 12)
+            .frame(maxWidth: .infinity, minHeight: M.dropRowHeight, alignment: .leading)
+            .overlay(RoundedRectangle(cornerRadius: M.blockRadius, style: .continuous)
+                .strokeBorder(MacTheme.Timeline.trackBorder, style: StrokeStyle(lineWidth: 1, dash: M.dropDash)))
+            .padding(.trailing, 8)
+    }
+}
+
+/// Seconds every so often, with markers; a click moves the playhead there.
+private struct MacVideoRuler: View {
+    @Bindable var model: VideoStudioModel
+    let pointsPerSecond: CGFloat
+    let visible: ClosedRange<CGFloat>
+
+    var body: some View {
+        let step = Self.labelStep(pointsPerSecond)
+        let total = model.totalDuration
+        GeometryReader { proxy in
+            ZStack(alignment: .topLeading) {
+                // Only the seconds near the view: the canvas is as wide as
+                // that part, set at its place in the lanes.
+                let from = max(0, visible.lowerBound)
+                let to = min(proxy.size.width, visible.upperBound)
+                Canvas { context, size in
+                    var t = (Double(from / pointsPerSecond) / step).rounded(.down) * step
+                    while CGFloat(t) * pointsPerSecond <= from + size.width {
+                        let x = CGFloat(t) * pointsPerSecond - from
+                        context.fill(Path(CGRect(x: x, y: size.height - MacVideoTimelineMetrics.rulerTick, width: 1, height: MacVideoTimelineMetrics.rulerTick)),
+                                     with: .color(MacTheme.Timeline.divider))
+                        let label = Text(verbatim: Self.label(t, step: step)).font(.system(size: 10).monospacedDigit())
+                            .foregroundStyle(MacTheme.Editor.secondaryText)
+                        context.draw(label, at: CGPoint(x: x + 3, y: 0), anchor: .topLeading)
+                        t += step
+                    }
+                }
+                .frame(width: max(0, to - from))
+                .offset(x: from)
+                .accessibilityHidden(true)
+                ForEach(model.recipe.markers, id: \.id) { marker in
+                    Image(systemName: "bookmark.fill")
+                        .resizable()
+                        .foregroundStyle(MacTheme.Editor.label)
+                        .frame(width: MacVideoTimelineMetrics.marker.width, height: MacVideoTimelineMetrics.marker.height)
+                        .offset(x: CGFloat(marker.time) * pointsPerSecond - MacVideoTimelineMetrics.marker.width / 2,
+                                y: MacVideoTimelineMetrics.markerTop)
+                        .accessibilityLabel(String(localized: "Marker at \(VideoStudioMetrics.captionTime(marker.time))",
+                                                   comment: "Mac Video Studio timeline: a marker on the ruler"))
+                }
+            }
+            .contentShape(Rectangle())
+            // Click or drag on the ruler: the playhead goes there.
+            .help(String(localized: "Click or drag to move the playhead", comment: "Mac Video Studio timeline: help on the ruler"))
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    if !model.isScrubbing { model.beginScrub() }
+                    model.scrub(to: min(total, max(0, Double(value.location.x / pointsPerSecond))))
+                }
+                .onEnded { value in
+                    model.endScrub(at: min(total, max(0, Double(value.location.x / pointsPerSecond))))
+                })
+            // A drag the system took away never ends: the playhead must not
+            // stay parked off playback (the time observer skips while scrubbing).
+            .onDisappear { if model.isScrubbing { model.endScrub(at: model.currentTime) } }
+            .frame(width: proxy.size.width)
+        }
+    }
+
+    /// A label every 2 s at the board's zoom; wider apart when zoomed out.
+    static func labelStep(_ pointsPerSecond: CGFloat) -> Double {
+        for step in [0.5, 1, 2, 5, 10, 15, 30, 60] where CGFloat(step) * pointsPerSecond >= 80 { return step }
+        return 120
+    }
+
+    /// "0:02"; with labels under a second apart, "0:00.5".
+    static func label(_ seconds: Double, step: Double) -> String {
+        guard step < 1 else {
+            let whole = Int(seconds.rounded())
+            return String(format: "%d:%02d", whole / 60, whole % 60)
+        }
+        return VideoStudioMetrics.captionTime(seconds)
+    }
+}
+
+/// The white line through every lane, with its head on the ruler.
+private struct MacVideoPlayhead: View {
+    let model: VideoStudioModel
+    let pointsPerSecond: CGFloat
+
+    var body: some View {
+        let x = CGFloat(model.currentTime) * pointsPerSecond
+        let head = MacVideoTimelineMetrics.playheadHead
+        VStack(spacing: 0) {
+            RoundedRectangle(cornerRadius: 2).fill(MacTheme.Timeline.playhead).frame(width: head.width, height: head.height)
+            Rectangle().fill(MacTheme.Timeline.playhead).frame(width: 1)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .offset(x: x - head.width / 2, y: -MacVideoTimelineMetrics.playheadRise)
+        .allowsHitTesting(false)
+        .accessibilityElement()
+        .accessibilityLabel(String(localized: "Playhead, \(VideoStudioMetrics.compactTimecode(model.currentTime))",
+                                   comment: "Mac Video Studio timeline: the playhead"))
+    }
+}
+
+// MARK: Blocks
+
+private struct MacVideoClipBlock: View {
+    @Bindable var model: VideoStudioModel
+    let clip: VideoClip
+    let index: Int
+    let photoLibrary: PhotoLibraryService
+    let width: CGFloat
+    /// The part of the block on screen, in its own x.
+    let visible: ClosedRange<CGFloat>
+
+    private typealias M = MacVideoTimelineMetrics
+
+    var body: some View {
+        let isSelected = model.selectedClipID == clip.id || model.selectedClipIDs.contains(clip.id)
+        let name = VideoItemTitle.clipName(clip.kind, index: index)
+        ZStack(alignment: .topLeading) {
+            MacVideoClipFilmstrip(model: model, assetID: clip.assetID, photoLibrary: photoLibrary, visible: visible)
+            HStack(spacing: 4) {
+                Image(systemName: clip.kind == .video ? "video" : "photo").font(.system(size: 9))
+                Text(verbatim: name).font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .frame(height: 18)
+            .background(MacTheme.Timeline.overPicture, in: RoundedRectangle(cornerRadius: M.chipRadius))
+            .padding(6)
+            Text(verbatim: String(format: "%.1f s", clip.effectiveDuration))
+                .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                .foregroundStyle(.white)
+                .padding(.horizontal, 5)
+                .frame(height: 16)
+                .background(MacTheme.Timeline.overPicture, in: RoundedRectangle(cornerRadius: M.chipRadius))
+                .padding(.bottom, M.chipInset)
+                .padding(.trailing, M.durationChipTrailing)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+        .frame(width: width, height: M.videoLaneHeight)
+        .clipShape(RoundedRectangle(cornerRadius: M.blockRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: M.blockRadius, style: .continuous)
+            .strokeBorder(isSelected ? MacTheme.Timeline.selection : MacTheme.Timeline.trackBorder, lineWidth: isSelected ? 2 : 1))
+        .contentShape(Rectangle())
+        .onTapGesture { if !model.isLaneLocked(.video) { model.selectClip(clip.id) } }
+        .help(model.isLaneLocked(.video) ? MacVideoTimelineCanvas.lockedHelp : "")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "\(name), \(kindName), \(String(format: "%.1f", clip.effectiveDuration)) seconds",
+                                   comment: "Mac Video Studio timeline: a clip, e.g. Clip 1, Photo, 3.0 seconds"))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var kindName: String {
+        clip.kind == .video ? String(localized: "Video", comment: "Mac Video Studio timeline: a clip's kind")
+                            : String(localized: "Photo", comment: "Mac Video Studio timeline: a clip's kind")
+    }
+}
+
+/// The clip's picture repeated across its block, in one canvas that draws
+/// only the tiles on screen. One small decode per clip, kept in a shared
+/// cache so a clip scrolled away and back is not decoded again.
+private struct MacVideoClipFilmstrip: View {
+    let model: VideoStudioModel
+    let assetID: String
+    let photoLibrary: PhotoLibraryService
+    let visible: ClosedRange<CGFloat>
+    @State private var picture: CGImage?
+    @State private var request: PHImageRequestID?
+
+    var body: some View {
+        Group {
+            if let picture {
+                Canvas { context, size in
+                    let tile = max(20, size.height * CGFloat(picture.width) / CGFloat(max(1, picture.height)))
+                    let image = context.resolve(Image(decorative: picture, scale: 1))
+                    let first = max(0, Int((visible.lowerBound / tile).rounded(.down)))
+                    let last = min(Int((size.width / tile).rounded(.up)), Int((visible.upperBound / tile).rounded(.up)))
+                    guard first <= last else { return }
+                    for index in first...last {
+                        context.draw(image, in: CGRect(x: CGFloat(index) * tile, y: 0, width: tile, height: size.height))
+                    }
+                }
+            } else {
+                MacTheme.Editor.control
+            }
+        }
+        .task(id: assetID) { await load() }
+        .onDisappear {
+            if let request { photoLibrary.cancelThumbnailRequest(request) }
+            request = nil
+        }
+    }
+
+    private func load() async {
+        if let cached = MacTimelinePictures.shared.picture(assetID) {
+            picture = cached
+            return
+        }
+        let side = 160
+        let id = assetID
+        if let url = model.serverFileURL(for: assetID) {
+            let decoded = await Task.detached(priority: .utility) { MacTimelineImageBox(PhotoOriginFile.image(at: url, maxPixelSize: side)) }.value.image
+            guard !Task.isCancelled, let decoded else { return }
+            MacTimelinePictures.shared.store(decoded, for: id)
+            picture = decoded
+            return
+        }
+        guard let asset = await Task.detached(priority: .utility) { MacTimelineAssetBox(PhotoLibraryService.fetchAssets(ids: [id]).first) }.value.asset
+        else { return }
+        // The final picture, not PhotoKit's blurry first answer; the
+        // request is cancelled with the block.
+        guard !Task.isCancelled else { return }
+        request = photoLibrary.requestThumbnail(for: asset, targetSize: CGSize(width: side, height: side)) { image, delivery in
+            guard !delivery.isDegraded, let image else { return }
+            let box = MacTimelineNSImageBox(image)
+            Task { @MainActor in
+                let decoded = await Task.detached(priority: .utility) {
+                    MacTimelineImageBox(box.image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+                }.value.image
+                guard let decoded else { return }
+                MacTimelinePictures.shared.store(decoded, for: id)
+                picture = decoded
+            }
+        }
+    }
+}
+
+/// Timeline pictures by library id, bounded (a few hundred small decodes).
+@MainActor
+final class MacTimelinePictures {
+    static let shared = MacTimelinePictures()
+    private let cache: NSCache<NSString, MacTimelinePictureBox> = {
+        let cache = NSCache<NSString, MacTimelinePictureBox>()
+        cache.countLimit = 300
+        return cache
+    }()
+
+    func picture(_ id: String) -> CGImage? { cache.object(forKey: id as NSString)?.image }
+    func store(_ image: CGImage, for id: String) { cache.setObject(MacTimelinePictureBox(image), forKey: id as NSString) }
+}
+
+final class MacTimelinePictureBox {
+    let image: CGImage
+    init(_ image: CGImage) { self.image = image }
+}
+
+private struct MacTimelineNSImageBox: @unchecked Sendable {
+    let image: NSImage
+    init(_ image: NSImage) { self.image = image }
+}
+
+private struct MacTimelineClipSlot {
+    let index: Int
+    let clip: VideoClip
+}
+
+private struct MacTimelineImageBox: @unchecked Sendable {
+    let image: CGImage?
+    init(_ image: CGImage?) { self.image = image }
+}
+
+/// A fetched asset carried out of the detached fetch; PHAsset is immutable once fetched.
+private struct MacTimelineAssetBox: @unchecked Sendable {
+    let asset: PHAsset?
+    init(_ asset: PHAsset?) { self.asset = asset }
+}
+
+private struct MacVideoTransitionBadge: View {
+    let transition: VideoBoundaryTransition
+
+    var body: some View {
+        Image(systemName: "arrow.left.and.right")
+            .font(.system(size: 8, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: MacVideoTimelineMetrics.transitionBadge, height: MacVideoTimelineMetrics.transitionBadge)
+            .background(MacTheme.Timeline.overPicture, in: RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.chipRadius))
+            .overlay(RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.chipRadius).strokeBorder(MacTheme.Timeline.trackBorder))
+            .accessibilityElement()
+            .accessibilityLabel(String(localized: "Transition, \(transition.kind.displayName), \(String(format: "%.1f", transition.duration)) seconds",
+                                       comment: "Mac Video Studio timeline: a transition between two clips"))
+    }
+}
+
+private struct MacVideoOverlayBlock: View {
+    @Bindable var model: VideoStudioModel
+    let timed: TimedOverlay
+    let end: Double
+    let width: CGFloat
+    let isLocked: Bool
+
+    var body: some View {
+        let isSelected = model.selectedOverlayID == timed.id
+        let title = VideoItemTitle.overlay(timed, totalDuration: model.totalDuration).name
+        let isText = timed.overlay.kind == .text
+        HStack(spacing: 6) {
+            Image(systemName: isText ? "textformat" : "face.smiling").font(.system(size: 10, weight: .semibold))
+            Text(verbatim: title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+        }
+        .foregroundStyle(MacTheme.Editor.label)
+        .padding(.horizontal, 8)
+        .frame(width: width, height: MacVideoTimelineMetrics.overlayLaneHeight, alignment: .leading)
+        .background(isSelected ? MacTheme.Timeline.selectionFill : .clear)
+        .background(MacTheme.Timeline.textBlock, in: RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.blockRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.blockRadius, style: .continuous)
+            .strokeBorder(isSelected ? MacTheme.Timeline.selection : MacTheme.Timeline.trackBorder, lineWidth: isSelected ? 2 : 1))
+        .contentShape(Rectangle())
+        .onTapGesture { if !isLocked { model.selectOverlay(timed.id) } }
+        .help(isLocked ? MacVideoTimelineCanvas.lockedHelp : "")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "\(isText ? String(localized: "Text", comment: "Mac Video Studio timeline: an item's kind") : String(localized: "Sticker", comment: "Mac Video Studio timeline: an item's kind")), \(title), \(String(format: "%.1f", timed.start)) to \(String(format: "%.1f", end)) seconds",
+                                   comment: "Mac Video Studio timeline: a text or sticker, e.g. Text, GOLDEN HOUR, 1.0 to 5.0 seconds"))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+private struct MacVideoMusicBlock: View {
+    @Bindable var model: VideoStudioModel
+    let track: MusicTrack
+    let end: Double
+    let pointsPerSecond: CGFloat
+    let width: CGFloat
+    let samples: [Float]
+    /// The part of the block on screen, in its own x.
+    let visible: ClosedRange<CGFloat>
+    let isLocked: Bool
+
+    var body: some View {
+        let isSelected = model.selectedMusicID == track.id
+        ZStack(alignment: .topLeading) {
+            Canvas { context, size in
+                guard !samples.isEmpty else { return }
+                // The samples cover the whole file: draw the part this block plays.
+                let source = max(0.001, track.sourceDuration ?? (track.trimStart + track.effectiveDuration))
+                let first = Double(samples.count) * min(1, track.trimStart / source)
+                let span = Double(samples.count) * min(1, (end - track.start) / source)
+                // Bars only where the block is on screen, as one path.
+                let bars = max(1, Int(size.width / 3))
+                let from = max(0, Int(visible.lowerBound / 3))
+                let to = min(bars, Int(visible.upperBound / 3) + 1)
+                var path = Path()
+                if from < to {
+                    for bar in from..<to {
+                        let sample = samples[min(samples.count - 1, Int(first + span * Double(bar) / Double(bars)))]
+                        let height = max(1, CGFloat(sample) * (size.height - 8))
+                        path.addRect(CGRect(x: CGFloat(bar) * 3, y: (size.height - height) / 2, width: 2, height: height))
+                    }
+                }
+                context.fill(path, with: .color(MacTheme.Timeline.wave))
+                // Fade in: the line from silence up to full volume.
+                let fade = CGFloat(track.fadeIn) * pointsPerSecond
+                if fade > 2 {
+                    var line = Path()
+                    line.move(to: CGPoint(x: 0, y: size.height))
+                    line.addLine(to: CGPoint(x: fade, y: 4))
+                    context.stroke(line, with: .color(MacTheme.Timeline.fadeLine), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                }
+            }
+            HStack(spacing: 4) {
+                Image(systemName: "music.note").font(.system(size: 9, weight: .semibold))
+                Text(verbatim: track.displayName).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+            }
+            .foregroundStyle(MacTheme.Editor.label)
+            .padding(.horizontal, 5)
+            .frame(height: 16)
+            .background(MacTheme.Timeline.overPicture, in: RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.chipRadius))
+            .padding(.leading, CGFloat(track.fadeIn) * pointsPerSecond + 8)
+            .padding(.top, 4)
+        }
+        .frame(width: width, height: MacVideoTimelineMetrics.musicLaneHeight)
+        .background(isSelected ? MacTheme.Timeline.selectionFill : .clear)
+        .background(MacTheme.Timeline.musicBlock, in: RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.blockRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.blockRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.blockRadius, style: .continuous)
+            .strokeBorder(isSelected ? MacTheme.Timeline.selection : MacTheme.Timeline.trackBorder, lineWidth: isSelected ? 2 : 1))
+        .contentShape(Rectangle())
+        .onTapGesture { if !isLocked { model.selectMusic(track.id) } }
+        .help(isLocked ? MacVideoTimelineCanvas.lockedHelp : "")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Music, \(track.displayName), \(String(format: "%.1f", track.start)) to \(String(format: "%.1f", end)) seconds",
+                                   comment: "Mac Video Studio timeline: a music item, e.g. Music, Morning Drive, 0.0 to 24.0 seconds"))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        // The fade's handle on the block's top edge, its own element (dragging it is row 49c).
+        .overlay(alignment: .topLeading) {
+            if track.fadeIn > 0 {
+                Circle().fill(MacTheme.Timeline.playhead)
+                    .frame(width: MacVideoTimelineMetrics.fadeHandle, height: MacVideoTimelineMetrics.fadeHandle)
+                    .offset(x: CGFloat(track.fadeIn) * pointsPerSecond - MacVideoTimelineMetrics.fadeHandle / 2, y: 0)
+                    .accessibilityElement()
+                    .accessibilityLabel(String(localized: "Fade In Handle", comment: "Mac Video Studio timeline: a music item's fade-in"))
+                    .accessibilityValue(String(format: "%.1f s", track.fadeIn))
+            }
+        }
+    }
+}

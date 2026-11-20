@@ -5,7 +5,7 @@ import Foundation
 import UIKit
 
 /// A decoded frame the studio's views draw (loupe, viewer, drag preview).
-typealias VideoStudioImage = UIImage
+typealias VideoStudioImage = PlatformImage
 
 extension UIImage {
     static func videoStudio(_ image: CGImage) -> UIImage { UIImage(cgImage: image) }
@@ -14,7 +14,7 @@ extension UIImage {
 import AppKit
 
 /// A decoded frame the studio's views draw (loupe, viewer, drag preview).
-typealias VideoStudioImage = NSImage
+typealias VideoStudioImage = PlatformImage
 
 extension NSImage {
     static func videoStudio(_ image: CGImage) -> NSImage {

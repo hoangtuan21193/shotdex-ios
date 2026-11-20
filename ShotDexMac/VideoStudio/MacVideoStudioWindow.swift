@@ -261,9 +261,9 @@ struct MacVideoStudioDesk: View {
                     }
                 }
                 .frame(height: proxy.size.height - timeline)
-                // The timeline's place (row 49b2).
-                Rectangle().fill(MacTheme.Editor.background)
-                    .frame(height: timeline)
+                MacVideoTimeline(model: model)
+                    .frame(height: timeline, alignment: .top)
+                    .clipped()
                     .overlay(alignment: .top) { Rectangle().fill(MacTheme.Editor.hairline).frame(height: 1) }
             }
         }

@@ -193,3 +193,34 @@ extension MacTheme {
         static let controlRadius: CGFloat = 6
     }
 }
+
+extension MacTheme {
+    /// The Video Studio timeline (board `MAC_VideoStudio`, tier D). `#57BFD1`
+    /// is the timeline's own selection colour and lives nowhere else
+    /// (MAC_STYLE "Accent").
+    enum Timeline {
+        static let selection = Color(red: 0x57 / 255, green: 0xBF / 255, blue: 0xD1 / 255)
+        static let selectionFill = selection.opacity(0.16)
+        static let destructive = Color(red: 0xFF / 255, green: 0x6B / 255, blue: 0x5E / 255)
+        /// `t.trackBorder`: a block's edge, the drop row's dashes.
+        static let trackBorder = Color.white.opacity(0.12)
+        /// `t.trackChip`: a lane's header and the name chip on a block.
+        static let trackChip = Color.white.opacity(0.08)
+        /// `t.emptyLane`: a lane's ground where nothing is.
+        static let emptyLane = Color.white.opacity(0.04)
+        /// `t.divider`: ruler ticks and the lines between rows.
+        static let divider = Color.white.opacity(0.07)
+        /// `#2A2B30`: a text or sticker block.
+        static let textBlock = Color(red: 0x2A / 255, green: 0x2B / 255, blue: 0x30 / 255)
+        /// `#1B2026`: a music block, under its waveform.
+        static let musicBlock = Color(red: 0x1B / 255, green: 0x20 / 255, blue: 0x26 / 255)
+        /// `t.wave`: the waveform's bars.
+        static let wave = Color.white.opacity(0.42)
+        /// The playhead and the handles on blocks.
+        static let playhead = Color.white
+        /// A music block's fade line.
+        static let fadeLine = Color.white.opacity(0.7)
+        /// A label laid over a picture (a clip's name, its length).
+        static let overPicture = Color.black.opacity(0.55)
+    }
+}

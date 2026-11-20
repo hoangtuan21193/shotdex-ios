@@ -598,6 +598,32 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   huỷ — `VideoDraftAutosave.retire`) và cửa sổ đóng; nháp không quay lại.
 - Nút chưa nối (Export…, pill Video Settings, Inspector, Before and After, Viewer Zoom) vẽ theo board nhưng mờ, có help
   "Comes in a later build"; Export… giữ nền amber nhạt, chữ đọc được.
+### 5b. Timeline (MAC_LOOP 49b2, 2026-11-21)
+
+- Board `MAC_VideoStudio` y 556…900: **hàng công cụ 44** — Select ▾ · Split at Playhead · Trim Start/End to Playhead ·
+  Freeze Frame · Delete (đỏ `#FF6B5E`) · Add Marker · Snapping │ Text · Music… · Sticker… │ Zoom Out · thanh zoom (log) ·
+  Zoom In · Fit Timeline. Công cụ sửa và nút thêm là row 49c/50/51: vẽ, mờ, help "Comes in a later build".
+- **Thước 28**: nhãn m:ss cách ≥ 80pt (2 s ở zoom của board), marker là ghim trên thước. Bấm/kéo trên thước = playhead
+  tới đó (scrub, khung đổi theo).
+- **Cột lane 140** (x 8…148): badge `T1`/`V1`/`A1`, tên lane như iOS (`Text`, `Video`, `Music`, `Music 2` — một tên cho
+  một thứ trên mọi thiết bị; board ghi "Titles", sửa board theo), **Lock** mọi lane, **Mute** Video và mỗi lane nhạc.
+  Lane khoá mờ 50% và bấm vào item không chọn.
+- **Lane** (từ x 157): chữ/sticker 28 (`#2A2B30`), video 76 (ảnh của clip lặp ngang, tên "Photo 1"/"Clip 2" góc trên,
+  "4.8 s" góc dưới phải; crossfade = badge 20 ở mối nối, mỗi block chạy tới đầu block sau), nhạc 36 (`#1B2026`, sóng
+  `t.wave`, đường fade-in). Chọn = viền 2pt `#57BFD1` (+ nền 16% với chữ/nhạc) — màu này chỉ có ở timeline. Bấm nền
+  trống của lane = bỏ chọn. Hàng cuối nét đứt "Drop music or a title to add a lane".
+- **Playhead** trắng xuyên mọi lane, đầu 9×12 trên thước. **Zoom** mở ra ở Fit (cả project vừa bề ngang); Zoom In/Out
+  ×1.25, Fit Timeline; cuộn ngang khi dài hơn.
+- **Zoom** cũng bằng ⌘= / ⌘- và pinch trên trackpad; mọi lần zoom giữ playhead ở chỗ cũ trên màn. **Phát** quá mép
+  phải: lane cuộn theo để playhead còn thấy (đặt ở 20% bề rộng).
+- **Lane khoá**: bấm item hay nền không làm gì, help "This lane is locked. Unlock it in its header…". Lane nhạc rỗng
+  ghi mờ "No music yet", Mute của nó tắt (help "No music in this lane yet"). Thước có help "Click or drag to move the
+  playhead".
+- **Hiệu năng (55k/200 clip):** chỉ dựng block, badge, nhãn thước, cột sóng trong vùng thấy ± một màn; ảnh của clip là
+  một Canvas vẽ ô trong vùng thấy, cache 300 ảnh nhỏ; bố cục lane tính một lần mỗi lần project đổi. Nhịp 30 Hz của
+  playhead chỉ vẽ lại playhead và timecode.
+- Demo project 0 mang thêm 2 chữ, 2 nhạc (tone .caf sinh lúc chạy), 3 crossfade, 2 marker — trạng thái board.
+
 - Demo: `-ShotDexDemoLibrary -ShotDexSection videoStudio` mở cửa sổ với project 5 clip của board (Oct 3, 2026 at
   2:10 PM), ảnh demo làm clip.
 

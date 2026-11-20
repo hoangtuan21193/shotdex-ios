@@ -1,0 +1,371 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-timeline"
+  },
+  {
+   "action": "dump",
+   "name": "01-timeline"
+  },
+  {
+   "action": "assertExists",
+   "label": "Transition, Crossfade, 0.5 seconds"
+  },
+  {
+   "action": "assertExists",
+   "label": "Lock Text"
+  },
+  {
+   "action": "assertExists",
+   "label": "Lock Video"
+  },
+  {
+   "action": "assertExists",
+   "label": "Mute Video"
+  },
+  {
+   "action": "assertExists",
+   "label": "Lock Music"
+  },
+  {
+   "action": "assertExists",
+   "label": "Mute Music"
+  },
+  {
+   "action": "assertExists",
+   "label": "Lock Music 2"
+  },
+  {
+   "action": "assertExists",
+   "label": "Mute Music 2"
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 1, Photo, 4.8 seconds"
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 5, Photo, 4.8 seconds"
+  },
+  {
+   "action": "assertExists",
+   "label": "Text, GOLDEN HOUR, 1.0 to 5.0 seconds"
+  },
+  {
+   "action": "assertExists",
+   "label": "Text, Day 3 \u00b7 V\u00edk, 14.0 to 18.0 seconds"
+  },
+  {
+   "action": "assertExists",
+   "label": "Music, Morning Drive, 0.0 to 22.5 seconds"
+  },
+  {
+   "action": "assertExists",
+   "label": "Music, Waves, 16.0 to 22.5 seconds"
+  },
+  {
+   "action": "assertExists",
+   "label": "Drop music or a title to add a lane"
+  },
+  {
+   "action": "assertExists",
+   "label": "Marker at 0:03.4"
+  },
+  {
+   "action": "assertExists",
+   "label": "Marker at 0:13.8"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Split at Playhead"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Trim Start to Playhead"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Trim End to Playhead"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Freeze Frame"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Delete"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Add Marker"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Snapping"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Add Text"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Add Music\u2026"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Add Sticker\u2026"
+  },
+  {
+   "action": "click",
+   "label": "Photo 2, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "02-photo2"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-photo2"
+  },
+  {
+   "action": "click",
+   "label": "Text, GOLDEN HOUR, 1.0 to 5.0 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "03-text"
+  },
+  {
+   "action": "click",
+   "label": "Music, Morning Drive, 0.0 to 22.5 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "04-music"
+  },
+  {
+   "action": "click",
+   "x": 0.93,
+   "y": 0.72
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "05-cleared"
+  },
+  {
+   "action": "click",
+   "x": 0.42,
+   "y": 0.678
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "0:00.0 / 0:22.5"
+  },
+  {
+   "action": "screenshot",
+   "name": "06-seek"
+  },
+  {
+   "action": "click",
+   "label": "Lock Video"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Unlock Video"
+  },
+  {
+   "action": "click",
+   "label": "Photo 3, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "07-locked"
+  },
+  {
+   "action": "screenshot",
+   "name": "07-locked"
+  },
+  {
+   "action": "click",
+   "label": "Unlock Video"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Mute Video"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Unmute Video"
+  },
+  {
+   "action": "click",
+   "label": "Unmute Video"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Mute Video"
+  },
+  {
+   "action": "click",
+   "label": "Zoom In"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "Zoom In"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "08-zoomed"
+  },
+  {
+   "action": "click",
+   "label": "Fit Timeline"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "09-fit"
+  },
+  {
+   "action": "click",
+   "label": "Go to Start"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "key",
+   "text": "=",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "key",
+   "text": "=",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "key",
+   "text": "=",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Play"
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "10-follow"
+  },
+  {
+   "action": "dump",
+   "name": "10-follow"
+  },
+  {
+   "action": "click",
+   "label": "Pause"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "key",
+   "text": "-",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "11-zoomout"
+  }
+ ]
+}
