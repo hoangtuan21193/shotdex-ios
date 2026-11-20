@@ -22,17 +22,17 @@ input{font-family:inherit}
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:{{t.label2}}">
 <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{hiddenIcon}}"></path></svg>
 <div style="font-size:17px;font-weight:600;color:{{t.label}}">No Hidden Photos</div>
-<div style="font-size:13px;max-width:420px;text-align:center">Photos you hide in ShotDex appear here until you unhide them. Photos you unhide go back to All Photos.</div>
+<div style="font-size:13px;max-width:420px;text-align:center">Photos you hide in Remoto appear here until you unhide them. Photos you unhide go back to All Photos.</div>
 </div>
 </sc-if>
 <sc-if value="{{full}}" hint-placeholder-val="{{true}}">
 <div style="position:absolute;left:16px;right:16px;top:64px;display:flex;flex-direction:column;gap:8px">
-<!-- What this place is: ShotDex's own hidden photos, not the Hidden album of Photos (FS-19 04 §3) -->
+<!-- What this place is: Remoto's own hidden photos, not the Hidden album of Photos (FS-19 04 §3) -->
 <div role="note" style="margin-top:4px;border-radius:12px;background:{{t.fill}};padding:12px 14px;display:flex;gap:10px;align-items:flex-start">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.accent}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="{{hiddenIcon}}"></path></svg>
 <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:16px">
-<span style="font-size:13px;font-weight:600">Photos hidden in ShotDex</span>
-<span style="color:{{t.label2}}">They stay out of All Photos, search, albums, smart albums and Statistics until you unhide them. Their files are not changed: these 6 are still on “NAS Home”, which ShotDex can only hide, never delete from.</span>
+<span style="font-size:13px;font-weight:600">Photos hidden in Remoto</span>
+<span style="color:{{t.label2}}">They stay out of All Photos, search, albums, smart albums and Statistics until you unhide them. Their files are not changed: these 6 are still on “NAS Home”, which Remoto can only hide, never delete from.</span>
 <span style="color:{{t.label2}}">The Hidden album in Photos is separate and does not appear here; a photo hidden there too stays hidden in Photos after Unhide.</span>
 </div>
 </div>

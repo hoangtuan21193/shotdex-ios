@@ -4,7 +4,7 @@
   "v": 1,
   "at": "2026-10-04T10:00:00Z"
  },
- "title": "ShotDex Mac",
+ "title": "Remoto (Mac)",
  "launch": {
   "view": "canvas"
  },
@@ -63,7 +63,7 @@
    "y": 0,
    "w": 1716,
    "h": 1110,
-   "title": "Mac · Menu bar đủ lệnh: ShotDex File Edit View Image Go Window Help + menu Clip khi Video Studio là cửa sổ chính",
+   "title": "Mac · Menu bar đủ lệnh: Remoto File Edit View Image Go Window Help + menu Clip khi Video Studio là cửa sổ chính",
    "radius": 16
   },
   "MAC_AddSource.dc.html": {
@@ -319,7 +319,7 @@
    "y": 5410,
    "w": 1440,
    "h": 900,
-   "title": "Mac · Resize: trước/sau 100%, bảng từng file 28pt, preset, lưu vào ShotDex Resized",
+   "title": "Mac · Resize: trước/sau 100%, bảng từng file 28pt, preset, lưu vào Remoto Resized",
    "radius": 16
   },
   "MAC_Merge.dc.html": {
@@ -407,7 +407,7 @@
    "y": 6710,
    "w": 760,
    "h": 600,
-   "title": "Mac · Support là sheet 760×600 trên cửa sổ Library (Help › ShotDex Support…, Done/Esc đóng), không cửa sổ riêng: báo lỗi, yêu cầu tính năng, hội thoại",
+   "title": "Mac · Support là sheet 760×600 trên cửa sổ Library (Help › Remoto Support…, Done/Esc đóng), không cửa sổ riêng: báo lỗi, yêu cầu tính năng, hội thoại",
    "radius": 16
   },
   "MAC_VideoStudioCompact.dc.html": {
@@ -463,7 +463,7 @@
    "y": 2810,
    "w": 1440,
    "h": 900,
-   "title": "Mac · Collections › Hidden: 6 ảnh ShotDex ẩn (NAS Home), chọn 2 → Unhide 2 Photos",
+   "title": "Mac · Collections › Hidden: 6 ảnh Remoto ẩn (NAS Home), chọn 2 → Unhide 2 Photos",
    "radius": 16
   },
   "MAC_DeleteCopies.dc.html": {

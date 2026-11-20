@@ -16,10 +16,10 @@ input{font-family:inherit}
 </helmet>
 <div style="width: 760px; height: 560px; position: relative; overflow: hidden; border-radius: 16px; background: {{t.content}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; font-size: 13px">
 <div style="position:absolute;left:16px;top:16px;display:flex;gap:8px"><div style="width:12px;height:12px;border-radius:6px;background:#FF5F57;box-shadow:inset 0 0 0 0.5px rgba(0,0,0,0.2)"></div><div aria-hidden="true" style="width:12px;height:12px;border-radius:6px;background:{{S.lightOff}};box-shadow:inset 0 0 0 0.5px rgba(0,0,0,0.12)"></div><div aria-hidden="true" style="width:12px;height:12px;border-radius:6px;background:{{S.lightOff}};box-shadow:inset 0 0 0 0.5px rgba(0,0,0,0.12)"></div></div>
-<!-- Left: what ShotDex does -->
+<!-- Left: what Remoto does -->
 <div style="position:absolute;left:40px;top:52px;width:316px;display:flex;flex-direction:column;gap:0">
-<div aria-label="ShotDex" style="width:52px;height:52px;border-radius:12px;background:linear-gradient(140deg,#F2A541 0%,#C6730E 100%);box-shadow:0 4px 12px rgba(198,115,14,0.35);display:flex;align-items:center;justify-content:center;color:#FFFFFF"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0.01 0z M9.5 3.4l2.5 8.6 M20.6 9.6L12 12 M14.5 20.6L12 12 M3.4 14.4L12 12"></path></svg></div>
-<div style="margin-top:14px;font-size:22px;font-weight:700;line-height:28px">Welcome to ShotDex</div>
+<div aria-label="Remoto" style="width:52px;height:52px;border-radius:12px;background:linear-gradient(140deg,#F2A541 0%,#C6730E 100%);box-shadow:0 4px 12px rgba(198,115,14,0.35);display:flex;align-items:center;justify-content:center;color:#FFFFFF"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0.01 0z M9.5 3.4l2.5 8.6 M20.6 9.6L12 12 M14.5 20.6L12 12 M3.4 14.4L12 12"></path></svg></div>
+<div style="margin-top:14px;font-size:22px;font-weight:700;line-height:28px">Welcome to Remoto</div>
 <div style="margin-top:6px;font-size:13px;line-height:18px;color:{{t.label2}}">Your photo library, sorted by the cameras and lenses that made it.</div>
 <div style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
 <sc-for list="{{features}}" as="f" hint-placeholder-count="4"><div style="display:flex;gap:12px;align-items:flex-start">
@@ -31,7 +31,7 @@ input{font-family:inherit}
 <div style="position:absolute;left:380px;top:56px;bottom:64px;width:1px;background:{{t.sep}}"></div>
 <!-- Right: choose sources -->
 <div style="position:absolute;left:404px;top:52px;width:316px;display:flex;flex-direction:column;gap:10px">
-<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px"><span style="font-size:15px;font-weight:600;line-height:20px">Where are your photos?</span><span style="font-size:12px;line-height:16px;color:{{t.label2}}">Pick one or more. ShotDex reads them where they are and never edits file contents.</span></div>
+<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px"><span style="font-size:15px;font-weight:600;line-height:20px">Where are your photos?</span><span style="font-size:12px;line-height:16px;color:{{t.label2}}">Pick one or more. Remoto reads them where they are and never edits file contents.</span></div>
 <sc-for list="{{sources}}" as="s" hint-placeholder-count="3"><div style="border-radius:12px;border:1px solid {{t.sep}};background:{{S.box}};padding:12px;display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;align-items:center;gap:10px">
 <div style="flex:none;width:32px;height:32px;border-radius:8px;background:{{S.accentSoft}};color:{{t.accent}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.d}}"></path></svg></div>
@@ -262,7 +262,7 @@ class Component extends DCLogic {
     const B = () => ({ bbg:t.fill, bfg:t.label, bw:'400' });
     const sources = [
       Object.assign({ d:I.library, title:'Photos Library', sub:'Your Photos app library', btn:'Allow Access…', added:null,
-        note:'Next, macOS asks for access to your photos. Choose Allow so ShotDex can read every photo’s camera info.' }, B()),
+        note:'Next, macOS asks for access to your photos. Choose Allow so Remoto can read every photo’s camera info.' }, B()),
       Object.assign({ d:I.folder, title:'Folder or Drive', sub:'Pictures folders, SSDs, card backups', btn:'Add Folder…', note:null, added:'2026 Japan' }, B()),
       Object.assign({ d:I.server, title:'Server', sub:'NAS or another computer', btn:'Add Connection…', note:null, added:null }, B())
     ];
