@@ -1,0 +1,271 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "click",
+   "x": 0.187,
+   "y": 0.678
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-tools"
+  },
+  {
+   "action": "dump",
+   "name": "01-tools"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Freeze Frame"
+  },
+  {
+   "action": "assertEnabled",
+   "label": "Split at Playhead"
+  },
+  {
+   "action": "click",
+   "label": "Split at Playhead"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 6, Photo, 4.8 seconds"
+  },
+  {
+   "action": "dump",
+   "name": "02-split"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-split"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Photo 6, Photo, 4.8 seconds"
+  },
+  {
+   "action": "click",
+   "label": "Trim End to Playhead"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Photo 1, Photo, 4.8 seconds"
+  },
+  {
+   "action": "dump",
+   "name": "03-trimend"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 1, Photo, 4.8 seconds"
+  },
+  {
+   "action": "click",
+   "label": "Trim Start to Playhead"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Photo 1, Photo, 4.8 seconds"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 1, Photo, 4.8 seconds"
+  },
+  {
+   "action": "click",
+   "label": "Delete Clip at Playhead"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Photo 5, Photo, 4.8 seconds"
+  },
+  {
+   "action": "screenshot",
+   "name": "04-deleted"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 5, Photo, 4.8 seconds"
+  },
+  {
+   "action": "click",
+   "label": "Add Marker"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Change Marker Color"
+  },
+  {
+   "action": "dump",
+   "name": "05-marker"
+  },
+  {
+   "action": "click",
+   "label": "Change Marker Color"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Change Marker Color"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Add Marker"
+  },
+  {
+   "action": "assertValue",
+   "label": "Snapping",
+   "text": "On"
+  },
+  {
+   "action": "click",
+   "label": "Snapping"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertValue",
+   "label": "Snapping",
+   "text": "Off"
+  },
+  {
+   "action": "click",
+   "label": "Snapping"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertValue",
+   "label": "Snapping",
+   "text": "On"
+  },
+  {
+   "action": "click",
+   "label": "Lock Video"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Split at Playhead"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Trim End to Playhead"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Delete Clip at Playhead"
+  },
+  {
+   "action": "click",
+   "label": "Unlock Video"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  }
+ ]
+}

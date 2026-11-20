@@ -668,6 +668,20 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   app ngày 2026-11-21: lane "Text" (không "Titles"), "Crossfade" (không "Cross Dissolve"), "16:9 · Fit", kệ Presets ·
   My Looks · LUTs, "Amount", viền ô look trắng — một tên cho một thứ trên mọi thiết bị.
 
+### 5e. Sửa tại playhead (MAC_LOOP 49c, 2026-11-21)
+
+- Hàng công cụ timeline (board x 115…310): **Split at Playhead** · **Trim Start to Playhead** · **Trim End to Playhead** ·
+  **Freeze Frame** · **Delete Clip at Playhead** (đỏ `#FF6B5E`) — luôn trên **clip dưới playhead** (không phải item đang
+  chọn, FS-12.03b §2), mỗi lệnh một bước undo, tắt khi không có clip dưới playhead hay lane V1 khoá; Freeze tắt trên
+  ảnh (help "Freeze Frame holds a frame of a video clip"); Delete tắt khi chỉ còn một clip ("A video needs at least one
+  clip"). Mọi nút tắt có help nói lý do (lane khoá, đang frame trim, playhead ngoài clip / trên mép, phần còn lại quá
+  ngắn); nút bật được của Delete nêu clip sẽ xoá ("Delete Photo 3 (the clip at the playhead)"). Split chọn nửa phải;
+  Freeze (thêm khung giữ **sau** clip, như FS-12.05) chọn khung mới và đưa playhead tới đó.
+- **Add Marker** thêm marker ở playhead; đứng trên một marker (±0.5 s) thì nút thành **Change Marker Color** và đổi màu
+  nó (như iOS); gỡ marker ở menu chuột phải của nó trên thước (Change Marker Color · Remove Marker).
+  **Snapping** bật/tắt `snapsToEdits` (nhạc và caption dính vào cut/marker khi kéo — kéo là row 49c2), help nói rõ.
+- Select ▾ (Select/Blade) vẫn mờ: phím A/B thuộc row 49d.
+
 - Demo: `-ShotDexDemoLibrary -ShotDexSection videoStudio` mở cửa sổ với project 5 clip của board (Oct 3, 2026 at
   2:10 PM), ảnh demo làm clip.
 

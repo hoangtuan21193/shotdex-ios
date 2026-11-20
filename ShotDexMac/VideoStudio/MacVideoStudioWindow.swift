@@ -479,18 +479,21 @@ struct MacVideoIconButton: View {
     var isEnabled = true
     var isOn = false
     var help: String?
+    /// A destructive tool (Delete): its glyph in the timeline's red.
+    var tint: Color?
     var size = CGSize(width: MacVideoStudioMetrics.transportButton, height: MacVideoStudioMetrics.transportButton)
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
+            // Board: 15px glyphs at a 1.9 stroke.
             Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 15, weight: .semibold))
                 .frame(width: size.width, height: size.height)
                 .contentShape(Rectangle())
         }
         .buttonStyle(MacVideoIconButtonStyle(isOn: isOn))
-        .foregroundStyle(isEnabled ? MacTheme.Editor.label : MacTheme.Editor.dim)
+        .foregroundStyle(isEnabled ? (tint ?? MacTheme.Editor.label) : MacTheme.Editor.dim)
         .disabled(!isEnabled)
         .help(help ?? label)
         .accessibilityLabel(label)
@@ -502,7 +505,7 @@ private struct MacVideoIconButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(configuration.isPressed || isOn ? MacTheme.Editor.pressed : .clear,
-                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: MacTheme.Editor.buttonRadius, style: .continuous))
     }
 }
 

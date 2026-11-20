@@ -240,18 +240,9 @@ private struct MacVideoTimelineToolRow: View {
             }
             .accessibilityLabel(String(localized: "Select Tool", comment: "Mac Video Studio timeline"))
             .padding(.trailing, M.toolGroupGap)
-            HStack(spacing: M.toolPitch - M.toolButton) {
-                tool("scissors", String(localized: "Split at Playhead", comment: "Mac Video Studio timeline"))
-                tool("arrow.left.to.line", String(localized: "Trim Start to Playhead", comment: "Mac Video Studio timeline"))
-                tool("arrow.right.to.line", String(localized: "Trim End to Playhead", comment: "Mac Video Studio timeline"))
-                tool("snowflake", String(localized: "Freeze Frame", comment: "Mac Video Studio timeline"))
-                tool("trash", String(localized: "Delete", comment: "Mac Video Studio timeline"), tint: MacTheme.Timeline.destructive)
-            }
-            HStack(spacing: M.toolPitch - M.toolButton) {
-                tool("bookmark", String(localized: "Add Marker", comment: "Mac Video Studio timeline"))
-                tool("magnet", String(localized: "Snapping", comment: "Mac Video Studio timeline"))
-            }
-            .padding(.leading, M.toolGroupGap)
+            // Its own view: it reads the clip under the playhead, so only it
+            // redraws while playing, not the whole row.
+            MacVideoEditTools(model: model)
             Spacer(minLength: 16)
             HStack(spacing: M.addButtonGap) {
                 addButton("textformat", String(localized: "Text", comment: "Mac Video Studio timeline: adds a text"),
@@ -290,17 +281,6 @@ private struct MacVideoTimelineToolRow: View {
         }
     }
 
-    private func tool(_ symbol: String, _ label: String, tint: Color? = nil) -> some View {
-        later {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(tint ?? MacTheme.Editor.label)
-                .frame(width: M.toolButton, height: M.toolButton)
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel(label)
-    }
-
     private func addButton(_ symbol: String, _ title: String, label: String) -> some View {
         later {
             Label(title, systemImage: symbol)
@@ -320,6 +300,110 @@ private struct MacVideoTimelineToolRow: View {
             .opacity(MacVideoStudioMetrics.laterOpacity)
             .disabled(true)
             .help(MacVideoStudioTopBar.laterHelp)
+    }
+}
+
+/// The edits at the playhead (FS-12.03b §2, FS-12.05): Split, Trim Start,
+/// Trim End, Freeze Frame, Delete — each on the clip under the playhead, one
+/// undo step, off where it cannot act; then Marker and Snapping.
+private struct MacVideoEditTools: View {
+    @Bindable var model: VideoStudioModel
+
+    private typealias M = MacVideoTimelineMetrics
+
+    var body: some View {
+        // One read of the placements a redraw (this view follows the playhead).
+        let time = model.currentTime
+        let placements = model.clipPlacements
+        let index = VideoTimelineMath.clipIndex(at: time, placements: placements)
+        let clip = index.flatMap { model.recipe.clips.indices.contains($0) && $0 < placements.count ? model.recipe.clips[$0] : nil }
+        let placement = index.flatMap { $0 < placements.count ? placements[$0] : nil }
+        // An open frame trim owns the clip until ✓ or ✕ (FS-12.17).
+        let editable = !model.isLaneLocked(.video) && !model.isFrameTrimming
+        let canSplit = editable && clip.flatMap { clip in placement.map { VideoSplitMath.split(clip, atLocalTime: time - $0.start) != nil } } == true
+        let trimBlock = placement.flatMap { VideoClipTrimMath.availability(clipStart: $0.start, clipDuration: $0.duration, playhead: time) }
+        let canTrim = editable && clip != nil && trimBlock == nil
+        let markerHere = model.marker(near: time)
+        HStack(spacing: M.toolPitch - M.toolButton) {
+            MacVideoIconButton(systemImage: "scissors", label: String(localized: "Split at Playhead", comment: "Mac Video Studio timeline"),
+                               isEnabled: canSplit, help: canSplit ? nil : whyNot(clip: clip, edge: true),
+                               size: CGSize(width: M.toolButton, height: M.toolButton)) { model.splitClipUnderPlayhead() }
+            MacVideoIconButton(systemImage: "arrow.left.to.line", label: String(localized: "Trim Start to Playhead", comment: "Mac Video Studio timeline"),
+                               isEnabled: canTrim, help: canTrim ? nil : whyNot(clip: clip, edge: trimBlock == .playheadOutsideClip),
+                               size: CGSize(width: M.toolButton, height: M.toolButton)) { model.trimToPlayhead(.start) }
+            MacVideoIconButton(systemImage: "arrow.right.to.line", label: String(localized: "Trim End to Playhead", comment: "Mac Video Studio timeline"),
+                               isEnabled: canTrim, help: canTrim ? nil : whyNot(clip: clip, edge: trimBlock == .playheadOutsideClip),
+                               size: CGSize(width: M.toolButton, height: M.toolButton)) { model.trimToPlayhead(.end) }
+            // A still has nothing to freeze.
+            let canFreeze = editable && clip != nil && clip?.kind != .photo
+            MacVideoIconButton(systemImage: "snowflake", label: String(localized: "Freeze Frame", comment: "Mac Video Studio timeline"),
+                               isEnabled: canFreeze,
+                               help: canFreeze
+                                   ? String(localized: "Freeze Frame — the held frame goes after this clip", comment: "Mac Video Studio timeline: where the freeze lands")
+                                   : clip?.kind == .photo
+                                       ? String(localized: "Freeze Frame holds a frame of a video clip", comment: "Mac Video Studio timeline: Freeze Frame off on a photo")
+                                       : whyNot(clip: clip, edge: false),
+                               size: CGSize(width: M.toolButton, height: M.toolButton)) { freeze(after: index) }
+            // The clip under the playhead (FS-12.03b §2), named in the help so
+            // a selected clip elsewhere is not taken for the target.
+            let canDelete = editable && clip != nil && model.recipe.clips.count > 1
+            MacVideoIconButton(systemImage: "trash", label: VideoStudioCopy.deleteClipAtPlayhead,
+                               isEnabled: canDelete, help: canDelete
+                                   ? clip.map { String(localized: "Delete \(VideoItemTitle.clipName($0.kind, index: index ?? 0)) (the clip at the playhead)", comment: "Mac Video Studio timeline: Delete's help, naming its target") }
+                                   : (clip != nil && model.recipe.clips.count <= 1
+                                       ? String(localized: "A video needs at least one clip", comment: "Mac Video Studio timeline: Delete off on the last clip")
+                                       : whyNot(clip: clip, edge: false)),
+                               tint: MacTheme.Timeline.destructive,
+                               size: CGSize(width: M.toolButton, height: M.toolButton)) { model.deleteClipUnderPlayhead() }
+        }
+        HStack(spacing: M.toolPitch - M.toolButton) {
+            // As iOS: on a marker the button gives it its next colour; a
+            // marker is removed from its menu on the ruler.
+            MacVideoIconButton(systemImage: "bookmark",
+                               label: markerHere == nil ? String(localized: "Add Marker", comment: "Mac Video Studio timeline")
+                                                        : String(localized: "Change Marker Color", comment: "Mac Video Studio timeline: the playhead is on a marker"),
+                               size: CGSize(width: M.toolButton, height: M.toolButton)) {
+                if let markerHere { model.cycleMarkerColor(markerHere.id) } else { model.addMarker() }
+            }
+            MacVideoIconButton(systemImage: "arrow.right.and.line.vertical.and.arrow.left", label: String(localized: "Snapping", comment: "Mac Video Studio timeline"),
+                               isOn: model.snapsToEdits,
+                               help: model.snapsToEdits
+                                   ? String(localized: "Snapping is on: moved music and captions land on cuts and markers (dragging comes in a later build)", comment: "Mac Video Studio timeline")
+                                   : String(localized: "Snapping is off", comment: "Mac Video Studio timeline"),
+                               size: CGSize(width: M.toolButton, height: M.toolButton)) { model.snapsToEdits.toggle() }
+                .accessibilityValue(model.snapsToEdits ? String(localized: "On", comment: "Mac Video Studio: a switch is on")
+                                                       : String(localized: "Off", comment: "Mac Video Studio: a switch is off"))
+        }
+        .padding(.leading, M.toolGroupGap)
+    }
+}
+
+extension MacVideoEditTools {
+    /// Freeze Frame, then the new still picked and the playhead at its start,
+    /// so the user sees where the held frame went (after the clip, FS-12.05).
+    func freeze(after index: Int?) {
+        let count = model.recipe.clips.count
+        model.freezeUnderPlayhead()
+        guard let index, model.recipe.clips.count == count + 1, index + 1 < model.recipe.clips.count else { return }
+        model.selectClip(model.recipe.clips[index + 1].id)
+        let placements = model.clipPlacements
+        if index + 1 < placements.count { model.seek(to: placements[index + 1].start) }
+    }
+
+    /// Why a tool at the playhead is off, for its help tag.
+    func whyNot(clip: VideoClip?, edge: Bool) -> String {
+        if model.isFrameTrimming {
+            return String(localized: "Finish the frame trim first", comment: "Mac Video Studio timeline: a tool is off during a frame trim")
+        }
+        if model.isLaneLocked(.video) {
+            return String(localized: "The Video lane is locked", comment: "Mac Video Studio timeline: a tool is off on a locked lane")
+        }
+        if clip == nil {
+            return String(localized: "Move the playhead onto a clip", comment: "Mac Video Studio timeline: a tool is off past the end")
+        }
+        return edge
+            ? String(localized: "The playhead is on the clip's edge", comment: "Mac Video Studio timeline: nothing to cut at an edge")
+            : String(localized: "What would be left is too short", comment: "Mac Video Studio timeline: a trim would leave too short a clip")
     }
 }
 
@@ -579,6 +663,10 @@ private struct MacVideoRuler: View {
                                 y: MacVideoTimelineMetrics.markerTop)
                         .accessibilityLabel(String(localized: "Marker at \(VideoStudioMetrics.captionTime(marker.time))",
                                                    comment: "Mac Video Studio timeline: a marker on the ruler"))
+                        .contextMenu {
+                            Button(String(localized: "Change Marker Color", comment: "Mac Video Studio timeline: marker menu")) { model.cycleMarkerColor(marker.id) }
+                            Button(String(localized: "Remove Marker", comment: "Mac Video Studio timeline: marker menu")) { model.removeMarker(marker.id) }
+                        }
                 }
             }
             .contentShape(Rectangle())

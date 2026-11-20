@@ -267,6 +267,11 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-252 | 04 §5d kệ | như AC-250 | My Looks; LUTs; Presets | câu trống của mỗi kệ (demo không có look/LUT); về Presets | ✅ `mac-videostudio-inspector.json` 2026-11-21 (51 bước xanh) |
 | AC-253 | 04 §5d project | như AC-250 | Mute Video Sound; Unmute Video Sound | nhãn đổi, lane V1 Mute đổi theo | ✅ `mac-videostudio-inspector.json` 2026-11-21 (51 bước xanh) |
 | AC-254 | 04 §5d ẩn/chọn | như AC-250 | Hide Inspector; ⌥⌘I; bấm clip Photo 2 | inspector biến rồi về; chọn clip: "Photo 2" + "Comes in a later build" | ✅ `mac-videostudio-inspector.json` 2026-11-21 (51 bước xanh) |
+| AC-255 | 04 §5e | demo videoStudio, playhead ~0:02 trên Photo 1 | Split at Playhead; ⌘Z | 6 clip ("Photo 6" có), Photo 2 mới được chọn; ⌘Z về 5 | ✅ `mac-videostudio-tools.json` 2026-11-21 (63 bước xanh) |
+| AC-256 | 04 §5e trim | như AC-255 | Trim End to Playhead; ⌘Z; Trim Start to Playhead; ⌘Z | Photo 1 không còn 4.8 s rồi về; tương tự Start | ✅ `mac-videostudio-tools.json` 2026-11-21 (63 bước xanh) |
+| AC-257 | 04 §5e tắt | như AC-255 | — ; Lock Video | Freeze Frame tắt (ảnh); khoá: Split, Trim, Delete tắt | ✅ `mac-videostudio-tools.json` 2026-11-21 (63 bước xanh) |
+| AC-258 | 04 §5e xoá | như AC-255 | Delete Clip at Playhead; ⌘Z | còn 4 clip, rồi về 5 | ✅ `mac-videostudio-tools.json` 2026-11-21 (63 bước xanh) |
+| AC-259 | 04 §5e marker/snap | như AC-255 | Add Marker; Remove Marker; Snapping ×2 | marker mới trên thước, nút đổi "Change Marker Color", bấm đổi màu; ⌘Z ×2 về "Add Marker"; Snapping On → Off → On | ✅ `mac-videostudio-tools.json` 2026-11-21 (63 bước xanh) |
 
 **Chưa chứng minh được:** mọi AC trừ phần iOS của AC-66 và phần parser của AC-34 — chờ dựng target test Mac và
 `Tools/ui-drive` bản Mac (05 §6). AC-14 cần một máy macOS 15; AC-44, AC-62, AC-63, AC-65, AC-78 cần máy thật (sandbox,
