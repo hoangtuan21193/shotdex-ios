@@ -648,6 +648,26 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
 - Ảnh: cache riêng 400 ảnh 160px cho lưới (không đẩy ảnh của timeline ra), ô cuộn qua nhanh (< 60 ms) không đọc ảnh;
   lưới là view so sánh theo giá trị — sửa project mà lưới không đổi thì không duyệt lại danh sách.
 
+### 5d. Inspector khi không chọn gì (MAC_LOOP 49b4, 2026-11-21)
+
+- Cột 300 bên phải (x 1140), nút **Hide/Show Inspector** ⌥⌘I trên top bar (bật = có inspector); ẩn thì sân khấu rộng ra.
+- **Look · Whole video** (FS-12.06c): **Presets · My Looks · LUTs** (theo spec FS-12.06c và model — board Mac còn vẽ
+  "Filter · Adjust · Color" — board sửa 2026-11-21), lưới 3 cột **hai hàng thấy được**, còn lại cuộn trong lưới (không
+  thanh cuộn ăn bề rộng ô); mỗi ô là khung dưới playhead qua look đó (render nền, `VideoLookThumbnails` dùng chung iOS),
+  chọn = **viền trắng** (MAC_STYLE: tier D presets — board sửa theo). Bấm =
+  áp cho cả video (một bước undo); **Amount** khi look có amount — slider tier D của Editor Mac (`MacEditorSlider`:
+  double-click về 100) + ô số gõ được, một lần kéo một bước undo; **Reset Look** (↺) về Original — khi clip có look
+  riêng, help nói Reset xoá cả chúng. My Looks rỗng: "Looks you save in the photo editor show here: edit a photo, then
+  Presets › Save Look."; LUTs rỗng: "No LUTs on this Mac yet. Importing LUTs comes to the Mac in a later build." (Mac chưa
+  nhập LUT). Demo dùng kho look tạm, không đụng look của người dùng.
+- **Project**: đĩa Mute + **Video Sound** + giá trị, dòng "Original clip audio, whole project."; Ratio "16:9 · Fit",
+  Size "1920×1080 · 30 fps", Codec "H.264 · ~28 MB" (ước lượng như Export); **Video Settings…** mờ tới row 52.
+- Chọn một item: inspector ghi tên item + "Comes in a later build" + "Click an empty part of the timeline to see the
+  whole video's Look again." (row 50/51 dựng inspector của nó).
+- Board `MAC_VideoStudio`, `MAC_VideoExport`, `MAC_VideoClipSelected`, `MAC_VideoText`, `MAC_VideoStudioCompact` sửa theo
+  app ngày 2026-11-21: lane "Text" (không "Titles"), "Crossfade" (không "Cross Dissolve"), "16:9 · Fit", kệ Presets ·
+  My Looks · LUTs, "Amount", viền ô look trắng — một tên cho một thứ trên mọi thiết bị.
+
 - Demo: `-ShotDexDemoLibrary -ShotDexSection videoStudio` mở cửa sổ với project 5 clip của board (Oct 3, 2026 at
   2:10 PM), ảnh demo làm clip.
 

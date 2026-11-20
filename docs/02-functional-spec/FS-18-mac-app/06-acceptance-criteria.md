@@ -262,6 +262,11 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-247 | 04 §5c lọc | như AC-246 | In Project; Picks; 3+ Stars; All; nguồn Videos; All Photos; tìm "zzzz" | In Project: "5 items"; Picks/3+ Stars: số theo đánh dấu demo hoặc câu trống; Videos: chỉ video; tìm không có: "Nothing matches “zzzz”." | ✅ `mac-videostudio-browser.json` 2026-11-21 (82 bước xanh) (In Project "5 items", Picks/3+ Stars câu trống — demo chưa đánh dấu, Videos "14 items") |
 | AC-248 | 04 §5c thêm | như AC-246 | double-click một ảnh chưa dùng; chọn ảnh khác + E; chuột phải › Append to Timeline; ⌘Z | "6 clips", "7 clips", "8 clips" ở dòng phụ, clip mới ở cuối V1; ⌘Z về "7 clips" | ✅ `mac-videostudio-browser.json` 2026-11-21 (82 bước xanh) (đếm qua chân "6/7/8 in project", ⌘Z → 7; thêm ⌘-bấm 2 ô + Return → 9, ⌘Z → 7) |
 | AC-249 | 04 §5c ẩn | như AC-246 | Hide Sidebar; Show Sidebar | panel biến, khung rộng hơn; hiện lại | ✅ `mac-videostudio-browser.json` 2026-11-21 (82 bước xanh) |
+| AC-250 | 04 §5d | demo videoStudio | — | "Look", "Whole video", Presets chọn, "Look: Original" chọn; Project: Video Sound 100, Ratio "16:9 · Fit", Size "1920×1080 · 30 fps", Codec "H.264 · ~…MB"; Video Settings… tắt | ✅ `mac-videostudio-inspector.json` 2026-11-21 (51 bước xanh) |
+| AC-251 | 04 §5d look | như AC-250 | Look: Vivid; ⌘Z; Look: Vivid; Reset Look | Vivid chọn + hàng Amount; ⌘Z về Original; Reset về Original, Reset tắt | ✅ `mac-videostudio-inspector.json` 2026-11-21 (51 bước xanh) |
+| AC-252 | 04 §5d kệ | như AC-250 | My Looks; LUTs; Presets | câu trống của mỗi kệ (demo không có look/LUT); về Presets | ✅ `mac-videostudio-inspector.json` 2026-11-21 (51 bước xanh) |
+| AC-253 | 04 §5d project | như AC-250 | Mute Video Sound; Unmute Video Sound | nhãn đổi, lane V1 Mute đổi theo | ✅ `mac-videostudio-inspector.json` 2026-11-21 (51 bước xanh) |
+| AC-254 | 04 §5d ẩn/chọn | như AC-250 | Hide Inspector; ⌥⌘I; bấm clip Photo 2 | inspector biến rồi về; chọn clip: "Photo 2" + "Comes in a later build" | ✅ `mac-videostudio-inspector.json` 2026-11-21 (51 bước xanh) |
 
 **Chưa chứng minh được:** mọi AC trừ phần iOS của AC-66 và phần parser của AC-34 — chờ dựng target test Mac và
 `Tools/ui-drive` bản Mac (05 §6). AC-14 cần một máy macOS 15; AC-44, AC-62, AC-63, AC-65, AC-78 cần máy thật (sandbox,

@@ -221,6 +221,8 @@ struct MacVideoStudioDesk: View {
     @State private var browser: MacVideoMediaBrowserModel?
     /// Hide Sidebar: the browser folds and the stage takes its width.
     @State private var showsBrowser = true
+    /// Hide Inspector: the stage takes its width too.
+    @State private var showsInspector = true
     let title: String
     /// "2 items left out — …", from the controller; nil once dismissed.
     let leftOutNotice: String?
@@ -243,7 +245,9 @@ struct MacVideoStudioDesk: View {
                     }
                     VStack(spacing: 0) {
                         MacVideoStudioTopBar(model: model, title: title,
-                                             showBrowser: showsBrowser ? nil : { withAnimation(.snappy) { showsBrowser = true } })
+                                             showBrowser: showsBrowser ? nil : { withAnimation(.snappy) { showsBrowser = true } },
+                                             showsInspector: showsInspector,
+                                             toggleInspector: { withAnimation(.snappy) { showsInspector.toggle() } })
                             .frame(height: MacVideoStudioMetrics.topBarHeight)
                         HStack(spacing: 0) {
                             // Board: frame y 64…504, row 508…548 running under
@@ -265,10 +269,12 @@ struct MacVideoStudioDesk: View {
                                     .padding(.trailing, MacVideoStudioMetrics.underRowInset.trailing)
                                     .padding(.bottom, MacVideoStudioMetrics.underRowInset.bottom)
                             }
-                            // The inspector's place (row 49b4).
-                            Rectangle().fill(MacTheme.Editor.background)
-                                .frame(width: MacVideoStudioMetrics.inspectorWidth)
-                                .overlay(alignment: .leading) { Rectangle().fill(MacTheme.Editor.hairline).frame(width: 1) }
+                            if showsInspector, let looks = dependencies.videoStudio.looks {
+                                MacVideoInspector(model: model, looks: looks.presets, luts: looks.luts, thumbnails: looks.thumbnails)
+                                    .frame(width: MacVideoStudioMetrics.inspectorWidth)
+                                    .overlay(alignment: .leading) { Rectangle().fill(MacTheme.Editor.hairline).frame(width: 1) }
+                                    .transition(.move(edge: .trailing))
+                            }
                         }
                     }
                 }
@@ -280,7 +286,10 @@ struct MacVideoStudioDesk: View {
             }
         }
         .ignoresSafeArea()
-        .onAppear { if browser == nil { browser = MacVideoMediaBrowserModel(dependencies: dependencies) } }
+        .onAppear {
+            if browser == nil { browser = MacVideoMediaBrowserModel(dependencies: dependencies) }
+            dependencies.videoStudio.prepareLooks()
+        }
         // Loading: the desk is there but not yet the project's — dimmed, untouchable.
         .opacity(model.phase == .ready ? 1 : 0.35)
         .disabled(model.phase != .ready)
@@ -358,6 +367,8 @@ struct MacVideoStudioTopBar: View {
     let title: String
     /// Set while the media browser is hidden: its Show Sidebar button.
     var showBrowser: (() -> Void)? = nil
+    var showsInspector = true
+    var toggleInspector: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 0) {
@@ -395,11 +406,15 @@ struct MacVideoStudioTopBar: View {
             .padding(.trailing, 12)
             settingsPill
                 .padding(.trailing, 12)
-            // Drawn on, as the board: the inspector is there (row 49b4 wires it).
-            MacVideoIconButton(systemImage: "sidebar.right", label: String(localized: "Hide Inspector", comment: "Mac Video Studio toolbar"),
-                               isOn: true, help: Self.laterHelp, size: MacVideoStudioMetrics.barIconSize) {}
-                .disabled(true)
-                .opacity(MacVideoStudioMetrics.laterOpacity)
+            // On while the inspector shows (⌥⌘I, as the Library's).
+            MacVideoIconButton(systemImage: "sidebar.right",
+                               label: showsInspector ? String(localized: "Hide Inspector", comment: "Mac Video Studio toolbar")
+                                                     : String(localized: "Show Inspector", comment: "Mac Video Studio toolbar"),
+                               isOn: showsInspector,
+                               help: showsInspector ? String(localized: "Hide Inspector (⌥⌘I)", comment: "Mac Video Studio toolbar")
+                                                    : String(localized: "Show Inspector (⌥⌘I)", comment: "Mac Video Studio toolbar"),
+                               size: MacVideoStudioMetrics.barIconSize, action: toggleInspector)
+                .keyboardShortcut("i", modifiers: [.option, .command])
                 .padding(.trailing, 14)
             // The default button, accent-filled; faded until Export is wired (row 52).
             Button {} label: {

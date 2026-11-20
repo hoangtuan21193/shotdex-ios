@@ -52,6 +52,29 @@ final class MacVideoStudioController {
 
     @ObservationIgnored private lazy var fontRecents = OverlayFontRecentsStore()
 
+    /// What the Look shelves list and their tiles' pictures (FS-12.06c),
+    /// made when a studio window first shows.
+    struct Looks {
+        let presets: LookPresetStore
+        let luts: ImportedLUTStore
+        let thumbnails: VideoLookThumbnails
+    }
+    private(set) var looks: Looks?
+
+    func prepareLooks() {
+        guard looks == nil else { return }
+        var presets = LookPresetStore()
+        #if DEBUG
+        // The demo never shows or touches the user's own looks.
+        if MacDemoLibrary.isOn {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ShotDexDemoVideoLooks", isDirectory: true)
+            try? FileManager.default.removeItem(at: folder)
+            presets = LookPresetStore(directory: folder, defaults: UserDefaults(suiteName: "ShotDexDemoVideoLooks") ?? .standard)
+        }
+        #endif
+        looks = Looks(presets: presets, luts: ImportedLUTStore(), thumbnails: VideoLookThumbnails())
+    }
+
     init(dependencies: MacDependencies) {
         self.dependencies = dependencies
     }
@@ -162,6 +185,8 @@ final class MacVideoStudioController {
     /// The window closed: an open still resolving is dropped, so no model
     /// lives on with no window to show it.
     func windowClosed() {
+        // The Look tiles stop drawing for a window that is gone.
+        looks?.thumbnails.cancel()
         cancelOpening()
         closeCurrent()
     }

@@ -1,0 +1,215 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "01-inspector"
+  },
+  {
+   "action": "dump",
+   "name": "01-inspector"
+  },
+  {
+   "action": "assertExists",
+   "label": "Look: Original"
+  },
+  {
+   "action": "assertExists",
+   "label": "Ratio, 16:9 \u00b7 Fit"
+  },
+  {
+   "action": "assertExists",
+   "label": "Size, 1920\u00d71080 \u00b7 30 fps"
+  },
+  {
+   "action": "assertExists",
+   "label": "Video Sound"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Reset Look"
+  },
+  {
+   "action": "click",
+   "label": "Look: Vivid"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Amount"
+  },
+  {
+   "action": "assertEnabled",
+   "label": "Reset Look"
+  },
+  {
+   "action": "dump",
+   "name": "02-vivid"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-vivid"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Amount"
+  },
+  {
+   "action": "click",
+   "label": "Look: Vivid"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "Reset Look"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Amount"
+  },
+  {
+   "action": "click",
+   "label": "My Looks"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Looks you save in the photo editor show here: edit a photo, then Presets \u203a Save Look."
+  },
+  {
+   "action": "click",
+   "label": "LUTs"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "No LUTs on this Mac yet. Importing LUTs comes to the Mac in a later build."
+  },
+  {
+   "action": "click",
+   "label": "Presets"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Look: Vivid"
+  },
+  {
+   "action": "click",
+   "label": "Mute Video Sound"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Unmute Video Sound"
+  },
+  {
+   "action": "assertExists",
+   "label": "Unmute Video"
+  },
+  {
+   "action": "click",
+   "label": "Unmute Video Sound"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Mute Video Sound"
+  },
+  {
+   "action": "click",
+   "label": "Hide Inspector"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Look: Original"
+  },
+  {
+   "action": "screenshot",
+   "name": "03-hidden"
+  },
+  {
+   "action": "key",
+   "text": "i",
+   "modifiers": "cmd,option"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Look: Original"
+  },
+  {
+   "action": "click",
+   "label": "Photo 2, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Comes in a later build"
+  },
+  {
+   "action": "screenshot",
+   "name": "04-selected"
+  }
+ ]
+}

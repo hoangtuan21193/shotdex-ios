@@ -17,7 +17,7 @@ import ShotDexKit
 @MainActor
 @Observable
 final class VideoLookThumbnails {
-    private(set) var images: [String: UIImage] = [:]
+    private(set) var images: [String: PlatformImage] = [:]
     private(set) var baseAssetID: String?
     private var base: CGImage?
     private var queued: [String: VideoLook] = [:]
@@ -105,7 +105,7 @@ final class VideoLookThumbnails {
         }
     }
 
-    nonisolated private static func render(_ look: VideoLook, on source: CIImage) -> UIImage? {
+    nonisolated private static func render(_ look: VideoLook, on source: CIImage) -> PlatformImage? {
         var tile = look
         // No grain and no neighbourhood stages at tile size (see above).
         if case let .myLook(id, name, imported, recipe) = look.source {
@@ -121,6 +121,6 @@ final class VideoLookThumbnails {
             source
         }
         guard let picture = context.createCGImage(output, from: source.extent) else { return nil }
-        return UIImage(cgImage: picture)
+        return PlatformImage(cgImage: picture)
     }
 }

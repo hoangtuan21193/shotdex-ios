@@ -49,3 +49,5 @@ Features/VideoStudio/VideoStudioMetrics.swift
 Features/VideoStudio/VideoStudioModelTypes.swift
 Features/Library/VideoAudioSession.swift
 Features/VideoStudio/VideoWaveform.swift
+Features/VideoStudio/VideoLookTile.swift
+Features/VideoStudio/VideoLookThumbnails.swift

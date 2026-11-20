@@ -539,7 +539,6 @@
 				Features/VideoStudio/VideoKeyboardShortcuts.swift,
 				Features/VideoStudio/VideoLaneMetricsEnvironment.swift,
 				Features/VideoStudio/VideoLookPanel.swift,
-				Features/VideoStudio/VideoLookThumbnails.swift,
 				Features/VideoStudio/VideoMediaDrag.swift,
 				Features/VideoStudio/VideoMediaGridView.swift,
 				Features/VideoStudio/VideoMediaPanel.swift,
