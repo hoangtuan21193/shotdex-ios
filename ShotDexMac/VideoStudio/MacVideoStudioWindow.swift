@@ -9,7 +9,8 @@ import SwiftUI
 /// the row under it.
 struct MacVideoStudioWindow: View {
     static let id = "video-studio"
-    /// FS-18.01 §4: below this the browser and inspector fold (row 53).
+    /// FS-18.01 §4: the smallest the window goes; under
+    /// `MacVideoStudioMetrics.compactWidth` the panels fold (row 53).
     static let minimumSize = CGSize(width: 1180, height: 760)
 
     @Environment(MacDependencies.self) private var dependencies
@@ -35,7 +36,24 @@ struct MacVideoStudioWindow: View {
         // Closing the window writes the draft at once — synchronously, so
         // the last change is on disk before the model goes (§5a). The
         // window's own close, not `onDisappear`, which a scene may skip.
-        .background(MacWindowCloseObserver(appeared: { controller.window = $0 }) { controller.windowClosed() })
+        .background(MacWindowCloseObserver(appeared: { window in
+            controller.window = window
+            #if DEBUG
+            // `-ShotDexVideoStudioSize 1180x760`: the route sizes the window
+            // (the UI driver cannot drag a window's edge).
+            if let raw = UserDefaults.standard.string(forKey: "ShotDexVideoStudioSize") {
+                let parts = raw.split(separator: "x").compactMap { Double($0) }
+                if parts.count == 2 {
+                    DispatchQueue.main.async {
+                        var frame = window.frame
+                        frame.origin.y += frame.height - parts[1]
+                        frame.size = CGSize(width: parts[0], height: parts[1])
+                        window.setFrame(frame, display: true)
+                    }
+                }
+            }
+            #endif
+        }) { controller.windowClosed() })
         .alert(controller.failure?.title ?? "", isPresented: Binding(
             get: { controller.failure != nil }, set: { if !$0 { controller.failure = nil } }
         )) {
@@ -188,6 +206,10 @@ enum MacVideoStudioRequest {
 /// meter 1092…1124, inspector 1140…1440; top bar 0…56, row under the frame
 /// 508…548, timeline from 556.
 enum MacVideoStudioMetrics {
+    /// Narrower than this (the 1180 minimum, board `MAC_VideoStudioCompact`)
+    /// the browser and inspector fold into toolbar buttons: with both in
+    /// place the frame would drop under ~600pt.
+    static let compactWidth: CGFloat = 1300
     static let browserWidth: CGFloat = 228
     static let browserInset: CGFloat = 8
     static let stageLeading: CGFloat = 256
@@ -212,9 +234,13 @@ enum MacVideoStudioMetrics {
     static let laterOpacity: Double = 0.45
     static let laterAccentGround: Double = 0.35
     /// The timeline: 344 at 900 tall, never under 180 (FS-18.01 §4).
-    static func timelineHeight(windowHeight: CGFloat) -> CGFloat {
-        min(344, max(180, windowHeight - 556))
+    static func timelineHeight(windowHeight: CGFloat, isCompact: Bool = false) -> CGFloat {
+        // Compact board: the timeline from y 452 (308 at 760) — four lanes in view.
+        isCompact ? max(180, windowHeight - compactTimelineTop) : min(344, max(180, windowHeight - 556))
     }
+    static let compactTimelineTop: CGFloat = 452
+    /// The floating panels at compact (MAC_STYLE: a floating sidebar, r18, inset 8).
+    static let floatingRadius: CGFloat = 18
 }
 
 struct MacVideoStudioDesk: View {
@@ -227,6 +253,11 @@ struct MacVideoStudioDesk: View {
     @State private var showsBrowser = true
     /// Hide Inspector: the stage takes its width too.
     @State private var showsInspector = true
+    /// Below `compactWidth` (board `MAC_VideoStudioCompact`, 1180×760) the
+    /// browser and the inspector fold into toolbar buttons; one at a time
+    /// floats over the stage, which keeps its size.
+    enum CompactPanel { case browser, inspector }
+    @State private var compactPanel: CompactPanel?
     let title: String
     /// "2 items left out — …", from the controller; nil once dismissed.
     let leftOutNotice: String?
@@ -235,10 +266,13 @@ struct MacVideoStudioDesk: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let timeline = MacVideoStudioMetrics.timelineHeight(windowHeight: proxy.size.height)
+            let isCompact = proxy.size.width < MacVideoStudioMetrics.compactWidth
+            let timeline = MacVideoStudioMetrics.timelineHeight(windowHeight: proxy.size.height, isCompact: isCompact)
+            let browserShown = isCompact ? compactPanel == .browser : showsBrowser
+            let inspectorShown = isCompact ? compactPanel == .inspector : showsInspector
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 0) {
-                    if showsBrowser, let browser {
+                    if !isCompact, showsBrowser, let browser {
                         MacVideoMediaBrowser(model: model, browser: browser, append: append,
                                              hide: { withAnimation(.snappy) { showsBrowser = false } })
                             .frame(width: MacVideoStudioMetrics.browserWidth)
@@ -249,9 +283,19 @@ struct MacVideoStudioDesk: View {
                     }
                     VStack(spacing: 0) {
                         MacVideoStudioTopBar(model: model, title: title,
-                                             showBrowser: showsBrowser ? nil : { withAnimation(.snappy) { showsBrowser = true } },
-                                             showsInspector: showsInspector,
-                                             toggleInspector: { withAnimation(.snappy) { showsInspector.toggle() } })
+                                             showBrowser: browserShown ? nil : {
+                                                 withAnimation(.snappy) { if isCompact { compactPanel = .browser } else { showsBrowser = true } }
+                                             },
+                                             showsInspector: inspectorShown,
+                                             toggleInspector: {
+                                                 withAnimation(.snappy) {
+                                                     if isCompact {
+                                                         // Not before the looks are there: an on button with nothing showing.
+                                                         guard dependencies.videoStudio.looks != nil || compactPanel == .inspector else { return }
+                                                         compactPanel = compactPanel == .inspector ? nil : .inspector
+                                                     } else { showsInspector.toggle() }
+                                                 }
+                                             })
                             .frame(height: MacVideoStudioMetrics.topBarHeight)
                         HStack(spacing: 0) {
                             // Board: frame y 64…504, row 508…548 running under
@@ -273,7 +317,7 @@ struct MacVideoStudioDesk: View {
                                     .padding(.trailing, MacVideoStudioMetrics.underRowInset.trailing)
                                     .padding(.bottom, MacVideoStudioMetrics.underRowInset.bottom)
                             }
-                            if showsInspector, let looks = dependencies.videoStudio.looks {
+                            if !isCompact, showsInspector, let looks = dependencies.videoStudio.looks {
                                 MacVideoInspector(model: model, looks: looks.presets, luts: looks.luts, thumbnails: looks.thumbnails)
                                     .frame(width: MacVideoStudioMetrics.inspectorWidth)
                                     .overlay(alignment: .leading) { Rectangle().fill(MacTheme.Editor.hairline).frame(width: 1) }
@@ -283,6 +327,70 @@ struct MacVideoStudioDesk: View {
                     }
                 }
                 .frame(height: proxy.size.height - timeline)
+                // Compact with a panel out: the frame dims under it, and a
+                // click there (or Esc) puts the panel away.
+                // Only for the browser: the inspector floats beside a stage
+                // that stays live (a title tuned there is dragged there).
+                .overlay {
+                    if isCompact, compactPanel == .browser {
+                        Color.black.opacity(0.35)
+                            .padding(.top, MacVideoStudioMetrics.topBarHeight)
+                            // The transport row stays clickable under it.
+                            .padding(.bottom, MacVideoStudioMetrics.underRowHeight + MacVideoStudioMetrics.underRowInset.bottom)
+                            .contentShape(Rectangle())
+                            .onTapGesture { withAnimation(.snappy) { compactPanel = nil } }
+                            .accessibilityLabel(String(localized: "Close Panel", comment: "Mac Video Studio compact: the dimmed frame behind a floating panel"))
+                            .accessibilityAddTraits(.isButton)
+                            .transition(.opacity)
+                    }
+                }
+                // Esc puts a floating panel away, before the Clip menu's Deselect sees it.
+                .background(MacVideoKeyMonitor { event in
+                    guard event.keyCode == 53, isCompact, compactPanel != nil,
+                          !(NSApp.keyWindow?.firstResponder is NSText) else { return false }
+                    withAnimation(.snappy) { compactPanel = nil }
+                    return true
+                })
+                // Wide again: the panel that was out stays, docked.
+                .onChange(of: isCompact) { _, compact in
+                    guard !compact, let open = compactPanel else { return }
+                    if open == .browser { showsBrowser = true } else { showsInspector = true }
+                    compactPanel = nil
+                }
+                // Compact: selecting something brings its inspector out, as the
+                // docked one would show it.
+                .onChange(of: model.inspectorTarget) { _, target in
+                    guard isCompact, target != .none, compactPanel == nil, dependencies.videoStudio.looks != nil else { return }
+                    withAnimation(.snappy) { compactPanel = .inspector }
+                }
+                // Compact: the inspector floats at the right, under the toolbar.
+                .overlay(alignment: .topTrailing) {
+                    if isCompact, compactPanel == .inspector, let looks = dependencies.videoStudio.looks {
+                        MacVideoInspector(model: model, looks: looks.presets, luts: looks.luts, thumbnails: looks.thumbnails)
+                            .frame(width: MacVideoStudioMetrics.inspectorWidth)
+                            .clipShape(RoundedRectangle(cornerRadius: MacVideoStudioMetrics.floatingRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: MacVideoStudioMetrics.floatingRadius, style: .continuous).strokeBorder(MacTheme.Editor.hairline))
+                            .shadow(color: .black.opacity(0.22), radius: 15, y: 10)
+                            .padding(MacVideoStudioMetrics.browserInset)
+                            .padding(.top, MacVideoStudioMetrics.topBarHeight)
+                            // Stops above the transport row, which stays clickable.
+                            .padding(.bottom, MacVideoStudioMetrics.underRowHeight + MacVideoStudioMetrics.underRowInset.bottom)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                }
+                // Compact: the browser floats at the left, over the stage.
+                .overlay(alignment: .topLeading) {
+                    if isCompact, compactPanel == .browser, let browser {
+                        MacVideoMediaBrowser(model: model, browser: browser, append: append,
+                                             hide: { withAnimation(.snappy) { compactPanel = nil } })
+                            .frame(width: MacVideoStudioMetrics.browserWidth)
+                            .background(MacTheme.Editor.panel, in: RoundedRectangle(cornerRadius: MacVideoStudioMetrics.floatingRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: MacVideoStudioMetrics.floatingRadius, style: .continuous).strokeBorder(MacTheme.Editor.hairline))
+                            .shadow(color: .black.opacity(0.22), radius: 15, y: 10)
+                            .padding(MacVideoStudioMetrics.browserInset)
+                            .transition(.move(edge: .leading).combined(with: .opacity))
+                    }
+                }
                 MacVideoTimeline(model: model)
                     .frame(height: timeline, alignment: .top)
                     .clipped()
@@ -394,7 +502,9 @@ struct MacVideoStudioTopBar: View {
                 // Clear of the traffic lights, which stay at the window's corner.
                 MacVideoIconButton(systemImage: "sidebar.left", label: String(localized: "Show Sidebar", comment: "Mac Video Studio: shows the media browser"),
                                    help: String(localized: "Show Sidebar (⌃⌘S)", comment: "Mac Video Studio: help on Show Sidebar"),
-                                   action: showBrowser)
+                                   size: MacVideoStudioMetrics.barIconSize, action: showBrowser)
+                    .padding(3)
+                    .background(MacTheme.Editor.fill, in: Capsule())
                     .keyboardShortcut("s", modifiers: [.control, .command])
                     .padding(.leading, 70)
                     .padding(.trailing, 12)
@@ -432,6 +542,8 @@ struct MacVideoStudioTopBar: View {
                                help: showsInspector ? String(localized: "Hide Inspector (⌥⌘I)", comment: "Mac Video Studio toolbar")
                                                     : String(localized: "Show Inspector (⌥⌘I)", comment: "Mac Video Studio toolbar"),
                                size: MacVideoStudioMetrics.barIconSize, action: toggleInspector)
+                .padding(3)
+                .background(MacTheme.Editor.fill, in: Capsule())
                 .keyboardShortcut("i", modifiers: [.option, .command])
                 .padding(.trailing, 14)
             // The default button, accent-filled (board): Export Video.

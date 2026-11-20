@@ -1,0 +1,172 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio",
+    "-ShotDexVideoStudioSize",
+    "1180x760"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-compact"
+  },
+  {
+   "action": "dump",
+   "name": "01-compact"
+  },
+  {
+   "action": "assertExists",
+   "label": "Show Sidebar"
+  },
+  {
+   "action": "assertExists",
+   "label": "Show Inspector"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Look: Original"
+  },
+  {
+   "action": "click",
+   "label": "Show Inspector"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Look: Original"
+  },
+  {
+   "action": "assertExists",
+   "label": "Hide Inspector"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-inspector"
+  },
+  {
+   "action": "click",
+   "label": "Hide Inspector"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Look: Original"
+  },
+  {
+   "action": "click",
+   "label": "Show Inspector"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Look: Original"
+  },
+  {
+   "action": "click",
+   "label": "Show Sidebar"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Look: Original"
+  },
+  {
+   "action": "assertExists",
+   "label": "Search Media"
+  },
+  {
+   "action": "screenshot",
+   "name": "03-browser"
+  },
+  {
+   "action": "click",
+   "label": "Close Panel"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Search Media"
+  },
+  {
+   "action": "click",
+   "label": "Photo 2, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Discard Changes to Photo 2"
+  },
+  {
+   "action": "screenshot",
+   "name": "04-clip"
+  },
+  {
+   "action": "key",
+   "text": "i",
+   "modifiers": "cmd,option"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Discard Changes to Photo 2"
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "05-timeline"
+  }
+ ]
+}

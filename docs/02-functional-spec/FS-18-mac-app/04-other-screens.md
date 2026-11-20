@@ -803,6 +803,19 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
 - **Chưa làm:** board chưa vẽ trạng thái đang xuất/xong; Show in Photos sau khi lưu; nền Image; thông báo hệ thống khi xong
   (chỉ Dock); xuất vẫn chặn cửa sổ (sheet) — Mac không sửa tiếp được trong lúc xuất. Segmented giữ kiểu `segmentTrack`.
 
+### 5k. Cửa sổ nhỏ (MAC_LOOP 53, 2026-11-21, board `MAC_VideoStudioCompact`)
+
+- Hẹp hơn **1300pt** (tối thiểu 1180×760): media browser và inspector rời chỗ, toolbar có **Show Sidebar** (⌃⌘S) và
+  **Show Inspector** (⌥⌘I) trong capsule `fill`; timeline trải hết bề ngang và bắt đầu ở y 452 (308 cao ở 760 — bốn lane thấy
+  được), khung hình nhỏ lại theo.
+- Mở một bảng: nó **nổi** (r18, inset 8, bóng menu) — browser bên trái trên khung hình mờ (scrim 0.35; bấm vào đó hay Esc để
+  cất), inspector bên phải dưới toolbar, dừng trên hàng transport, **không scrim** (stage vẫn sửa được — chữ kéo trên khung).
+  Một bảng một lúc. Chọn một item khi không bảng nào mở: inspector tự ra. Esc cất bảng trước khi Clip › Deselect thấy phím
+  (trừ khi ô chữ giữ phím).
+- Nới rộng lại: bảng đang mở ở lại, gắn vào chỗ của nó.
+- **Chưa làm:** meter vẫn bám mép phải cửa sổ (board đặt sát khung hình); browser vẫn mở sau khi thả clip; chưa có gợi ý lần
+  đầu khi bảng gập.
+
 ## 6. Support
 
 - Help › **ShotDex Support…** đưa cửa sổ Library lên trước và mở **sheet 760×600** trên nó (không còn cửa sổ riêng, user

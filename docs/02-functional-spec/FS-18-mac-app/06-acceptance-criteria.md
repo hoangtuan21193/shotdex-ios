@@ -296,6 +296,10 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-281 | 04 §5j Custom | như AC-280 | Preset › Custom; HEVC; Cancel | "Ratio: 16:9" hiện; Cancel → sheet đóng, project không đổi | ✅ `mac-videostudio-export.json` |
 | AC-282 | 04 §5j xuất | như AC-280 | ⌘E; Export | tiến độ; "Exported" + Show in Finder; file .mp4 trong thư mục tạm demo; Done đóng | ✅ `mac-videostudio-export.json` |
 | AC-283 | 04 §5j an toàn | unit | `allowsPhotosExport = false` không thư mục; tên file | từ chối trước khi ghi; tên an toàn, không đè | ✅ `VideoExportFileDestinationTests` |
+| AC-284 | 04 §5k | demo videoStudio, cửa sổ 1180×760 | — | Show Sidebar + Show Inspector trên toolbar; không inspector, không browser | ✅ `mac-videostudio-compact.json` |
+| AC-285 | 04 §5k bảng | như AC-284 | Show Inspector; Hide Inspector; Show Inspector + Esc | inspector nổi rồi cất, cả hai cách | ✅ `mac-videostudio-compact.json` |
+| AC-286 | 04 §5k browser | như AC-284 | Show Sidebar; bấm khung mờ | browser nổi (Search Media) rồi cất | ✅ `mac-videostudio-compact.json` |
+| AC-287 | 04 §5k chọn | như AC-284 | bấm Photo 2; ⌥⌘I | inspector clip tự ra; ⌥⌘I cất | ✅ `mac-videostudio-compact.json` |
 
 **Chưa chứng minh được:** mọi AC trừ phần iOS của AC-66 và phần parser của AC-34 — chờ dựng target test Mac và
 `Tools/ui-drive` bản Mac (05 §6). AC-14 cần một máy macOS 15; AC-44, AC-62, AC-63, AC-65, AC-78 cần máy thật (sandbox,
