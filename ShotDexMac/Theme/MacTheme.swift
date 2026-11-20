@@ -122,6 +122,9 @@ extension MacTheme {
         static let rejectedShade = Color.black.opacity(0.55)
         /// A chip over the picture (the trim HUD): black at 62 %.
         static let hud = Color.black.opacity(0.62)
+        /// The dashed line down the frame's middle while a title sits on it
+        /// (board `MAC_VideoText`, `t.yellow`).
+        static let centerGuide = Color(red: 0xFF / 255, green: 0xD6 / 255, blue: 0x0A / 255)
         /// `#EB9526`.
         static let accent = Color(red: 0xEB / 255, green: 0x95 / 255, blue: 0x26 / 255)
 

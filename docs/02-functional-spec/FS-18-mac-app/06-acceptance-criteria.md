@@ -286,6 +286,11 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-271 | 04 §5h ↺ | sau AC-270 | ↺ Discard Changes | clip về 4.8 s, bỏ chọn, inspector "Whole video" | ✅ `mac-videostudio-clip.json` |
 | AC-272 | 04 §5h nút | Photo 2 chọn | Duplicate; ⌘Z | "Photo 6" có rồi mất | ✅ `mac-videostudio-clip.json` |
 | AC-273 | 04 §5h Look | Photo 2 chọn | Look › Vivid; Use Video Look | Use Video Look bật rồi mờ; Color/Clip đổi tab | ✅ `mac-videostudio-clip.json` |
+| AC-274 | 04 §5i | demo videoStudio, playhead 0:02 | — | "GOLDEN HOUR" vẽ trên stage | ✅ `mac-videostudio-text.json` |
+| AC-275 | 04 §5i inspector | như AC-274 | bấm khối GOLDEN HOUR | Delete Text, Align Center, Animate In: Fade; ↺ mờ | ✅ `mac-videostudio-text.json` |
+| AC-276 | 04 §5i sửa | như AC-275 | Size 20; Color › Yellow; Bold; Animate In › Pop | "20%"; "Animate In: Pop"; ↺ bật | ✅ `mac-videostudio-text.json` |
+| AC-277 | 04 §5i kéo | như AC-276 | kéo chữ 120pt; ⌘Z; ↺ | chữ dời rồi về; bỏ chọn, "Whole video" | ✅ `mac-videostudio-text.json` |
+| AC-278 | 04 §5i Add Text | như AC-274 | Add Text; gõ "SUNSET"; Delete Text | ô chữ "SUNSET" không cần bấm; xoá về "Whole video" | ✅ `mac-videostudio-text.json` |
 
 **Chưa chứng minh được:** mọi AC trừ phần iOS của AC-66 và phần parser của AC-34 — chờ dựng target test Mac và
 `Tools/ui-drive` bản Mac (05 §6). AC-14 cần một máy macOS 15; AC-44, AC-62, AC-63, AC-65, AC-78 cần máy thật (sandbox,

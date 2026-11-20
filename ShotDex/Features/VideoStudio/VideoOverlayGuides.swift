@@ -121,13 +121,15 @@ private struct VideoOverlayProxyLayer: View {
             CGPoint(x: size.width * normalized.x, y: size.height * (1 - normalized.y))
         }
         for timed in timedOverlays {
-            let overlay = timed.overlay
             let anim = timed.animationTransform(at: currentTime, total: totalDuration)
             guard anim.opacity > 0.001, anim.scale > 0.0001 else { continue }
+            // The kit's draw sets the context alpha to the layer's opacity
+            // (it replaces, not multiplies): the fade rides on that.
+            var overlay = timed.overlay
+            overlay.opacity *= anim.opacity
 
             context.saveGState()
             applyAnimation(anim, center: overlay.center, size: size, in: context)
-            context.setAlpha(CGFloat(anim.opacity))
 
             var contentSize = CGSize.zero
             switch overlay.kind {

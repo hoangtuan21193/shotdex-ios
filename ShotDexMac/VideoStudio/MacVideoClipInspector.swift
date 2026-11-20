@@ -161,7 +161,7 @@ struct MacVideoClipInspector<LookBlock: View>: View {
                               range: VideoClip.speedRange, reset: 1,
                               display: { $0.formatted(.number.precision(.fractionLength(1))) + "×" },
                               begin: model.beginUndoGroup, end: model.endUndoGroup,
-                              parse: { Double($0) }, height: M.row)
+                              parse: { Double($0) }, height: M.row, isQuiet: true)
             MacVideoSegments(options: VideoClipPanelSections.speedPresets.map(SpeedPreset.init),
                              selection: Binding(
                                 get: { SpeedPreset(value: VideoClipPanelSections.speedPresets.first { abs($0 - clip.speed) < 0.001 } ?? -1) },
@@ -196,7 +196,7 @@ struct MacVideoClipInspector<LookBlock: View>: View {
                                   labelWidth: M.volumeLabel,
                                   value: Binding(get: { clip.volume }, set: { model.setClipVolume($0, for: clip.id) }),
                                   range: 0...1, reset: 1, display: { "\(Int(($0 * 100).rounded()))" },
-                                  begin: model.beginUndoGroup, end: model.endUndoGroup, height: M.row)
+                                  begin: model.beginUndoGroup, end: model.endUndoGroup, height: M.row, isQuiet: true)
                     .opacity(clip.isMuted ? 0.5 : 1)
             }
         }
@@ -211,7 +211,7 @@ struct MacVideoClipInspector<LookBlock: View>: View {
                               range: VideoClip.photoDurationRange, reset: VideoClip.defaultPhotoDuration,
                               display: Self.seconds,
                               begin: model.beginUndoGroup, end: model.endUndoGroup,
-                              parse: { Double($0) }, height: M.row)
+                              parse: { Double($0) }, height: M.row, isQuiet: true)
         }
     }
 
@@ -223,12 +223,12 @@ struct MacVideoClipInspector<LookBlock: View>: View {
                               labelWidth: M.labelColumn,
                               value: Binding(get: { clip.fadeIn }, set: { model.setFade($0, at: .start, for: clip.id) }),
                               range: 0...limit, reset: 0, display: Self.seconds,
-                              begin: model.beginUndoGroup, end: model.endUndoGroup, parse: { Double($0) }, height: M.row)
+                              begin: model.beginUndoGroup, end: model.endUndoGroup, parse: { Double($0) }, height: M.row, isQuiet: true)
             MacVideoSliderRow(label: String(localized: "Fade Out", comment: "Mac Video Studio clip inspector"),
                               labelWidth: M.labelColumn,
                               value: Binding(get: { clip.fadeOut }, set: { model.setFade($0, at: .end, for: clip.id) }),
                               range: 0...limit, reset: 0, display: Self.seconds,
-                              begin: model.beginUndoGroup, end: model.endUndoGroup, parse: { Double($0) }, height: M.row)
+                              begin: model.beginUndoGroup, end: model.endUndoGroup, parse: { Double($0) }, height: M.row, isQuiet: true)
         }
     }
 

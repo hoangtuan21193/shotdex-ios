@@ -1,0 +1,242 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "click",
+   "label": "studio.title"
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "00-stage-title"
+  },
+  {
+   "action": "assertExists",
+   "label": "GOLDEN HOUR"
+  },
+  {
+   "action": "click",
+   "label": "Text, GOLDEN HOUR, 1.0 to 5.0 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-text"
+  },
+  {
+   "action": "dump",
+   "name": "01-text"
+  },
+  {
+   "action": "assertExists",
+   "label": "Delete Text"
+  },
+  {
+   "action": "assertExists",
+   "label": "Animate In: Fade"
+  },
+  {
+   "action": "assertExists",
+   "label": "Align Center"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Discard Changes to Text"
+  },
+  {
+   "action": "click",
+   "label": "Size value"
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "20\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertValue",
+   "label": "Size value",
+   "text": "20%"
+  },
+  {
+   "action": "assertEnabled",
+   "label": "Discard Changes to Text"
+  },
+  {
+   "action": "click",
+   "label": "Color, Yellow"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.8
+  },
+  {
+   "action": "click",
+   "label": "Bold"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.8
+  },
+  {
+   "action": "click",
+   "label": "Animate In: Fade"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "click",
+   "label": "Pop",
+   "type": "menuItem"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Animate In: Pop"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-styled"
+  },
+  {
+   "action": "drag",
+   "label": "GOLDEN HOUR",
+   "dx": 120,
+   "dy": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "03-moved"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "04-undo-move"
+  },
+  {
+   "action": "click",
+   "label": "Discard Changes to Text"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Whole video"
+  },
+  {
+   "action": "click",
+   "label": "Add Text"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Delete Text"
+  },
+  {
+   "action": "typeText",
+   "text": "SUNSET"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertValue",
+   "label": "Text",
+   "type": "textField",
+   "text": "SUNSET"
+  },
+  {
+   "action": "screenshot",
+   "name": "05-added"
+  },
+  {
+   "action": "wait",
+   "seconds": 2.5
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "x": 0.9785,
+   "y": 0.0967
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Whole video"
+  },
+  {
+   "action": "screenshot",
+   "name": "06-deleted"
+  }
+ ]
+}

@@ -662,7 +662,7 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   nhập LUT). Demo dùng kho look tạm, không đụng look của người dùng.
 - **Project**: đĩa Mute + **Video Sound** + giá trị, dòng "Original clip audio, whole project."; Ratio "16:9 · Fit",
   Size "1920×1080 · 30 fps", Codec "H.264 · ~28 MB" (ước lượng như Export); **Video Settings…** mờ tới row 52.
-- Chọn chữ/sticker/nhạc/nhóm clip: inspector ghi tên item + "Comes in a later build" + "Click an empty part of the timeline to see the
+- Chọn nhạc/nhóm clip: inspector ghi tên item + "Comes in a later build" + "Click an empty part of the timeline to see the
   whole video's Look again." (row 50/51 dựng inspector của nó).
 - Board `MAC_VideoStudio`, `MAC_VideoExport`, `MAC_VideoClipSelected`, `MAC_VideoText`, `MAC_VideoStudioCompact` sửa theo
   app ngày 2026-11-21: lane "Text" (không "Titles"), "Crossfade" (không "Cross Dissolve"), "16:9 · Fit", kệ Presets ·
@@ -752,6 +752,29 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   `VideoBeatSlider`); Trim Start/End trong inspector (đã có ở hàng công cụ timeline). Demo Mac chỉ có ảnh nên Speed/Volume
   chưa chạy thử trên máy (cùng component với Duration/Fade). Board dùng segmented `fill/raised`, app giữ kiểu
   `segmentTrack` của các inspector Mac khác; giá trị slider là ô gõ được (board vẽ chữ trơn) — ghi nhận.
+
+### 5i. Chữ trên video (MAC_LOOP 51, 2026-11-21, board `MAC_VideoText`)
+
+- **Stage vẽ chữ và sticker** đang hiện ở playhead (preview không bake overlay, như iOS) bằng `TextOverlayLayout` của kit —
+  chỗ chữ trên stage là chỗ export đốt vào; fade/slide/pop in-out chạy khi phát (fade nhân vào opacity của lớp — sửa cả
+  proxy iOS, trước đó fade không hiện trong preview).
+- **Chọn và sửa trên khung:** bấm chữ = chọn (lane khoá: không chọn; đang frame trim: bỏ qua), kéo ≥ 3pt = dời (dính giữa
+  ngang/dọc trong 1%), kéo góc = co giãn (0.02…0.4 cho chữ), kéo núm trên = xoay (dính mỗi 45° trong 3°); mỗi lần kéo một
+  bước undo; bấm khoảng trống = bỏ chọn; double-click chữ = ô chữ nhận phím, chữ chọn sẵn. Khung trắng 1.5 + viền tối, 8
+  tay cầm 8×8, cuống 22 + núm 12, vạch vàng `#FFD60A` đứt khi chữ nằm giữa, chip "Centered · Size 12% · 0°" bên phải khung
+  (trái nếu tràn, luôn trong khung). Chữ đang chọn vẫn có khung khi Opacity 0.
+- **Inspector chữ:** tên + "Text · 0:01.0 – 0:05.0", ↺ Discard (bỏ chọn) · Duplicate · Delete Text; ô chữ 44 (gõ thẳng lên
+  khung, một bước undo mỗi lần giữ phím; không Writing Tools/tự sửa); Font 168 + Weight (bộ font của editor ảnh Mac); Size
+  %; Alignment trái/giữa/phải; B · I (B = độ đậm của mặt chữ); Color: giếng màu + 4 mẫu Black · Yellow · Coral · Sage (giếng
+  một bước undo mỗi lần dừng 1 s); Opacity; Style: Outline 0…15 · Shadow 0…100 · Blur 0…20 (kéo Blur khi chưa có bóng tự
+  bật Shadow); Animate In/Out (None · Fade · Slide up/down/left/right · Pop). Ngoài khoảng thời gian của chữ: "Not on screen
+  at the playhead" + **Go to Title**. Sticker: Size · Opacity · Animate.
+- **Add Text** (hàng timeline): chữ "Text" ở playhead, chọn, ô chữ nhận phím ngay; mờ khi đang frame trim hay lane chữ đầu
+  khoá (help nói lý do).
+- **Chưa làm:** Underline (model không có), mũi tên dời chữ, Esc rời ô chữ về stage, núm xoay sát mép trên bị cắt (xoay bằng
+  ô thì chưa có), thêm sticker (Sticker… vẫn mờ), cache layout chữ theo khung hình (CoreText chạy lại mỗi nhịp playhead khi có
+  chữ hiện). Board vẽ "Recent Color"; app chưa nhớ màu gần đây (4 mẫu cố định). Segmented kiểu `segmentTrack` như các
+  inspector Mac khác.
 
 ## 6. Support
 

@@ -538,7 +538,18 @@ enum MacDemoLibrary {
         for (text, start, length) in [("GOLDEN HOUR", 1.0, 4.0), ("Day 3 · Vík", 14.0, 4.0)] {
             var overlay = PhotoOverlay.text()
             overlay.text = text
-            recipe.overlays.append(TimedOverlay(overlay: overlay, start: start, duration: length))
+            // Board `MAC_VideoText`: a bold 12% title, centred just below the
+            // middle, with a soft shadow; it fades in and slides up out.
+            overlay.size = 0.12
+            overlay.isBold = true
+            overlay.center = NormalizedPoint(x: 0.5, y: 0.53)
+            overlay.shadowOpacity = 0.45
+            overlay.shadowRadius = 0.06
+            overlay.shadowOffsetY = 0.02
+            var timed = TimedOverlay(overlay: overlay, start: start, duration: length)
+            timed.animateIn = .fade
+            timed.animateOut = .slideUp
+            recipe.overlays.append(timed)
         }
         if let morning = demoMusicFile(named: "Morning Drive", seconds: 24, pulse: 1.6) {
             var track = MusicTrack(source: .imported(url: morning, displayName: "Morning Drive"))

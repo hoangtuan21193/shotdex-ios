@@ -71,7 +71,7 @@
   },
   {
    "action": "assertExists",
-   "label": "Text, Day 3 \u00b7 V\u00edk, 14.0 to 18.0 seconds"
+   "label": "Text, Day 3 · Vík, 14.0 to 18.0 seconds"
   },
   {
    "action": "assertExists",
@@ -94,16 +94,16 @@
    "label": "Marker at 0:13.8"
   },
   {
-   "action": "assertDisabled",
+   "action": "assertEnabled",
    "label": "Add Text"
   },
   {
    "action": "assertDisabled",
-   "label": "Add Music\u2026"
+   "label": "Add Music…"
   },
   {
    "action": "assertDisabled",
-   "label": "Add Sticker\u2026"
+   "label": "Add Sticker…"
   },
   {
    "action": "click",

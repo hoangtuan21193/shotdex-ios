@@ -534,6 +534,8 @@ struct MacVideoStage: View {
                 if let player = model.player {
                     MacPlayerLayerView(player: player)
                 }
+                // Titles and stickers, drawn live over the frame (FS-18.04 §5i).
+                MacVideoOverlayCanvas(model: model, size: CGSize(width: width, height: height))
             }
             .frame(width: width, height: height)
             .overlay(Rectangle().strokeBorder(MacTheme.Editor.hairline))

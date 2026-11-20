@@ -297,8 +297,28 @@ private struct MacVideoTimelineToolRow: View {
             MacVideoEditTools(model: model)
             Spacer(minLength: 16)
             HStack(spacing: M.addButtonGap) {
-                addButton("textformat", String(localized: "Text", comment: "Mac Video Studio timeline: adds a text"),
-                          label: String(localized: "Add Text", comment: "Mac Video Studio timeline"))
+                // A title at the playhead, selected, its words ready to type (FS-12.04 §3).
+                // The first text lane locked: a new title would land where it cannot be edited.
+                let canAddText = !model.isFrameTrimming && !model.isLaneLocked(.overlay(0))
+                Button {
+                    let id = model.addTextFromPanel()
+                    // As iOS opens Edit with the keyboard: type straight away.
+                    DispatchQueue.main.async { NotificationCenter.default.post(name: .macVideoEditTitleWords, object: id) }
+                } label: {
+                    Label(String(localized: "Text", comment: "Mac Video Studio timeline: adds a text"), systemImage: "textformat")
+                        .font(.system(size: 12, weight: .medium))
+                        .padding(.horizontal, 10)
+                        .frame(height: M.addButtonHeight)
+                        .background(MacTheme.Editor.fill, in: RoundedRectangle(cornerRadius: MacTheme.Editor.buttonRadius, style: .continuous))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(canAddText ? MacTheme.Editor.label : MacTheme.Editor.dim)
+                .disabled(!canAddText)
+                .help(canAddText ? String(localized: "Add Text at the playhead", comment: "Mac Video Studio timeline: Add Text help")
+                                 : model.isFrameTrimming ? String(localized: "Finish or cancel the frame trim first", comment: "Mac Video Studio clip inspector: Discard off during a frame trim")
+                                 : String(localized: "The text lane is locked", comment: "Mac Video Studio timeline: Add Text off on a locked text lane"))
+                .accessibilityLabel(String(localized: "Add Text", comment: "Mac Video Studio timeline"))
                 addButton("music.note", String(localized: "Music…", comment: "Mac Video Studio timeline: adds music"),
                           label: String(localized: "Add Music…", comment: "Mac Video Studio timeline"))
                 addButton("face.smiling", String(localized: "Sticker…", comment: "Mac Video Studio timeline: adds a sticker"),

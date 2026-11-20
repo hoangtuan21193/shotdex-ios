@@ -58,6 +58,9 @@ struct MacVideoInspector: View {
                     }
                     // A new clip starts on its Clip tab.
                     .id(clip.id)
+                } else if model.inspectorTarget == .text, let timed = model.selectedTimedOverlay {
+                    MacVideoTextInspector(model: model, timed: timed)
+                        .id(timed.id)
                 } else {
                     selectionStandIn
                 }
@@ -380,16 +383,19 @@ struct MacVideoSliderRow: View {
     var parse: (String) -> Double? = { text in Double(text).map { $0 / 100 } }
     /// 28 in the whole-video inspector; the clip inspector's rows are 26.
     var height: CGFloat = MacVideoInspectorMetrics.rowHeight
+    /// The item inspectors' rows (boards `MAC_VideoClipSelected`,
+    /// `MAC_VideoText`): label in `label2`, 10 between the parts.
+    var isQuiet = false
     /// A drag in progress: its undo group is closed if the row goes away
     /// mid-drag (inspector hidden, an item selected), or every later edit
     /// would land in it.
     @State private var isDragging = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: isQuiet ? 10 : 8) {
             Text(verbatim: label)
                 .font(.system(size: 13))
-                .foregroundStyle(MacTheme.Editor.label)
+                .foregroundStyle(isQuiet ? MacTheme.Editor.secondaryText : MacTheme.Editor.label)
                 .lineLimit(1)
                 .frame(width: labelWidth, alignment: .leading)
             // The Mac editor's tier-D slider (grey rail, white fill and knob),
