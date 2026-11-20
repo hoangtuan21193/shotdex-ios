@@ -35,7 +35,8 @@
 
 | Vị trí | Nội dung |
 |---|---|
-| Trên-trái | nút **X** cao 52pt, và **bảng thông tin ngay bên phải, cùng hàng** (regular width: rộng tối đa 520pt) |
+| Trên-trái | nút **X** cao 52pt, **không có gì bên cạnh** — bảng thông tin hai dòng đã bỏ (người dùng 2026-11-20): ngày, máy, phơi sáng nằm trong Info, hàng trên nhường chỗ cho ảnh |
+| Trên-phải | **cụm trạng thái**, chỉ khi có điều cần nói ngay: vòng tải / glyph iCloud đứng im, tam giác RAW không đọc được (chạm ra thẻ), ổ server offline (chạm ra ghi chú). Mỗi thứ một hình tròn kính 28pt, vùng chạm 44pt, căn giữa hàng X, lề phải 16pt |
 | Đáy | ba vùng kiểu Photos: **Share** tròn trái · viên kính giữa · **Delete** tròn phải |
 | Viên kính giữa | Favorite · Info · (ảnh: Edit) · ⋯ — video ẩn Edit và Resize |
 

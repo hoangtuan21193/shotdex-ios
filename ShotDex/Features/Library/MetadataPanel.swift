@@ -9,6 +9,10 @@ import SwiftUI
 struct MetadataPanel: View {
     let asset: PHAsset?
     let indexedMetadata: PhotoMetadata?
+    /// Stars and flag (FS-01.12): the viewer shows them nowhere else.
+    var marks: PhotoMarkSummary? = nil
+    /// Only the device's copy is here (FS-02.06 AC-1).
+    var isOriginalInCloud = false
     /// Absent in previews; there the section simply never shows.
     @Environment(ServerUploadIndex.self) private var uploadIndex: ServerUploadIndex?
     @Environment(FileServerCatalog.self) private var catalog: FileServerCatalog?
@@ -162,6 +166,7 @@ struct MetadataPanel: View {
 
     @ViewBuilder
     private func trailingSections(_ report: AssetMetadataReport) -> some View {
+        statusSection
         shutterCountSection
 
         onServerSection
@@ -188,6 +193,38 @@ struct MetadataPanel: View {
                 Text("Includes identifiers, serial numbers, internal Exif/TIFF values, resources, and vendor-specific binary blocks.")
             }
         }
+    }
+
+    /// Rating, flag and where the original is: the viewer's chrome no longer
+    /// carries them (user 2026-11-20), so they are here.
+    @ViewBuilder
+    private var statusSection: some View {
+        let rows = Self.statusRows(marks: marks, isOriginalInCloud: isOriginalInCloud)
+        if !rows.isEmpty {
+            Section {
+                CompactMetadataGrid(rows: rows)
+            } header: {
+                Label(String(localized: "Status", comment: "Photo Info: section with the rating, flag and iCloud state"), systemImage: "star")
+            }
+        }
+    }
+
+    static func statusRows(marks: PhotoMarkSummary?, isOriginalInCloud: Bool) -> [MetadataReportRow] {
+        var rows: [MetadataReportRow] = []
+        if let marks {
+            rows.append(.init(key: MarkCopy.rating, value: marks.rating > 0 ? MarkCopy.stars(marks.rating) : MarkCopy.noRating, id: "status.rating"))
+            if let flag = marks.flag {
+                rows.append(.init(key: MarkCopy.flag, value: MarkCopy.flagWord(flag), id: "status.flag"))
+            }
+        }
+        if isOriginalInCloud {
+            rows.append(.init(
+                key: String(localized: "Original", comment: "Photo Info: row naming where the original file is"),
+                value: String(localized: "In iCloud", comment: "Photo Info: the original is only in iCloud"),
+                id: "status.original"
+            ))
+        }
+        return rows
     }
 
     /// Byte-identical files of this photo on a server source now

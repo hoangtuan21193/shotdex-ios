@@ -106,9 +106,11 @@ Chốt 2026-10-02.
   - Thứ tự: glyph RAW không đọc được ([FS-03.04b §3](../FS-03-photo-editor/04b-unsupported-raw.md)) đứng đầu, rồi
     cờ, favorite, "★4" (sao 10pt + số caption2 semibold, chỉ khi ảnh có ≥ 1 sao), các glyph kiểu chụp, server cuối.
   - Ô Rejected mờ ảnh còn 45%. Hàng glyph không ẩn theo bề rộng ô ([FS-01.01b §6](01b-grid-engine-and-gestures.md)).
-- **Viewer:** chỉ đọc. Dòng 2 của bảng thông tin **trên-trái** (cạnh X) nối thêm `★★★★☆ · Picked`.
+- **Viewer:** không hiện thường trực (bảng thông tin trên-trái đã bỏ, người dùng 2026-11-20).
   - Đặt qua ⋯ (hai menu con Rating ▸ và Flag ▸ ở nhóm đầu) và phím. Chrome của viewer giữ nguyên.
-  - Ảnh không sao, không cờ thì dòng 2 không thêm gì.
+  - Mỗi lần sao/cờ của ảnh đang xem đổi (phím hay ⋯), toast của app hiện 1,6 s: `★★★★☆ · Picked`, hoặc
+    `No Rating` khi đã xoá hết. Lật sang ảnh khác không hiện toast.
+  - Đọc lại trong Photo Info, section **Status** ([FS-02.03 §3](../FS-02-photo-detail/03-info-panel-and-metadata.md)).
 - **Menu lọc:** hai hàng phẳng **Picks** và **Rejected** ngay sau Favorites (một chạm, như Favorites), cộng
   menu con **Rating ▸** (Any · ★ & Up … ★★★★★ · Unrated, chọn một).
   - Menu dài thêm 3 hàng, tổng 9 hàng; Advanced Filter… vẫn hiện trên iPhone.

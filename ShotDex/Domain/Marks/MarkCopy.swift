@@ -26,12 +26,18 @@ enum MarkCopy {
         }
     }
 
-    /// The viewer's line-2 segment: `★★★★☆ · Picked`. Nil when the photo has
-    /// neither, so the line adds nothing (FS-01.12 §7).
+    /// `★★★★☆ · Picked`. Nil when the photo has neither (FS-01.12 §7).
     static func viewerSegment(_ marks: PhotoMarkSummary, locale: Locale = .current) -> String? {
         let parts = [stars(marks.rating), marks.flag.map { flagWord($0, locale: locale) } ?? ""]
             .filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// The viewer's toast after a key or a ⋯ row: `★★★★☆ · Picked`, or
+    /// `No Rating` once both are cleared.
+    static func viewerToast(_ marks: PhotoMarkSummary, locale: Locale = .current) -> String {
+        viewerSegment(marks, locale: locale)
+            ?? String(localized: "No Rating", table: table, locale: locale, comment: "Viewer toast: the photo has no stars and no flag now")
     }
 
     /// `3 stars, Picked` — what VoiceOver adds after a tile's other states.

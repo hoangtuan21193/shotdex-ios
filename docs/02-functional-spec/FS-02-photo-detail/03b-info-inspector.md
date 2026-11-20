@@ -41,7 +41,7 @@ thấy trọn tấm ảnh và vẫn lật được sang ảnh kế.
 | iPad 1376×1032 | 1376×917 | 1016×677 |
 | Duo trong 951×669 | 951×634 | 591×394 |
 
-- Nút X, bảng tóm tắt (≤ 520pt, [03](03-info-panel-and-metadata.md) §2) và thanh đáy nằm **trong vùng ảnh**,
+- Nút X, cụm trạng thái trên-phải và thanh đáy nằm **trong vùng ảnh**,
   không chạy dưới cột; thanh đáy căn giữa vùng ảnh.
 - Pager vẫn lật ngang trong vùng ảnh; vuốt xuống vẫn đóng viewer (cột đi cùng).
 - Phóng: chrome ẩn như [01](01-pager-and-image-loading.md) §3, **cột ở lại**. Video xem toàn màn thì cột ẩn,

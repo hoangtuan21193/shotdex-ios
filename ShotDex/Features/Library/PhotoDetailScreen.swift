@@ -86,8 +86,11 @@ struct PhotoDetailScreen: View {
     /// the editor (FS-03.04b §3).
     @State private var unsupportedRAWMessage: UnsupportedRAWMessage?
     @State private var isUnsupportedRAWCardPresented = false
+    /// The offline-source glyph's note.
+    @State private var isOfflineNotePresented = false
     @Environment(UnsupportedRAWIndex.self) private var unsupportedRAWIndex: UnsupportedRAWIndex?
-    /// Stars and flags (FS-01.12): read for line 2, written by ⋯ and the keys.
+    /// Stars and flags (FS-01.12): written by ⋯ and the keys, confirmed by a
+    /// toast, read by Info.
     @Environment(PhotoMarks.self) private var photoMarks: PhotoMarks?
     /// Cull From Here (FS-01.12b §5): the viewer's list, from this photo.
     @State private var cullRequest: CullRequest?
@@ -102,7 +105,7 @@ struct PhotoDetailScreen: View {
     @State private var pendingSavedAssetID: String?
     @State private var revealSavedTask: Task<Void, Never>?
     /// True while the current image is pinch/double-tap zoomed in — hides all
-    /// chrome (top bar, action buttons, info panel) so nothing overlaps the photo.
+    /// chrome (top bar, action buttons, status cluster) so nothing overlaps the photo.
     @State private var isZoomed = false
     /// Portrait immersive playback: hides viewer chrome without requesting an
     /// interface rotation.
@@ -122,11 +125,6 @@ struct PhotoDetailScreen: View {
     /// The Duo's inner display, whose top corners the chrome has to clear —
     /// see `CompareLayout.duoInnerTopInset`.
     @State private var isDuoInner = false
-    /// Measured width of the info panel's content frame. The summary lines are
-    /// fitted to it, so the panel never truncates a value mid-word. Measured
-    /// once via `measureWidth` rather than a per-frame GeometryReader — the
-    /// dismiss drag re-evaluates this body every frame.
-    @State private var panelContentWidth: CGFloat = 0
     @State private var dragOffset: CGSize = .zero
     @State private var currentFilename: String?
     /// Fetched lazily per page — reading a resource's file size loads the
@@ -153,7 +151,7 @@ struct PhotoDetailScreen: View {
     /// Share, Export and Delete need the original; an offline source dims them.
     private var filePhotoIsOffline: Bool { isFilePhoto && fileReachability?.canOpenOriginal == false }
     /// iCloud download state of the *current* page, bubbled up from the pages so
-    /// the ring can live in the info panel (pages report their own index; only
+    /// the ring can live in the status cluster (pages report their own index; only
     /// the visible page's updates are kept).
     /// The person hid the chrome with a tap (FS-02 §8 D1): one flag for the
     /// whole viewer, so it survives paging (D3) and only a tap brings the
@@ -264,28 +262,15 @@ struct PhotoDetailScreen: View {
                         GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") {
                             dismiss()
                         }
-                        if let metadata = currentMetadata {
-                            VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
-                                infoPanel(metadata)
-                                if filePhotoIsOffline, let note = fileReachability?.viewerNote {
-                                    Text(note)
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                        .padding(.horizontal, AppTheme.Spacing.md)
-                                }
-                            }
-                            // Two short lines — date and format, camera and
-                            // exposure — read as a label, not a banner: on an
-                            // iPad or the Duo's inner display the capsule stops
-                            // here instead of running to the far edge.
-                            .frame(maxWidth: Self.infoPanelMaxWidth, alignment: .leading)
-                            Spacer(minLength: 0)
-                        } else {
-                            // No row yet (a cloud file downloading): Close
-                            // stays in its corner.
-                            Spacer(minLength: 0)
-                        }
+                        // No summary of the photo up here (user 2026-11-20):
+                        // date, camera and exposure are in Info, and the row
+                        // is left to the photo. Only what needs saying now —
+                        // a download, a RAW iOS can't edit, an offline
+                        // source — sits in the trailing corner.
+                        Spacer(minLength: 0)
+                        statusCluster
                     }
+                    .frame(minHeight: 52)
                     .padding(.horizontal)
                     .padding(.top, chromeTopInset)
                     Spacer()
@@ -355,6 +340,12 @@ struct PhotoDetailScreen: View {
         // Its own coordinator, not the root's: see `viewerAssetActions`.
         .assetActionHost(dependencies.viewerAssetActions)
         .appBannerHost(dependencies.banner, bottomInset: 120)
+        // A key or a ⋯ row changed this photo's marks: nothing on the chrome
+        // shows them, so a toast says what they are now (FS-01.12 §7).
+        .onChange(of: currentMarkState) { old, new in
+            guard let old, let new, old.id == new.id, old.marks != new.marks else { return }
+            dependencies.banner.show(MarkCopy.viewerToast(new.marks))
+        }
         .cullPresenter($cullRequest)
         .keepOnIPhonePresenter($keepRequest)
         .fileExportPresenter($fileExportRequest)
@@ -402,7 +393,9 @@ struct PhotoDetailScreen: View {
         .formSheet(isPresented: $isMetadataPresented) {
             MetadataPanel(
                 asset: currentAsset,
-                indexedMetadata: currentMetadata
+                indexedMetadata: currentMetadata,
+                marks: currentMetadata.flatMap(currentMarks),
+                isOriginalInCloud: isOriginalInCloud
             )
                 // On the Duo's inner display this covers the screen in three
                 // columns (`formSheet`); elsewhere a sheet that opens at the
@@ -416,7 +409,7 @@ struct PhotoDetailScreen: View {
                 asset: target.asset,
                 sourceAlbum: target.sourceAlbum,
                 // Only so a text overlay can say "Shot on …" — the row is already
-                // in hand for the info panel.
+                // in hand for the viewer.
                 metadata: currentMetadata,
                 editSource: target.editSource,
                 onSaved: { pendingSavedAssetID = $0 }
@@ -713,9 +706,6 @@ struct PhotoDetailScreen: View {
         .padding(.trailing, 20)
         .allowsHitTesting(false)
     }
-
-    /// The info capsule's widest, on a wide window.
-    static let infoPanelMaxWidth: CGFloat = 400
 
     private var chromeTopInset: CGFloat { isDuoInner ? CompareLayout.duoInnerTopInset : 8 }
 
@@ -1220,28 +1210,70 @@ struct PhotoDetailScreen: View {
         }
     }
 
-    /// Top-left chrome panel: capture date/time on line 1, camera + exposure on
-    /// line 2, fitted to the width left over beside the Close button.
-    /// `PhotoInfoPanelSummary` owns which fields survive that width — see its
-    /// doc comment for why the old single `metadataLine` truncated the exposure
-    /// values away.
-    private func infoPanel(_ metadata: PhotoMetadata) -> some View {
+    /// The top row's trailing corner (user 2026-11-20): one 28pt glass
+    /// circle per thing that needs saying now, nothing otherwise. The
+    /// download ring sits last, in the spot it keeps when the chrome is
+    /// tapped away. The photo's date, camera and marks are in Info.
+    @ViewBuilder private var statusCluster: some View {
         let raw = currentAsset.flatMap { unsupportedRAWIndex?.message(for: $0.localIdentifier) }
-        // The RAW glyph is a button of its own beside the panel's, so its
-        // 44pt target and its card don't open the Info sheet (FS-03.04b AC-17).
-        return ZStack(alignment: .topTrailing) {
-            infoPanelButton(metadata, reservesRAWGlyph: raw != nil)
+        HStack(spacing: 8) {
+            if filePhotoIsOffline, let note = fileReachability?.viewerNote {
+                offlineGlyph(note)
+            }
             if let raw {
                 unsupportedRAWGlyph(raw)
-                    // Centred on the slot the title row keeps for it: 12pt
-                    // panel inset, then the iCloud glyph when there is one.
-                    .padding(.trailing, (hasCloudGlyph ? 12 + 22 + 8 : 12) - 14)
-                    .offset(y: -5)
+            }
+            if zoomedDownloadIndicator == .panel {
+                Group {
+                    if isDownloadStalled {
+                        Image(systemName: "exclamationmark.icloud")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel(String(localized: "iCloud download stalled"))
+                    } else {
+                        ICloudDownloadRing(progress: downloadProgress)
+                    }
+                }
+                .frame(width: Self.statusDiameter, height: Self.statusDiameter)
+                .glassBackground(Circle())
+                .transition(.scale.combined(with: .opacity))
             }
         }
     }
 
-    private var hasCloudGlyph: Bool { isDownloadStalled || isDownloading || isOriginalInCloud }
+    /// One status glyph's circle.
+    private static let statusDiameter: CGFloat = 28
+
+    /// A glyph in a 28pt glass circle, 44pt to touch.
+    private func statusGlyph(_ systemImage: String) -> some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: Self.statusDiameter, height: Self.statusDiameter)
+            .glassBackground(Circle())
+            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
+            .contentShape(Rectangle())
+    }
+
+    /// The file's source is offline: Share, Export and Delete are dimmed,
+    /// and this says why (FS-19).
+    private func offlineGlyph(_ note: String) -> some View {
+        Button {
+            isOfflineNotePresented = true
+        } label: {
+            statusGlyph("externaldrive.badge.xmark")
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(note)
+        .popover(isPresented: $isOfflineNotePresented) {
+            Text(note)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding()
+                .frame(width: 300, alignment: .leading)
+                .presentationCompactAdaptation(.popover)
+        }
+    }
 
     /// The warning glyph and its card: the camera, the iOS version, and that
     /// the preview stays viewable while the RAW can't be edited.
@@ -1249,11 +1281,7 @@ struct PhotoDetailScreen: View {
         Button {
             isUnsupportedRAWCardPresented = true
         } label: {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            statusGlyph("exclamationmark.triangle.fill")
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "RAW not supported by iOS"))
@@ -1268,130 +1296,27 @@ struct PhotoDetailScreen: View {
         }
     }
 
-    private func infoPanelButton(_ metadata: PhotoMetadata, reservesRAWGlyph: Bool) -> some View {
-        let summary = panelSummary(metadata)
-        // A Button, not `onTapGesture`: the panel is the second way into the
-        // Photo Info sheet and has to be reachable by VoiceOver/Switch Control.
-        return Button {
-            isMetadataPresented = true
-        } label: {
-            GlassPanel(cornerRadius: AppTheme.Radius.lg) {
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 8) {
-                        Text(summary.titleLine)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .minimumScaleFactor(0.92)
-                        if let badge = formatBadge {
-                            Text(badge)
-                                .font(.caption2.weight(.bold))
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .background(Color(.systemFill), in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
-                        }
-                        Spacer()
-                        if reservesRAWGlyph {
-                            // The RAW glyph's slot; the glyph itself is the
-                            // button laid over it (`unsupportedRAWGlyph`).
-                            Color.clear.frame(width: 16, height: 14)
-                        }
-                        if isDownloadStalled {
-                            Image(systemName: "exclamationmark.icloud")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.orange)
-                                .transition(.scale.combined(with: .opacity))
-                        } else if isDownloading {
-                            // iOS-style "downloading from iCloud" ring around a cloud
-                            // glyph, top-right of the info panel.
-                            ICloudDownloadRing(progress: downloadProgress)
-                                .transition(.scale.combined(with: .opacity))
-                        } else if isOriginalInCloud {
-                            // The original is in iCloud; what is on screen is
-                            // the device's copy (FS-02.06 AC-1).
-                            Image(systemName: "icloud")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.secondary)
-                                .transition(.opacity)
-                                // The panel's own label is not always the one
-                                // read: the children are, so the glyph names
-                                // itself rather than "Icloud".
-                                .accessibilityLabel(String(localized: "Original in iCloud"))
-                        }
-                    }
-                    // Accessibility Dynamic Type can't fit a second line inside
-                    // the 52 pt panel without truncating mid-value; the full data
-                    // is one tap away in the sheet, so the line is dropped.
-                    if !dynamicTypeSize.isAccessibilitySize, let detail = summary.detailLine {
-                        Text(detail)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .minimumScaleFactor(0.92)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .frame(maxWidth: .infinity, minHeight: 52, maxHeight: 52, alignment: .leading)
-                .measureWidth(into: $panelContentWidth)
-            }
-        }
-        .buttonStyle(.plain)
-        // One element that announces every field, including the ones the
-        // measured width dropped from the visible lines.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityPanelLabel(summary))
-        .accessibilityHint("Shows all photo info")
-    }
-
-    private func panelSummary(_ metadata: PhotoMetadata) -> PhotoInfoPanelSummary {
-        PhotoInfoPanelSummary(
-            metadata: metadata,
-            fileSize: currentFileSize ?? metadata.fileSize,
-            fallbackTitle: currentFilename,
-            availableWidth: Double(max(0, panelContentWidth - Self.panelTextInsets)),
-            marks: currentMarks(metadata),
-            measureDetail: { Self.width(of: $0, style: .caption2) }
-        )
-    }
-
     // MARK: Stars and flags (FS-01.12)
 
     /// The current photo's marks. Reads `version` so a change from a key, the
-    /// menu or another surface redraws line 2.
+    /// menu or another surface is seen at once.
     private func currentMarks(_ metadata: PhotoMetadata) -> PhotoMarkSummary? {
         guard let photoMarks else { return nil }
         _ = photoMarks.version
         return photoMarks.summary(for: metadata.assetId, photosRating: currentAsset?.photosStarRating)
     }
 
-    /// Announces every field even when the visible lines dropped some, plus
-    /// whatever the trailing badge and glyph are saying visually.
-    private func accessibilityPanelLabel(_ summary: PhotoInfoPanelSummary) -> String {
-        var parts = [summary.accessibilityText]
-        if let badge = formatBadge { parts.append(badge) }
-        if isDownloadStalled {
-            parts.append(String(localized: "iCloud download stalled"))
-        } else if isDownloading {
-            // The ring has no number; VoiceOver reads one (FS-02.06 §8).
-            parts.append(OriginalPreparationState.accessibilityProgress(downloadProgress))
-        } else if isOriginalInCloud {
-            parts.append(String(localized: "Original in iCloud", comment: "VoiceOver: the photo's original is only in iCloud"))
-        }
-        return parts.joined(separator: ", ")
+    /// The page's photo and its marks: a change with the same photo is a
+    /// key or a menu row, and gets a toast; paging is not.
+    private struct MarkState: Equatable {
+        let id: String
+        let marks: PhotoMarkSummary
     }
 
-    /// Horizontal padding inside the panel, subtracted from the measured frame.
-    private static let panelTextInsets: CGFloat = 24
-
-    /// Text width at the current Dynamic Type size. `preferredFont` already
-    /// tracks the user's size, so the fit follows Dynamic Type without the
-    /// summary having to know about it.
-    private static func width(of text: String, style: UIFont.TextStyle) -> Double {
-        let font = UIFont.preferredFont(forTextStyle: style)
-        return (text as NSString).size(withAttributes: [.font: font]).width
+    private var currentMarkState: MarkState? {
+        guard let metadata = currentMetadata, let marks = currentMarks(metadata) else { return nil }
+        return MarkState(id: metadata.assetId, marks: marks)
     }
-
     /// Edit: the editor, unless the photo is a RAW the index already knows
     /// this iOS build can't read — then the message, at once, with nothing
     /// loaded or downloaded (FS-03.04b AC-3, AC-4).
@@ -1434,12 +1359,6 @@ struct PhotoDetailScreen: View {
         // The alert is the decoder's word for this file, index or not.
         let unreadable: Set<String> = [asset.localIdentifier]
         Task { await PhotoShareSheet.share(assets: [asset], downloads: downloads, unreadableRAW: unreadable) }
-    }
-
-    /// The tile's badge, from the same extension table (FS-03.04b §2).
-    private var formatBadge: String? {
-        guard let filename = currentFilename else { return nil }
-        return FileTypeBadge.text(forExtension: (filename as NSString).pathExtension)
     }
 
     // MARK: Dismiss gesture

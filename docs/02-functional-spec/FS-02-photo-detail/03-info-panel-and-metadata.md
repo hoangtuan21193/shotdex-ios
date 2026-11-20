@@ -3,7 +3,12 @@
 `FS-02.03` · `Features/Library/MetadataPanel.swift` · `Domain/Presentation/PhotoInfoPanelSummary.swift`
 · `MakerNoteParser` · cập nhật 2026-10-02
 
-**Một câu:** hai dòng tóm tắt trên chrome, và một bảng đầy đủ viết cho người chụp ảnh chứ không phải cho máy.
+**Một câu:** một bảng đầy đủ viết cho người chụp ảnh chứ không phải cho máy.
+
+> **Bỏ bảng tóm tắt hai dòng (người dùng 2026-11-20).** Viewer không còn bảng thông tin cạnh nút X trên mọi
+> thiết bị: mọi trường đã có trong Photo Info, còn bảng chiếm chỗ xem ảnh. §1–§2 dưới đây và AC-8, AC-9 là
+> lịch sử. Sao/cờ và "bản gốc ở iCloud" chuyển vào section **Status** của Photo Info (§3); trạng thái cần nói
+> ngay chuyển sang cụm góc trên-phải ([README](README.md) *Chrome*).
 
 ## 1. Quy tắc
 
@@ -38,7 +43,9 @@
 
 ## 3. Bảng Photo Info
 
-Mở bằng nút Info, phím I hoặc vuốt lên. Cửa sổ rộng ≥ 700pt, cao ≥ 600pt **và** rộng > cao (iPad ngang, Duo
+Mở bằng nút Info, phím I hoặc vuốt lên. Section **Status** (cột File trên màn rộng, trước Shutter Count) có
+Rating (`★★★★☆` hoặc `None`), Flag (khi có) và `Original · In iCloud` (khi bản gốc chỉ ở iCloud); không có
+gì thì section không hiện. Cửa sổ rộng ≥ 700pt, cao ≥ 600pt **và** rộng > cao (iPad ngang, Duo
 trong) thì bảng là **cột bên phải** ([03b](03b-info-inspector.md)); mọi cửa sổ khác (iPhone, iPad dọc, Duo
 ngoài, Split View hẹp) thì là **sheet** hai nấc medium / large.
 
