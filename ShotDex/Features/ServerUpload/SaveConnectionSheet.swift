@@ -70,14 +70,16 @@ struct SaveConnectionSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    ToolbarConfirmButton("Save") {
                         onSave(name.trimmingCharacters(in: .whitespaces), addsTile)
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+                .prefersVerticalBar()
             }
         }
         .presentationDetents([.medium, .large])

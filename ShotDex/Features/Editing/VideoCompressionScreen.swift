@@ -59,9 +59,10 @@ struct VideoCompressionScreen: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     if batch?.phase == .setup || batch == nil {
-                        Button("Cancel") { dismiss() }
+                        ToolbarCancelButton { dismiss() }
                     }
                 }
+                .prefersVerticalBar()
                 // Wide, once the job runs: Stop and Done sit on the
                 // toolbar's trailing edge (FS-21.02b §2) and the screen
                 // below is the job itself.
@@ -84,6 +85,7 @@ struct VideoCompressionScreen: View {
                         }
                     }
                 }
+                .prefersVerticalBar()
             }
             .toolbarBackground(EditorTheme.panelSolid, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

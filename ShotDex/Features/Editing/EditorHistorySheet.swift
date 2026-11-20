@@ -89,8 +89,9 @@ struct EditorHistorySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    ToolbarCancelButton("Done") { dismiss() }
                 }
+                .prefersVerticalBar()
             }
         }
         .preferredColorScheme(.dark)

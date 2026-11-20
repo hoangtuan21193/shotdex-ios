@@ -339,6 +339,7 @@ struct PasteEditsSheet: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
             }
             .overlay {
                 if saver.isRunning {

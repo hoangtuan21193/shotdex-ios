@@ -152,10 +152,11 @@ private struct CompressionPresetEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    ToolbarConfirmButton("Save") {
                         preset.name = preset.name.trimmingCharacters(in: .whitespacesAndNewlines)
                         preset.kind = .exact
                         preset.isBuiltIn = false
@@ -167,6 +168,7 @@ private struct CompressionPresetEditor: View {
                             || (preset.height ?? 0) <= 0
                     )
                 }
+                .prefersVerticalBar()
             }
         }
     }

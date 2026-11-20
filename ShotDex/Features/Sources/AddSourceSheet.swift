@@ -121,8 +121,9 @@ struct AddSourceSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel")) { dismiss() }
+                    ToolbarCancelButton(String(localized: "Cancel")) { dismiss() }
                 }
+                .prefersVerticalBar()
             }
             .alert(String(localized: "Can’t Add This Folder", comment: "Add a Source: the folder overlaps a source"),
                    isPresented: Binding(get: { overlapRefusal != nil }, set: { if !$0 { overlapRefusal = nil } })) {

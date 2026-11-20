@@ -20,12 +20,14 @@ struct LookImportReportSheet: View {
             .toolbar {
                 if model.report == nil {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { model.cancelImport() }
+                        ToolbarCancelButton("Cancel") { model.cancelImport() }
                     }
+                    .prefersVerticalBar()
                 } else {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { model.dismissReport() }
+                        ToolbarConfirmButton("Done") { model.dismissReport() }
                     }
+                    .prefersVerticalBar()
                 }
             }
         }
@@ -58,8 +60,9 @@ struct ReceivedReportSheet: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done", action: done)
+                        ToolbarConfirmButton("Done", action: done)
                     }
+                    .prefersVerticalBar()
                 }
         }
         .presentationDetents([.medium, .large])

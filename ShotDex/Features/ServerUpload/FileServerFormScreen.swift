@@ -203,12 +203,14 @@ struct FileServerFormScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
+                    ToolbarConfirmButton("Save") { save() }
                         .disabled(!draft.canSave || (draft.isNew && draft.password.isEmpty))
                 }
+                .prefersVerticalBar()
             }
             .alert(
                 "Trust This Server?",

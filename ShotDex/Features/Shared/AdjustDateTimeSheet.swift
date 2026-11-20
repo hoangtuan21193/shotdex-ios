@@ -67,16 +67,18 @@ struct AdjustDateTimeSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Adjust") {
+                    ToolbarConfirmButton("Adjust") {
                         onApply(date)
                         dismiss()
                     }
                     .fontWeight(.semibold)
                     .disabled(date == request.seed)
                 }
+                .prefersVerticalBar()
             }
         }
     }

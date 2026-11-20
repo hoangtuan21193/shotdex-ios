@@ -99,20 +99,24 @@ struct ServerUploadSheet: View {
         switch model.stage {
         case .preparing:
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                ToolbarCancelButton("Cancel") { dismiss() }
             }
+            .prefersVerticalBar()
             ToolbarItem(placement: .confirmationAction) {
-                Button("Upload") { model.start() }
+                ToolbarConfirmButton("Upload") { model.start() }
                     .disabled(!model.canStart)
             }
+            .prefersVerticalBar()
         case .uploading:
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { isConfirmingCancel = true }
+                ToolbarCancelButton("Cancel") { isConfirmingCancel = true }
             }
+            .prefersVerticalBar()
         case .finished:
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+                ToolbarConfirmButton("Done") { dismiss() }
             }
+            .prefersVerticalBar()
         }
     }
 

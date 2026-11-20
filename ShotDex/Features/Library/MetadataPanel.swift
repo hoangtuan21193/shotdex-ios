@@ -59,8 +59,9 @@ struct MetadataPanel: View {
                 // swipe away: Done takes the user back to the photo.
                 if isDuoInner {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
+                        ToolbarConfirmButton("Done") { dismiss() }
                     }
+                    .prefersVerticalBar()
                 }
             }
         }

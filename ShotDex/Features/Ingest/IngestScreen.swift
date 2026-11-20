@@ -45,6 +45,7 @@ struct IngestScreen: View {
                     }
                     .accessibilityLabel(Text("Back", tableName: IngestCopy.table, comment: "Import from Card: leave the screen"))
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 0) {
                         Text("Import from Card", tableName: IngestCopy.table, comment: "Import from Card: screen title").font(.headline)

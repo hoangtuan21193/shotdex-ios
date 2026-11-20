@@ -15,11 +15,12 @@ struct ServerEditFetchSheet: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         if model.stage == .downloading {
-                            Button("Cancel") { model.cancel() }
+                            ToolbarCancelButton { model.cancel() }
                         } else {
-                            Button("Done") { dismiss() }
+                            ToolbarConfirmButton("Done") { dismiss() }
                         }
                     }
+                    .prefersVerticalBar()
                 }
         }
         .presentationDetents([.medium])

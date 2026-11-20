@@ -54,6 +54,7 @@ struct BackupSourceFolderScreen: View {
                 }
                 .accessibilityLabel("Close")
             }
+            .prefersVerticalBar()
         }
     }
 }

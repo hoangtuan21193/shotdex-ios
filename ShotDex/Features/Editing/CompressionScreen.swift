@@ -60,7 +60,7 @@ struct CompressionScreen: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     if controller?.didFinish != true {
-                        Button("Cancel") {
+                        ToolbarCancelButton {
                             if controller?.isExporting == true {
                                 isCancelConfirmationPresented = true
                             } else {
@@ -69,6 +69,7 @@ struct CompressionScreen: View {
                         }
                     }
                 }
+                .prefersVerticalBar()
             }
             .toolbarBackground(EditorTheme.panelSolid, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

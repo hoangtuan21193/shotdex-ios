@@ -38,9 +38,11 @@ struct CustomizeCollectionsSheet: View {
                 ToolbarItem(placement: .topBarLeading) {
                     EditButton()
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    ToolbarConfirmButton("Done") { dismiss() }
                 }
+                .prefersVerticalBar()
             }
         }
         .presentationDetents([.medium, .large])

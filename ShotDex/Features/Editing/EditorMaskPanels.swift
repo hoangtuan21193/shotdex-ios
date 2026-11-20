@@ -768,6 +768,7 @@ struct EditorNewMaskSheet: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Back") { pending = nil }
             }
+            .prefersVerticalBar()
         }
     }
 
@@ -796,8 +797,9 @@ struct EditorNewMaskSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
             }
     }
 

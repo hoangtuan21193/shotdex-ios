@@ -68,20 +68,24 @@ struct ServerDownloadSheet: View {
         switch model.stage {
         case .preparing:
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                ToolbarCancelButton("Cancel") { dismiss() }
             }
+            .prefersVerticalBar()
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { model.start() }
+                ToolbarConfirmButton("Save") { model.start() }
                     .disabled(!model.canStart)
             }
+            .prefersVerticalBar()
         case .downloading:
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { isConfirmingCancel = true }
+                ToolbarCancelButton("Cancel") { isConfirmingCancel = true }
             }
+            .prefersVerticalBar()
         case .finished:
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+                ToolbarConfirmButton("Done") { dismiss() }
             }
+            .prefersVerticalBar()
         }
     }
 

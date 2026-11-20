@@ -94,8 +94,9 @@ struct PhotoWidgetAlbumPicker: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                ToolbarCancelButton("Cancel") { dismiss() }
             }
+            .prefersVerticalBar()
         }
         .task {
             model.dependencies = dependencies

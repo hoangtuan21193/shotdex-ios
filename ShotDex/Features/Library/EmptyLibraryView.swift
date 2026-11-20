@@ -65,10 +65,11 @@ struct EmptyLibraryView: View {
                 FileServerListScreen()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(String(localized: "Done", comment: "Connect to Server sheet from the empty library: close")) {
+                            ToolbarCancelButton(String(localized: "Done", comment: "Connect to Server sheet from the empty library: close")) {
                                 isConnectingServer = false
                             }
                         }
+                        .prefersVerticalBar()
                     }
             }
         }

@@ -56,17 +56,21 @@ struct SupportComposeScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                         .disabled(isSending)
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
                     if isSending {
                         ProgressView()
                     } else {
-                        Button("Send", action: send)
+                        // Mail's send arrow: one glyph in any bar, the
+                        // Duo cover's vertical one included.
+                        Button("Send", systemImage: "arrow.up", action: send)
                             .disabled(!isSendable)
                     }
                 }
+                .prefersVerticalBar()
             }
             .task {
                 isTitleFocused = true
@@ -161,8 +165,9 @@ private struct SupportLogPreview: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    ToolbarConfirmButton("Done") { dismiss() }
                 }
+                .prefersVerticalBar()
             }
         }
     }

@@ -128,22 +128,26 @@ struct ServerExportSheet: View {
         switch model.stage {
         case .choosing:
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                ToolbarCancelButton("Cancel") { dismiss() }
             }
+            .prefersVerticalBar()
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "Export", comment: "Server export: run")) {
+                ToolbarConfirmButton(String(localized: "Export", comment: "Server export: run")) {
                     if model.needsReplaceConfirmation { isConfirmingReplace = true } else { model.export() }
                 }
                 .disabled(!model.canExport)
             }
+            .prefersVerticalBar()
         case .exporting:
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { isConfirmingStop = true }
+                ToolbarCancelButton("Cancel") { isConfirmingStop = true }
             }
+            .prefersVerticalBar()
         case .finishedWithFailures, .done:
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+                ToolbarConfirmButton("Done") { dismiss() }
             }
+            .prefersVerticalBar()
         }
     }
 

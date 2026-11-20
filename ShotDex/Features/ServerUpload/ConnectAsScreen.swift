@@ -74,14 +74,15 @@ struct ConnectAsScreen: View {
         .toolbar {
             if sizeClass == .regular {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        connect()
-                    } label: {
-                        if model.signIn.isConnecting { ProgressView() } else { Text("Connect") }
+                    if model.signIn.isConnecting {
+                        ProgressView()
+                    } else {
+                        ToolbarConfirmButton("Connect") { connect() }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(!model.canConnect)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!model.canConnect)
                 }
+                .prefersVerticalBar()
             }
         }
         .safeAreaInset(edge: .bottom) {

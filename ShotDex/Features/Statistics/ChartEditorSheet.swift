@@ -139,16 +139,18 @@ struct ChartEditorSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    ToolbarConfirmButton("Save") {
                         onSave(draft)
                         dismiss()
                     }
                     .fontWeight(.semibold)
                     .disabled(!canSave)
                 }
+                .prefersVerticalBar()
             }
         }
         .onAppear(perform: prepare)

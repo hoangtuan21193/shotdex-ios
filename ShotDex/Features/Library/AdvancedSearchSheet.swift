@@ -92,13 +92,15 @@ struct AdvancedSearchSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(confirmTitle, action: apply)
+                    ToolbarConfirmButton(confirmTitle, action: apply)
                         .fontWeight(.semibold)
                         .disabled(!canApply)
                 }
+                .prefersVerticalBar()
             }
             .formSheet(isPresented: $isSaveAsAlbumPresented) {
                 SmartAlbumEditorSheet(

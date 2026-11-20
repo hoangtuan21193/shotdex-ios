@@ -74,10 +74,9 @@ struct KeepOnIPhoneSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .cancel) { dismiss() } label: { Image(systemName: "xmark") }
-                        .tint(.primary)
-                        .accessibilityLabel("Cancel")
+                    ToolbarCancelButton { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 0) {
                         Text("Keep on This \(KeepDevice.name)", comment: "Keep sheet title").font(.headline)

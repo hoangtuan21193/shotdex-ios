@@ -55,10 +55,11 @@ struct DateRangePickerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Apply") {
+                    ToolbarConfirmButton("Apply") {
                         if let startDay {
                             onApply(startDay...(endDay ?? startDay))
                             dismiss()
@@ -66,6 +67,7 @@ struct DateRangePickerSheet: View {
                     }
                     .disabled(startDay == nil)
                 }
+                .prefersVerticalBar()
             }
             .safeAreaInset(edge: .bottom) {
                 selectionSummary

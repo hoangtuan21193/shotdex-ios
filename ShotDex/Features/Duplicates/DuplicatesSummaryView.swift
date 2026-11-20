@@ -197,8 +197,9 @@ struct DuplicatesQuickCleanSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", comment: "Duplicates Quick clean: close without marking")) { dismiss() }
+                    ToolbarCancelButton(String(localized: "Cancel", comment: "Duplicates Quick clean: close without marking")) { dismiss() }
                 }
+                .prefersVerticalBar()
             }
         }
         .task {

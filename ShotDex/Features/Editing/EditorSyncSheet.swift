@@ -44,15 +44,17 @@ struct EditorSyncSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", comment: "Sync sheet: close without syncing")) { dismiss() }
+                    ToolbarCancelButton(String(localized: "Cancel", comment: "Sync sheet: close without syncing")) { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Sync", comment: "Sync sheet: apply the ticked groups to the other photos")) {
+                    ToolbarConfirmButton(String(localized: "Sync", comment: "Sync sheet: apply the ticked groups to the other photos")) {
                         onSync(ticks)
                         dismiss()
                     }
                     .disabled(ticks.groups.isEmpty)
                 }
+                .prefersVerticalBar()
             }
         }
         .presentationDetents([.large])

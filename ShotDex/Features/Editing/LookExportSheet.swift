@@ -40,10 +40,11 @@ struct LookExportSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", action: dismiss)
+                    ToolbarCancelButton("Cancel", action: dismiss)
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Export") {
+                    ToolbarConfirmButton("Export") {
                         let url = plan.fileURL
                         dismiss()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
@@ -51,6 +52,7 @@ struct LookExportSheet: View {
                         }
                     }
                 }
+                .prefersVerticalBar()
             }
         }
         .presentationDetents([.medium])

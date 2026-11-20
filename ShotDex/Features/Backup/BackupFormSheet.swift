@@ -38,10 +38,11 @@ struct BackupFormSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", comment: "Backup form: close without saving")) { dismiss() }
+                    ToolbarCancelButton(String(localized: "Cancel", comment: "Backup form: close without saving")) { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(model.isEditing
+                    ToolbarConfirmButton(model.isEditing
                         ? String(localized: "Save", comment: "Backup form: save changes")
                         : String(localized: "Start", comment: "Backup form: create the job and start it")) {
                         if let job = model.save() {
@@ -55,6 +56,7 @@ struct BackupFormSheet: View {
                         ? String(localized: "Save Backup", comment: "VoiceOver: save the backup form")
                         : String(localized: "Start Backup", comment: "VoiceOver: start the backup"))
                 }
+                .prefersVerticalBar()
             }
             .alert(String(localized: "This backup already exists.", comment: "Backup form: same source, connection and folder"), isPresented: $model.duplicateError) {
                 Button(String(localized: "OK", comment: "Dismiss alert"), role: .cancel) {}

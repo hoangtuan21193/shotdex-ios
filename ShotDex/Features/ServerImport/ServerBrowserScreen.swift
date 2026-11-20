@@ -431,10 +431,11 @@ struct ServerBrowserScreen: View {
             }
             if actionsInToolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(chooseTitle) { onChoose?(model.path) }
+                    ToolbarConfirmButton(chooseTitle) { onChoose?(model.path) }
                         .buttonStyle(.borderedProminent)
                         .disabled(!model.canChoose)
                 }
+                .prefersVerticalBar()
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

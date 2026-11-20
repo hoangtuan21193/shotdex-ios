@@ -60,6 +60,7 @@ struct FileServerListScreen: View {
                 }
                 .accessibilityLabel("Add Connection")
             }
+            .prefersVerticalBar()
         }
         .formSheet(item: $editing, onDismiss: reload) { draft in
             FileServerFormScreen(draft: draft)

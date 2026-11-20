@@ -89,21 +89,19 @@ struct CaptionKeywordSheet: View {
                     .accessibilityElement(children: .combine)
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
+                    ToolbarCancelButton(title: Text("Cancel", tableName: KeywordCopy.table, comment: "Close the bulk sheet without writing")) {
                         dismiss()
-                    } label: {
-                        Text("Cancel", tableName: KeywordCopy.table, comment: "Close the bulk sheet without writing")
                     }
                     .disabled(model.isApplying)
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
+                    ToolbarConfirmButton(title: Text("Apply", tableName: KeywordCopy.table, comment: "Write the bulk caption and keyword changes")) {
                         Task { await apply() }
-                    } label: {
-                        Text("Apply", tableName: KeywordCopy.table, comment: "Write the bulk caption and keyword changes")
                     }
                     .disabled(!model.canApply && model.keywordText.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+                .prefersVerticalBar()
             }
         }
         // On the Duo's 669pt inner display medium just fits Add + Caption;

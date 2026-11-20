@@ -33,6 +33,7 @@ struct SelectedItemsSheet: View {
                     Button("Done") { dismiss() }
                         .tint(.primary)
                 }
+                .prefersVerticalBar()
             }
             .safeAreaInset(edge: .bottom) {
                 Button("Deselect All") {

@@ -99,6 +99,7 @@ struct SensorMappingScreen: View {
                 .fontWeight(.semibold)
                 .disabled(selectedFormat == .unknown)
             }
+            .prefersVerticalBar()
         }
     }
 

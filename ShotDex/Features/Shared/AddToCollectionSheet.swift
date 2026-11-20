@@ -72,8 +72,10 @@ struct AddToCollectionSheet: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 if isBusy {
                     ToolbarItem(placement: .topBarTrailing) { ProgressView() }
+                    .prefersVerticalBar()
                 }
             }
             .overlay {

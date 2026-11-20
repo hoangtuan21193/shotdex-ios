@@ -26,8 +26,9 @@ struct EditorSignatureSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    ToolbarCancelButton("Done") { dismiss() }
                 }
+                .prefersVerticalBar()
             }
             .alert("Rename Signature", isPresented: isRenaming) {
                 TextField("Name", text: $renameText)

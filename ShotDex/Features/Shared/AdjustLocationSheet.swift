@@ -73,16 +73,18 @@ struct AdjustLocationSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel") { dismiss() }
                 }
+                .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Adjust") {
+                    ToolbarConfirmButton("Adjust") {
                         onApply(picked)
                         dismiss()
                     }
                     .fontWeight(.semibold)
                     .disabled(!isChanged)
                 }
+                .prefersVerticalBar()
                 if hadLocation {
                     ToolbarItem(placement: .bottomBar) {
                         Button("Remove Location", role: .destructive) {

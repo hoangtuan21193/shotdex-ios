@@ -84,3 +84,95 @@ struct SelectPhotosButton: View {
         .accessibilityLabel("Select photos")
     }
 }
+
+
+// MARK: - The vertical bar
+
+extension ToolbarContent {
+    /// Asks iOS to put this item in the vertical bar where there is one — the
+    /// Duo cover's trailing 84pt (`UIBarButtonItem.AxisBehavior`, iOS 27.1).
+    /// The system draws the strip and decides what fits; on every other
+    /// device and earlier iOS the item stays in the horizontal bar.
+    @ToolbarContentBuilder
+    func prefersVerticalBar() -> some ToolbarContent {
+        if #available(iOS 27.1, *) {
+            axisBehavior(.verticalPreferred)
+        } else {
+            self
+        }
+    }
+}
+
+// MARK: - Cancel and confirm in a toolbar
+
+/// A sheet's or cover's Cancel. From iOS 26 it is the system's ✕
+/// (`ButtonRole.cancel`), the form Apple gives these buttons and the one
+/// that fits the Duo cover's vertical bar; the title becomes its VoiceOver
+/// label. Earlier iOS keeps the word.
+struct ToolbarCancelButton: View {
+    private let title: Text
+    private let action: () -> Void
+
+    init(_ titleKey: LocalizedStringKey = "Cancel", action: @escaping () -> Void) {
+        title = Text(titleKey)
+        self.action = action
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, action: @escaping () -> Void) {
+        self.title = Text(title)
+        self.action = action
+    }
+
+    /// For a title read from a table other than the default one.
+    init(title: Text, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(role: .cancel, action: action)
+                .accessibilityLabel(title)
+                // Monochrome like every chrome glyph: the accent is the
+                // confirming button's (DESIGN.md §10.6).
+                .tint(.primary)
+        } else {
+            Button(role: .cancel, action: action) { title }
+        }
+    }
+}
+
+/// A sheet's or cover's confirming action — Done, Save, Upload. From iOS 26
+/// it is the system's ✓ (`ButtonRole.confirm`), with the verb as its
+/// VoiceOver label; earlier iOS keeps the word.
+struct ToolbarConfirmButton: View {
+    private let title: Text
+    private let action: () -> Void
+
+    init(_ titleKey: LocalizedStringKey, action: @escaping () -> Void) {
+        title = Text(titleKey)
+        self.action = action
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, action: @escaping () -> Void) {
+        self.title = Text(title)
+        self.action = action
+    }
+
+    /// For a title read from a table other than the default one.
+    init(title: Text, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(role: .confirm, action: action)
+                .accessibilityLabel(title)
+        } else {
+            Button(action: action) { title }
+        }
+    }
+}

@@ -26,8 +26,9 @@ struct DuplicatesSelectedSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Done", comment: "Close the Selected sheet")) { dismiss() }
+                    ToolbarConfirmButton(String(localized: "Done", comment: "Close the Selected sheet")) { dismiss() }
                 }
+                .prefersVerticalBar()
             }
             .onChange(of: model.markedCount) { _, count in
                 if count == 0 { dismiss() }

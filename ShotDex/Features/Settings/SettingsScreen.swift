@@ -496,8 +496,9 @@ struct SettingsScreen: View {
     @ToolbarContentBuilder
     private var doneToolbarItem: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
-            Button("Done") { dismiss() }
+            ToolbarConfirmButton("Done") { dismiss() }
         }
+        .prefersVerticalBar()
     }
 
     // MARK: The fourteen sections, addressed by name

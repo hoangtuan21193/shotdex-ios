@@ -83,15 +83,17 @@ struct AIProviderForm: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(String(localized: "Cancel", comment: "AI provider form: leave without saving"), action: onFinish)
+                ToolbarCancelButton(String(localized: "Cancel", comment: "AI provider form: leave without saving"), action: onFinish)
             }
+            .prefersVerticalBar()
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "Save", comment: "AI provider form: save")) {
+                ToolbarConfirmButton(String(localized: "Save", comment: "AI provider form: save")) {
                     if case .failed = test { confirmsUntestedSave = true } else { save() }
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(!canSave)
             }
+            .prefersVerticalBar()
         }
         .confirmationDialog(
             String(localized: "The test didn't work. Save anyway?", comment: "AI provider form: save after a failed test"),

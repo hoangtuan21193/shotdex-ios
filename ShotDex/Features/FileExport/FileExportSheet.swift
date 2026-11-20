@@ -137,8 +137,9 @@ struct FileExportSheet: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(String(localized: "Cancel", table: ExportCopy.table, comment: "Export sheet: close without exporting")) { dismiss() }
+                ToolbarCancelButton(String(localized: "Cancel", table: ExportCopy.table, comment: "Export sheet: close without exporting")) { dismiss() }
             }
+            .prefersVerticalBar()
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
                     Text(ExportCopy.title).font(.headline)
@@ -147,9 +148,10 @@ struct FileExportSheet: View {
                 .accessibilityElement(children: .combine)
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(ExportCopy.title, action: export)
+                ToolbarConfirmButton(ExportCopy.title, action: export)
                     .disabled(!model.canExport || model.stage != .choosing)
             }
+            .prefersVerticalBar()
         }
     }
 
