@@ -289,6 +289,9 @@ struct MacVideoStudioDesk: View {
             }
         }
         .ignoresSafeArea()
+        // The Clip menu acts on this project while the window is key.
+        .focusedSceneValue(\.macVideoStudio, model)
+        .background(MacVideoTypingWatcher(model: model))
         .onAppear {
             if browser == nil { browser = MacVideoMediaBrowserModel(dependencies: dependencies) }
             dependencies.videoStudio.prepareLooks()
@@ -482,6 +485,9 @@ struct MacVideoIconButton: View {
     var isEnabled = true
     var isOn = false
     var help: String?
+    /// The key that runs the same thing: the tooltip names it after the
+    /// label ("Split at Playhead (S)") whenever no reason replaces it.
+    var shortcut: VideoShortcut?
     /// A destructive tool (Delete): its glyph in the timeline's red.
     var tint: Color?
     var size = CGSize(width: MacVideoStudioMetrics.transportButton, height: MacVideoStudioMetrics.transportButton)
@@ -498,7 +504,7 @@ struct MacVideoIconButton: View {
         .buttonStyle(MacVideoIconButtonStyle(isOn: isOn))
         .foregroundStyle(isEnabled ? (tint ?? MacTheme.Editor.label) : MacTheme.Editor.dim)
         .disabled(!isEnabled)
-        .help(help ?? label)
+        .help(help ?? shortcut.map { "\(label) (\($0.keyLabel))" } ?? label)
         .accessibilityLabel(label)
     }
 }
@@ -687,14 +693,14 @@ struct MacVideoUnderFrameRow: View {
 
     private var transport: some View {
         HStack(spacing: 4) {
-            MacVideoIconButton(systemImage: "backward.end.fill", label: String(localized: "Go to Start", comment: "Mac Video Studio transport")) {
+            MacVideoIconButton(systemImage: "backward.end.fill", label: String(localized: "Go to Start", comment: "Mac Video Studio transport"),
+                               help: String(localized: "Go to Start (Home)", comment: "Mac Video Studio transport")) {
                 model.seek(to: 0)
             }
-            .keyboardShortcut(.home, modifiers: [])
-            MacVideoIconButton(systemImage: "backward.frame.fill", label: String(localized: "Back a Frame", comment: "Mac Video Studio transport")) {
+            MacVideoIconButton(systemImage: "backward.frame.fill", label: String(localized: "Back a Frame", comment: "Mac Video Studio transport"),
+                               help: String(localized: "Back a Frame (⇧←)", comment: "Mac Video Studio transport")) {
                 model.stepFrames(-1)
             }
-            .keyboardShortcut(.leftArrow, modifiers: [])
             Button { model.togglePlayback() } label: {
                 Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 14, weight: .semibold))
@@ -702,23 +708,35 @@ struct MacVideoUnderFrameRow: View {
                     .frame(width: MacVideoStudioMetrics.playButton, height: MacVideoStudioMetrics.playButton)
                     .background(MacTheme.Editor.pressed, in: Circle())
                     .contentShape(Circle())
+                    // J / L at 2× or 4× (FS-12.17b §3): the rate on a tag
+                    // at the button's corner, as on iOS.
+                    .overlay(alignment: .topTrailing) {
+                        if let rate = VideoShuttle.label(for: model.shuttleRate) {
+                            Text(verbatim: rate)
+                                .font(.system(size: 9.5, weight: .bold).monospacedDigit())
+                                .foregroundStyle(MacTheme.Editor.background)
+                                .frame(width: 30, height: 15)
+                                .background(Capsule().fill(MacTheme.Editor.label))
+                                .offset(x: 10, y: -4)
+                        }
+                    }
             }
             .buttonStyle(.plain)
-            .keyboardShortcut(.space, modifiers: [])
             .disabled(model.player == nil)
             .help(model.isPlaying ? String(localized: "Pause (Space)", comment: "Mac Video Studio transport")
                                   : String(localized: "Play (Space)", comment: "Mac Video Studio transport"))
             .accessibilityLabel(model.isPlaying ? String(localized: "Pause", comment: "Mac Video Studio transport")
                                                 : String(localized: "Play", comment: "Mac Video Studio transport"))
+            .accessibilityValue(VideoShuttle.label(for: model.shuttleRate) ?? "")
             .padding(.horizontal, 2)
-            MacVideoIconButton(systemImage: "forward.frame.fill", label: String(localized: "Forward a Frame", comment: "Mac Video Studio transport")) {
+            MacVideoIconButton(systemImage: "forward.frame.fill", label: String(localized: "Forward a Frame", comment: "Mac Video Studio transport"),
+                               help: String(localized: "Forward a Frame (⇧→)", comment: "Mac Video Studio transport")) {
                 model.stepFrames(1)
             }
-            .keyboardShortcut(.rightArrow, modifiers: [])
-            MacVideoIconButton(systemImage: "forward.end.fill", label: String(localized: "Go to End", comment: "Mac Video Studio transport")) {
+            MacVideoIconButton(systemImage: "forward.end.fill", label: String(localized: "Go to End", comment: "Mac Video Studio transport"),
+                               help: String(localized: "Go to End (End)", comment: "Mac Video Studio transport")) {
                 model.seek(to: model.totalDuration)
             }
-            .keyboardShortcut(.end, modifiers: [])
         }
     }
 }

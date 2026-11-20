@@ -28,7 +28,7 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-16 | README | Appearance = Light | mở lần lượt Editor, Cull, Resize, Collage, Combine Photos, Video Studio | cả 6 có nền vùng làm việc #000000 và chrome tối; Viewer mở sau đó vẫn nền sáng của cửa sổ | ⚠️ chưa có — `mac-tier-d-light.json` |
 | AC-17 | 01b §1 | toolbar của Library, Viewer, Editor, Cull | đối chiếu từng lệnh với menu bar | 100% lệnh toolbar có dòng menu cùng tên (lặp danh sách, không viết tay) | ⚠️ chưa có — `MacCommandMapTests.everyToolbarCommandIsInTheMenuBar` |
 | AC-18 | 01b §2 | bản đồ phím chuẩn | gom theo (cửa sổ chính, phím) | 0 phím gán cho 2 lệnh; ngoại lệ duy nhất là ⌘E khi Video Studio là cửa sổ chính | ⚠️ chưa có — `MacCommandMapTests.noKeyBoundTwicePerWindow` |
-| AC-19 | 01b §1 | Video Studio là cửa sổ chính | ⌘E | menu thứ 5 ghi "Clip" (không còn "Image"); sheet Export… của video mở; Editor ảnh không mở | ⚠️ chưa có — `mac-video-menubar.json` |
+| AC-19 | 01b §1 | Video Studio là cửa sổ chính | ⌘E | menu thứ 5 ghi "Clip" (không còn "Image"); sheet Export… của video mở; Editor ảnh không mở | ⚠️ một phần — menu Clip ✅ `mac-videostudio-keys.json` 2026-11-21 (Clip › Fit Timeline, Clip › Add Marker chạy); ⌘E chờ sheet Export (row 52) |
 | AC-20 | 01b §1 | 1 ảnh xoay 0° | ⌘R, rồi ⌘Z | ảnh xoay 90° ngược chiều kim đồng hồ, Edit ghi "Undo Rotate"; sau ⌘Z về 0° | ⚠️ chưa có — `mac-rotate-undo.json` |
 | AC-21 | 01b §1, 02 §7 | ba lượt Cull: 120 Reject = 84 thư mục + 30 Photos + 6 NAS · 30 Reject chỉ Photos · 6 Reject chỉ NAS | đọc nút toolbar và dòng Image menu | lần lượt "Move 120 Rejected…" · "Delete 30 Rejected…" · "Hide 6 Rejected…"; nút và menu cùng chữ; nút không phải nút nổi bật; 0 nút trong 60pt đáy | `MixedDeletionPlanTests.messageCountsByDestination` (ba tên lệnh; thẻ Cull + viên iOS); toolbar Mac `mac-cull-toolbar.json`: chờ M39 |
 | AC-22 | 01b §3 | Viewer mở video 10 s, dừng ở khung 120, chưa Favorite | ".", rồi →, rồi phát và → | ".": Favorite bật; → khi dừng: khung 121, vẫn video đó; → khi phát: sang mục sau | luật: `ViewerKeyMapTests` (iOS dùng chung); Mac `mac-viewer-keys.json`: chờ M24 |
@@ -277,6 +277,10 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-262 | 04 §5f chữ/nhạc | như AC-260 | kéo GOLDEN HOUR +100pt; ⌘Z; kéo Waves −100pt; ⌘Z | khối dời (nhãn giờ đổi), ⌘Z về đúng giờ cũ | ✅ `mac-videostudio-drag.json` 2026-11-21 (43 bước xanh) |
 | AC-263 | 04 §5f thả | như AC-260 | kéo một ảnh chưa dùng từ browser vào mối nối Photo 2/3 | thêm 1 clip ("6 in project"), clip mới được chọn | ⚠️ một phần — model: `VideoInsertAtBoundaryTests` (4 test: vào đúng mối nối không cắt, một bước undo, lane khoá không nhận, mối nối quá cuối = nối cuối); kéo-thả UI chưa chạy bằng driver (XCUITest không mở phiên kéo-thả) |
 | AC-264 | 04 §5f ⌫ | demo videoStudio | bấm Photo 3, ⌫; ⌘Z | còn 4 clip; về 5 | ✅ `mac-videostudio-drag.json` 2026-11-21 (43 bước xanh) |
+| AC-265 | 04 §5g | demo videoStudio | → → ; ⌘B ; ⌘Z | playhead 0:02.0; "Photo 6" có (cắt); ⌘Z bỏ | ✅ `mac-videostudio-keys.json` (65 bước) |
+| AC-266 | 04 §5g phát | như AC-265 | Space; K; J; K | nút thành Pause; Play; phát lùi; dừng | ✅ `mac-videostudio-keys.json` (65 bước) |
+| AC-267 | 04 §5g gõ | như AC-265 | Search Media, gõ "k m" | ô tìm có "k m"; không dừng/đánh dấu gì (không marker mới) | ✅ `mac-videostudio-keys.json` (65 bước) |
+| AC-268 | 04 §5g menu | như AC-265 | Clip › Add Marker; Clip › Snapping; N | "Change Marker Color" xuất hiện; Snapping Off rồi On; I → cờ "In Point", ⌥X bỏ; L L → Pause "2×" | ✅ `mac-videostudio-keys.json` (65 bước) |
 
 **Chưa chứng minh được:** mọi AC trừ phần iOS của AC-66 và phần parser của AC-34 — chờ dựng target test Mac và
 `Tools/ui-drive` bản Mac (05 §6). AC-14 cần một máy macOS 15; AC-44, AC-62, AC-63, AC-65, AC-78 cần máy thật (sandbox,

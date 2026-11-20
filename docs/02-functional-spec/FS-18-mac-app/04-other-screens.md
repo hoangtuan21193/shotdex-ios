@@ -703,6 +703,31 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
 - **Chưa làm:** kéo từ cửa sổ Library (lưới Library chưa có kéo ra — việc của Library, FS-18.01b §5); thả từ browser
   chưa chạy được bằng driver (XCUITest không mở phiên kéo-thả hệ thống) — phần model chứng minh bằng unit test.
 
+### 5g. Menu Clip và phím (MAC_LOOP 49d, 2026-11-21)
+
+- Cửa sổ Video Studio là cửa sổ chính → menu **Image** thành **Clip** (FocusedValue `macVideoStudio`). Menu dựng từ
+  **một danh sách** `VideoShortcut` dùng chung iOS (FS-12.17b §3) qua `VideoKeyboardRouter` (cũng dùng chung): Playback
+  (Play or Pause Space · Stop K · Play Backward J · Play Forward L · Back/Forward a Second ← → · Back/Forward a Frame ⇧← ⇧→
+  · Go to Start/End Home End) │ Edit (Split ⌘B · Mark In I · Mark Out O · Clear In and Out ⌥X · Trim Start/End ⌥[ ⌥] ·
+  Delete ⌫ · Add Marker M) │ View (Zoom In ⌘+ · Zoom Out ⌘− ×2 quanh playhead · Fit Timeline ⇧Z · Select All ⌘A ·
+  Deselect Esc · Before and After \\ · Export… ⌘E) │ **Snapping N**. Mục không làm được thì mờ; Export… và Before and After
+  mờ tới row 52/53. Undo/Redo ở Edit qua nút toolbar ⌘Z/⇧⌘Z (không gán hai lần).
+- **Phím trần im lặng khi gõ chữ** (ô Search, ô số Amount): một quan sát `firstResponder` của cửa sổ đặt
+  `isTypingText`, menu bỏ phím trần lúc đó. Esc giữa lúc kéo chỉ huỷ kéo (không kiêm Deselect); ⌦ cũng là Delete.
+- Nút transport không còn gán phím riêng (menu là chỗ duy nhất); help của nút ghi phím ("Back a Frame (⇧←)").
+  Nút công cụ timeline cũng vậy: help = tên + phím ("Split at Playhead (⌘B)", "Fit Timeline (⇧Z)", "Snapping is off (N)")
+  khi không có lý do mờ thay chỗ.
+- **Phím có hình:** I/O vẽ khoảng In–Out trên thước như iOS (FS-12.17b §5: dải sáng, cờ "I" mép trái = In, cờ "O" mép
+  phải = Out); J/L lần hai hiện nhãn tốc độ 2×/4× ở góc nút Play (cũng là `accessibilityValue`).
+- **Danh sách phím trên Mac là menu Clip** (không có thẻ danh sách phím như iOS) — bước "đóng danh sách phím" của Esc
+  không áp dụng trên Mac. Help › Keyboard Shortcuts… ⌘/ của FS-18.01b §1: chưa có.
+- **Một phím, một chủ:** ⌘A (Clip › Select All) và ⌘Z/⇧⌘Z (nút Undo/Redo) trùng phím với Edit của hệ thống — Edit chỉ
+  bật khi một ô chữ đang có phím (chọn/undo chữ), ngoài ra mờ và phím tới Video Studio: đúng ý, ghi nhận như một ngoại lệ
+  của AC-18 cùng ⌘E. Zoom In hiện "⌘=" (phím của danh sách chung, iOS cũng vậy) — ⌘+ (⇧⌘=) chưa gán.
+- Đổi tên Image → Clip là chủ ý (FS-18.01b §1) dù HIG khuyên giữ menu bar ổn định: lệnh ảnh không có nghĩa trong cửa
+  sổ dựng phim; ghi nhận là ngoại lệ.
+- A Select Tool · B Blade Tool · T Add Text của FS-18.01b: chưa có — model chưa có công cụ Blade; T thuộc row 51.
+
 - Demo: `-ShotDexDemoLibrary -ShotDexSection videoStudio` mở cửa sổ với project 5 clip của board (Oct 3, 2026 at
   2:10 PM), ảnh demo làm clip.
 

@@ -1,0 +1,279 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "click",
+   "label": "studio.title"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.8
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "0:02.0 / 0:22.5"
+  },
+  {
+   "action": "key",
+   "text": "b",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 6, Photo, 4.8 seconds"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Photo 6, Photo, 4.8 seconds"
+  },
+  {
+   "action": "key",
+   "text": "space"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Pause"
+  },
+  {
+   "action": "key",
+   "text": "k"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Play"
+  },
+  {
+   "action": "key",
+   "text": "i"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "In Point"
+  },
+  {
+   "action": "screenshot",
+   "name": "00-in-point"
+  },
+  {
+   "action": "key",
+   "text": "x",
+   "modifiers": "option"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertMissing",
+   "label": "In Point"
+  },
+  {
+   "action": "key",
+   "text": "l"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "key",
+   "text": "l"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.8
+  },
+  {
+   "action": "assertValue",
+   "label": "Pause",
+   "text": "2×"
+  },
+  {
+   "action": "screenshot",
+   "name": "00-rate"
+  },
+  {
+   "action": "key",
+   "text": "k"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Play"
+  },
+  {
+   "action": "menu",
+   "text": "Clip>Add Marker"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Change Marker Color"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Add Marker"
+  },
+  {
+   "action": "menu",
+   "text": "Clip>Snapping"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertValue",
+   "label": "Snapping",
+   "text": "Off"
+  },
+  {
+   "action": "key",
+   "text": "n"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertValue",
+   "label": "Snapping",
+   "text": "On"
+  },
+  {
+   "action": "menu",
+   "text": "Clip>Zoom In"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-zoomed"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "shift"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "02-fit"
+  },
+  {
+   "action": "click",
+   "label": "Search Media"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "typeText",
+   "label": "browser.search",
+   "text": "k m"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertValue",
+   "label": "browser.search",
+   "text": "k m"
+  },
+  {
+   "action": "assertExists",
+   "label": "Add Marker"
+  },
+  {
+   "action": "assertExists",
+   "label": "Play"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  }
+ ]
+}

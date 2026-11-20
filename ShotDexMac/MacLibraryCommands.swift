@@ -145,8 +145,15 @@ struct MacImageCommands: Commands {
         }
     }
 
+    /// The Video Studio while it is the key window: this menu is Clip then.
+    @FocusedValue(\.macVideoStudio) private var videoStudio
+
     var body: some Commands {
-        CommandMenu(String(localized: "Image", comment: "Mac menu bar: Image menu")) {
+        CommandMenu(videoStudio == nil ? String(localized: "Image", comment: "Mac menu bar: Image menu")
+                                       : String(localized: "Clip", comment: "Mac menu bar: the Clip menu, in Image's place while Video Studio is in front")) {
+          if let videoStudio {
+            MacVideoClipMenu(model: videoStudio)
+          } else {
             Button(String(localized: "Quick Look", comment: "Mac menu: Image › Quick Look")) { library?.quickLook() }
                 .keyboardShortcut("y", modifiers: .command)
                 .disabled(library?.hasSelection != true)
@@ -224,6 +231,7 @@ struct MacImageCommands: Commands {
             }
                 .keyboardShortcut(.delete, modifiers: .command)
                 // Never off: a disabled item still claims ⌘⌫ from a text field.
+          }
         }
     }
 }

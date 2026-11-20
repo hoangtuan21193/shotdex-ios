@@ -535,7 +535,6 @@
 				Features/VideoStudio/VideoHitTarget.swift,
 				Features/VideoStudio/VideoInspectorControls.swift,
 				Features/VideoStudio/VideoItemCommandRow.swift,
-				Features/VideoStudio/VideoKeyboardRouter.swift,
 				Features/VideoStudio/VideoKeyboardShortcuts.swift,
 				Features/VideoStudio/VideoLaneMetricsEnvironment.swift,
 				Features/VideoStudio/VideoLookPanel.swift,

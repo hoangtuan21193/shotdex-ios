@@ -168,19 +168,32 @@ struct MacVideoTimeline: View {
         }
         // ⌫ / ⌦ delete the selected item (FS-18.04 §5f) — from the studio
         // window's own key stream, never while a text field has the keys.
+        // Escape while dragging lets the drag go (nothing changes) and is not
+        // also a Deselect; ⌫ on a locked lane beeps. Every other key is the
+        // Clip menu's.
         .background(MacVideoKeyMonitor { event in
             guard !event.isARepeat, event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty else { return false }
-            // Escape: a drag under way lets go, nothing changes.
-            if event.keyCode == 53 {
+            if event.keyCode == 53, MacTimelineDragTracker.isDragging {
+                // Cleared here too: a drag the system took away before it
+                // moved never reaches its own cleanup, and Esc must not
+                // stay swallowed.
+                MacTimelineDragTracker.isDragging = false
                 NotificationCenter.default.post(name: .macTimelineCancelDrag, object: nil)
-                return false
+                return true
             }
-            guard event.keyCode == 51 || event.keyCode == 117, model.inspectorTarget != .none else { return false }
-            // A locked lane keeps its items: say so with the system beep.
-            if selectionIsLocked(layout) { NSSound.beep(); return true }
-            model.deleteSelection()
-            return true
+            if event.keyCode == 51 || event.keyCode == 117, model.inspectorTarget != .none, selectionIsLocked(layout) {
+                NSSound.beep()
+                return true
+            }
+            // ⌦ is Delete too (the list names ⌫), through the same gate.
+            if event.keyCode == 117, model.inspectorTarget != .none {
+                _ = VideoKeyboardRouter.perform(.delete, model: model)
+                return true
+            }
+            return false
         })
+        // Clip › Zoom In / Zoom Out (⌘+ / ⌘−): ×2 a press around the playhead (FS-12.17b §3).
+        .onChange(of: model.zoomStepRequest) { _, request in zoom(to: request.zoomsIn ? pointsPerSecond * 2 : pointsPerSecond / 2) }
         .onChange(of: model.totalDuration) { fitOnce() }
         .onChange(of: model.fitToWindowToken) { fit() }
         // Playing past the visible edge: the lanes page along so the
@@ -300,10 +313,9 @@ private struct MacVideoTimelineToolRow: View {
 
     private var zoomControls: some View {
         HStack(spacing: 6) {
-            MacVideoIconButton(systemImage: "minus.magnifyingglass", label: String(localized: "Zoom Out", comment: "Mac Video Studio timeline")) {
+            MacVideoIconButton(systemImage: "minus.magnifyingglass", label: String(localized: "Zoom Out", comment: "Mac Video Studio timeline"), shortcut: .zoomOut) {
                 zoom(pointsPerSecond / M.zoomStep)
             }
-            .keyboardShortcut("-", modifiers: .command)
             // A log slider: each step is the same share of the zoom.
             Slider(value: Binding(
                 get: { log(pointsPerSecond) },
@@ -312,11 +324,10 @@ private struct MacVideoTimelineToolRow: View {
             .controlSize(.small)
             .frame(width: M.zoomSliderSize.width, height: M.zoomSliderSize.height)
             .accessibilityLabel(String(localized: "Timeline Zoom", comment: "Mac Video Studio timeline"))
-            MacVideoIconButton(systemImage: "plus.magnifyingglass", label: String(localized: "Zoom In", comment: "Mac Video Studio timeline")) {
+            MacVideoIconButton(systemImage: "plus.magnifyingglass", label: String(localized: "Zoom In", comment: "Mac Video Studio timeline"), shortcut: .zoomIn) {
                 zoom(pointsPerSecond * M.zoomStep)
             }
-            .keyboardShortcut("=", modifiers: .command)
-            MacVideoIconButton(systemImage: "arrow.left.and.right", label: String(localized: "Fit Timeline", comment: "Mac Video Studio timeline"), action: fit)
+            MacVideoIconButton(systemImage: "arrow.left.and.right", label: String(localized: "Fit Timeline", comment: "Mac Video Studio timeline"), shortcut: .fitTimeline, action: fit)
         }
     }
 
@@ -365,13 +376,13 @@ private struct MacVideoEditTools: View {
         let markerHere = model.marker(near: time)
         HStack(spacing: M.toolPitch - M.toolButton) {
             MacVideoIconButton(systemImage: "scissors", label: String(localized: "Split at Playhead", comment: "Mac Video Studio timeline"),
-                               isEnabled: canSplit, help: canSplit ? nil : whyNot(clip: clip, edge: true),
+                               isEnabled: canSplit, help: canSplit ? nil : whyNot(clip: clip, edge: true), shortcut: .split,
                                size: CGSize(width: M.toolButton, height: M.toolButton)) { model.splitClipUnderPlayhead() }
             MacVideoIconButton(systemImage: "arrow.left.to.line", label: String(localized: "Trim Start to Playhead", comment: "Mac Video Studio timeline"),
-                               isEnabled: canTrim, help: canTrim ? nil : whyNot(clip: clip, edge: trimBlock == .playheadOutsideClip),
+                               isEnabled: canTrim, help: canTrim ? nil : whyNot(clip: clip, edge: trimBlock == .playheadOutsideClip), shortcut: .trimStart,
                                size: CGSize(width: M.toolButton, height: M.toolButton)) { model.trimToPlayhead(.start) }
             MacVideoIconButton(systemImage: "arrow.right.to.line", label: String(localized: "Trim End to Playhead", comment: "Mac Video Studio timeline"),
-                               isEnabled: canTrim, help: canTrim ? nil : whyNot(clip: clip, edge: trimBlock == .playheadOutsideClip),
+                               isEnabled: canTrim, help: canTrim ? nil : whyNot(clip: clip, edge: trimBlock == .playheadOutsideClip), shortcut: .trimEnd,
                                size: CGSize(width: M.toolButton, height: M.toolButton)) { model.trimToPlayhead(.end) }
             // A still has nothing to freeze.
             let canFreeze = editable && clip != nil && clip?.kind != .photo
@@ -401,14 +412,15 @@ private struct MacVideoEditTools: View {
             MacVideoIconButton(systemImage: "bookmark",
                                label: markerHere == nil ? String(localized: "Add Marker", comment: "Mac Video Studio timeline")
                                                         : String(localized: "Change Marker Color", comment: "Mac Video Studio timeline: the playhead is on a marker"),
+                               shortcut: .addMarker,
                                size: CGSize(width: M.toolButton, height: M.toolButton)) {
                 if let markerHere { model.cycleMarkerColor(markerHere.id) } else { model.addMarker() }
             }
             MacVideoIconButton(systemImage: "arrow.right.and.line.vertical.and.arrow.left", label: String(localized: "Snapping", comment: "Mac Video Studio timeline"),
                                isOn: model.snapsToEdits,
                                help: model.snapsToEdits
-                                   ? String(localized: "Snapping is on: moved music and captions land on cuts and markers (dragging comes in a later build)", comment: "Mac Video Studio timeline")
-                                   : String(localized: "Snapping is off", comment: "Mac Video Studio timeline"),
+                                   ? String(localized: "Snapping is on: moved music and captions land on cuts and markers (N)", comment: "Mac Video Studio timeline")
+                                   : String(localized: "Snapping is off (N)", comment: "Mac Video Studio timeline"),
                                size: CGSize(width: M.toolButton, height: M.toolButton)) { model.snapsToEdits.toggle() }
                 .accessibilityValue(model.snapsToEdits ? String(localized: "On", comment: "Mac Video Studio: a switch is on")
                                                        : String(localized: "Off", comment: "Mac Video Studio: a switch is off"))
@@ -532,6 +544,12 @@ struct MacVideoKeyMonitor: NSViewRepresentable {
 
 // MARK: Drags
 
+/// Whether any timeline block is being dragged (Escape cancels it then).
+@MainActor
+enum MacTimelineDragTracker {
+    static var isDragging = false
+}
+
 enum MacTimelineEdge { case leading, trailing }
 enum MacTimelineDragPhase { case changed, ended, cancelled }
 
@@ -586,12 +604,14 @@ struct MacTimelineDragBox<Content: View>: View {
                 .updating($isMoving) { _, moving, _ in moving = true }
                 .onChanged { value in
                     guard isEnabled, !isCancelled else { return }
+                    MacTimelineDragTracker.isDragging = true
                     moveDx = value.translation.width
                     move.changed(value.translation.width, value.location.x)
                 }
                 .onEnded { value in
                     let wasMoving = moveDx != 0
                     moveDx = 0
+                    MacTimelineDragTracker.isDragging = false
                     defer { isCancelled = false }
                     guard isEnabled, !isCancelled else { if wasMoving { move.cancelled() }; return }
                     move.ended(value.translation.width, value.location.x)
@@ -599,15 +619,19 @@ struct MacTimelineDragBox<Content: View>: View {
                 including: isEnabled ? .all : .subviews)
             .onChange(of: isMoving) { _, moving in
                 // A drag the system took away: nothing moves.
-                if !moving, moveDx != 0 { moveDx = 0; move.cancelled() }
+                guard !moving else { return }
+                MacTimelineDragTracker.isDragging = false
+                if moveDx != 0 { moveDx = 0; move.cancelled() }
             }
             .onChange(of: heldEdge) { _, edgeNow in
                 // An edge drag that died without an end: the model lets go.
-                if edgeNow == nil, leadDx != 0 || trailDx != 0 { cancelEdge() }
+                guard edgeNow == nil else { return }
+                MacTimelineDragTracker.isDragging = false
+                if leadDx != 0 || trailDx != 0 { cancelEdge() }
             }
             .onDisappear {
                 if leadDx != 0 || trailDx != 0 { cancelEdge() }
-                if moveDx != 0 { moveDx = 0; move.cancelled() }
+                if moveDx != 0 { moveDx = 0; MacTimelineDragTracker.isDragging = false; move.cancelled() }
             }
             .onReceive(NotificationCenter.default.publisher(for: .macTimelineCancelDrag)) { _ in
                 guard moveDx != 0 || leadDx != 0 || trailDx != 0 else { return }
@@ -622,6 +646,7 @@ struct MacTimelineDragBox<Content: View>: View {
     }
 
     private func cancelEdge() {
+        MacTimelineDragTracker.isDragging = false
         let side: MacTimelineEdge = leadDx != 0 ? .leading : .trailing
         leadDx = 0
         trailDx = 0
@@ -638,6 +663,7 @@ struct MacTimelineDragBox<Content: View>: View {
                 .updating($heldEdge) { _, held, _ in held = side }
                 .onChanged { value in
                     guard isEnabled, !isCancelled else { return }
+                    MacTimelineDragTracker.isDragging = true
                     if side == .leading { leadDx = value.translation.width } else { trailDx = value.translation.width }
                     edge(side, value.translation.width, .changed)
                 }
@@ -645,6 +671,7 @@ struct MacTimelineDragBox<Content: View>: View {
                     let wasTrimming = leadDx != 0 || trailDx != 0
                     leadDx = 0
                     trailDx = 0
+                    MacTimelineDragTracker.isDragging = false
                     defer { isCancelled = false }
                     // Locked, a frame trim opened meanwhile, or Escape: let go, change nothing.
                     guard isEnabled, !isCancelled else { if wasTrimming { edge(side, 0, .cancelled) }; return }
@@ -1052,6 +1079,50 @@ struct MacVideoTimelineCanvas: View {
 }
 
 /// Seconds every so often, with markers; a click moves the playhead there.
+/// The In–Out range on the ruler, as on iOS (FS-12.17b §5): the stretch
+/// between In and Out lit, an "I" flag whose left edge is In and an "O"
+/// flag whose right edge is Out. Only In: lit to the end; only Out: from 0.
+private struct MacVideoInOutFlags: View {
+    let range: VideoInOutRange
+    let totalDuration: Double
+    let pointsPerSecond: CGFloat
+
+    private static let flagSide: CGFloat = 16
+
+    var body: some View {
+        if !range.isEmpty {
+            GeometryReader { proxy in
+                let start = CGFloat(range.inPoint ?? 0) * pointsPerSecond
+                let end = CGFloat(range.outPoint ?? totalDuration) * pointsPerSecond
+                Rectangle()
+                    .fill(MacTheme.Editor.label.opacity(0.14))
+                    .frame(width: max(0, end - start), height: proxy.size.height)
+                    .offset(x: start)
+                    .accessibilityHidden(true)
+                if let inPoint = range.inPoint {
+                    flag("I", label: VideoStudioCopy.inPointLabel, time: inPoint).offset(x: start)
+                }
+                if let outPoint = range.outPoint {
+                    flag("O", label: VideoStudioCopy.outPointLabel, time: outPoint).offset(x: end - Self.flagSide)
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+
+    private func flag(_ letter: String, label: String, time: Double) -> some View {
+        Text(verbatim: letter)
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(MacTheme.Editor.background)
+            .frame(width: Self.flagSide, height: Self.flagSide)
+            .background(MacTheme.Editor.label, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityValue(VideoFrameGrid.hundredths(time))
+            .accessibilityAddTraits(.isStaticText)
+    }
+}
+
 private struct MacVideoRuler: View {
     @Bindable var model: VideoStudioModel
     let pointsPerSecond: CGFloat
@@ -1081,6 +1152,7 @@ private struct MacVideoRuler: View {
                 .frame(width: max(0, to - from))
                 .offset(x: from)
                 .accessibilityHidden(true)
+                MacVideoInOutFlags(range: model.recipe.inOutRange, totalDuration: total, pointsPerSecond: pointsPerSecond)
                 ForEach(model.recipe.markers, id: \.id) { marker in
                     Image(systemName: "bookmark.fill")
                         .resizable()
@@ -1098,7 +1170,7 @@ private struct MacVideoRuler: View {
             }
             .contentShape(Rectangle())
             // Click or drag on the ruler: the playhead goes there.
-            .help(String(localized: "Click or drag to move the playhead", comment: "Mac Video Studio timeline: help on the ruler"))
+            .help(String(localized: "Click or drag to move the playhead · I and O mark In and Out", comment: "Mac Video Studio timeline: help on the ruler"))
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { value in
                     if !model.isScrubbing { model.beginScrub() }
