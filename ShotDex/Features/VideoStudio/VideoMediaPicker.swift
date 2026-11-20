@@ -2,16 +2,6 @@ import Photos
 import PhotosUI
 import SwiftUI
 
-/// One media item picked to start a project or add a clip: the library
-/// identifier plus the clip kind the model needs to build a `VideoClip`.
-struct VideoMediaPick: Identifiable, Equatable, Sendable {
-    let assetID: String
-    let kind: VideoClipKind
-    /// A video's length as the library knows it, before its media loads.
-    var duration: Double?
-    var id: String { assetID }
-}
-
 /// Picks the photos and/or videos a new video or collage starts from
 /// (Creations). Inside Video Studio, adding, replacing and choosing a
 /// background go through the Media panel instead. `PHPickerViewController` with

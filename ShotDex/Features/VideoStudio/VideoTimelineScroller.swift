@@ -92,48 +92,6 @@ enum TimelineEdgeHold {
     static let slop: CGFloat = 4
 }
 
-/// Stops a clip's SwiftUI tap from firing at the end of a press the
-/// timeline's long-press already owns (FS-12.11 AC-16: held 0.4 s and let
-/// go is nothing, not a selection). The tap gesture lives in the hosted
-/// content, where a UIKit recognizer on the scroll view cannot make it
-/// fail, so the press leaves word here and the tap asks before acting.
-///
-/// A reference, not view state: the press's callback and the tap land in
-/// the same run-loop turn, before any render could hand back a new value.
-@MainActor
-final class TimelinePressGate {
-    private var heldClip: UUID?
-    private var isHolding = false
-    private var heldAt: CFTimeInterval = 0
-    private var releasedAt: CFTimeInterval = 0
-
-    /// How long after a press ends its clip's tap is still the press's.
-    static let window: CFTimeInterval = 0.4
-    /// A hold that never reported its end (a gesture the system took over)
-    /// stops swallowing taps after this long.
-    static let staleHold: CFTimeInterval = 3
-
-    func began(on clip: UUID, now: CFTimeInterval = CACurrentMediaTime()) {
-        heldClip = clip
-        isHolding = true
-        heldAt = now
-    }
-
-    func ended(now: CFTimeInterval = CACurrentMediaTime()) {
-        isHolding = false
-        releasedAt = now
-    }
-
-    /// Whether a tap on `clip` is the tail of a press: if so it is
-    /// swallowed, once.
-    func swallowsTap(on clip: UUID, now: CFTimeInterval = CACurrentMediaTime()) -> Bool {
-        let holds = isHolding && now - heldAt < Self.staleHold
-        guard heldClip == clip, holds || now - releasedAt < Self.window else { return false }
-        heldClip = nil
-        return true
-    }
-}
-
 /// The timeline's horizontal scroller: a `UIScrollView` wrapping hosted SwiftUI
 /// track rows, with a fixed centre playhead the parent draws over it. The
 /// scroller occupies the row area only (the gutter is a sibling column), so its

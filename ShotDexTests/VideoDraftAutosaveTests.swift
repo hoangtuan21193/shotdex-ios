@@ -84,6 +84,38 @@ struct VideoDraftAutosaveTests {
         #expect(log.writes.first?.isDraft == true)
     }
 
+    /// FS-18.04 §5: quitting the Mac app writes the draft before
+    /// returning — `willTerminate` is followed by `exit`, so nothing async
+    /// would land. A write still waiting for its second is dropped, not
+    /// made twice.
+    @Test func quitWritesTheDraftBeforeReturning() async throws {
+        let model = VideoStudioModelFixture.model()
+        let log = DraftWriteLog()
+        let gate = SleepGate()
+        model.drafts = VideoDraftAutosave(write: { try log.write($0) }, sleep: { try await gate.sleep($0) })
+        let clip2 = model.recipe.clips[1].id
+
+        model.setSpeed(2, for: clip2)
+        #expect(await Self.eventually { gate.requested == [.seconds(1)] })
+        model.saveDraftBeforeQuit()
+        #expect(log.writes.count == 1, "the write happened before the call returned")
+        #expect(log.writes.first?.videoRecipe?.clips[1].speed == 2)
+
+        gate.open()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(log.writes.count == 1, "the waiting write was dropped")
+    }
+
+    /// A quit write that fails raises the banner like any other failed save.
+    @Test func failedQuitWriteRaisesTheBanner() async throws {
+        let model = VideoStudioModelFixture.model()
+        let log = DraftWriteLog()
+        log.failure = DraftWriteLog.DiskFull()
+        model.drafts = VideoDraftAutosave(write: { try log.write($0) })
+        model.saveDraftBeforeQuit()
+        #expect(model.hasFailedDraftSave)
+    }
+
     /// FS-12.18 AC-1: three changes inside half a second make one write,
     /// carrying the last of them.
     @Test func threeQuickChangesWriteOnce() async throws {

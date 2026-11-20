@@ -1,14 +1,20 @@
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#endif
 
 /// Words of auto captions (FS-12.14): the row, the card, the lane, the
 /// commands and their sections.
 extension VideoStudioCopy {
     /// "iPhone" or "iPad" — where the recognising happens, said plainly.
     static var thisDevice: String {
+        #if os(macOS)
+        String(localized: "Mac", table: table, comment: "Video Studio captions: the device the speech is recognised on, as in Transcribing on this Mac")
+        #else
         UIDevice.current.userInterfaceIdiom == .pad
             ? String(localized: "iPad", table: table, comment: "Video Studio captions: the device the speech is recognised on, as in Transcribing on this iPad")
             : String(localized: "iPhone", table: table, comment: "Video Studio captions: the device the speech is recognised on, as in Transcribing on this iPhone")
+        #endif
     }
 
     static var captions: String {

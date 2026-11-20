@@ -24,6 +24,7 @@ final class VideoDraftAutosave {
     var isSavePending: Bool { pending != nil }
 
     private let writer: VideoDraftWriter
+    private let writeNow: Write
     private let sleep: Sleep
     private var pending: Task<Void, Never>?
     private var generation = 0
@@ -33,6 +34,7 @@ final class VideoDraftAutosave {
         sleep: @escaping Sleep = { try await Task.sleep(for: $0) }
     ) {
         self.writer = VideoDraftWriter(write: write)
+        self.writeNow = write
         self.sleep = sleep
     }
 
@@ -59,6 +61,28 @@ final class VideoDraftAutosave {
         pending?.cancel()
         pending = nil
         return await write(snapshot)
+    }
+
+    /// Writes now on the main thread, before returning — for the one moment
+    /// nothing async can finish: the Mac app quitting (FS-18.04 §5), where
+    /// `willTerminate` is followed by `exit` and no task gets another turn.
+    /// Numbered like every other write, so an older write still on the
+    /// writer is not taken for the newest.
+    @discardableResult
+    func saveSynchronously(_ snapshot: @MainActor () throws -> Creation?) -> Bool {
+        pending?.cancel()
+        pending = nil
+        generation += 1
+        let mine = generation
+        do {
+            guard let creation = try snapshot() else { return true }
+            try writeNow(creation)
+            settle(failed: false, generation: mine)
+            return true
+        } catch {
+            settle(failed: true, generation: mine)
+            return false
+        }
     }
 
     /// Drops a waiting write without making it.

@@ -116,59 +116,6 @@ struct VideoTimelineGutter: View {
     }
 }
 
-/// One row of the timeline, in the order they stack: overlay lanes above the
-/// video lane, music lanes below it.
-enum VideoTimelineLane: Hashable {
-    /// C1, the caption lane (FS-12.14), above the text lanes.
-    case captions
-    case overlay(Int)
-    case video
-    case music(Int)
-
-    var systemImage: String {
-        switch self {
-        case .captions: "captions.bubble"
-        case .overlay: "textformat"
-        case .video: "film"
-        case .music: "music.note"
-        }
-    }
-
-    /// What the lane holds, in the words the rest of the studio uses for it.
-    var name: String {
-        switch self {
-        // "Text" with no context reads as an SMS in half the languages this
-        // ships in; every one of these says which lane it names.
-        case .captions: VideoStudioCopy.captions
-        case .overlay: String(localized: "Text", comment: "Video Studio timeline lane: the text and sticker overlay track")
-        case .video: String(localized: "Video", comment: "Video Studio timeline lane: the video and photo clip track")
-        case .music: String(localized: "Music", comment: "Video Studio timeline lane: the music track")
-        }
-    }
-
-    /// `T1` / `V1` / `A1`, numbered the way an NLE numbers tracks: from one,
-    /// per kind, in the order they stack.
-    var badge: String {
-        switch self {
-        case .captions: "C1"
-        case .overlay(let index): "T\(index + 1)"
-        case .video: "V1"
-        case .music(let index): "A\(index + 1)"
-        }
-    }
-
-    /// The lane as its switches name it — "Video", "Music 2" — so a second
-    /// lane's Lock is not read as the first one's.
-    var switchName: String {
-        switch self {
-        case .captions: name
-        case .overlay(let index): index == 0 ? name : "\(name) \(index + 1)"
-        case .video: name
-        case .music(let index): index == 0 ? name : "\(name) \(index + 1)"
-        }
-    }
-}
-
 /// What a lane's Lock and Mute switches read and do — one source for the
 /// iPad's track header and the Duo's badge column (FS-12.03b §4).
 extension VideoStudioModel {

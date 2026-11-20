@@ -378,12 +378,28 @@ final class VideoStudioModel {
     private func observeBackgrounding() {
         guard drafts != nil else { return }
         backgroundObserver = appNotifications.addObserver(
-            forName: UIApplication.didEnterBackgroundNotification,
+            forName: VideoStudioPlatform.draftFlushNotification,
             object: nil,
             queue: nil
         ) { [weak self] _ in
+            #if os(macOS)
+            // The Mac posts this on quit, right before `exit`: an async
+            // write would never run (FS-18.04 §5).
+            Self.onMain { self?.saveDraftBeforeQuit() }
+            #else
             Self.onMain { self?.saveDraftInBackground() }
+            #endif
         }
+    }
+
+    /// Writes the draft before returning — the Mac app is quitting.
+    func saveDraftBeforeQuit() {
+        guard let drafts else { return }
+        guard canWriteDraft else {
+            drafts.cancel()
+            return
+        }
+        drafts.saveSynchronously { try self.draftSnapshot() }
     }
 
     /// Runs `work` on the main actor from a notification block: at once when
@@ -413,30 +429,16 @@ final class VideoStudioModel {
     /// Writes the draft under a background-task assertion, so the write
     /// finishes even though the app is on its way out.
     func saveDraftInBackground() {
-        let assertion = DraftBackgroundAssertion()
-        assertion.identifier = UIApplication.shared.beginBackgroundTask(withName: "video-draft") { [weak self] in
+        let assertion = VideoDraftBackgroundAssertion()
+        assertion.begin(name: "video-draft") { [weak self, weak assertion] in
             // Out of time: stop waiting and give the time back, rather than
             // be ended by the system with the assertion still held.
-            MainActor.assumeIsolated {
-                self?.drafts?.cancel()
-                assertion.end()
-            }
+            self?.drafts?.cancel()
+            assertion?.end()
         }
         Task {
             await saveDraftNow()
             assertion.end()
-        }
-    }
-
-    /// A background-task assertion ended exactly once, by whichever comes
-    /// first: the write finishing or the time running out.
-    @MainActor
-    private final class DraftBackgroundAssertion {
-        var identifier: UIBackgroundTaskIdentifier = .invalid
-        func end() {
-            guard identifier != .invalid else { return }
-            UIApplication.shared.endBackgroundTask(identifier)
-            identifier = .invalid
         }
     }
 
@@ -947,12 +949,12 @@ final class VideoStudioModel {
     @ObservationIgnored let clipPressGate = TimelinePressGate()
     @ObservationIgnored var overviewDropGeometry: VideoDropGeometry?
     /// The lifted cell's thumbnail, for the ghost under the finger.
-    @ObservationIgnored var mediaDragImage: UIImage?
+    @ObservationIgnored var mediaDragImage: VideoStudioImage?
     @ObservationIgnored private var mediaDragScroll: Task<Void, Never>?
 
     /// A cell held 0.3 s: it lifts. A picked cell while selecting carries
     /// every pick, in pick order.
-    func beginMediaDrag(_ pick: VideoMediaPick, at location: CGPoint, from origin: CGRect, image: UIImage?) {
+    func beginMediaDrag(_ pick: VideoMediaPick, at location: CGPoint, from origin: CGRect, image: VideoStudioImage?) {
         let picks: [VideoMediaPick] = if let selection = mediaSelection, selection.contains(where: { $0.assetID == pick.assetID }) {
             selection
         } else {
@@ -3869,10 +3871,12 @@ final class VideoStudioModel {
         // the GPU may not draw in the background, and an honest stop beats
         // a broken file. No background task is held.
         exportStoppedByLeaving = false
-        exportBackgroundObserver = exportNotifications.addObserver(
-            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
-        ) { [weak self] _ in
-            Self.onMain { self?.stopExportForLeaving() }
+        if let interruption = VideoStudioPlatform.exportInterruptionNotification {
+            exportBackgroundObserver = exportNotifications.addObserver(
+                forName: interruption, object: nil, queue: nil
+            ) { [weak self] _ in
+                Self.onMain { self?.stopExportForLeaving() }
+            }
         }
         exportTask = Task { [self] in
             defer {

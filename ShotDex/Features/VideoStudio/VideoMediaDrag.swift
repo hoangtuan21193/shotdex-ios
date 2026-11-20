@@ -1,62 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// The hold-drag from the Media grid in progress (FS-12.09 §5): what the
-/// finger carries, where it is in window coordinates, and the seam it would
-/// land on. Screen state — never part of the project or of undo.
-struct VideoMediaDrag: Equatable {
-    var picks: [VideoMediaPick]
-    /// The finger, in window coordinates.
-    var location: CGPoint
-    /// The cell it was lifted from, for the flight back on a cancel.
-    var origin: CGRect
-    /// The seam under the finger, when it is over a drop target.
-    var target: Target?
-    /// Flying back to the grid after a cancelled drop.
-    var isReturning = false
-
-    struct Target: Equatable {
-        let boundary: MediaInsertMath.Boundary
-        /// The white line, in window coordinates: the lane's height (or the
-        /// overview strip's) at the seam's x.
-        let line: CGRect
-    }
-}
-
-/// Where a timeline-shaped drop target sits on screen and how its x maps to
-/// time — the timeline's lanes (playhead in the middle, `pps` points a
-/// second) or the overview strip (the whole project across its width).
-struct VideoDropGeometry: Equatable {
-    enum Mapping: Equatable {
-        case timeline(playheadX: CGFloat, pointsPerSecond: CGFloat)
-        case overview(totalDuration: Double)
-    }
-
-    /// The region a drop is accepted in, window coordinates.
-    var frame: CGRect
-    /// The band the insertion line spans — the video lane, or the strip.
-    var lineBand: CGRect
-    var mapping: Mapping
-
-    func time(atX x: CGFloat, currentTime: Double) -> Double {
-        switch mapping {
-        case let .timeline(playheadX, pps):
-            pps > 0 ? currentTime + Double((x - playheadX) / pps) : currentTime
-        case let .overview(total):
-            frame.width > 0 ? Double((x - frame.minX) / frame.width) * total : 0
-        }
-    }
-
-    func x(atTime time: Double, currentTime: Double) -> CGFloat {
-        switch mapping {
-        case let .timeline(playheadX, pps):
-            playheadX + CGFloat(time - currentTime) * pps
-        case let .overview(total):
-            total > 0 ? frame.minX + frame.width * CGFloat(time / total) : frame.minX
-        }
-    }
-}
-
 /// What the drag draws over the whole studio (FS-12.09 §5): a 70pt ghost of
 /// the lifted item under the finger — 1.1×, tilted −3°, a 2pt white edge, a
 /// count when it carries several — and, over a drop target, a 4pt white

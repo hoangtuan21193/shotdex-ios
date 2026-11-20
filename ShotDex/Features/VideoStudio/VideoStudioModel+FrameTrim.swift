@@ -1,6 +1,6 @@
 import AVFoundation
+import CoreImage
 import Photos
-import UIKit
 
 /// The frame trim (FS-12.17): one edge of the selected clip, moved a frame
 /// of the project at a time, nested inside the clip's selection. Nothing in
@@ -211,9 +211,9 @@ extension VideoStudioModel {
 final class VideoFrameTrimFrames {
     /// Ten slots, five before the cut and five from it on. Nil is a frame
     /// not decoded yet, or none there.
-    private(set) var loupe: [UIImage?] = Array(repeating: nil, count: 10)
+    private(set) var loupe: [VideoStudioImage?] = Array(repeating: nil, count: 10)
     /// The clip's first or last frame, for the viewer.
-    private(set) var viewer: UIImage?
+    private(set) var viewer: VideoStudioImage?
     /// The source is not on this device (§10): the loupe draws grey bands
     /// and says Offline; nothing is downloaded to draw it.
     private(set) var isOffline = false
@@ -230,8 +230,9 @@ final class VideoFrameTrimFrames {
     nonisolated static let viewerFrameSide: CGFloat = 1280
 
     init() {
+        guard let warning = VideoStudioPlatform.memoryWarningNotification else { return }
         memoryObserver = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification,
+            forName: warning,
             object: nil,
             queue: .main
         ) { [weak self] _ in
@@ -259,13 +260,13 @@ final class VideoFrameTrimFrames {
             task = Task { [weak self] in
                 if let viewerTime, let image = await source.frame(at: viewerTime, maximumSide: Self.viewerFrameSide) {
                     guard !Task.isCancelled else { return }
-                    self?.viewer = UIImage(cgImage: image)
+                    self?.viewer = VideoStudioImage.videoStudio(image)
                 }
-                var frames: [UIImage?] = []
+                var frames: [VideoStudioImage?] = []
                 for time in loupeTimes {
                     guard !Task.isCancelled else { return }
                     if let time, let image = await source.frame(at: time, maximumSide: Self.loupeFrameSide) {
-                        frames.append(UIImage(cgImage: image))
+                        frames.append(VideoStudioImage.videoStudio(image))
                     } else {
                         frames.append(nil)
                     }
@@ -293,7 +294,7 @@ final class VideoFrameTrimFrames {
             isOffline = false
             sourceClipID = trim.clipID
             source = nil
-            let still = CIContext().createCGImage(image, from: image.extent).map(UIImage.init(cgImage:))
+            let still = CIContext().createCGImage(image, from: image.extent).map(VideoStudioImage.videoStudio)
             viewer = still
             loupe = Array(repeating: still, count: 10)
         case .unavailable, .none:

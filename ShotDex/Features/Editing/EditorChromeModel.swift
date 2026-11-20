@@ -219,31 +219,6 @@ final class EditorChromeModel {
     }
 }
 
-/// The three shelves of the phone's Presets panel.
-enum EditorPresetSource: String, CaseIterable, Identifiable {
-    case presets
-    case myLooks
-    case luts
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .presets: "Presets"
-        case .myLooks: "My Looks"
-        case .luts: "LUTs"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .presets: "camera.filters"
-        case .myLooks: "person.crop.square"
-        case .luts: "cube"
-        }
-    }
-}
-
 /// What the phone's colour palette is editing: the colour now, and how to write it.
 struct EditorColorPaletteRequest {
     let id: String
