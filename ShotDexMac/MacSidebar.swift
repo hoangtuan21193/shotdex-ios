@@ -365,7 +365,7 @@ enum MacSidebarItem: Hashable, Identifiable {
         case .source: String(localized: "Source", comment: "Mac sidebar: a photo source")
         case .onThisDay: String(localized: "On This Day", comment: "Mac sidebar")
         case .albums: String(localized: "Albums", comment: "Mac sidebar")
-        case .hidden: String(localized: "Hidden", comment: "Mac sidebar: photos hidden in Remoto")
+        case .hidden: String(localized: "Hidden", comment: "Mac sidebar: photos hidden in ShotDex")
         case .album: String(localized: "Album", comment: "Mac: one of Photos' albums")
         case .people: String(localized: "People", comment: "Mac Albums: photos with faces")
         case .pets: String(localized: "Pets", comment: "Mac Albums: photos with cats or dogs")

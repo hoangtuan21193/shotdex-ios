@@ -313,7 +313,7 @@ struct MacSupportCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .help) {
-            Button(String(localized: "Remoto Support…", comment: "Mac menu: Help › Remoto Support…")) {
+            Button(String(localized: "ShotDex Support…", comment: "Mac menu: Help › ShotDex Support…")) {
                 // A sheet on the Library window (no window of its own): that
                 // window comes forward first, then the front one shows it.
                 MacWindowRequest.showsSupport = true
@@ -365,7 +365,7 @@ struct MacActivityCommands: Commands {
 struct MacAboutCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
-            Button(String(localized: "About Remoto", comment: "Mac menu: Remoto › About Remoto")) {
+            Button(String(localized: "About ShotDex", comment: "Mac menu: ShotDex › About ShotDex")) {
                 NSApplication.shared.orderFrontStandardAboutPanel(options: [.credits: Self.credits])
                 NSApplication.shared.activate()
             }

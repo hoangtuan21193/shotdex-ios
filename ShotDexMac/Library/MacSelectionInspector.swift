@@ -293,7 +293,7 @@ struct MacSelectionInspector: View {
                 .onSubmit { addTypedKeywords() }
                 .disabled(cannotWritePhotos)
                 .help(cannotWritePhotos
-                      ? String(localized: "Keywords of photos in Photos can be changed from Remoto on macOS 27 or later.", comment: "Mac inspector: keyword field off")
+                      ? String(localized: "Keywords of photos in Photos can be changed from ShotDex on macOS 27 or later.", comment: "Mac inspector: keyword field off")
                       : "")
         }
         .onChange(of: selection.idSet) { keywordText = "" }

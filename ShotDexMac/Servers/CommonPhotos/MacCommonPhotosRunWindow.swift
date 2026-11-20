@@ -676,7 +676,7 @@ private struct MacCommonPhotosRunContent: View {
                          comment: "Common photos window: copies lost their dates (FS-19.08 §6e)")
         }
         if entry.isFinished, log.restorableUnknown > 0 {
-            return String(localized: "These copies were made before Remoto kept file dates. Restore File Info… sets them without copying again.",
+            return String(localized: "These copies were made before ShotDex kept file dates. Restore File Info… sets them without copying again.",
                           comment: "Common photos window: a run from before FS-19.08 §6e")
         }
         if canUndo, !run.isUndo {

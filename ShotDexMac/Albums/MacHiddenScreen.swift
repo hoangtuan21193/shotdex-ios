@@ -41,7 +41,7 @@ struct MacHiddenScreen: View {
                 ContentUnavailableView {
                     Label(String(localized: "No Hidden Photos", comment: "Mac Hidden: nothing hidden"), systemImage: "eye.slash")
                 } description: {
-                    Text("Photos you hide in Remoto appear here until you unhide them. Photos you unhide go back to All Photos.",
+                    Text("Photos you hide in ShotDex appear here until you unhide them. Photos you unhide go back to All Photos.",
                          comment: "Mac Hidden: empty, why")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -158,7 +158,7 @@ struct MacHiddenScreen: View {
                 .foregroundStyle(MacTheme.accent)
                 .padding(.top, 1)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Photos hidden in Remoto", comment: "Mac Hidden: the note's title").font(.system(size: 13, weight: .semibold))
+                Text("Photos hidden in ShotDex", comment: "Mac Hidden: the note's title").font(.system(size: 13, weight: .semibold))
                 Group {
                     Text(noteText)
                     Text("The Hidden album in Photos is separate and does not appear here; a photo hidden there too stays hidden in Photos after Unhide.",
@@ -181,7 +181,7 @@ struct MacHiddenScreen: View {
     private var noteText: String {
         // One server holds them all: why they could only be hidden.
         if sourceNames.count == 1, let name = sourceNames.first, sources.first(where: { $0.name == name })?.kind == "server" {
-            return String(localized: "They stay out of All Photos, search, albums, smart albums and Statistics until you unhide them. Their files are not changed: these \(items.count) are still on “\(name)”, which Remoto can only hide, never delete from.",
+            return String(localized: "They stay out of All Photos, search, albums, smart albums and Statistics until you unhide them. Their files are not changed: these \(items.count) are still on “\(name)”, which ShotDex can only hide, never delete from.",
                           comment: "Mac Hidden: what hiding does, every hidden photo on one server (plural)")
         }
         return String(localized: "They stay out of All Photos, search, albums, smart albums and Statistics until you unhide them. Their files are not changed.",

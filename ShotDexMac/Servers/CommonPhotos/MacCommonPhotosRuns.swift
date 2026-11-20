@@ -329,7 +329,7 @@ final class MacCommonPhotosRuns {
         // Going in the other process (the helper, or the app): not twice.
         guard !CommonPhotosRunner.isActive(runId: runId, in: database) else {
             var entry = entries[runId] ?? Entry(run: run)
-            entry.problem = String(localized: "This run is going in Remoto’s helper. Wait for it to finish.",
+            entry.problem = String(localized: "This run is going in ShotDex’s helper. Wait for it to finish.",
                                    comment: "Common photos: the run is already going in the other process")
             entries[runId] = entry
             return

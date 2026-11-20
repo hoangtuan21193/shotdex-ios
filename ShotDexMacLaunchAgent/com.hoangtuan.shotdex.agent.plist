@@ -5,10 +5,10 @@
 	<key>Label</key>
 	<string>com.hoangtuan.shotdex.agent</string>
 	<key>BundleProgram</key>
-	<string>Contents/MacOS/Remoto</string>
+	<string>Contents/MacOS/ShotDex</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>Contents/MacOS/Remoto</string>
+		<string>Contents/MacOS/ShotDex</string>
 		<string>--agent</string>
 	</array>
 	<key>AssociatedBundleIdentifiers</key>

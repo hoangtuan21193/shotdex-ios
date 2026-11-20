@@ -45,7 +45,7 @@ struct MacPhotoSourcesSection: View {
                 if let aside { Text(aside).font(.caption).foregroundStyle(.secondary).monospacedDigit() }
             }
         } footer: {
-            Text("Folders, drives and servers are indexed in place. Remoto never changes your files.",
+            Text("Folders, drives and servers are indexed in place. ShotDex never changes your files.",
                  comment: "Mac Settings › Sources footer")
                 .foregroundStyle(.secondary)
         }
@@ -114,7 +114,7 @@ struct MacPhotoSourcesSection: View {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = String(localized: "Add Folder", comment: "Mac Sources: the open panel's button")
-        panel.message = String(localized: "Choose a folder or drive of photos. Remoto reads it in place and never changes its files.",
+        panel.message = String(localized: "Choose a folder or drive of photos. ShotDex reads it in place and never changes its files.",
                                comment: "Mac Sources: Add Folder panel message")
         let done: (NSApplication.ModalResponse) -> Void = { response in
             guard response == .OK, let folder = panel.url else { return }
@@ -144,7 +144,7 @@ struct MacPhotoSourcesSection: View {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = String(localized: "Grant Access", comment: "Mac Sources: the open panel's button")
-        panel.message = String(localized: "Choose “\(row.name)” so Remoto can read it again.",
+        panel.message = String(localized: "Choose “\(row.name)” so ShotDex can read it again.",
                                comment: "Mac Sources: open panel message for Grant Access")
         // Where it was, when the bookmark still says.
         if let path = model.lastKnownPath(sourceId: row.id) { panel.directoryURL = path.deletingLastPathComponent() }

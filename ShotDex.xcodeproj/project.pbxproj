@@ -180,7 +180,7 @@
 		DD0001022D00000100000001 /* ShotDexKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ShotDexKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE0002022D00000100000001 /* ShotDexEditAction.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShotDexEditAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EF0003022D00000100000001 /* ShotDexAddLook.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShotDexAddLook.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		FA0000022D00000100000001 /* Remoto.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Remoto.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA0000022D00000100000001 /* ShotDex.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShotDex.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA0000512D00000100000001 /* com.hoangtuan.shotdex.agent.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = com.hoangtuan.shotdex.agent.plist; sourceTree = "<group>"; };
 		FF0001022D00000100000001 /* ShotDexUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShotDexUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FF0002022D00000100000001 /* ShotDexMacUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShotDexMacUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -803,7 +803,7 @@
 		AA0000042D00000100000001 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				FA0000022D00000100000001 /* Remoto.app */,
+				FA0000022D00000100000001 /* ShotDex.app */,
 				AA0000052D00000100000001 /* ShotDex.app */,
 				BB0001022D00000100000001 /* ShotDexWidget.appex */,
 				CC0001022D00000100000001 /* ShotDexShare.appex */,
@@ -1055,7 +1055,7 @@
 				FA0000432D00000100000001 /* Citadel */,
 			);
 			productName = ShotDexMac;
-			productReference = FA0000022D00000100000001 /* Remoto.app */;
+			productReference = FA0000022D00000100000001 /* ShotDex.app */;
 			productType = "com.apple.product-type.application";
 		};
 		FF0001102D00000100000001 /* ShotDexUITests */ = {
@@ -2003,10 +2003,10 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Remoto;
+				INFOPLIST_KEY_CFBundleDisplayName = ShotDex;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Remoto looks for file servers on your network, such as a NAS or a computer, and connects to the ones you add to upload and download your photos.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Remoto reads your photos' camera, lens and exposure metadata to build your statistics, and saves the edits, favorites, albums and videos you make back to your library. Your photos stay on this Mac; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ShotDex looks for file servers on your network, such as a NAS or a computer, and connects to the ones you add to upload and download your photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the edits, favorites, albums and videos you make back to your library. Your photos stay on this Mac; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -2014,7 +2014,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hoangtuan.shotdex;
-				PRODUCT_NAME = Remoto;
+				PRODUCT_NAME = ShotDex;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -2036,10 +2036,10 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Remoto;
+				INFOPLIST_KEY_CFBundleDisplayName = ShotDex;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Remoto looks for file servers on your network, such as a NAS or a computer, and connects to the ones you add to upload and download your photos.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Remoto reads your photos' camera, lens and exposure metadata to build your statistics, and saves the edits, favorites, albums and videos you make back to your library. Your photos stay on this Mac; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ShotDex looks for file servers on your network, such as a NAS or a computer, and connects to the ones you add to upload and download your photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ShotDex reads your photos' camera, lens and exposure metadata to build your statistics, and saves the edits, favorites, albums and videos you make back to your library. Your photos stay on this Mac; only a rounded location goes to Apple's map service, to name the place a shot was taken.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -2047,7 +2047,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hoangtuan.shotdex;
-				PRODUCT_NAME = Remoto;
+				PRODUCT_NAME = ShotDex;
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;

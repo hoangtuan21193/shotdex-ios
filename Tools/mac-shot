@@ -8,7 +8,7 @@
 # Security); `-ShotDexSnapshot` in a Debug build is the fallback without it.
 set -e
 out=${1:?usage: Tools/mac-shot out.png [pid]}
-pid=${2:-$(pgrep -f "build/mac/Build/Products/[^/]*/Remoto.app/Contents/MacOS/Remoto" | head -1)}
+pid=${2:-$(pgrep -f "build/mac/Build/Products/[^/]*/ShotDex.app/Contents/MacOS/ShotDex" | head -1)}
 [ -n "$pid" ] || { echo "ShotDexMac is not running (build/mac)" >&2; exit 1; }
 id=$(swift - "$pid" <<'SWIFT'
 import CoreGraphics

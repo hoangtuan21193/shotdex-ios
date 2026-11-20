@@ -336,7 +336,7 @@ extension MacEditorModel {
     }
 
     nonisolated private static var cantWrite: String {
-        String(localized: "Remoto couldn't write the file. Check the folder and try again.", comment: "Mac export: the write failed")
+        String(localized: "ShotDex couldn't write the file. Check the folder and try again.", comment: "Mac export: the write failed")
     }
 
     /// What went wrong, in words that say what to do.
@@ -346,7 +346,7 @@ extension MacEditorModel {
                           comment: "Mac export: the export would have written over the original")
         }
         if error is PhotoEditingError {
-            return String(localized: "Remoto couldn't render this photo. Undo the last change or try another format.",
+            return String(localized: "ShotDex couldn't render this photo. Undo the last change or try another format.",
                           comment: "Mac export: the render or encode failed")
         }
         switch (error as? CocoaError)?.code {
@@ -641,9 +641,9 @@ struct MacEditorExportSheet: View {
                 }
                 .frame(width: 236)
                 Text(isCopy
-                     ? String(localized: "Edits already save on their own. Save as Copy adds \(copyName) beside the photo; Remoto never edits the original.",
+                     ? String(localized: "Edits already save on their own. Save as Copy adds \(copyName) beside the photo; ShotDex never edits the original.",
                               comment: "Mac export: what Save as Copy does")
-                     : String(localized: "Edits already save on their own. Export Files writes to the folder you choose; Remoto never edits the original.",
+                     : String(localized: "Edits already save on their own. Export Files writes to the folder you choose; ShotDex never edits the original.",
                               comment: "Mac export: what Export Files does"))
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

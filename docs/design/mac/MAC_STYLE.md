@@ -1,6 +1,6 @@
-# Remoto (ShotDex for Mac) — drawing brief for canvas agents
+# ShotDex for Mac — drawing brief for canvas agents
 
-You are drawing artboards for the **Remoto** (Mac app, renamed from ShotDex 2026-11-21; the iOS app is still ShotDex) Design canvas (native macOS 26 SwiftUI app, not Catalyst,
+You are drawing artboards for the **ShotDex Mac** Design canvas (native macOS 26 SwiftUI app, not Catalyst,
 not an iPad app blown up). Repo: `/Users/hoangtuan/Project/shotdex-ios`. Product context: `CLAUDE.md`,
 `DESIGN.md`, `docs/02-functional-spec/FS-*`. Decisions already taken by the user:
 
@@ -58,7 +58,7 @@ Spacing scale 4/8/12/16/20/24. Radii 8/12/16/22/28 (+18 sidebar, 16 window, 10 m
   `rgba(255,255,255,0.09)`, secondaryText `rgba(255,255,255,0.55)`, dimText `rgba(255,255,255,0.35)`,
   accent `#EB9526`, timelineSelection `#57BFD1`. Their window chrome (sidebar/toolbar glass) goes dark too.
   Other boards keep the `dark` boolean tweak exactly as Main does.
-- Accent is the app amber (`t.accent`), never macOS blue.
+- Accent is ShotDex amber (`t.accent`), never macOS blue.
 
 ## Board file rules (each one fails silently if broken)
 
@@ -146,12 +146,12 @@ In a table's button bar, + and − are borderless; Test and Edit… are push but
 - Secondary windows (Settings, Get Info, Onboarding, Support): minimize/zoom lights drawn disabled (grey `#D0D0D3`
   light / `#4A4A4E` dark). Settings: one fixed width **720**, panes General · Sources · Editing · Servers · Cameras
   (5 tabs on every Settings board), height ≤ 640 (content scrolls), no Save button.
-- Menu bar order: Remoto, File, Edit, View, Image, Go, Window, Help (Tools items live in Go/Window as needed).
+- Menu bar order: ShotDex, File, Edit, View, Image, Go, Window, Help (Tools items live in Go/Window as needed).
 
 ## Shortcuts (canonical; fix every board, menus and tooltips)
 Use `review/consistency.md` §6a with these changes: ⌘R Rotate Counterclockwise · ⌥⌘R Rotate Clockwise ·
 ⌥⌘N New Smart Album… (no New Window shortcut) · ⇧⌘A Deselect All · Advanced Search… and Go to Date… menu-only ·
-⇧⌘U Upload to Server… · no ⌃ in app-defined shortcuts (system ones ⌃⌘F full screen, ⌃⌘S sidebar stay) ·
+⇧⌘U Upload to Server… · no ⌃ in ShotDex-defined shortcuts (system ones ⌃⌘F full screen, ⌃⌘S sidebar stay) ·
 Go: ⌥⌘1–5 = All Photos, Favorites, Videos, RAW, Recently Added; ⌥⌘6 Statistics; other destinations menu-only ·
 Zoom toggle = **Z** in Viewer, Full Screen, Compare, Cull · Space = Quick Look in grids, Play in Video ·
 ⌘⌫ labelled exactly like the button it triggers · Rescan, Merge N Groups…, Show in Library: no shortcut ·
@@ -173,7 +173,7 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
 
 # v3 — user decisions 2026-10-04 (`.planboard/macos-app/DECISIONS.md`). Override everything above.
 
-- **Accent: always the app amber** (not the system accent). No Accent Color setting.
+- **Accent: always ShotDex amber** (not the system accent). No Accent Color setting.
 - **Tier D exactly as DESIGN.md**: Editor, Compare, Resize, Collage, Combine Photos, Video Studio always dark. The
   Viewer is NOT tier D: its image area uses the window background (no dark well).
 - **Viewer and Editor open inside the main window** (Return opens, Esc/Back returns to the grid at the same scroll
@@ -184,12 +184,12 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
 - **Saving edits**: folder/NAS photos autosave (toolbar shows "Edited · Saved" + Revert, no Done). Photos-library
   photos have Done + Revert (Done writes to Photos). Export has no "Save Edit" segment.
 - **Metadata**: ratings, flags, keywords, title, caption are read from and written to `.xmp` sidecars next to the
-  file (Settings › Sources toggle, on by default). Copy: "Remoto never edits file contents; it writes .xmp sidecars."
+  file (Settings › Sources toggle, on by default). Copy: "ShotDex never edits file contents; it writes .xmp sidecars."
 - **Photo identity = content hash**: identical copies in two sources are ONE photo (counted once; ratings shared;
   sidecars written to every online copy). Duplicates only groups within one source.
 - **Servers are indexed sources** like folders (no "Import to Library"). Uploading stays.
 - **Deleting**: Photos → Recently Deleted; folder/volume files → macOS Trash with a confirmation naming count and
-  destination; NAS files cannot be deleted from Remoto (only "Hide").
+  destination; NAS files cannot be deleted from ShotDex (only "Hide").
 - **Card ingest exists**: File › Import from Card… (board `MAC_Ingest`).
 - **First run** = the main window's empty state (no Onboarding window).
 - Statistics: Source popup + Time of Day / Weekday charts stay; no shared date popup.

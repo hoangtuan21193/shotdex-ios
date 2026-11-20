@@ -618,14 +618,14 @@ struct MacRootWindow: View {
             } message: {
                 Text(addFolderFailure?.message ?? "")
             }
-            .alert(String(localized: "Remoto Can’t Read Your Photos Library", comment: "Mac alert: Photos access refused"),
+            .alert(String(localized: "ShotDex Can’t Read Your Photos Library", comment: "Mac alert: Photos access refused"),
                    isPresented: $showsPhotosDenied) {
                 Button(String(localized: "Open System Settings", comment: "Mac alert: go to Privacy › Photos")) {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Photos")!)
                 }
                 Button(String(localized: "Not Now", comment: "Mac alert: dismiss"), role: .cancel) {}
             } message: {
-                Text("Allow Remoto in System Settings › Privacy & Security › Photos. Folders, drives and servers work without it.",
+                Text("Allow ShotDex in System Settings › Privacy & Security › Photos. Folders, drives and servers work without it.",
                      comment: "Mac alert: how to grant Photos access")
             }
     }
@@ -737,7 +737,7 @@ struct MacRootWindow: View {
         if folders.isEmpty {
             addFolderFailure = SourcesModel.Failure(
                 title: String(localized: "Drop a Folder", comment: "Mac alert: something other than a folder was dropped"),
-                message: String(localized: "Remoto adds folders, drives and memory cards. To read your Photos library, use Add Photos Library….",
+                message: String(localized: "ShotDex adds folders, drives and memory cards. To read your Photos library, use Add Photos Library….",
                                 comment: "Mac alert: a file or a Photos library package was dropped"))
             return
         }
@@ -824,7 +824,7 @@ struct MacRootWindow: View {
         if case .source(let id) = selection, let source = sources.first(where: { $0.id == id }) { return source.name }
         if case .album(let id) = selection { return albumTitle(id) }
         if case .smartAlbum(let id) = selection, let album = smartAlbums.first(where: { $0.id == id }) { return album.name }
-        return selection?.title ?? "Remoto"
+        return selection?.title ?? "ShotDex"
     }
 
     /// The grid's order: newest on top, oldest first in On This Day. Built
@@ -1170,9 +1170,9 @@ struct MacRootWindow: View {
         guard let row = removingSource else { return "" }
         let isServer = if case .server = row.text.kind { true } else { false }
         return isServer
-            ? String(localized: "Its \(row.text.count) photos leave Remoto unless another source has a copy. Ratings and edits are kept for 30 days in case you add it back. Nothing on the server is deleted.",
+            ? String(localized: "Its \(row.text.count) photos leave ShotDex unless another source has a copy. Ratings and edits are kept for 30 days in case you add it back. Nothing on the server is deleted.",
                      comment: "Mac: Remove Source confirmation, a server (plural)")
-            : String(localized: "Its \(row.text.count) photos leave Remoto unless another source has a copy. Ratings and edits are kept for 30 days in case you add it back. Nothing on the drive is deleted.",
+            : String(localized: "Its \(row.text.count) photos leave ShotDex unless another source has a copy. Ratings and edits are kept for 30 days in case you add it back. Nothing on the drive is deleted.",
                      comment: "Mac: Remove Source confirmation, a drive or folder (plural)")
     }
 
@@ -2008,7 +2008,7 @@ struct MacRootWindow: View {
         } else if dependencies.photoLibrary.authorizationState == .denied {
             ContentUnavailableView(String(localized: "No Access to Photos", comment: "Mac library: Photos access denied"),
                                    systemImage: "photo.on.rectangle",
-                                   description: Text("Allow Remoto in System Settings › Privacy & Security › Photos.",
+                                   description: Text("Allow ShotDex in System Settings › Privacy & Security › Photos.",
                                                      comment: "Mac library: how to grant Photos access"))
         } else {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)

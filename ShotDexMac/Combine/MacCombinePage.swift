@@ -123,7 +123,7 @@ final class MacCombineSession: Identifiable {
                 }.value
             } catch {
                 unplaced = composed
-                saveError = String(localized: "Remoto couldn’t put the panorama there. Choose another folder, then Try Again.",
+                saveError = String(localized: "ShotDex couldn’t put the panorama there. Choose another folder, then Try Again.",
                                    comment: "Mac Combine: moving the saved panorama failed")
             }
         }

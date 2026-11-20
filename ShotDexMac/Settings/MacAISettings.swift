@@ -144,7 +144,7 @@ struct MacAISettings: View {
                 Text(verbatim: "Ollama · LM Studio").font(.caption).foregroundStyle(.secondary)
             }
         } footer: {
-            Text("Ollama or LM Studio on a computer at home. Searches go straight from this Mac to it; Remoto has no server in between.",
+            Text("Ollama or LM Studio on a computer at home. Searches go straight from this Mac to it; ShotDex has no server in between.",
                  comment: "Mac Settings › AI footer")
                 .foregroundStyle(.secondary)
         }

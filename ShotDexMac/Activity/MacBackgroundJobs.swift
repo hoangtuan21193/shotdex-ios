@@ -23,7 +23,7 @@ struct MacBackgroundJobs: View {
     var body: some View {
         let rows = Self.rows(dependencies)
         VStack(alignment: .leading, spacing: 6) {
-            Text("Background", comment: "Mac Activity: work Remoto does on its own (index, checks, backups)")
+            Text("Background", comment: "Mac Activity: work ShotDex does on its own (index, checks, backups)")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 2)
@@ -51,7 +51,7 @@ struct MacBackgroundJobs: View {
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: .separatorColor)))
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(String(localized: "Background", comment: "Mac Activity: work Remoto does on its own (index, checks, backups)"))
+            .accessibilityLabel(String(localized: "Background", comment: "Mac Activity: work ShotDex does on its own (index, checks, backups)"))
         }
     }
 

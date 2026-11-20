@@ -295,7 +295,7 @@ class Component extends DCLogic {
         ? 'Your iCloud storage is full, so results from this Mac are not reaching your other devices. They go up once there is room; indexing on this Mac is not affected.'
         : 'Results go to your own iCloud account only. Last synced 2 minutes ago.' },
       // FS-22.06 §5.4: one helper runs Backup and On Server checks after Quit; awake row replaces Servers' "While Uploading".
-      // needsApproval tweak (AC-46): the user turned Remoto off in System Settings › Login Items; the switch stays on
+      // needsApproval tweak (AC-46): the user turned ShotDex off in System Settings › Login Items; the switch stays on
       // (it is what the user wants), the row says why nothing runs after Quit and opens the right place.
       { title:'Background', rows:[
         approval
@@ -303,7 +303,7 @@ class Component extends DCLogic {
                 status('warn', 'Needs Approval'), sw(true)))
           : row(Object.assign({ label:'Keep Working After Quit' }, sw(true))),
         row({ label:'Keep Mac Awake While Copying', popup:'On Power Adapter', popupW:'170px' })
-      ], foot: approval ? 'Backups stop when you quit Remoto.' : 'Backups and On Server checks continue in the background.' }
+      ], foot: approval ? 'Backups stop when you quit ShotDex.' : 'Backups and On Server checks continue in the background.' }
     ]);
 
     return { t, S, panes: panes(t, 'General'), paneTitle: 'General', general };

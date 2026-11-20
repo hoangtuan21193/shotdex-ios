@@ -21,7 +21,7 @@ input{font-family:inherit}
 <div style="border-radius:12px;background:{{t.fill}};padding:12px 14px;display:flex;flex-direction:column;gap:6px">
 <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:{{t.label2}}"><span style="height:16px;padding:0 6px;border-radius:5px;background:{{S.redSoft}};color:{{S.redText}};font-weight:600;line-height:16px">Bug</span><span>You · Sep 21, 2026</span></div>
 <div style="font-size:13px;line-height:18px">Uploading a batch of 40 HEIC files to my Synology over SMB gets to 99% and stays there. Smaller batches finish fine. MacBook Air on Wi-Fi.</div>
-<div style="font-size:11px;line-height:14px;color:{{t.label2}}">Sent with Remoto 1.0 (24) · macOS 26.1 · MacBook Air · about 55,000 photos · log of the last 15 minutes (48 KB)</div>
+<div style="font-size:11px;line-height:14px;color:{{t.label2}}">Sent with ShotDex 1.0 (24) · macOS 26.1 · MacBook Air · about 55,000 photos · log of the last 15 minutes (48 KB)</div>
 </div>
 <div style="font-size:13px;font-weight:600;padding:0 2px">Conversation</div>
 <sc-for list="{{thread}}" as="m" hint-placeholder-count="3"><div style="display:flex;justify-content:{{m.align}}">
@@ -287,9 +287,9 @@ class Component extends DCLogic {
     const asks = [ A('Luminance range masks', '412', true), A('Sync edits between Mac and iPhone', '368', false),
       A('RAW + JPEG pairs as one photo', '291', true), A('Contact sheet as PDF', '147', false), A('Map of every photo', '96', false) ];
     const thread = [
-      { from:'Remoto', who:S.accentText, text:'Thanks, we can reproduce it with files over 25 MB. A fix is going into the next build.', time:'Sep 22, 10:14 AM', align:'flex-start', bg:t.fill },
+      { from:'ShotDex', who:S.accentText, text:'Thanks, we can reproduce it with files over 25 MB. A fix is going into the next build.', time:'Sep 22, 10:14 AM', align:'flex-start', bg:t.fill },
       { from:'You', who:t.label2, text:'Great, happy to test it. It happens with ProRAW DNGs too.', time:'Sep 22, 6:40 PM', align:'flex-end', bg:S.accentSoft },
-      { from:'Remoto', who:S.accentText, text:'Noted, the same fix covers DNGs. We will reply here when it ships.', time:'Sep 30, 9:02 AM', align:'flex-start', bg:t.fill } ];
+      { from:'ShotDex', who:S.accentText, text:'Noted, the same fix covers DNGs. We will reply here when it ships.', time:'Sep 30, 9:02 AM', align:'flex-start', bg:t.fill } ];
 
     return { t, S, msgs, asks, thread, edge: dark?'rgba(28,28,30,0.85)':'rgba(255,255,255,0.85)', edgeClear: dark?'rgba(28,28,30,0)':'rgba(255,255,255,0)' };
   }

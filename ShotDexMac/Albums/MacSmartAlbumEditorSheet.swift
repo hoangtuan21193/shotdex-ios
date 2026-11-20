@@ -231,7 +231,7 @@ struct MacSmartAlbumEditorSheet: View {
             .disabled(!isFullAccess && !keepsInPhotos)
             Group {
                 if isFullAccess {
-                    Text("Remoto keeps an album in Photos with exactly these photos. It shows on your other devices through iCloud Photos.",
+                    Text("ShotDex keeps an album in Photos with exactly these photos. It shows on your other devices through iCloud Photos.",
                          comment: "Mac smart album editor: under Keep in Photos")
                 } else {
                     Text("Needs Full Photos Access in System Settings › Privacy & Security › Photos.",

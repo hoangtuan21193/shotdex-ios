@@ -30,7 +30,7 @@ struct MacAddSourceSheet: View {
                 Text("Add a Source", comment: "Mac Add Source sheet: title")
                     .font(.system(size: 15, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
-                Text("Photos stay where they are. Nothing is copied or moved, and Remoto never edits file contents.",
+                Text("Photos stay where they are. Nothing is copied or moved, and ShotDex never edits file contents.",
                      comment: "Mac Add Source sheet: what adding a source does")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)

@@ -112,8 +112,8 @@ struct MacBackupScreen: View {
     /// (helper off) Quit stops them.
     private var footer: some View {
         Label(control.usesAgent
-              ? String(localized: "Backups keep running after you quit Remoto.", comment: "Mac Backup: the helper runs the jobs")
-              : String(localized: "Backups stop when you quit Remoto.", comment: "Mac Backup: the jobs run only while the app is open"),
+              ? String(localized: "Backups keep running after you quit ShotDex.", comment: "Mac Backup: the helper runs the jobs")
+              : String(localized: "Backups stop when you quit ShotDex.", comment: "Mac Backup: the jobs run only while the app is open"),
               systemImage: "info.circle")
             .font(.callout)
             .foregroundStyle(.secondary)

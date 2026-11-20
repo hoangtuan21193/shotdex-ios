@@ -434,7 +434,7 @@ struct MacVideoExportSheet: View {
         model.export()
     }
 
-    /// ~/Movies/Remoto, or a folder of its own in the temporary directory for the demo.
+    /// ~/Movies/ShotDex, or a folder of its own in the temporary directory for the demo.
     static var moviesFolder: URL {
         #if DEBUG
         if MacDemoLibrary.isOn {
@@ -443,7 +443,7 @@ struct MacVideoExportSheet: View {
         #endif
         let movies = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Movies")
-        return movies.appendingPathComponent("Remoto", isDirectory: true)
+        return movies.appendingPathComponent("ShotDex", isDirectory: true)
     }
 
     // MARK: Words
@@ -485,7 +485,7 @@ struct MacVideoExportSheet: View {
     private func saveToName(_ place: SaveTo) -> String {
         switch place {
         case .photos: String(localized: "Photos Library", comment: "Mac Video Studio export: Save To")
-        case .movies: String(localized: "Movies Folder", comment: "Mac Video Studio export: Save To a file in ~/Movies/Remoto")
+        case .movies: String(localized: "Movies Folder", comment: "Mac Video Studio export: Save To a file in ~/Movies/ShotDex")
         }
     }
 }

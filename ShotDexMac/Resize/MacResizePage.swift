@@ -26,7 +26,7 @@ struct MacResizePage: View {
                         .frame(height: max(100, geometry.size.height - preview - 16 - 16 - note))
                         .padding(.horizontal, 16)
                         .padding(.top, 16)
-                    Text("RAW files are saved as JPEG at the new size. Originals stay where they are unless you choose to remove them. Remoto never edits file contents.",
+                    Text("RAW files are saved as JPEG at the new size. Originals stay where they are unless you choose to remove them. ShotDex never edits file contents.",
                          comment: "Mac Resize: the note under the table")
                         .font(.system(size: 11))
                         .foregroundStyle(MacTheme.Editor.secondaryText)
@@ -614,7 +614,7 @@ extension MacResizeWords {
             return String(localized: "its original isn’t readable on this Mac.", comment: "Mac Resize: a failure reason")
         }
         if error is PhotoEditingError {
-            return String(localized: "Remoto couldn’t read or render it.", comment: "Mac Resize: a failure reason")
+            return String(localized: "ShotDex couldn’t read or render it.", comment: "Mac Resize: a failure reason")
         }
         switch (error as? CocoaError)?.code {
         case .fileWriteOutOfSpace?: return String(localized: "the disk is full.", comment: "Mac Resize: a failure reason")

@@ -159,7 +159,7 @@ struct MacInfoMultiView: View {
                     .textFieldStyle(.roundedBorder).frame(maxWidth: .infinity)
                     // Photos keeps its own titles: only the folder photos take one.
                     .disabled(fileIds.isEmpty)
-                    .help(fileIds.isEmpty ? String(localized: "Photos keeps the titles of its photos; Remoto can’t change them.", comment: "Mac Get Info: title off")
+                    .help(fileIds.isEmpty ? String(localized: "Photos keeps the titles of its photos; ShotDex can’t change them.", comment: "Mac Get Info: title off")
                           : fileIds.count < ids.count ? String(localized: "Goes to the \(fileIds.count) folder photos; Photos keeps its own titles.",
                                                               comment: "Mac Get Info: title on part of a selection (plural)") : "")
                     .focused($focused, equals: .title)
