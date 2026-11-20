@@ -200,6 +200,38 @@ final class MacVideoStudioController {
         self.model = nil
     }
 
+    // MARK: Adding from the media browser
+
+    /// Library items onto the end of the open project (FS-18.04 §5c): photos
+    /// and Photos videos; folder videos are left out and said in the banner.
+    func append(ids: [String], kinds: [String: VideoClipKind], durations: [String: Double]) {
+        guard let model, !ids.isEmpty else { return }
+        Task { [self] in
+            let found = await resolve(ids: ids)
+            guard self.model === model else { return }
+            model.addFileSources(Dictionary(found.photos.compactMap { photo in photo.localFileURL.map { (photo.id, $0) } },
+                                            uniquingKeysWith: { first, _ in first }))
+            let picks = found.photos.map { photo in
+                VideoMediaPick(assetID: photo.id,
+                               // A file is always a still here: folder videos are left out by `resolve`.
+                               kind: photo.asset.map { $0.mediaType == .video ? .video : .photo } ?? .photo,
+                               duration: photo.asset.flatMap { $0.mediaType == .video ? $0.duration : nil })
+            }
+            let firstNew = model.recipe.clips.count
+            model.appendMedia(picks)
+            // The new clip is picked and the playhead stands at its start,
+            // so the lanes bring it into view and Space plays it.
+            if firstNew < model.recipe.clips.count {
+                model.selectClip(model.recipe.clips[firstNew].id)
+                if firstNew < model.clipPlacements.count { model.seek(to: model.clipPlacements[firstNew].start) }
+            }
+            if found.leftOut > 0 {
+                notice = MacInflect.string("^[\(found.leftOut) item](inflect: true) left out — videos in folders can’t go in yet.",
+                                           comment: "Mac Video Studio: banner when some selected items could not go in")
+            }
+        }
+    }
+
     // MARK: Resolving library ids
 
     struct Resolved {

@@ -624,6 +624,30 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   playhead chỉ vẽ lại playhead và timecode.
 - Demo project 0 mang thêm 2 chữ, 2 nhạc (tone .caf sinh lúc chạy), 3 crossfade, 2 marker — trạng thái board.
 
+### 5c. Media browser (MAC_LOOP 49b3, 2026-11-21)
+
+- Panel nổi x 8…236 (board), nút **Hide Sidebar** góc trên phải; ẩn thì sân khấu rộng ra và top bar có **Show Sidebar**.
+- Tab **Media · Text · Stickers · Music** (segmented tier D, `segOn` xám — không accent hệ thống). Text/Stickers/Music
+  là row 50/51: tab ghi "Comes in a later build".
+- Media: pop-up nguồn **All Photos · Favorites · Videos** (board vẽ một album "Kyoto Autumn" — album là việc sau, cần
+  danh sách album của Mac), kính lúp mở ô **Search** (lọc theo index như Library, chờ 300 ms sau phím cuối), chip
+  **All · Picks · 3+ Stars · In Project**. Đọc từ index Mac (`LibraryQueries`, ngoài main actor; đọc mới nhất thắng) —
+  ảnh Photos, ảnh thư mục, demo như nhau.
+- Lưới 3 cột ô 68 cách 4 (x 17/89/161): video Photos có độ dài "0:06" (độ dài lấy một lần từ PhotoKit; video thư mục
+  không có), ảnh/video project đang dùng có ✓, dùng nhiều lần "×2" (`MediaUsage`). Bấm = chọn (viền trắng); **double-click**,
+  **E** trên ô đang chọn, chuột phải › **Append to Timeline** = thêm vào **cuối** timeline (một bước undo). Help trên ô:
+  "Append to Timeline (E)". Ảnh thư mục thêm vào giữa chừng: model nhận file của nó (`addFileSources`); video thư mục bị
+  bỏ và báo ở dải báo.
+- **Chọn nhiều** như Finder: bấm = một, ⌘-bấm thêm/bớt, ⇧-bấm cả dải; ← → một ô, ↑ ↓ một hàng; **E** hay **Return**
+  thêm các mục đã chọn theo thứ tự lưới (một lần mỗi lần nhấn, không lặp khi giữ phím). Thêm xong: clip mới đầu tiên được
+  chọn, playhead tới đầu nó, timeline cuộn tới đó (cả khi không phát). VoiceOver: action "Append to Timeline".
+- Ô **Search**: kính lúp mở và focus ô; Esc hay kính lúp đóng, xoá chữ, phím về lưới. Hide/Show Sidebar ⌃⌘S.
+- Chân: "226 items" · "5 in project" (số mục của thư viện project đang dùng). Đang đọc lại: lưới cũ mờ 50%. Lỗi đọc
+  index: "The library couldn't be read." + Try Again. Trống: câu theo ngữ cảnh ("No Picks here. Flag photos as Pick in
+  the library.", "No videos here." …).
+- Ảnh: cache riêng 400 ảnh 160px cho lưới (không đẩy ảnh của timeline ra), ô cuộn qua nhanh (< 60 ms) không đọc ảnh;
+  lưới là view so sánh theo giá trị — sửa project mà lưới không đổi thì không duyệt lại danh sách.
+
 - Demo: `-ShotDexDemoLibrary -ShotDexSection videoStudio` mở cửa sổ với project 5 clip của board (Oct 3, 2026 at
   2:10 PM), ảnh demo làm clip.
 

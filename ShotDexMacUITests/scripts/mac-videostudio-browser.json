@@ -1,0 +1,349 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-browser"
+  },
+  {
+   "action": "dump",
+   "name": "01-browser"
+  },
+  {
+   "action": "assertExists",
+   "label": "Source: All Photos"
+  },
+  {
+   "action": "assertExists",
+   "label": "226 items"
+  },
+  {
+   "action": "assertExists",
+   "label": "5 in project"
+  },
+  {
+   "action": "click",
+   "label": "In Project"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "5 items"
+  },
+  {
+   "action": "click",
+   "label": "Picks"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "02-picks"
+  },
+  {
+   "action": "click",
+   "label": "3+ Stars"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "03-stars"
+  },
+  {
+   "action": "click",
+   "label": "All"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "226 items"
+  },
+  {
+   "action": "click",
+   "label": "Source: All Photos"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "browser.source.videos",
+   "type": "menuItem"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "04-videos"
+  },
+  {
+   "action": "screenshot",
+   "name": "04-videos"
+  },
+  {
+   "action": "click",
+   "label": "Source: Videos"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "browser.source.allPhotos",
+   "type": "menuItem"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "Search Media"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "typeText",
+   "label": "browser.search",
+   "text": "zzzz"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Nothing matches \u201czzzz\u201d."
+  },
+  {
+   "action": "screenshot",
+   "name": "05-search"
+  },
+  {
+   "action": "click",
+   "label": "Search Media"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "226 items"
+  },
+  {
+   "action": "doubleClick",
+   "label": "Photo",
+   "index": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "assertExists",
+   "label": "6 in project"
+  },
+  {
+   "action": "dump",
+   "name": "06-appended"
+  },
+  {
+   "action": "click",
+   "label": "Photo",
+   "index": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "key",
+   "text": "e"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "assertExists",
+   "label": "7 in project"
+  },
+  {
+   "action": "rightClick",
+   "label": "Photo",
+   "index": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Append to Timeline",
+   "type": "menuItem"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "assertExists",
+   "label": "8 in project"
+  },
+  {
+   "action": "screenshot",
+   "name": "07-three-added"
+  },
+  {
+   "action": "dump",
+   "name": "07-three-added"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "7 in project"
+  },
+  {
+   "action": "click",
+   "label": "Photo",
+   "index": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "Photo",
+   "index": 1,
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "key",
+   "text": "return"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "assertExists",
+   "label": "9 in project"
+  },
+  {
+   "action": "screenshot",
+   "name": "07b-two-more"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "7 in project"
+  },
+  {
+   "action": "click",
+   "label": "Hide Sidebar"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Search Media"
+  },
+  {
+   "action": "screenshot",
+   "name": "08-hidden"
+  },
+  {
+   "action": "dump",
+   "name": "08-hidden"
+  },
+  {
+   "action": "click",
+   "label": "Show Sidebar"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Search Media"
+  },
+  {
+   "action": "click",
+   "label": "browser.tab.text"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Comes in a later build"
+  },
+  {
+   "action": "click",
+   "label": "browser.tab.media"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  }
+ ]
+}

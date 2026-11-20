@@ -154,8 +154,10 @@ struct MacVideoTimeline: View {
         // Playing past the visible edge: the lanes page along so the
         // playhead stays in view (a hand scroll in between is left alone
         // until the playhead leaves the view again).
+        // Not only while playing: a jump to a clip off screen (one just
+        // appended from the browser, Go to End) brings it into view too.
         .onChange(of: model.currentTime) { _, time in
-            guard model.isPlaying, !model.isScrubbing else { return }
+            guard !model.isScrubbing else { return }
             let x = CGFloat(time) * pointsPerSecond
             let width = visible.upperBound - visible.lowerBound
             if x > visible.upperBound - M.followMargin || x < visible.lowerBound {
@@ -762,12 +764,13 @@ private struct MacVideoClipFilmstrip: View {
 /// Timeline pictures by library id, bounded (a few hundred small decodes).
 @MainActor
 final class MacTimelinePictures {
-    static let shared = MacTimelinePictures()
-    private let cache: NSCache<NSString, MacTimelinePictureBox> = {
-        let cache = NSCache<NSString, MacTimelinePictureBox>()
-        cache.countLimit = 300
-        return cache
-    }()
+    /// The timeline's clips.
+    static let shared = MacTimelinePictures(limit: 300)
+    /// The media browser's grid, apart: scrolling it never evicts the timeline's.
+    static let browser = MacTimelinePictures(limit: 400)
+    private let cache = NSCache<NSString, MacTimelinePictureBox>()
+
+    init(limit: Int) { cache.countLimit = limit }
 
     func picture(_ id: String) -> CGImage? { cache.object(forKey: id as NSString)?.image }
     func store(_ image: CGImage, for id: String) { cache.setObject(MacTimelinePictureBox(image), forKey: id as NSString) }

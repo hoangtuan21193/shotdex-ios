@@ -143,7 +143,7 @@ final class VideoStudioModel {
     /// Set for a project of server photos.
     let serverWorkDirectory: URL?
     /// The server photos' copies on this device, by clip id.
-    let serverFiles: [String: URL]
+    private(set) var serverFiles: [String: URL]
     /// The exported video of a server run, waiting for the export sheet.
     var composedFile: URL?
 
@@ -156,6 +156,15 @@ final class VideoStudioModel {
     /// The copy on disk behind a clip, for a server photo; nil for a
     /// library asset. Thumbnails read it instead of PhotoKit.
     func serverFileURL(for assetID: String) -> URL? { serverFiles[assetID] }
+
+    /// Files for media added after the project opened — a folder photo the
+    /// Mac's media browser appends (FS-18.04 §5c). Clips read from these
+    /// files, not the library; an id already known keeps its file.
+    func addFileSources(_ files: [String: URL]) {
+        guard !files.isEmpty else { return }
+        serverFiles.merge(files) { kept, _ in kept }
+        service.setServerFiles(serverFiles)
+    }
 
     var lastFont = OverlayFontChoice.system
 
@@ -223,11 +232,12 @@ final class VideoStudioModel {
         self.appNotifications = appNotifications
         // Every clip read from a file rather than the library: a server
         // original's download, or a folder photo's file on the Mac (FS-18.04 §5a).
-        self.serverFiles = Dictionary(
+        let files = Dictionary(
             photos.compactMap { photo in photo.localFileURL.map { (photo.id, $0) } },
             uniquingKeysWith: { first, _ in first }
         )
-        service.setServerFiles(serverFiles)
+        self.serverFiles = files
+        service.setServerFiles(files)
         self.mode = mode
         self.service = service
         self.beats = VideoBeatsModel(cache: service.audioAnalysis)

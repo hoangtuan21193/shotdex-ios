@@ -216,6 +216,11 @@ enum MacVideoStudioMetrics {
 
 struct MacVideoStudioDesk: View {
     @Bindable var model: VideoStudioModel
+    @Environment(MacDependencies.self) private var dependencies
+    /// The media browser's list, kept while the window shows this project.
+    @State private var browser: MacVideoMediaBrowserModel?
+    /// Hide Sidebar: the browser folds and the stage takes its width.
+    @State private var showsBrowser = true
     let title: String
     /// "2 items left out — …", from the controller; nil once dismissed.
     let leftOutNotice: String?
@@ -227,11 +232,18 @@ struct MacVideoStudioDesk: View {
             let timeline = MacVideoStudioMetrics.timelineHeight(windowHeight: proxy.size.height)
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 0) {
-                    MacVideoMediaBrowserPlaceholder()
-                        .frame(width: MacVideoStudioMetrics.browserWidth)
-                        .padding(MacVideoStudioMetrics.browserInset)
+                    if showsBrowser, let browser {
+                        MacVideoMediaBrowser(model: model, browser: browser, append: append,
+                                             hide: { withAnimation(.snappy) { showsBrowser = false } })
+                            .frame(width: MacVideoStudioMetrics.browserWidth)
+                            .background(MacTheme.Editor.panel, in: RoundedRectangle(cornerRadius: MacVideoStudioMetrics.panelRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: MacVideoStudioMetrics.panelRadius, style: .continuous).strokeBorder(MacTheme.Editor.hairline))
+                            .padding(MacVideoStudioMetrics.browserInset)
+                            .transition(.move(edge: .leading))
+                    }
                     VStack(spacing: 0) {
-                        MacVideoStudioTopBar(model: model, title: title)
+                        MacVideoStudioTopBar(model: model, title: title,
+                                             showBrowser: showsBrowser ? nil : { withAnimation(.snappy) { showsBrowser = true } })
                             .frame(height: MacVideoStudioMetrics.topBarHeight)
                         HStack(spacing: 0) {
                             // Board: frame y 64…504, row 508…548 running under
@@ -268,6 +280,7 @@ struct MacVideoStudioDesk: View {
             }
         }
         .ignoresSafeArea()
+        .onAppear { if browser == nil { browser = MacVideoMediaBrowserModel(dependencies: dependencies) } }
         // Loading: the desk is there but not yet the project's — dimmed, untouchable.
         .opacity(model.phase == .ready ? 1 : 0.35)
         .disabled(model.phase != .ready)
@@ -325,15 +338,14 @@ struct MacVideoStudioDesk: View {
     }
 
     private var notice: String? { model.errorMessage ?? leftOutNotice }
-}
 
-/// The browser's floating panel; its tabs and grid come in row 49b3.
-private struct MacVideoMediaBrowserPlaceholder: View {
-    var body: some View {
-        RoundedRectangle(cornerRadius: MacVideoStudioMetrics.panelRadius, style: .continuous)
-            .fill(MacTheme.Editor.panel)
-            .overlay(RoundedRectangle(cornerRadius: MacVideoStudioMetrics.panelRadius, style: .continuous).strokeBorder(MacTheme.Editor.hairline))
-            .accessibilityLabel(String(localized: "Media Browser", comment: "Mac Video Studio: the left panel"))
+    /// The browser's double-click, E and Append to Timeline (FS-18.04 §5c).
+    private func append(_ items: [MacVideoMediaItem]) {
+        dependencies.videoStudio.append(
+            ids: items.map(\.id),
+            kinds: Dictionary(items.map { ($0.id, $0.isVideo ? VideoClipKind.video : .photo) }, uniquingKeysWith: { first, _ in first }),
+            durations: Dictionary(items.compactMap { item in item.duration.map { (item.id, $0) } }, uniquingKeysWith: { first, _ in first })
+        )
     }
 }
 
@@ -344,9 +356,20 @@ private struct MacVideoMediaBrowserPlaceholder: View {
 struct MacVideoStudioTopBar: View {
     @Bindable var model: VideoStudioModel
     let title: String
+    /// Set while the media browser is hidden: its Show Sidebar button.
+    var showBrowser: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: 0) {
+            if let showBrowser {
+                // Clear of the traffic lights, which stay at the window's corner.
+                MacVideoIconButton(systemImage: "sidebar.left", label: String(localized: "Show Sidebar", comment: "Mac Video Studio: shows the media browser"),
+                                   help: String(localized: "Show Sidebar (⌃⌘S)", comment: "Mac Video Studio: help on Show Sidebar"),
+                                   action: showBrowser)
+                    .keyboardShortcut("s", modifiers: [.control, .command])
+                    .padding(.leading, 70)
+                    .padding(.trailing, 12)
+            }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: title)
                     .font(.system(size: 15, weight: .semibold))

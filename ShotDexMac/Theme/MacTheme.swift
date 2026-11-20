@@ -218,6 +218,10 @@ extension MacTheme {
         static let wave = Color.white.opacity(0.42)
         /// The playhead and the handles on blocks.
         static let playhead = Color.white
+        /// The ✓ / ×2 badge on a media item the project uses.
+        static let badge = Color.white
+        /// A picked item in the media browser (MAC_STYLE: white ring on tier D).
+        static let itemRing = Color.white
         /// A music block's fade line.
         static let fadeLine = Color.white.opacity(0.7)
         /// A label laid over a picture (a clip's name, its length).
