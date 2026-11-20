@@ -52,3 +52,4 @@ Features/VideoStudio/VideoWaveform.swift
 Features/VideoStudio/VideoLookTile.swift
 Features/VideoStudio/VideoLookThumbnails.swift
 Features/VideoStudio/VideoKeyboardRouter.swift
+Features/VideoStudio/VideoClipPanelSections.swift

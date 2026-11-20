@@ -721,6 +721,8 @@ final class VideoStudioModel {
     private func deselectAll() {
         // A look tapped with nothing selected is the whole video's (§4).
         lookTarget = .allClips
+        // The lit command was the item's: nothing selected, nothing lit.
+        activeItemCommand = nil
         mediaSelection = nil
         mediaPickPurpose = nil
         mediaShowsInVideo = false

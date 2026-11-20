@@ -52,6 +52,12 @@ struct MacVideoInspector: View {
                     MacVideoLookBlock(model: model, looks: looks, luts: luts, thumbnails: thumbnails)
                     MacVideoProjectBlock(model: model)
                         .padding(.top, M.sectionGap)
+                } else if model.inspectorTarget == .clip, let clip = model.selectedClip {
+                    MacVideoClipInspector(model: model, clip: clip) {
+                        MacVideoLookBlock(model: model, looks: looks, luts: luts, thumbnails: thumbnails, isClip: true)
+                    }
+                    // A new clip starts on its Clip tab.
+                    .id(clip.id)
                 } else {
                     selectionStandIn
                 }
@@ -91,11 +97,15 @@ struct MacVideoInspector: View {
 
 /// Look · Whole video (FS-12.06c §2–§6): Presets · My Looks · LUTs, the
 /// tiles of the shelf on the frame under the playhead, Amount, Reset.
-private struct MacVideoLookBlock: View {
+struct MacVideoLookBlock: View {
     @Bindable var model: VideoStudioModel
     let looks: LookPresetStore
     let luts: ImportedLUTStore
     let thumbnails: VideoLookThumbnails
+    /// The selected clip's own look (Clip › Look): no title of its own —
+    /// the clip's header is above — and ↺ hands the clip back to the
+    /// whole video's look.
+    var isClip = false
     @Environment(MacDependencies.self) private var dependencies
 
     private typealias M = MacVideoInspectorMetrics
@@ -103,6 +113,19 @@ private struct MacVideoLookBlock: View {
     var body: some View {
         let tiles = VideoLookTile.tiles(shelf: model.lookShelf, includesOriginal: true, looks: looks, luts: luts)
         VStack(alignment: .leading, spacing: 0) {
+            if isClip {
+                HStack {
+                    Text(model.lookSlot == nil
+                         ? String(localized: "Follows the whole video’s look", comment: "Mac Video Studio clip inspector: the clip has no look of its own")
+                         : String(localized: "This clip’s own look", comment: "Mac Video Studio clip inspector: the clip has its own look"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(MacTheme.Editor.secondaryText)
+                    Spacer()
+                    MacVideoIconButton(systemImage: "arrow.uturn.backward",
+                                       label: String(localized: "Use Video Look", comment: "Mac Video Studio clip inspector: drop the clip's own look"),
+                                       isEnabled: model.lookSlot != nil) { model.useVideoLook() }
+                }
+            } else {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: M.titleGap) {
                     Text("Look", comment: "Mac Video Studio inspector: section title")
@@ -122,6 +145,7 @@ private struct MacVideoLookBlock: View {
                                        : nil) {
                     model.chooseLook(VideoLook.original.source)
                 }
+            }
             }
             MacVideoSegments(options: EditorPresetSource.allCases, selection: $model.lookShelf, title: \.title)
                 .padding(.top, M.shelvesTop)
@@ -229,7 +253,7 @@ private struct MacVideoLookTileView: View {
 
 /// Project (FS-12.10): the clips' own sound for the whole video, and what
 /// the export will be.
-private struct MacVideoProjectBlock: View {
+struct MacVideoProjectBlock: View {
     @Bindable var model: VideoStudioModel
 
     private typealias M = MacVideoInspectorMetrics
@@ -313,14 +337,18 @@ struct MacVideoSegments<Option: Hashable & Identifiable>: View {
     let options: [Option]
     @Binding var selection: Option
     let title: KeyPath<Option, String>
+    /// The whole control's height: 28, or 22 for a row of presets under a
+    /// slider (Speed's 0.5× · 1× · 2× · 4×, board `MAC_VideoClipSelected`).
+    var height: CGFloat = MacVideoInspectorMetrics.segmentHeight
+    private var isCompact: Bool { height < MacVideoInspectorMetrics.segmentHeight }
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(options) { option in
                 Button { selection = option } label: {
                     Text(verbatim: option[keyPath: title])
-                        .font(.system(size: 12, weight: selection == option ? .semibold : .regular))
-                        .frame(maxWidth: .infinity, minHeight: MacVideoInspectorMetrics.segmentHeight - 4)
+                        .font(.system(size: isCompact ? 11 : 12, weight: selection == option ? .semibold : .regular))
+                        .frame(maxWidth: .infinity, minHeight: height - 4)
                         .background(selection == option ? MacTheme.Editor.segmentOn : .clear,
                                     in: RoundedRectangle(cornerRadius: MacTheme.Editor.segmentRadius, style: .continuous))
                         .contentShape(Rectangle())
@@ -347,6 +375,11 @@ struct MacVideoSliderRow: View {
     let display: (Double) -> String
     let begin: () -> Void
     let end: () -> Void
+    /// A typed value in the row's own unit: percent by default ("70" is
+    /// 0.70), the number itself for Speed ("1.5") or seconds ("0.5 s").
+    var parse: (String) -> Double? = { text in Double(text).map { $0 / 100 } }
+    /// 28 in the whole-video inspector; the clip inspector's rows are 26.
+    var height: CGFloat = MacVideoInspectorMetrics.rowHeight
     /// A drag in progress: its undo group is closed if the row goes away
     /// mid-drag (inspector hidden, an item selected), or every later edit
     /// would land in it.
@@ -370,15 +403,17 @@ struct MacVideoSliderRow: View {
             .accessibilityValue(display(value))
             // The value takes typing, as the photo editor's does (0–100).
             MacEditorNumberField(text: display(value)) { text in
-                guard let typed = Double(text.trimmingCharacters(in: .whitespaces)) else { return }
+                let cleaned = text.trimmingCharacters(in: .whitespaces)
+                    .trimmingCharacters(in: CharacterSet(charactersIn: "×xs ").union(.whitespaces))
+                guard let typed = parse(cleaned) else { return }
                 begin()
-                value = min(range.upperBound, max(range.lowerBound, typed / 100))
+                value = min(range.upperBound, max(range.lowerBound, typed))
                 end()
             }
             .frame(width: MacVideoInspectorMetrics.valueWidth)
             .accessibilityLabel(String(localized: "\(label) value", comment: "Mac Video Studio inspector: a slider's number field"))
         }
-        .frame(height: MacVideoInspectorMetrics.rowHeight)
+        .frame(height: height)
         .onDisappear { if isDragging { isDragging = false; end() } }
     }
 }

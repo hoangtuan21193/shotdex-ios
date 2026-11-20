@@ -244,6 +244,9 @@ struct MacEditorNumberField: View {
     let text: String
     let commit: (String) -> Void
     @State private var draft = ""
+    /// Return already committed: leaving the field must not commit again
+    /// (a unit field's draft "1.5" never equals its text "1.5×").
+    @State private var hasSubmitted = false
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -256,13 +259,14 @@ struct MacEditorNumberField: View {
             .background(MacTheme.Editor.field, in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(MacTheme.Editor.fieldStroke))
             .focused($isFocused)
-            .onSubmit { commit(draft); isFocused = false }
+            .onSubmit { commit(draft); hasSubmitted = true; isFocused = false }
             .onAppear { draft = text }
             .onChange(of: text) { _, new in if !isFocused { draft = new } }
             // Leaving the field keeps what was typed; text that is not a number goes back.
             .onChange(of: isFocused) { _, focused in
-                guard !focused else { return }
-                if draft != text { commit(draft) }
+                guard !focused else { hasSubmitted = false; return }
+                if draft != text, !hasSubmitted { commit(draft) }
+                hasSubmitted = false
                 draft = text
             }
     }

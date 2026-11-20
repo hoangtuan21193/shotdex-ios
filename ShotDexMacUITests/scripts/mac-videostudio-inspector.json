@@ -31,11 +31,11 @@
   },
   {
    "action": "assertExists",
-   "label": "Ratio, 16:9 \u00b7 Fit"
+   "label": "Ratio, 16:9 · Fit"
   },
   {
    "action": "assertExists",
-   "label": "Size, 1920\u00d71080 \u00b7 30 fps"
+   "label": "Size, 1920×1080 · 30 fps"
   },
   {
    "action": "assertExists",
@@ -112,7 +112,7 @@
   },
   {
    "action": "assertExists",
-   "label": "Looks you save in the photo editor show here: edit a photo, then Presets \u203a Save Look."
+   "label": "Looks you save in the photo editor show here: edit a photo, then Presets › Save Look."
   },
   {
    "action": "click",
@@ -205,7 +205,7 @@
   },
   {
    "action": "assertExists",
-   "label": "Comes in a later build"
+   "label": "Discard Changes to Photo 2"
   },
   {
    "action": "screenshot",

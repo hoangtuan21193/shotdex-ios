@@ -662,7 +662,7 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   nhập LUT). Demo dùng kho look tạm, không đụng look của người dùng.
 - **Project**: đĩa Mute + **Video Sound** + giá trị, dòng "Original clip audio, whole project."; Ratio "16:9 · Fit",
   Size "1920×1080 · 30 fps", Codec "H.264 · ~28 MB" (ước lượng như Export); **Video Settings…** mờ tới row 52.
-- Chọn một item: inspector ghi tên item + "Comes in a later build" + "Click an empty part of the timeline to see the
+- Chọn chữ/sticker/nhạc/nhóm clip: inspector ghi tên item + "Comes in a later build" + "Click an empty part of the timeline to see the
   whole video's Look again." (row 50/51 dựng inspector của nó).
 - Board `MAC_VideoStudio`, `MAC_VideoExport`, `MAC_VideoClipSelected`, `MAC_VideoText`, `MAC_VideoStudioCompact` sửa theo
   app ngày 2026-11-21: lane "Text" (không "Titles"), "Crossfade" (không "Cross Dissolve"), "16:9 · Fit", kệ Presets ·
@@ -730,6 +730,28 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
 
 - Demo: `-ShotDexDemoLibrary -ShotDexSection videoStudio` mở cửa sổ với project 5 clip của board (Oct 3, 2026 at
   2:10 PM), ảnh demo làm clip.
+
+### 5h. Inspector khi chọn một clip (MAC_LOOP 50, 2026-11-21, board `MAC_VideoClipSelected`)
+
+- **Đầu:** tên clip 15 semibold + dòng chi tiết 11 (`VideoItemTitle` dùng chung) + **↺ Discard Changes to <tên>** (28×28,
+  glyph `label2`): đưa project về đúng lúc chọn clip (✕ của iPad, `cancelSession`) rồi **bỏ chọn** — help nói rõ; mờ khi
+  chưa đổi gì hoặc đang frame trim.
+- **Hàng nút** (48×28, cách 7, nền `fill`): Split at Playhead · Freeze Frame · Duplicate · Replace… · Delete Clip (đỏ).
+  Split/Freeze làm trên **clip dưới playhead** (FS-12.03b §2) nên chỉ bật khi đó là clip đang chọn (trong crossfade clip
+  sau mới là clip dưới playhead); help nói lý do khi tắt (playhead ở clip khác, lane khoá, đang frame trim, ảnh không
+  Freeze, clip cuối không xoá). Hàng này là view riêng: chỉ nó đọc playhead lúc phát.
+- **Clip · Look · Color:** chọn clip khác về lại Clip. **Clip** theo `VideoClipPanelSections` dùng chung: video
+  Timing (Speed slider 0.25…4 + 0.5× · 1× · 2× · 4× cao 22) · Audio (đĩa Mute + Volume) · Fade (In/Out) · Motion; ảnh
+  Duration · Fade · Motion. Hàng 26, cột nhãn 64, slider một lần kéo một bước undo, ô số gõ được theo đơn vị của hàng
+  ("1.5", "0.5"), Return commit một lần. Motion là pop-up nền `fill` (không accent). **Look** = look riêng của clip
+  (`lookTarget .thisClip`): "This clip’s own look" / "Follows the whole video’s look" + **Use Video Look** ↺; khoá khi
+  lane khoá hay đang frame trim. **Color**: "later build" (chỉnh màu riêng clip chưa có trên Mac).
+- Lane V1 khoá hoặc đang frame trim: cả tab Clip mờ.
+- ⌘A trong ô số chọn chữ, không chọn mọi clip (Clip › Select All nhả ⌘A khi đang gõ).
+- **Chưa làm:** Replace… (mờ, help chỉ cách thay tạm); Color; Duration dính beat khi bật Snap to Beats (iOS có
+  `VideoBeatSlider`); Trim Start/End trong inspector (đã có ở hàng công cụ timeline). Demo Mac chỉ có ảnh nên Speed/Volume
+  chưa chạy thử trên máy (cùng component với Duration/Fade). Board dùng segmented `fill/raised`, app giữ kiểu
+  `segmentTrack` của các inspector Mac khác; giá trị slider là ô gõ được (board vẽ chữ trơn) — ghi nhận.
 
 ## 6. Support
 

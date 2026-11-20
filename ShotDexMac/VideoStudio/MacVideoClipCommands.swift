@@ -45,13 +45,17 @@ struct MacVideoClipMenu: View {
         }
         .disabled(!enabled)
         // A bare key is text while a field has the keys: it is not a menu
-        // key then (FS-12.17b §3, "silent while typing").
-        if let key = shortcut.key, !(key.isBare && model.isTypingText) {
+        // key then (FS-12.17b §3, "silent while typing"). ⌘A too: in a
+        // field it selects the text (Edit's), never every clip.
+        if let key = shortcut.key, !(model.isTypingText && (key.isBare || Self.isTextEditing(shortcut))) {
             button.keyboardShortcut(Self.equivalent(key.input), modifiers: Self.modifiers(key.modifiers))
         } else {
             button
         }
     }
+
+    /// Keys a text field uses for its own text.
+    static func isTextEditing(_ shortcut: VideoShortcut) -> Bool { shortcut == .selectAll }
 
     static func selectionIsLocked(_ model: VideoStudioModel) -> Bool {
         if model.selectedClipID != nil || !model.selectedClipIDs.isEmpty { return model.isLaneLocked(.video) }

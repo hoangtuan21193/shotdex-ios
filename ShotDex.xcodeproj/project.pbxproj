@@ -521,7 +521,6 @@
 				Features/VideoStudio/VideoCaptionLaneRow.swift,
 				Features/VideoStudio/VideoCaptionProxyLayer.swift,
 				Features/VideoStudio/VideoCaptionsPanel.swift,
-				Features/VideoStudio/VideoClipPanelSections.swift,
 				Features/VideoStudio/VideoColorPanel.swift,
 				Features/VideoStudio/VideoCompareDock.swift,
 				Features/VideoStudio/VideoCurvePlot.swift,

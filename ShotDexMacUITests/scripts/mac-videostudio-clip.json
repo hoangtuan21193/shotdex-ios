@@ -1,0 +1,287 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "click",
+   "label": "Photo 2, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-clip"
+  },
+  {
+   "action": "dump",
+   "name": "01-clip"
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 2"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Discard Changes to Photo 2"
+  },
+  {
+   "action": "assertExists",
+   "label": "Duration"
+  },
+  {
+   "action": "assertExists",
+   "label": "Fade In"
+  },
+  {
+   "action": "assertExists",
+   "label": "Fade Out"
+  },
+  {
+   "action": "assertExists",
+   "label": "Motion"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Freeze Frame"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Replace…"
+  },
+  {
+   "action": "assertEnabled",
+   "label": "Duplicate"
+  },
+  {
+   "action": "assertEnabled",
+   "label": "Delete Clip"
+  },
+  {
+   "action": "click",
+   "label": "Fade In value"
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "1.5\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertValue",
+   "label": "Fade In value",
+   "text": "1.5 s"
+  },
+  {
+   "action": "assertEnabled",
+   "label": "Discard Changes to Photo 2"
+  },
+  {
+   "action": "click",
+   "label": "Duration value"
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "6\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertValue",
+   "label": "Duration value",
+   "text": "6.0 s"
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 2, Photo, 6.0 seconds"
+  },
+  {
+   "action": "click",
+   "label": "Motion: None",
+   "index": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "Pan Left",
+   "type": "menuItem"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Motion: Pan Left"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-edited"
+  },
+  {
+   "action": "click",
+   "label": "Discard Changes to Photo 2"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 2, Photo, 4.8 seconds"
+  },
+  {
+   "action": "assertExists",
+   "label": "Whole video"
+  },
+  {
+   "action": "screenshot",
+   "name": "05-discarded"
+  },
+  {
+   "action": "click",
+   "label": "Photo 2, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Duplicate"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 6, Photo, 4.8 seconds"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "Photo 2, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Look",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "03-look"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Use Video Look"
+  },
+  {
+   "action": "click",
+   "label": "Look: Vivid"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertEnabled",
+   "label": "Use Video Look"
+  },
+  {
+   "action": "screenshot",
+   "name": "03b-clip-look"
+  },
+  {
+   "action": "click",
+   "label": "Use Video Look"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Use Video Look"
+  },
+  {
+   "action": "click",
+   "label": "Color",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "04-color"
+  },
+  {
+   "action": "click",
+   "label": "Clip",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Fade In"
+  }
+ ]
+}

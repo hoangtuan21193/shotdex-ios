@@ -281,6 +281,11 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-266 | 04 §5g phát | như AC-265 | Space; K; J; K | nút thành Pause; Play; phát lùi; dừng | ✅ `mac-videostudio-keys.json` (65 bước) |
 | AC-267 | 04 §5g gõ | như AC-265 | Search Media, gõ "k m" | ô tìm có "k m"; không dừng/đánh dấu gì (không marker mới) | ✅ `mac-videostudio-keys.json` (65 bước) |
 | AC-268 | 04 §5g menu | như AC-265 | Clip › Add Marker; Clip › Snapping; N | "Change Marker Color" xuất hiện; Snapping Off rồi On; I → cờ "In Point", ⌥X bỏ; L L → Pause "2×" | ✅ `mac-videostudio-keys.json` (65 bước) |
+| AC-269 | 04 §5h | demo videoStudio | bấm Photo 2 | inspector "Photo 2", Duration · Fade In · Fade Out · Motion; Freeze mờ (ảnh); Replace… mờ; ↺ mờ | ✅ `mac-videostudio-clip.json` |
+| AC-270 | 04 §5h sửa | như AC-269 | gõ Fade In 1.5, Duration 6, Motion › Pan Left | "1.5 s"; clip "6.0 seconds"; "Motion: Pan Left"; ↺ bật | ✅ `mac-videostudio-clip.json` |
+| AC-271 | 04 §5h ↺ | sau AC-270 | ↺ Discard Changes | clip về 4.8 s, bỏ chọn, inspector "Whole video" | ✅ `mac-videostudio-clip.json` |
+| AC-272 | 04 §5h nút | Photo 2 chọn | Duplicate; ⌘Z | "Photo 6" có rồi mất | ✅ `mac-videostudio-clip.json` |
+| AC-273 | 04 §5h Look | Photo 2 chọn | Look › Vivid; Use Video Look | Use Video Look bật rồi mờ; Color/Clip đổi tab | ✅ `mac-videostudio-clip.json` |
 
 **Chưa chứng minh được:** mọi AC trừ phần iOS của AC-66 và phần parser của AC-34 — chờ dựng target test Mac và
 `Tools/ui-drive` bản Mac (05 §6). AC-14 cần một máy macOS 15; AC-44, AC-62, AC-63, AC-65, AC-78 cần máy thật (sandbox,
