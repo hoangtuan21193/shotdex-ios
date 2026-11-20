@@ -17,13 +17,13 @@ struct MacEmptyLibrary: View {
     var body: some View {
         VStack(spacing: 0) {
             MacEmptyLibraryTile(systemImage: "photo.on.rectangle", side: 64, glyph: 34, radius: 16)
-            Text("Welcome to ShotDex", comment: "Mac first run: title")
+            Text("Welcome to Remoto", comment: "Mac first run: title")
                 .font(.system(size: 22, weight: .bold))
                 .frame(minHeight: 28)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 16)
-            Text("ShotDex indexes the photos you already have, in Photos, in folders and drives, and on your NAS, so you can find any shot by camera, lens and exposure.",
-                 comment: "Mac first run: what ShotDex does")
+            Text("Remoto indexes the photos you already have, in Photos, in folders and drives, and on your NAS, so you can find any shot by camera, lens and exposure.",
+                 comment: "Mac first run: what Remoto does")
                 .font(.system(size: 13))
                 .lineSpacing(4.5)
                 .foregroundStyle(.secondary)
@@ -53,7 +53,7 @@ struct MacEmptyLibrary: View {
             .padding(.top, 28)
             dropZone.padding(.top, 16)
             Label {
-                Text("Photos stay on your Mac. ShotDex never edits file contents.", comment: "Mac first run: privacy line")
+                Text("Photos stay on your Mac. Remoto never edits file contents.", comment: "Mac first run: privacy line")
             } icon: {
                 Image(systemName: "lock")
             }

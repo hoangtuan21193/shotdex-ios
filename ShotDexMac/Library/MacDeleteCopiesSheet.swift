@@ -115,8 +115,8 @@ struct MacDeleteCopiesSheet: View {
             let photos = String(AttributedString(localized: "^[\(group.count) photo](inflect: true)",
                                                  comment: "Mac delete copies: how many photos have a copy in this source").characters)
             let role = opens == group.count
-                ? String(localized: "the copies shown in ShotDex", comment: "Mac delete copies: every copy in this source is the one ShotDex shows")
-                : opens == 0 ? String(localized: "other copies", comment: "Mac delete copies: no copy in this source is the one ShotDex shows")
+                ? String(localized: "the copies shown in Remoto", comment: "Mac delete copies: every copy in this source is the one Remoto shows")
+                : opens == 0 ? String(localized: "other copies", comment: "Mac delete copies: no copy in this source is the one Remoto shows")
                 : String(localized: "\(opens) shown from here", comment: "Mac delete copies: some photos are shown from this source")
             return Row(id: sourceId, title: first.kind == "server" ? hideName(first.sourceName) : first.sourceName,
                        detail: [photos, role, destinationWords(first.destination, conditional: opens == 0)].joined(separator: " · "),
@@ -173,13 +173,13 @@ struct MacDeleteCopiesSheet: View {
 
     /// "DSC04512.ARW has 3 copies. Choose the ones to remove; …"
     private var lead: String {
-        let keep = String(localized: "Choose the ones to remove; the photo stays in ShotDex with the copies you keep.",
+        let keep = String(localized: "Choose the ones to remove; the photo stays in Remoto with the copies you keep.",
                           comment: "Mac delete copies: how the checklist works, one photo")
         if photoCount == 1, copies.count == 1, let total = copies.first?.count {
             let name = fileName ?? String(localized: "This photo", comment: "Mac delete copies: a photo with no file name")
             return String(localized: "\(name) has \(total) copies.", comment: "Mac delete copies: how many copies one photo has (plural)") + " " + keep
         }
-        return String(localized: "Some of these \(photoCount) photos have copies in more than one place. Choose where to remove them; a photo stays in ShotDex while it has a copy left.",
+        return String(localized: "Some of these \(photoCount) photos have copies in more than one place. Choose where to remove them; a photo stays in Remoto while it has a copy left.",
                       comment: "Mac delete copies: how the checklist works, several photos")
     }
 
@@ -212,8 +212,8 @@ struct MacDeleteCopiesSheet: View {
         }
         if leaving > 0 {
             parts.append(photoCount == 1
-                ? String(localized: "No copy left: the photo leaves ShotDex.", comment: "Mac delete copies: every copy of the photo ticked")
-                : String(localized: "\(leaving) photos have no copy left and leave ShotDex.", comment: "Mac delete copies: photos with every copy ticked (plural)"))
+                ? String(localized: "No copy left: the photo leaves Remoto.", comment: "Mac delete copies: every copy of the photo ticked")
+                : String(localized: "\(leaving) photos have no copy left and leave Remoto.", comment: "Mac delete copies: photos with every copy ticked (plural)"))
         }
         if plan.count(.recentlyDeleted) > 0 {
             parts.append(String(localized: "Photos asks to confirm its part.", comment: "Mac delete copies: the system dialog follows for Photos copies"))
@@ -238,7 +238,7 @@ struct MacDeleteCopiesSheet: View {
     }
 
     private static func detail(_ copy: DeletionTarget, isOpening: Bool) -> String {
-        let role = isOpening ? String(localized: "Shown in ShotDex", comment: "Mac delete copies: the copy ShotDex shows and opens")
+        let role = isOpening ? String(localized: "Shown in Remoto", comment: "Mac delete copies: the copy Remoto shows and opens")
                              : String(localized: "Also stored here", comment: "Mac delete copies: another copy of the same photo")
         return role + " · " + destinationWords(copy.destination, conditional: !isOpening)
     }
@@ -256,7 +256,7 @@ struct MacDeleteCopiesSheet: View {
             conditional ? String(localized: "would be deleted permanently (no Trash)", comment: "Mac delete copies: a backup on a volume with no Trash")
                         : String(localized: "is deleted permanently (no Trash)", comment: "Mac delete copies: the opening copy on a volume with no Trash")
         case .hide:
-            String(localized: "can only be hidden in ShotDex", comment: "Mac delete copies: a copy on a server")
+            String(localized: "can only be hidden in Remoto", comment: "Mac delete copies: a copy on a server")
         }
     }
 

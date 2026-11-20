@@ -157,7 +157,7 @@ struct MacServerFormSheet: View {
                 Text("No servers found. Enter the address below.", comment: "Mac server form: discovery found nothing")
                     .foregroundStyle(.secondary)
             case .denied:
-                Text("ShotDex can't look for servers because Local Network access is off.",
+                Text("Remoto can't look for servers because Local Network access is off.",
                      comment: "Mac server form: local network permission denied")
                     .foregroundStyle(.secondary)
             }

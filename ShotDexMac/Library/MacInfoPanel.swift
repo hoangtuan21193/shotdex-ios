@@ -251,7 +251,7 @@ struct MacInfoView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: .infinity)
                     .disabled(!info.hasFileCopy)
-                    .accessibilityHint(info.hasFileCopy ? "" : String(localized: "Photos keeps the titles of its photos; ShotDex can’t change them.",
+                    .accessibilityHint(info.hasFileCopy ? "" : String(localized: "Photos keeps the titles of its photos; Remoto can’t change them.",
                                                                       comment: "Mac Get Info: title off for a photo only in Photos"))
                     .onChange(of: titleText) { _, text in
                         guard loadedId == id else { return }
@@ -398,7 +398,7 @@ struct MacInfoView: View {
                 Color.clear.frame(width: 80, height: 1)
                 VStack(alignment: .leading, spacing: 2) {
                     if !info.hasFileCopy && !canWritePhotos {
-                        Text("Caption and keywords of photos in Photos can be changed from ShotDex on macOS 27 or later.",
+                        Text("Caption and keywords of photos in Photos can be changed from Remoto on macOS 27 or later.",
                              comment: "Mac Get Info: Photos not writable here")
                             .font(.system(size: 11)).foregroundStyle(.secondary)
                     }
@@ -754,7 +754,7 @@ enum MacInfoText {
             return String(localized: "Saved as you type to \(sidecar) next to the file. The image file itself is never edited.",
                           comment: "Mac Get Info: where a folder photo's changes go")
         }
-        return String(localized: "Saved as you type: caption and keywords to Photos, creator and copyright in ShotDex.",
+        return String(localized: "Saved as you type: caption and keywords to Photos, creator and copyright in Remoto.",
                       comment: "Mac Get Info: where a Photos photo's changes go")
     }
 }

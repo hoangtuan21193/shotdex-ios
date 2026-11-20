@@ -348,7 +348,7 @@ final class MacEditorModel {
                     opened = picture.url
                 } catch {
                     guard !Task.isCancelled, generation == self.generation else { return }
-                    self.load = .unavailable(String(localized: "ShotDex couldn't read this picture from the Photos library. If it is in iCloud, check the connection, then open it again.",
+                    self.load = .unavailable(String(localized: "Remoto couldn't read this picture from the Photos library. If it is in iCloud, check the connection, then open it again.",
                                                     comment: "Mac editor: a Photos library picture could not be read"))
                     return
                 }
@@ -375,7 +375,7 @@ final class MacEditorModel {
                 if self.showsPresets { self.loadFilterThumbnails() }
             } catch {
                 guard !Task.isCancelled, generation == self.generation else { return }
-                self.load = .unavailable(String(localized: "ShotDex can't read this file.", comment: "Mac editor: the original could not be decoded"))
+                self.load = .unavailable(String(localized: "Remoto can't read this file.", comment: "Mac editor: the original could not be decoded"))
             }
         }
     }
@@ -920,7 +920,7 @@ final class MacEditorModel {
     }
 
     func reportExportFailure() {
-        presetNote = String(localized: "ShotDex couldn't write that look.", comment: "Mac editor presets: export failed")
+        presetNote = String(localized: "Remoto couldn't write that look.", comment: "Mac editor presets: export failed")
     }
 
     /// A built-in look's name as the user renamed it (shared with the iPhone).
@@ -935,7 +935,7 @@ final class MacEditorModel {
             }
             return try LookExport.shotdexLookFile(for: .look(preset)) { _ in nil }
         } catch {
-            presetNote = String(localized: "ShotDex couldn't write that look.", comment: "Mac editor presets: export failed")
+            presetNote = String(localized: "Remoto couldn't write that look.", comment: "Mac editor presets: export failed")
             return nil
         }
     }
@@ -961,7 +961,7 @@ final class MacEditorModel {
         Task { [weak self] in
             let saved = await Task.detached(priority: .userInitiated) { (try? store.add(name: trimmed, recipe: recipe, photoId: id)) != nil }.value
             guard let self else { return }
-            self.presetNote = saved ? nil : String(localized: "ShotDex couldn't keep that snapshot.", comment: "Mac editor: a snapshot failed to save")
+            self.presetNote = saved ? nil : String(localized: "Remoto couldn't keep that snapshot.", comment: "Mac editor: a snapshot failed to save")
             self.loadSnapshots()
         }
     }
@@ -1072,7 +1072,7 @@ final class MacEditorModel {
             // Another photo opened meanwhile: the picture is not this one's.
             guard let self, photo == self.currentId, generation == self.generation else { return }
             guard let id else {
-                self.markupNote = String(localized: "ShotDex can't read that picture.", comment: "Mac editor markup: an image layer's file failed")
+                self.markupNote = String(localized: "Remoto can't read that picture.", comment: "Mac editor markup: an image layer's file failed")
                 return
             }
             self.markupNote = nil
@@ -1812,7 +1812,7 @@ final class MacEditorModel {
     }
 
     private static var readFailedNote: String {
-        String(localized: "ShotDex couldn't read this photo. Try again.", comment: "Mac editor: Upright or Auto could not render the original")
+        String(localized: "Remoto couldn't read this photo. Try again.", comment: "Mac editor: Upright or Auto could not render the original")
     }
 
     /// Which request a pass answers: Off, a new photo or a newer pick drops it.

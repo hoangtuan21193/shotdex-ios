@@ -292,7 +292,7 @@ struct MacIngestInspector: View {
                     model.settings.backsUp = true
                 } else {
                     if model.settings.backupFolder == nil { model.settings.backsUp = false }
-                    NotificationCenter.default.post(name: .macToast, object: String(localized: "ShotDex can't keep using \(url.lastPathComponent). Choose another folder.",
+                    NotificationCenter.default.post(name: .macToast, object: String(localized: "Remoto can't keep using \(url.lastPathComponent). Choose another folder.",
                                                                                      comment: "Mac Import from Card: the backup folder could not be remembered"))
                 }
             }
@@ -417,7 +417,7 @@ struct MacIngestInspector: View {
                 keywordsField
             }
         }
-        Text("Written to an .xmp sidecar next to each copy. ShotDex never edits file contents: the photos are copied byte for byte.",
+        Text("Written to an .xmp sidecar next to each copy. Remoto never edits file contents: the photos are copied byte for byte.",
              comment: "Mac Import from Card: where the metadata goes")
             .font(.system(size: 11))
             .foregroundStyle(.secondary)

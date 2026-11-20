@@ -339,9 +339,9 @@ private struct MacCommonPhotosSheetContent: View {
             if !model.isDestinationIndexed, let destination = model.destination {
                 let name = ServerUploadPath.lastComponent(of: destination)
                 Label(model.action == .move
-                      ? String(localized: "These photos will leave ShotDex's library until you add “\(name)” as a source.",
+                      ? String(localized: "These photos will leave Remoto's library until you add “\(name)” as a source.",
                                comment: "Mac common photos sheet: Move into a folder no source holds")
-                      : String(localized: "“\(name)” isn't in a source, so photos saved there won't show in ShotDex until you add it.",
+                      : String(localized: "“\(name)” isn't in a source, so photos saved there won't show in Remoto until you add it.",
                                comment: "Mac common photos sheet: the destination is in no source"),
                       systemImage: "exclamationmark.triangle")
                     .font(.subheadline)
@@ -933,7 +933,7 @@ private struct MacCommonPhotosSheetContent: View {
                 .fixedSize()
             Text(MacAgentLink.keepsWorkingAfterQuit
                  ? String(localized: "Every 15 minutes while this Mac is plugged in.", comment: "Mac common photos sheet: when Keep gathering runs")
-                 : String(localized: "Every 15 minutes while this Mac is plugged in and ShotDex is open.",
+                 : String(localized: "Every 15 minutes while this Mac is plugged in and Remoto is open.",
                           comment: "Mac common photos sheet: when Keep gathering runs, Keep Working After Quit being off"))
                 .font(.callout).foregroundStyle(.secondary).lineLimit(1)
         }

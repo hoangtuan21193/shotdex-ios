@@ -47,7 +47,13 @@ struct MacVideoExportSheet: View {
     private typealias M = MacVideoExportMetrics
 
     /// The demo library never writes to the user's Photos.
-    private var photosAllowed: Bool { !MacDemoLibrary.isOn }
+    private var photosAllowed: Bool {
+        #if DEBUG
+        !MacDemoLibrary.isOn
+        #else
+        true
+        #endif
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -428,14 +434,16 @@ struct MacVideoExportSheet: View {
         model.export()
     }
 
-    /// ~/Movies/ShotDex, or a folder of its own in the temporary directory for the demo.
+    /// ~/Movies/Remoto, or a folder of its own in the temporary directory for the demo.
     static var moviesFolder: URL {
+        #if DEBUG
         if MacDemoLibrary.isOn {
             return FileManager.default.temporaryDirectory.appendingPathComponent("ShotDexDemo Exports", isDirectory: true)
         }
+        #endif
         let movies = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Movies")
-        return movies.appendingPathComponent("ShotDex", isDirectory: true)
+        return movies.appendingPathComponent("Remoto", isDirectory: true)
     }
 
     // MARK: Words
@@ -477,7 +485,7 @@ struct MacVideoExportSheet: View {
     private func saveToName(_ place: SaveTo) -> String {
         switch place {
         case .photos: String(localized: "Photos Library", comment: "Mac Video Studio export: Save To")
-        case .movies: String(localized: "Movies Folder", comment: "Mac Video Studio export: Save To a file in ~/Movies/ShotDex")
+        case .movies: String(localized: "Movies Folder", comment: "Mac Video Studio export: Save To a file in ~/Movies/Remoto")
         }
     }
 }

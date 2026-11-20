@@ -368,7 +368,7 @@ private struct MacEditorCanvas: View {
                     .accessibilityElement(children: .combine)
                 case .ready:
                     if model.renderFailed {
-                        Text("ShotDex can't show this edit. Undo or change it to try again.", comment: "Mac editor: the render failed")
+                        Text("Remoto can't show this edit. Undo or change it to try again.", comment: "Mac editor: the render failed")
                             .font(.caption).padding(8)
                             .background(.black.opacity(0.7), in: Capsule())
                             .frame(maxHeight: .infinity, alignment: .top).padding(.top, 12)

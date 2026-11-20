@@ -48,7 +48,7 @@ struct MacBurstFramesPage: View {
                 case .empty:
                     ContentUnavailableView(String(localized: "Not a Burst Any More", comment: "Mac Choose Frames: fewer than two frames"),
                                            systemImage: "square.stack.3d.down.right",
-                                           description: Text("This burst has fewer than two frames ShotDex can see. Go back to the library.", comment: "Mac Choose Frames: empty"))
+                                           description: Text("This burst has fewer than two frames Remoto can see. Go back to the library.", comment: "Mac Choose Frames: empty"))
                 case .ready:
                     stage
                 }

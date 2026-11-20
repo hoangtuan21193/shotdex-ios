@@ -41,7 +41,7 @@ struct MacSupportSheet: View {
         }
         .frame(width: Self.size.width, height: Self.size.height)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "ShotDex Support", comment: "Mac window: support"))
+        .accessibilityLabel(String(localized: "Remoto Support", comment: "Mac window: support"))
         .tint(MacTheme.accent)
         .task {
             await model.refresh()
@@ -293,7 +293,7 @@ struct MacSupportThreadView: View {
                         }
                         if !ticket.messages.contains(where: { $0.author == .team }) {
                             // Nothing tells the user a reply came: say where to look.
-                            Text("Sent. A reply from the ShotDex team will appear here — there is no notification, so check back.",
+                            Text("Sent. A reply from the Remoto team will appear here — there is no notification, so check back.",
                                  comment: "Mac support: a thread with no team reply yet")
                                 .font(.system(size: 12)).foregroundStyle(.secondary)
                                 .padding(.top, 4).padding(.leading, 4)
@@ -354,7 +354,7 @@ struct MacSupportThreadView: View {
         return HStack {
             if !isTeam { Spacer(minLength: 60) }
             VStack(alignment: .leading, spacing: 3) {
-                Text(isTeam ? "ShotDex" : String(localized: "You", comment: "Mac support: your own message"))
+                Text(isTeam ? "Remoto" : String(localized: "You", comment: "Mac support: your own message"))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(isTeam ? MacTheme.accentFill : .secondary)
                 Text(message.body).font(.system(size: 13)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
@@ -425,7 +425,7 @@ struct MacSupportMailView: View {
         VStack(spacing: 10) {
             Image(systemName: "envelope").font(.system(size: 28)).foregroundStyle(.secondary)
             Text("Support by Email", comment: "Mac support: the mail fallback title").font(.system(size: 15, weight: .semibold))
-            Text("Messages inside ShotDex aren't available in this version. Write to the address below; the reply comes back to the address you write from.",
+            Text("Messages inside Remoto aren't available in this version. Write to the address below; the reply comes back to the address you write from.",
                  comment: "Mac support: why mail")
                 .font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 360)
             Text(SupportModel.supportAddress).font(.system(size: 13, weight: .medium)).textSelection(.enabled)
@@ -450,7 +450,7 @@ struct MacSupportMailView: View {
         let diagnostics = SupportDiagnostics(libraryCount: nil)
         let body = "\n\n---\nShotDex \(diagnostics.appVersion) (\(diagnostics.buildNumber)) · macOS \(diagnostics.osVersion) · \(diagnostics.deviceModel)"
         var components = URLComponents(string: "mailto:\(SupportModel.supportAddress)")
-        components?.queryItems = [URLQueryItem(name: "subject", value: "ShotDex support"), URLQueryItem(name: "body", value: body)]
+        components?.queryItems = [URLQueryItem(name: "subject", value: "Remoto support"), URLQueryItem(name: "body", value: body)]
         guard let url = components?.url else { return }
         openURL(url) { accepted in if !accepted { showsNoMail = true } }
     }
@@ -522,7 +522,7 @@ struct MacSupportComposeSheet: View {
                     .accessibilityLabel(kind == .bug ? String(localized: "What happened", comment: "Mac support compose: body label")
                                                      : String(localized: "What you would like", comment: "Mac support compose: body label"))
                 Text(kind == .bug ? "What you did, what happened, and what you expected instead. Steps help most."
-                                  : "What you are trying to achieve, and where in ShotDex you would look for it.",
+                                  : "What you are trying to achieve, and where in Remoto you would look for it.",
                      comment: "Mac support compose: body hint")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
@@ -534,7 +534,7 @@ struct MacSupportComposeSheet: View {
                         .disabled(log == nil)
                 }
             }
-            Text("Goes to the ShotDex team; no account needed. Replies appear in the Support window — there is no notification, so check back. The log covers the last fifteen minutes of this run only: reproduce the problem, then send. It holds no photos and no file names. Also sent: the ShotDex and macOS versions, the Mac model, your language, and roughly how many photos you have.",
+            Text("Goes to the Remoto team; no account needed. Replies appear in the Support window — there is no notification, so check back. The log covers the last fifteen minutes of this run only: reproduce the problem, then send. It holds no photos and no file names. Also sent: the Remoto and macOS versions, the Mac model, your language, and roughly how many photos you have.",
                  comment: "Mac support compose: who reads it and what is sent")
                 .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {

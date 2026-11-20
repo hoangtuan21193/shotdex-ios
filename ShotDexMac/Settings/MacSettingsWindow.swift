@@ -139,7 +139,7 @@ struct MacGeneralSettings: View {
                 } footer: {
                     Text(control.usesAgent
                          ? String(localized: "Backups and On Server checks continue in the background.", comment: "Mac Settings: the helper runs after Quit")
-                         : String(localized: "Backups stop when you quit ShotDex.", comment: "Mac Backup: the jobs run only while the app is open"))
+                         : String(localized: "Backups stop when you quit Remoto.", comment: "Mac Backup: the jobs run only while the app is open"))
                         .foregroundStyle(.secondary)
                 }
             }

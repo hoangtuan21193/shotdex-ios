@@ -293,7 +293,7 @@ final class MacResizeModel: Identifiable {
             guard !Task.isCancelled else { return }
             guard let url = await MacResizeSource.file(for: row, dependencies: dependencies) else {
                 guard !Task.isCancelled, previewId == row.id else { return }
-                previewProblem = String(localized: "ShotDex can’t read this photo’s original right now.", comment: "Mac Resize: preview failed")
+                previewProblem = String(localized: "Remoto can’t read this photo’s original right now.", comment: "Mac Resize: preview failed")
                 return
             }
             // A Photos original is a temporary copy: gone once the preview is made.
@@ -313,7 +313,7 @@ final class MacResizeModel: Identifiable {
                 bytesPerPixel = made.bytesPerPixel
                 previewProblem = nil
             } else {
-                previewProblem = String(localized: "ShotDex can’t read this photo’s original right now.", comment: "Mac Resize: preview failed")
+                previewProblem = String(localized: "Remoto can’t read this photo’s original right now.", comment: "Mac Resize: preview failed")
             }
         }
     }
@@ -461,7 +461,7 @@ struct MacResizeFolder: Equatable, Sendable {
     var bookmark: Data?
 
     static let shotDexResized = MacResizeFolder(
-        name: String(localized: "ShotDex Resized", comment: "Mac Resize: the default folder in Pictures"), bookmark: nil)
+        name: String(localized: "Remoto Resized", comment: "Mac Resize: the default folder in Pictures"), bookmark: nil)
 
     private static let key = "mac.resize.folder"
 
@@ -501,7 +501,7 @@ struct MacResizeFolder: Equatable, Sendable {
         }
         #endif
         guard let home = getpwuid(getuid())?.pointee.pw_dir else { return nil }
-        return URL(fileURLWithPath: String(cString: home)).appendingPathComponent("Pictures/ShotDex Resized", isDirectory: true)
+        return URL(fileURLWithPath: String(cString: home)).appendingPathComponent("Pictures/Remoto Resized", isDirectory: true)
     }
 }
 

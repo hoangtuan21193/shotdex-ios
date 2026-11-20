@@ -115,7 +115,7 @@ final class MacUploads {
         var parts: [String] = []
         if stopped {
             parts.append(isOver ? String(localized: "Stopped", comment: "Mac Activity kept upload: stopped by the user or a quit")
-                                : String(localized: "Didn’t finish", comment: "Mac Activity kept upload: ShotDex quit while it ran"))
+                                : String(localized: "Didn’t finish", comment: "Mac Activity kept upload: Remoto quit while it ran"))
         }
         parts.append(String(AttributedString(localized: "^[\(sent) file](inflect: true) sent", comment: "Mac Activity kept upload: what went up").characters))
         if !summary.failures.isEmpty {

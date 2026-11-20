@@ -905,7 +905,7 @@ private struct MacCollageExportSheet: View {
                 if let picked = await Task.detached(operation: { MacResizeFolder(picked: url) }).value {
                     folder = picked
                 } else {
-                    model.errorMessage = String(localized: "ShotDex can’t keep access to that folder. Choose another one.",
+                    model.errorMessage = String(localized: "Remoto can’t keep access to that folder. Choose another one.",
                                                 comment: "Mac Collage export: bookmark failed")
                 }
             }

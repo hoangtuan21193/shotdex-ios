@@ -647,7 +647,7 @@ final class MacCollageModel: Identifiable {
             await record(assetId: nil, recipe: recipe)
             return true
         } catch {
-            errorMessage = String(localized: "ShotDex couldn’t write the collage there. Choose another folder and export again.",
+            errorMessage = String(localized: "Remoto couldn’t write the collage there. Choose another folder and export again.",
                                   comment: "Mac Collage: writing the file failed")
             return false
         }
@@ -721,7 +721,7 @@ final class MacCollageModel: Identifiable {
         }
         // A cell that could not be read would come out blank: nothing is written.
         guard unread.isEmpty, !pictures.isEmpty else {
-            errorMessage = String(localized: "ShotDex couldn’t read \(unread.joined(separator: ", ")). Nothing was exported.",
+            errorMessage = String(localized: "Remoto couldn’t read \(unread.joined(separator: ", ")). Nothing was exported.",
                                   comment: "Mac Collage: export could not read some photos")
             return nil
         }
@@ -744,7 +744,7 @@ final class MacCollageModel: Identifiable {
             guard let image = CollageCompositor.render(recipe: recipe, template: template, images: box.images, pixelSize: pixelSize) else { return nil }
             return CollageImageEncoder.encode(image, format: options.format, quality: options.quality, metadata: meta.properties)
         }).value else {
-            errorMessage = String(localized: "ShotDex couldn’t draw the collage. Try a smaller Size.", comment: "Mac Collage: render failed")
+            errorMessage = String(localized: "Remoto couldn’t draw the collage. Try a smaller Size.", comment: "Mac Collage: render failed")
             return nil
         }
         return data

@@ -92,7 +92,7 @@ final class MacIngestCards {
         panel.allowsMultipleSelection = false
         panel.directoryURL = URL(fileURLWithPath: "/Volumes", isDirectory: true)
         panel.prompt = String(localized: "Choose Card", comment: "Mac Import from Card: the open panel's button")
-        panel.message = String(localized: "Choose the memory card, or its DCIM folder. ShotDex remembers it and lists it in Sources whenever it is plugged in.",
+        panel.message = String(localized: "Choose the memory card, or its DCIM folder. Remoto remembers it and lists it in Sources whenever it is plugged in.",
                                comment: "Mac Import from Card: the open panel's message")
         panel.begin { [weak self] response in
             MainActor.assumeIsolated {

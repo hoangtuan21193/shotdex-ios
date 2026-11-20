@@ -134,7 +134,7 @@ struct MacIndexSettingsSection: View {
             Button(String(localized: "Clear and Re-index", comment: "Mac Settings › Index: confirm Clear"), role: .destructive) { clearIndex() }
             Button(String(localized: "Cancel", comment: "Mac Settings › Index: keep the index"), role: .cancel) {}
         } message: {
-            Text("ShotDex forgets what it read from every photo and reads the library again; this can take a while. Your photos, files, albums, ratings and flags stay.",
+            Text("Remoto forgets what it read from every photo and reads the library again; this can take a while. Your photos, files, albums, ratings and flags stay.",
                  comment: "Mac Settings › Index: Clear dialog message")
         }
     }

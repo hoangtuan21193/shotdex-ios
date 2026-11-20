@@ -268,7 +268,7 @@ struct MacActivityView: View {
 
     private var foot: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("Closing this doesn’t stop anything — jobs keep running and show at the foot of the sidebar. A job stopped by quitting ShotDex comes back here with Resume. The last 20 finished runs stay here so you can undo them.",
+            Text("Closing this doesn’t stop anything — jobs keep running and show at the foot of the sidebar. A job stopped by quitting Remoto comes back here with Resume. The last 20 finished runs stay here so you can undo them.",
                  comment: "Mac Activity: what closing the popover does")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

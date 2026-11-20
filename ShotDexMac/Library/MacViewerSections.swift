@@ -256,7 +256,7 @@ struct MacViewerCaptionKeywords: View {
                 Text("Saved", comment: "Mac viewer: the caption or keyword was written").font(.system(size: 11)).foregroundStyle(.secondary)
                     .transition(.opacity)
             } else if !canWrite {
-                Text("Caption and keywords of photos in Photos can be changed from ShotDex on macOS 27 or later.",
+                Text("Caption and keywords of photos in Photos can be changed from Remoto on macOS 27 or later.",
                      comment: "Mac Get Info: Photos not writable here")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
@@ -406,15 +406,15 @@ struct MacViewerEdits: View {
                         .accessibilityAddTraits(.isHeader)
                     HStack(spacing: 6) {
                         Circle().fill(MacTheme.accent).frame(width: 7, height: 7)
-                        Text(String(AttributedString(localized: "Edited in ShotDex · ^[\(adjustments) adjustment](inflect: true)",
-                                                     comment: "Mac viewer: a photo with a ShotDex edit").characters))
+                        Text(String(AttributedString(localized: "Edited in Remoto · ^[\(adjustments) adjustment](inflect: true)",
+                                                     comment: "Mac viewer: a photo with a Remoto edit").characters))
                             .font(.system(size: 13))
                     }
-                    Text("Saved automatically · image file never edited", comment: "Mac viewer: ShotDex edits are a recipe beside the file")
+                    Text("Saved automatically · image file never edited", comment: "Mac viewer: Remoto edits are a recipe beside the file")
                         .font(.system(size: 11)).foregroundStyle(.secondary).padding(.leading, 14)
                     // Push buttons 28 on `fill` with label words (board, MAC_STYLE).
                     HStack(spacing: 8) {
-                        Button(String(localized: "Revert to Original", comment: "Mac viewer: drop the ShotDex edit")) { asksRevert = true }
+                        Button(String(localized: "Revert to Original", comment: "Mac viewer: drop the Remoto edit")) { asksRevert = true }
                         Button(copied ? String(localized: "Copied", comment: "Mac viewer: the edits are on the clipboard")
                                       : String(localized: "Copy Edits", comment: "Mac viewer: copy the look to paste on other photos")) {
                             dependencies.editClipboard.copy(from: recipe)
@@ -458,7 +458,7 @@ struct MacViewerEdits: View {
         }
         .confirmationDialog(String(localized: "Revert to the Original?", comment: "Mac viewer: Revert to Original confirmation title"),
                             isPresented: $asksRevert) {
-            Button(String(localized: "Revert to Original", comment: "Mac viewer: drop the ShotDex edit"), role: .destructive) { revert() }
+            Button(String(localized: "Revert to Original", comment: "Mac viewer: drop the Remoto edit"), role: .destructive) { revert() }
             Button(String(localized: "Cancel", comment: "Mac sheet: cancel"), role: .cancel) {}
         } message: {
             Text(String(AttributedString(localized: "^[\(adjustments) adjustment](inflect: true) will be removed. This can’t be undone. The image file itself was never changed.",

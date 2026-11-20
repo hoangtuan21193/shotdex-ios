@@ -187,7 +187,9 @@ final class MacVideoStudioController {
                     restoring: restoring
                 )
                 // The demo library never writes to the user's Photos (export goes to a file).
+                #if DEBUG
                 model.allowsPhotosExport = !MacDemoLibrary.isOn
+                #endif
                 self.model = model
                 // Open from here on: the media load below is the model's own state.
                 isOpening = false

@@ -334,7 +334,7 @@ final class MacPhotoMenu: NSObject {
         }
 
         if includesHide {
-            menu.addItem(item(String(localized: "Hide…", comment: "Mac photo menu: hide the photos in ShotDex (asks how)"), id: "hide") { [weak self] in
+            menu.addItem(item(String(localized: "Hide…", comment: "Mac photo menu: hide the photos in Remoto (asks how)"), id: "hide") { [weak self] in
                 self?.requestHide(ids)
             })
         }

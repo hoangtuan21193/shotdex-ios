@@ -178,7 +178,7 @@ struct MacEditorPresetsPanel: View {
                 Divider()
                 Button(String(localized: "Share…", comment: "Mac editor presets menu")) { share(preset) }
                 Menu(String(localized: "Export As", comment: "Mac editor presets menu")) {
-                    Button(String(localized: "ShotDex Look (.shotdexlook)", comment: "Mac editor presets export")) { export(preset, asXMP: false) }
+                    Button(String(localized: "Remoto Look (.shotdexlook)", comment: "Mac editor presets export")) { export(preset, asXMP: false) }
                     Button(String(localized: "Lightroom Preset (.xmp)", comment: "Mac editor presets export")) { export(preset, asXMP: true) }
                     Button(String(localized: "3D LUT (.cube)", comment: "Mac editor presets export")) {}
                         .disabled(true)

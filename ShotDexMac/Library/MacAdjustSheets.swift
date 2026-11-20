@@ -137,7 +137,7 @@ struct MacAdjustWriter {
         }.value
         guard let asset else {
             return .failed(PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited
-                ? String(localized: "This photo isn’t among the photos you’ve allowed ShotDex to use.", comment: "Mac adjust: limited access")
+                ? String(localized: "This photo isn’t among the photos you’ve allowed Remoto to use.", comment: "Mac adjust: limited access")
                 : String(localized: "Photos no longer has this photo.", comment: "Mac adjust: the asset is gone"))
         }
         guard asset.canPerform(.properties) else {

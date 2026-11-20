@@ -281,7 +281,7 @@ final class MacBurstFramesModel: Identifiable {
 
     var limitedNote: String? {
         guard isLimited, request.burstId != nil else { return nil }
-        return String(localized: "ShotDex can see \(selection.count) frames of this burst. Frames you haven't shared stay as they are.",
+        return String(localized: "Remoto can see \(selection.count) frames of this burst. Frames you haven't shared stay as they are.",
                       comment: "Burst frame picker under limited photo access")
     }
 
