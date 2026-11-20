@@ -65,7 +65,7 @@ enum MacDemoLibrary {
         if section == "resize" { seedResize(dependencies) }
         if section == "duplicates" { seedDuplicates(dependencies) }
         if section == "collages" { seedCollages(dependencies) }
-        if section == "videoProjects" { seedVideoProjects(dependencies) }
+        if section == "videoProjects" || section == "videoStudio" { seedVideoProjects(dependencies) }
         // `aiSettings` (board `MAC_SettingsAI`): one home server, on this
         // Mac's loopback so Test never reaches a real machine.
         if section == "aiSettings" {

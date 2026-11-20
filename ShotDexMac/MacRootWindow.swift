@@ -303,7 +303,10 @@ struct MacRootWindow: View {
                 collagesDetail
             } else if selection == .videoProjects {
                 // Utilities › Video Projects (board `MAC_VideoProjects`).
-                MacVideoProjectsPage(dependencies: dependencies) { collagesRevision += 1 }
+                MacVideoProjectsPage(dependencies: dependencies, newProject: {
+                    // The library's selection is what a project starts from (FS-18.04 §5a).
+                    MacVideoStudioRequest.askToSelectFirst { selection = .allPhotos }
+                }) { collagesRevision += 1 }
             } else if let selection, selection.isPendingScreen {
                 MacPendingPlace(item: selection)
             } else {
@@ -1551,6 +1554,9 @@ struct MacRootWindow: View {
                     collage = model
                 }
             },
+            videoProject: {
+                MacVideoStudioRequest.newProject(ids: ids, dependencies: dependencies, openWindow: openWindow)
+            },
             panorama: {
                 guard resize == nil, combine == nil, collage == nil, editor == nil, !isOpeningCombine else { NSSound.beep(); return }
                 guard ids.count >= 2 else {
@@ -1797,6 +1803,17 @@ struct MacRootWindow: View {
                             batch.start()
                         }
                     }
+                }
+            }
+            // `-ShotDexSection videoStudio` (board `MAC_VideoStudio`): the board's
+            // 5-clip draft of Oct 3 in the Video Studio window.
+            Color.clear.task(id: library.items.count) {
+                if MacDemoLibrary.section == "videoStudio", !library.items.isEmpty, !hasOpenedDemoViewer {
+                    hasOpenedDemoViewer = true
+                    selection = .videoProjects
+                    let store = CreationStore(database: dependencies.database)
+                    let draft = await Task.detached { try? store.fetch(id: "demo-project-0") }.value
+                    if let draft { _ = MacVideoStudioRequest.open(draft, dependencies: dependencies, openWindow: openWindow) }
                 }
             }
             // `-ShotDexSection resize` (board `MAC_Compress`): the 8 newest photos in Resize.

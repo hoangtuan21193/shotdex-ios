@@ -221,8 +221,10 @@ final class VideoStudioModel {
     ) {
         self.serverWorkDirectory = serverWorkDirectory
         self.appNotifications = appNotifications
+        // Every clip read from a file rather than the library: a server
+        // original's download, or a folder photo's file on the Mac (FS-18.04 §5a).
         self.serverFiles = Dictionary(
-            photos.compactMap { photo in photo.serverFile.map { (photo.id, $0.primaryURL) } },
+            photos.compactMap { photo in photo.localFileURL.map { (photo.id, $0) } },
             uniquingKeysWith: { first, _ in first }
         )
         service.setServerFiles(serverFiles)
@@ -288,7 +290,7 @@ final class VideoStudioModel {
         if let asset = photo.asset, asset.pixelWidth > 0, asset.pixelHeight > 0 {
             return CGSize(width: asset.pixelWidth, height: asset.pixelHeight)
         }
-        if let file = photo.serverFile, let size = PhotoEditOrigin.orientedPixelSize(of: file.primaryURL) {
+        if let file = photo.localFileURL, let size = PhotoEditOrigin.orientedPixelSize(of: file) {
             return CGSize(width: size.width, height: size.height)
         }
         return nil

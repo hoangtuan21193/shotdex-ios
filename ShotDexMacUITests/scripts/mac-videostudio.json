@@ -1,0 +1,370 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "01-studio"
+  },
+  {
+   "action": "dump",
+   "name": "01-studio"
+  },
+  {
+   "action": "assertExists",
+   "label": "0:00.0 / 0:24.0"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Undo"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Redo"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Export\u2026"
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Hide Inspector"
+  },
+  {
+   "action": "click",
+   "label": "Go to End"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "0:24.0 / 0:24.0"
+  },
+  {
+   "action": "click",
+   "label": "Go to Start"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "0:00.0 / 0:24.0"
+  },
+  {
+   "action": "click",
+   "label": "Forward a Frame"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "Forward a Frame"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "Forward a Frame"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "assertExists",
+   "label": "0:00.1 / 0:24.0"
+  },
+  {
+   "action": "click",
+   "label": "Back a Frame"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "Back a Frame"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "Back a Frame"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "assertExists",
+   "label": "0:00.0 / 0:24.0"
+  },
+  {
+   "action": "click",
+   "label": "Play"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Pause"
+  },
+  {
+   "action": "click",
+   "label": "Pause"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertMissing",
+   "label": "0:00.0 / 0:24.0"
+  },
+  {
+   "action": "click",
+   "label": "Loop Playback"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "assertValue",
+   "label": "Loop Playback",
+   "text": "On"
+  },
+  {
+   "action": "click",
+   "label": "Loop Playback"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "key",
+   "text": "v",
+   "modifiers": "cmd,option"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "studio.title"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-after"
+  },
+  {
+   "action": "key",
+   "text": "w",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "studio.title"
+  },
+  {
+   "action": "screenshot",
+   "name": "03-library"
+  },
+  {
+   "action": "doubleClick",
+   "label": "projects.card.Oct 3, 2026 at 14:10"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "studio.title"
+  },
+  {
+   "action": "screenshot",
+   "name": "04-reopened"
+  },
+  {
+   "action": "key",
+   "text": "w",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "projects.card.Oct 3, 2026 at 14:10"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "key",
+   "text": "return"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "studio.title"
+  },
+  {
+   "action": "key",
+   "text": "w",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "projects.new"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Select photos or videos in the library first."
+  },
+  {
+   "action": "screenshot",
+   "name": "05-new-alert"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "menu",
+   "text": "Go>All Photos"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "menu",
+   "text": "File>New Video Project"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Select photos or videos in the library first."
+  },
+  {
+   "action": "key",
+   "text": "return"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "menu",
+   "text": "Go>Video Projects"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "doubleClick",
+   "label": "projects.card.Oct 3, 2026 at 14:10"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "studio.title"
+  },
+  {
+   "action": "click",
+   "label": "projects.card.Oct 3, 2026 at 14:10"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "projects.delete"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "action-button-1"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "studio.title"
+  },
+  {
+   "action": "assertMissing",
+   "label": "projects.card.Oct 3, 2026 at 14:10"
+  },
+  {
+   "action": "screenshot",
+   "name": "06-deleted"
+  }
+ ]
+}

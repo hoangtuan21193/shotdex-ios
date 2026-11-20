@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Writes the Video Studio project as a draft while it is being edited
 /// (FS-12.18 §2): about a second after the last change, and at once when
@@ -24,7 +25,6 @@ final class VideoDraftAutosave {
     var isSavePending: Bool { pending != nil }
 
     private let writer: VideoDraftWriter
-    private let writeNow: Write
     private let sleep: Sleep
     private var pending: Task<Void, Never>?
     private var generation = 0
@@ -34,7 +34,6 @@ final class VideoDraftAutosave {
         sleep: @escaping Sleep = { try await Task.sleep(for: $0) }
     ) {
         self.writer = VideoDraftWriter(write: write)
-        self.writeNow = write
         self.sleep = sleep
     }
 
@@ -76,13 +75,20 @@ final class VideoDraftAutosave {
         let mine = generation
         do {
             guard let creation = try snapshot() else { return true }
-            try writeNow(creation)
+            try writer.writeSynchronously(creation, generation: mine)
             settle(failed: false, generation: mine)
             return true
         } catch {
             settle(failed: true, generation: mine)
             return false
         }
+    }
+
+    /// The project was deleted: no write from here on lands, not even one
+    /// already queued on the writer — it would bring the row back.
+    func retire() {
+        cancel()
+        writer.retire()
     }
 
     /// Drops a waiting write without making it.
@@ -124,18 +130,29 @@ final class VideoDraftAutosave {
 }
 
 /// The one place drafts are written from, off the main actor. A write that
-/// arrives after a newer one has landed is dropped rather than made.
+/// arrives after a newer one has landed is dropped rather than made. The
+/// order is kept in a lock, not the actor, so the synchronous write of a
+/// quitting Mac app is numbered with the rest; a retired writer writes
+/// nothing more.
 actor VideoDraftWriter {
     private let write: VideoDraftAutosave.Write
-    private var lastWritten = 0
+    private nonisolated let state = OSAllocatedUnfairLock(initialState: (lastWritten: 0, isRetired: false))
 
     init(write: @escaping VideoDraftAutosave.Write) {
         self.write = write
     }
 
     func write(_ creation: Creation, generation: Int) throws {
-        guard generation > lastWritten else { return }
+        try writeSynchronously(creation, generation: generation)
+    }
+
+    nonisolated func writeSynchronously(_ creation: Creation, generation: Int) throws {
+        guard state.withLock({ !$0.isRetired && generation > $0.lastWritten }) else { return }
         try write(creation)
-        lastWritten = generation
+        state.withLock { $0.lastWritten = max($0.lastWritten, generation) }
+    }
+
+    nonisolated func retire() {
+        state.withLock { $0.isRetired = true }
     }
 }

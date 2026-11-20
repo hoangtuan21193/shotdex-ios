@@ -77,7 +77,20 @@ struct ShotDexMacApp: App {
             MacImageCommands()
             MacGoCommands()
             MacAboutCommands()
+            MacVideoStudioCommands(dependencies: dependencies)
         }
+        // Window › Video Studio ⌥⌘V (FS-18.04 §5a): one window, tier D.
+        Window(String(localized: "Video Studio", comment: "Mac: the Video Studio window's title"), id: MacVideoStudioWindow.id) {
+            MacVideoStudioWindow()
+                .environment(dependencies)
+        }
+        .defaultSize(width: 1440, height: 900)
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentMinSize)
+        // Reopened at launch it would come up empty: it opens from a project.
+        .restorationBehavior(.disabled)
+        // Its Window menu item is `MacVideoStudioCommands` (which opens the latest draft).
+        .commandsRemoved()
         Settings {
             MacSettingsWindow()
                 .environment(dependencies)
@@ -305,6 +318,22 @@ struct MacSupportCommands: Commands {
                 MacMainWindow.bringForward(openWindow)
                 NotificationCenter.default.post(name: .macShowSupport, object: nil)
             }
+        }
+    }
+}
+
+/// Window › Video Studio ⌥⌘V (FS-18.04 §5a): the studio window if a
+/// project is open, else the latest draft, else Video Projects.
+struct MacVideoStudioCommands: Commands {
+    let dependencies: MacDependencies
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(before: .windowArrangement) {
+            Button(String(localized: "Video Studio", comment: "Mac menu: Window › Video Studio")) {
+                MacVideoStudioRequest.showStudio(dependencies: dependencies, openWindow: openWindow)
+            }
+            .keyboardShortcut("v", modifiers: [.option, .command])
         }
     }
 }

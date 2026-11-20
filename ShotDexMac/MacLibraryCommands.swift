@@ -32,6 +32,9 @@ struct MacLibraryTarget {
     var chooseFrames: () -> Void
     /// Image › Create › Collage… (FS-18.04 §4c).
     var collage: () -> Void
+    /// File › New Video Project and Image › Create › Video Project…
+    /// (FS-18.04 §5a): the selection, in grid order.
+    var videoProject: () -> Void
     /// Image › Combine Photos › Panorama… (FS-18.04 §4b).
     var panorama: () -> Void
     /// File › Upload to Server… ⇧⌘U (FS-15.02).
@@ -106,6 +109,10 @@ struct MacLibraryCommands: Commands {
                 .disabled(viewerZoom == nil)
         }
         CommandGroup(after: .newItem) {
+            Button(String(localized: "New Video Project", comment: "Mac menu: File › New Video Project (from the selected photos and videos)")) {
+                library?.videoProject()
+            }
+            .disabled(library == nil)
             Divider()
             Button(String(localized: "Show in Finder", comment: "Mac menu: File › Show in Finder")) { library?.showInFinder() }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
@@ -176,6 +183,8 @@ struct MacImageCommands: Commands {
             Menu(String(localized: "Create", comment: "Mac menu: Image › Create (submenu)")) {
                 Button(String(localized: "Collage…", comment: "Mac menu: Image › Create › Collage…")) { library?.collage() }
                     .disabled(library?.hasSelection != true)
+                // With nothing selected it says what to select (FS-18.04 §5a).
+                Button(String(localized: "Video Project…", comment: "Mac menu: Image › Create › Video Project…")) { library?.videoProject() }
             }
             .disabled(library == nil)
             Menu(String(localized: "Combine Photos", comment: "Mac menu: Image › Combine Photos (submenu)")) {

@@ -141,6 +141,8 @@ final class MacDependencies: LibraryServices {
     /// The Duplicates screen's model, kept for the window's life so a check
     /// and its marks survive moving to another sidebar place and back.
     @ObservationIgnored private(set) lazy var duplicates = DuplicatesModel(dependencies: self)
+    /// The Video Studio window's project (FS-18.04 §5a): one for the app.
+    @ObservationIgnored private(set) lazy var videoStudio = MacVideoStudioController(dependencies: self)
 
     /// `originalCheck`: the demo library's stand-in for the PhotoKit probe;
     /// nil everywhere else.

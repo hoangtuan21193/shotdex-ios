@@ -1,0 +1,684 @@
+import AVFoundation
+import AppKit
+import SwiftUI
+
+/// Window › Video Studio ⌥⌘V (FS-18.04 §5, board `MAC_VideoStudio`): the one
+/// window the studio lives in. Tier D — always dark, its chrome too. The
+/// media browser (row 49b3), the inspector (49b4) and the timeline (49b2)
+/// fill their places in later rows; this row is the window, the viewer and
+/// the row under it.
+struct MacVideoStudioWindow: View {
+    static let id = "video-studio"
+    /// FS-18.01 §4: below this the browser and inspector fold (row 53).
+    static let minimumSize = CGSize(width: 1180, height: 760)
+
+    @Environment(MacDependencies.self) private var dependencies
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        let controller = dependencies.videoStudio
+        Group {
+            if let model = controller.model {
+                MacVideoStudioDesk(model: model, title: controller.title,
+                                   leftOutNotice: controller.notice, dismissNotice: { controller.notice = nil })
+                    .id(ObjectIdentifier(model))
+            } else if controller.isOpening {
+                ProgressView().controlSize(.large).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                emptyState
+            }
+        }
+        .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
+        .background(MacTheme.Editor.background)
+        .preferredColorScheme(.dark)
+        .tint(MacTheme.Editor.accent)
+        // Closing the window writes the draft at once — synchronously, so
+        // the last change is on disk before the model goes (§5a). The
+        // window's own close, not `onDisappear`, which a scene may skip.
+        .background(MacWindowCloseObserver(appeared: { controller.window = $0 }) { controller.windowClosed() })
+        .alert(controller.failure?.title ?? "", isPresented: Binding(
+            get: { controller.failure != nil }, set: { if !$0 { controller.failure = nil } }
+        )) {
+            Button(String(localized: "OK", comment: "Mac Video Studio: dismisses an alert"), role: .cancel) {}
+        } message: {
+            Text(verbatim: controller.failure?.message ?? "")
+        }
+    }
+
+    /// Nothing open: Window › Video Studio with no draft (§5a sends that
+    /// to Video Projects, but a window restored at launch lands here).
+    private var emptyState: some View {
+        ContentUnavailableView {
+            Label(String(localized: "No Video Project Open", comment: "Mac Video Studio: empty window title"), systemImage: "film.stack")
+        } description: {
+            Text("Open a project from Video Projects, or select photos and videos in the library and choose File › New Video Project. Window › Video Studio (⌥⌘V) comes back here.",
+                 comment: "Mac Video Studio: how to open a project")
+        } actions: {
+            Button(String(localized: "Show Video Projects", comment: "Mac Video Studio: goes to Utilities › Video Projects")) {
+                MacVideoStudioRequest.showVideoProjects(openWindow)
+            }
+        }
+        .foregroundStyle(MacTheme.Editor.label)
+    }
+}
+
+/// Calls back when the window this view sits in is about to close.
+private struct MacWindowCloseObserver: NSViewRepresentable {
+    let appeared: (NSWindow) -> Void
+    let willClose: () -> Void
+
+    func makeNSView(context: Context) -> Probe { Probe(appeared: appeared, willClose: willClose) }
+    func updateNSView(_ view: Probe, context: Context) { view.willClose = willClose }
+
+    final class Probe: NSView {
+        let appeared: (NSWindow) -> Void
+        var willClose: () -> Void
+        private var token: NSObjectProtocol?
+
+        init(appeared: @escaping (NSWindow) -> Void, willClose: @escaping () -> Void) {
+            self.appeared = appeared
+            self.willClose = willClose
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            token.map(NotificationCenter.default.removeObserver)
+            token = nil
+            guard let window else { return }
+            appeared(window)
+            token = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.willClose() }
+            }
+        }
+
+        deinit { token.map(NotificationCenter.default.removeObserver) }
+    }
+}
+
+/// The ways other windows reach the studio's window (FS-18.04 §5a).
+@MainActor
+enum MacVideoStudioRequest {
+    /// Opens `creation` in the studio window and brings it forward.
+    static func open(_ creation: Creation, dependencies: MacDependencies, openWindow: OpenWindowAction) -> Bool {
+        guard dependencies.videoStudio.open(creation) else { return false }
+        openWindow(id: MacVideoStudioWindow.id)
+        return true
+    }
+
+    /// A new project from library items, then the window.
+    static func newProject(ids: [String], dependencies: MacDependencies, openWindow: OpenWindowAction) {
+        guard !ids.isEmpty else {
+            askToSelectFirst(goToAllPhotos: nil)
+            return
+        }
+        // The window opens once there is a project to show; a failure is
+        // said on the window that asked (FS-18.04 §5a).
+        dependencies.videoStudio.newProject(ids: ids) { openWindow(id: MacVideoStudioWindow.id) }
+    }
+
+    /// An alert as a sheet on the front window.
+    static func say(_ failure: MacVideoStudioController.Failure) {
+        let alert = NSAlert()
+        alert.messageText = failure.title
+        alert.informativeText = failure.message
+        alert.addButton(withTitle: String(localized: "OK", comment: "Mac Video Studio: dismisses an alert"))
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
+            alert.beginSheetModal(for: window)
+        } else {
+            alert.runModal()
+        }
+    }
+
+    /// Window › Video Studio ⌥⌘V: the window if a project is open, else the
+    /// latest draft, else Video Projects in the Library window.
+    static func showStudio(dependencies: MacDependencies, openWindow: OpenWindowAction) {
+        let controller = dependencies.videoStudio
+        if controller.model != nil || controller.isOpening {
+            openWindow(id: MacVideoStudioWindow.id)
+            return
+        }
+        Task {
+            if let draft = await controller.mostRecentDraft(), controller.open(draft) {
+                openWindow(id: MacVideoStudioWindow.id)
+            } else {
+                showVideoProjects(openWindow)
+            }
+        }
+    }
+
+    /// "Select photos or videos in the library first." — a sheet on the
+    /// front window, so nothing waits on the main thread while it is up.
+    /// With `goToAllPhotos` it offers to go there.
+    static func askToSelectFirst(goToAllPhotos: (() -> Void)?) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Select photos or videos in the library first.", comment: "Mac Video Studio: New Video Project with nothing selected")
+        alert.informativeText = String(localized: "Select them in the library, then choose File › New Video Project.",
+                                       comment: "Mac Video Studio: how to start a project")
+        if goToAllPhotos != nil {
+            alert.addButton(withTitle: String(localized: "Go to All Photos", comment: "Mac Video Projects: New Video Project"))
+            alert.addButton(withTitle: String(localized: "Cancel", comment: "Mac Video Projects"))
+        } else {
+            alert.addButton(withTitle: String(localized: "OK", comment: "Mac Video Studio: dismisses an alert"))
+        }
+        let answered: (NSApplication.ModalResponse) -> Void = { response in
+            if response == .alertFirstButtonReturn { goToAllPhotos?() }
+        }
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
+            alert.beginSheetModal(for: window, completionHandler: answered)
+        } else {
+            answered(alert.runModal())
+        }
+    }
+
+    static func showVideoProjects(_ openWindow: OpenWindowAction) {
+        MacMainWindow.bringForward(openWindow)
+        NotificationCenter.default.post(name: .macGoTo, object: MacSidebarItem.videoProjects)
+    }
+}
+
+// MARK: - The desk
+
+/// The board's regions at 1440×900: media browser 8…236, stage 256…1072,
+/// meter 1092…1124, inspector 1140…1440; top bar 0…56, row under the frame
+/// 508…548, timeline from 556.
+enum MacVideoStudioMetrics {
+    static let browserWidth: CGFloat = 228
+    static let browserInset: CGFloat = 8
+    static let stageLeading: CGFloat = 256
+    static let meterWidth: CGFloat = 32
+    static let inspectorWidth: CGFloat = 300
+    static let topBarHeight: CGFloat = 56
+    static let underRowHeight: CGFloat = 40
+    /// The stage inside its column (frame 273…1055 × 64…504 at 1440×900).
+    static let stageInset = EdgeInsets(top: 8, leading: 12, bottom: 4, trailing: 20)
+    static let meterTrailing: CGFloat = 16
+    /// The row under the frame spans stage and meter: x 252…1100.
+    static let underRowInset = EdgeInsets(top: 0, leading: 8, bottom: 8, trailing: 40)
+    /// The browser's floating panel.
+    static let panelRadius: CGFloat = 12
+    /// Top bar controls (board y 12…48).
+    static let barControlHeight: CGFloat = 36
+    static let barIconSize = CGSize(width: 34, height: 30)
+    /// Transport glyph buttons and the round Play.
+    static let transportButton: CGFloat = 28
+    static let playButton: CGFloat = 34
+    /// A control drawn but not wired yet (§5a): its board look, faded.
+    static let laterOpacity: Double = 0.45
+    static let laterAccentGround: Double = 0.35
+    /// The timeline: 344 at 900 tall, never under 180 (FS-18.01 §4).
+    static func timelineHeight(windowHeight: CGFloat) -> CGFloat {
+        min(344, max(180, windowHeight - 556))
+    }
+}
+
+struct MacVideoStudioDesk: View {
+    @Bindable var model: VideoStudioModel
+    let title: String
+    /// "2 items left out — …", from the controller; nil once dismissed.
+    let leftOutNotice: String?
+    let dismissNotice: () -> Void
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        GeometryReader { proxy in
+            let timeline = MacVideoStudioMetrics.timelineHeight(windowHeight: proxy.size.height)
+            VStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 0) {
+                    MacVideoMediaBrowserPlaceholder()
+                        .frame(width: MacVideoStudioMetrics.browserWidth)
+                        .padding(MacVideoStudioMetrics.browserInset)
+                    VStack(spacing: 0) {
+                        MacVideoStudioTopBar(model: model, title: title)
+                            .frame(height: MacVideoStudioMetrics.topBarHeight)
+                        HStack(spacing: 0) {
+                            // Board: frame y 64…504, row 508…548 running under
+                            // the meter (x 252…1100), timeline from 556.
+                            VStack(spacing: 0) {
+                                HStack(spacing: 0) {
+                                    MacVideoStage(model: model)
+                                        .padding(.leading, MacVideoStudioMetrics.stageInset.leading)
+                                        .padding(.trailing, MacVideoStudioMetrics.stageInset.trailing)
+                                    MacVideoMeterColumn()
+                                        .frame(width: MacVideoStudioMetrics.meterWidth)
+                                        .padding(.trailing, MacVideoStudioMetrics.meterTrailing)
+                                }
+                                .padding(.top, MacVideoStudioMetrics.stageInset.top)
+                                .padding(.bottom, MacVideoStudioMetrics.stageInset.bottom)
+                                MacVideoUnderFrameRow(model: model)
+                                    .frame(height: MacVideoStudioMetrics.underRowHeight)
+                                    .padding(.leading, MacVideoStudioMetrics.underRowInset.leading)
+                                    .padding(.trailing, MacVideoStudioMetrics.underRowInset.trailing)
+                                    .padding(.bottom, MacVideoStudioMetrics.underRowInset.bottom)
+                            }
+                            // The inspector's place (row 49b4).
+                            Rectangle().fill(MacTheme.Editor.background)
+                                .frame(width: MacVideoStudioMetrics.inspectorWidth)
+                                .overlay(alignment: .leading) { Rectangle().fill(MacTheme.Editor.hairline).frame(width: 1) }
+                        }
+                    }
+                }
+                .frame(height: proxy.size.height - timeline)
+                // The timeline's place (row 49b2).
+                Rectangle().fill(MacTheme.Editor.background)
+                    .frame(height: timeline)
+                    .overlay(alignment: .top) { Rectangle().fill(MacTheme.Editor.hairline).frame(height: 1) }
+            }
+        }
+        .ignoresSafeArea()
+        // Loading: the desk is there but not yet the project's — dimmed, untouchable.
+        .opacity(model.phase == .ready ? 1 : 0.35)
+        .disabled(model.phase != .ready)
+        .overlay {
+            if model.phase == .loading {
+                VStack(spacing: 10) {
+                    ProgressView().controlSize(.large)
+                    Text("Loading project…", comment: "Mac Video Studio: the project's media is being read")
+                        .foregroundStyle(MacTheme.Editor.secondaryText)
+                }
+            } else if case .failed(let message) = model.phase {
+                ContentUnavailableView {
+                    Label(message, systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text("Its photos and videos may have been deleted, or their originals are offline.",
+                         comment: "Mac Video Studio: why a project could not open")
+                } actions: {
+                    Button(String(localized: "Try Again", comment: "Mac Video Studio: reads the project's media again")) {
+                        Task { await model.load() }
+                    }
+                    Button(String(localized: "Show Video Projects", comment: "Mac Video Studio: goes to Utilities › Video Projects")) {
+                        MacVideoStudioRequest.showVideoProjects(openWindow)
+                    }
+                }
+                .foregroundStyle(MacTheme.Editor.label)
+                .background(MacTheme.Editor.background)
+            }
+        }
+        // Clips left out at load, or items a new project could not take
+        // (FS-12.04 §7): said, never silent.
+        .overlay(alignment: .top) {
+            if let text = notice {
+                HStack(spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(MacTheme.Editor.accent)
+                    Text(verbatim: text).foregroundStyle(MacTheme.Editor.label).fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        model.errorMessage = nil
+                        dismissNotice()
+                    } label: {
+                        Image(systemName: "xmark").font(.system(size: 11, weight: .semibold))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(MacTheme.Editor.secondaryText)
+                    .accessibilityLabel(String(localized: "Dismiss", comment: "Mac Video Studio: closes a notice"))
+                }
+                .font(.system(size: 12))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .frame(maxWidth: 560)
+                .background(MacTheme.Editor.control, in: Capsule())
+                .overlay(Capsule().strokeBorder(MacTheme.Editor.hairline))
+                .padding(.top, MacVideoStudioMetrics.topBarHeight + 8)
+            }
+        }
+    }
+
+    private var notice: String? { model.errorMessage ?? leftOutNotice }
+}
+
+/// The browser's floating panel; its tabs and grid come in row 49b3.
+private struct MacVideoMediaBrowserPlaceholder: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: MacVideoStudioMetrics.panelRadius, style: .continuous)
+            .fill(MacTheme.Editor.panel)
+            .overlay(RoundedRectangle(cornerRadius: MacVideoStudioMetrics.panelRadius, style: .continuous).strokeBorder(MacTheme.Editor.hairline))
+            .accessibilityLabel(String(localized: "Media Browser", comment: "Mac Video Studio: the left panel"))
+    }
+}
+
+// MARK: Top bar
+
+/// Title and status on the left; Undo, Redo, the settings pill, the
+/// inspector switch and Export… on the right (§5a).
+struct MacVideoStudioTopBar: View {
+    @Bindable var model: VideoStudioModel
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(MacTheme.Editor.label)
+                    .accessibilityIdentifier("studio.title")
+                Text(verbatim: subtitle)
+                    .font(.system(size: 11))
+                    .foregroundStyle(model.hasFailedDraftSave ? MacTheme.redText : MacTheme.Editor.secondaryText)
+            }
+            .lineLimit(1)
+            Spacer(minLength: 16)
+            // Undo and Redo share one pill (board x 984.8…1052.8).
+            HStack(spacing: 0) {
+                MacVideoIconButton(systemImage: "arrow.uturn.backward", label: String(localized: "Undo", comment: "Mac Video Studio toolbar"),
+                                   isEnabled: model.canUndo, size: MacVideoStudioMetrics.barIconSize) { model.undo() }
+                    .keyboardShortcut("z", modifiers: .command)
+                MacVideoIconButton(systemImage: "arrow.uturn.forward", label: String(localized: "Redo", comment: "Mac Video Studio toolbar"),
+                                   isEnabled: model.canRedo, size: MacVideoStudioMetrics.barIconSize) { model.redo() }
+                    .keyboardShortcut("z", modifiers: [.command, .shift])
+            }
+            .padding(3)
+            .background(MacTheme.Editor.fill, in: Capsule())
+            .padding(.trailing, 12)
+            settingsPill
+                .padding(.trailing, 12)
+            // Drawn on, as the board: the inspector is there (row 49b4 wires it).
+            MacVideoIconButton(systemImage: "sidebar.right", label: String(localized: "Hide Inspector", comment: "Mac Video Studio toolbar"),
+                               isOn: true, help: Self.laterHelp, size: MacVideoStudioMetrics.barIconSize) {}
+                .disabled(true)
+                .opacity(MacVideoStudioMetrics.laterOpacity)
+                .padding(.trailing, 14)
+            // The default button, accent-filled; faded until Export is wired (row 52).
+            Button {} label: {
+                Label(String(localized: "Export…", comment: "Mac Video Studio toolbar"), systemImage: "square.and.arrow.up")
+                    .font(.system(size: 13, weight: .semibold))
+                    // Off: the accent's ground faded, the word kept readable.
+                    .foregroundStyle(MacTheme.Editor.secondaryText)
+                    .padding(.horizontal, 14)
+                    .frame(height: MacVideoStudioMetrics.barControlHeight)
+                    .background(MacTheme.Editor.accent.opacity(MacVideoStudioMetrics.laterAccentGround), in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(true)
+            .help(Self.laterHelp)
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 16)
+        .padding(.top, 4)
+    }
+
+    /// Wired in a later build — said, never a silent click (§5a).
+    static let laterHelp = String(localized: "Comes in a later build", comment: "Mac Video Studio: help on a control that is not wired yet")
+
+    /// "5 clips · 16:9 · 0:24.0 · Draft saved".
+    private var subtitle: String {
+        let clips = MacInflect.string("^[\(model.recipe.clips.count) clip](inflect: true)", comment: "Mac Video Studio: how many clips")
+        let status: String = if model.hasFailedDraftSave {
+            String(localized: "Couldn’t save draft", comment: "Mac Video Studio: the draft write failed")
+        } else if model.drafts?.isSavePending == true {
+            String(localized: "Edited", comment: "Mac Video Studio: a change is waiting to be written")
+        } else {
+            String(localized: "Draft saved", comment: "Mac Video Studio: the draft is on disk")
+        }
+        return [clips, model.recipe.aspect.displayName, VideoStudioMetrics.compactTimecode(model.totalDuration), status]
+            .joined(separator: " · ")
+    }
+
+    /// "16:9 · 1080p · 30 fps" — Video Settings (row 52).
+    private var settingsPill: some View {
+        let text = "\(model.recipe.aspect.displayName) · \(model.recipe.resolution.displayName) · \(model.recipe.frameRate.rawValue) fps"
+        return HStack(spacing: 8) {
+            Image(systemName: "rectangle")
+            Text(verbatim: text).font(.system(size: 13, weight: .semibold)).monospacedDigit()
+            Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+        }
+        .foregroundStyle(MacTheme.Editor.label)
+        .padding(.horizontal, 12)
+        .frame(height: MacVideoStudioMetrics.barControlHeight)
+        .background(MacTheme.Editor.fill, in: Capsule())
+        .opacity(MacVideoStudioMetrics.laterOpacity)
+        .help(Self.laterHelp)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Video Settings, \(text)", comment: "Mac Video Studio: the settings pill"))
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// A 28pt glyph button of the studio's chrome; off is dim, never hidden.
+struct MacVideoIconButton: View {
+    let systemImage: String
+    let label: String
+    var isEnabled = true
+    var isOn = false
+    var help: String?
+    var size = CGSize(width: MacVideoStudioMetrics.transportButton, height: MacVideoStudioMetrics.transportButton)
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .medium))
+                .frame(width: size.width, height: size.height)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(MacVideoIconButtonStyle(isOn: isOn))
+        .foregroundStyle(isEnabled ? MacTheme.Editor.label : MacTheme.Editor.dim)
+        .disabled(!isEnabled)
+        .help(help ?? label)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct MacVideoIconButtonStyle: ButtonStyle {
+    let isOn: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed || isOn ? MacTheme.Editor.pressed : .clear,
+                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+    }
+}
+
+// MARK: Viewer
+
+/// The project's frame, fit into the stage at the project's ratio.
+struct MacVideoStage: View {
+    @Bindable var model: VideoStudioModel
+
+    var body: some View {
+        GeometryReader { proxy in
+            let ratio = max(0.1, model.recipe.aspect.ratio)
+            let width = min(proxy.size.width, proxy.size.height * ratio)
+            let height = width / ratio
+            ZStack {
+                Color.black
+                if let player = model.player {
+                    MacPlayerLayerView(player: player)
+                }
+            }
+            .frame(width: width, height: height)
+            .overlay(Rectangle().strokeBorder(MacTheme.Editor.hairline))
+            // The label reads the playhead: a view of its own, so the player
+            // layer is not updated 30 times a second.
+            .overlay(MacVideoStageLabel(model: model))
+            .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+        }
+    }
+}
+
+private struct MacVideoStageLabel: View {
+    let model: VideoStudioModel
+
+    var body: some View {
+        Color.clear
+            .accessibilityElement()
+            .accessibilityLabel(String(localized: "Viewer, \(playheadName) at \(VideoStudioMetrics.compactTimecode(model.currentTime))",
+                                       comment: "Mac Video Studio: the frame, e.g. Viewer, Clip 2 at 0:08.4"))
+    }
+
+    private var playheadName: String {
+        guard let index = model.clipIndexUnderPlayhead, index < model.recipe.clips.count else {
+            return String(localized: "No Clip", comment: "Mac Video Studio: the playhead is past the end of the project")
+        }
+        return VideoItemTitle.clipName(model.recipe.clips[index].kind, index: index)
+    }
+}
+
+/// The preview surface: an `AVPlayerLayer` as the view's layer.
+struct MacPlayerLayerView: NSViewRepresentable {
+    let player: AVPlayer
+
+    func makeNSView(context: Context) -> PlayerView {
+        let view = PlayerView()
+        view.playerLayer.player = player
+        return view
+    }
+
+    func updateNSView(_ view: PlayerView, context: Context) {
+        if view.playerLayer.player !== player { view.playerLayer.player = player }
+    }
+
+    final class PlayerView: NSView {
+        let playerLayer = AVPlayerLayer()
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            wantsLayer = true
+            playerLayer.videoGravity = .resizeAspect
+            playerLayer.backgroundColor = NSColor.black.cgColor
+            layer = playerLayer
+        }
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+    }
+}
+
+/// The level meter's scale (0 / −18 / −36 / −54 dB). The bars come with
+/// the audio levels (FS-12.03b); silent until then.
+private struct MacVideoMeterColumn: View {
+    var body: some View {
+        GeometryReader { proxy in
+            // Level with the frame: its column starts where the frame does.
+            let top: CGFloat = 0
+            let bottom = proxy.size.height
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 2).fill(MacTheme.Editor.control)
+                    .frame(width: 6, height: max(0, bottom - top)).offset(x: 0, y: top)
+                RoundedRectangle(cornerRadius: 2).fill(MacTheme.Editor.control)
+                    .frame(width: 6, height: max(0, bottom - top)).offset(x: 9, y: top)
+                ForEach(Array(["0", "−18", "−36", "−54"].enumerated()), id: \.offset) { index, mark in
+                    Text(verbatim: mark)
+                        .font(.system(size: 10).monospacedDigit())
+                        .foregroundStyle(MacTheme.Editor.secondaryText)
+                        .offset(x: 18, y: top - 6 + (bottom - top) * CGFloat(index) / 3)
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: Row under the frame
+
+/// "Clip 2 under playhead" · transport · timecode · Loop (§5a).
+struct MacVideoUnderFrameRow: View {
+    @Bindable var model: VideoStudioModel
+
+    var body: some View {
+        ZStack {
+            HStack(spacing: 0) {
+                MacVideoPlayheadName(model: model)
+                Spacer(minLength: 12)
+                MacVideoTimecode(model: model)
+                MacVideoIconButton(systemImage: "repeat", label: String(localized: "Loop Playback", comment: "Mac Video Studio transport"),
+                                   isOn: model.loopsPlayback) { model.loopsPlayback.toggle() }
+                    .padding(.leading, 12)
+                    .accessibilityValue(model.loopsPlayback ? String(localized: "On", comment: "Mac Video Studio: a switch is on")
+                                                              : String(localized: "Off", comment: "Mac Video Studio: a switch is off"))
+                MacVideoIconButton(systemImage: "rectangle.split.2x1", label: String(localized: "Before and After", comment: "Mac Video Studio transport"),
+                                   isEnabled: false, help: MacVideoStudioTopBar.laterHelp) {}
+                    .padding(.leading, 6)
+                // Viewer Zoom (board x 1038, 62×28): wired with the viewer's zoom later.
+                HStack(spacing: 6) {
+                    Text("Fit", comment: "Mac Video Studio: viewer zoom, the frame fits the stage")
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold))
+                }
+                .font(.system(size: 12))
+                .foregroundStyle(MacTheme.Editor.label)
+                .padding(.horizontal, 10)
+                .frame(height: MacVideoStudioMetrics.transportButton)
+                .background(MacTheme.Editor.fill, in: Capsule())
+                .opacity(MacVideoStudioMetrics.laterOpacity)
+                .help(MacVideoStudioTopBar.laterHelp)
+                .padding(.leading, 6)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(localized: "Viewer Zoom: Fit", comment: "Mac Video Studio: the zoom pop-up under the frame"))
+            }
+            .font(.system(size: 12, design: .monospaced))
+            transport
+        }
+    }
+
+    private var transport: some View {
+        HStack(spacing: 4) {
+            MacVideoIconButton(systemImage: "backward.end.fill", label: String(localized: "Go to Start", comment: "Mac Video Studio transport")) {
+                model.seek(to: 0)
+            }
+            .keyboardShortcut(.home, modifiers: [])
+            MacVideoIconButton(systemImage: "backward.frame.fill", label: String(localized: "Back a Frame", comment: "Mac Video Studio transport")) {
+                model.stepFrames(-1)
+            }
+            .keyboardShortcut(.leftArrow, modifiers: [])
+            Button { model.togglePlayback() } label: {
+                Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(MacTheme.Editor.label)
+                    .frame(width: MacVideoStudioMetrics.playButton, height: MacVideoStudioMetrics.playButton)
+                    .background(MacTheme.Editor.pressed, in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .keyboardShortcut(.space, modifiers: [])
+            .disabled(model.player == nil)
+            .help(model.isPlaying ? String(localized: "Pause (Space)", comment: "Mac Video Studio transport")
+                                  : String(localized: "Play (Space)", comment: "Mac Video Studio transport"))
+            .accessibilityLabel(model.isPlaying ? String(localized: "Pause", comment: "Mac Video Studio transport")
+                                                : String(localized: "Play", comment: "Mac Video Studio transport"))
+            .padding(.horizontal, 2)
+            MacVideoIconButton(systemImage: "forward.frame.fill", label: String(localized: "Forward a Frame", comment: "Mac Video Studio transport")) {
+                model.stepFrames(1)
+            }
+            .keyboardShortcut(.rightArrow, modifiers: [])
+            MacVideoIconButton(systemImage: "forward.end.fill", label: String(localized: "Go to End", comment: "Mac Video Studio transport")) {
+                model.seek(to: model.totalDuration)
+            }
+            .keyboardShortcut(.end, modifiers: [])
+        }
+    }
+}
+
+/// "0:08.4 / 0:24.0" — its own view, so the 30 Hz playhead redraws only
+/// this text, not the row's buttons.
+private struct MacVideoTimecode: View {
+    let model: VideoStudioModel
+
+    var body: some View {
+        (Text(verbatim: VideoStudioMetrics.compactTimecode(model.currentTime))
+            .foregroundStyle(MacTheme.Editor.label)
+        + Text(verbatim: " / \(VideoStudioMetrics.compactTimecode(model.totalDuration))")
+            .foregroundStyle(MacTheme.Editor.secondaryText))
+            .accessibilityIdentifier("studio.timecode")
+    }
+}
+
+/// "Clip 2" over "under playhead", as the iPad's play row (FS-12.03b §1).
+private struct MacVideoPlayheadName: View {
+    @Bindable var model: VideoStudioModel
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: name)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(MacTheme.Editor.label)
+            Text(VideoStudioCopy.underPlayhead)
+                .font(.system(size: 12))
+                .foregroundStyle(MacTheme.Editor.secondaryText)
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: String {
+        guard let index = model.clipIndexUnderPlayhead, index < model.recipe.clips.count else {
+            return String(localized: "No Clip", comment: "Mac Video Studio: the playhead is past the end of the project")
+        }
+        return VideoItemTitle.clipName(model.recipe.clips[index].kind, index: index)
+    }
+}

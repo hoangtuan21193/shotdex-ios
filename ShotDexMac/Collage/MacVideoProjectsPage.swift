@@ -138,6 +138,9 @@ final class MacVideoProjectsModel {
     func remove(_ card: Card) async -> Bool {
         let store = store
         let id = card.id
+        // Open in the studio: it closes without writing first, or its next
+        // draft write would bring the row back.
+        dependencies.videoStudio.projectRemoved(id: id)
         let removed = await Task.detached(priority: .userInitiated) { (try? store.delete(id: id)) != nil }.value
         guard removed else { return false }
         cards.removeAll { $0.id == id }
@@ -152,19 +155,23 @@ struct MacVideoProjectsPage: View {
     @State private var selected: String?
     @State private var removing: MacVideoProjectsModel.Card?
     @State private var removeFailed = false
-    @State private var cannotOpen = false
     @State private var unreadable: MacVideoProjectsModel.Card?
 
+    @Environment(\.openWindow) private var openWindow
+    @Environment(MacDependencies.self) private var dependencies
+    private let newProject: () -> Void
+
     /// Open, double-click, Return: an unreadable draft says so (FS-12.18 §6);
-    /// any other waits for Video Studio on the Mac.
+    /// any other opens in the Video Studio window (FS-18.04 §5a).
     private func open(_ card: MacVideoProjectsModel.Card) {
-        if card.recipe == nil { unreadable = card } else { cannotOpen = true }
+        if !MacVideoStudioRequest.open(card.creation, dependencies: dependencies, openWindow: openWindow) { unreadable = card }
     }
 
-    init(dependencies: MacDependencies, changed: @escaping () -> Void) {
+    init(dependencies: MacDependencies, newProject: @escaping () -> Void, changed: @escaping () -> Void) {
         let model = MacVideoProjectsModel(dependencies: dependencies)
         model.onChange = changed
         _model = State(initialValue: model)
+        self.newProject = newProject
     }
 
     var body: some View {
@@ -243,13 +250,6 @@ struct MacVideoProjectsPage: View {
             Button(String(localized: "OK", comment: "Mac Video Projects"), role: .cancel) {}
         } message: {
             Text("It is still in Video Projects. Try again.", comment: "Mac Video Projects: delete failed")
-        }
-        // Video Studio comes to the Mac after this page (MAC_LOOP row 49): say so, never a silent click.
-        .alert(String(localized: "Video Studio isn’t on the Mac yet", comment: "Mac Video Projects: open or new"), isPresented: $cannotOpen) {
-            Button(String(localized: "OK", comment: "Mac Video Projects"), role: .cancel) {}
-        } message: {
-            Text("Open and make video projects on iPhone or iPad for now. Their drafts and exports show here.",
-                 comment: "Mac Video Projects: where to edit for now")
         }
     }
 
@@ -384,7 +384,7 @@ struct MacVideoProjectsPage: View {
             .accessibilityIdentifier("projects.order")
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            Button { cannotOpen = true } label: {
+            Button { newProject() } label: {
                 Label(String(localized: "New Video Project", comment: "Mac Video Projects toolbar"), systemImage: "plus")
             }
             .help(String(localized: "New Video Project", comment: "Mac Video Projects toolbar"))

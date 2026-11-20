@@ -565,6 +565,42 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
 - Khi nó là cửa sổ chính: menu Clip thay Image, ⌘E = Export…. Chọn trên timeline dùng #57BFD1.
 - Kéo ảnh từ cửa sổ thư viện vào timeline thành clip. Mọi thứ bên trong: [FS-12](../FS-12-video-studio/README.md).
 
+### 5a. Cửa sổ và mở project (MAC_LOOP 49b, 2026-11-20)
+
+- **Một** cửa sổ Video Studio (ít cửa sổ — user 2026-11-07); nó là cửa sổ riêng vì timeline cần cả bề ngang màn hình
+  trong khi thư viện vẫn mở để kéo ảnh vào. Mở project khác khi cửa sổ đang mở: project cũ ghi nháp rồi cửa sổ đổi sang
+  project mới (không hỏi — nháp tự lưu).
+- **Lối vào:** Video Projects — Open in Video Studio, double-click thẻ, Return trên thẻ chọn; **+** và File › **New Video
+  Project** làm project mới từ ảnh/video đang chọn trong Library (thứ tự lưới); không chọn gì → alert "Select photos or
+  videos in the library first." + OK. Window › **Video Studio ⌥⌘V**: đưa cửa sổ lên nếu đang mở; nếu không, mở nháp sửa
+  gần nhất; không có nháp → Library sang Video Projects.
+- **Một model cho mọi thiết bị:** cửa sổ dùng `VideoStudioModel` của iOS (FS-12), nguồn clip là ảnh Photos
+  (`PHAsset`) hoặc file thư mục (`fileCopy`). **Giới hạn:** video từ thư mục chưa vào được (chỉ video Photos) — mục bị
+  bỏ được đếm trong dòng lỗi của model như clip không tải được.
+- **Toolbar** (board `MAC_VideoStudio`, y 12–44): tên project (ngày tạo "Oct 3, 2026 at 2:10 PM", 15 semibold) + dòng
+  phụ "5 clips · 16:9 · 0:24.0 · Draft saved" (Edited khi đang chờ ghi, "Couldn't save draft" đỏ khi ghi lỗi); Undo
+  ⌘Z / Redo ⇧⌘Z (mờ khi không có bước); pill "16:9 · 1080p · 30 fps" (mở Video Settings — row 52); nút Inspector
+  (row 49b4); **Export…** amber (row 52). Hai nút chưa dựng thì mờ, help "Comes in a later build" — không bao giờ bấm im.
+- **Viewer:** khung theo tỉ lệ project, giữa vùng x 256…1092, y 64…504 (1440×900); nền vùng làm việc #000. Cột meter
+  bên phải có thang 0 / −18 / −36 / −54.
+- **Hàng dưới viewer (y 516):** trái "Clip 2" + "under playhead"; giữa Go to Start (Home) · Back a Frame (←) ·
+  **Play/Pause (Space)** · Forward a Frame (→) · Go to End (End); timecode "0:08.4 / 0:24.0" monospaced; Loop
+  Playback (bật/tắt, FS-12.17b §5). Before and After và Viewer Zoom: row sau, mờ.
+- **Đóng cửa sổ** (⌘W, nút đỏ): nháp ghi ngay (ghi đồng bộ — không mất bước cuối) **nếu đã sửa**; project mở
+  mà chưa sửa không ghi (clip mất ảnh bị bỏ lúc tải chỉ là trong bộ nhớ — ghi lại sẽ làm mất vĩnh viễn). Model đóng,
+  player dừng. Quit ⌘Q: như vậy (row 49). Open đọc lại hàng từ DB trước (bản của trang có thể cũ hơn bản studio vừa ghi).
+- **Đang tải:** desk mờ 35%, không bấm được, spinner + "Loading project…". **Không mở được** (không clip nào tải
+  được): "Couldn't load the selected items." + lý do (ảnh bị xoá / original offline) + Try Again · Show Video Projects.
+- **Báo, không im:** clip bỏ lúc tải (FS-12.04 §7) và mục không vào được của New Video Project ("2 items left out —
+  videos in folders and items still in the cloud can't go in yet.") là **dải báo** dưới top bar, có ✕. New Video
+  Project mà không mục nào dùng được: alert "None of these can go in a video" trên cửa sổ đã hỏi, studio không mở.
+- **Xoá nháp đang mở** (Video Projects › Delete Draft): studio đóng **không ghi** (mọi lần ghi đang chờ/đang xếp bị
+  huỷ — `VideoDraftAutosave.retire`) và cửa sổ đóng; nháp không quay lại.
+- Nút chưa nối (Export…, pill Video Settings, Inspector, Before and After, Viewer Zoom) vẽ theo board nhưng mờ, có help
+  "Comes in a later build"; Export… giữ nền amber nhạt, chữ đọc được.
+- Demo: `-ShotDexDemoLibrary -ShotDexSection videoStudio` mở cửa sổ với project 5 clip của board (Oct 3, 2026 at
+  2:10 PM), ảnh demo làm clip.
+
 ## 6. Support
 
 - Help › **ShotDex Support…** đưa cửa sổ Library lên trước và mở **sheet 760×600** trên nó (không còn cửa sổ riêng, user

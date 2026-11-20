@@ -1,0 +1,31 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio",
+    "-ShotDexAppearance",
+    "light"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "studio-light"
+  },
+  {
+   "action": "dump",
+   "name": "studio-light"
+  }
+ ]
+}
