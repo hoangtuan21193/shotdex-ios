@@ -1,0 +1,196 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "dump",
+   "name": "00-start"
+  },
+  {
+   "action": "drag",
+   "label": "Photo 2, Photo, 4.8 seconds",
+   "dx": 300,
+   "dy": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "01-moved"
+  },
+  {
+   "action": "screenshot",
+   "name": "01-moved"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "02-undo-move"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "drag",
+   "x": 0.2722,
+   "y": 0.7778,
+   "dx": -60,
+   "dy": 0,
+   "window": "Video Studio"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Photo 1, Photo, 4.8 seconds"
+  },
+  {
+   "action": "dump",
+   "name": "03-trimmed"
+  },
+  {
+   "action": "screenshot",
+   "name": "03-trimmed"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 1, Photo, 4.8 seconds"
+  },
+  {
+   "action": "drag",
+   "label": "Text, GOLDEN HOUR, 1.0 to 5.0 seconds",
+   "dx": 100,
+   "dy": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Text, GOLDEN HOUR, 1.0 to 5.0 seconds"
+  },
+  {
+   "action": "dump",
+   "name": "04-text-moved"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Text, GOLDEN HOUR, 1.0 to 5.0 seconds"
+  },
+  {
+   "action": "drag",
+   "label": "Music, Waves, 16.0 to 22.5 seconds",
+   "dx": -100,
+   "dy": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Music, Waves, 16.0 to 22.5 seconds"
+  },
+  {
+   "action": "dump",
+   "name": "05-music-moved"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Music, Waves, 16.0 to 22.5 seconds"
+  },
+  {
+   "action": "click",
+   "label": "Photo 3, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "key",
+   "text": "delete"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Photo 5, Photo, 4.8 seconds"
+  },
+  {
+   "action": "dump",
+   "name": "07-deleted"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo 5, Photo, 4.8 seconds"
+  }
+ ]
+}

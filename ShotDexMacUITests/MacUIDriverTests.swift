@@ -18,6 +18,8 @@ import XCTest
 /// - `typeText` `text` (into `label` when given), `key` `text` + modifiers in
 ///   `modifiers` (`cmd,shift,option,ctrl`).
 /// - `scroll` `label` + `distance` (lines, negative scrolls up).
+/// - `drag` `label` or `x`/`y` (+ `window`), by `dx`/`dy` points; `seconds`
+///   holds the press first (a drag-and-drop between views needs it).
 /// - `wait` `seconds`; `waitFor` / `assertExists` / `assertMissing` `label`
 ///   (+ `type`, `seconds`) — the assertion that makes a click a test.
 /// - `assertValue` `label` + `text` — the element's value (toggle, field).
@@ -163,7 +165,10 @@ final class MacUIDriverTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.3)
             pressAt = Date()
             // A paced mouse drag: moves in between, which SwiftUI's DragGesture needs.
-            start.click(forDuration: 0.2, thenDragTo: end, withVelocity: XCUIGestureVelocity(400), thenHoldForDuration: 0.1)
+            // `seconds`: a longer press first — what a system drag session (drag
+            // and drop between views) needs before the pointer moves.
+            start.click(forDuration: step.seconds ?? 0.2, thenDragTo: end, withVelocity: XCUIGestureVelocity(step.seconds == nil ? 400 : 200),
+                        thenHoldForDuration: step.seconds == nil ? 0.1 : 0.5)
             return describe(step) + " pressAt=\(Self.clock.string(from: pressAt!))"
         case "hover":
             if let point = try windowPoint(step) { point.hover() } else { try element(step).hover() }

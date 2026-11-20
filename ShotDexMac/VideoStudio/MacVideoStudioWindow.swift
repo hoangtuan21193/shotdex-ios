@@ -83,6 +83,9 @@ private struct MacWindowCloseObserver: NSViewRepresentable {
 
         required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
+        /// Invisible: clicks go through to the controls drawn over it.
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             token.map(NotificationCenter.default.removeObserver)
@@ -531,8 +534,43 @@ struct MacVideoStage: View {
             // The label reads the playhead: a view of its own, so the player
             // layer is not updated 30 times a second.
             .overlay(MacVideoStageLabel(model: model))
+            // A trim in progress: which edge, where it lands, by how much (board `MAC_VideoClipSelected`).
+            .overlay(alignment: .bottomLeading) { MacVideoTrimHUD(model: model).padding(12) }
             .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
+    }
+}
+
+/// "Photo 2 · End 0:05.4" and "Trimming −0.8 s" over the frame while an
+/// edge is dragged.
+private struct MacVideoTrimHUD: View {
+    let model: VideoStudioModel
+
+    var body: some View {
+        if let trim = model.edgeTrimPreview,
+           let index = model.recipe.clips.firstIndex(where: { $0.id == trim.clipID }), index < model.clipPlacements.count {
+            let placement = model.clipPlacements[index]
+            let isStart = trim.edge == .leading
+            let at = (isStart ? placement.start : placement.end) + trim.appliedDelta
+            let name = VideoItemTitle.clipName(model.recipe.clips[index].kind, index: index)
+            HStack(spacing: 6) {
+                chip(isStart ? String(localized: "\(name) · Start \(VideoStudioMetrics.captionTime(at))", comment: "Mac Video Studio: trim HUD, the clip and where its start lands")
+                             : String(localized: "\(name) · End \(VideoStudioMetrics.captionTime(at))", comment: "Mac Video Studio: trim HUD, the clip and where its end lands"),
+                     weight: .semibold)
+                chip(String(localized: "Trimming \(trim.appliedDelta < 0 ? "−" : "+")\(String(format: "%.1f", abs(trim.appliedDelta))) s",
+                            comment: "Mac Video Studio: trim HUD, how far the edge moved"), weight: .medium)
+            }
+            .allowsHitTesting(false)
+        }
+    }
+
+    private func chip(_ text: String, weight: Font.Weight) -> some View {
+        Text(verbatim: text)
+            .font(.system(size: 12, weight: weight).monospacedDigit())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 9)
+            .frame(height: 24)
+            .background(MacTheme.Editor.hud, in: RoundedRectangle(cornerRadius: MacVideoTimelineMetrics.chipCorner))
     }
 }
 

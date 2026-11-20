@@ -682,6 +682,27 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   **Snapping** bật/tắt `snapsToEdits` (nhạc và caption dính vào cut/marker khi kéo — kéo là row 49c2), help nói rõ.
 - Select ▾ (Select/Blade) vẫn mờ: phím A/B thuộc row 49d.
 
+### 5f. Kéo để sửa và thả (MAC_LOOP 49c2, 2026-11-21)
+
+- **Mép clip** (vùng 6pt hai đầu, con trỏ ⇔): kéo = cắt (video: cửa sổ nguồn; ảnh: độ dài 0.5…10 s), khung hiện ở mép
+  đang kéo, dính vào playhead/marker/mép clip khác trong 8pt, nhả = một bước undo (`edgeTrim`, như iPad).
+- **Thân clip**: kéo ≥ 4pt = đổi chỗ — khối đi theo con trỏ (mờ 75%), vạch trắng 2pt ở mối nối sẽ vào (qua giữa một clip
+  là phía bên kia), nhả = `moveClips` một bước undo, clip vẫn được chọn; transition đi theo cặp của nó.
+- **Khối chữ/sticker và nhạc**: kéo thân = dời (dính vào cut/marker/playhead khi Snapping bật; nhạc dính beat nếu bật),
+  kéo mép = cắt đầu/cuối (chữ ≥ 0.5 s; nhạc: đầu trượt cửa sổ nguồn `trimMusicHead`, cuối `setMusicTrim`), mỗi lần nhả
+  một bước undo. Lane không đổi khi kéo dọc (lane tự xếp theo thời gian).
+- **Thả từ media browser**: kéo ô (hay các ô đang chọn) vào lane Video → vạch trắng ở mối nối gần nhất, thả = chèn vào
+  đó, không cắt clip, một bước undo; clip mới được chọn, playhead tới nó. Lane khoá: không nhận.
+- **⌫ / ⌦** khi timeline giữ phím (chọn một item là timeline nhận phím): xoá item đang chọn (`deleteSelection` — lane
+  khoá hay đang frame trim thì không).
+- **Trong lúc kéo** (board `MAC_VideoClipSelected`): mép đang cắt có thanh 2pt `#57BFD1`; trên khung "Photo 2 · End
+  0:05.4" + "Trimming −0.8 s" (chip đen 62 %, cao 24); trên thước "−0:00.8 · 5.4 s" và "Snapped" (nền `#57BFD1`, chữ đen)
+  khi mép dính; vạch chèn màu `#57BFD1` (trắng là playhead). **Esc** giữa lúc kéo: thả ra không đổi gì. Mép bắt đầu kéo
+  sau 3pt (cú click hơi run vẫn là chọn); mép phải của nhạc chưa biết độ dài thì không kéo được. Chữ "chạy tới cuối" được
+  kéo mép phải về đúng cuối project thì vẫn chạy tới cuối. ⌫ trên lane khoá: tiếng bíp, không xoá; giữ ⌫ không lặp.
+- **Chưa làm:** kéo từ cửa sổ Library (lưới Library chưa có kéo ra — việc của Library, FS-18.01b §5); thả từ browser
+  chưa chạy được bằng driver (XCUITest không mở phiên kéo-thả hệ thống) — phần model chứng minh bằng unit test.
+
 - Demo: `-ShotDexDemoLibrary -ShotDexSection videoStudio` mở cửa sổ với project 5 clip của board (Oct 3, 2026 at
   2:10 PM), ảnh demo làm clip.
 

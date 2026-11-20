@@ -1,6 +1,7 @@
 import AppKit
 import Photos
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The board's timeline numbers at 1440×900 (`MAC_VideoStudio`, y 556…900):
 /// tool row 44, ruler 28, lanes T 28 · V 76 · A 36 under a 140 header
@@ -42,6 +43,21 @@ enum MacVideoTimelineMetrics {
     static let dropDash: [CGFloat] = [4, 4]
     /// A locked lane, its header and its items.
     static let lockedOpacity: Double = 0.5
+    /// Edge-drag snap, in points of pointer (iOS: 8 of finger).
+    static let snapPoints: CGFloat = 8
+    /// The hit zone of a block's edge handle.
+    static let edgeHandle: CGFloat = 6
+    /// Pointer travel before a block drag starts (a click stays a click).
+    static let dragThreshold: CGFloat = 4
+    static let insertionLine: CGFloat = 2
+    static let edgeBar: CGFloat = 2
+    /// An edge drag starts after 3pt, so a slightly shaky click on the edge still selects.
+    static let edgeDragThreshold: CGFloat = 3
+    /// A block being dragged, faded so the seam under it shows.
+    static let dragOpacity: Double = 0.75
+    /// The trim and snap chips on the ruler (board `MAC_VideoClipSelected`).
+    static let rulerChipHeight: CGFloat = 22
+    static let chipCorner: CGFloat = 6
     /// Playback follow: page when the playhead is this close to the right
     /// edge, and land it this far into the view.
     static let followMargin: CGFloat = 40
@@ -128,7 +144,8 @@ struct MacVideoTimeline: View {
                 GeometryReader { proxy in
                     ScrollView(.horizontal) {
                         MacVideoTimelineCanvas(model: model, photoLibrary: dependencies.photoLibrary,
-                                               pointsPerSecond: pointsPerSecond, layout: layout, visible: drawn)
+                                               pointsPerSecond: pointsPerSecond, layout: layout, visible: drawn,
+                                               dropMedia: { ids, boundary in dependencies.videoStudio.add(ids: ids, atBoundary: boundary) })
                             .frame(width: max(proxy.size.width, contentWidth), alignment: .leading)
                     }
                     .scrollPosition($scroll)
@@ -149,6 +166,21 @@ struct MacVideoTimeline: View {
                 }
             }
         }
+        // ⌫ / ⌦ delete the selected item (FS-18.04 §5f) — from the studio
+        // window's own key stream, never while a text field has the keys.
+        .background(MacVideoKeyMonitor { event in
+            guard !event.isARepeat, event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty else { return false }
+            // Escape: a drag under way lets go, nothing changes.
+            if event.keyCode == 53 {
+                NotificationCenter.default.post(name: .macTimelineCancelDrag, object: nil)
+                return false
+            }
+            guard event.keyCode == 51 || event.keyCode == 117, model.inspectorTarget != .none else { return false }
+            // A locked lane keeps its items: say so with the system beep.
+            if selectionIsLocked(layout) { NSSound.beep(); return true }
+            model.deleteSelection()
+            return true
+        })
         .onChange(of: model.totalDuration) { fitOnce() }
         .onChange(of: model.fitToWindowToken) { fit() }
         // Playing past the visible edge: the lanes page along so the
@@ -185,6 +217,13 @@ struct MacVideoTimeline: View {
                     .padding(.top, M.gap(before: lane, in: layout.lanes))
             }
         }
+    }
+
+    private func selectionIsLocked(_ layout: MacTimelineLayout) -> Bool {
+        if model.selectedClipID != nil || !model.selectedClipIDs.isEmpty { return model.isLaneLocked(.video) }
+        if let id = model.selectedOverlayID { return model.isLaneLocked(.overlay(layout.overlayLane[id] ?? 0)) }
+        if let id = model.selectedMusicID { return model.isLaneLocked(.music(layout.musicLane[id] ?? 0)) }
+        return false
     }
 
     /// A new zoom, keeping the playhead where it is on screen.
@@ -407,6 +446,248 @@ extension MacVideoEditTools {
     }
 }
 
+/// "−0:00.8 · 5.4 s" on the ruler at the trimmed edge, and "Snapped" when
+/// it stuck to a cut, a marker or the playhead.
+private struct MacTrimRulerChip: View {
+    let model: VideoStudioModel
+    let placements: [VideoTimelineMath.Placement]
+    let pointsPerSecond: CGFloat
+    let snapped: Bool
+
+    private typealias M = MacVideoTimelineMetrics
+
+    var body: some View {
+        if let trim = model.edgeTrimPreview,
+           let index = model.recipe.clips.firstIndex(where: { $0.id == trim.clipID }), index < placements.count {
+            let placement = placements[index]
+            let edgeTime = (trim.edge == .leading ? placement.start : placement.end) + trim.appliedDelta
+            HStack(spacing: 6) {
+                Text(verbatim: "\(trim.appliedDelta < 0 ? "−" : "+")\(VideoStudioMetrics.captionTime(abs(trim.appliedDelta))) · \(String(format: "%.1f s", trim.result.duration))")
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(MacTheme.Editor.label)
+                    .padding(.horizontal, 8)
+                    .frame(height: M.rulerChipHeight)
+                    .background(MacTheme.Editor.control, in: RoundedRectangle(cornerRadius: M.chipCorner))
+                    .overlay(RoundedRectangle(cornerRadius: M.chipCorner).strokeBorder(MacTheme.Editor.glassStroke))
+                if snapped {
+                    Text("Snapped", comment: "Mac Video Studio timeline: the trimmed edge stuck to a cut, marker or the playhead")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 8)
+                        .frame(height: M.rulerChipHeight)
+                        .background(MacTheme.Timeline.selection, in: RoundedRectangle(cornerRadius: M.chipCorner))
+                }
+            }
+            .fixedSize()
+            .offset(x: max(0, CGFloat(edgeTime) * pointsPerSecond - 60), y: 2)
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+extension Notification.Name {
+    /// Escape during a timeline drag: the drag ends without an edit.
+    static let macTimelineCancelDrag = Notification.Name("macTimelineCancelDrag")
+}
+
+// MARK: Keys
+
+/// Hears key presses sent to this view's window — not to a text field in it
+/// (typing stays typing) — and lets `handle` take them.
+struct MacVideoKeyMonitor: NSViewRepresentable {
+    let handle: (NSEvent) -> Bool
+
+    func makeNSView(context: Context) -> Probe { Probe(handle: handle) }
+    func updateNSView(_ view: Probe, context: Context) { view.handle = handle }
+
+    final class Probe: NSView {
+        var handle: (NSEvent) -> Bool
+        private var monitor: Any?
+
+        init(handle: @escaping (NSEvent) -> Bool) {
+            self.handle = handle
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+        /// Invisible: clicks go through to the controls drawn over it.
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
+            guard window != nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self, let window = self.window, event.window === window,
+                      !(window.firstResponder is NSText) else { return event }
+                return MainActor.assumeIsolated { self.handle(event) } ? nil : event
+            }
+        }
+
+        deinit { if let monitor { NSEvent.removeMonitor(monitor) } }
+    }
+}
+
+// MARK: Drags
+
+enum MacTimelineEdge { case leading, trailing }
+enum MacTimelineDragPhase { case changed, ended, cancelled }
+
+/// A block that can be dragged along its lane and trimmed at both edges.
+/// It draws the drag live (moved, longer, shorter) and hands the model the
+/// result: `move` with the travel and the pointer's x in the block, `edge`
+/// with each phase.
+struct MacTimelineDragBox<Content: View>: View {
+    struct Move {
+        let changed: (CGFloat, CGFloat) -> Void
+        let ended: (CGFloat, CGFloat) -> Void
+        let cancelled: () -> Void
+    }
+
+    let x: CGFloat
+    let width: CGFloat
+    let isEnabled: Bool
+    /// Off where the end cannot move yet (music whose length is unknown).
+    var trailingEnabled = true
+    let move: Move
+    let edge: (MacTimelineEdge, CGFloat, MacTimelineDragPhase) -> Void
+    @ViewBuilder let content: (CGFloat) -> Content
+
+    @State private var moveDx: CGFloat = 0
+    @State private var leadDx: CGFloat = 0
+    @State private var trailDx: CGFloat = 0
+    @GestureState private var isMoving = false
+    /// The edge being dragged; reset by SwiftUI when the drag dies without
+    /// an end (the window losing the mouse), which sends `.cancelled`.
+    @GestureState private var heldEdge: MacTimelineEdge?
+    /// Escape pressed during this drag: its end commits nothing.
+    @State private var isCancelled = false
+
+    private typealias M = MacVideoTimelineMetrics
+
+    var body: some View {
+        let liveWidth = max(2, width - leadDx + trailDx)
+        content(liveWidth)
+            .overlay(alignment: .leading) { handle(.leading) }
+            .overlay(alignment: .trailing) { handle(.trailing) }
+            // The edge being trimmed, drawn in the timeline's colour.
+            .overlay(alignment: leadDx != 0 ? .leading : .trailing) {
+                if leadDx != 0 || trailDx != 0 {
+                    Rectangle().fill(MacTheme.Timeline.selection).frame(width: M.edgeBar).allowsHitTesting(false)
+                }
+            }
+            .opacity(moveDx == 0 ? 1 : M.dragOpacity)
+            .zIndex(moveDx == 0 ? 0 : 1)
+            .offset(x: x + leadDx + moveDx)
+            // Global space: the block moves under the pointer, its own space would too.
+            .gesture(DragGesture(minimumDistance: M.dragThreshold, coordinateSpace: .global)
+                .updating($isMoving) { _, moving, _ in moving = true }
+                .onChanged { value in
+                    guard isEnabled, !isCancelled else { return }
+                    moveDx = value.translation.width
+                    move.changed(value.translation.width, value.location.x)
+                }
+                .onEnded { value in
+                    let wasMoving = moveDx != 0
+                    moveDx = 0
+                    defer { isCancelled = false }
+                    guard isEnabled, !isCancelled else { if wasMoving { move.cancelled() }; return }
+                    move.ended(value.translation.width, value.location.x)
+                },
+                including: isEnabled ? .all : .subviews)
+            .onChange(of: isMoving) { _, moving in
+                // A drag the system took away: nothing moves.
+                if !moving, moveDx != 0 { moveDx = 0; move.cancelled() }
+            }
+            .onChange(of: heldEdge) { _, edgeNow in
+                // An edge drag that died without an end: the model lets go.
+                if edgeNow == nil, leadDx != 0 || trailDx != 0 { cancelEdge() }
+            }
+            .onDisappear {
+                if leadDx != 0 || trailDx != 0 { cancelEdge() }
+                if moveDx != 0 { moveDx = 0; move.cancelled() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .macTimelineCancelDrag)) { _ in
+                guard moveDx != 0 || leadDx != 0 || trailDx != 0 else { return }
+                isCancelled = true
+                if moveDx != 0 { moveDx = 0; move.cancelled() }
+                if leadDx != 0 || trailDx != 0 { cancelEdge() }
+            }
+    }
+
+    private func handleEnabled(_ side: MacTimelineEdge) -> Bool {
+        isEnabled && (side == .leading || trailingEnabled)
+    }
+
+    private func cancelEdge() {
+        let side: MacTimelineEdge = leadDx != 0 ? .leading : .trailing
+        leadDx = 0
+        trailDx = 0
+        edge(side, 0, .cancelled)
+    }
+
+    private func handle(_ side: MacTimelineEdge) -> some View {
+        Color.clear
+            .frame(width: M.edgeHandle)
+            .contentShape(Rectangle())
+            .pointerStyle(handleEnabled(side) ? .columnResize : nil)
+            // Over the block's own drag: an edge press trims, never moves.
+            .highPriorityGesture(DragGesture(minimumDistance: M.edgeDragThreshold, coordinateSpace: .global)
+                .updating($heldEdge) { _, held, _ in held = side }
+                .onChanged { value in
+                    guard isEnabled, !isCancelled else { return }
+                    if side == .leading { leadDx = value.translation.width } else { trailDx = value.translation.width }
+                    edge(side, value.translation.width, .changed)
+                }
+                .onEnded { value in
+                    let wasTrimming = leadDx != 0 || trailDx != 0
+                    leadDx = 0
+                    trailDx = 0
+                    defer { isCancelled = false }
+                    // Locked, a frame trim opened meanwhile, or Escape: let go, change nothing.
+                    guard isEnabled, !isCancelled else { if wasTrimming { edge(side, 0, .cancelled) }; return }
+                    edge(side, value.translation.width, .ended)
+                })
+            // A locked block's edge is just its edge: a click there selects.
+            .allowsHitTesting(handleEnabled(side))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Media from the browser dragged over the video lane: the seam under the
+/// pointer lights, a drop inserts there.
+struct MacTimelineMediaDrop: DropDelegate {
+    let isEnabled: Bool
+    let hover: (CGFloat?) -> Void
+    let drop: ([String], CGFloat) -> Void
+
+    static let prefix = "shotdex-media:"
+
+    func validateDrop(info: DropInfo) -> Bool { isEnabled && info.hasItemsConforming(to: [.plainText]) }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        guard isEnabled else { return DropProposal(operation: .forbidden) }
+        hover(info.location.x)
+        return DropProposal(operation: .copy)
+    }
+
+    func dropExited(info: DropInfo) { hover(nil) }
+
+    func performDrop(info: DropInfo) -> Bool {
+        hover(nil)
+        guard isEnabled, let provider = info.itemProviders(for: [.plainText]).first else { return false }
+        let x = info.location.x
+        _ = provider.loadObject(ofClass: NSString.self) { object, _ in
+            guard let text = object as? String, text.hasPrefix(Self.prefix) else { return }
+            let ids = text.dropFirst(Self.prefix.count).split(separator: "\n").map(String.init)
+            Task { @MainActor in drop(ids, x) }
+        }
+        return true
+    }
+}
+
 // MARK: Lane headers
 
 /// "V1 Video" with Lock and Mute (Mute only where there is sound).
@@ -493,9 +774,29 @@ struct MacVideoTimelineCanvas: View {
     /// The x range worth building (the view and one view each side): blocks
     /// outside it are not made, so their pictures are not loaded either.
     let visible: ClosedRange<CGFloat>
+    /// Library ids dropped at a seam (FS-18.04 §5f).
+    let dropMedia: ([String], Int) -> Void
+    /// The seam a dragged clip or dropped media would land on, as a line.
+    @State private var insertionBoundary: Int?
+    /// The trimmed edge stuck to a cut, marker or the playhead.
+    @State private var trimSnapped = false
 
     private typealias M = MacVideoTimelineMetrics
     private var lanes: [VideoTimelineLane] { layout.lanes }
+    /// Points of pointer the edges stick within (8, as iOS's finger).
+    private var snapTolerance: Double { Double(M.snapPoints / pointsPerSecond) }
+
+    /// The seam nearest content x (a drop) — ends of the project included.
+    private func seam(atX x: CGFloat) -> Int {
+        MediaInsertMath.nearestBoundary(to: Double(x / pointsPerSecond), placements: layout.placements).index
+    }
+
+    private func seamX(_ boundary: Int) -> CGFloat {
+        let placements = layout.placements
+        if boundary <= 0 { return 0 }
+        if boundary >= placements.count { return CGFloat(placements.last?.end ?? 0) * pointsPerSecond }
+        return CGFloat(placements[boundary].start) * pointsPerSecond
+    }
 
     /// Whether the span `start…end` seconds is near enough the view to build.
     private func isNear(_ start: Double, _ end: Double) -> Bool {
@@ -517,6 +818,11 @@ struct MacVideoTimelineCanvas: View {
         .overlay(alignment: .topLeading) {
             MacVideoPlayhead(model: model, pointsPerSecond: pointsPerSecond)
         }
+        // A trim in progress (board `MAC_VideoClipSelected`): its own view, so
+        // only the chip follows each mouse move, not the lanes.
+        .overlay(alignment: .topLeading) {
+            MacTrimRulerChip(model: model, placements: layout.placements, pointsPerSecond: pointsPerSecond, snapped: trimSnapped)
+        }
     }
 
     @ViewBuilder
@@ -536,7 +842,12 @@ struct MacVideoTimelineCanvas: View {
                     .allowsHitTesting(false)
             }
             switch lane {
-            case .video: videoLane
+            case .video:
+                videoLane
+                    .onDrop(of: [.plainText], delegate: MacTimelineMediaDrop(
+                        isEnabled: !model.isLaneLocked(.video),
+                        hover: { x in insertionBoundary = x.map(seam(atX:)) },
+                        drop: { ids, x in dropMedia(ids, seam(atX: x)) }))
             case .overlay(let index): overlayLane(index)
             case .music(let index): musicLane(index)
             case .captions: EmptyView()
@@ -561,11 +872,51 @@ struct MacVideoTimelineCanvas: View {
                     // A dissolve overlaps two clips: each block runs to the
                     // next one's start, the badge marks the seam (board).
                     let shown = index + 1 < placements.count ? min(placement.duration, placements[index + 1].start - placement.start) : placement.duration
-                    MacVideoClipBlock(model: model, clip: clip, index: index, photoLibrary: photoLibrary,
-                                      width: max(2, CGFloat(shown) * pointsPerSecond - 2),
-                                      visible: (visible.lowerBound - CGFloat(placement.start) * pointsPerSecond)...(visible.upperBound - CGFloat(placement.start) * pointsPerSecond))
-                        .offset(x: CGFloat(placement.start) * pointsPerSecond)
+                    let x = CGFloat(placement.start) * pointsPerSecond
+                    MacTimelineDragBox(
+                        x: x, width: max(2, CGFloat(shown) * pointsPerSecond - 2),
+                        isEnabled: !model.isLaneLocked(.video) && !model.isFrameTrimming,
+                        move: .init(changed: { dx, _ in
+                            // Reorder as the iPad: the dragged clip's centre against the
+                            // others' middles, the clip itself left out.
+                            insertionBoundary = VideoClipGroupEditing.singleMoveBoundary(
+                                clipAt: index, tileWidths: placements.map(\.duration), translation: Double(dx / pointsPerSecond))
+                        }, ended: { dx, _ in
+                            let boundary = VideoClipGroupEditing.singleMoveBoundary(
+                                clipAt: index, tileWidths: placements.map(\.duration), translation: Double(dx / pointsPerSecond))
+                            insertionBoundary = nil
+                            if model.moveClips([clip.id], toBoundary: boundary) { model.selectClip(clip.id) }
+                        }, cancelled: { insertionBoundary = nil }),
+                        edge: { edge, dx, phase in
+                            // Video: the trim window; photo: its length — one undo step on release.
+                            let dt = Double(dx / pointsPerSecond)
+                            let trimEdge: VideoEdgeTrimMath.Edge = edge == .leading ? .leading : .trailing
+                            switch phase {
+                            case .changed:
+                                trimSnapped = model.edgeTrim(clip.id, edge: trimEdge, phase: .changed(dt), snapTolerance: snapTolerance).snapped
+                            case .ended:
+                                trimSnapped = false
+                                model.edgeTrim(clip.id, edge: trimEdge, phase: .ended(dt), snapTolerance: snapTolerance)
+                            case .cancelled:
+                                trimSnapped = false
+                                model.edgeTrim(clip.id, edge: trimEdge, phase: .cancelled)
+                            }
+                        }
+                    ) { liveWidth in
+                        MacVideoClipBlock(model: model, clip: clip, index: index, photoLibrary: photoLibrary,
+                                          width: liveWidth,
+                                          visible: (visible.lowerBound - x)...(visible.upperBound - x))
+                    }
                 }
+            }
+            // Where a dragged clip or dropped media lands.
+            if let insertionBoundary {
+                // The timeline's colour: white is the playhead.
+                Rectangle().fill(MacTheme.Timeline.selection)
+                    .frame(width: M.insertionLine, height: M.videoLaneHeight)
+                    .offset(x: seamX(insertionBoundary) - M.insertionLine / 2)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             // Keyed by the clip after the seam, so inserting one does not re-key the rest.
             ForEach(near.filter { $0 + 1 < clips.count && $0 < model.recipe.transitions.count }, id: \.self) { index in
@@ -574,6 +925,8 @@ struct MacVideoTimelineCanvas: View {
                     MacVideoTransitionBadge(transition: transition)
                         .offset(x: CGFloat(placements[index + 1].start) * pointsPerSecond - M.transitionBadge / 2 - 1,
                                 y: (M.videoLaneHeight - M.transitionBadge) / 2)
+                        // It sits over the two clips' edges: the edges' trim handles stay reachable.
+                        .allowsHitTesting(false)
                 }
             }
         }
@@ -587,10 +940,18 @@ struct MacVideoTimelineCanvas: View {
         return ZStack(alignment: .topLeading) {
             ForEach(shown, id: \.id) { timed in
                 let end = timed.start + (timed.duration ?? max(0.1, total - timed.start))
-                MacVideoOverlayBlock(model: model, timed: timed, end: end,
-                                     width: max(2, CGFloat(end - timed.start) * pointsPerSecond - 2),
-                                     isLocked: model.isLaneLocked(.overlay(lane)))
-                    .offset(x: CGFloat(timed.start) * pointsPerSecond)
+                let locked = model.isLaneLocked(.overlay(lane))
+                MacTimelineDragBox(
+                    x: CGFloat(timed.start) * pointsPerSecond, width: max(2, CGFloat(end - timed.start) * pointsPerSecond - 2),
+                    isEnabled: !locked,
+                    move: .init(changed: { _, _ in }, ended: { dx, _ in moveOverlay(timed, end: end, by: dx) }, cancelled: {}),
+                    edge: { edge, dx, phase in
+                        guard case .ended = phase else { return }
+                        trimOverlay(timed, end: end, edge: edge, by: dx)
+                    }
+                ) { liveWidth in
+                    MacVideoOverlayBlock(model: model, timed: timed, end: end, width: liveWidth, isLocked: locked)
+                }
             }
         }
     }
@@ -601,13 +962,79 @@ struct MacVideoTimelineCanvas: View {
             ForEach(layout.musicTracks(model.recipe.musicTracks, inLane: lane)
                 .filter { $0.start < model.totalDuration && isNear($0.start, $0.end) }, id: \.id) { track in
                 let end = min(track.end, max(track.start, model.totalDuration))
-                MacVideoMusicBlock(model: model, track: track, end: end, pointsPerSecond: pointsPerSecond,
-                                   width: max(2, CGFloat(end - track.start) * pointsPerSecond - 2),
-                                   samples: model.musicWaveforms[track.id] ?? [],
-                                   visible: (visible.lowerBound - CGFloat(track.start) * pointsPerSecond)...(visible.upperBound - CGFloat(track.start) * pointsPerSecond),
-                                   isLocked: model.isLaneLocked(.music(lane)))
-                    .offset(x: CGFloat(track.start) * pointsPerSecond)
+                let locked = model.isLaneLocked(.music(lane))
+                let x = CGFloat(track.start) * pointsPerSecond
+                MacTimelineDragBox(
+                    x: x, width: max(2, CGFloat(end - track.start) * pointsPerSecond - 2),
+                    isEnabled: !locked,
+                    trailingEnabled: track.sourceDuration != nil,
+                    move: .init(changed: { _, _ in }, ended: { dx, _ in moveMusic(track, by: dx) }, cancelled: {}),
+                    edge: { edge, dx, phase in
+                        guard case .ended = phase else { return }
+                        trimMusic(track, edge: edge, by: dx)
+                    }
+                ) { liveWidth in
+                    MacVideoMusicBlock(model: model, track: track, end: end, pointsPerSecond: pointsPerSecond,
+                                       width: liveWidth,
+                                       samples: model.musicWaveforms[track.id] ?? [],
+                                       visible: (visible.lowerBound - x)...(visible.upperBound - x),
+                                       isLocked: locked)
+                }
             }
+        }
+    }
+
+    // MARK: Committing drags (one undo step each, snapped as iOS)
+
+    private func moveOverlay(_ timed: TimedOverlay, end: Double, by dx: CGFloat) {
+        let wanted = max(0, timed.start + Double(dx / pointsPerSecond))
+        let start = min(model.snappedTime(wanted, within: snapTolerance, excluding: timed.start), max(0, model.totalDuration - (end - timed.start)))
+        guard abs(start - timed.start) > 0.001 else { return }
+        model.pushUndo()
+        model.setOverlayTiming(start: start, duration: timed.duration, forOverlay: timed.id)
+    }
+
+    private func trimOverlay(_ timed: TimedOverlay, end: Double, edge: MacTimelineEdge, by dx: CGFloat) {
+        let dt = Double(dx / pointsPerSecond)
+        guard abs(dt) > 0.001 else { return }
+        switch edge {
+        case .leading:
+            let start = min(max(0, model.snappedTime(timed.start + dt, within: snapTolerance, excluding: timed.start)), end - 0.5)
+            guard abs(start - timed.start) > 0.001 else { return }
+            model.pushUndo()
+            // One that runs to the end keeps doing so.
+            model.setOverlayTiming(start: start, duration: timed.duration.map { _ in end - start }, forOverlay: timed.id)
+        case .trailing:
+            let newEnd = max(timed.start + 0.5, model.snappedTime(end + dt, within: snapTolerance, excluding: end))
+            guard abs(newEnd - end) > 0.001 else { return }
+            model.pushUndo()
+            // Dropped on the project's end: it runs to the end again.
+            let toEnd = abs(newEnd - model.totalDuration) <= snapTolerance
+            model.setOverlayTiming(start: timed.start, duration: toEnd ? nil : newEnd - timed.start, forOverlay: timed.id)
+        }
+    }
+
+    private func moveMusic(_ track: MusicTrack, by dx: CGFloat) {
+        let wanted = max(0, track.start + Double(dx / pointsPerSecond))
+        let start = model.snappedTime(wanted, within: snapTolerance, excluding: track.start, includesBeats: !track.beatSnap.isOn)
+        guard abs(start - track.start) > 0.001 else { return }
+        model.pushUndo()
+        model.setMusicStart(start, for: track.id)
+    }
+
+    private func trimMusic(_ track: MusicTrack, edge: MacTimelineEdge, by dx: CGFloat) {
+        let dt = Double(dx / pointsPerSecond)
+        guard abs(dt) > 0.001 else { return }
+        switch edge {
+        case .leading:
+            // Slides the source window and the start together; its own undo step.
+            model.trimMusicHead(by: dt, for: track.id)
+        case .trailing:
+            // The model needs the file's length to cut its end; unknown yet, nothing to do.
+            guard let source = track.sourceDuration else { return }
+            let end = (track.trimEnd ?? source) + dt
+            model.pushUndo()
+            model.setMusicTrim(start: track.trimStart, end: end, for: track.id)
         }
     }
 

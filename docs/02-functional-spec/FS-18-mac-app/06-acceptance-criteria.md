@@ -272,6 +272,11 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-257 | 04 §5e tắt | như AC-255 | — ; Lock Video | Freeze Frame tắt (ảnh); khoá: Split, Trim, Delete tắt | ✅ `mac-videostudio-tools.json` 2026-11-21 (63 bước xanh) |
 | AC-258 | 04 §5e xoá | như AC-255 | Delete Clip at Playhead; ⌘Z | còn 4 clip, rồi về 5 | ✅ `mac-videostudio-tools.json` 2026-11-21 (63 bước xanh) |
 | AC-259 | 04 §5e marker/snap | như AC-255 | Add Marker; Remove Marker; Snapping ×2 | marker mới trên thước, nút đổi "Change Marker Color", bấm đổi màu; ⌘Z ×2 về "Add Marker"; Snapping On → Off → On | ✅ `mac-videostudio-tools.json` 2026-11-21 (63 bước xanh) |
+| AC-260 | 04 §5f đổi chỗ | demo videoStudio | kéo thân Photo 2 sang phải 300pt | clip đó vào chỗ theo luật iPad (`singleMoveBoundary` — tâm qua giữa clip kế), được chọn; ⌘Z về | ✅ `mac-videostudio-drag.json` 2026-11-21 (43 bước xanh) (vào vị trí 4, "Photo 4" được chọn) |
+| AC-261 | 04 §5f cắt mép | như AC-260 | kéo mép phải Photo 1 sang trái 60pt; ⌘Z | Photo 1 ngắn hơn 4.8 s; về 4.8 s | ✅ `mac-videostudio-drag.json` 2026-11-21 (43 bước xanh) |
+| AC-262 | 04 §5f chữ/nhạc | như AC-260 | kéo GOLDEN HOUR +100pt; ⌘Z; kéo Waves −100pt; ⌘Z | khối dời (nhãn giờ đổi), ⌘Z về đúng giờ cũ | ✅ `mac-videostudio-drag.json` 2026-11-21 (43 bước xanh) |
+| AC-263 | 04 §5f thả | như AC-260 | kéo một ảnh chưa dùng từ browser vào mối nối Photo 2/3 | thêm 1 clip ("6 in project"), clip mới được chọn | ⚠️ một phần — model: `VideoInsertAtBoundaryTests` (4 test: vào đúng mối nối không cắt, một bước undo, lane khoá không nhận, mối nối quá cuối = nối cuối); kéo-thả UI chưa chạy bằng driver (XCUITest không mở phiên kéo-thả) |
+| AC-264 | 04 §5f ⌫ | demo videoStudio | bấm Photo 3, ⌫; ⌘Z | còn 4 clip; về 5 | ✅ `mac-videostudio-drag.json` 2026-11-21 (43 bước xanh) |
 
 **Chưa chứng minh được:** mọi AC trừ phần iOS của AC-66 và phần parser của AC-34 — chờ dựng target test Mac và
 `Tools/ui-drive` bản Mac (05 §6). AC-14 cần một máy macOS 15; AC-44, AC-62, AC-63, AC-65, AC-78 cần máy thật (sandbox,

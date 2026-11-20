@@ -230,10 +230,20 @@ final class MacVideoStudioController {
     /// Library items onto the end of the open project (FS-18.04 §5c): photos
     /// and Photos videos; folder videos are left out and said in the banner.
     func append(ids: [String], kinds: [String: VideoClipKind], durations: [String: Double]) {
+        add(ids: ids, atBoundary: nil)
+    }
+
+    /// Library items dropped at seam `boundary` (FS-18.04 §5f), or appended
+    /// when nil. The first new clip is picked and the playhead goes to it.
+    func add(ids: [String], atBoundary boundary: Int?) {
         guard let model, !ids.isEmpty else { return }
+        // The seam, kept as the clip after it: the project may change while
+        // the items resolve (an undo, a reorder, a second drop).
+        let anchor = boundary.flatMap { $0 < model.recipe.clips.count ? model.recipe.clips[$0].id : nil }
         Task { [self] in
             let found = await resolve(ids: ids)
             guard self.model === model else { return }
+            let boundary = boundary.map { _ in anchor.flatMap { id in model.recipe.clips.firstIndex { $0.id == id } } ?? model.recipe.clips.count }
             model.addFileSources(Dictionary(found.photos.compactMap { photo in photo.localFileURL.map { (photo.id, $0) } },
                                             uniquingKeysWith: { first, _ in first }))
             let picks = found.photos.map { photo in
@@ -242,11 +252,12 @@ final class MacVideoStudioController {
                                kind: photo.asset.map { $0.mediaType == .video ? .video : .photo } ?? .photo,
                                duration: photo.asset.flatMap { $0.mediaType == .video ? $0.duration : nil })
             }
-            let firstNew = model.recipe.clips.count
-            model.appendMedia(picks)
+            let firstNew = boundary.map { min(max(0, $0), model.recipe.clips.count) } ?? model.recipe.clips.count
+            let before = model.recipe.clips.count
+            if let boundary { model.insertMedia(picks, atBoundary: boundary) } else { model.appendMedia(picks) }
             // The new clip is picked and the playhead stands at its start,
             // so the lanes bring it into view and Space plays it.
-            if firstNew < model.recipe.clips.count {
+            if model.recipe.clips.count > before, firstNew < model.recipe.clips.count {
                 model.selectClip(model.recipe.clips[firstNew].id)
                 if firstNew < model.clipPlacements.count { model.seek(to: model.clipPlacements[firstNew].start) }
             }

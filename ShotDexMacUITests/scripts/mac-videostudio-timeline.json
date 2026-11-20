@@ -95,34 +95,6 @@
   },
   {
    "action": "assertDisabled",
-   "label": "Split at Playhead"
-  },
-  {
-   "action": "assertDisabled",
-   "label": "Trim Start to Playhead"
-  },
-  {
-   "action": "assertDisabled",
-   "label": "Trim End to Playhead"
-  },
-  {
-   "action": "assertDisabled",
-   "label": "Freeze Frame"
-  },
-  {
-   "action": "assertDisabled",
-   "label": "Delete"
-  },
-  {
-   "action": "assertDisabled",
-   "label": "Add Marker"
-  },
-  {
-   "action": "assertDisabled",
-   "label": "Snapping"
-  },
-  {
-   "action": "assertDisabled",
    "label": "Add Text"
   },
   {

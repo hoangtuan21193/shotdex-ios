@@ -120,6 +120,8 @@ extension MacTheme {
         static let keycapStroke = Color.white.opacity(0.28)
         /// Over a Rejected photo's tile: it reads as set aside.
         static let rejectedShade = Color.black.opacity(0.55)
+        /// A chip over the picture (the trim HUD): black at 62 %.
+        static let hud = Color.black.opacity(0.62)
         /// `#EB9526`.
         static let accent = Color(red: 0xEB / 255, green: 0x95 / 255, blue: 0x26 / 255)
 

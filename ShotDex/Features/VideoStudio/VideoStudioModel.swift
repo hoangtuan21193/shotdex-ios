@@ -1007,6 +1007,22 @@ final class VideoStudioModel {
     /// The finger lifted: on a seam, the media goes in there — no cut, one
     /// undo step; anywhere else the ghost flies home and nothing changes.
     /// Returns whether it dropped.
+    /// Media dropped at a seam between clips (the Mac's drop from its media
+    /// browser, FS-18.04 §5f): in at boundary `index`, nothing cut, one undo
+    /// step — the same insert the iPad's drag ends with.
+    func insertMedia(_ picks: [VideoMediaPick], atBoundary index: Int) {
+        guard !picks.isEmpty, !isLaneLocked(.video) else { return }
+        if session?.target.isItem == true { clearSelection() }
+        let newClips = picks.map(Self.clip(for:))
+        let step = (sequence: history.checkpoint, playhead: currentTime)
+        pushUndo()
+        recipe = MediaInsertMath.insert(newClips, into: recipe, atIndex: min(max(0, index), recipe.clips.count)).recipe
+        totalDuration = clipPlacements.last?.end ?? totalDuration
+        resumeTimeAfterRebuild = currentTime
+        markEdited()
+        Task { await loadAndMerge(newClips, step: step) }
+    }
+
     @discardableResult
     func endMediaDrag() -> Bool {
         mediaDragScroll?.cancel()

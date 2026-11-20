@@ -27,7 +27,7 @@
   },
   {
    "action": "assertExists",
-   "label": "0:00.0 / 0:24.0"
+   "label": "0:00.0 / 0:22.5"
   },
   {
    "action": "assertDisabled",
@@ -42,10 +42,6 @@
    "label": "Export\u2026"
   },
   {
-   "action": "assertDisabled",
-   "label": "Hide Inspector"
-  },
-  {
    "action": "click",
    "label": "Go to End"
   },
@@ -55,7 +51,7 @@
   },
   {
    "action": "assertExists",
-   "label": "0:24.0 / 0:24.0"
+   "label": "0:22.5 / 0:22.5"
   },
   {
    "action": "click",
@@ -67,7 +63,7 @@
   },
   {
    "action": "assertExists",
-   "label": "0:00.0 / 0:24.0"
+   "label": "0:00.0 / 0:22.5"
   },
   {
    "action": "click",
@@ -95,7 +91,7 @@
   },
   {
    "action": "assertExists",
-   "label": "0:00.1 / 0:24.0"
+   "label": "0:00.1 / 0:22.5"
   },
   {
    "action": "click",
@@ -123,7 +119,7 @@
   },
   {
    "action": "assertExists",
-   "label": "0:00.0 / 0:24.0"
+   "label": "0:00.0 / 0:22.5"
   },
   {
    "action": "click",
@@ -147,7 +143,7 @@
   },
   {
    "action": "assertMissing",
-   "label": "0:00.0 / 0:24.0"
+   "label": "0:00.0 / 0:22.5"
   },
   {
    "action": "click",

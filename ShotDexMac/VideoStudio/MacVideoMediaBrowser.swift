@@ -458,6 +458,10 @@ private struct MacVideoMediaGrid: View, Equatable {
                             gridFocused.wrappedValue = true
                         }
                         .simultaneousGesture(TapGesture(count: 2).onEnded { append([item]) })
+                        // Onto the timeline's video lane, at the seam it is dropped on (FS-18.04 §5f):
+                        // the picked items when this one is among them.
+                        .draggable(MacTimelineMediaDrop.prefix
+                                   + (selection.contains(item.id) ? browser.selectedItems.map(\.id) : [item.id]).joined(separator: "\n"))
                         .contextMenu {
                             Button(String(localized: "Append to Timeline", comment: "Mac Video Studio media browser: context menu")) {
                                 append(selection.contains(item.id) ? browser.selectedItems : [item])
