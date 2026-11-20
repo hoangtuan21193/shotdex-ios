@@ -77,6 +77,23 @@ final class MacVideoStudioController {
 
     init(dependencies: MacDependencies) {
         self.dependencies = dependencies
+        Self.active = self
+    }
+
+    /// The app's one studio, for Quit to ask about a running export.
+    static weak var active: MacVideoStudioController?
+
+    /// Quit with an export running: asks first (FS-18.04 §5j). True to go on quitting.
+    static func confirmQuitDuringExport() -> Bool {
+        guard let model = active?.model, model.isExportBusy else { return true }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "A video is still exporting", comment: "Mac quit: an export is running")
+        alert.informativeText = String(localized: "Quit now and the export stops; nothing is saved. Keep Exporting to let it finish.", comment: "Mac quit: what quitting does to the export")
+        alert.addButton(withTitle: String(localized: "Keep Exporting", comment: "Mac quit: don't quit"))
+        alert.addButton(withTitle: String(localized: "Stop and Quit", comment: "Mac quit: stop the export and quit"))
+        guard alert.runModal() == .alertSecondButtonReturn else { return false }
+        model.cancelExport()
+        return true
     }
 
     private var store: CreationStore { CreationStore(database: dependencies.database) }
@@ -169,6 +186,8 @@ final class MacVideoStudioController {
                     creationStore: store,
                     restoring: restoring
                 )
+                // The demo library never writes to the user's Photos (export goes to a file).
+                model.allowsPhotosExport = !MacDemoLibrary.isOn
                 self.model = model
                 // Open from here on: the media load below is the model's own state.
                 isOpening = false

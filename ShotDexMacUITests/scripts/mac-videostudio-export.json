@@ -1,0 +1,192 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "click",
+   "label": "Video Settings, 16:9 · 1080p · 30 fps"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-settings"
+  },
+  {
+   "action": "dump",
+   "name": "01-settings"
+  },
+  {
+   "action": "click",
+   "label": "24",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "Done"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Video Settings, 16:9 · 1080p · 24 fps"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Video Settings, 16:9 · 1080p · 30 fps"
+  },
+  {
+   "action": "click",
+   "label": "Export…"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "02-export"
+  },
+  {
+   "action": "dump",
+   "name": "02-export"
+  },
+  {
+   "action": "assertExists",
+   "label": "Preset: YouTube"
+  },
+  {
+   "action": "assertExists",
+   "label": "Save To: Movies Folder"
+  },
+  {
+   "action": "click",
+   "label": "Preset: YouTube"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Custom — 16:9 · 1080p · 30 fps",
+   "type": "menuItem"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Ratio: 16:9"
+  },
+  {
+   "action": "click",
+   "label": "HEVC",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "03-custom"
+  },
+  {
+   "action": "click",
+   "label": "Cancel"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Ratio: 16:9"
+  },
+  {
+   "action": "key",
+   "text": "e",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertExists",
+   "label": "Preset: YouTube"
+  },
+  {
+   "action": "click",
+   "label": "Export",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "04-exporting"
+  },
+  {
+   "action": "waitFor",
+   "label": "Exported",
+   "seconds": 240
+  },
+  {
+   "action": "screenshot",
+   "name": "05-exported"
+  },
+  {
+   "action": "assertExists",
+   "label": "Show in Finder"
+  },
+  {
+   "action": "click",
+   "label": "Done"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertMissing",
+   "label": "Exported"
+  }
+ ]
+}

@@ -359,20 +359,26 @@ private struct MacVideoTitleWordsField: View {
 struct MacVideoPopUp<Items: View>: View {
     let title: String
     let label: String
+    /// A glyph before the title (Export's Preset, Ratio).
+    var leadingSymbol: String?
     let items: () -> Items
 
-    init(title: String, label: String, @ViewBuilder items: @escaping () -> Items) {
+    init(title: String, label: String, leadingSymbol: String? = nil, @ViewBuilder items: @escaping () -> Items) {
         self.title = title
         self.label = label
+        self.leadingSymbol = leadingSymbol
         self.items = items
     }
 
     var body: some View {
         Menu { items() } label: {
             HStack(spacing: 6) {
+                if let leadingSymbol {
+                    Image(systemName: leadingSymbol).font(.system(size: 12)).padding(.trailing, 2)
+                }
                 Text(verbatim: title).font(.system(size: 13)).lineLimit(1)
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(MacTheme.Editor.secondaryText)
             }
             .foregroundStyle(MacTheme.Editor.label)

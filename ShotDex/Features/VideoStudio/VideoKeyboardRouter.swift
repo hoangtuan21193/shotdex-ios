@@ -40,7 +40,7 @@ enum VideoKeyboardRouter {
         switch shortcut {
         case .undo: model.canUndo
         case .redo: model.canRedo
-        case .export: model.exportState == .idle
+        case .export: !model.isExportBusy && model.frameTrim == nil
         case .deselect: model.presentsSheet || model.isFrameTrimming || model.isShortcutListShown
         case .selectAll: model.mode == .multiClip && !model.recipe.clips.isEmpty
         case .trimStart, .trimEnd: !model.recipe.clips.isEmpty && !model.isLaneLocked(.video)

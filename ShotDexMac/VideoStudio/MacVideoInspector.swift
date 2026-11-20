@@ -297,7 +297,7 @@ struct MacVideoProjectBlock: View {
                         "\(model.recipe.codec.displayName) · \(estimate)")
             }
             .padding(.top, 10)
-            Button {} label: {
+            Button { NotificationCenter.default.post(name: .macVideoOpenExport, object: MacVideoExportSheet.Mode.settings.rawValue) } label: {
                 Label(String(localized: "Video Settings…", comment: "Mac Video Studio inspector: opens Video Settings"), systemImage: "slider.horizontal.3")
                     .font(.system(size: 13, weight: .medium))
                     .frame(maxWidth: .infinity, minHeight: M.buttonHeight)
@@ -305,9 +305,7 @@ struct MacVideoProjectBlock: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(MacTheme.Editor.label)
-            .opacity(MacVideoStudioMetrics.laterOpacity)
-            .disabled(true)
-            .help(MacVideoStudioTopBar.laterHelp)
+            .disabled(model.isExportBusy || model.frameTrim != nil)
             .padding(.top, 8)
         }
     }
@@ -344,6 +342,8 @@ struct MacVideoSegments<Option: Hashable & Identifiable>: View {
     /// slider (Speed's 0.5× · 1× · 2× · 4×, board `MAC_VideoClipSelected`).
     var height: CGFloat = MacVideoInspectorMetrics.segmentHeight
     private var isCompact: Bool { height < MacVideoInspectorMetrics.segmentHeight }
+    /// An option that cannot be chosen now: dimmed, and its click does nothing.
+    var isDisabled: (Option) -> Bool = { _ in false }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -357,7 +357,8 @@ struct MacVideoSegments<Option: Hashable & Identifiable>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(MacTheme.Editor.label)
+                .foregroundStyle(isDisabled(option) ? MacTheme.Editor.dim : MacTheme.Editor.label)
+                .disabled(isDisabled(option))
                 .accessibilityAddTraits(selection == option ? [.isButton, .isSelected] : .isButton)
             }
         }

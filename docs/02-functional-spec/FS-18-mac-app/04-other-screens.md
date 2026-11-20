@@ -776,6 +776,33 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   chữ hiện). Board vẽ "Recent Color"; app chưa nhớ màu gần đây (4 mẫu cố định). Segmented kiểu `segmentTrack` như các
   inspector Mac khác.
 
+### 5j. Export Video và Video Settings (MAC_LOOP 52, 2026-11-21, board `MAC_VideoExport`)
+
+- **Mở:** Export… (nút accent trên toolbar), ⌘E (Clip › Export…), pill "16:9 · 1080p · 30 fps" và Video Settings… trong
+  inspector (hai cái sau mở sheet chỉ có Video Settings, nút **Done**). Không mở khi đang xuất hay đang frame trim (mờ), không
+  đè lên sheet đang mở.
+- **Sheet 640:** header "Export Video" + "5 clips · 16:9 · 0:22.5" (hairline) · body cuộn · footer 68 (hairline): dòng đầu ra
+  "1920×1080 · 0:22.5 · H.264 · ~28 MB" + **Cancel** / **Export** 88×28. Nhãn 100 canh phải, cách control 12, hàng cách 12,
+  ghi chú 6 dưới control.
+  - **Preset** (300): Reels / TikTok · YouTube 4K · YouTube · Instagram 4:5 · Square — mỗi dòng kèm spec — và **Custom —
+    16:9 · 1080p · 30 fps**; ghi chú "…set the size for this export only." (khi 4K đóng: nói lý do). Preset khác tỉ lệ project:
+    Framing (Fit/Fill) "for this export only". Preset nhớ trong recipe, không phải bước undo (FS-12.16).
+  - **Custom → Video Settings:** Ratio (pop-up 140) · Framing (300) · Background Blur/Color + giếng màu (210, chỉ khi Fit) ·
+    Resolution 720p/1080p/4K (4K mờ + lý do khi clip chưa đủ) · Frame Rate 24/30/60 · Codec H.264/HEVC (+ ghi chú HEVC). Áp vào
+    project chỉ khi Export/Done, **một bước undo**, không bước nào khi không đổi; Cancel để project nguyên. Nền Image (iOS) giữ
+    nguyên trừ khi chọn Blur/Color ở đây (Mac chưa chọn được ảnh nền).
+  - **Save To** (300): **Photos Library** (cũng ghi vào Video Projects) hoặc **Movies Folder** (~/Movies/ShotDex, tên file theo
+    project, không đè file có sẵn); nhớ lựa chọn lần trước. **Demo library không bao giờ ghi vào Photos** — model từ chối
+    (`allowsPhotosExport`), file vào thư mục tạm "ShotDexDemo Exports".
+- **Đang xuất:** "Exporting <project>…" + thanh tiến độ + % + **Stop Export** (không gắn Esc; bấm → "Stopping…"; sau đó form ghi
+  "Export stopped. Nothing was saved."). Bước ghi vào Photos không dừng giữa chừng (đóng studio lúc đó vẫn để video vào). Quit
+  khi đang xuất hỏi **Keep Exporting / Stop and Quit**. Xong khi ShotDex ở sau: Dock nảy.
+- **Xong:** "Exported" + "Saved as <tên>.mp4 in ~/Movies/ShotDex" + **Show in Finder** / **Done**; Photos: "Saved to your
+  Photos library…". Lỗi: dòng đỏ trong form (Export lại một cú bấm); Photos từ chối → **Open Privacy Settings**. 4K từ clip
+  không đủ 4K bị model từ chối (không upscale, FS-12.10 §5).
+- **Chưa làm:** board chưa vẽ trạng thái đang xuất/xong; Show in Photos sau khi lưu; nền Image; thông báo hệ thống khi xong
+  (chỉ Dock); xuất vẫn chặn cửa sổ (sheet) — Mac không sửa tiếp được trong lúc xuất. Segmented giữ kiểu `segmentTrack`.
+
 ## 6. Support
 
 - Help › **ShotDex Support…** đưa cửa sổ Library lên trước và mở **sheet 760×600** trên nó (không còn cửa sổ riêng, user

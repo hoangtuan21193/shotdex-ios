@@ -146,6 +146,14 @@ final class VideoStudioModel {
     private(set) var serverFiles: [String: URL]
     /// The exported video of a server run, waiting for the export sheet.
     var composedFile: URL?
+    /// A folder the next export writes its file into instead of Photos
+    /// (the Mac's Save To › Movies Folder, and the demo library, which
+    /// never writes to the user's real library). The file lands in
+    /// `composedFile`. nil: Photos, as on iOS.
+    var exportFileDestination: URL?
+    /// False where the next export must never reach Photos (the Mac's demo
+    /// library): an export with no file destination then refuses.
+    var allowsPhotosExport = true
 
     var isServerRun: Bool { serverWorkDirectory != nil }
 
@@ -1838,7 +1846,9 @@ final class VideoStudioModel {
             self.backgroundObserver = nil
         }
         rebuildTask?.cancel()
-        exportTask?.cancel()
+        // The Photos write is not stopped half way: the video lands, and
+        // Video Projects records it (a cancel there would hide a save).
+        if exportState != .saving { exportTask?.cancel() }
         dropImportTask?.cancel()
         for task in waveformTasks.values { task.cancel() }
         waveformTasks.removeAll()
@@ -3887,6 +3897,19 @@ final class VideoStudioModel {
 
     func export() {
         guard exportState == .idle || isFailedExport else { return }
+        // A Save To folder is for this export only (take and clear).
+        let fileDestination = exportFileDestination
+        exportFileDestination = nil
+        if fileDestination == nil, !allowsPhotosExport {
+            exportState = .failed(VideoStudioCopy.cantSaveToPhotos)
+            return
+        }
+        // 4K from clips that are not 4K would be an upscale (FS-12.10 §5).
+        if exportSpec.size.height.rounded() >= 2160 || exportSpec.size.width.rounded() >= 3840, fourKVerdict != .allowed,
+           let reason = VideoStudioCopy.fourKReason(fourKVerdict) {
+            exportState = .failed(reason)
+            return
+        }
         // Not enough room for the file and its copy in Photos: say so and do
         // not start (FS-12.10b §5).
         let spec = exportSpec
@@ -3946,6 +3969,19 @@ final class VideoStudioModel {
                     composedFile = destination
                     return
                 }
+                if let folder = fileDestination {
+                    do {
+                        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                        let destination = Self.freeFileURL(in: folder, name: Self.exportFileName(exportFileTitle), ext: url.pathExtension)
+                        try FileManager.default.moveItem(at: url, to: destination)
+                        exportState = .idle
+                        composedFile = destination
+                    } catch {
+                        try? FileManager.default.removeItem(at: url)
+                        throw error
+                    }
+                    return
+                }
                 exportState = .saving
                 let assetID = try await service.saveToPhotos(url: url)
                 recordExport(assetID: assetID)
@@ -3960,6 +3996,30 @@ final class VideoStudioModel {
                 exportState = .failed(error.localizedDescription)
             }
         }
+    }
+
+    /// The file's name for a Save To folder export.
+    @ObservationIgnored var exportFileTitle = ""
+
+    /// A file name from a project title: no path characters, not hidden,
+    /// not blank, at most 120 characters.
+    static func exportFileName(_ title: String) -> String {
+        var name = title.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: ".")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        while name.hasPrefix(".") { name.removeFirst() }
+        name = String(name.prefix(120)).trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? "ShotDex Video" : name
+    }
+
+    /// `name.ext` in `folder`, or `name 2.ext`, `name 3.ext`… — never over a file.
+    static func freeFileURL(in folder: URL, name: String, ext: String) -> URL {
+        var candidate = folder.appendingPathComponent(name).appendingPathExtension(ext)
+        var number = 2
+        while FileManager.default.fileExists(atPath: candidate.path) {
+            candidate = folder.appendingPathComponent("\(name) \(number)").appendingPathExtension(ext)
+            number += 1
+        }
+        return candidate
     }
 
     func cancelExport() {

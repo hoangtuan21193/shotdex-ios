@@ -41,7 +41,9 @@ struct MacVideoClipMenu: View {
         let enabled = VideoKeyboardRouter.isEnabled(shortcut, model: model) && Self.isBuilt(shortcut)
             && !(shortcut == .delete && Self.selectionIsLocked(model))
         let button = Button(VideoStudioCopy.shortcutName(shortcut)) {
-            _ = VideoKeyboardRouter.perform(shortcut, model: model)
+            if VideoKeyboardRouter.perform(shortcut, model: model) == .openExport {
+                NotificationCenter.default.post(name: .macVideoOpenExport, object: MacVideoExportSheet.Mode.export.rawValue)
+            }
         }
         .disabled(!enabled)
         // A bare key is text while a field has the keys: it is not a menu
@@ -66,7 +68,7 @@ struct MacVideoClipMenu: View {
 
     /// Export and Before and After come with their rows (52, 53).
     static func isBuilt(_ shortcut: VideoShortcut) -> Bool {
-        shortcut != .export && shortcut != .beforeAfter
+        shortcut != .beforeAfter
     }
 
     static func equivalent(_ input: VideoShortcut.Key.Input) -> KeyEquivalent {

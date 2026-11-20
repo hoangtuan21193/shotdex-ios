@@ -205,6 +205,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // A video exporting: asked first; Keep Exporting keeps the app open.
+        guard MacVideoStudioController.confirmQuitDuringExport() else { return .terminateCancel }
         // A Photos picture with an edit Photos lacks (FS-18.03 §2): written
         // first, as Done; a refusal keeps the app open on the editor's reason.
         let pending = MacEditorModel.quitsWithoutDone ? [] : MacEditorModel.pendingDones

@@ -218,6 +218,7 @@ enum MacVideoStudioMetrics {
 }
 
 struct MacVideoStudioDesk: View {
+    @State private var exportSheet: MacVideoExportSheet.Mode?
     @Bindable var model: VideoStudioModel
     @Environment(MacDependencies.self) private var dependencies
     /// The media browser's list, kept while the window shows this project.
@@ -292,6 +293,17 @@ struct MacVideoStudioDesk: View {
         // The Clip menu acts on this project while the window is key.
         .focusedSceneValue(\.macVideoStudio, model)
         .background(MacVideoTypingWatcher(model: model))
+        // Export Video / Video Settings (FS-18.04 §5j): the toolbar, the
+        // pill, the inspector and Clip › Export… all open it.
+        .onReceive(NotificationCenter.default.publisher(for: .macVideoOpenExport)) { note in
+            // Never over a sheet already up: its unsaved choices would go.
+            guard exportSheet == nil, !model.isExportBusy, model.frameTrim == nil else { return }
+            exportSheet = (note.object as? String).flatMap(MacVideoExportSheet.Mode.init(rawValue:)) ?? .export
+        }
+        .sheet(item: $exportSheet) { mode in
+            MacVideoExportSheet(model: model, mode: mode, projectTitle: title)
+                .interactiveDismissDisabled(model.isExportBusy)
+        }
         .onAppear {
             if browser == nil { browser = MacVideoMediaBrowserModel(dependencies: dependencies) }
             dependencies.videoStudio.prepareLooks()
@@ -422,19 +434,19 @@ struct MacVideoStudioTopBar: View {
                                size: MacVideoStudioMetrics.barIconSize, action: toggleInspector)
                 .keyboardShortcut("i", modifiers: [.option, .command])
                 .padding(.trailing, 14)
-            // The default button, accent-filled; faded until Export is wired (row 52).
-            Button {} label: {
+            // The default button, accent-filled (board): Export Video.
+            Button { NotificationCenter.default.post(name: .macVideoOpenExport, object: MacVideoExportSheet.Mode.export.rawValue) } label: {
                 Label(String(localized: "Export…", comment: "Mac Video Studio toolbar"), systemImage: "square.and.arrow.up")
                     .font(.system(size: 13, weight: .semibold))
-                    // Off: the accent's ground faded, the word kept readable.
-                    .foregroundStyle(MacTheme.Editor.secondaryText)
+                    .foregroundStyle(MacTheme.Editor.background)
                     .padding(.horizontal, 14)
                     .frame(height: MacVideoStudioMetrics.barControlHeight)
-                    .background(MacTheme.Editor.accent.opacity(MacVideoStudioMetrics.laterAccentGround), in: Capsule())
+                    .background(MacTheme.Editor.accent, in: Capsule())
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(true)
-            .help(Self.laterHelp)
+            .disabled(model.isExportBusy || model.frameTrim != nil)
+            .help(String(localized: "Export Video (⌘E)", comment: "Mac Video Studio toolbar: Export help"))
         }
         .padding(.leading, 12)
         .padding(.trailing, 16)
@@ -461,17 +473,21 @@ struct MacVideoStudioTopBar: View {
     /// "16:9 · 1080p · 30 fps" — Video Settings (row 52).
     private var settingsPill: some View {
         let text = "\(model.recipe.aspect.displayName) · \(model.recipe.resolution.displayName) · \(model.recipe.frameRate.rawValue) fps"
-        return HStack(spacing: 8) {
-            Image(systemName: "rectangle")
-            Text(verbatim: text).font(.system(size: 13, weight: .semibold)).monospacedDigit()
-            Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+        return Button { NotificationCenter.default.post(name: .macVideoOpenExport, object: MacVideoExportSheet.Mode.settings.rawValue) } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "rectangle")
+                Text(verbatim: text).font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+            }
+            .foregroundStyle(MacTheme.Editor.label)
+            .padding(.horizontal, 12)
+            .frame(height: MacVideoStudioMetrics.barControlHeight)
+            .background(MacTheme.Editor.fill, in: Capsule())
+            .contentShape(Capsule())
         }
-        .foregroundStyle(MacTheme.Editor.label)
-        .padding(.horizontal, 12)
-        .frame(height: MacVideoStudioMetrics.barControlHeight)
-        .background(MacTheme.Editor.fill, in: Capsule())
-        .opacity(MacVideoStudioMetrics.laterOpacity)
-        .help(Self.laterHelp)
+        .buttonStyle(.plain)
+        .disabled(model.isExportBusy || model.frameTrim != nil)
+        .help(String(localized: "Video Settings", comment: "Mac Video Studio: the settings pill's help"))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Video Settings, \(text)", comment: "Mac Video Studio: the settings pill"))
         .accessibilityAddTraits(.isButton)

@@ -291,6 +291,11 @@ hoặc script **sẽ viết**, kèm `⚠️ chưa có`. Script UI nằm ở `Sho
 | AC-276 | 04 §5i sửa | như AC-275 | Size 20; Color › Yellow; Bold; Animate In › Pop | "20%"; "Animate In: Pop"; ↺ bật | ✅ `mac-videostudio-text.json` |
 | AC-277 | 04 §5i kéo | như AC-276 | kéo chữ 120pt; ⌘Z; ↺ | chữ dời rồi về; bỏ chọn, "Whole video" | ✅ `mac-videostudio-text.json` |
 | AC-278 | 04 §5i Add Text | như AC-274 | Add Text; gõ "SUNSET"; Delete Text | ô chữ "SUNSET" không cần bấm; xoá về "Whole video" | ✅ `mac-videostudio-text.json` |
+| AC-279 | 04 §5j settings | demo videoStudio | pill › 24 › Done; ⌘Z | pill "16:9 · 1080p · 24 fps" rồi về 30 fps | ✅ `mac-videostudio-export.json` |
+| AC-280 | 04 §5j sheet | như AC-279 | Export… | "Preset: YouTube", "Save To: Movies Folder" (demo) | ✅ `mac-videostudio-export.json` |
+| AC-281 | 04 §5j Custom | như AC-280 | Preset › Custom; HEVC; Cancel | "Ratio: 16:9" hiện; Cancel → sheet đóng, project không đổi | ✅ `mac-videostudio-export.json` |
+| AC-282 | 04 §5j xuất | như AC-280 | ⌘E; Export | tiến độ; "Exported" + Show in Finder; file .mp4 trong thư mục tạm demo; Done đóng | ✅ `mac-videostudio-export.json` |
+| AC-283 | 04 §5j an toàn | unit | `allowsPhotosExport = false` không thư mục; tên file | từ chối trước khi ghi; tên an toàn, không đè | ✅ `VideoExportFileDestinationTests` |
 
 **Chưa chứng minh được:** mọi AC trừ phần iOS của AC-66 và phần parser của AC-34 — chờ dựng target test Mac và
 `Tools/ui-drive` bản Mac (05 §6). AC-14 cần một máy macOS 15; AC-44, AC-62, AC-63, AC-65, AC-78 cần máy thật (sandbox,

@@ -38,8 +38,8 @@
    "label": "Redo"
   },
   {
-   "action": "assertDisabled",
-   "label": "Export\u2026"
+   "action": "assertEnabled",
+   "label": "Export…"
   },
   {
    "action": "click",
