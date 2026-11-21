@@ -55,7 +55,9 @@ Clear Local Metadata Index xoá ([BD-02](../../01-basic-design/BD-02-database-de
 | `event_album_assets` | ảnh nào ShotDex đã thêm vào album nào; không thêm một ảnh hai lần |
 
 - Trạng thái sự kiện: `chờ duyệt` · `đã tạo` · `bị bỏ` (người dùng bỏ ở xem trước) · `xoá trong Photos`.
-- `place_cells` (bộ đệm tra tên nơi) thêm cột múi giờ của ô. Đây là dữ liệu tra được lại, không phải dữ liệu người dùng.
+- `place_cells` (bộ đệm tra tên nơi) thêm hai cột: múi giờ và tên thị trấn trần của ô. Đây là dữ liệu tra được lại, không
+  phải dữ liệu người dùng.
+- Gom nhóm: đọc một lần các dòng gọn bằng SQL, rồi gom trong bộ nhớ (luật dễ test hơn trong Swift). AC-22 đo thời gian.
 - App chưa release: không cần migration tương thích ngược.
 
 ## 6. Ràng buộc

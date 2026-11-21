@@ -11,6 +11,7 @@ Mọi luật ở đây là **Claude tự quyết** khi viết spec (intent Q5, Q
 - Ảnh và video trong thư viện Photos mà ShotDex đã index. Ảnh ẩn và ảnh trong Recently Deleted không đọc được, nên không xét.
 - **Ảnh chụp màn hình và quay màn hình không bao giờ vào album sự kiện.** Chúng vào Unprocessed (nếu bật).
 - Burst: cả chùm đếm là **một** ảnh khi tính ngưỡng, nhưng cả chùm vào album. Vì 30 tấm burst không làm nên một sự kiện.
+  Index chỉ lưu cờ burst, không lưu mã chùm, nên chùm = các ảnh burst liền nhau cách nhau ≤ 2 giây.
 
 ## 2. Ngày địa phương
 
@@ -55,6 +56,12 @@ không có ảnh, thành một sự kiện. Ngày ở giữa chỉ cần có ≥
 
 **Khoá sự kiện** = ngày bắt đầu + mã thành phố. Khoá không phụ thuộc ngưỡng. Vì vậy đổi ngưỡng hay bật gộp ngày sau khi
 đã tạo album **không** đụng album cũ: chỉ đổi những sự kiện chưa tạo.
+
+Tên thành phố có thể đổi sau khi album đã tạo (tra tên xong, geocoder ghi khác đi). Vì vậy sự kiện đã biết được nhận theo
+**ảnh**: sự kiện mới chứa ≥ một nửa số ảnh ShotDex đã ghi cho một sự kiện cũ thì là sự kiện đó, giữ khoá cũ.
+
+**Tên thành phố**: lấy tên thị trấn trần của geocoder (cột mới của `place_cells`). Bỏ phần ngữ cảnh sau dấu phẩy và số quận
+bưu chính ở cuối ("Dublin 1" → "Dublin").
 
 ## 6. Đặt tên
 
