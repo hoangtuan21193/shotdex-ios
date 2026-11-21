@@ -598,6 +598,14 @@
    "x": 2892,
    "y": 560
   },
+  "PH41_EditHistory.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "iPhone · Edit History — sheet: SNAPSHOTS (+ Snapshot, lưu theo ảnh) trên STEPS của phiên; chạm để quay về (FS-03.18 §5)",
+   "w": 402,
+   "x": 19218,
+   "y": 2534
+  },
   "PH_AddSource.dc.html": {
    "h": 874,
    "title": "iPhone · Sheet Add a Source: Photos Library · Folder or Drive · Server, dòng thẻ nhớ, Choose Folder…",
@@ -793,6 +801,30 @@
    "title": "iPhone · Thư viện trống: 3 thẻ Photos Library / Folder or Drive / Server, dòng thẻ nhớ",
    "w": 402,
    "x": 26510,
+   "y": 560
+  },
+  "PH_EventAlbums.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "Event Albums 1/3 (đề xuất 21/11, Utilities › Library): bỏ qua Home/Work tự dò (+ Add Place…), sự kiện = ≥8 ảnh/ngày (stepper), gộp ngày liền nhau tắt sẵn, Unprocessed bật; Preview 312 Albums",
+   "w": 402,
+   "x": 40402,
+   "y": 560
+  },
+  "PH_EventAlbumsDone.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "Event Albums 3/3: 311 album trong thư mục ShotDex Events, Unprocessed 58,589; ảnh mới tự vào album đã có, sự kiện mới chờ duyệt; giữ tên đã đổi; Remove These Albums… (chỉ xoá album)",
+   "w": 402,
+   "x": 41366,
+   "y": 560
+  },
+  "PH_EventAlbumsPreview.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "Event Albums 2/3: danh sách album theo năm, tên 2009-03-03 Dublin 024, chạm để bỏ (Hanoi 009 bị bỏ); Create 311 Albums — chưa ghi gì vào Photos trước bước này",
+   "w": 402,
+   "x": 40884,
    "y": 560
   },
   "PH_FocusStack.dc.html": {
@@ -1014,6 +1046,34 @@
    "x": 37028,
    "y": 560
   },
+  "PH_VideoCompare.dc.html": {
+   "h": 874,
+   "title": "iPhone · Compare Videos (FS-24 §10): A gốc / B nén, một thanh tua cho cả hai, pinch zoom cả hai cùng chỗ 2.5×, Delete Original, Video 1 of 4",
+   "w": 402,
+   "x": 39920,
+   "y": 560
+  },
+  "PH_VideoCompress.dc.html": {
+   "h": 874,
+   "title": "iPhone · Compress Videos (FS-24): 5 video, Quality 3 mức, Size Original/4K/1080p, ước lượng trước→sau, nút Compress",
+   "w": 402,
+   "x": 38474,
+   "y": 560
+  },
+  "PH_VideoCompressDone.dc.html": {
+   "h": 874,
+   "title": "iPhone · Compress Videos xong (FS-24 §1.8): Compare Before and After, Delete Originals, Done; chạm dòng đã nén để so sánh",
+   "w": 402,
+   "x": 39438,
+   "y": 560
+  },
+  "PH_VideoCompressRun.dc.html": {
+   "h": 874,
+   "title": "iPhone · Compress Videos đang chạy: thanh tổng, 1 of 5 done, từng file có tiến độ, nút Stop",
+   "w": 402,
+   "x": 38956,
+   "y": 560
+  },
   "PH_VideoProjects.dc.html": {
    "h": 874,
    "title": "iPhone · Video Projects: nháp lẫn bản đã xuất một danh sách, nhãn Draft, Edited 5 min ago, bìa clip đầu — theo spec 3/10",
@@ -1062,42 +1122,6 @@
    "w": 402,
    "x": 16388,
    "y": 4834
-  },
-  "PH41_EditHistory.dc.html": {
-   "h": 874,
-   "radius": 44,
-   "title": "iPhone · Edit History — sheet: SNAPSHOTS (+ Snapshot, lưu theo ảnh) trên STEPS của phiên; chạm để quay về (FS-03.18 §5)",
-   "w": 402,
-   "x": 19218,
-   "y": 2534
-  },
-  "PH_VideoCompress.dc.html": {
-   "x": 38474,
-   "y": 560,
-   "w": 402,
-   "h": 874,
-   "title": "iPhone · Compress Videos (FS-24): 5 video, Quality 3 mức, Size Original/4K/1080p, ước lượng trước→sau, nút Compress"
-  },
-  "PH_VideoCompressRun.dc.html": {
-   "x": 38956,
-   "y": 560,
-   "w": 402,
-   "h": 874,
-   "title": "iPhone · Compress Videos đang chạy: thanh tổng, 1 of 5 done, từng file có tiến độ, nút Stop"
-  },
-  "PH_VideoCompressDone.dc.html": {
-   "x": 39438,
-   "y": 560,
-   "w": 402,
-   "h": 874,
-   "title": "iPhone · Compress Videos xong (FS-24 §1.8): Compare Before and After, Delete Originals, Done; chạm dòng đã nén để so sánh"
-  },
-  "PH_VideoCompare.dc.html": {
-   "x": 39920,
-   "y": 560,
-   "w": 402,
-   "h": 874,
-   "title": "iPhone · Compare Videos (FS-24 §10): A gốc / B nén, một thanh tua cho cả hai, pinch zoom cả hai cùng chỗ 2.5×, Delete Original, Video 1 of 4"
   }
  },
  "createdOnFiles": {
@@ -1323,7 +1347,10 @@
   "PH_VideoCompress.dc.html",
   "PH_VideoCompressRun.dc.html",
   "PH_VideoCompressDone.dc.html",
-  "PH_VideoCompare.dc.html"
+  "PH_VideoCompare.dc.html",
+  "PH_EventAlbums.dc.html",
+  "PH_EventAlbumsPreview.dc.html",
+  "PH_EventAlbumsDone.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",
