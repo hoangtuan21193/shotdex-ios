@@ -177,7 +177,9 @@ actor PlaceGeocodingService {
                 locality: representations?.cityWithContext,
                 adminArea: representations?.regionName,
                 address: representations?.fullAddress(includingRegion: true, singleLine: true)
-                    ?? item.address?.fullAddress.replacingOccurrences(of: "\n", with: ", ")
+                    ?? item.address?.fullAddress.replacingOccurrences(of: "\n", with: ", "),
+                timeZoneIdentifier: item.timeZone?.identifier,
+                cityName: representations?.cityName
             )
             return place.isEmpty ? .empty : .resolved(place)
         } catch {
@@ -199,7 +201,9 @@ actor PlaceGeocodingService {
                 adminArea: placemark.administrativeArea,
                 country: placemark.country,
                 countryCode: placemark.isoCountryCode,
-                address: Self.singleLineAddress(placemark)
+                address: Self.singleLineAddress(placemark),
+                timeZoneIdentifier: placemark.timeZone?.identifier,
+                cityName: placemark.locality ?? placemark.subAdministrativeArea
             )
             return place.isEmpty ? .empty : .resolved(place)
         } catch {

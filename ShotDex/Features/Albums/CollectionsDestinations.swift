@@ -30,6 +30,9 @@ struct CollectionsDestinations: ViewModifier {
             .navigationDestination(for: DuplicatesDestination.self) { _ in
                 DuplicatesScreen()
             }
+            .navigationDestination(for: EventAlbumsDestination.self) { _ in
+                EventAlbumsScreen()
+            }
             .navigationDestination(for: BackupScreenDestination.self) { _ in
                 BackupListScreen()
             }

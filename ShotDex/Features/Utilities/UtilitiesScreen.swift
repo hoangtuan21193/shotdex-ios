@@ -238,7 +238,7 @@ struct UtilitiesScreen: View {
         case .library:
             // The space savers sit together: Duplicates, then Resize and
             // Compress Videos, which open a picker and then the tool.
-            var items: [UtilityItem] = [.tool(.backup), .tool(.onThisIPhone), .tool(.duplicates)]
+            var items: [UtilityItem] = [.tool(.backup), .tool(.onThisIPhone), .tool(.duplicates), .tool(.eventAlbums)]
                 + SpaceTool.allCases.map(UtilityItem.space)
             if hiddenCount > 0 { items.append(.hidden) }
             items += model.utilityAlbums.map(UtilityItem.album)
@@ -315,6 +315,15 @@ struct UtilitiesScreen: View {
                 String(localized: "\($0) groups", comment: "VoiceOver detail on the Duplicates row: how many duplicate groups the last scan found")
             })
                 .contextMenu { pinButton(.duplicates) }
+        case .eventAlbums:
+            link(
+                EventAlbumsDestination(),
+                String(localized: "Event Albums", comment: "Utilities row: sort trips and events into albums in Photos (FS-25)"),
+                "mappin.and.ellipse",
+                newCount: eventAlbumsWaiting,
+                spokenDetail: eventAlbumsWaiting.map { String(localized: "\($0) new events", comment: "VoiceOver detail on the Event Albums row") }
+                    ?? String(localized: "Sort trips and events into albums in Photos", comment: "VoiceOver detail on the Event Albums row")
+            )
         // "Video Projects", because Media Types already has a Videos album
         // and that one means the footage the user shot.
         case .collages:
@@ -338,9 +347,9 @@ struct UtilitiesScreen: View {
         }
     }
 
-    private func link(_ value: some Hashable, _ title: String, _ systemImage: String, count: Int? = nil, spokenDetail: String? = nil) -> some View {
+    private func link(_ value: some Hashable, _ title: String, _ systemImage: String, count: Int? = nil, newCount: Int? = nil, spokenDetail: String? = nil) -> some View {
         NavigationLink(value: value) {
-            UtilityRowLabel(title: title, systemImage: systemImage, count: count, spokenDetail: spokenDetail)
+            UtilityRowLabel(title: title, systemImage: systemImage, count: count, newCount: newCount, spokenDetail: spokenDetail)
         }
         .buttonStyle(.plain)
     }
@@ -373,6 +382,12 @@ struct UtilitiesScreen: View {
         hiddenCount = count
     }
 
+    /// Events waiting for review since the last Create (FS-25.03 §1).
+    private var eventAlbumsWaiting: Int? {
+        let count = UserDefaults.standard.integer(forKey: SettingsKeys.eventAlbumsWaitingCount)
+        return count > 0 ? count : nil
+    }
+
     /// How many duplicate groups the last scan found, as a bare number.
     private var duplicatesCount: Int? {
         guard let count = UserDefaults.standard.object(forKey: SettingsKeys.duplicateGroupCount) as? Int,
@@ -398,7 +413,7 @@ private enum UtilityGroup: Int, CaseIterable {
 /// The tools drawn every time. Hidden and the system utility albums join the
 /// Library group only while they have something in them.
 private enum UtilityRow {
-    case backup, onThisIPhone, duplicates, collages, videoProjects, localNetwork, cloud
+    case backup, onThisIPhone, duplicates, eventAlbums, collages, videoProjects, localNetwork, cloud
 }
 
 private enum UtilityItem: Identifiable {
@@ -429,6 +444,8 @@ private struct UtilityRowLabel: View {
     /// Drawn trailing, unlike the Collections cards: here a number says
     /// whether a tool has work waiting, which is the reason to open it.
     var count: Int?
+    /// Drawn as "3 New": things waiting for review rather than a size.
+    var newCount: Int?
     /// What VoiceOver says after the title — the count with its unit, or
     /// what a tool with no count is for.
     var spokenDetail: String?
@@ -456,6 +473,10 @@ private struct UtilityRowLabel: View {
             Spacer(minLength: AppTheme.Spacing.sm)
             if let count {
                 Text(count, format: .number)
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            } else if let newCount {
+                Text("\(newCount) New", comment: "Utilities row: how many new items wait for review")
                     .font(.body.monospacedDigit())
                     .foregroundStyle(.secondary)
             }

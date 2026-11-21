@@ -194,6 +194,9 @@ enum SettingsKeys {
     /// Group count of the last duplicate grouping, so the Collections tab token
     /// can show it without loading every hash. Unwritten means never scanned.
     static let duplicateGroupCount = "duplicates.lastGroupCount"
+    /// Event Albums: events found since the last Create that wait for review —
+    /// the "3 New" on the Utilities row (FS-25.03 §1).
+    static let eventAlbumsWaitingCount = "eventAlbums.waitingCount"
     /// Bytes keeping one per group would free, as of the last load — the
     /// "~X GB to free" under Duplicates in Collections (FS-06.06 §7.1).
     static let duplicateFreeBytes = "duplicates.lastFreeBytes"

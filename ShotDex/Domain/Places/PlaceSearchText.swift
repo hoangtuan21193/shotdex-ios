@@ -11,6 +11,11 @@ struct ResolvedPlace: Equatable, Sendable {
     var countryCode: String?
     /// Everything on one line, for the metadata panel.
     var address: String?
+    /// Time zone of the place, so Event Albums can tell the local day (FS-25.01 §2).
+    var timeZoneIdentifier: String?
+    /// The town alone ("Dublin"), where `locality` may carry context
+    /// ("Dublin 1 Ireland") — for Event Albums titles (FS-25.01 §6).
+    var cityName: String?
 
     init(
         name: String? = nil,
@@ -19,7 +24,9 @@ struct ResolvedPlace: Equatable, Sendable {
         adminArea: String? = nil,
         country: String? = nil,
         countryCode: String? = nil,
-        address: String? = nil
+        address: String? = nil,
+        timeZoneIdentifier: String? = nil,
+        cityName: String? = nil
     ) {
         self.name = name
         self.subLocality = subLocality
@@ -28,6 +35,8 @@ struct ResolvedPlace: Equatable, Sendable {
         self.country = country
         self.countryCode = countryCode
         self.address = address
+        self.timeZoneIdentifier = timeZoneIdentifier
+        self.cityName = cityName
     }
 
     /// Whether the geocoder said anything worth storing.

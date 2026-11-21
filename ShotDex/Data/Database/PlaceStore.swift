@@ -158,8 +158,8 @@ struct PlaceStore: Sendable {
                     INSERT INTO place_cells
                         (cellKey, latitude, longitude, name, subLocality, locality,
                          adminArea, country, countryCode, address, searchText,
-                         localeIdentifier, resolvedAt, failureCount)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+                         localeIdentifier, resolvedAt, failureCount, timeZone, cityName)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                     ON CONFLICT(cellKey) DO UPDATE SET
                         latitude = excluded.latitude, longitude = excluded.longitude,
                         name = excluded.name, subLocality = excluded.subLocality,
@@ -167,12 +167,15 @@ struct PlaceStore: Sendable {
                         country = excluded.country, countryCode = excluded.countryCode,
                         address = excluded.address, searchText = excluded.searchText,
                         localeIdentifier = excluded.localeIdentifier,
-                        resolvedAt = excluded.resolvedAt, failureCount = 0
+                        resolvedAt = excluded.resolvedAt, failureCount = 0,
+                        timeZone = COALESCE(excluded.timeZone, place_cells.timeZone),
+                        cityName = COALESCE(excluded.cityName, place_cells.cityName)
                     """,
                 arguments: [
                     cellKey, latitude, longitude, place.name, place.subLocality,
                     place.locality, place.adminArea, place.country, place.countryCode,
                     place.address, searchText, localeIdentifier, now,
+                    place.timeZoneIdentifier, place.cityName,
                 ]
             )
             try Self.applyCell(db, cellKey: cellKey, place: place, searchText: searchText, at: now)

@@ -364,6 +364,7 @@ final class MacDependencies: LibraryServices {
     /// writes the albums, or two would each make one — and in the demo,
     /// whose smart albums must never reach the real Photos library.
     private(set) var photosAlbumSync: PhotosAlbumSync?
+    private(set) var eventAlbumsAutoUpdate: EventAlbumsAutoUpdate?
 
     /// Starts Keep in Photos in the app, once: albums follow the library,
     /// each batch of the On Server check (the helper's, seen through its
@@ -391,6 +392,17 @@ final class MacDependencies: LibraryServices {
         }
         _ = MacAgentLink.observe(MacAgentLink.agentChanged) { sync.setNeedsSync() }
         sync.setNeedsSync()
+        // Event Albums follows library changes the same way (FS-25.02 §4).
+        let events = EventAlbumsAutoUpdate(database: database,
+                                           canWrite: { photoLibrary.authorizationState == .authorized },
+                                           minimumGap: .seconds(30))
+        eventAlbumsAutoUpdate = events
+        let afterSync = photoLibrary.onAssetsChanged
+        photoLibrary.onAssetsChanged = { ids in
+            afterSync?(ids)
+            events.setNeedsUpdate()
+        }
+        events.setNeedsUpdate()
     }
 
     /// Run Now (Activity): the helper's pass when it runs jobs, else ours.

@@ -150,7 +150,8 @@ struct MacSidebar: View {
                         backupRow
                     } else {
                         // Collages counts its exported collages (board `MAC_Creations`).
-                        row(item, count: item == .collages || item == .videoProjects ? counts[item] : nil)
+                        row(item, count: item == .collages || item == .videoProjects ? counts[item] : nil,
+                            badge: item == .eventAlbums ? eventAlbumsBadge : nil)
                     }
                 }
             }
@@ -205,13 +206,15 @@ struct MacSidebar: View {
         .listRowBackground(ground(.albums))
     }
 
-    private func row(_ item: MacSidebarItem, count: Int?) -> some View {
+    private func row(_ item: MacSidebarItem, count: Int?, badge: String? = nil) -> some View {
         Label {
             HStack {
                 Text(item.title)
                 Spacer(minLength: 4)
                 if let count {
                     MacSidebar.countText(count)
+                } else if let badge {
+                    Text(badge).foregroundStyle(.secondary).monospacedDigit()
                 }
             }
         } icon: {
@@ -219,6 +222,12 @@ struct MacSidebar: View {
         }
         .tag(item)
         .listRowBackground(ground(item))
+    }
+
+    /// "3 New" while events found since the last Create wait (FS-25.03 §1).
+    private var eventAlbumsBadge: String? {
+        let count = UserDefaults.standard.integer(forKey: SettingsKeys.eventAlbumsWaitingCount)
+        return count > 0 ? String(localized: "\(count) New", comment: "Utilities row: how many new items wait for review") : nil
     }
 
     private var backupRow: some View {
@@ -339,7 +348,7 @@ enum MacSidebarItem: Hashable, Identifiable {
     case album(String)
     case people, pets
     case smartAlbum(String)
-    case backup, statistics, duplicates, collages, videoProjects, onServer
+    case backup, statistics, duplicates, eventAlbums, collages, videoProjects, onServer
     /// A memory card's Import from Card page (FS-20, board `MAC_Ingest`).
     case card(String)
 
@@ -353,7 +362,7 @@ enum MacSidebarItem: Hashable, Identifiable {
 
     static let library: [MacSidebarItem] = [.allPhotos, .favorites, .videos, .raw, .recentlyAdded]
     static let collections: [MacSidebarItem] = [.onThisDay, .albums]
-    static let utilities: [MacSidebarItem] = [.backup, .statistics, .duplicates, .collages, .videoProjects, .onServer]
+    static let utilities: [MacSidebarItem] = [.backup, .statistics, .duplicates, .eventAlbums, .collages, .videoProjects, .onServer]
 
     var title: String {
         switch self {
@@ -373,6 +382,7 @@ enum MacSidebarItem: Hashable, Identifiable {
         case .backup: String(localized: "Backup", comment: "Mac sidebar")
         case .statistics: String(localized: "Statistics", comment: "Mac sidebar")
         case .duplicates: String(localized: "Duplicates", comment: "Mac sidebar")
+        case .eventAlbums: String(localized: "Event Albums", comment: "Mac sidebar: sort trips and events into albums in Photos (FS-25)")
         case .collages: String(localized: "Collages", comment: "Mac sidebar")
         case .videoProjects: String(localized: "Video Projects", comment: "Mac sidebar")
         case .onServer: String(localized: "On Server", comment: "Mac sidebar")
@@ -420,6 +430,7 @@ enum MacSidebarItem: Hashable, Identifiable {
         case .backup: "clock.arrow.circlepath"
         case .statistics: "chart.bar"
         case .duplicates: "square.on.square"
+        case .eventAlbums: "mappin.and.ellipse"
         case .collages: "square.grid.2x2"
         case .videoProjects: "film"
         case .onServer: "externaldrive.connected.to.line.below"

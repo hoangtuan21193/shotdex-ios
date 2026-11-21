@@ -498,7 +498,7 @@
       "comment" : "Activity: count"
     },
     "%@ of %@" : {
-      "comment" : "Activity: N of M photos\nActivity: bytes done of total\nActivity: photo N of M\nBackup card: files done of files to copy\nBackup detail: files done of files\nDownload from server: bytes received of total\nExport progress: bytes written of the total\nOn-server check popover: bytes done of the file's size\nUpload to Server: bytes sent of total\nViewer: bytes of a cloud file downloaded so far, of its size",
+      "comment" : "Activity: N of M photos\nActivity: bytes done of total\nActivity: photo N of M\nBackup card: files done of files to copy\nBackup detail: files done of files\nCard import progress on a wide screen: bytes done of the batch\nDownload from server: bytes received of total\nExport progress: bytes written of the total\nOn-server check popover: bytes done of the file's size\nUpload to Server: bytes sent of total\nViewer: bytes of a cloud file downloaded so far, of its size",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -508,13 +508,13 @@
         }
       }
     },
-    "%@ of %@ · about %@ left" : {
-      "comment" : "Download from server: bytes received of total, and time left\nUpload to Server: bytes sent of total, and time left",
+    "%@ of %@ · " : {
+      "comment" : "Download from server: bytes received of total before the time left, e.g. 1.2 GB of 4 GB · About 3 min left\nUpload to Server: bytes sent of total before the time left, e.g. 1.2 GB of 4 GB · About 3 min left",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ of %2$@ · about %3$@ left"
+            "value" : "%1$@ of %2$@ · "
           }
         }
       }
@@ -558,6 +558,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ of %2$@ photos and videos"
+          }
+        }
+      }
+    },
+    "%@ of %@ photos and videos · %lld%%" : {
+      "comment" : "Library first run: index progress counts under the bar",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ photos and videos · %3$lld%%"
           }
         }
       }
@@ -888,17 +899,6 @@
     "%@, unavailable" : {
       "comment" : "Video Studio Video Settings: VoiceOver name of a dimmed choice, e.g. 4K, unavailable"
     },
-    "%@: %lld of %lld" : {
-      "comment" : "Server export: sending one photo to a destination",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$lld of %3$lld"
-          }
-        }
-      }
-    },
     "%@. %@" : {
       "localizations" : {
         "en" : {
@@ -968,6 +968,9 @@
           }
         }
       }
+    },
+    "%lld already compact" : {
+      "comment" : "Compress Videos summary detail: files left as they were"
     },
     "%lld already imported" : {
       "comment" : "Import from Card: a day whose photos are all imported, collapsed"
@@ -1074,7 +1077,7 @@
       "comment" : "Video Studio frame trim: a short count of frames, after a sign (−4 f) — the narrow form"
     },
     "%lld failed" : {
-
+      "comment" : "Resize summary detail: photos that failed"
     },
     "%lld Files Not Copied" : {
       "comment" : "Backup detail row: files that failed"
@@ -1465,6 +1468,9 @@
         }
       }
     },
+    "%lld originals deleted" : {
+      "comment" : "Resize summary detail: originals deleted after resizing"
+    },
     "%lld per row" : {
       "comment" : "Duplicates: HUD while pinching, photos per row on a card"
     },
@@ -1646,7 +1652,7 @@
 
     },
     "%lld saved to Photos" : {
-
+      "comment" : "Resize summary detail: copies saved before cancelling\nResize summary headline: resized copies written to Photos"
     },
     "%lld selected" : {
       "comment" : "Hidden section subtitle while selecting\nOn This iPhone subtitle while selecting\nVideo Studio multi-select: the pill over the timeline — how many clips are selected (plural)"
@@ -1715,7 +1721,18 @@
 
     },
     "%lld%%" : {
-
+      "comment" : "Panorama progress card detail: percent written\nProgress card detail: overall percent\nStack screen progress card detail: percent done"
+    },
+    "%lld%% · %@" : {
+      "comment" : "Progress card detail: overall percent and the size being downloaded",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld%% · %2$@"
+          }
+        }
+      }
     },
     "%lld%% checked" : {
       "comment" : "System progress subtitle for the on-server check"
@@ -2046,9 +2063,6 @@
     "A window grades part of the frame. Brush, subject and sky are photo-only — they need a pass per frame." : {
       "comment" : "Video Studio colour: empty state for windows, and which kinds are absent"
     },
-    "About" : {
-
-    },
     "about %@" : {
       "comment" : "New Backup: estimated size still to copy"
     },
@@ -2065,25 +2079,25 @@
     "about %@ left" : {
       "comment" : "Common photos: time left"
     },
-    "about %lld h %lld min left" : {
-      "comment" : "Source read: time left in hours and minutes",
+    "About %lld hr %lld min left" : {
+      "comment" : "Progress: time left in hours and minutes",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "about %1$lld h %2$lld min left"
+            "value" : "About %1$lld hr %2$lld min left"
           }
         }
       }
     },
-    "about %lld h left" : {
-      "comment" : "Source read: time left in whole hours"
+    "About %lld hr left" : {
+      "comment" : "Progress: time left in whole hours"
     },
     "About %lld min" : {
       "comment" : "Backup detail: time left"
     },
-    "about %lld min left" : {
-      "comment" : "Backup card: time left estimate\nExport progress: time left in minutes\nSource read: time left in minutes"
+    "About %lld min left" : {
+      "comment" : "Progress: time left in minutes, under an hour"
     },
     "Access" : {
 
@@ -3026,13 +3040,16 @@
       "comment" : "Backup card: the server refused the password"
     },
     "Cancel" : {
-      "comment" : "AI provider form: keep editing\nAI provider form: keep it\nAI provider form: leave without saving\nAlert button\nBackup form: close without saving\nClose the bulk sheet without writing\nDelete: cancel\nDismiss the failed-write alert\nDuplicates Quick clean: close without marking\nDuplicates: stop the check in progress\nExport sheet: close without exporting\nExport: do not replace\nExport: stop the run (asks first)\nFile Servers: keep the connection\nSettings › Sources: keep the source\nSync sheet: close without syncing\nVideo Studio colour: dismisses the node rename prompt\nVideo Studio: leaves search\nViewer: stops downloading a cloud file"
+      "comment" : "AI provider form: keep editing\nAI provider form: keep it\nAI provider form: leave without saving\nAlert button\nBackup form: close without saving\nClose the bulk sheet without writing\nDelete: cancel\nDismiss the failed-write alert\nDuplicates Quick clean: close without marking\nDuplicates: stop the check in progress\nExport sheet: close without exporting\nExport: do not replace\nExport: stop the run (asks first)\nFile Servers: keep the connection\nProgress card: stops the running job\nSettings › Sources: keep the source\nSync sheet: close without syncing\nVideo Studio colour: dismisses the node rename prompt\nVideo Studio: leaves search\nViewer: stops downloading a cloud file"
     },
     "Cancel Export" : {
       "comment" : "Video Studio Export: stops the export in progress"
     },
     "Cancel Export and Remove Copies" : {
 
+    },
+    "Cancel Export?" : {
+      "comment" : "Video Studio Export: title of the confirmation before stopping a running export"
     },
     "Cancel this export?" : {
 
@@ -3164,9 +3181,6 @@
           }
         }
       }
-    },
-    "Checking for duplicates" : {
-      "comment" : "Duplicates wide toolbar: spinner while a check runs"
     },
     "checking it hasn't changed" : {
       "comment" : "Common photos: current step"
@@ -3465,6 +3479,9 @@
         }
       }
     },
+    "Compressed %lld videos" : {
+      "comment" : "Compress Videos summary detail"
+    },
     "Compressed %lld videos · saved %@" : {
       "comment" : "Compress Videos summary headline",
       "localizations" : {
@@ -3476,8 +3493,25 @@
         }
       }
     },
+    "Compressed 1 video" : {
+      "comment" : "Compress Videos summary detail, one video"
+    },
     "Compressed 1 video · saved %@" : {
       "comment" : "Compress Videos summary headline, one video"
+    },
+    "Compressing" : {
+      "comment" : "Compress Videos: running headline, one video"
+    },
+    "Compressing %lld of %lld" : {
+      "comment" : "Compress Videos: running headline, the file being compressed and the total",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compressing %1$lld of %2$lld"
+          }
+        }
+      }
     },
     "Compressing %lld%%" : {
       "comment" : "Compress Videos row state"
@@ -4195,6 +4229,9 @@
     "deleting %lld" : {
       "comment" : "Duplicates compare: photos of the group marked for deletion"
     },
+    "Deleting Originals…" : {
+      "comment" : "Resize progress card while the originals are deleted"
+    },
     "Denied" : {
       "comment" : "Settings → Notifications: iOS refuses this app's notifications\nSettings → Photo Library: photo access",
       "localizations" : {
@@ -4328,6 +4365,17 @@
         }
       }
     },
+    "Downloading %lld of %lld from iCloud" : {
+      "comment" : "Progress card headline: k of n originals coming down from iCloud",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Downloading %1$lld of %2$lld from iCloud"
+          }
+        }
+      }
+    },
     "Downloading %lld%%" : {
       "comment" : "Compress Videos row state: iCloud download"
     },
@@ -4335,7 +4383,7 @@
       "comment" : "Common photos undo: current step"
     },
     "Downloading from iCloud" : {
-      "comment" : "Backup detail: the original is being fetched"
+      "comment" : "Backup detail: the original is being fetched\nProgress card headline: one original coming down from iCloud"
     },
     "Downloading from iCloud · %lld of %lld · %lld%%" : {
       "comment" : "Resize/Collage processing modal: k of n originals, overall percent",
@@ -4723,6 +4771,9 @@
     "Export of %@" : {
       "comment" : "Duplicates: caption — this copy is an export of the named original"
     },
+    "Export progress" : {
+      "comment" : "Server export: VoiceOver name of the progress bar"
+    },
     "Export Remaining" : {
       "comment" : "Export: write what is not written yet"
     },
@@ -4750,7 +4801,7 @@
       }
     },
     "Exporting %lld of %lld" : {
-      "comment" : "Export progress headline",
+      "comment" : "Export progress headline\nServer export progress headline, e.g. Exporting 2 of 5",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4760,8 +4811,14 @@
         }
       }
     },
+    "Exporting %lld%%" : {
+      "comment" : "Video Studio Export (iPad): headline while the video renders"
+    },
     "Exporting, %lld percent" : {
       "comment" : "Video Studio Export: VoiceOver reading of the progress bar"
+    },
+    "Exporting…" : {
+      "comment" : "Server export progress headline, one file"
     },
     "Exporting… %lld%%" : {
       "comment" : "Video Studio Export: progress while the video is rendered"
@@ -4875,6 +4932,9 @@
     "Files already on the server stay there." : {
       "comment" : "Backup: deleting a job deletes nothing on the server"
     },
+    "Files already sent stay where they are. The file being sent now may be left incomplete." : {
+      "comment" : "Server export: what stopping a running export leaves behind"
+    },
     "Files already uploaded stay on the server." : {
 
     },
@@ -4933,7 +4993,7 @@
 
     },
     "Finishing this photo…" : {
-
+      "comment" : "Editor batch save: cancelling, the photo in flight is still being written"
     },
     "Firmware / Software" : {
       "comment" : "Info panel row label"
@@ -5501,6 +5561,17 @@
     "Importing %@" : {
       "comment" : "Collections: a card being imported, with its progress"
     },
+    "Importing %@ of %@" : {
+      "comment" : "Card import progress headline on a wide screen: photos done of the batch",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Importing %1$@ of %2$@"
+          }
+        }
+      }
+    },
     "Importing from %@" : {
       "comment" : "Card import progress title\nSystem progress title for a card import"
     },
@@ -5864,7 +5935,7 @@
 
     },
     "Keep Exporting" : {
-      "comment" : "Export: do not stop the run"
+      "comment" : "Export: do not stop the run\nServer export: close the stop confirmation, the export continues\nVideo Studio Export: closes the cancel confirmation, export continues"
     },
     "Keep Going" : {
       "comment" : "Compress Videos: dismiss the Stop confirmation"
@@ -6103,11 +6174,8 @@
     "lensfun.github.io" : {
 
     },
-    "less than a minute left" : {
-      "comment" : "Export progress: time left under a minute"
-    },
     "Less than a minute left" : {
-
+      "comment" : "Progress: time left under one minute"
     },
     "Levels" : {
       "comment" : "Organize row: how deep the folders go\nVideo Studio Volume panel: the meter over the faders"
@@ -6434,9 +6502,6 @@
     },
     "Merging…" : {
       "comment" : "HDR screen status while the series is merged for the preview"
-    },
-    "Merging… %lld%%" : {
-      "comment" : "HDR status while saving: how far the full-resolution merge has got, as a percentage"
     },
     "Metadata" : {
       "comment" : "Export sheet row: metadata level\nImport option row\nImport option screen title\nInfo panel section title"
@@ -7162,6 +7227,9 @@
     "Nothing on today" : {
 
     },
+    "Nothing saved" : {
+      "comment" : "Resize summary headline: every photo failed, no copy was written"
+    },
     "Nothing Skipped" : {
       "comment" : "Already on list empty state"
     },
@@ -7659,7 +7727,7 @@
       "comment" : "On This iPhone menu"
     },
     "Paused" : {
-      "comment" : "Backup card: paused"
+      "comment" : "Backup card: paused\nCard import progress: the run is paused"
     },
     "Paused — waiting for Wi-Fi" : {
 
@@ -8068,6 +8136,7 @@
 
     },
     "Preparing %lld of %lld…" : {
+      "comment" : "Share modal: files being written for the share sheet",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8079,6 +8148,9 @@
     },
     "Preparing clips…" : {
 
+    },
+    "Preparing Collage…" : {
+      "comment" : "Collage of server photos being drawn before the export sheet opens"
     },
     "Preparing editing tools" : {
 
@@ -8298,6 +8370,9 @@
     },
     "Reading videos…" : {
       "comment" : "Compress Videos: loading sizes before the estimate"
+    },
+    "Reading your library" : {
+      "comment" : "Library first run: headline over the index progress bar"
     },
     "Reading… %lld items so far" : {
       "comment" : "Sources: a read in progress, total not known yet"
@@ -8519,19 +8594,11 @@
     "Rename…" : {
       "comment" : "Smart album tile menu\nSmart album ⋯ menu\nVideo Studio colour: names a node"
     },
-    "Rendering %lld of %lld" : {
-      "comment" : "Server export: rendering the edit of one photo",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rendering %1$lld of %2$lld"
-          }
-        }
-      }
-    },
     "Rendering full resolution…" : {
 
+    },
+    "Rendering the edit" : {
+      "comment" : "Server export progress: the photo's edit is being rendered"
     },
     "Reorder %@" : {
 
@@ -8621,6 +8688,9 @@
     "Resize %lld Photos" : {
 
     },
+    "Resize cancelled" : {
+      "comment" : "Resize summary headline after the run was cancelled"
+    },
     "Resize Error" : {
 
     },
@@ -8632,6 +8702,17 @@
     },
     "Resize Timeline" : {
       "comment" : "Video Studio iPad: the grabber between the frame and the timeline, dragged to trade one's height for the other's"
+    },
+    "Resizing %lld of %lld" : {
+      "comment" : "Resize progress card headline: the photo being resized, of the batch",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Resizing %1$lld of %2$lld"
+          }
+        }
+      }
     },
     "Resolution" : {
       "comment" : "Video Studio iPad Video Settings: label of 720p · 1080p · 4K"
@@ -8837,10 +8918,13 @@
 
     },
     "Saved %@" : {
-      "comment" : "Compare Videos: subtitle, space this file saved\nCompress Videos row state: finished, with space saved"
+      "comment" : "Compare Videos: subtitle, space this file saved\nCompress Videos row state: finished, with space saved\nCompress Videos summary: headline, total space saved"
     },
     "Saved %@ next to the original." : {
       "comment" : "Editor banner after Save as Copy on a file photo"
+    },
+    "Saved %@ so far" : {
+      "comment" : "Compress Videos: running detail, space saved by the files already done"
     },
     "Saved ^[%lld photo](inflect: true) to Photos and “%@”." : {
       "comment" : "Save server originals to Photos: result headline, with an album",
@@ -8893,7 +8977,7 @@
       "comment" : "Download from server: writing into Photos"
     },
     "Saving %lld of %lld" : {
-      "comment" : "Save server originals to Photos: progress headline",
+      "comment" : "Editor batch save progress card headline\nSave server originals to Photos: progress headline",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8903,11 +8987,14 @@
         }
       }
     },
+    "Saving Collage…" : {
+      "comment" : "Collage export in progress, headline"
+    },
     "Saving Frame…" : {
 
     },
     "Saving Panorama" : {
-
+      "comment" : "Panorama progress card headline while the stitch is written"
     },
     "Saving to Photos" : {
       "comment" : "Save server originals to Photos: sheet title while running"
@@ -8919,7 +9006,7 @@
 
     },
     "Saving…" : {
-      "comment" : "Compress Videos row state\nStack screen status while the new photo is written"
+      "comment" : "Collage export toolbar button while the collage is being saved\nCompress Videos row state\nStack screen status while the new photo is written"
     },
     "Scan Again" : {
 
@@ -9132,7 +9219,7 @@
       "comment" : "Share sheet row: this share again, unstamped"
     },
     "Share…" : {
-
+      "comment" : "Collage export: save the collage, then open the share sheet with it"
     },
     "Shared" : {
       "comment" : "Subtitle origin: came through the Share sheet or AirDrop"
@@ -9761,8 +9848,8 @@
     "Stacked Photo" : {
       "comment" : "Server export: kind of the one file a tool made"
     },
-    "Stacking… %lld%%" : {
-      "comment" : "Focus Stack status while saving: how far the full-resolution stack has got, as a percentage"
+    "Stacking at full resolution…" : {
+      "comment" : "Focus Stack status while saving the full-resolution stack; the percentage is on the bar"
     },
     "Standard" : {
       "comment" : "Angle-of-view group"
@@ -9810,16 +9897,19 @@
       "comment" : "Duplicates: a copy is not a Live Photo, unlike the keeper"
     },
     "Stop" : {
-      "comment" : "Card import: confirm Stop\nCompress Videos: stop the running batch\nExport: stop the run\nVideo Studio colour: abandons a window track in progress\nVideo Studio keyboard shortcut (K)"
+      "comment" : "Card import: confirm Stop\nCompress Videos: stop the running batch\nEditor batch save progress card: stops after the photo in flight; photos already saved are kept\nExport: stop the run\nServer export: stop the running export\nVideo Studio colour: abandons a window track in progress\nVideo Studio keyboard shortcut (K)"
     },
     "Stop Checking" : {
-      "comment" : "Duplicates toolbar on wide screens: stop the check in progress"
+      "comment" : "Duplicates wide screens: stop the check in progress"
     },
     "Stop compressing?" : {
       "comment" : "Compress Videos: confirm Stop"
     },
     "Stop exporting?" : {
       "comment" : "Export: confirm Cancel during a run"
+    },
+    "Stop Exporting?" : {
+      "comment" : "Server export: confirm stopping a running export"
     },
     "Stop Import…" : {
       "comment" : "Card import: stop the run"
@@ -10209,6 +10299,9 @@
     "The username or password was rejected." : {
       "comment" : "File server error"
     },
+    "The video rendered so far is discarded." : {
+      "comment" : "Video Studio Export: what cancelling a running export loses"
+    },
     "There are no clips to build a video from." : {
 
     },
@@ -10405,6 +10498,9 @@
     },
     "to %@" : {
       "comment" : "Export step detail: the file being written"
+    },
+    "To %@" : {
+      "comment" : "Server export progress: where the photo is being sent, e.g. To Original Folder"
     },
     "To share these, open the album in Photos and choose Move to Shared Library." : {
       "comment" : "Smart album kept in Photos: how to move its photos to the iCloud Shared Library"
@@ -10725,6 +10821,9 @@
     },
     "Updating as your library is indexed." : {
       "comment" : "Insights footer while the index is still running"
+    },
+    "Updating preview" : {
+      "comment" : "Stack screen: VoiceOver label of the small spinner shown while the preview re-renders"
     },
     "Upload" : {
       "comment" : "Settings: section header over File Servers"
@@ -11236,6 +11335,9 @@
     },
     "Working · %@ s" : {
       "comment" : "AI provider form: test passed, with the time it took"
+    },
+    "Working…" : {
+      "comment" : "Stack screen progress card headline when no step is named"
     },
     "Works for any sweep, including a full circle. Straight lines bend near the edges." : {
 

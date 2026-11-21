@@ -103,6 +103,8 @@ struct ShotDexApp: App {
                                 { dependencies.backupCoordinator.appBecameActive() },
                                 // Keep in Photos: changes made while away (FS-06.12 §4).
                                 { dependencies.photosAlbumSync.setNeedsSync() },
+                                // Event Albums: photos taken while away (FS-25.02 §4).
+                                { dependencies.eventAlbumsAutoUpdate.setNeedsUpdate() },
                             ]
                             for step in steps {
                                 try? await Task.sleep(for: .seconds(2))

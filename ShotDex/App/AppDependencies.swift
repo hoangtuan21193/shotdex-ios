@@ -232,6 +232,8 @@ final class AppDependencies {
     let onServerBackground: OnServerBackgroundService
     /// Smart albums kept as a real album in Photos (FS-06.12).
     let photosAlbumSync: PhotosAlbumSync
+    /// Event Albums: new photos into made albums after each change (FS-25.02 §4).
+    let eventAlbumsAutoUpdate: EventAlbumsAutoUpdate
     /// Every source's row in Settings › Sources and the Sources group.
     let sources: SourcesModel
     /// Memory cards shown once, and which are plugged in (FS-20 §4).
@@ -633,9 +635,13 @@ final class AppDependencies {
         let photosAlbumSync = PhotosAlbumSync(database: database, writer: LivePhotosAlbumWriter(),
                                               canWrite: { [photoLibrary] in photoLibrary.authorizationState == .authorized })
         self.photosAlbumSync = photosAlbumSync
+        let eventAlbumsAutoUpdate = EventAlbumsAutoUpdate(database: database,
+                                                          canWrite: { [photoLibrary] in photoLibrary.authorizationState == .authorized })
+        self.eventAlbumsAutoUpdate = eventAlbumsAutoUpdate
         photoLibrary.onAssetsChanged = { ids in
             Task { await originalPresenceCheck.assetsChanged(ids) }
             photosAlbumSync.setNeedsSync()
+            eventAlbumsAutoUpdate.setNeedsUpdate()
         }
         // The grid's "on server" glyph follows each batch of the check.
         let presence = OnServerProgressQueries(database: database)

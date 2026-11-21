@@ -368,6 +368,7 @@
 				Features/Editing/UnsupportedRAWAlert.swift,
 				Features/Editing/VideoCompareScreen.swift,
 				Features/Editing/VideoCompressionScreen.swift,
+				Features/EventAlbums/EventAlbumsScreen.swift,
 				Features/FileExport/FileExportModel.swift,
 				Features/FileExport/FileExportPresenter.swift,
 				Features/FileExport/FileExportRunView.swift,

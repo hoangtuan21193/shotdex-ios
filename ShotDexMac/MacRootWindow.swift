@@ -283,6 +283,9 @@ struct MacRootWindow: View {
                 MacServerBrowserScreen(source: source)
             } else if selection == .duplicates {
                 MacDuplicatesScreen()
+            } else if selection == .eventAlbums {
+                // Utilities › Event Albums (board `MAC_EventAlbums`, FS-25).
+                MacEventAlbumsPage(dependencies: dependencies)
             } else if selection == .statistics {
                 // A bar, a row or an insight: the whole library on those photos.
                 MacStatisticsScreen(sources: sources, camera: $statisticsCamera) { criteria, sourceId in

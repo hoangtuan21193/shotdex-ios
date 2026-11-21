@@ -725,6 +725,7 @@ final class AppDatabase: Sendable {
         registerEditorSnapshots(&migrator)
         registerSourceLastListed(&migrator)
         registerContentChecksum(&migrator)
+        registerEventAlbums(&migrator)
 
         return migrator
     }

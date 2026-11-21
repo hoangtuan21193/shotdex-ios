@@ -1,0 +1,477 @@
+import MapKit
+import Photos
+import SwiftUI
+
+struct EventAlbumsDestination: Hashable {}
+
+/// Event Albums (FS-25.03): settings, preview, writing, done. Compact width
+/// pushes the preview as its own screen; regular width (iPad, the Duo's inner
+/// screen) puts settings and preview side by side, Create under the list.
+struct EventAlbumsScreen: View {
+    @Environment(AppDependencies.self) private var dependencies
+    @Environment(PhotoLibraryService.self) private var photoLibrary
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var model: EventAlbumsModel?
+
+    var body: some View {
+        Group {
+            if let model {
+                EventAlbumsContent(model: model, isWide: sizeClass == .regular)
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle(Text("Event Albums", comment: "Event Albums screen title (FS-25)"))
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            if model == nil {
+                let library = photoLibrary
+                model = EventAlbumsModel(database: dependencies.database,
+                                         canWrite: { library.authorizationState == .authorized })
+            }
+            await model?.load()
+        }
+    }
+}
+
+private struct EventAlbumsContent: View {
+    @Bindable var model: EventAlbumsModel
+    let isWide: Bool
+    @State private var showsPreview = false
+    @State private var addingPlace = false
+    @State private var confirmsRemove = false
+
+    var body: some View {
+        switch model.phase {
+        case .loading:
+            ProgressView()
+        case .needsFullAccess:
+            ContentUnavailableView {
+                Label(String(localized: "Event Albums needs Full Photos Access.", comment: "Event Albums: limited or denied access"), systemImage: "photo.on.rectangle.angled")
+            } actions: {
+                Button(String(localized: "Open Settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+            }
+        case .writing(let progress):
+            // A phone-width column on wide screens, not a 1,300pt bar (wide-screen rule).
+            EventAlbumsWritingView(progress: progress, stop: model.stop)
+                .frame(maxWidth: 560)
+        case .done(let albums, let eventPhotos, let unprocessed):
+            EventAlbumsDoneView(model: model, albums: albums, eventPhotos: eventPhotos, unprocessed: unprocessed,
+                                confirmsRemove: $confirmsRemove)
+                .frame(maxWidth: 560)
+        case .ready:
+            ready
+        }
+    }
+
+    @ViewBuilder
+    private var ready: some View {
+        if isWide {
+            HStack(spacing: 0) {
+                settingsList
+                    .frame(width: 420)
+                Divider()
+                EventAlbumsPreviewList(model: model)
+                    .safeAreaInset(edge: .bottom) { bottomBar(create: true) }
+            }
+        } else {
+            settingsList
+                .safeAreaInset(edge: .bottom) { bottomBar(create: false) }
+                .navigationDestination(isPresented: $showsPreview) {
+                    EventAlbumsPreviewList(model: model)
+                        .navigationTitle(Text("\(model.newEvents.count) Albums", comment: "Event Albums preview title: how many albums would be made"))
+                        .navigationBarTitleDisplayMode(.inline)
+                        .safeAreaInset(edge: .bottom) { bottomBar(create: true) }
+                }
+        }
+    }
+
+    private var settingsList: some View {
+        List {
+            if !model.isFirstRun {
+                Section(String(localized: "In Photos Now", comment: "Event Albums section: what is already in Photos")) {
+                    Label {
+                        VStack(alignment: .leading) {
+                            Text("\(model.madeAlbumCount) Albums", comment: "Event Albums: albums already made")
+                            Text("\(model.madePhotoCount) photos · ShotDex Events", comment: "Event Albums: photos in made albums and the folder name")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "mappin.and.ellipse") }
+                    Toggle(isOn: Binding(get: { model.settings.keepsUnprocessed }, set: model.setKeepsUnprocessed)) {
+                        Text("Unprocessed Album", comment: "Event Albums toggle: keep an album of every photo not in an event")
+                    }
+                    Button(String(localized: "Remove These Albums…", comment: "Event Albums: delete every album ShotDex made"), role: .destructive) {
+                        confirmsRemove = true
+                    }
+                }
+            } else {
+                Section {
+                    Text("Finds the days you took lots of photos away from home and makes an album for each one in Photos.",
+                         comment: "Event Albums intro")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
+                }
+            }
+            Section {
+                ForEach(model.places) { place in
+                    Toggle(isOn: Binding(get: { place.isEnabled }, set: { model.setPlace(place.id, enabled: $0) })) {
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(place.name)
+                                if place.kind != .custom {
+                                    Text(placeDetail(place)).font(.subheadline).foregroundStyle(.secondary)
+                                }
+                            }
+                        } icon: { Image(systemName: icon(for: place.kind)) }
+                    }
+                    .swipeActions {
+                        if place.kind == .custom {
+                            Button(String(localized: "Delete"), role: .destructive) { model.deletePlace(place.id) }
+                        }
+                    }
+                }
+                Button {
+                    addingPlace = true
+                } label: {
+                    Label(String(localized: "Add Place…", comment: "Event Albums: add a place to skip"), systemImage: "plus")
+                }
+            } header: {
+                Text("Skip These Places", comment: "Event Albums section: home, work and other places left out")
+            } footer: {
+                Text("Found from where you take photos most often. Photos taken here never go into an event album.",
+                     comment: "Event Albums: footer under the places")
+            }
+            Section {
+                Stepper(value: Binding(get: { model.settings.minimumPhotos }, set: model.setMinimumPhotos),
+                        in: EventGrouper.Settings.range) {
+                    Text("\(model.settings.minimumPhotos) or more photos in a day", comment: "Event Albums: the threshold for an event")
+                        .monospacedDigit()
+                }
+                Toggle(isOn: Binding(get: { model.settings.joinsDays }, set: model.setJoinsDays)) {
+                    VStack(alignment: .leading) {
+                        Text("Join Days in a Row", comment: "Event Albums toggle: one album per trip")
+                        Text("Same city, one album per trip", comment: "Event Albums: detail under Join Days in a Row")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Text("An Event Is", comment: "Event Albums section: what counts as an event")
+            } footer: {
+                Text(model.isFirstRun ? "A photo or two on a day is left alone."
+                     : "Changes apply to new events only. Albums already in Photos stay as they are.",
+                     comment: "Event Albums: footer under the event settings")
+            }
+            if model.isFirstRun {
+                Section {
+                    Toggle(isOn: Binding(get: { model.settings.keepsUnprocessed }, set: model.setKeepsUnprocessed)) {
+                        VStack(alignment: .leading) {
+                            Text("Unprocessed Album", comment: "Event Albums toggle: keep an album of every photo not in an event")
+                            Text("Everything not put in an event", comment: "Event Albums: detail under Unprocessed Album")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                } header: {
+                    Text("In Photos", comment: "Event Albums section: what goes into Photos")
+                } footer: {
+                    Text("In a folder named ShotDex Events, called like “2009-03-03 Dublin 024”. Rename them in Photos anytime.",
+                         comment: "Event Albums: footer explaining folder and album names")
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .sheet(isPresented: $addingPlace) {
+            AddEventPlaceSheet { name, coordinate in
+                model.addPlace(name: name, latitude: coordinate.latitude, longitude: coordinate.longitude)
+            }
+        }
+        .confirmationDialog(
+            Text("Remove \(model.madeAlbumCount) albums ShotDex made? Your photos stay in your library.",
+                 comment: "Event Albums: confirm removing every album ShotDex made"),
+            isPresented: $confirmsRemove, titleVisibility: .visible
+        ) {
+            Button(String(localized: "Remove Albums", comment: "Event Albums: confirm removal"), role: .destructive) {
+                Task { await model.removeAll() }
+            }
+        }
+    }
+
+    private func bottomBar(create: Bool) -> some View {
+        VStack(spacing: AppTheme.Spacing.sm) {
+            if let message = statusLine {
+                Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+            Button {
+                if create { model.create() } else { showsPreview = true }
+            } label: {
+                Text(buttonTitle(create: create)).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(model.newEvents.isEmpty || (create && model.chosenEvents.isEmpty))
+        }
+        .padding(.horizontal, AppTheme.Spacing.lg)
+        .padding(.vertical, AppTheme.Spacing.sm)
+        .background(.bar)
+    }
+
+    private var statusLine: String? {
+        if let error = model.errorMessage { return error }
+        if !model.hasLocations {
+            return String(localized: "None of your photos have a location, so there are no events to find.", comment: "Event Albums: no GPS at all")
+        }
+        if model.newEvents.isEmpty {
+            if !model.isFirstRun {
+                return String(localized: "No new events. New photos go into your albums on their own.", comment: "Event Albums: albums exist, nothing new waits")
+            }
+            return String(localized: "No days with \(model.settings.minimumPhotos) or more photos away from your places.", comment: "Event Albums: nothing found")
+        }
+        var line = String(localized: "\(model.chosenPhotoCount) photos in events · \(model.unprocessedCount) unprocessed",
+                          comment: "Event Albums: count line above the button")
+        if model.photosWithoutPlaceName > 0 {
+            line = String(localized: "Some places have no name yet. Albums get a date for now and are renamed later.",
+                          comment: "Event Albums: some places not looked up yet") + "\n" + line
+        }
+        return line
+    }
+
+    private func buttonTitle(create: Bool) -> String {
+        let count = create ? model.chosenEvents.count : model.newEvents.count
+        if create {
+            if count == 0 { return String(localized: "Create Albums", comment: "Event Albums: the Create button with nothing chosen") }
+            return count == 1
+                ? String(localized: "Create 1 Album", comment: "Event Albums: write the one chosen album to Photos")
+                : String(localized: "Create \(count) Albums", comment: "Event Albums: write the chosen albums to Photos")
+        }
+        return model.isFirstRun
+            ? String(localized: "Preview \(count) Albums", comment: "Event Albums: open the preview list")
+            : String(localized: "Preview \(count) New Albums", comment: "Event Albums: open the preview of new events")
+    }
+
+    private func placeDetail(_ place: FrequentPlace) -> String {
+        let share = place.shareOfDays.formatted(.percent.precision(.fractionLength(0)))
+        let days = String(localized: "On \(share) of days", comment: "Event Albums: how often the person photographs at this place")
+        return [days, place.areaName].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private func icon(for kind: FrequentPlace.Kind) -> String {
+        switch kind {
+        case .home: "house"
+        case .work: "briefcase"
+        case .frequent, .custom: "mappin"
+        }
+    }
+}
+
+/// The albums that Create would make, by year; tap to leave one out.
+struct EventAlbumsPreviewList: View {
+    @Bindable var model: EventAlbumsModel
+
+    var body: some View {
+        List {
+            Section {
+                Text("Tap a row to leave it out. Nothing is written to Photos until you tap Create.",
+                     comment: "Event Albums preview: how the list works")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
+            }
+            ForEach(model.eventsByYear, id: \.year) { group in
+                Section(group.year) {
+                    ForEach(group.events) { event in
+                        EventAlbumRow(event: event, isChosen: !model.leftOut.contains(event.key)) { model.toggle(event.key) }
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+}
+
+private struct EventAlbumRow: View {
+    let event: EventCandidate
+    let isChosen: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        Button(action: toggle) {
+            HStack(spacing: AppTheme.Spacing.md) {
+                EventAlbumThumbnail(assetId: event.assetIds.first)
+                    .opacity(isChosen ? 1 : 0.4)
+                VStack(alignment: .leading) {
+                    Text(EventAlbumNaming.title(for: event))
+                        .foregroundStyle(isChosen ? Color(.label) : Color(.tertiaryLabel))
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isChosen ? Color.accentColor : Color(.tertiaryLabel))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+
+    private var detail: String {
+        if event.dayCount > 1 {
+            return String(localized: "\(event.photoCount) photos · \(event.dayCount) days", comment: "Event Albums row: photos and days of a trip")
+        }
+        let weekday = event.startDate.formatted(.dateTime.weekday(.wide))
+        return String(localized: "\(event.photoCount) photos · \(weekday)", comment: "Event Albums row: photos and weekday")
+    }
+}
+
+/// First photo of the event, small. Local only: no iCloud download for a
+/// 44pt cell.
+private struct EventAlbumThumbnail: View {
+    @Environment(PhotoLibraryService.self) private var photoLibrary
+    let assetId: String?
+    @State private var image: UIImage?
+    @State private var requestId: PHImageRequestID?
+
+    var body: some View {
+        RoundedRectangle.app(AppTheme.Radius.sm)
+            .fill(Color(.tertiarySystemFill))
+            .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
+            .frame(width: 44, height: 44)
+            .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
+            .accessibilityHidden(true)
+            .onAppear {
+                guard let assetId, image == nil,
+                      let asset = PhotoLibraryService.fetchAssets(ids: [assetId]).first else { return }
+                let pixels = 44 * ActiveDisplay.scale
+                requestId = photoLibrary.requestThumbnail(
+                    for: asset, targetSize: CGSize(width: pixels, height: pixels), allowNetwork: false
+                ) { result in
+                    if let result { image = result }
+                }
+            }
+            .onDisappear {
+                if let requestId { photoLibrary.cancelThumbnailRequest(requestId) }
+                requestId = nil
+            }
+    }
+}
+
+private struct EventAlbumsWritingView: View {
+    let progress: EventAlbumWriter.Progress
+    let stop: () -> Void
+
+    var body: some View {
+        VStack(spacing: AppTheme.Spacing.lg) {
+            Spacer()
+            Text("Creating Albums…", comment: "Event Albums: writing to Photos").font(.title2.bold())
+            ProgressView(value: Double(progress.albumsDone), total: Double(max(progress.albumsTotal, 1)))
+            List {
+                LabeledContent(String(localized: "Albums", comment: "Event Albums progress row"),
+                               value: String(localized: "\(progress.albumsDone) of \(progress.albumsTotal)", comment: "Event Albums progress: n of total"))
+                LabeledContent(String(localized: "Photos added", comment: "Event Albums progress row"),
+                               value: String(localized: "\(progress.photosDone) of \(progress.photosTotal)", comment: "Event Albums progress: n of total"))
+            }
+            .listStyle(.insetGrouped)
+            .frame(maxHeight: 140)
+            .scrollDisabled(true)
+            Text("If you leave or ShotDex closes, it picks up where it stopped next time. Albums already made stay in Photos.",
+                 comment: "Event Albums: writing can resume")
+                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Spacer()
+            Button(String(localized: "Stop", comment: "Event Albums: stop writing"), action: stop)
+                .buttonStyle(.bordered).controlSize(.large)
+        }
+        .padding(AppTheme.Spacing.lg)
+    }
+}
+
+private struct EventAlbumsDoneView: View {
+    let model: EventAlbumsModel
+    let albums: Int
+    let eventPhotos: Int
+    let unprocessed: Int
+    @Binding var confirmsRemove: Bool
+
+    var body: some View {
+        List {
+            Section {
+                VStack(spacing: AppTheme.Spacing.sm) {
+                    Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green)
+                    Text("\(albums) Albums in Photos", comment: "Event Albums done: how many albums were made").font(.title2.bold())
+                    Text("In the folder ShotDex Events", comment: "Event Albums done: where the albums are").foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            }
+            Section {
+                LabeledContent(String(localized: "Event albums", comment: "Event Albums done row"),
+                               value: String(localized: "\(eventPhotos) photos", comment: "Event Albums: photo count"))
+                if model.settings.keepsUnprocessed {
+                    LabeledContent(String(localized: "Unprocessed", comment: "Event Albums done row"),
+                                   value: String(localized: "\(unprocessed) photos", comment: "Event Albums: photo count"))
+                }
+            } footer: {
+                Text("Unprocessed holds every photo not in an event, including Home and Work. New photos join these albums on their own; new events wait here for you. Renamed or deleted albums are left alone.",
+                     comment: "Event Albums done: what happens next")
+            }
+            Section {
+                Button(String(localized: "Remove These Albums…"), role: .destructive) { confirmsRemove = true }
+            } footer: {
+                Text("Removes only the albums ShotDex made. Your photos stay in your library.", comment: "Event Albums: what Remove does")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .safeAreaInset(edge: .bottom) {
+            Button {
+                if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
+            } label: {
+                Text("Open Photos", comment: "Event Albums: open the Photos app").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent).controlSize(.large)
+            .padding(AppTheme.Spacing.lg)
+            .background(.bar)
+        }
+        .confirmationDialog(
+            Text("Remove \(albums) albums ShotDex made? Your photos stay in your library.", comment: "Event Albums: confirm removing every album ShotDex made"),
+            isPresented: $confirmsRemove, titleVisibility: .visible
+        ) {
+            Button(String(localized: "Remove Albums"), role: .destructive) { Task { await model.removeAll() } }
+        }
+    }
+}
+
+/// Add Place…: move the map until the pin sits on the place, name it.
+private struct AddEventPlaceSheet: View {
+    let add: (String, CLLocationCoordinate2D) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var center = CLLocationCoordinate2D(latitude: 21.0278, longitude: 105.8342)
+    @State private var position: MapCameraPosition = .automatic
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                TextField(String(localized: "Name", comment: "Event Albums Add Place: name field"), text: $name)
+                    .textFieldStyle(.roundedBorder)
+                    .padding(AppTheme.Spacing.lg)
+                Map(position: $position)
+                    .onMapCameraChange { center = $0.region.center }
+                    .overlay {
+                        Image(systemName: "mappin")
+                            .font(.title)
+                            .foregroundStyle(.red)
+                            .accessibilityLabel(Text("Place pin", comment: "Event Albums Add Place: the pin at the map centre"))
+                    }
+            }
+            .navigationTitle(Text("Add Place", comment: "Event Albums Add Place sheet title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Add")) { add(name, center); dismiss() }
+                }
+            }
+        }
+    }
+}

@@ -53,3 +53,5 @@ Features/VideoStudio/VideoLookTile.swift
 Features/VideoStudio/VideoLookThumbnails.swift
 Features/VideoStudio/VideoKeyboardRouter.swift
 Features/VideoStudio/VideoClipPanelSections.swift
+# Event Albums model + auto-update, shared with the Mac (FS-25).
+Features/EventAlbums/EventAlbumsModel.swift
