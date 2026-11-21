@@ -1,0 +1,18 @@
+{
+  "steps": [
+    {"action": "launch"},
+    {"action": "wait", "seconds": 10},
+    {"action": "tap", "label": "Settings"},
+    {"action": "wait", "seconds": 3},
+    {"action": "tap", "label": "Re-index"},
+    {"action": "wait", "seconds": 40},
+    {"action": "tap", "label": "Done"},
+    {"action": "wait", "seconds": 3},
+    {"action": "tap", "label": "Utilities"},
+    {"action": "wait", "seconds": 3},
+    {"action": "tap", "label": "Event Albums"},
+    {"action": "wait", "seconds": 6},
+    {"action": "dump", "name": "DI_EventAlbums"},
+    {"action": "wait", "seconds": 15}
+  ]
+}

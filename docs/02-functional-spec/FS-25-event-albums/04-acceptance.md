@@ -42,12 +42,14 @@ ghi vào thư viện thật. Test 2026-11-21: `EventGroupingTests`, `EventAlbumW
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
 | AC-21 | spike S1, iPhone và Mac thật, thư viện thử riêng | tạo 300 album trong một thư mục, thêm 18.000 ảnh, Unprocessed 58.000 ảnh | ghi: thời gian từng bước, lỗi nếu có, iCloud đồng bộ xong sau bao lâu; không đạt → dừng, sửa spec | ⚠️ chưa có — cần máy thật |
-| AC-22 | 77.000 dòng `photo_metadata` | đổi ngưỡng 8 → 5 | dòng đếm cập nhật ≤ 300 ms; main thread không chặn > 100 ms | ⚠️ chưa có — `EventAlbumQueriesPerformanceTests.recount` |
+| AC-22 | 77.000 dòng `photo_metadata` | đổi ngưỡng 8 → 5 | dòng đếm cập nhật ≤ 300 ms; main thread không chặn > 100 ms | `EventAlbumsPerformanceTests.regroup77k` (0,21 s gom lại, 0,32 s dò nơi; Debug, simulator) |
 | AC-23 | quyền `.limited` | mở Event Albums | `Event Albums needs Full Photos Access.` + `Open Settings`; không có Preview | ⚠️ chưa có — ảnh `build/screens/event-albums/limited.png` |
-| AC-24 | iPhone, iPad, Duo trong/ngoài, Mac; iOS 26.5 và 18.6; sáng và tối | mở 1/3, 2/3, 3/3 | khớp board (`Tools/design-board compare`, lệch ≤ 2pt); không chữ cắt, không control bị che | ⚠️ chưa có — `ShotDexUITests/scripts/event-albums.json` + design-parity |
+| AC-24 | iPhone, iPad, Duo trong/ngoài, Mac; iOS 26.5 và 18.6; sáng và tối | mở 1/3, 2/3, 3/3 | khớp board (`Tools/design-board compare`, lệch ≤ 2pt); không chữ cắt, không control bị che | ảnh `build/screens/event-albums/` (iPhone sáng/tối) + iPad sim + `ShotDexUITests/scripts/event-albums-duo.json` (dump Duo trong) — một phần |
 
 | AC-26 | album đã tạo tên `2009-03-03 Dublin 1 012`; geocoder sau đó trả tên "Dublin" | lượt cập nhật | không đề xuất lại; album đổi tên `2009-03-03 Dublin 012` (tìm ra trên iPad sim 21/11) | `EventAlbumRenamedPlaceTests.renamedPlaceKeepsAlbum` + iPad sim |
 
-**Chưa chứng minh được:** AC-21 (máy thật), AC-22 (đo hiệu năng 77k), AC-23 (ảnh quyền limited), AC-24 (mới chụp iPad
-26.5 sáng: 1/3, xong, quay lại; còn iPhone, Duo, Mac, 18.6, tối và design-board compare). AC-12…20 đã chứng minh với
-Photos giả; Create trên iPad sim đã tạo đúng thư mục, 3 album 12/10/9 ảnh và Unprocessed 62 ảnh (xem bằng Photos.sqlite).
+**Chưa chứng minh được:** AC-21 (máy thật). AC-23 (ảnh quyền limited: rút quyền trên sim iOS 26.5 dùng chung có thể phải xoá
+máy). AC-24 một phần — đã chụp iPhone 26.5 sáng + tối (cài đặt, xem trước, bỏ một hàng, đang ghi, xong, quay lại, hộp gỡ +
+hộp hệ thống), iPad 26.5 sáng (cài đặt + xem trước, xong, quay lại), Duo trong chỉ có dump phần tử (phiên khác chiếm máy lúc
+chụp); còn thiếu Duo ngoài, Mac (trang đọc thư viện thật, không có đường demo), iOS 18.6, và `design-board compare`.
+Gỡ toàn bộ (AC-20) đã thử trên iPhone sim: một hộp hệ thống "3 albums and one folder", 113 ảnh còn nguyên.

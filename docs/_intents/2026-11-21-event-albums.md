@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-21 |
 | Trạng thái | accepted (2026-11-21) |
-| Tiến độ | **đang làm** (2026-11-21) — code iOS + Mac xong, 22/26 AC xanh (23 test + iPad sim); còn AC-21 máy thật, AC-22 đo 77k, AC-23 ảnh limited, AC-24 ảnh mọi thiết bị + design-parity |
+| Tiến độ | **đang làm** (2026-11-21) — code iOS + Mac xong, 23/26 AC xanh; còn AC-21 máy thật, AC-23 ảnh limited, AC-24 một phần (thiếu Duo ngoài, Mac, 18.6, design-board compare) |
 | Nguồn | phản hồi người dùng (một người dùng Photos trên diễn đàn, người dùng ShotDex chuyển tới 2026-11-21) |
 | Spec sinh ra từ đây | [FS-25 Event Albums](../02-functional-spec/FS-25-event-albums/README.md) |
 
