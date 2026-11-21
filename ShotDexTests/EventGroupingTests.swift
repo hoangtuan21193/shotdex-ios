@@ -189,3 +189,64 @@ struct EventCityNameTests {
         #expect(EventAlbumStore.cityName("") == nil)
     }
 }
+
+/// FS-25 AC-22 — a 77,000-photo library regroups fast enough for the count
+/// line to follow the stepper. Pure grouping; the SQL read is done once on load.
+struct EventAlbumsPerformanceTests {
+    static func library(_ count: Int) -> [EventPhoto] {
+        // 15 years, ~14 photos a day, most at home, a trip every ~3 weeks.
+        let start = Date(timeIntervalSince1970: 1_230_768_000)   // 2009-01-01
+        let home = (21.0090, 105.8550)
+        var photos: [EventPhoto] = []
+        photos.reserveCapacity(count)
+        for i in 0..<count {
+            let day = i / 14
+            let away = day % 21 < 3
+            let place = away ? (home.0 + Double(day % 50) * 0.7, home.1 + Double(day % 37) * 0.9) : home
+            photos.append(EventPhoto(
+                id: "p\(i)", date: start.addingTimeInterval(Double(day) * 86_400 + Double(i % 14) * 1_800 + 36_000),
+                latitude: place.0, longitude: place.1, city: away ? "Town \(day % 50)" : "Hanoi", countryCode: "VN"
+            ))
+        }
+        return photos
+    }
+
+    @Test func regroup77k() {
+        let photos = Self.library(77_000)
+        let places = FrequentPlaceFinder.find(in: photos, defaultTimeZone: EventGroupingTests.utc)
+        let clock = ContinuousClock()
+        var result = EventGrouping(events: [], unprocessedIds: [])
+        let elapsed = clock.measure {
+            result = EventGrouper.group(photos, places: places, settings: .init(minimumPhotos: 5), defaultTimeZone: EventGroupingTests.utc)
+        }
+        print("EventAlbums AC-22: regroup 77k took \(elapsed), \(result.events.count) events, \(places.count) places")
+        #expect(!result.events.isEmpty)
+        #expect(elapsed < .milliseconds(300))
+    }
+
+    @Test func findPlaces77k() {
+        let photos = Self.library(77_000)
+        let elapsed = ContinuousClock().measure {
+            _ = FrequentPlaceFinder.find(in: photos, defaultTimeZone: EventGroupingTests.utc)
+        }
+        print("EventAlbums AC-22: frequent places 77k took \(elapsed)")
+        #expect(elapsed < .seconds(3))
+    }
+}
+
+/// The integer local-day maths agrees with Calendar (FS-25.01 §2).
+struct EventLocalDayTests {
+    @Test func matchesCalendar() {
+        let zones = ["UTC", "Europe/Lisbon", "Asia/Tokyo", "America/Los_Angeles", "Asia/Kolkata"].compactMap(TimeZone.init(identifier:))
+        var calendar = Calendar(identifier: .gregorian)
+        for zone in zones {
+            calendar.timeZone = zone
+            for step in stride(from: -400_000_000.0, to: 2_000_000_000.0, by: 9_876_543.0) {
+                let date = Date(timeIntervalSince1970: step)
+                let c = calendar.dateComponents([.year, .month, .day], from: date.addingTimeInterval(-4 * 3600))
+                let expected = String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
+                #expect(EventGeo.localDay(of: date, in: zone) == expected)
+            }
+        }
+    }
+}
