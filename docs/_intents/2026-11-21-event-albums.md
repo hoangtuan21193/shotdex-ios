@@ -5,9 +5,9 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-21 |
 | Trạng thái | accepted (2026-11-21) |
-| Tiến độ | **chưa làm** (2026-11-21) — chưa có spec; board iPhone đã vẽ (`PH_EventAlbums`, `PH_EventAlbumsPreview`, `PH_EventAlbumsDone`, canvas iPhone version 246) |
+| Tiến độ | **chưa làm** (2026-11-21) — spec FS-25, 25 AC (0 chứng minh); board iPhone 1/3–3/3; thiếu board iPad/Duo/Mac |
 | Nguồn | phản hồi người dùng (một người dùng Photos trên diễn đàn, người dùng ShotDex chuyển tới 2026-11-21) |
-| Spec sinh ra từ đây | (điền khi sang Design) |
+| Spec sinh ra từ đây | [FS-25 Event Albums](../02-functional-spec/FS-25-event-albums/README.md) |
 
 ## Problem — vấn đề
 
