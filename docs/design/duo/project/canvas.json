@@ -1605,6 +1605,69 @@
       "w": 466,
       "h": 678,
       "title": "Duo cover · Compare Videos (FS-24 §10): A gốc / B nén, một thanh tua cho cả hai, pinch zoom cả hai cùng chỗ 2.5×, Delete Original, Video 1 of 4"
+    },
+    "DI_EventAlbums.dc.html": {
+      "x": 80478,
+      "y": 560,
+      "w": 951,
+      "h": 669,
+      "title": "Duo mở · Event Albums (FS-25.03 §6): cài đặt cột trái 360 cuộn riêng, xem trước 312 album cột phải, Create 311 Albums ở đáy cột phải"
+    },
+    "DI_EventAlbumsWriting.dc.html": {
+      "x": 81509,
+      "y": 560,
+      "w": 951,
+      "h": 669,
+      "title": "Duo mở · Event Albums đang ghi: Creating albums… 120 of 311, cài đặt mờ, Stop giữ album đã tạo"
+    },
+    "DI_EventAlbumsDone.dc.html": {
+      "x": 82540,
+      "y": 560,
+      "w": 951,
+      "h": 669,
+      "title": "Duo mở · Event Albums xong: 311 Albums in Photos, Event albums / Unprocessed, Remove These Albums…, Open Photos"
+    },
+    "DI_EventAlbumsReturn.dc.html": {
+      "x": 83571,
+      "y": 560,
+      "w": 951,
+      "h": 669,
+      "title": "Duo mở · Event Albums quay lại khi đã có album: In Photos Now (311 albums · 18,411 photos, 3 new events, Review 3 New Events), cột phải 3 sự kiện mới + Create 3 Albums, Remove These Albums…"
+    },
+    "DC_EventAlbums.dc.html": {
+      "x": 38098,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Event Albums (FS-25.03 §6): như iPhone trong 382, rail 84; Preview 312 Albums"
+    },
+    "DC_EventAlbumsPreview.dc.html": {
+      "x": 38644,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Event Albums xem trước: 312 Albums theo năm, chạm hàng để bỏ, Create 311 Albums"
+    },
+    "DC_EventAlbumsWriting.dc.html": {
+      "x": 39190,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Event Albums đang ghi: Creating albums… 120 of 311, Stop"
+    },
+    "DC_EventAlbumsDone.dc.html": {
+      "x": 39736,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Event Albums xong: 311 Albums in Photos, Remove These Albums…, Open Photos"
+    },
+    "DC_EventAlbumsReturn.dc.html": {
+      "x": 40282,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Event Albums quay lại khi đã có album: In Photos Now + Review 3 New Events, Preview 3 New Albums; Remove These Albums… cuối danh sách"
     }
   },
   "createdOnFiles": {
@@ -1966,7 +2029,16 @@
     "DC_VideoCompress.dc.html",
     "DC_VideoCompressRun.dc.html",
     "DC_VideoCompressDone.dc.html",
-    "DC_VideoCompare.dc.html"
+    "DC_VideoCompare.dc.html",
+    "DI_EventAlbums.dc.html",
+    "DI_EventAlbumsWriting.dc.html",
+    "DI_EventAlbumsDone.dc.html",
+    "DI_EventAlbumsReturn.dc.html",
+    "DC_EventAlbums.dc.html",
+    "DC_EventAlbumsPreview.dc.html",
+    "DC_EventAlbumsWriting.dc.html",
+    "DC_EventAlbumsDone.dc.html",
+    "DC_EventAlbumsReturn.dc.html"
   ],
   "pages": [],
   "title": "ShotDex · iPhone Duo"

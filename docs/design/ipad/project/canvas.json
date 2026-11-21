@@ -1023,6 +1023,34 @@
    "w": 1376,
    "h": 1032,
    "title": "iPad · Compare Videos (FS-24 §10): A gốc / B nén, một thanh tua cho cả hai, pinch zoom cả hai cùng chỗ 2.5×, Delete Original, Video 1 of 4"
+  },
+  "IP_EventAlbums.dc.html": {
+   "x": 107744,
+   "y": 560,
+   "w": 1376,
+   "h": 1032,
+   "title": "iPad · Event Albums (FS-25): một màn hai cột — cài đặt trái 420 (Skip These Places · An Event Is · In Photos), xem trước phải theo năm, một hàng bỏ ra; Create 311 Albums ghim dưới cột phải"
+  },
+  "IP_EventAlbumsWriting.dc.html": {
+   "x": 109200,
+   "y": 560,
+   "w": 1376,
+   "h": 1032,
+   "title": "iPad · Event Albums đang ghi: Creating albums… 120 of 311 / Adding photos…, ba bước tiến độ, cột cài đặt mờ khoá, Stop"
+  },
+  "IP_EventAlbumsDone.dc.html": {
+   "x": 110656,
+   "y": 560,
+   "w": 1376,
+   "h": 1032,
+   "title": "iPad · Event Albums xong: 311 Albums in Photos, Event albums / Unprocessed, Remove These Albums…, Open Photos"
+  },
+  "IP_EventAlbumsReturn.dc.html": {
+   "x": 112112,
+   "y": 560,
+   "w": 1376,
+   "h": 1032,
+   "title": "iPad · Event Albums quay lại khi đã có album: In Photos Now 311 albums · 18,411 photos, 3 new events + Review 3 New Events, cột phải chỉ 3 sự kiện mới, Create 3 Albums, Remove These Albums… cuối cột trái"
   }
  },
  "order": [
@@ -1166,7 +1194,11 @@
   "IP_VideoCompress.dc.html",
   "IP_VideoCompressRun.dc.html",
   "IP_VideoCompressDone.dc.html",
-  "IP_VideoCompare.dc.html"
+  "IP_VideoCompare.dc.html",
+  "IP_EventAlbums.dc.html",
+  "IP_EventAlbumsWriting.dc.html",
+  "IP_EventAlbumsDone.dc.html",
+  "IP_EventAlbumsReturn.dc.html"
  ],
  "notes": {
   "sec_app": {

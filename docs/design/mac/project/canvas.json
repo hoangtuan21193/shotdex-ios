@@ -609,6 +609,38 @@
    "h": 900,
    "title": "Mac · Compare Videos (FS-24 §10): A gốc / B nén, một thanh tua cho cả hai, pinch zoom cả hai cùng chỗ 2.5×, Delete Original, Video 1 of 4",
    "radius": 16
+  },
+  "MAC_EventAlbums.dc.html": {
+   "x": 21020,
+   "y": 5410,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Utilities › Event Albums (FS-25.03) trong cửa sổ chính: cài đặt trái 420 (Skip These Places ô chọn, An Event Is ô số + mũi tên, Join Days, Unprocessed Album), xem trước phải theo năm, Hanoi bị bỏ; Create 311 Albums là nút mặc định (Return) trên toolbar, dòng trạng thái 18,411 photos",
+   "radius": 16
+  },
+  "MAC_EventAlbumsWriting.dc.html": {
+   "x": 22540,
+   "y": 5410,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Event Albums đang ghi (FS-25.03 §4): danh sách thành thanh tiến độ Creating albums… 120 of 311, Stop; cài đặt mờ, chân sidebar có tiến độ",
+   "radius": 16
+  },
+  "MAC_EventAlbumsDone.dc.html": {
+   "x": 24060,
+   "y": 5410,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Event Albums xong (FS-25.03 §4): 311 Albums in Photos, thư mục ShotDex Events, Event albums / Unprocessed, Remove These Albums…, Open Photos mở Photos.app",
+   "radius": 16
+  },
+  "MAC_EventAlbumsReturn.dc.html": {
+   "x": 25580,
+   "y": 5410,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Event Albums quay lại khi đã có album (FS-25.03 §2): In Photos Now 311 albums · 18,411 photos, 3 new events + Review 3 New Events, phải chỉ 3 sự kiện mới, Create 3 Albums, Remove These Albums… cuối cột trái; sidebar Event Albums 3 New",
+   "radius": 16
   }
  },
  "order": [
@@ -686,7 +718,11 @@
   "MAC_VideoCompress.dc.html",
   "MAC_VideoCompressRun.dc.html",
   "MAC_VideoCompressDone.dc.html",
-  "MAC_VideoCompare.dc.html"
+  "MAC_VideoCompare.dc.html",
+  "MAC_EventAlbums.dc.html",
+  "MAC_EventAlbumsWriting.dc.html",
+  "MAC_EventAlbumsDone.dc.html",
+  "MAC_EventAlbumsReturn.dc.html"
  ],
  "notes": {
   "row_lib": {

@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-21 |
 | Trạng thái | accepted (2026-11-21) |
-| Tiến độ | **chưa làm** (2026-11-21) — spec FS-25, 25 AC (0 chứng minh); board iPhone 1/3–3/3; thiếu board iPad/Duo/Mac |
+| Tiến độ | **chưa làm** (2026-11-21) — spec FS-25, 25 AC (0 chứng minh); board đủ 4 thiết bị (iPhone 6, iPad 4, Duo 9, Mac 4) 2026-11-21 |
 | Nguồn | phản hồi người dùng (một người dùng Photos trên diễn đàn, người dùng ShotDex chuyển tới 2026-11-21) |
 | Spec sinh ra từ đây | [FS-25 Event Albums](../02-functional-spec/FS-25-event-albums/README.md) |
 

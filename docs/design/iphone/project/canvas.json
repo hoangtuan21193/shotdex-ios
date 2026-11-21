@@ -819,12 +819,36 @@
    "x": 41366,
    "y": 560
   },
+  "PH_EventAlbumsLookup.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "Event Albums · đang tra tên nơi (FS-25.03 §5): thanh 1,240 of 3,100 places thay dòng giới thiệu; Preview vẫn bấm được, tên chưa tra là tên tạm",
+   "w": 402,
+   "x": 41848,
+   "y": 560
+  },
   "PH_EventAlbumsPreview.dc.html": {
    "h": 874,
    "radius": 44,
    "title": "Event Albums 2/3: danh sách album theo năm, tên 2009-03-03 Dublin 024, chạm để bỏ (Hanoi 009 bị bỏ); Create 311 Albums — chưa ghi gì vào Photos trước bước này",
    "w": 402,
    "x": 40884,
+   "y": 560
+  },
+  "PH_EventAlbumsReturn.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "Event Albums · quay lại khi đã có album (FS-25.03 §2): IN PHOTOS NOW 311 Albums, Unprocessed (công tắc), Remove…; 3 sự kiện mới → Preview 3 New Albums",
+   "w": 402,
+   "x": 42812,
+   "y": 560
+  },
+  "PH_EventAlbumsWriting.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "Event Albums · đang ghi (FS-25.03 §4): Creating Albums… 120 of 311, Albums / Photos added / Unprocessed, Stop; rời màn thì lần sau tiếp tục",
+   "w": 402,
+   "x": 42330,
    "y": 560
   },
   "PH_FocusStack.dc.html": {
@@ -1041,7 +1065,7 @@
   },
   "PH_Utilities.dc.html": {
    "h": 874,
-   "title": "iPhone · tab Utilities (24/10): card Statistics trên đầu (Photos · Cameras · Lenses + cột 12 tháng, tháng nhiều nhất màu accent; chạm mở Statistics) · Library · Create (Collages, Video Projects, Focus Stack, Panorama, HDR, Stack Exposures) · Elsewhere; Explore, Places, Trips đã gỡ",
+   "title": "iPhone · tab Utilities (24/10): card Statistics trên đầu (Photos · Cameras · Lenses + cột 12 tháng, tháng nhiều nhất màu accent; chạm mở Statistics) · Library · Create (Collages, Video Projects, Focus Stack, Panorama, HDR, Stack Exposures) · Elsewhere; Explore, Places, Trips đã gỡ · +hàng Event Albums \"3 New\" sau Duplicates (FS-25, 21/11)",
    "w": 402,
    "x": 37028,
    "y": 560
@@ -1350,7 +1374,10 @@
   "PH_VideoCompare.dc.html",
   "PH_EventAlbums.dc.html",
   "PH_EventAlbumsPreview.dc.html",
-  "PH_EventAlbumsDone.dc.html"
+  "PH_EventAlbumsDone.dc.html",
+  "PH_EventAlbumsLookup.dc.html",
+  "PH_EventAlbumsWriting.dc.html",
+  "PH_EventAlbumsReturn.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",
