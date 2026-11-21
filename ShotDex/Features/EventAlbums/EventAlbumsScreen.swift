@@ -42,6 +42,30 @@ private struct EventAlbumsContent: View {
     @State private var confirmsRemove = false
 
     var body: some View {
+        content
+            // Outside the phase switch, so it survives the switch to writing
+            // and can be popped: once Create starts, the writing and done
+            // states belong to the screen underneath.
+            .navigationDestination(isPresented: $showsPreview) {
+                // The pushed preview follows the phase too: after Create it
+                // shows the writing and done states in place, so it never
+                // sits on screen as an emptied list.
+                Group {
+                    if model.phase == .ready {
+                        EventAlbumsPreviewList(model: model)
+                            .navigationTitle(Text("\(model.newEvents.count) Albums", comment: "Event Albums preview title: how many albums would be made"))
+                            .safeAreaInset(edge: .bottom) { bottomBar(create: true) }
+                    } else {
+                        content
+                            .navigationTitle(Text("Event Albums", comment: "Event Albums screen title (FS-25)"))
+                    }
+                }
+                .navigationBarTitleDisplayMode(.inline)
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch model.phase {
         case .loading:
             ProgressView()
@@ -79,12 +103,6 @@ private struct EventAlbumsContent: View {
         } else {
             settingsList
                 .safeAreaInset(edge: .bottom) { bottomBar(create: false) }
-                .navigationDestination(isPresented: $showsPreview) {
-                    EventAlbumsPreviewList(model: model)
-                        .navigationTitle(Text("\(model.newEvents.count) Albums", comment: "Event Albums preview title: how many albums would be made"))
-                        .navigationBarTitleDisplayMode(.inline)
-                        .safeAreaInset(edge: .bottom) { bottomBar(create: true) }
-                }
         }
     }
 
@@ -245,6 +263,7 @@ private struct EventAlbumsContent: View {
                 ? String(localized: "Create 1 Album", comment: "Event Albums: write the one chosen album to Photos")
                 : String(localized: "Create \(count) Albums", comment: "Event Albums: write the chosen albums to Photos")
         }
+        if count == 0 { return String(localized: "Preview Albums", comment: "Event Albums: the Preview button with nothing to show") }
         return model.isFirstRun
             ? String(localized: "Preview \(count) Albums", comment: "Event Albums: open the preview list")
             : String(localized: "Preview \(count) New Albums", comment: "Event Albums: open the preview of new events")
