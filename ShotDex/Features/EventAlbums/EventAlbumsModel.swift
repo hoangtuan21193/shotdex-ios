@@ -158,8 +158,9 @@ final class EventAlbumsModel {
         writeTask = Task {
             do {
                 try await writer.create(chosen: chosen, leftOut: left, grouping: grouping) { progress in
-                    Task { @MainActor [weak self] in
-                        if case .writing = self?.phase { self?.phase = .writing(progress) }
+                    // The write task already holds the model until Create ends.
+                    Task { @MainActor in
+                        if case .writing = self.phase { self.phase = .writing(progress) }
                     }
                 }
                 settings = (try? store.settings()) ?? settings
