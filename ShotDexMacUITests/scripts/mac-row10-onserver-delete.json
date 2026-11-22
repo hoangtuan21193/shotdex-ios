@@ -1,0 +1,24 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexDemoLibrary", "-ShotDexSection", "onServer"]},
+  {"action": "waitFor", "label": "Condition: Also on NAS Home › Shared", "type": "button", "seconds": 25},
+  {"action": "wait", "seconds": 3},
+  {"action": "click", "x": 0.3, "y": 0.4},
+  {"action": "wait", "seconds": 1},
+  {"action": "key", "text": "a", "modifiers": "cmd"},
+  {"action": "wait", "seconds": 1},
+  {"action": "menu", "text": "Image>Move to Trash"},
+  {"action": "wait", "seconds": 8},
+  {"action": "screenshot", "name": "01-after-trash"},
+  {"action": "dump", "name": "01-after-trash"},
+  {"action": "key", "text": "escape"},
+  {"action": "wait", "seconds": 6},
+  {"action": "screenshot", "name": "02-next"},
+  {"action": "dump", "name": "02-next"},
+  {"action": "key", "text": "escape"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "03-end"},
+  {"action": "assertExists", "label": "40 photos", "type": "staticText"},
+  {"action": "quit"}
+ ]
+}

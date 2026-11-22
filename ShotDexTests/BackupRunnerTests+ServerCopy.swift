@@ -48,5 +48,26 @@ extension BackupRunnerTests {
         }
         // Nothing left to seed on the next pass.
         #expect(try await pass.run(sourceId: source, connectionId: "S1", folder: "Backup").seeded == 0)
+
+        // The "has them" half: the 10 Photos items, hashed from the Backup
+        // ledger (AC-100), are in an Also on Server: Yes album of the source.
+        try MetadataStore(database: f.database).saveBatch(
+            (0..<10).map { PhotoMarksStoreTests.record("A\($0)", created: 1_700_000_000 + $0) }, cursorAssetId: nil)
+        let copies = CopyFileStore(database: f.database)
+        for n in 0..<10 {
+            let data = contents[FakeAssetExporter.key("A\(n)", "1:IMG_\(n).JPG")]!
+            try copies.saveListing(copyId: "photos:A\(n)", stamp: 1_700_000_000 + n,
+                                   files: [PhotosFile(fileKey: "1:IMG_\(n).JPG", role: .photo, size: Int64(data.count), stamp: "s")])
+            try copies.saveHash(BackupFixture.sha(data), copyId: "photos:A\(n)", fileKey: "1:IMG_\(n).JPG", origin: .backup)
+        }
+        func count(_ yes: Bool, folder: String? = nil) async throws -> Int {
+            try await LibraryQueries(database: f.database).count(matching: SmartAlbumQuery(rules: [
+                SmartAlbumRule(field: .alsoOnServer, text: source, boolValue: yes, folder: folder)
+            ]))
+        }
+        #expect(try await count(true) == 10)
+        #expect(try await count(true, folder: "iPhone") == 10)
+        #expect(try await count(true, folder: "Elsewhere") == 0)
+        #expect(try await count(false) == 0)
     }
 }

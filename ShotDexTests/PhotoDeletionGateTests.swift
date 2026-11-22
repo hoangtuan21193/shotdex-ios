@@ -32,6 +32,48 @@ struct PhotoDeletionGateTests {
         #expect(PhotoDeletionCopy.message(flow.prompt!.kind) == "They're no longer on NAS Home.")
     }
 
+    /// AC-259 (07b §5): an album Also on Server: Yes `NAS Home › Shared`
+    /// holds 3 items; the NAS loses one file before Delete. Select All →
+    /// Delete: 2 go, the third is kept and the alert says why.
+    @Test func alsoOnServerAlbumDelete() async throws {
+        let g = try GateFixture(photos: 3)
+        let album = SmartAlbumQuery(rules: [
+            SmartAlbumRule(field: .alsoOnServer, text: g.f.source, boolValue: true, folder: "Shared")
+        ])
+        let selected = try await LibraryQueries(database: g.f.database)
+            .gridItems(matching: album, sort: .dateTakenNewest).map(\.assetId)
+        #expect(Set(selected) == Set(g.ids))
+        // The folder narrows: nothing of the album is under another folder.
+        let elsewhere = SmartAlbumQuery(rules: [
+            SmartAlbumRule(field: .alsoOnServer, text: g.f.source, boolValue: true, folder: "Tuấn")
+        ])
+        #expect(try await LibraryQueries(database: g.f.database).count(matching: elsewhere) == 0)
+        try await g.client.remove("iCloud Photo/Shared/IMG_1.HEIC")
+
+        let flow = PhotoDeletionFlow()
+        let deleted = Box<[String]>([])
+        flow.delete(selected, gate: g.gate, perform: { deleted.value = $0 }, finished: { _ in })
+        #expect(await Self.until { flow.prompt != nil })
+        flow.prompt?.action?()
+        #expect(await Self.until { !deleted.value.isEmpty })
+        #expect(Set(deleted.value) == ["P0", "P2"])
+        #expect(await Self.until {
+            if case .notDeleted = flow.prompt?.kind { return true } else { return false }
+        })
+        guard case .notDeleted(1, "NAS Home") = flow.prompt?.kind else { Issue.record("no alert"); return }
+        #expect(PhotoDeletionCopy.title(flow.prompt!.kind) == "1 Photo Wasn't Deleted")
+    }
+
+    /// Waits until `condition` holds; false after 10 s instead of hanging.
+    private static func until(_ condition: () -> Bool) async -> Bool {
+        let deadline = ContinuousClock.now + .seconds(10)
+        while ContinuousClock.now < deadline {
+            if condition() { return true }
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        return condition()
+    }
+
     /// AC-154 (FS-19.07 §12): photos matched only by hashes another device
     /// sent are still asked of the server first — one whose file was deleted
     /// stays.

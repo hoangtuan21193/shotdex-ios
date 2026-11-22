@@ -26,6 +26,41 @@ struct OnServerProgressTests {
         #expect(whole == ["1 photo left to check on WIN"])
     }
 
+    /// AC-256 (07b §5): an album whose conditions are a camera, then Also on
+    /// Server: Yes `NAS Home › Shared`, then a second Also on Server on
+    /// another folder — the line counts the first Also on Server condition:
+    /// 30 of 100 checked, `70 photos left to check on NAS Home › Shared`.
+    @Test func alsoOnServerAlbumLine() async throws {
+        let f = try OnServerFixture(photos: 100)
+        for n in 0..<30 {
+            try f.photo(n, files: [("1:IMG_\(n).HEIC", .photo, 1_000 + Int64(n), "sha\(n)")])
+        }
+        for n in 30..<100 {
+            try f.photo(n, files: [("1:IMG_\(n).HEIC", .photo, 1_000_000, nil)])
+        }
+        try f.server("Shared/big.HEIC", size: 1_000_000, sha: "other")
+        let query = SmartAlbumQuery(rules: [
+            SmartAlbumRule(field: .cameraBody, text: "R6"),
+            SmartAlbumRule(field: .alsoOnServer, text: f.source, boolValue: true, folder: "Shared"),
+            SmartAlbumRule(field: .alsoOnServer, text: f.source, boolValue: false, folder: "Tuấn"),
+        ])
+        let check = OnServerCheck(environment: .init(
+            serverSources: { [] }, jobRules: { _ in [] }, conditions: { (false, false) },
+            list: { _ in true }, hashServer: { _, _, _ in .init() }, hashPhotos: { _ in .init() }
+        ))
+        var progress: OnServerProgress?
+        let lines = await SmartAlbumDetailModel.onServerLines(
+            query: query, check: check, database: f.database, sourceNames: [f.source: "NAS Home"],
+            isLimited: false, progress: &progress)
+        #expect(progress == OnServerProgress(checked: 30, total: 100, editedOnlyMissing: 0))
+        #expect(lines == ["70 photos left to check on NAS Home › Shared"])
+        // No server condition → no line.
+        let none = await SmartAlbumDetailModel.onServerLines(
+            query: SmartAlbumQuery(rules: [SmartAlbumRule(field: .cameraBody, text: "R6")]), check: check,
+            database: f.database, sourceNames: [f.source: "NAS Home"], isLimited: false)
+        #expect(none.isEmpty)
+    }
+
     /// AC-99: an edited item whose render is not on the NAS is named.
     @Test func editedLine() async throws {
         let f = try OnServerFixture(photos: 1)

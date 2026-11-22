@@ -66,7 +66,9 @@ struct MacRuleLine: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .tint(MacTheme.accent)
-            .frame(width: 128)
+            // A segmented control keeps its own width: start it at the
+            // column's leading edge, where the comparison popup starts (AC-258).
+            .frame(width: 128, alignment: .leading)
         case .favorite:
             Picker(RuleField.favorite.displayName, selection: $rule.boolValue) {
                 Text("is", comment: "Mac smart album Favorite condition: the photo is a favorite").tag(true)
@@ -183,7 +185,9 @@ struct MacRuleLine: View {
             }
         }
         .labelsHidden()
-        .frame(width: 170)
+        // A popup keeps the width of its longest item: start it at the
+        // column's leading edge, not centred in it (board, AC-258).
+        .frame(width: 170, alignment: .leading)
     }
 
     private var choicePlaceholder: String {
@@ -329,7 +333,7 @@ struct MacRuleLine: View {
                 if !folder.isEmpty { Text(folder).tag(folder) }
             }
             .labelsHidden()
-            .frame(width: 170)
+            .frame(width: 170, alignment: .leading)
             Button(String(localized: "Choose…", comment: "Mac smart album editor: browse the server for the condition's folder"), action: onChooseFolder)
                 .frame(width: 80)
                 .accessibilityLabel(String(localized: "Choose Folder on \(options.sourceName(rule.text))",
