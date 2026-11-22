@@ -36,7 +36,7 @@ struct MacSmartAlbumEditorSheet: View {
     @State private var isOpeningFolder = false
     /// A group just added: scrolled into view.
     @State private var scrollTarget: UUID?
-    /// Keep in Photos (FS-06.12 §9): on unless turned off (user 2026-11-08).
+    /// Show in Photos App (FS-06.12 §9): on unless turned off (user 2026-11-08).
     @State private var keepsInPhotos = SmartAlbumPhotosAlbumStore.isOnByDefault
     /// What the album had when the sheet opened: Save writes the switch only if it moved.
     @State private var keptInPhotos = SmartAlbumPhotosAlbumStore.isOnByDefault
@@ -218,24 +218,24 @@ struct MacSmartAlbumEditorSheet: View {
         }
     }
 
-    /// Keep in Photos, under the conditions (board `MAC_SmartAlbumEditor`):
+    /// Show in Photos App, under the conditions (board `MAC_SmartAlbumEditor`):
     /// a checkbox and what it does. Needs Full Photos access — without it the
     /// album could not hold exactly these photos; on stays turn-off-able.
     private var keepInPhotosRow: some View {
         let isFullAccess = dependencies.photoLibrary.authorizationState == .authorized
         return VStack(alignment: .leading, spacing: 2) {
             Toggle(isOn: $keepsInPhotos) {
-                Text("Keep in Photos", comment: "Mac smart album editor: checkbox, keep an album in Photos with these photos")
+                Text("Show in Photos App", comment: "Mac smart album editor: checkbox, this smart album also appears as an album in the Photos app")
             }
             .toggleStyle(.checkbox)
             .disabled(!isFullAccess && !keepsInPhotos)
             Group {
                 if isFullAccess {
-                    Text("ShotDex keeps an album in Photos with exactly these photos. It shows on your other devices through iCloud Photos.",
-                         comment: "Mac smart album editor: under Keep in Photos")
+                    Text("This album also appears in the Photos app and stays up to date. It shows on your other devices through iCloud Photos.",
+                         comment: "Mac smart album editor: under Show in Photos App")
                 } else {
                     Text("Needs Full Photos Access in System Settings › Privacy & Security › Photos.",
-                         comment: "Mac smart album editor: Keep in Photos cannot work without full Photos access")
+                         comment: "Mac smart album editor: Show in Photos App cannot work without full Photos access")
                 }
             }
             .font(.system(size: 11)).foregroundStyle(.secondary)

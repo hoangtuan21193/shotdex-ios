@@ -630,7 +630,7 @@ final class AppDependencies {
         ))
         let originalPresenceCheck = OriginalPresenceCheck(environment: .live(database: database, gate: indexInteractionGate))
         self.originalPresenceCheck = originalPresenceCheck
-        // Keep in Photos follows every change of the set it mirrors (FS-06.12 §4):
+        // Show in Photos App follows every change of the set it mirrors (FS-06.12 §4):
         // a library change, a batch of the On Server check, a save.
         let photosAlbumSync = PhotosAlbumSync(database: database, writer: LivePhotosAlbumWriter(),
                                               canWrite: { [photoLibrary] in photoLibrary.authorizationState == .authorized })

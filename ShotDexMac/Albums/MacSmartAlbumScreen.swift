@@ -28,7 +28,7 @@ struct MacSmartAlbumHeader: View {
     @State private var kickedAlbumId: String?
     /// The album's own size, whatever narrows the grid.
     @State private var total: Int?
-    /// Its Keep in Photos link (FS-06.12 §9), read again after each pass.
+    /// Its Show in Photos App link (FS-06.12 §9), read again after each pass.
     @State private var photosLink: SmartAlbumPhotosAlbum?
 
     var body: some View {
@@ -99,7 +99,7 @@ struct MacSmartAlbumHeader: View {
                     ForEach(Array(onServerLines.dropFirst().enumerated()), id: \.offset) { _, line in
                         Text(line).multilineTextAlignment(.trailing)
                     }
-                    // Keep in Photos, last (FS-06.12 §3): `In Photos · 1,284 photos · Updated 2 min ago`.
+                    // Show in Photos App, last (FS-06.12 §3): `In Photos · 1,284 photos · Updated 2 min ago`.
                     if let photosLine {
                         Text(photosLine.text)
                             .lineLimit(1)
@@ -116,7 +116,7 @@ struct MacSmartAlbumHeader: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .overlay(alignment: .bottom) { Divider() }
-        // The Keep in Photos link: again after each pass, and for another album.
+        // The Show in Photos App link: again after each pass, and for another album.
         .task(id: "\(album.id)-\(dependencies.photosAlbumSync?.generation ?? -1)") {
             let links = SmartAlbumPhotosAlbumStore(database: dependencies.database)
             let id = album.id

@@ -36,7 +36,7 @@ struct SmartAlbumStore: Sendable {
         }
     }
 
-    /// Deletes the smart album and its Keep in Photos link; the album in
+    /// Deletes the smart album and its Show in Photos App link; the album in
     /// Photos stays (FS-06.12 §4).
     func delete(id: String) throws {
         _ = try database.writer.write { db in
@@ -82,8 +82,9 @@ struct SmartAlbumStore: Sendable {
     }
 
     /// A copy named "<name> copy" ("… copy 2", …), same conditions and
-    /// groups, Keep in Photos **off** — written with its link in one
-    /// transaction so the default-on pass never sees it without one.
+    /// groups, Show in Photos App **on** like every smart album (user
+    /// 2026-11-22) — written with its link in one transaction. A query with
+    /// no condition gets no link, as in `addDefaultLinks`.
     @discardableResult
     func duplicate(id: String, now: Date = Date()) throws -> SmartAlbum? {
         try database.writer.write { db in
@@ -96,10 +97,12 @@ struct SmartAlbumStore: Sendable {
                 createdAt: Int(now.timeIntervalSince1970)
             )
             try copy.insert(db)
-            try db.execute(sql: """
-                INSERT OR REPLACE INTO smart_album_photos_album (smartAlbumId, isEnabled, assetCount, state)
-                VALUES (?, 0, 0, 'idle')
-                """, arguments: [copy.id])
+            if SmartAlbumPhotosAlbumStore.canKeep(copy.query) {
+                try db.execute(sql: """
+                    INSERT OR REPLACE INTO smart_album_photos_album (smartAlbumId, isEnabled, assetCount, state)
+                    VALUES (?, 1, 0, 'idle')
+                    """, arguments: [copy.id])
+            }
             return copy
         }
     }

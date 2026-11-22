@@ -28,7 +28,7 @@ struct SmartAlbumEditorSheet: View {
     @State private var saveError: String?
     /// Lowercased names of the *other* smart albums, for the uniqueness check.
     @State private var takenNames: Set<String> = []
-    /// Keep in Photos (FS-06.12): the switch as loaded, and as set now.
+    /// Show in Photos App (FS-06.12): the switch as loaded, and as set now.
     @State private var keepsInPhotos = false
     @State private var keptInPhotos = false
 
@@ -120,18 +120,18 @@ struct SmartAlbumEditorSheet: View {
         .task(id: query) { await recomputeCount(for: query) }
     }
 
-    /// Keep in Photos — last in one column, under Match in two (FS-06.12 §6).
+    /// Show in Photos App — last in one column, under Match in two (FS-06.12 §6).
     /// Needs Full Access: an album of photos ShotDex cannot all see would
     /// not be "exactly these photos".
     private var keepInPhotosSection: some View {
         let isFullAccess = dependencies.photoLibrary.authorizationState == .authorized
         return Section {
             // On without Full Access can still be turned off (UX review).
-            Toggle("Keep in Photos", isOn: $keepsInPhotos)
+            Toggle("Show in Photos App", isOn: $keepsInPhotos)
                 .disabled(!isFullAccess && !keepsInPhotos)
         } footer: {
             if isFullAccess {
-                Text("ShotDex keeps an album in Photos with exactly these photos.")
+                Text("This album also appears in the Photos app and stays up to date.")
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(keepsInPhotos ? "Needs Full Photos Access. The album in Photos isn’t updating." : "Needs Full Photos Access.")

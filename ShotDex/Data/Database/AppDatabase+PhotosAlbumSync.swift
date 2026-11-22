@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 
 extension AppDatabase {
-    /// Keep in Photos (FS-06.12 §5): which smart album keeps which real album
+    /// Show in Photos App (FS-06.12 §5): which smart album keeps which real album
     /// in Photos. A choice the user made, so a table of its own (BD-02), with
     /// no foreign key — deleting a smart album deletes its row in the same
     /// transaction (`SmartAlbumStore.delete`).

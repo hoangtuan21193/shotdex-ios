@@ -66,7 +66,7 @@ class Component extends DCLogic {
     const mismatch = !!this.props.mismatch;
     const original = this.props.original || 'checking'; const hasOriginal = original !== 'off'; const originalLine = original === 'checked' ? 'Originals checked 3 min ago' : 'Checking originals · 12,400 of 55,000';
     const photos = this.props.photos || 'synced'; const hasPhotos = photos !== 'off'; const photosHint = photos === 'synced';
-    const photosLine = photos === 'updating' ? 'Updating album in Photos… 3,200 of 8,412' : photos === 'deleted' ? 'The album was deleted in Photos. Keep in Photos is off.' : 'In Photos · 8,412 photos · Updated 2 min ago';
+    const photosLine = photos === 'updating' ? 'Updating album in Photos… 3,200 of 8,412' : photos === 'deleted' ? 'The album was deleted in Photos. Show in Photos App is off.' : 'In Photos · 8,412 photos · Updated 2 min ago';
     const pe = (hasPhotos ? 18 : 0) + (photosHint ? 18 : 0);
     const s = { sheetBg: dk ? t.card : t.grouped, cell: dk ? t.fill : t.card, chip: dk ? t.sep : t.fill, segSel: dk ? t.label3 : t.card };
     return { t, s, hasPhotos, photosHint, photosLine, mismatch, hasOriginal, originalLine, mismatchLine: "Hashes from Tuấn's MacBook didn't match — checking on this iPhone.", hasNotes: mismatch || photosHint, noNotes: !(mismatch || photosHint), hdrH: '44px', tiles: gridTiles(9, 867, 68, 669, 17, [4, 11, 19, 30, 41, 57, 66, 83, 97, 112]) };

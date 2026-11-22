@@ -3,7 +3,7 @@ import Observation
 import os
 import Photos
 
-/// The PhotoKit side of Keep in Photos, behind a protocol so the sync can be
+/// The PhotoKit side of Show in Photos App, behind a protocol so the sync can be
 /// tested without a photo library.
 protocol PhotosAlbumWriting: Sendable {
     func albumExists(_ id: String) async -> Bool
@@ -18,7 +18,7 @@ protocol PhotosAlbumWriting: Sendable {
     func remove(_ assetIds: [String], from id: String) async throws
 }
 
-/// Keeps each smart album with Keep in Photos on equal to one real album in
+/// Keeps each smart album with Show in Photos App on equal to one real album in
 /// Photos (FS-06.12): added, taken out, renamed — never a photo deleted, and
 /// never an album ShotDex did not make. Exists because PhotoKit cannot move
 /// photos to the iCloud Shared Library; the person does that in Photos, from

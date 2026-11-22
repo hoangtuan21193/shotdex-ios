@@ -177,7 +177,7 @@ struct SmartAlbumPhotosParityTests {
 
     // MARK: Rename / Duplicate (AC-31, AC-32)
 
-    @Test func duplicateNamesCopiesAndKeepsInPhotosOff() throws {
+    @Test func duplicateNamesCopiesAndShowsInPhotosOn() throws {
         let database = try AppDatabase.makeEmpty()
         let store = SmartAlbumStore(database: database)
         let query = SmartAlbumQuery(rules: [SmartAlbumRule(field: .iso, op: .greaterThan, number: 3200)],
@@ -189,10 +189,13 @@ struct SmartAlbumPhotosParityTests {
         #expect(second.name == "Night copy 2")
         #expect(first.query == query && second.query == query)
         let links = SmartAlbumPhotosAlbumStore(database: database)
-        // The default-on pass must not turn the copies on.
+        // On like every smart album (user 2026-11-22), and the default-on
+        // pass leaves them on.
+        #expect(try links.isEnabled(first.id) == true)
+        #expect(try links.isEnabled(second.id) == true)
         try links.addDefaultLinks()
-        #expect(try links.isEnabled(first.id) == false)
-        #expect(try links.isEnabled(second.id) == false)
+        #expect(try links.isEnabled(first.id) == true)
+        #expect(try links.isEnabled(second.id) == true)
         #expect(try store.duplicate(id: "missing") == nil)
     }
 

@@ -1,7 +1,7 @@
 import Foundation
 import GRDB
 
-/// Where a Keep in Photos album stands — what the line under the smart album
+/// Where a Show in Photos App album stands — what the line under the smart album
 /// says (FS-06.12 §3).
 enum PhotosAlbumSyncState: String, Codable, Sendable {
     case idle
@@ -15,7 +15,7 @@ enum PhotosAlbumSyncState: String, Codable, Sendable {
     case needsFullAccess
 }
 
-/// One smart album's Keep in Photos link (FS-06.12 §5).
+/// One smart album's Show in Photos App link (FS-06.12 §5).
 struct SmartAlbumPhotosAlbum: Codable, Equatable, Sendable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "smart_album_photos_album"
 
@@ -27,7 +27,7 @@ struct SmartAlbumPhotosAlbum: Codable, Equatable, Sendable, FetchableRecord, Per
     var state: PhotosAlbumSyncState
 }
 
-/// Reads and writes the Keep in Photos links, and the Photos items a smart
+/// Reads and writes the Show in Photos App links, and the Photos items a smart
 /// album keeps there.
 struct SmartAlbumPhotosAlbumStore: Sendable {
     let database: AppDatabase
@@ -67,7 +67,7 @@ struct SmartAlbumPhotosAlbumStore: Sendable {
         }
     }
 
-    /// Keep in Photos is on unless the person turned it off (user
+    /// Show in Photos App is on unless the person turned it off (user
     /// 2026-11-08): a smart album with no link yet — old or new — is kept.
     static let isOnByDefault = true
 
@@ -95,7 +95,7 @@ struct SmartAlbumPhotosAlbumStore: Sendable {
         return !rules.isEmpty && rules.allSatisfy { SmartAlbumSQLBuilder.clause(for: $0) != nil }
     }
 
-    /// Turns Keep in Photos on or off. Off keeps the album's id so turning it
+    /// Turns Show in Photos App on or off. Off keeps the album's id so turning it
     /// back on reuses the album (FS-06.12 §4).
     func setEnabled(_ enabled: Bool, smartAlbumId: String) throws {
         try database.writer.write { db in

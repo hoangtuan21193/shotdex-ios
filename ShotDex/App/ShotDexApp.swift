@@ -55,7 +55,7 @@ struct ShotDexApp: App {
                 .environment(dependencies.unsupportedRAWIndex)
                 .environment(dependencies.photoMarks)
                 .environment(dependencies.fileServerCatalog)
-                // Full Access granted (or taken away): Keep in Photos starts
+                // Full Access granted (or taken away): Show in Photos App starts
                 // or says why it waits (FS-06.12 AC-11).
                 .onChange(of: dependencies.photoLibrary.authorizationState) {
                     dependencies.photosAlbumSync.setNeedsSync()
@@ -101,7 +101,7 @@ struct ShotDexApp: App {
                                 { dependencies.originalPresenceCheck.appBecameActive() },
                                 // Backups catch up on what arrived while away (FS-22.02 §1).
                                 { dependencies.backupCoordinator.appBecameActive() },
-                                // Keep in Photos: changes made while away (FS-06.12 §4).
+                                // Show in Photos App: changes made while away (FS-06.12 §4).
                                 { dependencies.photosAlbumSync.setNeedsSync() },
                                 // Event Albums: photos taken while away (FS-25.02 §4).
                                 { dependencies.eventAlbumsAutoUpdate.setNeedsUpdate() },

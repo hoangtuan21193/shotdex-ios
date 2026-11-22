@@ -143,7 +143,7 @@ hệt trên NAS. Tách ra thành trường riêng; Source thôi nhận nguồn s
   phải, số ảnh và các số liệu khác bên trái, dài quá thì ẩn bớt chữ"). Trái: số ảnh (đậm), rồi **`Checking` + thanh tiến
   độ** (đã kiểm / tổng) khi còn ảnh chưa có câu trả lời (người dùng 2026-11-11: "text dài quá thì bỏ, chỉ checking với
   progress bar"); xong hoặc đang chờ thì dòng ngắn của lượt (`Checked 3 min ago`, lý do chờ), cắt đuôi khi thiếu chỗ.
-  Kiểm bản gốc và Keep in Photos chỉ còn trong popover. Tên album giữ đủ chỗ, số liệu nhường. Phải (màn rộng: iPad, Duo trong): tên album + ngày đang xem; thanh điều hướng
+  Kiểm bản gốc và Show in Photos App chỉ còn trong popover. Tên album giữ đủ chỗ, số liệu nhường. Phải (màn rộng: iPad, Duo trong): tên album + ngày đang xem; thanh điều hướng
   không còn hàng tiêu đề riêng. Màn hẹp (iPhone, Duo ngoài): tên vẫn trên thanh điều hướng, vì ở đó nó không tốn thêm
   hàng. Chip điều kiện, Match all/any và các câu dài (lệch hash §12.4, thiếu bản sửa, gợi ý Shared Library) nằm trong
   popover mở khi bấm phần trái; ⓘ màu nhấn khi có câu chờ đọc, chevron khi không. Chip bộ lọc tạm (xoá được) thêm hàng 2

@@ -3821,7 +3821,7 @@
       "comment" : "Alert title when the bulk write failed"
     },
     "Couldn’t update the album in Photos. Will try again." : {
-      "comment" : "Smart album: a Keep in Photos write failed; it retries"
+      "comment" : "Smart album: a Show in Photos App write failed; it retries"
     },
     "Counting…" : {
       "comment" : "Smart album sheet count bar before the first count"
@@ -5940,9 +5940,6 @@
     "Keep Going" : {
       "comment" : "Compress Videos: dismiss the Stop confirmation"
     },
-    "Keep in Photos" : {
-
-    },
     "Keep just this one" : {
       "comment" : "Duplicates tile menu: keep this photo, mark the rest\nFrame picker: keep this frame and no other"
     },
@@ -6769,7 +6766,7 @@
 
     },
     "Needs Full Photos Access to keep the album in Photos." : {
-      "comment" : "Smart album: Keep in Photos is on but ShotDex has only limited Photos access"
+      "comment" : "Smart album: Show in Photos App is on but ShotDex has only limited Photos access"
     },
     "Needs Full Photos Access." : {
 
@@ -9374,9 +9371,6 @@
     "ShotDex is reading the camera, lens and exposure info from each photo and video. For items kept in iCloud it downloads only the small part of the file holding that info — nothing is saved to this iPhone. The app may feel slow until this finishes." : {
 
     },
-    "ShotDex keeps an album in Photos with exactly these photos." : {
-
-    },
     "ShotDex keeps it in this device's Keychain and never shows it again." : {
       "comment" : "AI provider form: where the key goes"
     },
@@ -9455,6 +9449,9 @@
       "comment" : "VoiceOver: put this photo in compare pane A"
     },
     "Show in All Photos" : {
+
+    },
+    "Show in Photos App" : {
 
     },
     "Show Insights" : {
@@ -10121,7 +10118,7 @@
     "the %lld photos keep their length" : {
       "comment" : "Video Studio multi-select: under Speed, the stills it leaves alone — the 2 photos keep their length (plural)"
     },
-    "The album was deleted in Photos. Keep in Photos is off." : {
+    "The album was deleted in Photos. Show in Photos App is off." : {
       "comment" : "Smart album: the album ShotDex kept in Photos was deleted there"
     },
     "The caption and keywords are unchanged." : {
@@ -10363,6 +10360,9 @@
     },
     "They're on %@. They move to Recently Deleted. iCloud space is freed after Recently Deleted is emptied." : {
       "comment" : "Delete: where photos on a server go, and when iCloud space comes back"
+    },
+    "This album also appears in the Photos app and stays up to date." : {
+
     },
     "This backup already exists." : {
       "comment" : "Backup form: same source, connection and folder"
@@ -10806,10 +10806,10 @@
       "comment" : "Modal while a large Caption & Keywords write runs (plural)"
     },
     "Updating album in Photos…" : {
-      "comment" : "Smart album: Keep in Photos about to write"
+      "comment" : "Smart album: Show in Photos App about to write"
     },
     "Updating album in Photos… %@ of %@" : {
-      "comment" : "Smart album: Keep in Photos writing; e.g. Updating album in Photos… 3,200 of 8,412",
+      "comment" : "Smart album: Show in Photos App writing; e.g. Updating album in Photos… 3,200 of 8,412",
       "localizations" : {
         "en" : {
           "stringUnit" : {

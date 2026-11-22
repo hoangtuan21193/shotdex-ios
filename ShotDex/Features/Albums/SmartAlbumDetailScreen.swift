@@ -33,7 +33,7 @@ struct SmartAlbumDetailScreen: View {
     @State private var lastOriginalReload = Date.distantPast
 
     @State private var model: SmartAlbumDetailModel?
-    /// Keep in Photos link, re-read after each sync pass (FS-06.12 §3).
+    /// Show in Photos App link, re-read after each sync pass (FS-06.12 §3).
     @State private var photosLink: SmartAlbumPhotosAlbum?
     @State private var viewerTarget: PhotoViewerTarget?
     /// Zoom from and back to the tapped tile (FS-02 §8 D5).
@@ -361,6 +361,7 @@ struct SmartAlbumDetailScreen: View {
     private func duplicateAlbum() {
         do {
             try dependencies.smartAlbumStore.duplicate(id: album.id)
+            dependencies.photosAlbumSync.setNeedsSync()
         } catch {
             actionErrorMessage = error.localizedDescription
         }

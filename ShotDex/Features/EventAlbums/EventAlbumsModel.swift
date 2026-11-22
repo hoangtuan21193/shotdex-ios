@@ -203,7 +203,7 @@ final class EventAlbumsModel {
 
 /// Keeps made event albums current after each index (FS-25.02 §4): new photos
 /// go into the album of their event, new events wait for review. Throttled
-/// like Keep in Photos — at most one pass per `minimumGap`.
+/// like Show in Photos App — at most one pass per `minimumGap`.
 @MainActor
 final class EventAlbumsAutoUpdate {
     private let store: EventAlbumStore

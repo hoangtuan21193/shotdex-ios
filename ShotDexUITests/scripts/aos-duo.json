@@ -71,7 +71,7 @@
   },
   {
    "action": "scrollTo",
-   "label": "Keep in Photos"
+   "label": "Show in Photos App"
   },
   {
    "action": "wait",

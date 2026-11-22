@@ -12,28 +12,28 @@ enum PhotosAlbumSyncLine {
     static let hint = String(localized: "To share these, open the album in Photos and choose Move to Shared Library.",
                              comment: "Smart album kept in Photos: how to move its photos to the iCloud Shared Library")
 
-    /// Nil when Keep in Photos is off and nothing needs saying.
+    /// Nil when Show in Photos App is off and nothing needs saying.
     static func line(state: PhotosAlbumSyncState?, isEnabled: Bool, assetCount: Int, lastSyncedAt: Date?,
                      progress: (done: Int, total: Int)?, now: Date = Date()) -> Line? {
         if state == .deletedInPhotos {
-            return Line(text: String(localized: "The album was deleted in Photos. Keep in Photos is off.",
+            return Line(text: String(localized: "The album was deleted in Photos. Show in Photos App is off.",
                                      comment: "Smart album: the album ShotDex kept in Photos was deleted there"),
                         showsHint: false)
         }
         guard isEnabled, let state else { return nil }
         if let progress {
             return Line(text: String(localized: "Updating album in Photos… \(progress.done.formatted()) of \(progress.total.formatted())",
-                                     comment: "Smart album: Keep in Photos writing; e.g. Updating album in Photos… 3,200 of 8,412"),
+                                     comment: "Smart album: Show in Photos App writing; e.g. Updating album in Photos… 3,200 of 8,412"),
                         showsHint: false)
         }
         switch state {
         case .needsFullAccess:
             return Line(text: String(localized: "Needs Full Photos Access to keep the album in Photos.",
-                                     comment: "Smart album: Keep in Photos is on but ShotDex has only limited Photos access"),
+                                     comment: "Smart album: Show in Photos App is on but ShotDex has only limited Photos access"),
                         showsHint: false)
         case .failed:
             return Line(text: String(localized: "Couldn’t update the album in Photos. Will try again.",
-                                     comment: "Smart album: a Keep in Photos write failed; it retries"),
+                                     comment: "Smart album: a Show in Photos App write failed; it retries"),
                         showsHint: false)
         case .synced where assetCount == 0:
             // Nothing to move yet — no instruction to move it (UX review).
@@ -49,7 +49,7 @@ enum PhotosAlbumSyncLine {
                                      comment: "Smart album kept in Photos: count line and when it was last updated; e.g. … · Updated 2 min ago"),
                         showsHint: true)
         case .idle, .updating, .deletedInPhotos:
-            return Line(text: String(localized: "Updating album in Photos…", comment: "Smart album: Keep in Photos about to write"),
+            return Line(text: String(localized: "Updating album in Photos…", comment: "Smart album: Show in Photos App about to write"),
                         showsHint: false)
         }
     }

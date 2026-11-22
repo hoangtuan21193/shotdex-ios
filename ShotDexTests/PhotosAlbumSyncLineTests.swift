@@ -30,7 +30,7 @@ struct PhotosAlbumSyncLineTests {
     /// AC-10, AC-13: deleted in Photos (switch already off) and a failed write.
     @Test func deletedAndFailed() {
         #expect(PhotosAlbumSyncLine.line(state: .deletedInPhotos, isEnabled: false, assetCount: 0, lastSyncedAt: nil, progress: nil)?.text
-                == "The album was deleted in Photos. Keep in Photos is off.")
+                == "The album was deleted in Photos. Show in Photos App is off.")
         #expect(PhotosAlbumSyncLine.line(state: .failed, isEnabled: true, assetCount: 0, lastSyncedAt: nil, progress: nil)?.text
                 == "Couldn’t update the album in Photos. Will try again.")
     }

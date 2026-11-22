@@ -1076,16 +1076,18 @@ struct MacRootWindow: View {
         }
     }
 
-    /// "<name> copy", same conditions, Keep in Photos off (SmartAlbumStore.duplicate).
+    /// "<name> copy", same conditions, Show in Photos App on (SmartAlbumStore.duplicate).
     private func duplicateSmartAlbum(_ album: SmartAlbum) {
         let store = dependencies.smartAlbums
-        runSmartAlbumWrite { _ = try store.duplicate(id: album.id) }
+        runSmartAlbumWrite({ _ = try store.duplicate(id: album.id) }) {
+            dependencies.photosAlbumSync?.setNeedsSync()
+        }
     }
 
     private func deleteSmartAlbum(_ album: SmartAlbum) {
         let store = dependencies.smartAlbums
         runSmartAlbumWrite({ try store.delete(id: album.id) }) {
-            // Its Keep in Photos link went with it: the sync lets go of the album in Photos.
+            // Its Show in Photos App link went with it: the sync lets go of the album in Photos.
             dependencies.photosAlbumSync?.linksChanged()
         }
     }

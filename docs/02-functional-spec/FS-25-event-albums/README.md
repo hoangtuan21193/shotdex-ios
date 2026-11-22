@@ -7,7 +7,7 @@
 mỗi ngày đó một **album thật trong app Photos**. Ảnh còn lại vào một album **Unprocessed**.
 
 Nguồn: [intent 2026-11-21-event-albums](../../_intents/2026-11-21-event-albums.md) (accepted). Liền kề:
-[FS-06.12 Keep in Photos](../FS-06-collections/12-photos-album-sync.md) (cùng cách ghi album) · tên nơi chụp
+[FS-06.12 Show in Photos App](../FS-06-collections/12-photos-album-sync.md) (cùng cách ghi album) · tên nơi chụp
 [BD-03](../../01-basic-design/BD-03-metadata-indexing-flow/) (pass tra tên nơi) · board iPhone `PH_EventAlbums`,
 `PH_EventAlbumsPreview`, `PH_EventAlbumsDone`.
 

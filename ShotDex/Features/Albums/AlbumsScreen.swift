@@ -593,6 +593,7 @@ struct AlbumsScreen: View {
                             Button {
                                 do {
                                     try dependencies.smartAlbumStore.duplicate(id: item.album.id)
+                                    dependencies.photosAlbumSync.setNeedsSync()
                                 } catch {
                                     smartAlbumActionError = error.localizedDescription
                                 }

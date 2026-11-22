@@ -32,7 +32,7 @@ struct SmartAlbumConditionsBar: View {
     /// The original-on-device check's line (FS-06.10 §3), under the first
     /// on-server line, with the device's glyph so the two read apart.
     var originalLine: String?
-    /// Keep in Photos (FS-06.12 §3), with the Move to Shared Library hint.
+    /// Show in Photos App (FS-06.12 §3), with the Move to Shared Library hint.
     var photosAlbumLine: PhotosAlbumSyncLine.Line?
     /// The album's name, drawn at the right end when the navigation bar
     /// shows none (regular width); its date line under it.

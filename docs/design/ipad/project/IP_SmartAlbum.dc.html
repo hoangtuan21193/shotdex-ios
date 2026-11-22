@@ -59,7 +59,7 @@ class Component extends DCLogic {
     const origOn = original !== 'off';
     // Header column grows one 24pt line per status line; push the chips down only when it would reach them.
     const photos = this.props.photos || 'synced'; const hasPhotos = photos !== 'off'; const photosHint = photos === 'synced';
-    const photosLine = photos === 'updating' ? 'Updating album in Photos… 3,200 of 8,412' : photos === 'deleted' ? 'The album was deleted in Photos. Keep in Photos is off.' : 'In Photos · 8,412 photos · Updated 2 min ago';
+    const photosLine = photos === 'updating' ? 'Updating album in Photos… 3,200 of 8,412' : photos === 'deleted' ? 'The album was deleted in Photos. Show in Photos App is off.' : 'In Photos · 8,412 photos · Updated 2 min ago';
     // 2026-11-11: one row — count and statuses left, name and date right; rules open from the row. The grid starts at 132, not 330.
     const hasNotes = !!this.props.mismatch || photosHint;
     return Object.assign({ t, c, hasPhotos, photosHint, photosLine, mismatch: !!this.props.mismatch, origOn, origChecking: original === 'checking', origChecked: original === 'checked',

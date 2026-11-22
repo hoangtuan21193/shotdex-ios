@@ -60,7 +60,7 @@ struct ShotDexMacApp: App {
                     dependencies.originalPresenceCheck.appBecameActive()
                     // The On Server check too (FS-19.07 §5): a pass starts unless one runs.
                     dependencies.backupControl.appCameForward()
-                    // Keep in Photos: changes made in Photos while away (FS-06.12 §4).
+                    // Show in Photos App: changes made in Photos while away (FS-06.12 §4).
                     dependencies.photosAlbumSync?.setNeedsSync()
                 }
                 .frame(minWidth: MacWindowMetrics.minimumSize.width, minHeight: MacWindowMetrics.minimumSize.height)

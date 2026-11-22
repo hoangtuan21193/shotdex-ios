@@ -359,14 +359,14 @@ final class MacDependencies: LibraryServices {
         runs.finishOwedRuns()
     }
 
-    /// Keep in Photos (FS-06.12 §9): the app's own, from
+    /// Show in Photos App (FS-06.12 §9): the app's own, from
     /// `startKeepingInPhotos`. Nil in the login-item helper — one process
     /// writes the albums, or two would each make one — and in the demo,
     /// whose smart albums must never reach the real Photos library.
     private(set) var photosAlbumSync: PhotosAlbumSync?
     private(set) var eventAlbumsAutoUpdate: EventAlbumsAutoUpdate?
 
-    /// Starts Keep in Photos in the app, once: albums follow the library,
+    /// Starts Show in Photos App in the app, once: albums follow the library,
     /// each batch of the On Server check (the helper's, seen through its
     /// notice, or the app's own) and every save. At most one pass every 30 s:
     /// the helper says something changed several times a minute.

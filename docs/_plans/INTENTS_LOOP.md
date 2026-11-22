@@ -49,7 +49,7 @@ answered below. One row per pass.
 | # | Work | Status | Notes |
 |---|------|--------|-------|
 | 1 | Doc hygiene: dismiss ui-review-1002 + restore-from-nas intents; refresh every stale `Tiến độ` row found by the audit (also-on-nas, photos-album, smart-album-on-nas, macos-app, backup, keep-offline, user-wishes, video-studio, smart-album-like-photos, viewer, search, editor-feel, immich, FS-24 "spec produced"); FS-18 README L35/L59 (08c leftovers); `06-duplicates.md` L5 "§14 chưa code"; handbrake note marked research; dup v3 task 7 dropped; Mac board "Remoto" → ShotDex; BD-03.05 note that hashes joined the payload | done | Remoto already reverted (427c069b); FS-18 D15 struck too |
-| 2 | Rename "Keep in Photos" (code, strings, FS-06.08/06.12, boards iPhone/iPad/Duo/Mac); default ON incl. duplicated albums (AC-31) | todo | |
+| 2 | Rename "Keep in Photos" (code, strings, FS-06.08/06.12, boards iPhone/iPad/Duo/Mac); default ON incl. duplicated albums (AC-31) | done | "Show in Photos App" + footer; duplicate now ON; 32 tests green; iPhone 26.5 shot; boards edited, canvases published separately |
 | 3 | Serialize PhotoKit album writes: `EventAlbumWriter` + `PhotosAlbumSync` share one writer queue; test | todo | |
 | 4 | Mac sidebar footer stacked (AC-71) for index, Common Photos, upload, ingest, On Server | todo | |
 | 5 | Mac settings: S7 People and Pets (`SubjectScanModel` into Mac target) + `mac-settings-panes.json` (AC-59) | todo | |

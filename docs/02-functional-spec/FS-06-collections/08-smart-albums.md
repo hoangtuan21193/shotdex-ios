@@ -132,7 +132,7 @@ Thay các dòng §3 / §6 mâu thuẫn bên dưới; phần còn lại của §3
 
 - Thanh trên có nút **⋯** cạnh Select: *Edit Smart Album…* · *Rename…* · *Duplicate* · *Delete Smart Album* (đỏ).
   Filter / Sort giữ ở nút Filter, không gộp.
-- **Thanh điều kiện**: chạm vẫn mở popover điều kiện + trạng thái (giữ — nó là chỗ duy nhất đọc trọn trạng thái On Server / Original / Keep in Photos), popover có nút **Edit…** mở *Edit Smart Album* (thay cho ý "bỏ popover" lúc lập plan — bỏ thì mất chức năng).
+- **Thanh điều kiện**: chạm vẫn mở popover điều kiện + trạng thái (giữ — nó là chỗ duy nhất đọc trọn trạng thái On Server / Original / Show in Photos App), popover có nút **Edit…** mở *Edit Smart Album* (thay cho ý "bỏ popover" lúc lập plan — bỏ thì mất chức năng).
 - **Lưu xong, lưới và số đếm đổi tại chỗ**, tiêu đề đổi theo tên mới; không phải ra vào lại (A1).
 - **Tự cập nhật** (A1): lưới, số đếm trên thanh và trên ô ở Collections đổi khi index ghi ảnh, khi kiểm NAS xong một
   đợt, khi ảnh bị xoá / thêm — gộp thay đổi trong 0,5 s, chạy ngoài luồng chính; đang cuộn thì không nhảy vị trí.
@@ -140,8 +140,9 @@ Thay các dòng §3 / §6 mâu thuẫn bên dưới; phần còn lại của §3
 **Rename / Duplicate / Delete** (D5): cả ở ⋯ trong album lẫn menu nhấn giữ ô (Pin · Edit · Rename · Duplicate · Delete).
 
 - *Rename…* là alert một ô chữ, chặn tên trùng như sheet soạn.
-- *Duplicate* tạo *"<tên> copy"* (*"<tên> copy 2"*… nếu trùng), cùng điều kiện và nhóm, **Keep in Photos tắt** ở bản
-  sao; ô mới hiện ngay trong mục Smart Albums.
+- *Duplicate* tạo *"<tên> copy"* (*"<tên> copy 2"*… nếu trùng), cùng điều kiện và nhóm, **Show in Photos App bật** ở
+  bản sao như mọi smart album (người dùng chốt 2026-11-22, FS-06.12 §2 thắng; bản sao không điều kiện thì không có
+  album); ô mới hiện ngay trong mục Smart Albums.
 - *Delete* giữ luật hỏi lại hiện có khi album đang giữ trong Photos (FS-06.12).
 
 **Điều kiện ngày** (D6): *is in the last* nhận **N + đơn vị** (days · weeks · months · years); thêm *is not in the
@@ -229,7 +230,7 @@ Phần cũ (§1, §2 trừ *is missing* / vị trí, §4–§5) **chưa có AC**
 | AC-28 | (§3c D4) album *Sony* đang mở, 40 ảnh | ⋯ → Edit Smart Album…, đổi *Sony* thành *Fujifilm* (12 ảnh), Save | sheet đóng, lưới 12 ảnh, thanh điều kiện mới, không rời màn | ⚠️ chưa có — ui-drive |
 | AC-29 | (§3c D4) như AC-28 | chạm thanh điều kiện, rồi *Edit…* trong popover | sheet Edit Smart Album mở với điều kiện của album | ⚠️ chưa có |
 | AC-30 | (§3c A1) album *Favorite* đang mở | đánh dấu favorite một ảnh khác trong Photos / viewer | ≤ 2 s sau lưới có thêm ảnh đó, số đếm +1 cả trên thanh lẫn trên ô ở Collections | ⚠️ chưa có |
-| AC-31 | (§3c D5) album *Night* | Duplicate (menu ô) hai lần | có *Night copy* và *Night copy 2*, cùng điều kiện; cả hai Keep in Photos tắt | ⚠️ chưa có — `SmartAlbumStore` test |
+| AC-31 | (§3c D5) album *Night* | Duplicate (menu ô) hai lần | có *Night copy* và *Night copy 2*, cùng điều kiện; cả hai Show in Photos App **bật** (mỗi bản sao có album riêng trong Photos), lượt mặc định không đổi gì | `SmartAlbumPhotosParityTests/duplicateNamesCopiesAndShowsInPhotosOn` |
 | AC-32 | (§3c D5) album *Night* và *Day* | Rename *Night* thành *day* | bị chặn, báo trùng tên; Rename thành *Late* thì tiêu đề màn và ô đổi ngay | ⚠️ chưa có |
 | AC-33 | (§3c D6) ảnh chụp 10 ngày, 40 ngày, 400 ngày trước | *in the last 1 months*; *in the last 1 years*; *not in the last 1 years* | lần lượt 1 / 2 / 1 ảnh | ⚠️ chưa có — `SmartAlbumOperatorTests` |
 | AC-34 | (§3c D6) JSON cũ `inLastDays` 30, không có đơn vị | giải mã | đọc là 30 ngày; mã hoá lại khứ hồi | ⚠️ chưa có |

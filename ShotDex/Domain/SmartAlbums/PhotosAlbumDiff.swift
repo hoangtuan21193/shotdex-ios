@@ -1,6 +1,6 @@
 import Foundation
 
-/// What one Keep in Photos pass changes in the album (FS-06.12 §4): the
+/// What one Show in Photos App pass changes in the album (FS-06.12 §4): the
 /// album becomes exactly the smart album's Photos items — the missing ones
 /// added, every other one taken out, whoever put it there.
 struct PhotosAlbumDiff: Equatable, Sendable {

@@ -56,7 +56,7 @@ actor FakePhotosAlbums: PhotosAlbumWriting {
     }
 }
 
-/// FS-06.12: Keep in Photos keeps one real album equal to the smart album.
+/// FS-06.12: Show in Photos App keeps one real album equal to the smart album.
 @MainActor
 struct PhotosAlbumSyncTests {
     let database: AppDatabase

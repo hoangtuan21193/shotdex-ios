@@ -26,7 +26,7 @@ chỉ đụng album và thư mục do chính ShotDex tạo; ≤ 500 ảnh mỗi 
 - Một album tên **`Unprocessed`** trong thư mục, khi công tắc bật.
 - Chứa mọi ảnh trong thư viện **trừ**:
   - ảnh trong album sự kiện của ShotDex;
-  - ảnh đang nằm trong một **album thường của người dùng** (album người dùng tự tạo hoặc album Keep in Photos của FS-06.12).
+  - ảnh đang nằm trong một **album thường của người dùng** (album người dùng tự tạo hoặc album Show in Photos App của FS-06.12).
 - Gồm cả ảnh ở Home/Work, ảnh chụp màn hình, ảnh không có vị trí (người dùng chốt 2026-11-21).
 - Áp **cùng một luật** ở lần đầu (người dùng chốt 2026-11-21) và về sau. Vì nếu lần đầu cho cả ảnh đã có album vào Unprocessed rồi lần sau rút ra, album
   chạy qua lại vô ích. Hệ quả: ảnh người dùng tự kéo vào album của họ sẽ rời Unprocessed ở lần cập nhật sau.
