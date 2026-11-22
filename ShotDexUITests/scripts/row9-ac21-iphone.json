@@ -1,0 +1,19 @@
+{"steps":[
+ {"action":"launch"},
+ {"action":"wait","seconds":8},
+ {"action":"tap","label":"Search"},
+ {"action":"wait","seconds":2},
+ {"action":"typeText","label":"","type":"searchField","index":0,"text":"ISO 200 24mm\n"},
+ {"action":"wait","seconds":4},
+ {"action":"screenshot","name":"ac21-submitted-dark"},
+ {"action":"tap","label":"Open in Library","seconds":10},
+ {"action":"wait","seconds":4},
+ {"action":"screenshot","name":"ac21-library-dark"},
+ {"action":"dump","name":"ac21-library-dark","type":"button"},
+ {"action":"tap","label":"Search"},
+ {"action":"wait","seconds":2},
+ {"action":"tap","label":"Advanced Search","seconds":10},
+ {"action":"wait","seconds":4},
+ {"action":"screenshot","name":"ac21-advanced-dark"},
+ {"action":"dump","name":"ac21-advanced-dark","type":"button"}
+]}

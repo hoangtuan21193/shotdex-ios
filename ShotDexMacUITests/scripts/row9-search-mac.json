@@ -1,0 +1,16 @@
+{"steps":[
+ {"action":"launch","arguments":["-ShotDexDemoLibrary"]},
+ {"action":"waitFor","label":"All Photos","type":"staticText","seconds":20},
+ {"action":"wait","seconds":6},
+ {"action":"key","text":"f","modifiers":"cmd"},
+ {"action":"wait","seconds":1},
+ {"action":"typeText","text":"f > 1.2"},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"mac-ac6-interpretation"},
+ {"action":"dump","name":"mac-ac6-interpretation"},
+ {"action":"key","text":"a","modifiers":"cmd"},
+ {"action":"typeText","text":"fujiflim"},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"mac-ac16"},
+ {"action":"dump","name":"mac-ac16"}
+]}

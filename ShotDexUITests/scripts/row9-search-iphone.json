@@ -1,0 +1,20 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Search"},
+  {"action": "wait", "seconds": 3},
+  {"action": "typeText", "label": "", "type": "searchField", "index": 0, "text": "fujiflim"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "ac16-did-you-mean"},
+  {"action": "dump", "name": "ac16-did-you-mean", "type": "button"},
+  {"action": "typeText", "label": "", "type": "searchField", "index": 0, "text": "\b\b\b\b\b\b\b\bf > 1.2"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "ac6-interpretation"},
+  {"action": "dump", "name": "ac6-interpretation", "type": "button"},
+  {"action": "tap", "x": 0.5, "y": 0.1},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "ac6-token"},
+  {"action": "dump", "name": "ac6-token", "type": "button"}
+ ]
+}

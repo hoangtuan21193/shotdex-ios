@@ -1,0 +1,14 @@
+{"steps":[
+ {"action":"launch"},
+ {"action":"wait","seconds":8},
+ {"action":"tap","label":"Settings"},
+ {"action":"wait","seconds":3},
+ {"action":"tap","label":"Re-index Library","seconds":10},
+ {"action":"tap","label":"Done"},
+ {"action":"tap","label":"Search"},
+ {"action":"screenshot","name":"ac20-a"},
+ {"action":"screenshot","name":"ac20-b"},
+ {"action":"dump","name":"ac20-b","type":"staticText"},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"ac20-c"}
+]}

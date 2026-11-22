@@ -1,0 +1,15 @@
+{"steps":[
+ {"action":"launch"},
+ {"action":"wait","seconds":10},
+ {"action":"tap","label":"Search"},
+ {"action":"wait","seconds":3},
+ {"action":"typeText","label":"","type":"searchField","index":0,"text":"fujiflim"},
+ {"action":"wait","seconds":15},
+ {"action":"dump","name":"duo-ac16","type":"button"},
+ {"action":"typeText","label":"","type":"searchField","index":0,"text":"\b\b\b\b\b\b\b\bf > 1.2"},
+ {"action":"wait","seconds":15},
+ {"action":"dump","name":"duo-ac6","type":"button"},
+ {"action":"tap","label":"f > 1.2","type":"button"},
+ {"action":"wait","seconds":15},
+ {"action":"dump","name":"duo-ac6-token","type":"button"}
+]}

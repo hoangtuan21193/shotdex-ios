@@ -1,0 +1,147 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Search"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "typeText",
+   "label": "",
+   "type": "searchField",
+   "index": 0,
+   "text": "fujiflim"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "ac16-did-you-mean-dark"
+  },
+  {
+   "action": "dump",
+   "name": "ac16-did-you-mean-dark",
+   "type": "button"
+  },
+  {
+   "action": "typeText",
+   "label": "",
+   "type": "searchField",
+   "index": 0,
+   "text": "\b\b\b\b\b\b\b\bf > 1.2"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "ac6-interpretation-dark"
+  },
+  {
+   "action": "dump",
+   "name": "ac6-interpretation-dark",
+   "type": "button"
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.1
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "ac6-token-dark"
+  },
+  {
+   "action": "dump",
+   "name": "ac6-token-dark",
+   "type": "button"
+  },
+  {
+   "action": "tap",
+   "label": "Close"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Search"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "typeText",
+   "label": "",
+   "type": "searchField",
+   "index": 0,
+   "text": "ISO 200 24mm sunsett\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "ac21-submitted-dark"
+  },
+  {
+   "action": "dump",
+   "name": "ac21-submitted-dark",
+   "type": "button"
+  },
+  {
+   "action": "tap",
+   "label": "Open in Library"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "ac21-library-dark"
+  },
+  {
+   "action": "dump",
+   "name": "ac21-library-dark",
+   "type": "button"
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "utilities-dark"
+  },
+  {
+   "action": "dump",
+   "name": "utilities-dark",
+   "type": "button"
+  }
+ ]
+}
