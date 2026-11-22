@@ -189,14 +189,12 @@ struct AlbumsScreen: View {
         // A smart album created, edited, renamed, duplicated or deleted from
         // any screen — its tile follows (FS-06.08 §3c A1). Only the table of
         // albums: tile counts move with the asset token above.
-        .task {
-            for await _ in DatabaseChangeSignal.changes(in: dependencies.database, tables: ["smart_albums"]) {
-                try? await Task.sleep(for: .milliseconds(300))
-                guard !Task.isCancelled else { return }
-                if model.dependencies == nil { model.dependencies = dependencies }
-                model.load()
-            }
-        }
+        // SwiftUI ends this task while a pushed screen covers Collections, so
+        // a delete or rename made on the album's own screen is never
+        // signalled here: each return reads the rows first, and a deleted
+        // album's tile is gone before Back finishes, not after the next
+        // full reload (row 7c, 2026-11-23).
+        .task { await followSmartAlbumRows() }
         .alert(
             String(localized: "Rename Smart Album", comment: "Alert title"),
             isPresented: Binding(get: { renamingSmartAlbum != nil }, set: { if !$0 { renamingSmartAlbum = nil } }),
@@ -297,6 +295,22 @@ struct AlbumsScreen: View {
             SmartAlbumEditorSheet(existing: album, dependencies: dependencies) {
                 model.load()
             }
+        }
+    }
+
+    /// Keeps the smart album tiles on the `smart_albums` table (see the
+    /// `.task` that calls this).
+    private func followSmartAlbumRows() async {
+        if model.dependencies == nil { model.dependencies = dependencies }
+        // Before the first load lands there is nothing to line up, and the
+        // token task has already started that load.
+        if model.hasLoadedOnce, await model.syncSmartAlbumRows() { model.load() }
+        for await _ in DatabaseChangeSignal.changes(in: dependencies.database, tables: ["smart_albums"]) {
+            guard !Task.isCancelled else { return }
+            await model.syncSmartAlbumRows()
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            model.load()
         }
     }
 

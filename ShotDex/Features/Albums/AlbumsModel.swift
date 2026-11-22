@@ -194,10 +194,19 @@ final class AlbumsModel {
             hasLoadedOnThisDay = true
             if let deps {
                 await insertIndexedPanoramas(libraryQueries: deps.libraryQueries)
-                smartQueryAlbums = await Self.loadSmartAlbums(
+                let counted = await Self.loadSmartAlbums(
                     smartAlbumStore: deps.smartAlbumStore,
                     libraryQueries: deps.libraryQueries
                 )
+                // Counting takes a while: an album deleted meanwhile must not
+                // come back for the length of the rerun that follows.
+                switch await readSmartAlbumRows() {
+                case .rows(let rows): smartQueryAlbums = Self.reconciled(counted, with: rows).items
+                case .failed: smartQueryAlbums = counted
+                // A newer read lined the tiles up meanwhile and these counts
+                // may predate it: count once more rather than show them.
+                case .superseded: reloadsAfterCurrentLoad = true
+                }
                 await loadSubjects(libraryQueries: deps.libraryQueries)
             }
             let saved = AlbumsListCache.Snapshot(
@@ -205,6 +214,7 @@ final class AlbumsModel {
                 onThisDayCount: onThisDayCount, onThisDayCover: onThisDayCover
             )
             Task.detached(priority: .utility) { AlbumsListCache.save(saved) }
+            hasLoadedOnce = true
             isLoading = false
             if reloadsAfterCurrentLoad {
                 reloadsAfterCurrentLoad = false
@@ -302,8 +312,74 @@ final class AlbumsModel {
 
     /// Deletes a user-created smart album and reloads.
     func deleteSmartAlbum(id: String) {
-        try? dependencies?.smartAlbumStore.delete(id: id)
+        guard (try? dependencies?.smartAlbumStore.delete(id: id)) != nil else { return }
+        // Its Show in Photos App link went with it: the sync lets go of the
+        // album in Photos, as a delete from the album's own screen does.
+        dependencies?.photosAlbumSync.linksChanged()
+        smartQueryAlbums.removeAll { $0.id == id }
         load()
+    }
+
+    /// Lines the smart album tiles up with the `smart_albums` table at once:
+    /// a deleted album's tile goes and a renamed one takes its new name,
+    /// without waiting for `load()`, which recounts every album in the
+    /// library first and takes seconds. A delete made on the album's own
+    /// screen lands while Collections is off screen and not listening, so
+    /// the screen calls this whenever it comes back (row 7c, 2026-11-23).
+    /// Returns true when a row has no tile yet or its conditions changed —
+    /// its count is unknown, so the caller runs `load()`.
+    @discardableResult
+    func syncSmartAlbumRows() async -> Bool {
+        guard case .rows(let rows) = await readSmartAlbumRows() else { return false }
+        let result = Self.reconciled(smartQueryAlbums, with: rows)
+        if result.items.map(\.album) != smartQueryAlbums.map(\.album) {
+            smartQueryAlbums = result.items
+        }
+        return result.needsCount
+    }
+
+    /// The `smart_albums` rows, read off the main actor — or `.superseded`
+    /// when a newer read started while this one ran, so an older answer
+    /// finishing last never puts back a deleted tile or an old name.
+    private func readSmartAlbumRows() async -> SmartAlbumRowsRead {
+        guard let store = dependencies?.smartAlbumStore else { return .failed }
+        rowReadGeneration &+= 1
+        let generation = rowReadGeneration
+        let rows = await Task.detached(priority: .userInitiated) { try? store.fetchAllOrdered() }.value
+        guard generation == rowReadGeneration else { return .superseded }
+        return rows.map { .rows($0) } ?? .failed
+    }
+
+    private enum SmartAlbumRowsRead {
+        case rows([SmartAlbum])
+        case failed
+        case superseded
+    }
+
+    /// Bumped by every `readSmartAlbumRows()`; see there.
+    @ObservationIgnored private var rowReadGeneration = 0
+
+    /// True once `load()` has put the first full list on screen.
+    private(set) var hasLoadedOnce = false
+
+    /// The tiles `items` kept to the albums in `rows`, in the rows' order,
+    /// each with its row's current name and conditions. `needsCount` is true
+    /// when a row has no tile or its conditions moved (its count is stale).
+    nonisolated static func reconciled(
+        _ items: [SmartAlbumTokenItem],
+        with rows: [SmartAlbum]
+    ) -> (items: [SmartAlbumTokenItem], needsCount: Bool) {
+        let byId = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var needsCount = false
+        let kept: [SmartAlbumTokenItem] = rows.compactMap { row in
+            guard let item = byId[row.id] else {
+                needsCount = true
+                return nil
+            }
+            if item.album.query != row.query { needsCount = true }
+            return SmartAlbumTokenItem(album: row, count: item.count, coverAsset: item.coverAsset)
+        }
+        return (kept, needsCount)
     }
 
     /// Reads the two subject collections. Both are plain indexed reads of a
