@@ -79,7 +79,13 @@ mâu thuẫn ở *Chrome* và *Cử chỉ* phía trên.
 
 **Nền** (D2): chrome hiện → nền theo sáng/tối hệ thống (`systemBackground`); chrome ẩn → đen. Chuyển 0,25 s.
 Video phát trên nền đen ở cả hai trạng thái (transport của nó vẽ cho nền tối).
-Nút kính và cụm trạng thái đọc được trên cả hai nền. Vuốt xuống đóng: nền mờ dần theo khoảng kéo.
+Nút kính và cụm trạng thái đọc được trên cả hai nền.
+**Vuốt xuống đóng** (như Photos, 2026-11-23, `ViewerDismissDrag`): ảnh theo ngón tay (cả ngang) và nhỏ dần tới 60%;
+nền mờ theo khoảng kéo, hết hẳn ở 35% chiều cao (~306pt trên iPhone; ở ngưỡng 140pt còn ~54%), lưới hiện ra phía sau (nền của cover trong suốt); chrome (X, cụm
+trạng thái, thanh đáy) mờ nhanh hơn, hết ở 25% quãng đó và không nhận chạm khi đang kéo. Thả quá 140pt hoặc hất
+xuống > 900pt/s → đóng, ảnh thu về ô; thả ngắn, hoặc đang đẩy ngược lên > 300pt/s → bật về, nền và chrome trở lại.
+Chỉ nhận kéo **xuống, dọc là chính** — vuốt ngang vẫn lật ảnh (AC-17). Reduce Motion: ảnh đứng yên và mờ cùng nền,
+không trượt, không co.
 
 **Mở / đóng** (D5): mở từ lưới là ảnh **phóng ra từ ô**; đóng (X hoặc vuốt xuống) thì ảnh **thu về ô của ảnh đang xem**;
 ô đó ngoài màn thì lưới cuộn tới trước khi thu (FS-02.01b §1). Mọi màn dùng lưới chung (Library, album, smart album,
@@ -120,3 +126,5 @@ Phần cũ chưa có AC — xem [README — Việc còn nợ](../../README.md#6-
 | AC-15 | lưới cuộn xuống | — | ô sắp hiện được warm trước (prefetch UIKit có sẵn) | đã có — `prefetchItemsAt` |
 | AC-16 | viewer, bàn phím | Esc | viewer đóng | ⚠️ code `PhotoDetailScreen.swift` `.onKeyPress(.escape)`; driver `key escape` không tới app trên sim 26.5 (đã biết, `pressesBegan` không thấy Esc) — `build/intents-loop/row8/iphone-c/c04-after-esc` viewer vẫn mở. Cần bàn phím thật |
 | AC-17 | viewer vừa mở từ lưới (iOS 18+) | vuốt phải lần đầu | lật về ảnh trước, viewer **không đóng**; vuốt xuống vẫn đóng và thu về ô | ✅ iPhone 26.5 (2026-11-23): trước khi sửa vuốt phải đóng viewer (`build/intents-loop/row8/iphone-d` lượt đầu, `iphone-e`, `iphone-f`); sau `interactiveDismissDisabled` ba lần vuốt phải lật 3 ảnh, vuốt xuống đóng (`iphone-g4/g00…g03`); iPad 26.5 `ipad/p02` lật sang clip trước |
+| AC-18 | viewer ảnh hoặc clip, chrome hiện/ẩn | kéo xuống, giữ giữa chừng | ảnh theo ngón tay và nhỏ lại, nền mờ dần cho thấy lưới phía sau, chrome mờ hết trước; thả ngắn → bật về; thả quá 140pt/hất → đóng, thu về ô; Reduce Motion chỉ mờ | ✅ `ViewerDismissDragTests` (8); iPhone 26.5 sáng `build/intents-loop/row8b/iphone-light/b1m-middrag-r1.jpg` (trước khi chỉnh số), tối `iphone-dark/c1m-video-middrag.jpg` + `c2m-photo-middrag.jpg`, đóng `c2-closed.png`, bật về `iphone-light/b3-sprang-back.png`; iPad 26.5 `ipad/p1m-middrag.jpg`. Reduce Motion chỉ ở tầng model |
+| AC-19 | Photo Info, ảnh JPEG / HEIC / RAW | xem dòng Format | `JPEG`, `HEIC`, `DNG`, `RAW (ARW)`… — không còn `public.jpeg` | ✅ `FileFormatNameTests` (5); iPhone 26.5 dump `build/intents-loop/row8b/iphone-dark/c3-info.json` Format = JPEG; Mac `build/intents-loop/row8b/mac/m1-viewer-format.png` Format = HEIC |

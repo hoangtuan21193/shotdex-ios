@@ -251,7 +251,10 @@ enum AssetMetadataReader {
             ?? (resource?.value(forKey: "fileSize") as? NSNumber)?.intValue
         var pairs: [(String, String?)] = [
             (String(localized: "Filename", comment: "Info panel row label"), resource?.originalFilename ?? indexedMetadata?.originalFilename),
-            (String(localized: "Format", comment: "Info panel row label"), resource?.uniformTypeIdentifier),
+            (String(localized: "Format", comment: "Info panel row label"), FileFormatName.name(
+                uniformTypeIdentifier: resource?.uniformTypeIdentifier,
+                filename: resource?.originalFilename ?? indexedMetadata?.originalFilename
+            )),
             (String(localized: "Dimensions", comment: "Info panel row label"), resolvedDimensions(asset: asset, metadata: indexedMetadata)
                 .map { "\($0.width) × \($0.height)" }),
             (String(localized: "Megapixels", comment: "Info panel row label"), resolvedDimensions(asset: asset, metadata: indexedMetadata)
@@ -372,7 +375,10 @@ enum AssetMetadataReader {
             ?? asset.pixelHeight
         let file: [(String, String?)] = [
             (String(localized: "Filename", comment: "Info panel row label"), resource?.originalFilename ?? indexedMetadata?.originalFilename),
-            (String(localized: "Format", comment: "Info panel row label"), resource?.uniformTypeIdentifier),
+            (String(localized: "Format", comment: "Info panel row label"), FileFormatName.name(
+                uniformTypeIdentifier: resource?.uniformTypeIdentifier,
+                filename: resource?.originalFilename ?? indexedMetadata?.originalFilename
+            )),
             (String(localized: "Dimensions", comment: "Info panel row label"), pixelWidth > 0 && pixelHeight > 0 ? "\(pixelWidth) × \(pixelHeight)" : nil),
             (String(localized: "Megapixels", comment: "Info panel row label"), pixelWidth > 0 && pixelHeight > 0
                 ? MetadataFormatter.megapixels(Double(pixelWidth * pixelHeight) / 1_000_000)

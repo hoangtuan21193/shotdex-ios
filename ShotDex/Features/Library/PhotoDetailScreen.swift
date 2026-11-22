@@ -125,7 +125,9 @@ struct PhotoDetailScreen: View {
     /// The Duo's inner display, whose top corners the chrome has to clear —
     /// see `CompareLayout.duoInnerTopInset`.
     @State private var isDuoInner = false
-    @State private var dragOffset: CGSize = .zero
+    /// Swipe-down to close, in flight (FS-02 §8 D2): drives the photo's
+    /// offset and scale and the background and chrome fade.
+    @State private var dismissDrag = ViewerDismissDrag()
     @State private var currentFilename: String?
     /// Fetched lazily per page — reading a resource's file size loads the
     /// asset's original-metadata property set (an on-demand iCloud/main-queue
@@ -191,6 +193,9 @@ struct PhotoDetailScreen: View {
             (showsViewerChrome && !isCurrentVideo ? Color(.systemBackground) : Color.black)
                 .ignoresSafeArea()
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: showsViewerChrome)
+                // Swipe-down: the grid shows through as the finger travels
+                // (the cover's own background is clear, `photoViewerCover`).
+                .opacity(dismissDrag.backgroundOpacity)
 
             // UIKit UIPageViewController — pages are created lazily via its
             // data source, so a library of any size stays cheap and paging is
@@ -226,14 +231,20 @@ struct PhotoDetailScreen: View {
                 },
                 onVideoInteraction: showVideoChrome,
                 onVideoTap: handleContentTap,
-                onDragProgress: { translationY in
-                    dragOffset = CGSize(width: 0, height: max(0, translationY))
+                onDragProgress: { translation, height in
+                    dismissDrag = ViewerDismissDrag(translation: translation, containerHeight: height)
                 },
                 onDragEnded: { shouldDismiss in
                     if shouldDismiss {
+                        // The photo stays where the finger left it; the zoom
+                        // transition takes it from there back into its tile.
                         dismiss()
-                    } else {
-                        withAnimation(.spring(duration: 0.3)) { dragOffset = .zero }
+                    } else if dismissDrag.isActive {
+                        // A paging touch fails the pan with nothing moved:
+                        // no spring to run then.
+                        withAnimation(reduceMotion ? AppTheme.Motion.standard : AppTheme.Motion.panelSpring) {
+                            dismissDrag = ViewerDismissDrag()
+                        }
                     }
                 },
                 onZoomChange: { scale in
@@ -255,6 +266,7 @@ struct PhotoDetailScreen: View {
                 }
             )
             .ignoresSafeArea()
+            .modifier(DismissDragPhotoEffect(drag: dismissDrag, reduceMotion: reduceMotion))
 
             if showsViewerChrome {
                 VStack(spacing: 8) {
@@ -287,6 +299,9 @@ struct PhotoDetailScreen: View {
                     }
                 }
                 .transition(.opacity)
+                .opacity(dismissDrag.chromeOpacity)
+                // Faded out mid-drag, it must not take a stray touch.
+                .allowsHitTesting(!dismissDrag.isActive)
             }
         }
         // Zoomed in, the chrome is gone but the zoom is what downloads the
@@ -319,8 +334,6 @@ struct PhotoDetailScreen: View {
         .onPreferenceChange(SafeAreaTopKey.self) { safeAreaTop = $0 }
         .onPreferenceChange(ChromeHeightKey.self) { bottomChromeHeight = $0 }
         .background { arrowKeys }
-        .offset(y: max(0, dragOffset.height))
-        .scaleEffect(dismissScale)
         .statusBarHidden(shouldHideStatusBar)
         .persistentSystemOverlays(showsViewerChrome ? .automatic : .hidden)
         // Info opened by a swipe or a key brings the chrome back with it.
@@ -335,6 +348,12 @@ struct PhotoDetailScreen: View {
             dismiss()
             return .handled
         }
+        // VoiceOver's two-finger scrub closes too: the swipe-down is a pan
+        // VoiceOver does not deliver, and Close may be tap-hidden.
+        .accessibilityAction(.escape) { dismiss() }
+        // A close that did not finish (interrupted transition) must not
+        // leave the chrome faded and the photo shrunk.
+        .onAppear { dismissDrag = ViewerDismissDrag() }
         // The viewer is a fullScreenCover, so a sheet presented from the root
         // cannot reach over it — it hosts the shared action sheets itself.
         // Its own coordinator, not the root's: see `viewerAssetActions`.
@@ -1363,9 +1382,21 @@ struct PhotoDetailScreen: View {
 
     // MARK: Dismiss gesture
 
-    private var dismissScale: CGFloat {
-        let progress = min(max(dragOffset.height, 0) / 600, 1)
-        return 1 - progress * 0.15
+    /// The photo's half of the swipe-down (FS-02 §8 D2): it follows the
+    /// finger and shrinks; with Reduce Motion it stays put and fades.
+    private struct DismissDragPhotoEffect: ViewModifier {
+        let drag: ViewerDismissDrag
+        let reduceMotion: Bool
+
+        func body(content: Content) -> some View {
+            if reduceMotion {
+                content.opacity(drag.reducedMotionPhotoOpacity)
+            } else {
+                content
+                    .scaleEffect(drag.photoScale)
+                    .offset(drag.photoOffset)
+            }
+        }
     }
 
     // MARK: Actions
@@ -2969,7 +3000,8 @@ private struct PhotoPager: UIViewControllerRepresentable {
     let onVideoPlaybackChange: (Int, Bool) -> Void
     let onVideoInteraction: () -> Void
     let onVideoTap: () -> Void
-    let onDragProgress: (CGFloat) -> Void
+    /// Swipe-down in flight: finger travel and the pager's height.
+    let onDragProgress: (CGSize, CGFloat) -> Void
     let onDragEnded: (Bool) -> Void
     /// Zoom scale of the current page — drives chrome hide-on-zoom.
     let onZoomChange: (CGFloat) -> Void
@@ -3233,13 +3265,22 @@ private struct PhotoPager: UIViewControllerRepresentable {
         }
 
         @objc private func handleDismissPan(_ gesture: UIPanGestureRecognizer) {
-            let translation = gesture.translation(in: gesture.view)
+            // Measured in the window: the pager itself moves and shrinks
+            // under the finger, so its own coordinates would drift.
+            let translation = gesture.translation(in: nil)
             switch gesture.state {
             case .changed:
-                parent.onDragProgress(max(0, translation.y))
-            case .ended, .cancelled:
-                let velocity = gesture.velocity(in: gesture.view)
-                parent.onDragEnded(translation.y > 140 || velocity.y > 900)
+                parent.onDragProgress(
+                    CGSize(width: translation.x, height: translation.y),
+                    gesture.view?.window?.bounds.height ?? gesture.view?.bounds.height ?? 1
+                )
+            case .ended:
+                let velocity = gesture.velocity(in: nil)
+                parent.onDragEnded(
+                    ViewerDismissDrag.shouldClose(translationY: translation.y, velocityY: velocity.y)
+                )
+            case .cancelled, .failed:
+                parent.onDragEnded(false)
             default:
                 break
             }

@@ -57,6 +57,10 @@ Shutter Count → **Uploaded to Server** (một dòng mỗi server kèm ngày, c
 | Nhóm | Gồm |
 |---|---|
 | File | tên file · định dạng · kích thước · megapixel · dung lượng · không gian màu |
+
+**Định dạng** (2026-11-23): tên người đọc, không bao giờ là mã kiểu (`public.jpeg`) — `JPEG`, `HEIC`, `PNG`, `TIFF`,
+`DNG`, RAW ghi kèm đuôi của hãng: `RAW (ARW)`, `RAW (CR3)`. Một luật cho iOS và Mac (`FileFormatName`, test
+`FileFormatNameTests`); Mac chỉ có tên file nên đọc theo đuôi.
 | Exposure | tốc độ · khẩu · ISO · EV · tiêu cự · tiêu cự 35mm · khoảng cách chủ thể |
 | Capture Settings | chương trình · chế độ · đo sáng · cân bằng trắng · nguồn sáng · flash · cảnh · dải · zoom số |
 

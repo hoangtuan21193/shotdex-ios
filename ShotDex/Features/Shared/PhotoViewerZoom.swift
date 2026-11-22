@@ -85,12 +85,16 @@ private struct PhotoViewerCoverModifier<CoverContent: View>: ViewModifier {
                         // previous photo closed the viewer. The viewer's own
                         // swipe-down closes it, and still zooms back to the tile.
                         .interactiveDismissDisabled()
+                        // Clear, so the grid shows through while a
+                        // swipe-down fades the viewer's own background (§8 D2).
+                        .presentationBackground(.clear)
                 }
         } else {
             content
                 .fullScreenCover(item: $item, onDismiss: dismissed) { target in
                     coverContent(target)
                         .environment(\.photoViewerLink, link)
+                        .presentationBackground(.clear)
                 }
         }
     }

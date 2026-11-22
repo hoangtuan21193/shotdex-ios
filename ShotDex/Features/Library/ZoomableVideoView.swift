@@ -36,7 +36,10 @@ struct ZoomableVideoView: UIViewRepresentable {
     func makeUIView(context: Context) -> UIScrollView {
         let scrollView = UIScrollView()
         scrollView.delegate = context.coordinator
-        scrollView.backgroundColor = .black
+        // Clear: the viewer's own background is black behind a clip, and a
+        // swipe-down fades it (FS-02 §8 D2) — a black scroll view would ride
+        // along as a slab around the frame.
+        scrollView.backgroundColor = .clear
         scrollView.minimumZoomScale = 1
         scrollView.maximumZoomScale = 5
         scrollView.bouncesZoom = true

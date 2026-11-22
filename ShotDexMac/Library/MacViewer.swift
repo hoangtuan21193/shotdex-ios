@@ -571,7 +571,7 @@ struct MacViewerInspector: View {
             row(String(localized: "Size", comment: "Mac viewer inspector row"), size(metadata))
             row(String(localized: "Dimensions", comment: "Mac viewer inspector row"), isInCloud ? nil : dimensions(metadata), dash: isInCloud)
             row(String(localized: "Format", comment: "Mac viewer inspector row"),
-                (info.fileName ?? metadata?.originalFilename).map { ($0 as NSString).pathExtension.uppercased() }.flatMap { $0.isEmpty ? nil : $0 })
+                FileFormatName.name(uniformTypeIdentifier: nil, filename: info.fileName ?? metadata?.originalFilename))
         }
     }
 
