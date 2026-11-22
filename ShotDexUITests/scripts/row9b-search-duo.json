@@ -1,0 +1,8 @@
+{"steps":[
+ {"action":"launch","arguments":["-ShotDexFakeIndexing","1234"]},
+ {"action":"wait","seconds":8},
+ {"action":"tap","label":"Search"},
+ {"action":"wait","seconds":25},
+ {"action":"typeText","label":"","type":"searchField","index":0,"text":"ISO 200 24mm sunsett"},
+ {"action":"wait","seconds":40}
+]}

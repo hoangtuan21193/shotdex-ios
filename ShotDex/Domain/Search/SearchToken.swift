@@ -44,3 +44,15 @@ enum SearchSuggestion: Identifiable, Hashable, Sendable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
 }
+
+/// The words of a search nothing understood, set aside because they would
+/// have left no photo (FS-01.03b §3): the chip `"sunsett" not understood ·
+/// Search filenames?`. It narrows nothing; tapping it makes the words
+/// filename conditions.
+struct SearchInvite: Equatable, Sendable {
+    /// The words, as typed.
+    var words: [String]
+
+    /// `sunsett` or `sunsett beach`, as the chip quotes it.
+    var quoted: String { words.joined(separator: " ") }
+}

@@ -35,6 +35,8 @@ struct SearchSuggestionsScreen: View {
     @State private var isWide = false
     /// Width of the Recents row, for how many cards it shows.
     @State private var recentsWidth: CGFloat = 0
+    /// The words the VoiceOver announcement last named.
+    @State private var announcedInvite: String?
 
     /// Field placeholder.
     static let prompt = "Search your library…"
@@ -79,6 +81,18 @@ struct SearchSuggestionsScreen: View {
         }
         .onChange(of: session.results) { _, rows in
             results?.update(rows)
+        }
+        // Once per set of words set aside, not each time the chip is redrawn
+        // while typing (FS-01.03b §3).
+        .onChange(of: session.invite?.quoted) { _, quoted in
+            guard let quoted, quoted != announcedInvite else { return }
+            announcedInvite = quoted
+            var message = AttributedString(String(
+                localized: "\u{201C}\(quoted)\u{201D} not understood. Showing photos without it.",
+                comment: "VoiceOver: announced when the search sets words aside"
+            ))
+            message.accessibilitySpeechAnnouncementPriority = .high
+            AccessibilityNotification.Announcement(message).post()
         }
         .photoViewerCover(item: $viewerTarget, link: viewerLink) { target in
             if let results {
@@ -143,7 +157,7 @@ struct SearchSuggestionsScreen: View {
     /// say so rather than let the search look wrong (FS-01.03c §7, A7).
     @ViewBuilder
     private var indexingBanner: some View {
-        if let remaining = Self.remainingToIndex(model.indexProgress), remaining > 0 {
+        if let remaining = indexingRemaining, remaining > 0 {
             Label {
                 Text("Reading \(remaining.formatted()) photos — results may be incomplete.")
             } icon: {
@@ -155,6 +169,24 @@ struct SearchSuggestionsScreen: View {
             .padding(.bottom, 12)
         }
     }
+
+    private var indexingRemaining: Int? {
+        #if DEBUG
+        if let fake = Self.fakeIndexingRemaining { return fake }
+        #endif
+        return Self.remainingToIndex(model.indexProgress)
+    }
+
+    #if DEBUG
+    /// DEBUG launch argument `-ShotDexFakeIndexing <n>`: the indexing line
+    /// says `n` photos are left, so FS-01.03c AC-20 can be photographed — a
+    /// simulator library is read faster than a screenshot can be taken.
+    static let fakeIndexingRemaining: Int? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "-ShotDexFakeIndexing"), flag + 1 < arguments.count else { return nil }
+        return Int(arguments[flag + 1])
+    }()
+    #endif
 
     static func remainingToIndex(_ progress: IndexProgress?) -> Int? {
         guard let progress, progress.total > 0 else { return nil }
@@ -242,6 +274,9 @@ struct SearchSuggestionsScreen: View {
             HStack(alignment: .top, spacing: 24) {
                 ScrollView {
                     suggestionRows(limit: SearchSession.suggestionLimit)
+                    inviteChip
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 4)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(width: Self.wideColumnWidth)
@@ -256,6 +291,8 @@ struct SearchSuggestionsScreen: View {
                 suggestionRows(limit: limit)
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
+                inviteChip
+                    .padding(.horizontal, 20)
                 resultsSection
             }
         }
@@ -268,6 +305,25 @@ struct SearchSuggestionsScreen: View {
                     session.choose(suggestion)
                 }
             }
+        }
+    }
+
+    /// Words the search set aside because they found nothing (FS-01.03b §3).
+    @ViewBuilder
+    private var inviteChip: some View {
+        if let invite = session.invite {
+            SearchInviteChip(
+                invite: invite,
+                onAccept: {
+                    session.acceptInvite()
+                    AccessibilityNotification.LayoutChanged().post()
+                },
+                onDismiss: {
+                    session.dismissInvite()
+                    AccessibilityNotification.LayoutChanged().post()
+                }
+            )
+            .padding(.top, 4)
         }
     }
 
@@ -300,8 +356,23 @@ struct SearchSuggestionsScreen: View {
                 }
                 resultsGrid
             } else if session.hasResults {
-                ContentUnavailableView.search(text: session.displayText)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The spec's words, not the system's "Check the spelling or try a
+                // new search." (FS-01.03c §4).
+                ContentUnavailableView {
+                    Label(String(localized: "No Results", comment: "Search: nothing matches"), systemImage: "magnifyingglass")
+                } description: {
+                    Text(String(localized: "Try a different search.", comment: "Search: under No Results"))
+                } actions: {
+                    // The invite led here: one tap back to the photos the
+                    // other conditions find (FS-01.03b §3).
+                    if session.hasInviteTokens {
+                        Button(String(localized: "Remove Filename Search", comment: "Search: under No Results after the invite chip was taken up")) {
+                            session.removeFilenameTokens()
+                            AccessibilityNotification.LayoutChanged().post()
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Spacer(minLength: 0)
             }
@@ -349,7 +420,7 @@ struct SearchSuggestionsScreen: View {
     private func openInLibrary() {
         Task {
             let query = await session.currentQuery()
-            model.applySearchQuery(query, remembering: session.displayText, using: session.service)
+            model.applySearchQuery(query, remembering: session.rememberedText, using: session.service)
             onApplied()
         }
     }
@@ -435,9 +506,15 @@ struct SearchSuggestionRow: View {
     }
 
     private var accessibilityText: String {
-        let name = String(title.characters)
+        Self.accessibilityText(name: String(title.characters), kind: subtitle, count: count)
+    }
+
+    /// `Fujifilm, Camera Brand, 1 photo` — the count through the String
+    /// Catalog's plural, so one photo is never `1 photos`.
+    static func accessibilityText(name: String, kind: String, count: Int?) -> String {
         guard let count else { return name }
-        return "\(name), \(subtitle), \(count.formatted()) photos"
+        return String(localized: "\(name), \(kind), \(count) photos",
+                      comment: "VoiceOver: a search suggestion — its name, kind and how many photos (plural)")
     }
 
     @ViewBuilder
@@ -507,6 +584,67 @@ struct SearchSuggestionRow: View {
     private func cancel() {
         if let requestId { photoLibrary.cancelThumbnailRequest(requestId) }
         requestId = nil
+    }
+}
+
+/// `"sunsett" not understood · Search filenames?` (FS-01.03b §3): a quiet
+/// capsule that narrows nothing. Tapping it searches filenames for the
+/// words; its x drops them.
+struct SearchInviteChip: View {
+    let invite: SearchInvite
+    var onAccept: () -> Void
+    var onDismiss: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// A chip pill's drawn height (DESIGN.md §6); the buttons keep 44pt.
+    private static let capsuleHeight: CGFloat = 32
+
+    var body: some View {
+        HStack(spacing: 0) {
+            // VoiceOver reads the words on the chip: what was not understood
+            // and what tapping does.
+            Button(action: onAccept) {
+                Text(String(localized: "\u{201C}\(invite.quoted)\u{201D} not understood · Search filenames?",
+                            comment: "Search: invite chip for words the search did not understand"))
+                    .font(.footnote)
+                    .foregroundStyle(Color(.secondaryLabel))
+                    // The action is the end of the line: a long quote gives
+                    // way at its start, never "Search filenames?".
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .truncationMode(.head)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 12)
+                    .padding(.trailing, 4)
+                    .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 0)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.trailing, 8)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Ignore \u{201C}\(invite.quoted)\u{201D}", comment: "VoiceOver: the invite chip's x"))
+        }
+        // The capsule is drawn at a chip's height; the two buttons keep 44pt
+        // targets around it, like `ActiveConditionChip`. At accessibility
+        // sizes the text wraps and the capsule grows with it.
+        .background {
+            if dynamicTypeSize.isAccessibilitySize {
+                Color.clear.glassBackground(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            } else {
+                Color.clear
+                    .frame(height: Self.capsuleHeight)
+                    .glassBackground(Capsule())
+            }
+        }
+        .accessibilityIdentifier("search-invite")
     }
 }
 

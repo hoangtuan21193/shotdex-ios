@@ -154,6 +154,157 @@ struct SearchSessionTests {
         #expect(group.name == "Fujifilm")
         #expect(group.count == 3)
     }
+
+    // MARK: FS-01.03b AC-12/13 — invite chip
+
+    static func exposure(_ id: String, iso: Int, focal: Double, filename: String? = nil) -> PhotoMetadata {
+        var row = SearchIndexTests.photo(id, focal: focal)
+        row.iso = iso
+        row.originalFilename = filename
+        return row
+    }
+
+    /// `ISO 200 24mm sunsett`: the word nobody understood would leave no
+    /// photo, so it is set aside — the grid holds the ISO 200 · 24mm photos
+    /// and the invite offers `sunsett`. Taking it up makes a filename token
+    /// and the grid empties; there is no such filename.
+    @Test func leftoverThatFindsNothingBecomesInvite() async throws {
+        let database = try SearchIndexTests.library([
+            Self.exposure("a", iso: 200, focal: 24),
+            Self.exposure("b", iso: 200, focal: 24),
+            Self.exposure("c", iso: 400, focal: 24),
+        ])
+        let session = Self.session(database)
+        session.text = "ISO 200 24mm sunsett"
+        await Self.settle(session)
+
+        #expect(Set(session.results.map(\.assetId)) == ["a", "b"])
+        #expect(session.resultCount == 2)
+        #expect(session.invite?.words == ["sunsett"])
+        // Open in Library takes what is on screen: the invite does not narrow,
+        // and Recents keeps the search the photos came from.
+        let query = await session.currentQuery()
+        #expect(!query.rules.contains { $0.field == .anyText })
+        #expect(session.rememberedText == "ISO 200 24mm")
+
+        session.acceptInvite()
+        // What the parser read stays as text; the word becomes a token.
+        #expect(session.text == "ISO 200 24mm")
+        #expect(session.invite == nil)
+        #expect(session.tokens.count == 1)
+        let filename = session.tokens.last?.rules.first
+        #expect(filename?.field == .filename && filename?.op == .contains && filename?.text == "sunsett")
+        #expect(session.tokens.last?.name == "Filename contains sunsett")
+        for _ in 0..<250 where session.resultCount != 0 || !session.hasResults {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(session.resultCount == 0)
+        #expect(session.invite == nil)
+
+        // Remove Filename Search under No Results: back to the two photos.
+        session.removeFilenameTokens()
+        #expect(session.tokens.isEmpty)
+        for _ in 0..<250 where session.resultCount != 2 {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(Set(session.results.map(\.assetId)) == ["a", "b"])
+    }
+
+    /// The x removes the set-aside word whatever its case, once, from the end.
+    @Test func removingWordsIgnoresCase() {
+        #expect(SearchSession.removing(["Sunsett"], from: "ISO 200 sunsett") == "ISO 200")
+        #expect(SearchSession.removing(["beach"], from: "beach ISO 200 beach") == "beach ISO 200")
+        #expect(SearchSession.removing(["x"], from: "ISO 200") == "ISO 200")
+    }
+
+    /// The invite's x drops the word from the field; the grid stays the same
+    /// two photos and no invite is left.
+    @Test func dismissingInviteKeepsTheGrid() async throws {
+        let database = try SearchIndexTests.library([
+            Self.exposure("a", iso: 200, focal: 24),
+            Self.exposure("b", iso: 400, focal: 24),
+        ])
+        let session = Self.session(database)
+        session.text = "ISO 200 sunsett"
+        await Self.settle(session)
+        #expect(session.invite?.words == ["sunsett"])
+
+        session.dismissInvite()
+        #expect(session.text == "ISO 200")
+        try? await Task.sleep(for: .milliseconds(250))
+        await Self.settle(session)
+        #expect(session.results.map(\.assetId) == ["a"])
+        #expect(session.invite == nil)
+    }
+
+    /// A leftover word that does match something keeps narrowing, as decided
+    /// for partial reads (FS-02.07 §7): no invite, the grid is the match.
+    @Test func leftoverThatMatchesKeepsNarrowing() async throws {
+        let database = try SearchIndexTests.library([
+            Self.exposure("a", iso: 200, focal: 24, filename: "beach_01.jpg"),
+            Self.exposure("b", iso: 200, focal: 24, filename: "city_02.jpg"),
+        ])
+        let session = Self.session(database)
+        session.text = "ISO 200 beach"
+        await Self.settle(session)
+        #expect(session.results.map(\.assetId) == ["a"])
+        #expect(session.invite == nil)
+    }
+
+    /// A word that finds photos on its own is understood, just not with the
+    /// other conditions: no invite, the grid stays empty.
+    @Test func leftoverThatMatchesElsewhereIsNoInvite() async throws {
+        let database = try SearchIndexTests.library([
+            Self.exposure("a", iso: 200, focal: 24),
+            Self.exposure("b", iso: 400, focal: 24, filename: "beach_01.jpg"),
+        ])
+        let session = Self.session(database)
+        session.text = "ISO 200 beach"
+        await Self.settle(session)
+        #expect(session.resultCount == 0)
+        #expect(session.invite == nil)
+        #expect(!session.hasInviteTokens)
+    }
+
+    /// Nothing read at all and no token: free text as before, no invite.
+    @Test func noConditionNoInvite() async throws {
+        let database = try SearchIndexTests.library([Self.exposure("a", iso: 200, focal: 24)])
+        let session = Self.session(database)
+        session.text = "sunsett"
+        await Self.settle(session)
+        #expect(session.resultCount == 0)
+        #expect(session.invite == nil)
+    }
+
+    // MARK: f > 1.2 and the lens 24.0-120.0 mm F4.0
+
+    /// `f > 1.2` is an aperture comparison: the lens whose name has an `F`,
+    /// a `1…` and a `2…` in it is not offered beside it.
+    @Test func apertureComparisonOffersNoLens() async throws {
+        var zoom = Self.photo("z", aperture: 4.0)
+        zoom.lensModel = "24.0-120.0 mm F4.0"
+        zoom.normalizedLensModel = "24.0-120.0 mm F4.0"
+        let database = try SearchIndexTests.library([zoom, Self.photo("b", aperture: 1.8)])
+        let session = Self.session(database)
+        session.text = "f > 1.2"
+        await Self.settle(session)
+
+        let groups = session.suggestions.compactMap { row -> SearchGroup? in
+            if case .group(let group) = row { return group }
+            return nil
+        }
+        #expect(!groups.contains { $0.category == .lens }, "\(groups.map(\.name))")
+        #expect(Set(session.results.map(\.assetId)) == ["z", "b"])
+    }
+
+    // MARK: VoiceOver count
+
+    /// A suggestion row says `1 photo`, not `1 photos` (String Catalog plural).
+    @Test func suggestionRowCountIsPlural() {
+        #expect(SearchSuggestionRow.accessibilityText(name: "Fujifilm", kind: "Camera Brand", count: 1) == "Fujifilm, Camera Brand, 1 photo")
+        #expect(SearchSuggestionRow.accessibilityText(name: "Canon", kind: "Camera Brand", count: 3) == "Canon, Camera Brand, 3 photos")
+        #expect(SearchSuggestionRow.accessibilityText(name: "f > 1.2", kind: "Search for these conditions", count: nil) == "f > 1.2")
+    }
 }
 
 /// FS-01.03c §7 (A4): the Recents strip resolves every stored query in one

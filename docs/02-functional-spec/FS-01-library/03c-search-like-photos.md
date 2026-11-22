@@ -52,6 +52,9 @@ diện; gõ chữ khớp trên các dòng này, không quét ảnh.
 - **Viên "đọc hiểu"** (03 §6) thành dòng đầu tiên, icon `text.magnifyingglass`, khi bộ phân tích hiểu câu ra
   **≥ 2 điều kiện** hoặc một điều kiện so sánh (`f > 1.2`, `ISO over 3200`, `before 2020`) mà không nhóm nào là nó.
   Chạm = thành viên lọc chứa đúng các điều kiện đó.
+- Câu đọc ra **phép so sánh** (`f > 1.2`, `ISO over 3200`, `before 2020`): chỉ gợi ý nhóm cùng trường được so sánh —
+  chữ `f`, `1`, `2` khớp tiền tố mọi tên có chữ F và số (ống `24.0-120.0 mm F4.0`), nên không gợi ý ống kính, máy…
+  Không có so sánh thì giữ hết (`85mm` vẫn gợi ý ống 85mm). `SearchSuggestionRanker.relevant` (2026-11-23).
 
 ## 3. Chọn gợi ý: viên lọc (D3)
 
@@ -75,7 +78,11 @@ diện; gõ chữ khớp trên các dòng này, không quét ảnh.
   là mất (kết quả về bộ phân tích). Bộ phân tích tự hiểu hết thì không hỏi model, không có dòng. Mac: cùng dòng, nằm
   trong thanh scope (FS-18.04 §3d). Board: iPhone `PH_Search`, Duo `DI_Search`/`DC_Search`, Mac `MAC_Search`.
 - Recents ghi khi: bấm Search, Open in Library, hoặc mở một ảnh kết quả. Ghi tên các viên + chữ, cách nhau dấu cách.
-- 0 ảnh: trạng thái rỗng `No Results` + `Try a different search.` (`ContentUnavailableView.search`).
+- 0 ảnh: trạng thái rỗng `No Results` + `Try a different search.` (chữ riêng của app, không phải câu hệ thống
+  "Check the spelling…"). Rỗng vì viên `Filename contains …` của chip mời ([03b §3](03b-time-of-day-and-acceptance.md#3-từ-không-hiểu-s2))
+  → thêm nút `Remove Filename Search` (chỉ gỡ đúng các viên chip mời vừa tạo) đưa về ảnh của các điều kiện kia.
+- Chữ thừa làm kết quả về 0 trong khi các điều kiện còn lại có ảnh → chip mời của 03b §3 (dưới gợi ý, trên `Photos · N`);
+  Open in Library và Recents mang câu **không** có chữ thừa.
 - iPad / Duo / Mac: lưới kết quả chiếm phần còn lại của màn; gợi ý ≤ 5 dòng khi có kết quả.
 
 ## 5. Ô trống (D4) và ngày tháng (D5)
@@ -103,6 +110,9 @@ diện; gõ chữ khớp trên các dòng này, không quét ảnh.
 
 - Chỉ khi gợi ý **và** kết quả đều 0: tìm tên nhóm gần nhất với cả câu gõ (Damerau–Levenshtein ≤ 2, tên ≥ 5 chữ,
   không hoa thường/dấu) → một dòng `Did you mean “Fujifilm”?` kèm số ảnh. Chạm = viên. Không bao giờ tự sửa.
+- Mac: cùng luật, một dòng ngay dưới `Search “…”` trong danh sách gợi ý của ô tìm (đếm trong phạm vi đang chọn).
+- Đang index (§7) và ô trống: dòng `Reading N photos — results may be incomplete.`; DEBUG `-ShotDexFakeIndexing <n>` giả
+  số còn lại để chụp (AC-20).
 
 ## 7. Tốc độ (A2–A7)
 
@@ -119,7 +129,9 @@ diện; gõ chữ khớp trên các dòng này, không quét ảnh.
 ## 8. Mac (D7)
 
 Ô tìm ở thanh công cụ: danh sách gợi ý (`.searchSuggestions`) dùng chung chỉ mục và xếp hạng, có số ảnh; chọn =
-viên (`.searchable(text:tokens:)`); lưới cửa sổ hiện kết quả ngay như §4. Thanh phạm vi giữ nguyên.
+viên (`.searchable(text:tokens:)`); lưới cửa sổ hiện kết quả ngay như §4. Thanh phạm vi giữ nguyên. Dòng đầu
+`Search “…”` mang cách bộ phân tích đọc câu (dòng đọc hiểu của Mac); `Did you mean` như §6 (2026-11-23). Mac **chưa** có
+chip mời 03b §3 (chữ thừa vẫn lọc, lưới rỗng nói `No Photos Match`) và chưa có dòng `Reading N photos` — để sau.
 
 ## 9. Tiêu chí nghiệm thu
 
@@ -140,14 +152,17 @@ viên (`.searchable(text:tokens:)`); lưới cửa sổ hiện kết quả ngay 
 | AC-13 | ảnh 2024-06-10 (Thứ Hai) ở Hà Nội và 2024-01-10 ở Sydney | gõ `summer` | khớp cả hai (Sydney tháng 1 là hè) | ✅ `SearchIndexTests.seasonByHemisphere` |
 | AC-14 | như AC-13 | gõ `june`, `tháng 6 2024`, `monday`, `cuối tuần` | 1 · 1 · 1 · 0 ảnh | ✅ `SearchIndexTests.calendarFields`, `parserCalendarWords` |
 | AC-15 | Smart Album builder | thêm điều kiện | có Month of Year, Season, Day of Week | ✅ `SearchIndexTests.calendarFields` |
-| AC-16 | 3.120 ảnh Fujifilm | gõ `fujiflim` | 0 gợi ý, 0 ảnh, dòng `Did you mean “Fujifilm”?` số 3,120 | ✅ `SearchIndexTests.didYouMeanOnlyForNearNames` + `SearchSessionTests.didYouMeanRowWhenNothingMatches` (0 ảnh, 1 dòng, số 3) + iPhone 26.5 sáng/tối `ac16-did-you-mean` (`Did you mean “Fujifilm”?` · Camera Brand · 1 — sim có 1 ảnh Fujifilm, dưới là `No Results`), 2026-11-23 |
+| AC-16 | 3.120 ảnh Fujifilm | gõ `fujiflim` | 0 gợi ý, 0 ảnh, dòng `Did you mean “Fujifilm”?` số 3,120 | ✅ `SearchIndexTests.didYouMeanOnlyForNearNames` + `SearchSessionTests.didYouMeanRowWhenNothingMatches` (0 ảnh, 1 dòng, số 3) + iPhone 26.5 sáng/tối `ac16-did-you-mean` (`Did you mean “Fujifilm”?` · Camera Brand · 1 — sim có 1 ảnh Fujifilm, dưới là `No Results`), 2026-11-23 · Mac `row9b-search-mac.json` (demo): `ilce7m4` → `Did you mean “ILCE-7M4”?` Camera 85, `build/intents-loop/row9b/mac/`, 2026-11-23 |
 | AC-17 | gõ `leica` (có ảnh Leica) | — | không có dòng Did you mean | ✅ `SearchIndexTests.didYouMeanOnlyForNearNames` |
 | AC-18 | 8 Recents | mở Search | một lượt nền cho cả 8; `fetchAssets` không chạy trên luồng chính | ✅ `SearchRecentsModelTests.eightRecentsInOnePassOffMain`: 8 câu, một `reload` → 6 thẻ (2 câu hết ảnh bị bỏ), đúng thứ tự, ảnh mới nhất; trace GRDB: 0 câu trên luồng chính. `fetchAssets` của thẻ: `Task.detached` trong `RecentSearchCardView.load` (đọc code, không đo lúc chạy), 2026-11-23 |
 | AC-19 | `anyText contains "mg_12"` trên 55k dòng | tìm | kết quả giống hệt LIKE cũ (cùng tập id) | ✅ `SearchIndexPerformanceTests.freeTextIndexMatchesLike` (cùng tập id, theo đổi tên/xoá, integrity-check) + `indexAtLibrarySize` (cùng 1.111 ảnh như LIKE); 55k: trigram 0,4–2 ms, quét LIKE 16–20 ms |
-| AC-20 | indexer đang chạy, còn 1.234 ảnh | mở Search | dòng `Reading 1,234 photos — results may be incomplete.` | ⚠️ một nửa: `SearchSessionTests.indexingLineCountsWhatIsLeft` (766/2.000 → 1.234, xong/không biết → không dòng). Chưa chụp: Re-index 113 ảnh trên sim xong trước khi chụp kịp (`row9-ac20-iphone.json`), không có cờ DEBUG giả tiến độ, 2026-11-23 |
-| AC-21 | mọi đường cũ: `ISO 3200 85mm`, Advanced, Save as Smart Album, `keyword:sunset`, chip mời, AI khi bấm Search | dùng | như trước | ✅ 60 test xanh (`SearchIntentParserTests` cú pháp ISO/f/mm, `SearchServiceTests.keywordPrefixFindsPhotos`, `networkModelTimesOutToParser`, `SearchParserTests`, `SearchIntentMapperTests`, `RecentSearchStoreTests`…) + iPhone 26.5 tối `row9-ac21-iphone.json`: `ISO 200 24mm` + Search → Open in Library (chip `ISO 200`, `Focal Length 24mm`, 9 ảnh) → Advanced Search (2 điều kiện, `Matches 9 photos`, Save as Smart Album); AI khi bấm Search = AC-26. Chip mời 03b S2 chưa từng được làm (03b AC-12/13 ⚠️) — chữ thừa thành `anyText` theo quyết định 2026-10-03, 2026-11-23 |
+| AC-20 | indexer đang chạy, còn 1.234 ảnh | mở Search | dòng `Reading 1,234 photos — results may be incomplete.` | ✅ `SearchSessionTests.indexingLineCountsWhatIsLeft` (766/2.000 → 1.234, xong/không biết → không dòng) + iPhone 26.5 sáng/tối `row9b-search-iphone.json` `ac20-reading` và Duo inner 27.1 (sim-shot) với `-ShotDexFakeIndexing 1234`: `Reading 1,234 photos — results may be incomplete.` dưới tiêu đề Search, 2026-11-23 |
+| AC-21 | mọi đường cũ: `ISO 3200 85mm`, Advanced, Save as Smart Album, `keyword:sunset`, chip mời, AI khi bấm Search | dùng | như trước | ✅ 60 test xanh (`SearchIntentParserTests` cú pháp ISO/f/mm, `SearchServiceTests.keywordPrefixFindsPhotos`, `networkModelTimesOutToParser`, `SearchParserTests`, `SearchIntentMapperTests`, `RecentSearchStoreTests`…) + iPhone 26.5 tối `row9-ac21-iphone.json`: `ISO 200 24mm` + Search → Open in Library (chip `ISO 200`, `Focal Length 24mm`, 9 ảnh) → Advanced Search (2 điều kiện, `Matches 9 photos`, Save as Smart Album); AI khi bấm Search = AC-26. Chip mời 03b S2: làm 2026-11-23 (row 9b) — chỉ khi chữ thừa làm kết quả về 0 (03b AC-12/13), còn lại chữ thừa vẫn `anyText` theo quyết định 2026-10-03 |
 | AC-22 | iOS 17/18.6 (sheet) | gõ, chọn viên | như iOS 26 | ⚠️ sim 18.6 (chưa có runtime trên máy, kiểm 2026-11-23) |
 | AC-23 | iPad 26.5 ngang, Duo inner | gõ `canon` | gợi ý ≤ 5 dòng + lưới kết quả cùng màn | ✅ iPad 13" 26.5 ngang (sim-shot): 8 dòng trái + `Photos · 330` + lưới; Duo inner 27.1 (sim-shot): 4 dòng trái + `Photos · 6` — cùng màn, 2026-11-14 |
 | AC-24 | Mac | gõ `can` ở ô thanh công cụ | danh sách gợi ý có số; chọn thành viên; lưới cửa sổ lọc ngay | ✅ Mac `mac-search-photos` (demo): gõ `il` → `In Your Library · ILCE-7M4 · Camera · 85`, lưới 85 of 226 |
 | AC-25 | 55k dòng (sim) | gõ một tiền tố | gợi ý ≤ 50 ms; dựng lại chỉ mục ≤ 3 s | ✅ `SearchIndexPerformanceTests.indexAtLibrarySize` sim: dựng 2,5 s, gợi ý ≤ 10 ms (lọc + xếp sơ bộ trong SQL, 60 dòng), đếm trong viên ≤ 60 ms |
 | AC-26 | AI Search = máy chủ trong nhà "Mac Studio" (máy chủ giả trả `iso greater …`) | gõ `ISO 400` + Search; xoá; `pictures of my dog near the lake` + Search; gõ thêm ` x` | lần đầu không có `search-read-by`; lần hai `✦ Read by Mac Studio` dưới `Photos · N`, máy chủ nhận một `chat/completions`; gõ thêm thì mất; sáng + tối | ✅ iPhone 26.5 `iphone-search-read-by.json` + log máy chủ giả, 2026-11-17; `SearchServiceTests.networkModelTimesOutToParser` (`modelName`) |
+| AC-27 | thư viện có ống `24.0-120.0 mm F4.0` | gõ `f > 1.2` | không gợi ý ống kính nào; dòng đầu là dòng đọc hiểu | ✅ `SearchSessionTests.apertureComparisonOffersNoLens` + `SearchIndexTests.comparisonKeepsOnlyItsFields` + iPhone 26.5 `f12-no-lens` (chỉ dòng `f > 1.2`, `Photos · 53`) · Mac (chỉ `f/1.2` Aperture), 2026-11-23 |
+| AC-28 | dòng gợi ý 1 ảnh | VoiceOver đọc | `…, 1 photo` (số nhiều qua String Catalog `%@, %@, %lld photos`) | ✅ `SearchSessionTests.suggestionRowCountIsPlural`; Mac dòng Did you mean cùng khoá, 2026-11-23 |
+| AC-29 | câu tìm 0 ảnh | xem | `No Results` + `Try a different search.`; sau chip mời có `Remove Filename Search` | ✅ iPhone 26.5 sáng/tối `invite-accepted` (trước nút Remove), `SearchSessionTests.leftoverThatFindsNothingBecomesInvite` (Remove → 2 ảnh), 2026-11-23 |

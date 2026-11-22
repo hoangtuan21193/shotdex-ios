@@ -232,4 +232,21 @@ struct SearchIndexTests {
         #expect(ranked.map(\.id) == [2, 4, 1, 3])
         #expect(SearchSuggestionRanker.rank(ranked, typed: "85", limit: 2).count == 2)
     }
+
+    // MARK: Suggestions beside a comparison (FS-01.03c §2)
+
+    /// A comparison keeps only values of the fields it compares; without one
+    /// every matched value stays (`85mm` still offers the 85mm lens).
+    @Test func comparisonKeepsOnlyItsFields() {
+        func group(_ category: SearchGroupCategory, _ name: String, _ rule: SmartAlbumRule) -> SearchGroup {
+            SearchGroup(id: Int64(name.hashValue & 0xffff), category: category, name: name, count: 1, keyAssetId: nil, rule: rule)
+        }
+        let lens = group(.lens, "24.0-120.0 mm F4.0", SmartAlbumRule(field: .lens, op: .isExactly, text: "24.0-120.0 mm F4.0"))
+        let aperture = group(.aperture, "f/1.4", SmartAlbumRule(field: .aperture, op: .equalTo, number: 1.4))
+        let above = SmartAlbumRule(field: .aperture, op: .greaterThan, number: 1.2)
+        #expect(SearchSuggestionRanker.relevant([lens, aperture], read: [above]).map(\.name) == ["f/1.4"])
+        let focal = SmartAlbumRule(field: .focalLength, op: .equalTo, number: 85)
+        #expect(SearchSuggestionRanker.relevant([lens, aperture], read: [focal]).count == 2)
+        #expect(SearchSuggestionRanker.relevant([lens], read: []).count == 1)
+    }
 }

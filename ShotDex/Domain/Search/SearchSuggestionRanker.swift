@@ -36,6 +36,22 @@ enum SearchSuggestionRanker {
         return Array(sorted.prefix(limit).map(\.group))
     }
 
+    /// Operators the parser reads out of a comparison (`f > 1.2`, `ISO over
+    /// 3200`, `before 2020`, `3 stars or more`).
+    static let comparisonOperators: Set<RuleOperator> = [.greaterThan, .lessThan, .inRange, .before, .after, .atLeast, .atMost]
+
+    /// The matched groups that belong next to what the parser read. A
+    /// comparison is made of letters and numbers that prefix-match unrelated
+    /// names — `f > 1.2` is the words `f`, `1`, `2`, which every word of the
+    /// lens `24.0-120.0 mm F4.0` starts — so once the text reads as one, only
+    /// values of the fields it compares stay (FS-01.03c §2). Without a
+    /// comparison every group stays: `85mm` still offers the 85mm lenses.
+    static func relevant(_ groups: [SearchGroup], read rules: [SmartAlbumRule]) -> [SearchGroup] {
+        guard rules.contains(where: { comparisonOperators.contains($0.op) }) else { return groups }
+        let fields = Set(rules.map(\.field))
+        return groups.filter { fields.contains($0.rule.field) }
+    }
+
     /// The empty field's *In Your Library* rows (FS-01.03c §5): the two
     /// biggest cameras, lenses and places, and the newest year.
     static func libraryHighlights(_ groups: [SearchGroup]) -> [SearchGroup] {
@@ -59,6 +75,9 @@ enum SearchSpelling {
     /// a different camera, not a typo.
     static let minimumLength = 5
     static let maximumDistance = 2
+    /// The kinds of name a typo is checked against — the ones people spell
+    /// out; numbers and dates are not misspelled into something near.
+    static let candidateCategories: [SearchGroupCategory] = [.camera, .cameraBrand, .lens, .place, .keyword]
 
     static func suggestion(for typed: String, in groups: [SearchGroup]) -> SearchGroup? {
         let target = Array(SearchFolding.fold(typed).trimmingCharacters(in: .whitespaces))

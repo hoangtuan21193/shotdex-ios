@@ -42,6 +42,14 @@ final class SearchSession {
     }
     /// The model behind `modelReading`, for "Read by …" (FS-01.03c §4).
     private(set) var modelReader: String?
+    /// Words the parser did not understand that would have left nothing:
+    /// they are set aside, the photos come from the other conditions, and
+    /// the invite chip offers them as a filename search (FS-01.03b §3).
+    private(set) var invite: SearchInvite?
+    /// The filename tokens the invite chip made, so Remove Filename Search
+    /// takes back exactly those and nothing the user picked.
+    private(set) var inviteTokenIds: Set<UUID> = []
+    var hasInviteTokens: Bool { tokens.contains { inviteTokenIds.contains($0.id) } }
 
     var trimmedText: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
     var hasInput: Bool { !tokens.isEmpty || !trimmedText.isEmpty }
@@ -96,14 +104,77 @@ final class SearchSession {
         results = []
         resultCount = 0
         hasResults = false
+        invite = nil
         modelReading = nil
+    }
+
+    // MARK: Invite chip (FS-01.03b §3)
+
+    /// Tapping the invite chip: the words become `Filename contains …`
+    /// tokens and leave the text, so what the parser read stays in the
+    /// field exactly as it was — rules and groups (`sunset` is a group)
+    /// alike — and the grid searches filenames for the words on top of it.
+    func acceptInvite() {
+        guard let invite else { return }
+        let added = invite.words.map { word in
+            SearchToken(
+                name: String(localized: "Filename contains \(word)", comment: "Search: token made from a word the search did not understand"),
+                symbol: "doc.text",
+                rules: [SmartAlbumRule(field: .filename, op: .contains, text: word)]
+            )
+        }
+        self.invite = nil
+        inviteTokenIds.formUnion(added.map(\.id))
+        tokens += added
+        text = Self.removing(invite.words, from: text, orLast: true)
+    }
+
+    /// The invite chip's x: the words leave the field; the photos stay as
+    /// they are, since they already came from the other conditions.
+    func dismissInvite() {
+        guard let invite else { return }
+        self.invite = nil
+        text = Self.removing(invite.words, from: text, orLast: true)
+    }
+
+    /// Removes the filename tokens the invite made — the way back from an
+    /// empty grid to the photos the other conditions find.
+    func removeFilenameTokens() {
+        tokens.removeAll { inviteTokenIds.contains($0.id) }
+        inviteTokenIds = []
+    }
+
+    /// The text without the given words, each removed once from the end,
+    /// compared without case — the parser hands its leftovers back as typed,
+    /// but a word missed would leave the chip gone and the text unchanged.
+    /// `orLast`: a word not found (the parser trimmed it) takes the last
+    /// word instead — leftovers come from the end of what was typed, and a
+    /// word left in the text would keep emptying the grid.
+    static func removing(_ words: [String], from text: String, orLast: Bool = false) -> String {
+        var remaining = text.split(separator: " ").map(String.init)
+        for word in words.reversed() {
+            if let index = remaining.lastIndex(where: { $0.compare(word, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }) {
+                remaining.remove(at: index)
+            } else if orLast, !remaining.isEmpty {
+                remaining.removeLast()
+            }
+        }
+        return remaining.joined(separator: " ")
+    }
+
+    /// What Recents keeps: the field without the words set aside, so a recent
+    /// search runs the search the photos came from.
+    var rememberedText: String {
+        guard let invite else { return displayText }
+        return (tokens.map(\.name) + [Self.removing(invite.words, from: trimmedText)])
+            .filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     /// The Search key: keep the results, remember the search, and let a model
     /// read a sentence the parser only half understood (FS-01.03c §4).
     func submit() async {
         guard hasInput else { return }
-        service.recentSearches.remember(displayText)
+        service.recentSearches.remember(rememberedText)
         let typed = trimmedText
         guard !typed.isEmpty, service.supportsNaturalLanguage else { return }
         let local = await service.resolveLocally(typed)
@@ -112,6 +183,7 @@ final class SearchSession {
         guard let name = resolution.modelName, typed == trimmedText else { return }
         modelReading = (typed, resolution.query)
         modelReader = name
+        invite = nil
         scheduleUpdate(immediately: true)
     }
 
@@ -119,7 +191,7 @@ final class SearchSession {
     /// taken to Library.
     func remember() {
         guard hasInput else { return }
-        service.recentSearches.remember(displayText)
+        service.recentSearches.remember(rememberedText)
     }
 
     /// Everything the field holds as one rule query: the tokens, then what the
@@ -179,6 +251,7 @@ final class SearchSession {
             results = []
             resultCount = 0
             hasResults = false
+            invite = nil
             return
         }
         let text = trimmedText
@@ -199,17 +272,35 @@ final class SearchSession {
             query = await widened(query, tokens: tokens, text: text, rows: rows)
         }
         guard !Task.isCancelled else { return }
-        let first = (try? await library.gridItems(matching: query, sort: .dateTakenNewest, limit: Self.firstBatch)) ?? []
+        var (first, count) = await read(query)
         guard !Task.isCancelled else { return }
-        let count = first.count < Self.firstBatch
-            ? first.count
-            : ((try? await library.count(matching: query)) ?? first.count)
+        // Words nobody understood emptied the grid: set them aside when the
+        // other conditions find something, and offer them instead (FS-01.03b
+        // §3). Words that do match something — a caption, a filename — keep
+        // narrowing, as decided for partial reads on 2026-10-03 (FS-02.07 §7).
+        var invite: SearchInvite?
+        if count == 0, modelReading == nil, !text.isEmpty {
+            let parts = await service.fieldParts(tokens: tokens, text: text)
+            // Only words that find nothing on their own are "not understood":
+            // `canon sunset` with sunset a keyword on other photos stays 0.
+            let alone = parts.leftover.isEmpty ? 0
+                : ((try? await library.count(matching: SmartAlbumQuery(matchMode: .all, rules: SearchService.leftoverRules(parts.leftover.joined(separator: " "))))) ?? 0)
+            if !parts.leftover.isEmpty, !parts.conditions.isEmpty, alone == 0 {
+                let narrowed = await read(parts.conditions)
+                if narrowed.count > 0 {
+                    (first, count) = narrowed
+                    query = parts.conditions
+                    invite = SearchInvite(words: parts.leftover)
+                }
+            }
+        }
         guard !Task.isCancelled else { return }
         var shown = rows
         if shown.isEmpty, count == 0, !text.isEmpty, let near = await spellingSuggestion(for: text) {
             shown = [.didYouMean(near)]
         }
         guard !Task.isCancelled else { return }
+        self.invite = invite
         suggestions = shown
         self.shown = (tokens.map(\.id.uuidString).joined(separator: ",") + "|" + text, query)
         results = first
@@ -220,6 +311,16 @@ final class SearchSession {
             guard !Task.isCancelled else { return }
             results = all
         }
+    }
+
+    /// The first page of photos for a query and how many there are in all.
+    private func read(_ query: SmartAlbumQuery) async -> (first: [LibraryGridItem], count: Int) {
+        let first = (try? await library.gridItems(matching: query, sort: .dateTakenNewest, limit: Self.firstBatch)) ?? []
+        guard !Task.isCancelled else { return (first, first.count) }
+        let count = first.count < Self.firstBatch
+            ? first.count
+            : ((try? await library.count(matching: query)) ?? first.count)
+        return (first, count)
     }
 
     /// Half a word (`iso`, `can`) is free text to the parser and matches
@@ -244,6 +345,7 @@ final class SearchSession {
         guard !text.isEmpty else { return [] }
         var groups = (try? await index.groups(matching: text)) ?? []
         let read = await service.interpretationRules(text)
+        groups = SearchSuggestionRanker.relevant(groups, read: read)
         let chosen = Set(tokens.flatMap(\.rules).map(Self.ruleKey))
         groups.removeAll { chosen.contains(Self.ruleKey($0.rule)) }
         if !tokens.isEmpty, !groups.isEmpty {
@@ -282,7 +384,7 @@ final class SearchSession {
 
     private func spellingSuggestion(for text: String) async -> SearchGroup? {
         if spellingCandidates == nil {
-            spellingCandidates = (try? await index.groups(in: [.camera, .cameraBrand, .lens, .place, .keyword])) ?? []
+            spellingCandidates = (try? await index.groups(in: SearchSpelling.candidateCategories)) ?? []
         }
         return SearchSpelling.suggestion(for: text, in: spellingCandidates ?? [])
     }

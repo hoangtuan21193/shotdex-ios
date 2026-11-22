@@ -52,6 +52,12 @@ lưu ở bảng metadata chính ([BD-02 §2](../../01-basic-design/BD-02-databas
 - `x` trên chip mời → bỏ từ đó, lưới không đổi. Save as Smart Album **không** lưu chip mời.
 - Không điều kiện nào hiểu được → vẫn tìm chữ tự do ([03 §1](03-search.md)).
 - *Vì* một chip lọc ngầm theo tên file biến cả lần tìm thành 0 ảnh mà không nói vì sao.
+- **Khớp với FS-02.07 §7 (chốt 2026-10-03, sau trang này)**: chữ thừa của câu hiểu một phần vẫn lọc như chữ tự do
+  (`fukuoka wedding` khớp caption *wedding*). Chip mời chỉ hiện khi chữ thừa làm kết quả **về 0** mà các điều kiện còn
+  lại có ảnh, và **tự nó** cũng không khớp ảnh nào (`canon sunset` với sunset là keyword của ảnh Nikon: vẫn 0 ảnh, không
+  chip) — đúng ca AC-12. Chạm chip: chữ thành viên `Filename contains …`, phần đã hiểu giữ nguyên trong ô; `x`: chữ
+  rời ô. Open in Library, Save as Smart Album và Recents mang câu không có chữ thừa. Làm ở màn Search (iPhone, iPad,
+  Duo) 2026-11-23; thanh điều kiện Library (board `Main`, `DC_Library`) và Mac chưa có chip mời.
 
 Board: `Main`, `Main` (iPad), `Main` (Duo), `DC_Library` (thanh điều kiện có chip mời) · `PH_Search`, `IP_Search`, `DI_Search`, `DC_Search`.
 
@@ -87,8 +93,8 @@ Board: `IP_Search`, `DI_Search` (đổi) · `PH_Search`, `DC_Search` (giữ, ch�
 | AC-9 | (S2) ảnh không toạ độ đã có Night; lần đọc lại tải được 0 byte | index ghi lỗi | khung vẫn Night (luật không đè) | ⚠️ chưa có (đề xuất `IndexDiffTests.failedReadKeepsTimeOfDay`) |
 | AC-10 | (S2) 40 ảnh 85mm, 12 trong đó Night | gõ `85mm night`, bấm Search | hai chip `85mm`, `Night`; lưới 12 ô | ⚠️ chưa có (đề xuất `SearchIntentParserTests.timeOfDayWords` + `search-time-of-day.json`) |
 | AC-11 | (S2) 5 ảnh Golden hour chiều, 3 Golden hour sáng, 4 Blue hour chiều | gõ `hoàng hôn`, bấm Search | chip `Sunset`; lưới 5 ô — không ảnh giờ xanh nào | ⚠️ chưa có |
-| AC-12 | (S2) 40 ảnh 85mm | gõ `85mm sunsett`, bấm Search | chip `85mm` + chip mời `"sunsett" not understood · Search filenames?`; lưới 40 ô, không phải 0 | ⚠️ chưa có |
-| AC-13 | (S2) như AC-12, 0 file tên chứa "sunsett" | chạm chip mời | chip thành `Filename contains sunsett`; lưới 0 ô với trạng thái rỗng | ⚠️ chưa có |
+| AC-12 | (S2) 40 ảnh 85mm | gõ `85mm sunsett`, bấm Search | chip `85mm` + chip mời `"sunsett" not understood · Search filenames?`; lưới 40 ô, không phải 0 | ✅ màn Search (gõ, chưa cần bấm Search): `SearchSessionTests.leftoverThatFindsNothingBecomesInvite` (`ISO 200 24mm sunsett` → 2/3 ảnh + chip), `dismissingInviteKeepsTheGrid`, `leftoverThatMatchesKeepsNarrowing`, `noConditionNoInvite` + iPhone 26.5 sáng/tối `invite` (dòng đọc hiểu `ISO 200 · focal 24mm`, chip, `Photos · 9`), Duo inner 27.1; thanh điều kiện Library chưa có, 2026-11-23 |
+| AC-13 | (S2) như AC-12, 0 file tên chứa "sunsett" | chạm chip mời | chip thành `Filename contains sunsett`; lưới 0 ô với trạng thái rỗng | ✅ `SearchSessionTests.leftoverThatFindsNothingBecomesInvite` (viên `Filename contains sunsett`, 0 ảnh, Remove Filename Search → lại 2 ảnh) + iPhone 26.5 sáng/tối `invite-accepted` (`No Results` / `Try a different search.`), 2026-11-23 |
 | AC-14 | (Q3) index rỗng, ngôn ngữ English | mở Search | dòng đúng chữ `Try: Fukuoka · f > 1.2 · ISO over 3200 · before 2020`; ngôn ngữ Tiếng Việt → bản catalog | ⚠️ chưa có |
 | AC-15 | (Q3) ba cụm `f > 1.2`, `ISO over 3200`, `before 2020` và bản tiếng Việt | đưa vào bộ phân tích | mỗi cụm ra đúng một điều kiện, không phần dư | ⚠️ chưa có (đề xuất `SearchIntentParserTests.tryLineExamplesParse`) |
 | AC-16 | (Z2) iPad 13" ngang 1376pt, iOS 26.5, 8 câu Recents còn kết quả | mở Search | 6 thẻ một hàng, mỗi cạnh 150–200pt; ảnh xin = cạnh × 2 px | ⚠️ chưa có (đề xuất `search-recents-ipad.json`, dump) |

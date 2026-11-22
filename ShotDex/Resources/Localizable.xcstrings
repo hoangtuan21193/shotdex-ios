@@ -25,14 +25,53 @@
     " m" : {
 
     },
+    "%@, %@, %lld photos" : {
+      "comment" : "VoiceOver: a search suggestion — its name, kind and how many photos (plural)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, %2$@, %3$lld photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, %2$@, %3$lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Another smart album is already called “%@”. Choose a different name." : {
       "comment" : "Smart album name already used by another smart album; the name as typed"
+    },
+    "Filename contains %@" : {
+      "comment" : "Search: token made from a word the search did not understand"
+    },
+    "Ignore “%@”" : {
+      "comment" : "VoiceOver: the invite chip's x"
     },
     "Name Already Used" : {
       "comment" : "Alert title: another smart album has this name"
     },
     "Name Required" : {
       "comment" : "Alert title: a smart album was given an empty name"
+    },
+    "No Results" : {
+      "comment" : "Search: nothing matches"
+    },
+    "Remove Filename Search" : {
+      "comment" : "Search: under No Results after the invite chip was taken up"
+    },
+    "Try a different search." : {
+      "comment" : "Search: under No Results"
     },
     "Your changes are still here. Try again in a moment." : {
       "comment" : "Smart album editor: save failed; the sheet stays open with the conditions"
@@ -87,6 +126,12 @@
           }
         }
       }
+    },
+    "“%@” not understood · Search filenames?" : {
+      "comment" : "Search: invite chip for words the search did not understand"
+    },
+    "“%@” not understood. Showing photos without it." : {
+      "comment" : "VoiceOver: announced when the search sets words aside"
     },
     "“%@” was disconnected. %lld of %lld exported." : {
       "comment" : "Export stopped: the drive was unplugged",

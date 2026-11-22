@@ -137,6 +137,24 @@ final class SearchService {
         return query
     }
 
+    /// The field split in two (FS-01.03b §3): the conditions — the tokens and
+    /// what the parser read — and the words nothing understood. `query(tokens:text:)`
+    /// is the two joined, the leftover as `anyText` rules. A text the parser
+    /// could not read at all is all leftover.
+    func fieldParts(tokens: [SearchToken], text rawText: String) async -> (conditions: SmartAlbumQuery, leftover: [String]) {
+        var conditions = SmartAlbumQuery(matchMode: .all, rules: tokens.flatMap(\.rules))
+        let text = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return (conditions, []) }
+        let vocabulary = await filterSuggestions.load()
+        let parsed = SearchIntentParser.parse(text, vocabulary: vocabulary, now: Date())
+        guard parsed.isConfident else {
+            return (conditions, text.split(separator: " ").map(String.init))
+        }
+        conditions.rules += parsed.query.rules
+        conditions.groups += parsed.query.groups
+        return (conditions, parsed.leftoverText?.split(separator: " ").map(String.init) ?? [])
+    }
+
     /// The words a partly understood search left over, one `anyText` rule
     /// each: they match what plain text search matches — camera, lens,
     /// filename, caption, keyword — not the filename alone (FS-02.07 §7,

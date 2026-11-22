@@ -1,0 +1,20 @@
+{"steps":[
+ {"action":"launch","arguments":["-ShotDexFakeIndexing","1234"]},
+ {"action":"wait","seconds":8},
+ {"action":"tap","label":"Search"},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"ac20-reading"},
+ {"action":"dump","name":"ac20-reading","type":"staticText"},
+ {"action":"typeText","label":"","type":"searchField","index":0,"text":"f > 1.2"},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"f12-no-lens"},
+ {"action":"dump","name":"f12-no-lens","type":"button"},
+ {"action":"typeText","label":"","type":"searchField","index":0,"text":"\b\b\b\b\b\b\bISO 200 24mm sunsett"},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"invite"},
+ {"action":"dump","name":"invite","type":"button"},
+ {"action":"tap","label":"“sunsett” not understood","seconds":5},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"invite-accepted"},
+ {"action":"dump","name":"invite-accepted","type":"staticText"}
+]}

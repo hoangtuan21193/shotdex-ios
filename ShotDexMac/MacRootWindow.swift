@@ -19,6 +19,8 @@ struct MacRootWindow: View {
     /// Library values matching what is typed, with counts inside the tokens
     /// (FS-01.03c §8).
     @State private var searchGroups: [SearchGroup] = []
+    /// *Did you mean …?* when nothing matches what is typed (FS-01.03c §6).
+    @State private var searchDidYouMean: SearchGroup?
     /// Suggestions picked into the field.
     @State private var searchTokens: [SearchToken] = []
     @FocusState private var isSearchFocused: Bool
@@ -1369,6 +1371,7 @@ struct MacRootWindow: View {
                     if !text.isEmpty { dependencies.searchIndexer.refresh() }
                     let reading = await dependencies.search.preview(text)
                     var groups = text.isEmpty ? [] : ((try? await dependencies.searchIndex.groups(matching: text)) ?? [])
+                    groups = SearchSuggestionRanker.relevant(groups, read: await dependencies.search.interpretationRules(text))
                     let chosen = Set(tokens.flatMap(\.rules).map { "\($0.field.rawValue)|\($0.text)|\($0.number ?? -1)" })
                     groups.removeAll { chosen.contains("\($0.rule.field.rawValue)|\($0.rule.text)|\($0.rule.number ?? -1)") }
                     if !tokens.isEmpty, !groups.isEmpty,
@@ -1376,8 +1379,9 @@ struct MacRootWindow: View {
                         groups = groups.map { var scoped = $0; scoped.count = counts[$0.id] ?? 0; return scoped }
                     }
                     let ranked = SearchSuggestionRanker.rank(groups, typed: text, limit: 8)
+                    let nearest = ranked.isEmpty ? await didYouMean(text: text, tokens: tokens) : nil
                     guard !Task.isCancelled else { return }
-                    (searchReading, searchGroups) = (reading, ranked)
+                    (searchReading, searchGroups, searchDidYouMean) = (reading, ranked, nearest)
                     guard let library, !text.isEmpty || !tokens.isEmpty else { return }
                     let input = MacSearchInput(text: searchText, tokens: tokens.map(\.id))
                     guard submittedSearch != input else { return }
@@ -2104,6 +2108,7 @@ struct MacRootWindow: View {
     private var searchSuggestions: some View {
         MacSearchSuggestions(text: searchText, groups: searchGroups, smartAlbums: smartAlbums,
                              recents: dependencies.search.recentSearches.queries, reading: searchReading,
+                             didYouMean: searchDidYouMean,
                              openSmartAlbum: { album in
                                  searchText = ""
                                  setScope(.all)
@@ -2115,6 +2120,20 @@ struct MacRootWindow: View {
                                  searchText = ""
                              },
                              advancedSearch: { showsAdvancedFilter = true })
+    }
+
+    /// The nearest library name to what is typed, asked only when no value
+    /// matches and the search finds no photo in the scope — the iOS rule
+    /// (FS-01.03c §6). Never applied on its own.
+    private func didYouMean(text: String, tokens: [SearchToken]) async -> SearchGroup? {
+        guard text.count >= SearchSpelling.minimumLength else { return nil }
+        var query = await dependencies.search.query(tokens: tokens, text: text)
+        if let scope = library?.sourceScope {
+            query.groups.append(SmartAlbumRuleGroup(matchMode: scope.matchMode, rules: scope.rules))
+        }
+        guard (try? await dependencies.libraryQueries.count(matching: query)) == 0 else { return nil }
+        let candidates = (try? await dependencies.searchIndex.groups(in: SearchSpelling.candidateCategories)) ?? []
+        return SearchSpelling.suggestion(for: text, in: candidates)
     }
 
     private func setScope(_ scope: MacSearchScope) {

@@ -106,6 +106,9 @@ struct MacSearchSuggestions: View {
     let recents: [String]
     /// How the parser reads the text: "Camera Canon EOS R6 · Focal 85mm".
     let reading: [String]
+    /// The nearest name when nothing matched (FS-01.03c §6): picking it
+    /// makes it a token, like any value.
+    var didYouMean: SearchGroup? = nil
     let openSmartAlbum: (SmartAlbum) -> Void
     /// Runs the search for this text (a suggestion is a search, not just a fill).
     let search: (String) -> Void
@@ -126,6 +129,22 @@ struct MacSearchSuggestions: View {
                     }
                 } icon: { Image(systemName: "magnifyingglass") }
             }
+        }
+        if let near = didYouMean, !trimmed.isEmpty {
+            Button { choose(near) } label: {
+                Label {
+                    HStack {
+                        Text(String(localized: "Did you mean \u{201C}\(near.name)\u{201D}?",
+                                    comment: "Search: the nearest library name when nothing matched"))
+                        Text(near.category.label).foregroundStyle(.secondary)
+                        Spacer()
+                        Text(near.count.formatted()).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                } icon: { Image(systemName: near.category.symbol) }
+            }
+            .accessibilityLabel(String(localized: "\(String(localized: "Did you mean \u{201C}\(near.name)\u{201D}?", comment: "Search: the nearest library name when nothing matched")), \(near.category.label), \(near.count) photos",
+                                       comment: "VoiceOver: a search suggestion — its name, kind and how many photos (plural)"))
+            .accessibilityIdentifier("search-did-you-mean")
         }
         if !groups.isEmpty {
             Section(String(localized: "In Your Library", comment: "Mac search suggestions: library values matching the text")) {
