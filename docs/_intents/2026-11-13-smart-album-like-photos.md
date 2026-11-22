@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-13 |
 | Trạng thái | accepted (2026-11-13, planboard `.planboard/smart-album-photos`, 1 vòng) |
-| Tiến độ | **đã code, chưa chứng minh** (2026-11-22) — `725c51e1`, `665085cf`, `298c6115` (board 4 canvas), `48a074d1`, `536b1037` (Mac), `a04a70bc`; AC-20…37 đều ⚠️ chưa có bằng chứng — [INTENTS_LOOP](../_plans/INTENTS_LOOP.md) row 7 (`/verify FS-06.08` §3c) |
+| Tiến độ | **gần xong** (2026-11-23, `/verify FS-06.08` §3c) — 15/18 AC xanh (AC-20…25, 28, 29, 31…37); còn một phần: AC-26 (số mờ lúc đếm lại, ngắn hơn mọi đường chụp), AC-27 (alert lưu lỗi: test store, chưa chụp — không có cờ DEBUG DB chỉ đọc), AC-30 (favorite từ Photos ≤ 2 s: chỉ đo tầng DB). Code: `725c51e1`, `665085cf`, `298c6115`, `48a074d1`, `536b1037`, `a04a70bc`; bằng chứng `build/intents-loop/row7/` — [INTENTS_LOOP](../_plans/INTENTS_LOOP.md) row 7 |
 | Nguồn | yêu cầu người dùng: "Understand how Smart Album works in the Photos app, show me the evidence, and build a similar UI for shotdex. Không được bỏ chức năng nào của shotdex, chỉ update giao diện và logic bên trong để shotdex hoạt động mượt hơn giống Photos" |
 | Bằng chứng | [docs/_research/2026-11-13-photos-smart-album-re.md](../_research/2026-11-13-photos-smart-album-re.md) (Photos 12, macOS 27.2.1, REA) |
 | Quyết định | `.planboard/smart-album-photos/DECISIONS.md` (D1–D8, A1–A6) |

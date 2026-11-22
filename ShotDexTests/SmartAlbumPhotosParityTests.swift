@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 @testable import ShotDex
 
@@ -210,5 +211,96 @@ struct SmartAlbumPhotosParityTests {
         #expect(try store.fetch(id: "n")?.name == "Late")
         // Its own name, other case, is not "taken".
         #expect(try store.rename(id: "n", to: "LATE")?.name == "LATE")
+    }
+
+    // MARK: Count bar (AC-25)
+
+    /// A new sheet with no valid condition counts the whole library — what
+    /// an album with no condition would show (§3c D3).
+    @Test func noValidConditionCountsTheWholeLibrary() async throws {
+        let database = try AppDatabase.makeEmpty()
+        try MetadataStore(database: database).saveBatch(
+            (0..<100).map { PhotoMarksStoreTests.record("p\($0)") }, cursorAssetId: nil
+        )
+        let queries = LibraryQueries(database: database)
+        #expect(try await queries.count(matching: SmartAlbumQuery.empty.cleaned) == 100)
+        // A blank row just added does not narrow it.
+        #expect(try await queries.count(matching: SmartAlbumQuery(rules: [SmartAlbumRule()]).cleaned) == 100)
+    }
+
+    // MARK: Live album (AC-30)
+
+    /// A favorite written by the index wakes the open album's change signal,
+    /// and the re-read count includes the photo.
+    @Test(.timeLimit(.minutes(1)))
+    func favoriteWriteWakesTheAlbumAndMovesItsCount() async throws {
+        let database = try AppDatabase.makeEmpty()
+        let store = MetadataStore(database: database)
+        try store.saveBatch([PhotoMarksStoreTests.record("a", favorite: true), PhotoMarksStoreTests.record("b")],
+                            cursorAssetId: nil)
+        let queries = LibraryQueries(database: database)
+        let favorites = SmartAlbumQuery(rules: [SmartAlbumRule(field: .photoKind, op: .isExactly,
+                                                               text: PhotoKind.favorite.rawValue)])
+        #expect(try await queries.count(matching: favorites) == 1)
+        var changes = DatabaseChangeSignal.changes(
+            in: database, tables: ["photo_metadata", "smart_albums", "photo_flag", "pending_photo_rating"]
+        ).makeAsyncIterator()
+        try store.saveBatch([PhotoMarksStoreTests.record("b", favorite: true)], cursorAssetId: nil)
+        #expect(await changes.next() != nil)
+        #expect(try await queries.count(matching: favorites) == 2)
+    }
+
+    // MARK: Index facts (AC-36)
+
+    /// *edited* and *burst* are written by the fast pass (no file read), a
+    /// fast pass that did not learn them never clears them, and rows from
+    /// before the columns are listed for the backfill and filled by it.
+    @Test func fastPassWritesEditedAndBurstAndOldRowsAreFilled() throws {
+        let database = try AppDatabase.makeEmpty()
+        let store = MetadataStore(database: database)
+        var old = PhotoMarksStoreTests.record("old")
+        old.hasAdjustments = nil
+        old.isBurst = nil
+        var fresh = PhotoMarksStoreTests.record("fresh")
+        fresh.hasAdjustments = true
+        fresh.isBurst = true
+        try store.saveBatch([old, fresh], cursorAssetId: nil)
+        #expect(try store.assetIdsMissingPhotoKindFacts(limit: 10) == ["old"])
+
+        // The fast pass: EXIF unread, facts straight off the asset.
+        var unread = fresh
+        unread.hasAdjustments = false
+        unread.isBurst = nil
+        try store.saveBatch([unread], unreadAssetIds: ["fresh"], cursorAssetId: nil)
+        func row(_ id: String) throws -> PhotoMetadata? {
+            try database.reader.read { db in try PhotoMetadata.fetchOne(db, key: id) }
+        }
+        #expect(try row("fresh")?.hasAdjustments == false)
+        #expect(try row("fresh")?.isBurst == true)
+
+        // The backfill fills the old row; nothing is left to read.
+        try store.fillPhotoKindFacts(["old": (hasAdjustments: true, isBurst: false)])
+        #expect(try row("old")?.hasAdjustments == true)
+        #expect(try row("old")?.isBurst == false)
+        #expect(try store.assetIdsMissingPhotoKindFacts(limit: 10).isEmpty)
+    }
+
+    // MARK: Save failure (AC-27)
+
+    /// The write the sheet's Save makes throws on a database it cannot
+    /// write, so the sheet takes its error path (alert, sheet stays) rather
+    /// than closing as if it had saved.
+    @Test func saveOnAReadOnlyDatabaseThrows() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ac27-\(UUID().uuidString).sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        _ = try AppDatabase(DatabaseQueue(path: url.path))
+        var configuration = Configuration()
+        configuration.readonly = true
+        let readOnly = try AppDatabase(DatabaseQueue(path: url.path, configuration: configuration))
+        let album = SmartAlbum(id: "night", name: "Night",
+                               query: SmartAlbumQuery(rules: [SmartAlbumRule(field: .iso, op: .greaterThan, number: 3200)]),
+                               createdAt: 1)
+        #expect(throws: (any Error).self) { try SmartAlbumStore(database: readOnly).upsert(album) }
+        #expect(try SmartAlbumStore(database: readOnly).fetch(id: "night") == nil)
     }
 }
