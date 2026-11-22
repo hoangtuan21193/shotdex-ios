@@ -2,7 +2,7 @@
 
 `FS-06.06` · `Features/Duplicates/` · `Features/Bursts/` · `Domain/Duplicates/` · bảng `perceptual_hash` · `duplicate_groups`
 · `duplicate_quality` · `duplicate_review` · test `DuplicateGrouperTests`, `DuplicateSeriesTests`, `DuplicateReviewTests`,
-`DuplicateQualityTests`, `DuplicateReviewStoreTests` · cập nhật 2026-10-17 (v3) · **bổ sung 2026-11-15 từ Immich: §14** (chưa code)
+`DuplicateQualityTests`, `DuplicateReviewStoreTests` · cập nhật 2026-10-17 (v3) · **bổ sung 2026-11-15 từ Immich: §14** (đã code 2026-11-16 — [loop](../../_plans/2026-11-15-duplicates-immich-LOOP.md) row 1–13, bố cục `5c406c66`/`213f09fd`/`d6d79077`)
 
 **Một câu:** tìm ảnh trùng và gần giống, **nói cho người chụp biết tấm nào tốt hơn và vì sao**, và để họ tự chọn tấm nào
 phải đi — nhanh với phần chắc chắn, kỹ với phần cần mắt người.

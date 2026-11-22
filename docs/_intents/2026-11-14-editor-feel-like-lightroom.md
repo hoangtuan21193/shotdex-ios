@@ -5,6 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-14 |
 | Trạng thái | accepted (planboard `.planboard/editor-lightroom`, 1 vòng, đồng ý mọi đề xuất) |
+| Tiến độ | **đang làm** (2026-11-22) — FS-03.18 đã build (`e1f627ac`, `4829c507`, `57f8e849`, `ce5acb7b`, `5dcb2172`, `85b72df0`; bằng chứng `49a37ff0`); AC-1, 6, 7, 8, 9 ✅; AC-4, 10 một phần; AC-2, 3, 11, 12 ⚠️; người dùng 2026-11-22: AC-5 (giữ ảnh gốc đã giải mã) **làm**, vị trí Compare theo board FS-03.17 (cuối band, không `⋯`) — đổi code và viết lại §6 |
 | Nguồn | "Understand how edit image works in the Lightroom app, show me the evidence, and build for shotdex. Không được bỏ chức năng nào của shotdex, chỉ update giao diện và logic bên trong để shotdex hoạt động mượt hơn giống lightroom." |
 | Bằng chứng | [docs/_research/2026-11-14-lightroom-develop-re.md](../_research/2026-11-14-lightroom-develop-re.md) (Lightroom Classic 15.6) |
 | Spec | [FS-03.18](../02-functional-spec/FS-03-photo-editor/18-editing-feel-like-lightroom.md) |

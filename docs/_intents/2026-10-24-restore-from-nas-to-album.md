@@ -4,8 +4,8 @@
 |---|---|
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-10-24 |
-| Trạng thái | accepted (2026-10-25) |
-| Tiến độ | **chưa làm** (2026-10-24) — chưa có spec |
+| Trạng thái | dismissed — người dùng 2026-11-22: "có chức năng import được từ NAS là được rồi" · *trước đó:* accepted (2026-10-25) |
+| Tiến độ | không làm (2026-11-22) |
 | Nguồn | phản hồi người dùng (2026-10-24, bước 5 của kế hoạch "ảnh gia đình") |
 | Spec sinh ra từ đây | (điền khi sang Design; có thể là bản sửa FS-17.02 / FS-19.03 §4) |
 

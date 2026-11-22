@@ -1,5 +1,7 @@
 # HandBrake 1.11.2: how Convert works (reverse-engineering evidence)
 
+> **Research note, not an intent** (2026-11-22). Evidence behind [2026-11-17-batch-video-compress](2026-11-17-batch-video-compress.md) / [FS-24](../02-functional-spec/FS-24-video-compress.md); it has no status or progress of its own and is not counted in the intents loop.
+
 Date: 2026-11-17. Goal: understand how HandBrake shrinks a video while keeping its quality, then
 carry the idea, not the code, into ShotDex (batch video compression).
 Targets (shipped artifacts, macOS, arm64 slice):

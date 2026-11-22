@@ -5,7 +5,7 @@
 | Tác giả | hat.tuan@karabiner.tech |
 | Ngày | 2026-10-04 |
 | Trạng thái | accepted — người dùng 2026-10-04: "Duyệt cả hai, sang /spec" |
-| Tiến độ | **chưa làm** (2026-10-04) — plan đã duyệt (planboard mac-ipad-v2), 59 task ([FS-21](../_plans/2026-10-04-fs21-ipad-mac-style.md)); dùng chung plan FS-19/20/08c |
+| Tiến độ | **làm trong loop** (2026-11-22) — người dùng 2026-11-22: build FS-21, thay FS-03.17a và bố cục iPad của Video Studio (khối M); trước khi code phải đối chiếu FS-21 với những gì đã ship từ 10-04 (tab Utilities, FS-02 §8, FS-01.03c, Compare = Duplicates A/B) — [INTENTS_LOOP](../_plans/INTENTS_LOOP.md) · *ghi trước 2026-11-22:* **chưa làm** (2026-10-04) — plan đã duyệt (planboard mac-ipad-v2), 59 task ([FS-21](../_plans/2026-10-04-fs21-ipad-mac-style.md)); dùng chung plan FS-19/20/08c |
 | Nguồn | phản hồi người dùng 2026-10-04: "giao diện macos đẹp quá, làm cho ipad kiểu như vậy" (sau khi xem canvas Mac) |
 | Spec sinh ra từ đây | [FS-21](../02-functional-spec/FS-21-ipad-mac-style/README.md) (62 AC) · dùng chung [FS-19](../02-functional-spec/FS-19-photo-sources/README.md), [FS-20](../02-functional-spec/FS-20-card-ingest/README.md), [FS-01.08c](../02-functional-spec/FS-01-library/08c-compare-viewer-mode.md) |
 

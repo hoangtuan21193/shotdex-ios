@@ -5,6 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-13 |
 | Trạng thái | accepted (2026-11-13, planboard `.planboard/viewer-photos`, 1 vòng, đồng ý cả 6 mặc định) |
+| Tiến độ | **đang làm** (2026-11-22) — `cd3d87a6`, `b5caeb0b`; xanh AC-1, 2, 3, 7, 11, 12, 15; còn AC-4, 6, 8, 9, 13, 14, 16, nửa AC-5, AC-10 (18.6); capsule thông tin ảnh đã bỏ (`f80e1c09`) cần spec-sync — [INTENTS_LOOP](../_plans/INTENTS_LOOP.md) row 8 |
 | Nguồn | "Understand how Library and image view, image load works in the Photos app, show me the evidence, and build a similar UI for shotdex… tap 1 lần vào ảnh sẽ ẩn hết các button… tìm hiểu các load ảnh và giao diện để cải thiện tốc độ" |
 | Bằng chứng | [docs/_research/2026-11-13-photos-viewer-loading-re.md](../_research/2026-11-13-photos-viewer-loading-re.md) |
 | Spec sinh ra từ đây | [FS-02 §8, AC-1…AC-16](../02-functional-spec/FS-02-photo-detail/README.md#8-đợt-giống-photos-2026-11-13) |

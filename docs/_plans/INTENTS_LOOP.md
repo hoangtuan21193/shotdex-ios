@@ -1,0 +1,80 @@
+# All-intents loop (2026-11-22)
+
+User 2026-11-22: "check all intent xem còn gì chưa làm thì loop làm all đi. những intent nào xung đột nhau thì phải
+hỏi lại tôi trước khi tạo loop". Audit of all 68 intents done 2026-11-22 (HEAD 90369d95); conflicts asked and
+answered below. One row per pass.
+
+## Decisions (user, 2026-11-22) — do not re-ask
+
+- **FS-21 iPad Mac-style: BUILD IT.** It replaces FS-03.17a and the Video Studio iPad layout (block M). First reconcile
+  FS-21 with what shipped since 10-04 (Utilities tab, viewer-like-photos FS-02 §8, search-like-photos FS-01.03c,
+  Compare = Duplicates A/B), then code.
+- **Editor top band follows the FS-03.17 board** (Compare at the end of the band, no `⋯`), not FS-03.18 §6 as coded.
+  Change code; rewrite FS-03.18 §6 to match.
+- **ui-review-1002: dismissed.** Mark the intent dismissed; do not apply `.planboard/ui-review-1002/spec-pending/`.
+- **restore-from-nas-to-album: dismissed** ("có chức năng import được từ NAS là được rồi").
+- **Mac sidebar footer: stacked like the board** (AC-71) — several running jobs show at once, not a priority chain.
+- **Duplicates v3 task 7: dropped** (needed a face fixture).
+- **"Keep in Photos" renamed** to plain words saying the ShotDex smart album also appears in the iOS Photos app —
+  user's example "Also show album on Photos app"; pick a short US-English Title Case label (e.g. "Show in Photos
+  App") with a footer that explains it. **Default ON for every smart album, duplicates included** (FS-06.12 wins;
+  rewrite FS-06.08 AC-31).
+- **Keep-in-Photos albums stay at the top level** in Photos (only Event Albums use the `ShotDex Events` folder).
+- **Also in scope:** Keep offline for Mac · FS-03.18 AC-5 (keep the decoded original) · iPad external display ·
+  one-time purchase (StoreKit). The last two have no intent: write `/intent` → `/spec`, then **stop and ask** the user
+  to accept (StoreKit also needs price + what is locked) before coding.
+- Claude decides alone: coordinating `EventAlbumWriter` with `PhotosAlbumSync` (serialize PhotoKit writes), Mac board
+  still saying "Remoto" (fix to ShotDex, never rename the app), doc-only stale rows.
+
+## How a pass runs (read first every pass — this header is the memory)
+
+1. Take the first row whose status is `todo`; set it `doing`. A row too big for one pass: split it into new rows
+   right below, do the first.
+2. Read the intent, the spec AC rows and the boards the row names. Spec + board both exist → code straight away
+   (no `/plan`). New feature without spec → `/intent` + `/spec`, then stop for acceptance.
+3. Code. Logic in Domain/Data. Tests in `ShotDexTests/` (Swift Testing, in-memory GRDB).
+4. `/build` (iPhone 17 by `id=`), plus the Mac scheme when shared files or `ShotDexMac/` changed. Zero errors/warnings.
+5. `/test <Class>` for touched classes only. **Never** the full suite or `Tools/gate`.
+6. UI: design and code move together — edit the board in `docs/design/<device>/project/` (light + dark), publish to
+   the device canvas (read the url first), screenshot every state on each device it ships to, compare with
+   `Tools/design-board`. Test library has no faces. No blind taps. `~/.claude/tools/sim-clean` after a test batch.
+7. Same commit: AC "Chứng minh bằng" cells, the intent's `Tiến độ` row, this table.
+8. Commit only your paths: `/usr/bin/git add <paths> && /usr/bin/git commit -m … -- <paths>`. Never `add -A`,
+   `stash`, `reset --hard`, `checkout -- <file>` (other sessions share this checkout). Do not push.
+9. Real-device-only ACs: do not fake; list them in row 30.
+10. Blocked on the user → mark row `blocked: <question>`, move on; ask all blocked questions together at the end.
+
+## Rows
+
+| # | Work | Status | Notes |
+|---|------|--------|-------|
+| 1 | Doc hygiene: dismiss ui-review-1002 + restore-from-nas intents; refresh every stale `Tiến độ` row found by the audit (also-on-nas, photos-album, smart-album-on-nas, macos-app, backup, keep-offline, user-wishes, video-studio, smart-album-like-photos, viewer, search, editor-feel, immich, FS-24 "spec produced"); FS-18 README L35/L59 (08c leftovers); `06-duplicates.md` L5 "§14 chưa code"; handbrake note marked research; dup v3 task 7 dropped; Mac board "Remoto" → ShotDex; BD-03.05 note that hashes joined the payload | done | Remoto already reverted (427c069b); FS-18 D15 struck too |
+| 2 | Rename "Keep in Photos" (code, strings, FS-06.08/06.12, boards iPhone/iPad/Duo/Mac); default ON incl. duplicated albums (AC-31) | todo | |
+| 3 | Serialize PhotoKit album writes: `EventAlbumWriter` + `PhotosAlbumSync` share one writer queue; test | todo | |
+| 4 | Mac sidebar footer stacked (AC-71) for index, Common Photos, upload, ingest, On Server | todo | |
+| 5 | Mac settings: S7 People and Pets (`SubjectScanModel` into Mac target) + `mac-settings-panes.json` (AC-59) | todo | |
+| 6 | Mac backup FS-22.06: `MacAgentTests`, U9 (AC-113 glyph/Get Info), AC-40…53 table | todo | |
+| 7 | `/verify FS-06.08` §3c AC-20…37 + the tests it names | todo | |
+| 8 | Viewer like Photos FS-02 §8: AC-4, 6, 8, 9, 13, 14, 16, half AC-5; spec-sync with `f80e1c09` (capsule removed); FS-02.06 AC-1 re-measure | todo | |
+| 9 | Search like Photos FS-01.03c: AC-6, 11, 16, 18, 20, 21 | todo | |
+| 10 | Also on Server / FS-06.12: AC-250, 256, 257 (Duo cover, 18.6 if runtime), 258, 259 | todo | |
+| 11 | FS-19.07 T21: re-verify AC-107…113, close AC-74/85/92/93 | todo | |
+| 12 | FS-06.10: AC-12 (Mac Download Originals), AC-14 (Duo) | todo | |
+| 13 | Duplicates Immich: I11 (seed Similar group), I13 (Duo inner), I15, I16 (cancel test), D12; refresh v3 screenshots after §14 layout | todo | |
+| 14 | FS-24 compress: AC-24.16, 18, 20, 22; tick 24.01–14 rows | todo | |
+| 15 | FS-25 Event Albums AC-24: Duo cover, Mac, board compare | todo | |
+| 16 | FS-03.18: AC-2 pixel identity, AC-3 render count, AC-4 histogram count, AC-9, AC-10 iPad/Duo shots | todo | |
+| 17 | FS-03.18 AC-5: keep the decoded original while editing (memory ceiling + pixel tests) | todo | |
+| 18 | Editor band per FS-03.17 board: Compare to band end, no `⋯` on island iPhone; rewrite FS-03.18 §6; boards | todo | |
+| 19 | FS-03.17 §5 shared (ruler, layer handles, B·I·U/px row, AC-9…17) + 17b/17c Duo inner/cover; mark 17a superseded by FS-21 | todo | split when started |
+| 20 | FS-12 Video Studio phone/Duo: trim tasks 23–38, media panel (09), settings/export (10/10b), 03/03b, 17/17b, parity runs | todo | split when started; iPad block M goes to FS-21 |
+| 21 | FS-21 reconcile: update FS-21 docs for Utilities tab, FS-02 §8, FS-01.03c, Compare removal, FS-08 sections; ask only if a real conflict appears | todo | |
+| 22 | FS-21 code: shell (sidebar/toolbar/inspector), then the plan's 59 tasks in order | todo | split into plan phases when started |
+| 23 | FS-21 editor (replaces 17a) + Video Studio iPad block M | todo | after 22 |
+| 24 | Mac AC tables: FS-19 `06-acceptance-criteria.md`, FS-18.06 ⚠️ rows that are codeable | todo | |
+| 25 | Keep offline for Mac: board + code (servers, external drives) | todo | |
+| 26 | Shared index: run the compiled-only BD-03.05 tests on a sim | todo | |
+| 27 | Common Photos: AC-130/143 board compare; spec vs `34e9f417` (Copy N / Move N) | todo | |
+| 28 | iPad external display: `/intent` + `/spec` + board, then stop for acceptance | todo | |
+| 29 | One-time purchase (StoreKit): `/intent` + `/spec`, then stop — ask price and what is locked | todo | |
+| 30 | Final: one list of every real-device-only AC across intents; ask blocked questions | todo | |

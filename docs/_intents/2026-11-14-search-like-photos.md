@@ -5,6 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-14 |
 | Trạng thái | accepted (2026-11-14, planboard `.planboard/search-photos`, 1 vòng, đồng ý mọi đề xuất) |
+| Tiến độ | **gần xong** (2026-11-22) — `b84f9bc1`, `72f30b59`, `1950097d`, `97dc14c1`; còn AC-6, 11, 16 (chưa chụp màn), 18, 20, 21, 22 (18.6) — [INTENTS_LOOP](../_plans/INTENTS_LOOP.md) row 9 |
 | Nguồn | yêu cầu người dùng: "Understand how Search works in the Photos app, show me the evidence, and build a similar UI and logic for shotdex. Không được bỏ chức năng nào của shotdex, chỉ update giao diện và logic bên trong để shotdex hoạt động mượt hơn giống Photos. Tìm hiểu cách load ảnh và giao diện để cải thiện tốc độ của shotdex nữa" |
 | Bằng chứng | [docs/_research/2026-11-14-photos-search-re.md](../_research/2026-11-14-photos-search-re.md) (Photos 12, macOS 27.2.1) |
 | Quyết định | `.planboard/search-photos/DECISIONS.md` (D1–D7, A1–A9) |

@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan + Claude |
 | Ngày | 2026-10-17 |
 | Trạng thái | accepted (2026-10-17) |
-| Tiến độ | **gần xong** (2026-10-17) — 26/27 task (còn task 7: spike trên iPhone thật + fixture khuôn mặt), 21/50 AC đủ chứng minh, 13 một phần, 16 chưa (cần dữ liệu sim: bracket EXIF, album, `.limited`, Duo); full suite xanh; còn lại ở `REVIEW_QUEUE.md` (plan [2026-10-17-fs0606-duplicates-v3](../_plans/2026-10-17-fs0606-duplicates-v3.md)) |
+| Tiến độ | **gần xong** (2026-11-22) — task 7 **bỏ** (người dùng 2026-11-22: cần fixture khuôn mặt); phần còn lại như dưới · *ghi trước 2026-11-22:* **gần xong** (2026-10-17) — 26/27 task (còn task 7: spike trên iPhone thật + fixture khuôn mặt), 21/50 AC đủ chứng minh, 13 một phần, 16 chưa (cần dữ liệu sim: bracket EXIF, album, `.limited`, Duo); full suite xanh; còn lại ở `REVIEW_QUEUE.md` (plan [2026-10-17-fs0606-duplicates-v3](../_plans/2026-10-17-fs0606-duplicates-v3.md)) |
 | Nguồn | phản hồi người dùng ("một trong những tính năng quan trọng") + review 7 agent: 3 persona, 2 UX, khảo sát 13 app, ý kiến người dùng app khác |
 | Spec sinh ra từ đây | [FS-06.06](../02-functional-spec/FS-06-collections/06-duplicates.md) + [FS-06.06b](../02-functional-spec/FS-06-collections/06b-duplicates-marks-merge-delete.md) (v3); ghi chú đảo phạm vi ở [FS-02.05](../02-functional-spec/FS-02-photo-detail/05-burst-selection.md) |
 

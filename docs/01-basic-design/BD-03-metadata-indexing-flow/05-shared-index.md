@@ -32,6 +32,11 @@ Intent: [mac-local-only-index](../../_intents/2026-11-02-mac-local-only-index.md
 - **Chia sẻ những gì:** `RawExif` (thông số máy, ống kính, phơi sáng, thẻ panorama) và ô địa điểm đã tra
   (`place_cells`). Thông số được chuẩn hoá lại tại máy nhận, nên bảng cảm biến hay mapping máy ảnh người dùng tự
   đặt vẫn áp dụng. Dữ liệu người dùng tự nhập không đi qua đây.
+- **Hash file cũng đi qua đây (bổ sung 2026-11-03):** phạm vi v1 của intent icloud-shared-index ghi "hash ảnh để
+  sau", nhưng intent [mac-hashes-for-on-server-check](../../_intents/2026-11-03-mac-hashes-for-on-server-check.md)
+  đã thêm SHA-256 vào payload (`d5645b28`, FS-19.07 H5): record `PhotoFileHash` (khớp theo cloud id + resource +
+  ngày ảnh + cỡ) và `ServerFileHash` (khớp theo `ServerIdentity.key` + đường dẫn + cỡ + giờ ghi) trong cùng zone
+  `SharedIndex`; code ở `SharedHashExchange.swift`, test `SharedHashTests`. Chi tiết và AC: [FS-19.07](../../02-functional-spec/FS-19-photo-sources/07-on-server-check.md).
 - **CloudKit:** container `iCloud.com.hoangtuan.shotdex`, private database, zone `SharedIndex`. Có ba loại
   record: `PhotoExif` (tên = cloud id), `PlaceCell` (tên = cell key) và `IndexSettings` (một record, chứa
   `macIndexesForAll` và `macName`).

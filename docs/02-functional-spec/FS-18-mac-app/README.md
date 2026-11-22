@@ -32,7 +32,7 @@ Nguồn: [intent](../../_intents/2026-10-04-macos-app.md) · 19 quyết định:
 |---|---|
 | Nguồn ảnh (Photos · thư mục · server), định danh bằng hash, sidecar `.xmp`, offline, xoá, đếm một lần | FS-19 |
 | Nhập từ thẻ nhớ (File › Import from Card…) | FS-20 |
-| Compare là một chế độ của Viewer (Single · 2-Up · Survey, P/X) | FS-01.08c |
+| Compare = màn A/B của Duplicates, mở từ chế độ chọn (Single · 2-Up · Survey của FS-01.08c đã gỡ 2026-10-24/25, `27b5ffc5`) | [FS-01.08](../FS-01-library/08-compare.md) |
 | iPad theo cùng canvas | FS-21 |
 | Bên trong Video Studio (timeline, inspector, xuất) | [FS-12](../FS-12-video-studio/README.md) |
 
@@ -56,7 +56,7 @@ Mỗi màn cửa sổ chính là board 1440×900; cửa sổ phụ vẽ đúng c
 | Thư viện | `Main` · `MAC_LibrarySelected` · `MAC_LibraryList` · `MAC_Search` · `MAC_FilterPopover` · `MAC_ContextMenu` · `MAC_EmptyLibrary` |
 | Lệnh | `MAC_MenuBar` (1716×1110) |
 | Nguồn (FS-19/20) | `MAC_AddSource` · `MAC_SourceIndexing` · `MAC_ServerBrowser` · `MAC_ServerForm` · `MAC_ServerUpload` · `MAC_Ingest` · `MAC_IngestProgress` |
-| Xem ảnh | `MAC_Viewer` · `MAC_ViewerFullScreen` · `MAC_Compare` · `MAC_CompareSurvey` · `MAC_GetInfo` (420×640) · `MAC_Cull` |
+| Xem ảnh | `MAC_Viewer` · `MAC_ViewerFullScreen` · `MAC_GetInfo` (420×640) · `MAC_Cull` |
 | Collections | `MAC_Collections` · `MAC_AlbumDetail` · `MAC_SmartAlbumEditor` · `MAC_OnThisDay` · `MAC_Duplicates` · `MAC_Creations` |
 | Statistics | `MAC_Statistics` · `MAC_StatisticsCamera` · `MAC_ChartEditor` · `MAC_ChartStyle` |
 | Editor | `MAC_Edit` · `MAC_EditPhotos` · `MAC_EditColor` · `MAC_EditCrop` · `MAC_EditMask` · `MAC_EditHeal` · `MAC_EditMarkup` · `MAC_EditPresets` · `MAC_EditBatch` · `MAC_Export` |
@@ -73,7 +73,7 @@ Mỗi màn cửa sổ chính là board 1440×900; cửa sổ phụ vẽ đúng c
 | D9 · D14 | Viewer/Editor mở trong cửa sổ chính, cửa sổ riêng là tuỳ chọn · không màn hình thứ hai | 01 · 05 |
 | D10 · D11 | tầng D như DESIGN.md · accent luôn amber | bảng trên · 01 §8 |
 | D12 · D13 | Cull giữ dải phím (ẩn được, nhớ) · lần mở đầu là trạng thái trống | 02 · 01 §7 |
-| D15 | Compare là chế độ của Viewer | FS-01.08c |
+| D15 | ~~Compare là chế độ của Viewer~~ — bỏ 2026-10-24: Compare = màn A/B của Duplicates | [FS-01.08](../FS-01-library/08-compare.md) |
 | D16 · D17 | ảnh thư mục tự lưu, Done chỉ với ảnh Photos · popup không gian màu khi xuất | 03 |
 | D18 · D19 | Statistics: popup Source + biểu đồ giờ/thứ · album không thư mục, không số dưới cover | 04 |
 
