@@ -185,7 +185,10 @@ struct MacPhotoMenuHost: ViewModifier {
             }
             #if DEBUG
             // The demo's photos are rows, not Photos assets: never ask PhotoKit to delete.
-            if MacDemoLibrary.isOn { NSSound.beep(); return }
+            if MacDemoLibrary.isOn {
+                deleteError = String(localized: "The demo library's photos can't be deleted.", comment: "Mac: Move to Trash in the demo library")
+                return
+            }
             #endif
             deletion.delete(ids, gate: dependencies.photoDeletionGate, perform: { targets in
                 try await library.deleteAssets(ids: Set(targets), checkingServer: false)

@@ -139,10 +139,10 @@ struct MacRuleLine: View {
         case .server:
             if options.servers.isEmpty, rule.text.isEmpty {
                 // No server on this Mac: where one comes from, not an empty popup (AC-247).
-                Text("Add a server in Settings › Sources", comment: "Mac smart album Also on Server condition when no server source has been added")
+                Text("Add a server in Settings › Servers", comment: "Mac smart album Also on Server condition when no server source has been added")
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .help(String(localized: "No server on this Mac yet. Add one in Settings › Sources, then this condition can ask which photos also have a copy there.", comment: "Mac smart album Also on Server condition: tooltip when no server source has been added"))
+                    .help(String(localized: "No server on this Mac yet. Add one in Settings › Servers, then this condition can ask which photos also have a copy there.", comment: "Mac smart album Also on Server condition: tooltip when no server source has been added"))
             } else {
                 choicePopup
             }

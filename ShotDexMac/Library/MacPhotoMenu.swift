@@ -524,7 +524,10 @@ final class MacPhotoMenu: NSObject {
             // The demo's albums are names only, and its photos have no assets.
             guard let collection, !assets.isEmpty else {
                 #if DEBUG
-                if MacDemoLibrary.isOn { return }
+                if MacDemoLibrary.isOn {
+                    failure = String(localized: "The demo library's albums can't be changed.", comment: "Mac Albums: demo")
+                    return
+                }
                 #endif
                 failure = collection == nil
                     ? String(localized: "The album is no longer in Photos.", comment: "Mac photo menu: Add to Album, album gone")

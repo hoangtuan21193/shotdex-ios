@@ -198,13 +198,12 @@ struct RuleBuilderSections: View {
         }
         .task {
             if let database = dependencies?.database {
-                let store = SourceStore(database: database)
-                let all = (try? store.sources()) ?? []
                 // A server is not a place a photo lives here; it is a question
                 // asked of a Photos item — Also on Server (FS-19.07 §7).
-                sources = all.filter { $0.kind != "server" }.map { ($0.id, $0.name) }
-                servers = all.filter { $0.kind == "server" }.map { ($0.id, $0.name) }
-                serverConnections = (try? store.serverConnections()) ?? [:]
+                let choices = (try? SourceStore(database: database).ruleChoices()) ?? .init()
+                sources = choices.sources.map { ($0.id, $0.name) }
+                servers = choices.servers.map { ($0.id, $0.name) }
+                serverConnections = choices.connections
             }
         }
         .task {

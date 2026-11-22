@@ -34,6 +34,8 @@ struct MacSmartAlbumEditorSheet: View {
     @State private var saveError: String?
     /// Choose… is reading the server and its password off the main actor.
     @State private var isOpeningFolder = false
+    /// Choose… could not read the server: said, not swallowed.
+    @State private var folderError: String?
     /// A group just added: scrolled into view.
     @State private var scrollTarget: UUID?
     /// Show in Photos App (FS-06.12 §9): on unless turned off (user 2026-11-08).
@@ -227,6 +229,12 @@ struct MacSmartAlbumEditorSheet: View {
                     updateRule(pick.ruleId) { $0.folder = folder.isEmpty ? nil : folder }
                 }
             }
+        }
+        .alert(String(localized: "Couldn’t Browse the Server", comment: "Mac smart album editor: Choose… could not open the server, title"),
+               isPresented: Binding(get: { folderError != nil }, set: { if !$0 { folderError = nil } })) {
+            Button(String(localized: "OK", comment: "Mac smart album editor: dismiss the Choose… alert"), role: .cancel) {}
+        } message: {
+            Text(folderError ?? "")
         }
     }
 
@@ -432,9 +440,13 @@ struct MacSmartAlbumEditorSheet: View {
         query.allRules.first { $0.id == ruleId }?.folder
     }
 
+    static let connectionUnreadable = String(localized: "Couldn’t read this server’s connection. Check it in Settings › Servers.",
+                                             comment: "Mac smart album editor: Choose… could not read the server's saved connection")
+
     /// The server row and its Keychain password, read off the main actor.
     private func chooseFolder(for rule: SmartAlbumRule) {
-        guard !isOpeningFolder, let connectionId = serverConnections[rule.text] else { return }
+        guard !isOpeningFolder else { return }
+        guard let connectionId = serverConnections[rule.text] else { folderError = Self.connectionUnreadable; return }
         isOpeningFolder = true
         let servers = dependencies.fileServers
         Task {
@@ -443,7 +455,17 @@ struct MacSmartAlbumEditorSheet: View {
                 return (server, servers.password(for: server.id) ?? "")
             }.value
             isOpeningFolder = false
-            guard let found else { return }
+            guard let found else {
+                #if DEBUG
+                // The demo's servers are names on rows, with no connection to sign in to.
+                if MacDemoLibrary.isOn {
+                    folderError = String(localized: "The demo library’s servers can’t be browsed.", comment: "Mac smart album editor: demo")
+                    return
+                }
+                #endif
+                folderError = Self.connectionUnreadable
+                return
+            }
             folderPick = FolderPick(ruleId: rule.id, server: found.0, password: found.1)
         }
     }
@@ -461,19 +483,16 @@ struct MacSmartAlbumEditorSheet: View {
         if keepsInPhotos == keptInPhotos { keepsInPhotos = kept }
         keptInPhotos = kept
         let read = await Task.detached(priority: .userInitiated) {
-            let everySource = (try? store.sources()) ?? []
             let names = ((try? albumStore.fetchAllOrdered()) ?? []).filter { $0.id != existingId }
                 .map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
             // Servers are asked through Also on Server, not Source (FS-19.07 §7).
-            return (sources: everySource.filter { $0.kind != "server" }.map { [$0.id, $0.name] },
-                    servers: everySource.filter { $0.kind == "server" }.map { [$0.id, $0.name] },
-                    connections: (try? store.serverConnections()) ?? [:], names: Set(names))
+            return (choices: (try? store.ruleChoices()) ?? .init(), names: Set(names))
         }.value
         guard !Task.isCancelled else { return }
         var options = MacRuleOptions()
-        options.sources = read.sources.map { ($0[0], $0[1]) }
-        options.servers = read.servers.map { ($0[0], $0[1]) }
-        serverConnections = read.connections
+        options.sources = read.choices.sources.map { ($0.id, $0.name) }
+        options.servers = read.choices.servers.map { ($0.id, $0.name) }
+        serverConnections = read.choices.connections
         takenNames = read.names
         options.folderSources = Set(serverConnections.keys)
         let catalog = await dependencies.filterSuggestions.load()

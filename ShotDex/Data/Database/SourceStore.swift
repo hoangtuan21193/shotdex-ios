@@ -161,6 +161,29 @@ struct SourceStore: Sendable {
         }
     }
 
+    /// What a smart-album condition offers (FS-19.07 §7, AC-246): **Source**
+    /// lists where a photo lives — Photos Library, folders, drives — and never
+    /// a server, which is asked through **Also on Server** instead; `servers`
+    /// are that condition's choices, `connections` their Folder rows.
+    struct RuleChoices: Equatable, Sendable {
+        struct Choice: Equatable, Sendable {
+            let id: String
+            let name: String
+        }
+        var sources: [Choice] = []
+        var servers: [Choice] = []
+        /// Server source id → its connection id.
+        var connections: [String: String] = [:]
+    }
+
+    func ruleChoices() throws -> RuleChoices {
+        let all = try sources()
+        return RuleChoices(
+            sources: all.filter { $0.kind != "server" }.map { .init(id: $0.id, name: $0.name) },
+            servers: all.filter { $0.kind == "server" }.map { .init(id: $0.id, name: $0.name) },
+            connections: try serverConnections())
+    }
+
     func sources() throws -> [Source] {
         try database.reader.read { db in
             try Row.fetchAll(db, sql: "SELECT * FROM sources ORDER BY createdAt, id").map {
