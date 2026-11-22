@@ -1,4 +1,4 @@
-# Kế hoạch — Also on Server + Keep in Photos
+# Kế hoạch — Also on Server + Keep in Photos (formerly Keep in Photos; renamed Show in Photos App 2026-11-22)
 
 | Trường | Giá trị |
 |---|---|

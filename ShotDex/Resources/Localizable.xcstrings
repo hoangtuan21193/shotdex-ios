@@ -219,7 +219,7 @@
       "comment" : "On This Day card subtitle when nothing matches today's date"
     },
     "%@ · Updated %@" : {
-      "comment" : "Smart album kept in Photos: count line and when it was last updated; e.g. … · Updated 2 min ago",
+      "comment" : "Smart album shown in Photos: count line and when it was last updated; e.g. … · Updated 2 min ago",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5597,10 +5597,10 @@
       "comment" : "VoiceOver: which compare pane shows this photo"
     },
     "In Photos · %lld photos" : {
-      "comment" : "Smart album kept in Photos: how many photos its album holds; e.g. In Photos · 8,412 photos"
+      "comment" : "Smart album shown in Photos: how many photos its album holds; e.g. In Photos · 8,412 photos"
     },
     "In Photos · No photos yet" : {
-      "comment" : "Smart album kept in Photos: its album holds nothing yet, e.g. while the NAS check runs"
+      "comment" : "Smart album shown in Photos: its album holds nothing yet, e.g. while the NAS check runs"
     },
     "In Point" : {
       "comment" : "Video Studio ruler: the In flag of the In–Out range (VoiceOver)"
@@ -6763,15 +6763,6 @@
       "comment" : "Backup card: free space needed"
     },
     "Needs a Portrait photo taken on iPhone" : {
-
-    },
-    "Needs Full Photos Access to keep the album in Photos." : {
-      "comment" : "Smart album: Show in Photos App is on but ShotDex has only limited Photos access"
-    },
-    "Needs Full Photos Access." : {
-
-    },
-    "Needs Full Photos Access. The album in Photos isn’t updating." : {
 
     },
     "Network" : {
@@ -9452,7 +9443,13 @@
 
     },
     "Show in Photos App" : {
-
+      "comment" : "Mac smart album editor: checkbox, this smart album also appears as an album in the Photos app"
+    },
+    "Show in Photos App needs Full Photos Access." : {
+      "comment" : "Smart album: Show in Photos App is on but ShotDex has only limited Photos access"
+    },
+    "Show in Photos App needs Full Photos Access. The album in Photos isn’t updating." : {
+      "comment" : "Smart album editor footer: Show in Photos App is on but ShotDex has only limited Photos access, so the album in Photos is stale"
     },
     "Show Insights" : {
 
@@ -10119,7 +10116,7 @@
       "comment" : "Video Studio multi-select: under Speed, the stills it leaves alone — the 2 photos keep their length (plural)"
     },
     "The album was deleted in Photos. Show in Photos App is off." : {
-      "comment" : "Smart album: the album ShotDex kept in Photos was deleted there"
+      "comment" : "Smart album: the album ShotDex showed in Photos was deleted there"
     },
     "The caption and keywords are unchanged." : {
       "comment" : "Alert message when a caption or keyword write failed"
@@ -10364,6 +10361,9 @@
     "This album also appears in the Photos app and stays up to date." : {
 
     },
+    "This album also appears in the Photos app and stays up to date. It shows on your other devices through iCloud Photos." : {
+      "comment" : "Mac smart album editor: under Show in Photos App"
+    },
     "This backup already exists." : {
       "comment" : "Backup form: same source, connection and folder"
     },
@@ -10379,8 +10379,8 @@
     "This computer doesn't share any folders with this account." : {
 
     },
-    "This deletes the smart album. The album “%@” stays in Photos." : {
-      "comment" : "Delete smart album that is kept in Photos"
+    "This deletes the smart album. The album “%@” stays in the Photos app, but it no longer updates." : {
+      "comment" : "Delete smart album that is shown in Photos"
     },
     "This device can't encode HEVC at this size." : {
       "comment" : "Compress Videos: the HEVC encoder refused the settings"
@@ -10503,7 +10503,7 @@
       "comment" : "Server export progress: where the photo is being sent, e.g. To Original Folder"
     },
     "To share these, open the album in Photos and choose Move to Shared Library." : {
-      "comment" : "Smart album kept in Photos: how to move its photos to the iCloud Shared Library"
+      "comment" : "Smart album shown in Photos: how to move its photos to the iCloud Shared Library"
     },
     "Today" : {
 

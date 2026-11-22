@@ -35,7 +35,18 @@ actor FakePhotosAlbums: PhotosAlbumWriting {
         next += 1
         let id = "album\(next)"
         albums[id] = (name, [])
+        onCreate?()
         return id
+    }
+    var deleted: [String] = []
+    /// Runs inside `createAlbum`, after the album exists — the gap a race hits.
+    var onCreate: (@Sendable () -> Void)?
+    func whenCreating(_ action: @escaping @Sendable () -> Void) { onCreate = action }
+    func deleteAlbum(_ id: String) async throws {
+        // As PhotoLibraryWriteQueue: a cancelled caller gets nothing written.
+        try Task.checkCancellation()
+        deleted.append(id)
+        albums[id] = nil
     }
     func rename(_ id: String, to name: String) async throws { albums[id]?.title = name }
     func add(_ assetIds: [String], to id: String) async throws {
@@ -326,6 +337,72 @@ struct PhotosAlbumSyncTests {
         await sync.syncNow()
         #expect(try link().isEnabled == false && link().state == .deletedInPhotos)
         #expect(await photos.albumCount == 0)
+    }
+
+    /// Review fix: turned off between making the album and recording it —
+    /// the fresh album is taken back, nothing is left in Photos with no owner.
+    @Test func linkOffDuringCreateLeavesNoOrphan() async throws {
+        try library(10, favorites: 4)
+        await photos.seed("mine", title: "Shared NAS", ids: ["X1"])
+        try album()
+        let links = self.links
+        await photos.whenCreating { try? links.setEnabled(false, smartAlbumId: "S") }
+        await sync.syncNow()
+        #expect(await photos.deleted == ["album1"])
+        #expect(await photos.albumCount == 1)
+        #expect(await photos.count("mine") == 1)
+        #expect(try link().collectionLocalId == nil && link().isEnabled == false)
+    }
+
+    /// Review fix: the pass is cancelled while the link goes off during the
+    /// create — the fresh album is still taken back, not left orphaned.
+    @Test func cancelledPassStillTakesBackFreshAlbum() async throws {
+        try library(10, favorites: 4)
+        try album()
+        final class PassBox: @unchecked Sendable { var task: Task<Void, Never>? }
+        let box = PassBox()
+        let links = self.links
+        await photos.whenCreating {
+            try? links.setEnabled(false, smartAlbumId: "S")
+            box.task?.cancel()
+        }
+        let sync = self.sync
+        let pass = Task { await sync.syncNow() }
+        box.task = pass
+        await pass.value
+        #expect(pass.isCancelled)
+        #expect(await photos.deleted == ["album1"])
+        #expect(await photos.albumCount == 0)
+        #expect(try link().collectionLocalId == nil)
+    }
+
+    /// Review fix: Full Access dropped to Limited mid-pass — the pass stops
+    /// after the batch it was writing and the link says why.
+    @Test func accessDroppedMidPassStops() async throws {
+        try library(1_234, favorites: 1_234)
+        try album()
+        final class Calls { var count = 0 }
+        let calls = Calls()
+        // 1 the pass, 2 the link, 3 the first batch; the second batch sees Limited.
+        let dropping = PhotosAlbumSync(database: database, writer: photos, canWrite: {
+            calls.count += 1
+            return calls.count <= 3
+        }, minimumGap: .zero)
+        await dropping.syncNow()
+        #expect(await photos.writes == [500])
+        #expect(try link().state == .needsFullAccess)
+    }
+
+    /// Review fix: a duplicate of a query with no usable condition gets no
+    /// link row, as `addDefaultLinks` would not make one either.
+    @Test func duplicateOfEmptyQueryGetsNoLink() throws {
+        let store = SmartAlbumStore(database: database)
+        try store.upsert(SmartAlbum(id: "Empty", name: "No Conditions", query: .empty, createdAt: 1))
+        let copy = try #require(try store.duplicate(id: "Empty"))
+        #expect(try links.link(copy.id) == nil)
+        try album()
+        let kept = try #require(try store.duplicate(id: "S"))
+        #expect(try links.link(kept.id)?.isEnabled == true)
     }
 
     /// The diff keeps the smart album's order and splits into runs.

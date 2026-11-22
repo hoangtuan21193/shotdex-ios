@@ -35,7 +35,7 @@ final class EventAlbumsModel {
     private var regroupTask: Task<Void, Never>?
     private var writeTask: Task<Void, Never>?
 
-    init(database: AppDatabase, photos: EventAlbumPhotos = LiveEventAlbumPhotos(), canWrite: @escaping @MainActor () -> Bool) {
+    init(database: AppDatabase, photos: EventAlbumPhotos, canWrite: @escaping @MainActor () -> Bool) {
         store = EventAlbumStore(database: database)
         writer = EventAlbumWriter(store: store, photos: photos)
         placeStore = PlaceStore(database: database)
@@ -213,7 +213,7 @@ final class EventAlbumsAutoUpdate {
     private var pending: Task<Void, Never>?
     private var lastRun: ContinuousClock.Instant?
 
-    init(database: AppDatabase, photos: EventAlbumPhotos = LiveEventAlbumPhotos(),
+    init(database: AppDatabase, photos: EventAlbumPhotos,
          canWrite: @escaping @MainActor () -> Bool, minimumGap: Duration = .seconds(10)) {
         store = EventAlbumStore(database: database)
         writer = EventAlbumWriter(store: store, photos: photos)

@@ -158,7 +158,7 @@ struct MacRootWindow: View {
     @State private var renamingSmartAlbum: SmartAlbum?
     @State private var smartAlbumNewName = ""
     @State private var deletingSmartAlbum: SmartAlbum?
-    /// The album being deleted keeps an album in Photos: the prompt says it stays.
+    /// The album being deleted is shown in Photos: the prompt says that album stays.
     @State private var deletingKeptInPhotos = false
     @State private var smartAlbumFailure: String?
     /// When the open smart album last read again for a photo-table write (2 s throttle).
@@ -1010,7 +1010,7 @@ struct MacRootWindow: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: .macDeleteSmartAlbum)) { note in
                 guard MacSmartAlbumActions.take(note), let album = smartAlbum(note) else { return }
-                // Kept in Photos with an album there: the prompt says that album stays (FS-06.12).
+                // Shown in Photos with an album there: the prompt says that album stays (FS-06.12).
                 let links = SmartAlbumPhotosAlbumStore(database: dependencies.database)
                 Task {
                     let link = await Task.detached(priority: .userInitiated) { try? links.link(album.id) }.value
@@ -1033,7 +1033,7 @@ struct MacRootWindow: View {
                 Button(String(localized: "Cancel", comment: "Mac sheet: cancel"), role: .cancel) {}
             } message: { album in
                 Text(deletingKeptInPhotos
-                     ? String(localized: "This deletes the smart album. The album “\(album.name)” stays in Photos.", comment: "Delete smart album that is kept in Photos")
+                     ? String(localized: "This deletes the smart album. The album “\(album.name)” stays in the Photos app, but it no longer updates.", comment: "Delete smart album that is shown in Photos")
                      : String(localized: "The photos stay in your library and in other albums.", comment: "Delete smart album prompt message"))
             }
             .alert(String(localized: "Couldn’t Change the Smart Album", comment: "Mac: rename, duplicate or delete of a smart album failed"),

@@ -365,6 +365,8 @@ final class MacDependencies: LibraryServices {
     /// whose smart albums must never reach the real Photos library.
     private(set) var photosAlbumSync: PhotosAlbumSync?
     private(set) var eventAlbumsAutoUpdate: EventAlbumsAutoUpdate?
+    /// Show in Photos App and Event Albums write to Photos one change at a time.
+    let photoLibraryWrites = PhotoLibraryWriteQueue()
 
     /// Starts Show in Photos App in the app, once: albums follow the library,
     /// each batch of the On Server check (the helper's, seen through its
@@ -376,7 +378,7 @@ final class MacDependencies: LibraryServices {
         if MacDemoLibrary.isOn { return }
         #endif
         let photoLibrary = self.photoLibrary
-        let sync = PhotosAlbumSync(database: database, writer: LivePhotosAlbumWriter(),
+        let sync = PhotosAlbumSync(database: database, writer: LivePhotosAlbumWriter(writes: photoLibraryWrites),
                                    canWrite: { photoLibrary.authorizationState == .authorized },
                                    minimumGap: .seconds(30))
         photosAlbumSync = sync
@@ -394,6 +396,7 @@ final class MacDependencies: LibraryServices {
         sync.setNeedsSync()
         // Event Albums follows library changes the same way (FS-25.02 §4).
         let events = EventAlbumsAutoUpdate(database: database,
+                                           photos: LiveEventAlbumPhotos(writes: photoLibraryWrites),
                                            canWrite: { photoLibrary.authorizationState == .authorized },
                                            minimumGap: .seconds(30))
         eventAlbumsAutoUpdate = events

@@ -50,7 +50,7 @@ Dòng trạng thái nằm dưới thanh điều kiện của smart album, sau d�
 | đã đồng bộ, 0 ảnh | `In Photos · No photos yet`, không có câu hướng dẫn (ux-review 2026-11-07) |
 | chờ (smart album còn đang kiểm On Server) | như *đã đồng bộ*. Album chỉ có ảnh đã kiểm xong, số đếm tăng dần |
 | album bị xoá trong Photos | `The album was deleted in Photos. Show in Photos App is off.` Công tắc về tắt |
-| quyền `.limited` / bị từ chối | công tắc tắt và không bật được. Chân công tắc ghi `Needs Full Photos Access.` + nút mở Settings |
+| quyền `.limited` / bị từ chối | công tắc tắt và không bật được. Chân công tắc ghi `Show in Photos App needs Full Photos Access.` (đang bật thì thêm `The album in Photos isn’t updating.`) + nút mở Settings — cùng câu với dòng trạng thái và chân checkbox trên Mac. — kể cả khi quyền rơi xuống Limited giữa lượt: lượt dừng sau lô đang ghi, không ghi thêm lô nào |
 | lỗi ghi PhotoKit | `Couldn't update the album in Photos. Will try again.` Lần sau thử lại |
 
 ## 4. Hành vi
@@ -67,10 +67,18 @@ Dòng trạng thái nằm dưới thanh điều kiện của smart album, sau d�
   nó đồng bộ khi app về trước mặt (2026-11-07, theo code).
 - **Lô:** thêm/bỏ tối đa 500 ảnh mỗi `performChanges`, ngoài main thread. Huỷ được giữa lượt (app ra nền hết giờ):
   lượt sau tính lại từ đầu, vì so với nội dung thật của album nên không mất gì.
+- **Chung hàng với Event Albums (2026-11-22):** mọi `performChanges` của Show in Photos App và của Event Albums
+  (FS-25.02) đi qua một hàng duy nhất `PhotoLibraryWriteQueue` (`Data/Sources`, tạo một lần ở `AppDependencies` /
+  `MacDependencies`): mỗi lúc chỉ một thay đổi, hai bên lần lượt từng lô, lô của mỗi bên giữ đúng thứ tự gửi; lô đang
+  chờ mà lượt bị huỷ thì bỏ, không chạy. Trước đó hai luồng ghi chạy song song sau mỗi lần index, mỗi lô của bên này
+  làm PhotoKit báo đổi thư viện và kích lại lượt của bên kia. Kiểm bằng `PhotoLibraryWriteQueueTests`.
 - **Đổi tên smart album:** đổi tên album trong Photos theo. Người dùng tự đổi tên trong Photos thì lần sau bị ghi đè
   (cùng luật ghi đè).
 - **Tắt** công tắc hoặc **xoá smart album:** ShotDex thôi đụng tới album; album còn nguyên trong Photos với ảnh của nó.
-  Hộp xoá smart album nói thêm: `The album "Shared NAS" stays in Photos.`
+  Hộp xoá smart album nói thêm: `This deletes the smart album. The album "Shared NAS" stays in the Photos app, but it no longer updates.`
+- **Album vừa tạo mà mất chủ** (smart album bị tắt hoặc xoá giữa lúc tạo album và lúc ghi id): lượt xoá đúng album
+  vừa tạo đó (qua hàng đợi ghi chung), không để album mồ côi trong Photos; không bao giờ xoá album nào khác.
+  Ngay trước khi tạo, lượt đọc lại công tắc. Kiểm bằng `PhotosAlbumSyncTests.linkOffDuringCreateLeavesNoOrphan`.
 - **Album bị xoá trong Photos** (change observer thấy collection không còn): tắt đồng bộ, ghi trạng thái §3. Không tạo
   lại tự động.
 - **Bật lại sau khi tắt:** **dùng lại** album cũ nếu nó còn trong Photos (người dùng chốt 2026-11-06 — có thể đã chia
@@ -115,9 +123,9 @@ Thư viện thử trên simulator iPhone 17 iOS 26.5 (và 18.6 cho AC-UI). Khôn
 | AC-6 | smart album khớp 100 ảnh, 10 trong đó chưa kiểm On Server xong | đồng bộ | album Photos có 90 ảnh; 10 ảnh chưa kiểm không có | theo SQL Also on Server: chưa kiểm không vào Yes (`AlsoOnServerRuleTests.yesNoUncheckedAndServerOnly`); sync lấy đúng tập đó (`SmartAlbumPhotosAlbumStore.photoKitIds`) |
 | AC-7 | smart album gồm 50 mục Photos + 8 ảnh chỉ có trên nguồn thư mục | đồng bộ | album Photos có 50 ảnh; không lỗi vì 8 mục không có PHAsset | `PhotosAlbumSyncTests.ignoresNonPhotosItems` |
 | AC-8 | album đồng bộ 120 ảnh | tắt Show in Photos App | album Photos còn 120 ảnh; lượt đồng bộ sau không đụng tới nó (thêm 5 ảnh khớp: album vẫn 120) | `PhotosAlbumSyncTests.offLeavesAlbum` |
-| AC-9 | album đồng bộ 120 ảnh | xoá smart album | hộp xoá có câu `The album "Shared NAS" stays in Photos.`; sau xoá album Photos còn 120 ảnh; bảng `smart_album_photos_album` không còn dòng | hộp xoá: ảnh `build/screens/aos/` (iPhone 17 26.5, 2026-11-07) (`PH_DeleteKeptSmartAlbum-26.5-dark.png`); store: `PhotosAlbumSyncTests.deleteKeepsPhotosAlbum` |
+| AC-9 | album đồng bộ 120 ảnh | xoá smart album | hộp xoá có câu `This deletes the smart album. The album "Shared NAS" stays in the Photos app, but it no longer updates.`; sau xoá album Photos còn 120 ảnh; bảng `smart_album_photos_album` không còn dòng | hộp xoá: ảnh `build/screens/aos/` (iPhone 17 26.5, 2026-11-07) (`PH_DeleteKeptSmartAlbum-26.5-dark.png`); store: `PhotosAlbumSyncTests.deleteKeepsPhotosAlbum` |
 | AC-10 | album đồng bộ | xoá album trong Photos, mở ShotDex | công tắc tắt; dòng `The album was deleted in Photos. Show in Photos App is off.`; không album mới nào được tạo | `PhotosAlbumSyncTests.deletedInPhotosTurnsOff` (dòng chữ: ảnh ở AC-16) |
-| AC-11 | quyền `.limited` | mở editor | công tắc Show in Photos App tắt, không bật được; chân ghi `Needs Full Photos Access.` + nút mở Settings | `SmartAlbumEditorSheet.keepInPhotosSection` (ảnh ở AC-16) |
+| AC-11 | quyền `.limited` | mở editor | công tắc Show in Photos App tắt, không bật được; chân ghi `Show in Photos App needs Full Photos Access.` + nút mở Settings | `SmartAlbumEditorSheet.keepInPhotosSection` (ảnh ở AC-16) |
 | AC-12 | smart album khớp 55.000 ảnh | bật Show in Photos App | không `performChanges` nào quá 500 ảnh; main thread không chặn > 100 ms; dòng tiến độ đếm lên; giết app giữa lượt → mở lại, album về đủ 55.000, không ảnh trùng | `PhotosAlbumSyncTests.batchesAndResumes` (lô 500; main thread: chụp ở task 11) |
 | AC-13 | PhotoKit ném lỗi ở lô thứ 2 | đồng bộ | dòng `Couldn't update the album in Photos. Will try again.`; lượt sau thử lại và album đủ | `PhotosAlbumSyncTests.retriesAfterError` |
 | AC-14 | album đồng bộ, app ra nền, On Server kiểm xong ở nền thêm 12 ảnh khớp | mở Photos (không mở ShotDex) | album có thêm 12 ảnh | `OnServerBackgroundService.afterPass` → `PhotosAlbumSync.syncNow`; máy thật: S3 |
@@ -156,7 +164,9 @@ công tắc chỉ ở từng album, không có công tắc chung.
   - App đóng thì album đứng yên tới lần mở sau. Lượt mở sau so với nội dung thật của album nên không mất gì.
   - Editor (`MAC_SmartAlbumEditor`): checkbox **Show in Photos App** dưới khung điều kiện, chân chữ
     `This album also appears in the Photos app and stays up to date. It shows on your other devices through iCloud Photos.`
-    Không có Full Access thì chân ghi `Needs Full Photos Access in System Settings › Privacy & Security › Photos.`, và
+    Câu thứ hai (iCloud) chỉ có trên Mac là **cố ý**: Mac là nơi duy nhất album đi sang máy khác qua iCloud Photos
+    (§ Mac ở trên), iPhone/iPad không cần nói.
+    Không có Full Access thì chân ghi `Show in Photos App needs Full Photos Access.` (cùng câu với chân công tắc và dòng trạng thái iOS), và
     checkbox chỉ tắt được, không bật được. Advanced Filter (cùng sheet) không có checkbox.
   - Header smart album (`MAC_SmartAlbum`): dòng §3 cuối cột phải, dưới dòng On Server và originals. Câu Move to Shared
     Library nằm ở tooltip của dòng, vì header chỉ có một hàng.

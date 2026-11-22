@@ -230,10 +230,12 @@ final class AppDependencies {
     let photoDeletionGate: PhotoDeletionGate
     /// The check's own background slot (FS-19.07 §6, phase 2).
     let onServerBackground: OnServerBackgroundService
-    /// Smart albums kept as a real album in Photos (FS-06.12).
+    /// Smart albums also shown as a real album in the Photos app (FS-06.12).
     let photosAlbumSync: PhotosAlbumSync
     /// Event Albums: new photos into made albums after each change (FS-25.02 §4).
     let eventAlbumsAutoUpdate: EventAlbumsAutoUpdate
+    /// Show in Photos App and Event Albums write to Photos one change at a time.
+    let photoLibraryWrites: PhotoLibraryWriteQueue
     /// Every source's row in Settings › Sources and the Sources group.
     let sources: SourcesModel
     /// Memory cards shown once, and which are plugged in (FS-20 §4).
@@ -632,10 +634,13 @@ final class AppDependencies {
         self.originalPresenceCheck = originalPresenceCheck
         // Show in Photos App follows every change of the set it mirrors (FS-06.12 §4):
         // a library change, a batch of the On Server check, a save.
-        let photosAlbumSync = PhotosAlbumSync(database: database, writer: LivePhotosAlbumWriter(),
+        let photoLibraryWrites = PhotoLibraryWriteQueue()
+        self.photoLibraryWrites = photoLibraryWrites
+        let photosAlbumSync = PhotosAlbumSync(database: database, writer: LivePhotosAlbumWriter(writes: photoLibraryWrites),
                                               canWrite: { [photoLibrary] in photoLibrary.authorizationState == .authorized })
         self.photosAlbumSync = photosAlbumSync
         let eventAlbumsAutoUpdate = EventAlbumsAutoUpdate(database: database,
+                                                          photos: LiveEventAlbumPhotos(writes: photoLibraryWrites),
                                                           canWrite: { [photoLibrary] in photoLibrary.authorizationState == .authorized })
         self.eventAlbumsAutoUpdate = eventAlbumsAutoUpdate
         photoLibrary.onAssetsChanged = { ids in

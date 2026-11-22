@@ -38,6 +38,12 @@ answered below. One row per pass.
 6. UI: design and code move together — edit the board in `docs/design/<device>/project/` (light + dark), publish to
    the device canvas (read the url first), screenshot every state on each device it ships to, compare with
    `Tools/design-board`. Test library has no faces. No blind taps. `~/.claude/tools/sim-clean` after a test batch.
+6b. **Two review rounds on every row that changes code, covering code AND UI** (user 2026-11-22: "mỗi lần code
+   phải review 2 lần cả code và UI"). Round 1: the `.claude/agents/` reviewers that match the change — code side
+   (e.g. `swift-concurrency`, `photokit-guard`, `data-migration`, `test-coverage`, `memory-leak`) plus UI side
+   when a view changed (`design-parity`, `ux-reviewer`, `design-reviewer`, `device-layout`, `copy-consistency`),
+   run in parallel; fix every real finding, rebuild, retest, re-screenshot. Round 2: run the same reviewers again
+   on the fixed diff; fix what is left. Record both rounds' findings + fixes in the row's Notes. Doc-only rows skip.
 7. Same commit: AC "Chứng minh bằng" cells, the intent's `Tiến độ` row, this table.
 8. Commit only your paths: `/usr/bin/git add <paths> && /usr/bin/git commit -m … -- <paths>`. Never `add -A`,
    `stash`, `reset --hard`, `checkout -- <file>` (other sessions share this checkout). Do not push.
@@ -49,8 +55,8 @@ answered below. One row per pass.
 | # | Work | Status | Notes |
 |---|------|--------|-------|
 | 1 | Doc hygiene: dismiss ui-review-1002 + restore-from-nas intents; refresh every stale `Tiến độ` row found by the audit (also-on-nas, photos-album, smart-album-on-nas, macos-app, backup, keep-offline, user-wishes, video-studio, smart-album-like-photos, viewer, search, editor-feel, immich, FS-24 "spec produced"); FS-18 README L35/L59 (08c leftovers); `06-duplicates.md` L5 "§14 chưa code"; handbrake note marked research; dup v3 task 7 dropped; Mac board "Remoto" → ShotDex; BD-03.05 note that hashes joined the payload | done | Remoto already reverted (427c069b); FS-18 D15 struck too |
-| 2 | Rename "Keep in Photos" (code, strings, FS-06.08/06.12, boards iPhone/iPad/Duo/Mac); default ON incl. duplicated albums (AC-31) | done | "Show in Photos App" + footer; duplicate now ON; 32 tests green; iPhone 26.5 shot; boards edited, canvases published separately |
-| 3 | Serialize PhotoKit album writes: `EventAlbumWriter` + `PhotosAlbumSync` share one writer queue; test | todo | |
+| 2 | Rename "Keep in Photos" (code, strings, FS-06.08/06.12, boards iPhone/iPad/Duo/Mac); default ON incl. duplicated albums (AC-31) | done | "Show in Photos App" + footer; duplicate now ON; 32 tests green; iPhone 26.5 shot; boards edited, canvases published separately. Reviews (after the fact, user rule 22/11): R1 copy-consistency + ux-reviewer → orphan "X copy" album on duplicate-then-delete, "keep" wording in access note + delete dialog, comments; R2 photokit-guard + copy-consistency → cleanup not cancellation-safe, iOS/Mac access note mismatch, Mac strings missing from catalog. All fixed in the row 3 commit |
+| 3 | Serialize PhotoKit album writes: `EventAlbumWriter` + `PhotosAlbumSync` share one writer queue; test | done | actor PhotoLibraryWriteQueue (round-robin, per-writer FIFO, cancel drops waiter) wired in AppDependencies/MacDependencies. R1 swift-concurrency: clean (flaky sleep-based tests → waitingCount polling); R1 photokit-guard: orphan race, access drop mid-pass (re-check canWrite per batch), doc scope. R2 photokit-guard: cleanup must survive cancellation (Task.detached). Tests: queue 4, PhotosAlbumSync +4, 40+ green; iOS + Mac build clean in touched files. Not measured on device |
 | 4 | Mac sidebar footer stacked (AC-71) for index, Common Photos, upload, ingest, On Server | todo | |
 | 5 | Mac settings: S7 People and Pets (`SubjectScanModel` into Mac target) + `mac-settings-panes.json` (AC-59) | todo | |
 | 6 | Mac backup FS-22.06: `MacAgentTests`, U9 (AC-113 glyph/Get Info), AC-40…53 table | todo | |

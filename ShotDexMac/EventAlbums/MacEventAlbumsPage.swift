@@ -23,6 +23,7 @@ struct MacEventAlbumsPage: View {
             if model == nil {
                 let library = dependencies.photoLibrary
                 model = EventAlbumsModel(database: dependencies.database,
+                                         photos: LiveEventAlbumPhotos(writes: dependencies.photoLibraryWrites),
                                          canWrite: { library.authorizationState == .authorized })
             }
             await model?.load()

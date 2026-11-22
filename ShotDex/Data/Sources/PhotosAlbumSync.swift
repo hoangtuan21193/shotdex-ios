@@ -13,6 +13,9 @@ protocol PhotosAlbumWriting: Sendable {
     /// unreadable ones are left out so a pass can settle (FS-06.12 §4).
     func existing(_ ids: [String]) async -> Set<String>
     func createAlbum(named name: String) async throws -> String
+    /// Takes back an album this pass just made and could not record — never
+    /// any other album (FS-06.12 §4).
+    func deleteAlbum(_ id: String) async throws
     func rename(_ id: String, to name: String) async throws
     func add(_ assetIds: [String], to id: String) async throws
     func remove(_ assetIds: [String], from id: String) async throws
@@ -161,6 +164,8 @@ final class PhotosAlbumSync {
         var link = link
         let links = self.links
         do {
+            // Access can drop between links of one pass, not only at its start.
+            guard canWrite() else { throw PhotosAlbumSyncError.needsFullAccess }
             // The album: reuse ShotDex's own, make one when there is none or
             // the switch was just turned on and it is gone; deleted in Photos
             // while kept → stop keeping it (§4).
@@ -183,11 +188,24 @@ final class PhotosAlbumSync {
                     try await writer.rename(id, to: album.name)
                 }
             } else {
+                // Turned off or deleted since the pass read the links: make nothing.
+                let smartAlbumId = album.id
+                guard (try? await Task.detached { try links.isEnabled(smartAlbumId) }.value) == true else {
+                    throw CancellationError()
+                }
                 id = try await writer.createAlbum(named: album.name)
                 link.collectionLocalId = id
                 link.lastSyncedAt = Int(now().timeIntervalSince1970)
-                // Lose this id and the next pass makes a second album.
-                guard await save(link) else { throw PhotosAlbumSyncError.lostAlbumId }
+                // Lose this id and the next pass makes a second album; turned
+                // off or deleted in the gap, nobody owns the new one. Take back
+                // only this fresh album, never one the person already had.
+                guard await save(link) else {
+                    // Detached: a cancelled pass must still take it back, and
+                    // the write queue refuses work from a cancelled task.
+                    let writer = self.writer, made = id
+                    await Task.detached { try? await writer.deleteAlbum(made) }.value
+                    throw PhotosAlbumSyncError.lostAlbumId
+                }
             }
 
             let query = album.query
@@ -214,6 +232,9 @@ final class PhotosAlbumSync {
                     // A background slot can end mid-pass; the next pass picks
                     // up from what the album really holds.
                     try Task.checkCancellation()
+                    // Access dropped to Limited mid-pass: stop after the batch
+                    // already written and say why (FS-06.12 §3).
+                    guard canWrite() else { throw PhotosAlbumSyncError.needsFullAccess }
                     // Turned off or deleted meanwhile: stop touching the album.
                     let smartAlbumId = album.id
                     guard (try? await Task.detached { try links.isEnabled(smartAlbumId) }.value) == true else {
@@ -235,6 +256,10 @@ final class PhotosAlbumSync {
             await save(link)
         } catch is CancellationError {
             progress[album.id] = nil
+        } catch PhotosAlbumSyncError.needsFullAccess {
+            progress[album.id] = nil
+            link.state = .needsFullAccess
+            await save(link)
         } catch {
             // Try again next pass; nothing half-done is lost, because the next
             // pass compares with what the album really holds (§4).
@@ -266,10 +291,20 @@ enum PhotosAlbumSyncError: Error {
     case albumNotEditable
     /// The album was made but its id could not be saved.
     case lostAlbumId
+    /// Photos access went below Full during a pass.
+    case needsFullAccess
 }
 
 /// `PhotosAlbumWriting` on the real photo library.
 struct LivePhotosAlbumWriter: PhotosAlbumWriting {
+    /// Shared with Event Albums: one change to Photos at a time.
+    let writes: PhotoLibraryWriteQueue
+
+    /// `PHPhotoLibrary.performChanges`, in turn with the other album writer.
+    private func performChanges(_ block: @escaping @Sendable () -> Void) async throws {
+        try await writes.run(.photosAlbums) { try await PHPhotoLibrary.shared().performChanges(block) }
+    }
+
     /// Hidden photos and every frame of a burst count: a smart album can hold
     /// them, and an album member PhotoKit leaves out of a fetch would be
     /// "missing" on every pass.
@@ -309,7 +344,7 @@ struct LivePhotosAlbumWriter: PhotosAlbumWriting {
 
     func createAlbum(named name: String) async throws -> String {
         let created = OSAllocatedUnfairLock<String?>(initialState: nil)
-        try await PHPhotoLibrary.shared().performChanges {
+        try await performChanges {
             let id = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: name)
                 .placeholderForCreatedAssetCollection.localIdentifier
             created.withLock { $0 = id }
@@ -318,11 +353,19 @@ struct LivePhotosAlbumWriter: PhotosAlbumWriting {
         return id
     }
 
+    func deleteAlbum(_ id: String) async throws {
+        try await performChanges {
+            let found = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil)
+            guard found.count > 0 else { return }
+            PHAssetCollectionChangeRequest.deleteAssetCollections(found)
+        }
+    }
+
     func rename(_ id: String, to name: String) async throws {
         guard let collection = collection(id), collection.canPerform(.rename) else {
             throw PhotosAlbumSyncError.albumNotEditable
         }
-        try await PHPhotoLibrary.shared().performChanges {
+        try await performChanges {
             // Fetched inside the block rather than captured across actors.
             guard let collection = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject
             else { return }
@@ -348,7 +391,7 @@ struct LivePhotosAlbumWriter: PhotosAlbumWriting {
         }
         guard PHAsset.fetchAssets(withLocalIdentifiers: assetIds, options: Self.everything).count > 0 else { return }
         let refused = OSAllocatedUnfairLock(initialState: false)
-        try await PHPhotoLibrary.shared().performChanges {
+        try await performChanges {
             // Collection and assets fetched inside the block, not captured
             // across the actor hop (swift-concurrency review).
             let assets = PHAsset.fetchAssets(withLocalIdentifiers: assetIds, options: Self.everything)

@@ -24,7 +24,7 @@ struct SmartAlbumDetailScreen: View {
     @State private var isRenaming = false
     @State private var renameText = ""
     @State private var isConfirmingDelete = false
-    /// The album ShotDex keeps in Photos, if any — the delete prompt says it stays.
+    /// The album ShotDex shows in Photos, if any — the delete prompt says it stays.
     @State private var keptPhotosAlbum = false
     /// When the database signal last reloaded the grid (throttle, §3c A1).
     @State private var lastLiveReload = Date.distantPast
@@ -288,7 +288,7 @@ struct SmartAlbumDetailScreen: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(keptPhotosAlbum
-                    ? String(localized: "This deletes the smart album. The album “\(album.name)” stays in Photos.", comment: "Delete smart album that is kept in Photos")
+                    ? String(localized: "This deletes the smart album. The album “\(album.name)” stays in the Photos app, but it no longer updates.", comment: "Delete smart album that is shown in Photos")
                     : String(localized: "The photos stay in your library and in other albums.", comment: "Delete smart album prompt message"))
             }
     }

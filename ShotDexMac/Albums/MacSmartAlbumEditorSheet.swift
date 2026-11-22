@@ -234,7 +234,7 @@ struct MacSmartAlbumEditorSheet: View {
                     Text("This album also appears in the Photos app and stays up to date. It shows on your other devices through iCloud Photos.",
                          comment: "Mac smart album editor: under Show in Photos App")
                 } else {
-                    Text("Needs Full Photos Access in System Settings › Privacy & Security › Photos.",
+                    Text("Show in Photos App needs Full Photos Access.",
                          comment: "Mac smart album editor: Show in Photos App cannot work without full Photos access")
                 }
             }

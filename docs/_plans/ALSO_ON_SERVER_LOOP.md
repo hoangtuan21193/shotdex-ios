@@ -1,4 +1,4 @@
-# Also on Server + Keep in Photos loop
+# Also on Server + Keep in Photos loop (formerly Keep in Photos; renamed Show in Photos App 2026-11-22)
 
 Code [plan 2026-11-06-also-on-server-keep-in-photos](2026-11-06-also-on-server-keep-in-photos.md), one task per pass
 (user 2026-11-06: "tự plan và tạo loop để code, review 2 lần, chụp ảnh màn hình để test"; "commit và push lên main,

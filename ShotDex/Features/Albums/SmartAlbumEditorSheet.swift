@@ -134,7 +134,7 @@ struct SmartAlbumEditorSheet: View {
                 Text("This album also appears in the Photos app and stays up to date.")
             } else {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(keepsInPhotos ? "Needs Full Photos Access. The album in Photos isn’t updating." : "Needs Full Photos Access.")
+                    Text(keepsInPhotos ? "Show in Photos App needs Full Photos Access. The album in Photos isn’t updating." : "Show in Photos App needs Full Photos Access.")
                     Button("Open Settings") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     }

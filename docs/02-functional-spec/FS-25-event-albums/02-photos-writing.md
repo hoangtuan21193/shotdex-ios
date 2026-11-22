@@ -42,6 +42,10 @@ chỉ đụng album và thư mục do chính ShotDex tạo; ≤ 500 ảnh mỗi 
 - Ảnh người dùng **tự bỏ** khỏi album sự kiện trong Photos thì không bao giờ được thêm lại. Vì `event_album_assets` nhớ
   mọi ảnh ShotDex đã thêm một lần.
 - Không có Full Access lúc chạy (người dùng đổi quyền) → bỏ lượt, không báo lỗi; màn công cụ hiện trạng thái quyền.
+- **Ghi chung hàng với Show in Photos App (2026-11-22):** Create, tự thêm, Unprocessed và Remove đều ghi qua cùng một
+  hàng `PhotoLibraryWriteQueue` với FS-06.12 — mỗi lúc một `performChanges`, hai bên lần lượt từng lô 500, thứ tự lô
+  của mỗi bên giữ nguyên, lô đang chờ của lượt bị huỷ thì bỏ. Hai luồng ghi chạy chồng nhau làm PhotoKit báo đổi thư
+  viện liên tục và mỗi bên kích lại lượt của bên kia. Kiểm bằng `PhotoLibraryWriteQueueTests`.
 
 ## 5. Album bị xoá hoặc đổi tên trong Photos
 

@@ -270,6 +270,14 @@ struct EventAlbumWriter: Sendable {
 
 /// `EventAlbumPhotos` on the real photo library.
 struct LiveEventAlbumPhotos: EventAlbumPhotos {
+    /// Shared with Show in Photos App: one change to Photos at a time.
+    let writes: PhotoLibraryWriteQueue
+
+    /// `PHPhotoLibrary.performChanges`, in turn with the other album writer.
+    private func performChanges(_ block: @escaping @Sendable () -> Void) async throws {
+        try await writes.run(.eventAlbums) { try await PHPhotoLibrary.shared().performChanges(block) }
+    }
+
     private static var everything: PHFetchOptions {
         let options = PHFetchOptions()
         options.includeHiddenAssets = true
@@ -324,7 +332,7 @@ struct LiveEventAlbumPhotos: EventAlbumPhotos {
 
     func createFolder(named title: String) async throws -> String {
         let created = OSAllocatedUnfairLock<String?>(initialState: nil)
-        try await PHPhotoLibrary.shared().performChanges {
+        try await performChanges {
             let id = PHCollectionListChangeRequest.creationRequestForCollectionList(withTitle: title)
                 .placeholderForCreatedCollectionList.localIdentifier
             created.withLock { $0 = id }
@@ -335,7 +343,7 @@ struct LiveEventAlbumPhotos: EventAlbumPhotos {
 
     func createAlbum(named title: String, inFolder folderId: String) async throws -> String {
         let created = OSAllocatedUnfairLock<String?>(initialState: nil)
-        try await PHPhotoLibrary.shared().performChanges {
+        try await performChanges {
             let placeholder = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
                 .placeholderForCreatedAssetCollection
             created.withLock { $0 = placeholder.localIdentifier }
@@ -348,7 +356,7 @@ struct LiveEventAlbumPhotos: EventAlbumPhotos {
     }
 
     func rename(_ id: String, to title: String) async throws {
-        try await PHPhotoLibrary.shared().performChanges {
+        try await performChanges {
             guard let collection = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject,
                   collection.canPerform(.rename) else { return }
             PHAssetCollectionChangeRequest(for: collection)?.title = title
@@ -369,7 +377,7 @@ struct LiveEventAlbumPhotos: EventAlbumPhotos {
 
     func delete(albums: [String], folder: String?) async throws {
         guard !albums.isEmpty || folder != nil else { return }
-        try await PHPhotoLibrary.shared().performChanges {
+        try await performChanges {
             let collections = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: albums, options: nil)
             if collections.count > 0 { PHAssetCollectionChangeRequest.deleteAssetCollections(collections) }
             if let folder {
@@ -383,7 +391,7 @@ struct LiveEventAlbumPhotos: EventAlbumPhotos {
     /// the actor hop (same rule as `LivePhotosAlbumWriter`).
     private func change(_ albumId: String, _ apply: @escaping @Sendable (PHAssetCollectionChangeRequest) -> Void) async throws {
         let refused = OSAllocatedUnfairLock(initialState: false)
-        try await PHPhotoLibrary.shared().performChanges {
+        try await performChanges {
             guard let collection = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumId], options: nil).firstObject,
                   let request = PHAssetCollectionChangeRequest(for: collection)
             else { refused.withLock { $0 = true }; return }

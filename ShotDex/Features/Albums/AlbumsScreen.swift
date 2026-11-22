@@ -52,7 +52,7 @@ struct AlbumsScreen: View {
     @State private var renamingSmartAlbum: SmartAlbum?
     @State private var smartAlbumName = ""
     @State private var smartAlbumActionError: String?
-    /// A smart album kept in Photos, waiting for the delete to be confirmed
+    /// A smart album shown in Photos, waiting for the delete to be confirmed
     /// (FS-06.12 AC-9). Others delete at once, as before.
     @State private var deletingKeptSmartAlbum: SmartAlbum?
     @State private var namingRequest: NamingRequest?
@@ -272,7 +272,7 @@ struct AlbumsScreen: View {
             Button("Cancel", role: .cancel) { deletingKeptSmartAlbum = nil }
             Button("Delete", role: .destructive) { model.deleteSmartAlbum(id: album.id) }
         } message: { album in
-            Text("This deletes the smart album. The album “\(album.name)” stays in Photos.")
+            Text("This deletes the smart album. The album “\(album.name)” stays in the Photos app, but it no longer updates.")
         }
         .formSheet(item: $editingSmartAlbum) { album in
             SmartAlbumEditorSheet(existing: album, dependencies: dependencies) {
