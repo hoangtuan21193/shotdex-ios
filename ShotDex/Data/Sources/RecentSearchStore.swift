@@ -35,6 +35,17 @@ final class RecentSearchStore {
         defaults.set(merged, forKey: key)
     }
 
+    /// Swaps an entry for another at the top: a search remembered as typed
+    /// whose unread words were then set aside is kept as the search the
+    /// photos came from (FS-01.03b §3).
+    func replace(_ rawQuery: String, with newQuery: String) {
+        let folded = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let merged = Self.merged(queries.filter { $0.lowercased() != folded }, with: newQuery)
+        guard merged != queries else { return }
+        queries = merged
+        defaults.set(merged, forKey: key)
+    }
+
     func clear() {
         guard !queries.isEmpty else { return }
         queries = []

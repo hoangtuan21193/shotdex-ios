@@ -607,8 +607,20 @@ struct LibraryScreen: View {
                         var updated = advancedQuery
                         updated.matchMode = updated.matchMode == .all ? .any : .all
                         model.advancedQuery = updated
-                    }
+                    },
+                    invite: model.searchInvite,
+                    onAcceptInvite: { model.acceptSearchInvite() },
+                    onDismissInvite: { model.dismissSearchInvite() }
                 )
+                // Said once, when the words are set aside (FS-01.03b §3).
+                .onChange(of: model.searchInvite?.quoted) { _, quoted in
+                    // The Search screen said it already when Open in Library
+                    // carried these words over.
+                    guard let quoted else { model.announcedInvite = nil; return }
+                    guard quoted != model.announcedInvite else { return }
+                    model.announcedInvite = quoted
+                    SearchInviteChip.announce(quoted)
+                }
             } else if !model.criteria.isEmpty {
                 FilterTokenBar(
                     criteria: Binding(
@@ -967,7 +979,10 @@ struct LibraryScreen: View {
             // while the first load is in flight.
             ProgressView()
         } else if model.hasActiveQuery {
-            FilterEmptyState {
+            FilterEmptyState(onRemoveFilenameSearch: model.hasInviteFilenameRules ? {
+                model.removeInviteFilenameRules()
+                AccessibilityNotification.ScreenChanged().post()
+            } : nil) {
                 model.criteria = .empty
                 model.advancedQuery = nil
             }

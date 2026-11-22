@@ -126,11 +126,12 @@ struct SearchSessionTests {
     /// The empty field's indexing line counts what the indexer still has to
     /// read, and goes once it is done or when nothing is known yet.
     @Test func indexingLineCountsWhatIsLeft() {
-        #expect(SearchSuggestionsScreen.remainingToIndex(IndexProgress(processed: 766, total: 2_000)) == 1_234)
-        #expect(SearchSuggestionsScreen.remainingToIndex(IndexProgress(processed: 2_000, total: 2_000)) == 0)
-        #expect(SearchSuggestionsScreen.remainingToIndex(IndexProgress(processed: 0, total: 0)) == nil)
-        #expect(SearchSuggestionsScreen.remainingToIndex(nil) == nil)
+        #expect(IndexProgress.remaining(IndexProgress(processed: 766, total: 2_000)) == 1_234)
+        #expect(IndexProgress.remaining(IndexProgress(processed: 2_000, total: 2_000)) == 0)
+        #expect(IndexProgress.remaining(IndexProgress(processed: 0, total: 0)) == nil)
+        #expect(IndexProgress.remaining(nil) == nil)
         #expect(1_234.formatted(.number.locale(Locale(identifier: "en_US"))) == "1,234")
+        #expect(IndexProgress.readingLine(1) == "Reading 1 photo — results may be incomplete.")
     }
 
     // MARK: AC-16
@@ -350,5 +351,161 @@ struct SearchRecentsModelTests {
         #expect(byQuery["X-T5"] == "fuji")
         let onMain = log.all.filter(\.onMain).map(\.sql)
         #expect(onMain.isEmpty, "\(onMain)")
+    }
+}
+
+/// Row 9c (FS-01.03b §3, FS-01.03c §2): the invite rule shared by the Search
+/// screen, the Library condition bar and the Mac, Recents on a fast Search
+/// key, and values for words the parser left unread.
+@MainActor
+struct SearchInviteTests {
+    static func groups(_ session: SearchSession) -> [SearchGroup] {
+        session.suggestions.compactMap { row -> SearchGroup? in
+            if case .group(let group) = row { return group }
+            return nil
+        }
+    }
+
+    static func offersBrand(_ session: SearchSession) -> Bool {
+        groups(session).contains { $0.category == .cameraBrand }
+    }
+
+    /// The Search key pressed inside the typing pause, before the update set
+    /// `sunsett` aside: Recents still keep only the search the photos came
+    /// from (FS-01.03b §3).
+    @Test func fastSearchKeyRemembersWithoutSetAsideWords() async throws {
+        let database = try SearchIndexTests.library([
+            SearchSessionTests.exposure("a", iso: 200, focal: 24),
+            SearchSessionTests.exposure("b", iso: 400, focal: 24),
+        ])
+        let session = SearchSessionTests.session(database)
+        session.text = "ISO 200 sunsett"
+        #expect(session.invite == nil)
+        await session.submit()
+        #expect(session.service.recentSearches.queries.first == "ISO 200")
+        #expect(session.invite?.words == ["sunsett"])
+    }
+
+    /// `iso > 3200 cano`, Canon half typed after a comparison: the parser
+    /// reads the ISO and takes `cano` for part of a camera name, and Canon is
+    /// still offered — only values of the compared field used to stay, and no
+    /// value matches all the words (FS-01.03c §2). Same for a word left unread
+    /// (`iso > 3200 zzcanon` reads nothing for it) via `nameParts`.
+    @Test func unreadWordAfterComparisonStillSuggested() async throws {
+        let database = try SearchIndexTests.library([
+            SearchSessionTests.exposure("a", iso: 6400, focal: 35),
+            SearchSessionTests.exposure("b", iso: 800, focal: 35),
+        ])
+        let session = SearchSessionTests.session(database)
+        session.text = "iso > 3200 cano"
+        await SearchSessionTests.settle(session)
+
+        #expect(Self.groups(session).contains { $0.category == .cameraBrand && $0.name == "Canon" }, "\(Self.groups(session).map(\.name))")
+        if case .interpretation = session.suggestions.first {} else {
+            Issue.record("the reading row comes first: \(session.suggestions.map(\.id))")
+        }
+        // The whole word, read as the brand: Canon still offered.
+        session.text = "iso > 3200 canon"
+        for _ in 0..<250 where !Self.offersBrand(session) {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(Self.offersBrand(session))
+        // A comparison alone still offers no unrelated value.
+        session.text = "f > 1.2"
+        for _ in 0..<250 where Self.offersBrand(session) {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(!Self.offersBrand(session))
+    }
+
+    /// The Library condition bar (FS-01.03b §3): a search handed to the grid
+    /// — Siri, a Shortcut, the Mac's Return — whose leftover word would leave
+    /// no photo runs the other conditions and carries the invite; tapping it
+    /// adds `Filename contains …`, and any other change drops the chip.
+    @Test func libraryBarCarriesTheInvite() async throws {
+        let database = try SearchIndexTests.library([
+            SearchSessionTests.exposure("a", iso: 200, focal: 24),
+            SearchSessionTests.exposure("b", iso: 400, focal: 24),
+        ])
+        let dependencies = AppDependencies(database: database, photoLibrary: PhotoLibraryService())
+        let model = LibraryModel(dependencies: dependencies)
+        let service = SearchSessionTests.session(database).service
+        model.applySearch("ISO 200 sunsett", using: service)
+        for _ in 0..<250 where model.searchInvite == nil {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(model.searchInvite?.words == ["sunsett"])
+        let conditions = try #require(model.advancedQuery)
+        #expect(!conditions.rules.contains { (rule: SmartAlbumRule) in rule.field == .anyText })
+        #expect(conditions.rules.contains { (rule: SmartAlbumRule) in rule.field == .iso })
+        // Remembered as typed at once, then as the search the photos came from.
+        #expect(service.recentSearches.queries == ["ISO 200"])
+
+        model.acceptSearchInvite()
+        #expect(model.searchInvite == nil)
+        let accepted = try #require(model.advancedQuery)
+        let filename = SmartAlbumRule(field: .filename, op: .contains, text: "sunsett")
+        #expect(accepted.rules.contains { (rule: SmartAlbumRule) in rule.field == filename.field && rule.op == filename.op && rule.text == filename.text })
+        #expect(accepted.matchMode == .all)
+        // Remove Filename Search under the empty grid takes back only those.
+        #expect(model.hasInviteFilenameRules)
+        model.removeInviteFilenameRules()
+        #expect(!model.hasInviteFilenameRules)
+        let back: [SmartAlbumRule] = model.advancedQuery?.rules ?? []
+        #expect(!back.contains { (rule: SmartAlbumRule) in rule.field == .filename })
+        #expect(back.contains { (rule: SmartAlbumRule) in rule.field == .iso })
+
+        // Another set-aside word: its x drops the chip, the conditions stay.
+        model.applySearch("ISO 200 nothinghere", using: service)
+        for _ in 0..<250 where model.searchInvite == nil {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(model.searchInvite?.words == ["nothinghere"])
+        // A new search to the same conditions drops the old chip at once.
+        model.applySearch("ISO 200", using: service)
+        #expect(model.searchInvite == nil)
+        model.applySearch("ISO 200 nothinghere", using: service)
+        for _ in 0..<250 where model.searchInvite == nil {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        model.dismissSearchInvite()
+        #expect(model.searchInvite == nil)
+        let rules: [SmartAlbumRule] = model.advancedQuery?.rules ?? []
+        #expect(rules.contains { (rule: SmartAlbumRule) in rule.field == .iso })
+
+        // Open in Library hands the invite over with the query it left.
+        model.applySearchQuery(conditions, remembering: "ISO 200", invite: SearchInvite(words: ["sunsett"]), using: service)
+        #expect(model.searchInvite?.words == ["sunsett"])
+        model.advancedQuery = nil
+        #expect(model.searchInvite == nil)
+    }
+
+    /// The shared rule the three surfaces use: nil when the leftover matches
+    /// photos elsewhere, when nothing else was read, or when the other
+    /// conditions find nothing either.
+    @Test func namePartsOfAReading() {
+        let iso = SmartAlbumRule(field: .iso, op: .greaterThan, number: 3200)
+        let camera = SmartAlbumRule(field: .cameraBody, op: .contains, text: "cano")
+        #expect(SearchService.nameParts(of: ([iso, camera], []), typed: "iso > 3200 cano") == ["cano"])
+        #expect(SearchService.nameParts(of: ([iso], ["canon"]), typed: "iso > 3200 canon") == ["canon"])
+        // Nothing compared and nothing unread: the whole text is the match.
+        #expect(SearchService.nameParts(of: ([camera], []), typed: "cano").isEmpty)
+        #expect(SearchService.nameParts(of: ([iso], []), typed: "iso > 3200").isEmpty)
+        #expect(SearchService.nameParts(of: ([], ["sunsett"]), typed: "sunsett").isEmpty)
+    }
+
+    @Test func setAsideRule() async throws {
+        let database = try SearchIndexTests.library([
+            SearchSessionTests.exposure("a", iso: 200, focal: 24),
+            SearchSessionTests.exposure("b", iso: 400, focal: 24, filename: "beach_01.jpg"),
+        ])
+        let service = SearchSessionTests.session(database).service
+        let library = LibraryQueries(database: database)
+        let aside = await service.setAside(tokens: [], text: "ISO 200 sunsett", in: library)
+        #expect(aside?.invite.words == ["sunsett"])
+        #expect(await service.setAside(tokens: [], text: "ISO 200 beach", in: library) == nil)
+        #expect(await service.setAside(tokens: [], text: "sunsett", in: library) == nil)
+        #expect(await service.setAside(tokens: [], text: "ISO 12800 sunsett", in: library) == nil)
+        #expect(SearchInvite(words: ["sunsett"]).filenameTokens.first?.name == "Filename contains sunsett")
     }
 }

@@ -14,6 +14,35 @@ struct IndexProgress: Equatable, Sendable {
 
     var fraction: Double { total > 0 ? Double(processed) / Double(total) : 0 }
     var percent: Int { Int((fraction * 100).rounded(.down)) }
+
+    /// Photos still to read, for the search screens' line `Reading N photos —
+    /// results may be incomplete.` (FS-01.03c §7, AC-20) on iOS and the Mac.
+    /// Nil when no run has said how many there are.
+    static func remaining(_ progress: IndexProgress?) -> Int? {
+        #if DEBUG
+        if let fakeRemaining { return fakeRemaining }
+        #endif
+        guard let progress, progress.total > 0 else { return nil }
+        return max(0, progress.total - progress.processed)
+    }
+
+    /// `Reading 1,234 photos — results may be incomplete.`, singular for one.
+    static func readingLine(_ remaining: Int) -> String {
+        remaining == 1
+            ? String(localized: "Reading 1 photo — results may be incomplete.", comment: "Search: the index has one photo left to read")
+            : String(localized: "Reading \(remaining.formatted()) photos — results may be incomplete.")
+    }
+
+    #if DEBUG
+    /// DEBUG launch argument `-ShotDexFakeIndexing <n>`: the line says `n`
+    /// photos are left, so AC-20 can be photographed — a test library is read
+    /// faster than a screenshot can be taken.
+    static let fakeRemaining: Int? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "-ShotDexFakeIndexing"), flag + 1 < arguments.count else { return nil }
+        return Int(arguments[flag + 1])
+    }()
+    #endif
 }
 
 /// Result of one indexing run.

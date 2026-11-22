@@ -51,7 +51,7 @@ input{font-family:inherit}
 </div>
 <div style="position:absolute;left:244px;right:0px;top:0;height:104px;background:linear-gradient(180deg,{{edge}} 0%,{{edge}} 84%,{{edgeClear}} 100%);pointer-events:none"></div>
 <!-- Scope bar under the toolbar -->
-<div style="position:absolute;left:260px;right:16px;top:60px;height:32px;display:flex;align-items:center;gap:12px"><div role="radiogroup" aria-label="Search scope" style="width:340px;height:28px;border-radius:8px;background:{{t.fill}};display:flex;gap:2px;padding:2px;box-sizing:border-box"><button role="radio" aria-checked="true" style="flex:1;border:none;border-radius:6px;font-size:12px;white-space:nowrap;padding:0 6px;color:{{t.label}};background:{{t.segOn}};box-shadow:{{t.segShadow}};font-weight:500">All Sources</button><button role="radio" aria-checked="false" style="flex:1;border:none;border-radius:6px;font-size:12px;white-space:nowrap;padding:0 6px;color:{{t.label}};background:none">Photos Library</button><button role="radio" aria-checked="false" style="flex:1;border:none;border-radius:6px;font-size:12px;white-space:nowrap;padding:0 6px;color:{{t.label}};background:none">Folders</button><button role="radio" aria-checked="false" style="flex:1;border:none;border-radius:6px;font-size:12px;white-space:nowrap;padding:0 6px;color:{{t.label}};background:none">Servers</button></div><span style="font-size:12px;color:{{t.label2}};font-variant-numeric:tabular-nums">284 photos</span><span role="note" aria-label="Read by Mac Studio" title="AI Search turned your words into the conditions below. Change them in the filter bar." style="display:flex;align-items:center;gap:4px;font-size:12px;color:{{t.label2}};white-space:nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="flex:none"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"></path></svg>Read by Mac Studio</span><button style="height:28px;border-radius:8px;border:none;font-size:13px;padding:0 12px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;background:{{t.fill}};color:{{t.label}};">Save as Smart Album…</button></div>
+<div style="position:absolute;left:260px;right:16px;top:60px;height:32px;display:flex;align-items:center;gap:12px"><div role="radiogroup" aria-label="Search scope" style="width:340px;height:28px;border-radius:8px;background:{{t.fill}};display:flex;gap:2px;padding:2px;box-sizing:border-box"><button role="radio" aria-checked="true" style="flex:1;border:none;border-radius:6px;font-size:12px;white-space:nowrap;padding:0 6px;color:{{t.label}};background:{{t.segOn}};box-shadow:{{t.segShadow}};font-weight:500">All Sources</button><button role="radio" aria-checked="false" style="flex:1;border:none;border-radius:6px;font-size:12px;white-space:nowrap;padding:0 6px;color:{{t.label}};background:none">Photos Library</button><button role="radio" aria-checked="false" style="flex:1;border:none;border-radius:6px;font-size:12px;white-space:nowrap;padding:0 6px;color:{{t.label}};background:none">Folders</button><button role="radio" aria-checked="false" style="flex:1;border:none;border-radius:6px;font-size:12px;white-space:nowrap;padding:0 6px;color:{{t.label}};background:none">Servers</button></div><span style="font-size:12px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{count}}</span><sc-if value="{{invite}}" hint-placeholder-val="{{false}}"><div role="group" aria-label="Words not understood" title="Nothing in your library matches these words. Click to search filenames for them instead." style="flex:none;height:24px;border-radius:12px;background:{{t.fill}};display:flex;align-items:center;gap:2px;padding-left:10px;font-size:12px;color:{{t.label2}};white-space:nowrap"><button style="height:24px;background:none;border:none;font-size:12px;color:{{t.label2}}">“sunsett” not understood · Search filenames?</button><button aria-label="Ignore “sunsett”" title="Ignore “sunsett”" style="width:24px;height:24px;background:none;border:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></sc-if><sc-if value="{{readBy}}" hint-placeholder-val="{{true}}"><span role="note" aria-label="Read by Mac Studio" title="AI Search turned your words into the conditions below. Change them in the filter bar." style="display:flex;align-items:center;gap:4px;font-size:12px;color:{{t.label2}};white-space:nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="flex:none"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"></path></svg>Read by Mac Studio</span></sc-if><button style="height:28px;border-radius:8px;border:none;font-size:13px;padding:0 12px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;background:{{t.fill}};color:{{t.label}};">Save as Smart Album…</button></div>
 <!-- TOOLBAR: [Back|Forward] title · [Grid|List | Filter and Sort] · [Share|Inspector] · search (3 groups + search) -->
 <div style="position:absolute;left:256px;right:16px;top:8px;height:44px;display:flex;align-items:center;gap:12px">
 <div style="height:36px;border-radius:18px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);display:flex;align-items:center;padding:0 2px"><button aria-label="Back" style="width:36px;height:32px;border:none;background:none;display:flex;align-items:center;justify-content:center;color:{{t.label}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button><button aria-label="Forward" disabled style="width:34px;height:32px;border:none;background:none;display:flex;align-items:center;justify-content:center;color:{{t.label3}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
@@ -96,6 +96,7 @@ input{font-family:inherit}
 </div></sc-if>
 </nav>
 <!-- Search suggestions: a menu (r10), highlight = accentFill -->
+<sc-if value="{{menu}}" hint-placeholder-val="{{true}}">
 <div role="listbox" aria-label="Search suggestions" style="position:absolute;left:864px;top:54px;width:560px;padding:5px;border-radius:10px;background:{{t.menu}};border:0.5px solid {{t.glassStroke}};box-shadow:{{t.menuShadow}};box-sizing:border-box;font-size:13px">
 <sc-for list="{{sugg}}" as="m" hint-placeholder-count="14">
 <sc-if value="{{m.sep}}" hint-placeholder-val="{{false}}"><div style="height:1px;background:{{t.sep}};margin:4px 10px"></div></sc-if>
@@ -113,9 +114,10 @@ input{font-family:inherit}
 <span>Try f/1.8 · 1/500 · before 2020 · night</span>
 </div>
 </div>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"select","options":["results","reading","didYouMean"],"default":"results"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"select","options":["results","reading","didYouMean","invite","indexing"],"default":"results"},"$preview":{"width":1440,"height":900}}'>
 // v2 tokens (MAC_STYLE v2 rules): accentFill/onAccentFill for every filled control with text, opaque menu,
 // one sheet grey, scrim drawn above sidebar and toolbar, rowAlt zebra, field = content + 1px sep.
 const LIGHT = { content:'#FFFFFF', label:'rgba(0,0,0,0.88)', label2:'rgba(0,0,0,0.56)', label3:'rgba(0,0,0,0.28)',
@@ -263,9 +265,20 @@ class Component extends DCLogic {
       sugg.length=0;
       sugg.push(it(I.search,'Search “ilce7m4”','','',true),it(I.camera,'Did you mean “ILCE-7M4”?','Camera','85'));
     }
+    // invite (row 9c, FS-01.03b §3): `ISO 200 24mm sunsett` typed — `sunsett` finds nothing alone, so the grid runs
+    // ISO 200 · 24mm and the scope bar carries the invite chip after the count (MacSearchInviteChip); menu closed.
+    // indexing (row 9c, FS-01.03c §7 AC-20): the empty field while the index still reads photos — the first row, greyed
+    // and not pickable, says how many are left (MacSearchSuggestions, DEBUG -ShotDexFakeIndexing 1234 to photograph).
+    if(st==='indexing'){
+      sugg.splice(0,6);
+      sugg.unshift({item:true,d:'M12 3a9 9 0 1 0 9 9',l:'Reading 1,234 photos — results may be incomplete.',sub:'',n:'',selA:'false',bg:'transparent',fg:t.label2,kc:t.label2,ic:t.label2});
+    }
+    const invite=st==='invite';
     const tokens=st==='results';
-    const fieldText=st==='reading'?'f > 1.2':st==='didYouMean'?'ilce7m4':'';
-    return { t, groups, sections, sugg, edge:e.edge, edgeClear:e.edgeClear, foot:IDLE_FOOT, tokens, fieldText, fieldW:tokens?'4px':'auto;flex:1' };
+    // indexing: empty field
+    const fieldText=st==='reading'?'f > 1.2':st==='didYouMean'?'ilce7m4':invite?'ISO 200 24mm sunsett':'';
+    return { t, groups, sections, sugg, edge:e.edge, edgeClear:e.edgeClear, foot:IDLE_FOOT, tokens, fieldText, fieldW:tokens?'4px':'auto;flex:1',
+      invite, menu:!invite, readBy:!invite, count:invite?'9 photos':'284 photos' };
   }
 }
 </script>

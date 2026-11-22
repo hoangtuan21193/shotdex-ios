@@ -125,13 +125,18 @@ diện; gõ chữ khớp trên các dòng này, không quét ảnh.
   Caption và keyword vẫn `LIKE` trên bảng nhỏ của chúng. Kết quả giống hệt cách cũ (người dùng chọn 2026-11-14:
   "làm cái nào cho trải nghiệm nhanh").
 - Đang index (`IndexPipeline` chưa xong): dòng đầu màn `Reading 1,234 photos — results may be incomplete.`
+- Gợi ý sau một phép so sánh (§2): chỉ giá trị của trường đem so — **cộng** giá trị khớp riêng từng phần tên trong câu
+  (tên đọc được hoặc chữ thừa): `iso > 3200 cano` vẫn gợi ý Canon (`SearchService.suggestionGroups`, hàng 9c).
+- Phím Search bấm trong lúc gõ còn chờ (150 ms): đợi lượt cập nhật xong rồi mới nhớ Recents, nên chữ bị gác lại không
+  vào Recents (hàng 9c).
 
 ## 8. Mac (D7)
 
 Ô tìm ở thanh công cụ: danh sách gợi ý (`.searchSuggestions`) dùng chung chỉ mục và xếp hạng, có số ảnh; chọn =
 viên (`.searchable(text:tokens:)`); lưới cửa sổ hiện kết quả ngay như §4. Thanh phạm vi giữ nguyên. Dòng đầu
-`Search “…”` mang cách bộ phân tích đọc câu (dòng đọc hiểu của Mac); `Did you mean` như §6 (2026-11-23). Mac **chưa** có
-chip mời 03b §3 (chữ thừa vẫn lọc, lưới rỗng nói `No Photos Match`) và chưa có dòng `Reading N photos` — để sau.
+`Search “…”` mang cách bộ phân tích đọc câu (dòng đọc hiểu của Mac); `Did you mean` như §6 (2026-11-23). Chip mời 03b §3
+ở thanh phạm vi, sau số ảnh; ô trống lúc đang index: dòng đầu danh sách gợi ý `Reading N photos — results may be
+incomplete.` (xám, không chọn được) như AC-20 (2026-11-23, hàng 9c).
 
 ## 9. Tiêu chí nghiệm thu
 
@@ -166,3 +171,6 @@ chip mời 03b §3 (chữ thừa vẫn lọc, lưới rỗng nói `No Photos Mat
 | AC-27 | thư viện có ống `24.0-120.0 mm F4.0` | gõ `f > 1.2` | không gợi ý ống kính nào; dòng đầu là dòng đọc hiểu | ✅ `SearchSessionTests.apertureComparisonOffersNoLens` + `SearchIndexTests.comparisonKeepsOnlyItsFields` + iPhone 26.5 `f12-no-lens` (chỉ dòng `f > 1.2`, `Photos · 53`) · Mac (chỉ `f/1.2` Aperture), 2026-11-23 |
 | AC-28 | dòng gợi ý 1 ảnh | VoiceOver đọc | `…, 1 photo` (số nhiều qua String Catalog `%@, %@, %lld photos`) | ✅ `SearchSessionTests.suggestionRowCountIsPlural`; Mac dòng Did you mean cùng khoá, 2026-11-23 |
 | AC-29 | câu tìm 0 ảnh | xem | `No Results` + `Try a different search.`; sau chip mời có `Remove Filename Search` | ✅ iPhone 26.5 sáng/tối `invite-accepted` (trước nút Remove), `SearchSessionTests.leftoverThatFindsNothingBecomesInvite` (Remove → 2 ảnh), 2026-11-23 |
+| AC-30 | Mac, indexer đang chạy, còn 1.234 ảnh | bấm ⌘F (ô trống) | dòng đầu danh sách gợi ý `Reading 1,234 photos — results may be incomplete.` (xám, một phần tử VoiceOver); còn 1 ảnh → `Reading 1 photo …` | ✅ `SearchSessionTests.indexingLineCountsWhatIsLeft` (`IndexProgress.readingLine`) + Mac `row9c-search-mac.json` `mac-indexing` với `-ShotDexFakeIndexing 1234`, 2026-11-23 |
+| AC-31 | thư viện có ảnh Canon ISO 6400 | gõ `iso > 3200 cano` / `iso > 3200 canon` | dòng đọc hiểu đầu; vẫn gợi ý Canon (Camera Brand); `f > 1.2` vẫn không gợi ý hãng nào | ✅ `SearchInviteTests.unreadWordAfterComparisonStillSuggested`, `namePartsOfAReading`, 2026-11-23 |
+| AC-32 | `ISO 200 sunsett`, `sunsett` không khớp gì | bấm Search ngay khi gõ xong (trong 150 ms) | Recents lưu `ISO 200`, không lưu `sunsett`; đường Siri/Shortcut vào Library cũng vậy | ✅ `SearchInviteTests.fastSearchKeyRemembersWithoutSetAsideWords`, `libraryBarCarriesTheInvite` (Recents = `["ISO 200"]`), 2026-11-23 |

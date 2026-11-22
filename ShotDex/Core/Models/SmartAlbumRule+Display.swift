@@ -181,7 +181,10 @@ extension SmartAlbumRule {
         case .cameraBody: "camera"
         case .lens: "lens"
         case .sensorFormat: "sensor"
-        case .fileType, .filename: "file"
+        case .fileType: "file"
+        // Not "file": the chip has to read as the token that made it,
+        // `Filename contains sunsett` (FS-01.03b §3).
+        case .filename: "filename"
         case .mediaType: "media"
         case .place: "place"
         case .iso: "ISO"

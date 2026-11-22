@@ -23,6 +23,9 @@ struct MacRootWindow: View {
     @State private var searchDidYouMean: SearchGroup?
     /// Suggestions picked into the field.
     @State private var searchTokens: [SearchToken] = []
+    /// The `Filename contains …` tokens the invite chip made (FS-01.03b §3),
+    /// so an empty grid can take back just those.
+    @State private var inviteTokenIds: Set<UUID> = []
     @FocusState private var isSearchFocused: Bool
     /// The grid's rules came from the search field (they share the slot
     /// with Advanced Filter): emptying the field takes them away again.
@@ -1257,6 +1260,9 @@ struct MacRootWindow: View {
                     MacSearchScopeBar(scope: Binding(get: { searchScope }, set: { setScope($0) }), count: subtitle,
                                       canSave: canSaveSearch,
                                       readBy: readBy(library),
+                                      invite: library.searchInvite,
+                                      acceptInvite: { acceptSearchInvite($0) },
+                                      dismissInvite: { dismissSearchInvite($0) },
                                       saveAsSmartAlbum: { smartAlbumForm = MacSmartAlbumFormRequest(query: savedSearchQuery) })
                 }
                 if let library, showsFilterBar, !library.criteria.isEmpty || library.advancedQuery?.isEmpty == false {
@@ -1370,8 +1376,7 @@ struct MacRootWindow: View {
                     // rebuilt while the library is busy, FS-01.03c §7).
                     if !text.isEmpty { dependencies.searchIndexer.refresh() }
                     let reading = await dependencies.search.preview(text)
-                    var groups = text.isEmpty ? [] : ((try? await dependencies.searchIndex.groups(matching: text)) ?? [])
-                    groups = SearchSuggestionRanker.relevant(groups, read: await dependencies.search.interpretationRules(text))
+                    var groups = await dependencies.search.suggestionGroups(for: text, in: dependencies.searchIndex).groups
                     let chosen = Set(tokens.flatMap(\.rules).map { "\($0.field.rawValue)|\($0.text)|\($0.number ?? -1)" })
                     groups.removeAll { chosen.contains("\($0.rule.field.rawValue)|\($0.rule.text)|\($0.rule.number ?? -1)") }
                     if !tokens.isEmpty, !groups.isEmpty,
@@ -1385,10 +1390,10 @@ struct MacRootWindow: View {
                     guard let library, !text.isEmpty || !tokens.isEmpty else { return }
                     let input = MacSearchInput(text: searchText, tokens: tokens.map(\.id))
                     guard submittedSearch != input else { return }
-                    let query = await dependencies.search.query(tokens: tokens, text: text)
+                    let search = await fieldSearch(tokens: tokens, text: text)
                     guard !Task.isCancelled, submittedSearch != input else { return }
                     searchOwnsQuery = true
-                    library.applySearchQuery(query, remembering: "", using: dependencies.search)
+                    library.applySearchQuery(search.query, remembering: "", invite: search.invite, using: dependencies.search)
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .macFocusSearch)) { _ in isSearchFocused = true }
                 .onAppear {
@@ -1403,10 +1408,12 @@ struct MacRootWindow: View {
                     markSubmitted(searchText)
                     guard searchTokens.isEmpty else {
                         let tokens = searchTokens, text = searchText
-                        let words = (tokens.map(\.name) + [text]).joined(separator: " ").trimmingCharacters(in: .whitespaces)
                         Task {
-                            let query = await dependencies.search.query(tokens: tokens, text: text)
-                            library?.applySearchQuery(query, remembering: words, using: dependencies.search)
+                            let search = await fieldSearch(tokens: tokens, text: text)
+                            // Recents keep the search the photos came from (FS-01.03b §3).
+                            let kept = search.invite.map { SearchInvite.removing($0.words, from: text) } ?? text
+                            let words = (tokens.map(\.name) + [kept]).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+                            library?.applySearchQuery(search.query, remembering: words, invite: search.invite, using: dependencies.search)
                         }
                         return
                     }
@@ -1992,6 +1999,16 @@ struct MacRootWindow: View {
                     Text("No photo matches the current filters.", comment: "Mac library: empty filtered grid")
                 }
             } actions: {
+                // The filename search the invite made comes first: it is what
+                // emptied the grid (FS-01.03b §3), and iOS leads with it too.
+                if searchTokens.contains(where: { inviteTokenIds.contains($0.id) }) {
+                    Button(String(localized: "Remove Filename Search", comment: "Search: under No Results after the invite chip was taken up")) {
+                        searchTokens.removeAll { inviteTokenIds.contains($0.id) }
+                        inviteTokenIds = []
+                        AccessibilityNotification.LayoutChanged().post()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
                 if library.sourceScope != nil {
                     Button(String(localized: "Search All Sources", comment: "Mac library: drop only the source scope")) { setScope(.all) }
                 }
@@ -2109,6 +2126,7 @@ struct MacRootWindow: View {
         MacSearchSuggestions(text: searchText, groups: searchGroups, smartAlbums: smartAlbums,
                              recents: dependencies.search.recentSearches.queries, reading: searchReading,
                              didYouMean: searchDidYouMean,
+                             indexingRemaining: IndexProgress.remaining(library?.indexProgress),
                              openSmartAlbum: { album in
                                  searchText = ""
                                  setScope(.all)
@@ -2134,6 +2152,34 @@ struct MacRootWindow: View {
         guard (try? await dependencies.libraryQueries.count(matching: query)) == 0 else { return nil }
         let candidates = (try? await dependencies.searchIndex.groups(in: SearchSpelling.candidateCategories)) ?? []
         return SearchSpelling.suggestion(for: text, in: candidates)
+    }
+
+    /// The field as a grid search, with the invite rule (FS-01.03b §3):
+    /// words nothing understood that would leave no photo are set aside when
+    /// the other conditions find some, and offered on the scope bar.
+    private func fieldSearch(tokens: [SearchToken], text: String) async -> (query: SmartAlbumQuery, invite: SearchInvite?) {
+        let query = await dependencies.search.query(tokens: tokens, text: text)
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty,
+              (try? await dependencies.libraryQueries.count(matching: query)) == 0,
+              let aside = await dependencies.search.setAside(tokens: tokens, text: text, in: dependencies.libraryQueries)
+        else { return (query, nil) }
+        return (aside.conditions, aside.invite)
+    }
+
+    /// The invite chip tapped: the words become `Filename contains …` tokens
+    /// in the field, like the iOS Search screen, and the grid searches again.
+    private func acceptSearchInvite(_ invite: SearchInvite) {
+        let added = invite.filenameTokens
+        inviteTokenIds.formUnion(added.map(\.id))
+        searchTokens += added
+        // Only the words themselves: the field may have changed since.
+        searchText = SearchInvite.removing(invite.words, from: searchText)
+    }
+
+    /// The invite's x: the words leave the field; the photos stay.
+    private func dismissSearchInvite(_ invite: SearchInvite) {
+        library?.dismissSearchInvite()
+        searchText = SearchInvite.removing(invite.words, from: searchText)
     }
 
     private func setScope(_ scope: MacSearchScope) {

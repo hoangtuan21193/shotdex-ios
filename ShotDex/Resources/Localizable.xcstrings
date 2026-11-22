@@ -58,6 +58,9 @@
     "Ignore “%@”" : {
       "comment" : "VoiceOver: the invite chip's x"
     },
+    "Nothing in your library matches these words. Click to search filenames for them instead." : {
+      "comment" : "Mac search: tooltip on the invite chip"
+    },
     "Name Already Used" : {
       "comment" : "Alert title: another smart album has this name"
     },
@@ -8416,6 +8419,9 @@
     },
     "Reading %@ photos — results may be incomplete." : {
 
+    },
+    "Reading 1 photo — results may be incomplete." : {
+      "comment" : "Search: the index has one photo left to read"
     },
     "Reading %lld of %lld" : {
       "localizations" : {

@@ -58,6 +58,11 @@ struct MacSearchScopeBar: View {
     /// The AI Search model that read the words into the condition, when one
     /// did (FS-01.03c §4, FS-18.04 §3d): "Read by Mac Studio".
     var readBy: String? = nil
+    /// Words the search set aside (FS-01.03b §3): the invite chip after the
+    /// count. Clicking it searches filenames; its × drops the words.
+    var invite: SearchInvite? = nil
+    var acceptInvite: (SearchInvite) -> Void = { _ in }
+    var dismissInvite: (SearchInvite) -> Void = { _ in }
     let saveAsSmartAlbum: () -> Void
 
     var body: some View {
@@ -68,6 +73,10 @@ struct MacSearchScopeBar: View {
             }
             .frame(width: 360)
             Text(count).font(.system(size: 12)).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+            if let invite {
+                MacSearchInviteChip(invite: invite, accept: { acceptInvite(invite) }, dismiss: { dismissInvite(invite) })
+                    .layoutPriority(-1)
+            }
             if let readBy {
                 let title = String(localized: "Read by \(readBy)", comment: "Mac search: the AI Search model turned the words into conditions")
                 Label(title, systemImage: "sparkles")
@@ -94,6 +103,62 @@ struct MacSearchScopeBar: View {
     }
 }
 
+/// `"sunsett" not understood · Search filenames?` on the scope bar (FS-01.03b
+/// §3, board `MAC_Search` state invite): the filter bar's capsule, in the
+/// secondary colour because it narrows nothing.
+struct MacSearchInviteChip: View {
+    let invite: SearchInvite
+    let accept: () -> Void
+    let dismiss: () -> Void
+    @State private var announced: String?
+
+    var body: some View {
+        let title = String(localized: "\u{201C}\(invite.quoted)\u{201D} not understood · Search filenames?",
+                           comment: "Search: invite chip for words the search did not understand")
+        let ignore = String(localized: "Ignore \u{201C}\(invite.quoted)\u{201D}", comment: "VoiceOver: the invite chip's x")
+        HStack(spacing: 2) {
+            Button(action: accept) {
+                Text(title)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.head)
+                    .frame(height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(String(localized: "Nothing in your library matches these words. Click to search filenames for them instead.",
+                         comment: "Mac search: tooltip on the invite chip"))
+            .accessibilityIdentifier("search-invite")
+            Button(action: dismiss) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(ignore)
+            .accessibilityLabel(ignore)
+        }
+        .padding(.leading, 10)
+        .frame(height: 24)
+        .background(MacTheme.fill, in: Capsule())
+        .onAppear { announce() }
+        .onChange(of: invite.quoted) { announce() }
+    }
+
+    /// Said once per set of words, as on iOS.
+    private func announce() {
+        guard announced != invite.quoted else { return }
+        announced = invite.quoted
+        AccessibilityNotification.Announcement(String(
+            localized: "\u{201C}\(invite.quoted)\u{201D} not understood. Showing photos without it.",
+            comment: "VoiceOver: announced when the search sets words aside"
+        )).post()
+    }
+}
+
 /// The search field's suggestions (board `MAC_Search`): the query itself,
 /// how it reads, cameras and lenses that match the last word, saved
 /// searches, recent ones, and Advanced Search….
@@ -109,6 +174,9 @@ struct MacSearchSuggestions: View {
     /// The nearest name when nothing matched (FS-01.03c §6): picking it
     /// makes it a token, like any value.
     var didYouMean: SearchGroup? = nil
+    /// Photos the index still has to read (FS-01.03c §7, AC-20): the empty
+    /// field's first row says results may be missing some, as on iOS.
+    var indexingRemaining: Int? = nil
     let openSmartAlbum: (SmartAlbum) -> Void
     /// Runs the search for this text (a suggestion is a search, not just a fill).
     let search: (String) -> Void
@@ -118,6 +186,15 @@ struct MacSearchSuggestions: View {
 
     var body: some View {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty, let remaining = indexingRemaining, remaining > 0 {
+            let line = Text(IndexProgress.readingLine(remaining))
+            Label { line } icon: { ProgressView().controlSize(.small) }
+                .foregroundStyle(.secondary)
+                // One sentence to VoiceOver, not "dimmed" and a spinner.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(line)
+                .accessibilityIdentifier("search-indexing")
+        }
         if !trimmed.isEmpty {
             Button { search(trimmed) } label: {
                 Label {

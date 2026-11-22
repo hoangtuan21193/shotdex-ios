@@ -97,10 +97,7 @@ final class SearchService {
     /// The rules the parser reads in a query, for the suggestion list's
     /// interpretation row (FS-01.03c §2). Parser only, like `preview`.
     func interpretationRules(_ rawQuery: String, now: Date = Date()) async -> [SmartAlbumRule] {
-        let trimmed = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.count > 1 else { return [] }
-        let vocabulary = await filterSuggestions.load()
-        return SearchIntentParser.parse(trimmed, vocabulary: vocabulary, now: now).query.validRules
+        await reading(rawQuery, now: now).rules
     }
 
     /// Resolves a query with the parser alone.
@@ -153,6 +150,68 @@ final class SearchService {
         conditions.rules += parsed.query.rules
         conditions.groups += parsed.query.groups
         return (conditions, parsed.leftoverText?.split(separator: " ").map(String.init) ?? [])
+    }
+
+    /// The invite rule (FS-01.03b §3), for a field whose search found no
+    /// photo: when the words nothing understood find nothing on their own and
+    /// the other conditions do find photos, those conditions are what the grid
+    /// shows and the words become the invite. Nil when the rule does not
+    /// apply — no leftover, no other condition, a leftover that matches
+    /// photos elsewhere (`canon sunset`), or conditions that find nothing
+    /// either. Shared by the Search screen, the Library condition bar and the
+    /// Mac search field, so the three cannot disagree on when the chip shows.
+    func setAside(tokens: [SearchToken], text: String, in library: LibraryQueries) async -> (conditions: SmartAlbumQuery, invite: SearchInvite)? {
+        let parts = await fieldParts(tokens: tokens, text: text)
+        guard !parts.leftover.isEmpty, !parts.conditions.isEmpty else { return nil }
+        let alone = SmartAlbumQuery(matchMode: .all, rules: Self.leftoverRules(parts.leftover.joined(separator: " ")))
+        guard (try? await library.count(matching: alone)) == 0 else { return nil }
+        guard let found = try? await library.count(matching: parts.conditions), found > 0 else { return nil }
+        return (parts.conditions, SearchInvite(words: parts.leftover))
+    }
+
+    /// The library values to offer under the field (FS-01.03c §2), and what
+    /// the parser read. Values matching every typed word, narrowed after a
+    /// comparison to the compared fields (`f > 1.2` offers no lens) — plus,
+    /// once the text holds a comparison or words the parser left unread, the
+    /// values matching each name part on its own: `iso > 3200 cano` (a partial
+    /// camera name) or `iso > 3200 canon` still offers Canon, which no value
+    /// matching all the words ever would.
+    func suggestionGroups(for rawText: String, in index: SearchIndexQueries) async -> (groups: [SearchGroup], read: [SmartAlbumRule]) {
+        let text = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return ([], []) }
+        let reading = await reading(text)
+        var groups = SearchSuggestionRanker.relevant((try? await index.groups(matching: text)) ?? [], read: reading.rules)
+        for part in Self.nameParts(of: reading, typed: text) {
+            let known = Set(groups.map(\.id))
+            groups += ((try? await index.groups(matching: part)) ?? []).filter { !known.contains($0.id) }
+        }
+        return (groups, reading.rules)
+    }
+
+    /// The parts of a reading that name something — a camera, a place, the
+    /// words left unread — each searched for values by itself. Only when the
+    /// text mixes them with a comparison or with unread words; otherwise the
+    /// whole text already matches the values it names.
+    static func nameParts(of reading: (rules: [SmartAlbumRule], leftover: [String]), typed text: String) -> [String] {
+        let comparisons = SearchSuggestionRanker.comparisonOperators
+        let compares = reading.rules.contains { comparisons.contains($0.op) }
+        let unread = reading.leftover.joined(separator: " ")
+        guard !reading.rules.isEmpty, compares || !unread.isEmpty else { return [] }
+        let named = reading.rules.filter { !comparisons.contains($0.op) }.map(\.text)
+        var seen: Set<String> = [SearchFolding.fold(text)]
+        return (named + [unread]).filter { part in
+            let folded = SearchFolding.fold(part).trimmingCharacters(in: .whitespaces)
+            return !folded.isEmpty && seen.insert(folded).inserted
+        }
+    }
+
+    /// What the parser reads in a text and the words it leaves unread.
+    func reading(_ rawQuery: String, now: Date = Date()) async -> (rules: [SmartAlbumRule], leftover: [String]) {
+        let trimmed = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count > 1 else { return ([], []) }
+        let vocabulary = await filterSuggestions.load()
+        let parsed = SearchIntentParser.parse(trimmed, vocabulary: vocabulary, now: now)
+        return (parsed.query.validRules, parsed.leftoverText?.split(separator: " ").map(String.init) ?? [])
     }
 
     /// The words a partly understood search left over, one `anyText` rule

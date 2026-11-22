@@ -87,12 +87,8 @@ struct SearchSuggestionsScreen: View {
         .onChange(of: session.invite?.quoted) { _, quoted in
             guard let quoted, quoted != announcedInvite else { return }
             announcedInvite = quoted
-            var message = AttributedString(String(
-                localized: "\u{201C}\(quoted)\u{201D} not understood. Showing photos without it.",
-                comment: "VoiceOver: announced when the search sets words aside"
-            ))
-            message.accessibilitySpeechAnnouncementPriority = .high
-            AccessibilityNotification.Announcement(message).post()
+            model.announcedInvite = quoted
+            SearchInviteChip.announce(quoted)
         }
         .photoViewerCover(item: $viewerTarget, link: viewerLink) { target in
             if let results {
@@ -159,7 +155,7 @@ struct SearchSuggestionsScreen: View {
     private var indexingBanner: some View {
         if let remaining = indexingRemaining, remaining > 0 {
             Label {
-                Text("Reading \(remaining.formatted()) photos — results may be incomplete.")
+                Text(IndexProgress.readingLine(remaining))
             } icon: {
                 ProgressView().controlSize(.small)
             }
@@ -170,28 +166,7 @@ struct SearchSuggestionsScreen: View {
         }
     }
 
-    private var indexingRemaining: Int? {
-        #if DEBUG
-        if let fake = Self.fakeIndexingRemaining { return fake }
-        #endif
-        return Self.remainingToIndex(model.indexProgress)
-    }
-
-    #if DEBUG
-    /// DEBUG launch argument `-ShotDexFakeIndexing <n>`: the indexing line
-    /// says `n` photos are left, so FS-01.03c AC-20 can be photographed — a
-    /// simulator library is read faster than a screenshot can be taken.
-    static let fakeIndexingRemaining: Int? = {
-        let arguments = ProcessInfo.processInfo.arguments
-        guard let flag = arguments.firstIndex(of: "-ShotDexFakeIndexing"), flag + 1 < arguments.count else { return nil }
-        return Int(arguments[flag + 1])
-    }()
-    #endif
-
-    static func remainingToIndex(_ progress: IndexProgress?) -> Int? {
-        guard let progress, progress.total > 0 else { return nil }
-        return max(0, progress.total - progress.processed)
-    }
+    private var indexingRemaining: Int? { IndexProgress.remaining(model.indexProgress) }
 
     /// Recent queries as picture cards, the way Photos does it: the query written
     /// over the newest photo it finds. A query that no longer finds anything is not
@@ -420,7 +395,9 @@ struct SearchSuggestionsScreen: View {
     private func openInLibrary() {
         Task {
             let query = await session.currentQuery()
-            model.applySearchQuery(query, remembering: session.rememberedText, using: session.service)
+            // The words set aside travel as the invite, not as conditions:
+            // Library offers them the same way (FS-01.03b §3).
+            model.applySearchQuery(query, remembering: session.rememberedText, invite: session.invite, using: session.service)
             onApplied()
         }
     }
@@ -599,6 +576,17 @@ struct SearchInviteChip: View {
 
     /// A chip pill's drawn height (DESIGN.md §6); the buttons keep 44pt.
     private static let capsuleHeight: CGFloat = 32
+
+    /// VoiceOver hears that words were set aside — the chip appears without
+    /// focus moving to it.
+    static func announce(_ quoted: String) {
+        var message = AttributedString(String(
+            localized: "\u{201C}\(quoted)\u{201D} not understood. Showing photos without it.",
+            comment: "VoiceOver: announced when the search sets words aside"
+        ))
+        message.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(message).post()
+    }
 
     var body: some View {
         HStack(spacing: 0) {

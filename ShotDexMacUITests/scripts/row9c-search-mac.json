@@ -1,0 +1,18 @@
+{"steps":[
+ {"action":"launch","arguments":["-ShotDexDemoLibrary","-ShotDexFakeIndexing","1234"]},
+ {"action":"waitFor","label":"All Photos","type":"staticText","seconds":20},
+ {"action":"wait","seconds":6},
+ {"action":"key","text":"f","modifiers":"cmd"},
+ {"action":"wait","seconds":2},
+ {"action":"screenshot","name":"mac-indexing"},
+ {"action":"dump","name":"mac-indexing"},
+ {"action":"typeText","text":"f > 1.2 sunsett"},
+ {"action":"wait","seconds":4},
+ {"action":"key","text":"return"},
+ {"action":"wait","seconds":4},
+ {"action":"screenshot","name":"mac-invite"},
+ {"action":"dump","name":"mac-invite"},
+ {"action":"click","label":"“sunsett” not understood · Search filenames?"},
+ {"action":"wait","seconds":4},
+ {"action":"screenshot","name":"mac-invite-accepted"}
+]}

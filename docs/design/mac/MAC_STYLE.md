@@ -32,6 +32,7 @@ the sidebar (traffic lights, groups, index-status foot) and the toolbar capsule 
 | Text field | 28 tall, radius 8, 1px `t.sep` border, 13px |
 | Checkbox / switch | checkbox 14×14 radius 4; mini switch 32×18 |
 | Segmented control | 28 tall, radius 8 container, selected segment `t.content` raised |
+| Filter / scope-bar chip | 24 tall Capsule, `t.fill`, 12px label (+11px field name in `t.label2`), × glyph 9px in a 24×24 click box, 10px leading. The search invite chip (FS-01.03b §3, `MAC_Search` state `invite`) is the same capsule with its label in `t.label2`: it narrows nothing |
 | Menus / context menus | radius 10, padding 5, rows 22 tall 13px, shortcut right-aligned in `t.label2` (e.g. `⌘E`, `⇧⌘N`), 1px separators, glass background |
 | Popover | radius 14, glass, 12px arrow toward its toolbar button |
 | Sheet | slides down from under the toolbar, centered, radius 22, glass/solid, window behind dimmed `rgba(0,0,0,0.18)` light / `0.35` dark |

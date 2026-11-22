@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-14 |
 | Trạng thái | accepted (2026-11-14, planboard `.planboard/search-photos`, 1 vòng, đồng ý mọi đề xuất) |
-| Tiến độ | **gần xong** (2026-11-23) — `b84f9bc1`, `72f30b59`, `1950097d`, `97dc14c1` + row 9b; 28/29 AC xanh (row 9b: AC-20 chụp nhờ DEBUG `-ShotDexFakeIndexing`, Mac Did you mean, `f > 1.2` hết gợi ý ống kính AC-27, VoiceOver số nhiều AC-28, `Try a different search.` AC-29, chip mời 03b AC-12/13); còn AC-22 (không có sim 18.6), chip mời ở thanh Library + Mac — [INTENTS_LOOP](../_plans/INTENTS_LOOP.md) row 9/9b |
+| Tiến độ | **gần xong** (2026-11-23) — row 9c: chip mời ở thanh điều kiện Library + Mac, dòng Reading trên Mac, Canon sau phép so sánh, Recents khi bấm Search nhanh (03c AC-30…32 ✅); còn AC-22 (18.6), Duo chưa chụp hàng 9c — `b84f9bc1`, `72f30b59`, `1950097d`, `97dc14c1` + row 9b; 28/29 AC xanh (row 9b: AC-20 chụp nhờ DEBUG `-ShotDexFakeIndexing`, Mac Did you mean, `f > 1.2` hết gợi ý ống kính AC-27, VoiceOver số nhiều AC-28, `Try a different search.` AC-29, chip mời 03b AC-12/13); còn AC-22 (không có sim 18.6), chip mời ở thanh Library + Mac — [INTENTS_LOOP](../_plans/INTENTS_LOOP.md) row 9/9b |
 | Nguồn | yêu cầu người dùng: "Understand how Search works in the Photos app, show me the evidence, and build a similar UI and logic for shotdex. Không được bỏ chức năng nào của shotdex, chỉ update giao diện và logic bên trong để shotdex hoạt động mượt hơn giống Photos. Tìm hiểu cách load ảnh và giao diện để cải thiện tốc độ của shotdex nữa" |
 | Bằng chứng | [docs/_research/2026-11-14-photos-search-re.md](../_research/2026-11-14-photos-search-re.md) (Photos 12, macOS 27.2.1) |
 | Quyết định | `.planboard/search-photos/DECISIONS.md` (D1–D7, A1–A9) |

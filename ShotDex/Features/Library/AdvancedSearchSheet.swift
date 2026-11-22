@@ -183,10 +183,37 @@ struct AdvancedSearchBar: View {
     var onClear: () -> Void
     /// Flips the query between "match all" and "match any" and re-runs it.
     var onToggleMatchMode: () -> Void
+    /// Words the search set aside (FS-01.03b §3): the bar ends with the
+    /// invite chip, which narrows nothing until it is tapped.
+    var invite: SearchInvite? = nil
+    var onAcceptInvite: () -> Void = {}
+    var onDismissInvite: () -> Void = {}
+    /// Where VoiceOver lands once the invite chip goes: the bar's Edit.
+    @AccessibilityFocusState private var isEditFocused: Bool
 
     private var rules: [SmartAlbumRule] { query.validRules }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            conditionsRow
+            // Its own row, not the end of the chips: a chip scrolled past the
+            // fade is one nobody sees, and this one says why the grid shows
+            // fewer conditions than were typed.
+            if let invite {
+                SearchInviteChip(invite: invite, onAccept: {
+                    onAcceptInvite()
+                    isEditFocused = true
+                }, onDismiss: {
+                    onDismissInvite()
+                    isEditFocused = true
+                })
+                .padding(.horizontal)
+                .padding(.bottom, 4)
+            }
+        }
+    }
+
+    private var conditionsRow: some View {
         HStack(spacing: 0) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -229,6 +256,7 @@ struct AdvancedSearchBar: View {
             HStack(spacing: 16) {
                 Button("Edit", action: onEdit)
                     .font(.footnote.weight(.medium))
+                    .accessibilityFocused($isEditFocused)
                 Button("Clear", action: onClear)
                     .font(.footnote.weight(.medium))
             }

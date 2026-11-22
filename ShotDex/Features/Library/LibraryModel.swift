@@ -115,6 +115,23 @@ final class LibraryModel {
     }
     /// The model that made `modelReading`: "Read by Mac Studio".
     private(set) var modelReader: String?
+    /// Words of the last search nothing understood, set aside because they
+    /// would have left no photo (FS-01.03b §3): the condition bar ends with
+    /// the invite chip `"sunsett" not understood · Search filenames?`. Any
+    /// other change to the condition drops it.
+    private(set) var searchInvite: SearchInvite?
+    /// The words VoiceOver last heard set aside, so the Search screen and the
+    /// Library bar do not both say it for one search.
+    @ObservationIgnored var announcedInvite: String?
+    /// The `Filename contains …` rules the invite made, so an empty grid can
+    /// offer Remove Filename Search instead of only Clear Filters.
+    private(set) var inviteRuleIds: Set<UUID> = []
+    /// The match mode before the invite forced "all", given back by Remove
+    /// Filename Search.
+    @ObservationIgnored private var modeBeforeInvite: RuleMatchMode?
+    var hasInviteFilenameRules: Bool {
+        advancedQuery?.rules.contains { inviteRuleIds.contains($0.id) } == true
+    }
     /// SwiftUI `.task` can run again when a full-screen cover is dismissed.
     /// Initial grid loading is model-scoped and must happen only once;
     /// explicit filter/library changes still call `reload()` directly.
@@ -217,8 +234,9 @@ final class LibraryModel {
         didSet {
             guard advancedQuery != oldValue else { return }
             // Any other writer — Reset, the filter bar, a smart album — makes
-            // the condition no longer the model's answer.
+            // the condition no longer the model's answer, nor the invite's.
             modelReading = nil
+            searchInvite = nil
             if advancedQuery != nil, !criteria.isEmpty { criteria = .empty }
             reload()
         }
@@ -801,6 +819,9 @@ final class LibraryModel {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         searchTask?.cancel()
         modelReading = nil
+        // A new search replaces the chip even when it reads to the same
+        // conditions (`canon sunsett`, then `canon`).
+        searchInvite = nil
         guard !trimmed.isEmpty else {
             criteria.searchText = nil
             return
@@ -814,6 +835,18 @@ final class LibraryModel {
             // `criteria` and `advancedQuery` clear each other, so exactly one of
             // these is ever set.
             if resolution.hasRules {
+                // Words the parser left that find nothing would empty the grid:
+                // the other conditions run, the words become the invite
+                // (FS-01.03b §3). The model's reading is taken as it is.
+                if resolution.modelName == nil,
+                   let aside = await setAside(resolution.query, text: trimmed, using: service) {
+                    guard !Task.isCancelled else { return }
+                    service.recentSearches.replace(trimmed, with: SearchInvite.removing(aside.invite.words, from: trimmed))
+                    advancedQuery = aside.conditions
+                    searchInvite = aside.invite
+                    return
+                }
+                guard !Task.isCancelled else { return }
                 advancedQuery = resolution.query
                 if let name = resolution.modelName {
                     modelReading = resolution.query
@@ -828,16 +861,61 @@ final class LibraryModel {
     /// Hands a search already built in the Search tab — tokens plus what the
     /// parser read from the rest — to the grid: *Open in Library*
     /// (FS-01.03c §4). Remembered as the words the user sees in the field.
-    func applySearchQuery(_ query: SmartAlbumQuery, remembering text: String, using service: SearchService) {
+    ///
+    /// `invite`: words the field set aside (FS-01.03b §3) — the query comes
+    /// without them and the condition bar offers them as the invite chip.
+    func applySearchQuery(_ query: SmartAlbumQuery, remembering text: String, invite: SearchInvite? = nil, using service: SearchService) {
         searchTask?.cancel()
         modelReading = nil
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { service.recentSearches.remember(trimmed) }
         if query.isEmpty {
             criteria.searchText = nil
+            searchInvite = nil
         } else {
             advancedQuery = query
+            searchInvite = invite
         }
+    }
+
+    // MARK: Invite chip (FS-01.03b §3)
+
+    /// The rule, for a parsed search: only when the whole query finds no photo.
+    private func setAside(_ query: SmartAlbumQuery, text: String, using service: SearchService) async -> (conditions: SmartAlbumQuery, invite: SearchInvite)? {
+        guard (try? await libraryQueries.count(matching: query)) == 0 else { return nil }
+        return await service.setAside(tokens: [], text: text, in: libraryQueries)
+    }
+
+    /// Tapping the invite chip: the words become `Filename contains …`
+    /// conditions on top of the others — the grid may well go empty, and the
+    /// chips say why.
+    func acceptSearchInvite() {
+        guard let invite = searchInvite, var query = advancedQuery else { return }
+        let added = invite.words.map { SmartAlbumRule(field: .filename, op: .contains, text: $0) }
+        // Filenames narrow what the other conditions find; under "any" they
+        // would widen it instead.
+        modeBeforeInvite = query.matchMode
+        query.matchMode = .all
+        query.rules += added
+        advancedQuery = query
+        inviteRuleIds = Set(added.map(\.id))
+    }
+
+    /// Remove Filename Search under an empty grid: back to the photos the
+    /// other conditions find.
+    func removeInviteFilenameRules() {
+        guard var query = advancedQuery else { return }
+        query.rules.removeAll { inviteRuleIds.contains($0.id) }
+        if let modeBeforeInvite { query.matchMode = modeBeforeInvite }
+        modeBeforeInvite = nil
+        inviteRuleIds = []
+        advancedQuery = query.isEmpty ? nil : query
+    }
+
+    /// The invite chip's x: the words go; the photos stay, since they came
+    /// from the other conditions already.
+    func dismissSearchInvite() {
+        searchInvite = nil
     }
 
     // MARK: Places

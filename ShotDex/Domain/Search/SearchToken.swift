@@ -55,4 +55,33 @@ struct SearchInvite: Equatable, Sendable {
 
     /// `sunsett` or `sunsett beach`, as the chip quotes it.
     var quoted: String { words.joined(separator: " ") }
+
+    /// What tapping the chip makes: one `Filename contains …` token a word.
+    var filenameTokens: [SearchToken] {
+        words.map { word in
+            SearchToken(
+                name: String(localized: "Filename contains \(word)", comment: "Search: token made from a word the search did not understand"),
+                symbol: "doc.text",
+                rules: [SmartAlbumRule(field: .filename, op: .contains, text: word)]
+            )
+        }
+    }
+
+    /// The text without the given words, each removed once from the end,
+    /// compared without case — the parser hands its leftovers back as typed,
+    /// but a word missed would leave the chip gone and the text unchanged.
+    /// `orLast`: a word not found (the parser trimmed it) takes the last
+    /// word instead — leftovers come from the end of what was typed, and a
+    /// word left in the text would keep emptying the grid.
+    static func removing(_ words: [String], from text: String, orLast: Bool = false) -> String {
+        var remaining = text.split(separator: " ").map(String.init)
+        for word in words.reversed() {
+            if let index = remaining.lastIndex(where: { $0.compare(word, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }) {
+                remaining.remove(at: index)
+            } else if orLast, !remaining.isEmpty {
+                remaining.removeLast()
+            }
+        }
+        return remaining.joined(separator: " ")
+    }
 }

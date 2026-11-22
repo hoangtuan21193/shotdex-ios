@@ -116,13 +116,7 @@ final class SearchSession {
     /// alike — and the grid searches filenames for the words on top of it.
     func acceptInvite() {
         guard let invite else { return }
-        let added = invite.words.map { word in
-            SearchToken(
-                name: String(localized: "Filename contains \(word)", comment: "Search: token made from a word the search did not understand"),
-                symbol: "doc.text",
-                rules: [SmartAlbumRule(field: .filename, op: .contains, text: word)]
-            )
-        }
+        let added = invite.filenameTokens
         self.invite = nil
         inviteTokenIds.formUnion(added.map(\.id))
         tokens += added
@@ -144,22 +138,8 @@ final class SearchSession {
         inviteTokenIds = []
     }
 
-    /// The text without the given words, each removed once from the end,
-    /// compared without case — the parser hands its leftovers back as typed,
-    /// but a word missed would leave the chip gone and the text unchanged.
-    /// `orLast`: a word not found (the parser trimmed it) takes the last
-    /// word instead — leftovers come from the end of what was typed, and a
-    /// word left in the text would keep emptying the grid.
     static func removing(_ words: [String], from text: String, orLast: Bool = false) -> String {
-        var remaining = text.split(separator: " ").map(String.init)
-        for word in words.reversed() {
-            if let index = remaining.lastIndex(where: { $0.compare(word, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }) {
-                remaining.remove(at: index)
-            } else if orLast, !remaining.isEmpty {
-                remaining.removeLast()
-            }
-        }
-        return remaining.joined(separator: " ")
+        SearchInvite.removing(words, from: text, orLast: orLast)
     }
 
     /// What Recents keeps: the field without the words set aside, so a recent
@@ -173,6 +153,14 @@ final class SearchSession {
     /// The Search key: keep the results, remember the search, and let a model
     /// read a sentence the parser only half understood (FS-01.03c §4).
     func submit() async {
+        guard hasInput else { return }
+        // A Search key pressed inside the typing pause would remember the
+        // words the pending update is about to set aside: let it land first
+        // (FS-01.03b §3 — Recents keep the search the photos came from).
+        while let pending = updateTask {
+            await pending.value
+            if pending == updateTask { break }
+        }
         guard hasInput else { return }
         service.recentSearches.remember(rememberedText)
         let typed = trimmedText
@@ -279,19 +267,13 @@ final class SearchSession {
         // §3). Words that do match something — a caption, a filename — keep
         // narrowing, as decided for partial reads on 2026-10-03 (FS-02.07 §7).
         var invite: SearchInvite?
-        if count == 0, modelReading == nil, !text.isEmpty {
-            let parts = await service.fieldParts(tokens: tokens, text: text)
-            // Only words that find nothing on their own are "not understood":
-            // `canon sunset` with sunset a keyword on other photos stays 0.
-            let alone = parts.leftover.isEmpty ? 0
-                : ((try? await library.count(matching: SmartAlbumQuery(matchMode: .all, rules: SearchService.leftoverRules(parts.leftover.joined(separator: " "))))) ?? 0)
-            if !parts.leftover.isEmpty, !parts.conditions.isEmpty, alone == 0 {
-                let narrowed = await read(parts.conditions)
-                if narrowed.count > 0 {
-                    (first, count) = narrowed
-                    query = parts.conditions
-                    invite = SearchInvite(words: parts.leftover)
-                }
+        if count == 0, modelReading == nil, !text.isEmpty,
+           let aside = await service.setAside(tokens: tokens, text: text, in: library) {
+            let narrowed = await read(aside.conditions)
+            if narrowed.count > 0 {
+                (first, count) = narrowed
+                query = aside.conditions
+                invite = aside.invite
             }
         }
         guard !Task.isCancelled else { return }
@@ -343,9 +325,7 @@ final class SearchSession {
 
     private func suggestionRows(text: String, tokens: [SearchToken]) async -> [SearchSuggestion] {
         guard !text.isEmpty else { return [] }
-        var groups = (try? await index.groups(matching: text)) ?? []
-        let read = await service.interpretationRules(text)
-        groups = SearchSuggestionRanker.relevant(groups, read: read)
+        var (groups, read) = await service.suggestionGroups(for: text, in: index)
         let chosen = Set(tokens.flatMap(\.rules).map(Self.ruleKey))
         groups.removeAll { chosen.contains(Self.ruleKey($0.rule)) }
         if !tokens.isEmpty, !groups.isEmpty {
