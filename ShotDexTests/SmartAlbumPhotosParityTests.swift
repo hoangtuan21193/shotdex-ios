@@ -213,6 +213,37 @@ struct SmartAlbumPhotosParityTests {
         #expect(try store.rename(id: "n", to: "LATE")?.name == "LATE")
     }
 
+    /// Row 7b: a taken name says *Name Already Used* with the name as typed
+    /// (not lowercased, not the other album's spelling); any other failure
+    /// keeps the caller's title.
+    @Test func takenNameAlertUsesTheTypedName() throws {
+        let database = try AppDatabase.makeEmpty()
+        let store = SmartAlbumStore(database: database)
+        try store.upsert(SmartAlbum(id: "n", name: "Night", query: .empty, createdAt: 1))
+        try store.upsert(SmartAlbum(id: "d", name: "Nikon Shots", query: .empty, createdAt: 2))
+        do {
+            try store.rename(id: "n", to: "  nIKON shots ")
+            Issue.record("rename to a taken name must throw")
+        } catch {
+            let alert = SmartAlbumStore.failureAlert(for: error, fallbackTitle: "Fallback")
+            #expect(alert.title == "Name Already Used")
+            #expect(alert.message == "Another smart album is already called “nIKON shots”. Choose a different name.")
+        }
+        let empty = SmartAlbumStore.failureAlert(for: SmartAlbumStore.NameError.empty, fallbackTitle: "Fallback")
+        #expect(empty.title == "Name Required")
+        let other = SmartAlbumStore.failureAlert(for: CocoaError(.fileWriteUnknown), fallbackTitle: "Fallback")
+        #expect(other.title == "Fallback")
+        #expect(try store.fetch(id: "n")?.name == "Night")
+    }
+
+    /// Row 7b: the In Photos line is plural-correct (String Catalog one/other).
+    @Test func inPhotosLineIsPluralCorrect() {
+        let one = PhotosAlbumSyncLine.line(state: .synced, isEnabled: true, assetCount: 1, lastSyncedAt: nil, progress: nil)
+        let many = PhotosAlbumSyncLine.line(state: .synced, isEnabled: true, assetCount: 2, lastSyncedAt: nil, progress: nil)
+        #expect(one?.text == "In Photos · 1 photo")
+        #expect(many?.text == "In Photos · 2 photos")
+    }
+
     // MARK: Count bar (AC-25)
 
     /// A new sheet with no valid condition counts the whole library — what

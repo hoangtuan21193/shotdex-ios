@@ -72,11 +72,23 @@ struct SmartAlbumEditorSheet: View {
             AdaptiveFormColumns(leadingWidth: 320) {
                 Section {
                     TextField("Smart Album Name", text: $name)
+                    // The red line is a footer VoiceOver reaches only by
+                    // swiping past the field: say it when it appears.
+                    // Read again on focus, whatever the announcement lost to the typing echo.
+                    .accessibilityHint(isDuplicateName ? SmartAlbumStore.NameError.takenMessage(trimmedName) : "")
+                    .onChange(of: isDuplicateName) { _, isTaken in
+                        if isTaken {
+                            // High priority: a default one is dropped under the echo of the key just typed.
+                            var message = AttributedString(SmartAlbumStore.NameError.takenMessage(trimmedName))
+                            message.accessibilitySpeechAnnouncementPriority = .high
+                            AccessibilityNotification.Announcement(message).post()
+                        }
+                    }
                 } header: {
                     Text("Name")
                 } footer: {
                     if isDuplicateName {
-                        Text("A smart album named “\(trimmedName)” already exists.")
+                        Text(SmartAlbumStore.NameError.takenMessage(trimmedName))
                             .foregroundStyle(.red)
                     }
                 }
@@ -279,7 +291,10 @@ struct SmartAlbumEditorSheet: View {
             try dependencies.smartAlbumStore.upsert(album)
         } catch {
             // Say so and keep the sheet — the conditions are still here (§3c A3).
-            saveError = error.localizedDescription
+            // A database error's own text ("attempt to write a readonly
+            // database") means nothing to a photographer.
+            saveError = String(localized: "Your changes are still here. Try again in a moment.",
+                               comment: "Smart album editor: save failed; the sheet stays open with the conditions")
             return
         }
         // Only after the album row exists: a link to no album is never cleaned up.

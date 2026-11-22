@@ -160,7 +160,11 @@ struct MacRootWindow: View {
     @State private var deletingSmartAlbum: SmartAlbum?
     /// The album being deleted is shown in Photos: the prompt says that album stays.
     @State private var deletingKeptInPhotos = false
-    @State private var smartAlbumFailure: String?
+    /// A rename, duplicate or delete that failed: title and message (a taken
+    /// name gets *Name Already Used*, with the name as typed).
+    @State private var smartAlbumFailure: (title: String, message: String)?
+    /// A rename refused for its name: OK reopens Rename with the text as typed.
+    @State private var smartAlbumToRenameAgain: SmartAlbum?
     /// When the open smart album last read again for a photo-table write (2 s throttle).
     @State private var lastSmartAlbumLiveReload = Date.distantPast
     /// Photos with every file on some server folder: the smart album's tile glyph.
@@ -1036,11 +1040,16 @@ struct MacRootWindow: View {
                      ? String(localized: "This deletes the smart album. The album “\(album.name)” stays in the Photos app, but it no longer updates.", comment: "Delete smart album that is shown in Photos")
                      : String(localized: "The photos stay in your library and in other albums.", comment: "Delete smart album prompt message"))
             }
-            .alert(String(localized: "Couldn’t Change the Smart Album", comment: "Mac: rename, duplicate or delete of a smart album failed"),
+            .alert(smartAlbumFailure?.title ?? "",
                    isPresented: Binding(get: { smartAlbumFailure != nil }, set: { if !$0 { smartAlbumFailure = nil } })) {
-                Button(String(localized: "OK", comment: "Mac alert: dismiss"), role: .cancel) {}
+                Button(String(localized: "OK", comment: "Mac alert: dismiss"), role: .cancel) {
+                    if let album = smartAlbumToRenameAgain {
+                        smartAlbumToRenameAgain = nil
+                        renamingSmartAlbum = album
+                    }
+                }
             } message: {
-                Text(smartAlbumFailure ?? "")
+                Text(smartAlbumFailure?.message ?? "")
             }
     }
 
@@ -1055,7 +1064,9 @@ struct MacRootWindow: View {
 
     /// Writes off the main actor (the writer may be busy with an index
     /// batch); a failure is said after the prompt that asked has gone.
-    private func runSmartAlbumWrite(_ write: @escaping @Sendable () throws -> Void, then done: @escaping () -> Void = {}) {
+    private func runSmartAlbumWrite(_ write: @escaping @Sendable () throws -> Void,
+                                    onNameError: @escaping () -> Void = {},
+                                    then done: @escaping () -> Void = {}) {
         Task {
             do {
                 try await Task.detached(priority: .userInitiated) { try write() }.value
@@ -1063,14 +1074,19 @@ struct MacRootWindow: View {
                 reloadSmartAlbums()
             } catch {
                 try? await Task.sleep(for: .milliseconds(350))
-                smartAlbumFailure = error.localizedDescription
+                if error is SmartAlbumStore.NameError { onNameError() }
+                smartAlbumFailure = SmartAlbumStore.failureAlert(
+                    for: error,
+                    fallbackTitle: String(localized: "Couldn’t Change Smart Album", comment: "Alert title: rename or duplicate failed"))
             }
         }
     }
 
     private func renameSmartAlbum(_ album: SmartAlbum, to name: String) {
         let store = dependencies.smartAlbums
-        runSmartAlbumWrite({ _ = try store.rename(id: album.id, to: name) }) {
+        // `smartAlbumNewName` keeps what was typed for the reopened prompt.
+        runSmartAlbumWrite({ _ = try store.rename(id: album.id, to: name) },
+                           onNameError: { smartAlbumToRenameAgain = album }) {
             // The album in Photos takes the new name too.
             dependencies.photosAlbumSync?.setNeedsSync()
         }

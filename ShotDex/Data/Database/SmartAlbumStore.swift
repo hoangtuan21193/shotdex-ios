@@ -23,6 +23,7 @@ struct SmartAlbumStore: Sendable {
 
     /// Inserts or updates a smart album (keyed by `id`).
     func upsert(_ album: SmartAlbum) throws {
+        try Self.failIfAskedTo()
         try database.writer.write { db in
             try album.upsert(db)
         }
@@ -31,6 +32,7 @@ struct SmartAlbumStore: Sendable {
     /// `upsert` without holding the caller's thread while the writer is busy
     /// (an index batch): for a click on the main actor.
     func save(_ album: SmartAlbum) async throws {
+        try Self.failIfAskedTo()
         try await database.writer.write { db in
             try album.upsert(db)
         }
@@ -45,18 +47,54 @@ struct SmartAlbumStore: Sendable {
         }
     }
 
+    /// DEBUG launch argument `-SmartAlbumSaveFails`: every save throws, so
+    /// the editor's *Couldn't Save Smart Album* alert can be driven and
+    /// photographed (FS-06.08 AC-27). Release builds never read it.
+    static func failIfAskedTo() throws {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-SmartAlbumSaveFails") {
+            throw DatabaseError(resultCode: .SQLITE_READONLY, message: "attempt to write a readonly database")
+        }
+        #endif
+    }
+
     // MARK: Rename / Duplicate (FS-06.08 §3c D5)
 
     enum NameError: LocalizedError, Equatable {
         case empty
         case taken(String)
 
+        /// The alert's title — says what is wrong, not "Something Went Wrong".
+        var alertTitle: String {
+            switch self {
+            case .empty: String(localized: "Name Required", comment: "Alert title: a smart album was given an empty name")
+            case .taken: String(localized: "Name Already Used", comment: "Alert title: another smart album has this name")
+            }
+        }
+
+        /// The name as the user typed it (trimmed), never the stored or
+        /// lowercased form the comparison uses.
         var errorDescription: String? {
             switch self {
             case .empty: String(localized: "A smart album needs a name.", comment: "Rename smart album: empty name")
-            case .taken(let name): String(localized: "A smart album named “\(name)” already exists.", comment: "Rename smart album: the name is used")
+            case .taken(let name): Self.takenMessage(name)
             }
         }
+
+        /// Also the editor's inline line under Name, so both say the same.
+        static func takenMessage(_ name: String) -> String {
+            String(localized: "Another smart album is already called “\(name)”. Choose a different name.",
+                   comment: "Smart album name already used by another smart album; the name as typed")
+        }
+    }
+
+    /// Title and message for an alert after a rename, duplicate or delete
+    /// failed: a name problem says so; anything else gets `fallbackTitle`.
+    static func failureAlert(for error: Error, fallbackTitle: String) -> (title: String, message: String) {
+        if let nameError = error as? NameError {
+            return (nameError.alertTitle, nameError.localizedDescription)
+        }
+        return (fallbackTitle, error.localizedDescription)
     }
 
     func fetch(id: String) throws -> SmartAlbum? {

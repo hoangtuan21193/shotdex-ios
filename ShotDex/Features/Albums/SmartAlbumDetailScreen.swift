@@ -69,6 +69,12 @@ struct SmartAlbumDetailScreen: View {
     @State private var sourceDeletion: DeletionTargetQueries.Request?
     /// Errors from the ⋯ actions (Export EXIF, Duplicate).
     @State private var actionErrorMessage: String?
+    /// Set with `actionErrorMessage` when the failure has a better title than
+    /// "Something Went Wrong" — e.g. *Name Already Used* after a rename.
+    @State private var actionErrorTitle: String?
+    /// A rename was refused for its name: OK on that alert reopens Rename
+    /// with the text as typed, to fix one word rather than retype it.
+    @State private var reopensRenameAfterAlert = false
 
     @AppStorage(SettingsKeys.gridColumns) private var storedColumns = 3
 
@@ -228,13 +234,18 @@ struct SmartAlbumDetailScreen: View {
             Text(deleteErrorMessage ?? "")
         }
         .alert(
-            "Something Went Wrong",
+            actionErrorTitle ?? String(localized: "Something Went Wrong"),
             isPresented: Binding(
                 get: { actionErrorMessage != nil },
-                set: { if !$0 { actionErrorMessage = nil } }
+                set: { if !$0 { actionErrorMessage = nil; actionErrorTitle = nil } }
             )
         ) {
-            Button("OK", role: .cancel) {}
+            Button("OK", role: .cancel) {
+                if reopensRenameAfterAlert {
+                    reopensRenameAfterAlert = false
+                    isRenaming = true
+                }
+            }
         } message: {
             Text(actionErrorMessage ?? "")
         }
@@ -278,6 +289,7 @@ struct SmartAlbumDetailScreen: View {
                 TextField(String(localized: "Name", comment: "Rename smart album field"), text: $renameText)
                 Button("Cancel", role: .cancel) {}
                 Button(String(localized: "Rename", comment: "Rename smart album: confirm")) { rename() }
+                    .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .confirmationDialog(
                 String(localized: "Delete “\(album.name)”?", comment: "Delete smart album prompt"),
@@ -354,7 +366,9 @@ struct SmartAlbumDetailScreen: View {
                 dependencies.photosAlbumSync.setNeedsSync()
             }
         } catch {
-            actionErrorMessage = error.localizedDescription
+            // `renameText` keeps what was typed; OK reopens the prompt with it.
+            reopensRenameAfterAlert = error is SmartAlbumStore.NameError
+            showAlbumActionFailure(error)
         }
     }
 
@@ -363,7 +377,7 @@ struct SmartAlbumDetailScreen: View {
             try dependencies.smartAlbumStore.duplicate(id: album.id)
             dependencies.photosAlbumSync.setNeedsSync()
         } catch {
-            actionErrorMessage = error.localizedDescription
+            showAlbumActionFailure(error)
         }
     }
 
@@ -373,8 +387,18 @@ struct SmartAlbumDetailScreen: View {
             dependencies.photosAlbumSync.linksChanged()
             dismiss()
         } catch {
-            actionErrorMessage = error.localizedDescription
+            showAlbumActionFailure(error)
         }
+    }
+
+    /// A rename, duplicate or delete failed: a taken or empty name says so
+    /// in its own title, with the name as typed (FS-06.08 AC-32).
+    private func showAlbumActionFailure(_ error: Error) {
+        let alert = SmartAlbumStore.failureAlert(
+            for: error,
+            fallbackTitle: String(localized: "Couldn’t Change Smart Album", comment: "Alert title: rename or duplicate failed"))
+        actionErrorTitle = alert.title
+        actionErrorMessage = alert.message
     }
 
     // MARK: Grid

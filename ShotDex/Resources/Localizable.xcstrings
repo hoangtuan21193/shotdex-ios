@@ -25,6 +25,18 @@
     " m" : {
 
     },
+    "Another smart album is already called “%@”. Choose a different name." : {
+      "comment" : "Smart album name already used by another smart album; the name as typed"
+    },
+    "Name Already Used" : {
+      "comment" : "Alert title: another smart album has this name"
+    },
+    "Name Required" : {
+      "comment" : "Alert title: a smart album was given an empty name"
+    },
+    "Your changes are still here. Try again in a moment." : {
+      "comment" : "Smart album editor: save failed; the sheet stays open with the conditions"
+    },
     "—" : {
       "comment" : "Video Studio level meter: the mix is silent at the playhead"
     },
@@ -2067,9 +2079,6 @@
     },
     "A qualifier picks by colour or brightness, not by place, so there is nothing to follow." : {
       "comment" : "Video Studio colour: why a qualifier cannot be tracked"
-    },
-    "A smart album named “%@” already exists." : {
-      "comment" : "Rename smart album: the name is used"
     },
     "A smart album needs a name." : {
       "comment" : "Rename smart album: empty name"
@@ -5623,7 +5632,28 @@
       "comment" : "VoiceOver: which compare pane shows this photo"
     },
     "In Photos · %lld photos" : {
-      "comment" : "Smart album shown in Photos: how many photos its album holds; e.g. In Photos · 8,412 photos"
+      "comment" : "Smart album shown in Photos: how many photos its album holds; e.g. In Photos · 8,412 photos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In Photos · %lld photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In Photos · %lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "In Photos · No photos yet" : {
       "comment" : "Smart album shown in Photos: its album holds nothing yet, e.g. while the NAS check runs"

@@ -104,6 +104,7 @@ struct MacSmartAlbumHeader: View {
                         Text(photosLine.text)
                             .lineLimit(1)
                             .help(photosLine.showsHint ? PhotosAlbumSyncLine.hint : "")
+                            .accessibilityLabel(photosLine.text.replacingOccurrences(of: " · ", with: ", "))
                             .accessibilityAddTraits(.updatesFrequently)
                     }
                 }

@@ -36,6 +36,10 @@ struct AlbumsScreen: View {
     @State private var fallbackModel = AlbumsModel()
     private var model: AlbumsModel { injectedModel ?? fallbackModel }
 
+    private var couldNotChangeSmartAlbum: String {
+        String(localized: "Couldn’t Change Smart Album", comment: "Alert title: rename or duplicate failed")
+    }
+
     /// The library index is still running — handed on to Statistics, whose
     /// Insights card says it describes only what has been read so far.
     private let isLibraryIndexing: Bool
@@ -52,6 +56,11 @@ struct AlbumsScreen: View {
     @State private var renamingSmartAlbum: SmartAlbum?
     @State private var smartAlbumName = ""
     @State private var smartAlbumActionError: String?
+    /// The alert's title for `smartAlbumActionError`; nil = *Couldn’t Change Smart Album*.
+    @State private var smartAlbumActionErrorTitle: String?
+    /// A rename refused for its name: OK reopens Rename on this album with
+    /// the text as typed (`smartAlbumName` is left alone).
+    @State private var smartAlbumToRenameAgain: SmartAlbum?
     /// A smart album shown in Photos, waiting for the delete to be confirmed
     /// (FS-06.12 AC-9). Others delete at once, as before.
     @State private var deletingKeptSmartAlbum: SmartAlbum?
@@ -200,15 +209,25 @@ struct AlbumsScreen: View {
                     try dependencies.smartAlbumStore.rename(id: album.id, to: smartAlbumName)
                     dependencies.photosAlbumSync.setNeedsSync()
                 } catch {
-                    smartAlbumActionError = error.localizedDescription
+                    let alert = SmartAlbumStore.failureAlert(for: error, fallbackTitle: couldNotChangeSmartAlbum)
+                    smartAlbumActionErrorTitle = alert.title
+                    smartAlbumActionError = alert.message
+                    if error is SmartAlbumStore.NameError { smartAlbumToRenameAgain = album }
                 }
             }
+            .disabled(smartAlbumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
         .alert(
-            String(localized: "Couldn’t Change Smart Album", comment: "Alert title: rename or duplicate failed"),
-            isPresented: Binding(get: { smartAlbumActionError != nil }, set: { if !$0 { smartAlbumActionError = nil } })
+            smartAlbumActionErrorTitle ?? couldNotChangeSmartAlbum,
+            isPresented: Binding(get: { smartAlbumActionError != nil },
+                                 set: { if !$0 { smartAlbumActionError = nil; smartAlbumActionErrorTitle = nil } })
         ) {
-            Button("OK", role: .cancel) {}
+            Button("OK", role: .cancel) {
+                if let album = smartAlbumToRenameAgain {
+                    smartAlbumToRenameAgain = nil
+                    renamingSmartAlbum = album
+                }
+            }
         } message: {
             Text(smartAlbumActionError ?? "")
         }

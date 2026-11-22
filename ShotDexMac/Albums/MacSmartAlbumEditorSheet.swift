@@ -118,8 +118,20 @@ struct MacSmartAlbumEditorSheet: View {
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 300)
                                 .accessibilityLabel(String(localized: "Name", comment: "VoiceOver: the smart album name field"))
+                                // The red line is a footer VoiceOver reaches only by
+                                // swiping past the field: say it when it appears.
+                                // Read again on focus, whatever the announcement lost to the typing echo.
+                                .accessibilityHint(isDuplicateName ? SmartAlbumStore.NameError.takenMessage(trimmedName) : "")
+                                .onChange(of: isDuplicateName) { _, isTaken in
+                                    if isTaken {
+                                        // High priority: a default one is dropped under the echo of the key just typed.
+                                        var message = AttributedString(SmartAlbumStore.NameError.takenMessage(trimmedName))
+                                        message.accessibilitySpeechAnnouncementPriority = .high
+                                        AccessibilityNotification.Announcement(message).post()
+                                    }
+                                }
                             if isDuplicateName {
-                                Text("A smart album named “\(trimmedName)” already exists.", comment: "Smart album: duplicate name")
+                                Text(SmartAlbumStore.NameError.takenMessage(trimmedName))
                                     .font(.system(size: 11)).foregroundStyle(MacTheme.redText)
                             }
                         }
