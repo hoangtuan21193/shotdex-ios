@@ -60,7 +60,7 @@ Năm trạng thái: **rỗi · đang tải · đang đệm · sẵn sàng · l�
   phát đầu tiên** (mở clip là để xem, không phải để nhìn nút).
 - Hiện/ẩn bằng độ mờ + tắt nhận chạm, **không phải chèn/gỡ view**: trạng thái đổi từ ngoài mọi hoạt ảnh nên
   chèn/gỡ sẽ nhảy khựng.
-- **Một đồng hồ chung 3 giây**: transport, cụm giữa, nút đóng, bảng thông tin, thanh đáy và status bar mờ đi
+- **Một đồng hồ chung 3 giây**: transport, cụm giữa, nút đóng, cụm trạng thái, thanh đáy và status bar mờ đi
   **đồng bộ**. Dừng hoặc hết clip thì huỷ đồng hồ và giữ control hiện.
 
 ## 4. Cử chỉ
@@ -119,7 +119,7 @@ diện. Tên file gồm tên clip + phút, giây và số khung. Nhãn xác nh�
 Nếu cửa sổ đang dọc thì **xoay riêng phần video và transport 90°** và hoán đổi bề rộng/chiều cao ngay trong
 giao diện — máy vẫn dọc, **không gọi API xoay**, nên khoá xoay đang bật vẫn dùng được.
 
-- Ẩn nút đóng, bảng thông tin, thanh đáy và status bar; dùng cạnh an toàn lớn nhất để né tai thỏ và vạch
+- Ẩn nút đóng, cụm trạng thái, thanh đáy và status bar; dùng cạnh an toàn lớn nhất để né tai thỏ và vạch
   home; khoá lật trang, vuốt-mở-thông-tin và vuốt-đóng.
 - Lớp video **chỉ gán lại player khi thực sự đổi** — gán lặp mỗi lần chrome hay lề đổi làm **rơi khung đang
   hiện**, tự nó là một nguồn nháy đen.

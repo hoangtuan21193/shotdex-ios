@@ -79,6 +79,12 @@ private struct PhotoViewerCoverModifier<CoverContent: View>: ViewModifier {
                     coverContent(target)
                         .environment(\.photoViewerLink, link)
                         .navigationTransition(.zoom(sourceID: Self.sourceID, in: zoom))
+                        // The zoom's own drag-to-dismiss takes any direction,
+                        // and on a freshly opened photo it won the first
+                        // rightward swipe from the pager: swiping back to the
+                        // previous photo closed the viewer. The viewer's own
+                        // swipe-down closes it, and still zooms back to the tile.
+                        .interactiveDismissDisabled()
                 }
         } else {
             content

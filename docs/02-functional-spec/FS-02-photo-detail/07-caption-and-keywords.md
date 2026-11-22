@@ -71,7 +71,7 @@ Luật:
   không tốn gì, và là lưới an toàn cho thay đổi lịch sử thay đổi không báo (§8).
 - Keyword **trong file** vẫn ở dòng *Keywords* của *Rights & Description* như hôm nay, chỉ đọc
   ([03](03-info-panel-and-metadata.md) §3). Caption trong file cũng vậy.
-- Thanh tóm tắt hai dòng trên chrome **không** có caption — luật 52pt của [03](03-info-panel-and-metadata.md) §1.
+- Chrome viewer **không** hiện caption — bảng tóm tắt hai dòng đã bỏ (2026-11-20); caption chỉ ở đầu Photo Info.
 
 ## 5. Nhiều ảnh: Caption & Keywords…
 
