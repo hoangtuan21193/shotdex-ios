@@ -6367,6 +6367,17 @@
     "LUT deleted · this photo renders without it" : {
 
     },
+    "Mac went to sleep at %@ of %@. Resumes when it wakes." : {
+      "comment" : "Mac Backup: the Mac went to sleep during the run; it picks up after waking",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mac went to sleep at %1$@ of %2$@. Resumes when it wakes."
+          }
+        }
+      }
+    },
     "Magnifier" : {
 
     },

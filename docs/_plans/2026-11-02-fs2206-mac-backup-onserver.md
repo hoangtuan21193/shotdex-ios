@@ -53,7 +53,7 @@
 | U6 | Thêm nguồn server (FS-19) trên Mac | nền AC-107 | `MAC_AddSource` |
 | U7 | Smart album: editor sheet (điều kiện Source + Folder), màn album có chip + dòng tiến độ | AC-107, 108 | `MAC_SmartAlbumEditor`, `MAC_SmartAlbum` |
 | U8 | Xoá qua cổng (⌘⌫, NSAlert Delete Anyway/Cancel) | AC-111, 112 | — (alert hệ thống) |
-| U9 | Glyph trên server ở ô lưới + Get Info mục On Server | AC-113 | `MAC_GetInfoSingle` |
+| U9 | ✅ 2026-11-23 Glyph trên server ở ô lưới + Get Info mục On Server | AC-113 | `MAC_GetInfoSingle` |
 
 **Thứ tự:** H0 → H1 → H2 → U1 → U2 → U3 → U4 (app tự chạy job khi mở — dùng được ngay, chưa cần helper) → H3 → H4 → H5
 → U5 → U6 → U7 → U8 → U9 → H6 (sau SM-1). Chứng minh UI: `Tools/mac-shot` + `design-parity` theo board — cần quyền

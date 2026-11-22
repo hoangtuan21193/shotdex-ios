@@ -94,7 +94,9 @@ struct MacGeneralSettings: View {
 
     private var control: MacBackupControl { dependencies.backupControl }
     /// The user wants the helper but macOS has it switched off in Login Items.
-    private var needsApproval: Bool { keepsWorking && control.agentStatus == .requiresApproval }
+    private var needsApproval: Bool {
+        MacAgentProtocol.needsApproval(keepsWorkingAfterQuit: keepsWorking, status: MacAgentServiceStatus(control.agentStatus))
+    }
 
     var body: some View {
         ScrollViewReader { proxy in

@@ -123,8 +123,11 @@ final class MacAgent {
     }
 
     private func quitIfIdle() {
-        if coordinator.jobs.isEmpty, coordinator.isIdle, !check.isRunning, !dependencies.gatherer.isBusy,
-           !dependencies.commonPhotos.isAnyRunning, !hasWork {
+        let activity = MacAgentProtocol.Activity(
+            hasJobs: !coordinator.jobs.isEmpty, coordinatorIsIdle: coordinator.isIdle, checkIsRunning: check.isRunning,
+            gathererIsBusy: dependencies.gatherer.isBusy, commonPhotosIsRunning: dependencies.commonPhotos.isAnyRunning,
+            hasOtherWork: hasWork)
+        if MacAgentProtocol.shouldQuit(activity) {
             MacAgentLink.publish(nil)
             exit(0)
         }
@@ -171,7 +174,8 @@ final class MacAgent {
             lastRun = run
             MacAgentLink.publish(run)
         }
-        holdAwake(run != nil && MacKeepAwake.current.applies)
+        holdAwake(MacAgentProtocol.holdsAwake(isCopying: run != nil, keepAwake: .current,
+                                             onPowerAdapter: MacKeepAwake.isOnPowerAdapter))
         // A pass's end bumps no batch; catch isRunning going false here.
         publishOnServer()
         if relistsAfterPass, !check.isRunning {
@@ -195,11 +199,9 @@ final class MacAgent {
     }
 }
 
-/// Keep Mac Awake While Copying (FS-22.06 §5.4): Never · On Power Adapter
-/// (default) · Always.
-enum MacKeepAwake: String, CaseIterable {
-    case never, onPowerAdapter, always
-
+/// Keep Mac Awake While Copying (FS-22.06 §5.4): the stored choice and the
+/// power source; the decision is `MacAgentProtocol.holdsAwake`.
+extension MacKeepAwake {
     private static let key = "keepMacAwakeWhileCopying"
 
     static var current: MacKeepAwake {
@@ -212,13 +214,5 @@ enum MacKeepAwake: String, CaseIterable {
         let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue()
         let source = info.flatMap { IOPSGetProvidingPowerSourceType($0)?.takeUnretainedValue() as String? }
         return source != kIOPSBatteryPowerValue
-    }
-
-    var applies: Bool {
-        switch self {
-        case .never: false
-        case .always: true
-        case .onPowerAdapter: Self.isOnPowerAdapter
-        }
     }
 }

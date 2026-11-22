@@ -111,6 +111,9 @@ struct MacInfoView: View {
     enum SaveState: Equatable { case idle, saving, saved, failed }
     @State private var showsExif = true
     @State private var showsServers = true
+    /// Where a Photos photo's bytes also are on a server source (FS-19.07
+    /// §8, AC-113) — matched by hash, read off the main actor.
+    @State private var matchedOnServer: [OnServerLocation] = []
     @State private var loadFailed = false
 
 
@@ -156,18 +159,25 @@ struct MacInfoView: View {
     }
 
     private func load() async {
-        guard let photoId else { info = nil; loadedId = nil; return }
+        guard let photoId else { info = nil; loadedId = nil; matchedOnServer = []; return }
         let isNewPhoto = loadedId != photoId
+        // Where the bytes also are on a server (AC-113), read alongside the
+        // info; a failed read only leaves that section out.
+        let queries = OnServerProgressQueries(database: dependencies.database)
+        let lookup = Task.detached(priority: .utility) { try queries.locations(photoId: photoId) }
         let read: PhotoInfoQueries.Info
         do {
             read = try await PhotoInfoQueries(database: dependencies.database).info(photoId: photoId)
         } catch {
+            lookup.cancel()
             if !Task.isCancelled { loadFailed = true }
             return
         }
+        let matched = await withTaskCancellationHandler { (try? await lookup.value) ?? [] } onCancel: { lookup.cancel() }
         guard !Task.isCancelled else { return }
         loadFailed = false
         info = read
+        matchedOnServer = matched
         if isNewPhoto {
             loadedId = photoId
             titleText = read.title ?? ""
@@ -186,8 +196,6 @@ struct MacInfoView: View {
                             (String(localized: "White Balance", comment: "Mac Get Info: EXIF"), MacRawMetadata.whiteBalance(properties))]
                     .compactMap { label, value in value.map { (label, $0) } }
             }
-            keywordText = ""
-            saveState = .idle
         }
     }
 
@@ -202,9 +210,10 @@ struct MacInfoView: View {
                 fields(id, info).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.vertical, 12)
                 Divider()
                 exif(info).padding(.horizontal, 16).padding(.vertical, 10)
-                if !info.serverCopies.isEmpty {
+                let lines = serverLines(info)
+                if !lines.isEmpty {
                     Divider()
-                    servers(info).padding(.horizontal, 16).padding(.vertical, 10)
+                    servers(lines).padding(.horizontal, 16).padding(.vertical, 10)
                 }
             }
         }
@@ -529,14 +538,31 @@ struct MacInfoView: View {
         }
     }
 
-    private func servers(_ info: PhotoInfoQueries.Info) -> some View {
+    /// The photo's own server copies (a photo read from a server source),
+    /// then the server files that hold the same bytes as a Photos photo —
+    /// each line once.
+    private func serverLines(_ info: PhotoInfoQueries.Info) -> [OnServerLocation] {
+        var seen = Set<String>()
+        let own = info.serverCopies.map { OnServerLocation(sourceName: $0.serverName, path: $0.path) }
+        return (own + matchedOnServer).filter { seen.insert($0.sourceName + "\u{0}" + $0.path).inserted }
+    }
+
+    /// Board `MAC_GetInfoSingle`: 20pt rows, the connection name 70pt wide
+    /// in 11pt secondary, the path in 12pt, truncated in the middle.
+    private func servers(_ lines: [OnServerLocation]) -> some View {
         DisclosureGroup(isExpanded: $showsServers) {
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(info.serverCopies.enumerated()), id: \.offset) { _, copy in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(copy.serverName).font(.system(size: 12)).foregroundStyle(.secondary).frame(width: 74, alignment: .leading)
-                        Text(copy.path).font(.system(size: 12)).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(line.sourceName).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                            .frame(width: 70, alignment: .leading)
+                            .help(line.sourceName)
+                        Text(line.path).font(.system(size: 12)).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+                            .help(line.path)
                     }
+                    .frame(height: 20)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(line.sourceName), \(line.path)")
                 }
             }
             .padding(.top, 6)

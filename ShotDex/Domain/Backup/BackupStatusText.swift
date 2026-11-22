@@ -23,6 +23,14 @@ struct BackupStatusText: Equatable, Sendable {
         var now = Date()
         /// Bytes per second over the last stretch of the run, when known.
         var bytesPerSecond: Double?
+        /// The Mac stops a run only when it goes to sleep (FS-22.06 AC-49);
+        /// iOS stops it when the background time ends.
+        var stopsForSleep = Input.isMac
+        #if os(macOS)
+        static let isMac = true
+        #else
+        static let isMac = false
+        #endif
     }
 
     static func make(_ input: Input) -> BackupStatusText {
@@ -99,7 +107,9 @@ struct BackupStatusText: Equatable, Sendable {
                                     fraction: pausedFraction(state))
         case .pausedBySystem:
             return BackupStatusText(title: String(localized: "Paused", comment: "Backup card: paused"),
-                                    detail: String(localized: "iOS stopped ShotDex at \((state.statusDone ?? 0).formatted()) of \((state.statusTotal ?? 0).formatted()). Resumes from there.", comment: "Backup card: iOS ended the background run"),
+                                    detail: input.stopsForSleep
+                                        ? String(localized: "Mac went to sleep at \((state.statusDone ?? 0).formatted()) of \((state.statusTotal ?? 0).formatted()). Resumes when it wakes.", comment: "Mac Backup: the Mac went to sleep during the run; it picks up after waking")
+                                        : String(localized: "iOS stopped ShotDex at \((state.statusDone ?? 0).formatted()) of \((state.statusTotal ?? 0).formatted()). Resumes from there.", comment: "Backup card: iOS ended the background run"),
                                     tone: .waiting, action: .resume, fraction: pausedFraction(state))
         }
     }

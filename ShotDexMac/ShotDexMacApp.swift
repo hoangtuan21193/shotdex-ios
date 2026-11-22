@@ -6,7 +6,7 @@ import UserNotifications
 @main
 enum ShotDexMacMain {
     static func main() {
-        if CommandLine.arguments.contains(MacAgentLink.agentArgument) {
+        if MacAgentProtocol.isAgentLaunch(CommandLine.arguments) {
             MacAgent.run()
         }
         ShotDexMacApp.main()

@@ -1,0 +1,81 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "onServer"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Condition: Also on NAS Home › Shared",
+   "type": "button",
+   "seconds": 25
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "01-grid"
+  },
+  {
+   "action": "dump",
+   "name": "01-grid"
+  },
+  {
+   "action": "click",
+   "x": 0.3,
+   "y": 0.4
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "key",
+   "text": "i",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "assertExists",
+   "label": "On Server",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "02-getinfo"
+  },
+  {
+   "action": "dump",
+   "name": "02-getinfo"
+  },
+  {
+   "action": "scroll",
+   "label": "Show All Raw Metadata",
+   "distance": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "03-onserver"
+  },
+  {
+   "action": "dump",
+   "name": "03-onserver"
+  },
+  {
+   "action": "quit"
+  }
+ ]
+}

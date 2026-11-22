@@ -117,7 +117,8 @@ final class MacBackupControl {
         refreshOtherWork()
         MacAgentLink.ensureAgent(hasWork: hasWork)
         agentStatus = MacAgentLink.service.status
-        let local = !(MacAgentLink.keepsWorkingAfterQuit && agentStatus == .enabled)
+        let local = !MacAgentProtocol.helperRunsJobs(keepsWorkingAfterQuit: MacAgentLink.keepsWorkingAfterQuit,
+                                                     status: MacAgentServiceStatus(agentStatus))
         guard local != runsLocally || !hasDecided else { return }
         hasDecided = true
         runsLocally = local
