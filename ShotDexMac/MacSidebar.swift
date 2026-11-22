@@ -20,6 +20,8 @@ struct MacSidebar: View {
     var albums: [AlbumSummary] = []
     @AppStorage("macSidebarShowsAlbums") private var showsAlbums = true
     @Environment(MacDependencies.self) private var dependencies
+    /// The sidebar's height, for `SidebarFootStack.maximumFrames`.
+    @State private var sidebarHeight: Double = 648
     var newSmartAlbum: () -> Void = {}
     /// The Sources header's + (board `Main`): the Add a Source sheet
     /// (`MAC_AddSource`) — Photos, a folder or drive, or a server.
@@ -34,7 +36,7 @@ struct MacSidebar: View {
     var sourcesModel: SourcesModel? = nil
     /// A click on the read's foot line: its banner comes back.
     var showReadBanner: () -> Void = {}
-    /// A long task's foot (a common-photos run), shown instead of the index line.
+    /// A common-photos run's frame at the foot, stacked under the others.
     var busyFooter: AnyView? = nil
 
     var body: some View {
@@ -157,6 +159,8 @@ struct MacSidebar: View {
             }
         }
         .safeAreaInset(edge: .bottom) { status }
+        // Five rows stay above the foot: a short sidebar keeps two frames, not three.
+        .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { sidebarHeight = $0 }
         // Anything dropped goes through: a file is refused with a reason.
         .dropDestination(for: URL.self) { urls, _ in
             addFolders(urls)
@@ -249,46 +253,101 @@ struct MacSidebar: View {
         .listRowBackground(ground(.backup))
     }
 
-    @ViewBuilder
+    /// The jobs with a frame at the foot now (FS-18.04 §3, AC-71).
+    private var runningJobs: Set<SidebarFootStack.Job> {
+        #if DEBUG
+        if let preview = MacSidebarFootPreview.jobs { return preview }
+        #endif
+        var jobs: Set<SidebarFootStack.Job> = []
+        if library?.isIndexing == true { jobs.insert(.index) }
+        if sourcesModel?.hasReadProgress == true { jobs.insert(.sourceRead) }
+        if dependencies.onServerStatus.isShown(dependencies.onServerCheck) { jobs.insert(.onServer) }
+        if dependencies.uploads.entries.contains(where: { $0.model.stage == .uploading }) { jobs.insert(.upload) }
+        if dependencies.cards.center.running != nil { jobs.insert(.cardImport) }
+        if busyFooter != nil { jobs.insert(.commonPhotos) }
+        return jobs
+    }
+
+    /// The foot (AC-71, user 2026-11-22): one compact frame per running job,
+    /// stacked in `SidebarFootStack.Job` order — the index on top, a
+    /// Common Photos run at the bottom — three at most under a "+N more"
+    /// line; "Up to date · indexed 2 min ago" over them while the index rests.
     private var status: some View {
-        // An upload under way leads the foot (board `MAC_ServerUpload`): the index line returns after.
-        let uploading = dependencies.uploads.entries.filter { $0.model.stage == .uploading }
-        if !uploading.isEmpty {
-            MacUploadFoot(entries: uploading,
-                          indexLine: library?.isIndexing == true ? String(localized: "Indexing…", comment: "Mac sidebar foot: the index is running") : nil)
-        } else if let ingest = dependencies.cards.center.running {
-            // A card import (board `MAC_IngestProgress`): Activity has the detail.
-            MacIngestFoot(model: ingest)
-        } else if let busyFooter {
-            busyFooter
-        } else if let sourcesModel, sourcesModel.hasReadProgress {
-            MacReadFoot(model: sourcesModel, showBanner: showReadBanner)
-        } else if dependencies.onServerStatus.isShown(dependencies.onServerCheck) {
+        let layout = SidebarFootStack.layout(running: runningJobs, hasLibrary: library != nil,
+                                             maximumFrames: SidebarFootStack.maximumFrames(sidebarHeight: sidebarHeight))
+        return VStack(spacing: 8) {
+            if layout.hiddenCount > 0 {
+                MacFootMoreLine(count: layout.hiddenCount)
+            }
+            if layout.showsIdleLine {
+                idleLine
+                    // Alone, it sits 16pt off the bottom (board `Main`).
+                    .padding(.bottom, layout.frames.isEmpty ? 8 : 0)
+            }
+            ForEach(layout.frames, id: \.self) { job in
+                frame(for: job)
+            }
+        }
+        .padding(8)
+        // Rows scroll under the foot: the sidebar's own material behind the
+        // lines and the gaps, so no row shows through between the frames.
+        .background(MacSidebarMaterial())
+    }
+
+    @ViewBuilder
+    private func frame(for job: SidebarFootStack.Job) -> some View {
+        #if DEBUG
+        if MacSidebarFootPreview.jobs != nil, job != .index {
+            MacSidebarFootPreview.Frame(job: job)
+        } else {
+            liveFrame(for: job)
+        }
+        #else
+        liveFrame(for: job)
+        #endif
+    }
+
+    @ViewBuilder
+    private func liveFrame(for job: SidebarFootStack.Job) -> some View {
+        switch job {
+        case .index:
+            if let library { MacIndexFoot(library: library) }
+        case .sourceRead:
+            if let sourcesModel { MacReadFoot(model: sourcesModel, showBanner: showReadBanner) }
+        case .onServer:
             // The On Server check matching photos with server files (FS-19.07 §7).
             MacOnServerFoot(status: dependencies.onServerStatus,
-                            indexLine: library?.isIndexing == true ? String(localized: "Indexing…", comment: "Mac sidebar foot: the index is running") : nil,
                             // The detail of what runs (user 2026-11-08): Activity › Background.
                             open: {
                                 MacWindowRequest.showsActivity = true
                                 NotificationCenter.default.post(name: .macShowActivity, object: nil)
                             })
-        } else if let library {
-            // "Up to date · indexed 2 min ago" (FS-18.01 §2), the age kept
-            // current once a minute.
-            TimelineView(.everyMinute) { context in
-                HStack(spacing: 6) {
-                    Image(systemName: library.isIndexing ? "arrow.triangle.2.circlepath" : "checkmark")
-                    Text(library.isIndexing
-                         ? String(localized: "Indexing…", comment: "Mac sidebar foot: the index is running")
-                         : MacSidebar.upToDate(lastIndexedAt: lastIndexedAt, now: context.date))
-                    Spacer()
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+        case .upload:
+            // Board `MAC_ServerUpload`: Activity has the detail.
+            MacUploadFoot(entries: dependencies.uploads.entries.filter { $0.model.stage == .uploading })
+        case .cardImport:
+            // A card import (board `MAC_IngestProgress`): Activity has the detail.
+            if let ingest = dependencies.cards.center.running { MacIngestFoot(model: ingest) }
+        case .commonPhotos:
+            busyFooter
         }
+    }
+
+    /// "Up to date · indexed 2 min ago" (FS-18.01 §2), the age kept current
+    /// once a minute.
+    private var idleLine: some View {
+        TimelineView(.everyMinute) { context in
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark").font(.system(size: 10, weight: .semibold))
+                Text(MacSidebar.upToDate(lastIndexedAt: lastIndexedAt, now: context.date))
+                    .lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 0)
+            }
+        }
+        .font(.system(size: 11))
+        .foregroundStyle(.secondary)
+        .frame(height: 28)
+        .padding(.horizontal, 8)
     }
 
     /// Board `Main`: a 16pt line glyph in the ShotDex accent on every row,
@@ -538,23 +597,15 @@ private struct MacReadFoot: View {
     var body: some View {
         if let progress = model.readProgress {
             Button(action: showBanner) {
-                VStack(spacing: 6) {
-                    HStack {
-                        Text(progress.footLine).foregroundStyle(.primary)
-                        Spacer()
-                        Text(progress.fraction, format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary)
-                    }
-                    .font(.system(size: 11))
-                    .monospacedDigit()
-                    MacProgressBar(fraction: progress.fraction)
+                MacFootFrame {
+                    Text(progress.footLine).foregroundStyle(.primary).lineLimit(1).truncationMode(.tail)
+                    Spacer(minLength: 6)
+                    Text(progress.fraction, format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary)
+                } bar: {
+                    MacFootBar(fraction: progress.fraction)
                 }
-                .padding(.horizontal, 10)
-                .frame(height: 44)
-                .background(RoundedRectangle(cornerRadius: 10).fill(MacTheme.fill))
-                .contentShape(RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
-            .padding(8)
             .help(String(localized: "Show Progress", comment: "Mac sidebar foot: bring the source read banner back"))
             .accessibilityIdentifier("sidebar.readFoot")
             .accessibilityElement(children: .combine)

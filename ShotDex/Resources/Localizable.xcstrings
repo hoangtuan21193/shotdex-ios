@@ -1283,6 +1283,29 @@
     "%lld looks are missing their LUT and export without it." : {
       "comment" : "Video Studio Export: how many looks (the video's and clips' own) lost their LUT file; the export goes on without it"
     },
+    "%lld more jobs running" : {
+      "comment" : "Mac sidebar foot: VoiceOver for the +N more line (jobs running beyond the frames shown)",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more job running"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more jobs running"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld new" : {
       "comment" : "Backup detail: new files being copied\nImport from Card: new photos on a day"
     },
@@ -3432,6 +3455,9 @@
     },
     "Commands" : {
       "comment" : "Video Studio: VoiceOver name of the selected item's row of commands"
+    },
+    "Common" : {
+      "comment" : "Mac sidebar foot: a stopped common-photos run, short name beside Paused/Resume"
     },
     "Common photos · %@ → %@" : {
       "comment" : "Activity: a common-photos run",

@@ -90,7 +90,7 @@ input{font-family:inherit}
 </sc-for>
 </div>
 <!-- Sidebar foot: idle status; progress only on boards about a running task -->
-<sc-if value="{{foot.idle}}" hint-placeholder-val="{{true}}"><div role="status" style="position:absolute;left:16px;right:16px;bottom:16px;height:28px;display:flex;align-items:center;gap:6px;font-size:11px;color:{{t.label2}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{foot.label}}</span></div></sc-if>
+<sc-if value="{{foot.idle}}" hint-placeholder-val="{{true}}"><div role="status" style="position:absolute;left:16px;right:16px;bottom:{{foot.idleBottom}};height:28px;display:flex;align-items:center;gap:6px;font-size:11px;color:{{t.label2}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{foot.idleLabel}}</span></div></sc-if>
 <sc-if value="{{foot.busy}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:8px;right:8px;bottom:8px;height:44px;border-radius:10px;background:{{t.fill}};display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;box-sizing:border-box">
 <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:{{t.label}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{foot.label}}</span><span style="color:{{t.label2}};font-variant-numeric:tabular-nums">{{foot.pct}}</span></div>
 <div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:{{foot.pct}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
@@ -285,7 +285,8 @@ function sidebar(t, o){
     {hasTitle:true, title:'Utilities', addable:false, rows:[row('Backup',I.backup,'2'),row('Statistics',I.stats),row('Duplicates',I.dup,'53'),row('Collages',I.collage,'12'),row('Video Projects',I.film,'7'),row('On Server',I.onserver,'712')]}
   ];
 }
-const IDLE_FOOT = {idle:true, busy:false, label:'Up to date · indexed 2 min ago', pct:'0%'};
+// AC-71: the Up to date line stays over a running job's frame (idleBottom 60 = 8 + 44 + 8).
+const IDLE_FOOT = {idle:true, busy:false, idleLabel:'Up to date · indexed 2 min ago', idleBottom:'16px', label:'', pct:'0%'};
 // Menu rows: '-' separator, {h:'Header'}, or [label, shortcut, flags]; flags: h highlighted, s submenu, c checked, d disabled.
 // keys:false drops the shortcut column (context menus). Highlight = accentFill + onAccentFill.
 function menu(t, arr, keys){
@@ -382,7 +383,7 @@ class Component extends DCLogic {
     ];
     const e=edges(dark);
     // a running job shows at the sidebar foot too; nothing running = the idle line
-    const foot = empty ? IDLE_FOOT : {idle:false, busy:true, label:'Common photos · 120 of 280', pct:'43%'};
+    const foot = empty ? IDLE_FOOT : {idle:true, busy:true, idleLabel:'Up to date · indexed 2 min ago', idleBottom:'60px', label:'Common photos · 120 of 280', pct:'43%'};
     // Activity button centre: toolbar left 256 + group padding 2 + half of 36 = 276; arrow is 24 wide
     return { t, S, empty, hasJobs: !empty, jobs: empty ? [] : jobs, watches, gatherMenu: !empty && !!this.props.gatherMenu,
       askRemove: !empty && !!this.props.askRemove, sysBlue: dark ? '#0A84FF' : '#007AFF',

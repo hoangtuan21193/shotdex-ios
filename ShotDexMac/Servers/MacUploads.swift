@@ -512,8 +512,6 @@ struct MacUploadRow: View {
 struct MacUploadFoot: View {
     /// The uploads going now, newest first.
     let entries: [MacUploads.Entry]
-    /// The index's own line, kept under the upload while both run.
-    var indexLine: String?
 
     private var models: [ServerUploadModel] { entries.map(\.model) }
     private var bytesTotal: Int64 { models.reduce(0) { $0 + $1.progress.bytesTotal } }
@@ -533,43 +531,24 @@ struct MacUploadFoot: View {
             MacWindowRequest.showsActivity = true
             NotificationCenter.default.post(name: .macShowActivity, object: nil)
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(title).lineLimit(1)
-                    Spacer(minLength: 8)
-                    if needsAnswer {
-                        Text("Needs answer", comment: "Mac sidebar foot: an upload waits on an already-there question")
-                            .foregroundStyle(MacTheme.accent).fontWeight(.semibold)
-                    } else if bytesTotal == 0 {
-                        // Files still being read out of Photos: no number yet, rather than a stuck 0%.
-                        Text("Preparing…", comment: "Mac sidebar foot: an upload before its first bytes go")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text(fraction.formatted(.percent.precision(.fractionLength(0)))).monospacedDigit()
-                    }
-                }
-                .font(.caption)
-                if bytesTotal == 0 {
-                    ProgressView().progressViewStyle(.linear).tint(MacTheme.accent).controlSize(.mini)
+            MacFootFrame {
+                Text(title).lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 6)
+                if needsAnswer {
+                    Text("Needs answer", comment: "Mac sidebar foot: an upload waits on an already-there question")
+                        .foregroundStyle(MacTheme.accent).fontWeight(.semibold)
+                } else if bytesTotal == 0 {
+                    // Files still being read out of Photos: no number yet, rather than a stuck 0%.
+                    Text("Preparing…", comment: "Mac sidebar foot: an upload before its first bytes go")
+                        .foregroundStyle(.secondary)
                 } else {
-                    GeometryReader { geometry in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(MacTheme.fill)
-                            Capsule().fill(MacTheme.accent).frame(width: geometry.size.width * fraction)
-                        }
-                    }
-                    .frame(height: 4)
+                    Text(fraction.formatted(.percent.precision(.fractionLength(0)))).foregroundStyle(.secondary)
                 }
-                if let indexLine {
-                    Text(indexLine).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }
+            } bar: {
+                MacFootBar(fraction: bytesTotal == 0 ? nil : fraction)
             }
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
         .help(String(localized: "Show the upload in Activity", comment: "Mac sidebar foot: upload tooltip"))
         .accessibilityLabel(title)
         .accessibilityValue(needsAnswer ? String(localized: "Needs answer", comment: "Mac sidebar foot: an upload waits on an already-there question")

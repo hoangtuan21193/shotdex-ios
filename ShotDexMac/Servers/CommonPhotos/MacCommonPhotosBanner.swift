@@ -79,11 +79,12 @@ struct MacCommonPhotosResumeBanner: View {
     }
 }
 
-/// The sidebar's foot for a common-photos run (board `MAC_CommonPhotosRun`):
-/// "Common photos · 120 of 280", the percentage and a bar while it goes;
-/// "Common photos interrupted at 120 of 280" (or paused) once it is not —
-/// a button that opens the run's window. Reads the run itself, so only
-/// this view redraws as it moves.
+/// The sidebar foot's frame for a common-photos run (board
+/// `MAC_CommonPhotosRun`, stacked per AC-71): "Common photos · 120 of 280"
+/// and the percentage over a bar while it goes; once it is not, "Common
+/// photos" with Resume (or Finish) and Stop — why it stopped in the tooltip
+/// and to VoiceOver, since a stacked frame has one line. The words open the
+/// run's window. Reads the run itself, so only this view redraws as it moves.
 struct MacCommonPhotosFoot: View {
     let runId: String
     @Environment(MacDependencies.self) private var dependencies
@@ -92,56 +93,55 @@ struct MacCommonPhotosFoot: View {
 
     var body: some View {
         if let entry = dependencies.commonPhotos.entries[runId] {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Button { MacCommonPhotosRunRoute.open(runId, openWindow) } label: {
-                        Text(label(entry)).foregroundStyle(.primary).lineLimit(1).truncationMode(.tail)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help(String(localized: "Show the run's log", comment: "Mac sidebar foot: open the common-photos run"))
-                    if isStuck(entry) {
-                        // What to do, not only what happened (user 2026-11-08: "Interrupted"
-                        // with nothing to press): Resume picks up where it stopped; with
-                        // every photo done, Finish writes the log and rescans.
-                        Button(entry.position >= entry.progress.totalCount && entry.progress.totalCount > 0
-                               ? String(localized: "Finish", comment: "Mac sidebar foot: complete a run whose photos are all done (log, rescan)")
-                               : String(localized: "Resume", comment: "Mac sidebar foot: continue an interrupted common-photos run")) {
-                            dependencies.commonPhotos.resume(runId: runId)
-                        }
-                        .buttonStyle(.borderless)
-                        .foregroundStyle(MacTheme.accent)
-                        .fontWeight(.semibold)
-                        if dependencies.commonPhotos.canStop(runId: runId) {
-                            Button { asksStop = true } label: { Image(systemName: "xmark.circle.fill") }
-                                .buttonStyle(.borderless)
-                                .foregroundStyle(.secondary)
-                                .help(String(localized: "Stop this run", comment: "Mac sidebar foot: stop an interrupted common-photos run for good"))
-                                .accessibilityLabel(String(localized: "Stop this run", comment: "Mac sidebar foot: stop an interrupted common-photos run for good"))
-                        }
-                    } else {
-                        Text(state(entry)).foregroundStyle(.secondary).lineLimit(1)
-                    }
+            let stuck = isStuck(entry)
+            MacFootFrame {
+                Button { MacCommonPhotosRunRoute.open(runId, openWindow) } label: {
+                    Text(stuck ? shortName(entry) : label(entry)).foregroundStyle(.primary).lineLimit(1).truncationMode(.tail)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
-                .font(.subheadline)
-                .monospacedDigit()
-                ProgressView(value: entry.fraction).progressViewStyle(.linear).tint(MacTheme.accent)
-                if let problem = entry.problem, isStuck(entry) {
-                    Text(problem).font(.caption).foregroundStyle(.orange).lineLimit(2)
-                } else if isStuck(entry) {
-                    Text(entry.isPausedByUser
-                         ? String(localized: "Paused", comment: "Mac sidebar foot: a common-photos run is paused")
-                         : String(localized: "Interrupted — photos already done stay done.",
-                                  comment: "Mac sidebar foot: a common-photos run stopped by a quit or an error"))
-                        .font(.caption).foregroundStyle(.orange).lineLimit(2)
+                .buttonStyle(.plain)
+                // The words give way first: Resume and the state never truncate.
+                .layoutPriority(-1)
+                .help(stuck ? [label(entry), why(entry)].joined(separator: "\n")
+                            : String(localized: "Show the run's log", comment: "Mac sidebar foot: open the common-photos run"))
+                .accessibilityLabel(name(entry))
+                .accessibilityHint(String(localized: "Shows the run's log", comment: "Mac sidebar foot: VoiceOver hint of the common-photos run's words"))
+                if stuck {
+                    // A failed run must not look like a paused one: the short state in orange.
+                    Text(shortState(entry)).foregroundStyle(MacTheme.orangeText).lineLimit(1).fixedSize()
+                        .accessibilityHidden(true)
+                    // What to do, not only what happened (user 2026-11-08: "Interrupted"
+                    // with nothing to press): Resume picks up where it stopped; with
+                    // every photo done, Finish writes the log and rescans.
+                    Button(entry.position >= entry.progress.totalCount && entry.progress.totalCount > 0
+                           ? String(localized: "Finish", comment: "Mac sidebar foot: complete a run whose photos are all done (log, rescan)")
+                           : String(localized: "Resume", comment: "Mac sidebar foot: continue an interrupted common-photos run")) {
+                        dependencies.commonPhotos.resume(runId: runId)
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(MacTheme.accent)
+                    .fontWeight(.semibold)
+                    .fixedSize()
+                    if dependencies.commonPhotos.canStop(runId: runId) {
+                        Button { asksStop = true } label: { Image(systemName: "xmark.circle.fill") }
+                            .buttonStyle(.borderless)
+                            .foregroundStyle(.secondary)
+                            .fixedSize()
+                            .help(String(localized: "Stop this run", comment: "Mac sidebar foot: stop an interrupted common-photos run for good"))
+                            .accessibilityLabel(String(localized: "Stop this run", comment: "Mac sidebar foot: stop an interrupted common-photos run for good"))
+                    }
+                } else {
+                    Text(state(entry)).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                        .accessibilityHidden(true)
                 }
+            } bar: {
+                MacFootBar(fraction: entry.fraction)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(MacTheme.rowAlternate, in: RoundedRectangle(cornerRadius: 10))
-            .padding(8)
+            // VoiceOver: "Common photos, 120 of 280, 43%" — or "…, Interrupted — …" when stuck.
             .accessibilityElement(children: .contain)
+            .accessibilityLabel(name(entry))
+            .accessibilityValue(accessibilityValue(entry, stuck: stuck))
             .confirmationDialog(String(localized: "Stop this run?", comment: "Mac sidebar foot: confirm Stop of an interrupted run"),
                                 isPresented: $asksStop) {
                 Button(String(localized: "Stop Run", comment: "Mac sidebar foot: stop an interrupted run"), role: .destructive) {
@@ -153,6 +153,48 @@ struct MacCommonPhotosFoot: View {
                      comment: "Mac sidebar foot: what stopping an interrupted run does")
             }
         }
+    }
+
+    /// "Common photos", or "Undo" for an undo run: the frame's words while it waits on Resume.
+    /// The stopped frame's words: "Common" (or "Undo"), so the state, Resume
+    /// and Stop fit the 228pt sidebar uncut; the full name is in the tooltip
+    /// and the VoiceOver label.
+    private func shortName(_ entry: MacCommonPhotosRuns.Entry) -> String {
+        entry.run.isUndo
+            ? String(localized: "Undo", comment: "Mac sidebar foot: an undo of a common-photos run, stopped")
+            : String(localized: "Common", comment: "Mac sidebar foot: a stopped common-photos run, short name beside Paused/Resume")
+    }
+
+    private func name(_ entry: MacCommonPhotosRuns.Entry) -> String {
+        entry.run.isUndo
+            ? String(localized: "Undo", comment: "Mac sidebar foot: an undo of a common-photos run, stopped")
+            : String(localized: "Common photos", comment: "Mac sidebar foot: a common-photos run, stopped")
+    }
+
+    /// The stuck frame's right-hand word: Failed (a problem), Paused, or Interrupted.
+    private func shortState(_ entry: MacCommonPhotosRuns.Entry) -> String {
+        if entry.problem != nil {
+            return String(localized: "Failed", comment: "Mac sidebar foot: a common-photos run stopped on an error (reason in the tooltip)")
+        }
+        return entry.isPausedByUser
+            ? String(localized: "Paused", comment: "Mac sidebar foot: a common-photos run is paused")
+            : String(localized: "Interrupted", comment: "Mac sidebar foot: a common-photos run stopped by a quit (short form)")
+    }
+
+    /// "120 of 280, 43%", or "120 of 280, Paused" with the reason when stuck.
+    private func accessibilityValue(_ entry: MacCommonPhotosRuns.Entry, stuck: Bool) -> String {
+        let position = String(localized: "\(entry.position.formatted()) of \(entry.progress.totalCount.formatted())",
+                              comment: "Mac sidebar foot: photo N of M")
+        return [position, stuck ? why(entry) : state(entry)].joined(separator: ", ")
+    }
+
+    /// Why a run is not going: its problem, Paused, or Interrupted.
+    private func why(_ entry: MacCommonPhotosRuns.Entry) -> String {
+        if let problem = entry.problem { return problem }
+        return entry.isPausedByUser
+            ? String(localized: "Paused", comment: "Mac sidebar foot: a common-photos run is paused")
+            : String(localized: "Interrupted — photos already done stay done.",
+                     comment: "Mac sidebar foot: a common-photos run stopped by a quit or an error")
     }
 
     /// Not going anywhere: the user can Resume or Stop it.

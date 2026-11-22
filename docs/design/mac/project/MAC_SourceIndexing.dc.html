@@ -113,12 +113,20 @@ input{font-family:inherit}
 <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:{{t.label}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{foot.label}}</span><span style="color:{{t.label2}};font-variant-numeric:tabular-nums">{{foot.pct}}</span></div>
 <div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:{{foot.pct}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
 </div></sc-if>
-<!-- FS-18.04 §3 AC-71: a Common Photos run left half done sits under the index line, never over it -->
-<sc-if value="{{common}}" hint-placeholder-val="{{true}}"><div role="status" style="position:absolute;left:8px;right:8px;bottom:8px;height:44px;border-radius:10px;background:{{t.fill}};display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:{{t.label}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Common photos</span><span style="color:{{t.orangeText}};white-space:nowrap">Paused</span></div><div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:43%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div></div></sc-if>
+<!-- FS-18.04 §3 AC-71 (user 2026-11-22): one 44pt frame per running job, 8pt apart, top to bottom
+     index · source read · On Server · upload · card import · Common Photos; at most 3, the rest in "+N more".
+     A run left half done: its short state in orange (Paused · Interrupted · Failed), Resume, Stop (✕); the reason is in the tooltip.
+     On Server waiting on Wi-Fi/power/a server says "Waiting" instead of a percentage. A sidebar under 332pt keeps 2 frames. -->
+<!-- Rows scroll under the foot: the sidebar ground sits behind the stack (app: sidebar material) -->
+<sc-if value="{{more}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:0;right:0;bottom:0;height:192px;background:{{t.sidebar}}"></div></sc-if>
+<sc-if value="{{common}}" hint-placeholder-val="{{true}}"><div role="status" style="position:absolute;left:8px;right:8px;bottom:8px;height:44px;border-radius:10px;background:{{t.fill}};display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;box-sizing:border-box"><div style="display:flex;align-items:center;gap:6px;font-size:11px"><span style="flex:1;min-width:0;color:{{t.label}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="Common photos · 120 of 280">Common</span><span style="color:{{t.orangeText}};white-space:nowrap">Paused</span><span style="color:{{t.accent}};font-weight:600;white-space:nowrap">Resume</span><svg width="12" height="12" viewBox="0 0 24 24" style="flex:none" aria-label="Stop this run"><circle cx="12" cy="12" r="11" fill="{{t.label2}}"></circle><path d="M8 8l8 8M16 8l-8 8" stroke="{{t.fill2}}" stroke-width="2.6" stroke-linecap="round"></path></svg></div><div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:43%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div></div></sc-if>
+<sc-if value="{{more}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:8px;right:8px;bottom:112px;height:44px;border-radius:10px;background:{{t.fill}};display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:{{t.label}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Uploading to NAS Home</span><span style="color:{{t.label2}};font-variant-numeric:tabular-nums">42%</span></div><div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:42%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div></div></sc-if>
+<sc-if value="{{more}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:8px;right:8px;bottom:60px;height:44px;border-radius:10px;background:{{t.fill}};display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:{{t.label}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Importing from EOS_DIGITAL</span><span style="color:{{t.label2}};font-variant-numeric:tabular-nums">51%</span></div><div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:51%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div></div></sc-if>
+<sc-if value="{{more}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:16px;right:16px;bottom:164px;height:20px;display:flex;align-items:center;font-size:11px;color:{{t.label2}}" title="Show every job in Activity">+3 more</div></sc-if>
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"commonPhotos":{"editor":"boolean","default":true},"indexing":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"commonPhotos":{"editor":"boolean","default":true},"indexing":{"editor":"boolean","default":true},"moreJobs":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
 // v2 tokens (MAC_STYLE v2 rules): accentFill/onAccentFill for every filled control with text, opaque menu,
 // one sheet grey, scrim drawn above sidebar and toolbar, rowAlt zebra, field = content + 1px sep.
 const LIGHT = { content:'#FFFFFF', label:'rgba(0,0,0,0.88)', label2:'rgba(0,0,0,0.56)', label3:'rgba(0,0,0,0.28)',
@@ -241,7 +249,10 @@ class Component extends DCLogic {
       {title:'Sunday, September 27', place:'Nara · T7 RAW Archive', count:'112 photos', offlineNote:true, tiles:tiles(14,14,{offline:true,noVideo:true})}
     ];
     const e=edges(dark);
-    return { t, groups, sections, edge:e.edge, edgeClear:e.edgeClear, foot:{idle:!indexing, busy:indexing, label: indexing ? 'Indexing 1,240 of 3,812' : 'Up to date · indexed 2 min ago', pct:'33%',
+    // Tweak `moreJobs`: six jobs at once — the bottom three keep a frame, index, read and On Server fold into "+3 more".
+    if (this.props.moreJobs) return { t, groups, sections, edge:e.edge, edgeClear:e.edgeClear, common:true, more:true,
+      foot:{idle:false, busy:false, label:'', pct:'0%', bottom:'8px', idleBottom:'16px'} };
+    return { t, groups, sections, edge:e.edge, edgeClear:e.edgeClear, more:false, foot:{idle:!indexing, busy:indexing, label: indexing ? 'Indexing 1,240 of 3,812' : 'Up to date · indexed 2 min ago', pct:'33%',
       bottom: common ? '60px' : '8px', idleBottom: common ? '60px' : '16px'}, common };
   }
 }

@@ -335,6 +335,24 @@ Group Photos By và Open Photos (nhóm ảnh và cách mở ảnh chỉnh ở me
 - **Sources › Index** là chỗ xem index tới đâu: đang chạy thì "Indexing 12,400 of 55,231" + thanh tiến độ, xong thì
   "up to date · indexed 2 min ago". Chân sidebar (board `MAC_SourceIndexing`) cũng ghi số và thanh, và **không bị khung
   Common Photos che**: có cả hai thì xếp chồng, index ở trên.
+- **Chân sidebar xếp chồng mọi việc đang chạy** (user 2026-11-22, AC-71; `SidebarFootStack`): mỗi việc một khung gọn
+  44pt (bo 10, nền fill, chữ 11pt trái + trạng thái phải, thanh 4pt), cách nhau 8pt, cách đáy 8pt. Thứ tự **trên → dưới**:
+  Index ("Indexing 12,400 of 55,231" / "Preparing to index…") · đọc nguồn (folder/ổ/server) · On Server check ·
+  Upload · nhập thẻ nhớ · Common Photos — việc tự chạy ở trên, việc người dùng bấm (và có thể phải trả lời: câu hỏi
+  của upload, Resume của lượt dừng dở) ở dưới cùng, sát mép, không bao giờ xê dịch. **Tối đa 3 khung**; nhiều hơn thì
+  giữ 3 khung dưới cùng và gộp phần trên vào một dòng "+N more" (11pt, phụ) mở Activity. Index nghỉ và không có gì bị
+  gộp: dòng "Up to date · indexed 2 min ago" (28pt) nằm trên các khung. Mỗi khung giữ cú bấm của nó: Index → Settings ›
+  Sources; đọc nguồn → hiện lại banner; On Server, Upload, nhập thẻ → Activity; Common Photos → cửa sổ lượt chạy, kèm
+  Resume (hoặc Finish) và ✕ Stop khi lượt dừng. Lượt dừng ghi trạng thái ngắn màu cam bên phải ("Paused" / "Interrupted"
+  / "Failed" khi có lỗi) trước Resume; tên rút thành "Common" ("Undo" với lượt hoàn tác) cho vừa 228pt, tên đầy đủ và
+  lý do dài ở tooltip và VoiceOver; Resume không bao giờ bị cắt.
+  On Server đang chờ (Wi-Fi, nguồn điện, server) ghi "Waiting" thay cho phần trăm. Khung chỉ một dòng chữ: dòng dài
+  của On Server ("Checking · 1,240 of 23,904 · 38 GB to download") nằm ở tooltip và VoiceOver. VoiceOver đọc khung
+  Common Photos: tên, "120 of 280", rồi phần trăm hoặc lý do dừng. Sau lưng chồng khung là vật liệu sidebar, để hàng
+  cuộn xuống dưới không lộ qua khe.
+- **Chiều cao chân**: tối đa 192pt ("+N more" 20 + 3 khung 44 + khe 8 + lề 8). Sidebar phải còn ≥ 5 hàng (28pt) trên chân:
+  sidebar thấp hơn 332pt thì chỉ 3 → **2 khung**. Ở chiều cao cửa sổ tối thiểu (700, sidebar ~648) còn ~15 hàng, nên
+  luật này chỉ là chốt an toàn (`SidebarFootStack.maximumFrames(sidebarHeight:)`).
 - **Một cache, một limit** (chốt 2026-11-04, theo FS-19 01b §3): thumbnail server nằm trong Preview Cache; limit chỉ ở
   Sources. **Không có hàng `.xmp` sidecar** trên Mac: cull đã bỏ, Mac không ghi `.xmp` (chốt 2026-11-04). Board bỏ theo.
 - Remove nguồn và Delete kết nối hỏi lại trước (hộp xác nhận nói rõ ảnh/file trên ổ và server **không** bị xoá). Clear

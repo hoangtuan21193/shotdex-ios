@@ -12,6 +12,8 @@ final class MacOnServerStatus {
     private(set) var line: String?
     private(set) var fraction: Double?
     private(set) var isIncomplete = false
+    /// The check waits on something (Wi-Fi, power, a server): not progress.
+    private(set) var isWaiting = false
     @ObservationIgnored private var readGeneration = -1
 
     func refresh(check: OnServerCheck, database: AppDatabase) async {
@@ -25,6 +27,7 @@ final class MacOnServerStatus {
             line = nil
             fraction = nil
             isIncomplete = false
+            isWaiting = false
             return
         }
         let sourceId = source.id
@@ -40,6 +43,7 @@ final class MacOnServerStatus {
                                                 sourceName: name, folder: folder, thisDevice: .mac)).first
         fraction = progress.total > 0 ? min(1, Double(progress.checked) / Double(progress.total)) : nil
         isIncomplete = progress.checked < progress.total
+        isWaiting = wait != nil
     }
 
     func isShown(_ check: OnServerCheck) -> Bool {
@@ -47,46 +51,44 @@ final class MacOnServerStatus {
     }
 }
 
-/// The sidebar foot while the On Server check has work: `Checking On
-/// Server`, then the words a smart album shows — `Checking · 1,240 of
-/// 23,904 · 38 GB to download`, or what it waits for — and a bar. A click
-/// opens On Server.
+/// The sidebar foot's frame while the On Server check has work: `Checking
+/// On Server`, its percentage and a bar; the words a smart album shows —
+/// `Checking · 1,240 of 23,904 · 38 GB to download`, or what it waits for —
+/// in the tooltip and to VoiceOver, since a stacked frame has one line
+/// (AC-71). A click opens Activity.
 struct MacOnServerFoot: View {
     let status: MacOnServerStatus
-    /// The index's own line, kept under it while both run.
-    var indexLine: String?
     let open: () -> Void
 
     var body: some View {
+        let hint = String(localized: "Show what runs in Activity", comment: "Mac sidebar foot: tooltip, opens Activity on its Background list")
         Button(action: open) {
-            VStack(alignment: .leading, spacing: 4) {
+            MacFootFrame {
                 Text("Checking On Server", comment: "Mac sidebar foot: the on-server check is matching photos with server files")
-                    .lineLimit(1)
-                if let line = status.line {
-                    Text(line).foregroundStyle(.secondary).lineLimit(2).monospacedDigit()
+                    .lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 6)
+                if status.isWaiting {
+                    // What it waits for is in the tooltip ("Waiting for Wi-Fi").
+                    Text("Waiting", comment: "Mac sidebar foot: the on-server check waits on Wi-Fi, power or a server")
+                        .foregroundStyle(.secondary).fixedSize()
+                } else if let fraction = status.fraction {
+                    Text(fraction.formatted(.percent.precision(.fractionLength(0)))).foregroundStyle(.secondary).fixedSize()
                 }
-                if let fraction = status.fraction {
-                    GeometryReader { geometry in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(MacTheme.fill)
-                            Capsule().fill(MacTheme.accent).frame(width: geometry.size.width * fraction)
-                        }
-                    }
-                    .frame(height: 4)
-                }
-                if let indexLine {
-                    Text(indexLine).foregroundStyle(.secondary).lineLimit(1)
-                }
+            } bar: {
+                MacFootBar(fraction: status.fraction)
             }
-            .font(.caption)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
-        .help(String(localized: "Show what runs in Activity", comment: "Mac sidebar foot: tooltip, opens Activity on its Background list"))
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.updatesFrequently)
+        .help([status.line, hint].compactMap { $0 }.joined(separator: "\n"))
+        // One element, read once: the visible percent or "Waiting" is the value, not a second child.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Checking On Server", comment: "Mac sidebar foot: the on-server check is matching photos with server files"))
+        // Never empty: the smart album's words, else the percentage, else what it is doing.
+        .accessibilityValue(status.line
+                            ?? status.fraction.map { $0.formatted(.percent.precision(.fractionLength(0))) }
+                            ?? (status.isWaiting
+                                ? String(localized: "Waiting", comment: "Mac sidebar foot: the on-server check waits on Wi-Fi, power or a server")
+                                : String(localized: "Checking…", comment: "Mac sidebar foot: VoiceOver, the on-server check runs with no count yet")))
+        .accessibilityAddTraits([.isButton, .updatesFrequently])
     }
 }

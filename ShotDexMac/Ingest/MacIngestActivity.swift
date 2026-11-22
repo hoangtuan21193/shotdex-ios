@@ -162,28 +162,16 @@ struct MacIngestFoot: View {
             MacWindowRequest.showsActivity = true
             NotificationCenter.default.post(name: .macShowActivity, object: nil)
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(MacIngestActivityWords.title(model)).lineLimit(1)
-                    Spacer(minLength: 8)
-                    Text(MacIngestActivityWords.footState(model) ?? percent)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-                .font(.caption)
+            MacFootFrame {
+                Text(MacIngestActivityWords.title(model)).lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 6)
+                Text(MacIngestActivityWords.footState(model) ?? percent)
+                    .foregroundStyle(.secondary)
+            } bar: {
                 MacIngestBar(fraction: fraction, isWaiting: model.isParked)
             }
-            .padding(.horizontal, 10)
-            .frame(height: 44)
-            .background(MacTheme.fill, in: RoundedRectangle(cornerRadius: 10))
-            // The sidebar list scrolls under the foot: an opaque base under the fill.
-            .background(.background, in: RoundedRectangle(cornerRadius: 10))
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 8)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
         .help(String(localized: "Show the import in Activity", comment: "Mac sidebar foot: card import tooltip"))
         .accessibilityLabel(MacIngestActivityWords.title(model))
         .accessibilityValue(MacIngestActivityWords.footState(model) ?? percent)

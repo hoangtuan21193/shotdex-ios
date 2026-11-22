@@ -129,6 +129,8 @@ A Settings row or sheet header may lead with a System Settings tile: 28 square, 
 colour (purple `#AF52DE` AI Search, grey `#8E8E93` built-in, blue `#007AFF` a server), white 16pt glyph. It is the
 one filled shape that is not amber: it names a kind of thing, it is not a control. Code: `MacSettingsTile`,
 `MacSettingsTileLabel` (`ShotDexMac/Settings/MacAISettings.swift`). Status text on it uses `greenText` / `redText`.
+A job stopped and waiting on the user (sidebar foot: Paused, Interrupted, Failed) says so in `orangeText`
+(`#9A5200` light / `#FFB340` dark, `MacTheme.orangeText`).
 In a table's button bar, + and − are borderless; Test and Edit… are push buttons.
 
 ## Type, size, structure
