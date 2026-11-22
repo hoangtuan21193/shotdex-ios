@@ -133,6 +133,18 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         // A width change (device fold, Split View, rotation) can mean a
         // different column count for the same stored density — see
         // `Coordinator.resolvedColumns`.
+        collectionView.onContentWidthWillReflow = { [weak coordinator] in
+            coordinator?.captureWidthAnchor()
+        }
+        collectionView.onContentWidthDidReflow = { [weak coordinator] in
+            coordinator?.restoreWidthAnchor(finished: false)
+            // The new width may also mean a new column count, which reflows
+            // the rows a second time — put the photo back once more after it.
+            Task { @MainActor in
+                coordinator?.reapplyLayoutIfColumnsChanged()
+                coordinator?.restoreWidthAnchor(finished: true)
+            }
+        }
         collectionView.onContentWidthChange = { [weak coordinator] in
             // Out of the layout pass: swapping the layout from inside
             // `layoutSubviews` re-enters UIKit's own layout.
@@ -514,6 +526,117 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             // `needsAnchor` is still set — this is what breaks the loop.
             guard abs(collectionView.contentOffset.y - target) > 0.5 else { return }
             collectionView.setContentOffset(CGPoint(x: 0, y: target), animated: false)
+        }
+
+        /// The photo at the top of the viewport, so a rotation, fold or Split
+        /// View resize keeps the user on it instead of on whatever now sits at
+        /// the old point offset.
+        private struct WidthAnchor {
+            /// An id, not an index: a reload between the last scroll and the
+            /// rotation may have shifted the list.
+            let assetId: String
+            /// How far down the tile the viewport top was, as a fraction of
+            /// the tile's height — the tile changes size with the width.
+            let fractionDown: CGFloat
+            /// Parked at the end the grid anchors to (newest photos for the
+            /// Library): stays at that end rather than on a tile.
+            let isAtEnd: Bool
+        }
+        /// Where the user last was while the width was settled. Recorded on
+        /// every scroll rather than at the moment the width changes, because
+        /// by then it is too late: UIKit sets the new bounds first, and a grid
+        /// whose content just got shorter than the old offset has its offset
+        /// clamped before any layout callback runs.
+        private var settledAnchor: WidthAnchor?
+        /// `settledAnchor` frozen for the length of one width change, so the
+        /// scroll events the reflow itself causes do not overwrite it.
+        private var reflowAnchor: WidthAnchor?
+
+        /// Called from `scrollViewDidScroll`. Skipped mid-change (the bounds
+        /// are already the new width while the frames are still the old one)
+        /// and mid-pinch (the zoom keeps its own anchor).
+        func recordScrollAnchor() {
+            guard reflowAnchor == nil, !isZooming,
+                  let collectionView = collectionView as? GridCollectionView,
+                  collectionView.isWidthSettled, !collectionView.needsAnchor,
+                  collectionView.bounds.height > 0
+            else { return }
+            let inset = collectionView.adjustedContentInset
+            let offsetY = collectionView.contentOffset.y
+            let isAtEnd: Bool
+            if parent.anchorsBottom {
+                let bottom = collectionView.collectionViewLayout.collectionViewContentSize.height
+                    - collectionView.bounds.height + inset.bottom
+                isAtEnd = bottom - offsetY <= 1
+            } else {
+                isAtEnd = offsetY + inset.top <= 1
+            }
+            let viewportTop = offsetY + inset.top
+            // Asked of the layout, not `indexPathsForVisibleItems`: inside a
+            // `setContentOffset` the visible cells are still the ones from
+            // before the jump, and the topmost of those can be a screen away.
+            let viewport = CGRect(
+                x: 0, y: viewportTop,
+                width: collectionView.bounds.width, height: collectionView.bounds.height
+            )
+            var best: (flatIndex: Int, frame: CGRect)?
+            for attributes in collectionView.collectionViewLayout
+                .layoutAttributesForElements(in: viewport) ?? []
+            where attributes.representedElementCategory == .cell
+                && attributes.frame.maxY > viewportTop {
+                guard let flat = flatIndex(for: attributes.indexPath) else { continue }
+                if best == nil || flat < best!.flatIndex { best = (flat, attributes.frame) }
+            }
+            guard let best else { return }
+            let fraction = best.frame.height > 0
+                ? (viewportTop - best.frame.minY) / best.frame.height : 0
+            settledAnchor = WidthAnchor(
+                assetId: parent.photos[best.flatIndex].assetId,
+                fractionDown: min(max(fraction, -1), 1),
+                isAtEnd: isAtEnd
+            )
+        }
+
+        /// Called just before the layout reflows for a new width.
+        func captureWidthAnchor() {
+            guard reflowAnchor == nil,
+                  (collectionView as? GridCollectionView)?.needsAnchor != true
+            else { return }
+            reflowAnchor = settledAnchor
+        }
+
+        /// Puts the recorded photo back at the top of the viewport after the
+        /// reflow. `finished` ends the change once the column count has been
+        /// re-resolved, which is the last reflow a width change causes.
+        func restoreWidthAnchor(finished: Bool) {
+            guard let saved = reflowAnchor, let collectionView else { return }
+            defer {
+                if finished {
+                    reflowAnchor = nil
+                    recordScrollAnchor()
+                }
+            }
+            guard !isZooming else { return }
+            if saved.isAtEnd {
+                anchor(collectionView)
+                return
+            }
+            guard let flat = parent.photos.firstIndex(where: { $0.assetId == saved.assetId }),
+                  let indexPath = indexPath(forFlatIndex: flat),
+                  let frame = collectionView.collectionViewLayout
+                    .layoutAttributesForItem(at: indexPath)?.frame
+            else { return }
+            let inset = collectionView.adjustedContentInset
+            let minimum = -inset.top
+            let maximum = max(
+                minimum,
+                collectionView.collectionViewLayout.collectionViewContentSize.height
+                    - collectionView.bounds.height + inset.bottom
+            )
+            let target = frame.minY + saved.fractionDown * frame.height - inset.top
+            let offset = min(max(target, minimum), maximum)
+            guard abs(collectionView.contentOffset.y - offset) > 0.5 else { return }
+            collectionView.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
         }
 
         /// A scroll position expressed as visible photo ids plus each tile's
@@ -1281,6 +1404,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
 
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
             updateScrubber(scrollView)
+            recordScrollAnchor()
         }
 
         func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
@@ -2022,13 +2146,38 @@ private final class GridCollectionView: UICollectionView {
     /// Fired when the width available to cells changes (fold, Split View,
     /// rotation), so the coordinator can re-resolve the column count.
     var onContentWidthChange: (() -> Void)?
+    /// Bracket the layout pass that reflows the grid for a new width. The
+    /// first fires before the layout re-prepares, while it still holds the
+    /// old frames, so the coordinator can note which photo is at the top;
+    /// the second fires right after, so it can put that photo back before
+    /// the frame is drawn. Without them the scroll offset stays the same
+    /// number of points while every row above it changes height, and a
+    /// rotation lands on photos far from the ones being looked at.
+    var onContentWidthWillReflow: (() -> Void)?
+    var onContentWidthDidReflow: (() -> Void)?
     private var reportedContentWidth: CGFloat = 0
+    private var laidOutContentWidth: CGFloat = 0
+    /// The width the layout's frames were last built for is the width the
+    /// view has now — false between a resize landing and the layout pass
+    /// that reflows for it.
+    var isWidthSettled: Bool {
+        laidOutContentWidth > 0 && currentContentWidth == laidOutContentWidth
+    }
     /// Cleared by the coordinator on the first user interaction — from then on
     /// the scroll position belongs to the user, not to the anchor.
     var needsAnchor = true
 
+    private var currentContentWidth: CGFloat {
+        bounds.width - adjustedContentInset.left - adjustedContentInset.right
+    }
+
     override func layoutSubviews() {
+        let width = currentContentWidth
+        let reflows = laidOutContentWidth > 0 && width > 0 && width != laidOutContentWidth
+        if reflows { onContentWidthWillReflow?() }
         super.layoutSubviews()
+        if width > 0 { laidOutContentWidth = width }
+        if reflows { onContentWidthDidReflow?() }
         reportContentWidthIfChanged()
         requestAnchor()
     }
@@ -2051,7 +2200,7 @@ private final class GridCollectionView: UICollectionView {
     }
 
     private func reportContentWidthIfChanged() {
-        let width = bounds.width - adjustedContentInset.left - adjustedContentInset.right
+        let width = currentContentWidth
         guard width > 0, width != reportedContentWidth else { return }
         reportedContentWidth = width
         onContentWidthChange?()
