@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-04 |
 | Trạng thái | accepted (2026-11-04, người dùng chốt các câu hỏi qua lựa chọn trong phiên) |
-| Tiến độ | **gần xong** (2026-11-05) — 13/13 task, 9/14 AC xanh; còn AC-1 (spike iPhone thật), AC-12 (Mac Download Originals), AC-9, AC-11 (18.6), AC-14 (Duo cover/editor) |
+| Tiến độ | **gần xong** (2026-11-23, INTENTS_LOOP row 12) — 13/13 task, 9/14 AC xanh; AC-12 nửa logic ✅ (`OriginalPresenceRuleTests.everyOriginalOnTheDeviceFillsTheAlbum`), số đo cần Mac bật Download Originals; AC-14 Duo ngoài/editor Duo chưa chụp (sim Duo đang bị phiên khác dùng 2026-11-23); còn AC-1 (spike iPhone thật), AC-9, AC-11 (18.6) · *ghi trước:* **gần xong** (2026-11-05) |
 | Nguồn | phản hồi người dùng (2026-11-04, trong phiên kiểm luồng xoá của smart album "có trên NAS") |
 | Spec sinh ra từ đây | [FS-06.10](../02-functional-spec/FS-06-collections/10-original-on-device.md) |
 

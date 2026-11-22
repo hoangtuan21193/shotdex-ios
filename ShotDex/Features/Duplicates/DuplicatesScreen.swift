@@ -420,7 +420,7 @@ struct DuplicatesScreen: View {
                 .keyboardShortcut("k", modifiers: [])
                 Button(String(localized: "Move Others to Trash", comment: "Duplicates keyboard shortcut: mark every photo of the selected group but the suggested one")) {
                     guard let group = target() else { return }
-                    withAnimation(AppTheme.Motion.standard) { model.markOthers(in: group) }
+                    Task { await model.markOthers(in: group) }
                 }
                 .keyboardShortcut("r", modifiers: [])
                 Button(String(localized: "Open Group", comment: "Duplicates keyboard shortcut: open the selected group in Compare or Choose frames")) {

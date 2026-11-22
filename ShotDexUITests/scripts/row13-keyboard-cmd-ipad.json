@@ -1,0 +1,24 @@
+{
+  "steps": [
+    { "action": "launch", "arguments": ["-ShotDexFakeBursts"] },
+    { "action": "wait", "seconds": 8 },
+    { "action": "tap", "label": "Utilities", "type": "button" },
+    { "action": "wait", "seconds": 3 },
+    { "action": "scrollTo", "label": "Duplicates" },
+    { "action": "tap", "label": "Duplicates" },
+    { "action": "wait", "seconds": 12 },
+    { "action": "screenshot", "name": "00-list" },
+    { "action": "dump", "name": "00-list" },
+    { "action": "key", "text": "down" },
+    { "action": "wait", "seconds": 2 },
+    { "action": "screenshot", "name": "01-focus" },
+    { "action": "holdKeys", "direction": "cmd", "seconds": 3, "name": "02-cmd-held" },
+    { "action": "wait", "seconds": 1 },
+    { "action": "key", "text": "r" },
+    { "action": "wait", "seconds": 2 },
+    { "action": "screenshot", "name": "03-r" },
+    { "action": "key", "text": "k" },
+    { "action": "wait", "seconds": 2 },
+    { "action": "screenshot", "name": "04-k" }
+  ]
+}

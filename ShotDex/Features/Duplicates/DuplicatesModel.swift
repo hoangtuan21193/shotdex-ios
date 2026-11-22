@@ -529,12 +529,36 @@ final class DuplicatesModel {
     /// folds — long enough to see what was marked (D9, AC-C5).
     static let foldDelay: Duration = .milliseconds(600)
 
-    /// "Remove the other N": marks what `removal(in:)` names, then folds
-    /// after `foldDelay`.
-    func markOthers(in group: DuplicateGroup) {
-        guard let removal = removal(in: group), !removal.remove.isEmpty else { return }
-        session.setMarks(of: group.members.map(\.assetId), to: Set(removal.remove))
-        session.setKeptAll(group.memberIds, false)
+    /// "Remove the other N" (the R key, FS-06.06 §14.8): marks what
+    /// `removal(in:)` names, then folds after `foldDelay`. The members' traits
+    /// are read first: a group that opens folded never drew its card, so
+    /// without them A2 would see no album or favorite and mark a protected
+    /// copy (found 2026-11-23, iPad: R on a folded *Keeping all* group).
+    func markOthers(in group: DuplicateGroup) async {
+        await loadAllTraits([group])
+        // The read suspends: a delete or a scan may have started, or the
+        // group may be gone, by the time it returns (review 2026-11-23).
+        guard !isBusy, let group = groups.first(where: { $0.id == group.id }),
+              let keeper = keeper(of: group) else { return }
+        // A member whose traits could not be read is treated as protected:
+        // a shortcut never marks a photo A2 might have kept.
+        let unread = group.members.filter { traits[$0.assetId] == nil && $0.assetId != keeper.assetId }
+        var removal = DuplicateRemoval.plan(members: group.members, keeper: keeper, traits: traits)
+        removal.remove.removeAll { id in unread.contains { $0.assetId == id } }
+        guard !removal.remove.isEmpty else {
+            // Nothing visible happens on screen; say why to VoiceOver — only when
+            // A2 kept something (an unread photo is not known to be protected).
+            if !removal.kept.isEmpty {
+                AccessibilityNotification.Announcement(String(
+                    localized: "Nothing marked for Trash. The other photos are favorites, edited or in albums.",
+                    comment: "VoiceOver: the Duplicates R shortcut marked nothing because every other photo of the group is protected")).post()
+            }
+            return
+        }
+        withAnimation(AppTheme.Motion.standard) {
+            session.setMarks(of: group.members.map(\.assetId), to: Set(removal.remove))
+            session.setKeptAll(group.memberIds, false)
+        }
         foldLater(group)
     }
 

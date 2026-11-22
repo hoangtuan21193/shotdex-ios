@@ -7318,6 +7318,9 @@
     "nothing moved yet" : {
       "comment" : "Activity: a Move set's ready run, before the user moves"
     },
+    "Nothing marked for Trash. The other photos are favorites, edited or in albums." : {
+      "comment" : "VoiceOver: the Duplicates R shortcut marked nothing because every other photo of the group is protected"
+    },
     "Nothing on the drive is deleted." : {
       "comment" : "Remove Source: drive files stay"
     },

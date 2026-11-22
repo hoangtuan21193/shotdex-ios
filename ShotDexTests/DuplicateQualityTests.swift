@@ -210,6 +210,65 @@ struct DuplicateQualityPassTests {
         // answer is no verdict on the photo (photokit-guard review).
         #expect((0...1).contains(seen.withLock { $0 }.count - scored))
     }
+
+    /// AC-I16 (FS-06.06 §14.1, failure path): Cancel while the photos the
+    /// print nominated (one capture second, one camera) are being read stops
+    /// within 0.5 s, keeps the prints already read, and leaves the last
+    /// scan's list as it was.
+    @Test func cancelWhileNominatingKeepsPrintsAndTheOldList() async throws {
+        let ids = (0..<120).map { String(format: "n%03d", $0) }
+        let database = try database(ids + ["x1", "x2"])
+        let hashes = PerceptualHashStore(database: database)
+        try await database.writer.write { db in
+            for id in ["x1", "x2"] {
+                try db.execute(sql: "INSERT INTO perceptual_hash (assetId, hash, modificationDate, computedAt) VALUES (?, 7, 1, 1)",
+                               arguments: [id])
+            }
+        }
+        // The last scan's list: one exact pair.
+        let old = group(["x1", "x2"], .exact)
+        try hashes.replaceGroups([old], scannedAt: Date(timeIntervalSince1970: 1_000))
+        let before = try #require(try hashes.cachedGroups()).map(\.memberIds)
+
+        // Two capture seconds × one camera → buckets of at most 60. Hashes
+        // far apart: a crop or an edit the hash did not pair (and not a
+        // focus stack, whose frames sit a few bits apart).
+        let photos = ids.enumerated().map { index, id in
+            HashedPhoto(assetId: id, hash: PerceptualHash(bits: UInt64(index + 1) &* 0x9E37_79B9_7F4A_7C15), width: 4000, height: 3000,
+                        fileSize: 5_000_000 + index, creationDate: 1_700_000_000 + index % 2, isFavorite: false,
+                        cameraModel: "X-T5")
+        }
+        let nominated = FeaturePrintCandidates.nominate(photos, grouped: ["x1", "x2"])
+        #expect(nominated.count == 2)
+        #expect(nominated.allSatisfy { $0.kind == .similar && $0.members.count == 60 })
+
+        let seen = OSAllocatedUnfairLock<[String]>(initialState: [])
+        let store = DuplicateQualityStore(database: database)
+        let pass = DuplicateQualityPass(store: store, reader: Stub(seen: seen, delay: .milliseconds(5)), shouldPause: { false })
+        let batches = OSAllocatedUnfairLock(initialState: 0)
+        let task = Task {
+            try await pass.run(groups: nominated, allowNetwork: false) { _, _ in
+                batches.withLock { $0 += 1 }
+            }
+        }
+        while batches.withLock({ $0 }) == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        try await Task.sleep(for: .milliseconds(30))
+        let cancelledAt = ContinuousClock.now
+        task.cancel()
+        _ = await task.result
+        #expect(ContinuousClock.now - cancelledAt < .milliseconds(500))
+
+        let prints = try store.featurePrints(for: ids)
+        #expect(!prints.isEmpty)
+        #expect(prints.count < ids.count)
+        // A second, uncancelled pass reads only what is left.
+        let readBefore = seen.withLock { $0 }.count
+        try await pass.run(groups: nominated, allowNetwork: false) { _, _ in }
+        #expect(seen.withLock { $0 }.count - readBefore <= ids.count - prints.count)
+        // The pass never touches the group cache: the old list stands.
+        #expect(try #require(try hashes.cachedGroups()).map(\.memberIds) == before)
+        #expect(try hashes.scanState()?.scannedAt == Date(timeIntervalSince1970: 1_000))
+    }
 }
 
 /// Review 2026-11-16 (loop row 12): the measured keeper does not depend on the

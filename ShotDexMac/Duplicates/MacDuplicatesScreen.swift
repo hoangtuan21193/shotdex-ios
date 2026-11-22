@@ -254,7 +254,7 @@ struct MacDuplicatesScreen: View {
                 case .keepAll:
                     if let group = target(), !model.isKeptAll(group) { model.toggleKeepAll(group) }
                 case .trashOthers:
-                    if let group = target() { model.markOthers(in: group) }
+                    if let group = target() { Task { await model.markOthers(in: group) } }
                 }
             }
             if !showsQuickClean, model.notice == nil, !model.isBusy {
@@ -269,7 +269,7 @@ struct MacDuplicatesScreen: View {
                 .keyboardShortcut("k", modifiers: .option)
                 Button(String(localized: "Move Others to Trash", comment: "Duplicates keyboard shortcut: mark every photo of the selected group but the suggested one")) {
                     guard let group = target() else { return }
-                    model.markOthers(in: group)
+                    Task { await model.markOthers(in: group) }
                 }
                 .keyboardShortcut("r", modifiers: .option)
             }

@@ -56,6 +56,23 @@ struct OriginalPresenceRuleTests {
         #expect(try await Self.count(f.database, [source, Self.rule(.isNot, .iCloudOnly)]) == 3)
     }
 
+    /// AC-12 (logic half): a Mac set to Download Originals answers *on the
+    /// device* for every photo — the album holds all 200, *is not* none, and
+    /// the field stays in the field menu whatever the library setting.
+    @Test func everyOriginalOnTheDeviceFillsTheAlbum() async throws {
+        let database = try AppDatabase.makeEmpty()
+        let ids = (0..<200).map { "P\($0)" }
+        try MetadataStore(database: database).saveBatch(
+            ids.enumerated().map { PhotoMarksStoreTests.record($1, created: 1_700_000_000 + $0) }, cursorAssetId: nil)
+        try OriginalPresenceStore(database: database)
+            .record(Dictionary(uniqueKeysWithValues: ids.map { ($0, .onDevice) }), at: 10)
+        #expect(try await Self.count(database, [Self.rule(.isExactly, .onDevice)]) == 200)
+        #expect(try await Self.count(database, [Self.rule(.isNot, .onDevice)]) == 0)
+        for extended in [false, true] {
+            #expect(RuleField.selectableCases(extendedMetadata: extended).contains(.original))
+        }
+    }
+
     @Test func chipReadsFieldAndValue() {
         #expect(Self.rule(.isExactly, .iCloudOnly).displaySummary == "Original is iCloud Only")
         #expect(Self.rule(.isNot, .onDevice).displaySummary == "Original is not \(OriginalPresence.onThisDevice)")
