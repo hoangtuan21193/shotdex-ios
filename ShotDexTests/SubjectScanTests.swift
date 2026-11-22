@@ -329,15 +329,11 @@ private final class SlowCountingReader: SubjectVisionReading, @unchecked Sendabl
     private var asked = 0
 
     var count: Int {
-        lock.lock()
-        defer { lock.unlock() }
-        return asked
+        lock.withLock { asked }
     }
 
     func observe(assetId: String, allowNetwork: Bool) async -> SubjectObservation {
-        lock.lock()
-        asked += 1
-        lock.unlock()
+        lock.withLock { asked += 1 }
         try? await Task.sleep(for: .milliseconds(20))
         return SubjectObservation(assetId: assetId, faceCount: 0, animalCount: 0, didRead: true)
     }
