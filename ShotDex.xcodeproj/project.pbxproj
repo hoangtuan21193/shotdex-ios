@@ -460,7 +460,6 @@
 				Features/Settings/SettingsSection.swift,
 				Features/Settings/SettingsSummary.swift,
 				Features/Settings/SettingsTile.swift,
-				Features/Settings/SubjectScanModel.swift,
 				Features/Shared/AddToCollectionSheet.swift,
 				Features/Shared/AdjustDateTimeSheet.swift,
 				Features/Shared/AdjustLocationSheet.swift,

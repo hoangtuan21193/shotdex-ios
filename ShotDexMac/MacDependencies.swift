@@ -141,6 +141,20 @@ final class MacDependencies: LibraryServices {
     /// The Duplicates screen's model, kept for the window's life so a check
     /// and its marks survive moving to another sidebar place and back.
     @ObservationIgnored private(set) lazy var duplicates = DuplicatesModel(dependencies: self)
+    /// Settings › Sources › Scan for People and Pets: the iOS scan, reading
+    /// folder and drive photos from their files as well as Photos assets.
+    @ObservationIgnored private(set) lazy var subjectScan: SubjectScanModel = {
+        let networkStatus = networkStatus
+        return SubjectScanModel(
+            pipeline: SubjectScanPipeline(store: metadataStore,
+                                          reader: SubjectVisionReader(database: database, roots: folderRoots)),
+            store: metadataStore,
+            allowNetwork: {
+                !networkStatus.isExpensivePath
+                    || UserDefaults.standard.bool(forKey: SettingsKeys.allowCellularIndexing)
+            }
+        )
+    }()
     /// The Video Studio window's project (FS-18.04 §5a): one for the app.
     @ObservationIgnored private(set) lazy var videoStudio = MacVideoStudioController(dependencies: self)
 
@@ -339,6 +353,29 @@ final class MacDependencies: LibraryServices {
     }
 
     private var gathersInApp = false
+    private var scansSubjectsInApp = false
+
+    /// Scan for People and Pets, when it is on: once a minute after launch,
+    /// the photos indexed since the last run are looked at. Never in the
+    /// helper (one process decodes the library) and never in the demo.
+    func startScanningSubjectsInApp() {
+        guard !scansSubjectsInApp else { return }
+        scansSubjectsInApp = true
+        guard UserDefaults.standard.bool(forKey: SettingsKeys.scansPeopleAndPets) else { return }
+        #if DEBUG
+        if MacDemoLibrary.isOn { return }
+        #endif
+        Task { @MainActor [weak self] in
+            // Launch is busy enough: the window, the index pass and the cache trim.
+            try? await Task.sleep(for: .seconds(60))
+            guard let self, UserDefaults.standard.bool(forKey: SettingsKeys.scansPeopleAndPets) else { return }
+            // The pass that decodes every photo does not start on battery or in
+            // Low Power Mode. Checked here only: a run going keeps going, and
+            // one held back starts when Settings shows the row.
+            guard library?.powerHold ?? IndexPowerPolicy.Hold.none == IndexPowerPolicy.Hold.none else { return }
+            subjectScan.keepUp()
+        }
+    }
 
     /// The app's side of Keep gathering (FS-19.08 §6c), once: its own
     /// passes while the helper does not run jobs, and what the helper

@@ -1,5 +1,7 @@
 import Foundation
+import ImageIO
 import Testing
+import UniformTypeIdentifiers
 @testable import ShotDex
 
 /// The people-and-pets pass: what it puts on its work list, what it writes,
@@ -148,6 +150,137 @@ struct SubjectScanTests {
         let summaries = await [first, second]
         #expect(summaries.filter(\.didNotStart).count == 1)
     }
+
+    // MARK: Mac Settings › Sources › Scan for People and Pets
+
+    @Test func statusLineSaysHowFarTheScanGot() {
+        #expect(SubjectScanModel.statusLine(scanned: 0, total: 0) == "No photos indexed yet")
+        #expect(SubjectScanModel.statusLine(scanned: 41_870, total: 55_231)
+                == "\(41_870.formatted()) of \(55_231.formatted()) photos scanned")
+        #expect(SubjectScanModel.statusLine(scanned: 12, total: 12) == "Every photo scanned")
+    }
+
+    /// The switch turning on looks at what is left, once; with nothing left
+    /// it starts nothing.
+    @MainActor @Test func keepUpScansWhatIsLeftThenStops() async throws {
+        let (_, store) = try makeStore()
+        for record in [makeRecord("a"), makeRecord("b"), makeRecord("c")] { try store.upsert(record) }
+        try store.applySubjectObservations([
+            SubjectObservation(assetId: "a", faceCount: 0, animalCount: 0, didRead: true),
+        ])
+        let model = SubjectScanModel(
+            pipeline: SubjectScanPipeline(store: store, reader: StubSubjectReader(faces: ["b": 1])),
+            store: store,
+            allowNetwork: { false }
+        )
+        model.keepUp()
+        #expect(model.isScanning)
+        #expect(model.coverageFraction == 1.0 / 3.0)
+        for _ in 0..<200 where model.isScanning { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(!model.isScanning)
+        #expect(model.scannedCount == 3 && model.totalCount == 3)
+        #expect(model.scannedSoFar == 3)
+        model.keepUp()
+        #expect(!model.isScanning)
+    }
+
+    /// Off then straight back on, while the cancelled run winds down: the
+    /// scan starts again instead of the switch reading On over nothing.
+    @MainActor @Test func switchBackOnRestartsAfterCancel() async throws {
+        let (_, store) = try makeStore()
+        for record in [makeRecord("a"), makeRecord("b")] { try store.upsert(record) }
+        let model = SubjectScanModel(
+            pipeline: SubjectScanPipeline(store: store, reader: StubSubjectReader()),
+            store: store,
+            allowNetwork: { false }
+        )
+        model.keepUp()
+        model.cancel()
+        model.keepUp()
+        for _ in 0..<300 where model.scannedCount < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(model.scannedCount == 2)
+    }
+
+    /// Photos that cannot be opened here (servers, an unplugged drive) do not
+    /// start a run of their own every time the row appears.
+    @MainActor @Test func unreadablePhotosAloneStartNothing() async throws {
+        let (_, store) = try makeStore()
+        for record in [makeRecord("ok"), makeRecord("server")] { try store.upsert(record) }
+        let model = SubjectScanModel(
+            pipeline: SubjectScanPipeline(store: store, reader: StubSubjectReader(unreadable: ["server"])),
+            store: store,
+            allowNetwork: { false }
+        )
+        model.keepUp()
+        for _ in 0..<200 where model.isScanning { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(model.unreadableCount == 1)
+        model.keepUp()
+        #expect(!model.isScanning)
+        #expect(SubjectScanModel.statusLine(scanned: 1, total: 2, unreadable: 1)
+                == "1 of 2 photos scanned · 1 can’t be opened here")
+    }
+
+    /// A RAW on a drive is scaled from its embedded preview — `Always` would
+    /// demosaic the whole frame. Other files keep `Always` (a JPEG's own
+    /// thumbnail is 160 px, too small to find a face in).
+    @Test func rawFilesScaleTheirEmbeddedPreview() {
+        #expect(EmbeddedPreview.isRAW(URL(fileURLWithPath: "/Volumes/T7/DSCF4127.RAF")))
+        #expect(EmbeddedPreview.isRAW(URL(fileURLWithPath: "/a/b.ARW")))
+        #expect(EmbeddedPreview.isRAW(URL(fileURLWithPath: "/a/b.dng")))
+        #expect(!EmbeddedPreview.isRAW(URL(fileURLWithPath: "/a/b.jpg")))
+        #expect(!EmbeddedPreview.isRAW(URL(fileURLWithPath: "/a/b.HEIC")))
+        let raw = EmbeddedPreview.fileThumbnailOptions(maxPixelSize: 512, prefersEmbedded: true)
+        #expect(raw[kCGImageSourceCreateThumbnailFromImageIfAbsent] as? Bool == true)
+        #expect(raw[kCGImageSourceCreateThumbnailFromImageAlways] == nil)
+        #expect(raw[kCGImageSourceThumbnailMaxPixelSize] as? Int == 512)
+        let other = EmbeddedPreview.fileThumbnailOptions(maxPixelSize: 512, prefersEmbedded: false)
+        #expect(other[kCGImageSourceCreateThumbnailFromImageAlways] as? Bool == true)
+    }
+
+    /// The switch going off mid-batch: the photos not yet started are not
+    /// read — the run stops within the reads already in flight, not after
+    /// the batch of 100.
+    @Test func cancelStopsWithinABatch() async throws {
+        let (_, store) = try makeStore()
+        for index in 0..<100 { try store.upsert(makeRecord("p\(index)", created: index)) }
+        let reader = SlowCountingReader()
+        let pipeline = SubjectScanPipeline(store: store, reader: reader)
+        let run = Task { await pipeline.run(allowNetwork: false) { _ in } }
+        for _ in 0..<200 where reader.count == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        run.cancel()
+        let summary = await run.value
+        #expect(summary.wasCancelled)
+        #expect(reader.count <= SubjectScanPipeline.readConcurrency * 2)
+    }
+
+    /// A folder or drive photo has no Photos asset: the reader opens its
+    /// file. A plain grey frame — the tests never use a picture of a person.
+    @Test func readerOpensFilePhotos() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "subject-scan-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "grey.png")
+        try Self.writeGreyPNG(to: url)
+        let reader = SubjectVisionReader(fileURL: { $0 == "file-photo" ? url : nil })
+        let read = await reader.observe(assetId: "file-photo", allowNetwork: false)
+        #expect(read.didRead)
+        #expect(read.faceCount == 0 && read.animalCount == 0)
+        // No asset and no file: left pending, never recorded as empty.
+        let missing = await reader.observe(assetId: "nowhere", allowNetwork: false)
+        #expect(!missing.didRead)
+    }
+
+    private static func writeGreyPNG(to url: URL) throws {
+        let context = try #require(CGContext(data: nil, width: 64, height: 48, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(CGColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: 64, height: 48))
+        let image = try #require(context.makeImage())
+        let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, nil)
+        #expect(CGImageDestinationFinalize(destination))
+    }
 }
 
 /// Collects the progress callbacks from a run, which arrive off the actor.
@@ -187,5 +320,25 @@ private struct StubSubjectReader: SubjectVisionReading {
             animalCount: animals[assetId] ?? 0,
             didRead: !unreadable.contains(assetId)
         )
+    }
+}
+
+/// Takes 20 ms a photo and counts the photos it was asked for.
+private final class SlowCountingReader: SubjectVisionReading, @unchecked Sendable {
+    private let lock = NSLock()
+    private var asked = 0
+
+    var count: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return asked
+    }
+
+    func observe(assetId: String, allowNetwork: Bool) async -> SubjectObservation {
+        lock.lock()
+        asked += 1
+        lock.unlock()
+        try? await Task.sleep(for: .milliseconds(20))
+        return SubjectObservation(assetId: assetId, faceCount: 0, animalCount: 0, didRead: true)
     }
 }

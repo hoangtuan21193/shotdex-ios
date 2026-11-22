@@ -55,18 +55,33 @@ enum EmbeddedPreview {
     }
 
     /// A whole small file (a PNG, or a JPEG whose EXIF thumbnail is 160 px).
-    static func thumbnail(ofFileAt url: URL, maxPixelSize: Int = maxPixelSize) -> Thumbnail? {
+    ///
+    /// `prefersEmbedded`: scale the preview the file carries instead of
+    /// decoding the picture — for a RAW, `Always` means a full demosaic of
+    /// every frame, where its embedded JPEG is already big enough. Off by
+    /// default: a JPEG's embedded thumbnail is only 160 px.
+    static func thumbnail(ofFileAt url: URL, maxPixelSize: Int = maxPixelSize, prefersEmbedded: Bool = false) -> Thumbnail? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-        ]
+        let options = fileThumbnailOptions(maxPixelSize: maxPixelSize, prefersEmbedded: prefersEmbedded)
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         let longSide = max(properties?[kCGImagePropertyPixelWidth] as? Int ?? image.width,
                            properties?[kCGImagePropertyPixelHeight] as? Int ?? image.height)
         return Thumbnail(image: image, sourceLongSide: longSide)
+    }
+
+    static func fileThumbnailOptions(maxPixelSize: Int, prefersEmbedded: Bool) -> [CFString: Any] {
+        [
+            prefersEmbedded ? kCGImageSourceCreateThumbnailFromImageIfAbsent : kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ]
+    }
+
+    /// A camera RAW, by extension: the files whose embedded preview is the
+    /// cheap way to a small picture.
+    static func isRAW(_ url: URL) -> Bool {
+        UTType(filenameExtension: url.pathExtension)?.conforms(to: .rawImage) ?? false
     }
 
     /// The date the photo was taken, from the EXIF in the head of the file —

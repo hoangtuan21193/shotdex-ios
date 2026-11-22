@@ -66,6 +66,12 @@ enum SettingsKeys {
     /// the switch also sets every drive there is. Defaults to keepPhotos.
     static let whenDriveUnplugged = "sources.whenDriveUnplugged"
 
+    /// Mac Settings › Sources › Scan for People and Pets: keep the subject
+    /// scan going over the whole library, photos indexed later included.
+    /// Defaults to false — the scan decodes every photo, so it is asked for,
+    /// never assumed (the same opt-in as iOS's Find People and Pets).
+    static let scansPeopleAndPets = "subjects.scanAutomatically"
+
     /// Mac Settings › Sources › Previews › Cache Size Limit, in gigabytes
     /// (one of `PreviewCachePolicy.limitChoices`); read through
     /// `PreviewCachePolicy.limit(from:)`.

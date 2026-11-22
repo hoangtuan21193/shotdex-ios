@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (qua Claude) |
 | Ngày | 2026-11-04 |
 | Trạng thái | accepted (2026-11-04) |
-| Tiến độ | **gần xong** (2026-11-05) — 13/13 task đã commit (S2, S7 một phần), 11/14 AC xanh; còn AC-71 (chờ `MacSidebar.swift`), AC-78 (máy thật), AC-59 script; AC-74 gỡ; `Tools/gate` chưa chạy |
+| Tiến độ | **xong phần code** (2026-11-23) — 13/13 task; AC-71 (row 4), S7 People and Pets + AC-59 `mac-settings-panes.json` (row 5) xanh; còn AC-78 (máy thật), Clear Scan Results trên Mac (chờ user); AC-74 gỡ; `Tools/gate` chưa chạy |
 | Nguồn | phản hồi người dùng (cài bản Debug lên Mac, 2026-11-04) |
 | Spec sinh ra từ đây | [FS-18.04 §3](../02-functional-spec/FS-18-mac-app/04-other-screens.md) · AC ở [FS-18.06](../02-functional-spec/FS-18-mac-app/06-acceptance-criteria.md) |
 

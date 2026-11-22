@@ -1,0 +1,357 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "aiSettings"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "w",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "menu",
+   "text": "ShotDex>Settings…"
+  },
+  {
+   "action": "waitFor",
+   "label": "General",
+   "seconds": 8
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "General"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "waitFor",
+   "label": "General",
+   "type": "window",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "File Type Badge"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Save",
+   "type": "button"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Privacy"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Widgets"
+  },
+  {
+   "action": "screenshot",
+   "name": "01-general"
+  },
+  {
+   "action": "dump",
+   "name": "01-general"
+  },
+  {
+   "action": "click",
+   "label": "AI"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "waitFor",
+   "label": "AI",
+   "type": "window",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "Providers"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Save",
+   "type": "button"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Privacy"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Widgets"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-ai"
+  },
+  {
+   "action": "dump",
+   "name": "02-ai"
+  },
+  {
+   "action": "click",
+   "label": "Sources"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "waitFor",
+   "label": "Sources",
+   "type": "window",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "Photo Sources"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Save",
+   "type": "button"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Privacy"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Widgets"
+  },
+  {
+   "action": "assertExists",
+   "label": "Scan for People and Pets"
+  },
+  {
+   "action": "scroll",
+   "label": "Prevent Sleep While Indexing",
+   "distance": 4
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "03-sources"
+  },
+  {
+   "action": "dump",
+   "name": "03-sources"
+  },
+  {
+   "action": "click",
+   "label": "Editing"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "waitFor",
+   "label": "Editing",
+   "type": "window",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "Metadata When Sharing"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Save",
+   "type": "button"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Privacy"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Widgets"
+  },
+  {
+   "action": "screenshot",
+   "name": "04-editing"
+  },
+  {
+   "action": "dump",
+   "name": "04-editing"
+  },
+  {
+   "action": "click",
+   "label": "Servers"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "waitFor",
+   "label": "Servers",
+   "type": "window",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "Connections"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Save",
+   "type": "button"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Privacy"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Widgets"
+  },
+  {
+   "action": "screenshot",
+   "name": "05-servers"
+  },
+  {
+   "action": "dump",
+   "name": "05-servers"
+  },
+  {
+   "action": "click",
+   "label": "Cameras"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "waitFor",
+   "label": "Cameras",
+   "type": "window",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "Camera Database"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Save",
+   "type": "button"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Privacy"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Widgets"
+  },
+  {
+   "action": "screenshot",
+   "name": "06-cameras"
+  },
+  {
+   "action": "dump",
+   "name": "06-cameras"
+  },
+  {
+   "action": "click",
+   "label": "Sources"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "quit"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "aiSettings",
+    "-ShotDexAppearance",
+    "dark"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "w",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "menu",
+   "text": "ShotDex>Settings…"
+  },
+  {
+   "action": "waitFor",
+   "label": "General",
+   "seconds": 8
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Sources"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "waitFor",
+   "label": "Sources",
+   "type": "window",
+   "seconds": 4
+  },
+  {
+   "action": "assertExists",
+   "label": "Scan for People and Pets"
+  },
+  {
+   "action": "screenshot",
+   "name": "07-sources-dark"
+  },
+  {
+   "action": "quit"
+  }
+ ]
+}

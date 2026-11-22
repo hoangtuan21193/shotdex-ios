@@ -69,8 +69,13 @@ actor SubjectScanPipeline {
             try? store.applySubjectObservations(observations.filter(\.didRead))
             summary.scanned += observations.filter(\.didRead).count
             summary.failed += observations.filter { !$0.didRead }.count
-            processed += ids.count
+            // A cancelled batch read only part of its photos; the rest stay pending.
+            processed += observations.count
             onProgress(SubjectScanProgress(processed: processed, total: pending.count))
+            if Task.isCancelled {
+                summary.wasCancelled = true
+                break
+            }
         }
         return summary
     }
@@ -84,8 +89,10 @@ actor SubjectScanPipeline {
             var results: [SubjectObservation] = []
             results.reserveCapacity(assetIds.count)
             var next = 0
+            // Checked per photo, not only per batch: the switch going off
+            // stops the scan within the photos already being read.
             func enqueue() {
-                guard next < assetIds.count else { return }
+                guard next < assetIds.count, !Task.isCancelled else { return }
                 let assetId = assetIds[next]
                 next += 1
                 group.addTask { await reader.observe(assetId: assetId, allowNetwork: allowNetwork) }

@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Settings › Sources › Drives and Indexing (board `MAC_SettingsSources`,
 /// AC-75): what an unplugged drive's photos do, when indexing waits for
-/// power, whether it keeps the Mac awake, and place-name lookups.
+/// power, whether it keeps the Mac awake, place-name lookups, and the
+/// people-and-pets scan.
 struct MacDrivesIndexingSection: View {
     @Environment(MacDependencies.self) private var dependencies
     @AppStorage(SettingsKeys.pausesIndexingOnBattery) private var pausesOnBattery = true
@@ -46,6 +47,7 @@ struct MacDrivesIndexingSection: View {
                 Text("Looked up once per place, then remembered", comment: "Mac Settings › Sources row explanation")
             }
             .tint(MacTheme.accent)
+            MacSubjectScanRow()
         } header: {
             Text("Drives and Indexing", comment: "Mac Settings › Sources group")
         }
@@ -66,5 +68,57 @@ struct MacDrivesIndexingSection: View {
             let description = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any]
             return description?[kIOPSTypeKey] as? String == kIOPSInternalBatteryType
         }
+    }
+}
+
+/// Scan for People and Pets (board `MAC_SettingsSources`): the iOS Find
+/// People and Pets as a switch. On, the scan runs until every photo has been
+/// looked at, and again for photos indexed later; off stops a run where it
+/// is and keeps what it found — the People and Pets albums read it.
+struct MacSubjectScanRow: View {
+    @Environment(MacDependencies.self) private var dependencies
+    @AppStorage(SettingsKeys.scansPeopleAndPets) private var scans = false
+
+    var body: some View {
+        let scan = dependencies.subjectScan
+        let counts = Self.previewCounts ?? (scan.scannedSoFar, scan.totalCount)
+        let isScanning = Self.previewCounts != nil || scan.isScanning
+        Toggle(isOn: $scans) {
+            Text("Scan for People and Pets", comment: "Mac Settings › Sources row")
+            VStack(alignment: .leading, spacing: 4) {
+                Text(SubjectScanModel.statusLine(scanned: counts.0, total: counts.1, unreadable: scan.unreadableCount))
+                    .monospacedDigit()
+                if isScanning, counts.1 > 0 {
+                    ProgressView(value: Double(counts.0), total: Double(counts.1))
+                        .progressViewStyle(.linear)
+                        .tint(MacTheme.accent)
+                        .frame(maxWidth: 240)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .tint(MacTheme.accent)
+        .help(String(localized: "Looks for faces, cats and dogs in your Photos library, folders and drives, on this Mac, so they show up under People and Pets in Albums. Photos on servers or on drives that are not connected are not scanned. It opens each photo, so it is slower than indexing. Faces are counted, never recognized.", comment: "Mac Settings › Sources › Scan for People and Pets help"))
+        .onAppear {
+            scan.refreshCoverage()
+            if scans, Self.previewCounts == nil { scan.keepUp() }
+        }
+        .onChange(of: scans) { _, isOn in
+            guard Self.previewCounts == nil else { return }
+            if isOn { scan.keepUp(retryingUnreadable: true) } else { scan.cancel() }
+        }
+    }
+
+    /// DEBUG `-ShotDexScanPreview 41870/55231`: the row mid-run, for the
+    /// board shot; the demo library never runs the scan itself.
+    private static var previewCounts: (Int, Int)? {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-ShotDexScanPreview"), index + 1 < arguments.count {
+            let parts = arguments[index + 1].split(separator: "/").compactMap { Int($0) }
+            if parts.count == 2 { return (parts[0], parts[1]) }
+        }
+        #endif
+        return nil
     }
 }

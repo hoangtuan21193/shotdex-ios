@@ -49,6 +49,8 @@ struct ShotDexMacApp: App {
                     dependencies.startGatheringInApp()
                     // Smart albums as albums in Photos (FS-06.12 §9).
                     dependencies.startKeepingInPhotos()
+                    // Scan for People and Pets, when it is on (FS-18.04 §3).
+                    dependencies.startScanningSubjectsInApp()
                     // Which originals are on this Mac (FS-06.10 §4): a
                     // window on screen is the app in front.
                     dependencies.originalPresenceCheck.appBecameActive()

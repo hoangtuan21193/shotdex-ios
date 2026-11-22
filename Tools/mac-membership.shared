@@ -55,3 +55,5 @@ Features/VideoStudio/VideoKeyboardRouter.swift
 Features/VideoStudio/VideoClipPanelSections.swift
 # Event Albums model + auto-update, shared with the Mac (FS-25).
 Features/EventAlbums/EventAlbumsModel.swift
+# People and Pets scan, shared with the Mac (Settings › Sources, INTENTS_LOOP row 5).
+Features/Settings/SubjectScanModel.swift

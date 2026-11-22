@@ -534,7 +534,7 @@ final class AppDependencies {
         self.subjectScan = SubjectScanModel(
             pipeline: SubjectScanPipeline(
                 store: metadataStore,
-                reader: SubjectVisionReader()
+                reader: SubjectVisionReader(database: database, roots: folderRoots)
             ),
             store: metadataStore,
             allowNetwork: {
