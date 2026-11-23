@@ -159,12 +159,18 @@ struct EditorToolColumn<Save: View>: View {
     @ViewBuilder let save: () -> Save
 
     static var width: CGFloat { 56 }
+    /// Save's drawn disc (DC boards) and what its 44×44 target adds each side.
+    static var saveDiscSide: CGFloat { 36 }
+    static var saveTargetGrowth: CGFloat { (AppTheme.Size.minTouch - saveDiscSide) / 2 }
 
     var body: some View {
         VStack(spacing: 0) {
+            // Save arrives with a 44×44 frame around its 36 disc
+            // (`minimumHitTarget(drawnSide:)`), so the growth comes off
+            // the 8 / 12 spacing and the disc stays where the DC boards draw it.
             save()
-                .padding(.top, AppTheme.Spacing.sm)
-                .padding(.bottom, AppTheme.Spacing.md)
+                .padding(.top, AppTheme.Spacing.sm - Self.saveTargetGrowth)
+                .padding(.bottom, AppTheme.Spacing.md - Self.saveTargetGrowth)
             if current.isSession || isInSubTool {
                 sessionControls
             } else {

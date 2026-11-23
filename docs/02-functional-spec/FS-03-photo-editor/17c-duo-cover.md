@@ -24,7 +24,7 @@ ghi ngoại lệ có tên.
 | Panel | x0 y408, 382×270 tới đáy, bo trên 22 |
 | Dải 84 | x382–466, nền tối hơn panel, viền trái 1pt; mũ 72 trống |
 | Ô công cụ | x393, 64×56, từ y80 bước 60 (tới y436); ô đang dùng nền trắng 8% chữ trắng; còn lại 38% |
-| Save | đĩa accent 44 ở y560–604, icon export |
+| Save | đĩa accent **✓** vẽ 36 (y565–601), **vùng chạm 44×44** (`minimumHitTarget(drawnSide:)`) — cùng mẫu Save tầng D với `PH01`/`DIP1`: accent chỉ trên Save, glyph ✓ đen, không icon export (DESIGN.md §6 "Chiều cao chạm tối thiểu: 44×44" và §"Chrome tầng D": nút nhỏ giữ hình, lấy target 44; quyết 2026-11-23, row 18c). Bảng `DC1`, `DC2`, `DC7`, `DC8`, `DC9`, `DC12` |
 | Trong công cụ | 6 ô vẫn hiện, ô đang dùng sáng, ô khác mờ và không chạm được (D10); ✕ đĩa kính 44 ở y508–552; ✓ đĩa trắng 44 ở y560–604 thay Save; Save ẩn tới khi ra |
 | Compare | đĩa 34 ngay trước histogram (FS-03.18 §6, user 2026-11-22; bảng `DC1` sửa 23/11); giữ lâu trên ảnh vẫn xem gốc |
 

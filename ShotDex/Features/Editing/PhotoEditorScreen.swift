@@ -1096,7 +1096,10 @@ struct PhotoEditorScreen: View {
                     cancel: { cancelTool(in: controller) },
                     apply: { applyTool(in: controller) }
                 ) {
-                    saveButton(controller, side: 36)
+                    // Drawn 36 like the DC boards, touched at 44 (DESIGN.md:
+                    // every button ≥ 44, the drawing stays): the 56pt column
+                    // has room on every side of it.
+                    saveButton(controller, side: EditorToolColumn<EmptyView>.saveDiscSide, growsHitTarget: true)
                 }
                 .padding(.bottom, bottomInset)
                 .background(EditorTheme.background)
@@ -3205,16 +3208,18 @@ struct PhotoEditorScreen: View {
     /// Save (✓): the one accent control on the screen, a filled circle on the
     /// trailing end of the group strip (42) or of the command band (the band's
     /// own size). Commits a draft crop first, then opens the save sheet.
+    /// `growsHitTarget` gives the disc a 44×44 target without redrawing it —
+    /// only where nothing sits within 4pt of it (the Duo cover's column).
     @ViewBuilder
-    private func saveButton(_ controller: PhotoEditorController, side: CGFloat = 42) -> some View {
+    private func saveButton(_ controller: PhotoEditorController, side: CGFloat = 42, growsHitTarget: Bool = false) -> some View {
         if isFileCopy {
-            fileSaveStatus(controller, side: side)
+            fileSaveStatus(controller, side: side, growsHitTarget: growsHitTarget)
         } else {
-            librarySaveButton(controller, side: side)
+            librarySaveButton(controller, side: side, growsHitTarget: growsHitTarget)
         }
     }
 
-    private func librarySaveButton(_ controller: PhotoEditorController, side: CGFloat) -> some View {
+    private func librarySaveButton(_ controller: PhotoEditorController, side: CGFloat, growsHitTarget: Bool) -> some View {
         Button {
             // Save inside a tool is ✓ and then the sheet (FS-03.13a §3).
             if !chrome.isWideLayout,
@@ -3237,12 +3242,16 @@ struct PhotoEditorScreen: View {
                     .frame(maxWidth: EditorLayoutMetrics.editorPrimaryButtonMaxWidth)
                     .background(EditorTheme.accent, in: Capsule())
             } else {
-                Image(systemName: "checkmark")
+                let disc = Image(systemName: "checkmark")
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(width: side, height: side)
                     .background(EditorTheme.accent, in: Circle())
-                    .contentShape(Circle())
+                if growsHitTarget {
+                    disc.minimumHitTarget(drawnSide: side)
+                } else {
+                    disc.contentShape(Circle())
+                }
             }
         }
         .buttonStyle(.plain)
@@ -3274,7 +3283,7 @@ struct PhotoEditorScreen: View {
 
     /// Where Save sits on a file copy: a quiet status, never accent — there
     /// is nothing to commit. Its menu says why and holds Revert to Original.
-    private func fileSaveStatus(_ controller: PhotoEditorController, side: CGFloat) -> some View {
+    private func fileSaveStatus(_ controller: PhotoEditorController, side: CGFloat, growsHitTarget: Bool) -> some View {
         let isEdited = !controller.recipe.isIdentity
         let status = isEdited
             ? OpenCopy.autosavedLabel
@@ -3303,12 +3312,16 @@ struct PhotoEditorScreen: View {
                     .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
                     .background(EditorTheme.trackChip, in: Capsule())
             } else {
-                Image(systemName: "checkmark")
+                let disc = Image(systemName: "checkmark")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(isEdited ? .white : EditorTheme.secondaryText)
                     .frame(width: side, height: side)
                     .background(EditorTheme.trackChip, in: Circle())
-                    .contentShape(Circle())
+                if growsHitTarget {
+                    disc.minimumHitTarget(drawnSide: side)
+                } else {
+                    disc.contentShape(Circle())
+                }
             }
         }
         .buttonStyle(.plain)
