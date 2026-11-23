@@ -1,0 +1,19 @@
+{"steps":[
+ {"action":"launch"},{"action":"wait","seconds":6},
+ {"action":"tap","label":"Library","seconds":30},{"action":"wait","seconds":2},
+ {"action":"swipe","x":0.5,"y":0.3,"direction":"down","distance":0.5},
+ {"action":"swipe","x":0.5,"y":0.3,"direction":"down","distance":0.5},
+ {"action":"wait","seconds":2},
+ {"action":"tap","x":0.5,"y":0.23},
+ {"action":"tap","label":"Edit","seconds":20},{"action":"wait","seconds":6},
+ {"action":"tap","label":"Transform","seconds":20},{"action":"wait","seconds":3},
+ {"action":"screenshot","name":"a1-rest"},
+ {"action":"dump","name":"PH07_Transform","text":"snapshot"},
+ {"action":"rotate","label":"Crop frame","degrees":5},
+ {"action":"wait","seconds":2},
+ {"action":"screenshot","name":"a2-two-finger"},
+ {"action":"dump","name":"a2-two-finger","text":"snapshot"},
+ {"action":"tap","label":"Undo"},{"action":"wait","seconds":2},
+ {"action":"screenshot","name":"a3-undo"},
+ {"action":"dump","name":"a3-undo","text":"snapshot"}
+]}

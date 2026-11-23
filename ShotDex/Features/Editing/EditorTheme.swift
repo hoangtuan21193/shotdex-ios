@@ -47,6 +47,8 @@ enum EditorTheme {
     static let rulerMajorTick = Color.white.opacity(0.75)
     static let rulerMinorTick = Color.white.opacity(0.4)
     static let cropGridLine = Color.white.opacity(0.28)
+    /// Photo outside the crop frame (board PH07).
+    static let cropDim = Color.black.opacity(0.58)
     /// Under the ruler's reading, so it holds on a bright sky.
     static let rulerValueShadow = Color.black.opacity(0.8)
     static let secondaryText = Color.white.opacity(0.55)

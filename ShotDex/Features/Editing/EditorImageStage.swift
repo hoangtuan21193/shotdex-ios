@@ -1488,6 +1488,9 @@ struct EditorCropOverlay: View {
     /// must close only when the last of them lifts.
     @State private var openGestures: Set<String> = []
 
+    /// Corner squares, edge strips and the move area's inset (DESIGN.md 44pt).
+    private let touch = AppTheme.Size.minTouch
+
     private var isFraming: Bool {
         activeCorner != nil || activeEdge != nil || isMovingFrame
     }
@@ -1499,7 +1502,7 @@ struct EditorCropOverlay: View {
                 path.addRect(imageRect)
                 path.addRect(cropRect)
             }
-            .fill(.black.opacity(0.58), style: FillStyle(eoFill: true))
+            .fill(EditorTheme.cropDim, style: FillStyle(eoFill: true))
             .allowsHitTesting(false)
 
             // Two fingers anywhere on the photo turn it, outside the frame
@@ -1521,7 +1524,7 @@ struct EditorCropOverlay: View {
             // edges and corners keep priority where they overlap.
             Color.clear
                 .contentShape(Rectangle())
-                .frame(width: max(0, cropRect.width - 44), height: max(0, cropRect.height - 44))
+                .frame(width: max(0, cropRect.width - touch), height: max(0, cropRect.height - touch))
                 .position(x: cropRect.midX, y: cropRect.midY)
                 .gesture(moveGesture)
                 .simultaneousGesture(turnGesture)
@@ -1535,7 +1538,7 @@ struct EditorCropOverlay: View {
 
             ForEach(EditorCropCorner.allCases) { corner in
                 Color.clear
-                    .frame(width: 44, height: 44)
+                    .frame(width: touch, height: touch)
                     .contentShape(Rectangle())
                     .position(corner.point(in: cropRect))
                     .gesture(handleGesture(corner: corner))
@@ -1608,11 +1611,12 @@ struct EditorCropOverlay: View {
     /// A 44pt touch strip along the middle of each side; the tick is drawn
     /// by `frameMarks`.
     private func edgeHandle(_ edge: CropEdge, in rect: CGRect) -> some View {
-        let length: CGFloat = edge.isHorizontal ? max(44, rect.height * 0.3) : max(44, rect.width * 0.3)
+        let fraction = TransformAngleMath.cropEdgeTouchFraction
+        let length: CGFloat = edge.isHorizontal ? max(touch, rect.height * fraction) : max(touch, rect.width * fraction)
         return Color.clear
             .frame(
-                width: edge.isHorizontal ? 44 : min(length, max(44, rect.width - 44)),
-                height: edge.isHorizontal ? min(length, max(44, rect.height - 44)) : 44
+                width: edge.isHorizontal ? touch : min(length, max(touch, rect.width - touch)),
+                height: edge.isHorizontal ? min(length, max(touch, rect.height - touch)) : touch
             )
             .contentShape(Rectangle())
             .position(position(of: edge, in: rect))

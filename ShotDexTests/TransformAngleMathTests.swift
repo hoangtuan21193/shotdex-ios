@@ -154,6 +154,27 @@ struct TransformAngleMathTests {
         #expect(abs(turned.minX - photo.minX) < 1e-6 && abs(turned.width - photo.width) < 1e-6)
         #expect(abs(turned.minY - photo.minY) < 1e-6 && abs(turned.height - photo.height) < 1e-6)
     }
+
+    /// A drag counts as a ruler drag once it is at least as wide as tall.
+    @Test func rulerDragIsSidewaysOnlyWhenWiderThanTall() {
+        let cases: [(CGSize, Bool)] = [
+            (CGSize(width: 10, height: 3), true),
+            (CGSize(width: -10, height: 10), true),   // a tie goes sideways
+            (CGSize(width: 3, height: -10), false),
+            (.zero, true),
+        ]
+        for (translation, expected) in cases {
+            #expect(M.isSideways(translation) == expected, "translation \(translation)")
+        }
+    }
+
+    /// The value is drawn 16pt tall and touched at 44, all of the growth
+    /// below it over the ruler (row 19d: grown upward it stole the crop
+    /// frame's bottom handle).
+    @Test func resetValueTouchIsFortyFourTallGrownDown() {
+        #expect(M.valueSize.height + M.valueTouchGrowth == 44)
+        #expect(M.valueTouchGrowth <= M.rulerHeight)
+    }
 }
 
 /// The crop frame on a turned photo: never a black corner.
@@ -277,6 +298,38 @@ struct RotatedCropFitTests {
             let rect = RotatedCropFit.rect(.full, from: 0, to: degrees, imageAspect: 2.0 / 3.0)
             #expect(RotatedCropFit.isInside(rect, imageAspect: 2.0 / 3.0, degrees: degrees), "tall photo at \(degrees)")
         }
+    }
+
+    /// A quarter turn flips the photo's aspect: a frame that sat on the 3:2
+    /// photo at 15° is off the 2:3 one until `fitted` pulls it back.
+    @Test func frameFromTheOldAspectIsFittedAfterAQuarterTurn() {
+        let onLandscape = RotatedCropFit.rect(.full, from: 0, to: 15, imageAspect: 1.5)
+        #expect(!RotatedCropFit.isInside(onLandscape, imageAspect: 2.0 / 3.0, degrees: 15),
+                "premise: the landscape cover frame sticks out of the portrait photo")
+        let fitted = RotatedCropFit.fitted(onLandscape, imageAspect: 2.0 / 3.0, degrees: 15)
+        #expect(RotatedCropFit.isInside(fitted, imageAspect: 2.0 / 3.0, degrees: 15))
+        #expect(fitted.width < onLandscape.width || fitted.height < onLandscape.height)
+    }
+
+    /// Moving a frame into a turned corner keeps its size and stops at the edge.
+    @Test func moveStopsAtTheTurnedEdgeKeepingSize() {
+        let degrees = 15.0
+        let valid = RotatedCropFit.rect(
+            NormalizedRect(x: 0.3, y: 0.3, width: 0.3, height: 0.3), from: 0, to: degrees, imageAspect: 1.5
+        )
+        let proposed = NormalizedRect(x: 1 - valid.width, y: 1 - valid.height, width: valid.width, height: valid.height)
+        let result = RotatedCropFit.furthestInside(from: valid, toward: proposed, imageAspect: 1.5, degrees: degrees)
+        #expect(RotatedCropFit.isInside(result, imageAspect: 1.5, degrees: degrees))
+        #expect(abs(result.width - valid.width) < 1e-9 && abs(result.height - valid.height) < 1e-9, "a move holds its size")
+        #expect(result.x > valid.x && result.x < proposed.x, "moved, but stopped short of the corner")
+    }
+
+    /// A frame 1e-3 off the cover frame is a hand crop, not "untouched".
+    @Test func turnBaseKeepsAFrameThatIsOnlySlightlyOffTheCover() {
+        var cover = RotatedCropFit.rect(.full, from: 0, to: 12, imageAspect: 1.5)
+        cover.width -= 1e-3
+        let base = RotatedCropFit.turnBase(cover, degrees: 12, imageAspect: 1.5)
+        #expect(RotatedCropFit.approximatelyEqual(base.rect, cover, tolerance: 1e-12) && base.degrees == 12)
     }
 }
 

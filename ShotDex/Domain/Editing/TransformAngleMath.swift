@@ -44,13 +44,17 @@ enum TransformAngleMath {
     /// The crop frame's L corner arms and edge ticks: 20 long, 3 thick.
     static let cropMarkLength: CGFloat = 20
     static let cropMarkThickness: CGFloat = 3
+    /// An edge's touch strip runs this share of its side (at least 44pt).
+    static let cropEdgeTouchFraction: CGFloat = 0.3
     /// Two fingers count as turning the photo after this much rotation —
     /// low, so a small turn is a turn and never reads as a two-finger tap.
     static let turnMinimumDegrees = 0.3
 
-    /// The value above the centre line, and its tap target's reach past it.
+    /// The value above the centre line, as drawn; its touch is 44pt tall,
+    /// grown down over the ruler only (never up onto the photo).
     static let valueSize = CGSize(width: 52, height: 16)
-    static let valueTouchOutset: CGFloat = 14
+    /// 44 mirrors `AppTheme.Size.minTouch`, which Domain cannot import.
+    static let valueTouchGrowth: CGFloat = 44 - valueSize.height
 
     /// `degrees` on the ruler's grid: tenths, inside ±45°.
     static func rounded(_ degrees: Double) -> Double {

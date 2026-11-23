@@ -116,6 +116,8 @@ struct EditorSectionList<Section: Hashable>: View {
             .coordinateSpace(.named(Self.viewport))
             .scrollDisabled(isScrollDisabled)
             .environment(\.editorPanelScrolls, false)
+            // Covered by the index: VoiceOver must not walk the rows under it.
+            .accessibilityHidden(isIndexOpen)
 
             stickyLabel
             if isIndexOpen {

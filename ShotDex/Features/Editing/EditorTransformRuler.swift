@@ -16,6 +16,9 @@ struct EditorTransformRuler: View {
     let onSet: (Double) -> Void
 
     @State private var dragStart: Double?
+    /// The finger's sideways travel when the drag was claimed: the angle
+    /// follows the movement after that, so it does not jump by the threshold.
+    @State private var dragOriginX: CGFloat = 0
     @State private var isSnapped = false
 
     private typealias Metrics = TransformAngleMath
@@ -62,8 +65,10 @@ struct EditorTransformRuler: View {
         .highPriorityGesture(drag)
     }
 
-    /// The reading, on the ruler's top edge (board: 52×16, 1pt above it).
-    /// Its touch area reaches 14pt past the text so it is not a 16pt target.
+    /// The reading, on the ruler's top edge (board: drawn 52×16, 1pt above
+    /// it). Drawn small, touched at 44pt tall (DESIGN.md tier-D hit rule) —
+    /// grown **downward only**, over the ruler: grown both ways it reached
+    /// 14pt onto the photo and stole the crop frame's bottom edge handle.
     private var value: some View {
         Text(Metrics.valueText(degrees))
             .font(EditorTheme.rowValue)
@@ -72,11 +77,14 @@ struct EditorTransformRuler: View {
             .foregroundStyle(.white)
             .shadow(color: EditorTheme.rulerValueShadow, radius: 1, y: 1)
             .frame(width: Metrics.valueSize.width, height: Metrics.valueSize.height)
-            .contentShape(Rectangle().inset(by: -Metrics.valueTouchOutset))
+            .padding(.bottom, Metrics.valueTouchGrowth)
+            .contentShape(Rectangle())
+            .padding(.bottom, -Metrics.valueTouchGrowth)
             .onTapGesture {
                 guard degrees != 0 else { return }
                 onSet(0)
-                UISelectionFeedbackGenerator().selectionChanged()
+                // A reset, not a detent: the rigid tap, not the selection tick.
+                UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
             }
             .offset(y: -1)
             .accessibilityElement(children: .ignore)
@@ -94,11 +102,12 @@ struct EditorTransformRuler: View {
                     // A vertical flick that starts on the ruler is not a turn.
                     guard Metrics.isSideways(gesture.translation) else { return }
                     dragStart = degrees
+                    dragOriginX = gesture.translation.width
                     isSnapped = degrees == 0
                     onBegin()
                 }
                 guard let dragStart else { return }
-                let result = Metrics.angle(start: dragStart, rulerTranslation: gesture.translation.width)
+                let result = Metrics.angle(start: dragStart, rulerTranslation: gesture.translation.width - dragOriginX)
                 if result.isSnapped, !isSnapped {
                     UISelectionFeedbackGenerator().selectionChanged()
                 }
