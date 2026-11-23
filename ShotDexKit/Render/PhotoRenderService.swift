@@ -84,6 +84,10 @@ public struct PhotoRenderPreview: @unchecked Sendable {
 public actor PhotoRenderService {
     public init() {}
 
+    deinit {
+        memoryPressureSource?.cancel()
+    }
+
     /// Internal so the watermark extension renders through the same context.
     let context = CIContext(options: [
         .cacheIntermediates: false,
@@ -116,6 +120,14 @@ public actor PhotoRenderService {
     }
 
     private var interactiveBaseCache: InteractiveBaseCache?
+    /// The decoded original of the photo being edited, at the settle
+    /// render's size (FS-03.18 AC-5, A2). See `keptBaseImage`.
+    private var keptBase: KeptBase?
+    /// Frees `keptBase` when the system runs short of memory.
+    private var memoryPressureSource: (any DispatchSourceMemoryPressure)?
+    /// How many times a base picture was decoded from its file — what AC-5's
+    /// test counts. Every decode passes through `makeBaseImage`.
+    private(set) var baseDecodeCount = 0
     private var skyModel: MLModel?
     private var automaticMaskCache: [String: CIImage] = [:]
     /// Normalized depth maps, by file. One entry per photo the Depth Range mask
@@ -202,14 +214,16 @@ public actor PhotoRenderService {
         recipe: PhotoEditRecipe,
         maximumDimension: CGFloat,
         showsMaskOverlay: Bool = false,
-        selectedMaskID: UUID? = nil
+        selectedMaskID: UUID? = nil,
+        keepsDecodedOriginal: Bool = false
     ) throws -> CGImage {
         try renderPreviewImages(
             source: source,
             recipe: recipe,
             maximumDimension: maximumDimension,
             showsMaskOverlay: showsMaskOverlay,
-            selectedMaskID: selectedMaskID
+            selectedMaskID: selectedMaskID,
+            keepsDecodedOriginal: keepsDecodedOriginal
         ).displayImage
     }
 
@@ -218,12 +232,14 @@ public actor PhotoRenderService {
         recipe: PhotoEditRecipe,
         maximumDimension: CGFloat,
         showsMaskOverlay: Bool = false,
-        selectedMaskID: UUID? = nil
+        selectedMaskID: UUID? = nil,
+        keepsDecodedOriginal: Bool = false
     ) throws -> PhotoRenderPreview {
         let result = try renderPhoto(
             source: source,
             recipe: recipe,
-            maximumDimension: maximumDimension
+            maximumDimension: maximumDimension,
+            keepsDecodedOriginal: keepsDecodedOriginal
         )
         return try makePreviewImages(
             result: result,
@@ -378,13 +394,14 @@ public actor PhotoRenderService {
     private func renderPhoto(
         source: PhotoRenderSourceInfo,
         recipe: PhotoEditRecipe,
-        maximumDimension: CGFloat? = nil
+        maximumDimension: CGFloat? = nil,
+        keepsDecodedOriginal: Bool = false
     ) throws -> PhotoRenderResult {
-        let baseResult = try makeBaseImage(
-            source: source,
-            recipe: recipe,
-            maximumDimension: maximumDimension
-        )
+        let baseResult = if keepsDecodedOriginal, let maximumDimension {
+            try keptBaseImage(source: source, recipe: recipe, maximumDimension: maximumDimension)
+        } else {
+            try makeBaseImage(source: source, recipe: recipe, maximumDimension: maximumDimension)
+        }
         return try render(
             baseResult: baseResult,
             source: source,
@@ -1353,6 +1370,7 @@ public actor PhotoRenderService {
         recipe: PhotoEditRecipe,
         maximumDimension: CGFloat?
     ) throws -> BaseImageResult {
+        baseDecodeCount += 1
         let colorSpace = preservedColorSpace(from: source.properties, isRAW: source.isRAW)
         if source.isRAW {
             guard let raw = CIRAWFilter(imageURL: source.url) else {
@@ -1427,6 +1445,7 @@ public actor PhotoRenderService {
             // 30000px original, which comes back black — the whole preview
             // did, the first time a heal spot met a 300MP panorama.
             image = CIImage(cgImage: small, options: [.colorSpace: colorSpace])
+                .insertingIntermediate(cache: false)
         } else {
             guard let decoded = CIImage(contentsOf: source.url, options: options) else {
                 throw PhotoEditingError.cannotDecode
@@ -1434,6 +1453,10 @@ public actor PhotoRenderService {
             image = decoded
             if let maximumDimension {
                 image = scaleDown(image, maximumDimension: maximumDimension)
+                    // One buffer after the scale, as a kept original is
+                    // (FS-03.18 AC-5): without it Core Image fuses the
+                    // scale into the next pass and the two round apart.
+                    .insertingIntermediate(cache: false)
             }
         }
         let maps = depthMaps(source: source, recipe: recipe)
@@ -1444,6 +1467,147 @@ public actor PhotoRenderService {
             disparity: maps.disparity,
             portraitMatte: maps.matte
         )
+    }
+
+    // MARK: Kept original (FS-03.18 AC-5)
+
+    /// The decoded, scaled original the editor's settle renders start from.
+    private struct KeptBase {
+        let sourceURL: URL
+        let maximumDimension: CGFloat
+        /// Half-float, in the context's working space: the buffer the
+        /// decode-and-scale step hands the next pass, so a render from it
+        /// matches one that decodes (`KeptOriginalTests`).
+        let image: CGImage
+        /// The photo's own space, the one the render outputs in.
+        let colorSpace: CGColorSpace
+        var byteCount: Int { image.bytesPerRow * image.height }
+    }
+
+    /// The working space the kept picture is stored in — the context's own,
+    /// so storing and reading it back converts nothing.
+    private static let keptBaseColorSpace = CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!
+
+    /// The most a kept original may hold. A settle render at 2400px is 35 MB
+    /// in half floats and a zoomed 4800px one 138 MB; an app extension lives
+    /// under a ~120 MB ceiling, so there only the plain settle size fits.
+    /// Larger than the limit: not kept, every render decodes as before.
+    static let keptBaseByteLimit: Int = isAppExtension ? 48 * 1_048_576 : 160 * 1_048_576
+
+    /// An app extension, by its bundle or by the key only an extension's
+    /// Info.plist carries.
+    static var isAppExtension: Bool {
+        Bundle.main.bundleURL.pathExtension == "appex"
+            || Bundle.main.object(forInfoDictionaryKey: "NSExtension") != nil
+    }
+
+    /// The limit in force; tests lower it.
+    private var activeKeptBaseByteLimit = PhotoRenderService.keptBaseByteLimit
+
+    func setKeptBaseByteLimit(_ bytes: Int) {
+        activeKeptBaseByteLimit = bytes
+    }
+
+    var isWatchingMemoryPressure: Bool { memoryPressureSource != nil }
+
+    /// The kept picture as the next pass reads it.
+    private static func keptImage(_ image: CGImage) -> CIImage {
+        CIImage(cgImage: image, options: [.colorSpace: keptBaseColorSpace])
+            .insertingIntermediate(cache: false)
+    }
+
+    /// Bytes held by the kept original now; 0 when none.
+    var keptBaseByteCount: Int { keptBase?.byteCount ?? 0 }
+
+    /// The base picture for a settle render, decoded once per photo and size
+    /// (FS-03.18 §1 A2): dragging a slider and letting go no longer reads the
+    /// file again. A different file or size decodes anew and replaces it —
+    /// one photo is kept, never more.
+    private func keptBaseImage(
+        source: PhotoRenderSourceInfo,
+        recipe: PhotoEditRecipe,
+        maximumDimension: CGFloat
+    ) throws -> BaseImageResult {
+        // A RAW's base is re-decided by its decode sliders, and its preview
+        // pixels with a kept base are not proven equal yet: decoded as before.
+        guard !source.isRAW else {
+            return try makeBaseImage(source: source, recipe: recipe, maximumDimension: maximumDimension)
+        }
+        if let kept = keptBase,
+           kept.sourceURL == source.url,
+           kept.maximumDimension == maximumDimension {
+            let maps = depthMaps(source: source, recipe: recipe)
+            return BaseImageResult(
+                image: Self.keptImage(kept.image),
+                colorSpace: kept.colorSpace,
+                rawSkyMatte: nil,
+                disparity: maps.disparity,
+                portraitMatte: maps.matte
+            )
+        }
+        // Too large to keep (a deep zoom): decode as before, and leave what
+        // is kept alone — the slot is not emptied for a picture that won't
+        // go in it.
+        let longEdge = CGFloat(max(source.pixelWidth, source.pixelHeight))
+        let scale = longEdge > 0 ? min(1, maximumDimension / longEdge) : 1
+        let estimatedBytes = Int((CGFloat(source.pixelWidth) * scale).rounded(.up))
+            * Int((CGFloat(source.pixelHeight) * scale).rounded(.up)) * 8
+        guard estimatedBytes <= activeKeptBaseByteLimit else {
+            return try makeBaseImage(source: source, recipe: recipe, maximumDimension: maximumDimension)
+        }
+        // The old photo goes before the new one is decoded: two at once is
+        // the peak this exists to avoid.
+        keptBase = nil
+        let base = try makeBaseImage(source: source, recipe: recipe, maximumDimension: maximumDimension)
+        let extent = base.image.extent
+        guard !extent.isInfinite, extent.origin == .zero,
+              Int(extent.width.rounded(.up)) * Int(extent.height.rounded(.up)) * 8 <= activeKeptBaseByteLimit,
+              let flattened = context.createCGImage(
+                  base.image,
+                  from: extent,
+                  format: .RGBAh,
+                  colorSpace: Self.keptBaseColorSpace
+              )
+        else { return base }
+        keptBase = KeptBase(
+            sourceURL: source.url,
+            maximumDimension: maximumDimension,
+            image: flattened,
+            colorSpace: base.colorSpace
+        )
+        watchMemoryPressure()
+        var result = base
+        result.image = Self.keptImage(flattened)
+        return result
+    }
+
+    /// Lets go of the kept original — the editor closing, or memory running
+    /// short. `url` set: only when it is that photo's, so a late release from
+    /// an editor that has closed cannot drop the next photo's. (The same
+    /// photo reopened at once can lose its fresh one to the late release:
+    /// one extra decode, accepted.)
+    public func releaseDecodedOriginal(of url: URL? = nil) {
+        if let url, keptBase?.sourceURL != url { return }
+        keptBase = nil
+        memoryPressureSource?.cancel()
+        memoryPressureSource = nil
+    }
+
+    /// A memory warning frees the kept original — it is only a speed-up, and
+    /// the next render decodes again. Watched only while something is kept.
+    private func watchMemoryPressure() {
+        guard memoryPressureSource == nil else { return }
+        let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .global(qos: .utility))
+        source.setEventHandler { @Sendable [weak self] in
+            Task { await self?.memoryPressureDidFire() }
+        }
+        source.resume()
+        memoryPressureSource = source
+    }
+
+    /// The memory-pressure handler's work (a test calls it directly).
+    func memoryPressureDidFire() {
+        releaseDecodedOriginal()
     }
 
     private func preservedColorSpace(

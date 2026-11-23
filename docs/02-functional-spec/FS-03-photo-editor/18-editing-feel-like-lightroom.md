@@ -2,7 +2,7 @@
 
 `FS-03.18` · `ShotDexKit/Render/PhotoRenderService.swift` · `Features/Editing/PhotoEditorController.swift` ·
 `EditorToolPanels.swift` · `EditorHistogramCard.swift` · `EditorHistorySheet.swift` · `EditorImageStage.swift` ·
-cập nhật 2026-11-14
+cập nhật 2026-11-23
 
 Intent [2026-11-14-editor-feel-like-lightroom](../../_intents/2026-11-14-editor-feel-like-lightroom.md) · bằng chứng
 [Lightroom Develop RE](../../_research/2026-11-14-lightroom-develop-re.md) · quyết định
@@ -14,7 +14,17 @@ Intent [2026-11-14-editor-feel-like-lightroom](../../_intents/2026-11-14-editor-
   (màu, tông, đường cong, mask, film look, LUT, crop, hình học) vẫn vẽ.
 - Thả tay: một lần vẽ **chất lượng cuối** như hiện nay (debounce 90 ms giữ nguyên). Ảnh lưu ra không đổi.
 - Lần vẽ cũ đang chạy bị huỷ giữa các tầng (A3); chỉ khung mới nhất được hiện.
-- Ảnh gốc đã giải mã cho lần vẽ nét được giữ lại (A2); đổi ảnh hoặc đổi kích thước mới giải mã lại.
+- Ảnh gốc đã giải mã cho lần vẽ nét được giữ lại (A2, làm 2026-11-23): `PhotoRenderService.keptBaseImage` giữ **một**
+  ảnh — ảnh gốc đã giải mã và thu về đúng cỡ lần vẽ nét (cạnh dài = `settleDimension`), half-float trong không gian
+  làm việc của CIContext (2400 px ≈ 33 MB). Đổi ảnh hoặc đổi cỡ (zoom) thì bỏ ảnh cũ **trước**, rồi mới giải mã ảnh
+  mới — không bao giờ giữ hai. Cỡ lần vẽ nét trên 2400 đi theo bậc 400 px (tới 4800), để pinch chỉ rơi vào vài cỡ;
+  cỡ quá trần thì giải mã như cũ và giữ nguyên ảnh đang giữ. Không giữ khi quá trần: 160 MB trong app, 48 MB trong extension (trần ~120 MB). Nhả khi
+  đóng trình sửa (`close()` → `releaseDecodedOriginal(of:)`, chỉ của đúng ảnh đó) và khi hệ thống báo thiếu bộ nhớ
+  (DispatchSource memory pressure, warning/critical). Trình sửa nhả mọi file nó đã xin giữ (đổi Source giữa chừng). Chỉ lần vẽ nét của trình sửa xin giữ (`keepsDecodedOriginal`);
+  thumbnail, preloader, lưu ảnh vẫn giải mã như cũ. RAW chưa giữ (ảnh nền RAW đổi theo slider giải mã; chưa có file
+  RAW để chứng minh cùng pixel). Cùng pixel: đường giải mã có thêm một buffer ngay sau bước thu nhỏ
+  (`insertingIntermediate`), đúng chỗ ảnh giữ được đọc lại — thiếu buffer đó Core Image gộp bước thu nhỏ vào tầng sau
+  và hai đường lệch tới 13/255 khi có làm nét.
 
 ## 2. Histogram (A1)
 - Khi kéo: tối đa 5 lần/giây; khi thả: một lần sau khung nét. Mỗi lúc chỉ một lần tính; đang tính thì bỏ qua.
@@ -51,14 +61,14 @@ Theo phiên như nay.
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
 | AC-1 | recipe có khử nhiễu + làm nét + lens blur | render chất lượng tương tác | không chạy ba tầng đó; cạnh dài = ½ hiển thị (≥ 640) | ✅ `EditorRenderQualityTests` (e1f627ac) |
-| AC-2 | như AC-1 | render chất lượng cuối | ảnh giống hệt render hiện nay (cùng pixel) | ⚠️ `EditorRenderQualityTests.finalUnchanged` |
-| AC-3 | kéo liên tục | mỗi nhịp | preview dùng chất lượng tương tác; thả tay một render cuối | ⚠️ `PhotoEditorControllerRenderTests` |
-| AC-4 | 10 nhịp trong 1 s | histogram | tính ≤ 5 lần + 1 lần sau thả | 🟡 code (throttle 200 ms, một task một lúc, e1f627ac); chưa có test đếm |
-| AC-5 | thả tay 2 lần cùng ảnh | render cuối | ảnh gốc giải mã một lần | ⛔ chưa làm (A2 hoãn: rủi ro khác pixel/bộ nhớ) |
+| AC-2 | như AC-1 | render chất lượng cuối | ảnh giống hệt render hiện nay (cùng pixel) | ✅ `EditorRenderQualityTests.finalUnchanged` — 6 nháp rồi thả = render thẳng, 0 kênh lệch (2026-11-23) |
+| AC-3 | kéo liên tục | mỗi nhịp | preview dùng chất lượng tương tác; thả tay một render cuối | ✅ `PhotoEditorControllerRenderTests.dragDrawsDraftsThenOneSettle` — 10 nhịp: 5–8 nháp, đúng 1 render cuối (2026-11-23) |
+| AC-4 | 10 nhịp trong 1 s | histogram | tính ≤ 5 lần + 1 lần sau thả | ✅ cùng test: lúc thả 2–4 lần, tổng 3–5, luôn có 1 lần sau khung cuối (2026-11-23) |
+| AC-5 | thả tay 2 lần cùng ảnh | render cuối | ảnh gốc giải mã một lần | ✅ `KeptOriginalTests` (10 lần thả = 1 lần giải mã; đổi cỡ/ảnh/đóng = giải mã lại; cùng pixel 3000×2000 và 4000×2997) + `PhotoEditorControllerRenderTests.twoReleasesDecodeOnce`; 48 MP trên sim: giữ 33 MB, render cuối 0,19 s thay 1,10 s, đỉnh +33–59 MB thay +182 MB (2026-11-23). RAW chưa giữ |
 | AC-6 | nhấn giữ ô film look | menu mở | ảnh xem thử look đó trên ảnh đang sửa; recipe không đổi, Undo vẫn tắt | ✅ iPhone `build/sa-shots/look-menu/l2-menu.png` |
 | AC-7 | như AC-6 | chạm Apply | look áp, một bước History (Undo bật) | ✅ iPhone `l3-applied.png` + dump |
 | AC-8 | bật tam giác phải, ảnh có vùng 255 | — | lớp đỏ đúng vùng đó | ✅ `ClippingOverlayTests` + iPhone screenshot (4829c507) |
-| AC-9 | tạo snapshot "Ấm", sửa tiếp, đóng, mở lại | chạm "Ấm" | recipe về như lúc tạo | ✅ `EditorSnapshotStoreTests` + iPhone screenshot History sheet (57f8e849); reopen-after-close chưa chụp |
-| AC-10 | nút ◧ | chạm | chia đôi hiện, kéo vạch được | 🟡 iPhone ✅ qua ⋯ (`build/sa-shots/compare-menu/c2-split.png`, 5dcb2172); iPad/Duo chưa chụp |
+| AC-9 | tạo snapshot "Ấm", sửa tiếp, đóng, mở lại | chạm "Ấm" | recipe về như lúc tạo | ✅ `EditorSnapshotStoreTests` + iPhone 26.5 `build/intents-loop/row16/snapshot-reopen/` (s1 tạo "Warm" sau Rotate, s2 xoay thêm, Discard, s3 mở lại = gốc, s4 History còn "Warm", s5 chạm → về đúng một lần xoay) (2026-11-23) |
+| AC-10 | nút ◧ | chạm | chia đôi hiện, kéo vạch được | ✅ iPhone qua ⋯ (`build/sa-shots/compare-menu/c2-split.png`, 5dcb2172); iPad 26.5 nút trên band: `build/intents-loop/row16/ipad-c2-split.png` (chia đôi, BEFORE/AFTER) + `ipad-c3-dragged.png` (vạch kéo sang trái); Duo inner 27.1: `duo-inner-c2-split.png` (chia đôi hiện; lượt kéo của driver trượt khỏi vạch, kéo chưa chụp trên Duo) (2026-11-23) |
 | AC-11 | mọi công cụ cũ | dùng | như trước | ⚠️ test hiện có xanh |
 | AC-12 | iPad Pro thật, NR+sharpen bật | kéo Exposure | thời gian mỗi khung giảm so với trước (đo) | ⚠️ đo trên iPad |

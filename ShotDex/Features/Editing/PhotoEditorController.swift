@@ -919,6 +919,20 @@ final class PhotoEditorController {
         if let session {
             service.endSession(session)
         }
+        // The decoded original kept for settle renders (FS-03.18 AC-5) goes
+        // with the editor — only this editor's, in case the next is open.
+        // Every file this editor asked to keep, not just the one loaded
+        // now: Source can have switched files since, and the renderer may
+        // still hold an earlier one (a RAW is never kept). Queued on the
+        // renderer behind any render already sent, so a render cannot keep
+        // it again after this.
+        let urls = keptOriginalURLs
+        if !urls.isEmpty {
+            let renderer = service.renderer
+            Task {
+                for url in urls { await renderer.releaseDecodedOriginal(of: url) }
+            }
+        }
     }
 
     func selectSource(
@@ -3570,9 +3584,15 @@ final class PhotoEditorController {
 
     /// Size the render that stays on screen aims for: the settle size normally, and
     /// the display size when the photo is pinched open past it.
-    private var settleDimension: CGFloat {
-        max(Self.settleEdge, displayEdge)
+    ///
+    /// Past the settle size it goes up in 400px steps, so a pinch lands on a
+    /// few sizes and the renderer's kept original (FS-03.18 AC-5, keyed by
+    /// size) is not decoded again for every pixel of zoom.
+    var settleDimension: CGFloat {
+        guard displayEdge > Self.settleEdge else { return Self.settleEdge }
+        return min(Self.zoomedSettleEdge, (displayEdge / Self.settleStep).rounded(.up) * Self.settleStep)
     }
+    private static let settleStep: CGFloat = 400
 
     /// Called by the stage: how large the photo is actually drawn, in pixels, zoom
     /// included. This is what a render targets — never less.
@@ -3652,6 +3672,9 @@ final class PhotoEditorController {
             let showsOverlay = showsMaskOverlay
                 && selectedTool == .masks
                 && editingMaskAdjustments
+            // Recorded before the render is sent, so a close() while it is in
+            // flight still releases what it keeps.
+            if !usesInteractiveBase { keptOriginalURLs.insert(loadedSource.info.url) }
             let preview = if usesInteractiveBase {
                 try await service.renderer.renderInteractivePreviewImages(
                     source: loadedSource.info,
@@ -3669,10 +3692,14 @@ final class PhotoEditorController {
                     recipe: previewRecipe,
                     maximumDimension: maximumDimension,
                     showsMaskOverlay: showsOverlay,
-                    selectedMaskID: selectedMaskID
+                    selectedMaskID: selectedMaskID,
+                    // The original stays decoded between settle renders
+                    // (FS-03.18 AC-5); released in `close()`.
+                    keepsDecodedOriginal: true
                 )
             }
             guard generation == renderGeneration else { return }
+            if usesInteractiveBase { renderCounts.draft += 1 } else { renderCounts.settle += 1 }
             let image = UIImage(cgImage: preview.displayImage)
             updatePreviewAspect(from: image.size, recipe: previewRecipe)
             editedPreviewImage = image
@@ -3762,6 +3789,7 @@ final class PhotoEditorController {
     /// the exposure of the frame.
     private func updateHistogram() async {
         guard let colorSamplingImage else { return }
+        renderCounts.histograms += 1
         histogram = await service.renderer.histogram(of: colorSamplingImage)
     }
 
@@ -3816,6 +3844,24 @@ final class PhotoEditorController {
 
     @ObservationIgnored private var histogramTask: Task<Void, Never>?
     @ObservationIgnored private var lastHistogramAt: ContinuousClock.Instant?
+
+    /// Frames drawn and histograms built since the editor opened — what
+    /// FS-03.18 AC-3 and AC-4's tests count.
+    struct RenderCounts: Equatable {
+        var draft = 0
+        var settle = 0
+        var histograms = 0
+    }
+    @ObservationIgnored private(set) var renderCounts = RenderCounts()
+    /// The files the renderer was asked to keep decoded (AC-5).
+    @ObservationIgnored private var keptOriginalURLs: Set<URL> = []
+
+    #if DEBUG
+    /// Tests: a file to render without a PhotoKit session.
+    func useSourceForTesting(_ info: PhotoRenderSourceInfo) {
+        loadedSource = LoadedPhotoEditSource(optionID: "test", info: info)
+    }
+    #endif
     static let draggingHistogramInterval: Duration = .milliseconds(200)
 
     /// Mask rows show the real shape of their mask. Thumbnails are rebuilt only

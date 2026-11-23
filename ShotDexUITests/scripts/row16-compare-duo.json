@@ -1,0 +1,64 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Library"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Photo, file type",
+   "type": "cell",
+   "index": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "tap",
+   "label": "Edit"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Compare Before and After"
+  },
+  {
+   "action": "wait",
+   "seconds": 30
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "drag",
+   "x": 0.5,
+   "y": 0.3,
+   "toX": 0.3,
+   "toY": 0.3
+  },
+  {
+   "action": "wait",
+   "seconds": 30
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  }
+ ]
+}
