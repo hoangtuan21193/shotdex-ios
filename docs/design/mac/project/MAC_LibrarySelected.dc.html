@@ -115,19 +115,27 @@ input{font-family:inherit}
 <div style="display:flex;flex-direction:column;gap:0">
 <sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{true}}"><div style="height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:11px;font-weight:600;color:{{t.label2}}"><span>{{g.title}}</span><sc-if value="{{g.addable}}" hint-placeholder-val="{{false}}"><button aria-label="{{g.addLabel}}" style="width:20px;height:20px;border:none;background:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14 M5 12h14"></path></svg></button></sc-if></div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
-<div role="treeitem" aria-selected="{{r.selA}}" style="height:28px;border-radius:8px;background:{{r.bg}};display:flex;align-items:center;gap:8px;padding:0 8px">
+<div role="treeitem" aria-selected="{{r.selA}}" aria-label="{{r.aria}}" style="height:28px;border-radius:8px;background:{{r.bg}};display:flex;align-items:center;gap:8px;padding:0 8px 0 {{r.pl}}">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:{{r.iconColor}}"><path d="{{r.d}}"></path></svg>
 <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:{{r.textColor}}">{{r.name}}</span>
-<sc-if value="{{r.chev}}" hint-placeholder-val="{{false}}"><button aria-label="Show Albums" aria-expanded="false" style="width:16px;height:16px;border:none;background:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></sc-if>
+<sc-if value="{{r.chev}}" hint-placeholder-val="{{false}}"><button aria-label="{{r.chevLabel}}" aria-expanded="{{r.chevOpen}}" style="width:16px;height:16px;border:none;background:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.chevPath}}"></path></svg></button></sc-if>
 <sc-if value="{{r.offline}}" hint-placeholder-val="{{false}}"><span style="height:16px;padding:0 6px;border-radius:8px;background:{{t.fill}};font-size:10px;font-weight:600;line-height:16px;color:{{t.label2}}">Offline</span></sc-if>
 <sc-if value="{{r.progress}}" hint-placeholder-val="{{false}}"><svg role="img" aria-label="{{r.progLabel}}" width="14" height="14" viewBox="0 0 24 24" style="flex:none"><circle cx="12" cy="12" r="9" fill="none" stroke="{{t.track}}" stroke-width="3"></circle><circle cx="12" cy="12" r="9" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{r.dash}}" stroke-linecap="round" transform="rotate(-90 12 12)"></circle></svg></sc-if>
 <sc-if value="{{r.access}}" hint-placeholder-val="{{false}}"><svg role="img" aria-label="Needs access" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.orange}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg></sc-if>
 <sc-if value="{{r.eject}}" hint-placeholder-val="{{false}}"><button aria-label="Eject {{r.name}}" style="width:18px;height:18px;border:none;background:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l6 7H6z M6 17h12"></path></svg></button></sc-if>
+<sc-if value="{{r.hasBadge}}" hint-placeholder-val="{{false}}"><span aria-label="{{r.badge}} photos to add" style="min-width:18px;height:16px;padding:0 6px;box-sizing:border-box;border-radius:8px;background:{{t.onAccentFill}};font-size:11px;font-weight:600;line-height:16px;text-align:center;color:{{t.accentFill}};font-variant-numeric:tabular-nums">{{r.badge}}</span></sc-if>
 <span style="font-size:11px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{r.count}}</span>
 </div>
 </sc-for>
 </div>
 </sc-for>
+</div>
+<!-- The drag image under the pointer: the six photos stacked, the system's count badge (AC-26) -->
+<div aria-hidden="true" style="position:absolute;left:150px;top:452px;width:64px;height:56px;pointer-events:none;z-index:5">
+<div style="position:absolute;left:6px;top:4px;width:46px;height:46px;border-radius:4px;background:{{th2}};transform:rotate(-6deg);opacity:0.85;box-shadow:0 2px 6px rgba(0,0,0,0.25)"></div>
+<div style="position:absolute;left:10px;top:6px;width:46px;height:46px;border-radius:4px;background:{{th1}};opacity:0.9;box-shadow:0 2px 6px rgba(0,0,0,0.25)"></div>
+<div style="position:absolute;left:46px;top:0;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#FF3B30;color:#FFFFFF;font-size:11px;font-weight:600;line-height:18px;text-align:center">6</div>
+<svg width="14" height="20" viewBox="0 0 14 20" style="position:absolute;left:2px;top:-14px"><path d="M1.5 1.5v15l3.6-3.4 2.6 5.6 2.4-1.1-2.5-5.5h5z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"></path></svg>
 </div>
 <!-- Sidebar foot: idle status; progress only on boards about a running task -->
 <sc-if value="{{foot.idle}}" hint-placeholder-val="{{true}}"><div role="status" style="position:absolute;left:16px;right:16px;bottom:16px;height:28px;display:flex;align-items:center;gap:6px;font-size:11px;color:{{t.label2}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{foot.label}}</span></div></sc-if>
@@ -220,9 +228,12 @@ function tiles(n, seed, o){
 // Canonical sidebar (consistency §1). o.sel = selected row name; o.offline unplugs T7; o.newFolder adds Client Shoots 2026 indexing.
 function sidebar(t, o){
   o=o||{};
-  const row=(name,d,count,x)=>{x=x||{};const s=(o.sel===name);const dim=!!(x.off||x.access);
-    return {name,d,count:(x.off||x.prog||x.access)?'':(count||''),eject:!!x.eject,chev:!!x.chev,selA:s?'true':'false',
-      bg:s?t.rowSel:'transparent', iconColor:dim?t.label2:t.accent, textColor:dim?t.label2:t.label,
+  // x.drop: photos dragged from the grid hover this album (FS-18.01b §5, AC-26) — amber row, count badge.
+  const row=(name,d,count,x)=>{x=x||{};const s=(o.sel===name);const dim=!!(x.off||x.access);const dr=!!x.drop;
+    return {name,d,count:(x.off||x.prog||x.access||dr)?'':(count||''),eject:!!x.eject,chev:!!x.chev,selA:s?'true':'false',
+      chevOpen:x.open?'true':'false', chevPath:x.open?'M6 9l6 6 6-6':'M9 6l6 6-6 6', chevLabel:x.open?'Hide Albums':'Show Albums',
+      pl:x.indent?'26px':'8px', hasBadge:dr, badge:dr?String(x.drop):'', aria:dr?(name+', drop '+x.drop+' photos to add them'):name,
+      bg:dr?t.accentFill:(s?t.rowSel:'transparent'), iconColor:dr?t.onAccentFill:(dim?t.label2:t.accent), textColor:dr?t.onAccentFill:(dim?t.label2:t.label),
       offline:!!x.off, progress:!!x.prog, progLabel:x.progLabel||'', dash:x.dash||'0 100', access:!!x.access};};
   const t7 = o.offline ? row('T7 RAW Archive',I.drive,'',{off:true}) : row('T7 RAW Archive',I.drive,'26,107',{eject:true});
   const sources=[row('Photos Library',I.library,'23,904'),row('2026 Japan',I.folder,'4,118'),t7,row('NAS Home',I.server,'1,102')];
@@ -230,7 +241,9 @@ function sidebar(t, o){
   return [
     {hasTitle:false, rows:[row('All Photos',I.all,o.allCount||'55,231'),row('Favorites',I.fav,'1,862'),row('Videos',I.video,'1,204'),row('RAW',I.raw,'31,540'),row('Recently Added',I.recent)]},
     {hasTitle:true, title:'Sources', addable:true, addLabel:'Add Source', rows:sources},
-    {hasTitle:true, title:'Collections', addable:true, addLabel:'New Album', rows:[row('On This Day',I.onthisday),row('Albums',I.album,'38',{chev:true}),row('Night ISO 3200+',I.smart,'2,411'),row('85mm Portraits',I.smart,'986')]},
+    {hasTitle:true, title:'Collections', addable:true, addLabel:'New Album', rows:(o.albums
+      ? [row('On This Day',I.onthisday),row('Albums',I.album,'38',{chev:true,open:true})].concat(o.albums.map(a=>row(a.name,I.album,a.count,{indent:true,drop:a.drop})))
+      : [row('On This Day',I.onthisday),row('Albums',I.album,'38',{chev:true})]).concat([row('Night ISO 3200+',I.smart,'2,411'),row('85mm Portraits',I.smart,'986')])},
     {hasTitle:true, title:'Utilities', addable:false, rows:[row('Backup',I.backup,'2'),row('Statistics',I.stats),row('Duplicates',I.dup,'53'),row('Collages',I.collage,'12'),row('Video Projects',I.film,'7'),row('On Server',I.onserver,'712')]}
   ];
 }
@@ -251,7 +264,8 @@ function edges(dark){ return { edge: dark?'rgba(28,28,30,0.85)':'rgba(255,255,25
 class Component extends DCLogic {
   renderVals() {
     const dark=!!this.props.dark; const t = dark ? DARK : LIGHT;
-    const groups=sidebar(t,{sel:'All Photos'});
+    // The selection dragged onto Kyoto Autumn in the sidebar (AC-26): amber row, badge = photos it adds.
+    const groups=sidebar(t,{sel:'All Photos', albums:[{name:'Kyoto Autumn',count:'120',drop:6},{name:'Iceland 2026',count:'86'},{name:'Portfolio',count:'42'}]});
     const sections=[
       {title:'Monday, September 28', place:'Kyoto', count:'48 photos', tiles:tiles(12,0,{sel:[1,2,3,8,9]})},
       {title:'Sunday, September 27', place:'Nara · T7 RAW Archive', count:'112 photos', tiles:tiles(18,14,{sel:[4]})}

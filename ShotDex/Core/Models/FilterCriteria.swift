@@ -160,6 +160,11 @@ struct FilterCriteria: Equatable, Codable, Sendable {
     /// (FS-01.05 §4). Set by Insights' busiest-month sentence.
     var captureMonth: CaptureMonth?
 
+    /// One clock hour of the capture time, 0–23, local time (FS-18.04 §2
+    /// AC-57): what a Statistics Time of Day column opens. Not a smart-album
+    /// rule yet — saving the filter as a smart album leaves it out.
+    var captureHour: Int?
+
     /// Free-text search terms produced by SearchParser (camera/lens match).
     var searchText: String?
 
@@ -182,6 +187,7 @@ struct FilterCriteria: Equatable, Codable, Sendable {
             && ratingFilter == nil
             && flags.isEmpty
             && captureMonth == nil
+            && captureHour == nil
             && (searchText?.isEmpty ?? true)
     }
 
@@ -205,6 +211,7 @@ struct FilterCriteria: Equatable, Codable, Sendable {
         if ratingFilter != nil { count += 1 }
         if !flags.isEmpty { count += 1 }
         if captureMonth != nil { count += 1 }
+        if captureHour != nil { count += 1 }
         if let searchText, !searchText.isEmpty { count += 1 }
         return count
     }
@@ -222,6 +229,7 @@ struct FilterCriteria: Equatable, Codable, Sendable {
         case mediaKinds, favoritesOnly, searchText
         case originalOnDeviceOnly
         case captureMonth
+        case captureHour
         case ratingFilter
         case flags
     }
@@ -246,6 +254,8 @@ struct FilterCriteria: Equatable, Codable, Sendable {
         favoritesOnly = try c.decodeIfPresent(Bool.self, forKey: .favoritesOnly) ?? false
         originalOnDeviceOnly = (try? c.decodeIfPresent(Bool.self, forKey: .originalOnDeviceOnly)) ?? false
         captureMonth = try? c.decodeIfPresent(CaptureMonth.self, forKey: .captureMonth)
+        // Out of range is no condition, not a filter that matches nothing.
+        captureHour = (try? c.decodeIfPresent(Int.self, forKey: .captureHour)).flatMap { $0 }.flatMap { (0..<24).contains($0) ? $0 : nil }
         ratingFilter = try? c.decodeIfPresent(RatingFilter.self, forKey: .ratingFilter)
         // One flag value this build does not know drops that value, not the
         // whole stored criteria.

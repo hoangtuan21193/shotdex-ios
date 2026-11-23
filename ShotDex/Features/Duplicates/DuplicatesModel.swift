@@ -33,6 +33,12 @@ protocol DuplicatesServices: AnyObject {
     var captionKeywords: CaptionKeywordService? { get }
     /// Checks new photos after index runs (§14.3); nil where there is none.
     var duplicateAutoCheck: DuplicateAutoCheck? { get }
+    /// Deleting a group's files and server copies goes through the sources
+    /// (FS-19.04 §2): the same confirmation and run as the grid.
+    var sourceDeletion: SourceDeletionContext { get }
+    /// A kept file takes its copies' stars, flag and keywords into its
+    /// sidecar too (FS-19.04 §4).
+    var sidecarQueue: SidecarWriteQueue { get }
     /// "37 photos moved to Recently Deleted…" after a delete went through.
     func showDuplicatesDeleted(_ text: String)
     /// A short note that leaves nothing else on screen — what Move Others to
@@ -194,6 +200,26 @@ final class DuplicatesModel {
     @ObservationIgnored private var traitsQueue: [PHAsset] = []
     @ObservationIgnored private var traitsFlush: Task<Void, Never>?
     var comparePresentation: DuplicateComparePresentation?
+    /// Groups of every source but Photos Library, and the Exact groups of
+    /// photos with two identical copies in one source (FS-19.04 §4).
+    private(set) var sourceSide = DuplicateSourceSide.empty
+    /// The Source popup's choice; nil is All Sources. Filtering changes
+    /// which cards show, never the marks or the Delete count (06b §1).
+    var sourceFilter: String? {
+        didSet {
+            guard sourceFilter != oldValue else { return }
+            groupsVersion &+= 1
+        }
+    }
+    /// A deletion that reaches files or server copies, waiting on the
+    /// ShotDex confirmation (FS-19.04 §2); the screens present it.
+    var sourceDeletionRequest: DeletionTargetQueries.Request?
+    /// What runs once the files are done: the Photos part of the same
+    /// Delete, behind the system's dialog — files first, as §2 orders.
+    @ObservationIgnored var pendingSourceDeletion: (members: [String: DuplicateFileMember], photos: Set<String>)?
+    /// Delete in the Selected sheet with files marked: the sources' dialog
+    /// cannot show over the sheet, so the screen runs it once it closes.
+    @ObservationIgnored var deletesAfterSheetCloses = false
     var errorMessage: String?
     /// Title + message of the alert raised when Merge could not write some
     /// groups, or the system refused a Delete.
@@ -238,6 +264,14 @@ final class DuplicatesModel {
         self.chosenFilter = DuplicatesFilter(stored: UserDefaults.standard.string(forKey: SettingsKeys.duplicateKindFilter))
         let storedSort = UserDefaults.standard.string(forKey: SettingsKeys.duplicateSort)
         self.sort = storedSort.flatMap(DuplicateSort.init(rawValue:)) ?? .easiestFirst
+        #if DEBUG
+        // `-ShotDexDuplicatesSource <source id>`: opens on one source's
+        // groups, for a screenshot where nothing can click the popup.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-ShotDexDuplicatesSource"), arguments.indices.contains(index + 1) {
+            self.sourceFilter = arguments[index + 1]
+        }
+        #endif
     }
 
     var isScanning: Bool {
@@ -311,7 +345,7 @@ final class DuplicatesModel {
         // Read so the list keeps observing them; the cache key does the rest.
         // Scores are not in the key: a score landing never moves a card.
         _ = groups.count
-        let key = SortedGroupsKey(groups: groupsVersion, filter: filter, sort: sort)
+        let key = SortedGroupsKey(groups: groupsVersion, filter: filter, sort: sort, source: sourceFilter)
         if let cache = sortedGroupsCache, cache.key == key { return cache.groups }
         if rankedSort != sort {
             rank = [:]
@@ -325,7 +359,7 @@ final class DuplicatesModel {
                 next += 1
             }
         }
-        let shown = groups.filter(filter.includes).sorted { (rank[$0.id] ?? 0) < (rank[$1.id] ?? 0) }
+        let shown = groups.filter { filter.includes($0) && isInSourceFilter($0) }.sorted { (rank[$0.id] ?? 0) < (rank[$1.id] ?? 0) }
         sortedGroupsCache = (key, shown)
         return shown
     }
@@ -340,6 +374,7 @@ final class DuplicatesModel {
         var groups: Int
         var filter: DuplicatesFilter
         var sort: DuplicateSort
+        var source: String?
     }
 
     /// Kinds that have at least one group, in filter-row order.
@@ -359,7 +394,7 @@ final class DuplicatesModel {
     func groupCount(_ filter: DuplicatesFilter) -> Int {
         derived("groupCounts") { () -> [DuplicatesFilter: Int] in
             var counts: [DuplicatesFilter: Int] = [:]
-            for group in groups { counts[.kind(group.kind), default: 0] += 1 }
+            for group in groups where isInSourceFilter(group) { counts[.kind(group.kind), default: 0] += 1 }
             return counts
         }[filter] ?? 0
     }
@@ -374,7 +409,7 @@ final class DuplicatesModel {
 
     private func computePendingQuickClean() -> (copies: Int, bytes: Int) {
         groups.reduce(into: (copies: 0, bytes: 0)) { total, group in
-            guard group.kind.isCopy, group.sourceSet == nil, !isReviewed(group) else { return }
+            guard group.kind.isCopy, group.sourceSet == nil, !isSourceGroup(group), !isReviewed(group) else { return }
             total.copies += group.count - 1
             total.bytes += freeBytes(of: group) ?? 0
         }
@@ -385,7 +420,7 @@ final class DuplicatesModel {
     func quickCleanItems() async -> [QuickCleanItem] {
         // Only groups nobody decided: Select N must never undo a choice
         // (the band counts the same groups).
-        let copies = groups.filter { $0.kind.isCopy && $0.sourceSet == nil && !isReviewed($0) }
+        let copies = groups.filter { $0.kind.isCopy && $0.sourceSet == nil && !isSourceGroup($0) && !isReviewed($0) }
         await loadAllTraits(copies)
         return QuickClean.items(groups: copies, keeper: { self.keeper(of: $0) }, traits: traits)
     }
@@ -417,7 +452,7 @@ final class DuplicatesModel {
     /// A look-alike group nobody has touched: no marks, not kept whole, no
     /// keeper the user chose. A group the user steered stays as they left it.
     private func isOpenForSuggestedPicks(_ group: DuplicateGroup) -> Bool {
-        group.kind == .similar && group.sourceSet == nil && !isReviewed(group)
+        group.kind == .similar && group.sourceSet == nil && !isSourceGroup(group) && !isReviewed(group)
             && session.keeper(among: group.members.map(\.assetId)) == nil
     }
 
@@ -688,6 +723,7 @@ final class DuplicatesModel {
         let qualityStore = DuplicateQualityStore(database: dependencies.database)
         let retryingFailed = allowNetworkForScanning
         let knownBursts = burstGroups
+        let sourceQueries = DuplicateSourceQueries(database: dependencies.database)
         #if DEBUG
         let keepsMissingAssets = Self.keepsGroupsWithoutAssets
         #else
@@ -698,10 +734,14 @@ final class DuplicatesModel {
             let result = await Task.detached(priority: .userInitiated) { () -> CacheSnapshot in
                 let coverage = (try? store.coverage()) ?? PerceptualHashCoverage(hashedPhotos: 0, indexedPhotos: 0)
                 let pending = (try? store.pendingCount(retryingFailed: retryingFailed)) ?? 0
+                // Other sources' groups and their identical copies show
+                // whether or not Photos was ever checked (FS-19.04 §4).
+                let side = (try? sourceQueries.sourceSide()) ?? .empty
                 guard let cached = try? store.cachedGroups() else {
                     // Never grouped (or a read failure): report the rest so
                     // the screen can decide what to show.
-                    return CacheSnapshot(groups: nil, assetsById: [:], coverage: coverage, scanState: nil, pendingCount: pending)
+                    return CacheSnapshot(groups: side.groups.isEmpty ? nil : side.groups, assetsById: [:], coverage: coverage,
+                                         scanState: nil, pendingCount: pending, sourceSide: side)
                 }
                 let ids = cached.flatMap { $0.members.map(\.assetId) }
                 let prints = FeaturePrintDistances((try? qualityStore.featurePrints(for: ids)) ?? [:])
@@ -725,13 +765,14 @@ final class DuplicatesModel {
                 assetsById.merge(bursts.assets) { old, _ in old }
                 let memberIds = groups.flatMap { $0.members.map(\.assetId) } + bursts.groups.flatMap { $0.members.map(\.assetId) }
                 return CacheSnapshot(
-                    groups: groups + bursts.groups,
+                    groups: groups + bursts.groups + side.groups,
                     assetsById: assetsById,
                     coverage: coverage,
                     scanState: try? store.scanState(),
                     pendingCount: pending,
                     scores: (try? qualityStore.scores(for: memberIds)) ?? [:],
-                    cloudOnlyCount: (try? store.unreadableCount()) ?? 0
+                    cloudOnlyCount: (try? store.unreadableCount()) ?? 0,
+                    sourceSide: side
                 )
             }.value
             guard let self, !Task.isCancelled else { return }
@@ -768,6 +809,7 @@ final class DuplicatesModel {
         var pendingCount: Int
         var scores: [String: DuplicateQualityScore] = [:]
         var cloudOnlyCount = 0
+        var sourceSide = DuplicateSourceSide.empty
     }
 
 
@@ -805,6 +847,9 @@ final class DuplicatesModel {
     #endif
 
     private func apply(_ snapshot: CacheSnapshot) {
+        if sourceSide != snapshot.sourceSide { sourceSide = snapshot.sourceSide }
+        // A source with no group left: back to All Sources.
+        if let chosen = sourceFilter, !sourceSide.sources.contains(where: { $0.id == chosen }) { sourceFilter = nil }
         // Not duplicates (§9): hidden for good, unless a new photo joined.
         let fresh = (snapshot.groups ?? []).filter { !isHidden($0) }
         if fresh != groups { groups = fresh }
@@ -1167,7 +1212,8 @@ final class DuplicatesModel {
     // MARK: Compare
 
     func canCompare(_ group: DuplicateGroup) -> Bool {
-        group.count >= CompareSession.minimumCount
+        // Compare reads Photos assets: a source's files are judged on the card.
+        group.count >= CompareSession.minimumCount && !isSourceGroup(group)
     }
 
     /// Opens the group side by side, `assetId` first: every photo pinches
@@ -1200,8 +1246,14 @@ final class DuplicatesModel {
     /// unmeasured; this is the order the user chose for that case). Then the
     /// banner says where the photos went.
     func delete(ids: Set<String>) async -> Bool {
-        let assets = ids.compactMap { assetsById[$0] }
         guard !isDeleting else { return false }
+        // Files and server copies first, through the sources' confirmation;
+        // the Photos part follows once they are done (FS-19.04 §2).
+        let files = sourceSide.members.filter { ids.contains($0.key) }
+        if !files.isEmpty {
+            return await requestSourceDeletion(files, then: ids.subtracting(files.keys))
+        }
+        let assets = ids.compactMap { assetsById[$0] }
         guard !assets.isEmpty else {
             // Marks on photos Photos no longer returns: say so, never a silent no-op.
             if !ids.isEmpty {
@@ -1482,5 +1534,159 @@ extension DuplicateInheritance {
         for plan in plans { if let rating = plan.rating { ratings[plan.keeperId] = rating } }
         guard !ratings.isEmpty else { return [] }
         return await marks.setRatings(ratings)
+    }
+}
+
+// MARK: - Sources (FS-19.04 §4)
+
+extension DuplicatesModel {
+    /// A group of a file or server source, or one photo's identical copies
+    /// in one source — not Photos Library's.
+    func isSourceGroup(_ group: DuplicateGroup) -> Bool {
+        sourceSide.sourceOfGroup[group.id] != nil
+    }
+
+    func isInSourceFilter(_ group: DuplicateGroup) -> Bool {
+        guard let sourceFilter else { return true }
+        return sourceSide.sourceId(ofGroup: group.id) == sourceFilter
+    }
+
+    /// The popup shows once a second source has groups or copies.
+    var showsSourcePopup: Bool { sourceSide.sources.count > 1 }
+
+    var sourceOptions: [DuplicateSourceOption] { sourceSide.sources }
+
+    /// "All Sources", or the chosen source's name.
+    var sourceFilterTitle: String {
+        sourceFilter.flatMap(sourceSide.sourceName) ?? DuplicateSourceQueries.allSources
+    }
+
+    /// The line over a card outside Photos Library: "2 identical copies of
+    /// DSC04512.ARW · both on T7 RAW Archive", or the source's name. Photos
+    /// Library's groups carry none.
+    func sourceTitle(of group: DuplicateGroup) -> String? {
+        if let title = sourceSide.titles[group.id] { return title }
+        guard let id = sourceSide.sourceOfGroup[group.id] else { return nil }
+        return sourceSide.sourceName(id)
+    }
+
+    /// Every member is a file of an Exact copies group: what is marked goes
+    /// to the Trash (a server copy is only hidden).
+    func goesToTrash(_ group: DuplicateGroup) -> Bool {
+        group.members.allSatisfy { sourceSide.members[$0.assetId]?.copy?.kind == "file" }
+    }
+
+    /// Some marks are files or server copies: their Delete goes through
+    /// the sources' confirmation, not only Recently Deleted.
+    var marksReachSources: Bool {
+        scopedMarks.contains { sourceSide.members[$0] != nil }
+    }
+
+    /// The photo a member stands for — a copy's photo, a source member's
+    /// photo — for its thumbnail and facts.
+    func photoId(ofMember id: String) -> String {
+        sourceSide.members[id]?.photoId ?? id
+    }
+
+    /// Asks to delete `files` (members of source groups) through the
+    /// sources: the targets are read again with each volume's Trash, the
+    /// screen shows the ShotDex confirmation, and `photos` — Photos
+    /// Library's marks of the same Delete — follow once the files are done.
+    func requestSourceDeletion(_ files: [String: DuplicateFileMember], then photos: Set<String>) async -> Bool {
+        // One at a time: busy from the request until the run is done or cancelled.
+        guard sourceDeletionRequest == nil, pendingSourceDeletion == nil else { return false }
+        isDeleting = true
+        let queries = dependencies.sourceDeletion.makeQueries()
+        let ordered = files.sorted { $0.key < $1.key }
+        let read = await Task.detached(priority: .userInitiated) { () -> Result<[[DeletionTarget]], Error> in
+            Result {
+                let all = try queries.copies(photoIds: Array(Set(ordered.map(\.value.photoId))))
+                return ordered.compactMap { _, member in
+                    let here = (all[member.photoId] ?? []).filter { $0.sourceId == member.sourceId }
+                    if let copy = member.copy { return here.first { $0.copyId == copy.copyId }.map { [$0] } }
+                    return here.isEmpty ? nil : here
+                }
+            }
+        }.value
+        let targets: [[DeletionTarget]]
+        switch read {
+        case .success(let found): targets = found
+        case .failure(let error):
+            isDeleting = false
+            notice = DuplicateNotice(
+                title: String(localized: "Couldn't Delete Photos", comment: "Deletion through sources: a file stayed"),
+                message: error.localizedDescription + " "
+                    + String(localized: "Nothing was deleted; your selection is kept.", comment: "Duplicates: after a failed delete"))
+            return false
+        }
+        guard !targets.isEmpty else {
+            isDeleting = false
+            notice = DuplicateNotice(
+                title: String(localized: "Nothing to Delete", comment: "Duplicates: the marked photos are not Photos assets"),
+                message: String(localized: "The marked files are no longer in their sources, so nothing was deleted.",
+                                comment: "Duplicates: the marked files or server copies are gone already"))
+            return false
+        }
+        var request = DeletionTargetQueries.Request(
+            photoIds: Array(Set(targets.compactMap(\.first?.photoId))), targets: targets, photosOnly: [],
+            plan: MixedDeletionPlan(photos: targets.map { $0.map(\.destination) }, selection: .photos))
+        #if os(macOS)
+        request.plan.trashName = MixedDeletionPlan.macTrashName
+        #endif
+        pendingSourceDeletion = (files, photos)
+        sourceDeletionRequest = request
+        return false
+    }
+
+    /// The files' part ran: the members whose copy went leave their groups
+    /// and their marks; each kept file takes the stars, flag and keywords of
+    /// its deleted copies (AC-60), into the database and its sidecar; then
+    /// the Photos part of the same Delete, if any, behind the system dialog.
+    func sourceDeletionFinished(_ summary: DeletionService.Summary) async {
+        guard let pending = pendingSourceDeletion else { return }
+        pendingSourceDeletion = nil
+        defer { isDeleting = false }
+        let members = pending.members
+        let plans = DuplicateFileMergePlan.plans(groups: groups, deleting: Set(members.keys), members: sourceSide.members) { self.keeper(of: $0) }
+        let all = sourceSide.members
+        let database = dependencies.database
+        let queries = DuplicateSourceQueries(database: database)
+        let gone = await Task.detached(priority: .userInitiated) { (try? queries.goneMembers(members)) ?? [] }.value
+        let merges = plans.map { ($0.keeperPhotoId, $0.donorPhotoIds(gone: gone, members: all)) }.filter { !$1.isEmpty }
+        if !merges.isEmpty {
+            let now = Int(Date().timeIntervalSince1970)
+            let written = await Task.detached(priority: .userInitiated) { () -> Bool in
+                do {
+                    try database.writer.write { db -> Void in
+                        for (keeper, donors) in merges { try FileMerge.inherit(db, keeper: keeper, from: donors, at: now) }
+                    }
+                    return true
+                } catch {
+                    return false
+                }
+            }.value
+            if written {
+                await dependencies.sidecarQueue.schedule(merges.map(\.0))
+                await dependencies.photoMarks.reload()
+            } else {
+                notice = DuplicateNotice(
+                    title: String(localized: "Couldn't Merge Details", comment: "Duplicates: the kept file did not take its copies' stars, flag and keywords"),
+                    message: String(localized: "The files were deleted, but the kept photos didn't get the stars, flags and keywords of their copies.",
+                                    comment: "Duplicates: FileMerge failed after a delete"))
+            }
+        }
+        session.setMarked(Array(gone), false)
+        if !gone.isEmpty { deleteSuccessCount += 1 }
+        isDeleting = false
+        loadCache()
+        // A file the Trash refused stops the rest: the Photos part waits
+        // for the user to try again (the failure alert said what stayed).
+        if !pending.photos.isEmpty, summary.failure == nil { _ = await delete(ids: pending.photos) }
+    }
+
+    /// Cancel in the sources' dialog: nothing ran, the marks stay.
+    func sourceDeletionCancelled() {
+        pendingSourceDeletion = nil
+        isDeleting = false
     }
 }

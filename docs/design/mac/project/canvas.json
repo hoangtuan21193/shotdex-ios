@@ -23,7 +23,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Mac · Thư viện: chọn 6 ảnh, inspector tóm tắt lựa chọn + Compare/Edit/Add to Album/Export",
+   "title": "Mac · Thư viện: chọn 6 ảnh, inspector tóm tắt lựa chọn + Compare/Edit/Add to Album/Export; kéo 6 ảnh lên album Kyoto Autumn ở sidebar: hàng amber + huy hiệu 6 (AC-26)",
    "radius": 16
   },
   "MAC_LibraryList.dc.html": {
@@ -656,6 +656,14 @@
    "w": 520,
    "h": 352,
    "title": "Mac · Sheet Keep on This Mac 520 (File › Keep on This Mac… / menu chuột phải): Viewing Copies | Originals kèm dung lượng, ảnh Photos Library bị bỏ ra có ghi chú; tweak short = hết chỗ",
+   "radius": 16
+  },
+  "MAC_DropFiles.dc.html": {
+   "x": 18516,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Thả file ảnh lẻ (DSC0001.JPG từ Downloads) lên cửa sổ: hỏi Add Folder · Copy to Photos Library · Cancel (FS-18.01b §5, AC-28); thư mục đã là nguồn → chỉ Copy",
    "radius": 16
   }
  },

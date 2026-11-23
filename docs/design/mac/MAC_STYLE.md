@@ -210,3 +210,10 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
 - **Multi-series / donut** (categorical, fixed order, never cycled), validated with the dataviz validator:
   light `#C6730E #3D6FB6 #1E9180 #9A4FA0 #6F8A1E #B83E8C` · dark `#CF7F18 #5C88E0 #1F9C84 #B070C8 #7C962A #D35E98`.
   ≥ 2 series always has a legend; text never in series colour.
+
+## Drop targets and system alerts (2026-11-23, row 24h)
+- A sidebar row under a photo drag: `accentFill` row (radius 8, inset 8), glyph and text `onAccentFill`, a capsule badge
+  (`onAccentFill` fill, `accentFill` 11px semibold digits, min 18×16) with the number of photos the drop adds, in place of the
+  count. Boards: `MAC_LibrarySelected` (Kyoto Autumn), code `MacAlbumDropBadge`.
+- A system alert (`.alert`) keeps the system look: default button in the system accent, no app icon — draw it that way
+  (`MAC_DropFiles`). A ShotDex-styled dialog is a sheet.

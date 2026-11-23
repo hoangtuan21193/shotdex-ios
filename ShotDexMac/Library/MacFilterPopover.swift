@@ -459,9 +459,11 @@ struct MacFilterBar: View {
     }
 }
 
-/// View › Filter and Sort… ⇧⌘L · Show Filter Bar (FS-18.01b).
+/// View › Filter and Sort… ⇧⌘L · Show Filter Bar · Group by Day (FS-18.01b).
 struct MacFilterCommands: Commands {
     @AppStorage(MacFilterBar.visibilityKey) private var showsFilterBar = true
+    /// View › Group by Day (FS-18.02 §1, AC-31), checked while on.
+    @AppStorage(LibraryDayGrouping.defaultsKey) private var groupsByDay = LibraryDayGrouping.defaultValue
 
     var body: some Commands {
         CommandGroup(after: .toolbar) {
@@ -473,6 +475,8 @@ struct MacFilterCommands: Commands {
                                   : String(localized: "Show Filter Bar", comment: "Mac menu: View › Show Filter Bar")) {
                 showsFilterBar.toggle()
             }
+            Toggle(String(localized: "Group by Day", comment: "Mac menu: View › Group by Day (day headers in the Library grid, checked while on)"),
+                   isOn: $groupsByDay)
         }
     }
 }

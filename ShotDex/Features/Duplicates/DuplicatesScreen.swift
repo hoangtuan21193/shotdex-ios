@@ -157,7 +157,11 @@ struct DuplicatesScreen: View {
         .sheet(item: $cleanupSheet) { cleanup in
             DuplicatesQuickCleanSheet(model: model, cleanup: cleanup)
         }
-        .sheet(isPresented: $showsSelected) {
+        .sheet(isPresented: $showsSelected, onDismiss: {
+            guard model.deletesAfterSheetCloses else { return }
+            model.deletesAfterSheetCloses = false
+            Task { _ = await model.deleteMarked() }
+        }) {
             DuplicatesSelectedSheet(model: model)
                 .environment(photoLibrary)
         }
@@ -204,6 +208,10 @@ struct DuplicatesScreen: View {
                 .environment(photoLibrary)
         }
         .modifier(DuplicatesAlerts(model: model))
+        // A Delete that reaches files or server copies (FS-19.04 §2).
+        .sourceDeletion($model.sourceDeletionRequest, onCancelled: model.sourceDeletionCancelled) { _, summary in
+            Task { await model.sourceDeletionFinished(summary) }
+        }
         .sensoryFeedback(.success, trigger: model.deleteSuccessCount)
         .animation(AppTheme.Motion.standard, value: hasMarks)
         .animation(AppTheme.Motion.standard, value: hudVisible)
@@ -495,6 +503,9 @@ struct DuplicatesScreen: View {
                          ? String(localized: "1 is in an album · kept photo joins it", comment: "Duplicates: floating bar, one marked photo is in an album")
                          : inAlbums > 1
                          ? String(localized: "\(inAlbums) are in albums · kept photo joins them", comment: "Duplicates: floating bar, marked photos that are in albums")
+                         : model.marksReachSources
+                         // Files and server copies: the confirmation says where each goes (FS-19.04 §2).
+                         ? String(localized: "You'll confirm where files go", comment: "Duplicates: floating bar, the marks include files or server copies; the next dialog says where each goes")
                          : String(localized: "Recently Deleted keeps them 30 days", comment: "Duplicates: floating bar, where deleted photos go"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -573,6 +584,29 @@ struct DuplicatesScreen: View {
                 systemImage: "photo.on.rectangle.angled",
                 description: Text("Photos in your library show up here once ShotDex has read them.")
             )
+        } else if model.sourceFilter != nil, model.sortedGroups.isEmpty {
+            // A source chosen in the popup with nothing of this kind: say
+            // which, and offer the way out — Check Again would scan Photos.
+            ContentUnavailableView {
+                Label(String(localized: "Nothing in \(model.sourceFilterTitle)", comment: "Duplicates: the chosen source has no group of this kind"),
+                      systemImage: "externaldrive")
+            } description: {
+                Text(String(localized: "No \(model.filter.title) groups in this source.", comment: "Duplicates: empty list for one source and kind"))
+            } actions: {
+                ForEach(model.presentFilters.filter { $0 != model.filter && model.groupCount($0) > 0 }, id: \.self) { filter in
+                    Button(String(localized: "Show \(filter.title) (\(model.groupCount(filter)))",
+                                  comment: "Duplicates All reviewed: a kind that still has groups")) {
+                        model.filter = filter
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.secondary)
+                }
+                Button(String(localized: "Show All Sources", comment: "Duplicates: empty source filter, back to every source")) {
+                    model.sourceFilter = nil
+                }
+                .buttonStyle(.bordered)
+                    .tint(.secondary)
+            }
         } else if model.freedToday > 0, model.sortedGroups.isEmpty {
             // AC-D8: the list ran out because the user cleared it.
             ContentUnavailableView {
@@ -668,16 +702,24 @@ private struct DuplicatesHeaderBand: View {
                     if let step = model.checkStep {
                         DuplicatesCheckProgress(step: step, cancel: model.cancelScan)
                     } else if let status = statusText {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(status.title)
-                                .font(.footnote.weight(.semibold))
-                            Text(status.detail)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                        HStack(spacing: AppTheme.Spacing.sm) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(status.title)
+                                    .font(.footnote.weight(.semibold))
+                                Text(status.detail)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            // Compact: the Source popup shares the status row
+                            // (board PH_Duplicates); wide screens put it
+                            // beside the filter.
+                            if !isRegular, model.showsSourcePopup {
+                                DuplicatesSourceMenu(model: model)
+                            }
                         }
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .frame(minHeight: 44, alignment: .leading)
                     }
                 }
                 .frame(maxWidth: isRegular ? 420 : .infinity, alignment: .leading)
@@ -697,8 +739,11 @@ private struct DuplicatesHeaderBand: View {
     @ViewBuilder
     var toolbarRow: some View {
         if !model.presentFilters.isEmpty {
-            filterPicker
-                .frame(width: Self.toolbarFilterWidth)
+            HStack(spacing: AppTheme.Spacing.md) {
+                filterPicker
+                    .frame(width: Self.toolbarFilterWidth)
+                if model.showsSourcePopup { DuplicatesSourceMenu(model: model) }
+            }
         } else if #unavailable(iOS 18.0) {
             // Not Checked Yet, No Duplicates: no filter, but the principal
             // slot must still hold something, or the bar centres the
@@ -779,6 +824,14 @@ private struct DuplicateDecisionCard: View {
         // photo the same size, in the group's own order (2026-11-10).
         let metrics = metrics.fitting(photoCount: group.count)
         VStack(alignment: .leading, spacing: DuplicateCardMetrics.barGap) {
+            // A group outside Photos Library says where it is (FS-19.04 §4).
+            if let title = model.sourceTitle(of: group) {
+                Text(title)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             DuplicateGroupBar(group: group, model: model)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(group.members.enumerated()), id: \.element.id) { index, member in
@@ -799,8 +852,9 @@ private struct DuplicateDecisionCard: View {
         .padding(DuplicateCardMetrics.cardPadding)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "\(group.sourceSet?.title ?? group.kind.title), \(group.count) photos",
-                                   comment: "VoiceOver: a Duplicates card, which shows no title on screen"))
+        .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }
+                            ?? String(localized: "\(group.sourceSet?.title ?? group.kind.title), \(group.count) photos",
+                                      comment: "VoiceOver: a Duplicates card, which shows no title on screen"))
         .onAppear { model.loadTraits(for: group) }
     }
 
@@ -860,6 +914,7 @@ private struct DuplicateDecisionCard: View {
         let isMarked = model.isMarked(member.assetId)
         return DuplicateThumbnail(
             asset: model.assetsById[member.assetId],
+            photoId: model.photoId(ofMember: member.assetId),
             side: side,
             radius: radius,
             isMarked: isMarked,
@@ -926,7 +981,10 @@ private struct DuplicateDecisionCard: View {
     }
 
     private func open(_ member: HashedPhoto) {
-        if group.kind == .burst {
+        if model.isSourceGroup(group) {
+            // A source's files have no side by side: a tap marks, as the pill does.
+            toggleMark(member)
+        } else if group.kind == .burst {
             model.openFrames(group, at: member.assetId)
         } else {
             model.compare(group, from: member.assetId)
@@ -970,6 +1028,7 @@ private struct DuplicateCollapsedRow: View {
                         let marked = model.isMarked(member.assetId)
                         DuplicateThumbnail(
                             asset: model.assetsById[member.assetId],
+                            photoId: model.photoId(ofMember: member.assetId),
                             side: 32,
                             radius: 6,
                             isMarked: marked,
@@ -1018,7 +1077,11 @@ private struct DuplicateCollapsedRow: View {
 
     private var detail: String {
         var parts: [String] = []
-        if let date = DuplicatesScreen.dateText(group) { parts.append(date) }
+        if let title = model.sourceTitle(of: group) {
+            parts.append(title)
+        } else if let date = DuplicatesScreen.dateText(group) {
+            parts.append(date)
+        }
         if model.isKeptAll(group) {
             parts.append(String(localized: "nothing to delete", comment: "Duplicates folded row of a group kept whole"))
         } else {
@@ -1050,6 +1113,9 @@ struct DuplicateThumbnail: View {
     @Environment(PhotoLibraryService.self) private var photoLibrary
 
     let asset: PHAsset?
+    /// The photo, for its cached file thumbnail when it has no Photos asset
+    /// (a group of a folder, a drive or a server — FS-19.04 §4).
+    var photoId: String? = nil
     let side: CGFloat
     let radius: CGFloat
     let isMarked: Bool
@@ -1183,7 +1249,11 @@ struct DuplicateThumbnail: View {
     /// scaled up and soft. Not gated on a request in flight: PhotoKit often
     /// answers the degraded pass synchronously, before the id is stored.
     private func loadThumbnail() {
-        guard let asset, side > requestedSide + 1 || image == nil else { return }
+        guard let asset else {
+            if image == nil, let photoId { image = photoLibrary.fileThumbnails.image(for: photoId) }
+            return
+        }
+        guard side > requestedSide + 1 || image == nil else { return }
         cancelThumbnail()
         let size = side
         requestedSide = size
@@ -1293,6 +1363,8 @@ struct DuplicateGroupBar: View {
 
     let group: DuplicateGroup
     let model: DuplicatesModel
+    /// Wide rows: where the group is, after the switch (board IP_Duplicates).
+    var title: String? = nil
 
     private var markedIds: [String] {
         group.members.map(\.assetId).filter { model.isMarked($0) }
@@ -1315,6 +1387,14 @@ struct DuplicateGroupBar: View {
             }
             .padding(2)
             .background(Color(.tertiarySystemFill), in: Capsule())
+            if let title {
+                Text(title)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .accessibilityHidden(true)
+            }
             Spacer(minLength: 0)
             if marked.isEmpty {
                 Button {
@@ -1378,7 +1458,7 @@ private struct DuplicateRowCard: View {
     var body: some View {
         let keeper = model.keeper(of: group)
         VStack(alignment: .leading, spacing: 10) {
-            DuplicateGroupBar(group: group, model: model)
+            DuplicateGroupBar(group: group, model: model, title: model.sourceTitle(of: group))
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: Self.photoGap) {
                     ForEach(group.members) { member in
@@ -1397,8 +1477,9 @@ private struct DuplicateRowCard: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
         .onAppear { model.loadTraits(for: group) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "\(group.kind.title), \(group.count) photos",
-                                   comment: "VoiceOver: a Duplicates group row on a wide screen"))
+        .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }
+                            ?? String(localized: "\(group.kind.title), \(group.count) photos",
+                                      comment: "VoiceOver: a Duplicates group row on a wide screen"))
     }
 
     private func photo(_ member: HashedPhoto, keeper: HashedPhoto?) -> some View {
@@ -1406,6 +1487,7 @@ private struct DuplicateRowCard: View {
         let isMarked = model.isMarked(member.assetId)
         return DuplicateThumbnail(
             asset: model.assetsById[member.assetId],
+            photoId: model.photoId(ofMember: member.assetId),
             side: tile,
             radius: AppTheme.Radius.sm,
             isMarked: isMarked,
@@ -1417,7 +1499,10 @@ private struct DuplicateRowCard: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
-            if group.kind == .burst {
+            if model.isSourceGroup(group) {
+                // A source's files have no side by side: a tap marks.
+                withAnimation(AppTheme.Motion.standard) { model.toggleMark(member.assetId, in: group) }
+            } else if group.kind == .burst {
                 model.openFrames(group, at: member.assetId)
             } else {
                 model.compare(group, from: member.assetId)
@@ -1505,4 +1590,48 @@ private struct DuplicateRowFacts: View {
         .padding(.horizontal, showsIcons ? AppTheme.Spacing.md : AppTheme.Spacing.sm)
         .frame(height: 26)
     }
+}
+
+/// The Source popup (FS-19.04 §4, AC-72): which source's groups show. All
+/// Sources shows each source's groups side by side; groups never mix
+/// sources. The note under the choices says why.
+struct DuplicatesSourceMenu: View {
+    @Bindable var model: DuplicatesModel
+
+    var body: some View {
+        Menu {
+            Picker(String(localized: "Source", comment: "Duplicates: the Source popup"), selection: $model.sourceFilter) {
+                Text(DuplicateSourceQueries.allSources).tag(String?.none)
+                ForEach(model.sourceOptions) { option in
+                    Text(option.name).tag(Optional(option.id))
+                }
+            }
+            // The note under the choices: a menu shows plain text as a row
+            // nobody can choose (a titled section around the picker was dropped).
+            Section {
+                Text(DuplicateSourceQueries.menuNote)
+            }
+        } label: {
+            HStack(spacing: AppTheme.Spacing.xs) {
+                Text(model.sourceFilterTitle)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, AppTheme.Spacing.md)
+            .frame(height: Self.height)
+            .background(Color(.tertiarySystemFill), in: Capsule())
+            .minimumHitTarget(drawnHeight: Self.height)
+        }
+        .tint(.primary)
+        .layoutPriority(1)
+        .accessibilityLabel(String(localized: "Source", comment: "VoiceOver: the Duplicates Source popup"))
+        .accessibilityValue(model.sourceFilterTitle)
+        .accessibilityHint(String(localized: "Shows groups from one source", comment: "VoiceOver hint: the Duplicates Source popup"))
+    }
+
+    /// A tier A/B pill (DESIGN.md: 32 drawn, 44 to hit).
+    static let height: CGFloat = 32
 }

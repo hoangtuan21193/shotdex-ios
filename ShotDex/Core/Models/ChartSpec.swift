@@ -425,8 +425,12 @@ enum ChartDimension: String, Codable, CaseIterable, Identifiable, Sendable {
             }
         case .dateDay, .dateMonth, .dateYear:
             return nil
-        case .hourOfDay, .weekday:
-            // The Library has no clock-hour or weekday filter yet (AC-57).
+        case .hourOfDay:
+            // A Time of Day column opens that clock hour (FS-18.04 §2 AC-57).
+            guard let hour = Int(key), (0..<24).contains(hour) else { return nil }
+            criteria.captureHour = hour
+        case .weekday:
+            // The Library has no weekday filter yet.
             return nil
         }
         return criteria

@@ -549,6 +549,11 @@ struct LibraryQueries: Sendable {
             values.append(contentsOf: bounds.map { $0 as DatabaseValueConvertible })
         }
 
+        if let hour = criteria.captureHour {
+            conditions.append("creationDate IS NOT NULL AND \(CaptureCalendarSQL.hour) = ?")
+            values.append(hour)
+        }
+
         if let text = criteria.searchText, !text.isEmpty {
             let parsed = SearchParser.parse(text)
 

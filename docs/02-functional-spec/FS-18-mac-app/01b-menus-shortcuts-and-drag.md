@@ -112,3 +112,9 @@ phần theo ngữ cảnh.
 - Thả file ảnh lẻ: hộp "Add “‹thư mục›” as a Source?" với **Add Folder** · **Copy to Photos Library** · Cancel.
   Add Folder thêm thư mục chứa file làm nguồn (FS-19); Copy to Photos Library chép file vào Photos, không thêm nguồn.
 - File lẻ đến từ nhiều thư mục: Add Folder thêm từng thư mục; thư mục đã là nguồn hay nằm trong nguồn thì bỏ qua.
+- **Trạng thái 2026-11-23 (row 24h):** kéo ảnh lên album sidebar đã có (hàng nền `accentFill`, chữ `onAccentFill`, huy hiệu số
+  ảnh sẽ thêm; chỉ ảnh có trong Photos vào được album Photos; ảnh đã có trong album bỏ qua; Edit › Undo Add to Album gỡ đúng
+  những ảnh vừa thêm). Kéo ra Finder chưa có (row 24h3). Thả file lẻ: hộp là alert hệ thống — giữ dáng hệ thống (nút mặc
+  định màu hệ thống, không icon), một ngoại lệ có chủ ý so với luật amber. Vì app sandbox, **Add Folder** mở bảng chọn đứng
+  sẵn ở thư mục đó (một cú bấm xác nhận) rồi mới thêm nguồn; nhiều thư mục thì lần lượt. Thư mục thả kèm được thêm ngay, file
+  không phải ảnh/video bị bỏ qua và hộp nói số. Copy to Photos Library báo "Copied N Photos…" khi xong.

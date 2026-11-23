@@ -29,6 +29,9 @@
       "comment" : "On This Mac: bytes the kept copies take",
       "extractionState" : "manual"
     },
+    "%@ · %@ to the Trash" : {
+      "comment" : "Mac Duplicates folded row of a group outside Photos Library: where it is and what goes"
+    },
     "%@, %@, %lld photos" : {
       "comment" : "VoiceOver: a search suggestion — its name, kind and how many photos (plural)",
       "extractionState" : "manual",
@@ -57,11 +60,17 @@
       "comment" : "Mac Keep sheet subtitle: how many of the selection it keeps",
       "extractionState" : "manual"
     },
+    "Couldn't Merge Details" : {
+      "comment" : "Duplicates: the kept file did not take its copies' stars, flag and keywords"
+    },
     "Couldn't import Lightroom edits. Try again. (%@)" : {
       "comment" : "Import Lightroom Edits: the database refused the recipes; the argument is the system's reason"
     },
     "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
       "comment" : "Crop frame (VoiceOver hint)"
+    },
+    "Groups stay inside one source. Copies in other sources are left alone." : {
+      "comment" : "Duplicates: the note under the Source popup's choices on iPhone, iPad and Duo"
     },
     "Import Lightroom Edits" : {
       "comment" : "Selection ⋯ and Mac File menu: turn the Lightroom settings in the photos' .xmp sidecars into ShotDex edits"
@@ -75,8 +84,17 @@
     "Lightroom reads these sidecars for RAW files; Capture One and Bridge read them for every format. Photos Library items keep their metadata in Photos." : {
       "comment" : "Settings → Sources: footer under Read and Write .xmp Sidecars"
     },
+    "No %@ groups in this source." : {
+      "comment" : "Duplicates: empty list for one source and kind"
+    },
     "No Lightroom edits found. Only photos in folders and on drives have them, in the .xmp sidecar next to each file." : {
       "comment" : "Import Lightroom Edits: none of the selected photos had Lightroom settings in a sidecar"
+    },
+    "Nothing in %@" : {
+      "comment" : "Duplicates: the chosen source has no group of this kind"
+    },
+    "Photos Library items: Recently Deleted keeps them 30 days · folder and drive files go to the Trash" : {
+      "comment" : "Mac Duplicates footer with file sources: where deleted photos and files go"
     },
     "Puts the photo back to level" : {
       "comment" : "Transform ruler: VoiceOver hint on the Reset Angle value"
@@ -84,11 +102,29 @@
     "Read and Write .xmp Sidecars" : {
       "comment" : "Settings → Sources: switch that writes ratings and keywords to .xmp files next to each file"
     },
+    "Show All Sources" : {
+      "comment" : "Duplicates: empty source filter, back to every source"
+    },
+    "Show groups from one source" : {
+      "comment" : "Mac Duplicates toolbar tooltip: the Source popup"
+    },
+    "Shows groups from one source" : {
+      "comment" : "VoiceOver hint: the Duplicates Source popup"
+    },
     "Swipe up or down to turn the photo a tenth of a degree" : {
       "comment" : "Transform ruler (VoiceOver hint)"
     },
+    "The files were deleted, but the kept photos didn't get the stars, flags and keywords of their copies." : {
+      "comment" : "Duplicates: FileMerge failed after a delete"
+    },
+    "The marked files are no longer in their sources, so nothing was deleted." : {
+      "comment" : "Duplicates: the marked files or server copies are gone already"
+    },
     "Turn on Read and Write .xmp Sidecars in Settings › Sources to import Lightroom edits." : {
       "comment" : "Import Lightroom Edits: the .xmp sidecar switch is off, so nothing is read"
+    },
+    "You'll confirm where files go" : {
+      "comment" : "Duplicates: floating bar, the marks include files or server copies; the next dialog says where each goes"
     },
     "^[%lld item](inflect: true)" : {
       "comment" : "On This Mac subtitle: kept items here",

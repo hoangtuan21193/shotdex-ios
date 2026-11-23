@@ -521,13 +521,18 @@ final class SourcesModel {
     /// Why `folder` cannot be added — it is a source already, or inside or
     /// around one — or nil when it can.
     func overlap(_ folder: URL) -> String? {
+        SourceOverlap.check(folder.path, against: existingFolders()).message
+    }
+
+    /// The folder sources and where they are, for an overlap check — also
+    /// what a drop of loose files is held against (FS-18.01b §5).
+    func existingFolders() -> [SourceOverlap.Existing] {
         // A folder that lost access keeps the path it had; a new folder there
         // is not that source.
         let lost = Set(rows.filter { $0.text.status == .needsAccess }.map(\.id))
-        let existing = ((try? SourceStore(database: database).sources()) ?? []).filter { !lost.contains($0.id) }.compactMap { source in
+        return ((try? SourceStore(database: database).sources()) ?? []).filter { !lost.contains($0.id) }.compactMap { source in
             Self.path(of: source.bookmark).map { SourceOverlap.Existing(name: source.name, path: $0.path) }
         }
-        return SourceOverlap.check(folder.path, against: existing).message
     }
 
     /// Where a folder source was last seen, from its bookmark, for Grant

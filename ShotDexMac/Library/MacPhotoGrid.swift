@@ -85,6 +85,10 @@ struct MacPhotoGrid: NSViewRepresentable {
         context.coordinator.collection = collection
         context.coordinator.adopt(initialSelection)
         collection.contextMenu = { [weak coordinator = context.coordinator] event in coordinator?.menu(for: event) }
+        // Photos drag out as their ids, onto an album in the sidebar (AC-26).
+        // Nothing for Finder yet: a drop there would get nothing it can use.
+        collection.setDraggingSourceOperationMask(.copy, forLocal: true)
+        collection.setDraggingSourceOperationMask([], forLocal: false)
         let scroll = NSScrollView()
         scroll.documentView = collection
         scroll.hasVerticalScroller = true
@@ -373,6 +377,20 @@ struct MacPhotoGrid: NSViewRepresentable {
             }
             // A huge selection is read later anyway: no sort of its paths.
             return contextMenu(selectedSet.count > MacPhotoMenu.readLimit ? Array(selectedSet) : selectedIds(collection))
+        }
+
+        // MARK: Drag (FS-18.01b §5)
+
+        func collectionView(_ collectionView: NSCollectionView, canDragItemsAt indexPaths: Set<IndexPath>, with event: NSEvent) -> Bool {
+            !indexPaths.isEmpty
+        }
+
+        /// One pasteboard item per photo, carrying its id (`PhotoDragType`).
+        func collectionView(_ collectionView: NSCollectionView, pasteboardWriterForItemAt indexPath: IndexPath) -> (any NSPasteboardWriting)? {
+            guard let id = ids(at: [indexPath]).first else { return nil }
+            let item = NSPasteboardItem()
+            item.setString(id, forType: .shotDexPhoto)
+            return item
         }
 
         func collectionView(_ collectionView: NSCollectionView, viewForSupplementaryElementOfKind kind: NSCollectionView.SupplementaryElementKind,

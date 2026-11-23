@@ -465,7 +465,9 @@ extension StatisticsQueries {
             }
         }
         return keys.map { key in
-            ChartDatum(label: dimension.label(forKey: key), value: found[key] ?? 0)
+            // An hour opens the Library at that hour (AC-57); a weekday opens nothing yet.
+            ChartDatum(label: dimension.label(forKey: key), value: found[key] ?? 0,
+                       drillKey: dimension == .hourOfDay ? key : nil)
         }
     }
 

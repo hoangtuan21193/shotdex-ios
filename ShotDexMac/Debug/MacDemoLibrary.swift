@@ -605,6 +605,33 @@ enum MacDemoLibrary {
         }
         try? store.upsert(records)
         try? store.replaceGroups(groups, scannedAt: Date())
+        seedSourceDuplicates(dependencies)
+    }
+
+    /// Row 24d (FS-19.04 §4): a drive with one photo in two identical
+    /// copies (an Exact group of copies) and its own Similar group of two,
+    /// so the Source popup has a second source.
+    private static func seedSourceDuplicates(_ dependencies: MacDependencies) {
+        let now = Int(Date().timeIntervalSince1970)
+        let copied = "demo-1-20", similar = ["demo-1-21", "demo-1-22"]
+        try? dependencies.database.writer.write { db in
+            try db.execute(sql: "INSERT OR REPLACE INTO sources (id, kind, name, pairsRawAndJpeg, createdAt) VALUES ('demo-t7', 'drive', 'T7 RAW Archive', 1, ?)",
+                           arguments: [now])
+            let copies = [("demo-dup:raw", copied, "RAW/2026-09-27/DSC04512.ARW"), ("demo-dup:backup", copied, "Backup/DSC04512.ARW")]
+                + similar.enumerated().map { ("demo-dup:\($0.offset)", $0.element, "RAW/2026-09-27/DSC0452\($0.offset).ARW") }
+            for (id, photo, path) in copies {
+                try db.execute(sql: """
+                    INSERT OR REPLACE INTO photo_copies (id, photoId, sourceId, kind, relativePath, relativePathKey, isOnline, lastSeenAt)
+                    VALUES (?, ?, 'demo-t7', 'file', ?, ?, 1, ?)
+                    """, arguments: [id, photo, path, path.lowercased(), now])
+            }
+        }
+        let hash = PerceptualHash(bits: 0x0F0F_3C3C_5A5A_0F00)
+        let store = dependencies.perceptualHashStore
+        try? store.upsert(similar.map { PerceptualHashRecord(assetId: $0, hash: hash, modificationDate: nil, computedAt: 1) })
+        try? store.replaceGroups([DuplicateGroup(members: similar.map {
+            HashedPhoto(assetId: $0, hash: hash, width: 6000, height: 4000, fileSize: 24_000_000, creationDate: nil, isFavorite: false)
+        }, kind: .similar)], scannedAt: Date(), sourceId: "demo-t7")
     }
 
     private static func seedResize(_ dependencies: MacDependencies) {
@@ -700,7 +727,23 @@ enum MacDemoLibrary {
     static func albumPhotoIds(_ albumId: String) -> [String]? {
         guard let index = albumNames.firstIndex(where: { "demo-album-\($0)" == albumId }) else { return nil }
         let ids = rows().map(\.assetId)
-        return Array(ids.dropFirst(index * 11).prefix(8 + index * 3))
+        let base = Array(ids.dropFirst(index * 11).prefix(8 + index * 3))
+        let added = droppedOnAlbums.withLock { $0[albumId] ?? [] }
+        return base + added.filter { !base.contains($0) }
+    }
+
+    /// Photos dragged onto a demo album this run (AC-26): in memory only —
+    /// the demo never writes an album in Photos.
+    private static let droppedOnAlbums = OSAllocatedUnfairLock(initialState: [String: [String]]())
+
+    static func addToAlbum(_ ids: [String], albumId: String) {
+        droppedOnAlbums.withLock { $0[albumId, default: []].append(contentsOf: ids) }
+    }
+
+    /// Undo of a drop: only what the drop added.
+    static func removeFromAlbum(_ ids: [String], albumId: String) {
+        let gone = Set(ids)
+        droppedOnAlbums.withLock { $0[albumId]?.removeAll { gone.contains($0) } }
     }
 
     static func albumSummaries() -> [AlbumSummary] {

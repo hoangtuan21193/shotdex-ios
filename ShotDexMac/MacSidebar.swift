@@ -28,6 +28,10 @@ struct MacSidebar: View {
     var addSource: () -> Void = {}
     /// Folders, drives or cards dropped on the sidebar (FS-18.01 §7).
     var addFolders: ([URL]) -> Void = { _ in }
+    /// Photos dragged from the grid onto an album row (FS-18.01b §5, AC-26).
+    var dropOnAlbum: ([String], String) -> Void = { _, _ in }
+    /// The album row a photo drag hovers: amber, with the photo count.
+    @State private var albumDropTarget: MacAlbumDropTarget?
     /// When the index last finished a pass, for the foot's "indexed 2 min ago".
     var lastIndexedAt: Date? = nil
     /// Sources' states and the read in progress (FS-19.01 §4, 01b §1): read
@@ -97,21 +101,30 @@ struct MacSidebar: View {
                         if showsAlbums {
                             // A long list does not bury the rest: the first 12, then Albums for all.
                             ForEach(albums.prefix(MacSidebar.albumRowsShown)) { album in
+                                let dropCount = albumDropTarget?.albumId == album.id ? albumDropTarget?.count : nil
                                 Label {
                                     HStack {
                                         Text(album.title).lineLimit(1)
                                         Spacer(minLength: 4)
-                                        if album.count > 0 { MacSidebar.countText(album.count) }
+                                        // A drag hovering: how many photos it adds, not what the album holds.
+                                        if let dropCount { MacAlbumDropBadge(count: dropCount) }
+                                        else if album.count > 0 { MacSidebar.countText(album.count) }
                                     }
-                                } icon: { MacSidebar.icon(MacSidebarItem.album(album.id).systemImage) }
+                                } icon: { MacSidebar.icon(MacSidebarItem.album(album.id).systemImage, onAccent: dropCount != nil) }
+                                .foregroundStyle(dropCount != nil ? AnyShapeStyle(MacTheme.onAccentFill) : AnyShapeStyle(.primary))
                                 .padding(.leading, 18)
                                 .help(album.title)
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel(album.title)
-                                .accessibilityValue(String(AttributedString(localized: "^[\(album.count) photo](inflect: true)",
-                                                                            comment: "Mac sidebar: an album's count, VoiceOver").characters))
+                                .accessibilityValue(dropCount.map { String(AttributedString(localized: "Adding ^[\($0) photo](inflect: true)",
+                                                                                           comment: "Mac sidebar: photos dragged over an album row, VoiceOver").characters) }
+                                                    ?? String(AttributedString(localized: "^[\(album.count) photo](inflect: true)",
+                                                                               comment: "Mac sidebar: an album's count, VoiceOver").characters))
                                 .tag(MacSidebarItem.album(album.id))
-                                .listRowBackground(ground(.album(album.id)))
+                                .listRowBackground(dropCount != nil ? AnyView(albumDropGround) : AnyView(ground(.album(album.id))))
+                                .onDrop(of: [.shotDexPhoto], delegate: MacAlbumRowDrop(albumId: album.id, target: $albumDropTarget) { ids in
+                                    dropOnAlbum(ids, album.id)
+                                })
                             }
                             if albums.count > MacSidebar.albumRowsShown {
                                 Label {
@@ -165,10 +178,19 @@ struct MacSidebar: View {
         .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { sidebarHeight = $0 }
         // Anything dropped goes through: a file is refused with a reason.
         .dropDestination(for: URL.self) { urls, _ in
+            // Folders are added; loose photo files ask first (AC-28); the rest is refused with a reason.
             addFolders(urls)
-            return !urls.filter(MacEmptyLibrary.isFolder).isEmpty
+            return !urls.isEmpty
         }
         .background(MacSidebarHighlightOff())
+        #if DEBUG
+        // `-ShotDexSection albumDrop`: three photos hovering Kyoto Autumn, for the board shot (AC-26).
+        .task {
+            guard MacDemoLibrary.section == "albumDrop" else { return }
+            try? await Task.sleep(for: .seconds(1))
+            albumDropTarget = MacAlbumDropTarget(albumId: "demo-album-Kyoto Autumn", count: 3)
+        }
+        #endif
     }
 
     /// The picked row's ground: grey `rowSel` whether or not the sidebar has
@@ -181,6 +203,11 @@ struct MacSidebar: View {
         } else {
             Color.clear
         }
+    }
+
+    /// An album row under a photo drag (FS-18.01b §5): amber, as the board draws it.
+    private var albumDropGround: some View {
+        RoundedRectangle(cornerRadius: 8).fill(MacTheme.accentFill).padding(.horizontal, 8)
     }
 
     /// Albums with its count and the chevron that shows or hides the list.
@@ -355,13 +382,14 @@ struct MacSidebar: View {
     /// Board `Main`: a 16pt line glyph in the ShotDex accent on every row,
     /// whatever the system accent and whether the window is key — the
     /// default sidebar icon is larger, filled in places and system blue.
-    static func icon(_ name: String) -> some View {
+    static func icon(_ name: String, onAccent: Bool = false) -> some View {
         Image(systemName: name)
             .resizable()
             .scaledToFit()
             .symbolVariant(.none)
             .fontWeight(.regular)
-            .foregroundStyle(MacTheme.accent)
+            // On an amber row (a drop target) the glyph takes the row's text colour.
+            .foregroundStyle(onAccent ? MacTheme.onAccentFill : MacTheme.accent)
             .frame(width: 16, height: 16)
     }
 

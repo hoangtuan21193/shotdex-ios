@@ -14,6 +14,9 @@ enum CaptureCalendarSQL {
     static let month = "CAST(strftime('%m', creationDate, 'unixepoch', 'localtime') AS INTEGER)"
     /// Day of week 0 (Sunday) – 6 (Saturday), local time.
     static let weekday = "CAST(strftime('%w', creationDate, 'unixepoch', 'localtime') AS INTEGER)"
+    /// Clock hour 0–23 of the capture time, local time — the same bucket the
+    /// Statistics Time of Day chart counts (`ChartDimension.hourOfDay`).
+    static let hour = "CAST(strftime('%H', creationDate, 'unixepoch', 'localtime') AS INTEGER)"
     /// The month as the northern hemisphere sees it: south of the equator the
     /// seasons run six months apart, so January there is July here.
     static let seasonMonth = "(CASE WHEN latitude < 0 THEN ((\(month) + 5) % 12) + 1 ELSE \(month) END)"

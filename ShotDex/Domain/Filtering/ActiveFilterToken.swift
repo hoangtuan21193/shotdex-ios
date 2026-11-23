@@ -191,6 +191,17 @@ struct ActiveFilterToken: Identifiable {
                 ) { $0.captureMonth = nil }
             )
         }
+        if let hour = criteria.captureHour {
+            let name = CaptureHour.rangeLabel(hour)
+            result.append(
+                ActiveFilterToken(
+                    id: "hour",
+                    label: name,
+                    field: String(localized: "Time", comment: "Mac filter bar chip key: the clock hour a photo was taken in (18:00–18:59)"),
+                    removalAccessibilityLabel: "Remove time of day filter \(name)"
+                ) { $0.captureHour = nil }
+            )
+        }
         if criteria.favoritesOnly {
             result.append(
                 ActiveFilterToken(

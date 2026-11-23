@@ -588,7 +588,7 @@ struct MacColumnChart: View {
     var body: some View {
         let peak = data.max { $0.value < $1.value }?.id
         let hour = dimension == .hourOfDay
-        // Hour and weekday cannot be opened yet (no such Library filter): no hover light.
+        // A weekday cannot be opened yet (no such Library filter): no hover light. An hour can (AC-57).
         let lit = hovered.flatMap { label in data.first { $0.label == label && Self.opens($0, dimension) }?.id }
         Chart(data) { datum in
             // Board: columns at most 24 wide, air between them.
@@ -649,10 +649,15 @@ struct MacColumnChart: View {
         .accessibilityElement(children: .contain)
         .accessibilityChildren {
             ForEach(data) { datum in
+                let criteria = Self.opens(datum, dimension) ? datum.drillKey.flatMap { dimension.drillCriteria(key: $0) } : nil
                 Rectangle().accessibilityLabel(
                     "\(MacStatisticsWords.groupName(spec, label: datum.label)), "
                     + String(AttributedString(localized: "^[\(Int(datum.value)) photo](inflect: true)",
                                               comment: "Mac Statistics: photos in a column, VoiceOver").characters))
+                    // A column that opens the Library (an hour, a bin) is a button to VoiceOver too (AC-57).
+                    .accessibilityAddTraits(criteria != nil ? .isButton : [])
+                    .accessibilityHint(criteria != nil ? MacStatisticsWords.clickHelp(datum.value, scope: spec.scope) : "")
+                    .accessibilityAction { if let criteria { open(criteria) } }
             }
         }
     }

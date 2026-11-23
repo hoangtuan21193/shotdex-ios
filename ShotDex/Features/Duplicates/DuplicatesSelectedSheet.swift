@@ -77,6 +77,14 @@ struct DuplicatesSelectedSheet: View {
         let count = model.markedCount
         return Button(role: .destructive) {
             Task {
+                // Files and server copies are confirmed by the screen's own
+                // dialog, which cannot show over this sheet: close it first.
+                if model.marksReachSources {
+                    // The screen runs it once the sheet is gone (`onDismiss`).
+                    model.deletesAfterSheetCloses = true
+                    dismiss()
+                    return
+                }
                 if await model.deleteMarked() { dismiss() }
             }
         } label: {

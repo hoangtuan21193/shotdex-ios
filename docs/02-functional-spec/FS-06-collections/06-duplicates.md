@@ -365,7 +365,9 @@ nêu tên file, nguồn, dung lượng.
 
 ## 13. Tiêu chí nghiệm thu
 
-Dấu xoá, xoá, thừa hưởng, màn rộng: [06b §5](06b-duplicates-marks-merge-delete.md#5-tiêu-chí-nghiệm-thu). Ảnh dùng làm
+Dấu xoá, xoá, thừa hưởng, màn rộng: [06b §5](06b-duplicates-marks-merge-delete.md#5-tiêu-chí-nghiệm-thu). Nhóm theo nguồn
+(bản sao giống hệt trong một nguồn, popup Source, Merge khi bản giữ là file): [FS-19 AC-44, AC-60, AC-72](../FS-19-photo-sources/06-acceptance-criteria.md)
+— ✅ nối 2026-11-23 (row 24d). Ảnh dùng làm
 fixture: tự sinh (mảng màu, chữ, nhiễu, mờ Gaussian); riêng AC-Q4 dùng fixture khuôn mặt giấy phép mở ngoài repo (§12).
 
 | # | Cho | Khi | Thì | Chứng minh bằng |

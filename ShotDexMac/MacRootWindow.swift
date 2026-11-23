@@ -8,6 +8,8 @@ struct MacRootWindow: View {
     @Environment(MacDependencies.self) private var dependencies
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
+    /// Edit › Undo Add to Album after a drop on a sidebar album (AC-26).
+    @Environment(\.undoManager) private var undoManager
     @State private var selection: MacSidebarItem? = .allPhotos
     @State private var library: LibraryModel?
     @State private var searchText = ""
@@ -179,6 +181,10 @@ struct MacRootWindow: View {
     @State private var onServerPhotoIds: Set<String> = []
     /// Why the sidebar's Add Folder… could not add (Settings shows its own).
     @State private var addFolderFailure: SourcesModel.Failure?
+    /// Photo files dropped on the window: Add Folder or Copy to Photos Library? (AC-28)
+    @State private var looseFileDrop: LooseFileDrop?
+    /// Bumped by `.macAlbumChanged`: the sidebar's album counts are read again.
+    @State private var albumChanges = 0
     /// Grid or list (FS-18.02 §3), kept between launches.
     @AppStorage("mac.library.viewMode") private var viewMode = MacViewMode.grid
     /// The list view's extra columns, by asset id.
@@ -194,6 +200,8 @@ struct MacRootWindow: View {
     @State private var showsFilterPopover = false
     @State private var showsAdvancedFilter = false
     @AppStorage(MacFilterBar.visibilityKey) private var showsFilterBar = true
+    /// View › Group by Day (AC-31): day headers, or one flat grid.
+    @AppStorage(LibraryDayGrouping.defaultsKey) private var groupsByDay = LibraryDayGrouping.defaultValue
     /// The whole library, the M of "N of M photos": the grid's count when
     /// nothing narrows it.
     @State private var libraryTotal: Int?
@@ -481,6 +489,8 @@ struct MacRootWindow: View {
         .onReceive(NotificationCenter.default.publisher(for: .macAlbumChanged)) { _ in
             // The place is unchanged, so setting it again would do nothing: read it again.
             if isAlbumOpen { library?.reload() }
+            // A drop on a sidebar album (AC-26), or its Undo: the rows' counts follow (one read at a time).
+            albumChanges += 1
         }
         // A smart album edited (or its list first read): the grid follows its rules.
         .onChange(of: smartAlbums) {
@@ -554,7 +564,7 @@ struct MacRootWindow: View {
         .task(id: countsKey) { await reloadPlaceCounts() }
         .task(id: countsKey) { await reloadHiddenCount() }
         // The list under Albums: read only while it shows, again when access or albums change.
-        .task(id: "\(dependencies.photoLibrary.collectionChangeToken)-\(dependencies.photoLibrary.authorizationState)-\(sidebarShowsAlbums)") {
+        .task(id: "\(dependencies.photoLibrary.collectionChangeToken)-\(dependencies.photoLibrary.authorizationState)-\(sidebarShowsAlbums)-\(albumChanges)") {
             if sidebarShowsAlbums || isAlbumOpen { await reloadSidebarAlbums() }
         }
         // The open album's header: when, where and how much, read off the main actor.
@@ -695,6 +705,23 @@ struct MacRootWindow: View {
     /// Why an add did not happen, at the window's root: the sidebar may be hidden.
     private func alerts(_ content: some View) -> some View {
         content
+            // Loose photo files dropped (FS-18.01b §5, board `MAC_DropFiles`).
+            .alert(looseFileDrop?.title ?? "",
+                   isPresented: Binding(get: { looseFileDrop != nil }, set: { if !$0 { looseFileDrop = nil } }),
+                   presenting: looseFileDrop) { drop in
+                if drop.offersAddFolder {
+                    Button(String(localized: "Add Folder", comment: "Mac drop dialog: make the dropped files' folder a source")) {
+                        addFoldersOfDroppedFiles(drop.foldersToAdd)
+                    }
+                    .keyboardShortcut(.defaultAction)
+                }
+                Button(String(localized: "Copy to Photos Library", comment: "Mac drop dialog: copy the dropped files into Photos, no source")) {
+                    copyToPhotosLibrary(drop.photos)
+                }
+                Button(String(localized: "Cancel", comment: "Mac drop dialog: do nothing"), role: .cancel) {}
+            } message: { drop in
+                Text(drop.message)
+            }
             .alert(addFolderFailure?.title ?? "",
                    isPresented: Binding(get: { addFolderFailure != nil }, set: { if !$0 { addFolderFailure = nil } })) {
                 Button(String(localized: "OK", comment: "Mac alert: dismiss")) {}
@@ -728,6 +755,7 @@ struct MacRootWindow: View {
                        showsAddSource = true
                    },
                    addFolders: { addFolders($0) },
+                   dropOnAlbum: { ids, albumId in photoMenu?.dropOnAlbum(ids, albumId: albumId, undoManager: undoManager) },
                    lastIndexedAt: lastIndexedAt,
                    sourcesModel: dependencies.sourcesModel,
                    showReadBanner: { hiddenReadBannerId = nil },
@@ -816,8 +844,14 @@ struct MacRootWindow: View {
     /// picked with Add Folder or Drive…. Every one is tried; what could not
     /// be added is said once, after.
     private func addFolders(_ urls: [URL], includesSubfolders: Bool = true, pairsRawAndJpeg: Bool = true) {
-        let folders = urls.filter(MacEmptyLibrary.isFolder)
+        // Loose photo files are a question, not a refusal (FS-18.01b §5, AC-28).
+        let drop = LooseFileDrop.plan(urls.map { LooseFileDrop.Dropped(url: $0, isFolder: MacEmptyLibrary.isFolder($0)) },
+                                      sources: dependencies.sourcesModel.existingFolders(),
+                                      mediaExtensions: LooseFileDrop.mediaExtensions)
+        if drop.asks { looseFileDrop = drop }
+        let folders = drop.folders
         if folders.isEmpty {
+            guard !drop.asks else { return }
             addFolderFailure = SourcesModel.Failure(
                 title: String(localized: "Drop a Folder", comment: "Mac alert: something other than a folder was dropped"),
                 message: String(localized: "ShotDex adds folders, drives and memory cards. To read your Photos library, use Add Photos Library….",
@@ -842,6 +876,70 @@ struct MacRootWindow: View {
                     title: first.title,
                     message: failures.map(\.message).joined(separator: "\n\n"))
             }
+        }
+    }
+
+    /// Add Folder for dropped files: a dropped file opens only itself to a
+    /// sandboxed app, so each folder is confirmed in an open panel that
+    /// starts in it — one click on Add Folder — then added as any folder is.
+    private func addFoldersOfDroppedFiles(_ folders: [URL]) {
+        guard let folder = folders.first else { return }
+        let panel = NSOpenPanel()
+        panel.directoryURL = folder
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = String(localized: "Add Folder", comment: "Mac Sources: the open panel's button")
+        panel.message = String(localized: "Click Add Folder to add “\(folder.lastPathComponent)”. ShotDex reads it in place and never changes its files.",
+                               comment: "Mac drop dialog: the open panel confirming the dropped files' folder")
+        let done: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let picked = panel.url else { return }
+            addFolders([picked])
+            // The next folder once this one is on its way.
+            addFoldersOfDroppedFiles(Array(folders.dropFirst()))
+        }
+        if let window = NSApp.keyWindow { panel.beginSheetModal(for: window, completionHandler: done) } else { panel.begin(completionHandler: done) }
+    }
+
+    /// Copy to Photos Library: the dropped files go into Photos as new
+    /// photos; no source is added. The new photos reach the grid through
+    /// Photos' change notice, as any new photo does.
+    private func copyToPhotosLibrary(_ files: [URL]) {
+        #if DEBUG
+        // The demo never writes to Photos (tests use it).
+        if MacDemoLibrary.isOn {
+            addFolderFailure = SourcesModel.Failure(
+                title: String(localized: "Demo Library", comment: "Mac alert title: the demo library"),
+                message: String(localized: "The demo library doesn't copy files into Photos.", comment: "Mac drop dialog: demo"))
+            return
+        }
+        #endif
+        let photoLibrary = dependencies.photoLibrary
+        Task {
+            var failed: [String] = []
+            for file in files {
+                let isAccessing = file.startAccessingSecurityScopedResource()
+                defer { if isAccessing { file.stopAccessingSecurityScopedResource() } }
+                do {
+                    _ = try await photoLibrary.importFile(at: file, isVideo: LooseFileDrop.isVideo(file))
+                } catch {
+                    failed.append(file.lastPathComponent)
+                }
+            }
+            let copied = files.count - failed.count
+            guard !failed.isEmpty else {
+                // Said once it is done: the new photos reach the grid a moment later, through Photos.
+                addFolderFailure = SourcesModel.Failure(
+                    title: String(AttributedString(localized: "Copied ^[\(copied) Photo](inflect: true) to Photos Library",
+                                                   comment: "Mac alert title: dropped files went into Photos").characters),
+                    message: String(localized: "They appear in All Photos and Recently Added as Photos adds them.",
+                                    comment: "Mac alert: where copied photos show up"))
+                return
+            }
+            addFolderFailure = SourcesModel.Failure(
+                title: String(localized: "Couldn’t Copy to Photos Library", comment: "Mac alert: dropped files not copied into Photos"),
+                message: String(AttributedString(localized: "^[\(copied) photo](inflect: true) copied. ShotDex couldn’t copy \(ListFormatter.localizedString(byJoining: failed)) into Photos. Check that ShotDex can change your Photos library in System Settings › Privacy & Security › Photos.",
+                                                 comment: "Mac alert: how many dropped files went into Photos, which did not, and what to check").characters))
         }
     }
 
@@ -1340,6 +1438,11 @@ struct MacRootWindow: View {
                     MacFilterBar(library: library)
                 }
                 content
+                    // Folders become sources; loose photo files ask first (FS-18.01b §5, AC-28).
+                    .dropDestination(for: URL.self) { urls, _ in
+                        addFolders(urls)
+                        return !urls.isEmpty
+                    }
             }
                 // Which photos are offline, read again when a source comes or goes.
                 .task(id: "\(offlineSources.map(\.id))-\(dependencies.sourcesModel.readCount)") {
@@ -1811,8 +1914,11 @@ struct MacRootWindow: View {
                     MacPhotoGrid(items: library.items, photoLibrary: dependencies.photoLibrary, asset: { library.asset(for: $0) },
                                  picture: Self.demoPicture,
                                  // An album is one run of photos (board `MAC_AlbumDetail`), no day headers;
-                                 // neither is a size order, where neighbours are days apart (FS-01.05 §5.1).
-                                 showsDays: !isCollectionOpen && library.appliedSort.isDateOrdered,
+                                 // neither is a size order, where neighbours are days apart (FS-01.05 §5.1);
+                                 // nor the Library with View › Group by Day off (AC-31).
+                                 showsDays: LibraryDayGrouping.showsDayHeaders(groupsByDay: groupsByDay, isCollection: isCollectionOpen,
+                                                                               isDateOrdered: library.appliedSort.isDateOrdered,
+                                                                               isOnThisDay: selection == .onThisDay),
                                  yearHeaders: selection == .onThisDay ? MacYearHeaders(currentYear: Calendar.current.component(.year, from: Date()), showsAge: isOnThisDayToday, places: onThisDayPlaces) : nil,
                                  endKey: selection == .onThisDay ? "\(onThisDayDate)" : nil,
                                  columns: isAlbumOpen ? MacGridMetrics.albumColumns : MacGridMetrics.columns,
@@ -2290,6 +2396,8 @@ struct MacRootWindow: View {
 
     /// The scope fits in a saved album: one source, and an "all of" search.
     private var canSaveSearch: Bool {
+        // A clock hour is not a smart-album rule yet: saving would quietly drop it (AC-57).
+        guard library?.criteria.captureHour == nil else { return false }
         guard let scope = library?.sourceScope else { return true }
         return scope.rules.count == 1 && (libraryQuery?.matchMode ?? .all) == .all
     }
@@ -2636,6 +2744,40 @@ struct MacRootWindow: View {
                     MacAgentProbe.log.notice("perf cycle: done")
                     NSApp.terminate(nil)
                 }
+            }
+            // `dropFiles` (board `MAC_DropFiles`, AC-28): one photo file dropped from Downloads.
+            // `hourFilter` (AC-57): the Library as a Time of Day column at 18 opens it.
+            if MacDemoLibrary.section == "dropFiles" {
+                try? await Task.sleep(for: .seconds(1))
+                let downloads = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads", isDirectory: true)
+                looseFileDrop = LooseFileDrop.plan([LooseFileDrop.Dropped(url: downloads.appendingPathComponent("DSC0001.JPG"), isFolder: false)],
+                                                   sources: [], mediaExtensions: LooseFileDrop.mediaExtensions)
+            }
+            // `albumDropRun` (AC-26): three photos dropped on Kyoto Autumn, then Edit › Undo — logged
+            // (category `agent`) with the album's count after each step and the Undo item's title.
+            if MacDemoLibrary.section == "albumDropRun" {
+                try? await Task.sleep(for: .seconds(2))
+                let albumId = "demo-album-Kyoto Autumn"
+                let ids = Array((library?.items ?? []).map(\.assetId).filter { !(MacDemoLibrary.albumPhotoIds(albumId) ?? []).contains($0) }.prefix(3))
+                func logCount(_ step: String) {
+                    let count = MacDemoLibrary.albumPhotoIds(albumId)?.count ?? -1
+                    let undo = undoManager?.undoMenuItemTitle ?? "", redo = undoManager?.redoMenuItemTitle ?? ""
+                    MacAgentProbe.log.notice("album drop run: \(step, privacy: .public) count \(count) edit menu “\(undo, privacy: .public)” / “\(redo, privacy: .public)”")
+                }
+                logCount("before")
+                photoMenu?.dropOnAlbum(ids, albumId: albumId, undoManager: undoManager)
+                try? await Task.sleep(for: .seconds(4))
+                logCount("dropped")
+                try? await Task.sleep(for: .seconds(4))
+                undoManager?.undo()
+                try? await Task.sleep(for: .seconds(2))
+                logCount("undone")
+            }
+            if MacDemoLibrary.section == "hourFilter" {
+                try? await Task.sleep(for: .seconds(1))
+                var criteria = FilterCriteria()
+                criteria.captureHour = 18
+                library?.criteria = criteria
             }
             // `filterPopover` (default), `filterSet` (conditions + popover),
             // `filterBar` (conditions, popover closed) — board `MAC_FilterPopover`;

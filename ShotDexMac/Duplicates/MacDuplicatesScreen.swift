@@ -68,6 +68,11 @@ struct MacDuplicatesScreen: View {
         } message: { notice in
             Text(notice.message)
         }
+        // A Delete that reaches files or server copies (FS-19.04 §2).
+        .sourceDeletion($model.sourceDeletionRequest, context: dependencies.sourceDeletion,
+                        onCancelled: model.sourceDeletionCancelled) { _, summary in
+            Task { await model.sourceDeletionFinished(summary) }
+        }
     }
 
     private var subtitle: String {
@@ -88,6 +93,26 @@ struct MacDuplicatesScreen: View {
     private var toolbar: some ToolbarContent {
         @Bindable var model = model
         ToolbarItemGroup(placement: .primaryAction) {
+            // FS-19.04 §4 (AC-72): only once a second source has groups.
+            if model.showsSourcePopup {
+                Menu {
+                    Picker(String(localized: "Source", comment: "Duplicates: the Source popup"), selection: $model.sourceFilter) {
+                        Text(DuplicateSourceQueries.allSources).tag(String?.none)
+                        Divider()
+                        ForEach(model.sourceOptions) { option in
+                            Text(option.name).tag(Optional(option.id))
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    Divider()
+                    Text(DuplicateSourceQueries.footnote)
+                } label: {
+                    Text(model.sourceFilterTitle)
+                }
+                .help(String(localized: "Show groups from one source", comment: "Mac Duplicates toolbar tooltip: the Source popup"))
+                .accessibilityLabel(String(localized: "Source", comment: "VoiceOver: the Duplicates Source popup"))
+                .accessibilityValue(model.sourceFilterTitle)
+            }
             Menu {
                 Picker(String(localized: "Sort", comment: "Mac Duplicates sort menu"), selection: $model.sort) {
                     ForEach(DuplicateSort.allCases) { Text($0.title).tag($0) }
@@ -380,8 +405,12 @@ struct MacDuplicatesScreen: View {
                 Text(summary).layoutPriority(1)
             }
             Spacer()
-            Text(String(localized: "Deleted photos stay in Recently Deleted for 30 days",
-                        comment: "Mac Duplicates footer: where deleted photos go"))
+            // With a second source, where each kind goes (board MAC_Duplicates, FS-19.04 §4).
+            Text(model.showsSourcePopup
+                 ? String(localized: "Photos Library items: Recently Deleted keeps them 30 days · folder and drive files go to the Trash",
+                          comment: "Mac Duplicates footer with file sources: where deleted photos and files go")
+                 : String(localized: "Deleted photos stay in Recently Deleted for 30 days",
+                          comment: "Mac Duplicates footer: where deleted photos go"))
         }
         .font(.system(size: 11))
         .foregroundStyle(.secondary)
@@ -566,7 +595,8 @@ private struct MacDuplicateRow: View {
         .background(MacTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(MacTheme.separator))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "\(group.kind.title), \(group.count) photos", comment: "VoiceOver: a Duplicates card"))
+        .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }
+                            ?? String(localized: "\(group.kind.title), \(group.count) photos", comment: "VoiceOver: a Duplicates card"))
         .onAppear { model.loadTraits(for: group) }
     }
 
@@ -585,6 +615,15 @@ private struct MacDuplicateRow: View {
             }
             .padding(2)
             .background(MacTheme.fill, in: Capsule())
+            // A group outside Photos Library says where it is (FS-19.04 §4).
+            if let title = model.sourceTitle(of: group) {
+                Text(title)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .accessibilityHidden(true)
+            }
             Spacer(minLength: 0)
             if marked.isEmpty {
                 let isKept = model.isKeptAll(group)
@@ -647,7 +686,7 @@ private struct MacDuplicateRow: View {
         let caption = isKeeper ? [] : model.caption(of: member, in: group, keeper: keeper)
         return MacDuplicateTile(
             asset: model.assetsById[member.assetId],
-            photoId: member.assetId,
+            photoId: model.photoId(ofMember: member.assetId),
             side: Self.tile,
             isMarked: isMarked,
             showsKeep: isKeeper && !isMarked,
@@ -870,12 +909,16 @@ private struct MacDuplicateFoldedRow: View {
     let group: DuplicateGroup
     let model: DuplicatesModel
 
+    private var markedBytes: Int {
+        group.members.filter { model.isMarked($0.assetId) }.reduce(0) { $0 + ($1.fileSize ?? 0) }
+    }
+
     var body: some View {
         let marked = model.markedCount(in: group)
         HStack(spacing: 12) {
             HStack(spacing: -10) {
                 ForEach(group.members.prefix(2)) { member in
-                    MacDuplicateTile(asset: model.assetsById[member.assetId], photoId: member.assetId, side: 36,
+                    MacDuplicateTile(asset: model.assetsById[member.assetId], photoId: model.photoId(ofMember: member.assetId), side: 36,
                                      isMarked: false, showsKeep: false, caption: nil)
                         .allowsHitTesting(false)
                 }
@@ -885,7 +928,17 @@ private struct MacDuplicateFoldedRow: View {
                      ? String(localized: "\(group.kind.title) · Keeping all \(group.count)", comment: "Mac Duplicates folded row: group kept whole")
                      : String(localized: "\(group.kind.title) · Keeping \(group.count - marked) · deleting \(marked)", comment: "Mac Duplicates folded row"))
                     .font(.system(size: 13, weight: .semibold))
-                if let date = DuplicateReview.newestDate(group) as Int?, date > 0 {
+                if let title = model.sourceTitle(of: group) {
+                    // "3 identical copies of DSC04512.ARW · all on T7 RAW Archive · 66.6 MB to the Trash"
+                    Text(marked > 0 && model.goesToTrash(group)
+                         ? String(localized: "\(title) · \(DuplicatesModel.byteFormatter.string(fromByteCount: Int64(markedBytes))) to the Trash",
+                                  comment: "Mac Duplicates folded row of a group outside Photos Library: where it is and what goes")
+                         : title)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                } else if let date = DuplicateReview.newestDate(group) as Int?, date > 0 {
                     Text(Date(timeIntervalSince1970: TimeInterval(date)).formatted(date: .abbreviated, time: .omitted))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)

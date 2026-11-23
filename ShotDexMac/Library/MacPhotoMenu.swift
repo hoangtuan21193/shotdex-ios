@@ -572,6 +572,109 @@ final class MacPhotoMenu: NSObject {
         }
     }
 
+    /// Photos dragged onto an album in the sidebar (FS-18.01b §5, AC-26):
+    /// the ones not yet in it are added, and Edit › Undo Add to Album takes
+    /// exactly those out again. Photos that live only in a folder or on a
+    /// server cannot go into a Photos album: the window says so.
+    func dropOnAlbum(_ ids: [String], albumId: String, undoManager: UndoManager?) {
+        guard !ids.isEmpty else { return }
+        #if DEBUG
+        if MacDemoLibrary.isOn {
+            // The demo's albums change in memory only, never in Photos.
+            let plan = AlbumDropPlan.plan(dragged: ids, albumMembers: Set(MacDemoLibrary.albumPhotoIds(albumId) ?? []))
+            guard !plan.isEmpty else {
+                failure = String(localized: "These photos are already in the album.", comment: "Mac: photos dropped on a sidebar album that holds them all")
+                return
+            }
+            MacDemoLibrary.addToAlbum(plan.toAdd, albumId: albumId)
+            NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
+            Self.registerAlbumUndo(undoManager, added: true, ids: plan.undoRemoves, albumId: albumId, photoLibrary: nil)
+            return
+        }
+        #endif
+        let photoLibrary = dependencies.photoLibrary
+        Task {
+            let photosIds = await resolved(Facts(), ids: ids).photosAssetIds
+            guard !photosIds.isEmpty else {
+                failure = String(localized: "None of these photos are in Photos, so they can't go into a Photos album.", comment: "Mac photo menu: Add to Album, no Photos assets")
+                return
+            }
+            let found = await Task.detached(priority: .userInitiated) { () -> (Set<String>, MacCollectionBox) in
+                guard let collection = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumId], options: nil).firstObject else {
+                    return ([], MacCollectionBox(nil))
+                }
+                var members = Set<String>()
+                PHAsset.fetchAssets(in: collection, options: nil).enumerateObjects { asset, _, _ in members.insert(asset.localIdentifier) }
+                return (members, MacCollectionBox(collection))
+            }.value
+            guard let collection = found.1.collection else {
+                failure = String(localized: "The album is no longer in Photos.", comment: "Mac photo menu: Add to Album, album gone")
+                return
+            }
+            let plan = AlbumDropPlan.plan(dragged: photosIds, albumMembers: found.0)
+            guard !plan.isEmpty else {
+                failure = String(localized: "These photos are already in the album.", comment: "Mac: photos dropped on a sidebar album that holds them all")
+                return
+            }
+            let toAdd = plan.toAdd
+            let assets = await Task.detached(priority: .userInitiated) { MacAssetMap(PhotoLibraryService.fetchAssets(ids: toAdd)) }.value
+            do {
+                try await photoLibrary.addAssets(Array(assets.byId.values), to: collection)
+            } catch {
+                failure = error.localizedDescription
+                return
+            }
+            NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
+            Self.registerAlbumUndo(undoManager, added: true, ids: toAdd, albumId: albumId, photoLibrary: photoLibrary)
+        }
+    }
+
+    /// The last album Undo/Redo write; the next waits for it.
+    private static var albumUndoChain: Task<Void, Never>?
+
+    /// Edit › Undo Add to Album / Redo Add to Album: the opposite write on
+    /// the same photos, and its own redo.
+    static func registerAlbumUndo(_ undoManager: UndoManager?, added: Bool, ids: [String], albumId: String,
+                                  photoLibrary: PhotoLibraryService?) {
+        guard let undoManager else { return }
+        undoManager.registerUndo(withTarget: MacHideUndoTarget.shared) { _ in
+            // AppKit runs Edit › Undo / Redo (`undo:` down the responder chain) on the main thread.
+            MainActor.assumeIsolated {
+                // One write after the other: a quick Undo then Redo lands in that order.
+                let previous = albumUndoChain
+                albumUndoChain = Task { @MainActor in
+                    await previous?.value
+                    await Self.setMembership(!added, ids: ids, albumId: albumId, photoLibrary: photoLibrary)
+                    NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
+                }
+                registerAlbumUndo(undoManager, added: !added, ids: ids, albumId: albumId, photoLibrary: photoLibrary)
+            }
+        }
+        undoManager.setActionName(String(localized: "Add to Album", comment: "Mac: Edit › Undo Add to Album (photos dragged onto a sidebar album)"))
+    }
+
+    /// Puts `ids` into the album, or takes them out.
+    private static func setMembership(_ inAlbum: Bool, ids: [String], albumId: String, photoLibrary: PhotoLibraryService?) async {
+        #if DEBUG
+        if MacDemoLibrary.isOn {
+            if inAlbum { MacDemoLibrary.addToAlbum(ids, albumId: albumId) } else { MacDemoLibrary.removeFromAlbum(ids, albumId: albumId) }
+            return
+        }
+        #endif
+        guard let photoLibrary else { return }
+        let found = await Task.detached(priority: .userInitiated) {
+            (MacAssetMap(PhotoLibraryService.fetchAssets(ids: ids)),
+             MacCollectionBox(PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumId], options: nil).firstObject))
+        }.value
+        guard let collection = found.1.collection, !found.0.byId.isEmpty else { return }
+        let assets = Array(found.0.byId.values)
+        if inAlbum {
+            try? await photoLibrary.addAssets(assets, to: collection)
+        } else {
+            try? await photoLibrary.removeAssets(assets, from: collection)
+        }
+    }
+
     /// A new Photos album, with `ids`' Photos assets in it (none: empty).
     func createAlbum(named name: String, ids: [String]) {
         let photoLibrary = dependencies.photoLibrary, database = dependencies.database

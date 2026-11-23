@@ -22,6 +22,8 @@ struct SourceDeletionFlow: ViewModifier {
     let context: SourceDeletionContext
     /// After the run: the ids no screen shows any more, and the summary.
     let onFinished: (_ removed: Set<String>, DeletionService.Summary) -> Void
+    /// Cancel in either dialog, or a run that threw before it could report.
+    var onCancelled: (() -> Void)? = nil
 
     @State private var permanent: DeletionTargetQueries.Request?
     @State private var failure: String?
@@ -33,7 +35,10 @@ struct SourceDeletionFlow: ViewModifier {
                 isPresented: Binding(get: { request.map { !$0.isConfirmed } ?? false }, set: { if !$0 { request = nil } }),
                 presenting: request
             ) { pending in
-                Button("Cancel", role: .cancel) { request = nil }
+                Button("Cancel", role: .cancel) {
+                    request = nil
+                    onCancelled?()
+                }
                 Button(pending.plan.confirmTitle, role: .destructive) {
                     request = nil
                     if pending.plan.needsPermanentConfirmation {
@@ -60,7 +65,10 @@ struct SourceDeletionFlow: ViewModifier {
                 isPresented: Binding(get: { permanent != nil }, set: { if !$0 { permanent = nil } }),
                 presenting: permanent
             ) { pending in
-                Button("Cancel", role: .cancel) { permanent = nil }
+                Button("Cancel", role: .cancel) {
+                    permanent = nil
+                    onCancelled?()
+                }
                 Button(String(localized: "Delete Permanently", comment: "Deletion: second confirmation button for a volume with no Trash"), role: .destructive) {
                     permanent = nil
                     run(pending)
@@ -99,6 +107,8 @@ struct SourceDeletionFlow: ViewModifier {
                 }
             } catch {
                 failure = error.localizedDescription
+                // The run stopped: the caller is no longer waiting on it.
+                onCancelled?()
             }
         }
     }
@@ -107,7 +117,8 @@ struct SourceDeletionFlow: ViewModifier {
 extension View {
     /// Presents `request`'s confirmation and runs it through the sources.
     func sourceDeletion(_ request: Binding<DeletionTargetQueries.Request?>, context: SourceDeletionContext,
+                        onCancelled: (() -> Void)? = nil,
                         onFinished: @escaping (_ removed: Set<String>, DeletionService.Summary) -> Void) -> some View {
-        modifier(SourceDeletionFlow(request: request, context: context, onFinished: onFinished))
+        modifier(SourceDeletionFlow(request: request, context: context, onFinished: onFinished, onCancelled: onCancelled))
     }
 }
