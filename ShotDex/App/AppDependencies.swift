@@ -622,6 +622,8 @@ final class AppDependencies {
         self.serverSources = serverSources
         let sources = SourcesModel(database: database, runner: folderSources, servers: serverSources, photoLibrary: photoLibrary)
         self.sources = sources
+        // A source back online writes the sidecars that waited for it (FS-19.02 §7).
+        sources.writesPendingSidecars(with: sidecarQueue)
         self.onServerCheck = OnServerCheck(environment: .live(
             database: database, servers: fileServers, refresh: serverSources, connectionLock: connectionLock,
             // Only the Mac hashes everything for the other devices (FS-19.07 §12.1).

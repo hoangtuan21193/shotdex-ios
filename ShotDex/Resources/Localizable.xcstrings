@@ -57,14 +57,38 @@
       "comment" : "Mac Keep sheet subtitle: how many of the selection it keeps",
       "extractionState" : "manual"
     },
+    "Couldn't import Lightroom edits. Try again. (%@)" : {
+      "comment" : "Import Lightroom Edits: the database refused the recipes; the argument is the system's reason"
+    },
     "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
       "comment" : "Crop frame (VoiceOver hint)"
+    },
+    "Import Lightroom Edits" : {
+      "comment" : "Selection ⋯ and Mac File menu: turn the Lightroom settings in the photos' .xmp sidecars into ShotDex edits"
+    },
+    "Imported Lightroom edits for ^[%lld photo](inflect: true)." : {
+      "comment" : "Import Lightroom Edits: how many photos got a recipe"
+    },
+    "Importing Lightroom edits for ^[%lld photo](inflect: true)…" : {
+      "comment" : "Import Lightroom Edits: the line shown while sidecars are read"
+    },
+    "Lightroom reads these sidecars for RAW files; Capture One and Bridge read them for every format. Photos Library items keep their metadata in Photos." : {
+      "comment" : "Settings → Sources: footer under Read and Write .xmp Sidecars"
+    },
+    "No Lightroom edits found. Only photos in folders and on drives have them, in the .xmp sidecar next to each file." : {
+      "comment" : "Import Lightroom Edits: none of the selected photos had Lightroom settings in a sidecar"
     },
     "Puts the photo back to level" : {
       "comment" : "Transform ruler: VoiceOver hint on the Reset Angle value"
     },
+    "Read and Write .xmp Sidecars" : {
+      "comment" : "Settings → Sources: switch that writes ratings and keywords to .xmp files next to each file"
+    },
     "Swipe up or down to turn the photo a tenth of a degree" : {
       "comment" : "Transform ruler (VoiceOver hint)"
+    },
+    "Turn on Read and Write .xmp Sidecars in Settings › Sources to import Lightroom edits." : {
+      "comment" : "Import Lightroom Edits: the .xmp sidecar switch is off, so nothing is read"
     },
     "^[%lld item](inflect: true)" : {
       "comment" : "On This Mac subtitle: kept items here",
@@ -288,6 +312,18 @@
     },
     "Your changes are still here. Try again in a moment." : {
       "comment" : "Smart album editor: save failed; the sheet stays open with the conditions"
+    },
+    "^[%lld photo](inflect: true) couldn't be read — connect the drive and try again." : {
+      "comment" : "Import Lightroom Edits: selected photos whose drive or folder is offline"
+    },
+    "^[%lld photo](inflect: true) had no Lightroom settings." : {
+      "comment" : "Import Lightroom Edits: selected photos whose sidecar holds no Lightroom settings, after the imported count"
+    },
+    "ratings, flags and keywords stay in ShotDex" : {
+      "comment" : "Settings, Read and Write .xmp Sidecars value line when off"
+    },
+    "ratings, flags and keywords, next to each file" : {
+      "comment" : "Settings, Read and Write .xmp Sidecars value line when on"
     },
     "—" : {
       "comment" : "Video Studio level meter: the mix is silent at the playhead"

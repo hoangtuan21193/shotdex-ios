@@ -1630,6 +1630,18 @@ struct MacRootWindow: View {
             keep: { [photoMenu] in
                 guard !ids.isEmpty, photoMenu.keepRequest == nil else { NSSound.beep(); return }
                 photoMenu.keepRequest = MacKeepRequest(ids: ids)
+            },
+            importLightroomEdits: { [dependencies] in
+                guard !ids.isEmpty else { NSSound.beep(); return }
+                let roots = dependencies.folderRoots
+                let importer = LightroomEditsImport(database: dependencies.database) { sourceId, path in
+                    roots.fileURL(sourceId: sourceId, relativePath: path)
+                }
+                Task { @MainActor in
+                    _ = await importer.perform(photoIds: ids, sidecarQueue: dependencies.sidecarQueue) { line in
+                        NotificationCenter.default.post(name: .macToast, object: line)
+                    }
+                }
             })
     }
 

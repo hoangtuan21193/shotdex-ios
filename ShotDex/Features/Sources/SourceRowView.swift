@@ -32,6 +32,13 @@ struct SourceRowView: View {
                         .foregroundStyle(row.text.needsAttention ? Color.orange : Color(.secondaryLabel))
                         .lineLimit(2)
                 }
+                // Stars and keywords that could not reach the files (AC-32).
+                if let problem = row.sidecarProblem {
+                    Text(problem)
+                        .font(.footnote)
+                        .foregroundStyle(Color.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if row.text.status == .needsAccess, let onGrantAccess {
                     Button(String(localized: "Grant Access…", comment: "Sources: choose a folder again after its permission was lost"),
                            action: onGrantAccess)

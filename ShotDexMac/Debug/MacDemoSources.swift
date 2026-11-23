@@ -23,7 +23,26 @@ enum MacDemoSources {
         }
         if !names.contains("Test SMB") { _ = await MacDemoLibrary.seedServerSource(dependencies) }
         if MacDemoLibrary.section == "sourceIndexing" { seedSourceIndexing(dependencies, store: store, names: names) }
+        if ProcessInfo.processInfo.arguments.contains(readOnlyArgument) { seedReadOnlySidecars(dependencies, store: store) }
         dependencies.sourcesModel.load()
+    }
+
+    /// `-ShotDexDemoReadOnlySidecars` (FS-19.02 §5, AC-32): "2026 Japan"
+    /// is made read-only and three of its photos wait for their sidecars,
+    /// so its row says "Couldn't save .xmp for 3 photos · … is read-only".
+    /// The retry at load fails the same way: the folder refuses new files.
+    static let readOnlyArgument = "-ShotDexDemoReadOnlySidecars"
+
+    @MainActor
+    private static func seedReadOnlySidecars(_ dependencies: MacDependencies, store: SourceStore) {
+        guard let source = (try? store.sources())?.first(where: { $0.name == "2026 Japan" }), let folder = landscapes() else { return }
+        try? FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        try? dependencies.database.writer.write { db in
+            try db.execute(sql: """
+                INSERT OR REPLACE INTO pending_sidecar (copyId, photoId, reason, markedAt)
+                SELECT id, photoId, 'readOnly', 0 FROM photo_copies WHERE sourceId = ? ORDER BY id LIMIT 3
+                """, arguments: [source.id])
+        }
     }
 
     /// `-ShotDexSection sourceIndexing` (board `MAC_SourceIndexing`): a
@@ -58,6 +77,8 @@ enum MacDemoSources {
         let pictures = URL(fileURLWithPath: "/System/Library/Desktop Pictures/.thumbnails", isDirectory: true)
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ShotDexDemoSources/2026 Japan", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // A read-only demo run left it locked: the copies below need it open.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
         for name in ["Big Sur Coastline", "Catalina Rock", "Big Sur Mountains", "Catalina Coast", "Big Sur Road", "Catalina Sunset"] {
             let target = folder.appendingPathComponent(name + ".heic")
             if !FileManager.default.fileExists(atPath: target.path) {

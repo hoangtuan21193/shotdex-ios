@@ -106,6 +106,20 @@ struct SidecarWriter: Sendable {
         }
     }
 
+    /// Photos per source whose sidecar waits because the source will not
+    /// let ShotDex write (`readOnly`) — every source in one read, for the
+    /// rows of Settings › Sources (AC-32).
+    static func readOnlyPhotoCounts(_ db: Database) throws -> [String: Int] {
+        var out: [String: Int] = [:]
+        for row in try Row.fetchAll(db, sql: """
+            SELECT c.sourceId, COUNT(DISTINCT p.photoId) AS photos FROM pending_sidecar p
+            JOIN photo_copies c ON c.id = p.copyId WHERE p.reason = ? GROUP BY c.sourceId
+            """, arguments: [PendingReason.readOnly.rawValue]) {
+            out[row["sourceId"]] = row["photos"]
+        }
+        return out
+    }
+
     /// The source row's line for photos whose sidecar could not be saved;
     /// nil for a reason the row does not report (an unplugged drive says so
     /// on its own).

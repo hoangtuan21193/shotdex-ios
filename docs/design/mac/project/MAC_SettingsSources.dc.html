@@ -38,6 +38,7 @@ input{font-family:inherit}
 <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:13px;line-height:16px;color:{{r.labelColor}};font-weight:{{r.weight}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.label}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{false}}"><span style="flex:none;height:16px;padding:0 6px;border-radius:4px;background:{{r.tagBg}};color:{{r.tagFg}};font-size:10px;font-weight:600;line-height:16px">{{r.tag}}</span></sc-if></div>
 <sc-if value="{{r.sub}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.sub}}</span></sc-if>
 <sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}</span></sc-if>
+<sc-if value="{{r.note}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{r.noteColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.note}}</span></sc-if>
 <sc-if value="{{r.bar}}" hint-placeholder-val="{{false}}"><div style="height:4px;border-radius:2px;background:{{t.track}};margin-top:3px;width:240px"><div style="width:{{r.bar}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div></sc-if>
 </div>
 <div style="flex:none;display:flex;align-items:center;gap:10px;opacity:{{r.ctlOp}}">
@@ -66,6 +67,7 @@ input{font-family:inherit}
 <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:13px;line-height:16px;color:{{r.labelColor}};font-weight:{{r.weight}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.label}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{false}}"><span style="flex:none;height:16px;padding:0 6px;border-radius:4px;background:{{r.tagBg}};color:{{r.tagFg}};font-size:10px;font-weight:600;line-height:16px">{{r.tag}}</span></sc-if></div>
 <sc-if value="{{r.sub}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.sub}}</span></sc-if>
 <sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}</span></sc-if>
+<sc-if value="{{r.note}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{r.noteColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.note}}</span></sc-if>
 <sc-if value="{{r.bar}}" hint-placeholder-val="{{false}}"><div style="height:4px;border-radius:2px;background:{{t.track}};margin-top:3px;width:240px"><div style="width:{{r.bar}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div></sc-if>
 </div>
 <div style="flex:none;display:flex;align-items:center;gap:10px;opacity:{{r.ctlOp}}">
@@ -94,6 +96,7 @@ input{font-family:inherit}
 <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:13px;line-height:16px;color:{{r.labelColor}};font-weight:{{r.weight}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.label}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{false}}"><span style="flex:none;height:16px;padding:0 6px;border-radius:4px;background:{{r.tagBg}};color:{{r.tagFg}};font-size:10px;font-weight:600;line-height:16px">{{r.tag}}</span></sc-if></div>
 <sc-if value="{{r.sub}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.sub}}</span></sc-if>
 <sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}</span></sc-if>
+<sc-if value="{{r.note}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{r.noteColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.note}}</span></sc-if>
 <sc-if value="{{r.bar}}" hint-placeholder-val="{{false}}"><div style="height:4px;border-radius:2px;background:{{t.track}};margin-top:3px;width:240px"><div style="width:{{r.bar}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div></sc-if>
 </div>
 <div style="flex:none;display:flex;align-items:center;gap:10px;opacity:{{r.ctlOp}}">
@@ -299,7 +302,7 @@ function ui(dark){
   const status = (kind, text) => ({ status:text,
       statusColor: kind==='ok' ? S.greenText : kind==='warn' ? S.orangeText : kind==='err' ? S.redText : t.label2,
       statusDot: kind==='ok' ? t.green : kind==='warn' ? S.orangeDot : kind==='err' ? t.red : t.label3 });
-  const row = (o) => Object.assign({ label:'', sub:null, status:null, statusColor:t.label2, statusDot:t.label3, value:null,
+  const row = (o) => Object.assign({ label:'', sub:null, status:null, statusColor:t.label2, statusDot:t.label3, note:null, noteColor:S.orangeText, value:null,
       icon:null, iconBg:TILE.blue, iconFg:'#FFFFFF', iconSize:'28px', iconRadius:'8px', glyph:'16',
       sw:false, on:false, swBg:t.track, knob:'2px', popup:null, popupW:'auto', seg:null, btns:null, checks:null,
       field:null, fieldW:'160px', bar:null, tag:null, tagBg:t.fill, tagFg:t.label2, labelColor:t.label,
@@ -336,7 +339,9 @@ class Component extends DCLogic {
               sub:'~/Pictures/2026 Japan · Macintosh HD · 4,118 items', btns:[ri('2026 Japan'), rm('2026 Japan')] },
               status('ok', 'Watching for changes · indexed 2 min ago')),
         src({ label:'T7 RAW Archive', tag:'External', icon:I.drive, iconBg:TILE.gray,
-              sub:'/Volumes/T7/RAW · Samsung T7 · 26,107 items', btns:[ri('T7 RAW Archive'), rm('T7 RAW Archive')] },
+              sub:'/Volumes/T7/RAW · Samsung T7 · 26,107 items', btns:[ri('T7 RAW Archive'), rm('T7 RAW Archive')], h:'70px',
+              // FS-19.02 §5 (AC-32): stars and keywords that could not reach a read-only volume.
+              note:"Couldn't save .xmp for 3 photos · T7 RAW Archive is read-only" },
               status('ok', 'Connected · indexed 2 min ago')),
         src({ label:'NAS Home', tag:'Server', icon:I.server, iconBg:TILE.indigo,
               sub:'smb://nas-home.local/photos · 1,102 items · thumbnails cached', btns:[ri('NAS Home'), rm('NAS Home')] },

@@ -195,6 +195,14 @@ private struct MacSourceRow: View {
                         .monospacedDigit()
                 }
                 .font(.caption)
+                // Stars and keywords that could not reach the files (FS-19.02 §5, AC-32).
+                if let problem = row.sidecarProblem {
+                    Text(problem)
+                        .font(.caption)
+                        .foregroundStyle(MacTheme.orangeText)
+                        .lineLimit(2)
+                        .help(problem)
+                }
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)

@@ -37,6 +37,9 @@ struct SettingsScreen: View {
     @AppStorage(SettingsKeys.showsInsights) private var showsInsights = true
     @AppStorage(SettingsKeys.keepScreenAwakeMode) private var keepScreenAwakeMode = KeepScreenAwake.stored.rawValue
     @AppStorage(SettingsKeys.lookUpPlaces) private var looksUpPlaces = true
+    /// Read and Write .xmp Sidecars (FS-19.02 §5): on unless turned off,
+    /// as `SidecarSetting.isOn` reads it.
+    @AppStorage(SettingsKeys.readsAndWritesSidecars) private var readsAndWritesSidecars = true
     @AppStorage(SettingsKeys.sharesIndex) private var sharesIndex = true
     /// Pulled from iCloud: a Mac on this account indexes for every device.
     @AppStorage(SettingsKeys.macIndexesForAll) private var macIndexesForAll = false
@@ -585,7 +588,9 @@ struct SettingsScreen: View {
     // MARK: Sources
 
     /// Every source, then the two ways to add one (FS-19.01 §1, board
-    /// `PH_SettingsSources`).
+    /// `PH_SettingsSources`), then Metadata — the .xmp sidecar switch
+    /// (FS-19.02 §5, boards `IP_Settings`, `DI_Settings`).
+    @ViewBuilder
     private var sourcesSection: some View {
         Section {
             ForEach(dependencies.sources.rows) { row in
@@ -608,6 +613,23 @@ struct SettingsScreen: View {
                  comment: "Settings → Sources: footer under the list of sources")
         }
         .onAppear { dependencies.sources.refresh() }
+        Section {
+            Toggle(isOn: $readsAndWritesSidecars) {
+                rowLabel(.readAndWriteSidecars, value: toggleValue(
+                    readsAndWritesSidecars,
+                    on: String(localized: "ratings, flags and keywords, next to each file",
+                               comment: "Settings, Read and Write .xmp Sidecars value line when on"),
+                    off: String(localized: "ratings, flags and keywords stay in ShotDex",
+                                comment: "Settings, Read and Write .xmp Sidecars value line when off: ratings and keywords are not written to files")
+                ))
+            }
+            .settingsRow(.readAndWriteSidecars)
+        } header: {
+            SettingsSectionHeader(LocalizedStringResource("Metadata", comment: "Settings → Sources: section header above the .xmp sidecar switch"))
+        } footer: {
+            Text("Lightroom reads these sidecars for RAW files; Capture One and Bridge read them for every format. Photos Library items keep their metadata in Photos.",
+                 comment: "Settings → Sources: footer under Read and Write .xmp Sidecars")
+        }
     }
 
     // MARK: Photo Library

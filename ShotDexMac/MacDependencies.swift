@@ -278,6 +278,10 @@ final class MacDependencies: LibraryServices {
             folderRoots.fileURL(sourceId: sourceId, relativePath: path)
         })
         self.sidecarQueue = sidecarQueue
+        // A drive plugged back in writes the sidecars that waited for it
+        // (FS-19.02 §7) — the window only: the helper shares the database
+        // and would write the same files a second time.
+        if watchesOriginals { sourcesModel.writesPendingSidecars(with: sidecarQueue) }
         var ratingWriter: (any PhotoPropertyWriting)?
         if #available(macOS 27, *) { ratingWriter = PhotoKitPropertyWriter() }
         #if DEBUG

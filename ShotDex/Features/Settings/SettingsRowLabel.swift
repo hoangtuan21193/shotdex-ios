@@ -23,6 +23,7 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
     // Sources
     case addFolderOrDrive
     case connectToServer
+    case readAndWriteSidecars
 
     // Photo Library
     case access
@@ -105,6 +106,7 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .addFolderOrDrive: "Add Folder or Drive…"
         case .connectToServer: "Connect to Server…"
+        case .readAndWriteSidecars: "Read and Write .xmp Sidecars"
         case .access: "Access"
         case .manageSelectedPhotos: "Manage Selected Photos"
         case .openPhotoSettings, .openNotificationSettings: "Open Settings"
@@ -162,7 +164,7 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
     /// Which `Section` draws the row.
     var group: SettingsGroup {
         switch self {
-        case .addFolderOrDrive, .connectToServer:
+        case .addFolderOrDrive, .connectToServer, .readAndWriteSidecars:
             .sources
         case .access, .manageSelectedPhotos, .openPhotoSettings, .indexedPhotosAndVideos,
              .lastIndexed, .continueIndexing, .reindexLibrary,
@@ -206,6 +208,7 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .addFolderOrDrive: "folder.badge.plus"
         case .connectToServer: "server.rack"
+        case .readAndWriteSidecars: "doc.text"
         case .access: "checkmark.shield"
         case .manageSelectedPhotos: "photo.badge.plus"
         case .openPhotoSettings, .openNotificationSettings: "gear"
@@ -257,6 +260,7 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
     var tint: SettingsTint {
         switch self {
         case .access, .useCellularData: .green
+        case .readAndWriteSidecars: .gray
         case .keepScreenAwake: .blue
         case .lookUpPlaceNames: .teal
         case .shareIndexAcrossDevices, .indexOnThisDevice: .blue
@@ -287,6 +291,7 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .fileServers: ["SMB", "SFTP", "NAS", "upload"]
         case .addFolderOrDrive: ["SSD", "USB", "Files", "source", "Lightroom"]
         case .connectToServer: ["SMB", "SFTP", "WebDAV", "NAS", "source"]
+        case .readAndWriteSidecars: ["XMP", "sidecar", "Lightroom", "Capture One", "Bridge", "metadata"]
         case .metadataWhenSharing: ["location", "GPS", "EXIF", "privacy"]
         case .watermarkWhenSharing: ["signature", "logo", "credit", "copyright"]
         case .showInsights: ["Statistics"]

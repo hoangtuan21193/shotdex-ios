@@ -78,6 +78,9 @@ keyword, title, caption đi vào sidecar `.xmp` cạnh mọi bản sao file (D3)
   creator · copyright. Không đọc nhãn màu ([FS-01.12 §3](../FS-01-library/12-rating-and-flags.md)).
 - Thiết lập chỉnh ảnh của Lightroom: **không** tự đọc. Lệnh **Import Lightroom Edits** (ảnh đang chọn) quy đổi chúng thành
   recipe qua bảng [FS-03.14b](../FS-03-photo-editor/14b-lightroom-mapping.md); chỉ chạy khi người dùng bấm.
+  Lệnh nằm ở ⋯ của lựa chọn (iOS, khi thư viện có nguồn thư mục/ổ/server) và File › Import Lightroom Edits (Mac); banner
+  nói đang đọc rồi kết quả: số ảnh nhận recipe, số ảnh không có thiết lập, số ảnh nằm trên ổ offline. Công tắc §5 tắt →
+  không đọc, banner chỉ cách bật. Recipe ShotDex có sẵn bị thay (row 24c).
 
 ## 5. Ghi sidecar
 

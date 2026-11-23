@@ -12,6 +12,9 @@ final class SourcesModel {
         let id: String
         let name: String
         let text: SourceRowText
+        /// "Couldn't save .xmp for 3 photos · T7 RAW Archive is read-only"
+        /// (FS-19.02 §5, AC-32); nil when nothing waits for that reason.
+        var sidecarProblem: String? = nil
     }
 
     private(set) var rows: [Row] = []
@@ -128,6 +131,7 @@ final class SourcesModel {
         var sources: [SourceStore.Source]
         var counts: [String: Int]
         var statuses: [String: (status: String?, lastRead: Int?, protocol: String?)]
+        var readOnlySidecars: [String: Int] = [:]
     }
 
     nonisolated private static func snapshot(_ database: AppDatabase) -> Snapshot {
@@ -140,13 +144,39 @@ final class SourcesModel {
                 """).map { ($0["id"] as String, (status: $0["status"] as String?, lastRead: $0["lastRead"] as Int?,
                                                  protocol: $0["protocol"] as String?)) })
         }) ?? [:]
-        return Snapshot(sources: (try? store.sources()) ?? [], counts: (try? store.photoCounts()) ?? [:], statuses: statuses)
+        // Switch off, nothing is written or retried: no line to fix.
+        let readOnly = SidecarSetting.isOn()
+            ? (try? database.reader.read { db in try SidecarWriter.readOnlyPhotoCounts(db) }) ?? [:]
+            : [:]
+        return Snapshot(sources: (try? store.sources()) ?? [], counts: (try? store.photoCounts()) ?? [:], statuses: statuses,
+                        readOnlySidecars: readOnly)
+    }
+
+    /// Each source's stored status at the last snapshot; nil before the first.
+    @ObservationIgnored private var lastStatuses: [String: SourceRowText.Status]?
+    /// Told which sources came online since the last snapshot (the first
+    /// one: every online source) — `writesPendingSidecars(with:)` sets it.
+    @ObservationIgnored var onSourcesCameOnline: (@MainActor ([String]) -> Void)?
+
+    /// A source that comes back writes the sidecars that waited for it,
+    /// once, with the photos' current values (FS-19.02 §7, AC-30) — a drive
+    /// plugged in (Mac mount), a launch or foreground read that finds it
+    /// again (iOS). The rows reload after, so a read-only line goes or stays.
+    func writesPendingSidecars(with queue: SidecarWriteQueue) {
+        onSourcesCameOnline = { [weak self] ids in
+            Task { [weak self] in
+                var changed = false
+                for id in ids where await queue.sourceCameOnline(id) != SidecarWriter.Summary() { changed = true }
+                if changed { self?.refresh(force: true) }
+            }
+        }
     }
 
     private func apply(_ snapshot: Snapshot) {
         lastSnapshotAt = Date()
         let sources = snapshot.sources, counts = snapshot.counts, statuses = snapshot.statuses
         let access = photoLibrary.authorizationState.title
+        var storedStatuses: [String: SourceRowText.Status] = [:]
         rows = sources.map { source in
             let info = statuses[source.id]
             let stored: SourceRowText.Status = switch info?.status {
@@ -156,6 +186,7 @@ final class SourcesModel {
             case "folderMissing": .folderMissing
             default: .online
             }
+            if source.kind != "photos" { storedStatuses[source.id] = stored }
             let status: SourceRowText.Status = source.id == readingSourceId ? .reading(done: counts[source.id] ?? 0, total: 0) : stored
             let kind: SourceRowText.Kind = switch source.kind {
             case "photos": .photos
@@ -167,8 +198,14 @@ final class SourcesModel {
                 kind: kind, status: status, count: counts[source.id] ?? 0,
                 photosAccess: source.kind == "photos" ? access : nil,
                 photosAccessIsFull: photoLibrary.authorizationState == .authorized,
-                lastReadAt: source.kind == "photos" ? nil : info?.lastRead.map { Date(timeIntervalSince1970: TimeInterval($0)) }))
+                lastReadAt: source.kind == "photos" ? nil : info?.lastRead.map { Date(timeIntervalSince1970: TimeInterval($0)) }),
+                sidecarProblem: snapshot.readOnlySidecars[source.id].flatMap {
+                    SidecarWriter.problemLine(reason: .readOnly, photos: $0, sourceName: source.name)
+                })
         }
+        let cameOnline = SourceOnlineTransition.cameOnline(previous: lastStatuses, current: storedStatuses)
+        lastStatuses = storedStatuses
+        if !cameOnline.isEmpty { onSourcesCameOnline?(cameOnline) }
     }
 
     /// Add Folder or Drive: the folder Files handed back is kept and read

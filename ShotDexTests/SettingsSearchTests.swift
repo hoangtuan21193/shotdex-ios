@@ -73,7 +73,7 @@ struct SettingsSearchTests {
     /// `SettingsRowLabel`, this is what says so.
     @Test func eachSectionIndexesEveryRowItDraws() {
         let expected: [SettingsSection: Int] = [
-            .photoLibrary: 15,      // SettingsScreen.swift:127 (10) + :463 (2) + :543 (1); Import gone (FS-10); Sources (2, FS-19)
+            .photoLibrary: 18,      // SettingsScreen.swift:127 (10) + :463 (2) + :543 (1); Import gone (FS-10); Sources (2, FS-19) + Share Index / Index on This Device (2) + Read and Write .xmp Sidecars (1, FS-19.02 §5)
             .notifications: 4,      // :346
             .widgets: 1,            // :413
             .display: 9,            // :429 (8) + Statistics → Show Insights (1, FS-07)
@@ -90,7 +90,7 @@ struct SettingsSearchTests {
                 "\(section) indexes \(SettingsSearchIndex.entries(in: section).count) rows"
             )
         }
-        #expect(SettingsSearchIndex.entries.count == 43)
+        #expect(SettingsSearchIndex.entries.count == 46)
     }
 
     /// One case, one entry — a copy-pasted case that forgot to change its text
