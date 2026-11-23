@@ -101,7 +101,7 @@ input{font-family:inherit}
 </div></sc-if>
 </nav>
 <div style="position:absolute;inset:0;background:{{t.scrim}};z-index:20"></div>
-<!-- SHEET 640×560 Find Common Photos (FS-19.08 §4), states via the state tweak: listing (bar, no Action), checking (bar with percent, Same so far, no Action, Stop), first (scan done: Action appears, Copy 278) -->
+<!-- SHEET 640×560 Find Common Photos (FS-19.08 §4), states via the state tweak: listing (bar, no run buttons), checking (bar with percent, Same so far, Stop), first (scan done: Move 280… and Copy 278). No Action switch since 2026-11-06: the action tweak only shows the sheet of a Move set (Run Again / ready to move, or while Move's confirmation is up) -->
 <div role="dialog" aria-label="Find Common Photos" style="position:absolute;left:400px;top:52px;width:640px;height:{{sheetH}};border-radius:22px;background:{{t.sheet}};box-shadow:{{t.sheetShadow}};border:1px solid {{t.glassStroke}};padding:20px 24px;box-sizing:border-box;display:flex;flex-direction:column;z-index:25">
 <div style="font-size:15px;font-weight:600;line-height:18px;flex:none">Find Common Photos</div>
 <div style="height:14px;flex:none"></div>
@@ -121,7 +121,7 @@ input{font-family:inherit}
 </div>
 </div>
 <div style="height:1px;background:{{t.sep}};margin:12px 0;flex:none"></div>
-<!-- Save to + Action on one row -->
+<!-- Save to + New Folder on one row -->
 <div style="display:flex;align-items:center;gap:8px;height:28px;flex:none">
 <span style="width:64px;flex:none;text-align:right;font-size:13px">Save to:</span>
 <button aria-label="Save to" aria-haspopup="menu" style="width:168px;height:28px;border-radius:8px;border:none;background:{{t.fill}};box-shadow:inset 0 0 0 0.5px {{t.sep}};display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;box-sizing:border-box;color:{{t.label}};font-size:13px;white-space:nowrap;flex:none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:{{t.accent}}"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;color:{{saveToFg}}">{{saveTo}}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:{{t.label2}}"><path d="M8 9.5l4-4 4 4 M8 14.5l4 4 4-4"></path></svg></button>
@@ -256,7 +256,7 @@ input{font-family:inherit}
 <div style="display:flex;align-items:center;gap:8px;height:28px;flex:none">
 <span style="flex:1;min-width:0;font-size:12px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{footHint}}</span>
 <button style="width:84px;height:28px;border-radius:8px;border:none;background:{{t.fill}};box-shadow:inset 0 0 0 0.5px {{t.sep}};color:{{t.label}};font-size:13px;white-space:nowrap;flex:none">Cancel</button>
-<sc-if value="{{showsAction}}" hint-placeholder-val="{{true}}"><button title="Asks first: the copies in the folders are removed" style="height:28px;border-radius:8px;border:none;background:{{t.fill}};box-shadow:inset 0 0 0 0.5px {{t.sep}};color:{{moveFg}};padding:0 14px;font-size:13px;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums">{{moveLabel}}</button></sc-if>
+<sc-if value="{{showsMove}}" hint-placeholder-val="{{true}}"><button title="Asks first: the copies in the folders are removed" style="height:28px;border-radius:8px;border:none;background:{{t.fill}};box-shadow:inset 0 0 0 0.5px {{t.sep}};color:{{moveFg}};padding:0 14px;font-size:13px;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums">{{moveLabel}}</button></sc-if>
 <button style="height:28px;border-radius:8px;border:none;background:{{runBg}};color:{{runFg}};padding:0 14px;font-size:13px;font-weight:600;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums">{{runLabel}}</button>
 </div>
 </div>
@@ -482,9 +482,8 @@ class Component extends DCLogic {
       { path:'NAS Home › Family › Tuấn', count:'18,240 files', remove:'Remove Tuấn', rowBg:'transparent' },
       { path:'NAS Home › Family › Vợ', count:'15,902 files', remove:'Remove Vợ', rowBg:t.rowAlt }
     ];
-    // Copy and Move share one scan: switching keeps the results (quick rows keep their tag; Move reads them in full when it runs).
+    // Copy and Move share one scan, so both run buttons sit in the footer (quick rows keep their tag; Move reads them in full when it runs).
     const move = this.props.action === 'move';
-    const action = k.seg(['Copy', 'Move'], move ? 1 : 0);
     const leftOutOpen = !!this.props.leftOut;
     // §6d: only Same rows. [name, sources, first folder's subfolder, name in Shared ('' = already there), size, checked,
     // copies Move removes, same path in both (§6e Quick Check)]
@@ -573,15 +572,14 @@ class Component extends DCLogic {
       path: f[1] + '/' + f[0], rowBg: ((shown.length + i) % 2) ? t.rowAlt : 'transparent' })) : [];
     const FILTERS = { all:'All', photos:'Photos', videos:'Videos', live:'Live Photos', namesDiffer:'Names Differ', problems:'Problems' };
     const filterTitle = filter === 'all' ? 'All' : FILTERS[filter] + ' · ' + (shown.length + problemFiles.length);
-    const verb = move ? 'Move' : 'Copy';
     return { t, S, edge: dark?'rgba(28,28,30,0.85)':'rgba(255,255,255,0.85)', edgeClear: dark?'rgba(28,28,30,0)':'rgba(255,255,255,0)',
-      groups, foot, columns, folderTiles, crumbs, srcFolders, action, matches: shown,
+      groups, foot, columns, folderTiles, crumbs, srcFolders, matches: shown,
       leftOut, leftOutOpen: leftOutOpen && state === 'first', leftOutClosed: !leftOutOpen && state !== 'nothingNew',
       leftOutLine: 'Skipped by every scan and gather of this set',
       scrollTop: '4px',
       again, againRow: again && !nothingNew, nothingNew, hasMatches: !nothingNew && !waiting, checking: checkingNow, progress: checkingNow, readingDates: reading, liveLeftOut: state === 'first', sameN,
       scanned: !waiting, waiting, listing,
-      showsAction: !(before || listing || checkingNow),
+      showsMove: !(before || listing || checkingNow),
       sortable: !waiting && !nothingNew && sameN !== '1',
       filterTitle, filterFill: filter === 'all' ? 'none' : 'currentColor', problemFiles,
       sortTitle: { found: 'Order Found', name: 'Name', largest: 'Largest First', smallest: 'Smallest First' }[sort],

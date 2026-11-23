@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-02 |
 | Trạng thái | accepted (2026-11-02) |
-| Tiến độ | **gần xong** (2026-11-03) — bản đầu 15/15 task + hoàn tác 9/9 task; 27/29 AC xanh, còn AC-130 và AC-143 (bấm tay trên Mac + so board bằng tool); plan [2026-11-03-fs1908-common-photos](../_plans/2026-11-03-fs1908-common-photos.md), [2026-11-03-fs1908-undo](../_plans/2026-11-03-fs1908-undo.md) |
+| Tiến độ | **gần xong** (2026-11-03) — bản đầu 15/15 task + hoàn tác 9/9 task; 27/29 AC xanh, còn AC-130 và AC-143 một phần: row 27 (2026-11-23) chạy Copy/Undo thật từ bản Debug trên SMB ảo và đo sheet so board (khớp trừ cỡ nút hệ thống), spec + board bỏ hết chữ "Action switch"; còn bấm tay + `design-board compare` (driver XCUITest sẽ tắt app người dùng đang mở); plan [2026-11-03-fs1908-common-photos](../_plans/2026-11-03-fs1908-common-photos.md), [2026-11-03-fs1908-undo](../_plans/2026-11-03-fs1908-undo.md) |
 | Nguồn | phản hồi người dùng (2026-11-02: "trên ổ SMB có folder A và B, muốn tạo folder C chứa ảnh có ở cả A và B, Copy hoặc Move, mặc định Copy") |
 | Spec sinh ra từ đây | [FS-19.08](../02-functional-spec/FS-19-photo-sources/08-common-photos.md) · [08b](../02-functional-spec/FS-19-photo-sources/08b-common-photos-ac.md) |
 

@@ -53,9 +53,9 @@ con · kết quả xem trước có hai mức Likely the same → Same · tiến
 | Folders | danh sách folder đã chọn (đường dẫn rút gọn, số file), nút − từng dòng, **Add Folder…** |
 | Save to | popup chọn folder (bộ chọn folder của connection) + **New Folder…**; mặc định trống, nút chạy mờ tới khi chọn |
 | Organize (§6e) | tóm tắt + ví dụ đường dẫn; mở trang Organize của Backup; bộ mới mặc định **Same as Source** |
-| Action | segmented **Copy** · **Move**; Copy chọn sẵn; Copy có ô **Quick check** (tắt sẵn, §6e). Move hiện câu: "Moved photos are removed from every folder above. The server has no Trash." |
+| Quick check | ô **Quick check** (tắt sẵn, §6e) dưới Organize. Không có nút gạt Copy/Move (bỏ 2026-11-06, §6g): sheet của một bộ Move (Run Again, danh sách chờ dời §6c) và lúc hộp hỏi Move đang mở thay ô này bằng câu "Moved photos are removed from every folder above. The server has no Trash." |
 | Kết quả | sau **Scan**: "312 photos in all 3 folders · 4.2 GB", hai đếm **Same 280** · **Checking 32**, danh sách (thumbnail cache nếu có, tên, đường dẫn từng folder, cỡ). **§6d:** danh sách chỉ gồm hàng Same, mỗi hàng ghi kế hoạch của nó, có ô chọn và mở so sánh được |
-| Nút | **Cancel** · **Scan** → sau khi quét xong thành **Copy 280** / **Move 280** (chỉ đếm Same); chân trái "Only photos marked Same are copied." |
+| Nút | **Cancel** · **Scan** → sau khi quét xong thành hai nút chạy **Move 280…** · **Copy 278** (chỉ đếm Same đang chọn; Copy là nút chính, Return; Move tính cả ảnh đã có ở đích, §6g); chân trái như §6d |
 
 - Báo lỗi trong sheet, không chạy: folder chung nằm trong một folder nguồn · hai folder nguồn lồng nhau · < 2 folder.
 - **Move** bấm chạy → hộp xác nhận: "Move 280 photos to “Shared”?" · "Each photo is copied to “Shared” and verified, then
@@ -165,7 +165,7 @@ Copy/Move vẫn là cùng bộ.
 - Lần quét sau, file có **đường dẫn + cỡ + ngày sửa** trùng thì lấy SHA đã nhớ, không đọc byte nào. Ngày sửa chỉ dùng để
   biết file có đổi hay không, không bao giờ dùng để nói hai file giống nhau (giữ luật §5).
 - **Scan không phụ thuộc Copy hay Move** (người dùng 2026-11-06): scan chỉ băm và liệt kê ảnh chung, luôn tin SHA đã
-  nhớ ở mọi folder. Đổi Copy ↔ Move sau hay trong lúc quét **giữ nguyên kết quả**. Move vẫn an toàn vì lúc chạy hỏi lại
+  nhớ ở mọi folder. Một lần quét phục vụ cả hai nút **Copy N** và **Move N…** (§6g), nên chọn Move sau khi quét **giữ nguyên kết quả**. Move vẫn an toàn vì lúc chạy hỏi lại
   cỡ + ngày sửa từng bản trước khi đổi chỗ hay xoá (§6, AC-125), và đọc đủ byte mọi bản của hàng Quick (§6e).
   **Rủi ro người dùng chấp nhận (2026-11-06):** SHA đã nhớ được tin theo đường dẫn + cỡ + ngày sửa; một file bị sửa mà
   giữ nguyên cả cỡ lẫn ngày sửa (vd `exiftool -P` sửa tag cùng độ dài, khôi phục bản cũ cùng cỡ) vẫn được coi là Same
@@ -296,7 +296,7 @@ Scan liệt kê luôn folder chung, nên mỗi hàng Same biết sẵn việc n�
 - Folder chung đổi giữa Scan và chạy (có file mới trùng tên): lượt chạy chọn tên trống kế tiếp, không ghi đè (§6). Log
   và CSV ghi tên cuối thật.
 - Kế hoạch là của lần Scan này. Đổi folder hay đích (khi danh sách bị cắt cho bộ khác) thì bỏ kết quả, phải Scan lại
-  (như §6c). Đổi Copy ↔ Move thì **giữ** kết quả (§6c, 2026-11-06).
+  (như §6c). Bấm Copy N hay Move N… đều dùng **cùng** kết quả (§6c, 2026-11-06).
 
 ### So sánh hai bản
 
@@ -336,7 +336,7 @@ Scan liệt kê luôn folder chung, nên mỗi hàng Same biết sẵn việc n�
 
 - Mỗi hàng Same có ô chọn, mặc định chọn hết. Chọn nhiều hàng rồi Space bật/tắt cả nhóm. Menu chuột phải: **Leave
   Out** / **Include**, **Compare**.
-- Nút đếm đúng số đang chọn: **Copy 278** / **Move 278…** (Move có hộp xác nhận, §4). Bỏ hết → nút mờ.
+- Hai nút đếm đúng số đang chọn: **Move 280…** · **Copy 278** (Move có hộp xác nhận, §4; Move tính cả 2 ảnh đã ở đích). Bỏ hết → nút mờ.
 - Đầu danh sách đếm theo số đang chọn: "278 of 282 selected · 4.1 GB · 2 already in Shared". Hàng bỏ chọn ghi "Left out
   from now on". Chân sheet: Copy "Space to compare · unchecked photos stay out of this set.", Move "Verified in Shared,
   then removed from Tuấn and Vợ."
@@ -413,8 +413,8 @@ tháng/năm thì không (share Windows NTFS).
 
 ### Kiểm nhanh (Quick Check) — chỉ Copy
 
-- Sheet có ô **Quick check** (tắt sẵn; tên cho VoiceOver "Quick check for photos in the same place"), chỉ hiện khi
-  Action là **Copy**, một dòng dưới Organize với câu phụ cùng dòng: "Faster: same path and size are sampled. Move reads
+- Sheet có ô **Quick check** (tắt sẵn; tên cho VoiceOver "Quick check for photos in the same place"), ẩn ở sheet
+  của một bộ Move (§4), một dòng dưới Organize với câu phụ cùng dòng: "Faster: same path and size are sampled. Move reads
   every byte." Tooltip nói đủ cái giá: "Photos at the same path with the same size are compared by sampling, not read in
   full, so a file changed in the middle could be missed. Move always reads every byte."
 - Bật: trong mỗi nhóm cùng cỡ (§5 bước 2), một bản ở folder đầu và một bản ở folder khác có **cùng đường dẫn tương đối**
@@ -454,7 +454,7 @@ tháng/năm thì không (share Windows NTFS).
   được ghi chưa tới 5 giây trước khi liệt kê thì không lưu (đồng hồ folder bước 1–2 s, file thêm cùng giây không đổi giờ);
   folder con của folder ngày (`edited/`) là lá, giờ của nó đọc từ danh sách mới của folder ngày, nên được dùng lại khi
   giờ đó không đổi; mọi lượt quét (Copy hay Move) và tự gom dùng danh sách đã lưu, **Scan Everything** liệt kê đủ
-  (trước 2026-11-06 Move liệt kê đủ; giờ scan không phụ thuộc Action); danh sách mới ghi
+  (trước 2026-11-06 Move liệt kê đủ; giờ scan không phụ thuộc Copy hay Move); danh sách mới ghi
   một lần (một giao dịch) cuối lượt liệt kê. Đánh đổi đã biết: file bị ghi đè tại chỗ cùng tên trong folder không đổi giờ
   thì tới 24 giờ sau mới được thấy (Copy có thể coi là Already there theo SHA cũ; Move hỏi lại cỡ + ngày sửa từng bản
   trước khi đụng, nên ảnh đó Failed "changed on server", không bản nào bị xoá); dòng "Listing…
@@ -594,7 +594,7 @@ sửa, ngày tạo, cờ chỉ‑đọc và tag.
   `Kept` nếu mọi bản giữ, `—` cho Undo Copy (không đặt gì); ảnh vẫn **Undone**, dòng tóm tắt thêm "· N without
   original dates". Bỏ dòng "Trả ngày sửa cũ cho bản được trả về" khỏi §2 Cố ý không có.
 - Server biết trước là không giữ được (lượt trước trên connection đó đã bị từ chối) → sheet ghi ngay dưới hàng Save to ·
-  Action (màu cam, có dấu ⚠): "This server does not keep file dates: copies show the day they were copied." CSV cột
+  New Folder (màu cam, có dấu ⚠): "This server does not keep file dates: copies show the day they were copied." CSV cột
   `File info` = `kept` / `dates not kept` / `tags not kept`; cửa sổ log cột **File info** = `Kept` / `Dates not kept`
   (cam) / `Tags not kept` / `—` (lượt không ghi bản nào); hàng Restore File Info… đặt xong cũng ghi `Kept` — dòng phụ trên
   đầu nói Restore đã làm gì.

@@ -411,8 +411,12 @@ private struct MacCommonPhotosRunContent: View {
         }
         // `-ShotDexCommonPhotosAskUndo`: the Undo question once the run is done;
         // `-ShotDexCommonPhotosUndoAfterRun`: undo it at once, for screenshots.
-        .task(id: "\(entry.state.rawValue)-\(log.rows.count)") {
-            guard entry.isFinished, !run.isUndo, !log.rows.isEmpty, await runs.canUndoAsync(runId: run.id) else { return }
+        // Keyed on what an undo would take back too: the run can finish
+        // before the read with its last rows lands, and the alert keeps
+        // the title it opened with ("Undo copying 0 photos?").
+        .task(id: "\(entry.state.rawValue)-\(log.rows.count)-\(undoable(nil).count)") {
+            guard entry.isFinished, !run.isUndo, !log.rows.isEmpty, !undoable(nil).isEmpty,
+                  await runs.canUndoAsync(runId: run.id) else { return }
             let arguments = ProcessInfo.processInfo.arguments
             if arguments.contains("-ShotDexCommonPhotosAskUndo") { undoing = .some(nil) }
             if arguments.contains("-ShotDexCommonPhotosUndoAfterRun"), canUndo { startUndo(nil) }

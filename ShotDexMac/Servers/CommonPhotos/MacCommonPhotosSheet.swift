@@ -188,7 +188,11 @@ private struct MacCommonPhotosSheetContent: View {
         }
         .onChange(of: model.phase) { _, phase in
             #if DEBUG
-            if phase == .done, ProcessInfo.processInfo.arguments.contains("-ShotDexCommonPhotosConfirm"), model.canRun { confirmsMove = true }
+            if phase == .done, ProcessInfo.processInfo.arguments.contains("-ShotDexCommonPhotosConfirm"), model.canRun {
+                // As Move N… does: the question is about a Move, and its Move button runs one.
+                model.action = .move
+                confirmsMove = true
+            }
             // The app end to end: the run starts with no click (and no Move question).
             if phase == .done, ProcessInfo.processInfo.arguments.contains("-ShotDexCommonPhotosRunAfterScan"), model.canRun { start() }
             #endif
