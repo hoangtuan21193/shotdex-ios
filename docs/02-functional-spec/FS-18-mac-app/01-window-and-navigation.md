@@ -65,8 +65,16 @@ sổ riêng là tuỳ chọn.
 | Cửa sổ | Tối thiểu | Thu gọn |
 |---|---|---|
 | Library / cửa sổ chính | **1024×700** | sidebar tự ẩn dưới **1100** rộng (**1280** khi inspector mở); nút sidebar vẫn ở toolbar |
-| Editor | như cửa sổ chính, **1024×700** | dưới **1100**: segmented công cụ thành icon + tooltip; inspector 320 mở ra thì **đè lên mép phải ảnh**, ảnh không co |
+| Editor | như cửa sổ chính, **1024×700** | dưới **1100**: segmented công cụ thành icon + tooltip; inspector 320 mở ra thì **đè lên mép phải ảnh** (chỉ vùng canvas — filmstrip và "12 of 226" vẫn nguyên), ảnh không co; công cụ bấm lên ảnh (Crop, Mask, Heal, Markup, ống hút) thì ảnh fit cạnh inspector để tay cầm/cọ tới được hết; Revert to Original… thành **Revert…** (tên đủ ở tooltip và VoiceOver), "Edited · Saved" thành dấu ✓ có tooltip |
+| Culling | như cửa sổ chính, **1024×700** | dưới **1100**: Loupe · Grid và Show ▾ thành icon (lựa chọn đang giữ ở tooltip; icon đặc khi Show ≠ All), Move N Rejected… giữ nguyên chữ |
 | Video Studio | **1180×760** | media browser và inspector tự ẩn dưới 1280; timeline cao ≥ 180, kéo đổi được |
+
+- Cỡ tối thiểu là **khung cửa sổ** — thanh tiêu đề và toolbar tính vào, như board vẽ cả cửa sổ (`MAC_VideoStudioCompact`
+  1180×760 có toolbar ở trong). Chốt 2026-11-24 (row 24i5): SwiftUI đặt tối thiểu cho *nội dung*, nên code lấy phần
+  chrome đo được trên cửa sổ (toolbar 52, thanh tiêu đề ẩn của Studio 32) trừ ra (`macWindowFrameMinimum`,
+  `ShotDexMac/MacCompactLayout.swift`).
+- Editor và Culling không có nút sidebar của hệ thống ở toolbar (board `MAC_Edit`, `MAC_Cull`): trang tự ẩn sidebar,
+  nút trái là của trang (Presets, Back). Toolbar ở 1024 vì thế vừa hết, không control nào vào ».
 
 - Toolbar Library tràn thì bỏ theo thứ tự: thanh zoom → Share → ô search thu thành nút.
 - Sidebar tự ẩn rồi cửa sổ rộng lại qua ngưỡng thì sidebar tự hiện lại — trừ khi người dùng đã tự ẩn nó.

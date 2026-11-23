@@ -43,7 +43,9 @@
   {
    "action": "assertWindowSize",
    "window": "Video Studio",
-   "width": 1180
+   "width": 1180,
+   "height": 760,
+   "tolerance": 3
   },
   {
    "action": "wait",

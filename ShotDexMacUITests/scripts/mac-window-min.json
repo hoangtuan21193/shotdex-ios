@@ -76,7 +76,9 @@
   },
   {
    "action": "assertWindowSize",
-   "width": 1024
+   "width": 1024,
+   "height": 700,
+   "tolerance": 3
   },
   {
    "action": "dump",
@@ -102,7 +104,9 @@
   },
   {
    "action": "assertWindowSize",
-   "width": 1024
+   "width": 1024,
+   "height": 700,
+   "tolerance": 3
   },
   {
    "action": "dump",
@@ -123,7 +127,9 @@
   },
   {
    "action": "assertWindowSize",
-   "width": 1024
+   "width": 1024,
+   "height": 700,
+   "tolerance": 3
   },
   {
    "action": "dump",
@@ -147,6 +153,30 @@
    "name": "06-editor-min-back"
   },
   {
+   "action": "click",
+   "label": "Crop"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "06b-editor-min-crop"
+  },
+  {
+   "action": "screenshot",
+   "name": "06b-editor-min-crop"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
    "action": "key",
    "text": "escape"
   },
@@ -164,7 +194,9 @@
   },
   {
    "action": "assertWindowSize",
-   "width": 1024
+   "width": 1024,
+   "height": 700,
+   "tolerance": 3
   },
   {
    "action": "dump",
@@ -218,7 +250,9 @@
   },
   {
    "action": "assertWindowSize",
-   "width": 1024
+   "width": 1024,
+   "height": 700,
+   "tolerance": 3
   },
   {
    "action": "dump",
@@ -227,6 +261,22 @@
   {
    "action": "screenshot",
    "name": "10-cull-min"
+  },
+  {
+   "action": "key",
+   "text": "g"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "11-cull-min-grid"
+  },
+  {
+   "action": "screenshot",
+   "name": "11-cull-min-grid"
   },
   {
    "action": "quit"

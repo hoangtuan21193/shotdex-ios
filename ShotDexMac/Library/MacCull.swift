@@ -302,6 +302,9 @@ struct MacCullPage: View {
     let request: MacCullRequest
     let menu: MacPhotoMenu?
     var picture: ((String) -> CGImage?)?
+    /// The window is under 1100pt (FS-18.01 §4): Loupe · Grid and Show ▾ as
+    /// icons, so Move N Rejected… keeps its place at the 1024 minimum (AC-1).
+    var isCompact = false
     var asset: (String) -> PHAsset?
     /// The library's last removal: photos moved to the Trash leave the pass.
     var removal: PhotoGridRemoval?
@@ -443,15 +446,21 @@ struct MacCullPage: View {
         }
         ToolbarItem(placement: .principal) {
             // View › as Loupe · as Grid in the menu bar (AC-17).
-            // command: asLoupe asGrid — the segments are the rows' words; this label is VoiceOver's.
-            Picker(String(localized: "View", comment: "Mac culling: Loupe or Grid"), selection: $isGrid) {
-                Text(MacCommand.asLoupe.toolbarTitle).tag(false)
-                Text(MacCommand.asGrid.toolbarTitle).tag(true)
+            if isCompact {
+                // Narrow: two glyphs in the editor's tool capsule — a segmented control in
+                // the toolbar keeps its wide segments whatever frame it is given.
+                MacCullViewSwitch(isGrid: $isGrid)
+            } else {
+                // command: asLoupe asGrid — the segments are the rows' words; this label is VoiceOver's.
+                Picker(String(localized: "View", comment: "Mac culling: Loupe or Grid"), selection: $isGrid) {
+                    Text(MacCommand.asLoupe.toolbarTitle).tag(false)
+                    Text(MacCommand.asGrid.toolbarTitle).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 136)
+                // keymap: G is the pass's own key (`MarkKeyAction`), no menu row.
+                .help(String(localized: "Loupe or Grid (G)", comment: "Mac culling: view picker tooltip"))
             }
-            .pickerStyle(.segmented)
-            .frame(width: 136)
-            // keymap: G is the pass's own key (`MarkKeyAction`), no menu row.
-            .help(String(localized: "Loupe or Grid (G)", comment: "Mac culling: view picker tooltip"))
         }
         ToolbarItemGroup(placement: .primaryAction) {
             ControlGroup {
@@ -483,9 +492,18 @@ struct MacCullPage: View {
                 .pickerStyle(.inline)
             } label: {
                 // command: cullShow — the popup says the choice it holds.
-                Text("Show \(model.show.title)", comment: "Mac culling toolbar: Show ▾ and its choice")
+                if isCompact {
+                    // Narrow: the glyph, filled while it holds back photos; the choice in the tooltip.
+                    Label(String(localized: "Show \(model.show.title)", comment: "Mac culling toolbar: Show ▾ and its choice"),
+                          systemImage: model.show == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                        .labelStyle(.iconOnly)
+                } else {
+                    // command: cullShow
+                    Text("Show \(model.show.title)", comment: "Mac culling toolbar: Show ▾ and its choice")
+                }
             }
-            .help(String(localized: "Which photos the pass shows", comment: "Mac culling: Show ▾ tooltip"))
+            .help(isCompact ? String(localized: "Show \(model.show.title)", comment: "Mac culling toolbar: Show ▾ and its choice")
+                            : String(localized: "Which photos the pass shows", comment: "Mac culling: Show ▾ tooltip"))
             Button {
                 // Through the manager, so Edit › Undo loses the same entry.
                 if let undoManager, undoManager.canUndo { undoManager.undo() } else { model.undoLast() }
@@ -814,5 +832,43 @@ struct MacCullTile: View {
         if let flag = marks.flag { parts.append(flag == .pick ? String(localized: "Picked", comment: "Mac culling tile: flag")
                                                              : String(localized: "Rejected", comment: "Mac culling tile: flag")) }
         return parts.joined(separator: ", ")
+    }
+}
+
+/// Loupe · Grid as two glyphs (under 1100pt, FS-18.01 §4): the capsule the
+/// editor's tools use, each glyph named in its tooltip and for VoiceOver.
+private struct MacCullViewSwitch: View {
+    @Binding var isGrid: Bool
+
+    var body: some View {
+        HStack(spacing: 2) {
+            // command: asLoupe asGrid — the rows' words name the glyphs.
+            segment(grid: false, MacCommand.asLoupe.toolbarTitle, "rectangle",
+                    help: String(localized: "Loupe (G)", comment: "Mac culling: the Loupe glyph's tooltip, with the key that switches"))
+            segment(grid: true, MacCommand.asGrid.toolbarTitle, "square.grid.2x2",
+                    help: String(localized: "Grid (G)", comment: "Mac culling: the Grid glyph's tooltip, with the key that switches"))
+        }
+        .padding(2)
+        .background(MacTheme.Editor.glass, in: Capsule())
+        .overlay(Capsule().strokeBorder(MacTheme.Editor.glassStroke))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(String(localized: "View", comment: "Mac culling: Loupe or Grid"))
+    }
+
+    private func segment(grid: Bool, _ title: String, _ symbol: String, help: String) -> some View {
+        let isOn = isGrid == grid
+        return Button { isGrid = grid } label: {
+            Image(systemName: symbol)
+                .font(.system(size: MacEditorMetrics.glyphSize, weight: isOn ? .semibold : .regular))
+                .foregroundStyle(isOn ? MacTheme.Editor.label : MacTheme.Editor.secondaryText)
+                .frame(width: MacEditorMetrics.glyphCell.width, height: MacEditorMetrics.glyphCell.height)
+                .background(isOn ? MacTheme.Editor.pressed : Color.clear, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        // keymap: G is the pass's own key (`MarkKeyAction`), no menu row.
+        .help(help)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }

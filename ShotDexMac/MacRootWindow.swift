@@ -307,9 +307,16 @@ struct MacRootWindow: View {
     private var root: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar
+                // The editor and a culling pass hide the sidebar for themselves and draw
+                // their own left-hand buttons (boards `MAC_Edit`, `MAC_Cull`): no sidebar
+                // toggle there — it would bring the Library's sidebar over the page, and
+                // its 44pt is what Move N Rejected… needs at 1024 (AC-1, AC-4). On the
+                // sidebar column: that is where the split view looks for the removal.
+                .toolbar(removing: editor != nil || cullRequest != nil ? .sidebarToggle : nil)
         } detail: {
             if let editor {
-                MacEditorPage(model: editor, showsInspector: $editorShowsInspector, zoom: $editorZoom, asksRevert: $asksEditorRevert) { id in
+                MacEditorPage(model: editor, showsInspector: $editorShowsInspector, zoom: $editorZoom, asksRevert: $asksEditorRevert,
+                              isCompact: MacCompactLayout.isCompact(windowWidth: windowWidth)) { id in
                     // Back on the photo the editor ended on.
                     viewerId = id
                     self.editor = nil
@@ -337,6 +344,7 @@ struct MacRootWindow: View {
             // A culling pass: a page over the place it came from (Back returns to it).
             } else if let cullRequest {
                 MacCullPage(request: cullRequest, menu: photoMenu, picture: Self.demoPicture,
+                            isCompact: MacCompactLayout.isCompact(windowWidth: windowWidth),
                             asset: { library?.asset(for: $0) },
                             removal: library?.lastRemoval,
                             close: { id in

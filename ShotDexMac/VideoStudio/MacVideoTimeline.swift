@@ -341,7 +341,9 @@ private struct MacVideoTimelineToolRow: View {
                 get: { log(pointsPerSecond) },
                 set: { zoom(exp($0)) }
             ), in: log(M.pointsPerSecondRange.lowerBound)...log(M.pointsPerSecondRange.upperBound))
-            .controlSize(.small)
+            // Regular, not small: the small slider is 14pt tall, under the 20×16 every
+            // control gets (FS-18.01 §9, AC-13); the board's knob is 16 on an 18 row.
+            .controlSize(.regular)
             .frame(width: M.zoomSliderSize.width, height: M.zoomSliderSize.height)
             .accessibilityLabel(String(localized: "Timeline Zoom", comment: "Mac Video Studio timeline"))
             MacVideoIconButton(systemImage: "plus.magnifyingglass", label: String(localized: "Zoom In", comment: "Mac Video Studio timeline"), shortcut: .zoomIn) {
@@ -1348,7 +1350,7 @@ private struct MacVideoClipFilmstrip: View {
             picture = decoded
             return
         }
-        guard let asset = await Task.detached(priority: .utility) { MacTimelineAssetBox(PhotoLibraryService.fetchAssets(ids: [id]).first) }.value.asset
+        guard let asset = await Task.detached(priority: .utility, operation: { MacTimelineAssetBox(PhotoLibraryService.fetchAssets(ids: [id]).first) }).value.asset
         else { return }
         // The final picture, not PhotoKit's blurry first answer; the
         // request is cancelled with the block.

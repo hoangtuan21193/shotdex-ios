@@ -11,6 +11,9 @@ struct MacEditorPage: View {
     @Binding var showsInspector: Bool
     @Binding var zoom: MacViewerZoom
     @Binding var asksRevert: Bool
+    /// The window is under 1100pt (FS-18.01 §4, AC-4): tools as icons, the
+    /// inspector over the photo's right edge — the photo keeps its width.
+    var isCompact = false
     /// ◀ and Esc: back to the viewer on the photo open.
     let close: (String) -> Void
 
@@ -22,12 +25,27 @@ struct MacEditorPage: View {
             }
             VStack(spacing: 0) {
                 MacEditorCanvas(model: model, zoom: zoom)
+                    // A tool that works on the photo (Crop's handles, a mask brush, a heal
+                    // spot, a stroke, the eyedropper) needs all of it: the photo then fits
+                    // beside the overlaid inspector. Adjust keeps the photo's width (AC-4).
+                    .padding(.trailing, photoFitsBesideInspector ? MacEditorMetrics.inspectorWidth : 0)
+                    // The inspector lies over the canvas only: the filmstrip and its
+                    // "12 of 226" stay whole under it.
+                    .overlay(alignment: .trailing) {
+                        if showsInspector && isCompact {
+                            HStack(spacing: 0) {
+                                Divider()
+                                inspector
+                            }
+                            .background(MacTheme.Editor.inspector)
+                            .shadow(color: MacTheme.Editor.overlayShadow, radius: MacTheme.Editor.overlayShadowRadius)
+                        }
+                    }
                 MacEditorFilmstrip(model: model)
             }
-            if showsInspector {
+            if showsInspector && !isCompact {
                 Divider()
-                MacEditorInspector(model: model)
-                    .frame(width: 320)
+                inspector
             }
         }
         .background(Color.black)
@@ -38,7 +56,8 @@ struct MacEditorPage: View {
         .navigationSubtitle(MacEditorWords.subtitle(model))
         // The page's own toolbar: the window's is the grid's, not drawn while the editor is up.
         .toolbar {
-            MacEditorToolbar(model: model, showsInspector: $showsInspector, zoom: $zoom, close: close, asksRevert: $asksRevert)
+            MacEditorToolbar(model: model, showsInspector: $showsInspector, zoom: $zoom, close: close, asksRevert: $asksRevert,
+                             isCompact: isCompact)
         }
         // In Crop, Esc puts the frame down and go back to Adjust;
         // nothing is undone — ⌘Z is there for that.
@@ -80,6 +99,18 @@ struct MacEditorPage: View {
         }
         // ⌘Q with an edit not written yet: written before the app goes.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in model.flushNow() }
+    }
+
+    /// Narrow, inspector open, and a tool that clicks on the photo.
+    private var photoFitsBesideInspector: Bool {
+        MacCompactLayout.editorPhotoFitsBesideInspector(isCompact: isCompact, showsInspector: showsInspector,
+                                                         toolWorksOnPhoto: model.tool != .adjust || model.isPickingColor)
+    }
+
+    private var inspector: some View {
+        MacEditorInspector(model: model)
+            .frame(width: MacEditorMetrics.inspectorWidth)
+            .accessibilityIdentifier("editor.inspectorPanel")
     }
 
     /// ◀ and Esc: a Photos picture is written first (Done); a failed write stays here with the reason.
@@ -130,6 +161,8 @@ struct MacEditorToolbar: ToolbarContent {
     @Binding var zoom: MacViewerZoom
     let close: (String) -> Void
     @Binding var asksRevert: Bool
+    /// Under 1100pt the five tools are icons with their names as tooltips.
+    var isCompact = false
 
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
@@ -150,7 +183,7 @@ struct MacEditorToolbar: ToolbarContent {
             .accessibilityIdentifier("editor.back")
         }
         ToolbarItem(placement: .principal) {
-            MacEditorTools(model: model)
+            MacEditorTools(model: model, isCompact: isCompact)
         }
         ToolbarItemGroup(placement: .primaryAction) {
             // Keys from `EditorShortcut`, the list the iPad editor uses too (AC-23).
@@ -208,12 +241,18 @@ struct MacEditorToolbar: ToolbarContent {
                 // Nothing is in Photos until Done (board `MAC_EditPhotos`): no "Saved".
                 MacEditorDoneFailure(model: model)
             } else {
-                MacEditorSaveStatus(state: model.saveState, retry: model.retrySave)
+                MacEditorSaveStatus(state: model.saveState, retry: model.retrySave, isCompact: isCompact)
             }
-            Button(MacCommand.revertToOriginal.title) {
+            Button {
                 asksRevert = true
+            } label: {
+                // command: revertToOriginal — under 1100pt the short word keeps Done out of » (AC-4);
+                // the row's whole name is the tooltip and what VoiceOver reads.
+                Text(isCompact ? MacCommand.revertToOriginal.narrowToolbarTitle : MacCommand.revertToOriginal.title)
             }
             .disabled(model.recipe == .identity || model.load != .ready)
+            .help(MacCommand.revertToOriginal.title)
+            .accessibilityLabel(MacCommand.revertToOriginal.title)
             .accessibilityIdentifier("editor.revert")
             if model.isPhotosLibrary {
                 MacEditorDoneButton(model: model)
@@ -222,9 +261,23 @@ struct MacEditorToolbar: ToolbarContent {
     }
 }
 
-/// Adjust · Crop · Mask · Heal · Markup (316).
+/// The editor's fixed numbers (board `MAC_Edit`, FS-18.03 §1).
+enum MacEditorMetrics {
+    static let inspectorWidth: CGFloat = 320
+    /// The tool switcher: five words, or five icons under 1100pt (FS-18.01 §4).
+    static let toolsWidth: CGFloat = 316
+    /// A glyph's cell in a narrow toolbar capsule (editor tools, Cull's Loupe · Grid)
+    /// and the glyph in it.
+    static let glyphCell = CGSize(width: 34, height: 32)
+    static let glyphSize: CGFloat = 14
+    /// Five cells, the capsule's 2pt between them and 2pt inset.
+    static let compactToolsWidth: CGFloat = 5 * glyphCell.width + 4 * 2 + 2 * 2
+}
+
+/// Adjust · Crop · Mask · Heal · Markup (316); five icons (182) under 1100pt.
 private struct MacEditorTools: View {
     @Bindable var model: MacEditorModel
+    var isCompact = false
 
     var body: some View {
         HStack(spacing: 2) {
@@ -236,7 +289,7 @@ private struct MacEditorTools: View {
         .padding(2)
         .background(MacTheme.Editor.glass, in: Capsule())
         .overlay(Capsule().strokeBorder(MacTheme.Editor.glassStroke))
-        .frame(width: 316)
+        .frame(width: isCompact ? MacEditorMetrics.compactToolsWidth : MacEditorMetrics.toolsWidth)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Tools", comment: "Mac editor: the tool switcher"))
     }
@@ -245,17 +298,39 @@ private struct MacEditorTools: View {
         let isOn = model.tool == tool
         return Button { model.tool = tool } label: {
             // command: editorAdjust editorCrop editorMask editorHeal editorMarkup — `title` is the tool's row (`MacCommand.editorTools`).
-            Text(title)
-                .font(.system(size: 13, weight: isOn ? .semibold : .regular))
-                .foregroundStyle(isOn ? MacTheme.Editor.label : MacTheme.Editor.secondaryText)
-                .frame(maxWidth: .infinity, minHeight: 32)
-                .background(isOn ? MacTheme.Editor.pressed : Color.clear, in: Capsule())
-                .contentShape(Capsule())
+            Group {
+                if isCompact {
+                    Image(systemName: Self.symbol(tool))
+                        .font(.system(size: MacEditorMetrics.glyphSize, weight: isOn ? .semibold : .regular))
+                } else {
+                    // command: editorAdjust editorCrop editorMask editorHeal editorMarkup
+                    Text(title)
+                        .font(.system(size: 13, weight: isOn ? .semibold : .regular))
+                }
+            }
+            .foregroundStyle(isOn ? MacTheme.Editor.label : MacTheme.Editor.secondaryText)
+            .frame(maxWidth: .infinity, minHeight: MacEditorMetrics.glyphCell.height)
+            .background(isOn ? MacTheme.Editor.pressed : Color.clear, in: Capsule())
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        // The tool's name on hover (the icon's only words under 1100pt); VoiceOver reads it either way.
+        .help(title)
+        .accessibilityLabel(title)
         .disabled(model.load != .ready)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
         .accessibilityIdentifier("editor.tool.\(tool.rawValue)")
+    }
+
+    /// The iPad editor's glyphs (`EditorToolBar`), so one tool looks the same everywhere.
+    static func symbol(_ tool: MacEditorModel.Tool) -> String {
+        switch tool {
+        case .adjust: "slider.horizontal.3"
+        case .crop: "crop.rotate"
+        case .mask: "circle.dashed"
+        case .heal: "bandage"
+        case .markup: "pencil.tip.crop.circle"
+        }
     }
 
 }
@@ -354,6 +429,8 @@ private struct MacEditorExportNoteView: View {
 private struct MacEditorSaveStatus: View {
     let state: MacEditorModel.SaveState
     let retry: () -> Void
+    /// Under 1100pt "Edited · Saved" is its checkmark, the words in the tooltip.
+    var isCompact = false
 
     var body: some View {
         switch state {
@@ -366,11 +443,21 @@ private struct MacEditorSaveStatus: View {
             }
             .font(.system(size: 12))
         case .saved:
-            Label(String(localized: "Edited · Saved", comment: "Mac editor toolbar: the edit is in the sidecar"), systemImage: "checkmark")
-                .labelStyle(.titleAndIcon)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .accessibilityIdentifier("editor.saved")
+            let words = String(localized: "Edited · Saved", comment: "Mac editor toolbar: the edit is in the sidecar")
+            Group {
+                if isCompact {
+                    // A tooltip needs somewhere to hover: at least 20×16 (FS-18.01 §9).
+                    Label(words, systemImage: "checkmark").labelStyle(.iconOnly)
+                        .frame(minWidth: 20, minHeight: 16)
+                        .contentShape(Rectangle())
+                        .help(words)
+                } else {
+                    Label(words, systemImage: "checkmark").labelStyle(.titleAndIcon)
+                }
+            }
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("editor.saved")
         case .failed:
             Button(action: retry) {
                 Label(String(localized: "Couldn't Save — Try Again", comment: "Mac editor toolbar: the edit was not written; a click writes it again"),

@@ -217,3 +217,15 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
   count. Boards: `MAC_LibrarySelected` (Kyoto Autumn), code `MacAlbumDropBadge`.
 - A system alert (`.alert`) keeps the system look: default button in the system accent, no app icon — draw it that way
   (`MAC_DropFiles`). A ShotDex-styled dialog is a sheet.
+
+## Narrow window (row 24i5, 2026-11-24, FS-18.01 §4)
+
+- The minimum is the window's **frame** (toolbar in): 1024×700, Video Studio 1180×760 (`macWindowFrameMinimum`).
+- Under **1100pt** (`MacCompactLayout.width`): Editor tools and Cull's Loupe · Grid become glyphs in the tier-D tool
+  capsule — cell **34×32**, glyph **14pt** (`MacEditorMetrics.glyphCell/glyphSize`), name in the tooltip and for
+  VoiceOver; Show ▾ becomes its filter glyph (filled when not All); toolbar words that would push a control into »
+  take `MacCommand.narrowToolbarTitle` (`Revert…`), whole name in tooltip/VoiceOver; Edited · Saved becomes its ✓
+  (≥20×16 hover area). The Editor's inspector lies over the canvas (not the filmstrip) with
+  `MacTheme.Editor.overlayShadow` (black 55 %, radius 12); tools that click on the photo fit it beside the panel.
+- Editor and Cull carry no system sidebar toggle (their own Presets/Back are the left buttons).
+

@@ -483,7 +483,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 | Toolbar | không thanh tiêu đề; một hàng 44 ở y 8, từ x 256 tới mép phải trừ 16; viên kính cao **36**, nút icon rộng 34–36, glyph 16, khoảng giữa cụm 12; tiêu đề 15 đậm vừa + dòng phụ 11 |
 | Nội dung | bắt đầu ở x 244, cuộn **dưới** toolbar, vùng mờ mép trên 64 |
 | Inspector | **300** (Library, Viewer), **320** (Editor); cao hết cửa sổ, nét 1 `sep` bên trái; tiêu đề mục 11 đậm vừa, hàng 13 cao 24–28 |
-| Cỡ tối thiểu | cửa sổ chính và Editor **1024×700** (sidebar tự ẩn dưới 1100, dưới 1280 khi inspector mở); Video Studio **1180×760** |
+| Cỡ tối thiểu | khung cửa sổ, toolbar tính vào: cửa sổ chính và Editor **1024×700** (sidebar tự ẩn dưới 1100, dưới 1280 khi inspector mở; Editor/Culling dưới 1100 đổi chữ thành icon, inspector Editor đè ảnh); Video Studio **1180×760** |
 
 **Bo góc Mac** — thang chung 8/12/16/22/28 của §5 cộng ba giá trị có tên chỉ dùng trên Mac: **18** sidebar · **10** menu và menu ngữ cảnh · **14** popover. Góc cửa sổ 16 (board), sheet 22 (`r-xl`).
 

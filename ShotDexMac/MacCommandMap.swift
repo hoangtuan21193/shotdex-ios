@@ -283,6 +283,16 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// The toolbar's words in a window under 1100pt (FS-18.01 §4), where the
+    /// whole title would push a control into »: the row's first word and its
+    /// ellipsis. The whole title stays the tooltip and what VoiceOver reads.
+    var narrowToolbarTitle: String {
+        switch self {
+        case .revertToOriginal: String(localized: "Revert…", comment: "Mac editor toolbar: Revert to Original… in a narrow window")
+        default: toolbarTitle
+        }
+    }
+
     /// The key as a menu draws it (`⌘[`, `⇧⌘E`, `.`), for a tooltip that adds
     /// words of its own; empty for a command with no key.
     var keyLabel: String { key.map(VideoShortcut.label) ?? "" }

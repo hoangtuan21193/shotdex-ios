@@ -58,7 +58,7 @@ bố cục Mac, cách lưu và sheet xuất.
 - **Lưu**: ảnh thư mục/ổ/NAS tự lưu 400 ms sau thay đổi cuối và ngay khi rời ảnh/editor (`PhotoRecipeStore` +
   sidecar), ghi lần lượt theo thứ tự; ⌘Q ghi ngay. Lý do không sửa được, nói trên canvas: ảnh iCloud Drive chưa tải ·
   ổ/server không nối · ảnh Photos (Done là row 40). Demo: ảnh demo sửa được như ảnh thư mục.
-- Chưa có: Auto của Light, bố cục icon dưới 1100pt, Done cho ảnh Photos, Actual Size, phím ←/→ đổi
+- Bố cục dưới 1100pt có từ row 24i5 (2026-11-24, [01](01-window-and-navigation.md) §4). Chưa có: Auto của Light, Done cho ảnh Photos, Actual Size, phím ←/→ đổi
   ảnh, Return mở editor từ viewer, Edit trong menu chuột phải / menu Photo.
 
 ### 1b. Crop (row 32, 2026-11-15, board `MAC_EditCrop`)

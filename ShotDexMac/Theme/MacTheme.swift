@@ -145,6 +145,10 @@ extension MacTheme {
         static let sliderTrack = Color(red: 0x2A / 255, green: 0x2A / 255, blue: 0x2A / 255)
         /// A pressed or on control.
         static let pressed = Color.white.opacity(0.12)
+        /// The inspector lying over the photo in a narrow window (FS-18.01 §4):
+        /// the shadow that lifts it off the picture (board `MAC_Edit` compact).
+        static let overlayShadow = Color.black.opacity(0.55)
+        static let overlayShadowRadius: CGFloat = 12
         /// The toolbar's glass capsule.
         static let glass = Color(red: 30 / 255, green: 30 / 255, blue: 32 / 255).opacity(0.74)
         static let glassStroke = Color.white.opacity(0.10)

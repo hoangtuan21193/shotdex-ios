@@ -94,7 +94,8 @@ struct ShotDexMacApp: App {
                     // Show in Photos App: changes made in Photos while away (FS-06.12 §4).
                     dependencies.photosAlbumSync?.setNeedsSync()
                 }
-                .frame(minWidth: MacWindowMetrics.minimumSize.width, minHeight: MacWindowMetrics.minimumSize.height)
+                // The frame's minimum, toolbar included, as the boards draw it (FS-18.01 §4, AC-1).
+                .macWindowFrameMinimum(MacWindowMetrics.minimumSize)
         }
         .defaultSize(width: 1440, height: 900)
         .windowToolbarStyle(.unified)

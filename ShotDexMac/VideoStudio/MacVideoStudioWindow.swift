@@ -29,7 +29,8 @@ struct MacVideoStudioWindow: View {
                 emptyState
             }
         }
-        .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
+        // The frame's minimum, title bar included (board `MAC_VideoStudioCompact`, AC-5).
+        .macWindowFrameMinimum(Self.minimumSize)
         .background(MacTheme.Editor.background)
         .preferredColorScheme(.dark)
         .tint(MacTheme.Editor.accent)
