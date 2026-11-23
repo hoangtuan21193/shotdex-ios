@@ -56,6 +56,16 @@ struct StatisticsScreen: View {
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // iPad: the Source popup in the bar, as on the Mac (board
+            // `IP_Statistics`); phones carry it above the cards.
+            if Self.sourceInToolbar, let model, model.showsSourcePopup {
+                ToolbarItem(placement: .topBarTrailing) {
+                    StatisticsSourceMenu(model: model, style: .toolbar)
+                }
+                if #available(iOS 26.0, *) {
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                }
+            }
             // Reorder first, then a spacer, so "+" sits on its own Liquid Glass
             // capsule at the trailing edge instead of sharing one with it.
             ToolbarItem(placement: .topBarTrailing) {
@@ -161,6 +171,9 @@ struct StatisticsScreen: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: Self.cardSpacing) {
+                    sourceHeader(model)
+                        .padding(.horizontal, Self.cardSpacing)
+                        .padding(.top, 8)
                     if showsInsightsCard(model) {
                         insightsCard(model, columns: usesColumns ? Self.columnCount(forWidth: proxy.size.width) : 1)
                             .padding(.horizontal, Self.cardSpacing)
@@ -179,6 +192,44 @@ struct StatisticsScreen: View {
         }
     }
 
+    /// iPad keeps the popup in the bar; everything else (iPhone, the Duo on
+    /// either display) above the cards.
+    static let sourceInToolbar = UIDevice.current.userInterfaceIdiom == .pad
+
+    private func hasSourceHeader(_ model: StatisticsModel) -> Bool {
+        model.showsSourcePopup
+    }
+
+    static let drillNote = String(localized: "Charts open in the Library with All Sources.",
+                                  comment: "Statistics: under the Source popup while one source is chosen — tapping a chart does nothing until All Sources")
+
+    /// The Source popup (phones) and, while it says All Sources, the caption
+    /// under it (FS-19.04 §5, AC-71; boards `PH_Statistics`, `DI_Statistics`,
+    /// `DC_Statistics`; iPad `IP_Statistics` shows only the caption here).
+    @ViewBuilder
+    private func sourceHeader(_ model: StatisticsModel) -> some View {
+        if hasSourceHeader(model) {
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+                if !Self.sourceInToolbar {
+                    StatisticsSourceMenu(model: model, style: .pill)
+                }
+                if model.sourceId != nil {
+                    // Why the cards stopped opening the Library.
+                    Text(Self.drillNote)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(StatisticsQueries.sourceFootnote)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     private func showsInsightsCard(_ model: StatisticsModel) -> Bool {
         showsInsights && model.insights != .loaded(.hidden)
     }
@@ -188,7 +239,9 @@ struct StatisticsScreen: View {
             state: model.insights,
             isIndexing: isIndexing,
             columns: columns,
-            onOpen: { navigation.openLibrary(with: $0) },
+            // The Library on iOS has no source filter: under one source a
+            // drill would open a grid that counts other photos (row 24e2).
+            onOpen: model.sourceId == nil ? { navigation.openLibrary(with: $0) } : nil,
             onHide: { withAnimation { showsInsights = false } },
             onRetry: { model.loadInsights() },
             onUnknownCameras: { navigation.openSettings(at: .unknownCameras) }
@@ -199,6 +252,9 @@ struct StatisticsScreen: View {
         GeometryReader { proxy in
             let count = Self.columnCount(forWidth: proxy.size.width)
             ScrollView {
+                sourceHeader(model)
+                    .padding(.horizontal, Self.cardSpacing)
+                    .padding(.top, 8)
                 // Insights spans the content width above the columns — it is
                 // one card, never dealt into a column (FS-07.01 §6).
                 if showsInsightsCard(model) {
@@ -239,6 +295,12 @@ struct StatisticsScreen: View {
 
     private func rows(_ model: StatisticsModel) -> some View {
         List {
+            if hasSourceHeader(model) {
+                sourceHeader(model)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 0, trailing: 16))
+            }
             // Above the charts and outside their ForEach: it neither drags
             // nor deletes in edit mode.
             if showsInsightsCard(model) {
@@ -283,7 +345,7 @@ struct StatisticsScreen: View {
             onEdit: { editorTarget = .edit(spec) },
             onDuplicate: { model.addChart(duplicate(of: spec)) },
             onDelete: { model.deleteChart(id: spec.id) },
-            onDrill: { navigation.openLibrary(with: $0) },
+            onDrill: model.sourceId == nil ? { navigation.openLibrary(with: $0) } : nil,
             onSwitchKind: { kind in
                 if let switched = spec.switched(to: kind) { model.updateChart(switched) }
             }
@@ -322,4 +384,56 @@ struct StatisticsScreen: View {
     .environment(dependencies)
     .environment(dependencies.photoLibrary)
     .environment(AppNavigation())
+}
+
+/// The Statistics Source popup (FS-19.04 §5, AC-71): All Sources counts each
+/// photo once; a source counts the photos with a copy there. The Duplicates
+/// popup's pill on phones, a bar item on iPad.
+struct StatisticsSourceMenu: View {
+    @Bindable var model: StatisticsModel
+
+    enum Style { case pill, toolbar }
+    let style: Style
+
+    var body: some View {
+        Menu {
+            Picker(String(localized: "Source", comment: "Statistics: the Source popup"), selection: $model.sourceId) {
+                Text(DuplicateSourceQueries.allSources).tag(String?.none)
+                Divider()
+                ForEach(model.sources) { source in
+                    Text(source.name).tag(Optional(source.id))
+                }
+            }
+        } label: {
+            switch style {
+            case .pill:
+                HStack(spacing: AppTheme.Spacing.xs) {
+                    Text(model.sourceTitle)
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(1)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, AppTheme.Spacing.md)
+                .frame(height: DuplicatesSourceMenu.height)
+                .background(Color(.tertiarySystemFill), in: Capsule())
+                .minimumHitTarget(drawnHeight: DuplicatesSourceMenu.height)
+            case .toolbar:
+                // An HStack, not a Label: a bar item drops a Label's title,
+                // and the board shows which source is counted.
+                HStack(spacing: AppTheme.Spacing.sm) {
+                    Image(systemName: AddToCollectionSheet.shotDexAlbumSymbol)
+                    Text(model.sourceTitle)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .tint(.primary)
+        .accessibilityLabel(String(localized: "Source", comment: "VoiceOver: the Statistics Source popup"))
+        .accessibilityValue(model.sourceTitle)
+        .accessibilityHint(String(localized: "Counts the photos with a copy in one source", comment: "VoiceOver hint: the Statistics Source popup"))
+    }
 }

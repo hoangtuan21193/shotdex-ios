@@ -67,6 +67,9 @@ struct AlbumsScreen: View {
     @State private var namingRequest: NamingRequest?
     @State private var enteredName = ""
     @State private var deletionRequest: DeletionRequest?
+    /// ShotDex's own albums (FS-19.05 §6): photos from any source, first in
+    /// My Albums.
+    @State private var shotDexAlbums: [ShotDexAlbumStore.Album] = []
 
     /// A pending "type a name" alert — creating an album or renaming one.
     /// One piece of state for both, because they differ only in the title and
@@ -75,6 +78,7 @@ struct AlbumsScreen: View {
         enum Kind {
             case newAlbum
             case renameAlbum(AlbumItem)
+            case renameShotDexAlbum(ShotDexAlbumStore.Album)
         }
 
         let id = UUID()
@@ -83,14 +87,14 @@ struct AlbumsScreen: View {
         var title: String {
             switch kind {
             case .newAlbum: String(localized: "New Album")
-            case .renameAlbum: String(localized: "Rename Album")
+            case .renameAlbum, .renameShotDexAlbum: String(localized: "Rename Album")
             }
         }
 
         var confirmTitle: String {
             switch kind {
             case .newAlbum: String(localized: "Create")
-            case .renameAlbum: String(localized: "Rename")
+            case .renameAlbum, .renameShotDexAlbum: String(localized: "Rename")
             }
         }
 
@@ -98,6 +102,7 @@ struct AlbumsScreen: View {
             switch kind {
             case .newAlbum: ""
             case .renameAlbum(let album): album.title
+            case .renameShotDexAlbum(let album): album.name
             }
         }
     }
@@ -108,6 +113,7 @@ struct AlbumsScreen: View {
     struct DeletionRequest: Identifiable {
         enum Target {
             case album(AlbumItem)
+            case shotDexAlbum(ShotDexAlbumStore.Album)
         }
 
         let id = UUID()
@@ -116,12 +122,13 @@ struct AlbumsScreen: View {
         var title: String {
             switch target {
             case .album(let album): String(localized: "Delete “\(album.title)”?")
+            case .shotDexAlbum(let album): String(localized: "Delete “\(album.name)”?")
             }
         }
 
         var message: String {
             switch target {
-            case .album:
+            case .album, .shotDexAlbum:
                 String(localized: "The photos stay in your library.")
             }
         }
@@ -195,6 +202,7 @@ struct AlbumsScreen: View {
         // album's tile is gone before Back finishes, not after the next
         // full reload (row 7c, 2026-11-23).
         .task { await followSmartAlbumRows() }
+        .task { await followShotDexAlbums() }
         .alert(
             String(localized: "Rename Smart Album", comment: "Alert title"),
             isPresented: Binding(get: { renamingSmartAlbum != nil }, set: { if !$0 { renamingSmartAlbum = nil } }),
@@ -314,6 +322,18 @@ struct AlbumsScreen: View {
         }
     }
 
+    /// Keeps the ShotDex album tiles on their tables: an album made or
+    /// filled from Add to Collection on any screen shows here.
+    private func followShotDexAlbums() async {
+        let store = ShotDexAlbumStore(database: dependencies.database)
+        shotDexAlbums = (try? store.albums()) ?? []
+        for await _ in DatabaseChangeSignal.changes(in: dependencies.database,
+                                                    tables: ["shotdex_albums", "shotdex_album_members", "photo_copies"]) {
+            guard !Task.isCancelled else { return }
+            shotDexAlbums = (try? store.albums()) ?? []
+        }
+    }
+
     /// One section of the tab, drawn only when it has something in it.
     ///
     /// An empty section is worse than a missing one: it takes a screenful of
@@ -336,8 +356,8 @@ struct AlbumsScreen: View {
         case .mediaTypes:
             if !model.mediaTypeAlbums.isEmpty { mediaTypesSection() }
         case .myAlbums:
-            if !model.userAlbums.isEmpty {
-                albumTokenSection(title: "My Albums", albums: model.userAlbums)
+            if !model.userAlbums.isEmpty || !shotDexAlbums.isEmpty {
+                albumTokenSection(title: "My Albums", albums: model.userAlbums, shotDexAlbums: shotDexAlbums)
             }
         case .sharedAlbums:
             if !model.sharedAlbums.isEmpty {
@@ -531,8 +551,18 @@ struct AlbumsScreen: View {
         namingRequest = nil
         guard !name.isEmpty else { return }
         switch request.kind {
-        case .newAlbum: model.createAlbum(named: name)
+        case .newAlbum:
+            // A library with a source besides Photos gets a ShotDex album,
+            // which can hold every photo; Photos only keeps Photos albums.
+            let store = ShotDexAlbumStore(database: dependencies.database)
+            if (try? store.newAlbumKind()) == .shotDex {
+                do { try store.create(name: name) } catch { showShotDexAlbumError(error) }
+            } else {
+                model.createAlbum(named: name)
+            }
         case .renameAlbum(let album): model.rename(album, to: name)
+        case .renameShotDexAlbum(let album):
+            do { try ShotDexAlbumStore(database: dependencies.database).rename(album.id, to: name) } catch { showShotDexAlbumError(error) }
         }
     }
 
@@ -540,14 +570,24 @@ struct AlbumsScreen: View {
         deletionRequest = nil
         switch request.target {
         case .album(let album): model.delete(album)
+        case .shotDexAlbum(let album):
+            do { try ShotDexAlbumStore(database: dependencies.database).delete(album.id) } catch { showShotDexAlbumError(error) }
         }
+    }
+
+    /// A ShotDex album write failed: said in the screen's error alert, not
+    /// dropped (row 24e review).
+    private func showShotDexAlbumError(_ error: Error) {
+        smartAlbumActionErrorTitle = String(localized: "Couldn't Change Album", comment: "ShotDex album: a rename, delete or remove failed")
+        smartAlbumActionError = error.localizedDescription
     }
 
     /// Optional header + horizontal-scrolling grid of uniform album tokens
     /// (cover thumbnail + name + count). Fills up to 3 rows column-major
     /// before scrolling right, like the iOS Photos pinned-collections grid.
     /// Used for smart albums (no header), "My Albums", and "Shared Albums".
-    private func albumTokenSection(title: String?, albums: [AlbumItem]) -> some View {
+    private func albumTokenSection(title: String?, albums: [AlbumItem],
+                                   shotDexAlbums: [ShotDexAlbumStore.Album] = []) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
             if let title {
                 Text(title)
@@ -557,6 +597,26 @@ struct AlbumsScreen: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: tileSpacing) {
+                    // ShotDex albums first (FS-19.05 §6): the ones that can
+                    // take a photo from any source.
+                    ForEach(shotDexAlbums) { album in
+                        NavigationLink(value: ShotDexAlbumDestination(id: album.id)) {
+                            ShotDexAlbumToken(album: album)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button {
+                                namingRequest = NamingRequest(kind: .renameShotDexAlbum(album))
+                            } label: {
+                                Label("Rename", systemImage: "pencil")
+                            }
+                            Button(role: .destructive) {
+                                deletionRequest = DeletionRequest(target: .shotDexAlbum(album))
+                            } label: {
+                                Label("Delete Album", systemImage: "trash")
+                            }
+                        }
+                    }
                     ForEach(albums) { album in
                         NavigationLink(value: album.id) {
                             AlbumToken(album: album)
@@ -1006,6 +1066,76 @@ struct AlbumToken: View {
                 needsScrim = CoverTitleScrim.isNeeded(for: image)
             }
         }
+    }
+}
+
+/// One ShotDex album as a cover tile (FS-19.05 §6, boards `PH_Collections`
+/// …): the newest-added photo it shows, from Photos or from a file's cached
+/// thumbnail, and the two-squares badge that tells it from a Photos album.
+struct ShotDexAlbumToken: View {
+    @Environment(PhotoLibraryService.self) private var photoLibrary
+
+    let album: ShotDexAlbumStore.Album
+
+    @State private var cover: UIImage?
+    @State private var needsScrim = false
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    private var coverSide: CGFloat {
+        AlbumTileMetrics.side(isRegularWidth: horizontalSizeClass == .regular)
+    }
+
+    var body: some View {
+        AlbumCoverTile(
+            title: album.name,
+            accessibilityLabel: String(
+                localized: "\(album.name), ShotDex album, \(album.count) photos",
+                comment: "VoiceOver label for a ShotDex album tile: its name, its kind and how many photos it holds"
+            ),
+            needsScrim: needsScrim
+        ) {
+            AlbumCoverWell(image: cover, systemImage: AddToCollectionSheet.shotDexAlbumSymbol)
+                .overlay(alignment: .topLeading) {
+                    Image(systemName: AddToCollectionSheet.shotDexAlbumSymbol)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: Self.badgeSide, height: Self.badgeSide)
+                        .background(.black.opacity(0.45), in: Circle())
+                        .padding(AppTheme.Spacing.sm)
+                }
+        }
+        .task(id: album.coverPhotoId) { await loadCover() }
+    }
+
+    /// The badge circle, as drawn on the boards.
+    static let badgeSide: CGFloat = 24
+
+    private func loadCover() async {
+        guard let id = album.coverPhotoId else {
+            cover = nil
+            return
+        }
+        if let asset = PhotoLibraryService.fetchAssets(ids: [id]).first {
+            let side = coverSide * ActiveDisplay.scale
+            _ = photoLibrary.requestThumbnail(
+                for: asset,
+                targetSize: CGSize(width: side, height: side),
+                allowNetwork: false
+            ) { image in
+                if let image {
+                    cover = image
+                    needsScrim = CoverTitleScrim.isNeeded(for: image)
+                }
+            }
+            return
+        }
+        // A file or server photo: its cached thumbnail, read off the main actor.
+        let index = photoLibrary.fileThumbnails
+        let image = await Task.detached(priority: .utility) { index.image(for: id) }.value
+        guard !Task.isCancelled, let image else { return }
+        cover = image
+        needsScrim = CoverTitleScrim.isNeeded(for: image)
     }
 }
 

@@ -1,31 +1,68 @@
 import Photos
 import SwiftUI
 
-/// A pending "Add to Collection" request — the assets to add, wrapped so a
-/// screen can drive the sheet with `.sheet(item:)`.
+/// A pending "Add to Collection" request — the photos to add, wrapped so a
+/// screen can drive the sheet with `.sheet(item:)`. `photoIds` is every
+/// photo, `assets` only those with a Photos copy (FS-19.05 §6).
 struct AddToCollectionPresentation: Identifiable {
     let id = UUID()
+    let photoIds: [String]
     let assets: [PHAsset]
+
+    init(assets: [PHAsset]) {
+        self.photoIds = assets.map(\.localIdentifier)
+        self.assets = assets
+    }
+
+    /// Photos from any source: a photo only in a folder or on a server has
+    /// no asset, and only a ShotDex album can take it.
+    init(photoIds: [String]) {
+        self.photoIds = photoIds
+        self.assets = PhotoLibraryService.fetchAssets(ids: photoIds)
+    }
 }
 
-/// Album picker for the selection ⋯ menu's "Add to Collection". Lists the user's
-/// own albums (smart/shared excluded) and a "New Album…" row; picking one adds
-/// every selected asset to it. PhotoKit keeps album membership a set, so adding
-/// an asset already in the album is a harmless no-op.
+/// Album picker for the selection ⋯ menu's "Add to Collection" (board
+/// `PH_AddToAlbum`, FS-19.05 §6, AC-61). New Album…, then the ShotDex albums
+/// (any source), then the user's Photos albums (smart/shared excluded). A
+/// Photos album holds only Photos Library items, so its rows are dimmed when
+/// any chosen photo has no Photos copy — adding would quietly leave those
+/// out. Adding a photo already in an album is a harmless no-op on both kinds.
 struct AddToCollectionSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppDependencies.self) private var dependencies
 
+    let photoIds: [String]
     let assets: [PHAsset]
     let photoLibrary: PhotoLibraryService
     /// Called after a successful add so the host can leave selection mode.
     var onAdded: () -> Void
 
+    init(photoIds: [String]? = nil, assets: [PHAsset], photoLibrary: PhotoLibraryService, onAdded: @escaping () -> Void) {
+        self.photoIds = photoIds ?? assets.map(\.localIdentifier)
+        self.assets = assets
+        self.photoLibrary = photoLibrary
+        self.onAdded = onAdded
+    }
+
     @State private var albums: [PHAssetCollection] = []
+    @State private var shotDexAlbums: [ShotDexAlbumStore.Album] = []
+    @State private var newAlbumKind: ShotDexAlbumStore.NewAlbumKind = .photos
+    /// Chosen photos with no Photos copy: while any, Photos albums are dimmed.
+    @State private var outsidePhotosCount = 0
     @State private var hasLoaded = false
     @State private var isBusy = false
     @State private var isNamingNewAlbum = false
     @State private var newAlbumName = ""
     @State private var errorMessage: String?
+
+    private var store: ShotDexAlbumStore { ShotDexAlbumStore(database: dependencies.database) }
+
+    /// Once there is a ShotDex album, or New Album would make one, the two
+    /// kinds are named apart; a Photos-only library reads as before.
+    private var namesKinds: Bool { newAlbumKind == .shotDex || !shotDexAlbums.isEmpty }
+
+    private var photosAlbumsUnavailable: Bool { outsidePhotosCount > 0 || assets.isEmpty }
 
     var body: some View {
         NavigationStack {
@@ -37,31 +74,55 @@ struct AddToCollectionSheet: View {
                     } label: {
                         Label("New Album…", systemImage: "plus.rectangle.on.rectangle")
                     }
-                    .disabled(isBusy)
+                    .disabled(isBusy || (newAlbumKind == .photos && assets.isEmpty))
+                } footer: {
+                    if newAlbumKind == .shotDex {
+                        Text(Self.newAlbumFooter)
+                    } else if assets.isEmpty {
+                        Text(ShotDexAlbumStore.photosAlbumLimit)
+                    }
                 }
 
-                if albums.isEmpty && hasLoaded {
+                if !shotDexAlbums.isEmpty {
+                    Section(String(localized: "ShotDex Albums", comment: "Add to Collection: albums ShotDex keeps, holding photos from any source")) {
+                        ForEach(shotDexAlbums) { album in
+                            Button {
+                                add(toShotDexAlbum: album.id)
+                            } label: {
+                                row(title: album.name, count: album.count, systemImage: Self.shotDexAlbumSymbol)
+                            }
+                            .disabled(isBusy)
+                            .accessibilityLabel(String(localized: "\(album.name), ShotDex album, \(album.count) photos",
+                                                       comment: "VoiceOver: a ShotDex album row in Add to Collection"))
+                        }
+                    }
+                }
+
+                if albums.isEmpty && shotDexAlbums.isEmpty && hasLoaded {
                     Section {
                         Text("No albums yet. Create one to add these photos.")
                             .foregroundStyle(.secondary)
                     }
-                } else {
-                    Section("Your Albums") {
+                } else if !albums.isEmpty {
+                    Section {
                         ForEach(albums, id: \.localIdentifier) { album in
                             Button {
                                 add(to: album)
                             } label: {
-                                HStack {
-                                    Label(album.localizedTitle ?? "Untitled", systemImage: "rectangle.stack")
-                                    Spacer()
-                                    if album.estimatedAssetCount != NSNotFound {
-                                        Text(album.estimatedAssetCount.formatted())
-                                            .foregroundStyle(.secondary)
-                                            .monospacedDigit()
-                                    }
-                                }
+                                row(title: album.localizedTitle ?? "Untitled",
+                                    count: album.estimatedAssetCount == NSNotFound ? nil : album.estimatedAssetCount,
+                                    systemImage: "rectangle.stack",
+                                    isDimmed: photosAlbumsUnavailable)
                             }
-                            .disabled(isBusy)
+                            .disabled(isBusy || photosAlbumsUnavailable)
+                        }
+                    } header: {
+                        Text(namesKinds
+                             ? String(localized: "Photos Albums", comment: "Add to Collection: albums of the Photos app")
+                             : String(localized: "Your Albums"))
+                    } footer: {
+                        if photosAlbumsUnavailable {
+                            Text(ShotDexAlbumStore.photosAlbumLimit)
                         }
                     }
                 }
@@ -87,7 +148,7 @@ struct AddToCollectionSheet: View {
                 Button("Create") { createAlbum() }
                     .disabled(newAlbumName.trimmingCharacters(in: .whitespaces).isEmpty)
             } message: {
-                Text("These \(assets.count) photos will be added to the new album.")
+                Text("These \(photoIds.count) photos will be added to the new album.")
             }
             .alert(
                 "Couldn't Add to Collection",
@@ -104,9 +165,39 @@ struct AddToCollectionSheet: View {
         .task {
             guard !hasLoaded else { return }
             albums = PhotoLibraryService.fetchUserAlbums()
+            shotDexAlbums = (try? store.albums()) ?? []
+            newAlbumKind = (try? store.newAlbumKind()) ?? .photos
+            outsidePhotosCount = (try? store.photosOnlyOutside(photoIds).count) ?? 0
             hasLoaded = true
         }
     }
+
+    /// Tinted glyph, name in the label colour, count in secondary (board
+    /// `PH_AddToAlbum`); a row that cannot take these photos is drawn at
+    /// 38% — a disabled list button alone keeps its name black.
+    private func row(title: String, count: Int?, systemImage: String, isDimmed: Bool = false) -> some View {
+        HStack {
+            Label {
+                Text(title).foregroundStyle(Color(.label))
+            } icon: {
+                Image(systemName: systemImage).foregroundStyle(.tint)
+            }
+            Spacer()
+            if let count {
+                Text(count.formatted())
+                    .foregroundStyle(Color(.secondaryLabel))
+                    .monospacedDigit()
+            }
+        }
+        .opacity(isDimmed ? 0.38 : 1)
+    }
+
+    /// The glyph of a ShotDex album, here and on its Collections tile.
+    static let shotDexAlbumSymbol = "square.on.square"
+
+    static let newAlbumFooter = String(
+        localized: "New albums are ShotDex albums: they hold photos from any source and are not added to the Photos app.",
+        comment: "Add to Collection: footer under New Album once the library has a source besides Photos")
 
     private func add(to album: PHAssetCollection) {
         guard !isBusy else { return }
@@ -123,9 +214,30 @@ struct AddToCollectionSheet: View {
         }
     }
 
+    private func add(toShotDexAlbum albumId: String) {
+        guard !isBusy else { return }
+        do {
+            try store.add(photoIds: photoIds, to: albumId)
+            onAdded()
+            dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     private func createAlbum() {
         let name = newAlbumName.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty, !isBusy else { return }
+        if newAlbumKind == .shotDex {
+            do {
+                try store.create(name: name, adding: photoIds)
+                onAdded()
+                dismiss()
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            return
+        }
         isBusy = true
         Task {
             defer { isBusy = false }

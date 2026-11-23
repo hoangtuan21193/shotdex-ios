@@ -427,6 +427,8 @@ final class MacDependencies: LibraryServices {
     private(set) var eventAlbumsAutoUpdate: EventAlbumsAutoUpdate?
     /// Show in Photos App and Event Albums write to Photos one change at a time.
     let photoLibraryWrites = PhotoLibraryWriteQueue()
+    /// The quarter turns of recipe edits, for the pictures drawn before an edit renders (AC-20).
+    let rotations = MacRotations()
 
     /// Starts Show in Photos App in the app, once: albums follow the library,
     /// each batch of the On Server check (the helper's, seen through its

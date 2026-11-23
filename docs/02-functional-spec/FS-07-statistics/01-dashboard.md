@@ -14,6 +14,11 @@ khoảng thời gian riêng. **Mở từ Collections ▸ Utilities ▸ Statistic
 - Mọi truy vấn chạy **ngoài luồng chính**, áp kết quả trên luồng giao diện.
 - **Khoảng thời gian thuộc về từng biểu đồ** — không còn một nút chọn chung cho cả màn.
 - Điều kiện lọc của biểu đồ **dịch bằng chính bộ dịch của smart album**.
+- **Popup Source** ([FS-19.04 §5](../FS-19-photo-sources/04-deleting-and-duplicates.md), AC-71) — chỉ hiện khi có nguồn
+  ngoài Photos: iPhone/Duo là viên thuốc trên thẻ Insights, iPad nằm trên thanh công cụ (như Mac). All Sources đếm mỗi
+  ảnh một lần, kèm chú thích "Each photo counted once across sources"; chọn một nguồn thì mọi thẻ **và Insights** chỉ
+  đếm ảnh có bản sao ở đó, không lưu vào biểu đồ. Khi đang chọn một nguồn, chạm thẻ/câu Insights không mở Library
+  (Library iOS chưa lọc theo nguồn).
 
 ## 2. Một biểu đồ mô tả bằng gì
 

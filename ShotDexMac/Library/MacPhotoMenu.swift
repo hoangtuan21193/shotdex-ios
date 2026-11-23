@@ -32,6 +32,18 @@ final class MacPhotoMenu: NSObject {
     @ObservationIgnored var openAlbumId: String?
     /// Photos whose every copy is on a drive or server not connected.
     @ObservationIgnored var offline: Set<String> = []
+    /// Image › Rotate and its Undo (AC-20).
+    @ObservationIgnored private(set) lazy var rotator: MacPhotoRotator = {
+        let rotator = MacPhotoRotator(dependencies: dependencies)
+        rotator.report = { [weak self] in self?.failure = $0 }
+        return rotator
+    }()
+    /// Drags to Finder and other apps (AC-27).
+    @ObservationIgnored private(set) lazy var finderDrag: MacFinderDrag = {
+        let drag = MacFinderDrag(dependencies: dependencies)
+        drag.report = { [weak self] in self?.failure = $0 }
+        return drag
+    }()
 
     /// Photos' own albums, read off the main actor when the library changes
     /// — never fetched while the menu opens.

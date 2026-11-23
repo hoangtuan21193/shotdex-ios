@@ -175,9 +175,8 @@ final class AssetActionsCoordinator {
     }
 
     func presentAddToCollection(ids: [String]) {
-        let assets = PhotoLibraryService.fetchAssets(ids: ids)
-        guard !assets.isEmpty else { return }
-        addToCollectionRequest = AddToCollectionPresentation(assets: assets)
+        guard !ids.isEmpty else { return }
+        addToCollectionRequest = AddToCollectionPresentation(photoIds: ids)
     }
 
     func presentAdjustLocation(ids: [String]) {
@@ -375,6 +374,7 @@ private struct AssetActionHost: ViewModifier {
             }
             .sheet(item: $coordinator.addToCollectionRequest) { request in
                 AddToCollectionSheet(
+                    photoIds: request.photoIds,
                     assets: request.assets,
                     photoLibrary: coordinator.photoLibrary,
                     onAdded: {}

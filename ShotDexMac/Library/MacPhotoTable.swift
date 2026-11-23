@@ -20,6 +20,11 @@ struct MacPhotoTable: NSViewRepresentable {
     let assetAt: (Int) -> PHAsset?
     var assetGeneration = 0
     var picture: ((String) -> CGImage?)? = nil
+    /// The quarter turns of recipe edits (AC-20); a new generation redraws the rows on screen.
+    var rotations: MacRotations? = nil
+    var rotationGeneration = 0
+    /// Rows dragged out to Finder or another app, and onto a sidebar album (AC-26, AC-27).
+    var finderDrag: MacFinderDrag? = nil
     /// The library's own order for the columns it can sort by (Date, Focal,
     /// Aperture, Shutter, ISO): the grid keeps the same order.
     let sort: SortOption
@@ -78,6 +83,9 @@ struct MacPhotoTable: NSViewRepresentable {
         table.autosaveTableColumns = true
         context.coordinator.table = table
         context.coordinator.pendingSelection = initialSelection
+        // Rows drag out as the grid's tiles do: onto an album, to Finder (AC-26, AC-27).
+        table.setDraggingSourceOperationMask(.copy, forLocal: true)
+        table.setDraggingSourceOperationMask(finderDrag == nil ? [] : .copy, forLocal: false)
         let scroll = NSScrollView()
         scroll.documentView = table
         scroll.hasVerticalScroller = true
@@ -96,6 +104,8 @@ struct MacPhotoTable: NSViewRepresentable {
         coordinator.photoLibrary = photoLibrary
         coordinator.assetAt = assetAt
         coordinator.picture = picture
+        coordinator.finderDrag = finderDrag
+        coordinator.rotations = rotations
         coordinator.setSort = setSort
         coordinator.onSelection = onSelection
         coordinator.contextMenu = contextMenu
@@ -109,10 +119,39 @@ struct MacPhotoTable: NSViewRepresentable {
         }
         coordinator.update(items, generation: generation, details: details, detailsGeneration: detailsGeneration, sort: sort)
         coordinator.assetsResolved(assetGeneration)
+        coordinator.rotationsChanged(rotationGeneration)
     }
 
     @MainActor
     final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+        var finderDrag: MacFinderDrag?
+        var rotations: MacRotations?
+        private var lastRotationGeneration = 0
+
+        /// A photo turned: the thumbnails on screen draw again.
+        func rotationsChanged(_ generation: Int) {
+            guard generation != lastRotationGeneration, let table else { return }
+            lastRotationGeneration = generation
+            let rows = table.rows(in: table.visibleRect)
+            let column = table.column(withIdentifier: MacTableColumn.thumbnail.identifier)
+            guard rows.length > 0, column >= 0 else { return }
+            table.reloadData(forRowIndexes: IndexSet(integersIn: rows.location..<(rows.location + rows.length)), columnIndexes: [column])
+        }
+
+        /// A row dragged: its id for a sidebar album, a file promise for Finder.
+        func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> (any NSPasteboardWriting)? {
+            guard row < rows.count else { return nil }
+            if let finderDrag { return finderDrag.writer(for: rows[row]) }
+            let item = NSPasteboardItem()
+            item.setString(rows[row].assetId, forType: .shotDexPhoto)
+            return item
+        }
+
+        func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession, willBeginAt screenPoint: NSPoint,
+                       forRowIndexes rowIndexes: IndexSet) {
+            finderDrag?.prepare(rowIndexes.compactMap { $0 < rows.count ? rows[$0].assetId : nil })
+        }
+
         var focusGeneration = 0
         weak var table: NSTableView?
         var photoLibrary: PhotoLibraryService?
@@ -230,7 +269,8 @@ struct MacPhotoTable: NSViewRepresentable {
             let cell = (tableView.makeView(withIdentifier: column.identifier, owner: nil) as? MacTableCell) ?? MacTableCell(column: column)
             switch column {
             case .thumbnail:
-                cell.showThumbnail(for: item, picture: picture?(item.assetId), asset: asset(forRow: row), photoLibrary: photoLibrary)
+                cell.showThumbnail(for: item, picture: picture?(item.assetId), asset: asset(forRow: row), photoLibrary: photoLibrary,
+                                   turns: rotations?.turns(of: item.assetId) ?? 0)
             case .rating:
                 let stars = details[item.assetId]?.rating ?? 0
                 cell.show(column.text(for: item, details: details[item.assetId]), symbol: nil,
@@ -296,7 +336,8 @@ struct MacPhotoTable: NSViewRepresentable {
             for row in visible.location..<NSMaxRange(visible) where row < rows.count {
                 guard let cell = table.view(atColumn: column, row: row, makeIfNecessary: false) as? MacTableCell, !cell.hasPicture,
                       let asset = asset(forRow: row) else { continue }
-                cell.showThumbnail(for: rows[row], picture: nil, asset: asset, photoLibrary: photoLibrary)
+                cell.showThumbnail(for: rows[row], picture: nil, asset: asset, photoLibrary: photoLibrary,
+                                   turns: rotations?.turns(of: rows[row].assetId) ?? 0)
             }
         }
 
@@ -703,7 +744,7 @@ final class MacTableCell: NSTableCellView {
     override func accessibilityRole() -> NSAccessibility.Role? { column == .thumbnail ? .image : .staticText }
     override func accessibilityValue() -> Any? { column == .thumbnail || column == .rating ? nil : text }
 
-    func showThumbnail(for item: LibraryGridItem, picture: CGImage?, asset: PHAsset?, photoLibrary: PhotoLibraryService?) {
+    func showThumbnail(for item: LibraryGridItem, picture: CGImage?, asset: PHAsset?, photoLibrary: PhotoLibraryService?, turns: Int = 0) {
         assetId = item.assetId
         // A reused cell lets go of the row it showed before.
         if let requestId { self.photoLibrary?.cancelThumbnailRequest(requestId) }
@@ -713,7 +754,7 @@ final class MacTableCell: NSTableCellView {
         setAccessibilityLabel(item.originalFilename)
         hasPicture = picture != nil || asset != nil
         if let picture {
-            thumb.layer?.contents = picture
+            thumb.layer?.contents = MacQuarterTurn.image(picture, turns: turns)
             return
         }
         guard let asset, let photoLibrary else { return }
@@ -721,8 +762,8 @@ final class MacTableCell: NSTableCellView {
         let scale = window?.backingScaleFactor ?? 2
         requestId = photoLibrary.requestThumbnail(for: asset, targetSize: CGSize(width: 20 * scale, height: 20 * scale),
                                                   allowNetwork: false) { [weak self] image, _ in
-            guard let self, self.assetId == id, let image else { return }
-            self.thumb.layer?.contents = image.cgImage
+            guard let self, self.assetId == id, let image, let cgImage = image.cgImage else { return }
+            self.thumb.layer?.contents = MacQuarterTurn.image(cgImage, turns: turns)
         }
     }
 }

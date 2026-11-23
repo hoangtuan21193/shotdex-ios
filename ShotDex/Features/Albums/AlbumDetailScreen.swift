@@ -82,6 +82,7 @@ struct AlbumDetailScreen: View {
         }
         .sheet(item: $addToCollectionPresentation) { presentation in
             AddToCollectionSheet(
+                photoIds: presentation.photoIds,
                 assets: presentation.assets,
                 photoLibrary: photoLibrary,
                 onAdded: { withAnimation { stopSelecting() } }

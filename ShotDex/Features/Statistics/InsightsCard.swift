@@ -10,7 +10,9 @@ struct InsightsCard: View {
     var isIndexing = false
     /// Sentence columns — 1 on a narrow screen, the dashboard's 2…3 on a wide one.
     var columns = 1
-    var onOpen: (FilterCriteria) -> Void
+    /// Nil while the Statistics Source popup names one source: the Library
+    /// on iOS has no source filter, so a drill would count other photos.
+    var onOpen: ((FilterCriteria) -> Void)?
     var onHide: () -> Void
     var onRetry: () -> Void
     /// Opens Settings → Unknown Cameras from the unknown-sensor footer.
@@ -126,7 +128,7 @@ struct InsightsCard: View {
                 .foregroundStyle(Color(.label))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if insight.filter != nil {
+            if insight.filter != nil, onOpen != nil {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
@@ -135,7 +137,7 @@ struct InsightsCard: View {
         }
         .contentShape(Rectangle())
 
-        if let filter = insight.filter {
+        if let filter = insight.filter, let onOpen {
             Button { onOpen(filter) } label: { label }
                 .buttonStyle(.plain)
                 .accessibilityLabel(sentence)

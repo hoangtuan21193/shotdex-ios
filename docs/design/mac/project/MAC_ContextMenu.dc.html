@@ -107,10 +107,10 @@ input{font-family:inherit}
 </div></sc-if>
 </sc-for>
 </div>
-<div role="menu" aria-label="Add to Album" style="position:absolute;left:1056px;top:375px;width:220px;padding:5px;border-radius:10px;background:{{t.menu}};border:0.5px solid {{t.glassStroke}};box-shadow:{{t.menuShadow}};box-sizing:border-box;font-size:13px">
+<div role="menu" aria-label="Add to Album" style="position:absolute;left:1056px;top:375px;width:236px;padding:5px;border-radius:10px;background:{{t.menu}};border:0.5px solid {{t.glassStroke}};box-shadow:{{t.menuShadow}};box-sizing:border-box;font-size:13px">
 <sc-for list="{{albums}}" as="m" hint-placeholder-count="12">
 <sc-if value="{{m.sep}}" hint-placeholder-val="{{false}}"><div style="height:1px;background:{{t.sep}};margin:4px 10px"></div></sc-if>
-<sc-if value="{{m.head}}" hint-placeholder-val="{{false}}"><div style="height:22px;padding:0 10px 0 24px;font-size:11px;font-weight:600;color:{{t.label2}};display:flex;align-items:center">{{m.l}}</div></sc-if>
+<sc-if value="{{m.head}}" hint-placeholder-val="{{false}}"><div style="height:22px;padding:0 10px 0 24px;font-size:11px;font-weight:600;color:{{t.label2}};display:flex;align-items:center">{{m.l}}</div></sc-if><sc-if value="{{m.note}}" hint-placeholder-val="{{false}}"><div style="padding:3px 10px 3px 24px;font-size:11px;line-height:14px;color:{{t.label2}}">{{m.l}}</div></sc-if>
 <sc-if value="{{m.item}}" hint-placeholder-val="{{true}}"><div role="menuitem" aria-disabled="{{m.dis}}" style="height:22px;border-radius:5px;display:flex;align-items:center;padding:0 10px 0 6px;background:{{m.bg}};color:{{m.fg}}">
 <span style="width:18px;flex:none;font-size:11px;font-weight:600;text-align:center">{{m.check}}</span>
 <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.l}}</span>
@@ -248,10 +248,13 @@ class Component extends DCLogic {
       ['Show in Finder'],'-',
       ['Move to Trash']
     ], false);
+    // FS-19.05 §6 / AC-61: the selection is on T7 RAW Archive (files) — ShotDex albums take it, Photos albums are dimmed
+    // with the reason as the last line. New Album… makes a ShotDex album once a source besides Photos exists.
     const albums=menu(t,[
-      ['New Album with Selection'],['New Album…'],'-',{h:'Albums'},
-      ['Kyoto Autumn','','h'],['Iceland 2026'],['Portfolio'],['Dolomites'],['Street 2025'],['Night Walks']
-    ], false);
+      ['New Album with Selection'],['New Album…'],'-',{h:'ShotDex Albums'},
+      ['Kyoto','','h'],['Client Proofs'],'-',{h:'Photos Albums'},
+      ['Iceland 2026','','d'],['Portfolio','','d'],['Dolomites','','d'],['Street 2025','','d']
+    ], false).concat([{note:true, l:'Photos albums can only hold Photos Library items.'}]);
     const e=edges(dark);
     return { t, groups, sections, ctx, albums, edge:e.edge, edgeClear:e.edgeClear, foot:IDLE_FOOT };
   }

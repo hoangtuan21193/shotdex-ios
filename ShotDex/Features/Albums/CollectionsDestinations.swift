@@ -24,6 +24,9 @@ struct CollectionsDestinations: ViewModifier {
                     SmartAlbumDetailScreen(album: item.album)
                 }
             }
+            .navigationDestination(for: ShotDexAlbumDestination.self) { destination in
+                ShotDexAlbumScreen(albumId: destination.id)
+            }
             .navigationDestination(for: HiddenPhotosDestination.self) { _ in
                 HiddenPhotosScreen()
             }

@@ -49,6 +49,12 @@ phần theo ngữ cảnh.
 
 - Không phím: Rescan, Merge N Groups…, Show in Library, Advanced Search…, Go to Date…, Window › ShotDex.
 - **Không có** New Window và Open in New Window ⌥⌘O (user 2026-11-23, luật ít cửa sổ — 01 §5).
+- **Rotate (2026-11-23, row 24h2, AC-20):** Rotate Counterclockwise ⌘R · Rotate Clockwise ⌥⌘R tác động lên ảnh đang mở
+  trong Viewer, không thì vùng chọn của lưới/danh sách. Ảnh có file (hoặc không có bản Photos) đổi **recipe** (`quarterTurns`,
+  khung crop xoay theo — đúng phép xoay của Editor); ảnh chỉ có trong Photos là **một lần sửa PhotoKit** (qua Done của Editor,
+  cần quyền ghi Photos; ảnh đã sửa bằng app khác không xoay để khỏi ghi đè). Video bỏ qua và nói số. Edit › Undo Rotate /
+  Redo Rotate chỉ xoay lại những ảnh đã xoay được. Lưới, danh sách, Viewer, filmstrip vẽ ảnh xoay theo recipe trước khi có bản
+  render. Resize… không còn phím (board).
 
 - **Trạng thái (2026-11-07, AC-118):** đã có — File: Add Source/Folder/Photos Library/Connect to Server, New Smart
   Album, New Backup, Find Common Photos, Show in Finder ⇧⌘R · Edit: Deselect All ⇧⌘A, Search ⌘F, Advanced Search… ·
@@ -62,7 +68,7 @@ phần theo ngữ cảnh.
   chữ; ⌘⌫ trong ô chữ là xoá tới đầu dòng, không phải Move to Trash. View › as Grid/List ⌘1/⌘2 và Edit › Search ⌘F
   còn đi qua notification (mọi cửa sổ thư viện cùng nghe) — chuyển sang focused value khi làm nhiều cửa sổ.
   **Chưa có:** New Album, Open, Reveal in Photos, Export ▸, Eject, Remove Source, Print, Copy/Paste
-  Edits, Sync, Revert, Filter ▸, Zoom, Show Info on Thumbnails…, Slideshow, Edit ⌘E, Compare, Rotate,
+  Edits, Sync, Revert, Filter ▸, Zoom, Show Info on Thumbnails…, Slideshow, Edit ⌘E, Compare,
   Keywords…, Adjust Date/Location (có trong Get Info), Create/Combine, Duplicate, Back/Forward, Go to Date…,
   Video Studio, Help — mỗi mục đến cùng màn của nó trong `docs/design/mac/MAC_LOOP.md`.
 
@@ -114,7 +120,7 @@ phần theo ngữ cảnh.
 - File lẻ đến từ nhiều thư mục: Add Folder thêm từng thư mục; thư mục đã là nguồn hay nằm trong nguồn thì bỏ qua.
 - **Trạng thái 2026-11-23 (row 24h):** kéo ảnh lên album sidebar đã có (hàng nền `accentFill`, chữ `onAccentFill`, huy hiệu số
   ảnh sẽ thêm; chỉ ảnh có trong Photos vào được album Photos; ảnh đã có trong album bỏ qua; Edit › Undo Add to Album gỡ đúng
-  những ảnh vừa thêm). Kéo ra Finder chưa có (row 24h3). Thả file lẻ: hộp là alert hệ thống — giữ dáng hệ thống (nút mặc
+  những ảnh vừa thêm). Kéo ra Finder (row 24h3): lưới và danh sách giao một file promise cho mỗi ảnh (vẫn kèm id ảnh, nên thả lên album vẫn được); tên là tên gốc, đuôi theo định dạng ghi; trùng tên thì đánh số như Finder (`IMG 2.jpg`); ghi từng ảnh một; lỗi thì cửa sổ nói tên ảnh và lý do. Ảnh Photos đã sửa trong Photos đi bản sửa của Photos ở mức metadata; ảnh Photos không có bản sửa đầy đủ thì báo lỗi, không giao bản gốc. Thả file lẻ: hộp là alert hệ thống — giữ dáng hệ thống (nút mặc
   định màu hệ thống, không icon), một ngoại lệ có chủ ý so với luật amber. Vì app sandbox, **Add Folder** mở bảng chọn đứng
   sẵn ở thư mục đó (một cú bấm xác nhận) rồi mới thêm nguồn; nhiều thư mục thì lần lượt. Thư mục thả kèm được thêm ngay, file
   không phải ảnh/video bị bỏ qua và hộp nói số. Copy to Photos Library báo "Copied N Photos…" khi xong.

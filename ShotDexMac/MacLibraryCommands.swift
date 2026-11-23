@@ -24,7 +24,10 @@ struct MacLibraryTarget {
     var setSort: (SortOption) -> Void
     /// Image › Start Culling Pass ⌥⌘P (FS-18.02 §7).
     var startCull: () -> Void
-    /// Image › Resize… ⌥⌘R (FS-18.04 §4a).
+    /// Image › Rotate Counterclockwise ⌘R / Rotate Clockwise ⌥⌘R (FS-18.01b §2, AC-20):
+    /// the photo in the viewer, else the selection.
+    var rotate: (PhotoRotationDirection) -> Void = { _ in }
+    /// Image › Resize… (FS-18.04 §4a) — no key: ⌥⌘R is Rotate Clockwise (board `MAC_MenuBar`).
     var resize: () -> Void
     /// Image › Compress Videos… (FS-24, board `MAC_VideoCompress`).
     var compressVideos: () -> Void
@@ -175,6 +178,16 @@ struct MacImageCommands: Commands {
                 NotificationCenter.default.post(name: .macGetInfo, object: nil)
             }
             .keyboardShortcut("i", modifiers: .command)
+            Button(String(localized: "Rotate Counterclockwise", comment: "Mac menu: Image › Rotate Counterclockwise (a quarter turn left)")) {
+                library?.rotate(.counterclockwise)
+            }
+            .keyboardShortcut("r", modifiers: .command)
+            .disabled(library?.hasSelection != true && library?.viewerOpen != true)
+            Button(String(localized: "Rotate Clockwise", comment: "Mac menu: Image › Rotate Clockwise (a quarter turn right)")) {
+                library?.rotate(.clockwise)
+            }
+            .keyboardShortcut("r", modifiers: [.option, .command])
+            .disabled(library?.hasSelection != true && library?.viewerOpen != true)
             Divider()
             Button(String(localized: "Favorite", comment: "Mac menu: Image › Favorite")) { library?.toggleFavorite() }
                 .disabled(library?.hasSelection != true)
@@ -195,7 +208,6 @@ struct MacImageCommands: Commands {
                 .keyboardShortcut("p", modifiers: [.option, .command])
                 .disabled(library == nil)
             Button(String(localized: "Resize…", comment: "Mac menu: Image › Resize… (the selected photos, smaller)")) { library?.resize() }
-                .keyboardShortcut("r", modifiers: [.option, .command])
                 .disabled(library?.hasSelection != true && library?.viewerOpen != true)
             Button(String(localized: "Compress Videos…", comment: "Mac menu: Image › Compress Videos… (the selected videos to HEVC)")) { library?.compressVideos() }
                 .disabled(library?.hasSelection != true && library?.viewerOpen != true)

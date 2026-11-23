@@ -212,6 +212,7 @@ struct SmartAlbumDetailScreen: View {
         }
         .sheet(item: $addToCollectionPresentation) { presentation in
             AddToCollectionSheet(
+                photoIds: presentation.photoIds,
                 assets: presentation.assets,
                 photoLibrary: photoLibrary,
                 onAdded: { withAnimation { stopSelecting() } }
@@ -837,9 +838,8 @@ struct SmartAlbumDetailScreen: View {
     // MARK: ⋯ actions
 
     private func addToCollection(_ model: SmartAlbumDetailModel) {
-        let assets = selectedIds.compactMap { model.asset(for: $0) }
-        guard !assets.isEmpty else { return }
-        addToCollectionPresentation = AddToCollectionPresentation(assets: assets)
+        guard !selectedIds.isEmpty else { return }
+        addToCollectionPresentation = AddToCollectionPresentation(photoIds: selectedIds)
     }
 
     private func exportEXIF(_ model: SmartAlbumDetailModel) {

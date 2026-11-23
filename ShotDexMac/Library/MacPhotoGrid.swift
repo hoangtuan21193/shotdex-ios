@@ -11,6 +11,12 @@ struct MacPhotoGrid: NSViewRepresentable {
     let asset: (String) -> PHAsset?
     /// A picture by asset id, for a library that is not Photos (the demo).
     var picture: ((String) -> CGImage?)? = nil
+    /// The quarter turns of recipe edits (Image › Rotate, AC-20); a new
+    /// generation redraws the tiles on screen.
+    var rotations: MacRotations? = nil
+    var rotationGeneration = 0
+    /// Photos dragged out to Finder or another app (AC-27); nil keeps drags inside the app.
+    var finderDrag: MacFinderDrag? = nil
     /// The rows are already newest first (a smart album); the Library
     /// model keeps the newest at the end.
     var isNewestFirst = false
@@ -85,10 +91,10 @@ struct MacPhotoGrid: NSViewRepresentable {
         context.coordinator.collection = collection
         context.coordinator.adopt(initialSelection)
         collection.contextMenu = { [weak coordinator = context.coordinator] event in coordinator?.menu(for: event) }
-        // Photos drag out as their ids, onto an album in the sidebar (AC-26).
-        // Nothing for Finder yet: a drop there would get nothing it can use.
+        // Photos drag out as their ids, onto an album in the sidebar (AC-26),
+        // and as file promises to Finder and other apps (AC-27).
         collection.setDraggingSourceOperationMask(.copy, forLocal: true)
-        collection.setDraggingSourceOperationMask([], forLocal: false)
+        collection.setDraggingSourceOperationMask(finderDrag == nil ? [] : .copy, forLocal: false)
         let scroll = NSScrollView()
         scroll.documentView = collection
         scroll.hasVerticalScroller = true
@@ -102,6 +108,8 @@ struct MacPhotoGrid: NSViewRepresentable {
         coordinator.photoLibrary = photoLibrary
         coordinator.asset = asset
         coordinator.picture = picture
+        coordinator.finderDrag = finderDrag
+        coordinator.rotations = rotations
         coordinator.onSelection = onSelection
         coordinator.contextMenu = contextMenu
         (scroll.documentView as? MacGridCollectionView)?.markKey = markKey
@@ -134,10 +142,23 @@ struct MacPhotoGrid: NSViewRepresentable {
         coordinator.update(items, isNewestFirst: isNewestFirst, showsDays: showsDays, generation: generation,
                            forceReload: glyphsChanged)
         coordinator.assetsResolved(assetGeneration)
+        coordinator.rotationsChanged(rotationGeneration)
     }
 
     @MainActor
     final class Coordinator: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateFlowLayout {
+        var finderDrag: MacFinderDrag?
+        var rotations: MacRotations?
+        private var lastRotationGeneration = 0
+
+        /// A photo turned (or turned back): the tiles on screen draw again.
+        func rotationsChanged(_ generation: Int) {
+            guard generation != lastRotationGeneration, let collection else { return }
+            lastRotationGeneration = generation
+            let visible = collection.indexPathsForVisibleItems()
+            if !visible.isEmpty { collection.reloadItems(at: visible) }
+        }
+
         var focusGeneration = 0
         weak var collection: NSCollectionView?
         var photoLibrary: PhotoLibraryService?
@@ -284,7 +305,7 @@ struct MacPhotoGrid: NSViewRepresentable {
                 guard index < rows.count, let asset = assetAt?(index) else { continue }
                 let row = rows[index]
                 tile.show(row, asset: asset, picture: nil, photoLibrary: photoLibrary, side: side,
-                          fields: fields, isOnServer: onServer.contains(row.assetId), isOffline: offline.contains(row.assetId), marks: marks[row.assetId])
+                          turns: rotations?.turns(of: row.assetId) ?? 0, fields: fields, isOnServer: onServer.contains(row.assetId), isOffline: offline.contains(row.assetId), marks: marks[row.assetId])
             }
         }
 
@@ -304,7 +325,7 @@ struct MacPhotoGrid: NSViewRepresentable {
             let asset = picture != nil ? nil : assetAt.map { $0(index) } ?? asset(row.assetId)
             tile.show(row, asset: asset, picture: picture, photoLibrary: photoLibrary,
                       side: MacGridMetrics.tileSide(contentWidth: collectionView.bounds.width, columns: columns),
-                      fields: fields, isOnServer: onServer.contains(row.assetId), isOffline: offline.contains(row.assetId), marks: marks[row.assetId])
+                      turns: rotations?.turns(of: row.assetId) ?? 0, fields: fields, isOnServer: onServer.contains(row.assetId), isOffline: offline.contains(row.assetId), marks: marks[row.assetId])
             return tile
         }
 
@@ -385,12 +406,22 @@ struct MacPhotoGrid: NSViewRepresentable {
             !indexPaths.isEmpty
         }
 
-        /// One pasteboard item per photo, carrying its id (`PhotoDragType`).
+        /// One pasteboard item per photo, carrying its id (`PhotoDragType`)
+        /// and, where Finder or another app takes it, a file promise (AC-27).
         func collectionView(_ collectionView: NSCollectionView, pasteboardWriterForItemAt indexPath: IndexPath) -> (any NSPasteboardWriting)? {
-            guard let id = ids(at: [indexPath]).first else { return nil }
+            guard indexPath.section < sections.count else { return nil }
+            let index = sections[indexPath.section].range.lowerBound + indexPath.item
+            guard index < rows.count else { return nil }
+            let row = rows[index]
+            if let finderDrag { return finderDrag.writer(for: row) }
             let item = NSPasteboardItem()
-            item.setString(id, forType: .shotDexPhoto)
+            item.setString(row.assetId, forType: .shotDexPhoto)
             return item
+        }
+
+        func collectionView(_ collectionView: NSCollectionView, draggingSession session: NSDraggingSession,
+                            willBeginAt screenPoint: NSPoint, forItemsAt indexPaths: Set<IndexPath>) {
+            finderDrag?.prepare(ids(at: indexPaths))
         }
 
         func collectionView(_ collectionView: NSCollectionView, viewForSupplementaryElementOfKind kind: NSCollectionView.SupplementaryElementKind,
@@ -598,7 +629,7 @@ final class MacPhotoTile: NSCollectionViewItem {
     private(set) var hasPicture = false
 
     func show(_ row: LibraryGridItem, asset: PHAsset?, picture: CGImage?, photoLibrary: PhotoLibraryService?, side: CGFloat,
-              fields: ThumbnailInfoFields, isOnServer: Bool = false, isOffline: Bool = false,
+              turns: Int = 0, fields: ThumbnailInfoFields, isOnServer: Bool = false, isOffline: Bool = false,
               marks: LibraryTableQueries.Details? = nil) {
         hasPicture = picture != nil || asset != nil
         // A reused tile drops a late result by its asset id, below.
@@ -614,7 +645,7 @@ final class MacPhotoTile: NSCollectionViewItem {
             ? String(localized: "\(name), On server", comment: "Mac grid: VoiceOver label of a photo that is on a server")
             : name)
         if let picture {
-            photo.layer?.contents = picture
+            photo.layer?.contents = MacQuarterTurn.image(picture, turns: turns)
             return
         }
         guard let asset, let photoLibrary else { return }
@@ -622,8 +653,8 @@ final class MacPhotoTile: NSCollectionViewItem {
         let pixels = CGSize(width: side * scale, height: side * scale)
         let id = row.assetId
         requestId = photoLibrary.requestThumbnail(for: asset, targetSize: pixels, allowNetwork: false) { [weak self] image, _ in
-            guard let self, self.assetId == id, let image else { return }
-            self.photo.layer?.contents = image.cgImage
+            guard let self, self.assetId == id, let image, let cgImage = image.cgImage else { return }
+            self.photo.layer?.contents = MacQuarterTurn.image(cgImage, turns: turns)
         }
     }
 

@@ -1668,6 +1668,20 @@
       "w": 466,
       "h": 678,
       "title": "Duo màn ngoài · Event Albums quay lại khi đã có album: In Photos Now + Review 3 New Events, Preview 3 New Albums; Remove These Albums… cuối danh sách"
+    },
+    "DC_AddToAlbum.dc.html": {
+      "h": 678,
+      "title": "Add to Collection màn ngoài — album ShotDex / Photos mờ (AC-61)",
+      "w": 466,
+      "x": 40868,
+      "y": 1609
+    },
+    "DI_AddToAlbum.dc.html": {
+      "h": 669,
+      "title": "Add to Collection màn trong (form sheet) — album ShotDex / Photos mờ (AC-61)",
+      "w": 951,
+      "x": 84642,
+      "y": 560
     }
   },
   "createdOnFiles": {
@@ -1818,6 +1832,7 @@
     "DI_VideoTrim.dc.html",
     "DI_Share.dc.html",
     "DI_Collections.dc.html",
+    "DI_AddToAlbum.dc.html",
     "DI_AlbumDetail.dc.html",
     "DI_SmartAlbum.dc.html",
     "DI_SmartAlbumEditor.dc.html",
@@ -1854,6 +1869,7 @@
     "DC_VideoTrim.dc.html",
     "DC_Share.dc.html",
     "DC_Collections.dc.html",
+    "DC_AddToAlbum.dc.html",
     "DC_AlbumDetail.dc.html",
     "DC_SmartAlbum.dc.html",
     "DC_SmartAlbumEditor.dc.html",

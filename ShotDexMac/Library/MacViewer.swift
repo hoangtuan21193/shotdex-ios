@@ -154,7 +154,8 @@ struct MacViewerPhoto: View {
                 }
             }
             // Again once its file has come down from the cloud.
-            .task(id: "\(id)-\(zoom.rawValue)-\(Int(proxy.size.width))x\(Int(proxy.size.height))-\(dependencies.cloudDownloads.finished.contains(id))") {
+            // …and again once Image › Rotate turned it (AC-20).
+            .task(id: "\(id)-\(zoom.rawValue)-\(Int(proxy.size.width))x\(Int(proxy.size.height))-\(dependencies.cloudDownloads.finished.contains(id))-\(dependencies.rotations.turns(of: id))") {
                 await withTaskCancellationHandler {
                     await load(fitting: proxy.size)
                 } onCancel: {
@@ -192,7 +193,7 @@ struct MacViewerPhoto: View {
             }
             #endif
             cloud = nil
-            image = picture(id)
+            image = picture(id).map { MacQuarterTurn.image($0, turns: dependencies.rotations.turns(of: id)) }
             return
         }
         let pixels = zoom == .actual
@@ -207,7 +208,7 @@ struct MacViewerPhoto: View {
                 guard loadingFor == wanted else { return }
                 // Nothing came (no network slot, an error): say so rather than spin.
                 guard let cg = result?.cgImage else { failed = image == nil; return }
-                image = cg
+                image = MacQuarterTurn.image(cg, turns: dependencies.rotations.turns(of: wanted))
             }
             return
         }
@@ -220,7 +221,10 @@ struct MacViewerPhoto: View {
         cloud = nil
         let url = file.url
         let maxPixel = zoom == .actual ? 0 : Int(max(pixels.width, pixels.height))
-        let read = await Task.detached(priority: .userInitiated) { MacViewerPhoto.read(url, maxPixel: maxPixel) }.value
+        let turns = dependencies.rotations.turns(of: wanted)
+        let read = await Task.detached(priority: .userInitiated) {
+            MacViewerPhoto.read(url, maxPixel: maxPixel).map { MacQuarterTurn.image($0, turns: turns) }
+        }.value
         guard !Task.isCancelled else { return }
         if let read { image = read } else { failed = image == nil }
     }
@@ -328,10 +332,11 @@ struct MacFilmstripTile: View {
                     .allowsHitTesting(false)
                 }
             }
-            .task(id: "\(id)-\(dependencies.cloudDownloads.finished.contains(id))") {
+            .task(id: "\(id)-\(dependencies.cloudDownloads.finished.contains(id))-\(dependencies.rotations.turns(of: id))") {
                 isCloud = false
                 await MacThumbnail.load(id, side: 64, picture: picture, asset: asset, dependencies: dependencies,
-                                        received: { image = $0 }, inCloud: { isCloud = true })
+                                        received: { image = MacQuarterTurn.image($0, turns: dependencies.rotations.turns(of: id)) },
+                                        inCloud: { isCloud = true })
             }
     }
 }

@@ -1051,6 +1051,27 @@
    "w": 1376,
    "h": 1032,
    "title": "iPad · Event Albums quay lại khi đã có album: In Photos Now 311 albums · 18,411 photos, 3 new events + Review 3 New Events, cột phải chỉ 3 sự kiện mới, Create 3 Albums, Remove These Albums… cuối cột trái"
+  },
+  "IP_AddToAlbum.dc.html": {
+   "h": 1032,
+   "title": "Add to Collection (form sheet) — album ShotDex trên, album Photos mờ khi ảnh chỉ ở file (AC-61)",
+   "w": 1376,
+   "x": 113608,
+   "y": 560
+  },
+  "IP_ExternalDisplay.dc.html": {
+   "h": 1032,
+   "title": "iPad · Màn hình ngoài (FS-26): Viewer đang chiếu — nút External Display trên toolbar, viên On External Display; state menu (Show Info · Match iPad Zoom · Start Slideshow · Blank Display B), blank, slideshow = bàn trình chiếu, disconnected = toast",
+   "w": 1376,
+   "x": 115064,
+   "y": 560
+  },
+  "IP_ExternalScreen.dc.html": {
+   "h": 1080,
+   "title": "Màn ngoài 1920×1080 (FS-26 §4): ảnh fit trên nền đen, không chrome; content photo · info · editor · compare · blank",
+   "w": 1920,
+   "x": 116520,
+   "y": 560
   }
  },
  "order": [
@@ -1072,6 +1093,7 @@
   "IP_VideoTrim.dc.html",
   "IP_Share.dc.html",
   "IP_Collections.dc.html",
+  "IP_AddToAlbum.dc.html",
   "IP_Utilities.dc.html",
   "IP_OnThisIPad.dc.html",
   "IP_KeepOnIPad.dc.html",
@@ -1198,7 +1220,9 @@
   "IP_EventAlbums.dc.html",
   "IP_EventAlbumsWriting.dc.html",
   "IP_EventAlbumsDone.dc.html",
-  "IP_EventAlbumsReturn.dc.html"
+  "IP_EventAlbumsReturn.dc.html",
+  "IP_ExternalDisplay.dc.html",
+  "IP_ExternalScreen.dc.html"
  ],
  "notes": {
   "sec_app": {

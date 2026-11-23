@@ -1146,6 +1146,20 @@
    "w": 402,
    "x": 16388,
    "y": 4834
+  },
+  "PH_AddToAlbum.dc.html": {
+   "h": 874,
+   "title": "Add to Collection — album ShotDex (mọi nguồn) trên, album Photos mờ khi ảnh chỉ ở file (FS-19.05 §6, AC-61)",
+   "w": 402,
+   "x": 43334,
+   "y": 560
+  },
+  "PH_Unlock.dc.html": {
+   "h": 874,
+   "title": "Unlock ShotDex (FS-27, chưa chốt): sheet mua một lần — tweak lock A/B/C = ba phương án khoá, state offer · gate · trial · pending (Ask to Buy) · offline · unlocked, family = dòng Family Sharing; giá $39.99 là giá thử",
+   "w": 402,
+   "x": 43816,
+   "y": 560
   }
  },
  "createdOnFiles": {
@@ -1239,6 +1253,7 @@
   "PH_VideoTrim.dc.html",
   "PH_Share.dc.html",
   "PH_Collections.dc.html",
+  "PH_AddToAlbum.dc.html",
   "PH_Backup.dc.html",
   "PH_BackupNew.dc.html",
   "PH_BackupFolder.dc.html",
@@ -1377,7 +1392,8 @@
   "PH_EventAlbumsDone.dc.html",
   "PH_EventAlbumsLookup.dc.html",
   "PH_EventAlbumsWriting.dc.html",
-  "PH_EventAlbumsReturn.dc.html"
+  "PH_EventAlbumsReturn.dc.html",
+  "PH_Unlock.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",

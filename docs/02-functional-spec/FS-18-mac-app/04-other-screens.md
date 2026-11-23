@@ -448,9 +448,9 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
 
 ### 4a. Resize — đã dựng (row 42, 2026-11-17, board `MAC_Compress`)
 
-- **Lối vào:** Image › **Resize…** ⌥⌘R — ảnh đang chọn (chỉ ảnh, video bỏ qua), hay ảnh đang mở trong viewer. Trang thế
+- **Lối vào:** Image › **Resize…** (không phím: ⌥⌘R là Rotate Clockwise, board `MAC_MenuBar`, 2026-11-23) — ảnh đang chọn (chỉ ảnh, video bỏ qua), hay ảnh đang mở trong viewer. Trang thế
   chỗ khu chi tiết của cửa sổ như Editor; ◀ / Cancel / Esc về chỗ cũ — cả khi đang chạy: lượt vẫn chạy, chỉ **Stop**
-  dừng nó. Đổi chỗ ở sidebar cũng vậy. Một lượt một lúc: ⌥⌘R khi một lượt còn chạy hỏi "A resize is still running".
+  dừng nó. Đổi chỗ ở sidebar cũng vậy. Một lượt một lúc: Resize… khi một lượt còn chạy hỏi "A resize is still running".
 - **Toolbar:** ◀ · tiêu đề "Resize" + "8 photos · 194.3 MB from 4 sources" · Inspector (⌥⌘I) · Cancel · **Resize 8 Photos**
   (viên accent chữ đen, ⌘↩). Bật Remove originals thì nút ghi "Resize 8 Photos and Remove Originals" (FS-03.07 §4, D4).
 - **Preview** trước/sau cao 372: trái bản gốc, phải **chính file sẽ ghi** (render, thu nhỏ theo preset, nén theo Quality

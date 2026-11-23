@@ -1663,6 +1663,12 @@ struct MacRootWindow: View {
             toggleInspector: { showsInspector.toggle() },
             setSort: { library.sort = $0 },
             startCull: startCull,
+            rotate: { direction in
+                // The photo on screen in the viewer, else the selection (AC-20).
+                let chosen = viewerId.map { [$0] } ?? ids
+                guard !chosen.isEmpty else { NSSound.beep(); return }
+                photoMenu.rotator.rotate(chosen, direction, undoManager: undoManager)
+            },
             resize: {
                 // The photo on screen in the viewer, else the selection.
                 let chosen = viewerId.map { [$0] } ?? ids
@@ -1905,6 +1911,8 @@ struct MacRootWindow: View {
                                   detailsGeneration: tableDetailsGeneration, photoLibrary: dependencies.photoLibrary,
                                   assetAt: { library.asset(atFlatIndex: library.items.count - 1 - $0) },
                                   assetGeneration: library.contentRefreshGeneration &+ library.assetGeneration, picture: Self.demoPicture,
+                                  rotations: dependencies.rotations, rotationGeneration: dependencies.rotations.generation,
+                                  finderDrag: photoMenu?.finderDrag,
                                   sort: library.sort, setSort: { library.sort = $0 },
                                   onSelection: { photoSelection?.set($0) }, contextMenu: photoMenuBuilder,
                                   markKey: markKey, focusGeneration: gridFocusGeneration, onOpen: openViewer,
@@ -1913,6 +1921,8 @@ struct MacRootWindow: View {
                     // Newest-first position i is the model's (bottom-anchored) count − 1 − i.
                     MacPhotoGrid(items: library.items, photoLibrary: dependencies.photoLibrary, asset: { library.asset(for: $0) },
                                  picture: Self.demoPicture,
+                                 rotations: dependencies.rotations, rotationGeneration: dependencies.rotations.generation,
+                                 finderDrag: photoMenu?.finderDrag,
                                  // An album is one run of photos (board `MAC_AlbumDetail`), no day headers;
                                  // neither is a size order, where neighbours are days apart (FS-01.05 §5.1);
                                  // nor the Library with View › Group by Day off (AC-31).
@@ -2609,6 +2619,7 @@ struct MacRootWindow: View {
         if photoMenu == nil { photoMenu = MacPhotoMenu(dependencies: dependencies) }
         if photoSelection == nil { photoSelection = MacSelectionModel(database: dependencies.database) }
         Task { await dependencies.photoMarks.loadIfNeeded() }
+        dependencies.rotations.loadIfNeeded(dependencies.database)
         #if DEBUG
         // Boards `MAC_OnThisMac` / `MAC_KeepOnMac`: kept demo photos, the queue paused so the shot holds still.
         if MacDemoLibrary.section == "onThisMac" || MacDemoLibrary.section == "keepOnMac" {
@@ -2772,6 +2783,27 @@ struct MacRootWindow: View {
                 undoManager?.undo()
                 try? await Task.sleep(for: .seconds(2))
                 logCount("undone")
+            }
+            // `rotateRun` / `rotateViewer` (AC-20) and `finderDragRun` (AC-27): `MacInteractionProbes`.
+            if MacDemoLibrary.section == "rotateRun" || MacDemoLibrary.section == "rotateViewer", let photoMenu {
+                try? await Task.sleep(for: .seconds(2))
+                let ids = Array((library?.items ?? []).reversed().filter { MediaKind(storedValue: $0.mediaType) != .video }.map(\.assetId).prefix(2))
+                if MacDemoLibrary.section == "rotateViewer", let first = ids.first {
+                    viewerId = first
+                    try? await Task.sleep(for: .seconds(1))
+                    await MacInteractionProbes.rotate(ids: [first], dependencies: dependencies, menu: photoMenu, undoManager: undoManager,
+                                                      direction: .clockwise)
+                } else {
+                    photoSelection?.set(Set(ids))
+                    gridFocusGeneration &+= 1
+                    await MacInteractionProbes.rotate(ids: ids, dependencies: dependencies, menu: photoMenu, undoManager: undoManager,
+                                                      direction: .counterclockwise)
+                }
+            }
+            if MacDemoLibrary.section == "finderDragRun", let photoMenu {
+                try? await Task.sleep(for: .seconds(2))
+                let rows = Array((library?.items ?? []).reversed().filter { MediaKind(storedValue: $0.mediaType) != .video }.prefix(2))
+                await MacInteractionProbes.finderDrag(rows: rows, dependencies: dependencies, menu: photoMenu)
             }
             if MacDemoLibrary.section == "hourFilter" {
                 try? await Task.sleep(for: .seconds(1))

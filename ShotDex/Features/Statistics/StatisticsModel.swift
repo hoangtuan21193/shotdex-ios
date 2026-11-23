@@ -7,8 +7,43 @@ import os
 @MainActor
 @Observable
 final class StatisticsModel {
-    private let statisticsQueries: StatisticsQueries
+    private let baseQueries: StatisticsQueries
     private let chartStore: ChartStore
+    private let sourceStore: SourceStore
+
+    /// The Source popup (FS-19.04 §5, AC-71): a passing filter of the screen,
+    /// never written into a chart. Nil is All Sources — each photo counted
+    /// once however many copies it has.
+    var sourceId: String? {
+        didSet {
+            guard sourceId != oldValue else { return }
+            // The last source's sentences must not stand under the new one.
+            insights = .loading
+            reload(reloadCharts: false)
+            loadInsights()
+        }
+    }
+
+    /// What the popup offers, Photos Library first. The popup shows only once
+    /// there is more than one: a Photos-only library reads as before.
+    private(set) var sources: [SourceOption] = []
+
+    struct SourceOption: Identifiable, Equatable {
+        let id: String
+        let name: String
+    }
+
+    var showsSourcePopup: Bool { sources.count > 1 }
+
+    var sourceTitle: String {
+        sourceId.flatMap { id in sources.first { $0.id == id }?.name } ?? DuplicateSourceQueries.allSources
+    }
+
+    private var statisticsQueries: StatisticsQueries {
+        var queries = baseQueries
+        queries.sourceId = sourceId
+        return queries
+    }
 
     /// The dashboard's charts, in display order.
     private(set) var charts: [ChartSpec] = []
@@ -39,13 +74,24 @@ final class StatisticsModel {
     nonisolated private static let log = Logger(subsystem: "com.hoangtuan.shotdex", category: "statistics")
 
     init(dependencies: AppDependencies) {
-        self.statisticsQueries = dependencies.statisticsQueries
+        self.baseQueries = dependencies.statisticsQueries
         self.chartStore = dependencies.chartStore
+        self.sourceStore = SourceStore(database: dependencies.database)
+    }
+
+    /// Re-reads the sources; a chosen source that is gone falls back to All
+    /// Sources rather than counting a source that is not there.
+    func refreshSources() {
+        let stored = (try? sourceStore.sources()) ?? []
+        let all = stored.filter { $0.kind == "photos" } + stored.filter { $0.kind != "photos" }
+        sources = all.map { SourceOption(id: $0.id, name: $0.name) }
+        if let sourceId, !all.contains(where: { $0.id == sourceId }) { self.sourceId = nil }
     }
 
     /// Loads the chart list (seeding defaults on first ever run) and then every
     /// chart's data, each within its own scope.
     func load() {
+        refreshSources()
         reload(reloadCharts: true)
         loadInsights()
     }
@@ -85,10 +131,17 @@ final class StatisticsModel {
         insights = result
     }
 
+    /// Bumped by every pass: a pass for an earlier Source choice that lands
+    /// late is dropped, so the numbers always match the popup.
+    @ObservationIgnored private var generation = 0
+
     private func reload(reloadCharts: Bool) {
+        generation &+= 1
+        let generation = self.generation
         isLoading = true
         let statisticsQueries = self.statisticsQueries
         let chartStore = self.chartStore
+        let baseQueries = self.baseQueries
         let knownCharts = self.charts
         let seededGeneration = Self.seededGeneration(in: .standard)
 
@@ -112,12 +165,14 @@ final class StatisticsModel {
             for spec in charts {
                 results[spec.id] = (try? statisticsQueries.chartData(for: spec, scope: spec.scope)) ?? []
             }
-            let total = (try? statisticsQueries.totalPhotos(scope: .allTime)) ?? 0
+            // Unfiltered: a source with nothing in it must not swap the
+            // dashboard (and its Source popup) for "No Indexed Photos".
+            let total = (try? baseQueries.totalPhotos(scope: .allTime)) ?? 0
             let earliest = try? statisticsQueries.earliestCreationDate()
 
             await self?.apply(
                 charts: charts, results: results, total: total,
-                earliest: earliest, hasSeeded: hasSeeded
+                earliest: earliest, hasSeeded: hasSeeded, generation: generation
             )
         }
     }
@@ -127,8 +182,10 @@ final class StatisticsModel {
         results: [String: [ChartDatum]],
         total: Int,
         earliest: Date?,
-        hasSeeded: Bool
+        hasSeeded: Bool,
+        generation: Int
     ) {
+        guard generation == self.generation else { return }
         self.charts = charts
         self.results = results
         self.totalPhotos = total

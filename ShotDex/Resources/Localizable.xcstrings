@@ -56,15 +56,45 @@
         }
       }
     },
+    "%@, ShotDex album, %lld photos" : {
+      "comment" : "VoiceOver label for a ShotDex album tile or row: its name, its kind and how many photos it holds"
+    },
     "%lld of %lld items" : {
       "comment" : "Mac Keep sheet subtitle: how many of the selection it keeps",
       "extractionState" : "manual"
+    },
+    "%lld photos couldn’t be rotated. Open them in the editor to try again." : {
+      "comment" : "Mac: Image › Rotate failed for several photos (more than 1)"
+    },
+    "%lld videos weren’t rotated. Only photos turn with Rotate." : {
+      "comment" : "Mac: Image › Rotate on photos and several videos (more than 1)"
+    },
+    "1 photo couldn’t be rotated. Open it in the editor to try again." : {
+      "comment" : "Mac: Image › Rotate failed for one photo"
+    },
+    "1 video wasn’t rotated. Only photos turn with Rotate." : {
+      "comment" : "Mac: Image › Rotate on photos and one video"
+    },
+    "Album names can't be blank." : {
+      "comment" : "ShotDex album: create or rename with an empty name"
+    },
+    "Album options" : {
+      "comment" : "VoiceOver: a ShotDex album's ⋯ menu"
+    },
+    "Charts open in the Library with All Sources." : {
+      "comment" : "Statistics: under the Source popup while one source is chosen — tapping a chart does nothing until All Sources"
+    },
+    "Couldn't Change Album" : {
+      "comment" : "ShotDex album: a rename, delete or remove failed"
     },
     "Couldn't Merge Details" : {
       "comment" : "Duplicates: the kept file did not take its copies' stars, flag and keywords"
     },
     "Couldn't import Lightroom edits. Try again. (%@)" : {
       "comment" : "Import Lightroom Edits: the database refused the recipes; the argument is the system's reason"
+    },
+    "Counts the photos with a copy in one source" : {
+      "comment" : "VoiceOver hint: the Statistics Source popup"
     },
     "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
       "comment" : "Crop frame (VoiceOver hint)"
@@ -84,6 +114,9 @@
     "Lightroom reads these sidecars for RAW files; Capture One and Bridge read them for every format. Photos Library items keep their metadata in Photos." : {
       "comment" : "Settings → Sources: footer under Read and Write .xmp Sidecars"
     },
+    "New albums are ShotDex albums: they hold photos from any source and are not added to the Photos app." : {
+      "comment" : "Add to Collection: footer under New Album once the library has a source besides Photos"
+    },
     "No %@ groups in this source." : {
       "comment" : "Duplicates: empty list for one source and kind"
     },
@@ -93,6 +126,9 @@
     "Nothing in %@" : {
       "comment" : "Duplicates: the chosen source has no group of this kind"
     },
+    "Photos Albums" : {
+      "comment" : "Add to Collection: albums of the Photos app"
+    },
     "Photos Library items: Recently Deleted keeps them 30 days · folder and drive files go to the Trash" : {
       "comment" : "Mac Duplicates footer with file sources: where deleted photos and files go"
     },
@@ -101,6 +137,27 @@
     },
     "Read and Write .xmp Sidecars" : {
       "comment" : "Settings → Sources: switch that writes ratings and keywords to .xmp files next to each file"
+    },
+    "Rotate Clockwise" : {
+      "comment" : "Mac menu: Image › Rotate Clockwise (a quarter turn right)"
+    },
+    "Rotate Counterclockwise" : {
+      "comment" : "Mac menu: Image › Rotate Counterclockwise (a quarter turn left)"
+    },
+    "Select photos in the library and choose Add to Collection." : {
+      "comment" : "Empty ShotDex album: how to fill it"
+    },
+    "ShotDex Album · %lld Photos" : {
+      "comment" : "ShotDex album subtitle: the album kind and how many photos it shows"
+    },
+    "ShotDex Albums" : {
+      "comment" : "Add to Collection: albums ShotDex keeps, holding photos from any source"
+    },
+    "ShotDex can’t change photos in Photos. Allow access in System Settings › Privacy & Security › Photos, then rotate again." : {
+      "comment" : "Mac: Image › Rotate on Photos photos without write access to the Photos library"
+    },
+    "ShotDex can’t read it from Photos. Allow access in System Settings › Privacy & Security › Photos." : {
+      "comment" : "Mac: a photo dragged to Finder is in Photos but outside what ShotDex may read"
     },
     "Show All Sources" : {
       "comment" : "Duplicates: empty source filter, back to every source"
@@ -122,6 +179,9 @@
     },
     "Turn on Read and Write .xmp Sidecars in Settings › Sources to import Lightroom edits." : {
       "comment" : "Import Lightroom Edits: the .xmp sidecar switch is off, so nothing is read"
+    },
+    "Videos can’t be rotated. Only photos turn with Rotate." : {
+      "comment" : "Mac: Image › Rotate on a selection of videos only"
     },
     "You'll confirm where files go" : {
       "comment" : "Duplicates: floating bar, the marks include files or server copies; the next dialog says where each goes"
@@ -369,6 +429,9 @@
     },
     "“%@”" : {
 
+    },
+    "“%@” couldn’t be dragged out. %@" : {
+      "comment" : "Mac: a photo dragged to Finder or another app could not be written; the argument is the reason"
     },
     "“%@” is a file. Drop the folder that holds it." : {
       "comment" : "Sources: a file dropped"

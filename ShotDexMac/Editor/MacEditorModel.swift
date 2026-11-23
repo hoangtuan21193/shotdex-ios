@@ -1694,11 +1694,8 @@ final class MacEditorModel {
     /// Rotate Left / Right: the photo a quarter turn, the frame with it.
     func turn(clockwise: Bool) {
         straightenBase = nil
-        apply { recipe in
-            recipe.crop.quarterTurns = (recipe.crop.quarterTurns + (clockwise ? 1 : 3)) % 4
-            recipe.crop.rect = CropFrameEditing.turned(recipe.crop.rect, clockwise: clockwise)
-            if let swapped = recipe.crop.aspect.swapped { recipe.crop.aspect = swapped }
-        }
+        // The same turn as Image › Rotate in the grid (`PhotoRotation`, AC-20).
+        apply { recipe in recipe = PhotoRotation.rotated(recipe, clockwise ? .clockwise : .counterclockwise) }
         if let swapped = lastLockedAspect.swapped { lastLockedAspect = swapped }
     }
 
@@ -2021,6 +2018,8 @@ final class MacEditorModel {
             if ok {
                 if recipe == .identity { self.editedIds.remove(id) } else { self.editedIds.insert(id) }
                 self.failedIds.remove(id)
+                // The grid and viewer draw the turn before the edit renders (AC-20).
+                self.dependencies.rotations.refresh(id, database: self.dependencies.database)
             } else {
                 self.failedIds.insert(id)
                 if self.written[id] == recipe { self.written[id] = nil }

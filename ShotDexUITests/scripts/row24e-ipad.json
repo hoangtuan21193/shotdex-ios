@@ -1,0 +1,17 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Utilities"},
+  {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Statistics"},
+  {"action": "wait", "seconds": 8},
+  {"action": "screenshot", "name": "02-statistics"},
+  {"action": "tap", "label": "All Sources"},
+  {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "03-source-menu"},
+  {"action": "tap", "label": "Kyoto"},
+  {"action": "wait", "seconds": 6},
+  {"action": "screenshot", "name": "04-statistics-kyoto"}
+ ]
+}

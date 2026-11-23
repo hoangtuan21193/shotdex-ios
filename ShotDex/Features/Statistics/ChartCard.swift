@@ -220,7 +220,8 @@ struct ChartCard: View {
     var onEdit: () -> Void
     var onDuplicate: () -> Void
     var onDelete: () -> Void
-    var onDrill: (FilterCriteria) -> Void
+    /// Nil turns drilling off (a Source chosen in the popup).
+    var onDrill: ((FilterCriteria) -> Void)?
     /// Redraws the chart as the other of Donut · Bars, saved with it.
     var onSwitchKind: ((ChartKind) -> Void)?
 

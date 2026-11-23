@@ -281,6 +281,7 @@
 				Features/Albums/HiddenPhotosScreen.swift,
 				Features/Albums/OnThisDayModel.swift,
 				Features/Albums/OnThisDayScreen.swift,
+				Features/Albums/ShotDexAlbumScreen.swift,
 				Features/Albums/SmartAlbumConditionsBar.swift,
 				Features/Albums/SmartAlbumDetailScreen.swift,
 				Features/Albums/SmartAlbumEditorSheet.swift,

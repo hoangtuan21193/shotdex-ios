@@ -33,6 +33,32 @@ import Testing
         #expect(StatisticsQueries.sourceFootnote == "Each photo counted once across sources")
     }
 
+    /// AC-71: the Insights card follows the popup too — its sentences under
+    /// T7 are about T7's photos, and a hidden photo is in none of them.
+    @Test func insightsFollowPopup() throws {
+        let database = try AppDatabase.makeEmpty()
+        let t7 = try SourceStore(database: database).addFolder(name: "T7", bookmark: Data(), includesSubfolders: true,
+                                                              pairsRawAndJpeg: true, kind: "drive")
+        try database.writer.write { db in
+            for (photo, source, kind) in [("A", t7, "file"), ("B", PhotoLibrarySource.id, "photos"), ("C", PhotoLibrarySource.id, "photos")] {
+                try db.execute(sql: "INSERT INTO photos (id, createdAt) VALUES (?, 1)", arguments: [photo])
+                try db.execute(sql: "INSERT INTO photo_metadata (assetId, mediaType, isFavorite, indexedAt, exifStatus, normalizedCameraModel, normalizedLensModel, equivalentFocalLength, focalLength) VALUES (?, 1, 0, 1, 'indexed', 'Sony A7 IV', 'FE 35mm F1.8', 35, 35)",
+                               arguments: [photo])
+                try db.execute(sql: "INSERT INTO photo_copies (id, photoId, sourceId, kind, photoKitId, relativePath, relativePathKey) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                               arguments: [photo + "-copy", photo, source, kind, kind == "photos" ? photo : nil,
+                                           kind == "photos" ? nil : photo + ".ARW", kind == "photos" ? nil : photo.lowercased() + ".arw"])
+            }
+        }
+        #expect(try StatisticsQueries(database: database).insightInputs().photosWithCamera == 3)
+        #expect(try StatisticsQueries(database: database, sourceId: t7).insightInputs().photosWithCamera == 1)
+        #expect(try StatisticsQueries(database: database, sourceId: t7).insightInputs().equivalentFocalCounts[35] == 1)
+        #expect(try StatisticsQueries(database: database).insightInputs().photosWithCameraAndLens == 3)
+        try HiddenCopyStore(database: database).hide(photoIds: ["B"])
+        #expect(try StatisticsQueries(database: database).insightInputs().photosWithCamera == 2)
+        #expect(try StatisticsQueries(database: database).insightInputs().photosWithCameraAndLens == 2)
+        #expect(try StatisticsQueries(database: database).insightInputs().actualFocalCount == 2)
+    }
+
     /// AC-55: a card whose condition says Source = Photos Library keeps
     /// counting Photos Library under the popup's T7; a card with no Source
     /// condition follows the popup.

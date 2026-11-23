@@ -283,6 +283,7 @@ struct LibraryScreen: View {
         }
         .sheet(item: $addToCollectionPresentation) { presentation in
             AddToCollectionSheet(
+                photoIds: presentation.photoIds,
                 assets: presentation.assets,
                 photoLibrary: photoLibrary,
                 onAdded: { withAnimation { stopSelecting() } }
@@ -715,9 +716,10 @@ struct LibraryScreen: View {
 
     /// Opens the album picker for the current selection.
     private func addToCollection() {
-        let assets = PhotoLibraryService.fetchAssets(ids: selectedIds)
-        guard !assets.isEmpty else { return }
-        addToCollectionPresentation = AddToCollectionPresentation(assets: assets)
+        // Every selected photo: one only in a folder or on a server has no
+        // asset, and still goes into a ShotDex album (FS-19.05 §6).
+        guard !selectedIds.isEmpty else { return }
+        addToCollectionPresentation = AddToCollectionPresentation(photoIds: selectedIds)
     }
 
     /// Exports the selected *images'* indexed EXIF to a CSV and shares it.

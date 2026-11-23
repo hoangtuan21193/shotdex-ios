@@ -14,7 +14,7 @@ struct StatisticsQueries: Sendable {
                                        comment: "Statistics: under the Source popup — a photo with copies in two sources counts once in All")
 
     /// Visible photos (FS-19.05 §3), narrowed to the chosen source.
-    private var visible: String {
+    var visible: String {
         guard let sourceId else { return PhotoVisibility.condition }
         let quoted = "'" + sourceId.replacingOccurrences(of: "'", with: "''") + "'"
         return PhotoVisibility.condition + """

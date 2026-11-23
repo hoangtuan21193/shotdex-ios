@@ -13,14 +13,14 @@ extension StatisticsQueries {
 
             inputs.photosWithCamera = try Int.fetchOne(db, sql: """
                 SELECT COUNT(*) FROM photo_metadata
-                WHERE mediaType = ? AND normalizedCameraModel IS NOT NULL AND normalizedCameraModel != ''
+                WHERE mediaType = ? AND \(visible) AND normalizedCameraModel IS NOT NULL AND normalizedCameraModel != ''
                 """, arguments: [image]) ?? 0
 
             // Per rounded millimetre of the full-frame equivalent.
             for row in try Row.fetchAll(db, sql: """
                 SELECT CAST(ROUND(equivalentFocalLength) AS INTEGER) AS mm, COUNT(*) AS count
                 FROM photo_metadata
-                WHERE mediaType = ? AND equivalentFocalLength IS NOT NULL AND equivalentFocalLength > 0
+                WHERE mediaType = ? AND \(visible) AND equivalentFocalLength IS NOT NULL AND equivalentFocalLength > 0
                 GROUP BY mm
                 """, arguments: [image]) {
                 inputs.equivalentFocalCounts[row["mm"]] = row["count"]
@@ -42,7 +42,7 @@ extension StatisticsQueries {
             if let row = try Row.fetchOne(db, sql: """
                 SELECT \(sums.joined(separator: ", "))
                 FROM photo_metadata
-                WHERE mediaType = ? AND equivalentFocalLength IS NOT NULL
+                WHERE mediaType = ? AND \(visible) AND equivalentFocalLength IS NOT NULL
                 """, arguments: StatementArguments(bounds)) {
                 for (index, bucket) in buckets.enumerated() {
                     inputs.focalAngleCounts[bucket] = row[index]
@@ -54,7 +54,7 @@ extension StatisticsQueries {
                 SELECT COUNT(*) AS total,
                        COALESCE(SUM(CASE WHEN equivalentFocalLength IS NULL THEN 1 ELSE 0 END), 0) AS unknown
                 FROM photo_metadata
-                WHERE mediaType = ? AND focalLength IS NOT NULL AND focalLength > 0
+                WHERE mediaType = ? AND \(visible) AND focalLength IS NOT NULL AND focalLength > 0
                 """, arguments: [image]) {
                 inputs.actualFocalCount = row["total"]
                 inputs.unknownSensorCount = row["unknown"]
@@ -62,7 +62,7 @@ extension StatisticsQueries {
 
             // Body + lens: the top pairs (ties by name, a→z) and the total.
             let pairCondition = """
-                mediaType = ? AND normalizedCameraModel IS NOT NULL AND normalizedCameraModel != ''
+                mediaType = ? AND \(visible) AND normalizedCameraModel IS NOT NULL AND normalizedCameraModel != ''
                 AND normalizedLensModel IS NOT NULL AND normalizedLensModel != ''
                 """
             inputs.topPairs = try Row.fetchAll(db, sql: """
@@ -84,7 +84,7 @@ extension StatisticsQueries {
                 SELECT COUNT(*) AS total,
                        COALESCE(SUM(CASE WHEN shutterSpeedSeconds > 1.0 / equivalentFocalLength THEN 1 ELSE 0 END), 0) AS slow
                 FROM photo_metadata
-                WHERE mediaType = ? AND \(MetricAggregation.slowShutterGuard)
+                WHERE mediaType = ? AND \(visible) AND \(MetricAggregation.slowShutterGuard)
                 """, arguments: [image]) {
                 inputs.shutterAndFocalCount = row["total"]
                 inputs.slowShutterCount = row["slow"]
@@ -96,7 +96,7 @@ extension StatisticsQueries {
                        CAST(strftime('%m', creationDate, 'unixepoch', 'localtime') AS INTEGER) AS month,
                        COUNT(*) AS count
                 FROM photo_metadata
-                WHERE mediaType = ? AND creationDate IS NOT NULL
+                WHERE mediaType = ? AND \(visible) AND creationDate IS NOT NULL
                 GROUP BY year, month
                 """, arguments: [image]).map {
                 InsightInputs.MonthCount(year: $0["year"], month: $0["month"], count: $0["count"])
