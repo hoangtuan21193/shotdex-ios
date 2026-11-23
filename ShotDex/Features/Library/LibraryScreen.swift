@@ -17,6 +17,19 @@ struct LibraryScreen: View {
     let model: LibraryModel?
 
     @State private var isAdvancedSearchPresented = false
+    /// The iPad frame, when the window has one (FS-21): the toolbar takes the
+    /// frame's shape and the inspector its column. Nil on the phone layout.
+    @Environment(\.shellContext) private var shellContext
+    /// The inspector column, remembered per window (FS-21.01 §4: per screen).
+    @SceneStorage("library.isInspectorPresented") private var isInspectorColumnOpen = false
+    /// The inspector as a sheet (700–1099pt): only when asked for, never
+    /// restored — a remembered column must not pop a sheet after a rotation.
+    @State private var isInspectorSheetOpen = false
+
+    /// The inspector's open state in the window's current shape.
+    private var isInspectorPresented: Binding<Bool> {
+        shellContext?.layout.inspectorIsColumn == true ? $isInspectorColumnOpen : $isInspectorSheetOpen
+    }
     /// Persisted density (column count), shared with Album Detail.
     @AppStorage(SettingsKeys.gridColumns) private var storedColumns = 3
     @State private var viewerTarget: PhotoViewerTarget?
@@ -122,6 +135,15 @@ struct LibraryScreen: View {
             }
             }
         }
+        // The inspector before the toolbar: attached after it, `.inspector`
+        // took the detail column's toolbar items with it.
+        .shellInspector(
+            shellContext?.layout,
+            isPresented: isInspectorPresented,
+            title: String(localized: "Inspector", comment: "iPad Library: title of the inspector sheet in a narrow window")
+        ) {
+            LibraryInspector(selectedIds: selectedIds)
+        }
         .toolbar { toolbarContent }
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
@@ -192,14 +214,16 @@ struct LibraryScreen: View {
             // same path a freshly saved photo does, because it needs the same
             // thing: the grid has to contain the photo before its viewer can be
             // opened on it, and the grid may still be loading.
-            guard let assetId = navigation.pendingPhotoAssetId else { return }
-            openSavedPhoto(assetId)
+            takePendingRoutes()
         }
         .onChange(of: navigation.advancedSearchToken) {
             // Advanced search is routed here from the search tab (a sheet can't
             // present over the iOS 26 search-role tab); open it on Library.
-            isAdvancedSearchPresented = true
+            takePendingRoutes()
         }
+        // In the iPad frame this screen is built only on a grid row, so a
+        // request raised from another row arrives before it exists.
+        .onAppear { takePendingRoutes() }
         .formSheet(isPresented: $isAdvancedSearchPresented) {
             if let model {
                 AdvancedSearchSheet(model: model, dependencies: dependencies, onApplied: {})
@@ -1245,10 +1269,108 @@ struct LibraryScreen: View {
         AppTheme.Size.bottomChromeClearance
     }
 
+    /// Opens what a handover, a Shortcut or Search asked for, once each.
+    private func takePendingRoutes() {
+        if let assetId = navigation.takePendingPhoto() { openSavedPhoto(assetId) }
+        if navigation.takeAdvancedSearchRequest() { isAdvancedSearchPresented = true }
+    }
+
     // MARK: Toolbar
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
+        if let shellContext {
+            frameToolbarContent(shellContext)
+        } else {
+            phoneToolbarContent
+        }
+    }
+
+    /// The iPad frame's toolbar (FS-21.01 §3, board `Main`): the row's name
+    /// over its count on the left; Filter and Sort, the inspector and Select
+    /// on the right. Settings lives in the sidebar and the index's progress at
+    /// its foot, so neither is here.
+    @ToolbarContentBuilder
+    private func frameToolbarContent(_ shell: ShellContext) -> some ToolbarContent {
+        // In the toolbar's glass, unlike the board's bare title: the grid
+        // scrolls under the toolbar, and a bare 13pt line over bright photos
+        // could not be read (row 22a UI review).
+        ToolbarItem(placement: .topBarLeading) {
+            ShellToolbarTitle(title: shell.title, subtitle: frameSubtitle(shell))
+                .padding(.horizontal, AppTheme.Spacing.sm)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if let model {
+                filterMenu(model)
+            }
+        }
+        if isSelecting, let selectionModel = selectionBarModel() {
+            SelectionToolbarItems(model: selectionModel, usesIconItems: false)
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        // Search until the toolbar's own field lands (row 22c): the frame
+        // has no Search tab, and an iPad must not lose search meanwhile.
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                navigation.isFrameSearchPresented = true
+            } label: {
+                Image(systemName: "magnifyingglass")
+            }
+            .tint(.primary)
+            .accessibilityLabel(String(localized: "Search"))
+            .keyboardShortcut("f", modifiers: .command)
+            .disabled(model == nil)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                isInspectorPresented.wrappedValue.toggle()
+            } label: {
+                Image(systemName: "sidebar.right")
+            }
+            .tint(.primary)
+            .accessibilityLabel(isInspectorPresented.wrappedValue
+                ? String(localized: "Hide Inspector", comment: "iPad Library toolbar")
+                : String(localized: "Show Inspector", comment: "iPad Library toolbar"))
+            .keyboardShortcut("i", modifiers: [.command, .option])
+        }
+        if !isSelecting {
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                if model != nil {
+                    Button {
+                        isSelecting = true
+                    } label: {
+                        Text("Select")
+                    }
+                    .tint(.primary)
+                    .accessibilityLabel("Select photos")
+                }
+            }
+        }
+    }
+
+    /// "54,027 photos · 1,204 videos"; "5 selected" while selecting; the
+    /// index's progress when the sidebar is hidden (AC-47/48).
+    private func frameSubtitle(_ shell: ShellContext) -> String {
+        guard let model else { return "" }
+        if isSelecting {
+            return String(localized: "\(selectedIds.count) selected", comment: "iPad and Mac toolbar subtitle: photos selected (plural)")
+        }
+        let count = LibraryCountLine.text(shown: model.items.count, videos: model.videoCount, total: nil, isFiltered: false)
+        return ToolbarSubtitle.line(
+            countLine: count,
+            isIndexing: model.isIndexing,
+            progress: model.indexProgress,
+            isSidebarVisible: shell.isSidebarVisible
+        )
+    }
+
+    @ToolbarContentBuilder
+    private var phoneToolbarContent: some ToolbarContent {
         // During selection the nav bar is hidden entirely (all controls live in
         // the floating overlay), so these items only ever render when browsing.
         ToolbarItem(placement: .topBarLeading) {

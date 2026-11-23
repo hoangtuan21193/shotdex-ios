@@ -1,0 +1,26 @@
+{
+  "steps": [
+    { "action": "home" },
+    { "action": "wait", "seconds": 2 },
+    { "action": "orientation", "text": "portrait" },
+    { "action": "wait", "seconds": 3 },
+    { "action": "orientation", "text": "landscapeRight" },
+    { "action": "wait", "seconds": 3 },
+    { "action": "launch" },
+    { "action": "wait", "seconds": 8 },
+    { "action": "dump", "name": "Main" },
+    { "action": "tap", "label": "Show Inspector" },
+    { "action": "wait", "seconds": 3 },
+    { "action": "dump", "name": "Inspector" },
+    { "action": "tap", "label": "Hide Inspector" },
+    { "action": "wait", "seconds": 2 },
+    { "action": "tap", "label": "Statistics" },
+    { "action": "wait", "seconds": 4 },
+    { "action": "dump", "name": "Statistics" },
+    { "action": "tap", "label": "Utilities" },
+    { "action": "wait", "seconds": 4 },
+    { "action": "dump", "name": "Utilities" },
+    { "action": "tap", "label": "All Photos" },
+    { "action": "wait", "seconds": 3 }
+  ]
+}

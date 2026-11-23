@@ -37,6 +37,13 @@ struct RootTabView: View {
     /// launch with an empty field and no results reads as a broken app, and it
     /// is not where the user was looking — it is where they typed.
     @SceneStorage("scene.selectedTab") private var restoredTab = ""
+    /// The iPad frame's sidebar row, restored the same way (FS-01.07).
+    @SceneStorage("scene.sidebarItem") private var restoredSidebarItem = ""
+    /// The layout the window's width picks (FS-21.01b §1), stored as the
+    /// bucket rather than the width so a Stage Manager drag re-renders the
+    /// root only when it crosses 700 or 1100pt. Nil on an iPad until the
+    /// first layout pass measures it.
+    @State private var measuredLayout: ShellLayout?
     @State private var hasRestoredScene = false
 
     /// This window's own action coordinator. Per-scene for the same reason
@@ -90,6 +97,9 @@ struct RootTabView: View {
                 guard tab != .search else { return }
                 restoredTab = tab.rawValue
             }
+            .onChange(of: navigation.sidebarItem) { _, item in
+                restoredSidebarItem = item.storageKey
+            }
             .task { restoreScene() }
     }
 
@@ -97,10 +107,44 @@ struct RootTabView: View {
         guard !hasRestoredScene else { return }
         hasRestoredScene = true
         assetActions = dependencies.makeAssetActions()
-        guard let tab = AppTab(rawValue: restoredTab), tab != .search else { return }
-        navigation.selectedTab = tab
-        mountedLegacyTabs.insert(tab)
+        if let tab = AppTab(rawValue: restoredTab), tab != .search {
+            navigation.selectedTab = tab
+            mountedLegacyTabs.insert(tab)
+        }
+        // After the tab, so a row of that tab wins over the tab's first row.
+        if let item = SidebarItem(storageKey: restoredSidebarItem) {
+            navigation.sidebarItem = item
+        }
     }
+
+    /// The device family for `ShellLayout`: the Duo and every iPhone are
+    /// phones whatever their width (FS-21 plan R1).
+    private var idiom: ShellLayout.Idiom {
+        UIDevice.current.userInterfaceIdiom == .pad ? .pad : .phone
+    }
+
+    /// An iPhone (the Duo included) is the phone layout from the first frame;
+    /// an iPad waits one layout pass for its width.
+    private var shellLayout: ShellLayout? {
+        idiom == .phone ? .phone : measuredLayout
+    }
+
+    private nonisolated static func layout(forWidth width: CGFloat, idiom: ShellLayout.Idiom) -> ShellLayout {
+        #if DEBUG
+        // `-ShotDexShellLayout pinnedSidebar|overlaySidebar|phone`: the layout
+        // a width would pick, for a simulator that will not rotate.
+        if idiom == .pad, let forced = Self.forcedShellLayout { return forced }
+        #endif
+        return ShellLayout.resolve(windowWidth: width, idiom: idiom)
+    }
+
+    #if DEBUG
+    private nonisolated static let forcedShellLayout: ShellLayout? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "-ShotDexShellLayout"), flag + 1 < arguments.count else { return nil }
+        return ShellLayout(rawValue: arguments[flag + 1])
+    }()
+    #endif
 
     /// Rebuilds the week of "On This Day" reminders. Safe to call blindly — the
     /// scheduler bails on one `UserDefaults` read when the reminder is off.
@@ -163,6 +207,17 @@ struct RootTabView: View {
         Group {
             if photoLibrary.authorizationState == .notDetermined, !hasContinuedOnboarding {
                 OnboardingScreen()
+            } else if shellLayout == nil {
+                // One frame, before the window is measured: neither root yet,
+                // so a wide iPad never builds the tab bar only to drop it.
+                Color(.systemBackground)
+            } else if let shellLayout, shellLayout.usesFrame {
+                // The iPad frame (FS-21): sidebar · content · inspector, on
+                // iOS 26 and on 17/18 alike — the system draws each its own way.
+                withSceneRestoration(rootServices(
+                    ShellSplitView(layout: shellLayout, libraryModel: libraryModel, albumsModel: albumsModel),
+                    hostsSelectionOverlay: false
+                ))
             } else if #available(iOS 26.0, *) {
                 withSceneRestoration(nativeTabView)
                     .resolvesDuoInner()
@@ -175,6 +230,16 @@ struct RootTabView: View {
             if oldState == .notDetermined, newState.canReadLibrary {
                 resetLibraryForFirstRun()
             }
+        }
+        .onGeometryChange(for: ShellLayout.self) { [idiom] proxy in
+            Self.layout(forWidth: proxy.size.width + proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing, idiom: idiom)
+        } action: { layout in
+            measuredLayout = layout
+        }
+        .onChange(of: shellLayout?.usesFrame) { _, usesFrame in
+            // The phone's Library tab has no sidebar to say which place it is
+            // on: narrowing the window under 700pt shows the whole library.
+            if usesFrame == false { libraryModel?.place = nil }
         }
     }
 
@@ -214,7 +279,7 @@ struct RootTabView: View {
 
     @available(iOS 26.0, *)
     private var nativeTabView: some View {
-        TabView(selection: tabSelection) {
+        rootServices(TabView(selection: tabSelection) {
             Tab(AppTab.library.title, systemImage: AppTab.library.systemImage, value: .library) {
                 NavigationStack { LibraryScreen(model: libraryModel) }
             }
@@ -241,6 +306,19 @@ struct RootTabView: View {
         }
         .tabViewSearchActivation(.searchTabSelection)
         .tabBarMinimizeBehavior(.never)
+        )
+    }
+
+    /// Everything the window root hosts whatever its layout: Settings, the
+    /// selection chrome, the sheets every grid raises, banners, indexing and
+    /// the Shortcut and notification routes. Shared by the iOS 26 tab view
+    /// and the iPad frame so the two cannot drift apart.
+    /// `hostsSelectionOverlay`: the floating selection bar sits over the
+    /// whole window; the iPad frame hosts it over its content column
+    /// instead, clear of the sidebar (the inspector column is part of that
+    /// column until the selection moves to the toolbar, row 22d).
+    private func rootServices(_ content: some View, hostsSelectionOverlay: Bool = true) -> some View {
+        content
         // Settings is presented here, before the selection overlay and its
         // animation: a full-screen cover attached after them crashed SwiftUI in
         // a preference-update loop (a bus error deep in HostPreferencesTransform).
@@ -249,12 +327,14 @@ struct RootTabView: View {
         // and the tab bar. The selecting screen hides only the tab bar and keeps
         // its navigation bar, which carries the selection ⋯ and ×.
         .overlay {
-            if let model = navigation.selectionBar {
+            if hostsSelectionOverlay, let model = navigation.selectionBar {
                 SelectionOverlay(model: model)
                     .transition(.opacity)
             }
         }
-        .animation(.snappy(duration: 0.25), value: navigation.selectionBar != nil)
+        // Only around the overlay it hosts: the frame animates its own, and
+        // this wrapped every sidebar and toolbar change as selection began.
+        .animation(hostsSelectionOverlay ? .snappy(duration: 0.25) : nil, value: navigation.selectionBar != nil)
         .keepScreenAwakeWhileIndexing(libraryModel: libraryModel)
         // Hosts the Adjust Date & Time / Adjust Location sheets and the error
         // alert for every grid, so the four selecting screens don't each carry

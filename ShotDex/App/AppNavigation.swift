@@ -6,10 +6,37 @@ import SwiftUI
 @MainActor
 @Observable
 final class AppNavigation {
-    var selectedTab: AppTab = .library
+    var selectedTab: AppTab = .library {
+        didSet {
+            // A tab chosen on the phone layout (or by a Shortcut) moves the
+            // iPad frame's sidebar to a row of the same tab, so widening the
+            // window lands on it (FS-21.01b §1).
+            guard selectedTab != oldValue, let tab = selectedTab.sidebarTab else { return }
+            let row = SidebarItem.item(for: tab, keeping: sidebarItem)
+            if row != sidebarItem { sidebarItem = row }
+        }
+    }
+
+    /// The iPad frame's sidebar row (FS-21.01 §2): which place the content
+    /// area shows. Kept in step with `selectedTab` both ways, so a window
+    /// that crosses 700pt keeps its place (FS-21.01b §1).
+    var sidebarItem: SidebarItem = .allPhotos {
+        didSet {
+            guard sidebarItem != oldValue else { return }
+            // A reminder's day lasts while its row is open; picked by hand
+            // later, On This Day opens on today.
+            if sidebarItem != .onThisDay { sidebarOnThisDayDate = nil }
+            let tab = AppTab(sidebarItem.tab)
+            if tab != selectedTab { selectedTab = tab }
+        }
+    }
 
     /// Whether the Settings sheet is showing.
     var isSettingsSheetPresented = false
+
+    /// The iPad frame's Search sheet (FS-21 row 22a): the frame has no
+    /// Search tab, and the toolbar's own search field is row 22c's.
+    var isFrameSearchPresented = false
 
     /// Set while a screen is in photo multi-select mode. The iOS 26 native tab
     /// bar is hidden per-screen via `.toolbar(.hidden, for: .tabBar)`.
@@ -61,12 +88,34 @@ final class AppNavigation {
     /// appears, then cleared, so a later visit to the same photo is a plain view.
     private(set) var pendingPhotoOpensEditor = false
 
+    /// The token last opened by a Library screen, so a screen built after the
+    /// request (the iPad frame builds it per row) opens it once and only once.
+    @ObservationIgnored private var takenPhotoToken = 0
+    @ObservationIgnored private var takenAdvancedSearchToken = 0
+
+    /// The pending handover photo, if no screen has opened it yet.
+    func takePendingPhoto() -> String? {
+        guard pendingPhotoToken != takenPhotoToken, let id = pendingPhotoAssetId else { return nil }
+        takenPhotoToken = pendingPhotoToken
+        return id
+    }
+
+    /// Whether Advanced Search was asked for and not opened yet.
+    func takeAdvancedSearchRequest() -> Bool {
+        guard advancedSearchToken != takenAdvancedSearchToken else { return false }
+        takenAdvancedSearchToken = advancedSearchToken
+        return true
+    }
+
     /// Switch to Library and open this photo's viewer.
     func openPhoto(assetId: String, opensEditor: Bool = false) {
         pendingPhotoAssetId = assetId
         pendingPhotoOpensEditor = opensEditor
         pendingPhotoToken &+= 1
         selectedTab = .library
+        // In the iPad frame a Favorites or source row may not hold the
+        // photo, and the grid could never scroll to it: open it on All Photos.
+        if sidebarItem != .allPhotos { sidebarItem = .allPhotos }
     }
 
     /// The detail screen taking the request: it opens the editor once and the
@@ -98,6 +147,9 @@ final class AppNavigation {
     /// root tab view when it sets the Albums path.
     var pendingOnThisDayDate: Date?
 
+    /// The day the iPad frame's On This Day row shows: a tapped reminder's.
+    private(set) var sidebarOnThisDayDate: Date?
+
     func resetLibraryToRoot() {
         libraryRetapToken &+= 1
     }
@@ -113,6 +165,9 @@ final class AppNavigation {
         pendingOnThisDayDate = date
         onThisDayToken &+= 1
         selectedTab = .albums
+        // The iPad frame has no Collections stack: the reminder opens the row.
+        sidebarOnThisDayDate = date
+        sidebarItem = .onThisDay
     }
 
     /// Opens Settings scrolled to `row`, the way a search result lands on it.
@@ -160,10 +215,33 @@ final class AppNavigation {
         case .statistics:
             utilitiesPath = NavigationPath([StatisticsDestination()])
             selectedTab = .utilities
+            // The iPad frame has no Utilities stack to push onto: its row.
+            sidebarItem = .statistics
         case .photo(let assetId, let opensEditor):
             openPhoto(assetId: assetId, opensEditor: opensEditor)
         case .onThisDay(let date):
             openOnThisDay(date: date)
+        }
+    }
+}
+
+extension AppTab {
+    /// The sidebar's view of this tab; nil for Search, which is a field in
+    /// the frame's toolbar rather than a place.
+    var sidebarTab: SidebarItem.Tab? {
+        switch self {
+        case .library: .library
+        case .albums: .collections
+        case .utilities: .utilities
+        case .search: nil
+        }
+    }
+
+    init(_ tab: SidebarItem.Tab) {
+        switch tab {
+        case .library: self = .library
+        case .collections: self = .albums
+        case .utilities: self = .utilities
         }
     }
 }

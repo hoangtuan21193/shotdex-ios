@@ -1,0 +1,126 @@
+import Foundation
+
+/// One row of the iPad sidebar (FS-21.01 §2, board `Main`), and what the
+/// content area shows when it is chosen. Tapping a row replaces the content —
+/// no push, no Back — so the selection is the place the window is in.
+///
+/// Four groups: Library (five fixed rows), Sources (one row per source),
+/// Collections (On This Day, Albums, the smart albums) and Utilities (seven
+/// fixed rows; the group's title opens the Utilities page). Platform-neutral:
+/// titles, glyphs and screens are the view layer's.
+enum SidebarItem: Hashable, Sendable {
+    case allPhotos, favorites, videos, raw, recentlyAdded
+    /// A photo source by its id (FS-19): Photos Library, a folder, a drive, a server.
+    case source(String)
+    case onThisDay, albums
+    /// A ShotDex smart album by its id.
+    case smartAlbum(String)
+    /// The Utilities page: the group title, not a row (`IP_Utilities`).
+    case utilities
+    case onThisDevice, statistics, duplicates, eventAlbums, collages, videoProjects, onServer
+
+    /// The groups, top to bottom.
+    enum Group: CaseIterable, Sendable {
+        case library, sources, collections, utilities
+    }
+
+    /// Library's rows, in the board's order.
+    static let libraryRows: [SidebarItem] = [.allPhotos, .favorites, .videos, .raw, .recentlyAdded]
+    /// Collections' fixed rows; the smart albums follow them.
+    static let collectionRows: [SidebarItem] = [.onThisDay, .albums]
+    /// Utilities' seven rows, in the board's order (FS-21.01 §2, AC-1).
+    static let utilityRows: [SidebarItem] = [.onThisDevice, .statistics, .duplicates, .eventAlbums, .collages, .videoProjects, .onServer]
+
+    /// The rows of `group`, given the sources and smart albums that exist.
+    static func rows(in group: Group, sourceIds: [String], smartAlbumIds: [String]) -> [SidebarItem] {
+        switch group {
+        case .library: libraryRows
+        case .sources: sourceIds.map(SidebarItem.source)
+        case .collections: collectionRows + smartAlbumIds.map(SidebarItem.smartAlbum)
+        case .utilities: utilityRows
+        }
+    }
+
+    var group: Group {
+        switch self {
+        case .allPhotos, .favorites, .videos, .raw, .recentlyAdded: .library
+        case .source: .sources
+        case .onThisDay, .albums, .smartAlbum: .collections
+        case .utilities, .onThisDevice, .statistics, .duplicates, .eventAlbums, .collages, .videoProjects, .onServer: .utilities
+        }
+    }
+
+    /// The row shows the Library grid narrowed to a place (the screen keeps
+    /// its own filter, sort and selection on top).
+    var showsLibraryGrid: Bool {
+        switch group {
+        case .library, .sources: true
+        case .collections, .utilities: false
+        }
+    }
+
+    /// The phone's tab for this place, so a window narrowed under 700pt lands
+    /// on the matching tab and widening it again lands on a matching row
+    /// (FS-21.01b §1: changing layout keeps the state).
+    enum Tab: Sendable {
+        case library, collections, utilities
+    }
+
+    var tab: Tab {
+        switch group {
+        case .library, .sources: .library
+        case .collections: .collections
+        case .utilities: .utilities
+        }
+    }
+
+    /// The row a tab lands on when the window widens past 700pt: the tab's
+    /// first place, unless the row last chosen already belongs to it.
+    static func item(for tab: Tab, keeping current: SidebarItem?) -> SidebarItem {
+        if let current, current.tab == tab { return current }
+        switch tab {
+        case .library: return .allPhotos
+        case .collections: return .albums
+        case .utilities: return .utilities
+        }
+    }
+
+    // MARK: Restoration
+
+    /// A string for `@SceneStorage` (FS-01.07: the window reopens on its row).
+    var storageKey: String {
+        switch self {
+        case .source(let id): "source:" + id
+        case .smartAlbum(let id): "smartAlbum:" + id
+        default: String(describing: self)
+        }
+    }
+
+    init?(storageKey: String) {
+        if storageKey.hasPrefix("source:") {
+            let id = String(storageKey.dropFirst("source:".count))
+            guard !id.isEmpty else { return nil }
+            self = .source(id)
+            return
+        }
+        if storageKey.hasPrefix("smartAlbum:") {
+            let id = String(storageKey.dropFirst("smartAlbum:".count))
+            guard !id.isEmpty else { return nil }
+            self = .smartAlbum(id)
+            return
+        }
+        let fixed: [SidebarItem] = Self.libraryRows + Self.collectionRows + [.utilities] + Self.utilityRows
+        guard let match = fixed.first(where: { $0.storageKey == storageKey }) else { return nil }
+        self = match
+    }
+
+    /// A restored row whose source or smart album is gone falls back to All
+    /// Photos rather than an empty content area.
+    func isAvailable(sourceIds: [String], smartAlbumIds: [String]) -> Bool {
+        switch self {
+        case .source(let id): sourceIds.contains(id)
+        case .smartAlbum(let id): smartAlbumIds.contains(id)
+        default: true
+        }
+    }
+}

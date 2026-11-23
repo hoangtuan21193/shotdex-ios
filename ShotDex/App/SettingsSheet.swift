@@ -3,8 +3,18 @@ import SwiftUI
 /// Top-leading toolbar button shared by the tab root screens; opens Settings.
 struct SettingsButton: View {
     @Environment(AppNavigation.self) private var navigation
-
+    /// Inside the iPad frame the gear lives at the top of the sidebar
+    /// (FS-21.01 §2), so a screen's own copy steps aside.
+    @Environment(\.shellContext) private var shellContext
     var body: some View {
+        // The sidebar is outside the content's environment, so its gear
+        // always draws.
+        if shellContext == nil {
+            button
+        }
+    }
+
+    private var button: some View {
         Button {
             navigation.isSettingsSheetPresented = true
         } label: {

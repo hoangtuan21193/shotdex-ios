@@ -59,6 +59,9 @@
         }
       }
     },
+    "%@, offline" : {
+      "comment" : "VoiceOver value of an iPad sidebar source row that is not connected; the argument is its kind"
+    },
     "%@, ShotDex album, %lld photos" : {
       "comment" : "VoiceOver label for a ShotDex album tile or row: its name, its kind and how many photos it holds"
     },
@@ -93,6 +96,9 @@
     "1 was already in the album." : {
       "comment" : "Mac: one dropped photo was already in the album"
     },
+    "Add Source" : {
+      "comment" : "iPad sidebar: add a folder, drive or server"
+    },
     "Added ^[%lld photo](inflect: true)." : {
       "comment" : "Mac: photos a drop on a sidebar album added; reasons for the others follow"
     },
@@ -101,6 +107,12 @@
     },
     "Album options" : {
       "comment" : "VoiceOver: a ShotDex album's ⋯ menu"
+    },
+    "All Photos" : {
+      "comment" : "iPad sidebar"
+    },
+    "Collections" : {
+      "comment" : "iPad sidebar group"
     },
     "Couldn't Change Album" : {
       "comment" : "ShotDex album: a rename, delete or remove failed"
@@ -135,6 +147,9 @@
     "Hidden in ShotDex; the file stays" : {
       "comment" : "Delete copies sheet: what Hide does to a copy"
     },
+    "Hide Sidebar" : {
+      "comment" : "iPad sidebar: put the sidebar away (⌃⌘S)"
+    },
     "Import Lightroom Edits" : {
       "comment" : "Selection ⋯ and Mac File menu: turn the Lightroom settings in the photos' .xmp sidecars into ShotDex edits"
     },
@@ -153,11 +168,20 @@
     "New albums are ShotDex albums: they hold photos from any source and are not added to the Photos app." : {
       "comment" : "Add to Collection: footer under New Album once the library has a source besides Photos"
     },
+    "New Collection" : {
+      "comment" : "iPad sidebar: the Collections + menu"
+    },
+    "New Smart Album…" : {
+      "comment" : "iPad sidebar: Collections + menu"
+    },
     "No %@ groups in this source." : {
       "comment" : "Duplicates: empty list for one source and kind"
     },
     "No Lightroom edits found. Only photos in folders and on drives have them, in the .xmp sidecar next to each file." : {
       "comment" : "Import Lightroom Edits: none of the selected photos had Lightroom settings in a sidecar"
+    },
+    "No Selection" : {
+      "comment" : "iPad Library inspector with no photo selected"
     },
     "No Trash: deleted immediately" : {
       "comment" : "Delete copies sheet: warning for a server copy"
@@ -177,6 +201,9 @@
     "Opened from here" : {
       "comment" : "Delete copies sheet: caption on the copy the photo was opened from"
     },
+    "Opens the Utilities page" : {
+      "comment" : "VoiceOver hint on the iPad sidebar's Utilities title"
+    },
     "Photos Albums" : {
       "comment" : "Add to Collection: albums of the Photos app"
     },
@@ -188,6 +215,9 @@
     },
     "Read and Write .xmp Sidecars" : {
       "comment" : "Settings → Sources: switch that writes ratings and keywords to .xmp files next to each file"
+    },
+    "Recently Added" : {
+      "comment" : "iPad sidebar"
     },
     "Remove ISO filter" : {
       "comment" : "VoiceOver: remove button on the ISO range filter chip"
@@ -252,6 +282,9 @@
     "Select photos in the library and choose Add to Collection." : {
       "comment" : "Empty ShotDex album: how to fill it"
     },
+    "Select photos to see when they were taken and how much space they take." : {
+      "comment" : "iPad Library inspector with no photo selected"
+    },
     "ShotDex Album · %lld Photos" : {
       "comment" : "ShotDex album subtitle: the album kind and how many photos it shows"
     },
@@ -270,8 +303,17 @@
     "Show groups from one source" : {
       "comment" : "Mac Duplicates toolbar tooltip: the Source popup"
     },
+    "Show Sidebar" : {
+      "comment" : "iPad toolbar: bring the sidebar back (⌃⌘S)"
+    },
     "Shows groups from one source" : {
       "comment" : "VoiceOver hint: the Duplicates Source popup"
+    },
+    "Smart Album" : {
+      "comment" : "iPad sidebar: a smart album"
+    },
+    "Smart Album Not Found" : {
+      "comment" : "iPad sidebar: the chosen smart album was deleted"
     },
     "Some copies checked" : {
       "comment" : "VoiceOver: a source row with some of its copies checked"
@@ -306,6 +348,12 @@
     "Turn on Read and Write .xmp Sidecars in Settings › Sources to import Lightroom edits." : {
       "comment" : "Import Lightroom Edits: the .xmp sidecar switch is off, so nothing is read"
     },
+    "Up to date · indexed %@" : {
+      "comment" : "Mac sidebar foot: the index finished; the argument is a whole relative phrase such as '2 min. ago'"
+    },
+    "Up to date · indexed just now" : {
+      "comment" : "Mac sidebar foot: indexed less than a minute ago"
+    },
     "Videos can’t be rotated. Only photos turn with Rotate." : {
       "comment" : "Mac: Image › Rotate on a selection of videos only"
     },
@@ -315,6 +363,9 @@
     "^[%lld item](inflect: true)" : {
       "comment" : "On This Mac subtitle: kept items here",
       "extractionState" : "manual"
+    },
+    "^[%lld Item](inflect: true)" : {
+      "comment" : "iPad Library inspector: selection title before its kinds are read"
     },
     "^[%lld kept copy](inflect: true) went missing from this Mac. Choose Retry to download again." : {
       "comment" : "On This Mac: kept files deleted outside ShotDex",
@@ -534,6 +585,9 @@
     },
     "Your changes are still here. Try again in a moment." : {
       "comment" : "Smart album editor: save failed; the sheet stays open with the conditions"
+    },
+    "^[%lld Photo](inflect: true)" : {
+      "comment" : "iPad Library inspector: selection title"
     },
     "^[%lld photo](inflect: true) couldn't be read — connect the drive and try again." : {
       "comment" : "Import Lightroom Edits: selected photos whose drive or folder is offline"
@@ -2445,6 +2499,9 @@
     },
     "^[%lld video](inflect: true)" : {
       "comment" : "Settings, Your library card: number of videos"
+    },
+    "^[%lld Video](inflect: true)" : {
+      "comment" : "iPad Library inspector: selection title, videos only"
     },
     "+%lld more" : {
 

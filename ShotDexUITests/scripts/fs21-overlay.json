@@ -1,0 +1,25 @@
+{
+  "steps": [
+    { "action": "launch" },
+    { "action": "wait", "seconds": 8 },
+    { "action": "screenshot", "name": "1-main" },
+    { "action": "dump", "name": "1-main" },
+    { "action": "tap", "label": "Show Sidebar" },
+    { "action": "wait", "seconds": 3 },
+    { "action": "screenshot", "name": "2-sidebar" },
+    { "action": "dump", "name": "2-sidebar" },
+    { "action": "tap", "label": "Statistics" },
+    { "action": "wait", "seconds": 4 },
+    { "action": "screenshot", "name": "3-statistics" },
+    { "action": "tap", "label": "Show Sidebar" },
+    { "action": "wait", "seconds": 2 },
+    { "action": "tap", "label": "All Photos, 102" },
+    { "action": "wait", "seconds": 3 },
+    { "action": "tap", "label": "Show Inspector" },
+    { "action": "wait", "seconds": 3 },
+    { "action": "screenshot", "name": "4-inspector-sheet" },
+    { "action": "dump", "name": "4-inspector-sheet" },
+    { "action": "tap", "label": "Done" },
+    { "action": "wait", "seconds": 2 }
+  ]
+}
