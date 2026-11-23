@@ -13,6 +13,9 @@ final class AppBannerModel {
         let text: String
         /// "Undo", "Details"; nil for a banner that only says something.
         let actionTitle: String?
+        /// Set for a plain note of a sentence or two that must be read, not
+        /// just glanced at ("Nothing marked for Trash…").
+        var readingTime: Duration?
 
         /// Long enough to read a line and reach the button; a plain line
         /// goes as quickly as the action toast.
@@ -20,6 +23,7 @@ final class AppBannerModel {
             #if DEBUG
             if AppBannerModel.isSticky { return .seconds(3600) }
             #endif
+            if let readingTime { return readingTime }
             return actionTitle == nil ? .milliseconds(1600) : .seconds(4)
         }
     }
@@ -56,8 +60,8 @@ final class AppBannerModel {
     #endif
 
     /// A new banner replaces the one showing; its button runs `action`.
-    func show(_ text: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
-        current = Banner(text: text, actionTitle: action == nil ? nil : actionTitle)
+    func show(_ text: String, actionTitle: String? = nil, readingTime: Duration? = nil, action: (() -> Void)? = nil) {
+        current = Banner(text: text, actionTitle: action == nil ? nil : actionTitle, readingTime: readingTime)
         self.action = action
     }
 

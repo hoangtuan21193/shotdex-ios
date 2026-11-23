@@ -53,6 +53,7 @@ private struct AppBannerHost: ViewModifier {
 /// A brief capsule confirming something that leaves no visible trace, with
 /// an optional button — Undo, Details.
 struct ActionToast: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let text: String
     var actionTitle: String?
     var dark = false
@@ -62,9 +63,13 @@ struct ActionToast: View {
         HStack(spacing: AppTheme.Spacing.sm) {
             Text(text)
                 .font(.subheadline.weight(.medium))
-                // Four: a delete's banner says what went, what it freed and
-                // where it is (FS-06.06b §3) without cutting a word.
-                .lineLimit(4)
+                // Six: a delete's banner says what went, what it freed and
+                // where it is (FS-06.06b §3), plus a line each for albums and
+                // for rating/caption/keywords that could not be inherited
+                // (AC-D12) — next to Open Photos that is five lines, and the
+                // last one was cut at four (row 13b). No cap at accessibility
+                // sizes, where those five lines need a dozen.
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 6)
                 .fixedSize(horizontal: false, vertical: true)
             if let actionTitle {
                 Divider()
@@ -77,23 +82,33 @@ struct ActionToast: View {
         }
         .foregroundStyle(dark ? Color.white : Color.primary)
         .padding(.horizontal, AppTheme.Spacing.xl)
+        .padding(.vertical, AppTheme.Spacing.sm)
         .frame(minHeight: AppTheme.Size.minTouch)
         .modifier(ActionToastBackground(dark: dark))
         .padding(.horizontal, AppTheme.Size.screenMargin)
         .allowsHitTesting(actionTitle != nil)
         .accessibilityElement(children: .combine)
-        .accessibilityAction(named: actionTitle ?? "") { action() }
+        // No blank-named action in the rotor for a banner without a button.
+        .accessibilityActions {
+            if let actionTitle { Button(actionTitle, action: action) }
+        }
     }
 }
 
 private struct ActionToastBackground: ViewModifier {
     let dark: Bool
+    /// The floating-bar radius: a capsule at one line (44pt), a rounded
+    /// rectangle once a delete's banner runs to five lines — a capsule that
+    /// tall bulges and its ends clip the text (row 13b review).
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: AppTheme.Radius.xl, style: .continuous)
+    }
 
     func body(content: Content) -> some View {
         if dark {
-            content.editorGlass(Capsule())
+            content.editorGlass(shape)
         } else {
-            content.glassBackground(Capsule())
+            content.glassBackground(shape)
         }
     }
 }

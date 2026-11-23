@@ -876,4 +876,15 @@ extension AppDependencies: DuplicatesServices {
             if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
         }
     }
+
+    /// Two short sentences: 4 s to read them, not the 1.6 s of a plain line.
+    /// The banner is not read out by itself, so VoiceOver hears it here.
+    func showDuplicatesNote(_ text: String) {
+        banner.show(text, readingTime: .seconds(4))
+        // High priority: posted right as the marks animate, a default one
+        // loses to VoiceOver's own speech for that change.
+        var spoken = AttributedString(text)
+        spoken.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(spoken).post()
+    }
 }

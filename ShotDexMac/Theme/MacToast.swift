@@ -33,11 +33,22 @@ struct MacToast: ViewModifier {
                 AccessibilityNotification.Announcement(line).post()
                 hideTask?.cancel()
                 hideTask = Task {
-                    try? await Task.sleep(for: .seconds(5))
+                    try? await Task.sleep(for: Self.duration)
                     guard !Task.isCancelled else { return }
                     text = nil
                 }
             }
+    }
+}
+
+extension MacToast {
+    /// Long enough for a line of two sentences.
+    static var duration: Duration {
+        #if DEBUG
+        // A UI script photographs the toast (row 13b), which 5 s does not survive.
+        if ProcessInfo.processInfo.arguments.contains("-ShotDexStickyBanner") { return .seconds(3600) }
+        #endif
+        return .seconds(5)
     }
 }
 

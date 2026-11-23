@@ -1,0 +1,88 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexStickyBanner",
+    "-ShotDexDuplicatesBanner",
+    "markedSome"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Utilities",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "scrollTo",
+   "label": "Duplicates"
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "screenshot",
+   "name": "01-markedSome"
+  },
+  {
+   "action": "dump",
+   "name": "01-markedSome",
+   "type": "staticText"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexStickyBanner",
+    "-ShotDexDuplicatesBanner",
+    "keptDetails"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Utilities",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "scrollTo",
+   "label": "Duplicates"
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "screenshot",
+   "name": "02-keptDetails"
+  },
+  {
+   "action": "dump",
+   "name": "02-keptDetails",
+   "type": "staticText"
+  }
+ ]
+}

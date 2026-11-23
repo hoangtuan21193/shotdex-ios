@@ -568,6 +568,8 @@ extension MacDependencies: DuplicatesServices {
     /// The Mac has no app banner: the Duplicates footer shows the model's
     /// `lastDeleteSummary` instead.
     func showDuplicatesDeleted(_ text: String) {}
+    /// The window toast, which also reads the line to VoiceOver.
+    func showDuplicatesNote(_ text: String) { Self.showToast(text) }
     /// The Mac checks only when asked (no index-run observer here yet).
     var duplicateAutoCheck: DuplicateAutoCheck? { nil }
 }

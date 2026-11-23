@@ -39,9 +39,12 @@ button{font-family:inherit;cursor:default}
 <button aria-label="Check Again" style="position:absolute;top:62px;width:44px;height:44px;border-radius:22px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-sizing:border-box;color:{{t.label}};display:flex;align-items:center;justify-content:center;padding:0;left:342px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4"></path><path d="M19.5 4v4.5H15"></path></svg></button>
 <div role="radiogroup" aria-label="Kind" style="position:absolute;left:16px;top:114px;width:370px;height:32px;border-radius:9px;background:{{t.fill}};padding:2px;box-sizing:border-box;display:flex;gap:2px"><button role="radio" aria-checked="true" aria-label="Exact, 164 groups" style="flex:1;min-width:0;height:28px;padding:0;border:0;border-radius:7px;background:{{sel}};box-shadow:0 1px 3px rgba(0,0,0,0.16);color:{{t.label}};font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap">Exact<span class="tn" style="color:{{t.label2}};font-weight:500">164</span></button><button role="radio" aria-checked="false" aria-label="Similar, 88 groups" style="flex:1;min-width:0;height:28px;padding:0;border:0;border-radius:7px;background:transparent;box-shadow:none;color:{{t.label}};font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap">Similar<span class="tn" style="color:{{t.label2}};font-weight:500">88</span></button><button role="radio" aria-checked="false" aria-label="Burst, 48 groups" style="flex:1;min-width:0;height:28px;padding:0;border:0;border-radius:7px;background:transparent;box-shadow:none;color:{{t.label}};font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap">Burst<span class="tn" style="color:{{t.label2}};font-weight:500">48</span></button></div>
 <div role="status" aria-label="Checked 2 min ago. Every photo checked" class="tn" style="position:absolute;left:16px;top:154px;width:370px;height:54px"><div class="ell" style="position:absolute;left:0;right:0;top:5px;height:18px;line-height:18px;font-size:13px;font-weight:600;color:{{t.label}}">Checked 2 min ago</div><div class="ell" style="position:absolute;left:0;right:0;top:23px;height:16px;line-height:16px;font-size:12px;color:{{t.label2}}">Every photo checked</div></div>
+<sc-if value="{{noteShown}}" hint-placeholder-val="{{false}}">
+<div role="status" aria-label="{{noteText}}" style="position:absolute;left:16px;right:16px;bottom:154px;display:flex;justify-content:center;pointer-events:none"><div style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:8px 20px;box-sizing:border-box;border-radius:22px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);color:{{t.label}};font-size:15px;font-weight:500;line-height:20px;text-align:left">{{noteText}}</div></div>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":402,"height":874}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"note":{"editor":"select","options":["none","markedNone","markedSome"],"default":"none"},"$preview":{"width":402,"height":874}}'>
 // Duplicates v3 list (FS-06.06 §7.3–7.4, 06b §3). Tap a photo = group viewer; top-right pill = Keep / Trash, tap to flip (§14.6, 2026-11-15; was a 26pt ring). Suggested keeper carries a "Suggested" chip. Each card opens with the group bar (All Keep / All Trash, Keep All or Delete N, 32pt) — same as iPad/Duo, user 2026-11-16.
 const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000', label2:'#6C6C70', label3:'#8E8E93',
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
@@ -51,8 +54,18 @@ const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF',
   sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000' };
+// Row 13b: the note after R (Move Others to Trash) when A2 kept photos — markedNone = nothing marked,
+// markedSome = a partial mark (markedUnread, traits unread, is code-only). iOS app banner (ActionToast, plain): RootTabView appBannerHost bottomInset 120 — measured on iPhone 17 26.5 (ui-drive dump row13b): text 670–712, toast bottom y 720, 16pt margins, glass, radius 22 (capsule at one line), 8pt vertical padding, 15pt medium, up to 6 lines, 4 s (readingTime).
+function noteVals(props) {
+  const note = props.note || 'none';
+  const text = note === 'markedNone'
+    ? 'Nothing marked for Trash. The other photos are favorites, edited or in albums.'
+    : note === 'markedSome' ? '2 marked for Trash. Kept 1 that is a favorite, edited or in an album.' : '';
+  return { noteShown: note !== 'none', noteText: text };
+}
 class Component extends DCLogic {
-  renderVals() {
+  renderVals() { return Object.assign(this.baseVals(), noteVals(this.props)); }
+  baseVals() {
     const dark = !!this.props.dark;
     const t = dark ? DARK : LIGHT;
     return {

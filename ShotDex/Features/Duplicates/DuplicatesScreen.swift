@@ -68,6 +68,7 @@ struct DuplicatesScreen: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Duplicates")
         .navigationBarTitleDisplayMode(.inline)
+        .modifier(WideTitleRemoval(isRegular: isRegular))
         .task {
             if model == nil { model = DuplicatesModel(dependencies: dependencies) }
         }
@@ -625,6 +626,21 @@ struct DuplicatesScreen: View {
     }
 }
 
+/// Wide screens draw the title beside Back (`wideTitle`): the bar's own
+/// title goes, or with no filter in the principal slot it shows a second
+/// *Duplicates* in the middle — and VoiceOver reads both (row 13b).
+private struct WideTitleRemoval: ViewModifier {
+    let isRegular: Bool
+
+    func body(content: Content) -> some View {
+        if isRegular, #available(iOS 18.0, *) {
+            content.toolbar(removing: .title)
+        } else {
+            content
+        }
+    }
+}
+
 // MARK: - Header band
 
 /// The pinned band under the navigation bar: kind filter, scan progress
@@ -683,9 +699,17 @@ private struct DuplicatesHeaderBand: View {
         if !model.presentFilters.isEmpty {
             filterPicker
                 .frame(width: Self.toolbarFilterWidth)
+        } else if #unavailable(iOS 18.0) {
+            // Not Checked Yet, No Duplicates: no filter, but the principal
+            // slot must still hold something, or the bar centres the
+            // navigation title and *Duplicates* shows twice — beside Back
+            // and in the middle (row 13b). iOS 18 removes the title instead
+            // (`WideTitleRemoval`); here VoiceOver may still find it.
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityHidden(true)
         }
     }
-
 
     static let toolbarFilterWidth: CGFloat = 340
 

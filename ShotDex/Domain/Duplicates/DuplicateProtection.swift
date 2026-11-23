@@ -43,6 +43,52 @@ enum DuplicateProtection: Hashable, Sendable {
     }
 }
 
+/// The note after Move Others to Trash (R, FS-06.06 §14.8) when it skipped
+/// photos: "Nothing marked for Trash…" when it marked none, "2 marked for
+/// Trash. Kept 1 that is…" when it marked some. `nil` when it skipped none —
+/// the red rings already say what happened. Kept (A2) wins over unread in
+/// the second sentence: one sentence keeps the banner at two lines.
+enum DuplicateMarkOthersNote {
+    /// - Parameters:
+    ///   - marked: photos the shortcut marked.
+    ///   - kept: photos A2 kept (favorite, edited, in an album).
+    ///   - unread: photos skipped because their traits could not be read —
+    ///     not known to be protected, so never counted as favorites.
+    ///   - others: every member but the keeper.
+    static func text(marked: Int, kept: Int, unread: Int = 0, others: Int) -> String? {
+        if marked == 0 {
+            let nothing = String(localized: "Nothing marked for Trash.", comment: "Duplicates note, first sentence: the R shortcut marked no photo")
+            if kept > 0, kept == others {
+                // Every other photo is protected: say so in one sentence.
+                return others == 1
+                    ? String(localized: "Nothing marked for Trash. The other photo is a favorite, edited or in an album.",
+                             comment: "Duplicates note: the R shortcut marked nothing because the group's only other photo is protected")
+                    : String(localized: "Nothing marked for Trash. The other photos are favorites, edited or in albums.",
+                             comment: "Duplicates note: the R shortcut marked nothing because every other photo of the group is protected")
+            }
+            if kept > 0 { return nothing + " " + keptSentence(kept) }
+            if unread > 0 { return nothing + " " + uncheckedSentence }
+            return nil
+        }
+        let first = String(localized: "\(marked) marked for Trash.", comment: "Duplicates note, first sentence: how many photos the R shortcut marked for Trash")
+        if kept > 0 { return first + " " + keptSentence(kept) }
+        // Skipped only because they could not be read: still say so, or
+        // the rings hide that some photos were left out (review round 2).
+        if unread > 0 { return first + " " + uncheckedSentence }
+        return nil
+    }
+
+    private static var uncheckedSentence: String {
+        String(localized: "ShotDex couldn't check whether the other photos are favorites or in albums.",
+               comment: "Duplicates note, second sentence: the R shortcut skipped photos whose favorite/album state could not be read")
+    }
+
+    private static func keptSentence(_ kept: Int) -> String {
+        String(localized: "Kept \(kept) that are favorites, edited or in albums.",
+               comment: "Duplicates note, second sentence: how many photos the R shortcut left unmarked because they are protected")
+    }
+}
+
 /// What a shortcut would mark in one group: every member but the keeper,
 /// minus protected photos.
 struct DuplicateRemoval: Equatable, Sendable {

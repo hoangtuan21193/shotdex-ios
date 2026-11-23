@@ -35,6 +35,10 @@ protocol DuplicatesServices: AnyObject {
     var duplicateAutoCheck: DuplicateAutoCheck? { get }
     /// "37 photos moved to Recently Deleted…" after a delete went through.
     func showDuplicatesDeleted(_ text: String)
+    /// A short note that leaves nothing else on screen — what Move Others to
+    /// Trash (R) skipped. Shown and read to VoiceOver: the app banner on
+    /// iOS, the window toast on the Mac.
+    func showDuplicatesNote(_ text: String)
 }
 
 /// Which shortcut a menu row and its sheet are: Quick clean over Exact (§7.2),
@@ -545,20 +549,21 @@ final class DuplicatesModel {
         let unread = group.members.filter { traits[$0.assetId] == nil && $0.assetId != keeper.assetId }
         var removal = DuplicateRemoval.plan(members: group.members, keeper: keeper, traits: traits)
         removal.remove.removeAll { id in unread.contains { $0.assetId == id } }
+        // Say what was skipped, on screen and to VoiceOver: with nothing
+        // marked nothing else moves, and a partial mark otherwise hides the
+        // photos it skipped (row 13b). Unread photos are not known to be
+        // favorites, edited or in albums, so the note never counts them so.
+        let note = DuplicateMarkOthersNote.text(marked: removal.remove.count, kept: removal.kept.count,
+                                                unread: unread.count, others: group.members.count - 1)
         guard !removal.remove.isEmpty else {
-            // Nothing visible happens on screen; say why to VoiceOver — only when
-            // A2 kept something (an unread photo is not known to be protected).
-            if !removal.kept.isEmpty {
-                AccessibilityNotification.Announcement(String(
-                    localized: "Nothing marked for Trash. The other photos are favorites, edited or in albums.",
-                    comment: "VoiceOver: the Duplicates R shortcut marked nothing because every other photo of the group is protected")).post()
-            }
+            if let note { dependencies.showDuplicatesNote(note) }
             return
         }
         withAnimation(AppTheme.Motion.standard) {
             session.setMarks(of: group.members.map(\.assetId), to: Set(removal.remove))
             session.setKeptAll(group.memberIds, false)
         }
+        if let note { dependencies.showDuplicatesNote(note) }
         foldLater(group)
     }
 
@@ -732,6 +737,9 @@ final class DuplicatesModel {
             guard let self, !Task.isCancelled else { return }
             self.hasLoadedOnce = true
             self.apply(result)
+            #if DEBUG
+            self.showDebugBannerIfAsked()
+            #endif
             if result.groups == nil, result.coverage.hashedPhotos > 0 {
                 // Hashes exist but were never grouped (a scan from before
                 // kinds) — grouping is cheap, do it now.
@@ -764,6 +772,32 @@ final class DuplicatesModel {
 
 
     #if DEBUG
+    /// `-ShotDexDuplicatesBanner <state>` puts up, once per launch, a line no
+    /// simulator can reach so it can be photographed (row 13b):
+    /// `markedNone` / `markedSome` / `markedUnread` — the R notes; `keptDetails` — the delete
+    /// banner of AC-D12, whose extra line needs iOS 27 Photos to refuse a
+    /// caption write. Add `-ShotDexStickyBanner` to keep it up.
+    private static var hasShownDebugBanner = false
+
+    private func showDebugBannerIfAsked() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard !Self.hasShownDebugBanner, let index = arguments.firstIndex(of: "-ShotDexDuplicatesBanner"),
+              arguments.indices.contains(index + 1) else { return }
+        Self.hasShownDebugBanner = true
+        switch arguments[index + 1] {
+        case "markedNone":
+            DuplicateMarkOthersNote.text(marked: 0, kept: 2, others: 2).map(dependencies.showDuplicatesNote)
+        case "markedUnread":
+            DuplicateMarkOthersNote.text(marked: 0, kept: 0, unread: 2, others: 2).map(dependencies.showDuplicatesNote)
+        case "markedSome":
+            DuplicateMarkOthersNote.text(marked: 2, kept: 1, others: 3).map(dependencies.showDuplicatesNote)
+        case "keptDetails":
+            showDeletedBanner(count: 2, bytes: 9_400_000, missedAlbums: 0, missedDetails: 1)
+        default:
+            break
+        }
+    }
+
     /// The Mac demo library (`-ShotDexDemoLibrary -ShotDexSection
     /// duplicates`): its photos are no PHAssets, so their seeded groups stay
     /// on screen to be photographed. Set once before the first load.

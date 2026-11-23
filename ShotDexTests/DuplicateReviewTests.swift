@@ -324,6 +324,31 @@ struct DuplicateReviewTests {
         #expect(DuplicateProtection.keptLine(removal.kept, namingAlbums: false) == "2 kept: favorite, in album")
     }
 
+    /// Row 13b: the R note says how many it marked and how many A2 kept,
+    /// with the plural the count asks for; nothing when A2 kept nothing.
+    @Test func markOthersNoteCountsWhatWasKept() {
+        let members = [photo("K", size: 9), photo("C1", size: 1, favorite: true), photo("C2", size: 1), photo("C3", size: 1)]
+        let traits: [String: DuplicateMemberTraits] = ["C2": .init(albums: ["Client"])]
+        let removal = DuplicateRemoval.plan(members: members, keeper: members[0], traits: traits)
+        #expect(DuplicateMarkOthersNote.text(marked: removal.remove.count, kept: removal.kept.count, others: 3)
+                == "1 marked for Trash. Kept 2 that are favorites, edited or in albums.")
+        #expect(DuplicateMarkOthersNote.text(marked: 2, kept: 1, others: 3)
+                == "2 marked for Trash. Kept 1 that is a favorite, edited or in an album.")
+        #expect(DuplicateMarkOthersNote.text(marked: 0, kept: 2, others: 2)
+                == "Nothing marked for Trash. The other photos are favorites, edited or in albums.")
+        #expect(DuplicateMarkOthersNote.text(marked: 0, kept: 1, others: 1)
+                == "Nothing marked for Trash. The other photo is a favorite, edited or in an album.")
+        // Some protected, the rest unread: never "the other photos are favorites".
+        #expect(DuplicateMarkOthersNote.text(marked: 0, kept: 1, unread: 2, others: 3)
+                == "Nothing marked for Trash. Kept 1 that is a favorite, edited or in an album.")
+        #expect(DuplicateMarkOthersNote.text(marked: 0, kept: 0, unread: 2, others: 2)
+                == "Nothing marked for Trash. ShotDex couldn't check whether the other photos are favorites or in albums.")
+        // The red rings say it all.
+        #expect(DuplicateMarkOthersNote.text(marked: 3, kept: 0, others: 3) == nil)
+        #expect(DuplicateMarkOthersNote.text(marked: 2, kept: 0, unread: 1, others: 3)
+                == "2 marked for Trash. ShotDex couldn't check whether the other photos are favorites or in albums.")
+    }
+
     /// AC-S2 (domain): 212 groups, 230 removable photos of which 3 are
     /// protected; 5 unticked groups hold 6 more — 221 get marked.
     @Test func quickCleanNeverPicksProtectedPhotos() {

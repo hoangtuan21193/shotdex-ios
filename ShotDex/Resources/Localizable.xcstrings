@@ -1681,6 +1681,9 @@
     "%lld photos in the selection are left out" : {
       "comment" : "Compress Videos: the selection also held photos, which this tool skips"
     },
+    "%lld marked for Trash." : {
+      "comment" : "Duplicates note, first sentence: how many photos the R shortcut marked for Trash"
+    },
     "%lld photos moved to Recently Deleted" : {
       "comment" : "Duplicates: banner after deleting"
     },
@@ -6151,6 +6154,30 @@
     "Kept" : {
       "comment" : "Common photos log, File info column: the copy has its source's dates and flags"
     },
+    "Kept %lld that are favorites, edited or in albums." : {
+      "comment" : "Duplicates note, second sentence: how many photos the R shortcut left unmarked because they are protected",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kept %lld that is a favorite, edited or in an album."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kept %lld that are favorites, edited or in albums."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Kept on this device — %@ not on a server" : {
       "comment" : "Upload to Server result: a photo that cannot be deleted yet, and which of its files are missing"
     },
@@ -7318,8 +7345,14 @@
     "nothing moved yet" : {
       "comment" : "Activity: a Move set's ready run, before the user moves"
     },
+    "Nothing marked for Trash." : {
+      "comment" : "Duplicates note, first sentence: the R shortcut marked no photo"
+    },
+    "Nothing marked for Trash. The other photo is a favorite, edited or in an album." : {
+      "comment" : "Duplicates note: the R shortcut marked nothing because the group's only other photo is protected"
+    },
     "Nothing marked for Trash. The other photos are favorites, edited or in albums." : {
-      "comment" : "VoiceOver: the Duplicates R shortcut marked nothing because every other photo of the group is protected"
+      "comment" : "Duplicates note: the R shortcut marked nothing because every other photo of the group is protected"
     },
     "Nothing on the drive is deleted." : {
       "comment" : "Remove Source: drive files stay"
@@ -9362,6 +9395,9 @@
     },
     "ShotDex" : {
 
+    },
+    "ShotDex couldn't check whether the other photos are favorites or in albums." : {
+      "comment" : "Duplicates note, second sentence: the R shortcut skipped photos whose favorite/album state could not be read"
     },
     "ShotDex %@ (%@)" : {
       "comment" : "Settings root footer: app version and build number",
