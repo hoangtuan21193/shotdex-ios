@@ -438,16 +438,19 @@ struct MacCullPage: View {
     private func toolbar(_ model: MacCullModel) -> some ToolbarContent {
         ToolbarItem(placement: .navigation) {
             Button { close(model.currentId) } label: { Label(MacCommand.back.title, systemImage: "chevron.left") }
+                // keymap: Esc leaves the pass (its exit command); ⌘[ is the Library's Back, off during a pass.
                 .help(String(localized: "Back to \(request.placeTitle) (Esc)", comment: "Mac culling: Back's tooltip"))
         }
         ToolbarItem(placement: .principal) {
             // View › as Loupe · as Grid in the menu bar (AC-17).
+            // command: asLoupe asGrid — the segments are the rows' words; this label is VoiceOver's.
             Picker(String(localized: "View", comment: "Mac culling: Loupe or Grid"), selection: $isGrid) {
                 Text(MacCommand.asLoupe.toolbarTitle).tag(false)
                 Text(MacCommand.asGrid.toolbarTitle).tag(true)
             }
             .pickerStyle(.segmented)
             .frame(width: 136)
+            // keymap: G is the pass's own key (`MarkKeyAction`), no menu row.
             .help(String(localized: "Loupe or Grid (G)", comment: "Mac culling: view picker tooltip"))
         }
         ToolbarItemGroup(placement: .primaryAction) {
@@ -455,11 +458,12 @@ struct MacCullPage: View {
                 // The same marks as the keys (P X 1–5), state shown on the glyphs.
                 let marks = model.currentId.map { model.marks(for: $0) } ?? PhotoMarkSummary(rating: 0, flag: nil)
                 Button { mark(model, .flag(.reject)) } label: {
-                    Label(MarkCopy.reject, systemImage: marks.flag == .reject ? "xmark.circle.fill" : "xmark.circle")
+                    Label(MacCommand.reject.title, systemImage: marks.flag == .reject ? "xmark.circle.fill" : "xmark.circle")
                 }
-                .help(String(localized: "Reject (X)", comment: "Mac culling toolbar tooltip"))
+                .help(MacCommand.reject.help)
                 ForEach(1...5, id: \.self) { stars in
                     Button { mark(model, .rate(stars)) } label: {
+                        // command: rating — Image › Rating ▸'s rows, one per star count.
                         Label(stars == 1 ? String(localized: "1 Star", comment: "Mac culling toolbar: one star")
                                          : String(localized: "\(stars) Stars", comment: "Mac culling toolbar: n stars (2–5)"),
                               systemImage: stars <= marks.rating ? "star.fill" : "star")
@@ -467,9 +471,9 @@ struct MacCullPage: View {
                     .help(String(localized: "\(stars) Stars (\(stars))", comment: "Mac culling toolbar tooltip: n stars and its key"))
                 }
                 Button { mark(model, .flag(.pick)) } label: {
-                    Label(MarkCopy.pick, systemImage: marks.flag == .pick ? "flag.fill" : "flag")
+                    Label(MacCommand.pick.title, systemImage: marks.flag == .pick ? "flag.fill" : "flag")
                 }
-                .help(String(localized: "Pick (P)", comment: "Mac culling toolbar tooltip"))
+                .help(MacCommand.pick.help)
             }
             .disabled(!model.isCurrentShown)
             Menu {
@@ -478,6 +482,7 @@ struct MacCullPage: View {
                 }
                 .pickerStyle(.inline)
             } label: {
+                // command: cullShow — the popup says the choice it holds.
                 Text("Show \(model.show.title)", comment: "Mac culling toolbar: Show ▾ and its choice")
             }
             .help(String(localized: "Which photos the pass shows", comment: "Mac culling: Show ▾ tooltip"))
@@ -488,14 +493,15 @@ struct MacCullPage: View {
                 Label(MacCommand.undo.title, systemImage: "arrow.uturn.backward")
             }
             .disabled(!model.canUndo)
-            .help(String(localized: "Undo the last mark (⌘Z)", comment: "Mac culling: Undo tooltip"))
+            .help(String(localized: "Undo the last mark (\(MacCommand.undo.keyLabel))", comment: "Mac culling: Undo tooltip (Edit › Undo's key)"))
             // A text button, never the prominent one: the prominent button is never a delete (01 §3).
             Button { moveRejected(model) } label: {
                 // Red words on the toolbar's glass, never a red fill.
+                // command: moveToTrash — named by where the files go, with the count.
                 Text(rejectedTitle(model)).foregroundStyle(model.rejectedIds.isEmpty ? Color.secondary : MacTheme.redText)
             }
                 .disabled(model.rejectedIds.isEmpty)
-                .help(String(localized: "\(rejectedTitle(model)) (⌘⌫)", comment: "Mac culling: Move N Rejected… tooltip"))
+                .help(String(localized: "\(rejectedTitle(model)) (\(MacCommand.moveToTrash.keyLabel))", comment: "Mac culling: Move N Rejected… tooltip (Image › Move to Trash's key)"))
         }
     }
 

@@ -24,6 +24,7 @@ struct MacVideoClipMenu: View {
         Divider()
         Toggle(String(localized: "Snapping", comment: "Mac menu: Clip › Snapping"), isOn: Binding(
             get: { model.snapsToEdits }, set: { model.snapsToEdits = $0 }))
+            // keymap: N is Snapping, the studio's own bare key (Final Cut's); behind the same typing gate as `VideoShortcut`'s.
             .keyboardShortcut("n", modifiers: [])
             // Behind the same gate as the listed bare keys (typing, a frame trim's sheet, an error).
             .disabled(!VideoKeyboardRouter.passesGate(.addMarker, model: model))
@@ -50,6 +51,7 @@ struct MacVideoClipMenu: View {
         // key then (FS-12.17b §3, "silent while typing"). ⌘A too: in a
         // field it selects the text (Edit's), never every clip.
         if let key = shortcut.key, !(model.isTypingText && (key.isBare || Self.isTextEditing(shortcut))) {
+            // keymap: `key` is a `VideoShortcut` key (the Clip menu's rows), converted for the menu.
             button.keyboardShortcut(Self.equivalent(key.input), modifiers: Self.modifiers(key.modifiers))
         } else {
             button

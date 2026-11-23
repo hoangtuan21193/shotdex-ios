@@ -392,7 +392,7 @@ struct MacSupportThreadView: View {
                 Text("Send Reply", comment: "Mac support: send the reply").frame(minWidth: 71)
             }
             .buttonStyle(MacFilledButtonStyle())
-            .keyboardShortcut(.return, modifiers: .command)
+            .macKey(MacPageKey.commit)
             .disabled(trimmed.isEmpty || isSending)
             .help(String(localized: "Send Reply (⌘Return)", comment: "Mac support: Send Reply tooltip"))
         }

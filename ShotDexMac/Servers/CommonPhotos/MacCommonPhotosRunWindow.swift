@@ -1100,7 +1100,7 @@ struct MacCommonPhotosRunPage: View {
                     Button(action: close) {
                         Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left")
                     }
-                    .keyboardShortcut("[", modifiers: .command)
+                    .macKey(.back)
                     .help(String(localized: "Back", comment: "Mac toolbar"))
                 }
             }

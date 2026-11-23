@@ -284,18 +284,22 @@ struct MacDuplicatesScreen: View {
             }
             if !showsQuickClean, model.notice == nil, !model.isBusy {
                 Button(String(localized: "Next Group", comment: "Duplicates keyboard shortcut: move to the next group")) { move(1) }
+                    // keymap: Duplicates' own group keys (⌥↑ ⌥↓ ⌥K ⌥R), live only on that page; no menu row uses ⌥ alone.
                     .keyboardShortcut(.downArrow, modifiers: .option)
                 Button(String(localized: "Previous Group", comment: "Duplicates keyboard shortcut: move to the previous group")) { move(-1) }
+                    // keymap: Duplicates' own group keys (⌥↑ ⌥↓ ⌥K ⌥R), live only on that page; no menu row uses ⌥ alone.
                     .keyboardShortcut(.upArrow, modifiers: .option)
                 Button(String(localized: "Keep All in Group", comment: "Duplicates keyboard shortcut: keep every photo of the selected group")) {
                     guard let group = target(), !model.isKeptAll(group) else { return }
                     model.toggleKeepAll(group)
                 }
+                // keymap: Duplicates' own group keys (⌥↑ ⌥↓ ⌥K ⌥R), live only on that page; no menu row uses ⌥ alone.
                 .keyboardShortcut("k", modifiers: .option)
                 Button(String(localized: "Move Others to Trash", comment: "Duplicates keyboard shortcut: mark every photo of the selected group but the suggested one")) {
                     guard let group = target() else { return }
                     Task { await model.markOthers(in: group) }
                 }
+                // keymap: Duplicates' own group keys (⌥↑ ⌥↓ ⌥K ⌥R), live only on that page; no menu row uses ⌥ alone.
                 .keyboardShortcut("r", modifiers: .option)
             }
         }

@@ -90,6 +90,37 @@ struct MacEditorPage: View {
 
 // MARK: - Toolbar
 
+/// A key with no modifier (`\`) on a control: AppKit hands key equivalents to
+/// the window before the field being typed in, so a bare key would toggle the
+/// control instead of typing its character. While a text view has the keys,
+/// the character goes to it and the control stays as it was. A click is never
+/// typing, even with a field focused (a toolbar button does not take focus).
+enum MacBareKey {
+    /// The press is a key and a text view (a field's editor) has the keys.
+    static func isTyping(_ event: NSEvent?, firstResponder: NSResponder?) -> Bool {
+        event?.type == .keyDown && firstResponder is NSTextView
+    }
+
+    /// Types `key`'s character into the field being typed in; false (nothing
+    /// typed) when no field has the keys or `key` has modifiers.
+    @MainActor
+    static func forwardIfTyping(_ key: VideoShortcut.Key) -> Bool {
+        forward(key, into: NSApp.keyWindow?.firstResponder, event: NSApp.currentEvent)
+    }
+
+    /// `forwardIfTyping` without the app: `responder` has the keys, `event` is the press.
+    /// A field mid-composition (an input method's marked text) or one that
+    /// cannot be typed into is left alone (the toggle answers instead).
+    @MainActor
+    static func forward(_ key: VideoShortcut.Key, into responder: NSResponder?, event: NSEvent?) -> Bool {
+        guard key.isBare, case .character(let character) = key.input,
+              isTyping(event, firstResponder: responder),
+              let text = responder as? NSTextView, text.isEditable, !text.hasMarkedText() else { return false }
+        text.insertText(String(character), replacementRange: text.selectedRange())
+        return true
+    }
+}
+
 /// Sidebar · ◀ ▶ · title | Adjust · Crop · Mask · Heal · Markup | Undo ·
 /// Redo · Before and After · Fit ▾ · Export · inspector · ✓ Edited · Saved ·
 /// Revert to Original… (board `MAC_Edit`).
@@ -115,7 +146,7 @@ struct MacEditorToolbar: ToolbarContent {
             } label: {
                 Label(MacCommand.back.title, systemImage: "chevron.left")
             }
-            .help(String(localized: "Back to the photo (⌘[ or Esc)", comment: "Mac editor toolbar: leave the editor"))
+            .help(String(localized: "Back to the photo (\(MacCommand.back.keyLabel) or Esc)", comment: "Mac editor toolbar: leave the editor (Go › Back's key)"))
             .accessibilityIdentifier("editor.back")
         }
         ToolbarItem(placement: .principal) {
@@ -134,7 +165,10 @@ struct MacEditorToolbar: ToolbarContent {
                 .help(MacCommand.redo.help)
                 .accessibilityIdentifier("editor.redo")
             // View › Show Original; \ is this toggle's (a bare key is never a menu row's).
-            Toggle(isOn: $model.showsBefore) {
+            // Typed into a field (a text layer, a preset's name) \ is the field's character.
+            Toggle(isOn: Binding(get: { model.showsBefore }, set: { shows in
+                if !MacBareKey.forwardIfTyping(EditorShortcut.showOriginal.key) { model.showsBefore = shows }
+            })) {
                 Label(MacCommand.showOriginal.title, systemImage: "square.split.2x1")
             }
             .keyboardShortcut(EditorShortcut.showOriginal.key)
@@ -148,6 +182,7 @@ struct MacEditorToolbar: ToolbarContent {
                 // 1:1 needs a full-resolution render of the visible part: not yet.
                 Button(MacViewerZoom.actual.title) {}.disabled(true)
             } label: {
+                // command: zoomToFit — the popup shows the zoom chosen (Fit; 1:1 is off for now).
                 Text(zoom.title)
             }
             .fixedSize()
@@ -209,6 +244,7 @@ private struct MacEditorTools: View {
     private func live(_ tool: MacEditorModel.Tool, _ title: String) -> some View {
         let isOn = model.tool == tool
         return Button { model.tool = tool } label: {
+            // command: editorAdjust editorCrop editorMask editorHeal editorMarkup — `title` is the tool's row (`MacCommand.editorTools`).
             Text(title)
                 .font(.system(size: 13, weight: isOn ? .semibold : .regular))
                 .foregroundStyle(isOn ? MacTheme.Editor.label : MacTheme.Editor.secondaryText)
@@ -557,7 +593,7 @@ private struct MacEditorFilmstrip: View {
                         Button(String(localized: "Sync \(model.syncTargets.count)…", comment: "Mac editor filmstrip: open the sync sheet")) { model.asksSync = true }
                             .disabled(model.isSyncing)
                             .controlSize(.small)
-                            .keyboardShortcut("s", modifiers: [.command, .shift])
+                            .macKey(.syncEdits)
                             .help(String(localized: "Sync this photo's edit to the selected photos (⇧⌘S)", comment: "Mac editor filmstrip"))
                             .accessibilityIdentifier("editor.sync.open")
                     }

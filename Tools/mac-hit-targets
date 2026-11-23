@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Sweep Mac element dumps for controls too small to hit or cut off by the window.
+
+    Tools/mac-hit-targets <dump.json | out-dir>...  [--min 20x16] [--toolbar 52]
+
+FS-18.01 §9 / AC-13: no control the pointer can press is smaller than 20×16
+points. AC-1 / AC-4: at the window's minimum no toolbar control is clipped.
+The dumps are the ones `Tools/mac-ui-drive` writes (`dump` step): frames in
+window points, the window's own frame as the row with identifier
+`driver.window`. A directory argument takes every *.json in it except
+report.json.
+
+Reported per dump:
+  small    a control under the minimum (either side)
+  clipped  a toolbar control (y < --toolbar) that runs past the window's
+           left or right edge — a toolbar squeezed too far (AC-1, AC-4).
+           Content in a scroll view (filmstrip, grid, inspector) half out of
+           view is scrolled, not clipped, and is not reported.
+  overflow the toolbar's » ("more toolbar items"): AppKit moved controls
+           into a menu because the toolbar ran out of room — they are cut
+           from the bar as surely as clipped ones (AC-1, AC-4).
+And, for reading against the board, the toolbar band's control heights
+(y < --toolbar): toolbar buttons are 28 tall, text buttons 36 (AC-13).
+
+Left out: the window's traffic lights and other `_XCUI:` system elements,
+menu bar rows, zero-size elements (key handlers with no frame), unlabeled
+disabled buttons (a scroll bar's parts: nothing to press) and anything
+entirely outside the window (a scrolled-away row, another window).
+Exit status 1 when any dump has a small or clipped control.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+# What the pointer presses. A cell (a photo tile, a list row) is a control
+# too, but its size is the grid's, not a hit-target question.
+CONTROLS = {
+    "button", "menuButton", "popUpButton", "checkBox", "radioButton", "toggle", "switch",
+    "slider", "segmentedControl", "textField", "searchField", "comboBox", "stepper",
+    "disclosureTriangle", "link", "tab", "incrementArrow", "decrementArrow",
+}
+
+
+def load(path):
+    with open(path) as handle:
+        rows = json.load(handle)
+    if not isinstance(rows, list):
+        raise ValueError("not a dump (expected a list of elements)")
+    return rows
+
+
+def window_size(rows):
+    for row in rows:
+        if row.get("identifier") == "driver.window":
+            # A window with no area cannot hold anything: treat as unknown, not as a pass.
+            return (row["width"], row["height"]) if row.get("width", 0) > 0 and row.get("height", 0) > 0 else None
+    # Older dumps: the largest window row.
+    windows = [r for r in rows if r.get("type") == "window" and r.get("width", 0) > 0]
+    if windows:
+        top = max(windows, key=lambda r: r["width"] * r["height"])
+        return top["width"], top["height"]
+    return None
+
+
+def name(row):
+    words = row.get("label") or row.get("identifier") or "?"
+    return f'{row.get("type")} “{words}”' + (f' [{row["identifier"]}]' if row.get("identifier") and row.get("label") else "")
+
+
+def sweep(path, min_w, min_h, toolbar):
+    rows = load(path)
+    size = window_size(rows)
+    small, clipped, bar = [], [], []
+    seen = set()
+    controls = [r for r in rows if r.get("type") in CONTROLS and r.get("width", 0) > 0 and r.get("height", 0) > 0]
+
+    def part_of_larger(row):
+        # A popup's icon and chevron come back as rows of their own, with the
+        # popup's label and a symbol name for identifier: the press lands on the popup.
+        # Inside a larger control of the same label, or named by an SF Symbol
+        # ("chevron.up.chevron.down") beside a control that carries the label.
+        symbol = bool(re.fullmatch(r"[a-z0-9]+(\.[a-z0-9]+)+", row.get("identifier") or ""))
+        for other in controls:
+            if other is row or other.get("label") != row.get("label"):
+                continue
+            if symbol and not re.fullmatch(r"[a-z0-9]+(\.[a-z0-9]+)+", other.get("identifier") or ""):
+                return True
+            if (other["width"] * other["height"] > row["width"] * row["height"]
+                    and other["x"] - 0.5 <= row["x"] and row["x"] + row["width"] <= other["x"] + other["width"] + 0.5
+                    and other["y"] - 0.5 <= row["y"] and row["y"] + row["height"] <= other["y"] + other["height"] + 0.5):
+                return True
+        return False
+
+    for row in rows:
+        if row.get("type") not in CONTROLS:
+            continue
+        ident = row.get("identifier") or ""
+        if ident.startswith("_XCUI:") or ident == "driver.window":
+            continue
+        x, y, w, h = row["x"], row["y"], row["width"], row["height"]
+        if w <= 0 or h <= 0:
+            continue
+        if 0 <= y < toolbar and (row.get("label") or "").lower() == "more toolbar items":
+            clipped.append(f"  overflow toolbar » at x {x:.0f}: some toolbar controls are in its menu, not on the bar")
+            continue
+        if not row.get("label") and not ident and not row.get("enabled", True):
+            continue  # a scroller's track or arrow: AppKit reports it as a disabled, nameless button
+        if size:
+            win_w, win_h = size
+            # Wholly elsewhere: another window's element, or scrolled out of view.
+            if x >= win_w or y >= win_h or x + w <= 0 or y + h <= 0:
+                continue
+        if part_of_larger(row):
+            continue
+        key = (row.get("type"), row.get("label"), ident, round(x), round(y), round(w), round(h))
+        if key in seen:  # SwiftUI often reports a control and its cell at one frame
+            continue
+        seen.add(key)
+        if w + 0.5 < min_w or h + 0.5 < min_h:
+            small.append(f"  small    {name(row)} {w:.0f}×{h:.0f} at {x:.0f},{y:.0f}")
+        if size:
+            win_w, win_h = size
+            if 0 <= y < toolbar and (x < -0.5 or x + w > win_w + 0.5):
+                clipped.append(f"  clipped  {name(row)} x {x:.0f}…{x + w:.0f} in a {win_w:.0f}-wide window")
+        if 0 <= y < toolbar and row.get("enabled", True):
+            bar.append(h)
+    return size, small, clipped, bar
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("paths", nargs="+")
+    parser.add_argument("--min", default="20x16", help="smallest control, WxH points (default 20x16)")
+    parser.add_argument("--toolbar", type=float, default=52, help="toolbar band height in points (default 52)")
+    args = parser.parse_args()
+    min_w, min_h = (float(v) for v in args.min.lower().split("x"))
+
+    files = []
+    for path in args.paths:
+        if os.path.isdir(path):
+            files += sorted(os.path.join(path, f) for f in os.listdir(path)
+                            if f.endswith(".json") and f != "report.json")
+        else:
+            files.append(path)
+    if not files:
+        print("mac-hit-targets: no dumps given", file=sys.stderr)
+        return 64
+
+    failed = 0
+    for path in files:
+        try:
+            size, small, clipped, bar = sweep(path, min_w, min_h, args.toolbar)
+        except (ValueError, KeyError, json.JSONDecodeError) as error:
+            print(f"FAIL  {os.path.basename(path)}: not a dump ({error})")
+            failed += 1
+            continue
+        where = f"{size[0]:.0f}×{size[1]:.0f}" if size else "window size unknown — clipping not checked"
+        heights = ", ".join(f"{h:.0f}" for h in sorted(set(round(h) for h in bar))) or "none"
+        # No window frame: clipping could not be read — not a pass.
+        verdict = "FAIL" if small or clipped or not size else "ok"
+        print(f"{verdict}  {os.path.basename(path)}  ({where}; toolbar control heights: {heights})")
+        for line in small + clipped:
+            print(line)
+        failed += bool(small or clipped or not size)
+    print(f"\n{len(files) - failed}/{len(files)} dumps clean (min {min_w:.0f}×{min_h:.0f})")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

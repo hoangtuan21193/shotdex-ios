@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Hold the Mac app's views to its command map — the source-side half of
+FS-18 AC-17/AC-18/AC-23 that `MacCommandMapTests` cannot see (the tests
+iterate the map; nothing there notices a button or key written beside it).
+
+    Tools/mac-keymap-check            check; exit 1 on any finding
+    Tools/mac-keymap-check --list     also print every deliberate exception
+
+Checks
+  keys      every `.keyboardShortcut(` under ShotDexMac/ takes its key from a
+            list — `MacCommand` (`.macKey(…)`), `MacPageKey`, `EditorShortcut`,
+            `VideoShortcut` — or is a sheet's default/cancel button. A key
+            typed by hand needs `// keymap: <why>` on its line or the three
+            above (a page-local arrow key, a compare window's own keys).
+  toolbars  in the Library, Viewer, Editor and Cull toolbars, every
+            Label/Button/Toggle/Text/Picker title comes from `MacCommand`,
+            `EditorShortcut` or `MarkCopy`. A control whose words flip or
+            count (Unfavorite, "4 Stars", "Move 3 Rejected…") names its
+            command with `// command: <case>` above it; the case must exist
+            and list that toolbar. Rows inside a Menu's popup are menu rows,
+            not toolbar controls, and are not checked.
+  coverage  every command the map puts on a toolbar is on it: named in that
+            toolbar's code (`MacCommand.<case>`, `MacCommand.editorTools`, or
+            a `// command:` marker).
+  help      a toolbar tooltip that spells a key — "(⌘E)", "(X)" — builds it
+            from the map (`.help`, `keyLabel`, `VideoShortcut.label`), so the
+            words cannot drift from the key; `// keymap:` marks a key the map
+            does not hold (the pass's G, the viewer's Esc).
+  ipad      the iPad editor's key layer (`PhotoEditorScreen.editorKeyboardShortcuts`)
+            binds exactly the `EditorShortcut` list, each by its own `.key`
+            (AC-23: one list for both editors).
+
+A plain-text scan, not a compiler: it reads the files as they are, so it
+runs anywhere (the sandboxed Mac test host cannot read the source tree).
+"""
+import argparse
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+MAC = os.path.join(ROOT, "ShotDexMac")
+MAP = os.path.join(MAC, "MacCommandMap.swift")
+EDITOR_SHORTCUT = os.path.join(ROOT, "ShotDex", "Domain", "Editing", "EditorShortcut.swift")
+IPAD_EDITOR = os.path.join(ROOT, "ShotDex", "Features", "Editing", "PhotoEditorScreen.swift")
+
+# Where each toolbar is written: (file, declaration regex). A toolbar may span several.
+TOOLBARS = {
+    "library": [("MacRootWindow.swift", r"private var libraryToolbar\b"),
+                ("MacRootWindow.swift", r"private var shareAndInspector\b")],
+    "viewer": [("MacRootWindow.swift", r"private var viewerToolbar\b")],
+    "editor": [("Editor/MacEditorPage.swift", r"struct MacEditorToolbar\b"),
+               ("Editor/MacEditorPage.swift", r"private struct MacEditorTools\b"),
+               ("Editor/MacEditorPhotos.swift", r"struct MacEditorDoneButton\b")],
+    "cull": [("Library/MacCull.swift", r"private func toolbar\(")],
+}
+# On a toolbar without code of ours: the split view draws the Library's sidebar button.
+SYSTEM_PROVIDED = {("toggleSidebar", "library")}
+
+MAPPED_KEY = re.compile(r"\b(MacCommand|MacPageKey|EditorShortcut|VideoShortcut)\.|\.(defaultAction|cancelAction)\b")
+MAPPED_WORDS = re.compile(r"^\s*(MacCommand|EditorShortcut|MarkCopy)\.")
+KEY_IN_WORDS = re.compile(r"\((?:[^()]*[⌘⇧⌥⌃][^()]*|[A-Z0-9.\\\\]|Esc|Space)\)")
+FROM_MAP = re.compile(r"MacCommand\.|EditorShortcut\.|VideoShortcut\.label|keyLabel|\.help\b")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
+def strip_comments(line):
+    """The code of a line without its // comment (a // inside a string is rare here: URLs)."""
+    in_string = False
+    for i, ch in enumerate(line):
+        if ch == '"' and (i == 0 or line[i - 1] != "\\"):
+            in_string = not in_string
+        elif not in_string and line.startswith("//", i):
+            return line[:i]
+    return line
+
+
+def matching(text, start, open_ch, close_ch):
+    """Index just past the bracket that closes the one at `start`."""
+    depth, i, in_string = 0, start, False
+    while i < len(text):
+        ch = text[i]
+        if ch == '"' and text[i - 1] != "\\":
+            in_string = not in_string
+        elif not in_string:
+            if ch == open_ch:
+                depth += 1
+            elif ch == close_ch:
+                depth -= 1
+                if depth == 0:
+                    return i + 1
+        i += 1
+    return len(text)
+
+
+def first_argument(text, open_paren):
+    """The first argument of the call whose `(` is at open_paren."""
+    depth, i, in_string = 0, open_paren, False
+    while i < len(text):
+        ch = text[i]
+        if ch == '"' and text[i - 1] != "\\":
+            in_string = not in_string
+        elif not in_string:
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+                if depth == 0:
+                    return text[open_paren + 1:i]
+            elif ch == "," and depth == 1:
+                return text[open_paren + 1:i]
+        i += 1
+    return text[open_paren + 1:]
+
+
+def marker(lines, index, word):
+    """`// <word>: …` on this line or the three above it, else None."""
+    for back in range(0, 4):
+        if index - back < 0:
+            break
+        found = re.search(r"//\s*" + word + r":\s*(.+)$", lines[index - back])
+        if found:
+            return found.group(1).strip()
+    return None
+
+
+def map_cases():
+    text = read(MAP)
+    body = text[text.index("enum MacCommand"):]
+    body = body[:matching(body, body.index("{"), "{", "}")]
+    cases = set()
+    for line in body.splitlines():
+        found = re.match(r"\s*case ([a-zA-Z, ]+)$", strip_comments(line).rstrip())
+        if found:
+            cases |= {c.strip() for c in found.group(1).split(",") if c.strip()}
+    return cases
+
+
+def map_toolbars():
+    """{command: {toolbar, …}} read from `var toolbars`."""
+    text = read(MAP)
+    start = text.index("var toolbars: Set<Toolbar>")
+    block = text[start:matching(text, text.index("{", start), "{", "}")]
+    out, pending = {}, ""
+    for line in block.splitlines():
+        line = strip_comments(line).strip()
+        if line.startswith("case ") or pending:
+            pending += " " + line
+            if ":" in line:
+                cases, bars = pending.split(":", 1)
+                names = re.findall(r"\.(\w+)", cases)
+                toolbars = set(re.findall(r"\.(\w+)", bars))
+                for name in names:
+                    out[name] = toolbars
+                pending = ""
+    return out
+
+
+def editor_tools():
+    """The commands `MacCommand.editorTools` lists: `(.editorAdjust, .adjust), …`."""
+    text = read(MAP)
+    start = text.index("static let editorTools")
+    block = text[start:matching(text, text.index("[", text.index("=", start)), "[", "]")]
+    return set(re.findall(r"\(\.(\w+),", block))
+
+
+def editor_shortcut_cases():
+    text = read(EDITOR_SHORTCUT)
+    found = re.search(r"enum EditorShortcut[^{]*\{\s*case ([a-zA-Z, ]+)\n", text)
+    return [c.strip() for c in found.group(1).split(",")]
+
+
+def block_of(path, declaration):
+    text = read(path)
+    found = re.search(declaration, text)
+    if not found:
+        return None, None
+    brace = text.index("{", found.end())
+    end = matching(text, brace, "{", "}")
+    return text, (text.count("\n", 0, found.start()), brace, end)
+
+
+class Report:
+    def __init__(self):
+        self.findings, self.exceptions = [], []
+
+    def finding(self, path, line, what):
+        self.findings.append(f"{os.path.relpath(path, ROOT)}:{line}: {what}")
+
+    def exception(self, path, line, what):
+        self.exceptions.append(f"{os.path.relpath(path, ROOT)}:{line}: {what}")
+
+
+def check_keys(report):
+    count = 0
+    for folder, _, files in os.walk(MAC):
+        for name in sorted(files):
+            if not name.endswith(".swift"):
+                continue
+            path = os.path.join(folder, name)
+            text = read(path)
+            lines = text.splitlines()
+            # With or without the dot: `keyboardShortcut(…)` inside a helper counts too.
+            for found in re.finditer(r"(?<![\w])keyboardShortcut\(", text):
+                line_index = text.count("\n", 0, found.start())
+                code = strip_comments(lines[line_index])
+                if code.find("keyboardShortcut(") < 0 or re.search(r"\bfunc\s+keyboardShortcut\(", code):
+                    continue  # in a comment, or the declaration of a helper
+                count += 1
+                argument = text[found.end() - 1:matching(text, found.end() - 1, "(", ")")]
+                # The key itself (first argument) must name a list; modifiers from a list do not make a typed key mapped.
+                if MAPPED_KEY.search(first_argument(text, found.end() - 1)):
+                    continue
+                # `macKey`'s own body passes its parameter on; that, and only there, is mapped by construction.
+                if name == "MacLibraryCommands.swift" and re.fullmatch(r"\(\s*(key|page\.key)\s*\)", argument) \
+                        and re.search(r"func macKey\(", "\n".join(lines[max(0, line_index - 4):line_index + 1])):
+                    continue
+                why = marker(lines, line_index, "keymap")
+                if why:
+                    report.exception(path, line_index + 1, f"key {argument.strip()} — {why}")
+                else:
+                    report.finding(path, line_index + 1, f"key {argument.strip()} is not from the map "
+                                   "(use .macKey(…), MacPageKey, EditorShortcut or VideoShortcut, or mark it // keymap: <why>)")
+    return count
+
+
+def check_toolbars(report, cases, toolbars_of):
+    named = {bar: set() for bar in TOOLBARS}
+    checked = 0
+    for bar, places in TOOLBARS.items():
+        for relative, declaration in places:
+            path = os.path.join(MAC, relative)
+            text, span = block_of(path, declaration)
+            if span is None:
+                report.finding(path, 1, f"the {bar} toolbar ({declaration}) is not where the check looks — update TOOLBARS")
+                continue
+            first_line, start, end = span
+            block = text[start:end]
+            lines = text.splitlines()
+            # Menu popups: their rows are menu rows. Skip each `Menu {…}` content brace.
+            skipped = []
+            for menu in re.finditer(r"\bMenu\s*\{", block):
+                open_at = block.index("{", menu.start())
+                skipped.append((open_at, matching(block, open_at, "{", "}")))
+            for menu in re.finditer(r"\bMenu\s*\(", block):
+                close = matching(block, block.index("(", menu.start()), "(", ")")
+                rest = block[close:]
+                if rest.lstrip().startswith("{"):
+                    open_at = close + rest.index("{")
+                    skipped.append((open_at, matching(block, open_at, "{", "}")))
+
+            def in_menu(offset):
+                return any(a <= offset < b for a, b in skipped)
+
+            for command in re.findall(r"MacCommand\.(\w+)", block):
+                named[bar].add(command)
+            if "MacCommand.editorTools" in block:
+                named[bar] |= editor_tools()
+            # Markers anywhere in the block name the commands drawn there.
+            for offset_line, raw in enumerate(block.splitlines()):
+                found = re.search(r"//\s*command:\s*(.+)$", raw)
+                if not found:
+                    continue
+                line_no = text.count("\n", 0, start) + offset_line + 1
+                # `// command: a b — why`: the names, then the reason after the dash.
+                for command in re.findall(r"\w+", re.split(r"\s[—-]\s", found.group(1))[0]):
+                    if command not in cases:
+                        report.finding(path, line_no, f"// command: {command} — no such MacCommand case")
+                    elif bar not in toolbars_of.get(command, set()):
+                        report.finding(path, line_no, f"// command: {command} — the map does not put it on the {bar} toolbar")
+                    else:
+                        named[bar].add(command)
+            for call in re.finditer(r"\b(Label|Button|Toggle|Text|Picker)\s*\(", block):
+                if in_menu(call.start()):
+                    continue
+                line_index = text.count("\n", 0, start + call.start())
+                if strip_comments(lines[line_index]).find(call.group(0).rstrip("(").strip()) < 0:
+                    continue
+                argument = first_argument(block, block.index("(", call.start())).strip()
+                if re.match(r"^(action|isOn|selection|role)\s*:", argument) or argument == "":
+                    continue  # the words are in the label closure, checked as their own call
+                checked += 1
+                if MAPPED_WORDS.match(argument):
+                    continue
+                command = marker(lines, line_index, "command")
+                if command:
+                    report.exception(path, line_index + 1, f"{bar} toolbar {call.group(1)}({argument[:60]}) — command: {command}")
+                    continue
+                report.finding(path, line_index + 1, f"{bar} toolbar {call.group(1)}({argument[:70]}) — words not from MacCommand "
+                               "(use MacCommand.<case>.title/.toolbarTitle, or mark // command: <case>)")
+            # Tooltips that spell a key.
+            for helper in re.finditer(r"\.help\(", block):
+                if in_menu(helper.start()):
+                    continue
+                argument = block[helper.end() - 1:matching(block, helper.end() - 1, "(", ")")]
+                line_index = text.count("\n", 0, start + helper.start())
+                if not KEY_IN_WORDS.search(argument) or FROM_MAP.search(argument):
+                    continue
+                why = marker(lines, line_index, "keymap")
+                if why:
+                    report.exception(path, line_index + 1, f"{bar} tooltip {argument.strip()[:60]} — {why}")
+                else:
+                    report.finding(path, line_index + 1, f"{bar} tooltip {argument.strip()[:70]} spells a key by hand "
+                                   "(use MacCommand.<case>.help or VideoShortcut.label, or mark // keymap: <why>)")
+    return named, checked
+
+
+def check_coverage(report, toolbars_of, named):
+    for command, bars in sorted(toolbars_of.items()):
+        for bar in sorted(bars):
+            if bar not in named or command in named[bar] or (command, bar) in SYSTEM_PROVIDED:
+                continue
+            report.finding(MAP, 1, f"MacCommand.{command} is listed on the {bar} toolbar, but the {bar} toolbar's code never names it")
+
+
+def check_ipad(report):
+    text, span = block_of(IPAD_EDITOR, r"private func editorKeyboardShortcuts\(")
+    if span is None:
+        report.finding(IPAD_EDITOR, 1, "editorKeyboardShortcuts not found — the iPad editor's key layer moved; update the check")
+        return 0
+    _, start, end = span
+    block = text[start:end]
+    bound = []
+    for found in re.finditer(r"\.keyboardShortcut\(", block):
+        argument = first_argument(block, found.end() - 1).strip()
+        line = text.count("\n", 0, start + found.start()) + 1
+        mapped = re.fullmatch(r"EditorShortcut\.(\w+)\.key", argument)
+        if not mapped:
+            report.finding(IPAD_EDITOR, line, f"iPad editor key {argument} is not EditorShortcut.<case>.key")
+            continue
+        bound.append(mapped.group(1))
+    cases = editor_shortcut_cases()
+    for case in cases:
+        if case not in bound:
+            report.finding(IPAD_EDITOR, 1, f"iPad editor binds no key for EditorShortcut.{case}")
+    for case in set(bound):
+        if bound.count(case) > 1:
+            report.finding(IPAD_EDITOR, 1, f"iPad editor binds EditorShortcut.{case} {bound.count(case)} times")
+        if case not in cases:
+            report.finding(IPAD_EDITOR, 1, f"iPad editor binds EditorShortcut.{case}, which is not a case")
+    return len(bound)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--list", action="store_true", help="print every marked exception too")
+    args = parser.parse_args()
+
+    report = Report()
+    cases = map_cases()
+    toolbars_of = {c: b for c, b in map_toolbars().items() if b}
+    keys = check_keys(report)
+    named, titles = check_toolbars(report, cases, toolbars_of)
+    check_coverage(report, toolbars_of, named)
+    ipad = check_ipad(report)
+
+    if args.list and report.exceptions:
+        print("Marked exceptions:")
+        for line in report.exceptions:
+            print("  " + line)
+        print()
+    for line in report.findings:
+        print(line)
+    print(f"mac-keymap-check: {keys} keys, {titles} toolbar titles, "
+          f"{sum(len(b) for b in toolbars_of.values())} toolbar commands, {ipad} iPad editor keys; "
+          f"{len(report.exceptions)} marked exceptions, {len(report.findings)} findings")
+    return 1 if report.findings else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -217,6 +217,7 @@ struct MacVideoProjectsPage: View {
                     guard !(NSApp.keyWindow?.firstResponder is NSTextView), let card = selectedCard else { return }
                     removing = card
                 }
+                // keymap: ⌫ in this page's grid deletes the picked project (asks first); a field typed in keeps its own Delete.
                 .keyboardShortcut(.delete, modifiers: [])
             }
             .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)

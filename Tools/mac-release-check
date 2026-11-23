@@ -1,0 +1,84 @@
+#!/bin/bash
+# Read the Mac app's Release build: which CPUs it runs on and the oldest
+# macOS it starts on (FS-18.05 §1, AC-15: arm64 only, macOS 15.0).
+#
+#   Tools/mac-release-check              build Release into build/mac-release, then read it
+#   Tools/mac-release-check <App.app>    read a built app (never builds, never installs)
+#
+# It reads every Mach-O file in the bundle — the app, ShotDexKit and any
+# helper, extension or framework inside — with `lipo -archs` (architectures)
+# and `vtool -show-build` (LC_BUILD_VERSION: platform and minos), plus the
+# Info.plist's LSMinimumSystemVersion. One named exception: Apple's
+# libswiftCompatibilitySpan.dylib, which Xcode copies in universal — it must
+# still have an arm64 slice and a macOS minimum no later than ours. The build is unsigned
+# (CODE_SIGNING_ALLOWED=NO): signing changes neither, and an unsigned build
+# needs no provisioning. It goes to build/mac-release and stays there; this
+# script never copies anything to /Applications.
+#
+# Env: SHOTDEX_MAC_ARCHS (default "arm64"), SHOTDEX_MAC_MIN_OS (default "15.0").
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+WANT_ARCHS="${SHOTDEX_MAC_ARCHS:-arm64}"
+WANT_MIN="${SHOTDEX_MAC_MIN_OS:-15.0}"
+
+if [ $# -ge 1 ]; then
+    case "$1" in -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+    APP="$1"
+else
+    DERIVED="$ROOT/build/mac-release"
+    LOG="$(mktemp -t shotdex-mac-release)"
+    echo "mac-release-check: building ShotDexMac (Release) into ${DERIVED#$ROOT/}…"
+    if ! xcodebuild -project "$ROOT/ShotDex.xcodeproj" -scheme ShotDexMac -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath "$DERIVED" \
+            CODE_SIGNING_ALLOWED=NO build >"$LOG" 2>&1; then
+        echo "  ✗ Release build failed:"
+        grep -E "error:" "$LOG" | head -20 | sed 's/^/      /'
+        echo "      full log: $LOG"
+        exit 1
+    fi
+    rm -f "$LOG"
+    APP="$DERIVED/Build/Products/Release/ShotDex.app"
+fi
+[ -d "$APP" ] || { echo "mac-release-check: no app at $APP"; exit 1; }
+
+FAIL=0
+PLIST_MIN="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist" 2>/dev/null || echo '?')"
+if [ "$PLIST_MIN" = "$WANT_MIN" ]; then
+    echo "  ✓ Info.plist LSMinimumSystemVersion $PLIST_MIN"
+else
+    echo "  ✗ Info.plist LSMinimumSystemVersion $PLIST_MIN (want $WANT_MIN)"; FAIL=1
+fi
+
+COUNT=0
+while IFS= read -r -d '' FILE; do
+    # Mach-O only (executables, dylibs, bundles); `file` says so in its first words.
+    case "$(file -b "$FILE")" in *Mach-O*) ;; *) continue ;; esac
+    COUNT=$((COUNT + 1))
+    REL="${FILE#$APP/}"
+    ARCHS="$(lipo -archs "$FILE" 2>/dev/null | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//')"
+    # One "platform/minos" per slice; a fat file prints one block per arch.
+    BUILD="$(vtool -show-build "$FILE" 2>/dev/null | awk '/platform/ {p=$2} /minos/ {print p "/" $2}' | sort -u | tr '\n' ' ' | sed 's/ $//')"
+    WANT_SORTED="$(echo "$WANT_ARCHS" | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//')"
+    # Apple's Swift back-deployment libraries (libswiftCompatibilitySpan.dylib for
+    # macOS 15): Xcode copies Apple's universal build as it is; it carries its own
+    # slices and minimums and is not ShotDex code. Listed, not judged.
+    # Named, not by pattern: it may carry extra slices, but it must have arm64 and
+    # its macOS minimum must not be above ours.
+    MAC_MIN="$(echo "$BUILD" | tr ' ' '\n' | sed -n 's#^MACOS/##p' | head -1)"
+    if [ "$(basename "$FILE")" = libswiftCompatibilitySpan.dylib ] && echo " $ARCHS " | grep -q " arm64 " \
+         && [ -n "$MAC_MIN" ] && [ "$(printf '%s\n%s\n' "$MAC_MIN" "$WANT_MIN" | sort -V | tail -1)" = "$WANT_MIN" ]; then
+        echo "  · $REL — Apple's Swift back-deployment library as Xcode ships it ($ARCHS; macOS $MAC_MIN ≤ $WANT_MIN): named exception"
+    elif [ "$ARCHS" = "$WANT_SORTED" ] && [ "$BUILD" = "MACOS/$WANT_MIN" ]; then
+        echo "  ✓ $REL — $ARCHS, $BUILD"
+    else
+        echo "  ✗ $REL — archs [$ARCHS] (want $WANT_SORTED), build [$BUILD] (want MACOS/$WANT_MIN)"; FAIL=1
+    fi
+done < <(find "$APP/Contents" -type f \( -perm -u+x -o -name '*.dylib' \) -print0)
+
+if [ "$COUNT" = 0 ]; then echo "  ✗ no Mach-O file found in $APP"; exit 1; fi
+if [ "$FAIL" = 0 ]; then
+    echo "mac-release-check: ok — $COUNT Mach-O files, all $WANT_ARCHS, macOS $WANT_MIN"
+else
+    echo "mac-release-check: FAILED"
+fi
+exit "$FAIL"

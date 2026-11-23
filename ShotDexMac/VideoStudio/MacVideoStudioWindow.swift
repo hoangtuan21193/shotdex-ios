@@ -395,6 +395,9 @@ struct MacVideoStudioDesk: View {
                     .frame(height: timeline, alignment: .top)
                     .clipped()
                     .overlay(alignment: .top) { Rectangle().fill(MacTheme.Editor.hairline).frame(height: 1) }
+                    // A frame a script can measure (AC-5: ≥ 180 at the window's minimum); the clips stay elements inside.
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("studio.timeline")
             }
         }
         .ignoresSafeArea()
@@ -505,7 +508,7 @@ struct MacVideoStudioTopBar: View {
                                    size: MacVideoStudioMetrics.barIconSize, action: showBrowser)
                     .padding(3)
                     .background(MacTheme.Editor.fill, in: Capsule())
-                    .keyboardShortcut("s", modifiers: [.control, .command])
+                    .macKey(.toggleSidebar)
                     .padding(.leading, 70)
                     .padding(.trailing, 12)
             }
@@ -524,10 +527,10 @@ struct MacVideoStudioTopBar: View {
             HStack(spacing: 0) {
                 MacVideoIconButton(systemImage: "arrow.uturn.backward", label: String(localized: "Undo", comment: "Mac Video Studio toolbar"),
                                    isEnabled: model.canUndo, size: MacVideoStudioMetrics.barIconSize) { model.undo() }
-                    .keyboardShortcut("z", modifiers: .command)
+                    .macKey(.undo)
                 MacVideoIconButton(systemImage: "arrow.uturn.forward", label: String(localized: "Redo", comment: "Mac Video Studio toolbar"),
                                    isEnabled: model.canRedo, size: MacVideoStudioMetrics.barIconSize) { model.redo() }
-                    .keyboardShortcut("z", modifiers: [.command, .shift])
+                    .macKey(.redo)
             }
             .padding(3)
             .background(MacTheme.Editor.fill, in: Capsule())
@@ -544,7 +547,7 @@ struct MacVideoStudioTopBar: View {
                                size: MacVideoStudioMetrics.barIconSize, action: toggleInspector)
                 .padding(3)
                 .background(MacTheme.Editor.fill, in: Capsule())
-                .keyboardShortcut("i", modifiers: [.option, .command])
+                .macKey(.toggleInspector)
                 .padding(.trailing, 14)
             // The default button, accent-filled (board): Export Video.
             Button { NotificationCenter.default.post(name: .macVideoOpenExport, object: MacVideoExportSheet.Mode.export.rawValue) } label: {

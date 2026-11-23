@@ -41,6 +41,11 @@ def samples(metric: dict, window: int) -> list[float]:
         return []
     if src.suffix == ".jsonl":
         rows = [json.loads(l) for l in src.read_text().splitlines() if l.strip()]
+        # Gate samples with the Mac phases ("mac": 1, from 2026-11-24) take minutes more:
+        # compare like with like — only rows with the latest row's mac (missing = 0).
+        if rows and "mac" in rows[-1]:
+            latest = rows[-1]["mac"]
+            rows = [r for r in rows if r.get("mac", 0) == latest]
         return [float(r[metric["field"]]) for r in rows[-window:] if metric["field"] in r]
     if metric["field"] == "unchecked_boxes":
         return [float(len(re.findall(r"^- \[ \]", src.read_text(), re.M)))]

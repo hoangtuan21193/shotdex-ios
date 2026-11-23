@@ -250,7 +250,7 @@ struct MacVideoMediaBrowser: View {
                 MacVideoIconButton(systemImage: "sidebar.left", label: String(localized: "Hide Sidebar", comment: "Mac Video Studio: hides the media browser"),
                                    help: String(localized: "Hide Sidebar (⌃⌘S)", comment: "Mac Video Studio: help on Hide Sidebar"),
                                    size: CGSize(width: M.sidebarButton, height: M.sidebarButton), action: hide)
-                    .keyboardShortcut("s", modifiers: [.control, .command])
+                    .macKey(.toggleSidebar)
             }
             .frame(height: M.titleRowHeight)
             // Tier D's segmented control (`segOn` grey, not the system's accent).

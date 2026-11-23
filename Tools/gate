@@ -6,6 +6,13 @@
 #   SHOTDEX_DERIVED=<dir> Tools/gate  (derived data riêng, mặc định build/sim —
 #                                      tránh "database is locked" khi phiên khác
 #                                      đang build vào build/sim)
+#   SHOTDEX_GATE_MAC=0 Tools/gate     (bỏ phần Mac)
+#   SHOTDEX_MAC_DERIVED=<dir>         (derived data của phần Mac, mặc định build/mac)
+#
+# Thứ tự: iOS build → unit test iOS → unit test Mac (scheme ShotDexMacTests,
+# build cả app Mac làm host — FS-18 AC-66) → đọc file chạy Release của app Mac
+# (Tools/mac-release-check: chỉ arm64, macOS 15.0 — AC-15; build Release vào
+# build/mac-release, không cài vào /Applications).
 #
 # xcodebuild nhận -destination id=<udid>, không nhận name=: máy này có hai
 # simulator cùng tên "iPhone 17" (iOS 26.5 và 27.0), name= chọn nhập nhằng và
@@ -14,7 +21,7 @@
 #
 # Bỏ qua build + test khi commit này đã xanh: cây làm việc sạch và từ commit xanh
 # gần nhất chỉ đổi thứ không vào app hay unit test (docs/, *.md, Tools/, script
-# ui-drive trong ShotDexUITests/scripts/). Lượt bỏ qua không ghi mẫu vào
+# ui-drive trong ShotDexUITests/scripts/ và ShotDexMacUITests/scripts/). Lượt bỏ qua không ghi mẫu vào
 # gate.jsonl — Tools/bands-check đo thời gian chạy thật.
 #
 # Cài thành pre-push hook: Tools/install-hooks
@@ -31,10 +38,16 @@ cd "$(dirname "$0")/.." || exit 1
 
 run() {
   local phase="$1"; shift
+  run_scheme "$phase" "$SCHEME" "id=$SIM_ID" "$DERIVED" "$@"
+}
+
+# run_scheme <phase> <scheme> <destination> <derived data> <xcodebuild action…>
+run_scheme() {
+  local phase="$1" scheme="$2" destination="$3" derived="$4"; shift 4
   local log; log="$(mktemp -t shotdex-gate)"
-  if xcodebuild -project "$PROJECT" -scheme "$SCHEME" \
-       -destination "id=$SIM_ID" \
-       -derivedDataPath "$DERIVED" "$@" >"$log" 2>&1; then
+  if xcodebuild -project "$PROJECT" -scheme "$scheme" \
+       -destination "$destination" \
+       -derivedDataPath "$derived" "$@" >"$log" 2>&1; then
     echo "  ✓ $phase"
     rm -f "$log"
     return 0
@@ -48,8 +61,9 @@ run() {
 log_metric() {
   # ghi một mẫu cho Tools/bands-check (giai đoạn Maintain)
   mkdir -p build/metrics
-  printf '{"ts":"%s","failed":%s,"duration":%s}\n' \
-    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" >> build/metrics/gate.jsonl
+  # "mac": whether the Mac phases ran (from row 24i3) — a duration with them is not one without.
+  printf '{"ts":"%s","failed":%s,"duration":%s,"mac":%s}\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" "$([ "${SHOTDEX_GATE_MAC:-1}" != 0 ] && echo 1 || echo 0)" >> build/metrics/gate.jsonl
 }
 
 GREEN_FILE="build/metrics/gate-last-green"
@@ -62,14 +76,16 @@ if ! git --version >/dev/null 2>&1; then GIT=/usr/bin/git; fi
 already_green() {
   [ "$FORCE" = 1 ] && return 1
   [ -f "$GREEN_FILE" ] || return 1
-  local green; green="$(cat "$GREEN_FILE")"
+  local green; green="$(cut -d' ' -f1 "$GREEN_FILE")"
+  # A green run without the Mac phases does not stand for one with them.
+  if [ "${SHOTDEX_GATE_MAC:-1}" != 0 ] && ! grep -q " mac=1" "$GREEN_FILE"; then return 1; fi
   "$GIT" cat-file -e "$green^{commit}" 2>/dev/null || return 1
   # Mọi thay đổi chưa commit — kể cả file mới — đều vào build.
   [ -z "$("$GIT" status --porcelain --untracked-files=normal)" ] || return 1
   "$GIT" merge-base --is-ancestor "$green" HEAD || return 1
   local changed; changed="$("$GIT" diff --name-only "$green" HEAD)"
   [ -z "$changed" ] && return 0
-  ! printf '%s\n' "$changed" | grep -qvE '^docs/|\.md$|^Tools/|^ShotDexUITests/scripts/'
+  ! printf '%s\n' "$changed" | grep -qvE '^docs/|\.md$|^Tools/|^ShotDexUITests/scripts/|^ShotDexMacUITests/scripts/'
 }
 
 if already_green; then
@@ -110,13 +126,36 @@ fi
 IFS=$'\t' read -r SIM_ID SIM_NAME SIM_RUNTIME <<<"$SIM"
 
 START=$SECONDS
-echo "gate: $SCHEME trên $SIM_NAME ($SIM_RUNTIME, $SIM_ID)"
+echo "gate: $SCHEME trên $SIM_NAME ($SIM_RUNTIME, $SIM_ID)$([ "${SHOTDEX_GATE_MAC:-1}" != 0 ] && echo " + Mac")"
 if ! run build build; then log_metric 1 $((SECONDS - START)); exit 1; fi
 if ! run test test;  then log_metric 1 $((SECONDS - START)); exit 1; fi
+if [ "${SHOTDEX_GATE_MAC:-1}" != 0 ]; then
+  # Mac: the unit-test scheme builds the app as its host, then runs ShotDexMacTests.
+  if ! run_scheme "Mac test" ShotDexMacTests 'platform=macOS,arch=arm64' "${SHOTDEX_MAC_DERIVED:-build/mac}" test; then
+    log_metric 1 $((SECONDS - START)); exit 1
+  fi
+  # The source sweeps first: no build, seconds (AC-17/18/23 keymap, the sweeps' own tests).
+  if Tools/mac-keymap-check >/dev/null 2>&1 && python3 -m unittest discover -s Tools/tests -p 'test_mac_checks.py' >/dev/null 2>&1; then
+    echo "  ✓ Mac keymap + sweep tests"
+  else
+    echo "  ✗ Mac keymap + sweep tests — chạy Tools/mac-keymap-check và python3 -m unittest discover -s Tools/tests"
+    log_metric 1 $((SECONDS - START)); exit 1
+  fi
+  MAC_LOG="$(mktemp -t shotdex-gate-mac)"
+  if Tools/mac-release-check >"$MAC_LOG" 2>&1; then
+    echo "  ✓ Mac Release: $(tail -1 "$MAC_LOG" | sed 's/^mac-release-check: //')"
+    rm -f "$MAC_LOG"
+  else
+    echo "  ✗ Mac Release — hỏng:"
+    grep -E "✗|error" "$MAC_LOG" | head -20 | sed 's/^/      /'
+    echo "      log đầy đủ: $MAC_LOG"
+    log_metric 1 $((SECONDS - START)); exit 1
+  fi
+fi
 log_metric 0 $((SECONDS - START))
 # Chỉ ghi khi cây sạch: build vừa chạy đúng là HEAD, không kèm sửa chưa commit.
 if [ -z "$("$GIT" status --porcelain --untracked-files=normal)" ]; then
   mkdir -p build/metrics
-  "$GIT" rev-parse HEAD > "$GREEN_FILE"
+  echo "$("$GIT" rev-parse HEAD) mac=$([ "${SHOTDEX_GATE_MAC:-1}" != 0 ] && echo 1 || echo 0)" > "$GREEN_FILE"
 fi
 echo "gate: xanh ($((SECONDS - START))s)"

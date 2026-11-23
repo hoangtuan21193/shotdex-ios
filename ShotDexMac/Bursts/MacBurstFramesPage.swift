@@ -110,7 +110,7 @@ struct MacBurstFramesPage: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
             Button(action: close) { Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left") }
-                .keyboardShortcut("[", modifiers: .command)
+                .macKey(.back)
                 .help(String(localized: "Back (⌘[ or Esc)", comment: "Mac Choose Frames toolbar"))
                 .accessibilityIdentifier("burst.back")
         }
@@ -152,7 +152,7 @@ struct MacBurstFramesPage: View {
             .help(model.selection.deleteFootnote)
             .accessibilityIdentifier("burst.delete")
             Button(String(localized: "Done", comment: "Mac Choose Frames toolbar: leave"), action: finish)
-                .keyboardShortcut(.return, modifiers: .command)
+                .macKey(MacPageKey.commit)
                 .help(String(localized: "Leave without removing anything (⌘↩)", comment: "Mac Choose Frames toolbar"))
                 .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                 .accessibilityIdentifier("burst.done")

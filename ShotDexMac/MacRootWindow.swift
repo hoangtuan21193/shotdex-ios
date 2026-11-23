@@ -2505,7 +2505,7 @@ struct MacRootWindow: View {
         ToolbarItemGroup(placement: .navigation) {
             // ⌘[ is Go › Back's (`MacGoCommands`): one key, one row.
             Button { viewerId = nil } label: { Label(MacCommand.back.title, systemImage: "chevron.left") }
-                .help(String(localized: "Back to \(selection?.title ?? "Library") (⌘[ or Esc)", comment: "Mac viewer toolbar: Back tooltip"))
+                .help(String(localized: "Back to \(selection?.title ?? "Library") (\(MacCommand.back.keyLabel) or Esc)", comment: "Mac viewer toolbar: Back tooltip (place, then Go › Back's key)"))
         }
         ToolbarItemGroup(placement: .primaryAction) {
             // "Fit ▾" hugging its word (board), in the same capsule as the photo's actions.
@@ -2515,6 +2515,7 @@ struct MacRootWindow: View {
                 }
                 .pickerStyle(.inline)
             } label: {
+                // command: zoomToFit actualSize — the popup shows the zoom chosen, the rows are View's.
                 Text(viewerZoom.title)
             }
             .fixedSize()
@@ -2522,10 +2523,11 @@ struct MacRootWindow: View {
             .help(String(localized: "Zoom", comment: "Mac viewer toolbar: the zoom popup"))
             Button { if let viewerId { photoMenu?.toggleFavorite([viewerId]) } } label: {
                 let isFavorite = viewerId.flatMap { tableDetails[$0]?.isFavorite } ?? false
+                // command: favorite — Unfavorite is its other state.
                 Label(isFavorite ? String(localized: "Unfavorite", comment: "Mac viewer toolbar") : MacCommand.favorite.title,
                       systemImage: isFavorite ? "heart.fill" : "heart")
             }
-            .help(String(localized: "Favorite (.)", comment: "Mac viewer toolbar: Favorite tooltip"))
+            .help(MacCommand.favorite.help)
             // Rotate comes with the Mac editor; a dead icon would weaken the live ones beside it.
             Menu {
                 ForEach(MacPhotoMenu.shareServices, id: \.title) { service in
@@ -2549,7 +2551,7 @@ struct MacRootWindow: View {
                     .labelStyle(.titleAndIcon)
             }
             .disabled(!viewerEditable)
-            .help(viewerEditable ? String(localized: "Edit this photo (⌘E)", comment: "Mac viewer toolbar: open the editor")
+            .help(viewerEditable ? String(localized: "Edit this photo (\(MacCommand.edit.keyLabel))", comment: "Mac viewer toolbar: open the editor (Image › Edit's key)")
                                  : String(localized: "Photos library pictures can't be edited here yet", comment: "Mac viewer toolbar: Edit is off for a Photos picture"))
             .accessibilityIdentifier("viewer.edit")
         }
@@ -2595,6 +2597,7 @@ struct MacRootWindow: View {
                     Label(MacCommand.asGrid.toolbarTitle, systemImage: "square.grid.2x2").tag(MacViewMode.grid)
                     Label(MacCommand.asList.toolbarTitle, systemImage: "list.bullet").tag(MacViewMode.list)
                 } label: {
+                    // command: asGrid asList — the segments are the rows' words; this label is VoiceOver's.
                     Text("View", comment: "Mac toolbar view mode picker")
                 }
                 .pickerStyle(.segmented)

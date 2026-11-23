@@ -127,7 +127,7 @@ struct MacStatisticsScreen: View {
                 Button { camera = nil } label: {
                     Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left")
                 }
-                .keyboardShortcut("[", modifiers: .command)
+                .macKey(.back)
                 .help(String(localized: "Back to Statistics", comment: "Mac Statistics camera page: Back"))
                 .accessibilityIdentifier("camera.back")
             }
@@ -159,10 +159,10 @@ struct MacStatisticsScreen: View {
                     .accessibilityIdentifier("camera.showInLibrary")
                 } else {
                 Menu {
+                    // No key: ⌥⌘N is File › New Smart Album…'s, live on this page too (AC-18).
                     Button(String(localized: "New Chart…", comment: "Mac Statistics: + menu, open the chart editor")) {
                         editing = EditRequest(spec: nil)
                     }
-                    .keyboardShortcut("n", modifiers: [.command, .option])
                     Section(String(localized: "Add Chart", comment: "Mac Statistics: + menu header")) {
                         if model.addable.isEmpty {
                             Text("Every chart is on the board", comment: "Mac Statistics: + menu, nothing left to add")

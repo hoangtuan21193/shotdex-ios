@@ -283,6 +283,10 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// The key as a menu draws it (`⌘[`, `⇧⌘E`, `.`), for a tooltip that adds
+    /// words of its own; empty for a command with no key.
+    var keyLabel: String { key.map(VideoShortcut.label) ?? "" }
+
     /// `Show Original (\)`, `Save and Export (⇧⌘E)`: a tooltip that says the key.
     var help: String {
         guard let key else { return toolbarTitle }
@@ -305,4 +309,34 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
     static let editorTools: [(command: MacCommand, tool: MacEditorModel.Tool)] = [
         (.editorAdjust, .adjust), (.editorCrop, .crop), (.editorMask, .mask), (.editorHeal, .heal), (.editorMarkup, .markup),
     ]
+}
+
+/// Keys a page's own toolbar binds while the page has the window — Combine,
+/// Resize, Compress Videos, a burst's frames, Support. No menu row: the page
+/// owns the window while it is up, and the Library's rows that would act on
+/// it are off. Their Back (⌘[) and inspector (⌥⌘I) are `MacCommand.back` and
+/// `.toggleInspector` (`macKey`); these are the keys only a page has.
+/// Listed so `MacCommandMapTests` holds them against the menu bar's keys
+/// (AC-18) and `Tools/mac-keymap-check` can tell a mapped key from one typed in.
+enum MacPageKey: String, CaseIterable, Sendable {
+    /// ⌘↩: the page's committing button — Done, Resize N Photos, Compress, Send.
+    case commit
+    /// ⌘S: Combine's Save (the panorama is written only then).
+    case save
+
+    var key: VideoShortcut.Key {
+        switch self {
+        case .commit: VideoShortcut.Key(input: .returnKey, modifiers: [.command])
+        case .save: VideoShortcut.Key(input: .character("s"), modifiers: [.command])
+        }
+    }
+
+    /// The one menu command that may share the key: the editor's Done is
+    /// ⌘↩ too, and the editor and a page never have the window together.
+    var sharesKeyWith: MacCommand? {
+        switch self {
+        case .commit: .editorDone
+        case .save: nil
+        }
+    }
 }

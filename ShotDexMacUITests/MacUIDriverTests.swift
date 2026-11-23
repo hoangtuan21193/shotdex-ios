@@ -28,7 +28,17 @@ import XCTest
 ///   step's duration lands in report.json as `ms`.
 /// - `screenshot` `name` — the front window only, never the whole screen.
 /// - `dump` `name` — every element of the app with label, identifier, value,
-///   frame in window points, enabled and selected.
+///   frame in window points, enabled and selected; the window's own frame
+///   rides along as the first row (`type` `window`).
+/// - `resize` `width` + `height` (either may be left out) — drags the
+///   window's bottom-right corner so its frame would become that size (to
+///   within 4 points: a drag loses its slop); the window's minimum stops it,
+///   as it stops a person (FS-18.01 §4). It fails only when the window does not
+///   move at all: follow it with `assertWindowSize` to say where it must stop
+///   (`tolerance: 4` when the target is not a minimum — measured 2026-11-24, a
+///   drag here lost 3 points; at a minimum the window stops exactly).
+/// - `assertWindowSize` `width` + `height` (± `tolerance`, default 1) — the
+///   window's frame in points, title bar and toolbar included.
 final class MacUIDriverTests: XCTestCase {
     private var app: XCUIApplication!
     private var results: [[String: String]] = []
@@ -90,6 +100,10 @@ final class MacUIDriverTests: XCTestCase {
         /// For `drag`: how far the pointer goes, in points.
         var dx: Double?
         var dy: Double?
+        /// For `resize` and `assertWindowSize`: the window's frame in points.
+        var width: Double?
+        var height: Double?
+        var tolerance: Double?
     }
 
     private struct Script: Decodable { let steps: [Step] }
@@ -230,6 +244,20 @@ final class MacUIDriverTests: XCTestCase {
             screenshot(named: step.name ?? "shot-\(results.count)", window: step.window)
         case "dump":
             dump(named: step.name ?? "dump-\(results.count)")
+        case "resize":
+            return try resize(step)
+        case "assertWindowSize":
+            let target = window(step.window)
+            guard target.waitForExistence(timeout: 5) else { throw DriverError.notFound("window \(step.window ?? "")") }
+            let frame = target.frame
+            let slack = step.tolerance ?? 1
+            if let width = step.width, abs(frame.width - width) > slack {
+                throw DriverError.assertion("window is \(Self.size(frame)), width ≠ \(Int(width))")
+            }
+            if let height = step.height, abs(frame.height - height) > slack {
+                throw DriverError.assertion("window is \(Self.size(frame)), height ≠ \(Int(height))")
+            }
+            return "window=\(Self.size(frame))"
         case "quit":
             app.terminate()
         default:
@@ -294,6 +322,49 @@ final class MacUIDriverTests: XCTestCase {
             .withOffset(CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y))
     }
 
+    /// Drags the bottom-right corner by the difference between the frame
+    /// asked for and the frame there is, then reports where the window
+    /// stopped. The press lands 2 points inside the corner: the resize zone
+    /// runs a few points either side of the edge, the rounded corner's
+    /// content does not reach it.
+    private func resize(_ step: Step) throws -> String {
+        if app.state != .runningForeground { app.activate(); Thread.sleep(forTimeInterval: 0.5) }
+        let target = window(step.window)
+        guard target.waitForExistence(timeout: 5) else { throw DriverError.notFound("window \(step.window ?? "")") }
+        let before = target.frame
+        let wanted = CGSize(width: step.width ?? before.width, height: step.height ?? before.height)
+        // A drag loses about 3 points to the press's slop, and a drag shorter
+        // than the slop does not move the edge at all: up to three passes, each
+        // closing what is left, until the frame is within 4 points or stops
+        // moving (the window's minimum).
+        var current = before
+        for _ in 0..<3 {
+            let dx = wanted.width - current.width, dy = wanted.height - current.height
+            if abs(dx) <= 4, abs(dy) <= 4 { break }
+            let corner = target.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: current.width - 2, dy: current.height - 2))
+            pressAt = Date()
+            // 3 points more than asked, in the drag's direction: the slop's share.
+            let slop = { (d: CGFloat) -> CGFloat in d == 0 ? 0 : d + (d > 0 ? 3 : -3) }
+            corner.click(forDuration: 0.3, thenDragTo: corner.withOffset(CGVector(dx: slop(dx), dy: slop(dy))),
+                         withVelocity: XCUIGestureVelocity(800), thenHoldForDuration: 0.3)
+            // The layout settles after the mouse is let go (the studio folds its panels).
+            Thread.sleep(forTimeInterval: 1)
+            let moved = target.frame
+            if moved.size == current.size { break }
+            current = moved
+        }
+        let after = target.frame
+        if after.size == before.size, abs(wanted.width - before.width) > 4 || abs(wanted.height - before.height) > 4 {
+            throw DriverError.assertion("the window did not resize (still \(Self.size(after)); was the corner covered?)")
+        }
+        return "window=\(Self.size(after)) from \(Self.size(before)), asked \(Int(wanted.width))x\(Int(wanted.height))"
+    }
+
+    private static func size(_ frame: CGRect) -> String {
+        "\(Int(frame.width.rounded()))x\(Int(frame.height.rounded()))"
+    }
+
     private func windowPoint(_ step: Step) throws -> XCUICoordinate? {
         guard step.label == nil, let x = step.x, let y = step.y else { return nil }
         return window(step.window).coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
@@ -322,8 +393,17 @@ final class MacUIDriverTests: XCTestCase {
 
     private func dump(named name: String) {
         guard let root = try? app.snapshot() else { return }
-        let origin = app.windows.firstMatch.exists ? app.windows.firstMatch.frame.origin : .zero
+        let first = app.windows.firstMatch
+        let origin = first.exists ? first.frame.origin : .zero
         var rows: [[String: Any]] = []
+        // The window's own size first: a sweep over the dump (hit targets, a
+        // toolbar control past the right edge) needs to know what it was.
+        if first.exists {
+            let frame = first.frame
+            rows.append(["type": "window", "label": first.title, "identifier": "driver.window", "value": "",
+                         "x": 0.0, "y": 0.0, "width": Double(frame.width), "height": Double(frame.height),
+                         "enabled": true, "selected": false])
+        }
         func walk(_ node: XCUIElementSnapshot) {
             let frame = node.frame
             if !(node.label.isEmpty && node.identifier.isEmpty && node.title.isEmpty && node.value == nil)

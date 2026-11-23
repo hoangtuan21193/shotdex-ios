@@ -116,7 +116,7 @@ struct MacVideoCompressPage: View {
             Button(action: close) {
                 Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left")
             }
-            .keyboardShortcut("[", modifiers: .command)
+            .macKey(.back)
             .disabled(batch.phase == .running)
             .accessibilityIdentifier("videoCompress.back")
         }
@@ -125,7 +125,7 @@ struct MacVideoCompressPage: View {
             case .setup:
                 Button(String(localized: "Cancel", comment: "Mac Compress Videos toolbar: leave"), action: close)
                 Button(VideoCompressionCopy.compress) { batch.start() }
-                    .keyboardShortcut(.return, modifiers: .command)
+                    .macKey(MacPageKey.commit)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                     .disabled(batch.items.allSatisfy { $0.source == nil })
                     .accessibilityIdentifier("videoCompress.go")
@@ -134,7 +134,7 @@ struct MacVideoCompressPage: View {
                     .accessibilityIdentifier("videoCompress.stop")
             case .finished:
                 Button(VideoCompressionCopy.done, action: close)
-                    .keyboardShortcut(.return, modifiers: .command)
+                    .macKey(MacPageKey.commit)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
             }
         }

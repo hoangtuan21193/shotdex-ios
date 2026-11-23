@@ -449,7 +449,10 @@ struct MacEditorCropSections: View {
                 .accessibilityIdentifier("editor.group.\(id)")
                 if let reset {
                     Button(action: reset) {
+                        // The glyph stays where it was; the hit area is the 20×20 minimum (FS-18.01 §9, AC-13).
                         Image(systemName: "arrow.counterclockwise").font(.system(size: 11))
+                            .frame(width: 20, height: 20, alignment: .trailing)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)

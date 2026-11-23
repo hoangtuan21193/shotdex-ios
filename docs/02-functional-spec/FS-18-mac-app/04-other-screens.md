@@ -269,7 +269,7 @@ Support là sheet trên cửa sổ Library (2026-11-07: ít cửa sổ); Setting
   - Mọi truy vấn và mọi lần ghi `stat_charts` chạy ngoài main thread.
 - **Sheet sửa biểu đồ (row 30, 2026-11-15)** — board `MAC_ChartEditor`, `MacChartEditorSheet.swift`; kiểu màu **C** đã
   chốt (board `MAC_ChartStyle`, MacTheme `chart*`):
-  - Mở: **+ › New Chart…** (⌥⌘N) và **⋯ › Edit Chart…** trên mọi thẻ và ô số. Sheet 640×560: Name (trống → tên gợi ý
+  - Mở: **+ › New Chart…** (không phím: ⌥⌘N là File › New Smart Album…, row 24i4) và **⋯ › Edit Chart…** trên mọi thẻ và ô số. Sheet 640×560: Name (trống → tên gợi ý
     hiện mờ, lưu bằng tên đó) · **Chart Type** Bars · Columns · Donut · Line · Number (Bars/Columns là `drawsColumns` của
     biểu đồ cột; chưa chọn thì theo trục: tên → hàng, số/giờ → cột; iPhone bỏ qua) · Group By (Number có "Nothing — one
     number") · Measure (Photo Count · Average · Median — chỉ Number · Sum · Minimum · Maximum · Slow Shutter Rate; + "Of"

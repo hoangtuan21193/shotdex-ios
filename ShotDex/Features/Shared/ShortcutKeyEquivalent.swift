@@ -18,6 +18,11 @@ extension VideoShortcut.Key {
         }
     }
 
+    /// For `.keyboardShortcut(_:)`'s optional form: `isTyping ? nil : key.keyboardShortcut`.
+    var keyboardShortcut: KeyboardShortcut {
+        KeyboardShortcut(keyEquivalent, modifiers: eventModifiers)
+    }
+
     var eventModifiers: EventModifiers {
         var modifiers: EventModifiers = []
         if self.modifiers.contains(.command) { modifiers.insert(.command) }

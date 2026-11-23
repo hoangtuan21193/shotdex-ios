@@ -52,7 +52,7 @@ struct MacBackupOrganizePage: View {
                         .contentShape(RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
-                .keyboardShortcut("[", modifiers: .command)
+                .macKey(.back)
                 .accessibilityLabel(String(localized: "Back", comment: "Mac toolbar"))
                 .help(String(localized: "Back", comment: "Mac toolbar"))
                 VStack(alignment: .leading, spacing: 0) {

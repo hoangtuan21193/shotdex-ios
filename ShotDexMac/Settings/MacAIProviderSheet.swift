@@ -68,6 +68,7 @@ struct MacAIProviderSheet: View {
                             .buttonStyle(MacPushButtonStyle(isDefault: false))
                             .accessibilityLabel(String(localized: "Test Provider", comment: "Mac Settings › AI: Test, spoken"))
                             .accessibilityIdentifier("ai-sheet-test")
+                            // keymap: ⌘T tests the key in this sheet only; the sheet is modal, no menu row answers under it.
                             .keyboardShortcut("t", modifiers: .command)
                             .help(String(localized: "Test (⌘T)", comment: "Mac AI provider form: Test help"))
                             .disabled(!canTest || test == .running)
@@ -147,6 +148,7 @@ struct MacAIProviderSheet: View {
                     confirmsDelete = true
                 }
                 .buttonStyle(MacPushButtonStyle(isDefault: false))
+                // keymap: ⌘⌫ removes this provider; the sheet is modal, Move to Trash's row is off under it.
                 .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(isSaving)
             }

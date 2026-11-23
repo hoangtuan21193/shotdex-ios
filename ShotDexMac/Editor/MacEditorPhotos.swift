@@ -253,7 +253,7 @@ struct MacEditorDoneButton: View {
             // One width whether or not it is writing: Revert does not move.
             HStack(spacing: 6) {
                 if model.doneState == .writing { ProgressView().controlSize(.mini) }
-                Text("Done", comment: "Mac editor toolbar: write the edit into the Photos library")
+                Text(MacCommand.editorDone.title)
             }
         }
         // ⌘↩ is Image › Editor › Done's (`MacImageCommands`, `EditorShortcut.done`).
@@ -263,7 +263,7 @@ struct MacEditorDoneButton: View {
                             ? String(localized: "Saving to Photos", comment: "VoiceOver: Done is writing the edit into Photos") : "")
         .disabled(!model.needsDone || model.doneState == .writing)
         .help(model.needsDone
-              ? String(localized: "Save the edit to the Photos library (⌘↩)", comment: "Mac editor toolbar: Done")
+              ? String(localized: "Save the edit to the Photos library (\(MacCommand.editorDone.keyLabel))", comment: "Mac editor toolbar: Done (its key)")
               : String(localized: "Photos has this edit — nothing new to save", comment: "Mac editor toolbar: Done is off"))
         .accessibilityIdentifier("editor.done")
     }

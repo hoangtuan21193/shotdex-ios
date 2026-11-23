@@ -1,0 +1,151 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "videoStudio"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "studio.title",
+   "seconds": 40
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "resize",
+   "window": "Video Studio",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "action": "assertWindowSize",
+   "window": "Video Studio",
+   "width": 1440,
+   "height": 900,
+   "tolerance": 6
+  },
+  {
+   "action": "dump",
+   "name": "01-studio"
+  },
+  {
+   "action": "resize",
+   "window": "Video Studio",
+   "width": 1000,
+   "height": 700
+  },
+  {
+   "action": "assertWindowSize",
+   "window": "Video Studio",
+   "width": 1180
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "02-studio-min"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-studio-min",
+   "window": "Video Studio"
+  },
+  {
+   "action": "assertExists",
+   "label": "Show Sidebar"
+  },
+  {
+   "action": "assertExists",
+   "label": "Show Inspector"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "shift"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "dump",
+   "name": "02-studio-min-fit"
+  },
+  {
+   "action": "click",
+   "label": "Photo 1, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "03-clip1"
+  },
+  {
+   "action": "click",
+   "label": "Photo 2, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "03-clip2"
+  },
+  {
+   "action": "click",
+   "label": "Photo 3, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "03-clip3"
+  },
+  {
+   "action": "click",
+   "label": "Photo 4, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "03-clip4"
+  },
+  {
+   "action": "click",
+   "label": "Photo 5, Photo, 4.8 seconds"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "03-clip5"
+  },
+  {
+   "action": "screenshot",
+   "name": "04-clip5",
+   "window": "Video Studio"
+  },
+  {
+   "action": "quit"
+  }
+ ]
+}

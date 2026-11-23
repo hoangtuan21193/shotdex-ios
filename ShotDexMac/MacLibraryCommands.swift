@@ -100,6 +100,12 @@ extension View {
     func macKey(_ command: MacCommand) -> some View {
         if let key = command.key, !key.isBare { keyboardShortcut(key) } else { self }
     }
+
+    /// A page's own key (`MacPageKey`): ⌘↩ commits, ⌘S saves. Every page key
+    /// has a modifier (`MacCommandMapTests.pageKeysAreTheBoards`), so no typing gate.
+    func macKey(_ page: MacPageKey) -> some View {
+        keyboardShortcut(page.key)
+    }
 }
 
 /// The menu bar's library commands: Image (marks, Quick Look, Show in

@@ -447,10 +447,12 @@ private struct MacCommonPhotosCompareContent: View {
         HStack(spacing: 12) {
             HStack(spacing: 2) {
                 Button { model.previous() } label: { Image(systemName: "chevron.up").frame(width: 28, height: 24) }
+                    // keymap: ↑/↓ step through the pairs in this window's own list.
                     .keyboardShortcut(.upArrow, modifiers: [])
                     .help(String(localized: "Previous Row (↑)", comment: "Common photos compare: toolbar"))
                     .accessibilityLabel(String(localized: "Previous Row", comment: "Common photos compare: toolbar"))
                 Button { model.next() } label: { Image(systemName: "chevron.down").frame(width: 28, height: 24) }
+                    // keymap: ↑/↓ step through the pairs in this window's own list.
                     .keyboardShortcut(.downArrow, modifiers: [])
                     .help(String(localized: "Next Row (↓)", comment: "Common photos compare: toolbar"))
                     .accessibilityLabel(String(localized: "Next Row", comment: "Common photos compare: toolbar"))

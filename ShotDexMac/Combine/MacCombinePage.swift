@@ -229,7 +229,7 @@ struct MacCombinePage: View {
             Button(action: leave) {
                 Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left")
             }
-            .keyboardShortcut("[", modifiers: .command)
+            .macKey(.back)
             .help(String(localized: "Back (⌘[ or Esc)", comment: "Mac Combine toolbar"))
             .accessibilityIdentifier("combine.back")
         }
@@ -237,7 +237,7 @@ struct MacCombinePage: View {
             Button { session.showsInspector.toggle() } label: {
                 Label(String(localized: "Inspector", comment: "Mac Combine toolbar"), systemImage: "sidebar.right")
             }
-            .keyboardShortcut("i", modifiers: [.command, .option])
+            .macKey(.toggleInspector)
             .help(String(localized: "Show or hide the options (⌥⌘I)", comment: "Mac Combine toolbar"))
             .accessibilityIdentifier("combine.inspector")
         }
@@ -250,7 +250,7 @@ struct MacCombinePage: View {
                     .accessibilityIdentifier("combine.reveal")
                 }
                 Button(String(localized: "Done", comment: "Mac Combine toolbar: leave after saving"), action: close)
-                    .keyboardShortcut(.return, modifiers: .command)
+                    .macKey(MacPageKey.commit)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                     .accessibilityIdentifier("combine.done")
             } else if let progress = model.saveProgress {
@@ -264,7 +264,7 @@ struct MacCombinePage: View {
                 Button(String(localized: "Cancel", comment: "Mac Combine toolbar: leave without saving"), action: leave)
                     .accessibilityIdentifier("combine.cancel")
                 Button(String(localized: "Save", comment: "Mac Combine toolbar: save the panorama"), action: model.save)
-                    .keyboardShortcut("s", modifiers: .command)
+                    .macKey(MacPageKey.save)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                     .disabled(!model.canSave)
                     .accessibilityIdentifier("combine.save")

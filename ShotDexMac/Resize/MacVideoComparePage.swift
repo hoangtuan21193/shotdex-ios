@@ -84,7 +84,7 @@ struct MacVideoComparePage: View {
             Button(action: close) {
                 Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left")
             }
-            .keyboardShortcut("[", modifiers: .command)
+            .macKey(.back)
             .accessibilityIdentifier("videoCompare.back")
         }
         ToolbarItemGroup(placement: .primaryAction) {
@@ -258,19 +258,25 @@ struct MacVideoComparePage: View {
     private var keys: some View {
         Group {
             Button(VideoCompressionCopy.play) { model.togglePlay() }
+                // keymap: the compare player's own keys (play, step, ends, leave), live only on this page.
                 .keyboardShortcut(.space, modifiers: [])
             Button(VideoCompressionCopy.previousFrame) { model.stepFrame(-1) }
+                // keymap: the compare player's own keys (play, step, ends, leave), live only on this page.
                 .keyboardShortcut(.leftArrow, modifiers: [])
             Button(VideoCompressionCopy.nextFrame) { model.stepFrame(1) }
+                // keymap: the compare player's own keys (play, step, ends, leave), live only on this page.
                 .keyboardShortcut(.rightArrow, modifiers: [])
             Button(VideoCompressionCopy.previousVideo) { model.stepVideo(-1) }
+                // keymap: the compare player's own keys (play, step, ends, leave), live only on this page.
                 .keyboardShortcut(.leftArrow, modifiers: .command)
             Button(VideoCompressionCopy.nextVideo) { model.stepVideo(1) }
+                // keymap: the compare player's own keys (play, step, ends, leave), live only on this page.
                 .keyboardShortcut(.rightArrow, modifiers: .command)
             // Esc lives here: `onExitCommand` needs a focused view the panes
             // do not give (AC-24.22, `-ShotDexCompareKeys`). ⌘⌫ is the key
             // monitor in `startMonitors`.
             Button(String(localized: "Back", comment: "Mac toolbar"), action: close)
+                // keymap: the compare player's own keys (play, step, ends, leave), live only on this page.
                 .keyboardShortcut(.escape, modifiers: [])
         }
         .opacity(0)

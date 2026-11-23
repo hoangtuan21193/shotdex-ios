@@ -1,5 +1,6 @@
 import Foundation
 @testable import ShotDex
+import SwiftUI
 import Testing
 
 /// The menu bar's map (FS-18.01b §1–2) over `MacCommand`, the list the menus
@@ -56,6 +57,56 @@ struct MacCommandMapTests {
                 Issue.record("\(key) runs \(bound.sorted()) in the \(window) window")
             }
         }
+    }
+
+    /// AC-18 for the pages (Combine, Resize, Compress, a burst's frames):
+    /// their own keys take none of the menu bar's — only the editor's Done
+    /// shares ⌘↩, the same verb, and the editor never has the window with a page.
+    @Test func pageKeysTakeNoMenuKey() {
+        for page in MacPageKey.allCases {
+            let clashes = MacCommand.allCases.filter { $0.key == page.key && $0 != page.sharesKeyWith }
+            #expect(clashes.isEmpty, "\(page) (\(VideoShortcut.label(page.key))) is also \(clashes)")
+            #expect(!EditorShortcut.allCases.contains { $0.key == page.key && $0 != .done },
+                    "\(page) takes an editor key")
+            if let shared = page.sharesKeyWith { #expect(shared.key == page.key, "\(page) no longer shares \(shared)'s key") }
+        }
+        let keys = MacPageKey.allCases.map(\.key)
+        #expect(Set(keys).count == keys.count)
+        // Pages live in the Library window; the Video Studio's keys never meet them, but none clash either.
+        for page in MacPageKey.allCases {
+            #expect(!Self.bindings(in: .videoStudio).contains { $0.key == page.key }, "\(page) is a Video Studio key too")
+        }
+    }
+
+    /// A tooltip that adds words of its own (`Back to Library (⌘[ or Esc)`)
+    /// takes the key from `keyLabel`; every command those tooltips use has one.
+    @Test func keyLabelIsTheMenusKey() {
+        for command in MacCommand.allCases {
+            #expect(command.keyLabel == (command.key.map(VideoShortcut.label) ?? ""), "\(command)")
+            if !command.keyLabel.isEmpty { #expect(command.help.hasSuffix("(\(command.keyLabel))"), "\(command)") }
+        }
+        #expect(MacCommand.toggleSidebar.keyLabel == "⌃⌘S")
+        #expect(MacCommand.favorite.help == "\(MacCommand.favorite.title) (.)")
+        for used in [MacCommand.back, .edit, .editorDone, .undo, .moveToTrash] {
+            #expect(!used.keyLabel.isEmpty, "\(used)'s tooltip would read “( or Esc)”")
+        }
+    }
+
+    /// The shared conversion to SwiftUI's key keeps the key and every modifier.
+    @Test func keyboardShortcutKeepsKeyAndModifiers() {
+        let all = VideoShortcut.Key(input: .character("s"), modifiers: [.command, .option, .control, .shift])
+        #expect(all.keyboardShortcut.key == KeyEquivalent("s"))
+        #expect(all.keyboardShortcut.modifiers == [.command, .option, .control, .shift])
+        #expect(MacPageKey.commit.key.keyboardShortcut.key == .return)
+        #expect(MacPageKey.commit.key.keyboardShortcut.modifiers == .command)
+        #expect(EditorShortcut.showOriginal.key.keyboardShortcut.modifiers.isEmpty)
+    }
+
+    /// The page keys the map took over from the pages (row 24i4): ⌘↩ and ⌘S.
+    @Test func pageKeysAreTheBoards() {
+        #expect(MacPageKey.allCases.map { VideoShortcut.label($0.key) } == ["⌘↩", "⌘S"])
+        #expect(MacPageKey.commit.sharesKeyWith == .editorDone)
+        #expect(MacPageKey.save.sharesKeyWith == nil)
     }
 
     /// AC-18's one exception: ⌘E is Image › Edit in the Library window and

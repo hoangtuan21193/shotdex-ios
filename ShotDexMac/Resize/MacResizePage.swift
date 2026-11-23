@@ -69,7 +69,7 @@ struct MacResizePage: View {
             Button(action: cancel) {
                 Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left")
             }
-            .keyboardShortcut("[", modifiers: .command)
+            .macKey(.back)
             .help(String(localized: "Back (⌘[ or Esc)", comment: "Mac Resize toolbar: leave"))
             .accessibilityIdentifier("resize.back")
         }
@@ -78,7 +78,7 @@ struct MacResizePage: View {
             Button { model.showsInspector.toggle() } label: {
                 Label(String(localized: "Inspector", comment: "Mac Resize toolbar"), systemImage: "sidebar.right")
             }
-            .keyboardShortcut("i", modifiers: [.command, .option])
+            .macKey(.toggleInspector)
             .help(String(localized: "Show or hide the options (⌥⌘I)", comment: "Mac Resize toolbar"))
             .accessibilityValue(model.showsInspector ? String(localized: "Shown", comment: "VoiceOver: a panel is shown")
                                                      : String(localized: "Hidden", comment: "VoiceOver: a panel is hidden"))
@@ -90,7 +90,7 @@ struct MacResizePage: View {
                 Button(String(localized: "Cancel", comment: "Mac Resize toolbar: leave without resizing"), action: cancel)
                     .accessibilityIdentifier("resize.cancel")
                 Button(model.commandTitle, action: model.run)
-                    .keyboardShortcut(.return, modifiers: .command)
+                    .macKey(MacPageKey.commit)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                     .disabled(model.isLoading || model.reachable.isEmpty)
                     .accessibilityIdentifier("resize.go")
@@ -114,7 +114,7 @@ struct MacResizePage: View {
                     .accessibilityIdentifier("resize.reveal")
                 }
                 Button(String(localized: "Done", comment: "Mac Resize toolbar: leave after a run"), action: close)
-                    .keyboardShortcut(.return, modifiers: .command)
+                    .macKey(MacPageKey.commit)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                     .accessibilityIdentifier("resize.done")
             }

@@ -107,18 +107,18 @@ struct MacCollagePage: View {
             Button(action: leave) {
                 Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left")
             }
-            .keyboardShortcut("[", modifiers: .command)
+            .macKey(.back)
             .help(String(localized: "Back (⌘[ or Esc)", comment: "Mac Collage toolbar"))
             .accessibilityIdentifier("collage.back")
         }
         ToolbarItemGroup(placement: .primaryAction) {
             ControlGroup {
                 Button(action: model.undo) { Label(String(localized: "Undo", comment: "Mac Collage toolbar"), systemImage: "arrow.uturn.backward") }
-                    .keyboardShortcut(isTyping ? nil : KeyboardShortcut("z", modifiers: .command))
+                    .keyboardShortcut(isTyping ? nil : MacCommand.undo.key?.keyboardShortcut)
                     .disabled(!model.canUndo)
                     .accessibilityIdentifier("collage.undo")
                 Button(action: model.redo) { Label(String(localized: "Redo", comment: "Mac Collage toolbar"), systemImage: "arrow.uturn.forward") }
-                    .keyboardShortcut(isTyping ? nil : KeyboardShortcut("z", modifiers: [.command, .shift]))
+                    .keyboardShortcut(isTyping ? nil : MacCommand.redo.key?.keyboardShortcut)
                     .disabled(!model.canRedo)
                     .accessibilityIdentifier("collage.redo")
             }
@@ -133,7 +133,7 @@ struct MacCollagePage: View {
             Toggle(isOn: $model.showsInspector) {
                 Label(String(localized: "Inspector", comment: "Mac Collage toolbar"), systemImage: "sidebar.right")
             }
-            .keyboardShortcut("i", modifiers: [.command, .option])
+            .macKey(.toggleInspector)
             .help(String(localized: "Show or hide the options (⌥⌘I)", comment: "Mac Collage toolbar"))
             .accessibilityIdentifier("collage.inspector")
             if case .file(let url) = model.saved {
@@ -150,7 +150,7 @@ struct MacCollagePage: View {
                 Label(String(localized: "Export…", comment: "Mac Collage toolbar: write the collage out"), systemImage: "square.and.arrow.up.on.square")
                     .labelStyle(.titleAndIcon)
             }
-            .keyboardShortcut("e", modifiers: [.command, .shift])
+            .macKey(.saveAndExport)
             .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
             .disabled(model.placedCount == 0 || model.isExporting)
             .accessibilityIdentifier("collage.export")

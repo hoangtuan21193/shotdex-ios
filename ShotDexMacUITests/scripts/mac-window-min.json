@@ -1,0 +1,235 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "viewer"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "resize",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "action": "assertWindowSize",
+   "width": 1440,
+   "height": 900,
+   "tolerance": 6
+  },
+  {
+   "action": "dump",
+   "name": "01-viewer"
+  },
+  {
+   "action": "key",
+   "text": "e",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "waitFor",
+   "label": "editor.slider.exposure",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "02-editor"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-editor"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 10
+  },
+  {
+   "action": "resize",
+   "width": 900,
+   "height": 600
+  },
+  {
+   "action": "assertWindowSize",
+   "width": 1024
+  },
+  {
+   "action": "dump",
+   "name": "03-viewer-min"
+  },
+  {
+   "action": "screenshot",
+   "name": "03-viewer-min"
+  },
+  {
+   "action": "key",
+   "text": "e",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "waitFor",
+   "label": "editor.slider.exposure",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "assertWindowSize",
+   "width": 1024
+  },
+  {
+   "action": "dump",
+   "name": "04-editor-min"
+  },
+  {
+   "action": "screenshot",
+   "name": "04-editor-min"
+  },
+  {
+   "action": "key",
+   "text": "i",
+   "modifiers": "cmd,option"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "assertWindowSize",
+   "width": 1024
+  },
+  {
+   "action": "dump",
+   "name": "05-editor-min-toggled"
+  },
+  {
+   "action": "screenshot",
+   "name": "05-editor-min-toggled"
+  },
+  {
+   "action": "key",
+   "text": "i",
+   "modifiers": "cmd,option"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "dump",
+   "name": "06-editor-min-back"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertWindowSize",
+   "width": 1024
+  },
+  {
+   "action": "dump",
+   "name": "07-library-min"
+  },
+  {
+   "action": "screenshot",
+   "name": "07-library-min"
+  },
+  {
+   "action": "resize",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "action": "assertWindowSize",
+   "width": 1440,
+   "height": 900,
+   "tolerance": 6
+  },
+  {
+   "action": "dump",
+   "name": "08-library"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "cull"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Hide",
+   "type": "button",
+   "seconds": 30
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "09-cull"
+  },
+  {
+   "action": "resize",
+   "width": 900,
+   "height": 600
+  },
+  {
+   "action": "assertWindowSize",
+   "width": 1024
+  },
+  {
+   "action": "dump",
+   "name": "10-cull-min"
+  },
+  {
+   "action": "screenshot",
+   "name": "10-cull-min"
+  },
+  {
+   "action": "quit"
+  }
+ ]
+}
