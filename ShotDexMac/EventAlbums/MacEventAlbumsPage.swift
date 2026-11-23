@@ -9,6 +9,9 @@ struct MacEventAlbumsPage: View {
     @State private var model: EventAlbumsModel?
     @State private var confirmsRemove = false
     @State private var addingPlace = false
+    /// Bumped on every threshold entry, so the field redraws with the clamped
+    /// value even when clamping left the stored number unchanged (99 → 50 at 50).
+    @State private var minimumEntry = 0
 
     var body: some View {
         Group {
@@ -77,6 +80,7 @@ struct MacEventAlbumsPage: View {
                 settings(model).frame(minWidth: 380, idealWidth: 420, maxWidth: 460)
                 preview(model).frame(minWidth: 420)
             }
+            .navigationSubtitle(subtitle(model))
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button(String(localized: "Create \(model.chosenEvents.count) Albums", comment: "Event Albums: write the chosen albums")) {
@@ -92,6 +96,18 @@ struct MacEventAlbumsPage: View {
                 MacAddEventPlaceSheet { name, lat, lon in model.addPlace(name: name, latitude: lat, longitude: lon) }
             }
         }
+    }
+
+    /// Under the toolbar title (MAC_EventAlbums / MAC_EventAlbumsReturn):
+    /// what was found on a first run, what is in Photos after one.
+    private func subtitle(_ model: EventAlbumsModel) -> Text {
+        if model.isFirstRun {
+            let photos = model.newEvents.reduce(0) { $0 + $1.photoCount }
+            return Text(AttributedString(localized: "^[\(model.newEvents.count) event](inflect: true) · ^[\(photos) photo](inflect: true)",
+                                         comment: "Mac Event Albums toolbar subtitle: events found and the photos in them"))
+        }
+        return Text(AttributedString(localized: "^[\(model.madeAlbumCount) album](inflect: true) in Photos · ^[\(model.newEvents.count) new event](inflect: true)",
+                                     comment: "Mac Event Albums toolbar subtitle once albums exist"))
     }
 
     private func settings(_ model: EventAlbumsModel) -> some View {
@@ -129,8 +145,26 @@ struct MacEventAlbumsPage: View {
                 Text("Found from where you take photos most often. Photos taken here never go into an event album.")
             }
             Section {
-                Stepper(value: Binding(get: { model.settings.minimumPhotos }, set: model.setMinimumPhotos), in: EventGrouper.Settings.range) {
-                    Text("\(model.settings.minimumPhotos) or more photos in a day").monospacedDigit()
+                // A number field with its stepper, then the words (MAC_EventAlbums).
+                let minimum = Binding(get: { model.settings.minimumPhotos }, set: { model.setMinimumPhotos($0); minimumEntry += 1 })
+                HStack(spacing: 4) {
+                    TextField(String(localized: "Minimum photos in a day", comment: "Mac Event Albums: the threshold field's label"),
+                              value: minimum, format: .number)
+                        .labelsHidden()
+                        .textFieldStyle(.roundedBorder)
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                        .frame(width: 40)
+                        .id(minimumEntry)
+                    // One element for VoiceOver: the field carries the label, the stepper's
+                    // arrows are the field's increment/decrement.
+                    Stepper(String(localized: "Minimum photos in a day"), value: minimum, in: EventGrouper.Settings.range)
+                        .labelsHidden()
+                        .accessibilityHidden(true)
+                    // The field's label already says it; VoiceOver would read it twice.
+                    Text("or more photos in a day", comment: "Mac Event Albums: after the threshold field")
+                        .padding(.leading, 4)
+                        .accessibilityHidden(true)
                 }
                 Toggle(isOn: Binding(get: { model.settings.joinsDays }, set: model.setJoinsDays)) {
                     VStack(alignment: .leading) {
@@ -174,18 +208,34 @@ struct MacEventAlbumsPage: View {
             .padding(16)
             List {
                 ForEach(model.eventsByYear, id: \.year) { group in
-                    Section(group.year) {
+                    Section {
                         ForEach(group.events) { event in
                             Toggle(isOn: Binding(get: { !model.leftOut.contains(event.key) }, set: { _ in model.toggle(event.key) })) {
-                                VStack(alignment: .leading) {
-                                    Text(EventAlbumNaming.title(for: event))
-                                    Text(event.dayCount > 1 ? "\(event.photoCount) photos · \(event.dayCount) days"
-                                         : "\(event.photoCount) photos · \(event.startDate.formatted(.dateTime.weekday(.wide)))")
-                                        .font(.caption).foregroundStyle(.secondary)
+                                HStack(spacing: 12) {
+                                    MacEventAlbumThumbnail(id: event.assetIds.first, photoLibrary: dependencies.photoLibrary)
+                                    VStack(alignment: .leading) {
+                                        Text(EventAlbumNaming.title(for: event))
+                                        Text(event.dayCount > 1 ? "\(event.photoCount) photos · \(event.dayCount) days"
+                                             : "\(event.photoCount) photos · \(event.startDate.formatted(.dateTime.weekday(.wide)))")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
                                 }
+                                // A left-out row dims, picture and words (MAC_EventAlbums: 0.5).
+                                .opacity(model.leftOut.contains(event.key) ? 0.5 : 1)
                             }
                             .toggleStyle(.checkbox)
                         }
+                    } header: {
+                        HStack {
+                            Text(verbatim: group.year)
+                            Spacer()
+                            Text(group.events.count == 1
+                                 ? String(localized: "1 album", comment: "Mac Event Albums: albums in one year of the preview")
+                                 : String(localized: "\(group.events.count) albums", comment: "Mac Event Albums: albums in one year of the preview"))
+                                .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isHeader)
                     }
                 }
             }
@@ -195,6 +245,35 @@ struct MacEventAlbumsPage: View {
                 .font(.callout).foregroundStyle(.secondary)
                 .padding(.horizontal, 16).frame(height: 44)
         }
+    }
+}
+
+/// The event's first photo, 32pt (MAC_EventAlbums row). Local only: no
+/// iCloud download for a list row.
+private struct MacEventAlbumThumbnail: View {
+    let id: String?
+    let photoLibrary: PhotoLibraryService
+    @State private var image: CGImage?
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 5).fill(MacTheme.fill2)
+            .overlay { if let image { Image(decorative: image, scale: 2).resizable().scaledToFill() } }
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .frame(width: 32, height: 32)
+            .accessibilityHidden(true)
+            .task(id: id) {
+                image = nil
+                #if DEBUG
+                // The demo library's photos are not in Photos (board shots, no faces).
+                if MacDemoLibrary.isOn { image = id.flatMap(MacDemoLibrary.picture(for:)); return }
+                #endif
+                guard let wanted = id,
+                      let asset = await Task.detached(priority: .userInitiated, operation: { PhotoLibraryService.fetchAssets(ids: [wanted]).first }).value
+                else { return }
+                _ = photoLibrary.requestThumbnail(for: asset, targetSize: CGSize(width: 64, height: 64), allowNetwork: false) { result, _ in
+                    if wanted == id, let cg = result?.cgImage { image = cg }
+                }
+            }
     }
 }
 

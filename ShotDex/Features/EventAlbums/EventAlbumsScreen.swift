@@ -100,7 +100,8 @@ private struct EventAlbumsContent: View {
                 settingsList
                     .frame(width: isDuoInner ? 360 : 420)
                 Divider()
-                EventAlbumsPreviewList(model: model)
+                // No pushed screen to title it here, so the list heads itself (IP_/DI_EventAlbums).
+                EventAlbumsPreviewList(model: model, showsHeading: true)
                     .safeAreaInset(edge: .bottom) { bottomBar(create: true) }
             }
         } else {
@@ -221,7 +222,7 @@ private struct EventAlbumsContent: View {
 
     private func bottomBar(create: Bool) -> some View {
         VStack(spacing: AppTheme.Spacing.sm) {
-            if let message = statusLine {
+            if let message = statusLine(create: create) {
                 Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             Button {
@@ -238,7 +239,9 @@ private struct EventAlbumsContent: View {
         .background(.bar)
     }
 
-    private var statusLine: String? {
+    /// The line above the button. Settings counts what goes where (PH_EventAlbums);
+    /// the preview, next to Create, says what Create will and will not do.
+    private func statusLine(create: Bool) -> String? {
         if let error = model.errorMessage { return error }
         if !model.hasLocations {
             return String(localized: "None of your photos have a location, so there are no events to find.", comment: "Event Albums: no GPS at all")
@@ -249,8 +252,11 @@ private struct EventAlbumsContent: View {
             }
             return String(localized: "No days with \(model.settings.minimumPhotos) or more photos away from your places.", comment: "Event Albums: nothing found")
         }
-        var line = String(localized: "\(model.chosenPhotoCount) photos in events · \(model.unprocessedCount) unprocessed",
-                          comment: "Event Albums: count line above the button")
+        var line = create
+            ? String(localized: "\(model.chosenPhotoCount) photos · photos are not moved or copied",
+                     comment: "Event Albums: count line above Create")
+            : String(localized: "\(model.chosenPhotoCount) photos in events · \(model.unprocessedCount) unprocessed",
+                     comment: "Event Albums: count line above the button")
         if model.photosWithoutPlaceName > 0 {
             line = String(localized: "Some places have no name yet. Albums get a date for now and are renamed later.",
                           comment: "Event Albums: some places not looked up yet") + "\n" + line
@@ -290,10 +296,23 @@ private struct EventAlbumsContent: View {
 /// The albums that Create would make, by year; tap to leave one out.
 struct EventAlbumsPreviewList: View {
     @Bindable var model: EventAlbumsModel
+    /// Wide layouts: "312 Albums" over the hint, as the boards draw it.
+    /// The phone's pushed preview has it as its navigation title instead.
+    var showsHeading = false
 
     var body: some View {
         List {
             Section {
+                // Nothing to count: the line above Create says why, a "0 Albums" title would not.
+                if showsHeading, !model.newEvents.isEmpty {
+                    Text("\(model.newEvents.count) Albums", comment: "Event Albums preview title: how many albums would be made")
+                        .font(.title3.weight(.semibold))
+                        .monospacedDigit()
+                        .accessibilityAddTraits(.isHeader)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
+                        .listRowSeparator(.hidden)
+                }
                 Text("Tap a row to leave it out. Nothing is written to Photos until you tap Create.",
                      comment: "Event Albums preview: how the list works")
                     .font(.subheadline).foregroundStyle(.secondary)

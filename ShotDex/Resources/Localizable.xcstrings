@@ -1032,6 +1032,29 @@
         }
       }
     },
+    "%lld Albums" : {
+      "comment" : "Event Albums preview title: how many albums would be made\nEvent Albums: albums already made",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Album"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Albums"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld already compact" : {
       "comment" : "Compress Videos summary detail: files left as they were"
     },
@@ -1662,6 +1685,29 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld photos · %2$@ to %3$@"
+          }
+        }
+      }
+    },
+    "%lld photos · photos are not moved or copied" : {
+      "comment" : "Event Albums: count line above Create",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo · photos are not moved or copied"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos · photos are not moved or copied"
+                }
+              }
+            }
           }
         }
       }
