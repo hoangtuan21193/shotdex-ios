@@ -158,6 +158,8 @@ public struct PhotoOverlay: Codable, Identifiable, Equatable, Sendable {
     public var fontFamilyName = ""
     public var isBold = false
     public var isItalic = false
+    /// A single line under the glyphs, baked into the export (FS-03.17 §5 D13).
+    public var isUnderlined = false
     public var alignment: OverlayTextAlignment = .center
     /// Extra leading, as a multiple of the point size.
     public var lineSpacing = 0.15
@@ -303,6 +305,7 @@ public struct PhotoOverlay: Codable, Identifiable, Equatable, Sendable {
         case fontFamilyName
         case isBold
         case isItalic
+        case isUnderlined
         case alignment
         case lineSpacing
         case tracking
@@ -354,6 +357,8 @@ public struct PhotoOverlay: Codable, Identifiable, Equatable, Sendable {
             ?? defaults.fontFamilyName
         isBold = try container.decodeIfPresent(Bool.self, forKey: .isBold) ?? defaults.isBold
         isItalic = try container.decodeIfPresent(Bool.self, forKey: .isItalic) ?? defaults.isItalic
+        isUnderlined = try container.decodeIfPresent(Bool.self, forKey: .isUnderlined)
+            ?? defaults.isUnderlined
         alignment = try container.decodeIfPresent(OverlayTextAlignment.self, forKey: .alignment)
             ?? defaults.alignment
         lineSpacing = try container.decodeIfPresent(Double.self, forKey: .lineSpacing)
@@ -421,6 +426,9 @@ public struct PhotoOverlay: Codable, Identifiable, Equatable, Sendable {
         }
         if isBold != defaults.isBold { try container.encode(isBold, forKey: .isBold) }
         if isItalic != defaults.isItalic { try container.encode(isItalic, forKey: .isItalic) }
+        if isUnderlined != defaults.isUnderlined {
+            try container.encode(isUnderlined, forKey: .isUnderlined)
+        }
         if alignment != defaults.alignment { try container.encode(alignment, forKey: .alignment) }
         if lineSpacing != defaults.lineSpacing {
             try container.encode(lineSpacing, forKey: .lineSpacing)

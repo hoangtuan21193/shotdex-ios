@@ -107,17 +107,17 @@ không vẽ được trên bảng tĩnh.
 | AC-6 | ảnh fit | chạm đúp ảnh | chuyển Fill; chạm đúp lần nữa về Fit | ⚠️ chưa có |
 | AC-7 | Save Copy, Metadata = No Metadata | Save Copy | bản sao không EXIF; ảnh gốc giữ ngày + vị trí | `MetadataLevelTests`, `MetadataRewriterTests` (có, hành vi không đổi) + ⚠️ ui-drive cho sheet mới |
 | AC-8 | Save Changes | lưu | ngày, vị trí, EXIF ảnh gốc giữ nguyên, bất kể Metadata đang chọn gì | ⚠️ chưa có |
-| AC-9 | Transform, góc 0 | vuốt thước +3,2° rồi thả gần 0,3° | dừng 0,3°; vuốt về −0,2° thì hít 0 kèm rung | ⚠️ chưa có |
-| AC-10 | Transform, góc 7° | chạm số trên thước | góc về 0 | ⚠️ chưa có |
-| AC-11 | Transform | xoay hai ngón 5° trên ảnh | thước hiện +5,0°; undo một lần về 0 | ⚠️ chưa có |
-| AC-12 | lớp chữ nghiêng −8° | kéo chấm góc ra xa tâm gấp đôi khoảng cách | lớp to gấp đôi, tâm đứng yên, vẫn −8° | `OverlayHandleMathTests` ⚠️ chưa có |
-| AC-13 | lớp chữ 0° | kéo núm xoay tới 88° | hít 90°, chip "90°", có rung | ⚠️ chưa có |
-| AC-14 | lớp chữ, ảnh cạnh ngắn 4000px | chạm + ở Size | "200 px" → "240 px"; recipe lưu 0,06 cạnh ngắn | `TextOverlayLayoutTests` ⚠️ chưa có |
-| AC-15 | lớp chữ bật U | Save Copy | ảnh xuất có gạch chân dưới chữ | `TextOverlayRenderTests` ⚠️ chưa có |
-| AC-16 | Mask, đang vẽ | chạm Size trên thanh cọ nổi rồi kéo | cỡ cọ đổi; không nét nào vẽ lên ảnh | ⚠️ chưa có |
-| AC-17 | iPhone 17 | mở Transform, chọn lớp chữ, mở hàng chữ | `design-parity` PASS trên `PH07_Transform`, `PH15_MarkupText` | ⚠️ chưa có |
+| AC-9 | Transform, góc 0 | vuốt thước +3,2° rồi thả gần 0,3° | dừng 0,3°; vuốt về −0,2° thì hít 0 kèm rung | ⚠️ chưa có — INTENTS_LOOP row 19c |
+| AC-10 | Transform, góc 7° | chạm số trên thước | góc về 0 | ⚠️ chưa có — row 19c |
+| AC-11 | Transform | xoay hai ngón 5° trên ảnh | thước hiện +5,0°; undo một lần về 0 | ⚠️ chưa có — row 19c |
+| AC-12 | lớp chữ nghiêng −8° | kéo chấm góc ra xa tâm gấp đôi khoảng cách | lớp to gấp đôi, tâm đứng yên, vẫn −8° | ✅ `OverlayHandleMathTests.cornerDragToTwiceTheDistanceDoublesTheSizeWhateverTheTilt` (+ khoảng cách không hướng, kẹp); view `EditorOverlaySelectionHandles` chỉ ghi `size` (tâm, góc không đổi); ảnh `build/intents-loop/row19/ph15-*` (2026-11-23) |
+| AC-13 | lớp chữ 0° | kéo núm xoay tới 88° | hít 90°, chip "90°", có rung | ✅ `OverlayHandleMathTests.handleDraggedToEightyEightDegreesSnapsToNinety` (snap + `isSnapped` → `UISelectionFeedbackGenerator`); chip trên sim `ph15-3-rotate-chip.png` (86°, ngoài ngưỡng 3°) |
+| AC-14 | lớp chữ, ảnh cạnh ngắn 4000px | chạm + ở Size | "200 px" → "240 px"; recipe lưu 0,06 cạnh ngắn | ✅ `TextOverlaySizeStepTests.plusOnAFourThousandPixelEdgeGoesFromTwoHundredToTwoHundredForty`; sim (cạnh ngắn 1067): 53 px → 64 px `ph15-2-plus-underline.png` |
+| AC-15 | lớp chữ bật U | Save Copy | ảnh xuất có gạch chân dưới chữ | ✅ `TextOverlayLayoutTests.underlineBakesALineBelowTheGlyphs` (đường `drawText` dùng chung cho bake xuất và proxy); `PhotoOverlayModelsTests` (round-trip, mặc định tắt, recipe cũ) · ⚠️ chưa chạy Save Copy đầu-cuối |
+| AC-16 | Mask, đang vẽ | chạm Size trên thanh cọ nổi rồi kéo | cỡ cọ đổi; không nét nào vẽ lên ảnh | ⚠️ chưa có — thanh cọ nổi là §3 màn rộng (iPad → FS-21, Duo → row 19b), không thuộc §5 |
+| AC-17 | iPhone 17 | mở Transform, chọn lớp chữ, mở hàng chữ | `design-parity` PASS trên `PH07_Transform`, `PH15_MarkupText` | 🟡 `PH15_MarkupText`: hàng chữ khớp (xem INTENTS_LOOP row 19) · `PH07_Transform` → row 19c |
 
-**Chưa chứng minh được:** mọi AC trên — chưa có code.
+**Chưa chứng minh được:** AC-1…AC-11, AC-16, PH07 của AC-17 (2026-11-23: §5 lớp chọn + hàng chữ đã code, row 19; thước Transform → row 19c).
 
 ## 8. Rủi ro đã biết
 

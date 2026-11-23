@@ -114,15 +114,6 @@ struct EditorTextDetailPanel: View {
             )
             slider(
                 overlay,
-                "Size",
-                id: "overlay.size",
-                keyPath: \.size,
-                range: 1...30,
-                defaultValue: PhotoOverlay.text().size,
-                text: { String(format: "%.1f%%", $0 * 100) }
-            )
-            slider(
-                overlay,
                 "Opacity",
                 id: "overlay.opacity",
                 keyPath: \.opacity,
@@ -231,16 +222,12 @@ struct EditorTextDetailPanel: View {
         }
     }
 
-    /// The text layer on the phone, in the order people reach for things: face,
-    /// size, colour first; then what it says and how it is set; then the finer
-    /// controls. Every control of the stacked layout is here.
+    /// The text layer on the phone in the order of `PH15_MarkupText`: face,
+    /// colour, what it says, then the B · I · U | alignment | Size row; then the
+    /// finer controls. Every control of the stacked layout is here.
     @ViewBuilder
     private func phoneTextRows(_ overlay: PhotoOverlay) -> some View {
         fontRow(overlay)
-        slider(
-            overlay, "Size", id: "overlay.size", keyPath: \.size, range: 1...30,
-            defaultValue: PhotoOverlay.text().size, text: { String(format: "%.1f%%", $0 * 100) }
-        )
         colorControl(idPrefix: "overlay.fill", color: overlay.fill, keyPath: \.fill)
         contentRow(overlay)
         styleAlignmentRow(overlay)
@@ -350,58 +337,14 @@ struct EditorTextDetailPanel: View {
         .buttonStyle(.plain)
     }
 
-    /// Bold, italic and the three alignments on a single line. Two separate rows
-    /// read as two unrelated controls and wasted a whole row's height; the style
-    /// toggles and the alignment picker are both "how the type is set", so they
-    /// share the line — the toggles on the left, the alignment segment filling the
-    /// rest.
+    /// B · I · U | alignment | Size − N px + (FS-03.17 §5 D13, `PH15_MarkupText`).
+    /// Shared by every layout; the Size slider is gone in favour of the stepper.
     private func styleAlignmentRow(_ overlay: PhotoOverlay) -> some View {
-        HStack(spacing: 8) {
-            Button {
-                controller.updateSelectedOverlay { $0.isBold.toggle() }
-            } label: {
-                Image(systemName: "bold")
-            }
-            .buttonStyle(EditorChipButtonStyle(isSelected: overlay.isBold))
-            .accessibilityLabel("Bold")
-            .accessibilityAddTraits(overlay.isBold ? .isSelected : [])
-
-            Button {
-                controller.updateSelectedOverlay { $0.isItalic.toggle() }
-            } label: {
-                Image(systemName: "italic")
-            }
-            .buttonStyle(EditorChipButtonStyle(isSelected: overlay.isItalic))
-            .accessibilityLabel("Italic")
-            .accessibilityAddTraits(overlay.isItalic ? .isSelected : [])
-
-            HStack(spacing: 4) {
-                ForEach(OverlayTextAlignment.allCases) { alignment in
-                    let isSelected = overlay.alignment == alignment
-                    Button {
-                        controller.updateSelectedOverlay { $0.alignment = alignment }
-                    } label: {
-                        Image(systemName: alignment.systemImage)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(isSelected ? .white : EditorTheme.secondaryText)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 30)
-                            .background(isSelected ? EditorTheme.chipSelected : .clear, in: Capsule())
-                            .minimumHitTarget(drawnHeight: 30)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(alignment.accessibilityName)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                }
-            }
-            .padding(3)
-            .background(EditorTheme.control, in: Capsule())
-            // One control of three, exactly one lit (FS-03.13c §5).
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Text alignment")
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 4)
+        EditorTextStyleRow(
+            overlay: overlay,
+            shortEdge: controller.overlayShortEdgePixels,
+            update: { controller.updateSelectedOverlay($0) }
+        )
     }
 
     // MARK: Image layer
@@ -738,9 +681,209 @@ extension OverlayTextAlignment {
     /// What VoiceOver reads for each of the three alignment buttons.
     var accessibilityName: String {
         switch self {
-        case .leading: "Align left"
-        case .center: "Align center"
-        case .trailing: "Align right"
+        case .leading: String(localized: "Align left", comment: "Editor text row: alignment button (VoiceOver)")
+        case .center: String(localized: "Align center", comment: "Editor text row: alignment button (VoiceOver)")
+        case .trailing: String(localized: "Align right", comment: "Editor text row: alignment button (VoiceOver)")
         }
+    }
+}
+
+/// The text layer's style line (FS-03.17 §5 D13): Bold · Italic · Underline,
+/// the three alignments, and the Size stepper that reads in photo pixels.
+/// One line on the phone (`PH15_MarkupText`); where a column is too narrow for
+/// that, the stepper drops to a second line rather than squeezing the chips.
+struct EditorTextStyleRow: View {
+    let overlay: PhotoOverlay
+    /// Cropped short edge in pixels; zero when unknown (the stepper shows %).
+    let shortEdge: Double
+    let update: ((inout PhotoOverlay) -> Void) -> Void
+
+    @State private var isTypingPixels = false
+    @State private var typedPixels = ""
+
+    private static let chipWidth = EditorStripLayout.styleChipWidth
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                styleChips
+                alignment
+                    .padding(.leading, AppTheme.Spacing.md)
+                Spacer(minLength: AppTheme.Spacing.md)
+                stepper
+            }
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+                HStack(spacing: AppTheme.Spacing.md) {
+                    styleChips
+                    alignment
+                }
+                stepper
+            }
+        }
+        .padding(.horizontal, AppTheme.Spacing.md)
+        .frame(minHeight: EditorLayoutMetrics.editorPanelRowHeight)
+        .alert("Text Size", isPresented: $isTypingPixels) {
+            TextField("Pixels", text: $typedPixels)
+                .keyboardType(.numberPad)
+            Button("Cancel", role: .cancel) {}
+            Button("Set") { applyTypedPixels() }
+        } message: {
+            Text("Size in pixels of this photo, \(pixelRange.lowerBound) to \(pixelRange.upperBound).")
+        }
+    }
+
+    private var styleChips: some View {
+        HStack(spacing: EditorStripLayout.styleChipGap) {
+            toggle("Bold", isOn: overlay.isBold, key: \.isBold) {
+                Text(verbatim: "B").fontWeight(.bold)
+            }
+            toggle("Italic", isOn: overlay.isItalic, key: \.isItalic) {
+                Text(verbatim: "I").font(.system(size: 13, design: .serif).italic())
+            }
+            toggle("Underline", isOn: overlay.isUnderlined, key: \.isUnderlined) {
+                Text(verbatim: "U").underline()
+            }
+        }
+    }
+
+    private func toggle(
+        _ name: LocalizedStringKey,
+        isOn: Bool,
+        key: WritableKeyPath<PhotoOverlay, Bool>,
+        @ViewBuilder label: () -> Text
+    ) -> some View {
+        Button {
+            update { $0[keyPath: key].toggle() }
+        } label: {
+            label()
+                .font(.system(size: 13))
+                .foregroundStyle(.white)
+                .frame(width: Self.chipWidth, height: EditorStripLayout.chipHeight)
+                .background(
+                    isOn ? EditorTheme.chipSelected : EditorTheme.chipIdle,
+                    in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                )
+                .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var alignment: some View {
+        HStack(spacing: 0) {
+            ForEach(OverlayTextAlignment.allCases) { alignment in
+                let isSelected = overlay.alignment == alignment
+                Button {
+                    update { $0.alignment = alignment }
+                } label: {
+                    Image(systemName: alignment.systemImage)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: Self.chipWidth, height: EditorStripLayout.chipHeight)
+                        .background(
+                            isSelected ? EditorTheme.chipSelected : .clear,
+                            in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                        )
+                        .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(alignment.accessibilityName)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .background(
+            EditorTheme.chipIdle,
+            in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+        )
+        // One control of three, exactly one lit (FS-03.13c §5).
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Alignment")
+    }
+
+    private var stepper: some View {
+        HStack(spacing: 0) {
+            stepButton("Smaller", glyph: "\u{2212}", direction: -1)
+            Button {
+                beginTypingPixels()
+            } label: {
+                Text(verbatim: TextOverlaySizeStep.label(for: overlay.size, shortEdge: shortEdge))
+                    .font(.system(size: 12).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: EditorStripLayout.chipHeight)
+                    .contentShape(Rectangle())
+                    .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
+            }
+            .buttonStyle(.plain)
+            .disabled(shortEdge <= 0)
+            stepButton("Larger", glyph: "+", direction: 1)
+        }
+        .frame(width: EditorStripLayout.sizeStepperWidth)
+        .background(
+            EditorTheme.chipIdle,
+            in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+        )
+        // One adjustable element for VoiceOver: swipe up / down steps the size,
+        // and "Type Pixels" opens the same entry a tap on the number does.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Size")
+        .accessibilityValue(Text(verbatim: TextOverlaySizeStep.label(for: overlay.size, shortEdge: shortEdge)))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: step(1)
+            case .decrement: step(-1)
+            @unknown default: break
+            }
+        }
+        .accessibilityActions {
+            if shortEdge > 0 {
+                Button("Type Pixels") { beginTypingPixels() }
+            }
+        }
+    }
+
+    /// The size range in this photo's pixels, for the entry alert's message.
+    private var pixelRange: ClosedRange<Int> {
+        TextOverlaySizeStep.pixels(for: TextOverlaySizeStep.range.lowerBound, shortEdge: shortEdge)
+            ... TextOverlaySizeStep.pixels(for: TextOverlaySizeStep.range.upperBound, shortEdge: shortEdge)
+    }
+
+    private func step(_ direction: Int) {
+        guard TextOverlaySizeStep.canStep(overlay.size, direction: direction) else { return }
+        update { $0.size = TextOverlaySizeStep.stepped($0.size, direction: direction) }
+    }
+
+    private func beginTypingPixels() {
+        typedPixels = shortEdge > 0
+            ? String(TextOverlaySizeStep.pixels(for: overlay.size, shortEdge: shortEdge))
+            : ""
+        isTypingPixels = true
+    }
+
+    private func stepButton(_ name: LocalizedStringKey, glyph: String, direction: Int) -> some View {
+        let isEnabled = TextOverlaySizeStep.canStep(overlay.size, direction: direction)
+        return Button {
+            step(direction)
+        } label: {
+            Text(verbatim: glyph)
+                .font(.system(size: 16))
+                .foregroundStyle(isEnabled ? Color.white : EditorTheme.dimText)
+                .frame(width: EditorStripLayout.chipHeight, height: EditorStripLayout.chipHeight)
+                .contentShape(Rectangle())
+                .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityLabel(name)
+    }
+
+    private func applyTypedPixels() {
+        guard let pixels = Int(typedPixels.trimmingCharacters(in: .whitespaces)),
+              let size = TextOverlaySizeStep.size(forPixels: pixels, shortEdge: shortEdge)
+        else { return }
+        update { $0.size = size }
     }
 }

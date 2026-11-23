@@ -68,14 +68,9 @@ struct EditorOverlayProxyLayer: View {
     /// Decoded signature images, loaded by the parent — a `Canvas` body cannot
     /// read files.
     let images: [UUID: CGImage]
-    /// The selected layer's outline is drawn here too, under the same transform as
-    /// its glyphs. Drawn as a separate SwiftUI view it drifted off the text: the
-    /// layout is Core Text's and only Core Text's numbers place it correctly.
+    /// The selected loupe draws its rim here; the frame and handles are
+    /// `EditorOverlaySelectionHandles`, placed from the same Core Text numbers.
     let selectedID: UUID?
-    /// False after a tap on empty photo on the phone: the layer stays selected in
-    /// the panel, only its dashed box goes.
-    var showsOutline = true
-    let accent: CGColor
 
     var body: some View {
         Canvas { context, size in
@@ -99,7 +94,6 @@ struct EditorOverlayProxyLayer: View {
             CGPoint(x: size.width * normalized.x, y: size.height * (1 - normalized.y))
         }
         for overlay in controller.recipe.overlays where overlay.hasVisibleEffect {
-            var contentSize = CGSize.zero
             switch overlay.kind {
             case .text:
                 let text = controller.resolvedText(for: overlay)
@@ -111,12 +105,6 @@ struct EditorOverlayProxyLayer: View {
                     shortEdge: shortEdge,
                     point: point
                 )
-                contentSize = TextOverlayLayout.textContentSize(
-                    for: overlay,
-                    resolvedText: text,
-                    extent: extent,
-                    shortEdge: shortEdge
-                )
             case .image:
                 guard let id = overlay.imageID, let image = images[id] else { continue }
                 TextOverlayLayout.drawImage(
@@ -127,23 +115,16 @@ struct EditorOverlayProxyLayer: View {
                     shortEdge: shortEdge,
                     point: point
                 )
-                contentSize = TextOverlayLayout.imageContentSize(
-                    for: overlay,
-                    image: image,
-                    shortEdge: shortEdge
-                )
             case .shape:
                 ShapeOverlayLayout.drawShape(
                     overlay, in: context, shortEdge: shortEdge, point: point
                 )
-                contentSize = ShapeOverlayLayout.contentSize(for: overlay, shortEdge: shortEdge)
             case .magnifier:
                 // Rim only, and only for the selected loupe. The proxy draws on
                 // a transparent canvas over the photo, so it has no pixels to
                 // magnify; every other loupe is still in the baked image
                 // underneath, rim included, and drawing it again here would
                 // double the stroke.
-                contentSize = ShapeOverlayLayout.contentSize(for: overlay, shortEdge: shortEdge)
                 guard overlay.id == selectedID else { continue }
                 ShapeOverlayLayout.drawMagnifierRim(
                     overlay, in: context, shortEdge: shortEdge, point: point
@@ -153,33 +134,7 @@ struct EditorOverlayProxyLayer: View {
                 // layers that move with a finger.
                 continue
             }
-            guard overlay.id == selectedID, showsOutline else { continue }
-            drawOutline(overlay, contentSize: contentSize, in: context, point: point)
         }
-    }
-
-    private func drawOutline(
-        _ overlay: PhotoOverlay,
-        contentSize: CGSize,
-        in context: CGContext,
-        point: (NormalizedPoint) -> CGPoint
-    ) {
-        guard contentSize.width > 0, contentSize.height > 0 else { return }
-        context.saveGState()
-        context.concatenate(
-            TextOverlayLayout.transform(
-                for: overlay,
-                contentSize: contentSize,
-                point: point
-            )
-        )
-        context.setStrokeColor(accent)
-        context.setLineWidth(1)
-        context.setLineDash(phase: 0, lengths: [5, 4])
-        context.stroke(
-            CGRect(origin: .zero, size: contentSize).insetBy(dx: -4, dy: -4)
-        )
-        context.restoreGState()
     }
 }
 
@@ -191,12 +146,10 @@ struct EditorOverlayProxyLayer: View {
 /// Rendered for every layer, selected or not, so that selecting one mid-drag never
 /// changes this view's identity and cancels the gesture in progress.
 ///
-/// No handles. They were tried and removed: at the size a caption is normally set
-/// to, a 22pt knob at each corner covers the text it is meant to be adjusting, and
-/// the drag translation a corner handle reports is in the layer's own rotated space
-/// so resizing a tilted caption pulled in the wrong direction. Gestures do the work
-/// instead, the way Snapseed's Text tool does — one finger moves, two fingers scale
-/// and rotate — with the panel's Size and Rotate sliders for precision.
+/// The handles are a separate view on top (`EditorOverlaySelectionHandles`):
+/// they sit *outside* the glyphs and work from the layer's centre, which is
+/// what the first, removed handles got wrong. Two fingers anywhere on the photo
+/// still scale and rotate (`EditorOverlayPinchLayer`).
 struct EditorOverlayMoveTarget: View {
     @Bindable var controller: PhotoEditorController
     let overlay: PhotoOverlay
@@ -386,22 +339,15 @@ struct EditorOverlayPinchLayer: View {
             }
     }
 
-    /// Wraps to −180…180 and snaps every 45°: upright and the four diagonals are
-    /// what a signature is nearly always set to.
+    /// Wraps to −180…180 and snaps to the quarter turns, the same detents as the
+    /// round handle (FS-03.17 §5 D12), with a tick on the way in.
     private func detented(_ value: Double) -> Double {
-        var degrees = value.truncatingRemainder(dividingBy: 360)
-        if degrees > 180 { degrees -= 360 }
-        if degrees < -180 { degrees += 360 }
-        let nearest = (degrees / 45).rounded() * 45
-        guard abs(degrees - nearest) < 3 else {
-            isSnappedToDetent = false
-            return degrees
-        }
-        if !isSnappedToDetent {
+        let result = OverlayHandleMath.snapped(OverlayHandleMath.wrapped(value))
+        if result.isSnapped, !isSnappedToDetent {
             UISelectionFeedbackGenerator().selectionChanged()
-            isSnappedToDetent = true
         }
-        return nearest
+        isSnappedToDetent = result.isSnapped
+        return result.degrees
     }
 
     private func begin<Value>(current: Value, state: Binding<Value?>) -> Value {
@@ -418,5 +364,196 @@ struct EditorOverlayPinchLayer: View {
         guard startSize == nil, startRotation == nil else { return }
         isSnappedToDetent = false
         controller.endOverlayGesture()
+    }
+}
+
+/// The selected layer's frame and handles (FS-03.17 §5 D12, `PH15_MarkupText`):
+/// a white 1.5pt line with a shadow 6pt outside the glyphs, a 10pt white dot at
+/// each corner that scales the layer about its centre, and a 24pt round handle
+/// on a 16pt stem above the top edge that turns it, snapping to the quarter
+/// turns with a tick and a degree chip. Never the accent colour. A layer near
+/// the top of the photo gets its handle below instead, out from under the band.
+///
+/// Sizes are in screen points: the stage is zoomed, so every length is divided
+/// by `zoomScale`. The maths is `OverlayHandleMath`.
+struct EditorOverlaySelectionHandles: View {
+    @Bindable var controller: PhotoEditorController
+    let overlay: PhotoOverlay
+    let frame: EditorOverlayFrame
+    let imageRect: CGRect
+    let zoomScale: CGFloat
+
+    @State private var startSize: Double?
+    @State private var startRotation: Double?
+    @State private var isSnapped = false
+    /// Which side the handle is on, held for the length of a drag: a turn or
+    /// a scale can carry the layer across the line where the handle would
+    /// flip, and a handle that jumps away from the finger mid-drag is lost.
+    @State private var latchedBelow: Bool?
+
+    /// Gesture locations in the stage's own points: the handles move while
+    /// they are dragged, so a location local to a handle would drift.
+    private static let space = "overlaySelectionHandles"
+
+    private var unit: CGFloat { 1 / max(zoomScale, 0.01) }
+
+    var body: some View {
+        let corners = OverlayHandleMath.cornerPoints(
+            center: frame.center,
+            contentSize: frame.size,
+            rotationDegrees: frame.rotationDegrees,
+            unit: unit
+        )
+        let isBelow = latchedBelow ?? OverlayHandleMath.placesHandleBelow(
+            center: frame.center,
+            contentSize: frame.size,
+            rotationDegrees: frame.rotationDegrees,
+            unit: unit,
+            bounds: imageRect
+        )
+        let handle = OverlayHandleMath.rotateHandleCenter(
+            center: frame.center,
+            contentSize: frame.size,
+            rotationDegrees: frame.rotationDegrees,
+            unit: unit,
+            isBelow: isBelow
+        )
+        let half = OverlayHandleMath.frameHalfSize(contentSize: frame.size, unit: unit)
+        let touch = OverlayHandleMath.handleTouchSide(contentSize: frame.size, unit: unit)
+        let stem = OverlayHandleMath.stemLength * unit
+        ZStack {
+            // Frame and stem, drawn unrotated and turned with the layer.
+            ZStack {
+                Rectangle()
+                    .stroke(Color.white, lineWidth: OverlayHandleMath.frameLineWidth * unit)
+                    .frame(width: half.width * 2, height: half.height * 2)
+                Rectangle()
+                    .fill(Color.white)
+                    .frame(width: OverlayHandleMath.frameLineWidth * unit, height: stem)
+                    .offset(y: (half.height + stem / 2) * (isBelow ? 1 : -1))
+            }
+            .rotationEffect(.degrees(frame.rotationDegrees))
+            .position(frame.center)
+            .shadow(
+                color: .black.opacity(OverlayHandleMath.shadowOpacity),
+                radius: OverlayHandleMath.frameShadowRadius * unit
+            )
+            .allowsHitTesting(false)
+
+            ForEach(corners.indices, id: \.self) { index in
+                cornerDot(at: corners[index], touch: touch, isBelow: isBelow)
+            }
+
+            rotateHandle(at: handle, touch: touch, isBelow: isBelow)
+
+            if startRotation != nil {
+                Text(verbatim: OverlayHandleMath.chipText(overlay.rotationDegrees))
+                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, AppTheme.Spacing.sm)
+                    .frame(height: OverlayHandleMath.chipHeight)
+                    .editorGlass(Capsule(), tint: EditorTheme.sidebarGlass)
+                    .scaleEffect(unit)
+                    .position(
+                        x: handle.x,
+                        y: handle.y + OverlayHandleMath.chipOffset * unit * (isBelow ? 1 : -1)
+                    )
+                    .allowsHitTesting(false)
+            }
+        }
+        .coordinateSpace(name: Self.space)
+        // The panel's Size stepper and Rotate row are the accessible way to
+        // change the layer; these are drawn handles for a finger.
+        .accessibilityHidden(true)
+    }
+
+    private func cornerDot(at point: CGPoint, touch: CGFloat, isBelow: Bool) -> some View {
+        Circle()
+            .fill(Color.white)
+            .overlay(Circle().stroke(Color.black.opacity(OverlayHandleMath.shadowOpacity), lineWidth: unit))
+            .frame(
+                width: OverlayHandleMath.cornerDotDiameter * unit,
+                height: OverlayHandleMath.cornerDotDiameter * unit
+            )
+            .frame(width: touch, height: touch)
+            .contentShape(Rectangle())
+            .position(point)
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
+                    .onChanged { value in
+                        if startSize == nil {
+                            guard hasMoved(value) else { return }
+                            controller.beginOverlayGesture()
+                            latchedBelow = isBelow
+                            startSize = overlay.size
+                        }
+                        guard let start = startSize else { return }
+                        let size = OverlayHandleMath.scaledSize(
+                            startSize: start,
+                            center: frame.center,
+                            dragStart: value.startLocation,
+                            dragCurrent: value.location
+                        )
+                        controller.updateSelectedOverlay { $0.size = size }
+                    }
+                    .onEnded { _ in
+                        guard startSize != nil else { return }
+                        startSize = nil
+                        latchedBelow = nil
+                        controller.endOverlayGesture()
+                    }
+            )
+    }
+
+    private func rotateHandle(at point: CGPoint, touch: CGFloat, isBelow: Bool) -> some View {
+        Image(systemName: "arrow.clockwise")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(
+                width: OverlayHandleMath.rotateHandleDiameter,
+                height: OverlayHandleMath.rotateHandleDiameter
+            )
+            .editorGlass(Circle(), tint: EditorTheme.sidebarGlass)
+            .overlay(Circle().stroke(Color.white.opacity(OverlayHandleMath.ringOpacity), lineWidth: 1))
+            .scaleEffect(unit)
+            .frame(width: touch, height: touch)
+            .contentShape(Rectangle())
+            .position(point)
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
+                    .onChanged { value in
+                        if startRotation == nil {
+                            guard hasMoved(value) else { return }
+                            controller.beginOverlayGesture()
+                            latchedBelow = isBelow
+                            startRotation = overlay.rotationDegrees
+                        }
+                        guard let start = startRotation else { return }
+                        let result = OverlayHandleMath.rotation(
+                            startRotation: start,
+                            center: frame.center,
+                            dragStart: value.startLocation,
+                            dragCurrent: value.location
+                        )
+                        if result.isSnapped, !isSnapped {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                        }
+                        isSnapped = result.isSnapped
+                        controller.updateSelectedOverlay { $0.rotationDegrees = result.degrees }
+                    }
+                    .onEnded { _ in
+                        guard startRotation != nil else { return }
+                        startRotation = nil
+                        isSnapped = false
+                        latchedBelow = nil
+                        controller.endOverlayGesture()
+                    }
+            )
+    }
+
+    /// A touch that has not travelled is not a drag: no undo step, no write.
+    private func hasMoved(_ value: DragGesture.Value) -> Bool {
+        hypot(value.translation.width, value.translation.height)
+            >= OverlayHandleMath.dragThreshold * unit
     }
 }

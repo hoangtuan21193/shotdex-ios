@@ -49,6 +49,18 @@
         }
       }
     },
+    "Align center" : {
+      "comment" : "Editor text row: alignment button (VoiceOver)"
+    },
+    "Align left" : {
+      "comment" : "Editor text row: alignment button (VoiceOver)"
+    },
+    "Align right" : {
+      "comment" : "Editor text row: alignment button (VoiceOver)"
+    },
+    "Alignment" : {
+      "comment" : "Editor text row: the three alignment buttons as one group (VoiceOver)"
+    },
     "Another smart album is already called “%@”. Choose a different name." : {
       "comment" : "Smart album name already used by another smart album; the name as typed"
     },
@@ -73,8 +85,20 @@
     "Remove Filename Search" : {
       "comment" : "Search: under No Results after the invite chip was taken up"
     },
+    "Size in pixels of this photo, %lld to %lld." : {
+      "comment" : "Editor text row: message of the type-pixels alert, with the allowed range in pixels"
+    },
+    "Text Size" : {
+      "comment" : "Editor text row: title of the alert to type a size in pixels"
+    },
     "Try a different search." : {
       "comment" : "Search: under No Results"
+    },
+    "Type Pixels" : {
+      "comment" : "Editor text row: VoiceOver action on the Size stepper that opens the type-pixels alert"
+    },
+    "Underline" : {
+      "comment" : "Editor text row: underline toggle (VoiceOver)"
     },
     "Your changes are still here. Try again in a moment." : {
       "comment" : "Smart album editor: save failed; the sheet stays open with the conditions"

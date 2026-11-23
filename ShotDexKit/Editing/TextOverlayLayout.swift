@@ -220,6 +220,12 @@ public enum TextOverlayLayout {
             attributes[key(kCTStrokeWidthAttributeName)] = -CGFloat(overlay.outlineWidth) * 100
             attributes[key(kCTStrokeColorAttributeName)] = cgColor(overlay.outlineColor)
         }
+        if overlay.isUnderlined {
+            // Core Text draws the line itself in `CTFrameDraw`, in the fill colour
+            // and at the face's own underline position, so the bake and the live
+            // proxy (both call `drawText`) agree without a second drawing pass.
+            attributes[key(kCTUnderlineStyleAttributeName)] = CTUnderlineStyle.single.rawValue
+        }
         return NSAttributedString(string: resolvedText, attributes: attributes)
     }
 
@@ -334,6 +340,9 @@ public enum TextOverlayLayout {
             overlay.fontFamilyName,
             overlay.isBold ? "b" : "-",
             overlay.isItalic ? "i" : "-",
+            // Underline does not change the box, but it is a different run of
+            // attributes; keyed so a measurement is never borrowed across them.
+            overlay.isUnderlined ? "u" : "-",
             overlay.alignment.rawValue,
             String(format: "%.2f", pointSize),
             String(format: "%.1f", maximumWidth),

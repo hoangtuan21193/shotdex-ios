@@ -513,9 +513,22 @@ struct EditorImageStage: View {
                             controller: controller,
                             imageRect: imageRect,
                             images: overlayImages,
-                            selectedID: controller.selectedOverlayID,
-                            showsOutline: !controller.isOverlayBoxHidden,
-                            accent: UIColor(EditorTheme.accent).cgColor
+                            selectedID: controller.selectedOverlayID
+                        )
+                    }
+
+                    // Frame and handles of the selected layer (FS-03.17 §5 D12):
+                    // above the move targets, so a corner or the round handle wins
+                    // the touch; hidden with the box after a tap on empty photo.
+                    if isEditingOverlay, !controller.isOverlayBoxHidden,
+                       let selected = controller.selectedOverlay,
+                       let frame = overlayFrame(selected, imageRect: imageRect) {
+                        EditorOverlaySelectionHandles(
+                            controller: controller,
+                            overlay: selected,
+                            frame: frame,
+                            imageRect: imageRect,
+                            zoomScale: chrome.zoomScale
                         )
                     }
                 }

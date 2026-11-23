@@ -11,6 +11,7 @@ struct PhotoOverlayModelsTests {
         overlay.fontFamilyName = "Snell Roundhand"
         overlay.isBold = true
         overlay.isItalic = true
+        overlay.isUnderlined = true
         overlay.alignment = .trailing
         overlay.opacity = 0.8
         overlay.center = NormalizedPoint(x: 0.2, y: 0.7)
@@ -41,6 +42,26 @@ struct PhotoOverlayModelsTests {
             from: JSONEncoder().encode(recipe)
         )
         #expect(decoded == recipe)
+    }
+
+    /// Underline is new (FS-03.17 §5 D13): off by default, never written when
+    /// off, and a layer saved before it existed decodes as not underlined.
+    @Test func underlineDefaultsOffAndIsOnlyWrittenWhenOn() throws {
+        let plain = PhotoOverlay.text()
+        #expect(!plain.isUnderlined)
+        let plainJSON = String(decoding: try JSONEncoder().encode(plain), as: UTF8.self)
+        #expect(!plainJSON.contains("isUnderlined"))
+
+        var underlined = plain
+        underlined.isUnderlined = true
+        let decoded = try JSONDecoder().decode(
+            PhotoOverlay.self,
+            from: JSONEncoder().encode(underlined)
+        )
+        #expect(decoded.isUnderlined)
+
+        let legacy = Data(#"{"kind":"text","text":"Old caption"}"#.utf8)
+        #expect(try JSONDecoder().decode(PhotoOverlay.self, from: legacy).isUnderlined == false)
     }
 
     @Test func recipeWithoutOverlaysEmitsNoKey() throws {

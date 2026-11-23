@@ -1,0 +1,16 @@
+{"steps":[
+ {"action":"launch"},{"action":"wait","seconds":8},
+ {"action":"tap","label":"Library"},{"action":"wait","seconds":3},
+ {"action":"swipe","x":0.5,"y":0.3,"direction":"down","distance":0.5},
+ {"action":"swipe","x":0.5,"y":0.3,"direction":"down","distance":0.5},
+ {"action":"swipe","x":0.5,"y":0.3,"direction":"down","distance":0.5},
+ {"action":"wait","seconds":2},
+ {"action":"tap","x":0.5,"y":0.23},
+ {"action":"tap","label":"Edit"},{"action":"wait","seconds":8},
+ {"action":"tap","label":"Markup"},{"action":"wait","seconds":3},
+ {"action":"tap","label":"Text"},{"action":"wait","seconds":3},
+ {"action":"typeText","text":"Harbour"},
+ {"action":"tap","label":"Done"},{"action":"wait","seconds":3},
+ {"action":"screenshot","name":"ph15-text"},
+ {"action":"dump","name":"PH15_MarkupText"}
+]}

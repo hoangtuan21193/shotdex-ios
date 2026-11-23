@@ -270,6 +270,48 @@ struct TextOverlayLayoutTests {
         return stride(from: 3, to: pixels.count, by: 4).map { pixels[$0] }
     }
 
+    /// AC-15 (FS-03.17): an underlined caption bakes a line under the glyphs —
+    /// more ink, and ink lower than the capitals' baseline — while the size the
+    /// selection frame is built from does not change.
+    @Test func underlineBakesALineBelowTheGlyphs() throws {
+        var overlay = PhotoOverlay.text()
+        overlay.text = "SHOTDEX"
+        overlay.size = 0.1
+        overlay.center = NormalizedPoint(x: 0.5, y: 0.5)
+        var underlined = overlay
+        underlined.isUnderlined = true
+
+        func alpha(_ layer: PhotoOverlay) throws -> [UInt8] {
+            try Self.render { context, extent in
+                TextOverlayLayout.drawText(
+                    layer,
+                    resolvedText: layer.text,
+                    in: context,
+                    extent: extent,
+                    shortEdge: min(extent.width, extent.height),
+                    point: Self.pointMapper(extent: extent)
+                )
+            }
+        }
+        func lowestInkedRow(_ pixels: [UInt8]) -> Int {
+            pixels.indices.filter { pixels[$0] > 128 }.map { $0 / Self.renderSize }.max() ?? -1
+        }
+        let plainInk = try alpha(overlay)
+        let underlinedInk = try alpha(underlined)
+
+        #expect(underlinedInk.map(Int.init).reduce(0, +) > plainInk.map(Int.init).reduce(0, +))
+        #expect(lowestInkedRow(underlinedInk) > lowestInkedRow(plainInk))
+
+        let extent = CGRect(x: 0, y: 0, width: 4_000, height: 3_000)
+        #expect(
+            TextOverlayLayout.textContentSize(
+                for: underlined, resolvedText: underlined.text, extent: extent, shortEdge: 3_000
+            ) == TextOverlayLayout.textContentSize(
+                for: overlay, resolvedText: overlay.text, extent: extent, shortEdge: 3_000
+            )
+        )
+    }
+
     /// Where the ink sits vertically, as a fraction of the frame from the top.
     private static func inkCentroidRow(normalizedY: Double) throws -> Double {
         var overlay = PhotoOverlay.text()

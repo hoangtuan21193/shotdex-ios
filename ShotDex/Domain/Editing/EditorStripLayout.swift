@@ -14,6 +14,11 @@ enum EditorStripLayout {
     static let chipSpacing: CGFloat = 8
     static let horizontalInset: CGFloat = 12
     static let chipHeight: CGFloat = 30
+    /// The text row (FS-03.17 §5 D13, `PH15_MarkupText`): B · I · U chips and
+    /// the alignment segments are 34 wide, 5 apart; the Size stepper is 118.
+    static let styleChipWidth: CGFloat = 34
+    static let styleChipGap: CGFloat = 5
+    static let sizeStepperWidth: CGFloat = 118
     /// Icon (or colour dot) to title, inside a chip.
     static let chipIconSpacing: CGFloat = 4
     static let chipHorizontalPadding: CGFloat = 8

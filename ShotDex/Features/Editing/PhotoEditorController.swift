@@ -2570,6 +2570,17 @@ final class PhotoEditorController {
         return recipe.overlays.first { $0.id == selectedOverlayID }
     }
 
+    /// The cropped photo's short edge in pixels — what a text layer's size is a
+    /// fraction of, and what the Size stepper counts in (FS-03.17 §5 D13).
+    var overlayShortEdgePixels: Double {
+        TextOverlaySizeStep.shortEdge(
+            pixelWidth: pixelSize.width,
+            pixelHeight: pixelSize.height,
+            cropWidth: recipe.crop.rect.width,
+            cropHeight: recipe.crop.rect.height
+        )
+    }
+
     /// True while a layer is selected in the Markup tab, which is also what tells the
     /// stage to hand its gestures to the layer instead of the photo.
     var isEditingOverlay: Bool {

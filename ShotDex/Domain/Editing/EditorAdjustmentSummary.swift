@@ -191,6 +191,7 @@ enum EditorAdjustmentSummary {
             || previous.isItalic != current.isItalic {
             return "\(name) · Font"
         }
+        if previous.isUnderlined != current.isUnderlined { return "\(name) · Underline" }
         if previous.fill != current.fill { return "\(name) · Color" }
         if previous.outlineWidth != current.outlineWidth
             || previous.outlineColor != current.outlineColor {

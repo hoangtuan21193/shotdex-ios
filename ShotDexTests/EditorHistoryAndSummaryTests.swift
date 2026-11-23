@@ -319,6 +319,22 @@ struct EditorHistoryAndSummaryTests {
         )
     }
 
+    /// Underline (FS-03.17 §5 D13) is its own history step, not "Font".
+    @Test func underlineToggleIsItsOwnHistoryStep() {
+        var layer = PhotoOverlay.text()
+        layer.text = "Harbour"
+        var before = PhotoEditRecipe.identity
+        before.overlays = [layer]
+        var after = before
+        after.overlays[0].isUnderlined = true
+        let label = EditorAdjustmentSummary.describeChange(from: before, to: after)
+        #expect(label.hasSuffix("· Underline"))
+
+        var boldToo = after
+        boldToo.overlays[0].isBold = true
+        #expect(EditorAdjustmentSummary.describeChange(from: before, to: boldToo).hasSuffix("· Font"))
+    }
+
     @Test func histogramReportsClippingSeparatelyFromBins() {
         var histogram = PhotoHistogram(red: [], green: [], blue: [])
         #expect(!histogram.hasClippedHighlights)
