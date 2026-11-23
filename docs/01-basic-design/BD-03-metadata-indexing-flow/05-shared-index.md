@@ -59,18 +59,19 @@ Intent: [mac-local-only-index](../../_intents/2026-11-02-mac-local-only-index.md
 | AC-1 | Mac bật *Index Only…*, 1 ảnh có bản gốc và 1 ảnh chỉ trên iCloud | chạy index | ảnh local thành `indexed`, ảnh iCloud thành `pendingICloud`; 0 byte qua mạng; không có lượt tự thử lại | ⚠️ chưa kiểm (cần Mac đã ký với iCloud và thư viện thật) |
 | AC-2 | như AC-1 | bấm *Index Now* | ảnh iCloud được đọc qua mạng và thành `indexed` | ⚠️ chưa kiểm |
 | AC-3 | một ảnh đã đọc trên máy A (cùng ngày sửa) | máy B index | máy B ghép từ dữ liệu của A, không mở file (`exifReads` không tăng) | ⚠️ chưa kiểm (cần hai máy thật) |
-| AC-4 | ảnh đã sửa trên máy B sau khi A đọc | máy B index | B đọc lại, bản của B có ngày mới hơn và thắng khi A kéo về | `SharedIndexStoreTests.aNewerReadWinsOverAnOlderRemoteRow` (store) · phần thiết bị ⚠️ chưa kiểm |
-| AC-5 | đọc lại thư viện, EXIF không đổi | lưu lại | không xếp hàng đẩy lại | `SharedIndexStoreTests.anUnchangedReadIsNotQueuedAgainAfterPush` |
-| AC-6 | dòng kéo từ máy khác về | lưu | không vào outbox | `SharedIndexStoreTests.aRowFromAnotherDeviceIsNotQueued` |
-| AC-7 | một ô địa điểm tra được trên máy A | máy B có ảnh trong ô đó | ảnh của B có tên địa điểm, không gọi geocoder; ô B đã tự tra thì giữ nguyên | `SharedIndexStoreTests.placeCellsTravelBothWays` |
+| AC-4 | ảnh đã sửa trên máy B sau khi A đọc | máy B index | B đọc lại, bản của B có ngày mới hơn và thắng khi A kéo về | `SharedIndexStoreTests.aNewerReadWinsOverAnOlderRemoteRow` (store, ✅ chạy 2026-11-23 sim iPhone 17 26.5) · phần thiết bị ⚠️ chưa kiểm (cần hai máy thật) |
+| AC-5 | đọc lại thư viện, EXIF không đổi | lưu lại | không xếp hàng đẩy lại | `SharedIndexStoreTests.anUnchangedReadIsNotQueuedAgainAfterPush` ✅ chạy 2026-11-23 sim iPhone 17 26.5 |
+| AC-6 | dòng kéo từ máy khác về | lưu | không vào outbox | `SharedIndexStoreTests.aRowFromAnotherDeviceIsNotQueued` ✅ chạy 2026-11-23 sim iPhone 17 26.5 |
+| AC-7 | một ô địa điểm tra được trên máy A | máy B có ảnh trong ô đó | ảnh của B có tên địa điểm, không gọi geocoder; ô B đã tự tra thì giữ nguyên | `SharedIndexStoreTests.placeCellsTravelBothWays` ✅ chạy 2026-11-23 sim iPhone 17 26.5 |
 | AC-8 | Mac bật *Index for iPhone and iPad* | iPhone kéo dữ liệu về | iPhone chỉ đọc bản gốc trên máy; Settings có dòng *Index on This Device* ghi tên Mac | ⚠️ chưa kiểm (cần iPhone thật cùng iCloud) |
 | AC-9 | Mac tắt *Share Index Across Devices* khi đang bật *Index for…* | — | *Index for…* tự tắt và trạng thái "tắt" vẫn được đẩy lên, để iPhone thôi chờ Mac | ⚠️ chưa kiểm |
 | AC-10 | bản Mac ký thiếu entitlement iCloud | mở app, chạy index | không crash; index chạy như trước | đã chạy bản build không ký với `-ShotDexDemoLibrary` (2026-11-02) |
 
 **Chưa chứng minh được:** AC-1/2/3/8/9 và phần thiết bị của AC-4. Cần (a) Xcode đăng nhập Apple ID để tạo
 profile có iCloud cho bản Mac, (b) simulator: máy này đang không có runtime iOS nào dùng được, (c) hai máy thật
-cùng tài khoản iCloud Photos. Unit test mới chỉ mới **biên dịch** được (`build-for-testing`), chưa chạy được vì
-không có simulator.
+cùng tài khoản iCloud Photos. Unit test **đã chạy** 2026-11-23 trên sim iPhone 17 26.5 (INTENTS_LOOP row 26):
+`SharedIndexStoreTests` 10/10, `SharedHashTests` 30/30, `BackupSharedIndexTests` 4/4 xanh, không phải sửa test
+hay code. Phần còn lại cần Mac ký iCloud / máy thật, không chạy được trên sim.
 
 ## 4. Còn treo (spike trên máy thật)
 

@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-02 |
 | Trạng thái | accepted (2026-11-02, người dùng trả lời câu hỏi trong phiên và bảo code luôn) |
-| Tiến độ | **gần xong** (2026-11-02) — code xong, Mac build sạch; spec [BD-03.05](../01-basic-design/BD-03-metadata-indexing-flow/05-shared-index.md) §1; AC-1/2 chưa kiểm (Mac chưa ký được với iCloud) |
+| Tiến độ | **gần xong** (2026-11-02) — code xong, Mac build sạch; spec [BD-03.05](../01-basic-design/BD-03-metadata-indexing-flow/05-shared-index.md) §1; AC-1/2 chưa kiểm (Mac chưa ký được với iCloud; không có test sim cho phần đọc chỉ bản gốc — cần thư viện thật); test store chung đã chạy xanh 2026-11-23 (INTENTS_LOOP row 26) |
 | Nguồn | tự nghĩ ra (người dùng, 2026-11-02) |
 | Spec sinh ra từ đây | [BD-03.05](../01-basic-design/BD-03-metadata-indexing-flow/05-shared-index.md) |
 

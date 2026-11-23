@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-02 |
 | Trạng thái | accepted (2026-11-02, người dùng trả lời câu hỏi trong phiên và bảo code luôn) |
-| Tiến độ | **gần xong** (2026-11-02) — code xong, iOS + Mac build sạch; spec [BD-03.05](../01-basic-design/BD-03-metadata-indexing-flow/05-shared-index.md); 4/10 AC có test (chỉ mới biên dịch, chưa chạy được vì không có simulator), phần cần thiết bị chưa kiểm |
+| Tiến độ | **gần xong** (2026-11-02) — code xong, iOS + Mac build sạch; spec [BD-03.05](../01-basic-design/BD-03-metadata-indexing-flow/05-shared-index.md); 4/10 AC có test, **đã chạy xanh 2026-11-23** trên sim iPhone 17 26.5 (`SharedIndexStoreTests` 10/10, `SharedHashTests` 30/30, `BackupSharedIndexTests` 4/4; INTENTS_LOOP row 26), phần cần thiết bị/iCloud (AC-1/2/3/8/9, thiết bị của AC-4) chưa kiểm → row 30 |
 | Nguồn | tự nghĩ ra (người dùng, 2026-11-02) |
 | Spec sinh ra từ đây | [BD-03.05](../01-basic-design/BD-03-metadata-indexing-flow/05-shared-index.md) |
 

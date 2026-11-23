@@ -420,6 +420,56 @@ struct TransformTurnControllerTests {
         #expect(abs(r.width * box.width / (r.height * box.height) - 1) < 1e-6, "1:1 frame's on-photo ratio")
     }
 
+    /// The photo's shape for a ratio-lock test: a source of this size, so
+    /// `cropImageAspect` is the photo's and not the square default.
+    private func controller(photoWidth: Int, photoHeight: Int) -> PhotoEditorController {
+        let c = controller()
+        c.useSourceForTesting(PhotoRenderSourceInfo(
+            url: URL(fileURLWithPath: "/dev/null"),
+            type: .jpeg,
+            pixelWidth: photoWidth,
+            pixelHeight: photoHeight,
+            orientation: .up,
+            isRAW: false,
+            properties: [:]
+        ))
+        return c
+    }
+
+    /// A ratio lock on a 3:2 and on a 2:3 photo, level and turned 10°: the
+    /// frame is the chosen ratio on the photo, it sits on the photo, and level
+    /// it is as large as the photo allows (one side touches both edges).
+    @Test(arguments: [(3000, 2000), (2000, 3000)], [0.0, 10.0])
+    func ratioLockOnANonSquarePhoto(size: (Int, Int), degrees: Double) {
+        for aspect in [CropAspect.square, .sixteenNine, .fourFive, .threeTwo, .twoThree] {
+            let c = controller(photoWidth: size.0, photoHeight: size.1)
+            #expect(abs(c.cropImageAspect - Double(size.0) / Double(size.1)) < 1e-9, "seam sets the photo's aspect")
+            c.setStraighten(degrees)
+            c.chooseCropAspect(aspect, imageAspect: nil)
+            let box = RotatedCropFit.boundingSize(imageAspect: c.cropImageAspect, degrees: degrees)
+            let r = c.recipe.crop.rect
+            guard let ratio = aspect.ratio else { Issue.record("\(aspect) has no ratio"); continue }
+            #expect(abs(r.width * box.width / (r.height * box.height) - ratio) < 1e-6, "\(aspect) on-photo ratio at \(degrees)°")
+            #expect(RotatedCropFit.isInside(r, imageAspect: c.cropImageAspect, degrees: degrees), "\(aspect) stays on the photo")
+            if degrees == 0 {
+                #expect(abs(r.width - 1) < 1e-6 || abs(r.height - 1) < 1e-6, "\(aspect) level frame fills one side")
+            }
+        }
+    }
+
+    /// The photo's own ratio on a 3:2 photo is the whole photo; on a 2:3 photo
+    /// 3:2 is a landscape band across the full width.
+    @Test func threeTwoOnLandscapeIsWholeAndOnPortraitIsABand() {
+        let landscape = controller(photoWidth: 3000, photoHeight: 2000)
+        landscape.chooseCropAspect(.threeTwo, imageAspect: nil)
+        #expect(RotatedCropFit.approximatelyEqual(landscape.recipe.crop.rect, .full))
+        let portrait = controller(photoWidth: 2000, photoHeight: 3000)
+        portrait.chooseCropAspect(.threeTwo, imageAspect: nil)
+        let r = portrait.recipe.crop.rect
+        #expect(abs(r.width - 1) < 1e-6)
+        #expect(abs(r.height - 4.0 / 9.0) < 1e-6, "3:2 band on a 2:3 photo is 4/9 of its height")
+    }
+
     /// Original on a turned photo is the whole photo carried to the angle.
     @Test func originalOnATurnedPhotoIsTheCoverFrame() {
         let c = controller()
