@@ -52,6 +52,8 @@ Họ vẫn cầm máy bằng tay: mọi thứ chạm được, không gì đòi 
   [FS-01.08](../FS-01-library/08-compare.md) (08c bỏ 2026-10-24).
 - Số đo Video Studio iPad (pool 320, inspector 360, đầu track 200, sheet xuất 700) nằm ở FS-12.03/03b/04b/09/10/10b/16;
   **từ 2026-11-22 việc đó thuộc FS-21** (khối M, [02b §5](02b-screens.md)) — số không chép sang đây.
+- Màn hình ngoài (màn chiếu khi cắm cáp/AirPlay, bàn trình chiếu slideshow) — [FS-26](../FS-26-external-display.md);
+  FS-21 chỉ thêm nút External Display vào toolbar Viewer (board `IP_ExternalDisplay`).
 - Bố cục iPhone và Duo không đổi. Đổi ở mọi thiết bị (chốt 2026-10-04): tên công cụ Adjust/Crop, Viewer theo sáng/tối,
   Settings › Sources, câu chào mới, lệnh iPad thêm vào ⋯ của iPhone — danh sách ở [03 §4](03-spec-deltas.md).
 

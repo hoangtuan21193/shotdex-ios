@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>External Screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
+<!-- FS-26 §4: what the external display shows. Drawn at 1920x1080 points (a 4K panel is the same layout at 2x).
+     Always black, never chrome, never touch. The photo is fitted to the real frame of the display (3:2 -> 1620x1080).
+     The dark tweak changes nothing here: the external screen is black in light and dark alike, like the Viewer with chrome hidden. -->
+<sc-if value="{{single}}" hint-placeholder-val="{{true}}">
+<div role="img" aria-label="{{photoLabel}}" style="position:absolute;left:150px;top:0;width:1620px;height:1080px;overflow:hidden;filter:{{look}}"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#4F6D8F 0%,#8E8FA6 34%,#D9A784 58%,#F0C49A 62%)"></div><div style="position:absolute;inset:0;background:#4A4E5E;clip-path:polygon(0% 58%,14% 50%,26% 55%,47.5% 22.5%,62% 46%,76% 42%,90% 50%,100% 47%,100% 62%,0% 62%)"></div><div style="position:absolute;inset:0;background:#E9EEF2;opacity:0.92;clip-path:polygon(44.2% 29%,47.5% 22.5%,50.8% 29%,49.3% 30.5%,47.5% 28.8%,45.6% 30.6%)"></div><div style="position:absolute;inset:0;background:#2E3A36;clip-path:polygon(0% 62%,18% 57%,34% 61%,52% 56%,70% 60%,86% 55%,100% 59%,100% 64%,0% 64%)"></div><div style="position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(180deg,#5D5A4C 0%,#2A3029 30%,#1A211C 100%)"></div><div style="position:absolute;left:0;right:0;top:64%;height:1px;background:rgba(255,220,170,0.55)"></div></div>
+</sc-if>
+<!-- Show Info: one 17pt line bottom-left, 48 from the edge, on a 96-high band of black 30%; caption as a second 15pt line -->
+<sc-if value="{{info}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.30) 40%,rgba(0,0,0,0.30) 100%)"></div>
+<div style="position:absolute;left:48px;bottom:24px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:17px;font-weight:500;color:rgba(255,255,255,0.88);font-variant-numeric:tabular-nums">Sony A7 IV · FE 35mm F1.4 GM · 1/250 s · f/2.8 · ISO 400</span>
+<span style="font-size:15px;color:rgba(255,255,255,0.70)">Last light over Lake Kawaguchi</span>
+</div>
+</sc-if>
+<!-- Compare (A/B): each photo fitted to half the screen (960 -> 960x640), labels A / B 15pt white 60% under each; no Keep/Delete marks -->
+<sc-if value="{{compare}}" hint-placeholder-val="{{false}}">
+<div role="img" aria-label="Photo A, DSC04211.ARW" style="position:absolute;left:0;top:220px;width:960px;height:640px;overflow:hidden"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#4F6D8F 0%,#8E8FA6 34%,#D9A784 58%,#F0C49A 62%)"></div><div style="position:absolute;inset:0;background:#4A4E5E;clip-path:polygon(0% 58%,14% 50%,26% 55%,47.5% 22.5%,62% 46%,76% 42%,90% 50%,100% 47%,100% 62%,0% 62%)"></div><div style="position:absolute;inset:0;background:#E9EEF2;opacity:0.92;clip-path:polygon(44.2% 29%,47.5% 22.5%,50.8% 29%,49.3% 30.5%,47.5% 28.8%,45.6% 30.6%)"></div><div style="position:absolute;inset:0;background:#2E3A36;clip-path:polygon(0% 62%,18% 57%,34% 61%,52% 56%,70% 60%,86% 55%,100% 59%,100% 64%,0% 64%)"></div><div style="position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(180deg,#5D5A4C 0%,#2A3029 30%,#1A211C 100%)"></div><div style="position:absolute;left:0;right:0;top:64%;height:1px;background:rgba(255,220,170,0.55)"></div></div>
+<div role="img" aria-label="Photo B, DSC04212.ARW" style="position:absolute;left:960px;top:220px;width:960px;height:640px;overflow:hidden;filter:brightness(0.92) hue-rotate(-8deg)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#4F6D8F 0%,#8E8FA6 34%,#D9A784 58%,#F0C49A 62%)"></div><div style="position:absolute;inset:0;background:#4A4E5E;clip-path:polygon(0% 58%,14% 50%,26% 55%,47.5% 22.5%,62% 46%,76% 42%,90% 50%,100% 47%,100% 62%,0% 62%)"></div><div style="position:absolute;inset:0;background:#E9EEF2;opacity:0.92;clip-path:polygon(44.2% 29%,47.5% 22.5%,50.8% 29%,49.3% 30.5%,47.5% 28.8%,45.6% 30.6%)"></div><div style="position:absolute;inset:0;background:#2E3A36;clip-path:polygon(0% 62%,18% 57%,34% 61%,52% 56%,70% 60%,86% 55%,100% 59%,100% 64%,0% 64%)"></div><div style="position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(180deg,#5D5A4C 0%,#2A3029 30%,#1A211C 100%)"></div><div style="position:absolute;left:0;right:0;top:64%;height:1px;background:rgba(255,220,170,0.55)"></div></div>
+<div style="position:absolute;left:0;width:960px;top:876px;text-align:center;font-size:15px;font-weight:600;color:rgba(255,255,255,0.60)">A</div>
+<div style="position:absolute;left:960px;width:960px;top:876px;text-align:center;font-size:15px;font-weight:600;color:rgba(255,255,255,0.60)">B</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"content":{"editor":"select","options":["photo","info","editor","compare","blank"],"default":"photo"},"$preview":{"width":1920,"height":1080}}'>
+// FS-26 External display (2026-11-23). photo = Viewer; info = Show Info on; editor = the edit in progress, no tool
+// overlays (here: Exposure +1.0 drawn as brightness); compare = Compare A/B; blank = Blank Display, or Hidden open.
+class Component extends DCLogic {
+  renderVals() {
+    const c = this.props.content || 'photo';
+    const single = c === 'photo' || c === 'info' || c === 'editor';
+    return { single, info: c === 'info', compare: c === 'compare',
+      look: c === 'editor' ? 'brightness(1.28) saturate(1.08)' : 'none',
+      photoLabel: c === 'editor' ? 'Edited photo, DSC04211.ARW' : 'Photo, DSC04211.ARW' };
+  }
+}
+</script>
+</body>
+</html>
