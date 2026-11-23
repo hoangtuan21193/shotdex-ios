@@ -158,6 +158,9 @@
         }
       }
     },
+    "%@ · Original in Recently Deleted" : {
+      "comment" : "Compress Videos summary row: the result line, then that this file's original was deleted"
+    },
     "%@  ·  on %@" : {
       "comment" : "Organize preview: the root line of the folder tree",
       "localizations" : {

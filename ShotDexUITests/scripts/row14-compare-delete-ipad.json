@@ -1,0 +1,75 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexVideoCompressDemo"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Library",
+   "type": "button",
+   "seconds": 5
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Compress",
+   "type": "button"
+  },
+  {
+   "action": "tap",
+   "label": "Compare Before and After",
+   "type": "button",
+   "seconds": 900
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "dump",
+   "name": "i1-compare",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 15
+  },
+  {
+   "action": "tap",
+   "label": "Delete Original",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 18
+  },
+  {
+   "action": "systemTap",
+   "label": "Delete",
+   "seconds": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "dump",
+   "name": "i2-after-delete",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 25
+  }
+ ]
+}

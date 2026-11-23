@@ -5,7 +5,7 @@
 | Author | Hoang Tuan (user) · drafted by Claude |
 | Date | 2026-11-17 |
 | Status | accepted (2026-11-17, user accepted the 4 default proposals) |
-| Progress | **in progress** (2026-11-22) — AC-24.17 proven (`283eb496`, 2026-11-19, with AC-24.22 on Mac and iPad arrows) · *before 2026-11-22:* **in progress** (2026-11-18) — FS-24 coded on all devices; Compare 4/8 AC green (AC-24.15/17/19/21), missing AC-24.16/18/20/22 (partial: Duo cover, Duo zoom, confirmed delete, Esc/⌘⌫ on iPad) |
+| Progress | **in progress** (2026-11-23) — 20/24 AC proven: +AC-24.03/04/06–09/11/12/14/20 (unit tests + iPad 26.5 confirmed delete; summary row fix). Missing: AC-24.01/02/05/10/13 screenshots (iPhone sim taken by another session), AC-24.16/18 Duo (cover needs `duo_pose` OK; inner taken by Movik), AC-24.22 Esc/⌘⌫ on a real iPad keyboard · *before 2026-11-23:* **in progress** (2026-11-22) — AC-24.17 proven (`283eb496`, 2026-11-19, with AC-24.22 on Mac and iPad arrows) · *before 2026-11-22:* **in progress** (2026-11-18) — FS-24 coded on all devices; Compare 4/8 AC green (AC-24.15/17/19/21), missing AC-24.16/18/20/22 (partial: Duo cover, Duo zoom, confirmed delete, Esc/⌘⌫ on iPad) |
 | Source | user idea, after the 105 GB-but-"not enough storage" camera import on a real iPhone (same day); HandBrake evidence |
 | Spec produced from this | [FS-24](../02-functional-spec/FS-24-video-compress.md) |
 

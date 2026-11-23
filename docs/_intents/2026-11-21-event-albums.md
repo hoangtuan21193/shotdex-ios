@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn |
 | Ngày | 2026-11-21 |
 | Trạng thái | accepted (2026-11-21) |
-| Tiến độ | **đang làm** (2026-11-21) — code iOS + Mac xong, 23/26 AC xanh; còn AC-21 máy thật, AC-23 ảnh limited, AC-24 một phần (thiếu Duo ngoài, Mac, 18.6, design-board compare) |
+| Tiến độ | **đang làm** (2026-11-23) — AC-24: Mac ✅ chụp (DEBUG `-ShotDexSection eventAlbums`); `design-board compare` Duo trong lệch → sửa cột trái 360 trên Duo trong, còn lệch tiêu đề cột phải + dòng đáy + Mac (phụ đề, ảnh hàng, số theo năm); Duo ngoài blocked-ask · *trước:* **đang làm** (2026-11-21) — code iOS + Mac xong, 23/26 AC xanh; còn AC-21 máy thật, AC-23 ảnh limited, AC-24 một phần (thiếu Duo ngoài, Mac, 18.6, design-board compare) |
 | Nguồn | phản hồi người dùng (một người dùng Photos trên diễn đàn, người dùng ShotDex chuyển tới 2026-11-21) |
 | Spec sinh ra từ đây | [FS-25 Event Albums](../02-functional-spec/FS-25-event-albums/README.md) |
 

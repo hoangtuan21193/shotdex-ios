@@ -2426,6 +2426,8 @@ struct MacRootWindow: View {
         if MacDemoLibrary.section == "duplicates" { selection = .duplicates }
         if MacDemoLibrary.section == "collages" { selection = .collages }
         if MacDemoLibrary.section == "videoProjects" { selection = .videoProjects }
+        // `-ShotDexSection eventAlbums` (board `MAC_EventAlbums`): the demo days carry a city each.
+        if MacDemoLibrary.section == "eventAlbums" { selection = .eventAlbums }
         if MacDemoLibrary.section == "statistics" {
             // Board `MAC_StatisticsCamera`: a camera with 5-star photos for its Top Rated strip.
             selection = .statistics

@@ -94,6 +94,21 @@ struct VideoCompareTests {
         #expect(worker.deleted.withLock { $0 } == ["c", "d", "a"])
     }
 
+    /// AC-24.20: a row whose original Compare deleted keeps its sizes and says
+    /// where the original went; its neighbours keep the plain result line.
+    @Test func summaryRowCountsTheDeletion() async {
+        let (run, _) = await finishedBatch()
+        #expect(await run.deleteOriginal(of: "a"))
+        let deleted = run.items.first { $0.id == "a" }!
+        let kept = run.items.first { $0.id == "c" }!
+        let line = VideoCompressionCopy.rowResult(deleted, pair: nil)
+        #expect(line?.hasSuffix(" · Original in Recently Deleted") == true)
+        #expect(line?.contains("→") == true)
+        let keptPair = run.comparePairs.first { $0.id == "c" }
+        #expect(VideoCompressionCopy.rowResult(kept, pair: keptPair) == keptPair.map(VideoCompressionCopy.result))
+        #expect(VideoCompressionCopy.rowResult(run.items.first { $0.id == "b" }!, pair: nil) == nil)
+    }
+
     /// AC-24.20: the summary's Delete Originals skips one Compare already deleted.
     @Test func deleteOriginalsSkipsAlreadyDeleted() async {
         let (run, worker) = await finishedBatch()

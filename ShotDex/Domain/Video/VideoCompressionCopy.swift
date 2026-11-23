@@ -8,6 +8,23 @@ enum VideoCompressionCopy {
     static let done = String(localized: "Done", comment: "Compress Videos: close the summary")
     static let deleteOriginals = String(localized: "Delete Originals", comment: "Compress Videos summary: move the originals of compressed videos to Recently Deleted")
     static let originalsDeleted = String(localized: "Originals moved to Recently Deleted", comment: "Compress Videos summary: after Delete Originals")
+    /// A summary row whose original Compare's Delete Original moved away:
+    /// "20.1 MB → 12.2 MB · −40% · Original in Recently Deleted".
+    static func originalDeletedRow(_ result: String) -> String {
+        String(localized: "\(result) · Original in Recently Deleted", comment: "Compress Videos summary row: the result line, then that this file's original was deleted")
+    }
+
+    /// A finished row's "before → after · −NN%". Once Compare's Delete
+    /// Original moved the original away the pair is gone, so the line is
+    /// rebuilt from the item and says so (FS-24 §10: the summary counts the
+    /// deletion). Nil for a row that has no result yet.
+    static func rowResult(_ item: VideoCompressionBatch.Item, pair: VideoCompareRules.Pair?) -> String? {
+        if let pair { return result(pair) }
+        guard item.isOriginalDeleted, let copyID = item.copyID,
+              let originalBytes = item.originalBytes, let copyBytes = item.copyBytes else { return nil }
+        let deleted = VideoCompareRules.Pair(id: item.id, copyID: copyID, originalBytes: originalBytes, copyBytes: copyBytes)
+        return originalDeletedRow(result(deleted))
+    }
     static let quality = String(localized: "Quality", comment: "Compress Videos: section label")
     static let size = String(localized: "Size", comment: "Compress Videos: section label (resolution cap)")
     static let note = String(localized: "HDR stays HDR. Originals are kept until you delete them.", comment: "Compress Videos: footnote under the choices")

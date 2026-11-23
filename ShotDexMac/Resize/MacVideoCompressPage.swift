@@ -257,6 +257,7 @@ struct MacVideoCompressPage: View {
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(MacTheme.Editor.secondaryText)
                     .lineLimit(1)
+                    .help(detail(item))
             }
             Spacer(minLength: 8)
             switch item.state {
@@ -281,8 +282,8 @@ struct MacVideoCompressPage: View {
     }
 
     private func detail(_ item: VideoCompressionBatch.Item) -> String {
-        if let pair = batch.comparePairs.first(where: { $0.id == item.id }) {
-            return VideoCompressionCopy.result(pair)
+        if let line = VideoCompressionCopy.rowResult(item, pair: batch.comparePairs.first(where: { $0.id == item.id })) {
+            return line
         }
         if case .waiting = item.state, let source = item.source {
             return VideoCompressionCopy.bytes(source.byteCount)

@@ -718,6 +718,12 @@ enum MacDemoLibrary {
             ("ILCE-7M4", "FE 50mm F1.2 GM", 50, 2, 800), ("X-T5", "XF23mmF1.4 R LM WR", 23, 2, 1600),
         ]
         let formats = ["HEIC", "RAF", "JPG", "ARW", "HEIC", "CR3", "JPG"]
+        // `-ShotDexSection eventAlbums`: each demo day in its own city, so
+        // every day with 8+ photos is an event (FS-25, board `MAC_EventAlbums`).
+        let cities: [(latitude: Double, longitude: Double)] = [
+            (53.3498, -6.2603), (38.7223, -9.1393), (35.0116, 135.7681), (21.0285, 105.8542), (53.2707, -9.0568),
+        ]
+        let placesDays = section == "eventAlbums"
         var rows: [PhotoMetadata] = []
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
@@ -734,7 +740,9 @@ enum MacDemoLibrary {
                     originalFilename: String(format: "DSC%05d.%@", 4100 + n, ext), iso: shot.iso, aperture: shot.aperture,
                     shutterSpeedSeconds: 1 / 250, shutterSpeedDisplay: "1/250", focalLength: shot.focal, focalLengthIn35mm: nil,
                     calculatedEquivalentFocalLength: nil, equivalentFocalLength: shot.focal, sensorFormat: nil, cropFactor: nil,
-                    width: 6000, height: 4000, fileSize: 24_000_000, latitude: nil, longitude: nil, isFavorite: n % 11 == 3,
+                    width: 6000, height: 4000, fileSize: 24_000_000,
+                    latitude: placesDays ? cities[dayIndex % cities.count].latitude : nil,
+                    longitude: placesDays ? cities[dayIndex % cities.count].longitude : nil, isFavorite: n % 11 == 3,
                     indexedAt: 1, exifStatus: ExifStatus.indexed.rawValue
                 ))
             }

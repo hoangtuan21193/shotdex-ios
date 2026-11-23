@@ -38,6 +38,7 @@ struct EventAlbumsScreen: View {
 private struct EventAlbumsContent: View {
     @Bindable var model: EventAlbumsModel
     let isWide: Bool
+    @Environment(\.isDuoInner) private var isDuoInner
     @State private var showsPreview = false
     @State private var addingPlace = false
     @State private var confirmsRemove = false
@@ -95,8 +96,9 @@ private struct EventAlbumsContent: View {
     private var ready: some View {
         if isWide {
             HStack(spacing: 0) {
+                // FS-25.03 §6: 420 on the iPad, 360 on the Duo's 951pt inner display.
                 settingsList
-                    .frame(width: 420)
+                    .frame(width: isDuoInner ? 360 : 420)
                 Divider()
                 EventAlbumsPreviewList(model: model)
                     .safeAreaInset(edge: .bottom) { bottomBar(create: true) }

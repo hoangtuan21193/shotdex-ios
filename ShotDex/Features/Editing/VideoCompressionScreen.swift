@@ -476,11 +476,13 @@ struct VideoCompressionScreen: View {
                 HStack(spacing: AppTheme.Spacing.md) {
                     thumbnail(item, side: 56)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(Self.filename(assets[item.id]))
+                        // The name read at start: once Delete Original has moved the
+                        // asset to Recently Deleted its resources read empty ("Video").
+                        Text(batch.names[item.id] ?? Self.filename(assets[item.id]))
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text(pair.map(VideoCompressionCopy.result) ?? Self.detail(item))
+                        Text(VideoCompressionCopy.rowResult(item, pair: pair) ?? Self.detail(item))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Self.isProblem(item.state) ? .orange : EditorTheme.secondaryText)
                             .lineLimit(2)
