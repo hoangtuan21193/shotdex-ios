@@ -22,9 +22,9 @@ phần theo ngữ cảnh.
 | Menu | Lệnh · phím |
 |---|---|
 | ShotDex | Settings… ⌘, · Hide ⌘H · Hide Others ⌥⌘H · Quit ⌘Q |
-| File | New Window · New Album ⌘N · New Album with Selection ⇧⌘N · New Smart Album… ⌥⌘N · New Video Project · New Chart… |
+| File | New Album ⌘N · New Album with Selection ⇧⌘N · New Smart Album… ⌥⌘N · New Video Project · New Chart… |
 | File | Add Folder… ⇧⌘O · Add Photos Library · Connect to Server… ⌘K · Import from Card… (FS-20) · New Backup… (FS-22.06) · Find Common Photos… ⇧⌘F (FS-19.08) |
-| File | Open ⌘O · Open in New Window ⌥⌘O · Show in Finder ⇧⌘R · Reveal in Photos · Upload to Server… ⇧⌘U |
+| File | Open ⌘O · Show in Finder ⇧⌘R · Reveal in Photos · Upload to Server… ⇧⌘U |
 | File | Export ▸ Export N Photos… ⇧⌘E · Export Unmodified Originals… ⌥⇧⌘E · Export EXIF as CSV… · Share ▸ · Eject "‹ổ›" · Remove Source… · Close ⌘W · Print… ⌘P |
 | Edit | Undo ⌘Z · Redo ⇧⌘Z · Cut/Copy/Paste ⌘X ⌘C ⌘V · Select All ⌘A · Deselect All ⇧⌘A |
 | Edit | Copy Edits ⇧⌘C · Paste Edits ⇧⌘V · Sync Edits ▸ (Sync Look… · Sync Everything… · Apply Previous · Auto Sync) · Revert to Original… · Search ⌘F · Advanced Search… |
@@ -37,7 +37,7 @@ phần theo ngữ cảnh.
 | Image | Keep Only This · Merge N Groups… · Rescan Duplicates · Move N Rejected… (§1) · Duplicate ⌘D · Hide ⌘L · Move to Trash ⌘⌫ |
 | Go | Back ⌘[ · Forward ⌘] · Enclosing Album ⌘↑ · All Photos ⌥⌘1 · Favorites ⌥⌘2 · Videos ⌥⌘3 · RAW ⌥⌘4 · Recently Added ⌥⌘5 · Statistics ⌥⌘6 |
 | Go | Backup ⌥⌘B (FS-22.06) · On This Day · Albums · Duplicates · Collages · Video Projects · On Server · Go to Date… (không phím) |
-| Window | Minimize ⌘M · Zoom · Fill · Video Studio ⌥⌘V · Activity ⌥⌘0 · Bring All to Front · danh sách cửa sổ |
+| Window | Minimize ⌘M · Zoom · Fill · Video Studio ⌥⌘V · ShotDex (cửa sổ Library) · Activity ⌥⌘0 · Bring All to Front · danh sách cửa sổ |
 | Help | ShotDex Help · Search Syntax · Keyboard Shortcuts ⌘/ · ShotDex Support… |
 
 - **Image › Editor ▸** (khi Editor đang mở): Adjust A · Crop C · Mask M · Heal H · Markup K · Invert Mask ⇧I ·
@@ -47,7 +47,8 @@ phần theo ngữ cảnh.
 - Menu Clip có **A** Select Tool · **B** Blade Tool · **T** Add Text · **N** Snapping; bốn phím này thuộc danh sách
   phím chung của FS-12.17b §3, chạy trên mọi thiết bị có bàn phím.
 
-- Không phím: Rescan, Merge N Groups…, Show in Library, Advanced Search…, Go to Date…, New Window.
+- Không phím: Rescan, Merge N Groups…, Show in Library, Advanced Search…, Go to Date…, Window › ShotDex.
+- **Không có** New Window và Open in New Window ⌥⌘O (user 2026-11-23, luật ít cửa sổ — 01 §5).
 
 - **Trạng thái (2026-11-07, AC-118):** đã có — File: Add Source/Folder/Photos Library/Connect to Server, New Smart
   Album, New Backup, Find Common Photos, Show in Finder ⇧⌘R · Edit: Deselect All ⇧⌘A, Search ⌘F, Advanced Search… ·
@@ -55,12 +56,12 @@ phần theo ngữ cảnh.
   (Space là phím của lưới), Get Info ⌘I, Favorite ., Rating ▸ 0–5, Pick P, Reject X, Clear Flag U, Hide… ⌘L (Unhide ở
   Hidden, 04 §1.2), Move to Trash ⌘⌫ ·
   Go: All Photos…Statistics ⌥⌘1–6, Backup ⌥⌘B, On This Day, Albums, Duplicates, Collages, Video Projects, On Server ·
-  Window: Activity ⌥⌘0. Lệnh menu tác động lên cửa sổ đang trước (focused scene value), không có lựa chọn thì
+  Window: ShotDex, Activity ⌥⌘0. Lệnh menu tác động lên cửa sổ đang trước (focused scene value), không có lựa chọn thì
   mờ — không bấm mà im lặng; Go mờ khi không có cửa sổ nào. Phím đơn (. 0–5 P X U) là của lưới/danh sách khi chúng
   giữ bàn phím (menu không ghi phím: SwiftUI không bắn phím không ⌘ từ menu bar), nên chữ gõ trong ô tìm kiếm vẫn là
   chữ; ⌘⌫ trong ô chữ là xoá tới đầu dòng, không phải Move to Trash. View › as Grid/List ⌘1/⌘2 và Edit › Search ⌘F
   còn đi qua notification (mọi cửa sổ thư viện cùng nghe) — chuyển sang focused value khi làm nhiều cửa sổ.
-  **Chưa có:** New Window/Album, Open, Reveal in Photos, Export ▸, Eject, Remove Source, Print, Copy/Paste
+  **Chưa có:** New Album, Open, Reveal in Photos, Export ▸, Eject, Remove Source, Print, Copy/Paste
   Edits, Sync, Revert, Filter ▸, Zoom, Show Info on Thumbnails…, Slideshow, Edit ⌘E, Compare, Rotate,
   Keywords…, Adjust Date/Location (có trong Get Info), Create/Combine, Duplicate, Back/Forward, Go to Date…,
   Video Studio, Help — mỗi mục đến cùng màn của nó trong `docs/design/mac/MAC_LOOP.md`.

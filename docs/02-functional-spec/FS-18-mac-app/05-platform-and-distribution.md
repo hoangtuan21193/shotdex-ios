@@ -58,7 +58,7 @@ tính năng qua Mac App Store, trong sandbox.
 
 ## 5. Ngoài phạm vi bản đầu · chức năng giữa các thiết bị
 
-- Màn hình thứ hai / Secondary Viewer (D14) — chỉ có Open in New Window.
+- Màn hình thứ hai / Secondary Viewer (D14), và cả Open in New Window (bỏ 2026-11-23, luật ít cửa sổ).
 - Widget, Share extension, Edit action extension trên Mac (intent: để sau). Settings Mac không có mục Widgets.
 - Đồng bộ recipe, cờ, album của ShotDex giữa Mac và iPhone ngoài hai đường: Photos/iCloud và sidecar trên cùng ổ/NAS.
 - Catalyst, bản iPad chạy trên Mac.

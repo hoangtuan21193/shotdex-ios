@@ -40,7 +40,11 @@ struct ShotDexMacApp: App {
     }
 
     var body: some Scene {
-        WindowGroup(id: MacMainWindow.id) {
+        // One Library window, never a second (few-windows rule, user 2026-11-07 and
+        // 2026-11-23): a `Window`, not a `WindowGroup`, so File has no New Window and the
+        // tab bar no +. Closed, Window › ShotDex (`MacLibraryWindowCommands`) or the
+        // Dock icon brings it back.
+        Window(Text(verbatim: "ShotDex"), id: MacMainWindow.id) {
             MacRootWindow()
                 .environment(dependencies)
                 .onAppear {
@@ -79,6 +83,7 @@ struct ShotDexMacApp: App {
             MacImageCommands()
             MacGoCommands()
             MacAboutCommands()
+            MacLibraryWindowCommands()
             MacVideoStudioCommands(dependencies: dependencies)
         }
         // Window › Video Studio ⌥⌘V (FS-18.04 §5a): one window, tier D.
@@ -321,6 +326,22 @@ struct MacSupportCommands: Commands {
                 MacWindowRequest.showsSupport = true
                 MacMainWindow.bringForward(openWindow)
                 NotificationCenter.default.post(name: .macShowSupport, object: nil)
+            }
+        }
+    }
+}
+
+/// Window › ShotDex (FS-18.01 §5): the one Library window, brought back
+/// after it was closed — there is no File › New Window to open a second.
+struct MacLibraryWindowCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(before: .windowArrangement) {
+            Button {
+                MacMainWindow.bringForward(openWindow)
+            } label: {
+                Text(verbatim: "ShotDex")
             }
         }
     }

@@ -131,9 +131,11 @@ final class MacUIDriverTests: XCTestCase {
             app.launch()
             _ = app.wait(for: .runningForeground, timeout: 30)
             // A launch argument with a value (`-ShotDexSection backup`) makes
-            // AppKit skip the first window; File › New Window opens it.
+            // AppKit skip the first window; Window › ShotDex opens it (there is
+            // no File › New Window: one Library window, FS-18.01 §5).
             if !app.windows.firstMatch.waitForExistence(timeout: 5) {
-                app.typeKey("n", modifierFlags: .command)
+                app.menuBars.menuBarItems["Window"].click()
+                app.menuBars.menuItems["ShotDex"].firstMatch.click()
             }
             _ = app.windows.firstMatch.waitForExistence(timeout: 15)
         case "activate":

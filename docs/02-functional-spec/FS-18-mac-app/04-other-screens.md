@@ -431,8 +431,8 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
 
 ## 4. Collage, Resize, Combine Photos (tầng D, D10)
 
-- Mở **trong cửa sổ chính** như Editor: panel trái thế chỗ sidebar, ◀ hoặc Cancel về nơi đã mở; ⌥⌘O đưa sang cửa sổ
-  riêng ([01](01-window-and-navigation.md) §5). File sinh ra: [03](03-editor-and-export.md) §5.
+- Mở **trong cửa sổ chính** như Editor: panel trái thế chỗ sidebar, ◀ hoặc Cancel về nơi đã mở; không có cửa sổ riêng
+  (⌥⌘O đã bỏ, [01](01-window-and-navigation.md) §5). File sinh ra: [03](03-editor-and-export.md) §5.
 - Luôn tối kể cả chrome; long-running chạy không modal, tiến độ trong màn và Activity.
 - **Collage** ([FS-11](../FS-11-collage.md)): panel trái (Photos có stepper, Presets, Layouts for N Photos, khay Set Aside),
   canvas giữa, inspector 300 (Aspect Ratio, Size W×H, Border, Spacing, Corners, Background Fill + ô màu, Blur, Dim,
@@ -488,7 +488,7 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   `-ShotDexResizeTest` ghi vào thư mục tạm; ảnh "Photos" của demo không vào Photos, Remove originals của demo không
   xoá gì thật (đường xoá của demo chỉ ghi dòng).
 - **Chưa dựng:** Fill kéo neo crop cho một ảnh, watermark, Share N Photos, Cancel gỡ bản đã ghi (Stop giữ những gì đã
-  ghi), tải ảnh chỉ có trên server về để resize, ⌥⌘O cửa sổ riêng.
+  ghi), tải ảnh chỉ có trên server về để resize.
 
 ### 4b. Combine Photos › Panorama — đã dựng (row 43, 2026-11-17, board `MAC_Merge`)
 
@@ -529,8 +529,7 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   ở lại khi lần ghép cỡ thật cũng tìm được nó (chỗ đặt tay chưa truyền xuống lần ghép đó).
 - **Chưa dựng:** Arrange kéo khung đã ghép sang chỗ khác (chỉ ghép lại khung Not Placed và bỏ khung), giữ chỗ đặt tay
   khi Save, số độ sweep trên
-  chú thích (model chưa trả), ước lượng thời gian ghi, Stop dừng hẳn việc căn/render đang chạy trong luồng nền và huỷ tải iCloud của khung (giờ chỉ bỏ kết quả), HDR Merge và Focus Stack (Combine Photos chỉ có Panorama),
-  ⌥⌘O cửa sổ riêng.
+  chú thích (model chưa trả), ước lượng thời gian ghi, Stop dừng hẳn việc căn/render đang chạy trong luồng nền và huỷ tải iCloud của khung (giờ chỉ bỏ kết quả), HDR Merge và Focus Stack (Combine Photos chỉ có Panorama).
 
 ### 4c. Collage — đã dựng (row 44, 2026-11-17, board `MAC_Collage`)
 
@@ -572,7 +571,7 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   `ShotDexDemoCollage`), 4 trong ô, 2 ở Set Aside; preset demo lưu riêng (suite `ShotDexDemoCollage`).
 - **Chưa dựng:** Show in Photos sau khi Export vào Photos (chỉ có dòng "Saved … to Photos"), Undo/Redo trong menu Edit
   (chỉ ⌘Z/⇧⌘Z của toolbar), Create › Collage… mờ khi đang mở một trang (giờ kêu bíp), kéo ảnh từ lưới thư viện hay Finder vào Collage, chữ nhiều lớp (font, màu, kéo đặt chỗ), Custom… tỉ lệ
-  bằng popover (Size W × H thay), album "ShotDex Collages" và mục Creations cho bản Export (row 45), ⌥⌘O cửa sổ riêng,
+  bằng popover (Size W × H thay), album "ShotDex Collages" và mục Creations cho bản Export (row 45),
   mở lại một collage đã lưu.
 
 ## 5. Video Studio

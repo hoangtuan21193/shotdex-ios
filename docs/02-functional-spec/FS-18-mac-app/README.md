@@ -70,7 +70,7 @@ Mỗi màn cửa sổ chính là board 1440×900; cửa sổ phụ vẽ đúng c
 |---|---|---|
 | D1 · D2 | Mac App Store, sandbox · đủ tính năng trong một lần phát hành | 05 |
 | D3–D8 | sidecar, hash, server là nguồn, xoá, đếm một lần, nhập thẻ | FS-19 · FS-20 (01b, 03, 04 chỉ trỏ tới) |
-| D9 · D14 | Viewer/Editor mở trong cửa sổ chính, cửa sổ riêng là tuỳ chọn · không màn hình thứ hai | 01 · 05 |
+| D9 · D14 | Viewer/Editor mở trong cửa sổ chính, không cửa sổ riêng (⌥⌘O bỏ 2026-11-23) · không màn hình thứ hai | 01 · 05 |
 | D10 · D11 | tầng D như DESIGN.md · accent luôn amber | bảng trên · 01 §8 |
 | D12 · D13 | Cull giữ dải phím (ẩn được, nhớ) · lần mở đầu là trạng thái trống | 02 · 01 §7 |
 | D15 | ~~Compare là chế độ của Viewer~~ — bỏ 2026-10-24: Compare = màn A/B của Duplicates | [FS-01.08](../FS-01-library/08-compare.md) |

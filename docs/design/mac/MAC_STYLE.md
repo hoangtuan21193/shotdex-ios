@@ -153,7 +153,7 @@ In a table's button bar, + and − are borderless; Test and Edit… are push but
 
 ## Shortcuts (canonical; fix every board, menus and tooltips)
 Use `review/consistency.md` §6a with these changes: ⌘R Rotate Counterclockwise · ⌥⌘R Rotate Clockwise ·
-⌥⌘N New Smart Album… (no New Window shortcut) · ⇧⌘A Deselect All · Advanced Search… and Go to Date… menu-only ·
+⌥⌘N New Smart Album… (no New Window at all) · ⇧⌘A Deselect All · Advanced Search… and Go to Date… menu-only ·
 ⇧⌘U Upload to Server… · no ⌃ in ShotDex-defined shortcuts (system ones ⌃⌘F full screen, ⌃⌘S sidebar stay) ·
 Go: ⌥⌘1–5 = All Photos, Favorites, Videos, RAW, Recently Added; ⌥⌘6 Statistics; other destinations menu-only ·
 Zoom toggle = **Z** in Viewer, Full Screen, Compare, Cull · Space = Quick Look in grids, Play in Video ·
@@ -180,7 +180,9 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
 - **Tier D exactly as DESIGN.md**: Editor, Compare, Resize, Collage, Combine Photos, Video Studio always dark. The
   Viewer is NOT tier D: its image area uses the window background (no dark well).
 - **Viewer and Editor open inside the main window** (Return opens, Esc/Back returns to the grid at the same scroll
-  and selection; sidebar hides). "Open in New Window" ⌥⌘O is the option. No second-display viewer.
+  and selection; sidebar hides). One Library window only: no Open in New Window ⌥⌘O, no File › New Window (user
+  2026-11-23); Window › ShotDex brings it back when closed. The sidebar auto-hides below 1100pt (1280pt with the
+  inspector) with the system's default column animation — no custom curve. No second-display viewer.
 - **Compare is the Duplicates A/B screen** (2026-10-24; the Viewer's Single · 2-Up · Survey is gone on every device):
   two panes, Keep | Delete per photo, synced zoom, Delete N on the top bar — FS-01.08. Cull keeps its key strip with a
   Hide button.

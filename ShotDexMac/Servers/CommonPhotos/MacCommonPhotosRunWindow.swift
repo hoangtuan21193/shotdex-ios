@@ -1027,7 +1027,8 @@ enum MacMainWindow {
     /// Brings the Library window forward, opening one when it was closed —
     /// so a request it routes (Run Again) is not left waiting.
     @MainActor static func bringForward(_ openWindow: OpenWindowAction) {
-        guard let window else { openWindow(id: id); return }
+        // Closed (ordered out, not in the Dock): the scene opens it again.
+        guard let window, window.isVisible || window.isMiniaturized else { openWindow(id: id); return }
         // In the Dock: out first, or it never becomes the window that takes the request.
         if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)

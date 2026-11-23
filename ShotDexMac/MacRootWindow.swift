@@ -120,6 +120,9 @@ struct MacRootWindow: View {
     /// The inspector as it was before full screen hid it; put back on exit.
     @State private var inspectorBeforeFullScreen: Bool?
     @State private var columnVisibility = NavigationSplitViewVisibility.automatic
+    /// The sidebar goes below 1100pt wide, 1280pt with the inspector open (FS-18.01 §4, AC-2/3).
+    @State private var sidebarAutoHide = MacSidebarAutoHide()
+    @State private var windowWidth: Double = 0
     /// The sidebar as it was before the viewer hid it (MAC_STYLE: the viewer
     /// has the window to itself); put back on close.
     @State private var columnsBeforeViewer: NavigationSplitViewVisibility?
@@ -224,6 +227,71 @@ struct MacRootWindow: View {
             // over it — the HUD carries its commands, the menu bar comes at the top edge.
             // The editor keeps its toolbar in full screen (Back, Undo, Revert).
             .toolbar(viewerId != nil && editor == nil && isFullScreen ? .hidden : .automatic, for: .windowToolbar)
+            // Too narrow for the sidebar (FS-18.01 §4): it hides, and comes back when widened.
+            .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { width in
+                // The window's own width: the view's runs a column wider while one slides in.
+                windowWidth = MacMainWindow.window.map { Double($0.frame.width) } ?? width
+                applySidebarAutoHide()
+            }
+            .onChange(of: sidebarInspectorOpen) { applySidebarAutoHide() }
+            .onChange(of: columnVisibility) { _, visibility in
+                // A page hides the sidebar for itself and gives it back: not the user's doing.
+                guard !pageOwnsWindow else { return }
+                sidebarAutoHide.sidebarChanged(shown: visibility != .detailOnly)
+            }
+            #if DEBUG
+            .onReceive(NotificationCenter.default.publisher(for: .macDebugToggleInspector)) { _ in
+                if selection == .backup { showsBackupInspector.toggle() } else { showsInspector.toggle() }
+            }
+            .onAppear { MacWindowProbe.startIfAsked() }
+            #endif
+            .onChange(of: pageOwnsWindow) { _, owns in
+                if owns {
+                    sidebarAutoHide.pageTookWindow()
+                } else {
+                    // After the page's own handler has put the sidebar back.
+                    Task { @MainActor in applySidebarAutoHide() }
+                }
+            }
+    }
+
+    /// A page has the window and hides the sidebar itself (viewer, editor, a tool, a culling pass).
+    private var pageOwnsWindow: Bool {
+        viewerId != nil || editor != nil || resize != nil || videoCompress != nil || burstFrames != nil
+            || collage != nil || combine != nil || cullRequest != nil
+    }
+
+    /// The screen's inspector is open: the sidebar then needs 1280pt, not 1100.
+    private var sidebarInspectorOpen: Bool {
+        guard let selection else { return showsInspector }
+        if selection == .backup { return showsBackupInspector }
+        return (isGridPlace(selection) || selection == .hidden || selection == .onThisMac) && showsInspector
+    }
+
+    /// What a page gives back: a shown sidebar stays hidden when the window got
+    /// too narrow meanwhile — no slide in and straight out again.
+    private func sidebarAfterPage(_ before: NavigationSplitViewVisibility) -> NavigationSplitViewVisibility {
+        guard before != .detailOnly, windowWidth > 0,
+              windowWidth < MacSidebarAutoHide.threshold(inspectorOpen: sidebarInspectorOpen) else { return before }
+        // Called from each page's own close handler (a viewer inside a tool too):
+        // the rule's state is set here, not left to the guarded onChange.
+        return sidebarAutoHide.pageGaveBackNarrow() ? .detailOnly : before
+    }
+
+    private func applySidebarAutoHide() {
+        guard windowWidth > 0, !pageOwnsWindow else { return }
+        let change = sidebarAutoHide.layoutChanged(width: windowWidth, inspectorOpen: sidebarInspectorOpen,
+                                                   sidebarShown: columnVisibility != .detailOnly)
+        #if DEBUG
+        if MacWindowProbe.isOn {
+            MacWindowProbe.log.info("probe: width \(windowWidth, privacy: .public) frame \(MacMainWindow.window?.frame.width ?? -1, privacy: .public) inspector \(sidebarInspectorOpen, privacy: .public) → \(String(describing: change), privacy: .public)")
+        }
+        #endif
+        switch change {
+        case .hide: withAnimation { columnVisibility = .detailOnly }
+        case .show: withAnimation { columnVisibility = .all }
+        case nil: break
+        }
     }
 
     private var root: some View {
@@ -351,7 +419,7 @@ struct MacRootWindow: View {
         // The page has the window: a viewer left open under it would keep its toolbar.
         .onChange(of: resize == nil && videoCompress == nil && combine == nil && collage == nil && burstFrames == nil) { _, closed in
             if closed {
-                if let before = columnsBeforeResize { columnVisibility = before }
+                if let before = columnsBeforeResize { columnVisibility = sidebarAfterPage(before) }
                 columnsBeforeResize = nil
             } else {
                 columnsBeforeResize = columnsBeforeViewer ?? columnVisibility
@@ -360,7 +428,7 @@ struct MacRootWindow: View {
         }
         .onChange(of: cullRequest == nil) { _, closed in
             guard closed, let before = columnsBeforeCull else { return }
-            columnVisibility = before
+            columnVisibility = sidebarAfterPage(before)
             columnsBeforeCull = nil
         }
         .onChange(of: commonPhotosRunId) { old, id in
@@ -1770,7 +1838,7 @@ struct MacRootWindow: View {
                     viewerOpenedOn = nil
                     frozenRowsGeneration = nil
                     gridFocusGeneration += 1
-                    if let before = columnsBeforeViewer { columnVisibility = before }
+                    if let before = columnsBeforeViewer { columnVisibility = sidebarAfterPage(before) }
                     columnsBeforeViewer = nil
                 } else {
                     columnsBeforeViewer = columnVisibility

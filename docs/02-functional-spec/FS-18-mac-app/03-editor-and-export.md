@@ -25,7 +25,7 @@ bố cục Mac, cách lưu và sheet xuất.
 - Không có gì nổi trên ảnh ngoài thẻ histogram trong inspector; canvas là vùng duy nhất nhận kéo/zoom/vẽ.
 - Màu: luôn tối kể cả chrome cửa sổ (D10); accent chỉ trên lệnh chốt (Done, Export).
 - Cửa sổ dưới 1100 rộng: segmented thành 5 icon có tooltip, inspector đè lên mép phải ảnh khi mở; cửa sổ không
-  tự nới ([01](01-window-and-navigation.md) §4). ⌥⌘O đưa Editor sang cửa sổ riêng.
+  tự nới ([01](01-window-and-navigation.md) §4). Editor không có cửa sổ riêng (⌥⌘O đã bỏ, 01 §5).
 
 ### 1a. Đã dựng (row 31, 2026-11-15)
 
@@ -58,7 +58,7 @@ bố cục Mac, cách lưu và sheet xuất.
 - **Lưu**: ảnh thư mục/ổ/NAS tự lưu 400 ms sau thay đổi cuối và ngay khi rời ảnh/editor (`PhotoRecipeStore` +
   sidecar), ghi lần lượt theo thứ tự; ⌘Q ghi ngay. Lý do không sửa được, nói trên canvas: ảnh iCloud Drive chưa tải ·
   ổ/server không nối · ảnh Photos (Done là row 40). Demo: ảnh demo sửa được như ảnh thư mục.
-- Chưa có: Auto của Light, ⌥⌘O cửa sổ riêng, bố cục icon dưới 1100pt, Done cho ảnh Photos, Actual Size, phím ←/→ đổi
+- Chưa có: Auto của Light, bố cục icon dưới 1100pt, Done cho ảnh Photos, Actual Size, phím ←/→ đổi
   ảnh, Return mở editor từ viewer, Edit trong menu chuột phải / menu Photo.
 
 ### 1b. Crop (row 32, 2026-11-15, board `MAC_EditCrop`)

@@ -70,19 +70,24 @@ sổ riêng là tuỳ chọn.
 
 - Toolbar Library tràn thì bỏ theo thứ tự: thanh zoom → Share → ô search thu thành nút.
 - Sidebar tự ẩn rồi cửa sổ rộng lại qua ngưỡng thì sidebar tự hiện lại — trừ khi người dùng đã tự ẩn nó.
+  Chỉ xét khi bề rộng **vượt qua** ngưỡng: người dùng tự hiện lại sidebar trong cửa sổ hẹp thì nó ở đó tới lần vượt
+  ngưỡng sau. Trang chiếm cửa sổ (Viewer, Editor, Collage, Resize, Combine, Cull) tự ẩn sidebar riêng; trả cửa sổ về
+  thì xét lại bề rộng — sidebar đã hẹp thì trả về ở trạng thái ẩn luôn, không trượt ra rồi vào. Ngưỡng theo inspector
+  **của màn đang xem**: sang chỗ không có inspector thì ngưỡng về 1100 và sidebar có thể hiện lại. Hiện/ẩn dùng hoạt
+  ảnh cột mặc định của hệ thống. Đo bề rộng **cửa sổ** (không phải view — view rộng thêm một cột trong lúc cột trượt vào).
+  Code `MacSidebarAutoHide` (Domain) + `MacRootWindow.applySidebarAutoHide`.
 - Mở Editor (hay Collage, Resize, Combine Photos) **không bao giờ tự nới cửa sổ**; dưới 1100 là bố cục thu gọn ở trên.
 
-## 5. Viewer, Editor và nhiều cửa sổ (D9, D14)
+## 5. Viewer, Editor và một cửa sổ (D9, D14)
 
 - Return (hoặc nhấp đúp) mở Viewer **trong cửa sổ chính**: sidebar ẩn, ◀ quay về. Esc hoặc ◀ về lưới đúng chỗ
   cuộn và đúng lựa chọn cũ ([FS-02.01b](../FS-02-photo-detail/01b-closing-and-keyboard.md) §1).
 - ⌘E từ lưới hay Viewer mở Editor cũng trong cửa sổ đó; Esc/◀ về nơi đã mở nó.
-- **Open in New Window ⌥⌘O** mở Viewer của lựa chọn ở cửa sổ riêng; cửa sổ chính không đổi.
-- Settings › General › Open Photos: **In the Same Window** (mặc định) · **In a New Window**.
-- File › New Window (không phím tắt) mở thêm một cửa sổ thư viện độc lập.
+- **Một cửa sổ Library, không bao giờ hai** (user 2026-11-23, luật ít cửa sổ): không có Open in New Window ⌥⌘O, không
+  File › New Window, không Settings › Open Photos In a New Window — *đã bỏ*. Scene là `Window` (không `WindowGroup`),
+  nên thanh tab cũng không có +. Đóng rồi thì **Window › ShotDex** hay bấm icon Dock mở lại đúng cửa sổ đó.
 - **Collage, Resize, Combine Photos** mở trong cửa sổ chính như Editor: panel trái của công cụ thế chỗ sidebar,
   ◀ hoặc Cancel về nơi đã mở nó.
-- **⌥⌘O** khi đang ở Editor, Collage, Resize hay Combine Photos: màn đó sang cửa sổ riêng, cửa sổ chính về nơi đã mở nó.
 - **Ít cửa sổ** (user 2026-11-07): chi tiết vào panel phải, danh sách việc vào popover, form vào sheet, một luồng vào một
   trang của cửa sổ chính; cửa sổ riêng chỉ khi bắt buộc (Settings ⌘, ; Video Studio ⌥⌘V). Get Info ⌘I là panel phải của
   Library (FS-18.02 §8). Cửa sổ phụ vẽ nút thu nhỏ/phóng to tắt.
