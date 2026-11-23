@@ -89,7 +89,8 @@ nằm ở sidecar và ở bảng riêng khoá theo id đó, **không bao giờ**
   iOS (row 24e): My Albums trong Collections xếp album ShotDex trước (huy hiệu hai ô vuông, giữ lâu: Rename / Delete
   Album), mở ra lưới riêng (Remove from Album, Delete). Add to Collection: New Album…, ShotDex Albums, Photos Albums —
   Photos mờ khi **bất kỳ** ảnh nào được chọn không có bản Photos (thêm một phần thì âm thầm bỏ ảnh file). Board
-  `PH_AddToAlbum`. Mac: chưa nối (row 24e2).
+  `PH_AddToAlbum`. Mac: row 24e2. Thêm xong (iOS, row 24e3): sheet đóng, toast "Added 2 photos to “Kyoto”" (2,5 s);
+  album ShotDex đếm ảnh **mới vào** — không ảnh nào mới thì "These photos are already in the album." (lời Mac).
 - Lọc keyword đọc **cả hai** bảng: gương keyword Photos và keyword ở Dấu ảnh.
 - Widget cần **bộ nạp ảnh file** (thumbnail từ cache chung); id thua đi qua bí danh.
 

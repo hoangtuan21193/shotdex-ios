@@ -108,10 +108,11 @@ extension MacPhotoMenu {
             do {
                 // Members after aliases, read and written in one transaction: Undo takes out only what this drop added.
                 let added = try await Task.detached(priority: .userInitiated) { try store.addNew(photoIds: ids, to: albumId) }.value
-                guard !added.isEmpty else {
-                    failure = String(localized: "These photos are already in the album.", comment: "Mac: photos dropped on a sidebar album that holds them all")
-                    return
-                }
+                // Whatever did not go in was there already: a ShotDex album takes every photo.
+                let dragged = Set(ids).count
+                let outcome = AlbumDropPlan(toAdd: added, alreadyInAlbum: max(0, dragged - added.count))
+                if let line = outcome.outcomeLine { MacDependencies.showToast(line) }
+                guard !added.isEmpty else { return }
                 NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
                 Self.registerShotDexUndo(undoManager, added: true, ids: added, albumId: albumId, store: store)
             } catch {
@@ -153,13 +154,21 @@ extension MacPhotoMenu {
         undoManager.registerUndo(withTarget: MacHideUndoTarget.shared) { _ in
             // AppKit runs Edit › Undo / Redo on the main thread.
             MainActor.assumeIsolated {
+                // Read now: by the time the write fails, the Undo has long returned.
+                let isUndo = undoManager.isUndoing
                 let previous = shotDexUndoChain
                 shotDexUndoChain = Task { @MainActor in
                     await previous?.value
-                    try? await Task.detached(priority: .userInitiated) {
-                        // An album deleted since gets nothing back (`addNew` checks it is there).
-                        if added { _ = try store.remove(photoIds: ids, from: albumId) } else { _ = try store.addNew(photoIds: ids, to: albumId) }
-                    }.value
+                    do {
+                        try await Task.detached(priority: .userInitiated) {
+                            // An album deleted since gets nothing back (`addNew` checks it is there).
+                            if added { _ = try store.remove(photoIds: ids, from: albumId) } else { _ = try store.addNew(photoIds: ids, to: albumId) }
+                        }.value
+                    } catch {
+                        MacDependencies.showToast(isUndo
+                            ? String(localized: "Couldn’t undo. \(error.localizedDescription)", comment: "Mac toast: an Edit › Undo on an album failed; the argument is the reason")
+                            : String(localized: "Couldn’t redo. \(error.localizedDescription)", comment: "Mac toast: an Edit › Redo on an album failed; the argument is the reason"))
+                    }
                     NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
                 }
                 registerShotDexUndo(undoManager, added: !added, ids: ids, albumId: albumId, store: store)

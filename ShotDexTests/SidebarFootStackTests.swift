@@ -23,19 +23,19 @@ import Testing
         #expect(SidebarFootStack.layout(running: [], hasLibrary: false) == .init(frames: [], hiddenCount: 0, showsIdleLine: false))
     }
 
-    /// Whatever order they started in, frames read index, read, On Server, upload, card, Common Photos.
+    /// Whatever order they started in, frames read index, read, On Server, upload, card, copy to Photos, Common Photos.
     @Test func orderIsFixedTopToBottom() {
         let layout = SidebarFootStack.layout(running: [.cardImport, .sourceRead, .upload], hasLibrary: true)
         #expect(layout.frames == [.sourceRead, .upload, .cardImport])
-        #expect(Job.allCases == [.index, .sourceRead, .onServer, .upload, .cardImport, .commonPhotos])
+        #expect(Job.allCases == [.index, .sourceRead, .onServer, .upload, .cardImport, .photosCopy, .commonPhotos])
     }
 
     /// More than three: the bottom three stay (the jobs the user started),
     /// the rest fold into "+N more", and the idle line gives its room up.
     @Test func overflowKeepsTheBottomThree() {
         let layout = SidebarFootStack.layout(running: Set(Job.allCases), hasLibrary: true)
-        #expect(layout.frames == [.upload, .cardImport, .commonPhotos])
-        #expect(layout.hiddenCount == 3)
+        #expect(layout.frames == [.cardImport, .photosCopy, .commonPhotos])
+        #expect(layout.hiddenCount == 4)
         #expect(!layout.showsIdleLine)
         // Folding hides the idle line even when the index is not among the jobs.
         let noIndex = SidebarFootStack.layout(running: [.sourceRead, .onServer, .upload, .cardImport], hasLibrary: true)

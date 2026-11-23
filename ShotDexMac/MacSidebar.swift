@@ -133,7 +133,7 @@ struct MacSidebar: View {
                                                                                comment: "Mac sidebar: an album's count, VoiceOver").characters))
                                 .tag(MacSidebarItem.album(album.id))
                                 .listRowBackground(dropCount != nil ? AnyView(albumDropGround) : AnyView(ground(.album(album.id))))
-                                .onDrop(of: [.shotDexPhoto], delegate: MacAlbumRowDrop(albumId: album.id, target: $albumDropTarget) { ids in
+                                .onDrop(of: [.shotDexPhoto, .shotDexPhotos], delegate: MacAlbumRowDrop(albumId: album.id, target: $albumDropTarget) { ids in
                                     dropOnAlbum(ids, album.id)
                                 })
                             }
@@ -276,7 +276,7 @@ struct MacSidebar: View {
                                                        comment: "Mac sidebar: a ShotDex album's kind and count, VoiceOver").characters))
         .tag(item)
         .listRowBackground(dropCount != nil ? AnyView(albumDropGround) : AnyView(ground(item)))
-        .onDrop(of: [.shotDexPhoto], delegate: MacAlbumRowDrop(albumId: album.id, target: $albumDropTarget) { ids in
+        .onDrop(of: [.shotDexPhoto, .shotDexPhotos], delegate: MacAlbumRowDrop(albumId: album.id, takesAnyPhoto: true, target: $albumDropTarget) { ids in
             dropOnShotDexAlbum(ids, album.id)
         })
         .contextMenu { MacShotDexAlbumActions(album: album, rename: renameShotDexAlbum, delete: deleteShotDexAlbum) }
@@ -336,6 +336,7 @@ struct MacSidebar: View {
         if dependencies.onServerStatus.isShown(dependencies.onServerCheck) { jobs.insert(.onServer) }
         if dependencies.uploads.entries.contains(where: { $0.model.stage == .uploading }) { jobs.insert(.upload) }
         if dependencies.cards.center.running != nil { jobs.insert(.cardImport) }
+        if dependencies.photosCopy.isRunning { jobs.insert(.photosCopy) }
         if busyFooter != nil { jobs.insert(.commonPhotos) }
         return jobs
     }
@@ -400,6 +401,9 @@ struct MacSidebar: View {
         case .cardImport:
             // A card import (board `MAC_IngestProgress`): Activity has the detail.
             if let ingest = dependencies.cards.center.running { MacIngestFoot(model: ingest) }
+        case .photosCopy:
+            // Copy to Photos Library (AC-28): how far, and a stop button.
+            MacPhotosCopyFoot(copy: dependencies.photosCopy)
         case .commonPhotos:
             busyFooter
         }

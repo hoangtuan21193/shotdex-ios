@@ -913,7 +913,9 @@ struct MacRootWindow: View {
 
     /// Copy to Photos Library: the dropped files go into Photos as new
     /// photos; no source is added. The new photos reach the grid through
-    /// Photos' change notice, as any new photo does.
+    /// Photos' change notice, as any new photo does. The run shows in the
+    /// sidebar foot with a stop button (`MacPhotosCopy`); its end is a toast,
+    /// or an alert naming the files that failed.
     private func copyToPhotosLibrary(_ files: [URL]) {
         #if DEBUG
         // The demo never writes to Photos (tests use it).
@@ -924,33 +926,17 @@ struct MacRootWindow: View {
             return
         }
         #endif
-        let photoLibrary = dependencies.photoLibrary
-        Task {
-            var failed: [String] = []
-            for file in files {
-                let isAccessing = file.startAccessingSecurityScopedResource()
-                defer { if isAccessing { file.stopAccessingSecurityScopedResource() } }
-                do {
-                    _ = try await photoLibrary.importFile(at: file, isVideo: LooseFileDrop.isVideo(file))
-                } catch {
-                    failed.append(file.lastPathComponent)
-                }
-            }
-            let copied = files.count - failed.count
-            guard !failed.isEmpty else {
-                // Said once it is done: the new photos reach the grid a moment later, through Photos.
-                addFolderFailure = SourcesModel.Failure(
-                    title: String(AttributedString(localized: "Copied ^[\(copied) Photo](inflect: true) to Photos Library",
-                                                   comment: "Mac alert title: dropped files went into Photos").characters),
-                    message: String(localized: "They appear in All Photos and Recently Added as Photos adds them.",
-                                    comment: "Mac alert: where copied photos show up"))
+        let copy = dependencies.photosCopy
+        copy.finished = { outcome in
+            guard !outcome.failedNames.isEmpty else {
+                MacDependencies.showToast(MacPhotosCopy.toastLine(outcome))
                 return
             }
             addFolderFailure = SourcesModel.Failure(
                 title: String(localized: "Couldn’t Copy to Photos Library", comment: "Mac alert: dropped files not copied into Photos"),
-                message: String(AttributedString(localized: "^[\(copied) photo](inflect: true) copied. ShotDex couldn’t copy \(ListFormatter.localizedString(byJoining: failed)) into Photos. Check that ShotDex can change your Photos library in System Settings › Privacy & Security › Photos.",
-                                                 comment: "Mac alert: how many dropped files went into Photos, which did not, and what to check").characters))
+                message: MacPhotosCopy.failureMessage(outcome))
         }
+        copy.copy(files, photoLibrary: dependencies.photoLibrary)
     }
 
     /// The row shows the library grid (and so its search field).
@@ -1290,17 +1276,17 @@ struct MacRootWindow: View {
     /// "<name> copy", same conditions, Show in Photos App on (SmartAlbumStore.duplicate).
     private func duplicateSmartAlbum(_ album: SmartAlbum) {
         let store = dependencies.smartAlbums
-        runSmartAlbumWrite({ _ = try store.duplicate(id: album.id) }) {
+        runSmartAlbumWrite({ _ = try store.duplicate(id: album.id) }, then: {
             dependencies.photosAlbumSync?.setNeedsSync()
-        }
+        })
     }
 
     private func deleteSmartAlbum(_ album: SmartAlbum) {
         let store = dependencies.smartAlbums
-        runSmartAlbumWrite({ try store.delete(id: album.id) }) {
+        runSmartAlbumWrite({ try store.delete(id: album.id) }, then: {
             // Its Show in Photos App link went with it: the sync lets go of the album in Photos.
             dependencies.photosAlbumSync?.linksChanged()
-        }
+        })
     }
 
     private func reloadSmartAlbums() {
@@ -2431,8 +2417,6 @@ struct MacRootWindow: View {
 
     /// The scope fits in a saved album: one source, and an "all of" search.
     private var canSaveSearch: Bool {
-        // A clock hour is not a smart-album rule yet: saving would quietly drop it (AC-57).
-        guard library?.criteria.captureHour == nil else { return false }
         guard let scope = library?.sourceScope else { return true }
         return scope.rules.count == 1 && (libraryQuery?.matchMode ?? .all) == .all
     }
@@ -2811,7 +2795,9 @@ struct MacRootWindow: View {
             if MacDemoLibrary.section == "albumDropRun" {
                 try? await Task.sleep(for: .seconds(2))
                 let albumId = "demo-album-Kyoto Autumn"
-                let ids = Array((library?.items ?? []).map(\.assetId).filter { !(MacDemoLibrary.albumPhotoIds(albumId) ?? []).contains($0) }.prefix(3))
+                let members = MacDemoLibrary.albumPhotoIds(albumId) ?? []
+                // Three new photos and one already there: the toast says so (row 24h4).
+                let ids = Array((library?.items ?? []).map(\.assetId).filter { !members.contains($0) }.prefix(3)) + members.prefix(1)
                 func logCount(_ step: String) {
                     let count = MacDemoLibrary.albumPhotoIds(albumId)?.count ?? -1
                     let undo = undoManager?.undoMenuItemTitle ?? "", redo = undoManager?.redoMenuItemTitle ?? ""
@@ -2847,11 +2833,16 @@ struct MacRootWindow: View {
                 let rows = Array((library?.items ?? []).reversed().filter { MediaKind(storedValue: $0.mediaType) != .video }.prefix(2))
                 await MacInteractionProbes.finderDrag(rows: rows, dependencies: dependencies, menu: photoMenu)
             }
-            if MacDemoLibrary.section == "hourFilter" {
+            // `hourSave`: then Save as Smart Album… — the hour is a Time of Day rule (row 24h4).
+            if MacDemoLibrary.section == "hourFilter" || MacDemoLibrary.section == "hourSave" {
                 try? await Task.sleep(for: .seconds(1))
                 var criteria = FilterCriteria()
                 criteria.captureHour = 18
                 library?.criteria = criteria
+                if MacDemoLibrary.section == "hourSave" {
+                    try? await Task.sleep(for: .seconds(1))
+                    smartAlbumForm = MacSmartAlbumFormRequest(query: libraryQuery)
+                }
             }
             // `filterPopover` (default), `filterSet` (conditions + popover),
             // `filterBar` (conditions, popover closed) — board `MAC_FilterPopover`;

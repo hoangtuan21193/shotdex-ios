@@ -62,6 +62,9 @@
     "%@, ShotDex album, %lld photos" : {
       "comment" : "VoiceOver label for a ShotDex album tile or row: its name, its kind and how many photos it holds"
     },
+    "%lld aren’t in your Photos Library and were skipped." : {
+      "comment" : "Mac: dropped photos only in a folder or on a server, so a Photos album can't take them; the argument is how many"
+    },
     "%lld of %lld items" : {
       "comment" : "Mac Keep sheet subtitle: how many of the selection it keeps",
       "extractionState" : "manual"
@@ -75,20 +78,29 @@
     "%lld videos weren’t rotated. Only photos turn with Rotate." : {
       "comment" : "Mac: Image › Rotate on photos and several videos (more than 1)"
     },
+    "%lld were already in the album." : {
+      "comment" : "Mac: dropped photos already in the album; the argument is how many"
+    },
+    "1 isn’t in your Photos Library and was skipped." : {
+      "comment" : "Mac: one dropped photo is only in a folder or on a server, so a Photos album can't take it"
+    },
     "1 photo couldn’t be rotated. Open it in the editor to try again." : {
       "comment" : "Mac: Image › Rotate failed for one photo"
     },
     "1 video wasn’t rotated. Only photos turn with Rotate." : {
       "comment" : "Mac: Image › Rotate on photos and one video"
     },
+    "1 was already in the album." : {
+      "comment" : "Mac: one dropped photo was already in the album"
+    },
+    "Added ^[%lld photo](inflect: true)." : {
+      "comment" : "Mac: photos a drop on a sidebar album added; reasons for the others follow"
+    },
     "Album names can't be blank." : {
       "comment" : "ShotDex album: create or rename with an empty name"
     },
     "Album options" : {
       "comment" : "VoiceOver: a ShotDex album's ⋯ menu"
-    },
-    "Charts open in the Library with All Sources." : {
-      "comment" : "Statistics: under the Source popup while one source is chosen — tapping a chart does nothing until All Sources"
     },
     "Couldn't Change Album" : {
       "comment" : "ShotDex album: a rename, delete or remove failed"
@@ -135,6 +147,9 @@
     "Lightroom reads these sidecars for RAW files; Capture One and Bridge read them for every format. Photos Library items keep their metadata in Photos." : {
       "comment" : "Settings → Sources: footer under Read and Write .xmp Sidecars"
     },
+    "More than %lld photos can be dragged onto an album, not into Finder. To save them as files, drag them in smaller batches." : {
+      "comment" : "Mac toast: a drag of a very large selection carries no files; the argument is the limit, 500"
+    },
     "New albums are ShotDex albums: they hold photos from any source and are not added to the Photos app." : {
       "comment" : "Add to Collection: footer under New Album once the library has a source besides Photos"
     },
@@ -146,6 +161,15 @@
     },
     "No Trash: deleted immediately" : {
       "comment" : "Delete copies sheet: warning for a server copy"
+    },
+    "None of these photos are in Photos, so they can't go into a Photos album." : {
+      "comment" : "Mac photo menu: Add to Album, no Photos assets"
+    },
+    "None of these photos are in your Photos Library, so a Photos album can’t take them. Add them to a ShotDex album, or copy them to Photos Library first." : {
+      "comment" : "Mac: photos dragged onto a Photos album are all only in folders or on servers; what to do instead"
+    },
+    "Nothing added." : {
+      "comment" : "Mac: a drop on a sidebar album added no photo; reasons follow"
     },
     "Nothing in %@" : {
       "comment" : "Duplicates: the chosen source has no group of this kind"
@@ -164,6 +188,60 @@
     },
     "Read and Write .xmp Sidecars" : {
       "comment" : "Settings → Sources: switch that writes ratings and keywords to .xmp files next to each file"
+    },
+    "Remove ISO filter" : {
+      "comment" : "VoiceOver: remove button on the ISO range filter chip"
+    },
+    "Remove aperture filter" : {
+      "comment" : "VoiceOver: remove button on the aperture range filter chip"
+    },
+    "Remove camera brand filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is a camera brand"
+    },
+    "Remove camera brand search term %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is typed text matched against camera brands"
+    },
+    "Remove camera filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is a camera model"
+    },
+    "Remove camera search term %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is typed text matched against camera models"
+    },
+    "Remove capture kind filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is a capture kind such as Panorama"
+    },
+    "Remove favorite filter" : {
+      "comment" : "VoiceOver: remove button on the Favorite filter chip"
+    },
+    "Remove filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is the filter's name"
+    },
+    "Remove focal length filter" : {
+      "comment" : "VoiceOver: remove button on the focal length range filter chip"
+    },
+    "Remove lens filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is a lens"
+    },
+    "Remove lens search term %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is typed text matched against lenses"
+    },
+    "Remove media type filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is Photo or Video"
+    },
+    "Remove month filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is a month"
+    },
+    "Remove search term %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is one word of the search"
+    },
+    "Remove sensor format filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is a sensor format"
+    },
+    "Remove shutter speed filter" : {
+      "comment" : "VoiceOver: remove button on the shutter speed range filter chip"
+    },
+    "Remove time of day filter %@" : {
+      "comment" : "VoiceOver: remove button on a filter chip; the argument is an hour range such as 18:00–18:59"
     },
     "Rotate Clockwise" : {
       "comment" : "Mac menu: Image › Rotate Clockwise (a quarter turn right)"
@@ -204,11 +282,20 @@
     "Swipe up or down to turn the photo a tenth of a degree" : {
       "comment" : "Transform ruler (VoiceOver hint)"
     },
+    "That album was deleted. Nothing was added." : {
+      "comment" : "Add to Collection: the chosen ShotDex album was deleted before the add"
+    },
     "The files were deleted, but the kept photos didn't get the stars, flags and keywords of their copies." : {
       "comment" : "Duplicates: FileMerge failed after a delete"
     },
     "The marked files are no longer in their sources, so nothing was deleted." : {
       "comment" : "Duplicates: the marked files or server copies are gone already"
+    },
+    "These photos are already in the album." : {
+      "comment" : "Every chosen photo is already in the album — a Mac sidebar drop or iOS Add to Collection"
+    },
+    "Time of Day" : {
+      "comment" : "Rule field: the clock hour of the capture time, such as 18:00–18:59"
     },
     "To Recently Deleted in Files" : {
       "comment" : "Delete copies sheet: where a file copy goes"
@@ -2778,6 +2865,54 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Added %1$lld keywords to %2$lld photos"
+          }
+        }
+      }
+    },
+    "Added %lld photos to “%@”" : {
+      "comment" : "Toast after Add to Collection: how many photos went into which album (plural on photos)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %1$lld photo to “%2$@”"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %1$lld photos to “%2$@”"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Added %lld photos to the album" : {
+      "comment" : "Toast after Add to Collection when the album has no name (plural on photos)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld photo to the album"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld photos to the album"
+                }
+              }
+            }
           }
         }
       }
@@ -9120,6 +9255,9 @@
     },
     "Remove rating filter, unrated" : {
       "comment" : "VoiceOver: remove the rating chip"
+    },
+    "Remove source filter %@" : {
+      "comment" : "VoiceOver: the remove button of the Library's Source chip; the argument is the source name (NAS Home)"
     },
     "Remove Source…" : {
       "comment" : "Settings › Sources: remove a source"

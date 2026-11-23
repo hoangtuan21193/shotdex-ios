@@ -171,8 +171,13 @@ struct LibraryScreen: View {
             // never restarts the two-phase load or re-anchors the grid.
             model.loadIfNeeded()
             model.refreshFilterOptions()
+            model.refreshSourceChoices()
             // RootTabView owns auto-index scheduling so first paint gets a
             // short head start and indexing remains independent of lazy tabs.
+        }
+        // A source added, renamed or removed: Source ▸ and its chip follow.
+        .onChange(of: dependencies.sources.rows.map { "\($0.id)|\($0.name)" }) {
+            model?.refreshSourceChoices()
         }
         .onChange(of: photoLibrary.assetChangeToken) {
             // Structural token only: viewing photos in Detail makes PhotoKit
@@ -633,7 +638,8 @@ struct LibraryScreen: View {
                         set: { model.criteria = $0 }
                     ),
                     rejectedScope: { model.items.map(\.assetId) },
-                    onSourceDeletion: { model.removeDeleted(ids: $0) }
+                    onSourceDeletion: { model.removeDeleted(ids: $0) },
+                    sourceNames: model.sourceNames
                 )
             }
         }
@@ -1339,7 +1345,8 @@ struct LibraryScreen: View {
             ),
             isShowingAllItems: model.criteria.isEmpty,
             onShowAllItems: { model.criteria = FilterCriteria() },
-            onAdvancedFilter: { isAdvancedSearchPresented = true }
+            onAdvancedFilter: { isAdvancedSearchPresented = true },
+            sources: model.sourceChoices
         ) {
             Picker("Sort By", selection: Binding(
                 get: {

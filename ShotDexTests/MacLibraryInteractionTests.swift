@@ -87,6 +87,57 @@ struct MacLibraryInteractionTests {
         }
     }
 
+    /// Row 24h4: Save as Smart Album keeps the hour — the filter becomes a
+    /// Time of Day rule that matches exactly the photos the Library shows.
+    @Test func hourSavesAsATimeOfDayRule() async throws {
+        let database = try AppDatabase.makeEmpty()
+        try MetadataStore(database: database).saveBatch([
+            record("six", creation: localEpoch(28, 18, 0)),
+            record("sixLate", creation: localEpoch(29, 18, 59)),
+            record("before", creation: localEpoch(28, 17, 59)),
+            record("noDate", creation: nil),
+        ], cursorAssetId: nil)
+        var criteria = FilterCriteria()
+        criteria.captureHour = 18
+        let query = SmartAlbumQuery.migrating(criteria)
+        let rule = try #require(query.rules.first)
+        #expect(query.rules.count == 1)
+        #expect(rule.field == .hourOfDay && rule.op == .isExactly && rule.text == "18")
+        #expect(SmartAlbumQuery.migrationGaps(criteria).isEmpty)
+        let saved = try await LibraryQueries(database: database).gridItems(matching: query, sort: .dateTakenNewest)
+        #expect(Set(saved.map(\.assetId)) == ["six", "sixLate"])
+        #expect(saved.count == (try LibraryQueries(database: database).count(matching: criteria)))
+        // *is not* keeps undated photos out, as the other calendar rules do.
+        let other = SmartAlbumQuery(rules: [SmartAlbumRule(field: .hourOfDay, op: .isNot, text: "18")])
+        let notSix = try await LibraryQueries(database: database).gridItems(matching: other, sort: .dateTakenNewest)
+        #expect(Set(notSix.map(\.assetId)) == ["before"])
+    }
+
+    /// The rule offers the 24 hours by their range, reads as the chip does,
+    /// and a value that is not an hour compiles to no condition.
+    @Test func timeOfDayRuleValues() {
+        #expect(RuleField.hourOfDay.kind == .choice)
+        #expect(RuleField.hourOfDay.choiceValues.count == 24)
+        #expect(RuleField.hourOfDay.choiceValues.first?.label == "00:00–00:59")
+        #expect(RuleField.selectableCases(extendedMetadata: false).contains(.hourOfDay))
+        #expect(SmartAlbumRule(field: .hourOfDay, op: .isExactly, text: "18").compactDisplaySummary == "18:00–18:59")
+        #expect(SmartAlbumSQLBuilder.clause(for: SmartAlbumRule(field: .hourOfDay, op: .isExactly, text: "24")) == nil)
+        #expect(CaptureHour.hour("7") == 7)
+        #expect(CaptureHour.hour("x") == nil)
+    }
+
+    /// Every chip's × has a VoiceOver label (localized, row 24h4).
+    @Test func everyChipHasARemovalLabel() {
+        var criteria = FilterCriteria()
+        criteria.captureHour = 18
+        criteria.favoritesOnly = true
+        criteria.isoRange = NumericRangeFilter(lowerBound: 3200, upperBound: 12800)
+        let tokens = ActiveFilterToken.tokens(for: criteria)
+        #expect(tokens.count == 3)
+        #expect(tokens.allSatisfy { $0.removalAccessibilityLabel.hasPrefix("Remove ") })
+        #expect(tokens.first { $0.id == "hour" }?.removalAccessibilityLabel == "Remove time of day filter 18:00–18:59")
+    }
+
     // MARK: AC-31 — View › Group by Day
 
     /// On by default; off gives the Library a flat grid; albums and size
@@ -121,6 +172,49 @@ struct MacLibraryInteractionTests {
         #expect(!plan.undoRemoves.contains("a1"))
         #expect(AlbumDropPlan.plan(dragged: ["a1"], albumMembers: ["a1"]).isEmpty)
         #expect(AlbumDropPlan.plan(dragged: [], albumMembers: []).isEmpty)
+    }
+
+    /// Row 24h4: a Photos album skips photos not in Photos and counts
+    /// them; already-in and skipped never reach Undo; the toast says both.
+    @Test func dropOnAPhotosAlbumSkipsWhatIsNotInPhotos() {
+        let plan = AlbumDropPlan.plan(dragged: ["p1", "file1", "a1", "p2", "file2"], albumMembers: ["a1"],
+                                      addable: ["p1", "p2", "a1"])
+        #expect(plan.toAdd == ["p1", "p2"])
+        #expect(plan.alreadyInAlbum == 1)
+        #expect(plan.notAddable == 2)
+        #expect(plan.undoRemoves == ["p1", "p2"])
+        #expect(plan.outcomeLine == "Added 2 photos. 1 was already in the album. 2 aren’t in your Photos Library and were skipped.")
+        #expect(AlbumDropPlan.plan(dragged: ["p1", "f1"], albumMembers: [], addable: ["p1"]).outcomeLine
+                == "Added 1 photo. 1 isn’t in your Photos Library and was skipped.")
+        #expect(AlbumDropPlan.plan(dragged: ["a1", "a2", "p1"], albumMembers: ["a1", "a2"]).outcomeLine
+                == "Added 1 photo. 2 were already in the album.")
+        // A photo both in the album and not in Photos counts as skipped, once.
+        let odd = AlbumDropPlan.plan(dragged: ["f1", "f1"], albumMembers: ["f1"], addable: [])
+        #expect(odd.notAddable == 1 && odd.alreadyInAlbum == 0)
+        // A ShotDex album (no `addable`) takes every photo.
+        #expect(AlbumDropPlan.plan(dragged: ["file1"], albumMembers: []).toAdd == ["file1"])
+    }
+
+    /// Everything went in: no toast. All there already, or none in Photos:
+    /// one plain sentence each.
+    @Test func dropOutcomeLines() {
+        #expect(AlbumDropPlan.plan(dragged: ["p1"], albumMembers: []).outcomeLine == nil)
+        #expect(AlbumDropPlan.plan(dragged: ["a1"], albumMembers: ["a1"]).outcomeLine == "These photos are already in the album.")
+        let none = AlbumDropPlan.plan(dragged: ["f1", "f2"], albumMembers: [], addable: [])
+        #expect(none.isEmpty && none.notAddable == 2)
+        #expect(none.outcomeLine == AlbumDropPlan.noneInPhotos)
+        let mixed = AlbumDropPlan.plan(dragged: ["a1", "f1"], albumMembers: ["a1"], addable: ["a1"])
+        #expect(mixed.outcomeLine?.hasPrefix("Nothing added.") == true)
+    }
+
+    /// A drag of more than 500 photos is one pasteboard item: every id, in
+    /// order, back out of it.
+    @Test func bigDragsAreOneItem() {
+        #expect(!PhotoDragType.isBulk(count: PhotoDragType.bulkLimit))
+        #expect(PhotoDragType.isBulk(count: PhotoDragType.bulkLimit + 1))
+        let ids = (0..<2_000).map { "photo-\($0)/L0/001" }
+        #expect(PhotoDragType.ids(fromBulk: PhotoDragType.bulkData(ids)) == ids)
+        #expect(PhotoDragType.ids(fromBulk: Data()).isEmpty)
     }
 
     // MARK: AC-28 — loose files dropped on the window

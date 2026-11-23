@@ -73,7 +73,8 @@ extension SmartAlbumRule {
             }
             // "Video" already names itself, the way a place name does — and
             // so does "Live Photo" or "edited".
-            if field == .mediaType || field == .photoKind || field == .monthOfYear || field == .season || field == .dayOfWeek {
+            if field == .mediaType || field == .photoKind || field == .monthOfYear || field == .season || field == .dayOfWeek
+                || field == .hourOfDay {
                 return op == .isNot ? "≠ \(value)" : value
             }
             return op == .isNot
@@ -205,6 +206,7 @@ extension SmartAlbumRule {
         case .monthOfYear: "month"
         case .season: "season"
         case .dayOfWeek: "day"
+        case .hourOfDay: "time"
         }
     }
 
@@ -251,6 +253,9 @@ extension SmartAlbumRule {
             }
             if field == .dayOfWeek {
                 return CaptureWeekday(rawValue: text)?.label ?? text
+            }
+            if field == .hourOfDay {
+                return CaptureHour.hour(text).map(CaptureHour.rangeLabel) ?? text
             }
             return text // sensor-format rawValue is already its display name
         case .number:

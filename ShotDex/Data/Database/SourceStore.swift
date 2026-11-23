@@ -184,6 +184,16 @@ struct SourceStore: Sendable {
             connections: try serverConnections())
     }
 
+    /// What a screen's Source choice offers — the Statistics popup, the
+    /// Library's Source ▸ (FS-19.04 §5): every source, Photos Library first,
+    /// then in the order they were added. A screen shows the choice only with
+    /// two or more, so a Photos-only library reads as before.
+    func choices() throws -> [SourceChoice] {
+        let all = try sources()
+        return (all.filter { $0.kind == "photos" } + all.filter { $0.kind != "photos" })
+            .map { SourceChoice(id: $0.id, name: $0.name) }
+    }
+
     func sources() throws -> [Source] {
         try database.reader.read { db in
             try Row.fetchAll(db, sql: "SELECT * FROM sources ORDER BY createdAt, id").map {
@@ -192,4 +202,10 @@ struct SourceStore: Sendable {
             }
         }
     }
+}
+
+/// One choice of a screen's Source popup or menu (`SourceStore.choices`).
+struct SourceChoice: Identifiable, Equatable, Sendable {
+    let id: String
+    let name: String
 }

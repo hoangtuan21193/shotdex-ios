@@ -93,7 +93,14 @@ input{font-family:inherit}
 <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:{{t.label}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{foot.label}}</span><span style="color:{{t.label2}};font-variant-numeric:tabular-nums">{{foot.pct}}</span></div>
 <div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:{{foot.pct}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
 </div></sc-if>
+<!-- copying tweak: Copy to Photos Library running (AC-28, row 24h4) — the idle line over a 44pt frame: "Copying to Photos", "12 of 40", stop ⓧ, the bar. Its end is a toast ("Copied 40 photos to Photos Library…"), an alert only when a file failed. -->
+<sc-if value="{{foot.copy}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:16px;right:16px;bottom:60px;height:28px;display:flex;align-items:center;gap:6px;font-size:11px;color:{{t.label2}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>Up to date · indexed 2 min ago</span></div>
+<div role="status" aria-label="Copying to Photos, 12 of 40" style="position:absolute;left:8px;right:8px;bottom:8px;height:44px;border-radius:10px;background:{{t.fill}};display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:6px;font-size:11px"><span style="flex:1;color:{{t.label}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Copying to Photos</span><span style="color:{{t.label2}};font-variant-numeric:tabular-nums">12 of 40</span><button aria-label="Stop Copying" style="width:14px;height:14px;padding:0;border:none;border-radius:7px;background:{{t.label2}};color:{{t.fill}};font-size:9px;line-height:14px;font-weight:700">✕</button></div>
+<div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:30%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
+</div></sc-if>
 </nav>
+<sc-if value="{{showsAlert}}" hint-placeholder-val="{{true}}">
 <!-- Scrim: dims the whole window including sidebar and toolbar (drawn above both, clipped by the window radius) -->
 <div style="position:absolute;inset:0;background:{{t.scrim}}"></div>
 <!-- System alert, keeps the system look (MAC_STYLE: blue default button, no icon). ALERT: photo files dropped on the window (FS-18.01b §5, AC-28) — Add Folder (default) · Copy to Photos Library · Cancel -->
@@ -106,9 +113,10 @@ input{font-family:inherit}
 <button style="height:28px;border-radius:8px;border:none;font-size:13px;width:100%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:{{t.fill}};color:{{t.label}}">Cancel</button>
 </div>
 </div>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"copying":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
 // v2 tokens (MAC_STYLE v2 rules): accentFill/onAccentFill for every filled control with text, opaque menu,
 // one sheet grey, scrim drawn above sidebar and toolbar, rowAlt zebra, field = content + 1px sep.
 const LIGHT = { content:'#FFFFFF', label:'rgba(0,0,0,0.88)', label2:'rgba(0,0,0,0.56)', label3:'rgba(0,0,0,0.28)',
@@ -227,7 +235,9 @@ class Component extends DCLogic {
       {title:'Sunday, September 27', place:'Nara · T7 RAW Archive', count:'112 photos', tiles:tiles(21,14,{})}
     ];
     const e=edges(dark);
-    return { t, groups, sections, edge:e.edge, edgeClear:e.edgeClear, foot:IDLE_FOOT, sysBlue: dark?'#0A84FF':'#007AFF' };
+    const copying=!!this.props.copying;
+    return { t, groups, sections, edge:e.edge, edgeClear:e.edgeClear, showsAlert:!copying,
+      foot: copying ? {idle:false, busy:false, copy:true, label:'', pct:'0%'} : IDLE_FOOT, sysBlue: dark?'#0A84FF':'#007AFF' };
   }
 }
 </script>

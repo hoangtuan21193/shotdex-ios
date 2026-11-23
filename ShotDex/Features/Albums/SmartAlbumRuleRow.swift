@@ -130,7 +130,7 @@ struct SmartAlbumRuleRow: View {
         if field == .photoKind { rule.text = PhotoKind.favorite.rawValue }
         // Calendar facts (FS-01.03c §5): start from the first value, so the
         // condition is complete and the count shows at once.
-        if field == .monthOfYear || field == .season || field == .dayOfWeek {
+        if field == .monthOfYear || field == .season || field == .dayOfWeek || field == .hourOfDay {
             rule.text = field.choiceValues.first?.value ?? ""
         }
         // One server: it is the only answer, so the count shows at once (AC-248).

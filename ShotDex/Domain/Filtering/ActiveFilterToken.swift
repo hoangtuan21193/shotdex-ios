@@ -33,9 +33,25 @@ struct ActiveFilterToken: Identifiable {
         self.clear = clear
     }
 
-    /// Every condition `criteria` holds, in chip order.
-    static func tokens(for criteria: FilterCriteria) -> [ActiveFilterToken] {
+    /// Every condition `criteria` holds, in chip order. `sourceNames` names
+    /// the Source ▸ choice by id; a source it does not know reads "Source".
+    static func tokens(for criteria: FilterCriteria, sourceNames: [String: String] = [:]) -> [ActiveFilterToken] {
         var result: [ActiveFilterToken] = []
+        // First: the source is the widest cut — every other chip narrows
+        // inside it (FS-19.04 §5).
+        if let sourceId = criteria.sourceId {
+            let field = String(localized: "Source", comment: "Filter chip key (Mac bar) and fallback label (iOS chip): the photo library, folder, drive or server a copy lives in")
+            let name = sourceNames[sourceId] ?? field
+            result.append(
+                ActiveFilterToken(
+                    id: "source",
+                    label: name,
+                    field: field,
+                    removalAccessibilityLabel: String(localized: "Remove source filter \(name)",
+                                                      comment: "VoiceOver: the remove button of the Library's Source chip; the argument is the source name (NAS Home)")
+                ) { $0.sourceId = nil }
+            )
+        }
         let brandField = String(localized: "Brand", comment: "Mac filter bar chip key: camera brand")
         let cameraField = String(localized: "Camera", comment: "Mac filter bar chip key: camera body")
         let lensField = String(localized: "Lens", comment: "Mac filter bar chip key: lens")
@@ -45,7 +61,8 @@ struct ActiveFilterToken: Identifiable {
                     id: "brand-\(brand)",
                     label: brand,
                     field: brandField,
-                    removalAccessibilityLabel: "Remove camera brand filter \(brand)"
+                    removalAccessibilityLabel: String(localized: "Remove camera brand filter \(brand)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is a camera brand")
                 ) { $0.cameraBrands.remove(brand) }
             )
         }
@@ -55,7 +72,8 @@ struct ActiveFilterToken: Identifiable {
                     id: "body-\(body)",
                     label: body,
                     field: cameraField,
-                    removalAccessibilityLabel: "Remove camera filter \(body)"
+                    removalAccessibilityLabel: String(localized: "Remove camera filter \(body)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is a camera model")
                 ) { $0.cameraBodies.remove(body) }
             )
         }
@@ -65,7 +83,8 @@ struct ActiveFilterToken: Identifiable {
                     id: "lens-\(lens)",
                     label: lens,
                     field: lensField,
-                    removalAccessibilityLabel: "Remove lens filter \(lens)"
+                    removalAccessibilityLabel: String(localized: "Remove lens filter \(lens)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is a lens")
                 ) { $0.lenses.remove(lens) }
             )
         }
@@ -75,7 +94,8 @@ struct ActiveFilterToken: Identifiable {
                     id: "sensor-\(format.rawValue)",
                     label: format.displayName,
                     field: String(localized: "Sensor", comment: "Mac filter bar chip key: sensor format"),
-                    removalAccessibilityLabel: "Remove sensor format filter \(format.displayName)"
+                    removalAccessibilityLabel: String(localized: "Remove sensor format filter \(format.displayName)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is a sensor format")
                 ) { $0.sensorFormats.remove(format) }
             )
         }
@@ -88,7 +108,8 @@ struct ActiveFilterToken: Identifiable {
                     id: "brand-term-\(index)-\(term)",
                     label: term,
                     field: brandField,
-                    removalAccessibilityLabel: "Remove camera brand search term \(term)"
+                    removalAccessibilityLabel: String(localized: "Remove camera brand search term \(term)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is typed text matched against camera brands")
                 ) { $0.cameraBrandTerms.removeAll { $0 == term } }
             )
         }
@@ -98,7 +119,8 @@ struct ActiveFilterToken: Identifiable {
                     id: "body-term-\(index)-\(term)",
                     label: term,
                     field: cameraField,
-                    removalAccessibilityLabel: "Remove camera search term \(term)"
+                    removalAccessibilityLabel: String(localized: "Remove camera search term \(term)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is typed text matched against camera models")
                 ) { $0.cameraBodyTerms.removeAll { $0 == term } }
             )
         }
@@ -108,7 +130,8 @@ struct ActiveFilterToken: Identifiable {
                     id: "lens-term-\(index)-\(term)",
                     label: term,
                     field: lensField,
-                    removalAccessibilityLabel: "Remove lens search term \(term)"
+                    removalAccessibilityLabel: String(localized: "Remove lens search term \(term)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is typed text matched against lenses")
                 ) { $0.lensTerms.removeAll { $0 == term } }
             )
         }
@@ -121,7 +144,8 @@ struct ActiveFilterToken: Identifiable {
                     label: "ISO \(value)",
                     field: String(localized: "ISO", comment: "Mac filter bar chip key: ISO range"),
                     value: value,
-                    removalAccessibilityLabel: "Remove ISO filter"
+                    removalAccessibilityLabel: String(localized: "Remove ISO filter",
+                                                       comment: "VoiceOver: remove button on the ISO range filter chip")
                 ) { $0.isoRange = NumericRangeFilter() }
             )
         }
@@ -133,7 +157,8 @@ struct ActiveFilterToken: Identifiable {
                     label: "shutter \(value)",
                     field: String(localized: "Shutter", comment: "Mac filter bar chip key: shutter speed range"),
                     value: value,
-                    removalAccessibilityLabel: "Remove shutter speed filter"
+                    removalAccessibilityLabel: String(localized: "Remove shutter speed filter",
+                                                       comment: "VoiceOver: remove button on the shutter speed range filter chip")
                 ) { $0.shutterRange = NumericRangeFilter() }
             )
         }
@@ -144,7 +169,8 @@ struct ActiveFilterToken: Identifiable {
                     label: "f \(rangeValue(criteria.apertureRange) { NumericFieldKind.double.format($0) })",
                     field: String(localized: "Aperture", comment: "Mac filter bar chip key: aperture range"),
                     value: rangeValue(criteria.apertureRange) { "f/" + NumericFieldKind.double.format($0) },
-                    removalAccessibilityLabel: "Remove aperture filter"
+                    removalAccessibilityLabel: String(localized: "Remove aperture filter",
+                                                       comment: "VoiceOver: remove button on the aperture range filter chip")
                 ) { $0.apertureRange = NumericRangeFilter() }
             )
         }
@@ -159,7 +185,8 @@ struct ActiveFilterToken: Identifiable {
                         ? String(localized: "Focal (FF)", comment: "Mac filter bar chip key: full-frame equivalent focal length range")
                         : String(localized: "Focal", comment: "Mac filter bar chip key: focal length range"),
                     value: value,
-                    removalAccessibilityLabel: "Remove focal length filter"
+                    removalAccessibilityLabel: String(localized: "Remove focal length filter",
+                                                       comment: "VoiceOver: remove button on the focal length range filter chip")
                 ) { $0.focalRange = NumericRangeFilter() }
             )
         }
@@ -168,7 +195,8 @@ struct ActiveFilterToken: Identifiable {
                 ActiveFilterToken(
                     id: "media-\(kind.rawValue)",
                     label: kind.displayName,
-                    removalAccessibilityLabel: "Remove media type filter \(kind.displayName)"
+                    removalAccessibilityLabel: String(localized: "Remove media type filter \(kind.displayName)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is Photo or Video")
                 ) { $0.mediaKinds.remove(kind) }
             )
         }
@@ -177,7 +205,8 @@ struct ActiveFilterToken: Identifiable {
                 ActiveFilterToken(
                     id: "subtype-\(subtype.rawValue)",
                     label: subtype.title,
-                    removalAccessibilityLabel: "Remove capture kind filter \(subtype.title)"
+                    removalAccessibilityLabel: String(localized: "Remove capture kind filter \(subtype.title)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is a capture kind such as Panorama")
                 ) { $0.mediaSubtypes.remove(subtype) }
             )
         }
@@ -187,7 +216,8 @@ struct ActiveFilterToken: Identifiable {
                 ActiveFilterToken(
                     id: "month",
                     label: name,
-                    removalAccessibilityLabel: "Remove month filter \(name)"
+                    removalAccessibilityLabel: String(localized: "Remove month filter \(name)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is a month")
                 ) { $0.captureMonth = nil }
             )
         }
@@ -198,7 +228,8 @@ struct ActiveFilterToken: Identifiable {
                     id: "hour",
                     label: name,
                     field: String(localized: "Time", comment: "Mac filter bar chip key: the clock hour a photo was taken in (18:00–18:59)"),
-                    removalAccessibilityLabel: "Remove time of day filter \(name)"
+                    removalAccessibilityLabel: String(localized: "Remove time of day filter \(name)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is an hour range such as 18:00–18:59")
                 ) { $0.captureHour = nil }
             )
         }
@@ -206,8 +237,9 @@ struct ActiveFilterToken: Identifiable {
             result.append(
                 ActiveFilterToken(
                     id: "favorite",
-                    label: "Favorite",
-                    removalAccessibilityLabel: "Remove favorite filter"
+                    label: String(localized: "Favorite", comment: "Filter chip: only favorite photos are shown"),
+                    removalAccessibilityLabel: String(localized: "Remove favorite filter",
+                                                       comment: "VoiceOver: remove button on the Favorite filter chip")
                 ) { $0.favoritesOnly = false }
             )
         }
@@ -217,7 +249,8 @@ struct ActiveFilterToken: Identifiable {
                 ActiveFilterToken(
                     id: "originalOnDevice",
                     label: title,
-                    removalAccessibilityLabel: "Remove filter \(title)"
+                    removalAccessibilityLabel: String(localized: "Remove filter \(title)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is the filter's name")
                 ) { $0.originalOnDeviceOnly = false }
             )
         }
@@ -245,7 +278,8 @@ struct ActiveFilterToken: Identifiable {
                     ActiveFilterToken(
                         id: "search-\(index)-\(term)",
                         label: term,
-                        removalAccessibilityLabel: "Remove search term \(term)"
+                        removalAccessibilityLabel: String(localized: "Remove search term \(term)",
+                                                       comment: "VoiceOver: remove button on a filter chip; the argument is one word of the search")
                     ) {
                         $0.searchText = SearchParser.removingEditableToken(at: index, from: text)
                     }

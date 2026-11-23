@@ -17,6 +17,9 @@ struct PhotoFilterMenu<SortContent: View>: View {
     /// "All Items": clears every filter the screen holds.
     var onShowAllItems: () -> Void
     var onAdvancedFilter: (() -> Void)?
+    /// Source ▸ (FS-19.04 §5): the Library's sources, Photos Library first.
+    /// The row shows with two or more; screens that pass none have no row.
+    var sources: [SourceChoice] = []
     /// A last section for what the screen does with the whole set — Album
     /// Detail's Keep on This iPhone. Nil on every other grid.
     var setActions: AnyView? = nil
@@ -108,12 +111,33 @@ struct PhotoFilterMenu<SortContent: View>: View {
             } label: {
                 Label("Capture Kind", systemImage: "square.stack.3d.down.right")
             }
+            // Last before Advanced Filter, and only once there is a source
+            // besides Photos: a Photos-only library reads as before.
+            if sources.count > 1 {
+                Picker(selection: criteria.sourceId) {
+                    Text(DuplicateSourceQueries.allSources).tag(String?.none)
+                    ForEach(sources) { source in
+                        Text(source.name).tag(Optional(source.id))
+                    }
+                } label: {
+                    Label(Self.sourceTitle, systemImage: Self.sourceSymbol)
+                }
+                .pickerStyle(.menu)
+            }
             if let onAdvancedFilter {
                 Button(action: onAdvancedFilter) {
                     Label("Advanced Filter…", systemImage: "slider.horizontal.3")
                 }
             }
         }
+    }
+
+    /// Any source — Photos, a folder, a drive, a server: the glyph of
+    /// Settings › Sources, not one kind's (`externaldrive` is a drive).
+    static var sourceSymbol: String { "photo.stack" }
+
+    static var sourceTitle: String {
+        String(localized: "Source", comment: "Library filter menu: the submenu that shows one source's photos (Photos Library, a folder, a drive, a server)")
     }
 
     /// "Photos Only" / "Videos Only": turning one on replaces the kind set, so

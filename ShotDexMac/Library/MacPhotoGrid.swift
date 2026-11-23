@@ -402,13 +402,28 @@ struct MacPhotoGrid: NSViewRepresentable {
 
         // MARK: Drag (FS-18.01b §5)
 
+        /// A drag of more than `PhotoDragType.bulkLimit` photos: the tile it
+        /// starts on carries every id in one item; the others carry none.
+        private var bulkDrag: (anchor: IndexPath, ids: [String])?
+
         func collectionView(_ collectionView: NSCollectionView, canDragItemsAt indexPaths: Set<IndexPath>, with event: NSEvent) -> Bool {
-            !indexPaths.isEmpty
+            guard !indexPaths.isEmpty else { return false }
+            bulkDrag = nil
+            if PhotoDragType.isBulk(count: indexPaths.count) {
+                let point = collectionView.convert(event.locationInWindow, from: nil)
+                let under = collectionView.indexPathForItem(at: point).flatMap { indexPaths.contains($0) ? $0 : nil }
+                bulkDrag = (under ?? indexPaths.min()!, ids(at: indexPaths))
+            }
+            return true
         }
 
         /// One pasteboard item per photo, carrying its id (`PhotoDragType`)
-        /// and, where Finder or another app takes it, a file promise (AC-27).
+        /// and, where Finder or another app takes it, a file promise (AC-27);
+        /// one item for them all in a drag too big for that.
         func collectionView(_ collectionView: NSCollectionView, pasteboardWriterForItemAt indexPath: IndexPath) -> (any NSPasteboardWriting)? {
+            if let bulkDrag {
+                return indexPath == bulkDrag.anchor ? MacPhotoBulkDrag.item(bulkDrag.ids) : nil
+            }
             guard indexPath.section < sections.count else { return nil }
             let index = sections[indexPath.section].range.lowerBound + indexPath.item
             guard index < rows.count else { return nil }
@@ -421,7 +436,16 @@ struct MacPhotoGrid: NSViewRepresentable {
 
         func collectionView(_ collectionView: NSCollectionView, draggingSession session: NSDraggingSession,
                             willBeginAt screenPoint: NSPoint, forItemsAt indexPaths: Set<IndexPath>) {
-            finderDrag?.prepare(ids(at: indexPaths))
+            let dragged = bulkDrag?.ids ?? ids(at: indexPaths)
+            // A bulk drag carries no file promise: nothing for Finder to prepare.
+            if bulkDrag == nil { finderDrag?.prepare(dragged) } else { MacDependencies.showToast(PhotoDragType.bulkNote) }
+            if let finderDrag { MacPhotoDragSession.began(dragged, database: finderDrag.database) }
+        }
+
+        func collectionView(_ collectionView: NSCollectionView, draggingSession session: NSDraggingSession,
+                            endedAt screenPoint: NSPoint, dragOperation operation: NSDragOperation) {
+            bulkDrag = nil
+            MacPhotoDragSession.ended()
         }
 
         func collectionView(_ collectionView: NSCollectionView, viewForSupplementaryElementOfKind kind: NSCollectionView.SupplementaryElementKind,

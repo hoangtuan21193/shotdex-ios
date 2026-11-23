@@ -19,6 +19,8 @@ enum SidebarFootStack {
         case upload
         /// A memory card import (FS-20, board `MAC_IngestProgress`).
         case cardImport
+        /// Loose files dropped on the window, copied into Photos (FS-18.01b §5, board `MAC_DropFiles`).
+        case photosCopy
         /// A common-photos run, going or left half done (FS-19.08).
         case commonPhotos
 

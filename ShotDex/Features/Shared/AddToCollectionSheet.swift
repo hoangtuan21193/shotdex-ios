@@ -206,8 +206,7 @@ struct AddToCollectionSheet: View {
             defer { isBusy = false }
             do {
                 try await photoLibrary.addAssets(assets, to: album)
-                onAdded()
-                dismiss()
+                finish(count: assets.count, album: album.localizedTitle)
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -217,9 +216,15 @@ struct AddToCollectionSheet: View {
     private func add(toShotDexAlbum albumId: String) {
         guard !isBusy else { return }
         do {
-            try store.add(photoIds: photoIds, to: albumId)
-            onAdded()
-            dismiss()
+            // Only the photos not in it yet: the toast counts what landed.
+            let added = try store.addNew(photoIds: photoIds, to: albumId)
+            // `addNew` adds nothing to an album deleted meanwhile; saying
+            // "already in the album" then would be false.
+            if added.isEmpty, try !store.albums().contains(where: { $0.id == albumId }) {
+                errorMessage = Self.albumGone
+                return
+            }
+            finish(count: added.count, album: shotDexAlbums.first { $0.id == albumId }?.name)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -231,8 +236,7 @@ struct AddToCollectionSheet: View {
         if newAlbumKind == .shotDex {
             do {
                 try store.create(name: name, adding: photoIds)
-                onAdded()
-                dismiss()
+                finish(count: photoIds.count, album: name)
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -244,11 +248,43 @@ struct AddToCollectionSheet: View {
             do {
                 let album = try await photoLibrary.createAlbum(named: name)
                 try await photoLibrary.addAssets(assets, to: album)
-                onAdded()
-                dismiss()
+                finish(count: assets.count, album: name)
             } catch {
                 errorMessage = error.localizedDescription
             }
         }
+    }
+
+    /// Closes the sheet and says where the photos went: the grid shows no
+    /// trace of an add, and the selection it came from is gone.
+    private func finish(count: Int, album: String?) {
+        onAdded()
+        dismiss()
+        // Longer than a plain line's 1.6 s: the sheet's slide away eats the
+        // first third of a second (DESIGN.md §ActionToast).
+        dependencies.banner.show(Self.addedBanner(count: count, album: album), readingTime: Self.toastReadingTime)
+    }
+
+    static let toastReadingTime: Duration = .milliseconds(2500)
+
+    static let albumGone = String(localized: "That album was deleted. Nothing was added.",
+                                  comment: "Add to Collection: the chosen ShotDex album was deleted before the add")
+
+    /// "Added 3 photos to “Kyoto”" — the toast after an add (AC-61). A
+    /// ShotDex album counts the photos new to it; a Photos album counts the
+    /// selection (PhotoKit skips members silently and reports nothing).
+    /// Zero: every photo was in that ShotDex album already.
+    static func addedBanner(count: Int, album: String?, locale: Locale = .current) -> String {
+        if count == 0 {
+            // The Mac's words for the same no-op (AlbumDropPlan).
+            return String(localized: "These photos are already in the album.", locale: locale,
+                          comment: "Every chosen photo is already in the album — a Mac sidebar drop or iOS Add to Collection")
+        }
+        guard let album, !album.isEmpty else {
+            return String(localized: "Added \(count) photos to the album", locale: locale,
+                          comment: "Toast after Add to Collection when the album has no name (plural on photos)")
+        }
+        return String(localized: "Added \(count) photos to “\(album)”", locale: locale,
+                      comment: "Toast after Add to Collection: how many photos went into which album (plural on photos)")
     }
 }

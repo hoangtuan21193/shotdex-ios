@@ -26,14 +26,18 @@ final class StatisticsModel {
 
     /// What the popup offers, Photos Library first. The popup shows only once
     /// there is more than one: a Photos-only library reads as before.
-    private(set) var sources: [SourceOption] = []
-
-    struct SourceOption: Identifiable, Equatable {
-        let id: String
-        let name: String
-    }
+    private(set) var sources: [SourceChoice] = []
 
     var showsSourcePopup: Bool { sources.count > 1 }
+
+    /// What a drill opens in the Library: the card's filter under the source
+    /// the popup names (nil keeps All Sources), so the grid holds the photos
+    /// the card counted.
+    func libraryFilter(_ criteria: FilterCriteria) -> FilterCriteria {
+        var filter = criteria
+        filter.sourceId = sourceId
+        return filter
+    }
 
     var sourceTitle: String {
         sourceId.flatMap { id in sources.first { $0.id == id }?.name } ?? DuplicateSourceQueries.allSources
@@ -82,10 +86,8 @@ final class StatisticsModel {
     /// Re-reads the sources; a chosen source that is gone falls back to All
     /// Sources rather than counting a source that is not there.
     func refreshSources() {
-        let stored = (try? sourceStore.sources()) ?? []
-        let all = stored.filter { $0.kind == "photos" } + stored.filter { $0.kind != "photos" }
-        sources = all.map { SourceOption(id: $0.id, name: $0.name) }
-        if let sourceId, !all.contains(where: { $0.id == sourceId }) { self.sourceId = nil }
+        sources = (try? sourceStore.choices()) ?? []
+        if let sourceId, !sources.contains(where: { $0.id == sourceId }) { self.sourceId = nil }
     }
 
     /// Loads the chart list (seeding defaults on first ever run) and then every

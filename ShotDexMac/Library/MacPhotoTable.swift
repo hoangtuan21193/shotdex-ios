@@ -139,8 +139,17 @@ struct MacPhotoTable: NSViewRepresentable {
         }
 
         /// A row dragged: its id for a sidebar album, a file promise for Finder.
+        /// More than `PhotoDragType.bulkLimit` rows: the row under the
+        /// pointer carries every id in one item, the others none.
         func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> (any NSPasteboardWriting)? {
             guard row < rows.count else { return nil }
+            let selected = tableView.selectedRowIndexes
+            if selected.contains(row), PhotoDragType.isBulk(count: selected.count) {
+                let pointer = NSApp.currentEvent.map { tableView.row(at: tableView.convert($0.locationInWindow, from: nil)) } ?? -1
+                let anchor = selected.contains(pointer) ? pointer : selected.first!
+                guard row == anchor else { return nil }
+                return MacPhotoBulkDrag.item(selected.compactMap { $0 < rows.count ? rows[$0].assetId : nil })
+            }
             if let finderDrag { return finderDrag.writer(for: rows[row]) }
             let item = NSPasteboardItem()
             item.setString(rows[row].assetId, forType: .shotDexPhoto)
@@ -149,7 +158,16 @@ struct MacPhotoTable: NSViewRepresentable {
 
         func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession, willBeginAt screenPoint: NSPoint,
                        forRowIndexes rowIndexes: IndexSet) {
-            finderDrag?.prepare(rowIndexes.compactMap { $0 < rows.count ? rows[$0].assetId : nil })
+            let selected = tableView.selectedRowIndexes
+            let isBulk = selected.contains(integersIn: rowIndexes) && PhotoDragType.isBulk(count: selected.count)
+            let dragged = (isBulk ? selected : rowIndexes).compactMap { $0 < rows.count ? rows[$0].assetId : nil }
+            if !isBulk { finderDrag?.prepare(dragged) } else { MacDependencies.showToast(PhotoDragType.bulkNote) }
+            if let finderDrag { MacPhotoDragSession.began(dragged, database: finderDrag.database) }
+        }
+
+        func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession, endedAt screenPoint: NSPoint,
+                       operation: NSDragOperation) {
+            MacPhotoDragSession.ended()
         }
 
         var focusGeneration = 0

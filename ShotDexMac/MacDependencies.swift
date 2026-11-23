@@ -45,6 +45,8 @@ final class MacDependencies: LibraryServices {
     /// Index results shared over iCloud; nil in the demo library.
     let indexShare: IndexShareService?
     let sources: SourceStore
+    /// Copy to Photos Library for loose files dropped on the window (AC-28).
+    let photosCopy = MacPhotosCopy()
     /// The Library window's model, for Settings › Sources › Index to read
     /// progress from; nil until the window has opened.
     var library: LibraryModel?

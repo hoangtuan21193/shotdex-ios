@@ -91,6 +91,9 @@ enum RuleField: String, Codable, CaseIterable, Identifiable, Sendable {
     /// A day of the week, or weekend / weekday (FS-01.03c §5): `text` is a
     /// `CaptureWeekday` raw value.
     case dayOfWeek
+    /// The clock hour of the capture time, local time (FS-18.04 §2, AC-57):
+    /// `text` is 0–23, the bucket a Statistics Time of Day column opens.
+    case hourOfDay
 
     var id: String { rawValue }
 
@@ -122,13 +125,14 @@ enum RuleField: String, Codable, CaseIterable, Identifiable, Sendable {
         case .monthOfYear: String(localized: "Month of Year", comment: "Rule field: the calendar month of the capture date, any year")
         case .season: String(localized: "Season", comment: "Rule field: the season of the capture date")
         case .dayOfWeek: String(localized: "Day of Week", comment: "Rule field: the weekday of the capture date")
+        case .hourOfDay: String(localized: "Time of Day", comment: "Rule field: the clock hour of the capture time, such as 18:00–18:59")
         }
     }
 
     var kind: RuleFieldKind {
         switch self {
         case .cameraBrand, .cameraBody, .lens, .filename, .place, .anyText: .text
-        case .sensorFormat, .fileType, .mediaType, .flag, .source, .original, .photoKind, .monthOfYear, .season, .dayOfWeek: .choice
+        case .sensorFormat, .fileType, .mediaType, .flag, .source, .original, .photoKind, .monthOfYear, .season, .dayOfWeek, .hourOfDay: .choice
         case .iso, .aperture, .shutter, .focalLength: .number
         case .dateTaken: .date
         case .favorite: .favorite
@@ -169,6 +173,8 @@ enum RuleField: String, Codable, CaseIterable, Identifiable, Sendable {
             CaptureSeason.allCases.map { ($0.rawValue, $0.label) }
         case .dayOfWeek:
             CaptureWeekday.allCases.map { ($0.rawValue, $0.label) }
+        case .hourOfDay:
+            CaptureHour.allHours.map { (String($0), CaptureHour.rangeLabel($0)) }
         default:
             []
         }
@@ -572,6 +578,14 @@ struct SmartAlbumQuery: Codable, Equatable, Sendable {
             rules.append(SmartAlbumRule(field: .favorite, boolValue: true))
         }
 
+        // Source ▸: the same copies for a Photos or folder source. On a
+        // server the rule reads as Also on Server (FS-19.07 §7) — narrower;
+        // no screen turns a server filter into rules today (the iOS Library
+        // never converts its filter, the Mac scopes with `sourceScope`).
+        if let sourceId = criteria.sourceId {
+            rules.append(SmartAlbumRule(field: .source, op: .isExactly, text: sourceId))
+        }
+
         // "Original on This iPhone" saves as the rule it is short for (FS-06.10 §4).
         if criteria.originalOnDeviceOnly {
             rules.append(SmartAlbumRule(field: .original, op: .isExactly, text: OriginalPresence.onDevice.rawValue))
@@ -581,6 +595,11 @@ struct SmartAlbumQuery: Codable, Equatable, Sendable {
             rules.append(SmartAlbumRule(
                 field: .dateTaken, op: .inMonth, number: month.anchorDate().timeIntervalSince1970
             ))
+        }
+
+        // A Time of Day column's hour (AC-57) saves as the rule it is.
+        if let hour = criteria.captureHour {
+            rules.append(SmartAlbumRule(field: .hourOfDay, op: .isExactly, text: String(hour)))
         }
 
         // Rating ▸ (FS-01.12 §7): "★★★ & Up" is at least 3, Unrated is 0.

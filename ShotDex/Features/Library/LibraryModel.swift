@@ -261,6 +261,25 @@ final class LibraryModel {
             reload()
         }
     }
+    /// Source ▸ in the iOS filter menu (FS-19.04 §5): every source, Photos
+    /// Library first. The row shows with two or more.
+    private(set) var sourceChoices: [SourceChoice] = []
+
+    /// Source id → name, for the Source chip.
+    var sourceNames: [String: String] {
+        Dictionary(sourceChoices.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Re-reads the sources. A chosen source that is gone drops out of the
+    /// filter rather than hold the grid empty; a failed read changes nothing.
+    func refreshSourceChoices() {
+        guard let choices = try? SourceStore(database: libraryQueries.database).choices() else { return }
+        if choices != sourceChoices { sourceChoices = choices }
+        if let id = criteria.sourceId, !choices.contains(where: { $0.id == id }) {
+            criteria.sourceId = nil
+        }
+    }
+
     /// Any filter, search, advanced query or source scope is narrowing the grid.
     var hasActiveQuery: Bool {
         !criteria.isEmpty || (advancedQuery?.isEmpty == false) || sourceScope != nil

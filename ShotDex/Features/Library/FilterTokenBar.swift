@@ -102,6 +102,8 @@ struct FilterTokenBar: View {
     /// Photos a Delete Rejected that reached a file or a server copy took
     /// out of the grid — no PhotoKit change arrives to say so.
     var onSourceDeletion: ((Set<String>) -> Void)?
+    /// Names the Source chip ("NAS Home"); empty where no source is chosen.
+    var sourceNames: [String: String] = [:]
     @Environment(PhotoMarks.self) private var photoMarks: PhotoMarks?
     @Environment(AppDependencies.self) private var dependencies: AppDependencies?
     @State private var sourceDeletion: DeletionTargetQueries.Request?
@@ -224,9 +226,9 @@ struct FilterTokenBar: View {
         criteria = updated
     }
 
-    private var tokens: [FilterToken] { Self.tokens(for: criteria) }
+    private var tokens: [FilterToken] { Self.tokens(for: criteria, sourceNames: sourceNames) }
 
-    static func tokens(for criteria: FilterCriteria) -> [FilterToken] {
-        ActiveFilterToken.tokens(for: criteria)
+    static func tokens(for criteria: FilterCriteria, sourceNames: [String: String] = [:]) -> [FilterToken] {
+        ActiveFilterToken.tokens(for: criteria, sourceNames: sourceNames)
     }
 }

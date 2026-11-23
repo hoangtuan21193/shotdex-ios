@@ -656,28 +656,32 @@ final class MacPhotoMenu: NSObject {
     /// Photos dragged onto an album in the sidebar (FS-18.01b §5, AC-26):
     /// the ones not yet in it are added, and Edit › Undo Add to Album takes
     /// exactly those out again. Photos that live only in a folder or on a
-    /// server cannot go into a Photos album: the window says so.
+    /// server cannot go into a Photos album: they are skipped, and a toast
+    /// says how many were skipped or already in the album. Undo is on the
+    /// Edit menu before Photos has written the add, so a quick ⌘Z lands —
+    /// its write waits for the add (`albumWrites`).
     func dropOnAlbum(_ ids: [String], albumId: String, undoManager: UndoManager?) {
         guard !ids.isEmpty else { return }
+        let database = dependencies.database
         #if DEBUG
         if MacDemoLibrary.isOn {
             // The demo's albums change in memory only, never in Photos.
-            let plan = AlbumDropPlan.plan(dragged: ids, albumMembers: Set(MacDemoLibrary.albumPhotoIds(albumId) ?? []))
-            guard !plan.isEmpty else {
-                failure = String(localized: "These photos are already in the album.", comment: "Mac: photos dropped on a sidebar album that holds them all")
-                return
+            let plan = AlbumDropPlan.plan(dragged: ids, albumMembers: Set(MacDemoLibrary.albumPhotoIds(albumId) ?? []),
+                                          addable: MacAlbumDropFacts.inPhotos(ids, database: database))
+            if !plan.isEmpty {
+                Self.registerAlbumUndo(undoManager, token: MacAlbumUndoToken(), added: true, ids: plan.undoRemoves, albumId: albumId, photoLibrary: nil)
+                MacDemoLibrary.addToAlbum(plan.toAdd, albumId: albumId)
+                NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
             }
-            MacDemoLibrary.addToAlbum(plan.toAdd, albumId: albumId)
-            NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
-            Self.registerAlbumUndo(undoManager, added: true, ids: plan.undoRemoves, albumId: albumId, photoLibrary: nil)
+            if let line = plan.outcomeLine { MacDependencies.showToast(line) }
             return
         }
         #endif
         let photoLibrary = dependencies.photoLibrary
         Task {
-            let photosIds = await resolved(Facts(), ids: ids).photosAssetIds
-            guard !photosIds.isEmpty else {
-                failure = String(localized: "None of these photos are in Photos, so they can't go into a Photos album.", comment: "Mac photo menu: Add to Album, no Photos assets")
+            let facts = await Task.detached(priority: .userInitiated) { Facts.read(ids, database: database) }.value
+            guard facts.isKnown else {
+                failure = String(localized: "ShotDex couldn’t read these photos. Try again.", comment: "Mac: photos dropped on a sidebar album could not be read from the index")
                 return
             }
             let found = await Task.detached(priority: .userInitiated) { () -> (Set<String>, MacCollectionBox) in
@@ -692,50 +696,79 @@ final class MacPhotoMenu: NSObject {
                 failure = String(localized: "The album is no longer in Photos.", comment: "Mac photo menu: Add to Album, album gone")
                 return
             }
-            let plan = AlbumDropPlan.plan(dragged: photosIds, albumMembers: found.0)
+            // By photo: one in the album when every Photos item it has is (a merged photo may have two).
+            let members = found.0
+            let byPhoto = facts.photosAssetIdsByPhoto
+            let memberPhotos = Set(byPhoto.compactMap { photo, assets in assets.allSatisfy(members.contains) ? photo : nil })
+            let plan = AlbumDropPlan.plan(dragged: ids, albumMembers: memberPhotos, addable: Set(byPhoto.keys))
             guard !plan.isEmpty else {
-                failure = String(localized: "These photos are already in the album.", comment: "Mac: photos dropped on a sidebar album that holds them all")
+                if let line = plan.outcomeLine { MacDependencies.showToast(line) }
                 return
             }
-            let toAdd = plan.toAdd
-            let assets = await Task.detached(priority: .userInitiated) { MacAssetMap(PhotoLibraryService.fetchAssets(ids: toAdd)) }.value
-            do {
-                try await photoLibrary.addAssets(Array(assets.byId.values), to: collection)
-            } catch {
-                failure = error.localizedDescription
-                return
+            let toAdd = plan.toAdd.flatMap { byPhoto[$0] ?? [] }.filter { !members.contains($0) }
+            // On the Edit menu before the write: a quick ⌘Z waits for the add on the chain.
+            let token = MacAlbumUndoToken()
+            Self.registerAlbumUndo(undoManager, token: token, added: true, ids: toAdd, albumId: albumId, photoLibrary: photoLibrary)
+            Self.albumWrite {
+                let assets = await Task.detached(priority: .userInitiated) { MacAssetMap(PhotoLibraryService.fetchAssets(ids: toAdd)) }.value
+                do {
+                    try await photoLibrary.addAssets(Array(assets.byId.values), to: collection)
+                    // Said once it is true.
+                    if let line = plan.outcomeLine { MacDependencies.showToast(line) }
+                } catch {
+                    // Nothing went in: no Undo for it, and no Redo that would add it after all.
+                    undoManager?.removeAllActions(withTarget: token)
+                    token.release()
+                    self.failure = String(localized: "The photos couldn’t be added to the album. \(error.localizedDescription)",
+                                          comment: "Mac: photos dropped on a Photos album could not be added; the argument is the reason")
+                }
+                NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
             }
-            NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
-            Self.registerAlbumUndo(undoManager, added: true, ids: toAdd, albumId: albumId, photoLibrary: photoLibrary)
         }
     }
 
-    /// The last album Undo/Redo write; the next waits for it.
+    /// The last album write (a drop's add, an Undo or a Redo); the next waits for it.
     private static var albumUndoChain: Task<Void, Never>?
 
+    /// Runs `work` after every album write before it: a quick Undo then
+    /// Redo — or an Undo right after the drop — lands in that order.
+    private static func albumWrite(_ work: @escaping @MainActor () async -> Void) {
+        let previous = albumUndoChain
+        albumUndoChain = Task { @MainActor in
+            await previous?.value
+            await work()
+        }
+    }
+
     /// Edit › Undo Add to Album / Redo Add to Album: the opposite write on
-    /// the same photos, and its own redo.
-    static func registerAlbumUndo(_ undoManager: UndoManager?, added: Bool, ids: [String], albumId: String,
+    /// the same photos, and its own redo. A write that fails says so.
+    static func registerAlbumUndo(_ undoManager: UndoManager?, token: MacAlbumUndoToken, added: Bool, ids: [String], albumId: String,
                                   photoLibrary: PhotoLibraryService?) {
-        guard let undoManager else { return }
-        undoManager.registerUndo(withTarget: MacHideUndoTarget.shared) { _ in
+        guard let undoManager, !ids.isEmpty else { return }
+        token.retain()
+        undoManager.registerUndo(withTarget: token) { token in
             // AppKit runs Edit › Undo / Redo (`undo:` down the responder chain) on the main thread.
             MainActor.assumeIsolated {
-                // One write after the other: a quick Undo then Redo lands in that order.
-                let previous = albumUndoChain
-                albumUndoChain = Task { @MainActor in
-                    await previous?.value
-                    await Self.setMembership(!added, ids: ids, albumId: albumId, photoLibrary: photoLibrary)
+                albumWrite {
+                    do {
+                        try await Self.setMembership(!added, ids: ids, albumId: albumId, photoLibrary: photoLibrary)
+                    } catch {
+                        MacDependencies.showToast(added
+                            ? String(localized: "Couldn’t undo Add to Album. \(error.localizedDescription)",
+                                     comment: "Mac toast: Edit › Undo Add to Album failed; the argument is the reason")
+                            : String(localized: "Couldn’t redo Add to Album. \(error.localizedDescription)",
+                                     comment: "Mac toast: Edit › Redo Add to Album failed; the argument is the reason"))
+                    }
                     NotificationCenter.default.post(name: .macAlbumChanged, object: albumId)
                 }
-                registerAlbumUndo(undoManager, added: !added, ids: ids, albumId: albumId, photoLibrary: photoLibrary)
+                registerAlbumUndo(undoManager, token: token, added: !added, ids: ids, albumId: albumId, photoLibrary: photoLibrary)
             }
         }
         undoManager.setActionName(String(localized: "Add to Album", comment: "Mac: Edit › Undo Add to Album (photos dragged onto a sidebar album)"))
     }
 
-    /// Puts `ids` into the album, or takes them out.
-    private static func setMembership(_ inAlbum: Bool, ids: [String], albumId: String, photoLibrary: PhotoLibraryService?) async {
+    /// Puts `ids` (Photos item ids) into the album, or takes them out.
+    private static func setMembership(_ inAlbum: Bool, ids: [String], albumId: String, photoLibrary: PhotoLibraryService?) async throws {
         #if DEBUG
         if MacDemoLibrary.isOn {
             if inAlbum { MacDemoLibrary.addToAlbum(ids, albumId: albumId) } else { MacDemoLibrary.removeFromAlbum(ids, albumId: albumId) }
@@ -747,12 +780,14 @@ final class MacPhotoMenu: NSObject {
             (MacAssetMap(PhotoLibraryService.fetchAssets(ids: ids)),
              MacCollectionBox(PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumId], options: nil).firstObject))
         }.value
-        guard let collection = found.1.collection, !found.0.byId.isEmpty else { return }
+        guard let collection = found.1.collection else { throw MacAlbumWriteError.albumGone }
+        // Photos deleted since: nothing left to move.
+        guard !found.0.byId.isEmpty else { return }
         let assets = Array(found.0.byId.values)
         if inAlbum {
-            try? await photoLibrary.addAssets(assets, to: collection)
+            try await photoLibrary.addAssets(assets, to: collection)
         } else {
-            try? await photoLibrary.removeAssets(assets, from: collection)
+            try await photoLibrary.removeAssets(assets, from: collection)
         }
     }
 
@@ -963,16 +998,19 @@ final class MacQuickLook: NSObject, QLPreviewPanelDataSource {
         if keys == nil {
             // Local monitors fire on the main thread.
             keys = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-                MainActor.assumeIsolated {
-                    guard let self else { return event }
+                let keyCode = event.keyCode
+                // The event stays out here: only whether it was taken crosses over.
+                let isTaken = MainActor.assumeIsolated { () -> Bool in
+                    guard let self else { return false }
                     // Closed some other way (its button, ⌘W): the monitor goes.
-                    guard panel.isVisible else { self.stopKeys(); return event }
+                    guard panel.isVisible else { self.stopKeys(); return false }
                     // Only keys meant for the panel: a space typed in search stays.
-                    guard panel.isKeyWindow, [53, 49].contains(event.keyCode) else { return event }
+                    guard panel.isKeyWindow, [53, 49].contains(keyCode) else { return false }
                     panel.orderOut(nil)
                     self.stopKeys()
-                    return nil
+                    return true
                 }
+                return isTaken ? nil : event
             }
         }
     }
@@ -1039,4 +1077,25 @@ extension Notification.Name {
     /// An album's photos changed from the app (Remove from Album): the open
     /// album reads its photos again.
     static let macAlbumChanged = Notification.Name("macAlbumChanged")
+}
+
+/// Why an album Undo or Redo wrote nothing.
+enum MacAlbumWriteError: LocalizedError {
+    case albumGone
+
+    var errorDescription: String? {
+        String(localized: "The album is no longer in Photos.", comment: "Mac photo menu: Add to Album, album gone")
+    }
+}
+
+/// The target of one drop's Undo and Redo, so a drop whose add failed can
+/// take its own entries off the Edit menu and nobody else's. The undo
+/// manager does not retain targets: `live` does, for the life of the app (a
+/// few bytes a drop).
+@MainActor
+final class MacAlbumUndoToken {
+    private static var live: [ObjectIdentifier: MacAlbumUndoToken] = [:]
+
+    func retain() { Self.live[ObjectIdentifier(self)] = self }
+    func release() { Self.live[ObjectIdentifier(self)] = nil }
 }

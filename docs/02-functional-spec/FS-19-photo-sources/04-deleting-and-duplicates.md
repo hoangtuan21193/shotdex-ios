@@ -117,5 +117,11 @@ chuột phải, ⋯ của chế độ chọn và menu **Photo** trên Mac (một
 - Popup **Source**: "All Sources" đếm một lần; chọn một nguồn → ảnh có bản sao ở nguồn đó. Ảnh có bản sao ở T7 và NAS
   hiện trong cả hai; tổng các nguồn có thể lớn hơn All — chú thích cạnh popup: "Each photo counted once across sources"
   (board `MAC_Statistics`).
+- **Library iOS — Source ▸** trong menu lọc (sau Capture Kind, trước Advanced Filter…; chỉ hiện khi có từ 2 nguồn; glyph
+  `photo.stack`): All Sources / Photos Library / thư mục, ổ, server. Một nguồn = ảnh có bản sao ở đó (đang có, không
+  ẩn) — **cùng tập** popup Statistics đếm, server tính cả (khác điều kiện smart album `Source` / Also on Server, FS-19.07
+  §7). Chip tên nguồn đứng đầu thanh chip; All Items / Clear xoá nó; nguồn bị gỡ thì tự rời bộ lọc. Drill từ Statistics
+  dưới một nguồn mang nguồn đó sang (`FilterCriteria.sourceId`, `StatisticsModel.libraryFilter`). Board
+  `PH_LibraryMore`, `DI_MoreMenus` (row 24e3).
 - Chỗ giữ chỗ chưa tải từ cloud không đếm ([01b §4](01b-offline-access-and-cache.md)). Ảnh của ổ đang Hide Its Photos không đếm.
 - Hai file mới có hash nhanh trùng, chưa băm đầy đủ: tạm đếm hai; gộp xong thì đếm một ([02 §1](02-identity-and-sidecars.md)).

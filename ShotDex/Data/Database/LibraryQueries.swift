@@ -554,6 +554,15 @@ struct LibraryQueries: Sendable {
             values.append(hour)
         }
 
+        // Any source's copies, servers included: the set the Statistics
+        // Source popup counts (FS-19.04 §5), not the smart album's server
+        // rule, which asks whether a Photos item is also on the server.
+        if let sourceId = criteria.sourceId {
+            let (sql, bound) = SmartAlbumSQLBuilder.copyClause(sourceId: sourceId)
+            conditions.append(sql)
+            values.append(contentsOf: bound)
+        }
+
         if let text = criteria.searchText, !text.isEmpty {
             let parsed = SearchParser.parse(text)
 

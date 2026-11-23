@@ -105,6 +105,8 @@ diện; gõ chữ khớp trên các dòng này, không quét ảnh.
 - Tháng, mùa, thứ tính theo **giờ của máy** lúc tìm (ngày chụp lưu UTC). Biết trước: ảnh chụp ở múi giờ xa có thể
   lệch ngày.
 - Ba trường mới `monthOfYear`, `season`, `dayOfWeek` có trong bộ dựng Smart Album (loại choice).
+- Thêm `hourOfDay` — **Time of Day**, 24 giá trị "18:00–18:59" theo giờ máy (2026-11-24, FS-18 row 24h4): điều kiện giờ mà
+  cột Time of Day của Statistics mở (FS-18 AC-57) lưu thành rule này; có trong bộ dựng (choice), không có từ ô tìm.
 
 ## 6. Gõ sai (D6)
 

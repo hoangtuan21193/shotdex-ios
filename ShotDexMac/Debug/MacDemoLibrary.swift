@@ -779,6 +779,16 @@ enum MacDemoLibrary {
         droppedOnAlbums.withLock { $0[albumId, default: []].append(contentsOf: ids) }
     }
 
+    /// Demo rows with no copy row anywhere — the plain demo photos, which a
+    /// demo album takes as a Photos album takes Photos items. Rows the demo
+    /// gives a folder or server copy only are not among them (AC-26).
+    nonisolated static func rowsWithoutCopies(_ ids: [String], database: AppDatabase) -> Set<String> {
+        let withCopies: Set<String> = (try? database.reader.read { db in
+            Set(try String.fetchAll(db, sql: "SELECT DISTINCT photoId FROM photo_copies"))
+        }) ?? []
+        return Set(ids).subtracting(withCopies)
+    }
+
     /// Undo of a drop: only what the drop added.
     static func removeFromAlbum(_ ids: [String], albumId: String) {
         let gone = Set(ids)

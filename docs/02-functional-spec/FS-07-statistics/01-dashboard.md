@@ -17,8 +17,9 @@ khoảng thời gian riêng. **Mở từ Collections ▸ Utilities ▸ Statistic
 - **Popup Source** ([FS-19.04 §5](../FS-19-photo-sources/04-deleting-and-duplicates.md), AC-71) — chỉ hiện khi có nguồn
   ngoài Photos: iPhone/Duo là viên thuốc trên thẻ Insights, iPad nằm trên thanh công cụ (như Mac). All Sources đếm mỗi
   ảnh một lần, kèm chú thích "Each photo counted once across sources"; chọn một nguồn thì mọi thẻ **và Insights** chỉ
-  đếm ảnh có bản sao ở đó, không lưu vào biểu đồ. Khi đang chọn một nguồn, chạm thẻ/câu Insights không mở Library
-  (Library iOS chưa lọc theo nguồn).
+  đếm ảnh có bản sao ở đó, không lưu vào biểu đồ. Khi đang chọn một nguồn, chạm thẻ/câu Insights mở Library lọc theo
+  thẻ **và** nguồn đó (chip nguồn đứng đầu thanh chip, row 24e3) — lưới đúng bằng số thẻ đếm; chú thích dưới popup chỉ
+  hiện khi All Sources.
 
 ## 2. Một biểu đồ mô tả bằng gì
 

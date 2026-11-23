@@ -157,6 +157,17 @@ enum MacSidebarFootPreview {
                 plain("Uploading to NAS Home", "42%", 0.42)
             case .cardImport:
                 plain("Importing from EOS_DIGITAL", "51%", 0.51)
+            case .photosCopy:
+                MacFootFrame {
+                    Text(verbatim: "Copying to Photos").lineLimit(1).truncationMode(.tail)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(-1)
+                    Text(verbatim: "12 of 40").foregroundStyle(.secondary).fixedSize()
+                    Button {} label: { Image(systemName: "xmark.circle.fill") }
+                        .buttonStyle(.borderless).foregroundStyle(.secondary).fixedSize()
+                } bar: {
+                    MacFootBar(fraction: 0.3)
+                }
             case .commonPhotos:
                 MacFootFrame {
                     Text(verbatim: "Common").lineLimit(1).truncationMode(.tail)

@@ -124,3 +124,13 @@ phần theo ngữ cảnh.
   định màu hệ thống, không icon), một ngoại lệ có chủ ý so với luật amber. Vì app sandbox, **Add Folder** mở bảng chọn đứng
   sẵn ở thư mục đó (một cú bấm xác nhận) rồi mới thêm nguồn; nhiều thư mục thì lần lượt. Thư mục thả kèm được thêm ngay, file
   không phải ảnh/video bị bỏ qua và hộp nói số. Copy to Photos Library báo "Copied N Photos…" khi xong.
+- **Row 24h4 (2026-11-24):** album Photos **từ chối** (`.forbidden`, không amber) khi không ảnh nào trong drag có trong Photos
+  Library, và toast một lần mỗi lần kéo nói lý do + việc nên làm (thêm vào album ShotDex, hoặc chép vào Photos Library);
+  amber chỉ hiện khi đã đọc xong số ảnh có trong Photos (huy hiệu = số đó); album ShotDex nhận mọi ảnh. Thả xong: toast nói
+  số đã thêm / đã có sẵn / bị bỏ qua vì không có trong Photos Library (im lặng khi tất cả vào); toast chỉ hiện sau khi
+  Photos ghi xong. Edit › Undo Add to Album có ngay khi thả (trước khi Photos ghi) — ⌘Z nhanh chờ lần thêm trên cùng một
+  chuỗi ghi; thêm lỗi → gỡ Undo/Redo của lần đó và alert lý do; Undo/Redo lỗi → toast. Kéo **> 500 ảnh** là một mục
+  pasteboard duy nhất (mọi id) — chỉ thả lên album, không có file cho Finder; toast lúc bắt đầu kéo nói vậy. Huy hiệu dùng
+  `.caption2` semibold. Copy to Photos Library chạy như một job ở chân sidebar ("Copying to Photos · 12 of 40", nút ⓧ dừng
+  sau file đang ghi, "Stopping…"); thả thêm khi đang chạy thì nối vào; xong → toast (không hộp thoại), dừng → toast "Stopped.
+  Copied N of M…", có file lỗi → alert (tối đa 5 tên + "and N more"). Board `MAC_DropFiles` tweak `copying`.

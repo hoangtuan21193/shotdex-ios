@@ -59,6 +59,9 @@ final class MacFinderDrag: NSObject, NSFilePromiseProviderDelegate {
         self.dependencies = dependencies
     }
 
+    /// The index a drag's photos are read from (`MacPhotoDragSession`).
+    var database: AppDatabase { dependencies.database }
+
     /// The pasteboard item for one photo.
     func writer(for row: LibraryGridItem) -> any NSPasteboardWriting {
         let name = row.originalFilename ?? "Photo.jpg"

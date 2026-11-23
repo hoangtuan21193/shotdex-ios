@@ -165,6 +165,12 @@ struct FilterCriteria: Equatable, Codable, Sendable {
     /// rule yet — saving the filter as a smart album leaves it out.
     var captureHour: Int?
 
+    /// Source ▸ in the filter menu (FS-19.04 §5): only photos with a copy in
+    /// this source — there now, not hidden — the photos the Statistics Source
+    /// popup counts under the same choice, so a drill opens that set. Nil is
+    /// All Sources.
+    var sourceId: String?
+
     /// Free-text search terms produced by SearchParser (camera/lens match).
     var searchText: String?
 
@@ -188,6 +194,7 @@ struct FilterCriteria: Equatable, Codable, Sendable {
             && flags.isEmpty
             && captureMonth == nil
             && captureHour == nil
+            && sourceId == nil
             && (searchText?.isEmpty ?? true)
     }
 
@@ -212,6 +219,7 @@ struct FilterCriteria: Equatable, Codable, Sendable {
         if !flags.isEmpty { count += 1 }
         if captureMonth != nil { count += 1 }
         if captureHour != nil { count += 1 }
+        if sourceId != nil { count += 1 }
         if let searchText, !searchText.isEmpty { count += 1 }
         return count
     }
@@ -232,6 +240,7 @@ struct FilterCriteria: Equatable, Codable, Sendable {
         case captureHour
         case ratingFilter
         case flags
+        case sourceId
     }
 
     /// Tolerant decode: every key is optional-with-default so stored albums
@@ -261,5 +270,6 @@ struct FilterCriteria: Equatable, Codable, Sendable {
         // whole stored criteria.
         flags = Set((try? c.decodeIfPresent([String].self, forKey: .flags))?.compactMap(PhotoFlagFilter.init(rawValue:)) ?? [])
         searchText = try c.decodeIfPresent(String.self, forKey: .searchText)
+        sourceId = (try? c.decodeIfPresent(String.self, forKey: .sourceId)).flatMap { $0 }.flatMap { $0.isEmpty ? nil : $0 }
     }
 }

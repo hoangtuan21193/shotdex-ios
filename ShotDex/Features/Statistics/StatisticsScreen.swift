@@ -196,16 +196,16 @@ struct StatisticsScreen: View {
     /// either display) above the cards.
     static let sourceInToolbar = UIDevice.current.userInterfaceIdiom == .pad
 
+    /// Phones: the popup, plus the caption while it says All Sources. iPad:
+    /// only that caption — the popup is in the bar.
     private func hasSourceHeader(_ model: StatisticsModel) -> Bool {
-        model.showsSourcePopup
+        model.showsSourcePopup && (!Self.sourceInToolbar || model.sourceId == nil)
     }
 
-    static let drillNote = String(localized: "Charts open in the Library with All Sources.",
-                                  comment: "Statistics: under the Source popup while one source is chosen — tapping a chart does nothing until All Sources")
-
     /// The Source popup (phones) and, while it says All Sources, the caption
-    /// under it (FS-19.04 §5, AC-71; boards `PH_Statistics`, `DI_Statistics`,
-    /// `DC_Statistics`; iPad `IP_Statistics` shows only the caption here).
+    /// under it; picking one source hides the caption (FS-19.04 §5, AC-71;
+    /// boards `PH_Statistics`, `DI_Statistics`, `DC_Statistics`; iPad
+    /// `IP_Statistics` shows only the caption here).
     @ViewBuilder
     private func sourceHeader(_ model: StatisticsModel) -> some View {
         if hasSourceHeader(model) {
@@ -213,13 +213,7 @@ struct StatisticsScreen: View {
                 if !Self.sourceInToolbar {
                     StatisticsSourceMenu(model: model, style: .pill)
                 }
-                if model.sourceId != nil {
-                    // Why the cards stopped opening the Library.
-                    Text(Self.drillNote)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
+                if model.sourceId == nil {
                     Text(StatisticsQueries.sourceFootnote)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -228,6 +222,13 @@ struct StatisticsScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// A chart bar or an Insights sentence opens the Library with its
+    /// filter — under the source the popup names, so the grid holds the
+    /// photos the card counted (FS-19.04 §5).
+    private func drill(_ model: StatisticsModel, _ criteria: FilterCriteria) {
+        navigation.openLibrary(with: model.libraryFilter(criteria))
     }
 
     private func showsInsightsCard(_ model: StatisticsModel) -> Bool {
@@ -239,9 +240,7 @@ struct StatisticsScreen: View {
             state: model.insights,
             isIndexing: isIndexing,
             columns: columns,
-            // The Library on iOS has no source filter: under one source a
-            // drill would open a grid that counts other photos (row 24e2).
-            onOpen: model.sourceId == nil ? { navigation.openLibrary(with: $0) } : nil,
+            onOpen: { drill(model, $0) },
             onHide: { withAnimation { showsInsights = false } },
             onRetry: { model.loadInsights() },
             onUnknownCameras: { navigation.openSettings(at: .unknownCameras) }
@@ -345,7 +344,7 @@ struct StatisticsScreen: View {
             onEdit: { editorTarget = .edit(spec) },
             onDuplicate: { model.addChart(duplicate(of: spec)) },
             onDelete: { model.deleteChart(id: spec.id) },
-            onDrill: model.sourceId == nil ? { navigation.openLibrary(with: $0) } : nil,
+            onDrill: { drill(model, $0) },
             onSwitchKind: { kind in
                 if let switched = spec.switched(to: kind) { model.updateChart(switched) }
             }

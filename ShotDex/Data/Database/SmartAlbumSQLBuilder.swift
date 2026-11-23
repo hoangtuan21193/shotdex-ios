@@ -119,12 +119,13 @@ enum SmartAlbumSQLBuilder {
                 case .isNot: return photoKindClause(kind, is: false)
                 default: return nil
                 }
-            case .monthOfYear, .season, .dayOfWeek:
+            case .monthOfYear, .season, .dayOfWeek, .hourOfDay:
                 // FS-01.03c §5: local-time calendar facts of the capture date.
                 // Undated photos match neither *is* nor *is not*.
                 let condition: (String, [Int])? = switch rule.field {
                 case .monthOfYear: CaptureMonthOfYear(value: rule.text)?.sql
                 case .season: CaptureSeason(rawValue: rule.text)?.sql
+                case .hourOfDay: CaptureHour.hour(rule.text).map(CaptureHour.sql)
                 default: CaptureWeekday(rawValue: rule.text)?.sql
                 }
                 guard let (sql, values) = condition else { return nil }
@@ -293,15 +294,23 @@ enum SmartAlbumSQLBuilder {
     /// (FS-19.07 §7) — the album people delete from to free iCloud. Any other
     /// source asks for a copy there that is present and not hidden
     /// (FS-19.04 §5). Which one is read from `sources` in the query itself.
-    private static func sourceClause(_ rule: SmartAlbumRule) -> (sql: String, values: [DatabaseValueConvertible])? {
-        let id = rule.text
+    /// The photo has a copy in the source — there now, not hidden — under
+    /// `folder` when one is given (FS-19.04 §5). What `Source is` means for a
+    /// Photos or folder source, and the Library's Source ▸ filter for any.
+    static func copyClause(sourceId id: String, folder: String? = nil) -> (sql: String, values: [DatabaseValueConvertible]) {
         var copies = "assetId IN (SELECT photoId FROM photo_copies WHERE sourceId = ? AND missingSince IS NULL AND isHidden = 0"
         var copyValues: [DatabaseValueConvertible] = [id]
-        if let prefix = OnServerPresenceSQL.folderPrefix(rule.folder) {
+        if let prefix = OnServerPresenceSQL.folderPrefix(folder) {
             copies += " AND substr(relativePathKey, 1, ?) = ?"
             copyValues += [prefix.unicodeScalars.count, prefix]
         }
         copies += ")"
+        return (copies, copyValues)
+    }
+
+    private static func sourceClause(_ rule: SmartAlbumRule) -> (sql: String, values: [DatabaseValueConvertible])? {
+        let id = rule.text
+        let (copies, copyValues) = copyClause(sourceId: id, folder: rule.folder)
         let isServer = "(SELECT kind FROM sources WHERE id = ?) IS 'server'"
         switch rule.op {
         case .isExactly:
