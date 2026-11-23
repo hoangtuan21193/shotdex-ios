@@ -2300,15 +2300,16 @@ struct PhotoEditorScreen: View {
             // The reserve keeps the histogram pill clear of the Dynamic Island.
             // Gate it on a device that actually has one: an iPad in a narrow
             // Split View takes the phone layout and was leaving 219pt of empty
-            // band in the middle of an unbroken strip.
+            // band in the middle of an unbroken strip. The two 5pt HStack gaps
+            // either side of the reserve come off it, so the pill starts right
+            // at `editorHistogramPillLeading` (x 267 on a 402 phone) and not
+            // 10pt further in.
             let reserve = showsDocumentControls || !hasTopCutout
                 ? 0
-                : max(
-                    0,
-                    EditorLayoutMetrics.editorHistogramPillLeading(bandWidth: geo.size.width)
-                        - sideInset - leftClusterWidth
+                : EditorLayoutMetrics.editorPhoneBandReserve(
+                    bandWidth: geo.size.width, leftClusterWidth: leftClusterWidth
                 )
-            let undoRedo = HStack(spacing: 5) {
+            let undoRedo = HStack(spacing: EditorLayoutMetrics.editorBandGroupSpacing) {
                 if showsDocumentControls {
                     // The wide band keeps its ⋯, which carries History and the rest.
                     circleCommand(
@@ -2347,7 +2348,7 @@ struct PhotoEditorScreen: View {
             // … | Compare | Save: Compare is the last command before Save. The
             // phone has no ⋯ (user 2026-09-30, FS-03.17 D4) — its old rows hang
             // off the Undo disc instead; the wide band keeps one until FS-21.
-            let trailingCommands = HStack(spacing: 5) {
+            let trailingCommands = HStack(spacing: EditorLayoutMetrics.editorBandGroupSpacing) {
                 if showsDocumentControls {
                     overflowMenu(controller, showsSidebarControls: true)
                 }
@@ -2425,6 +2426,9 @@ struct PhotoEditorScreen: View {
                     // histogram · Compare · Save on the right — Save always
                     // there, even inside a tool. No ⋯: History, Reset All,
                     // Revert, Recall and the rest are the Undo disc's hold menu.
+                    // The right three are one group, 5pt apart (FS-03.18 §6):
+                    // with Compare | Save at 12 the pill beside the island was
+                    // 20pt wide (row 18b); at 5 it is 37 on a 402 phone.
                     backButton(controller, side: buttonSize)
                     Color.clear.frame(width: groupGap)
                     undoRedo
@@ -2432,9 +2436,6 @@ struct PhotoEditorScreen: View {
                     Color.clear.frame(width: reserve)
                     if showsHistogram { pill }
                     trailingCommands
-                    // Compare | Save are two groups: 12pt, so a tap meant for
-                    // the toggle does not commit the open tool and open Save.
-                    Color.clear.frame(width: groupGap)
                     saveButton(controller, side: buttonSize)
                 }
             }

@@ -23,9 +23,17 @@ enum EditorTransformSection: String, CaseIterable, Hashable, Sendable {
 /// built from the ratio list, so a ratio added to it lands in More… without
 /// anyone listing it twice.
 enum EditorCropRatioRow {
+    /// The iPhone / iPad / Duo ratio list (FS-03.01b §6): eight ratios. Not
+    /// `CropAspect.allCases` — the kit also holds 2:3, 3:4 and 5:4, the other
+    /// sides the Mac's ⇅ swap turns a frame into (FS-18.03 §1b); the touch
+    /// editor has no swap, and listing them would put each ratio in twice.
+    static let all: [CropAspect] = [
+        .free, .original, .square, .fourThree, .threeTwo, .sixteenNine, .fourFive, .nineSixteen,
+    ]
+
     static let chips: [CropAspect] = [.original, .free, .square, .fourFive]
 
     static var more: [CropAspect] {
-        CropAspect.allCases.filter { !chips.contains($0) }
+        all.filter { !chips.contains($0) }
     }
 }

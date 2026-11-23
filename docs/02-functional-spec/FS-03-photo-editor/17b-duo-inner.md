@@ -42,7 +42,7 @@ sửa bảng `DI*` theo.
 
 | Vùng | Số |
 |---|---|
-| Băng | dải 52 trên cùng, đĩa 34 ở y9, cách mép 10: Back · Undo · Redo · … · History · Reset All · Revert · Recall · histogram 46×28 · Save |
+| Băng | dải 52 trên cùng, đĩa 34 ở y9, cách mép 10: Back · Undo · Redo · … · History · Reset All · Revert · Recall · histogram 46×28 · Compare · Save (Save = đĩa accent 34 glyph ✓ như iPhone, không phải pill chữ — pill chỉ ở băng rộng; row 18b) |
 | Vùng ảnh | y52–551 (669×499), ảnh fit có 8pt trên dưới |
 | Panel | **400** cố định từ y551, bo trên 22: vùng thông số 323 · dải 6 công cụ 56 (ô 111×50) · 21 cho home |
 | Trong công cụ | ✕ thay Back, ✓ đĩa trắng thay Save trên băng; dải công cụ vẫn hiện, mờ 22%, không chạm được |

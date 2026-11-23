@@ -799,7 +799,7 @@ struct EditorCropPanel: View {
             // Wrapped, not scrolled: a sideways strip in a 320pt panel hid
             // 4:5 and 9:16 past its edge (FS-03.09 AC-13).
             EditorChipFlowLayout(spacing: 8) {
-                ForEach(CropAspect.allCases) { aspect in
+                ForEach(EditorCropRatioRow.all) { aspect in
                     Button(aspect.displayName) {
                         controller.chooseCropAspect(aspect, imageAspect: nil)
                     }

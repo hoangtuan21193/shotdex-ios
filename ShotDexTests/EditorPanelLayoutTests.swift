@@ -662,8 +662,13 @@ struct EditorPanelLayoutTests {
     @Test func transformReachesEveryCropRatioOnce() {
         #expect(EditorTransformSection.shown.map { $0.title.uppercased() } == ["CROP", "STRAIGHTEN", "UPRIGHT", "GEOMETRY"])
         let reached = EditorCropRatioRow.chips + EditorCropRatioRow.more
-        #expect(reached.count == CropAspect.allCases.count)
-        #expect(Set(reached) == Set(CropAspect.allCases))
+        #expect(reached.count == EditorCropRatioRow.all.count)
+        #expect(Set(reached) == Set(EditorCropRatioRow.all))
+        // FS-03.01b §6: eight ratios on the touch editor. The Mac-only other
+        // sides (2:3, 3:4, 5:4, for its ⇅ swap) stay out of More… and the
+        // wide panel's chips.
+        #expect(EditorCropRatioRow.all.map(\.displayName) == ["Free", "Original", "1:1", "4:3", "3:2", "16:9", "4:5", "9:16"])
+        #expect(Set(CropAspect.allCases).subtracting(EditorCropRatioRow.all) == [.twoThree, .threeFour, .fiveFour])
         #expect(EditorCropRatioRow.chips.map(\.displayName) == ["Original", "Free", "1:1", "4:5"])
         #expect(EditorCropRatioRow.more.map(\.displayName) == ["4:3", "3:2", "16:9", "9:16"])
     }
@@ -770,5 +775,38 @@ struct EditorPanelLayoutTests {
         // Upright Duo: Back · 12 · Undo · Redo … 4 discs · histogram · Compare · Save.
         let upright = 20 + disc + 12 + disc * 2 + 5 + 12 + disc * 4 + 5 * 4 + histogram + 5 + disc * 2 + 5 * 2 + 20
         #expect(upright <= 669)
+    }
+
+    /// PH01 (row 18b): on an island phone the histogram pill starts just
+    /// right of the island and runs to Compare; histogram · Compare · Save
+    /// are one group 5pt apart, which gives the pill 37pt on a 402pt iPhone 17
+    /// (it was 20 with Compare | Save at 12) and keeps it clear of the island.
+    @Test func phoneBandHistogramClearsTheIslandAndIsWideEnoughToRead() {
+        let leading = EditorLayoutMetrics.editorHistogramPillLeading(bandWidth: 402)
+        let width = EditorLayoutMetrics.editorPhoneBandHistogramWidth(bandWidth: 402)
+        #expect(leading == 267)
+        #expect(width == 37)
+        // The iPhone 17's island is 126pt, centred: its right edge is 264,
+        // and the metric's island allowance is at least that wide.
+        let islandWidth: CGFloat = 126
+        #expect(EditorLayoutMetrics.editorDynamicIslandWidth >= islandWidth)
+        #expect(leading >= 402 / 2 + islandWidth / 2)
+        // A 393pt phone (iPhone 16) still gets more than the 20 row 18b found.
+        #expect(EditorLayoutMetrics.editorPhoneBandHistogramWidth(bandWidth: 393) >= 32)
+    }
+
+    /// The view's reserve lands the pill on its leading edge: side inset,
+    /// Back · 2 · Undo · Redo (with the HStack's 5pt gaps), 5, reserve, 5.
+    @Test func phoneBandReserveLandsThePillOnItsLeading() {
+        let disc = EditorLayoutMetrics.editorFloatingCommandButtonSize
+        let gap = EditorLayoutMetrics.editorBandGroupSpacing
+        let left = disc * 3 + gap * 2 + 2 + gap
+        // A cluster wider than the island's left edge gets no reserve, not a negative one.
+        #expect(EditorLayoutMetrics.editorPhoneBandReserve(bandWidth: 402, leftClusterWidth: 300) == 0)
+        for width: CGFloat in [393, 402, 430] {
+            let reserve = EditorLayoutMetrics.editorPhoneBandReserve(bandWidth: width, leftClusterWidth: left)
+            let pillX = EditorLayoutMetrics.editorFloatingCommandSideInset + left + gap + reserve + gap
+            #expect(pillX == EditorLayoutMetrics.editorHistogramPillLeading(bandWidth: width), "width \(width)")
+        }
     }
 }

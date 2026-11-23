@@ -52,7 +52,7 @@ Intent [2026-11-14-editor-feel-like-lightroom](../../_intents/2026-11-14-editor-
   bản gốc như cũ. Phím `B` trên bàn phím iPad/Mac. Nút là nút thường như Undo: chạm = bật/tắt, không đọc giữ lâu.
 - **Vị trí** (user 2026-11-22: băng theo board FS-03.17, Compare ở cuối băng, không `⋯`; thay bản 14/11 "Compare sau
   Redo, vào ⋯ trên iPhone có island"): Compare luôn là lệnh cuối ngay trước Save.
-  - **iPhone** (có hay không island): Back · Undo · Redo | histogram · Compare · Save. Không còn `⋯` (cũng là quyết
+  - **iPhone** (có hay không island): Back · Undo · Redo | histogram · Compare · Save — ba cái phải là một nhóm, cách 5 (row 18b: Compare ·12· Save để pill histogram còn 20pt). Trên iPhone 17 có island: pill bắt đầu x 267 (mép phải island + 3), rộng 37×34, Compare 309, Save 348 (`EditorLayoutMetrics.editorPhoneBandHistogramWidth`). Không còn `⋯` (cũng là quyết
     định 30/9). Các mục cũ của `⋯` — History, Copy/Paste Edits, Fit/Fill, Revert to Original, Reset All, Recall,
     Source, và mục Curve khi đang mở Curve — là menu **giữ lâu nút Undo** (chạm = Undo; History đứng đầu như quyết
     định 30/9 "History mở bằng giữ lâu Undo"). VoiceOver: Undo có gợi ý, giá trị "Nothing to undo" khi trống, và thao tác History · Reset All · Revert to Original · Recall Last ShotDex Edit.

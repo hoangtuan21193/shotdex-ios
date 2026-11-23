@@ -1,0 +1,97 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Library"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.3,
+   "direction": "down",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.3,
+   "direction": "down",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.3,
+   "direction": "down",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "b0-grid"
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.23
+  },
+  {
+   "action": "tap",
+   "label": "Edit"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "screenshot",
+   "name": "b1-band"
+  },
+  {
+   "action": "dump",
+   "name": "b1-band"
+  },
+  {
+   "action": "tap",
+   "label": "RGB histogram"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "b2-card-open"
+  },
+  {
+   "action": "tap",
+   "label": "Transform"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "b3-transform"
+  },
+  {
+   "action": "dump",
+   "name": "b3-transform"
+  }
+ ]
+}

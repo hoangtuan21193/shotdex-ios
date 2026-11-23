@@ -361,6 +361,34 @@ enum EditorLayoutMetrics {
         bandWidth / 2 + editorDynamicIslandWidth / 2
     }
 
+    /// The gap inside one band group (FS-03.17 §3: 5 inside a group, 12
+    /// between groups).
+    static let editorBandGroupSpacing: CGFloat = 5
+
+    /// The clear reserve between Redo and the pill on an island phone's band:
+    /// what puts the pill's leading edge on `editorHistogramPillLeading`,
+    /// less the two HStack gaps either side of it. `leftClusterWidth` is Back
+    /// through Redo.
+    static func editorPhoneBandReserve(bandWidth: CGFloat, leftClusterWidth: CGFloat) -> CGFloat {
+        max(
+            0,
+            editorHistogramPillLeading(bandWidth: bandWidth)
+                - editorFloatingCommandSideInset - leftClusterWidth - editorBandGroupSpacing * 2
+        )
+    }
+
+    /// The histogram pill's width on an island phone's band (PH01, FS-03.18
+    /// §6): Back · Undo · Redo | island | histogram · Compare · Save, the right
+    /// three one group 5pt apart. The pill starts at
+    /// `editorHistogramPillLeading` and runs to Compare — 37pt on a 402pt
+    /// iPhone 17. Compare | Save at 12, as the wide bands have it, left 20pt
+    /// (row 18b): too little to read or hit. FS-03.13a's 40×28 is the most
+    /// that fits beside the island once Compare rides the band.
+    static func editorPhoneBandHistogramWidth(bandWidth: CGFloat) -> CGFloat {
+        let trailing = editorFloatingCommandButtonSize * 2 + editorBandGroupSpacing * 2
+        return bandWidth - editorFloatingCommandSideInset - trailing - editorHistogramPillLeading(bandWidth: bandWidth)
+    }
+
     // MARK: Group wheel
 
     /// One wheel chip: an icon over a label. Fixed width so the snap picker has a
