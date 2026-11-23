@@ -9,6 +9,8 @@ struct DeletionTarget: Hashable, Sendable {
     let sourceName: String
     /// `photos` · `file` · `server`
     let kind: String
+    /// `photos` · `folder` · `drive` · `server` — the source's own kind.
+    let sourceKind: String
     let photoKitId: String?
     let relativePath: String?
     let pairedPath: String?
@@ -55,7 +57,7 @@ struct DeletionTargetQueries: Sendable {
                 destination = hasTrash ? .trash : .permanent(sourceName: name)
             }
             let target = DeletionTarget(photoId: row["photoId"], copyId: row["id"], sourceId: sourceId, sourceName: name, kind: kind,
-                                        photoKitId: row["photoKitId"], relativePath: row["relativePath"],
+                                        sourceKind: row["sourceKind"], photoKitId: row["photoKitId"], relativePath: row["relativePath"],
                                         pairedPath: row["pairedPath"], destination: destination)
             let candidate = CopyOrder.Candidate(copyId: target.copyId, kind: kind, sourceKind: row["sourceKind"],
                                                 isOnline: row["isOnline"], isCloudPlaceholder: row["isCloudPlaceholder"])
@@ -102,13 +104,46 @@ struct DeletionTargetQueries: Sendable {
         /// Already confirmed by the copy checklist (Mac, `MAC_DeleteCopies`):
         /// the flow skips its own first dialog.
         var isConfirmed = false
+        /// Every copy of each photo when some photo has more than one and the
+        /// deletion is not inside one source: the copy checklist asks first
+        /// (iOS `PH_DeleteCopies`); `targets` and `plan` are its defaults.
+        var copies: [[DeletionTarget]]? = nil
+
+        /// The checklist's pick, ready to run: only the no-Trash dialog may still ask.
+        func confirming(_ checklist: CopyChecklist) -> Request {
+            var confirmed = Request(photoIds: photoIds, targets: checklist.selected, photosOnly: checklist.chosenPhotosOnly,
+                                    plan: checklist.plan(selection: plan.selection, trashName: plan.trashName))
+            confirmed.isConfirmed = true
+            return confirmed
+        }
     }
 
     /// The deletion of `photoIds` through their sources, or nil when every
     /// one of them goes to Recently Deleted — then the system's own dialog
     /// is the whole confirmation and the old PhotoKit path runs.
-    func request(photoIds: [String], inSource sourceId: String? = nil, selection: MixedDeletionPlan.Selection) throws -> Request? {
-        let targets = try targets(photoIds: photoIds, inSource: sourceId)
+    ///
+    /// `offersCopies`: outside one source, a photo with more than one copy
+    /// gets the copy checklist (FS-19.04 §1) — then even a deletion whose
+    /// defaults are all Photos items is a request, since a backup copy may be
+    /// checked.
+    func request(photoIds: [String], inSource sourceId: String? = nil, selection: MixedDeletionPlan.Selection,
+                 offersCopies: Bool = false) throws -> Request? {
+        if offersCopies, sourceId == nil {
+            let all = try allCopies(photoIds: photoIds)
+            if all.contains(where: { $0.count > 1 }) {
+                let targets = all.map { Array($0.prefix(1)) }.filter { !$0.isEmpty }
+                let covered = Set(targets.compactMap(\.first?.photoId))
+                let photosOnly = photoIds.filter { !covered.contains($0) }
+                let destinations = targets.map { $0.map(\.destination) } + photosOnly.map { _ in [DeletionDestination.recentlyDeleted] }
+                return Request(photoIds: photoIds, targets: targets, photosOnly: photosOnly,
+                               plan: MixedDeletionPlan(photos: destinations, selection: selection), copies: all)
+            }
+            return plainRequest(targets: all.map { Array($0.prefix(1)) }.filter { !$0.isEmpty }, photoIds: photoIds, selection: selection)
+        }
+        return plainRequest(targets: try targets(photoIds: photoIds, inSource: sourceId), photoIds: photoIds, selection: selection)
+    }
+
+    private func plainRequest(targets: [[DeletionTarget]], photoIds: [String], selection: MixedDeletionPlan.Selection) -> Request? {
         guard targets.joined().contains(where: { $0.kind != "photos" }) else { return nil }
         let covered = Set(targets.compactMap(\.first?.photoId))
         let photosOnly = photoIds.filter { !covered.contains($0) }

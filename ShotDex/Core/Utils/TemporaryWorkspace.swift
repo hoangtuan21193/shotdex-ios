@@ -33,6 +33,9 @@ enum TemporaryWorkspace {
         OriginalPreparation.prefix,
         // Export…'s render sources and rolling iCloud downloads (FS-03.07b §9).
         FileExportRunner.prefix,
+        // URLSession's own download file: a cancelled WebDAV download
+        // (`WebDAVFileClient.download`) leaves it behind.
+        "CFNetworkDownload_",
     ]
 
     /// The upload's one-file-at-a-time copy of an original (FS-15.02 §4).

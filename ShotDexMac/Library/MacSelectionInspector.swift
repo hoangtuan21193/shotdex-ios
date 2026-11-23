@@ -74,6 +74,9 @@ struct MacSelectionInspector: View {
     @State private var keywordText = ""
     @State private var isEditingKeywords = false
     @State private var showsAllKeywords = false
+    /// Selected photos with no Photos copy: Photos albums are off while any
+    /// (FS-19.05 §6). Not read past the photo menu's limit — each add reads again.
+    @State private var photosOutside = 0
 
     var body: some View {
         if selection.ids.isEmpty {
@@ -131,12 +134,26 @@ struct MacSelectionInspector: View {
         HStack(spacing: 8) {
             Menu {
                 Button(String(localized: "New Album with Selection", comment: "Mac inspector: Add to Album")) { menu.requestAlbum(for: selection.ids) }
-                if !menu.albums.isEmpty {
+                    // As the photo menu: a Photos album needs full access, a ShotDex one never does.
+                    .disabled(!(menu.newAlbumKind == .shotDex || menu.canUsePhotosAlbums))
+                // As the photo menu's Add to Album (board `MAC_ContextMenu`): ShotDex's albums first, any photo.
+                if !menu.shotDexAlbums.isEmpty {
                     Divider()
-                    Section(String(localized: "Albums", comment: "Mac inspector: Add to Album, the list")) {
+                    Section(String(localized: "ShotDex Albums", comment: "Add to Collection: albums ShotDex keeps, holding photos from any source")) {
+                        ForEach(menu.shotDexAlbums.filter { $0.id != menu.openShotDexAlbumId }) { album in
+                            Button(album.name) { menu.add(selection.ids, toShotDexAlbum: album.id) }
+                        }
+                    }
+                }
+                if menu.canUsePhotosAlbums, !menu.albums.isEmpty {
+                    Divider()
+                    Section(menu.namesAlbumKinds ? String(localized: "Photos Albums", comment: "Add to Collection: albums of the Photos app")
+                                                 : String(localized: "Albums", comment: "Mac inspector: Add to Album, the list")) {
                         ForEach(menu.albums, id: \.id) { album in
                             Button(album.title) { menu.add(ids: selection.ids, toAlbum: album.id) }
+                                .disabled(photosOutside > 0)
                         }
+                        if photosOutside > 0 { Text(ShotDexAlbumStore.photosAlbumLimit) }
                     }
                 }
             } label: {
@@ -154,6 +171,12 @@ struct MacSelectionInspector: View {
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .disabled(!menu.canAddToAlbums)
+            .task(id: selection.ids) {
+                let ids = selection.ids, store = ShotDexAlbumStore(database: dependencies.database)
+                guard ids.count <= MacPhotoMenu.readLimit else { photosOutside = 0; return }
+                let outside = await Task.detached(priority: .utility) { (try? store.photosOnlyOutside(ids).count) ?? 0 }.value
+                if !Task.isCancelled { photosOutside = outside }
+            }
             .accessibilityLabel(String(localized: "Add to Album", comment: "Mac inspector: add the selection to an album"))
             Menu {
                 ForEach(MacPhotoMenu.shareServices, id: \.title) { service in

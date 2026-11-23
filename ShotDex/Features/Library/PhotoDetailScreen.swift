@@ -699,9 +699,39 @@ struct PhotoDetailScreen: View {
             isChromeVisible: showsViewerChrome,
             // Chrome tapped away: the ring stays, alone in the corner (§8 D1).
             isZoomed: isZoomed || isChromeHidden,
-            isDownloading: isDownloading,
-            isStalled: isDownloadStalled
+            isDownloading: isDownloading || serverDownload != nil,
+            isStalled: isDownloadStalled && serverDownload == nil
         )
+    }
+
+    /// The current photo's server original coming down (FS-19.03 §5), 0…1;
+    /// nil unless the file is big enough to show it.
+    private var serverDownload: Double? {
+        model.photoId(at: currentIndex).flatMap { photoLibrary.serverOriginals.progress[$0] }
+    }
+
+    private static func serverDownloadText(_ fraction: Double) -> String {
+        let percent = Int((min(1, max(0, fraction)) * 100).rounded(.down))
+        return String(localized: "Downloading the original from the server, \(percent) percent",
+                      comment: "VoiceOver: the viewer's ring while a server photo's original downloads")
+    }
+
+    /// The ring with the server glyph; tapping it stops the download and
+    /// leaves the preview (FS-19.03 §5: progress and Cancel over 25 MB).
+    private func serverDownloadRing(_ fraction: Double) -> some View {
+        Button {
+            if let id = model.photoId(at: currentIndex) { photoLibrary.serverOriginals.cancel(id) }
+        } label: {
+            ICloudDownloadRing(progress: fraction, symbol: "server.rack", accessibilityText: Self.serverDownloadText(fraction))
+                .frame(width: Self.statusDiameter, height: Self.statusDiameter)
+                .glassBackground(Circle())
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Self.serverDownloadText(fraction))
+        .accessibilityHint(String(localized: "Stops the download. The preview stays.",
+                                  comment: "VoiceOver hint: tapping the server download ring cancels it"))
     }
 
     /// The top-right corner of the photo area, inside the safe area and the
@@ -710,7 +740,12 @@ struct PhotoDetailScreen: View {
         Group {
             switch zoomedDownloadIndicator {
             case .cornerRing:
-                ICloudDownloadRing(progress: downloadProgress)
+                if let serverDownload {
+                    ICloudDownloadRing(progress: serverDownload, symbol: "server.rack",
+                                       accessibilityText: Self.serverDownloadText(serverDownload))
+                } else {
+                    ICloudDownloadRing(progress: downloadProgress)
+                }
             case .cornerStall:
                 Image(systemName: "exclamationmark.icloud")
                     .font(.system(size: 14, weight: .semibold))
@@ -1242,7 +1277,20 @@ struct PhotoDetailScreen: View {
             if let raw {
                 unsupportedRAWGlyph(raw)
             }
-            if zoomedDownloadIndicator == .panel {
+            if serverDownload == nil, showsViewerChrome, let id = model.photoId(at: currentIndex),
+               photoLibrary.serverOriginals.cancelled.contains(id) {
+                Button {
+                    photoLibrary.serverOriginals.resume(id)
+                } label: {
+                    statusGlyph("server.rack")
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Download Original", comment: "Viewer: start a cancelled server original download again"))
+            }
+            if zoomedDownloadIndicator == .panel, let serverDownload {
+                serverDownloadRing(serverDownload)
+                    .transition(.scale.combined(with: .opacity))
+            } else if zoomedDownloadIndicator == .panel {
                 Group {
                     if isDownloadStalled {
                         Image(systemName: "exclamationmark.icloud")
@@ -1436,11 +1484,15 @@ struct PhotoDetailScreen: View {
 
     private func deleteCurrentPhoto() {
         guard let assetId = model.photoId(at: currentIndex) else { return }
-        let roots = dependencies.folderRoots
-        if let request = try? DeletionTargetQueries(database: dependencies.database, hasTrash: { roots.hasTrash($0) })
-            .request(photoIds: [assetId], selection: .photos) {
+        // A photo in several places asks which copies go (FS-19.04 §1); a failed read runs nothing.
+        switch dependencies.startSourceDeletion(photoIds: [assetId], selection: .photos) {
+        case .confirm(let request):
             sourceDeletion = request
             return
+        case .failed:
+            return
+        case .photosOnly:
+            break
         }
         Task {
             do {
@@ -2360,6 +2412,12 @@ struct PhotoDetailPage: View {
     /// A file only in the cloud (FS-19.01b §4): the page downloads it, then
     /// shows it.
     @State private var isCloudPlaceholder = false
+    /// The photo whose server original this page asked for — what leaving
+    /// the page closes, even if the source shifted under it meanwhile.
+    @State private var serverOriginalId: String?
+    /// The page already drew its server original: swiping back to it shows
+    /// that image and does not download the file again.
+    @State private var showsServerOriginal = false
     /// Owns the player, its readiness state machine and the PhotoKit video
     /// request. Created per page identity, torn down on disappear.
     @State private var videoModel = VideoPlaybackModel()
@@ -2514,13 +2572,28 @@ struct PhotoDetailPage: View {
                     videoModel.play()
                 } else {
                     startDisplayUpgradeWhenReady()
+                    // Only the page on screen pulls a server original, as with iCloud.
+                    if asset == nil, !isCloudPlaceholder, let id = source.photoId(at: index),
+                       photoLibrary.keptFileURL(id) == nil {
+                        openServerOriginal(id)
+                    }
                 }
             } else {
                 videoModel.pause()
                 cancelDisplayUpgrade()
+                // Paged away: the original goes (FS-19.03 §5); the decoded image stays.
+                if let serverOriginalId {
+                    photoLibrary.serverOriginals.close(serverOriginalId)
+                    self.serverOriginalId = nil
+                }
             }
         }
         .onDisappear {
+            // Leaving the page deletes the server original's scratch folder (FS-19.03 §5).
+            if let serverOriginalId {
+                photoLibrary.serverOriginals.close(serverOriginalId)
+                self.serverOriginalId = nil
+            }
             videoModel.tearDown()
             loadingIndicatorTask?.cancel()
             loadingIndicatorTask = nil
@@ -2594,6 +2667,7 @@ struct PhotoDetailPage: View {
                 isCloudPlaceholder = true
             } else {
                 loadFilePhoto(assetId)
+                if loadState.isActive { openServerOriginal(assetId) }
             }
             return
         }
@@ -2636,6 +2710,20 @@ struct PhotoDetailPage: View {
     }
 
     private var targetSize: CGSize { ActiveDisplay.pixelSize() }
+
+    /// A photo that opens from a server copy (FS-19.03 §5, AC-34): the
+    /// cached preview is up already; the original comes down into a scratch
+    /// folder and replaces it, read at screen size like a folder file. No-op
+    /// for any other photo.
+    private func openServerOriginal(_ id: String) {
+        guard serverOriginalId == nil, !showsServerOriginal else { return }
+        serverOriginalId = id
+        photoLibrary.serverOriginals.open(id) { url in
+            guard source.photoId(at: index) == id else { return }
+            showsServerOriginal = true
+            loadFilePhoto(id, at: url)
+        }
+    }
 
     /// A photo only in a folder or on a drive (FS-19.02 §3): its file, read
     /// at screen size by ImageIO — the embedded preview of a RAW when that is

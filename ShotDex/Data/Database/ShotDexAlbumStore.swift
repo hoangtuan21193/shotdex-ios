@@ -71,6 +71,25 @@ struct ShotDexAlbumStore: Sendable {
         }
     }
 
+    /// Adds `photoIds` and returns the photo ids (after aliases) that were
+    /// not members before — exactly what an Undo must take out again (Mac
+    /// Add to Album and sidebar drop). One transaction; an album deleted
+    /// meanwhile gets nothing, so a late Undo or Redo leaves no stray rows.
+    func addNew(photoIds: [String], to albumId: String, at now: Date = Date()) throws -> [String] {
+        try database.writer.write { db in
+            guard try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM shotdex_albums WHERE id = ?)", arguments: [albumId]) == true
+            else { return [] }
+            var added: [String] = []
+            for id in photoIds {
+                let photoId = try PhotoAliasResolver.photoId(db, for: id)
+                try db.execute(sql: "INSERT OR IGNORE INTO shotdex_album_members (albumId, photoId, addedAt) VALUES (?, ?, ?)",
+                               arguments: [albumId, photoId, Int(now.timeIntervalSince1970)])
+                if db.changesCount > 0 { added.append(photoId) }
+            }
+            return added
+        }
+    }
+
     /// Photos among `photoIds` with no Photos copy: a Photos album cannot
     /// hold them, so its row in Add to Album is dimmed.
     func photosOnlyOutside(_ photoIds: [String]) throws -> [String] {

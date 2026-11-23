@@ -18,6 +18,8 @@ struct MacSidebar: View {
     var hiddenCount = 0
     /// Photos' albums, listed under Albums when it is open (board `MAC_AlbumDetail`).
     var albums: [AlbumSummary] = []
+    /// ShotDex's own albums (FS-19.05 §6, AC-61), listed before Photos'.
+    var shotDexAlbums: [ShotDexAlbumStore.Album] = []
     @AppStorage("macSidebarShowsAlbums") private var showsAlbums = true
     @Environment(MacDependencies.self) private var dependencies
     /// The sidebar's height, for `SidebarFootStack.maximumFrames`.
@@ -30,6 +32,11 @@ struct MacSidebar: View {
     var addFolders: ([URL]) -> Void = { _ in }
     /// Photos dragged from the grid onto an album row (FS-18.01b §5, AC-26).
     var dropOnAlbum: ([String], String) -> Void = { _, _ in }
+    /// Photos dragged onto a ShotDex album row: any photo goes in.
+    var dropOnShotDexAlbum: ([String], String) -> Void = { _, _ in }
+    /// Rename… and Delete Album… on a ShotDex album row: the window asks.
+    var renameShotDexAlbum: (ShotDexAlbumStore.Album) -> Void = { _ in }
+    var deleteShotDexAlbum: (ShotDexAlbumStore.Album) -> Void = { _ in }
     /// The album row a photo drag hovers: amber, with the photo count.
     @State private var albumDropTarget: MacAlbumDropTarget?
     /// When the index last finished a pass, for the foot's "indexed 2 min ago".
@@ -99,8 +106,12 @@ struct MacSidebar: View {
                     if item == .albums {
                         albumsRow
                         if showsAlbums {
+                            // ShotDex's own first (FS-19.05 §6), as in Albums.
+                            ForEach(shotDexAlbums.prefix(MacSidebar.albumRowsShown)) { album in
+                                shotDexAlbumRow(album)
+                            }
                             // A long list does not bury the rest: the first 12, then Albums for all.
-                            ForEach(albums.prefix(MacSidebar.albumRowsShown)) { album in
+                            ForEach(albums.prefix(max(0, MacSidebar.albumRowsShown - shotDexAlbums.count))) { album in
                                 let dropCount = albumDropTarget?.albumId == album.id ? albumDropTarget?.count : nil
                                 Label {
                                     HStack {
@@ -126,7 +137,7 @@ struct MacSidebar: View {
                                     dropOnAlbum(ids, album.id)
                                 })
                             }
-                            if albums.count > MacSidebar.albumRowsShown {
+                            if albums.count + shotDexAlbums.count > MacSidebar.albumRowsShown {
                                 Label {
                                     Text("Show All Albums…", comment: "Mac sidebar: open Albums for the rest of a long list").foregroundStyle(.secondary)
                                 } icon: { MacSidebar.icon("ellipsis") }
@@ -198,7 +209,8 @@ struct MacSidebar: View {
     /// accent, blue, once the list is clicked.
     @ViewBuilder
     private func ground(_ item: MacSidebarItem) -> some View {
-        if selection == item || (item == .albums && selection?.isOpenedFromAlbums == true && !(showsAlbums && selection?.isListedAlbum(in: albums) == true)) {
+        if selection == item || (item == .albums && selection?.isOpenedFromAlbums == true
+                                 && !(showsAlbums && selection?.isListedAlbum(in: albums, shotDexAlbums: shotDexAlbums) == true)) {
             RoundedRectangle(cornerRadius: 8).fill(MacTheme.rowSelection).padding(.horizontal, 8)
         } else {
             Color.clear
@@ -230,13 +242,44 @@ struct MacSidebar: View {
                                                 : String(localized: "Show Albums", comment: "Mac sidebar: expand the album list"))
                 .help(showsAlbums ? String(localized: "Hide Albums", comment: "Mac sidebar: collapse the album list")
                                   : String(localized: "Show Albums", comment: "Mac sidebar: expand the album list"))
-                if !albums.isEmpty { MacSidebar.countText(albums.count) }
+                // Photos' list is read only while it shows: a count of ShotDex's alone would read short.
+                if showsAlbums || !albums.isEmpty, albums.count + shotDexAlbums.count > 0 { MacSidebar.countText(albums.count + shotDexAlbums.count) }
             }
         } icon: {
             MacSidebar.icon(MacSidebarItem.albums.systemImage)
         }
         .tag(MacSidebarItem.albums)
         .listRowBackground(ground(.albums))
+    }
+
+    /// A ShotDex album under Albums: the two-squares glyph that marks it on
+    /// its Albums tile, its count, and a photo drag adds any photo to it.
+    private func shotDexAlbumRow(_ album: ShotDexAlbumStore.Album) -> some View {
+        let item = MacSidebarItem.shotDexAlbum(album.id)
+        let dropCount = albumDropTarget?.albumId == album.id ? albumDropTarget?.count : nil
+        return Label {
+            HStack {
+                Text(album.name).lineLimit(1)
+                Spacer(minLength: 4)
+                if let dropCount { MacAlbumDropBadge(count: dropCount) }
+                else if album.count > 0 { MacSidebar.countText(album.count) }
+            }
+        } icon: { MacSidebar.icon(item.systemImage, onAccent: dropCount != nil) }
+        .foregroundStyle(dropCount != nil ? AnyShapeStyle(MacTheme.onAccentFill) : AnyShapeStyle(.primary))
+        .padding(.leading, 18)
+        .help(album.name)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(album.name)
+        .accessibilityValue(dropCount.map { String(AttributedString(localized: "Adding ^[\($0) photo](inflect: true)",
+                                                                   comment: "Mac sidebar: photos dragged over an album row, VoiceOver").characters) }
+                            ?? String(AttributedString(localized: "ShotDex album, ^[\(album.count) photo](inflect: true)",
+                                                       comment: "Mac sidebar: a ShotDex album's kind and count, VoiceOver").characters))
+        .tag(item)
+        .listRowBackground(dropCount != nil ? AnyView(albumDropGround) : AnyView(ground(item)))
+        .onDrop(of: [.shotDexPhoto], delegate: MacAlbumRowDrop(albumId: album.id, target: $albumDropTarget) { ids in
+            dropOnShotDexAlbum(ids, album.id)
+        })
+        .contextMenu { MacShotDexAlbumActions(album: album, rename: renameShotDexAlbum, delete: deleteShotDexAlbum) }
     }
 
     private func row(_ item: MacSidebarItem, count: Int?, badge: String? = nil) -> some View {
@@ -435,6 +478,9 @@ enum MacSidebarItem: Hashable, Identifiable {
     /// Places opened from Albums (FS-18.04 §1): one of Photos' albums, and
     /// People and Pets' two. Not rows of their own.
     case album(String)
+    /// One of ShotDex's own albums (FS-19.05 §6, AC-61): photos from any
+    /// source, listed first under Albums.
+    case shotDexAlbum(String)
     case people, pets
     case smartAlbum(String)
     case backup, statistics, duplicates, eventAlbums, collages, videoProjects, onServer
@@ -448,6 +494,7 @@ enum MacSidebarItem: Hashable, Identifiable {
         if case .card(let id) = self { return "card-" + id }
         if case .smartAlbum(let id) = self { return "smart-" + id }
         if case .album(let id) = self { return "album-" + id }
+        if case .shotDexAlbum(let id) = self { return "shotDexAlbum-" + id }
         return title
     }
 
@@ -467,6 +514,7 @@ enum MacSidebarItem: Hashable, Identifiable {
         case .albums: String(localized: "Albums", comment: "Mac sidebar")
         case .hidden: String(localized: "Hidden", comment: "Mac sidebar: photos hidden in ShotDex")
         case .album: String(localized: "Album", comment: "Mac: one of Photos' albums")
+        case .shotDexAlbum: String(localized: "ShotDex Album", comment: "Mac: one of ShotDex's own albums, which hold photos from any source")
         case .people: String(localized: "People", comment: "Mac Albums: photos with faces")
         case .pets: String(localized: "Pets", comment: "Mac Albums: photos with cats or dogs")
         case .smartAlbum: String(localized: "Smart Album", comment: "Mac sidebar: a smart album")
@@ -491,15 +539,19 @@ enum MacSidebarItem: Hashable, Identifiable {
         }
     }
 
-    /// One of `albums`, so its own row in the list is the lit one.
-    func isListedAlbum(in albums: [AlbumSummary]) -> Bool {
-        if case .album(let id) = self { albums.contains { $0.id == id } } else { false }
+    /// One of `albums` (or of `shotDexAlbums`), so its own row in the list is the lit one.
+    func isListedAlbum(in albums: [AlbumSummary], shotDexAlbums: [ShotDexAlbumStore.Album] = []) -> Bool {
+        switch self {
+        case .album(let id): albums.contains { $0.id == id }
+        case .shotDexAlbum(let id): shotDexAlbums.contains { $0.id == id }
+        default: false
+        }
     }
 
     /// An album, People or Pets: opened from Albums, so Albums stays lit.
     var isOpenedFromAlbums: Bool {
         switch self {
-        case .album, .people, .pets: true
+        case .album, .shotDexAlbum, .people, .pets: true
         default: false
         }
     }
@@ -516,6 +568,7 @@ enum MacSidebarItem: Hashable, Identifiable {
         case .albums: "rectangle.stack"
         case .hidden: "eye.slash"
         case .album: "rectangle.stack"
+        case .shotDexAlbum: MacShotDexAlbum.symbol
         case .people: "person.2"
         case .pets: "pawprint"
         case .smartAlbum: "sparkles.rectangle.stack"

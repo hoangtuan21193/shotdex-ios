@@ -6,6 +6,11 @@ import SwiftUI
 struct ICloudDownloadRing: View {
     /// 0…1; treated as indeterminate while it is 0 (or ≥ 1).
     let progress: Double
+    /// The glyph inside: iCloud, or `server.rack` while a server original
+    /// downloads (FS-19.03 §5).
+    var symbol = "icloud"
+    /// What VoiceOver reads; the iCloud percent when nil.
+    var accessibilityText: String?
     @State private var spin = false
 
     private var isDeterminate: Bool { progress > 0 && progress < 1 }
@@ -27,17 +32,21 @@ struct ICloudDownloadRing: View {
                     .rotationEffect(.degrees(spin ? 360 : 0))
                     .animation(.linear(duration: 0.9).repeatForever(autoreverses: false), value: spin)
             }
-            Image(systemName: "icloud")
+            Image(systemName: symbol)
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundStyle(.secondary)
                 // The glyph is the element VoiceOver lands on (the stack's
                 // own label is not what it reads): it carries the percent.
-                .accessibilityLabel(OriginalPreparationState.accessibilityProgress(progress))
+                .accessibilityLabel(spokenProgress)
         }
         .frame(width: 22, height: 22)
         .onAppear { spin = true }
         // No number beside the ring; VoiceOver gets one (FS-02.06 §8).
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(OriginalPreparationState.accessibilityProgress(progress))
+        .accessibilityLabel(spokenProgress)
+    }
+
+    private var spokenProgress: String {
+        accessibilityText ?? OriginalPreparationState.accessibilityProgress(progress)
     }
 }

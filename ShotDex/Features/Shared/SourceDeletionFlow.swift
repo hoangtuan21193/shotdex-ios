@@ -32,7 +32,9 @@ struct SourceDeletionFlow: ViewModifier {
         content
             .alert(
                 request?.plan.title ?? "",
-                isPresented: Binding(get: { request.map { !$0.isConfirmed } ?? false }, set: { if !$0 { request = nil } }),
+                // A request with `copies` waits on the platform's copy checklist instead.
+                isPresented: Binding(get: { request.map { !$0.isConfirmed && $0.copies == nil } ?? false },
+                                     set: { if !$0, request?.copies == nil { request = nil } }),
                 presenting: request
             ) { pending in
                 Button("Cancel", role: .cancel) {

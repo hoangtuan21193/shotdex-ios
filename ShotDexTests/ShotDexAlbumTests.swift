@@ -134,4 +134,51 @@ import Testing
         // The same photo in another album stays there.
         #expect(try albums.photoIds(in: b) == [ids[0]])
     }
+
+    /// Mac (row 24e2): a ShotDex album opened from the sidebar is a Library
+    /// place — its shown members, any source. Add to Album and a sidebar drop
+    /// add through `addNew`, which returns only the photos that were new
+    /// (after aliases, hidden members counted) — what Undo takes out again.
+    @Test func macPlaceAndAddNew() async throws {
+        let database = try AppDatabase.makeEmpty()
+        let albums = ShotDexAlbumStore(database: database)
+        let folder = try SourceStore(database: database).addFolder(name: "T7", bookmark: Data(), includesSubfolders: true, pairsRawAndJpeg: true)
+        let ids = try await database.writer.write { db in
+            let ids = try MixedDeletionPlanTests.addPhotos(db, count: 2, sourceId: folder, kind: "file", prefix: "F")
+                + MixedDeletionPlanTests.addPhotos(db, count: 1, sourceId: PhotoLibrarySource.id, kind: "photos", prefix: "P")
+            for id in ids {
+                try db.execute(sql: "INSERT INTO photo_metadata (assetId, mediaType, isFavorite, indexedAt, exifStatus) VALUES (?, 1, 0, 1, 'indexed')",
+                               arguments: [id])
+            }
+            // "OLD" was merged into P-0.
+            try db.execute(sql: "INSERT INTO photo_aliases (loserId, winnerId, mergedAt) VALUES ('OLD', ?, 1)", arguments: [ids[2]])
+            return ids
+        }
+        let kyoto = try albums.create(name: "Kyoto", adding: [ids[0], ids[2]])
+        // Another album's members never count as Kyoto's.
+        let proofs = try albums.create(name: "Proofs", adding: [ids[1]])
+        try HiddenCopyStore(database: database).hide(photoIds: [ids[0]])
+
+        let place = LibraryPlace.shotDexAlbum(kyoto)
+        let shown = try await place.assetIds(queries: LibraryQueries(database: database))
+        #expect(shown == [ids[2]])
+        let filters = try await place.filters()
+        #expect(filters.isEmpty)
+
+        // The hidden member and the alias of a member are already in; the twice-dragged one goes in once.
+        let added = try albums.addNew(photoIds: [ids[0], "OLD", ids[1], ids[1]], to: kyoto)
+        #expect(added == [ids[1]])
+        let again = try albums.addNew(photoIds: [ids[1]], to: kyoto)
+        #expect(again.isEmpty)
+        #expect(try albums.photoIds(in: proofs) == [ids[1]])
+
+        // Undo of an add into an album deleted since leaves no stray rows.
+        try albums.delete(proofs)
+        let late = try albums.addNew(photoIds: [ids[1]], to: proofs)
+        #expect(late.isEmpty)
+        let stray = try await database.reader.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM shotdex_album_members WHERE albumId = ?", arguments: [proofs])
+        }
+        #expect(stray == 0)
+    }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import os
 import GRDB
 
 /// A server photo's original on this device while the viewer or editor has
@@ -35,6 +36,35 @@ struct ServerOriginalLoader: Sendable {
         case notAServerCopy
         /// Bytes short, headroom included (`DeviceSpaceCheck`).
         case notEnoughSpace(Int64)
+    }
+
+    /// Files bigger than this show their download in the viewer, with Cancel
+    /// (FS-19.03 §5: "RAW > 25 MB").
+    static let progressThreshold: Int64 = 25 * 1024 * 1024
+
+    /// The original of the copy `photoId` opens from, when that copy is on a
+    /// server (FS-19.03 §5, AC-34); nil when the photo opens from somewhere
+    /// else. `fraction` (0…1) is called only for a file over
+    /// `progressThreshold` — first with 0, before any byte comes down.
+    func loadOpenCopy(photoId: String, fraction: @escaping @Sendable (Double) -> Void) async throws -> ServerOriginal? {
+        guard let copy = try OpenCopyQueries(database: database).openCopy(photoId: photoId), copy.kind == "server" else { return nil }
+        let size = try await database.reader.read { db in
+            try Int64.fetchOne(db, sql: "SELECT size FROM photo_copies WHERE id = ?", arguments: [copy.copyId])
+        } ?? 0
+        let shows = size > Self.progressThreshold
+        guard shows else { return try await load(copyId: copy.copyId) }
+        fraction(0)
+        // Whole percents only: a download reports hundreds of writes a second.
+        let percent = OSAllocatedUnfairLock(initialState: 0)
+        return try await load(copyId: copy.copyId) { bytes in
+            let now = Int(min(1, Double(bytes) / Double(size)) * 100)
+            guard percent.withLock({ last in
+                guard now > last else { return false }
+                last = now
+                return true
+            }) else { return }
+            fraction(Double(now) / 100)
+        }
     }
 
     /// `progress` gets bytes so far; a RAW over 25 MB shows it with Cancel,

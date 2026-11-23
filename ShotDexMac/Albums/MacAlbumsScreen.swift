@@ -41,8 +41,9 @@ struct MacAlbumsScreen: View {
                     section(String(localized: "Smart Albums", comment: "Mac Albums: section"), count: search.isEmpty ? smartAlbums.count : smart.count, tiles: smart)
                 }
                 if !albums.isEmpty {
-                    section(String(localized: "My Albums", comment: "Mac Albums: section"), count: search.isEmpty ? model.albums.count : albums.count, tiles: albums)
-                } else if model.isLoaded, search.isEmpty, model.albums.isEmpty {
+                    section(String(localized: "My Albums", comment: "Mac Albums: section"),
+                            count: search.isEmpty ? model.albums.count + shotDexAlbums.count : albums.count, tiles: albums)
+                } else if model.isLoaded, search.isEmpty, model.albums.isEmpty, shotDexAlbums.isEmpty {
                     Text("Albums you make in Photos or with + appear here.", comment: "Mac Albums: no album yet")
                         .foregroundStyle(.secondary)
                 }
@@ -142,8 +143,12 @@ struct MacAlbumsScreen: View {
         }
     }
 
+    /// ShotDex's own albums (FS-19.05 §6), as the window's photo menu reads them.
+    private var shotDexAlbums: [ShotDexAlbumStore.Album] { photoMenu?.shotDexAlbums ?? [] }
+
     private var subtitle: String {
-        let albums = String(AttributedString(localized: "^[\(model.albums.count) album](inflect: true)", comment: "Mac Albums subtitle: albums").characters)
+        let count = model.albums.count + shotDexAlbums.count
+        let albums = String(AttributedString(localized: "^[\(count) album](inflect: true)", comment: "Mac Albums subtitle: albums").characters)
         let smart = String(AttributedString(localized: "^[\(smartAlbums.count) smart album](inflect: true)", comment: "Mac Albums subtitle: smart albums").characters)
         return albums + " · " + smart
     }
@@ -231,6 +236,8 @@ struct MacAlbumsScreen: View {
         var count: Int?
         /// One of Photos' albums: it can be renamed and deleted.
         var album: AlbumSummary?
+        /// One of ShotDex's own albums: the two-squares badge, renamed and deleted in the index.
+        var shotDexAlbum: ShotDexAlbumStore.Album?
         let open: () -> Void
     }
 
@@ -238,8 +245,18 @@ struct MacAlbumsScreen: View {
         search.isEmpty || title.localizedCaseInsensitiveContains(search)
     }
 
+    /// My Albums: ShotDex's own first (board `MAC_Collections`), then Photos', each in the Sort By order.
     private var albumTiles: [Tile] {
-        model.sorted(sort).filter { matches($0.title) }.map { album in
+        let shotDex: [ShotDexAlbumStore.Album] = switch sort {
+        case .custom: shotDexAlbums
+        case .name: shotDexAlbums.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        case .size: shotDexAlbums.sorted { $0.count > $1.count }
+        }
+        let own = shotDex.filter { matches($0.name) }.map { album in
+            Tile(id: "shotDexAlbum-" + album.id, title: album.name, cover: album.coverPhotoId, symbol: nil, target: nil,
+                 count: album.count, shotDexAlbum: album, open: { open(.shotDexAlbum(album.id), album.name) })
+        }
+        return own + model.sorted(sort).filter { matches($0.title) }.map { album in
             Tile(id: "album-" + album.id, title: album.title, cover: album.coverAssetId, symbol: nil, target: .album(album.id),
                  count: album.count, album: album, open: { open(.album(album.id), album.title) })
         }
@@ -313,12 +330,21 @@ struct MacAlbumsScreen: View {
                 }
                 .frame(width: MacAlbumsMetrics.cover, height: MacAlbumsMetrics.cover)
                 .overlay(alignment: .topLeading) {
-                    if let target = tile.target, model.pins.isPinned(target) {
+                    // A ShotDex album's mark (board): the Source glyph in a dark disc, top left.
+                    if tile.shotDexAlbum != nil {
+                        Image(systemName: MacShotDexAlbum.symbol)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: MacShotDexAlbum.badgeSide, height: MacShotDexAlbum.badgeSide)
+                            .background(.black.opacity(MacShotDexAlbum.badgeOpacity), in: Circle())
+                            .padding(8)
+                            .accessibilityHidden(true)
+                    } else if let target = tile.target, model.pins.isPinned(target) {
                         Image(systemName: "pin.fill")
                             .font(.system(size: 10))
                             .foregroundStyle(.white)
                             .frame(width: 22, height: 22)
-                            .background(.black.opacity(0.45), in: Circle())
+                            .background(.black.opacity(MacShotDexAlbum.badgeOpacity), in: Circle())
                             .padding(8)
                             .accessibilityHidden(true)
                     }
@@ -330,7 +356,7 @@ struct MacAlbumsScreen: View {
                             .font(.system(size: 11))
                             .foregroundStyle(.white)
                             .frame(width: 22, height: 22)
-                            .background(.black.opacity(0.45), in: Circle())
+                            .background(.black.opacity(MacShotDexAlbum.badgeOpacity), in: Circle())
                             .padding(8)
                             .accessibilityHidden(true)
                     }
@@ -359,6 +385,12 @@ struct MacAlbumsScreen: View {
                     model.pins.toggle(target)
                 }
             }
+            if let album = tile.shotDexAlbum {
+                Divider()
+                MacShotDexAlbumActions(album: album,
+                                       rename: { photoMenu?.shotDexAlbumToRename = $0 },
+                                       delete: { photoMenu?.shotDexAlbumToDelete = $0 })
+            }
             if let album = tile.album {
                 Divider()
                 Button(String(localized: "Rename Album…", comment: "Mac Albums: tile menu")) {
@@ -379,6 +411,7 @@ struct MacAlbumsScreen: View {
     private func accessibilityValue(_ tile: Tile) -> String {
         var parts: [String] = []
         if tile.isSmart { parts.append(String(localized: "smart album", comment: "Mac Albums: VoiceOver, a smart album")) }
+        if tile.shotDexAlbum != nil { parts.append(String(localized: "ShotDex album", comment: "Mac Albums: VoiceOver, an album ShotDex keeps (photos from any source)")) }
         if let count = tile.count {
             parts.append(String(AttributedString(localized: "^[\(count) photo](inflect: true)", comment: "Mac Albums: VoiceOver, how many").characters))
         }
@@ -558,7 +591,16 @@ struct MacAssetCover: View {
             guard let assetId else { return }
             if let picture = MacRootWindow.demoPicture?(assetId) { image = picture; return }
             let found = await Task.detached(priority: .utility) { MacAssetMap(PhotoLibraryService.fetchAssets(ids: [assetId])) }.value
-            guard let asset = found.byId[assetId], !Task.isCancelled else { return }
+            guard !Task.isCancelled else { return }
+            guard let asset = found.byId[assetId] else {
+                // A photo in a folder or on a server (a ShotDex album's cover): its cached thumbnail.
+                let thumbnails = dependencies.photoLibrary.fileThumbnails
+                let file = await Task.detached(priority: .utility) {
+                    thumbnails.image(for: assetId)?.cgImage(forProposedRect: nil, context: nil, hints: nil).map(MacCoverImage.init)
+                }.value
+                if !Task.isCancelled, let file { image = file.image }
+                return
+            }
             let library = dependencies.photoLibrary
             // Each delivery replaces the last: a quick degraded one, then the sharp one.
             // Local renditions only: a screenful of covers must not queue behind
@@ -572,6 +614,11 @@ struct MacAssetCover: View {
             request = nil
         }
     }
+}
+
+/// A decoded cover handed back from a detached read (`CGImage` is immutable).
+private struct MacCoverImage: @unchecked Sendable {
+    let image: CGImage
 }
 
 /// A fetched album handed back from a detached fetch (`PHAssetCollection` is

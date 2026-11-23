@@ -17,6 +17,9 @@ enum LibraryPlace: Equatable, Sendable {
     case onThisDay(month: Int, day: Int)
     /// One of Photos' albums, opened from Collections (Mac FS-18.04 §1).
     case album(String)
+    /// One of ShotDex's own albums (FS-19.05 §6): photos from any source,
+    /// kept in the index rather than in Photos (Mac Collections, AC-61).
+    case shotDexAlbum(String)
     /// Photos the subject scan found a face in — People and Pets' People.
     case people
     /// Photos with a cat or a dog in them.
@@ -55,7 +58,7 @@ enum LibraryPlace: Equatable, Sendable {
     func filters() async throws -> [LibraryQueries.IndexFilter] {
         switch self {
         case .rules(let query): [.query(query)]
-        case .recentlyAdded, .onThisDay, .album, .people, .pets: []
+        case .recentlyAdded, .onThisDay, .album, .shotDexAlbum, .people, .pets: []
         }
     }
 
@@ -71,6 +74,10 @@ enum LibraryPlace: Equatable, Sendable {
             if let ids = Self.albumAssetIds?(id) { return ids }
             #endif
             return await Task.detached(priority: .userInitiated) { PhotoLibraryService.assetIds(inAlbum: id) }.value
+        case .shotDexAlbum(let id):
+            // The members the library shows: a hidden one stays in the album, out of sight.
+            let store = ShotDexAlbumStore(database: queries.database)
+            return try await Task.detached(priority: .userInitiated) { try store.photoIds(in: id) }.value
         case .people:
             return try await queries.assetIdsWithFaces()
         case .pets:

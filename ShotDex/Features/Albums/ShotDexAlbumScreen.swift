@@ -406,11 +406,15 @@ struct ShotDexAlbumScreen: View {
     /// the system confirm.
     private func deleteSelected() {
         guard let model, !selectedIds.isEmpty else { return }
-        let roots = dependencies.folderRoots
-        if let request = try? DeletionTargetQueries(database: dependencies.database, hasTrash: { roots.hasTrash($0) })
-            .request(photoIds: selectedIds, selection: .photos) {
+        // A photo in several places asks which copies go (FS-19.04 §1); a failed read runs nothing.
+        switch dependencies.startSourceDeletion(photoIds: selectedIds, selection: .photos) {
+        case .confirm(let request):
             sourceDeletion = request
             return
+        case .failed:
+            return
+        case .photosOnly:
+            break
         }
         isDeleting = true
         let photoLibrary = self.photoLibrary

@@ -72,6 +72,11 @@ lấy từ preview nhúng, bản gốc chỉ tải khi mở, sửa hay xuất (D
 - **Bản gốc** tải vào thư mục tạm khi: mở xem đầy đủ, Edit, Export, Share, kéo ra ngoài, Combine/Collage/Video. Viewer
   hiện preview cache ngay, đổi sang bản gốc khi tải xong. Rời viewer/editor → xoá bản tạm (dọn lúc khởi động như NF-02 §2).
 - Kiểm chỗ trống trước khi tải; RAW > 25 MB có tiến độ và Cancel.
+- Viewer (iOS, row 24f): chỉ trang đang trên màn tải bản gốc; lật sang ảnh khác hay đóng viewer là xoá bản tạm (lật về thì
+  ảnh đã vẽ vẫn ở đó, không tải lại). Tiến độ là vòng của viewer (chỗ vòng iCloud) với glyph `server.rack`; khi chrome hiện
+  vòng là nút 44pt, chạm = Cancel — khi chrome ẩn/zoom vòng chỉ để xem. Sau Cancel hoặc lỗi: preview ở lại, chỗ vòng thành
+  glyph `server.rack` "Download Original" để tải lại; lỗi có banner ("Couldn't download the original from the server.
+  Showing the saved preview." / thiếu chỗ). Code: `ServerOriginalSession`, `ServerOriginalLoader.loadOpenCopy`.
 
 ## 6. Server không với tới
 

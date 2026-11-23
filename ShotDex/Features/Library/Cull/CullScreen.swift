@@ -337,14 +337,20 @@ struct CullHost: View {
                 CullScreen(
                     model: model, photoLibrary: dependencies.photoLibrary,
                     deleteRejectedPhotos: { ids in
-                        let roots = dependencies.folderRoots
-                        if let request = try? DeletionTargetQueries(database: dependencies.database, hasTrash: { roots.hasTrash($0) })
-                            .request(photoIds: ids, selection: .rejected) {
+                        // Through the sources (FS-19.04 §2): files to Recently Deleted in
+                        // Files, server copies hidden, then the Photos part behind the
+                        // system dialog — a Cancel there keeps only the Photos part
+                        // Rejected (AC-41). A photo in several places asks which copies go
+                        // first (§1, AC-57). Only Photos items: the system dialog alone.
+                        switch dependencies.startSourceDeletion(photoIds: ids, selection: .rejected) {
+                        case .confirm(let request):
                             sourceDeletion = request
-                            return
+                        case .failed:
+                            break
+                        case .photosOnly:
+                            let deleter = RejectedDeleter.live(photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
+                            if case .deleted = await deleter.delete(ids) { model.removeDeleted(ids) }
                         }
-                        let deleter = RejectedDeleter.live(photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
-                        if case .deleted = await deleter.delete(ids) { model.removeDeleted(ids) }
                     },
                     deleteRejectedTitle: { ids in
                         let roots = dependencies.folderRoots

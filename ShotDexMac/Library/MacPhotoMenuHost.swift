@@ -75,16 +75,42 @@ struct MacPhotoMenuHost: ViewModifier {
                 Button(String(localized: "Create", comment: "Mac: new album, create it")) {
                     let name = albumName.trimmingCharacters(in: .whitespacesAndNewlines)
                     albumName = ""
-                    menu.createAlbum(named: name, ids: request.ids)
+                    menu.createAlbum(named: name, ids: request.ids, kind: request.kind)
                 }
                 .disabled(albumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             } message: { request in
-                Text(request.photosCount == 0
+                Text(request.kind == .shotDex
+                     // Where it lives and what it takes: never in Photos, any source (FS-19.05 §6).
+                     ? String(localized: "New albums are ShotDex albums: they hold photos from any source and are not added to the Photos app.",
+                              comment: "Add to Collection: footer under New Album once the library has a source besides Photos")
+                     : request.photosCount == 0
                      ? String(localized: "The album is made in Photos.", comment: "Mac: new empty album")
                      : request.photosCount == 1
                      ? String(localized: "The selected photo goes into a new album in Photos.", comment: "Mac: new album with one photo")
                      : String(localized: "\(request.photosCount) selected photos go into a new album in Photos.",
                               comment: "Mac: new album with the selection; only photos in Photos go in (plural)"))
+            }
+            // A ShotDex album's Rename… and Delete Album… (sidebar row, Albums tile).
+            .alert(String(localized: "Rename Album", comment: "Mac Albums: rename, title"),
+                   isPresented: Binding(get: { menu.shotDexAlbumToRename != nil }, set: { if !$0 { menu.shotDexAlbumToRename = nil } }),
+                   presenting: menu.shotDexAlbumToRename) { album in
+                TextField(String(localized: "Album Name", comment: "Mac Albums: rename field"), text: $albumName)
+                Button(String(localized: "Cancel", comment: "Mac Albums: rename, dismiss"), role: .cancel) { albumName = "" }
+                Button(String(localized: "Rename", comment: "Mac Albums: rename, confirm")) {
+                    let name = albumName
+                    albumName = ""
+                    menu.renameShotDexAlbum(album.id, to: name)
+                }
+                // Blank or unchanged: nothing to rename.
+                .disabled([ "", album.name ].contains(albumName.trimmingCharacters(in: .whitespacesAndNewlines)))
+            }
+            .confirmationDialog(String(localized: "Delete “\(menu.shotDexAlbumToDelete?.name ?? "")”?", comment: "Mac Albums: delete album, title"),
+                                isPresented: Binding(get: { menu.shotDexAlbumToDelete != nil }, set: { if !$0 { menu.shotDexAlbumToDelete = nil } }),
+                                presenting: menu.shotDexAlbumToDelete) { album in
+                Button(String(localized: "Delete Album", comment: "Mac Albums: delete album, confirm"), role: .destructive) { menu.deleteShotDexAlbum(album.id) }
+                Button(String(localized: "Cancel", comment: "Mac Albums: delete album, dismiss"), role: .cancel) {}
+            } message: { _ in
+                Text("The photos stay in your library.", comment: "ShotDex album: what Delete Album leaves")
             }
             .alert(String(localized: "Couldn’t Finish", comment: "Mac photo menu: an action failed, title"),
                    isPresented: Binding(get: { menu.failure != nil }, set: { if !$0 { menu.failure = nil } })) {
@@ -132,6 +158,9 @@ struct MacPhotoMenuHost: ViewModifier {
                 delete(ids, selection: menu.trashSelection)
             }
             .task(id: dependencies.photoLibrary.assetChangeToken) { await menu.loadAlbums() }
+            .task { await menu.followShotDexAlbums() }
+            // Rename starts from the album's name, as Finder's does.
+            .onChange(of: menu.shotDexAlbumToRename?.id) { albumName = menu.shotDexAlbumToRename?.name ?? "" }
             .onChange(of: menu.marksGeneration) { selection?.reload() }
             // Nothing on screen (a filter or place with no photos): nothing selected.
             .onChange(of: library?.items.isEmpty == true) { _, isEmpty in if isEmpty { selection?.set([]) } }

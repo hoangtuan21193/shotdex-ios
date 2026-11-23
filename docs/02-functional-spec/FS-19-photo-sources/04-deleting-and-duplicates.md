@@ -25,6 +25,9 @@ nguồn, Statistics đếm mỗi ảnh một lần (D7).
   dấu — "T7 RAW Archive › RAW/2026-09-27", "Photos Library", "NAS Home (hide)". Mặc định chỉ bật **bản đang dùng để mở**
   (đầu thứ tự ở [02 §3](02-identity-and-sidecars.md)); các bản còn lại là **backup**, mặc định tắt. Nhiều ảnh: một hàng
   mỗi nguồn với số ảnh, cùng luật mặc định. Không ảnh nào có ≥ 2 bản sao → không có phần chọn, hộp như §2.
+  iOS (row 24f): sheet `DeleteCopiesSheet` trước mọi hộp khác; một nguồn có bản mở của vài ảnh và bản backup của ảnh khác
+  là ô trộn; ảnh Photos chưa index (chưa có dòng bản sao) nằm trong hàng Photos Library, bỏ tick được. Không tick gì →
+  tiêu đề "Choose Copies to Remove", nút tắt. Tiêu đề và nút là của plan (cùng chữ hộp §2).
 - **Nơi không có Thùng rác**: sau hộp thường, hộp đỏ thứ hai — tiêu đề "Delete 12 Photos Permanently?" (như
   [FS-01.08 §4](../FS-01-library/08-compare.md)), lời "“SD_BACKUP” has no Trash. These files can't be
   recovered.", nút **Delete Permanently** (chữ đỏ) · **Cancel**. Cancel → không file nào bị xoá.

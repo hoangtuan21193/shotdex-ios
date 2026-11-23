@@ -32,6 +32,9 @@
     "%@ · %@ to the Trash" : {
       "comment" : "Mac Duplicates folded row of a group outside Photos Library: where it is and what goes"
     },
+    "%@ · opened from here" : {
+      "comment" : "Delete copies sheet: a source row for the copy the photo was opened from"
+    },
     "%@, %@, %lld photos" : {
       "comment" : "VoiceOver: a search suggestion — its name, kind and how many photos (plural)",
       "extractionState" : "manual",
@@ -63,6 +66,9 @@
       "comment" : "Mac Keep sheet subtitle: how many of the selection it keeps",
       "extractionState" : "manual"
     },
+    "%lld opened from here" : {
+      "comment" : "Delete copies sheet: how many chosen photos were opened from this source"
+    },
     "%lld photos couldn’t be rotated. Open them in the editor to try again." : {
       "comment" : "Mac: Image › Rotate failed for several photos (more than 1)"
     },
@@ -87,20 +93,35 @@
     "Couldn't Change Album" : {
       "comment" : "ShotDex album: a rename, delete or remove failed"
     },
+    "Couldn't download the original from the server. Showing the saved preview." : {
+      "comment" : "Viewer: banner when a server original fails to download"
+    },
     "Couldn't Merge Details" : {
       "comment" : "Duplicates: the kept file did not take its copies' stars, flag and keywords"
     },
     "Couldn't import Lightroom edits. Try again. (%@)" : {
       "comment" : "Import Lightroom Edits: the database refused the recipes; the argument is the system's reason"
     },
+    "Couldn't read where these photos are stored. Nothing was deleted. Try again." : {
+      "comment" : "Delete copies sheet: banner when the copies can't be read"
+    },
     "Counts the photos with a copy in one source" : {
       "comment" : "VoiceOver hint: the Statistics Source popup"
+    },
+    "Download Original" : {
+      "comment" : "Viewer: retry downloading a server photo's original"
+    },
+    "Downloading the original from the server, %lld percent" : {
+      "comment" : "VoiceOver: the viewer's server download ring"
     },
     "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
       "comment" : "Crop frame (VoiceOver hint)"
     },
     "Groups stay inside one source. Copies in other sources are left alone." : {
       "comment" : "Duplicates: the note under the Source popup's choices on iPhone, iPad and Duo"
+    },
+    "Hidden in ShotDex; the file stays" : {
+      "comment" : "Delete copies sheet: what Hide does to a copy"
     },
     "Import Lightroom Edits" : {
       "comment" : "Selection ⋯ and Mac File menu: turn the Lightroom settings in the photos' .xmp sidecars into ShotDex edits"
@@ -123,8 +144,14 @@
     "No Lightroom edits found. Only photos in folders and on drives have them, in the .xmp sidecar next to each file." : {
       "comment" : "Import Lightroom Edits: none of the selected photos had Lightroom settings in a sidecar"
     },
+    "No Trash: deleted immediately" : {
+      "comment" : "Delete copies sheet: warning for a server copy"
+    },
     "Nothing in %@" : {
       "comment" : "Duplicates: the chosen source has no group of this kind"
+    },
+    "Opened from here" : {
+      "comment" : "Delete copies sheet: caption on the copy the photo was opened from"
     },
     "Photos Albums" : {
       "comment" : "Add to Collection: albums of the Photos app"
@@ -168,6 +195,12 @@
     "Shows groups from one source" : {
       "comment" : "VoiceOver hint: the Duplicates Source popup"
     },
+    "Some copies checked" : {
+      "comment" : "VoiceOver: a source row with some of its copies checked"
+    },
+    "Stops the download. The preview stays." : {
+      "comment" : "VoiceOver hint: tapping the server download ring"
+    },
     "Swipe up or down to turn the photo a tenth of a degree" : {
       "comment" : "Transform ruler (VoiceOver hint)"
     },
@@ -176,6 +209,12 @@
     },
     "The marked files are no longer in their sources, so nothing was deleted." : {
       "comment" : "Duplicates: the marked files or server copies are gone already"
+    },
+    "To Recently Deleted in Files" : {
+      "comment" : "Delete copies sheet: where a file copy goes"
+    },
+    "To Recently Deleted in Photos" : {
+      "comment" : "Delete copies sheet: where a Photos copy goes"
     },
     "Turn on Read and Write .xmp Sidecars in Settings › Sources to import Lightroom edits." : {
       "comment" : "Import Lightroom Edits: the .xmp sidecar switch is off, so nothing is read"

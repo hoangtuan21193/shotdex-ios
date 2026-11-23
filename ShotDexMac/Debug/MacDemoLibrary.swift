@@ -64,6 +64,8 @@ enum MacDemoLibrary {
         if section == "editPhotos" { seedPhotosOnly(dependencies) }
         // `resize` (board `MAC_Compress`): the 8 newest photos from four sources.
         if section == "resize" { seedResize(dependencies) }
+        // Boards `MAC_Collections` / `MAC_ContextMenu` (FS-19.05 §6, AC-61): ShotDex albums across sources.
+        if ["shotDexAlbums", "addToAlbum", "shotDexAlbum"].contains(section) { seedShotDexAlbums(dependencies) }
         if section == "duplicates" { seedDuplicates(dependencies) }
         if section == "collages" { seedCollages(dependencies) }
         if section == "videoProjects" || section == "videoStudio" { seedVideoProjects(dependencies) }
@@ -658,6 +660,43 @@ enum MacDemoLibrary {
                 }
             }
         }
+    }
+
+    /// The photos `-ShotDexSection addToAlbum` selects: only on the T7 drive,
+    /// so Add to Album dims the Photos albums.
+    nonisolated(unsafe) static var fileOnlyIds: [String] = []
+    /// "Kyoto", opened by `-ShotDexSection shotDexAlbum`.
+    nonisolated(unsafe) static var kyotoAlbumId: String?
+
+    /// AC-61's library: a drive besides Photos, so New Album makes ShotDex
+    /// albums; "Kyoto" holds 3 drive photos and 2 Photos ones, "Client
+    /// Proofs" 2 drive photos. In the in-memory demo database only.
+    private static func seedShotDexAlbums(_ dependencies: MacDependencies) {
+        let now = Int(Date().timeIntervalSince1970)
+        let newest = (try? dependencies.database.writer.write { db -> [String] in
+            try db.execute(sql: "INSERT OR REPLACE INTO sources (id, kind, name, pairsRawAndJpeg, createdAt) VALUES ('demo-t7', 'drive', 'T7 RAW Archive', 1, ?)",
+                           arguments: [now])
+            let newest = try String.fetchAll(db, sql: "SELECT assetId FROM photo_metadata WHERE mediaType = 1 ORDER BY creationDate DESC LIMIT 7")
+            for (index, assetId) in newest.enumerated() {
+                let inPhotos = index == 3 || index == 4
+                let path = "RAW/2026-09-28/" + assetId
+                try db.execute(sql: """
+                    INSERT OR REPLACE INTO photo_copies (id, photoId, sourceId, kind, photoKitId, relativePath, relativePathKey, isOnline, lastSeenAt)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+                    """, arguments: ["demo-sx:" + assetId, assetId, inPhotos ? PhotoLibrarySource.id : "demo-t7", inPhotos ? "photos" : "file",
+                                     inPhotos ? assetId : nil, inPhotos ? nil : path, inPhotos ? nil : path.lowercased(), now])
+                // A drive photo is on the drive only: the demo's Photos copy goes.
+                if !inPhotos {
+                    try db.execute(sql: "DELETE FROM photo_copies WHERE photoId = ? AND id <> ?", arguments: [assetId, "demo-sx:" + assetId])
+                }
+            }
+            return newest
+        }) ?? []
+        guard newest.count == 7 else { return }
+        let store = ShotDexAlbumStore(database: dependencies.database)
+        kyotoAlbumId = try? store.create(name: "Kyoto", adding: Array(newest[0..<5]))
+        _ = try? store.create(name: "Client Proofs", adding: Array(newest[5..<7]))
+        fileOnlyIds = Array(newest[0..<3])
     }
 
     private static func seedPhotosOnly(_ dependencies: MacDependencies) {

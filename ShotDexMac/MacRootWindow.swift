@@ -482,6 +482,7 @@ struct MacRootWindow: View {
             if new != .allPhotos, !(new == .statistics && returnsToStatisticsPage) { statisticsCamera = nil }
             returnsToStatisticsPage = false
             if case .album(let id) = new { photoMenu?.openAlbumId = id } else { photoMenu?.openAlbumId = nil }
+            if case .shotDexAlbum(let id) = new { photoMenu?.openShotDexAlbumId = id } else { photoMenu?.openShotDexAlbumId = nil }
         }
         // A search that leaves nothing: the viewer has no grid to go back over.
         .onChange(of: library?.items.isEmpty ?? true) { _, isEmpty in if isEmpty { viewerId = nil } }
@@ -493,6 +494,11 @@ struct MacRootWindow: View {
             albumChanges += 1
         }
         // A smart album edited (or its list first read): the grid follows its rules.
+        // The open ShotDex album deleted (here, in another window, on the iPhone): back to Albums, not an empty name.
+        // Only once it was listed: the window's first read must not close an album opened at launch.
+        .onChange(of: photoMenu?.shotDexAlbums.map(\.id)) { old, ids in
+            if case .shotDexAlbum(let id) = selection, old?.contains(id) == true, let ids, !ids.contains(id) { selection = .albums }
+        }
         .onChange(of: smartAlbums) {
             guard isSmartAlbumOpen, let selection else { return }
             // Deleted here or on another device: not the whole library under its name.
@@ -748,6 +754,7 @@ struct MacRootWindow: View {
         MacSidebar(selection: $selection, library: library, counts: isLibraryEmpty ? [:] : placeCounts,
                    sources: photosAdded ? sources : sources.filter { $0.kind != "photos" },
                    backup: backupBadge, smartAlbums: smartAlbums, hiddenCount: hiddenCount, albums: sidebarAlbums,
+                   shotDexAlbums: photoMenu?.shotDexAlbums ?? [],
                    newSmartAlbum: { smartAlbumForm = MacSmartAlbumFormRequest() },
                    addSource: {
                        // A request left by a close that never reached onDismiss is not run later.
@@ -756,6 +763,9 @@ struct MacRootWindow: View {
                    },
                    addFolders: { addFolders($0) },
                    dropOnAlbum: { ids, albumId in photoMenu?.dropOnAlbum(ids, albumId: albumId, undoManager: undoManager) },
+                   dropOnShotDexAlbum: { ids, albumId in photoMenu?.dropOnShotDexAlbum(ids, albumId: albumId, undoManager: undoManager) },
+                   renameShotDexAlbum: { photoMenu?.shotDexAlbumToRename = $0 },
+                   deleteShotDexAlbum: { photoMenu?.shotDexAlbumToDelete = $0 },
                    lastIndexedAt: lastIndexedAt,
                    sourcesModel: dependencies.sourcesModel,
                    showReadBanner: { hiddenReadBannerId = nil },
@@ -946,7 +956,7 @@ struct MacRootWindow: View {
     /// The row shows the library grid (and so its search field).
     private func isGridPlace(_ item: MacSidebarItem) -> Bool {
         switch item {
-        case .allPhotos, .favorites, .videos, .raw, .recentlyAdded, .onThisDay, .album, .smartAlbum, .people, .pets: true
+        case .allPhotos, .favorites, .videos, .raw, .recentlyAdded, .onThisDay, .album, .shotDexAlbum, .smartAlbum, .people, .pets: true
         case .source: serverSource == nil
         default: false
         }
@@ -966,6 +976,7 @@ struct MacRootWindow: View {
         case .raw: .raw
         case .recentlyAdded: .recentlyAdded
         case .album(let id): .album(id)
+        case .shotDexAlbum(let id): .shotDexAlbum(id)
         // A smart album is its rules over the Library (board `MAC_SmartAlbum`).
         case .smartAlbum(let id): smartAlbums.first { $0.id == id }.map { .rules($0.query) }
         case .people: .people
@@ -991,7 +1002,7 @@ struct MacRootWindow: View {
         case .videos: String(localized: "No Videos", comment: "Mac library: Videos is empty")
         case .raw: String(localized: "No RAW Photos", comment: "Mac library: RAW is empty")
         case .recentlyAdded: String(localized: "Nothing Added Recently", comment: "Mac library: Recently Added is empty")
-        case .album: String(localized: "Empty Album — add photos with Add to Album", comment: "Mac library: an album with no photo")
+        case .album, .shotDexAlbum: String(localized: "Empty Album — add photos with Add to Album", comment: "Mac library: an album with no photo")
         case .smartAlbum: String(localized: "No Photos Match", comment: "Mac smart album: nothing matches the conditions")
         case .onThisDay: String(localized: "Nothing from \(onThisDayDate.formatted(.dateTime.month(.wide).day()))",
                                 comment: "Mac On This Day: no photo on this day in earlier years")
@@ -1004,6 +1015,7 @@ struct MacRootWindow: View {
         if let viewerItem { return viewerItem.originalFilename ?? String(localized: "Photo", comment: "Mac viewer: a photo with no file name") }
         if case .source(let id) = selection, let source = sources.first(where: { $0.id == id }) { return source.name }
         if case .album(let id) = selection { return albumTitle(id) }
+        if case .shotDexAlbum(let id) = selection { return shotDexAlbumTitle(id) }
         if case .smartAlbum(let id) = selection, let album = smartAlbums.first(where: { $0.id == id }) { return album.name }
         return selection?.title ?? "ShotDex"
     }
@@ -1027,8 +1039,12 @@ struct MacRootWindow: View {
         viewerOpenedOn = viewerId
     }
 
+    /// One of Photos' albums or one of ShotDex's: one run of photos under the album header.
     private var isAlbumOpen: Bool {
-        if case .album = selection { true } else { false }
+        switch selection {
+        case .album, .shotDexAlbum: true
+        default: false
+        }
     }
 
     private var isSmartAlbumOpen: Bool {
@@ -1050,6 +1066,11 @@ struct MacRootWindow: View {
     private func albumTitle(_ id: String) -> String {
         // The fresh list first: a rename in Photos shows at once.
         sidebarAlbums.first { $0.id == id }?.title ?? albumTitles[id] ?? MacSidebarItem.album(id).title
+    }
+
+    /// A ShotDex album's name, as the photo menu last read the list.
+    private func shotDexAlbumTitle(_ id: String) -> String {
+        photoMenu?.shotDexAlbums.first { $0.id == id }?.name ?? MacSidebarItem.shotDexAlbum(id).title
     }
 
     /// The sidebar's albums: on album changes, off the main actor.
@@ -1422,6 +1443,10 @@ struct MacRootWindow: View {
                     MacAlbumHeader(title: albumTitle(id), summary: albumHeader ?? MacAlbumHeaderSummary(),
                                    selected: photoSelection?.ids.count ?? 0,
                                    total: library?.hasActiveQuery == true ? sidebarAlbums.first { $0.id == id }?.count : nil)
+                } else if case .shotDexAlbum(let id) = selection {
+                    MacAlbumHeader(title: shotDexAlbumTitle(id), summary: albumHeader ?? MacAlbumHeaderSummary(),
+                                   selected: photoSelection?.ids.count ?? 0,
+                                   total: library?.hasActiveQuery == true ? photoMenu?.shotDexAlbums.first { $0.id == id }?.count : nil)
                 }
                 // Once a search is run, or a scope set — not while words are only typed.
                 // An album's search is the album's: no source scope there.
@@ -2642,6 +2667,23 @@ struct MacRootWindow: View {
         if MacDemoLibrary.section == "onThisDay" { selection = .onThisDay }
         if MacDemoLibrary.section == "hidden" { selection = .hidden }
         if MacDemoLibrary.section == "albums" { selection = .albums }
+        // Boards `MAC_Collections` and `MAC_ContextMenu` (AC-61): ShotDex albums in Albums,
+        // one open, and Add to Album on three photos that are only on the drive.
+        if MacDemoLibrary.section == "shotDexAlbums" { selection = .albums }
+        if MacDemoLibrary.section == "shotDexAlbum", let id = MacDemoLibrary.kyotoAlbumId { selection = .shotDexAlbum(id) }
+        if MacDemoLibrary.section == "addToAlbum" {
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                let ids = MacDemoLibrary.fileOnlyIds
+                photoSelection?.set(Set(ids))
+                guard let album = photoMenu?.menu(for: ids)?.items.first(where: { $0.identifier?.rawValue == "addToAlbum" }),
+                      let submenu = album.submenu, let view = NSApp.keyWindow?.contentView ?? NSApp.windows.first?.contentView
+                else { return }
+                // On its own: a submenu still in its menu cannot be popped up.
+                album.submenu = nil
+                submenu.popUp(positioning: nil, at: NSPoint(x: view.bounds.maxX - 420, y: view.isFlipped ? 140 : view.bounds.maxY - 140), in: view)
+            }
+        }
         // `-ShotDexSection duplicates` (board `MAC_Duplicates`).
         if MacDemoLibrary.section == "duplicates" { selection = .duplicates }
         if MacDemoLibrary.section == "collages" { selection = .collages }

@@ -13,7 +13,7 @@ import Quartz
 @MainActor
 @Observable
 final class MacPhotoMenu: NSObject {
-    @ObservationIgnored private let dependencies: MacDependencies
+    @ObservationIgnored let dependencies: MacDependencies
     /// Move to Trash asked for these: the window runs its delete flow
     /// (`MacPhotoMenuHost`), which shows the prompts.
     var trashRequest: [String]?
@@ -30,6 +30,18 @@ final class MacPhotoMenu: NSObject {
     /// The Photos album the window shows, if any: its photos can be taken
     /// out of it, and it is not offered as a place to add them.
     @ObservationIgnored var openAlbumId: String?
+    /// The ShotDex album the window shows, if any (FS-19.05 §6): Remove
+    /// from Album takes photos out of it, and it is not offered to add to.
+    @ObservationIgnored var openShotDexAlbumId: String?
+    /// ShotDex's own albums, which hold photos from any source — read off
+    /// the main actor whenever their tables change (`followShotDexAlbums`).
+    var shotDexAlbums: [ShotDexAlbumStore.Album] = []
+    /// What New Album makes: a ShotDex album once a source besides Photos
+    /// exists, else a Photos album (as on iOS).
+    var newAlbumKind: ShotDexAlbumStore.NewAlbumKind = .photos
+    /// Rename… or Delete Album… on a ShotDex album: the window asks.
+    var shotDexAlbumToRename: ShotDexAlbumStore.Album?
+    var shotDexAlbumToDelete: ShotDexAlbumStore.Album?
     /// Photos whose every copy is on a drive or server not connected.
     @ObservationIgnored var offline: Set<String> = []
     /// Image › Rotate and its Undo (AC-20).
@@ -64,12 +76,36 @@ final class MacPhotoMenu: NSObject {
 
     // MARK: For the inspector
 
-    var canAddToAlbums: Bool { canUseAlbums }
+    /// An album can be made or filled: Photos' with full access, ShotDex's always once there is one or a source besides Photos.
+    var canAddToAlbums: Bool { canUseAlbums || namesAlbumKinds }
+    /// Photos' own albums can be listed and changed.
+    var canUsePhotosAlbums: Bool { canUseAlbums }
+    /// Once there is a ShotDex album, or New Album would make one, the two
+    /// kinds are named apart (board `MAC_ContextMenu`); a Photos-only
+    /// library reads as before.
+    var namesAlbumKinds: Bool { newAlbumKind == .shotDex || !shotDexAlbums.isEmpty }
     func marksChanged(_ ids: [String]) { changed(ids) }
     func requestAlbum(for ids: [String]) { newAlbum(ids, photosCount: ids.count) }
 
     func add(ids: [String], toAlbum albumId: String) {
-        Task { add(await resolved(Facts(), ids: ids).photosAssetIds, toAlbum: albumId) }
+        addToPhotosAlbum(ids, facts: Facts(), albumId: albumId)
+    }
+
+    /// Add to Album › a Photos album, from the photo menu or the inspector:
+    /// their Photos copies go in, and photos with none are never left out
+    /// quietly (FS-19.05 §6) — none in Photos says so (`add(_:toAlbum:)`),
+    /// some left out gives the count. Small selections never get here with
+    /// such photos: their Photos rows are disabled.
+    private func addToPhotosAlbum(_ ids: [String], facts: Facts, albumId: String) {
+        Task {
+            let resolved = await resolved(facts, ids: ids)
+            add(resolved.photosAssetIds, toAlbum: albumId)
+            let skipped = ids.count - resolved.photosIds.count
+            // All outside Photos: `add` itself says none could go in.
+            guard skipped > 0, !resolved.photosIds.isEmpty else { return }
+            failure = String(localized: "\(skipped) of these photos aren't in Photos, so they weren't added. \(ShotDexAlbumStore.photosAlbumLimit)",
+                             comment: "Mac photo menu: a large selection added to a Photos album; some photos are only in folders or on servers")
+        }
     }
 
     func setFavorite(_ isFavorite: Bool, ids: [String]) {
@@ -213,7 +249,9 @@ final class MacPhotoMenu: NSObject {
         trashSelection = selection
         trashRequest = ids
     }
-    private func newAlbum(_ ids: [String], photosCount: Int) { albumRequest = MacAlbumRequest(ids: ids, photosCount: photosCount) }
+    private func newAlbum(_ ids: [String], photosCount: Int) {
+        albumRequest = MacAlbumRequest(ids: ids, photosCount: newAlbumKind == .shotDex ? ids.count : photosCount, kind: newAlbumKind)
+    }
 
     struct Album: Sendable, Equatable {
         let id: String
@@ -329,9 +367,9 @@ final class MacPhotoMenu: NSObject {
         }
         menu.addItem(.separator())
 
-        // Albums are Photos' own: with no full access there is none to add to.
-        if canUseAlbums, isLarge || !facts.photosAssetIds.isEmpty {
-            menu.addItem(albumItem(ids, facts: facts))
+        // ShotDex albums take any photo; Photos' need full access and a Photos copy.
+        if namesAlbumKinds || (canUseAlbums && (isLarge || !facts.photosAssetIds.isEmpty)) {
+            menu.addItem(albumItem(ids, facts: facts, isLarge: isLarge))
         }
         if !allOffline, !isLarge {
             menu.addItem(shareItem(ids, facts: facts))
@@ -385,7 +423,11 @@ final class MacPhotoMenu: NSObject {
             })
         }
         // In an album: out of the album, the photo stays in the library.
-        if let albumId = openAlbumId {
+        if let albumId = openShotDexAlbumId {
+            menu.addItem(item(String(localized: "Remove from Album", comment: "Mac photo menu: take the photos out of the open album"), id: "removeFromAlbum") { [weak self] in
+                self?.remove(ids, fromShotDexAlbum: albumId)
+            })
+        } else if let albumId = openAlbumId {
             menu.addItem(item(String(localized: "Remove from Album", comment: "Mac photo menu: take the photos out of the open album"), id: "removeFromAlbum") { [weak self] in
                 guard let self else { return }
                 Task { self.remove(await self.resolved(facts, ids: ids).photosAssetIds, fromAlbum: albumId) }
@@ -404,25 +446,52 @@ final class MacPhotoMenu: NSObject {
         return menu
     }
 
-    private func albumItem(_ ids: [String], facts: Facts) -> NSMenuItem {
+    /// Add to Album (board `MAC_ContextMenu`, FS-19.05 §6, AC-61): New Album
+    /// rows, then ShotDex's albums (any photo), then Photos' — dimmed while a
+    /// chosen photo has no Photos copy, with the reason as the last line.
+    private func albumItem(_ ids: [String], facts: Facts, isLarge: Bool) -> NSMenuItem {
         let album = NSMenuItem(title: String(localized: "Add to Album", comment: "Mac photo menu: submenu"), action: nil, keyEquivalent: "")
         album.identifier = NSUserInterfaceItemIdentifier("addToAlbum")
         let submenu = NSMenu()
-        submenu.addItem(item(String(localized: "New Album with Selection", comment: "Mac photo menu: Add to Album"), id: "album.newWithSelection") { [weak self] in
+        submenu.autoenablesItems = false
+        // A Photos album needs full access; a ShotDex one never does.
+        let canMakeAlbum = newAlbumKind == .shotDex || canUseAlbums
+        let withSelection = item(String(localized: "New Album with Selection", comment: "Mac photo menu: Add to Album"), id: "album.newWithSelection") { [weak self] in
             self?.newAlbum(ids, photosCount: facts.isKnown ? facts.photosAssetIds.count : ids.count)
-        })
-        submenu.addItem(item(String(localized: "New Album…", comment: "Mac photo menu: Add to Album, an empty album"), id: "album.new") { [weak self] in
+        }
+        withSelection.isEnabled = canMakeAlbum
+        submenu.addItem(withSelection)
+        let empty = item(String(localized: "New Album…", comment: "Mac photo menu: Add to Album, an empty album"), id: "album.new") { [weak self] in
             self?.newAlbum([], photosCount: 0)
-        })
-        if !albums.isEmpty {
+        }
+        empty.isEnabled = canMakeAlbum
+        submenu.addItem(empty)
+        let shotDex = shotDexAlbums.filter { $0.id != openShotDexAlbumId }
+        if !shotDex.isEmpty {
             submenu.addItem(.separator())
-            submenu.addItem(.sectionHeader(title: String(localized: "Albums", comment: "Mac photo menu: Add to Album, the list")))
-            for entry in albums where entry.id != openAlbumId {
-                submenu.addItem(item(entry.title, id: "album.\(entry.id)") { [weak self] in
-                    guard let self else { return }
-                    Task { self.add(await self.resolved(facts, ids: ids).photosAssetIds, toAlbum: entry.id) }
+            submenu.addItem(.sectionHeader(title: String(localized: "ShotDex Albums", comment: "Add to Collection: albums ShotDex keeps, holding photos from any source")))
+            for entry in shotDex {
+                submenu.addItem(item(entry.name, id: "shotDexAlbum.\(entry.id)") { [weak self] in
+                    self?.add(ids, toShotDexAlbum: entry.id)
                 })
             }
+        }
+        let photosAlbums = canUseAlbums ? albums.filter { $0.id != openAlbumId } : []
+        if !photosAlbums.isEmpty {
+            submenu.addItem(.separator())
+            submenu.addItem(.sectionHeader(title: namesAlbumKinds
+                ? String(localized: "Photos Albums", comment: "Add to Collection: albums of the Photos app")
+                : String(localized: "Albums", comment: "Mac photo menu: Add to Album, the list")))
+            // Read with the menu, as the facts are: a large selection is not held up, and each row reads again.
+            let outside = isLarge ? [] : ((try? ShotDexAlbumStore(database: dependencies.database).photosOnlyOutside(ids)) ?? [])
+            for entry in photosAlbums {
+                let row = item(entry.title, id: "album.\(entry.id)") { [weak self] in
+                    self?.addToPhotosAlbum(ids, facts: facts, albumId: entry.id)
+                }
+                row.isEnabled = outside.isEmpty
+                submenu.addItem(row)
+            }
+            if !outside.isEmpty { submenu.addItem(Self.noteItem(ShotDexAlbumStore.photosAlbumLimit)) }
         }
         album.submenu = submenu
         return album
@@ -687,8 +756,14 @@ final class MacPhotoMenu: NSObject {
         }
     }
 
-    /// A new Photos album, with `ids`' Photos assets in it (none: empty).
-    func createAlbum(named name: String, ids: [String]) {
+    /// A new album named `name` holding `ids`: a ShotDex album once the
+    /// library has a source besides Photos (it takes every photo), else a
+    /// Photos album with their Photos assets (none: empty).
+    func createAlbum(named name: String, ids: [String], kind: ShotDexAlbumStore.NewAlbumKind = .photos) {
+        if kind == .shotDex {
+            createShotDexAlbum(named: name, ids: ids)
+            return
+        }
         let photoLibrary = dependencies.photoLibrary, database = dependencies.database
         Task {
             #if DEBUG
@@ -846,8 +921,10 @@ final class MacPhotoMenu: NSObject {
 struct MacAlbumRequest: Identifiable {
     let id = UUID()
     let ids: [String]
-    /// How many of them are in Photos — the ones the album gets.
+    /// How many of them the album gets: those in Photos for a Photos album, all for a ShotDex one.
     let photosCount: Int
+    /// Which kind New Album makes (FS-19.05 §6).
+    var kind: ShotDexAlbumStore.NewAlbumKind = .photos
 }
 
 /// `None`, `★` … `★★★★★`, as the iOS rating menu.

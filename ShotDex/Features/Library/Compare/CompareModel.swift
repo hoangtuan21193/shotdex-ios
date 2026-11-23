@@ -67,7 +67,7 @@ final class SelectionCompareModel: PhotoCompareSource {
             sourceRequest: { ids in
                 let roots = dependencies.folderRoots
                 return try? DeletionTargetQueries(database: dependencies.database, hasTrash: { roots.hasTrash($0) })
-                    .request(photoIds: ids, selection: .rejected)
+                    .request(photoIds: ids, selection: .rejected, offersCopies: true)
             }
         )
         model.factsLoader = PhotoFactsLoader(database: dependencies.database, marks: dependencies.photoMarks)

@@ -179,13 +179,14 @@ struct FilterTokenBar: View {
         return Button {
             let ids = rejectedIds
             guard let dependencies, !ids.isEmpty else { return }
-            let roots = dependencies.folderRoots
-            if let request = try? DeletionTargetQueries(database: dependencies.database, hasTrash: { roots.hasTrash($0) })
-                .request(photoIds: ids, selection: .rejected) {
+            switch dependencies.startSourceDeletion(photoIds: ids, selection: .rejected) {
+            case .confirm(let request):
                 sourceDeletion = request
-                return
+            case .failed:
+                break
+            case .photosOnly:
+                Task { _ = await RejectedDeleter.live(photoLibrary: dependencies.photoLibrary, banner: dependencies.banner).delete(ids) }
             }
-            Task { _ = await RejectedDeleter.live(photoLibrary: dependencies.photoLibrary, banner: dependencies.banner).delete(ids) }
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "trash")

@@ -97,6 +97,11 @@ final class PhotoLibraryService: NSObject {
     @ObservationIgnored
     var filePhotoURL: @Sendable (String) -> URL? = { _ in nil }
 
+    /// Originals of server photos while their viewer page is open
+    /// (FS-19.03 §5); its loader is set by the composition root.
+    @ObservationIgnored
+    let serverOriginals = ServerOriginalSession()
+
     /// The file a photo or video was kept as on this device (Keep on This
     /// iPhone); nil when it is not kept or not here yet.
     @ObservationIgnored

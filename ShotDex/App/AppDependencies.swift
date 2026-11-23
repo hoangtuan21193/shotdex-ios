@@ -709,6 +709,22 @@ final class AppDependencies {
             guard let copy = try? openCopies.openCopy(photoId: id), copy.kind == "file", let path = copy.relativePath else { return nil }
             return folderRoots.fileURL(sourceId: copy.sourceId, relativePath: path)
         }
+        // A server photo's original, while its viewer page is open (FS-19.03 §5, AC-34).
+        let serverLoader = ServerOriginalLoader(database: database, servers: fileServers)
+        photoLibrary.serverOriginals.load = { photoId, fraction in
+            try await serverLoader.loadOpenCopy(photoId: photoId, fraction: fraction)
+        }
+        photoLibrary.serverOriginals.onFailure = { [banner] error in
+            let reason: String
+            if case ServerOriginalLoader.Failure.notEnoughSpace(let short) = error {
+                reason = String(localized: "Not enough space on this device. Free up \(short.formatted(.byteCount(style: .file))) and try again.",
+                                comment: "Viewer: a cloud file was not downloaded because the device is short of space; the argument is how much")
+            } else {
+                reason = String(localized: "Couldn't download the original from the server. Showing the saved preview.",
+                                comment: "Viewer: a server photo's original did not download; the cached preview stays on screen")
+            }
+            banner.show(reason)
+        }
         // A kept file opens before anything is asked of PhotoKit or a server.
         photoLibrary.keptFileURL = { id in
             (try? kept.item(id: id)).flatMap { keptFiles.file(for: $0) }
