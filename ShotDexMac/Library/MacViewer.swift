@@ -212,7 +212,8 @@ struct MacViewerPhoto: View {
             return
         }
         // A folder photo: its file in its source's folder, read and scaled off the main actor.
-        guard let file = await MacPhotoFiles.resolve(wanted, dependencies: dependencies) else { failed = image == nil; return }
+        // Its kept copy when the drive is unplugged or the photo is only on a server (Keep on This Mac).
+        guard let file = await MacPhotoFiles.resolveOrKept(wanted, dependencies: dependencies) else { failed = image == nil; return }
         guard !Task.isCancelled else { return }
         // Only in the cloud: never read blind (that downloads with no bar) — the panel asks.
         if file.isPlaceholder { await showCloud(file); return }
@@ -351,7 +352,7 @@ enum MacThumbnail {
         let pixels = Int(side * 2)
         guard let found = asset(id) else {
             // A folder photo: its file's thumbnail, or the cloud while it is not downloaded.
-            guard let file = await MacPhotoFiles.resolve(id, dependencies: dependencies) else { return }
+            guard let file = await MacPhotoFiles.resolveOrKept(id, dependencies: dependencies) else { return }
             if file.isPlaceholder { inCloud(); return }
             let url = file.url
             if let image = await Task.detached(priority: .utility, operation: { MacViewerPhoto.read(url, maxPixel: pixels) }).value,

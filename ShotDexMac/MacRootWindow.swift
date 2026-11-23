@@ -288,6 +288,9 @@ struct MacRootWindow: View {
                 MacHiddenScreen(sources: sources, photoMenu: photoMenu, showsInspector: $showsInspector)
             } else if selection == .onServer {
                 MacOnServerScreen(menu: photoMenu, picture: Self.demoPicture)
+            } else if selection == .onThisMac {
+                // Utilities › On This Mac (board `MAC_OnThisMac`): a page here, not a window.
+                MacOnThisMacScreen(photoMenu: photoMenu, showsInspector: $showsInspector)
             } else if let source = serverSource {
                 MacServerBrowserScreen(source: source)
             } else if selection == .duplicates {
@@ -1623,6 +1626,10 @@ struct MacRootWindow: View {
                 guard !ids.isEmpty, uploadRequest == nil, !showsAddSource, serverForm == nil, smartAlbumForm == nil
                 else { NSSound.beep(); return }
                 uploadRequest = MacUploadRequest(photoIds: ids)
+            },
+            keep: { [photoMenu] in
+                guard !ids.isEmpty, photoMenu.keepRequest == nil else { NSSound.beep(); return }
+                photoMenu.keepRequest = MacKeepRequest(ids: ids)
             })
     }
 
@@ -2414,6 +2421,20 @@ struct MacRootWindow: View {
         if photoMenu == nil { photoMenu = MacPhotoMenu(dependencies: dependencies) }
         if photoSelection == nil { photoSelection = MacSelectionModel(database: dependencies.database) }
         Task { await dependencies.photoMarks.loadIfNeeded() }
+        #if DEBUG
+        // Boards `MAC_OnThisMac` / `MAC_KeepOnMac`: kept demo photos, the queue paused so the shot holds still.
+        if MacDemoLibrary.section == "onThisMac" || MacDemoLibrary.section == "keepOnMac" {
+            // The page first: the seed waits behind the demo library's own writes.
+            if MacDemoLibrary.section == "onThisMac" { selection = .onThisMac }
+            await MacDemoLibrary.seedKept(dependencies)
+            dependencies.keepRunner.startPaused()
+            if MacDemoLibrary.section == "keepOnMac" { photoMenu?.keepRequest = MacKeepRequest(ids: MacDemoLibrary.keepSheetIds) }
+        } else {
+            dependencies.keepRunner.start()
+        }
+        #else
+        dependencies.keepRunner.start()
+        #endif
         #if DEBUG
         // The demo starts from the board's window: a sidebar hidden in an
         // earlier run (the viewer hides it) is not restored into a script.

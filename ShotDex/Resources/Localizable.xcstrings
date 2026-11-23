@@ -25,6 +25,10 @@
     " m" : {
 
     },
+    "%@ kept on this Mac" : {
+      "comment" : "On This Mac: bytes the kept copies take",
+      "extractionState" : "manual"
+    },
     "%@, %@, %lld photos" : {
       "comment" : "VoiceOver: a search suggestion — its name, kind and how many photos (plural)",
       "extractionState" : "manual",
@@ -49,6 +53,10 @@
         }
       }
     },
+    "%lld of %lld items" : {
+      "comment" : "Mac Keep sheet subtitle: how many of the selection it keeps",
+      "extractionState" : "manual"
+    },
     "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
       "comment" : "Crop frame (VoiceOver hint)"
     },
@@ -57,6 +65,18 @@
     },
     "Swipe up or down to turn the photo a tenth of a degree" : {
       "comment" : "Transform ruler (VoiceOver hint)"
+    },
+    "^[%lld item](inflect: true)" : {
+      "comment" : "On This Mac subtitle: kept items here",
+      "extractionState" : "manual"
+    },
+    "^[%lld kept copy](inflect: true) went missing from this Mac. Choose Retry to download again." : {
+      "comment" : "On This Mac: kept files deleted outside ShotDex",
+      "extractionState" : "manual"
+    },
+    "^[%lld item](inflect: true) couldn’t download." : {
+      "comment" : "On This Mac: how many keeps failed",
+      "extractionState" : "manual"
     },
     "Align center" : {
       "comment" : "Editor text row: alignment button (VoiceOver)"
@@ -76,6 +96,18 @@
     "Another smart album is already called “%@”. Choose a different name." : {
       "comment" : "Smart album name already used by another smart album; the name as typed"
     },
+    "Checking photos…" : {
+      "comment" : "Mac Keep sheet subtitle while it reads",
+      "extractionState" : "manual"
+    },
+    "Couldn’t download. Check the connection and try again." : {
+      "comment" : "Mac Keep on This Mac: a download failed",
+      "extractionState" : "manual"
+    },
+    "Copy Quality" : {
+      "comment" : "Keep sheet: VoiceOver name of the choice between Viewing Copies and Originals",
+      "extractionState" : "manual"
+    },
     "Filename contains %@" : {
       "comment" : "Search: token made from a word the search did not understand"
     },
@@ -84,6 +116,38 @@
     },
     "Ignore “%@”" : {
       "comment" : "VoiceOver: the invite chip's x"
+    },
+    "Keep on This Mac…" : {
+      "comment" : "Mac menu: keep copies of drive or server photos on this Mac for offline use",
+      "extractionState" : "manual"
+    },
+    "Keep on This Mac" : {
+      "comment" : "Mac Keep sheet title",
+      "extractionState" : "manual"
+    },
+    "Keeping 1 item. Progress is in On This Mac." : {
+      "comment" : "Mac toast after Keep on This Mac, one item",
+      "extractionState" : "manual"
+    },
+    "Keeping %lld items. Progress is in On This Mac." : {
+      "comment" : "Mac toast after Keep on This Mac",
+      "extractionState" : "manual"
+    },
+    "Kept copies open when their drive or server is not connected, and stay until you remove them. They are left out of Time Machine backups." : {
+      "comment" : "On This Mac: what a kept copy is",
+      "extractionState" : "manual"
+    },
+    "Not enough space. Free up %@ on this Mac, or keep viewing copies." : {
+      "comment" : "Mac Keep sheet footer when the disk is too full",
+      "extractionState" : "manual"
+    },
+    "Not included: ^[%lld item](inflect: true) already on this Mac, in Photos Library or a folder." : {
+      "comment" : "Mac Keep sheet: items on this Mac already are skipped",
+      "extractionState" : "manual"
+    },
+    "Not included: ^[%lld item](inflect: true) kept already." : {
+      "comment" : "Mac Keep sheet: items kept already are skipped",
+      "extractionState" : "manual"
     },
     "Nothing in your library matches these words. Click to search filenames for them instead." : {
       "comment" : "Mac search: tooltip on the invite chip"
@@ -97,17 +161,117 @@
     "No Results" : {
       "comment" : "Search: nothing matches"
     },
+    "Nothing kept" : {
+      "comment" : "On This Mac subtitle: no kept photos here",
+      "extractionState" : "manual"
+    },
+    "On This Mac" : {
+      "comment" : "Mac sidebar: photos on a drive or server kept on this Mac for offline use",
+      "extractionState" : "manual"
+    },
+    "Remove ^[%lld failed item](inflect: true) from this list?" : {
+      "comment" : "On This Mac: confirm Remove Failed",
+      "extractionState" : "manual"
+    },
+    "Paused · Not enough space on this Mac" : {
+      "comment" : "On This Mac: downloads paused because the disk is full",
+      "extractionState" : "manual"
+    },
+    "Remove ^[%lld kept copy](inflect: true) from this Mac?" : {
+      "comment" : "On This Mac: confirm Remove from This Mac",
+      "extractionState" : "manual"
+    },
+    "Remove every kept copy from this Mac?" : {
+      "comment" : "On This Mac: confirm Remove All",
+      "extractionState" : "manual"
+    },
+    "Remove All from This Mac" : {
+      "comment" : "On This Mac: delete every kept copy",
+      "extractionState" : "manual"
+    },
+    "Remove All…" : {
+      "comment" : "On This Mac: delete every kept copy (asks first)",
+      "extractionState" : "manual"
+    },
+    "Remove Failed" : {
+      "comment" : "On This Mac: drop the kept items that could not download",
+      "extractionState" : "manual"
+    },
+    "Remove Failed…" : {
+      "comment" : "On This Mac: drop the kept items that could not download (asks first)",
+      "extractionState" : "manual"
+    },
     "Remove Filename Search" : {
       "comment" : "Search: under No Results after the invite chip was taken up"
     },
+    "Remove from This Mac" : {
+      "comment" : "Mac: delete the kept copies of the selected photos (never the photos)",
+      "extractionState" : "manual"
+    },
+    "Remove the kept copies of the selected photos from this Mac. The photos stay on their drive or server." : {
+      "comment" : "On This Mac: what Remove from This Mac does",
+      "extractionState" : "manual"
+    },
+    "Removed 1 kept copy from this Mac" : {
+      "comment" : "Mac toast after Remove from This Mac, one",
+      "extractionState" : "manual"
+    },
+    "Removed %lld kept copies from this Mac" : {
+      "comment" : "Mac toast after Remove from This Mac",
+      "extractionState" : "manual"
+    },
+    "Removed ^[%lld failed item](inflect: true)" : {
+      "comment" : "Mac toast after Remove Failed",
+      "extractionState" : "manual"
+    },
     "Reset Angle" : {
       "comment" : "Transform ruler: the value above the ruler; tap puts the angle back to 0"
+    },
+    "Select photos on a drive or server, then choose File › Keep on This Mac…. Kept copies open here when the drive or server is not connected." : {
+      "comment" : "On This Mac empty state: how to keep photos",
+      "extractionState" : "manual"
+    },
+    "Select kept photos to remove their copies from this Mac" : {
+      "comment" : "On This Mac: Remove is off with nothing selected",
+      "extractionState" : "manual"
     },
     "Size in pixels of this photo, %lld to %lld." : {
       "comment" : "Editor text row: message of the type-pixels alert, with the allowed range in pixels"
     },
     "Text Size" : {
       "comment" : "Editor text row: title of the alert to type a size in pixels"
+    },
+    "The drive isn’t connected. Connect it, then choose Retry." : {
+      "comment" : "Mac Keep on This Mac: the photo's drive is unplugged",
+      "extractionState" : "manual"
+    },
+    "The photo is no longer on its drive or server. Choose Remove Failed to clear it from this list." : {
+      "comment" : "Mac Keep on This Mac: the photo's source no longer has it",
+      "extractionState" : "manual"
+    },
+    "The photos stay on their drive or server. You can’t open them here while it’s disconnected." : {
+      "comment" : "On This Mac: what removing kept copies means",
+      "extractionState" : "manual"
+    },
+    "The selected photos are already kept on this Mac. You can find them in Utilities › On This Mac." : {
+      "comment" : "Mac Keep sheet: every selected photo is kept already",
+      "extractionState" : "manual"
+    },
+    "The selected photos are already on this Mac, in Photos Library or a folder. Keep on This Mac is for photos on an external drive or a server." : {
+      "comment" : "Mac Keep sheet: nothing in the selection is on a drive or server",
+      "extractionState" : "manual"
+    },
+    "The kept copies are removed from this Mac. The photos stay on their drives and servers and open again when those are connected." : {
+      "comment" : "On This Mac: what Remove All does",
+      "extractionState" : "manual"
+    },
+    "There isn’t enough space on this Mac. Free up space, then choose Retry." : {
+      "comment" : "Mac Keep on This Mac: a download stopped for lack of space",
+      "extractionState" : "manual"
+    },
+    "Their photos stay on their drive or server. Items waiting for a drive to be plugged in are removed too; keep them again any time." : {
+      "comment" : "On This Mac: what Remove Failed does",
+      "extractionState" : "manual"
     },
     "Try a different search." : {
       "comment" : "Search: under No Results"
@@ -117,6 +281,10 @@
     },
     "Underline" : {
       "comment" : "Editor text row: underline toggle (VoiceOver)"
+    },
+    "Uses about %@ of the %@ free on this Mac. Kept copies open without their drive or server, and stay until you remove them in Utilities › On This Mac." : {
+      "comment" : "Mac Keep sheet footer: the space it takes and what a kept copy is",
+      "extractionState" : "manual"
     },
     "Your changes are still here. Try again in a moment." : {
       "comment" : "Smart album editor: save failed; the sheet stays open with the conditions"

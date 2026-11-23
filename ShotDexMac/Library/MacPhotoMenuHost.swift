@@ -57,6 +57,10 @@ struct MacPhotoMenuHost: ViewModifier {
                                      })
                 .id(pending.id)
             }
+            // File › Keep on This Mac… or the photo menu's row (board `MAC_KeepOnMac`).
+            .sheet(item: $menu.keepRequest) { request in
+                MacKeepSheet(request: request) { menu.keepRequest = nil }
+            }
             .alert(String(localized: "Couldn't Delete", comment: "Mac: a delete failed"),
                    isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
                 Button(String(localized: "OK", comment: "Delete: dismiss"), role: .cancel) {}

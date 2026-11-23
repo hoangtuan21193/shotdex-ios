@@ -55,6 +55,10 @@ final class MacDependencies: LibraryServices {
     let serverUploads: ServerUploadStore
     let serverUploadIndex: ServerUploadIndex
     let folderRoots: FolderSourceRoots
+    /// Keep on This Mac (intent 2026-10-19-keep-offline Q7): copies of drive
+    /// and server photos that open while those are away. Started by the
+    /// window, never by the helper.
+    let keepRunner: MacKeepRunner
     /// One server call at a time per connection for Backup and the On Server
     /// check (FS-19.07 §5).
     let connectionLock: ConnectionLock
@@ -255,6 +259,13 @@ final class MacDependencies: LibraryServices {
             }
         }
         self.sourcesModel = sourcesModel
+        // The demo keeps its copies apart from the real app's.
+        let keptFiles = isDemo
+            ? KeptFileStore(root: FileManager.default.temporaryDirectory.appending(path: "ShotDexDemoKept", directoryHint: .isDirectory))
+            : KeptFileStore.standard
+        keepRunner = MacKeepRunner(store: KeptStore(database: database), files: keptFiles,
+                                   fetcher: KeptCopyFetcher(openCopies: OpenCopyQueries(database: database), folderRoots: folderRoots,
+                                                            serverLoader: ServerOriginalLoader(database: database, servers: fileServers)))
         let sidecarQueue = SidecarWriteQueue(writer: SidecarWriter(database: database) { sourceId, path in
             folderRoots.fileURL(sourceId: sourceId, relativePath: path)
         })

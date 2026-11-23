@@ -39,6 +39,8 @@ struct MacLibraryTarget {
     var panorama: () -> Void
     /// File › Upload to Server… ⇧⌘U (FS-15.02).
     var upload: () -> Void
+    /// File › Keep on This Mac… (board `MAC_KeepOnMac`).
+    var keep: () -> Void = {}
 }
 
 /// Go's way into the front window, whatever it shows (Backup, a server).
@@ -120,6 +122,9 @@ struct MacLibraryCommands: Commands {
             Button(String(localized: "Upload to Server…", comment: "Mac menu: File › Upload to Server…")) { library?.upload() }
                 .keyboardShortcut("u", modifiers: [.command, .shift])
                 .disabled(library?.hasSelection != true)
+            // Board `MAC_MenuBar`: copies of drive and server photos kept on this Mac (intent keep-offline Q7).
+            Button(MacKeepRequest.menuTitle) { library?.keep() }
+                .disabled(library?.hasSelection != true)
         }
     }
 }
@@ -131,6 +136,8 @@ struct MacLibraryCommands: Commands {
 struct MacImageCommands: Commands {
     @FocusedValue(\.macLibrary) private var library
     @FocusedValue(\.macHidden) private var hidden
+    /// Utilities › On This Mac in front: ⌘⌫ removes kept copies, never the photos.
+    @FocusedValue(\.macOnThisMac) private var onThisMac
     /// A culling pass on screen: the marks and ⌘⌫ act on it (board `MAC_Cull`).
     @FocusedValue(\.macCull) private var cull
 
@@ -213,10 +220,14 @@ struct MacImageCommands: Commands {
                     .keyboardShortcut("l", modifiers: .command)
                     .disabled(library?.hasSelection != true)
             }
-            Button(String(localized: "Move to Trash", comment: "Mac menu: Image › Move to Trash")) {
+            Button(onThisMac == nil ? String(localized: "Move to Trash", comment: "Mac menu: Image › Move to Trash")
+                                    : MacOnThisMacScreen.removeTitle) {
                 // ⌘⌫ in a text field is its own: delete to the line's start.
                 if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
                     text.deleteToBeginningOfLine(nil)
+                } else if let onThisMac {
+                    // On This Mac: the kept copies go, the photos stay (board `MAC_OnThisMac`).
+                    if onThisMac.count > 0 { onThisMac.remove() } else { NSSound.beep() }
                 } else if let cull {
                     // In a pass, ⌘⌫ is Move N Rejected… (board).
                     cull.moveRejected()
@@ -241,7 +252,7 @@ struct MacGoCommands: Commands {
     @FocusedValue(\.macGo) private var target
 
     private static let places: [MacSidebarItem] = MacSidebarItem.library + [.statistics]
-    private static let more: [MacSidebarItem] = [.onThisDay, .albums, .duplicates, .collages, .videoProjects, .onServer]
+    private static let more: [MacSidebarItem] = [.onThisDay, .albums, .duplicates, .collages, .videoProjects, .onServer, .onThisMac]
 
     var body: some Commands {
         CommandMenu(String(localized: "Go", comment: "Mac menu bar: Go menu")) {

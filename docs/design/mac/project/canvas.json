@@ -641,6 +641,22 @@
    "h": 900,
    "title": "Mac · Event Albums quay lại khi đã có album (FS-25.03 §2): In Photos Now 311 albums · 18,411 photos, 3 new events + Review 3 New Events, phải chỉ 3 sự kiện mới, Create 3 Albums, Remove These Albums… cuối cột trái; sidebar Event Albums 3 New",
    "radius": 16
+  },
+  "MAC_OnThisMac.dc.html": {
+   "x": 20560,
+   "y": 2810,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Utilities › On This Mac (giữ offline, ý định 19/10 Q7): bản giữ của ảnh trên ổ rời và NAS, thẻ trạng thái dung lượng · tải · Pause · Retry · Remove All…, Remove from This Mac không nổi bật",
+   "radius": 16
+  },
+  "MAC_KeepOnMac.dc.html": {
+   "x": 22080,
+   "y": 2810,
+   "w": 520,
+   "h": 352,
+   "title": "Mac · Sheet Keep on This Mac 520 (File › Keep on This Mac… / menu chuột phải): Viewing Copies | Originals kèm dung lượng, ảnh Photos Library bị bỏ ra có ghi chú; tweak short = hết chỗ",
+   "radius": 16
   }
  },
  "order": [
@@ -711,6 +727,8 @@
   "MAC_Backup.dc.html",
   "MAC_BackupNew.dc.html",
   "MAC_BackupOrganize.dc.html",
+  "MAC_OnThisMac.dc.html",
+  "MAC_KeepOnMac.dc.html",
   "MAC_CommonPhotos.dc.html",
   "MAC_CommonPhotosRun.dc.html",
   "MAC_Activity.dc.html",

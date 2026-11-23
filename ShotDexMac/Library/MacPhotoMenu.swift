@@ -22,6 +22,8 @@ final class MacPhotoMenu: NSObject {
     var albumRequest: MacAlbumRequest?
     /// Why an album or favorite change did not happen: the window says it.
     var failure: String?
+    /// Keep on This Mac… asked for these: the window shows its sheet (`MacPhotoMenuHost`).
+    var keepRequest: MacKeepRequest?
     /// Bumped when stars, flags or favorites changed: the list reads its
     /// details again.
     private(set) var marksGeneration = 0
@@ -330,6 +332,38 @@ final class MacPhotoMenu: NSObject {
                 guard let self else { return }
                 Task { self.showInFinder(await self.resolved(facts, ids: ids)) }
             })
+            menu.addItem(.separator())
+        }
+
+        // Keep on This Mac (board `MAC_KeepOnMac`): only photos on a drive or a
+        // server have anything to keep; kept ones can have their copies removed.
+        if !isLarge {
+            let database = dependencies.database
+            let keepable = (try? KeepSelectionQueries(database: database).read(ids).keepable) ?? []
+            if !keepable.isEmpty {
+                menu.addItem(item(MacKeepRequest.menuTitle, id: "keepOnMac") { [weak self] in
+                    self?.keepRequest = MacKeepRequest(ids: ids)
+                })
+            }
+            let keptIds = (try? dependencies.keepRunner.store.keptIds()) ?? []
+            let kept = ids.filter(keptIds.contains)
+            if !kept.isEmpty {
+                menu.addItem(item(MacOnThisMacScreen.removeTitle, id: "removeFromMac") { [weak self] in
+                    // Asked first: a copy of a photo on an unplugged drive cannot come back until it is plugged in.
+                    let alert = NSAlert()
+                    alert.messageText = String(AttributedString(localized: "Remove ^[\(kept.count) kept copy](inflect: true) from this Mac?",
+                                                                comment: "On This Mac: confirm Remove from This Mac").characters)
+                    alert.informativeText = String(localized: "The photos stay on their drive or server. You can’t open them here while it’s disconnected.",
+                                                   comment: "On This Mac: what removing kept copies means")
+                    alert.addButton(withTitle: MacOnThisMacScreen.removeTitle).hasDestructiveAction = true
+                    alert.addButton(withTitle: String(localized: "Cancel", comment: "Mac Keep sheet: close without keeping"))
+                    guard alert.runModal() == .alertFirstButtonReturn else { return }
+                    self?.dependencies.keepRunner.remove(ids: kept)
+                    MacDependencies.showToast(kept.count == 1
+                        ? String(localized: "Removed 1 kept copy from this Mac", comment: "Mac toast after Remove from This Mac, one")
+                        : String(localized: "Removed \(kept.count) kept copies from this Mac", comment: "Mac toast after Remove from This Mac"))
+                })
+            }
             menu.addItem(.separator())
         }
 
