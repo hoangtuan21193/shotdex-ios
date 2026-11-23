@@ -43,7 +43,7 @@ editor để học, và không mất chức năng nào khi đổi máy.
   6 công cụ ở chân: Presets · Edit · Transform · Mask · Heal · Markup.
 - **Băng nút nổi trên vùng ảnh** (D2): không dải nền. Thứ tự Back | Undo · Redo | … | History · Reset All ·
   Revert to Original · Recall Last ShotDex Edit | Compare | Save — 12 giữa nhóm, 5 trong nhóm. Duo ngoài và
-  Duo trong dọc không có Compare (giữ lâu trên ảnh để so).
+  Duo trong dọc nay cũng có Compare, đặt cuối băng (FS-03.18 §6, user 2026-11-22); giữ lâu trên ảnh vẫn xem gốc.
 - **Nút băng** (D3): đĩa kính tối chỉ icon, vẽ 34 (iPad, Duo dọc, Duo ngoài) hoặc 40 (Duo trong ngang), vùng
   chạm luôn 44×44. Tên ở nhãn VoiceOver và tooltip con trỏ trên iPad.
 - **Save**: đĩa accent, icon export, luôn ở cuối băng — kể cả trong công cụ trên iPad và Duo trong ngang. Trên

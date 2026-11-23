@@ -1,0 +1,19 @@
+{
+ "steps": [
+  {"action": "activate"},
+  {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "i1-editor"},
+  {"action": "dump", "name": "i1-editor"},
+  {"action": "tap", "label": "Compare Before and After"},
+  {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "i2-split"},
+  {"action": "tap", "label": "Compare Before and After"},
+  {"action": "wait", "seconds": 1},
+  {"action": "longPress", "label": "Undo", "seconds": 1.2},
+  {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "i3-undo-hold"},
+  {"action": "tap", "label": "History"},
+  {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "i4-history"}
+ ]
+}

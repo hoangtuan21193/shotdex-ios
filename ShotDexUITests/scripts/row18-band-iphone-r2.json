@@ -1,0 +1,1 @@
+{"steps":[{"action":"activate"},{"action":"wait","seconds":4},{"action":"screenshot","name":"r2-editor"},{"action":"dump","name":"r2-editor"}]}

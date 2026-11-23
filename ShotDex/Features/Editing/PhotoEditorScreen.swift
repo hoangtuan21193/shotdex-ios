@@ -1107,25 +1107,38 @@ struct PhotoEditorScreen: View {
         .onAppear { chrome.phonePanelHeight = EditorLayoutMetrics.duoCoverListHeight }
     }
 
-    /// Back · Undo · Redo … histogram · ⋯, and the open tool's name in the
-    /// middle while one is.
+    /// The DC boards' band (FS-03.17c §2): Back · Undo · Redo · History ·
+    /// Reset All · Revert · Recall · Compare · histogram — no ⋯ (the rest is
+    /// the Undo disc's hold menu). Save is in the rail. Inside a tool the four
+    /// edit-state discs give way to the tool's name.
     private func duoCoverBand(_ controller: PhotoEditorController, isInTool: Bool) -> some View {
-        let side: CGFloat = 36
+        let side = EditorLayoutMetrics.editorFloatingCommandButtonSize
         return HStack(spacing: 5) {
-            backButton(controller, side: side)
-            circleCommand("arrow.uturn.backward", isEnabled: controller.canUndo) { controller.undo() }
-                .accessibilityLabel("Undo")
-            circleCommand("arrow.uturn.forward", isEnabled: controller.canRedo) { controller.redo() }
-                .accessibilityLabel("Redo")
+            // One flexible group, so the slack is one gap and not a Spacer's
+            // two: 16 + seven discs + Compare + histogram + 4 fill 378 of 382.
+            HStack(spacing: 5) {
+                backButton(controller, side: side)
+                undoHoldMenu(controller)
+                circleCommand("arrow.uturn.forward", isEnabled: controller.canRedo) { controller.redo() }
+                    .accessibilityLabel("Redo")
+                // Inside a tool the rail holds only ✕ and ✓ (row 19 brings the
+                // DC rail with its lit cell), so the band keeps the tool's name
+                // there and the four discs step aside for it.
+                if !isInTool {
+                    editStateDiscs(controller)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             beforeAfterButton(controller)
-            Spacer(minLength: AppTheme.Spacing.sm)
             EditorHistogramPill(histogram: controller.histogram, namespace: histogramNamespace) {
                 withAnimation(EditorHistogramTransition.animation) {
                     chrome.isHistogramCollapsed = false
                 }
             }
-            .frame(width: 40, height: 28)
-            overflowMenu(controller)
+            .frame(
+                width: EditorLayoutMetrics.duoBandHistogramSize.width,
+                height: EditorLayoutMetrics.duoBandHistogramSize.height
+            )
         }
         .overlay {
             if isInTool {
@@ -1136,7 +1149,9 @@ struct PhotoEditorScreen: View {
                     .allowsHitTesting(false)
             }
         }
-        .padding(.horizontal, AppTheme.Spacing.sm)
+        // DC boards: Back at x 16, the histogram ending 4pt short of the rail.
+        .padding(.leading, AppTheme.Spacing.lg)
+        .padding(.trailing, AppTheme.Spacing.xs)
         .frame(height: EditorLayoutMetrics.duoCoverBandHeight)
         .background(EditorTheme.background)
     }
@@ -2267,12 +2282,21 @@ struct PhotoEditorScreen: View {
         return GeometryReader { geo in
             // The three left discs plus their two 5pt gaps. The pill starts just
             // right of the Dynamic Island, so the fixed reserve is the run from the
-            // end of that cluster to there; the pill then flexes out to the ⋯.
-            // Compare rides the band only where no island sits over it: on a
-            // phone with one, the disc after Redo lands at x 137 — under the
-            // cutout, which swallows the touch — so it moves into the ⋯ there.
-            let showsCompareInBand = showsDocumentControls || !hasTopCutout
-            let leftClusterWidth = showsCompareInBand ? buttonSize * 4 + 5 * 3 : buttonSize * 3 + 5 * 2
+            // end of that cluster to there; the pill then flexes out to Compare.
+            // Compare sits at the band's end, right before Save, on every device
+            // (FS-03.17 §3, user 2026-11-22): after Redo it landed at x 137 on an
+            // island phone — under the cutout, which swallows the touch.
+            // Back · 12 · Undo · 5 · Redo: 12 between groups, 5 inside one
+            // (FS-03.17 §3) — a 2pt spacer between two of the HStack's 5pt gaps.
+            let groupGap: CGFloat = 2
+            let leftClusterWidth = buttonSize * 3 + 5 * 2 + (showsDocumentControls ? 0 : groupGap + 5)
+            // A compact band with room for FS-03.17's edit-state discs (the
+            // Duo's inner display held upright, 669pt): History · Reset All ·
+            // Revert · Recall ride the band there, as on the DIP boards. An
+            // island phone has 118pt right of the cutout and keeps them in the
+            // Undo disc's hold menu.
+            let showsEditStateDiscs = !showsDocumentControls && !hasTopCutout
+                && geo.size.width >= EditorLayoutMetrics.editorBandEditStateDiscsMinWidth
             // The reserve keeps the histogram pill clear of the Dynamic Island.
             // Gate it on a device that actually has one: an iPad in a narrow
             // Split View takes the phone layout and was leaving 219pt of empty
@@ -2285,21 +2309,22 @@ struct PhotoEditorScreen: View {
                         - sideInset - leftClusterWidth
                 )
             let undoRedo = HStack(spacing: 5) {
-                circleCommand(
-                    "arrow.uturn.backward",
-                    isEnabled: controller.canUndo
-                ) { controller.undo() }
-                    .accessibilityLabel("Undo")
+                if showsDocumentControls {
+                    // The wide band keeps its ⋯, which carries History and the rest.
+                    circleCommand(
+                        "arrow.uturn.backward",
+                        isEnabled: controller.canUndo
+                    ) { controller.undo() }
+                        .accessibilityLabel("Undo")
+                } else {
+                    undoHoldMenu(controller)
+                }
 
                 circleCommand(
                     "arrow.uturn.forward",
                     isEnabled: controller.canRedo
                 ) { controller.redo() }
                     .accessibilityLabel("Redo")
-
-                if showsCompareInBand {
-                    beforeAfterButton(controller)
-                }
 
                 if showsDocumentControls {
                     // Fit ⇄ fill, the double tap's visible twin. A gesture
@@ -2319,14 +2344,20 @@ struct PhotoEditorScreen: View {
                 }
             }
 
+            // … | Compare | Save: Compare is the last command before Save. The
+            // phone has no ⋯ (user 2026-09-30, FS-03.17 D4) — its old rows hang
+            // off the Undo disc instead; the wide band keeps one until FS-21.
             let trailingCommands = HStack(spacing: 5) {
-                overflowMenu(controller, showsSidebarControls: showsDocumentControls)
+                if showsDocumentControls {
+                    overflowMenu(controller, showsSidebarControls: true)
+                }
+                beforeAfterButton(controller)
                 if showsDocumentControls, showsSave {
                     saveButton(controller, side: buttonSize)
                 }
             }
 
-            // The pill, or a clear stand-in while the card floats so the ⋯ does
+            // The pill, or a clear stand-in while the card floats so Compare does
             // not shift. It is the band's one flexible child — wherever a second
             // flexible child exists, an `HStack` splits the slack between them
             // and the commands end up stranded near the middle of a 1376pt bar.
@@ -2369,17 +2400,41 @@ struct PhotoEditorScreen: View {
                     if showsHistogram { pill } else { Spacer(minLength: AppTheme.Spacing.md) }
                     undoRedo
                     trailingCommands
-                } else {
-                    // The phone (FS-03.13a §3): Back · Undo · Redo on the
-                    // left, histogram · ⋯ · Save on the right — Save always
-                    // there, even inside a tool. Compare sits after Redo only
-                    // without an island; with one it is in the ⋯.
+                } else if showsEditStateDiscs {
+                    // The Duo's inner display upright (DIP boards): Back · Undo ·
+                    // Redo … History · Reset All · Revert · Recall · histogram ·
+                    // Compare · Save.
                     backButton(controller, side: buttonSize)
+                    Color.clear.frame(width: groupGap)
+                    undoRedo
+                    Spacer(minLength: AppTheme.Spacing.md)
+                    editStateDiscs(controller)
+                    if showsHistogram {
+                        pill.frame(
+                            width: EditorLayoutMetrics.duoBandHistogramSize.width,
+                            height: EditorLayoutMetrics.duoBandHistogramSize.height
+                        )
+                    }
+                    trailingCommands
+                    // Compare | Save are two groups: 12pt, so a tap meant for
+                    // the toggle does not commit the open tool and open Save.
+                    Color.clear.frame(width: groupGap)
+                    saveButton(controller, side: buttonSize)
+                } else {
+                    // The phone (PH01): Back · Undo · Redo on the left,
+                    // histogram · Compare · Save on the right — Save always
+                    // there, even inside a tool. No ⋯: History, Reset All,
+                    // Revert, Recall and the rest are the Undo disc's hold menu.
+                    backButton(controller, side: buttonSize)
+                    Color.clear.frame(width: groupGap)
                     undoRedo
                     // Fixed reserve for the island; keeps the pill clear of the cutout.
                     Color.clear.frame(width: reserve)
                     if showsHistogram { pill }
                     trailingCommands
+                    // Compare | Save are two groups: 12pt, so a tap meant for
+                    // the toggle does not commit the open tool and open Save.
+                    Color.clear.frame(width: groupGap)
                     saveButton(controller, side: buttonSize)
                 }
             }
@@ -2407,6 +2462,69 @@ struct PhotoEditorScreen: View {
 
     private func toggleSplitCompare() {
         withAnimation(.easeInOut(duration: 0.2)) { chrome.showsSplitCompare.toggle() }
+    }
+
+    /// Undo on a compact band: tap undoes, press and hold opens what the old ⋯
+    /// carried — History first (user 2026-09-30: History opens with a long
+    /// press on Undo), then Reset All, Revert, Recall, Copy / Paste Edits, Fit,
+    /// Source. A menu with a primary action is the system's own tap-or-hold
+    /// control, so the tap is never lost to the hold.
+    private func undoHoldMenu(_ controller: PhotoEditorController) -> some View {
+        let size = EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: horizontalSizeClass == .regular)
+        return Menu {
+            phoneOverflowItems(controller)
+        } label: {
+            Image(systemName: "arrow.uturn.backward")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(controller.canUndo ? Color.white.opacity(0.9) : Color.white.opacity(0.28))
+                .frame(width: size, height: size)
+                .background { floatingCircleFill }
+                .contentShape(Circle())
+        } primaryAction: {
+            if controller.canUndo { controller.undo() }
+        }
+        .hoverEffect(.lift)
+        .accessibilityLabel("Undo")
+        // The menu is never disabled — its rows matter most when there is
+        // nothing to undo — so say so rather than go quiet on a double tap.
+        .accessibilityValue(controller.canUndo ? Text(verbatim: "") : Text("Nothing to undo"))
+        .accessibilityHint(Text("Touch and hold for History, Reset All and more."))
+        // The menu's commands as actions, so VoiceOver need not find the hold.
+        .accessibilityAction(named: Text("History")) { showHistory() }
+        .accessibilityAction(named: Text("Reset All")) {
+            if !controller.recipe.isIdentity { controller.reset() }
+        }
+        .accessibilityAction(named: Text("Revert to Original")) {
+            if controller.canRevertToOriginal { isRevertConfirmationPresented = true }
+        }
+        .accessibilityAction(named: Text("Recall Last ShotDex Edit")) {
+            if controller.recalledRecipe != nil, controller.canRecall { controller.recallLastEdit() }
+        }
+    }
+
+    /// History · Reset All · Revert to Original · Recall Last ShotDex Edit, the
+    /// FS-03.17 §3 group. Revert and Recall dim when there is nothing to do and
+    /// never disappear, so the band does not jump.
+    private func editStateDiscs(_ controller: PhotoEditorController) -> some View {
+        HStack(spacing: 5) {
+            circleCommand("clock.arrow.circlepath", isEnabled: true) { showHistory() }
+                .accessibilityLabel("History")
+            circleCommand("arrow.counterclockwise", isEnabled: !controller.recipe.isIdentity) {
+                controller.reset()
+            }
+            .accessibilityLabel("Reset All")
+            circleCommand("arrow.uturn.backward.circle", isEnabled: controller.canRevertToOriginal) {
+                isRevertConfirmationPresented = true
+            }
+            .accessibilityLabel("Revert to Original")
+            circleCommand(
+                "arrow.trianglehead.clockwise",
+                isEnabled: controller.recalledRecipe != nil && controller.canRecall
+            ) {
+                controller.recallLastEdit()
+            }
+            .accessibilityLabel("Recall Last ShotDex Edit")
+        }
     }
 
     /// A 34pt circular band button: a blurred near-black disc, white glyph. Dims
@@ -2592,14 +2710,6 @@ struct PhotoEditorScreen: View {
                 controller.pasteEdits(from: dependencies.editClipboard)
             } label: {
                 Label("Paste Edits", systemImage: "doc.on.clipboard")
-            }
-        }
-        if hasTopCutout {
-            Toggle(isOn: Binding(
-                get: { chrome.showsSplitCompare },
-                set: { _ in toggleSplitCompare() }
-            )) {
-                Label("Compare Before and After", systemImage: "rectangle.split.2x1")
             }
         }
         Button {

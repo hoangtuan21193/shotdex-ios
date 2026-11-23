@@ -52,7 +52,7 @@ sửa bảng `DI*` theo.
 | Curve | trong danh sách Edit: Point \| Region, đồ thị 200 cạnh cột kênh |
 | Sheet Save | 520 giữa màn |
 
-- Không có Compare trên băng dọc (bảng không vẽ, dù note liệt kê) — giữ lâu trên ảnh để so.
+- Compare trên băng dọc, sau histogram, ngay trước Save (FS-03.18 §6, user 2026-11-22; bảng `DIP1` sửa 23/11). Giữ lâu trên ảnh vẫn xem gốc.
 
 ## 4. Tiêu chí nghiệm thu
 

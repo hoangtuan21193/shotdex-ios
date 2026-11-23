@@ -7436,6 +7436,9 @@
     "Nothing to Delete" : {
       "comment" : "Duplicates: the marked photos are not Photos assets"
     },
+    "Nothing to undo" : {
+      "comment" : "VoiceOver value of the photo editor's Undo button when there is no step to undo"
+    },
     "Nothing was changed." : {
       "comment" : "Alert message when the bulk write failed"
     },
@@ -10758,6 +10761,9 @@
     },
     "top right" : {
       "comment" : "Watermark position"
+    },
+    "Touch and hold for History, Reset All and more." : {
+      "comment" : "VoiceOver hint on the photo editor's Undo button: holding it opens a menu"
     },
     "Touch and hold the Home Screen, add a Photo Widget, then touch and hold the widget and choose Edit Widget to pick which design it wears." : {
 

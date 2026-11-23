@@ -752,4 +752,23 @@ struct EditorPanelLayoutTests {
         controller.recipe.crop = cropped.crop
         #expect(controller.panelAspect == settled)
     }
+
+    /// The compact bands of FS-03.17 (FS-03.18 §6, user 2026-11-22): the Duo
+    /// cover's 382pt band holds Back · Undo · Redo · History · Reset All ·
+    /// Revert · Recall · Compare and the 46pt histogram with no ⋯; a 669pt
+    /// upright Duo band takes the four edit-state discs and a 402pt phone does
+    /// not — beside its island there is room for histogram · Compare · Save only.
+    @Test func compactBandsFitTheirDiscs() {
+        let disc = EditorLayoutMetrics.editorFloatingCommandButtonSize
+        let histogram = EditorLayoutMetrics.duoBandHistogramSize.width
+        let coverBand: CGFloat = 382
+        let cover = 16 + disc * 8 + 5 * 7 + 5 + histogram + 4
+        #expect(cover <= coverBand)
+
+        #expect(669 >= EditorLayoutMetrics.editorBandEditStateDiscsMinWidth)
+        #expect(402 < EditorLayoutMetrics.editorBandEditStateDiscsMinWidth)
+        // Upright Duo: Back · 12 · Undo · Redo … 4 discs · histogram · Compare · Save.
+        let upright = 20 + disc + 12 + disc * 2 + 5 + 12 + disc * 4 + 5 * 4 + histogram + 5 + disc * 2 + 5 * 2 + 20
+        #expect(upright <= 669)
+    }
 }

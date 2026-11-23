@@ -51,6 +51,14 @@ enum EditorLayoutMetrics {
     /// trailing safe area this wide or wider gets the tool column.
     static let duoCoverRailMinimum: CGFloat = 60
     static let duoCoverBandHeight: CGFloat = 44
+    /// The histogram on a Duo band, cover and inner upright (DC/DIP boards):
+    /// 46×28, a fixed size because the band's discs leave it no slack to flex.
+    static let duoBandHistogramSize = CGSize(width: 46, height: 28)
+    /// The narrowest compact band that carries FS-03.17's History · Reset All ·
+    /// Revert · Recall discs as well as histogram · Compare · Save: the Duo's
+    /// inner display held upright (669). A 402 phone has 118pt right of its
+    /// island and keeps them in the Undo disc's hold menu.
+    static let editorBandEditStateDiscsMinWidth: CGFloat = 600
     static let duoCoverListHeight: CGFloat = 300
     static let duoCoverListRadius = editorPanelCornerRadius
 

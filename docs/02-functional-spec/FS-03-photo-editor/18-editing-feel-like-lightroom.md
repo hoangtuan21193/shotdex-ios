@@ -2,7 +2,7 @@
 
 `FS-03.18` · `ShotDexKit/Render/PhotoRenderService.swift` · `Features/Editing/PhotoEditorController.swift` ·
 `EditorToolPanels.swift` · `EditorHistogramCard.swift` · `EditorHistorySheet.swift` · `EditorImageStage.swift` ·
-cập nhật 2026-11-23
+cập nhật 2026-11-23 (§6 vị trí Compare: user 2026-11-22)
 
 Intent [2026-11-14-editor-feel-like-lightroom](../../_intents/2026-11-14-editor-feel-like-lightroom.md) · bằng chứng
 [Lightroom Develop RE](../../_research/2026-11-14-lightroom-develop-re.md) · quyết định
@@ -48,10 +48,21 @@ Intent [2026-11-14-editor-feel-like-lightroom](../../_intents/2026-11-14-editor-
 - Lưu ở bảng `editor_snapshot` (dữ liệu người dùng), còn sau khi đóng trình sửa và mở lại.
 
 ## 6. So sánh chia đôi (D5)
-- Nút ◧ trên thanh lệnh cạnh Undo/Redo (iPad, Duo, iPhone không có Dynamic Island): bật/tắt chế độ chia đôi; vạch giữa
-  kéo được, trái = gốc, phải = đang sửa. Giữ ngón trên ảnh vẫn xem bản gốc như cũ. Phím `B` trên bàn phím iPad.
-- iPhone có Dynamic Island: nút đó rơi vào x 137–171, ngay dưới island — hệ thống nuốt cú chạm (đo 14/11). Ở đó Compare
-  là dòng bật/tắt "Compare Before and After" trong menu ⋯ (sau Copy/Paste Edits).
+- Nút Compare ◧ bật/tắt chế độ chia đôi; vạch giữa kéo được, trái = gốc, phải = đang sửa. Giữ ngón trên ảnh vẫn xem
+  bản gốc như cũ. Phím `B` trên bàn phím iPad/Mac. Nút là nút thường như Undo: chạm = bật/tắt, không đọc giữ lâu.
+- **Vị trí** (user 2026-11-22: băng theo board FS-03.17, Compare ở cuối băng, không `⋯`; thay bản 14/11 "Compare sau
+  Redo, vào ⋯ trên iPhone có island"): Compare luôn là lệnh cuối ngay trước Save.
+  - **iPhone** (có hay không island): Back · Undo · Redo | histogram · Compare · Save. Không còn `⋯` (cũng là quyết
+    định 30/9). Các mục cũ của `⋯` — History, Copy/Paste Edits, Fit/Fill, Revert to Original, Reset All, Recall,
+    Source, và mục Curve khi đang mở Curve — là menu **giữ lâu nút Undo** (chạm = Undo; History đứng đầu như quyết
+    định 30/9 "History mở bằng giữ lâu Undo"). VoiceOver: Undo có gợi ý, giá trị "Nothing to undo" khi trống, và thao tác History · Reset All · Revert to Original · Recall Last ShotDex Edit.
+  - **Duo màn trong dọc** (băng ≥ 600pt, bảng DIP): Back · Undo · Redo … History · Reset All · Revert · Recall ·
+    histogram 46×28 · Compare · Save.
+  - **Duo màn ngoài** (bảng DC): Back · Undo · Redo · History · Reset All · Revert · Recall · Compare · histogram; Save ở
+    dải 84. Không `⋯`; phần còn lại ở menu giữ Undo. Trong công cụ bốn đĩa History…Recall nhường chỗ cho tên công cụ (dải phải lúc đó chỉ có ✕ ✓; ô sáng theo 17c là hàng 19).
+  - **iPad, Duo màn trong ngang** (băng rộng): Back | … | Undo · Redo · Fit · `⋯` · Compare · Save (có gương khi panel
+    ở trái). `⋯` của băng rộng còn tới khi FS-21 (iPad) / FS-03.17b (Duo) thay băng.
+- Revert và Recall trên đĩa mờ khi không có gì để làm, không biến mất (FS-03.17 §3).
 
 ## 7. Lịch sử (D6)
 Theo phiên như nay.
@@ -69,6 +80,6 @@ Theo phiên như nay.
 | AC-7 | như AC-6 | chạm Apply | look áp, một bước History (Undo bật) | ✅ iPhone `l3-applied.png` + dump |
 | AC-8 | bật tam giác phải, ảnh có vùng 255 | — | lớp đỏ đúng vùng đó | ✅ `ClippingOverlayTests` + iPhone screenshot (4829c507) |
 | AC-9 | tạo snapshot "Ấm", sửa tiếp, đóng, mở lại | chạm "Ấm" | recipe về như lúc tạo | ✅ `EditorSnapshotStoreTests` + iPhone 26.5 `build/intents-loop/row16/snapshot-reopen/` (s1 tạo "Warm" sau Rotate, s2 xoay thêm, Discard, s3 mở lại = gốc, s4 History còn "Warm", s5 chạm → về đúng một lần xoay) (2026-11-23) |
-| AC-10 | nút ◧ | chạm | chia đôi hiện, kéo vạch được | ✅ iPhone qua ⋯ (`build/sa-shots/compare-menu/c2-split.png`, 5dcb2172); iPad 26.5 nút trên band: `build/intents-loop/row16/ipad-c2-split.png` (chia đôi, BEFORE/AFTER) + `ipad-c3-dragged.png` (vạch kéo sang trái); Duo inner 27.1: `duo-inner-c2-split.png` (chia đôi hiện; lượt kéo của driver trượt khỏi vạch, kéo chưa chụp trên Duo) (2026-11-23) |
+| AC-10 | nút ◧ | chạm | chia đôi hiện, kéo vạch được | ✅ iPhone 26.5 nút ở cuối băng (hàng 18, 23/11): `build/intents-loop/row18/iphone/i2-split.png`, băng = PH01 (6/6 trong 2pt, `iphone-r2/r2-editor.json`); iPad 26.5: `build/intents-loop/row16/ipad-c2-split.png` + `ipad-c3-dragged.png`, băng mới `row18/ipad-e1-editor.png`; Duo trong ngang 27.1: băng = DI1 (7/7, `row18/duo/d1-editor.json`). Duo ngoài và Duo dọc chưa chụp (cần người gập/xoay) |
 | AC-11 | mọi công cụ cũ | dùng | như trước | ⚠️ test hiện có xanh |
 | AC-12 | iPad Pro thật, NR+sharpen bật | kéo Exposure | thời gian mỗi khung giảm so với trước (đo) | ⚠️ đo trên iPad |

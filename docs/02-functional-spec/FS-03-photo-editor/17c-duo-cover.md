@@ -26,7 +26,7 @@ ghi ngoại lệ có tên.
 | Ô công cụ | x393, 64×56, từ y80 bước 60 (tới y436); ô đang dùng nền trắng 8% chữ trắng; còn lại 38% |
 | Save | đĩa accent 44 ở y560–604, icon export |
 | Trong công cụ | 6 ô vẫn hiện, ô đang dùng sáng, ô khác mờ và không chạm được (D10); ✕ đĩa kính 44 ở y508–552; ✓ đĩa trắng 44 ở y560–604 thay Save; Save ẩn tới khi ra |
-| Không Compare | giữ lâu trên ảnh |
+| Compare | đĩa 34 ngay trước histogram (FS-03.18 §6, user 2026-11-22; bảng `DC1` sửa 23/11); giữ lâu trên ảnh vẫn xem gốc |
 
 ## 3. Theo màn
 
