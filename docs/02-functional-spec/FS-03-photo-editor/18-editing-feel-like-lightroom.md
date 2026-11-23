@@ -53,13 +53,15 @@ Intent [2026-11-14-editor-feel-like-lightroom](../../_intents/2026-11-14-editor-
 - **Vị trí** (user 2026-11-22: băng theo board FS-03.17, Compare ở cuối băng, không `⋯`; thay bản 14/11 "Compare sau
   Redo, vào ⋯ trên iPhone có island"): Compare luôn là lệnh cuối ngay trước Save.
   - **iPhone** (có hay không island): Back · Undo · Redo | histogram · Compare · Save — ba cái phải là một nhóm, cách 5 (row 18b: Compare ·12· Save để pill histogram còn 20pt). Trên iPhone 17 có island: pill bắt đầu x 267 (mép phải island + 3), rộng 37×34, Compare 309, Save 348 (`EditorLayoutMetrics.editorPhoneBandHistogramWidth`). Không còn `⋯` (cũng là quyết
-    định 30/9). Các mục cũ của `⋯` — History, Copy/Paste Edits, Fit/Fill, Revert to Original, Reset All, Recall,
-    Source, và mục Curve khi đang mở Curve — là menu **giữ lâu nút Undo** (chạm = Undo; History đứng đầu như quyết
-    định 30/9 "History mở bằng giữ lâu Undo"). VoiceOver: Undo có gợi ý, giá trị "Nothing to undo" khi trống, và thao tác History · Reset All · Revert to Original · Recall Last ShotDex Edit.
+    định 30/9) và **không còn menu giữ lâu nút Undo** (user 2026-11-23 "bỏ mấy option đó luôn", hàng 18d; thay bản
+    23/11 sáng đưa các mục cũ của `⋯` vào menu đó): Undo là nút thường, chạm = Undo, mờ khi không có gì để undo.
+    History, Reset All, Revert to Original, Recall Last ShotDex Edit, Copy/Paste Edits không còn trên iPhone (Paste
+    Edits vẫn ở lệnh chọn ảnh của Library; Fit/Fill còn chạm hai lần lên ảnh). VoiceOver: Undo chỉ có nhãn "Undo",
+    không gợi ý, không thao tác riêng.
   - **Duo màn trong dọc** (băng ≥ 600pt, bảng DIP): Back · Undo · Redo … History · Reset All · Revert · Recall ·
     histogram 46×28 · Compare · Save.
   - **Duo màn ngoài** (bảng DC): Back · Undo · Redo · History · Reset All · Revert · Recall · Compare · histogram; Save ở
-    dải 84. Không `⋯`; phần còn lại ở menu giữ Undo. Trong công cụ bốn đĩa History…Recall nhường chỗ cho tên công cụ (dải phải lúc đó chỉ có ✕ ✓; ô sáng theo 17c là hàng 19).
+    dải 84. Không `⋯`. Menu giữ Undo giờ chỉ còn ở Duo (màn ngoài và màn trong dọc), mang Copy/Paste Edits, Fit/Fill, Source, mục Curve, tới khi làm lại băng Duo (FS-03.17b/c). Trong công cụ bốn đĩa History…Recall nhường chỗ cho tên công cụ (dải phải lúc đó chỉ có ✕ ✓; ô sáng theo 17c là hàng 19).
   - **iPad, Duo màn trong ngang** (băng rộng): Back | … | Undo · Redo · Fit · `⋯` · Compare · Save (có gương khi panel
     ở trái). `⋯` của băng rộng còn tới khi FS-21 (iPad) / FS-03.17b (Duo) thay băng.
 - Revert và Recall trên đĩa mờ khi không có gì để làm, không biến mất (FS-03.17 §3).

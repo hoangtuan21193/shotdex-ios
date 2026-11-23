@@ -1,0 +1,86 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Library"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.3,
+   "direction": "down",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.3,
+   "direction": "down",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.3,
+   "direction": "down",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "d0-grid"
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.23
+  },
+  {
+   "action": "tap",
+   "label": "Edit"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "screenshot",
+   "name": "d1-band"
+  },
+  {
+   "action": "dump",
+   "name": "d1-band"
+  },
+  {
+   "action": "longPress",
+   "label": "Undo",
+   "seconds": 1.2
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "d2-undo-held"
+  },
+  {
+   "action": "dump",
+   "name": "d2-undo-held"
+  }
+ ]
+}

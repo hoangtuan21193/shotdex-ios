@@ -57,7 +57,7 @@ enum EditorLayoutMetrics {
     /// The narrowest compact band that carries FS-03.17's History · Reset All ·
     /// Revert · Recall discs as well as histogram · Compare · Save: the Duo's
     /// inner display held upright (669). A 402 phone has 118pt right of its
-    /// island and keeps them in the Undo disc's hold menu.
+    /// island and has none of them (row 18d dropped its Undo hold menu).
     static let editorBandEditStateDiscsMinWidth: CGFloat = 600
     static let duoCoverListHeight: CGFloat = 300
     static let duoCoverListRadius = editorPanelCornerRadius

@@ -39,15 +39,18 @@ Ký hiệu: H cao màn · T băng trên · F filmstrip (56 hoặc 0) · W rộng
 ## 3. Băng trên
 
 - **Cụm trái 120**: Back · Undo · Redo — nút tròn 36, cách nhau 4, đĩa trắng 10%.
-- **Cụm phải 120**: histogram thu nhỏ 40×28 · ⋯ 36 · **Save 36** (đĩa accent, glyph đen, icon Lưu của `DESIGN.md` §8).
+- **Cụm phải** (nay theo FS-03.18 §6: histogram · Compare · Save, không ⋯; bản cũ: histogram thu nhỏ 40×28 · ⋯ 36) · **Save 36** (đĩa accent, glyph đen, icon Lưu của `DESIGN.md` §8).
 - Hàng nút cách mép trên 11. Khoảng cách tới mép trái / phải: xem ⚠️ dưới đây.
 - **Save luôn hiện**, kể cả trong công cụ: chạm = áp công cụ (như ✓) rồi mở sheet lưu. Huỷ sheet thì ở lại Edit.
 - **Không còn nút compare.** Giữ lâu trên ảnh ≥0,3s = xem ảnh gốc, **ở Edit và Presets**; nhả tay là về bản đang sửa.
   Trong Mask / Heal / Markup ngón đặt yên là đầu một nét ([FS-03.05b §7](05b-mask-painting-and-zoom.md)).
 - Stage có hành động VoiceOver **"Show Original"** — lối so sánh duy nhất cho người không giữ được.
-- **⋯ gọn**, theo thứ tự: History · Copy Edits · Paste Edits (khi clipboard có) · Fill Screen / Fit Photo · Revert to
-  Original · Reset All · gọi lại bản đã lưu / đổi nguồn (cuối cùng, chỉ khi ảnh có). Revert, Reset All giữ FS-03.01 §3.
-- **Undo / Redo không lặp trong ⋯**: đã có ở cụm trái băng trên và chạm hai ngón (chốt E2).
+- **Không có ⋯, không có menu giữ lâu nút Undo** (user 30/9 bỏ ⋯; user 2026-11-23 bỏ luôn menu giữ Undo và các mục
+  nó mang, hàng 18d). Băng hiện tại theo [FS-03.18 §6](18-editing-feel-like-lightroom.md#6-so-sánh-chia-đôi-d5):
+  Back · Undo · Redo | histogram · Compare · Save. Undo chỉ chạm = Undo. History, Copy/Paste Edits, Revert to
+  Original, Reset All, gọi lại bản đã lưu không còn trên iPhone; Fit/Fill là chạm hai lần lên ảnh. *(Bản cũ: ⋯ gọn
+  History · Copy Edits · Paste Edits · Fill Screen / Fit Photo · Revert to Original · Reset All · gọi lại / đổi nguồn.)*
+- **Undo / Redo**: ở cụm trái băng trên và chạm hai ngón (chốt E2).
 - Sync **không** ở ⋯: chỉ ở cuối filmstrip ([13d §2](13d-presets-batch-devices.md#2-sửa-nhiều-ảnh)).
 - Rotate / Flip rời ⋯ vào Transform; phủ đỏ / đảo vùng rời ⋯ vào hàng Mask và ⋯ của mask.
 
@@ -108,8 +111,8 @@ Máy: iPhone 17 (402×874) iOS 26.5 và 18.6; SE 375×667 khi ghi rõ. Script `T
 | AC-9 | Mask Brush, 3 nét, rồi ✓ | Undo một lần | còn 2 nét; panel vẫn là Edit | `EditorHistoryAndSummaryTests.undoAfterApplyStepsBackOneStroke` (3 vết Heal thay 3 nét cọ — cùng đường lịch sử) |
 | AC-10 | Exposure +1,00, rồi vào Mask Brush, vẽ 2 nét | Undo 3 lần | sau lần 2: 0 nét, nút Undo mờ; lần 3 không đổi gì; Exposure vẫn +1,00 | `EditorHistoryAndSummaryTests.undoInsideAToolStopsAtEntry` |
 | AC-11 | Edit, Exposure +1,00 | giữ ảnh 1,0s rồi nhả; lặp lại ở Presets với Velvia | lúc giữ ảnh là bản gốc (histogram khớp gốc), nhả là bản sửa, ở cả Edit và Presets; ở Mask Brush cùng cú giữ vẽ 1 dấu, không hiện gốc | `ShotDexUITests/scripts/iphone-tool-sessions.json` + chụp lúc giữ (`hold-1` Edit: ảnh gốc, nút so sánh sáng; `hold-2` Presets; `hold-3` Mask Brush: con trỏ cọ, ảnh vẫn là bản sửa; iPhone 17 26.5; slider đổi là Contrast +0,74 thay Exposure +1) |
-| AC-12 | VoiceOver bật | dump băng trên, thanh, stage | nhãn Back · Undo · Redo · RGB histogram · More editor actions · Save · Cancel · Apply (nhãn histogram và ⋯ theo code — chốt E1); stage có hành động "Show Original" | nhãn trong code: Back · Undo · Redo · RGB histogram · More editor actions · Save (`PhotoEditorScreen`), Cancel · Apply (`EditorToolBar`), hành động "Show Original" (`EditorImageStage`) · ⚠️ dump VoiceOver chưa chạy |
-| AC-13 | một ảnh, clipboard rỗng, không có bản đã lưu | mở ⋯ | đúng 5 mục: History · Copy Edits · Fill Screen · Revert to Original · Reset All. Phiên 7 ảnh: ⋯ vẫn không có mục Sync | ✅ `iphone-overflow-menu.json` (ảnh đơn: đúng 5 mục History · Copy Edits · Fill Screen · Revert to Original · Reset All) · `iphone-batch-filmstrip.json` (phiên 7 ảnh: ⋯ không có Sync) |
+| AC-12 | VoiceOver bật | dump băng trên, thanh, stage | nhãn Back · Undo · Redo · RGB histogram · Compare Before and After · Save · Cancel · Apply (nhãn histogram theo code — chốt E1; không còn ⋯ từ hàng 18d); stage có hành động "Show Original" | nhãn trong code: Back · Undo · Redo · RGB histogram · Compare Before and After · Save (`PhotoEditorScreen`; không còn ⋯ "More editor actions" và Undo không còn gợi ý/thao tác giữ lâu — hàng 18d, 2026-11-23), Cancel · Apply (`EditorToolBar`), hành động "Show Original" (`EditorImageStage`) · ⚠️ dump VoiceOver chưa chạy |
+| AC-13 | ~~một ảnh, clipboard rỗng~~ | ~~mở ⋯~~ | **Bỏ** (user 2026-11-23, hàng 18d): iPhone không còn ⋯ hay menu giữ Undo. Thay bằng: giữ lâu Undo 1,2s không mở menu nào, chạm Undo = Undo | hàng 18d: `build/intents-loop/row18d/` (dump băng không có menu sau giữ lâu) |
 | AC-14 | lần lượt Presets, Edit, Transform, Mask, Heal, Markup, iOS 26.5 và 18.6 | chụp từng màn | 0 px accent ngoài Save; tập hành động hai nhánh như nhau; nhãn "Transform" không bị cắt trên SE 375 | `iphone-editor-frame.json` (Edit · Presets · Transform · Mask · Heal · Markup, ✕/✓) + `Tools/accent-check` 0 px ngoài Save trên cả 7 ảnh (iOS 26.5) · `EditorPanelLayoutTests.sixToolsCoverEveryGroup` · thanh không rẽ nhánh `#available` · ⚠️ 18.6 và SE 375 chưa chụp (máy này không có sim SE) |
 
 Thiếu bộ nhớ: AC-43 · Duo màn ngoài: AC-44, AC-45 — ở [13d](13d-presets-batch-devices.md#4-tiêu-chí-nghiệm-thu).

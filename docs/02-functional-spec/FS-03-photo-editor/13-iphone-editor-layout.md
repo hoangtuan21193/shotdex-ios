@@ -13,7 +13,7 @@ trong spec này đọc từ các bảng "Chốt" / "ĐÃ CHỌN" của canvas. Q
 
 | # | Phần | Trả lời | AC |
 |---|---|---|---|
-| 13a | [Khung, băng trên, thanh công cụ](13a-chrome-and-toolbar.md) | panel 344 / 264 / 315, Save luôn hiện, ⋯, ✕ · tên · ✓, giữ-xem-gốc, lịch sử | AC-1…14 |
+| 13a | [Khung, băng trên, thanh công cụ](13a-chrome-and-toolbar.md) | panel 344 / 264 / 315, Save luôn hiện, không ⋯, ✕ · tên · ✓, giữ-xem-gốc, lịch sử | AC-1…14 |
 | 13b | [Edit và Transform](13b-edit-and-transform.md) | danh sách dài, nhãn dính, mục lục, Curve trong panel, Crop · Straighten · Upright · Geometry | AC-15…24 |
 | 13c | [Mask, Heal, Markup](13c-mask-heal-markup.md) | ô chọn 4×4, hàng "Mask 1 ▼", danh sách vùng, hàng cọ ghim, phủ đỏ tự động, Heal, danh sách lớp | AC-25…36 |
 | 13d | [Presets, sửa nhiều ảnh, Duo màn ngoài](13d-presets-batch-devices.md) | lưới 4 cột, menu giữ lâu, filmstrip 56, Duo màn ngoài | AC-37…45 |
@@ -72,7 +72,7 @@ Lý do và phương án đã cân nhắc: [DECISIONS.md](../../../.planboard/edi
 - **D2** Sửa nhiều ảnh: panel tính theo ảnh đang mở — 13a §2, 13d §2.
 - **D3** Cụm nút cách mép 10 hay 20pt — **chờ số đo đảo thật** (câu đo 1) — [13a §3](13a-chrome-and-toolbar.md#3-băng-trên).
 - **D4** Thanh 6 công cụ thay hẳn bánh xe ở mọi layout không sidebar, kể cả Duo màn ngoài — 13a §4.
-- **D5** "Gọi lại bản đã lưu / đổi nguồn" ở cuối ⋯, chỉ khi ảnh có — 13a §3.
+- **D5** ~~"Gọi lại bản đã lưu / đổi nguồn" ở cuối ⋯~~ — iPhone không còn ⋯ hay menu giữ Undo (2026-11-23, hàng 18d); gọi lại và đổi nguồn không còn trên iPhone — 13a §3.
 - **D6** Giữ-xem-gốc ở Edit và Presets — 13a §3.
 - **D7** ✕ hỏi xác nhận chỉ khi phiên công cụ có ≥1 thay đổi — 13a §5.
 - **D8** Undo trong công cụ dừng ở lúc vào — 13a §5.
@@ -103,8 +103,8 @@ Lý do và phương án đã cân nhắc: [DECISIONS.md](../../../.planboard/edi
 
 Chỗ spec và code lệch, chốt 2026-09-28 — [DECISIONS.md](../../../.planboard/plans-deviations/DECISIONS.md):
 
-- **E1** Nhãn VoiceOver theo code: "RGB histogram", "More editor actions" — 13a AC-12.
-- **E2** ⋯ không lặp Undo / Redo (theo spec) — 13a §3.
+- **E1** Nhãn VoiceOver theo code: "RGB histogram" ("More editor actions" hết cùng ⋯) — 13a AC-12.
+- **E2** Undo / Redo ở băng trên và chạm hai ngón; không có ⋯ (hàng 18d) — 13a §3.
 - **E3** Auto của Straighten ghi vào Angle của crop, không ghi Geometry Rotate — 13b §3, AC-23.
 - **E4** Mask mới tên "Mask n", dòng phụ liệt kê vùng; bỏ tên theo loại — 13c §2, sửa cả FS-03.05 AC-18.
 - **E5** Apply Previous luôn hiện, mờ khi chưa có ảnh trước — 13d §2.

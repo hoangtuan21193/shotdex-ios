@@ -1473,8 +1473,8 @@ struct PhotoEditorScreen: View {
     /// rest of the session: one 1.2s press leaves the before/after disc
     /// accent-filled two screens later and every slider after it moves nothing
     /// visible. Emitting no items leaves the long press to the compare gesture,
-    /// which is what the phone wants anyway — the ⋯ menu already carries all
-    /// five commands, and `holdBeforeGesture` is the only thing on a phone that
+    /// which is what the phone wants anyway — the phone has no Copy/Paste,
+    /// Reset All or History since row 18d — and `holdBeforeGesture` is the only thing on a phone that
     /// wants a long press on the photo.
     @ViewBuilder
     private func stageContextMenu(_ controller: PhotoEditorController) -> some View {
@@ -2299,8 +2299,8 @@ struct PhotoEditorScreen: View {
             // A compact band with room for FS-03.17's edit-state discs (the
             // Duo's inner display held upright, 669pt): History · Reset All ·
             // Revert · Recall ride the band there, as on the DIP boards. An
-            // island phone has 118pt right of the cutout and keeps them in the
-            // Undo disc's hold menu.
+            // island phone has 118pt right of the cutout and has none of them
+            // (user 2026-11-23, row 18d).
             let showsEditStateDiscs = !showsDocumentControls && !hasTopCutout
                 && geo.size.width >= EditorLayoutMetrics.editorBandEditStateDiscsMinWidth
             // The reserve keeps the histogram pill clear of the Dynamic Island.
@@ -2316,15 +2316,22 @@ struct PhotoEditorScreen: View {
                     bandWidth: geo.size.width, leftClusterWidth: leftClusterWidth
                 )
             let undoRedo = HStack(spacing: EditorLayoutMetrics.editorBandGroupSpacing) {
-                if showsDocumentControls {
-                    // The wide band keeps its ⋯, which carries History and the rest.
+                if showsEditStateDiscs {
+                    // The Duo's upright inner band keeps the Undo hold menu
+                    // for what its discs leave out (Copy/Paste Edits, Fit,
+                    // Source, Curve's items) until the Duo band is redone.
+                    undoHoldMenu(controller)
+                } else {
+                    // The wide band, and the phone: Undo only undoes. The
+                    // phone's hold menu and what it held — History, Reset
+                    // All, Revert, Recall, Copy/Paste Edits — are gone
+                    // (user 2026-11-23, row 18d). The wide band's ⋯
+                    // (`wideOverflowItems`) stays until FS-21.
                     circleCommand(
                         "arrow.uturn.backward",
                         isEnabled: controller.canUndo
                     ) { controller.undo() }
                         .accessibilityLabel("Undo")
-                } else {
-                    undoHoldMenu(controller)
                 }
 
                 circleCommand(
@@ -2352,11 +2359,11 @@ struct PhotoEditorScreen: View {
             }
 
             // … | Compare | Save: Compare is the last command before Save. The
-            // phone has no ⋯ (user 2026-09-30, FS-03.17 D4) — its old rows hang
-            // off the Undo disc instead; the wide band keeps one until FS-21.
+            // phone has no ⋯ (user 2026-09-30, FS-03.17 D4) and, since row 18d,
+            // no hold menu on Undo either; the wide band keeps its ⋯ until FS-21.
             let trailingCommands = HStack(spacing: EditorLayoutMetrics.editorBandGroupSpacing) {
                 if showsDocumentControls {
-                    overflowMenu(controller, showsSidebarControls: true)
+                    overflowMenu(controller)
                 }
                 beforeAfterButton(controller)
                 if showsDocumentControls, showsSave {
@@ -2430,8 +2437,8 @@ struct PhotoEditorScreen: View {
                 } else {
                     // The phone (PH01): Back · Undo · Redo on the left,
                     // histogram · Compare · Save on the right — Save always
-                    // there, even inside a tool. No ⋯: History, Reset All,
-                    // Revert, Recall and the rest are the Undo disc's hold menu.
+                    // there, even inside a tool. No ⋯ and no hold menu on
+                    // Undo (row 18d): Undo is a plain tap-to-undo disc.
                     // The right three are one group, 5pt apart (FS-03.18 §6):
                     // with Compare | Save at 12 the pill beside the island was
                     // 20pt wide (row 18b); at 5 it is 37 on a 402 phone.
@@ -2471,7 +2478,8 @@ struct PhotoEditorScreen: View {
         withAnimation(.easeInOut(duration: 0.2)) { chrome.showsSplitCompare.toggle() }
     }
 
-    /// Undo on a compact band: tap undoes, press and hold opens what the old ⋯
+    /// Undo on the Duo's compact bands (cover, inner upright; the phone lost
+    /// this menu in row 18d): tap undoes, press and hold opens what the old ⋯
     /// carried — History first (user 2026-09-30: History opens with a long
     /// press on Undo), then Reset All, Revert, Recall, Copy / Paste Edits, Fit,
     /// Source. A menu with a primary action is the system's own tap-or-hold
@@ -2479,7 +2487,7 @@ struct PhotoEditorScreen: View {
     private func undoHoldMenu(_ controller: PhotoEditorController) -> some View {
         let size = EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: horizontalSizeClass == .regular)
         return Menu {
-            phoneOverflowItems(controller)
+            duoUndoMenuItems(controller)
         } label: {
             Image(systemName: "arrow.uturn.backward")
                 .font(.system(size: 15, weight: .medium))
@@ -2662,22 +2670,15 @@ struct PhotoEditorScreen: View {
     }
 
 
-    /// The band's ⋯ menu: every command that has no room beside the Dynamic Island.
+    /// The wide band's ⋯ menu (iPad, Duo inner landscape; until FS-21 replaces it).
     /// A fixed part (Reset All, History, the conditional Recall / Source) plus a
     /// per-tab part — Crop gets Rotate 90° / Flip Horizontal, an open mask gets Show
     /// Overlay / Invert Selection — following the rule that the most-used action of
     /// the tab is promoted only if there is room, and the rest fall in here.
-    private func overflowMenu(
-        _ controller: PhotoEditorController,
-        showsSidebarControls: Bool = false
-    ) -> some View {
+    private func overflowMenu(_ controller: PhotoEditorController) -> some View {
         let size = EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: horizontalSizeClass == .regular)
         return Menu {
-            if showsSidebarControls {
-                wideOverflowItems(controller)
-            } else {
-                phoneOverflowItems(controller)
-            }
+            wideOverflowItems(controller)
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 15, weight: .medium))
@@ -2690,13 +2691,14 @@ struct PhotoEditorScreen: View {
         .accessibilityLabel("More editor actions")
     }
 
-    /// The phone's ⋯ (FS-03.13a §3), in order: History · Copy Edits · Paste
+    /// The Duo compact bands' Undo hold menu (`undoHoldMenu`; the phone lost it
+    /// in row 18d), in order: History · Copy Edits · Paste
     /// Edits · Fill Screen / Fit Photo · Revert to Original · Reset All ·
     /// Recall / Source. Undo and Redo are in the band (E2), Sync is at the
     /// filmstrip's end, Rotate / Flip in Transform, the mask overlay in the
     /// Mask row. Curve's type and shapes stay while Curve is open.
     @ViewBuilder
-    private func phoneOverflowItems(_ controller: PhotoEditorController) -> some View {
+    private func duoUndoMenuItems(_ controller: PhotoEditorController) -> some View {
         if chrome.selectedGroup == .curve {
             curveOverflowItems(controller)
             Divider()
