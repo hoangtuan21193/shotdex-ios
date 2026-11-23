@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Photos
+import SwiftUI
 import Testing
 @testable import ShotDexKit
 @testable import ShotDex
@@ -766,6 +767,8 @@ struct EditorPanelLayoutTests {
     @Test func compactBandsFitTheirDiscs() {
         let disc = EditorLayoutMetrics.editorFloatingCommandButtonSize
         let histogram = EditorLayoutMetrics.duoBandHistogramSize.width
+        // The cover band spans the whole 382pt safe width, above the photo
+        // *and* the tool column (FS-03.17c §2, row 19b).
         let coverBand: CGFloat = 382
         let cover = 16 + disc * 8 + 5 * 7 + 5 + histogram + 4
         #expect(cover <= coverBand)
@@ -775,6 +778,46 @@ struct EditorPanelLayoutTests {
         // Upright Duo: Back · 12 · Undo · Redo … 4 discs · histogram · Compare · Save.
         let upright = 20 + disc + 12 + disc * 2 + 5 + 12 + disc * 4 + 5 * 4 + histogram + 5 + disc * 2 + 5 * 2 + 20
         #expect(upright <= 669)
+    }
+
+    /// FS-03.17c §2 (row 19b): under the 382pt band, the photo and list keep
+    /// 326 and the 56pt column beside the vertical bar holds six cells and —
+    /// at its foot — Save, or ✕ over ✓ at 44 inside a tool, clear of the
+    /// home inset. Drawn numbers the DC boards copy.
+    @Test func duoCoverColumnFitsBetweenBandAndHomeInset() {
+        typealias Column = EditorToolColumn<EmptyView>
+        let window = CGSize(width: 466, height: 678)
+        let safeWidth: CGFloat = 382
+        let homeInset: CGFloat = 34
+        let top = EditorLayoutMetrics.duoCoverBandHeight
+        let columnHeight = window.height - top - homeInset
+        let cellsEnd = AppTheme.Spacing.sm + Column.cellSize.height * CGFloat(EditorTool.allCases.count)
+        let foot = Column.sessionDiscSide * 2 + Column.sessionSpacing + Column.footInset
+        #expect(cellsEnd + AppTheme.Spacing.md + foot <= columnHeight)
+        #expect(Column.cellSize.width <= Column.width)
+        // Board numbers: cells y52…376, ✓ / Save target y584–628, ✕ y528–572.
+        #expect(top + cellsEnd == 376)
+        let footBottom = window.height - homeInset - Column.footInset
+        #expect(footBottom == 628)
+        #expect(footBottom - Column.sessionDiscSide * 2 - Column.sessionSpacing == 528)
+        // Photo and list: 326 wide; photo 300 tall over the 300 list.
+        #expect(safeWidth - Column.width == 326)
+        #expect(columnHeight - EditorLayoutMetrics.duoCoverListHeight == 300)
+    }
+
+    /// FS-03.17c §2, D10: the four sessions and Curve (from Edit or a mask)
+    /// lock the column and put ✕ / ✓ at its foot; Presets and Edit leave the
+    /// cells live and Save there.
+    @Test func duoCoverColumnLocksInEverySessionAndInCurve() {
+        typealias Column = EditorToolColumn<EmptyView>
+        for tool in EditorTool.allCases {
+            #expect(Column.isInTool(current: tool, isInSubTool: false) == tool.isSession)
+            #expect(Column.isInTool(current: tool, isInSubTool: true))
+        }
+        #expect(!Column.isInTool(current: .presets, isInSubTool: false))
+        #expect(!Column.isInTool(current: .edit, isInSubTool: false))
+        #expect(Column.isInTool(current: EditorTool.tool(for: .curve), isInSubTool: true))
+        #expect(Column.isInTool(current: EditorTool.tool(for: .cropGeometry), isInSubTool: false))
     }
 
     /// PH01 (row 18b): on an island phone the histogram pill starts just

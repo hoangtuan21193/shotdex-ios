@@ -11263,6 +11263,9 @@
     "Too many messages for now." : {
       "comment" : "Support error: rate limited"
     },
+    "Tools" : {
+      "comment" : "VoiceOver: the photo editor's tool column on the iPhone Duo cover (six tools, Save or Cancel / Apply)"
+    },
     "Tools Panel" : {
 
     },

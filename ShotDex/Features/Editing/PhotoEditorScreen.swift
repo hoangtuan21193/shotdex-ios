@@ -396,37 +396,40 @@ struct PhotoEditorScreen: View {
     /// than in a sheet; Cancel on a layer that was just created and never typed drops
     /// it so the list is not left with an empty row.
     /// Keyboard for a desktop-shaped editor: a Magic Keyboard iPad running a
-    /// Lightroom-style layout has to answer ⌘Z, ⌘S and Esc.
+    /// Lightroom-style layout. Every key comes from `EditorShortcut`, the one
+    /// list the Mac editor uses too (FS-18.01b §3, AC-23): ⇧⌘C/⇧⌘V copy and
+    /// paste the edit (⌘C/⌘V stay the text's), \ shows the original, Z is fit
+    /// ⇄ fill, ⌃⌘S the tools panel, ⌘↩ Done (Save), Esc backs out.
     ///
     /// Zero-size buttons in a background rather than modifiers on the visible
     /// controls, because two of these (Copy/Paste Edits) live inside a `Menu`,
     /// and a shortcut attached to a menu item only fires while that menu is open.
     private func editorKeyboardShortcuts(_ controller: PhotoEditorController) -> some View {
         ZStack {
-            Button("Undo") { controller.undo() }
-                .keyboardShortcut("z", modifiers: .command)
+            Button(EditorShortcut.undo.title) { controller.undo() }
+                .keyboardShortcut(EditorShortcut.undo.key)
                 .disabled(!controller.canUndo)
-            Button("Redo") { controller.redo() }
-                .keyboardShortcut("z", modifiers: [.command, .shift])
+            Button(EditorShortcut.redo.title) { controller.redo() }
+                .keyboardShortcut(EditorShortcut.redo.key)
                 .disabled(!controller.canRedo)
-            Button("Compare") { toggleSplitCompare() }
-                .keyboardShortcut("b", modifiers: [])
-            Button("Save") {
+            Button(EditorShortcut.showOriginal.title) { toggleSplitCompare() }
+                .keyboardShortcut(EditorShortcut.showOriginal.key)
+            Button(EditorShortcut.done.title) {
                 controller.commitCropSession()
                 if isFileCopy { flushAutosave() } else { presentSave(controller) }
             }
-            .keyboardShortcut("s", modifiers: .command)
+            .keyboardShortcut(EditorShortcut.done.key)
             .disabled(controller.isLoading || controller.isSaving)
-            Button("Copy Edits") { dependencies.editClipboard.copy(from: controller.recipe) }
-                .keyboardShortcut("c", modifiers: .command)
+            Button(EditorShortcut.copyEdits.title) { dependencies.editClipboard.copy(from: controller.recipe) }
+                .keyboardShortcut(EditorShortcut.copyEdits.key)
                 .disabled(controller.recipe.isIdentity)
-            Button("Paste Edits") { controller.pasteEdits(from: dependencies.editClipboard) }
-                .keyboardShortcut("v", modifiers: .command)
+            Button(EditorShortcut.pasteEdits.title) { controller.pasteEdits(from: dependencies.editClipboard) }
+                .keyboardShortcut(EditorShortcut.pasteEdits.key)
                 .disabled(!dependencies.editClipboard.hasContent)
-            Button("Fit or Fill") { chrome.requestFillZoomToggle() }
-                .keyboardShortcut("0", modifiers: .command)
-            Button("Hide or Show Tools") { setSidebarHidden(!isSidebarHidden) }
-                .keyboardShortcut("\\", modifiers: .command)
+            Button(EditorShortcut.zoomFitActual.title) { chrome.requestFillZoomToggle() }
+                .keyboardShortcut(EditorShortcut.zoomFitActual.key)
+            Button(EditorShortcut.toggleSidebar.title) { setSidebarHidden(!isSidebarHidden) }
+                .keyboardShortcut(EditorShortcut.toggleSidebar.key)
             // Esc unwinds one level, it does not leave. With a mode up — Crop,
             // Mask, Markup, Presets — it backs out of the mode (and out of Crop
             // *without* applying the frame, like the rail's repeat tap); only
@@ -448,7 +451,7 @@ struct PhotoEditorScreen: View {
                     dismiss()
                 }
             }
-            .keyboardShortcut(.cancelAction)
+            .keyboardShortcut(EditorShortcut.cancel.key)
         }
         .opacity(0)
         .frame(width: 0, height: 0)
@@ -1070,39 +1073,38 @@ struct PhotoEditorScreen: View {
 
     // MARK: Layouts
 
-    /// Phone layout: band on top, photo, one fixed slab of tools glued to the
-    /// bottom.
-    /// The Duo cover (FS-03.13d §3): a 44pt band without an island, the photo
-    /// 326pt wide, the list a fixed 300 under it, and the six tools — or ✕ and
-    /// ✓ inside a tool — in a 56pt column beside iOS's rail, under Save.
+    /// The Duo cover (FS-03.17c §2): the band across the whole 382pt safe
+    /// width, then the photo and the 300pt list, with the six tools in a 56pt
+    /// column beside them — beside iOS's vertical bar, not in it (DESIGN.md
+    /// §10.1b). Save sits at the column's foot; inside a tool ✕ and ✓ take it.
     private func duoCoverBody(_ controller: PhotoEditorController, bottomInset: CGFloat) -> some View {
-        let isInTool = EditorTool.tool(for: chrome.selectedGroup).isSession || chrome.selectedGroup == .curve
-        return HStack(spacing: 0) {
-            VStack(spacing: 0) {
-                if !chrome.isFullBleed {
-                    duoCoverBand(controller, isInTool: isInTool)
-                }
-                imageStage(controller)
-                if !chrome.isFullBleed {
-                    duoCoverList(controller)
-                    Color.clear.frame(height: bottomInset)
-                }
-            }
+        VStack(spacing: 0) {
             if !chrome.isFullBleed {
-                EditorToolColumn(
-                    current: EditorTool.tool(for: chrome.selectedGroup),
-                    isInSubTool: chrome.selectedGroup == .curve,
-                    select: { tool in selectTool(tool, in: controller) },
-                    cancel: { cancelTool(in: controller) },
-                    apply: { applyTool(in: controller) }
-                ) {
-                    // Drawn 36 like the DC boards, touched at 44 (DESIGN.md:
-                    // every button ≥ 44, the drawing stays): the 56pt column
-                    // has room on every side of it.
-                    saveButton(controller, side: EditorToolColumn<EmptyView>.saveDiscSide, growsHitTarget: true)
+                duoCoverBand(controller)
+            }
+            HStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    imageStage(controller)
+                    if !chrome.isFullBleed {
+                        duoCoverList(controller)
+                        Color.clear.frame(height: bottomInset)
+                    }
                 }
-                .padding(.bottom, bottomInset)
-                .background(EditorTheme.background)
+                if !chrome.isFullBleed {
+                    EditorToolColumn(
+                        current: EditorTool.tool(for: chrome.selectedGroup),
+                        isInSubTool: chrome.selectedGroup == .curve,
+                        select: { tool in selectTool(tool, in: controller) },
+                        cancel: { cancelTool(in: controller) },
+                        apply: { applyTool(in: controller) }
+                    ) {
+                        // Drawn 36 like the DC boards, touched at 44 (DESIGN.md:
+                        // every button ≥ 44, the drawing stays).
+                        saveButton(controller, side: EditorToolColumn<EmptyView>.saveDiscSide, growsHitTarget: true)
+                    }
+                    .padding(.bottom, bottomInset)
+                    .background(EditorTheme.background)
+                }
             }
         }
         .background(EditorTheme.background)
@@ -1111,10 +1113,11 @@ struct PhotoEditorScreen: View {
     }
 
     /// The DC boards' band (FS-03.17c §2): Back · Undo · Redo · History ·
-    /// Reset All · Revert · Recall · Compare · histogram — no ⋯ (the rest is
-    /// the Undo disc's hold menu). Save is in the rail. Inside a tool the four
-    /// edit-state discs give way to the tool's name.
-    private func duoCoverBand(_ controller: PhotoEditorController, isInTool: Bool) -> some View {
+    /// Reset All · Revert · Recall … Compare · histogram — no ⋯ (the rest is
+    /// the Undo disc's hold menu), no tool name (the lit cell in the column
+    /// and VoiceOver say which tool is open), the same in a tool as out of
+    /// one, like the upright inner band. Save is in the column.
+    private func duoCoverBand(_ controller: PhotoEditorController) -> some View {
         let side = EditorLayoutMetrics.editorFloatingCommandButtonSize
         return HStack(spacing: 5) {
             // One flexible group, so the slack is one gap and not a Spacer's
@@ -1124,12 +1127,7 @@ struct PhotoEditorScreen: View {
                 undoHoldMenu(controller)
                 circleCommand("arrow.uturn.forward", isEnabled: controller.canRedo) { controller.redo() }
                     .accessibilityLabel("Redo")
-                // Inside a tool the rail holds only ✕ and ✓ (row 19 brings the
-                // DC rail with its lit cell), so the band keeps the tool's name
-                // there and the four discs step aside for it.
-                if !isInTool {
-                    editStateDiscs(controller)
-                }
+                editStateDiscs(controller)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             beforeAfterButton(controller)
@@ -1143,16 +1141,8 @@ struct PhotoEditorScreen: View {
                 height: EditorLayoutMetrics.duoBandHistogramSize.height
             )
         }
-        .overlay {
-            if isInTool {
-                Text(chrome.selectedGroup == .curve ? "Curve" : EditorTool.tool(for: chrome.selectedGroup).title)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .accessibilityAddTraits(.isHeader)
-                    .allowsHitTesting(false)
-            }
-        }
-        // DC boards: Back at x 16, the histogram ending 4pt short of the rail.
+        // DC boards: Back at x 16, the histogram ending 4pt short of the
+        // vertical bar.
         .padding(.leading, AppTheme.Spacing.lg)
         .padding(.trailing, AppTheme.Spacing.xs)
         .frame(height: EditorLayoutMetrics.duoCoverBandHeight)
@@ -1177,6 +1167,8 @@ struct PhotoEditorScreen: View {
         .clipShape(slab)
     }
 
+    /// Phone layout: band on top, photo, one fixed slab of tools glued to the
+    /// bottom.
     private func narrowBody(
         _ controller: PhotoEditorController,
         bandHeight: CGFloat,

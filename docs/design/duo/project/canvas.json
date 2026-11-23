@@ -74,7 +74,7 @@
     },
     "DC1_Edit.dc.html": {
       "h": 678,
-      "title": "Duo màn ngoài · Edit — băng: Back | Undo · Redo | History…Recall | histogram; công cụ và Save trong dải 84",
+      "title": "Duo màn ngoài · Edit — băng 382: Back | Undo · Redo | History…Recall | Compare | histogram; ảnh + panel 326, cột công cụ 56 cạnh dải 84 (dải là thanh dọc iOS), Save ✓ ở chân cột — row 19b 24/11",
       "w": 466,
       "x": 460,
       "y": 5847
@@ -127,7 +127,7 @@
     },
     "DC3_Transform.dc.html": {
       "h": 678,
-      "title": "Duo màn ngoài · Transform — thước góc xoay 350 trên ảnh, ✕ trên ✓ ở chân dải 84; băng trên chỉ có nút",
+      "title": "Duo màn ngoài · Transform — thước dưới ảnh 326, băng giữ nguyên (Compare vẫn có), ✕ trên ✓ đĩa 44 ở chân cột công cụ, ô khác mờ — row 19b 24/11",
       "w": 466,
       "x": 1552,
       "y": 5847
@@ -163,14 +163,14 @@
     },
     "DC7_Batch.dc.html": {
       "h": 678,
-      "title": "Duo màn ngoài · Nhiều ảnh — filmstrip 56 dưới ảnh, panel giữ 270",
+      "title": "Duo màn ngoài · Nhiều ảnh — filmstrip 56 dưới ảnh, panel 300 (code chưa có filmstrip ở màn ngoài) — row 19b 24/11",
       "w": 466,
       "x": 3736,
       "y": 5847
     },
     "DC8_Curve.dc.html": {
       "h": 678,
-      "title": "Duo màn ngoài · Curve — đồ thị 145 + cột kênh bên phải trong panel 270, công cụ vẫn ở dải 84",
+      "title": "Duo màn ngoài · Curve — công cụ trong công cụ như iPhone: ô Edit sáng, ✕/✓ ở chân cột; đồ thị + cột kênh trong panel 300 — row 19b 24/11",
       "w": 466,
       "x": 4282,
       "y": 5847

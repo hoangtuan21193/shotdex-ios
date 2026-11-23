@@ -1,48 +1,49 @@
 # FS-03.17c — Editor iPhone Duo màn ngoài 466×678
 
-`FS-03.17c` · tier D · `Features/Editing/` · cập nhật 2026-10-01
+`FS-03.17c` · tier D · `Features/Editing/` · cập nhật 2026-11-24
 
-**Một câu:** gập Duo lại, editor dùng hết màn 466×678: ảnh và panel ở 382pt bên trái, sáu công cụ và Save nằm
-**trong** dải 84pt bên phải. Luật chung: [17](17-wide-design.md) §3. Thay [FS-03.13d](13d-presets-batch-devices.md)
-§3 và AC-44/45.
+**Một câu:** gập Duo lại, editor dùng 382pt safe area của màn ngoài 466×678: băng trên cùng rộng hết 382; dưới nó ảnh và panel
+rộng 326 bên trái, sáu công cụ và Save trong một cột 56 **cạnh** dải 84pt của hệ thống, không trong dải. Luật chung:
+[17](17-wide-design.md) §3. Thay [FS-03.13d](13d-presets-batch-devices.md) §3 và AC-44/45.
 
-## 1. Vì sao dải 84 dùng được
+## 1. Vì sao cột nằm cạnh dải 84, không trong dải
 
-FS-03.13d giữ mọi thứ ở x < 382 vì đo 19/9 thấy hệ thống vẽ status bar và rail ở đó. Đo lại 30/9: khi status bar
-ẩn — editor luôn ẩn — hệ thống không vẽ gì trong x382–466 và chạm tới app. Chỉ ba vùng không dùng: lỗ camera
-(x400–437, y29–66, phủ bằng mũ 72pt), góc bo dưới từ y≈612, dải 0–19pt sát mép trên. Còn status bar (màn khác
-dưới TabView) thì dải vẫn bị nuốt — nên luật này **chỉ cho màn toàn màn hình ẩn status bar**. DESIGN.md §10.1b
-ghi ngoại lệ có tên.
+Bản 30/9 của file này đặt công cụ **trong** dải x382–466 (đo khi status bar ẩn thì dải nhận chạm). Hai quyết định sau đó
+thay nó: DESIGN.md §10.1b (2026-10-04) "Editor ảnh đặt cột công cụ **cạnh** dải chứ không trong dải", và comment của
+người dùng 2026-11-21 trên canvas Duo — dải 84 là **thanh dọc** của iOS 27.1 (`UITraitCollection.verticalBarEdge`),
+iOS không nhường nó cho nội dung, làm theo API của Apple, không tự vẽ cột nút trong đó. Nên editor ở trong 382pt
+của safe area; dải x382–466 để trống cho hệ thống (bảng vẽ sọc "system"). Sửa 2026-11-24 (INTENTS_LOOP row 19b).
 
 ## 2. Khung (mọi bảng `DC*`)
 
 | Vùng | Số |
 |---|---|
-| Băng | y9, đĩa 34, không dải nền: Back 16 · Undo 62 · Redo 101 · History 147 · Reset All 186 · Revert 225 · Recall 264 · histogram 46×28 ở 310 |
-| Tên công cụ trên băng | không có, kể cả trong công cụ (ô sáng trên dải và VoiceOver nói tên) |
-| Vùng ảnh | x0 y52, 382×356 |
-| Panel | x0 y408, 382×270 tới đáy, bo trên 22 |
-| Dải 84 | x382–466, nền tối hơn panel, viền trái 1pt; mũ 72 trống |
-| Ô công cụ | x393, 64×56, từ y80 bước 60 (tới y436); ô đang dùng nền trắng 8% chữ trắng; còn lại 38% |
-| Save | đĩa accent **✓** vẽ 36 (y565–601), **vùng chạm 44×44** (`minimumHitTarget(drawnSide:)`) — cùng mẫu Save tầng D với `PH01`/`DIP1`: accent chỉ trên Save, glyph ✓ đen, không icon export (DESIGN.md §6 "Chiều cao chạm tối thiểu: 44×44" và §"Chrome tầng D": nút nhỏ giữ hình, lấy target 44; quyết 2026-11-23, row 18c). Bảng `DC1`, `DC2`, `DC7`, `DC8`, `DC9`, `DC12` |
-| Trong công cụ | 6 ô vẫn hiện, ô đang dùng sáng, ô khác mờ và không chạm được (D10); ✕ đĩa kính 44 ở y508–552; ✓ đĩa trắng 44 ở y560–604 thay Save; Save ẩn tới khi ra |
-| Compare | đĩa 34 ngay trước histogram (FS-03.18 §6, user 2026-11-22; bảng `DC1` sửa 23/11); giữ lâu trên ảnh vẫn xem gốc |
+| Băng | x0–382 × y0–44 (`duoCoverBandHeight`), đĩa 34 giữa băng, không dải nền: Back 16 · Undo 55 · Redo 94 · History 133 · Reset All 172 · Revert 211 · Recall 250 · Compare 293 · histogram 46×28 ở 332 (hết ở 378, 4pt trước dải). **Giống nhau trong và ngoài công cụ** (như băng Duo trong dọc): 4 đĩa trạng thái vẫn ở, Compare vẫn ở |
+| Tên công cụ trên băng | không có, kể cả trong công cụ (ô sáng trên cột và VoiceOver nói tên) |
+| Vùng ảnh | x0 y44, 326×300 |
+| Panel | x0 y344, 326×300 (`duoCoverListHeight`), bo 22; y644–678 là inset home |
+| Cột công cụ | x326–382 (56, `EditorToolColumn.width`), nền tối editor, từ y44 tới y644 |
+| Ô công cụ | 52×54, x328, từ y52 bước 54 (tới y376); ô đang dùng chữ trắng đậm + vạch trắng 16×2 dưới (như dải iPhone); còn lại trắng 38% (`EditorTheme.glyphIdle`); cả cột là một nhóm VoiceOver "Tools" |
+| Save | chân cột: đĩa accent **✓** vẽ 36 (x336 y588–624), **vùng chạm 44×44** (x332–376 y584–628, `minimumHitTarget(drawnSide:)`), cách inset home 16 — cùng mẫu Save tầng D với `PH01`/`DIP1`: accent chỉ trên Save, glyph ✓ đen, không icon export (DESIGN.md §6 "Chiều cao chạm tối thiểu: 44×44" và §9; quyết 2026-11-23, row 18c) |
+| Trong công cụ (Transform, Mask, Heal, Markup, Curve, Mask mới, lớp mới) | 6 ô vẫn hiện, ô đang dùng sáng, ô khác trắng 28% (`EditorTheme.glyphDisabled`, DESIGN.md §9 disabled) và không chạm được, kể cả VoiceOver (D10; ô đang mở là tiêu đề, Curve đọc "Edit, Curve"); ở chân cột ✕ đĩa kính 44 (y528–572) trên ✓ đĩa trắng 44 glyph đen (y584–628), cách 12; glyph cả hai 17 semibold — chỗ của Save; **Save ẩn** tới khi ra. Curve (từ Edit hay từ mask) là công cụ trong công cụ như trên iPhone (FS-03.13b §2): ô Edit sáng, ✕/✓ ở chân cột |
+| Dải 84 | x382–466: thanh dọc của hệ thống, app không đặt gì |
+
+⚠️ CẦN QUYẾT (còn mở, row 19b): **băng trong dải chết 0–19pt**. Code vẽ băng y0–44, đĩa ở y5–39, nên 14pt trên của mỗi
+đĩa nằm trong dải không nhận chạm (đo trên simulator). Phương án: (a) băng y9 như bảng cũ, vùng chạm 44 mở xuống dưới
+(y9–53); (b) hạ băng xuống y19, ảnh mất 10–14pt. Bảng `DC*` vẫn vẽ y9 tới khi chốt (lệch code 4pt — đã biết).
+`duo-ux-review` (row 19b) nghiêng về (a): đĩa ở y5 thì nửa trên của Back chạm không ăn.
+
+⚠️ CẦN QUYẾT: **lỗ camera** — không còn liên quan tới editor (cột không vào dải), chỉ giữ cho Video Studio
+(FS-12.07b).
 
 ## 3. Theo màn
 
-- **Nhiều ảnh** (DC7): filmstrip 56 ở y352–408, ảnh còn 300 cao, panel giữ 270.
+- **Nhiều ảnh** (DC7): filmstrip 56 ngay trên panel, panel giữ 300. ⚠️ code màn ngoài chưa có filmstrip (`duoCoverBody` không gọi `filmstrip`) — row 19b ghi lại, chưa làm.
 - **Curve** (DC8): nhóm trong Edit; đồ thị + cột 4 kênh 158×34 bên phải; Save vẫn hiện, ô Edit sáng.
-- **Presets, My Looks** (DC2/DC9): lưới **3 cột**. **Mask mới, lớp mới** (DC10/DC11): lưới **4 cột** ô 85×58.
-- **Transform** (DC3): thước rộng 350 vừa khung ảnh 382.
-- **Mask** (DC4): hàng cọ trong panel (không thanh nổi — ảnh chỉ cao 356).
+- **Presets, My Looks** (DC2/DC9): lưới **3 cột**. **Mask mới, lớp mới** (DC10/DC11): lưới **4 cột** chia bề rộng 326.
+- **Transform** (DC3): thước vừa khung ảnh 326 (lề 16 mỗi bên).
+- **Mask** (DC4): hàng cọ trong panel (không thanh nổi — ảnh chỉ cao 300).
 - **Save** (DC12): sheet từ đáy rộng cả 466, bắt đầu y150, bo trên.
-
-⚠️ CẦN QUYẾT: **băng trong dải chết 0–19pt**. Băng ở y9–43 nên 10pt trên của mỗi đĩa nằm trong dải không nhận chạm (đo
-trên simulator). Phương án: (a) giữ y9 như bảng, vùng chạm 44 mở xuống dưới (y9–53) nên vẫn đủ 34pt chạm được; (b) hạ
-băng xuống y19, ảnh mất 10pt, sửa bảng. Đề xuất (a).
-
-⚠️ CẦN QUYẾT: **lỗ camera** — simulator vẫn nhận chạm trong lỗ, nên số đo lỗ và góc bo là hình mask, chưa phải máy thật.
-Đề xuất: giữ mũ 72 như bảng, ghi rủi ro, đo lại khi có máy.
 
 ## 4. Tiêu chí nghiệm thu
 
@@ -52,11 +53,11 @@ Thiết bị: iPhone Duo iOS 27, gập. Chụp `Tools/sim-shot <udid> out.png co
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
 | AC-43 | Duo gập | mở ảnh, đi qua các màn như AC-18…AC-28 | `design-parity` PASS `DC1`…`DC12` (12 bảng) | ⚠️ chưa có |
-| AC-44 | Duo gập, Edit | dump | Save và 6 ô nằm trong x382–466 × y72–612; không phần tử nào trong mũ y0–72 của dải | ⚠️ chưa có — thay AC-44 của 13d |
-| AC-45 | Duo gập, trong Transform | dump; chạm ô Mask | ✕ ở y508–552, ✓ ở y560–604, không có Save; chạm Mask không đổi công cụ | ⚠️ chưa có — thay AC-45 của 13d |
-| AC-46 | Duo gập, trong Transform | chạm ✓ | ra Edit; Save hiện lại ở y560–604; crop đã áp | ⚠️ chưa có |
+| AC-44 | Duo gập, Edit | dump | Save và 6 ô nằm trong x326–382 × y44–644; không phần tử nào của app ở x ≥ 382 | ⚠️ chưa có — thay AC-44 của 13d |
+| AC-45 | Duo gập, trong Transform | dump; chạm ô Mask | ✕ ở y528–572, ✓ ở y584–628 (x332–376), không có Save, 6 ô vẫn hiện; chạm Mask không đổi công cụ | ⚠️ chưa có — thay AC-45 của 13d |
+| AC-46 | Duo gập, trong Transform | chạm ✓ | ra Edit; Save hiện lại ở y584–628; crop đã áp | ⚠️ chưa có |
 | AC-47 | Duo gập, Edit | chạm Back ở điểm (33, 46) — trong vùng chạm 44, dưới phần vẽ 34 | editor đóng | ⚠️ chưa có |
-| AC-48 | Duo gập, màn thư viện (status bar hiện) | dump | không phần tử nào của app ở x ≥ 382 — ngoại lệ chỉ cho editor | ⚠️ chưa có |
+| AC-48 | Duo gập, màn thư viện (status bar hiện) | dump | không phần tử nào của app ở x ≥ 382 (editor cũng vậy, §1) | ⚠️ chưa có |
 | AC-49 | Duo mở, trong editor dọc | gập máy | editor ở màn ngoài theo bảng `DC*` tương ứng, chỉnh sửa còn nguyên | ⚠️ chưa có — cần người gập bằng tay |
 
-**Chưa chứng minh được:** AC-43…AC-49 — chưa có code.
+**Chưa chứng minh được:** AC-43…AC-49 — code khung §2 có (row 19b, 2026-11-24: băng 382, cột 56 cạnh dải, Save ở chân, ✕/✓ 44, ô mờ trong công cụ; `EditorPanelLayoutTests.duoCoverColumnFitsBetweenBandAndHomeInset`), nhưng chưa chụp: simulator Duo đang mở và simctl không gập được — cần người gập bằng tay. AC-47 còn chờ ⚠️ dải chết §2.

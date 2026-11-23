@@ -101,7 +101,7 @@ struct EditorToolBar: View {
                             .fill(isSelected ? Color.white : .clear)
                             .frame(width: 16, height: 2)
                     }
-                    .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.38))
+                    .foregroundStyle(isSelected ? Color.white : EditorTheme.glyphIdle)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
                 }
@@ -145,10 +145,12 @@ struct EditorToolBar: View {
     }
 }
 
-/// The six tools as a 56pt column beside the Duo cover's rail (FS-03.13d §3):
-/// Save on top, then 52×54 cells with a 16×2 mark under the open one — or,
-/// inside a tool, ✕ and ✓ where the cells were. The tool's name goes to the
-/// top band.
+/// The six tools as a 56pt column beside the Duo cover's vertical bar
+/// (FS-03.17c §2, DESIGN.md §10.1b: the editor's column sits *beside* the
+/// 84pt strip, never in it). Cells from the top, 52×54 with a 16×2 mark under
+/// the open one; Save at the foot. Inside a tool the cells stay — the open one
+/// lit, the rest dimmed and inert (D10) — and ✕ over ✓, two 44pt discs, take
+/// Save's place at the foot.
 struct EditorToolColumn<Save: View>: View {
     let current: EditorTool
     /// Curve, from Edit or a mask: a tool inside a tool.
@@ -159,34 +161,57 @@ struct EditorToolColumn<Save: View>: View {
     @ViewBuilder let save: () -> Save
 
     static var width: CGFloat { 56 }
-    /// Save's drawn disc (DC boards) and what its 44×44 target adds each side.
+    static var cellSize: CGSize { CGSize(width: 52, height: 54) }
+    /// Save's drawn disc (DC boards); its target is 44×44 around it.
     static var saveDiscSide: CGFloat { 36 }
-    static var saveTargetGrowth: CGFloat { (AppTheme.Size.minTouch - saveDiscSide) / 2 }
+    /// ✕ and ✓ inside a tool: drawn at the 44pt touch size (FS-03.17c §2).
+    static var sessionDiscSide: CGFloat { AppTheme.Size.minTouch }
+    /// Air under the foot control, above the home indicator's inset.
+    static var footInset: CGFloat { AppTheme.Spacing.lg }
+
+    /// ✕ above ✓ at the foot: 12, so a reach for one does not land on the other.
+    static var sessionSpacing: CGFloat { AppTheme.Spacing.md }
+
+    /// A session (Transform, Mask, Heal, Markup) or Curve inside Edit or a
+    /// mask: the cells go inert and ✕ / ✓ take Save's place.
+    static func isInTool(current: EditorTool, isInSubTool: Bool) -> Bool {
+        current.isSession || isInSubTool
+    }
+
+    private var isInTool: Bool { Self.isInTool(current: current, isInSubTool: isInSubTool) }
 
     var body: some View {
         VStack(spacing: 0) {
-            // Save arrives with a 44×44 frame around its 36 disc
-            // (`minimumHitTarget(drawnSide:)`), so the growth comes off
-            // the 8 / 12 spacing and the disc stays where the DC boards draw it.
-            save()
-                .padding(.top, AppTheme.Spacing.sm - Self.saveTargetGrowth)
-                .padding(.bottom, AppTheme.Spacing.md - Self.saveTargetGrowth)
-            if current.isSession || isInSubTool {
+            ForEach(EditorTool.allCases) { tool in
+                cell(tool)
+            }
+            Spacer(minLength: AppTheme.Spacing.md)
+            if isInTool {
                 sessionControls
             } else {
-                ForEach(EditorTool.allCases) { tool in
-                    cell(tool)
-                }
+                // Save arrives with a 44×44 frame around its 36 disc
+                // (`minimumHitTarget(drawnSide:)`).
+                save()
             }
-            Spacer(minLength: 0)
         }
+        .padding(.top, AppTheme.Spacing.sm)
+        .padding(.bottom, Self.footInset)
         .frame(width: Self.width)
+        // One stop for the rotor; the band and photo come first in reading
+        // order, the tools and their ✕ / ✓ after the list, as before.
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Tools"))
     }
 
     private func cell(_ tool: EditorTool) -> some View {
         let isSelected = tool == current
+        // Inside a tool only the open one is lit; the others are dimmed and
+        // do not take a tap — leave with ✕ or ✓ first (FS-03.17c §2, D10).
+        let idle = isInTool ? EditorTheme.glyphDisabled : EditorTheme.glyphIdle
         return Button {
-            select(tool)
+            // Guarded here too: VoiceOver activates a button whatever its hit
+            // testing says.
+            if !isInTool { select(tool) }
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: tool.systemImage)
@@ -200,35 +225,43 @@ struct EditorToolColumn<Save: View>: View {
                     .fill(isSelected ? Color.white : .clear)
                     .frame(width: 16, height: 2)
             }
-            .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.38))
-            .frame(width: 52, height: 54)
+            .foregroundStyle(isSelected ? Color.white : idle)
+            .frame(width: Self.cellSize.width, height: Self.cellSize.height)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .allowsHitTesting(!isInTool)
+        // The others say "dimmed"; the open one stays readable and says which
+        // tool is open — Curve by name, since its lit cell is Edit's.
+        .disabled(isInTool && !isSelected)
         .accessibilityLabel(tool.title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityValue(isSelected && isInSubTool ? Text("Curve") : Text(verbatim: ""))
+        .accessibilityAddTraits(isSelected ? (isInTool ? [.isSelected, .isHeader] : .isSelected) : [])
+        .accessibilityRemoveTraits(isInTool && isSelected ? .isButton : [])
     }
 
     private var sessionControls: some View {
-        VStack(spacing: AppTheme.Spacing.md) {
+        let side = Self.sessionDiscSide
+        return VStack(spacing: Self.sessionSpacing) {
             Button(action: cancel) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
-                    .frame(width: 38, height: 38)
-                    .background(Color.white.opacity(0.1), in: Circle())
-                    .frame(width: 52, height: 44)
-                    .contentShape(Rectangle())
+                    .frame(width: side, height: side)
+                    .background { Color.clear.editorGlass(Circle()) }
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Cancel")
+            // Active in the photo editor is white with a black glyph
+            // (DESIGN.md §9): accent stays on Save alone.
             Button(action: apply) {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.black)
-                    .frame(width: 52, height: 38)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .frame(width: side, height: side)
+                    .background(Color.white, in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Apply")

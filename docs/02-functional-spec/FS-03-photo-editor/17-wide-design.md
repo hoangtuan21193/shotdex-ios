@@ -14,7 +14,7 @@ planboard `fs0317-wide-design` (D1–D22, chốt 2026-10-01). Intent:
 
 | Phần | Thiết bị | Bảng |
 |---|---|---|
-| [17a](17a-ipad.md) | iPad 13" ngang 1376×1032 · dọc 1032×1376 | `IP1…IP12`, `IPP1…IPP12` |
+| [17a](17a-ipad.md) — **đã thay bởi [FS-21](../FS-21-ipad-mac-style/README.md)** (2026-11-22) | iPad 13" ngang 1376×1032 · dọc 1032×1376 | `IP1…IP12`, `IPP1…IPP12` (vẽ lại theo FS-21) |
 | [17b](17b-duo-inner.md) | Duo mở · ngang 951×669 · dọc 669×951 | `DI1…DI12`, `DIP1…DIP12` |
 | [17c](17c-duo-cover.md) | Duo gập · màn ngoài 466×678 | `DC1…DC12` |
 
@@ -46,12 +46,14 @@ editor để học, và không mất chức năng nào khi đổi máy.
   Duo trong dọc nay cũng có Compare, đặt cuối băng (FS-03.18 §6, user 2026-11-22); giữ lâu trên ảnh vẫn xem gốc.
 - **Nút băng** (D3): đĩa kính tối chỉ icon, vẽ 34 (iPad, Duo dọc, Duo ngoài) hoặc 40 (Duo trong ngang), vùng
   chạm luôn 44×44. Tên ở nhãn VoiceOver và tooltip con trỏ trên iPad.
-- **Save**: đĩa accent, icon export, luôn ở cuối băng — kể cả trong công cụ trên iPad và Duo trong ngang. Trên
-  Duo ngoài và Duo trong dọc theo §17b/§17c.
+- **Save** trên băng rộng (Duo trong ngang; iPad theo FS-21): **pill chữ accent "Save"**, glyph đen, cao vẽ 32, rộng ≤ 96
+  (`editorPrimaryButtonHeight`/`MaxWidth`), luôn ở cuối băng — kể cả trong công cụ. Không icon export ở đâu cả: bảng
+  `DI1` và code đều là pill chữ (DESIGN.md §10.3 "A word, not a slab"; chỉ một hành động nổi bật ở mép phải). Băng gọn
+  (iPhone, Duo trong dọc, Duo ngoài) là đĩa accent ✓ theo §17b/§17c. Sửa 2026-11-24 (row 19b; trước đó ghi "icon export").
 - **Reset All và Revert** vẫn hỏi lại bằng hộp xác nhận như hôm nay (D8). Revert và Recall mờ khi không có gì để
   làm, không biến mất (băng không nhảy chỗ).
-- **Trong công cụ** (Transform, Mask, Heal, Markup, Mask mới, lớp mới): dải công cụ ở chân cột thành
-  `✕ · tên · ✓`, ✓ là đĩa trắng, ✕ kính. Không có thanh `[↺] Cancel Apply` nữa.
+- **Trong công cụ** (Transform, Mask, Heal, Markup, Curve, Mask mới, lớp mới): dải công cụ ở chân cột thành
+  `✕ · tên · ✓`, ✓ là đĩa trắng, ✕ kính (Duo ngoài: ✕ trên ✓ ở chân cột công cụ, §17c). Không có thanh `[↺] Cancel Apply` nữa.
 - **Không còn ⋯** (D4). Các mục cũ đi về: Copy / Paste Edits → thư viện (thanh chọn và ⋯ của màn xem ảnh);
   Auto Sync → menu Sync; Rotate 90° · Flip → hai đĩa kính 34 góc trên-trái vùng ảnh, chỉ trong Transform;
   Fit/Fill → chạm đúp ảnh; Use as Reference → giữ lâu một ô filmstrip; Source (RAW/JPEG) → hàng đầu danh

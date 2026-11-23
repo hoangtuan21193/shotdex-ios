@@ -2,6 +2,10 @@
 
 `FS-03.17a` · tier D · `Features/Editing/` · cập nhật 2026-10-01
 
+> **Đã thay bởi [FS-21](../FS-21-ipad-mac-style/README.md)** (người dùng 2026-11-22: "FS-21 iPad Mac-style: BUILD IT",
+> thay cả file này — [FS-21 §3 spec deltas](../FS-21-ipad-mac-style/03-spec-deltas.md), AC-73). Giữ lại làm lịch sử;
+> không code theo file này nữa, không chứng minh AC-18…AC-32 của nó. Ghi 2026-11-24 (INTENTS_LOOP row 19b).
+
 **Một câu:** iPad đặt ảnh bên trái và cột 280 cố định bên phải ở cả hai chiều xoay; chỉ vùng ảnh đổi
 (1096×1032 ngang, 752×1376 dọc). Luật chung: [17](17-wide-design.md) §3.
 

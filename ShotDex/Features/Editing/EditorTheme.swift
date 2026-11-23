@@ -58,6 +58,12 @@ enum EditorTheme {
     /// because it is not the glyph opacity (0.28, where a 2pt track disappears)
     /// and not text (`dimText` happens to share the number, not the meaning).
     static let rowDisabled = 0.35
+    /// A tier-D glyph that cannot be used right now (DESIGN.md §9: disabled =
+    /// white 28%) — the Duo cover's tool cells while another tool is open.
+    static let glyphDisabled = Color.white.opacity(0.28)
+    /// A tier-D tool cell that is not the open one (the phone's tool bar and
+    /// the Duo cover's column).
+    static let glyphIdle = Color.white.opacity(0.38)
     /// The phone panel's white family (FS-03.12). Accent is spent on Save alone, so
     /// every "selected / on / filled" state in the panel is one of these whites.
     ///
