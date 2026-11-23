@@ -2531,6 +2531,8 @@ struct MacRootWindow: View {
             library?.loadIfNeeded()
             // `-ShotDexDemoSources`: the folder sources in the sidebar too.
             await MacDemoSources.seedIfAsked(dependencies)
+            // `-ShotDexWatchProbe`: a temp folder and a disk-image drive, watched.
+            await MacWatchProbe.runIfAsked(dependencies)
             await reloadSources().value
             MacDemoLibrary.seedScaleIfAsked(dependencies) { library?.reload() }
             // `-ShotDexPerfCycle`: switch list/grid and sort by itself, then

@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import Observation
+import os
 
 /// Every source the library reads, for Settings › Sources and the Sources
 /// group in Collections (FS-19.01 §1, FS-19.01b §1).
@@ -36,6 +37,20 @@ final class SourcesModel {
     /// for views that must not redraw on every progress tick.
     private(set) var isReadRunning = false
     @ObservationIgnored private let readControl = SourceReadControl()
+    /// Reads asked for while another runs or a paused one holds the line
+    /// (FS-19.01 §4, AC-10): the watcher, a drive plugged in, an import.
+    @ObservationIgnored private(set) var readQueue = SourceReadQueue()
+    /// A `read` loop is running — from its first read to the queue's end,
+    /// awaits between reads included, so a second loop never starts.
+    @ObservationIgnored private var isDraining = false
+    /// A drive's read cut off by its unplugging, kept after the next
+    /// source's read took the banner: plugged back in, it carries on from
+    /// these numbers (AC-11).
+    @ObservationIgnored private(set) var disconnectedReads: [String: SourceReadProgress] = [:]
+    /// Where a paused read is kept across launches; the Mac demo uses its
+    /// own, so a demo run never leaves a banner in the real app.
+    @ObservationIgnored var pausedDefaults: UserDefaults = .standard
+    @ObservationIgnored private let log = Logger(subsystem: "com.hoangtuan.shotdex", category: "sources")
     /// Bumped after every read, so the grid and the tabs reload what changed.
     private(set) var readCount = 0
     /// Bumped when the grid's file-thumbnail index has been rebuilt off the
@@ -201,7 +216,7 @@ final class SourcesModel {
         if var progress = readProgress {
             progress.isPaused = true
             readProgress = progress
-            Self.storePaused(progress)
+            storePaused(progress)
         }
     }
 
@@ -209,21 +224,22 @@ final class SourcesModel {
     /// launch, skipped by Read All until Resume.
     private static let pausedKey = "sources.pausedRead"
 
-    private static func storePaused(_ progress: SourceReadProgress?) {
+    private func storePaused(_ progress: SourceReadProgress?) {
         if let progress, let data = try? JSONEncoder().encode(progress) {
-            UserDefaults.standard.set(data, forKey: pausedKey)
+            pausedDefaults.set(data, forKey: Self.pausedKey)
         } else {
-            UserDefaults.standard.removeObject(forKey: pausedKey)
+            pausedDefaults.removeObject(forKey: Self.pausedKey)
         }
     }
 
     /// The read paused before the last quit, shown paused again.
     func restorePausedRead() {
-        guard readProgress == nil, let data = UserDefaults.standard.data(forKey: Self.pausedKey),
+        guard readProgress == nil, let data = pausedDefaults.data(forKey: Self.pausedKey),
               var paused = try? JSONDecoder().decode(SourceReadProgress.self, from: data)
         else { return }
         paused.isPaused = true
         readProgress = paused
+        readQueue.hold()
     }
 
     #if DEBUG
@@ -245,8 +261,11 @@ final class SourcesModel {
     func dismissPausedRead() {
         if readProgress?.isPaused == true || readProgress?.isDisconnected == true {
             readProgress = nil
-            Self.storePaused(nil)
+            storePaused(nil)
         }
+        // A paused read held the line; what waited behind it reads now.
+        guard !isDraining, readQueue.isHeld, let next = readQueue.release() else { return }
+        Task { await read(sourceId: next.sourceId, isAdding: next.isAdding) }
     }
 
     /// Mac Settings › Sources › When a Drive Is Disconnected (FS-19.01 §1):
@@ -267,25 +286,90 @@ final class SourcesModel {
         refresh(force: true)
     }
 
+    /// Reads `sourceId` now, or — while another read runs — after it, in
+    /// the order asked (AC-10). Each read that ends starts the next waiting
+    /// one: a drive unplugged mid-read included.
     func read(sourceId: String, isAdding: Bool = false) async {
         // One read at a time: the runner refuses a second, and its nil must
         // not end the first one's progress on the row.
-        guard readingSourceId == nil else { return }
+        guard !isDraining else {
+            readQueue.enqueue(sourceId, isAdding: isAdding)
+            return
+        }
+        isDraining = true
+        defer { isDraining = false }
+        var next: SourceReadQueue.Entry? = SourceReadQueue.Entry(sourceId: sourceId, isAdding: isAdding)
+        while let entry = next {
+            let outcome = await readOne(sourceId: entry.sourceId, isAdding: entry.isAdding)
+            next = readQueue.next(after: outcome, of: entry.sourceId)
+        }
+    }
+
+    /// At launch on the Mac (FS-19.01 §5): what changed while ShotDex was
+    /// closed, read source by source. A read paused before the quit stays
+    /// paused and holds the rest, as it did then.
+    func readChangedSinceLastLaunch(sourceIds: [String]) async {
+        let paused = pausedDefaults.data(forKey: Self.pausedKey)
+            .flatMap { try? JSONDecoder().decode(SourceReadProgress.self, from: $0) }
+        if paused != nil, readProgress == nil { restorePausedRead() }
+        for id in sourceIds where id != paused?.sourceId { await readWhenFree(sourceId: id) }
+    }
+
+    /// A read nobody clicked for — files changed in a watched folder, a
+    /// drive plugged in (FS-19.01 §5): waits behind a paused read too,
+    /// where `read` (Re-index, Resume, an import) goes ahead of it.
+    func readWhenFree(sourceId: String) async {
+        // The paused source itself: Resume reads it, once.
+        if readQueue.isHeld, readProgress?.isPaused == true, readProgress?.sourceId == sourceId { return }
+        if isDraining || readQueue.isHeld {
+            readQueue.enqueue(sourceId)
+        } else {
+            await read(sourceId: sourceId)
+        }
+    }
+
+    /// A drive came back (AC-11): its row says Connected, and its read —
+    /// cut off by the unplugging or not — reads what is new or left.
+    func driveConnected(sourceIds: [String]) async {
+        readCount += 1
+        await reload()
+        for id in sourceIds { await readWhenFree(sourceId: id) }
+    }
+
+    /// A drive went away while nothing read it: its row and its photos say
+    /// offline now, not at the next launch.
+    func driveDisconnected(sourceIds: [String]) async {
+        for id in sourceIds { readQueue.remove(id) }
+        readCount += 1
+        await reload()
+    }
+
+    private func readOne(sourceId: String, isAdding: Bool) async -> SourceReadQueue.Outcome {
         readingSourceId = sourceId
+        let started = ContinuousClock.now
         let name = rows.first(where: { $0.id == sourceId })?.name
             ?? (try? SourceStore(database: database).sources())?.first(where: { $0.id == sourceId })?.name ?? ""
-        // Resume carries on from the paused numbers, not from "0 of 0".
+        // Resume carries on from the paused numbers, not from "0 of 0" —
+        // a drive plugged back in too, after another read took the banner.
+        let cutEarlier = disconnectedReads.removeValue(forKey: sourceId)
         if let paused = readProgress, paused.sourceId == sourceId, paused.isPaused || paused.isDisconnected {
             var resumed = paused
             resumed.isPaused = false
             resumed.isDisconnected = false
             readProgress = resumed
-            Self.storePaused(nil)
+            storePaused(nil)
+        } else if var resumed = cutEarlier {
+            resumed.isDisconnected = false
+            readProgress = resumed
         } else {
             readProgress = SourceReadProgress(sourceId: sourceId, sourceName: name, isAdding: isAdding)
         }
         readControl.reset()
         await reload()
+        // A download (FS-19.01b §4) or iOS's foreground pass holds the
+        // runner, which would refuse this read and drop it.
+        // Ten minutes at most: a stuck runner must not hold every later read.
+        for _ in 0..<3_000 where await runner.reading != nil { try? await Task.sleep(for: .milliseconds(200)) }
         let control = readControl
         let summary = try? await runner.read(sourceId: sourceId, shouldContinue: { !control.isPaused }) { [weak self] done, total in
             guard control.shouldReport(done: done, total: total) else { return }
@@ -294,19 +378,28 @@ final class SourcesModel {
         readingSourceId = nil
         // Paused: the banner stays with Resume. Drive gone mid-read: it
         // says so, with what was read. Otherwise the read is over.
+        let outcome: SourceReadQueue.Outcome
         if summary?.paused == true, var paused = readProgress {
             paused.isPaused = true
             readProgress = paused
-            Self.storePaused(paused)
+            storePaused(paused)
+            outcome = .paused
         } else if summary?.disconnected == true, var cut = readProgress {
             cut.isDisconnected = true
             readProgress = cut
-            Self.storePaused(cut)
+            storePaused(cut)
+            disconnectedReads[sourceId] = cut
+            outcome = .disconnected
         } else {
             readProgress = nil
+            outcome = .finished
         }
+        let elapsed = started.duration(to: .now).components
+        let seconds = Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18
+        log.info("read \(sourceId, privacy: .public) \(String(describing: outcome), privacy: .public): \(summary?.photos ?? 0) photos, \(summary?.missing ?? 0) missing in \(seconds, format: .fixed(precision: 2)) s")
         readCount += 1
         await reload()
+        return outcome
     }
 
     private func readMoved(done: Int, total: Int, sourceId: String) {
@@ -345,6 +438,8 @@ final class SourcesModel {
     /// photos leave ShotDex unless another source holds a copy; nothing in
     /// the folder, on the drive or on the server is touched.
     func remove(sourceId: String) async {
+        readQueue.remove(sourceId)
+        disconnectedReads[sourceId] = nil
         let database = database
         do {
             // Marks every copy missing: off the main actor for a 50,000-photo source.

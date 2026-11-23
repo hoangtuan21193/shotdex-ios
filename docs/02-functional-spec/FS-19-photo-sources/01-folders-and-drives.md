@@ -81,6 +81,10 @@ theo ngày chụp ngay khi đọc, và theo dõi thư mục để file mới t�
 - Nhiệt, Low Power Mode, cổng nhường cho viewer: như BD-03.03. Mac thêm **Pause Indexing on Battery Power** (bật) và
   **Prevent Sleep While Indexing**; iPad, iPhone, Duo dùng **Keep Screen Awake** (Off · While Working · While ShotDex Is Open, mặc định Off) như FS-08.02 §3.
 - Nhiều nguồn cùng chờ: đọc lần lượt theo thứ tự thêm; ổ chậm không chặn ổ nhanh — mỗi nguồn một hàng đợi.
+  Mac (2026-11-23, row 24b): một hàng đợi đọc (`SourceReadQueue`) — lượt đọc xin trong lúc nguồn khác đang đọc thì chờ, không
+  bị bỏ; ổ rút giữa chừng → nguồn kế tiếp đọc ngay; cắm lại → ổ đọc tiếp từ số đã có. Một lượt **Pause** giữ hàng đợi tới
+  Resume (thay đổi do theo dõi thư mục chờ sau nó). Mở app: đọc phần lệch của mọi nguồn thư mục/ổ một lần, bỏ qua nguồn đang
+  Pause.
 - Số đo cần có từ spike (`/plan`): file/giây trên SSD trong, SSD USB-C, HDD, NAS gigabit. Chưa đo thì không hứa số trong UI.
 
 ## 5. Theo dõi thay đổi

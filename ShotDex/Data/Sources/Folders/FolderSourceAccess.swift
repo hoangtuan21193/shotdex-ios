@@ -27,7 +27,11 @@ struct FolderSourceAccess: Sendable {
         let bookmark: Data? = row["bookmark"]
         var isStale = false
         guard let bookmark, let url = try? SourceBookmark.resolve(bookmark, isStale: &isStale) else {
-            return try mark(.needsAccess, sourceId: sourceId)
+            // A bookmark into a volume that is not mounted does not resolve
+            // at all on the Mac: an unplugged drive, not a lost permission.
+            let recorded = bookmark.flatMap { URL.resourceValues(forKeys: [.pathKey], fromBookmarkData: $0)?.path }
+            let isUnplugged = kind == "drive" && recorded.map { !FileManager.default.fileExists(atPath: $0) } == true
+            return try mark(isUnplugged ? .offline : .needsAccess, sourceId: sourceId)
         }
         let isAccessing = url.startAccessingSecurityScopedResource()
         defer { if isAccessing { url.stopAccessingSecurityScopedResource() } }
@@ -106,11 +110,17 @@ final class FolderSourceRoots: @unchecked Sendable {
             return nil
         }
         _ = url.startAccessingSecurityScopedResource()
-        lock.withLock {
-            roots[sourceId] = url
+        // Two callers that both missed open it twice: the second keeps the
+        // first's scope and closes its own, or one start is never stopped.
+        let first = lock.withLock { () -> URL? in
             failures[sourceId] = nil
+            if let first = roots[sourceId] { return first }
+            roots[sourceId] = url
+            return nil
         }
-        return url
+        guard let first else { return url }
+        url.stopAccessingSecurityScopedResource()
+        return first
     }
 
     /// A source removed or pointed at another folder: its old folder's

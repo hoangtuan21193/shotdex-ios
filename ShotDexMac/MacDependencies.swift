@@ -74,6 +74,9 @@ final class MacDependencies: LibraryServices {
     let serverSources: ServerSourceRefresh
     /// Sources in the sidebar: adding a server source, rescans (FS-19).
     let sourcesModel: SourcesModel
+    /// FSEvents on the folder sources and drive mount notices (FS-19.01 §5,
+    /// FS-19.01b §1). The app only — nil in the login-item helper.
+    let sourceWatcher: MacSourceWatcher?
     /// Whether each Photos item has a byte-identical copy on a server
     /// source (FS-19.07, §11 for the Mac).
     let onServerCheck: OnServerCheck
@@ -259,6 +262,11 @@ final class MacDependencies: LibraryServices {
             }
         }
         self.sourcesModel = sourcesModel
+        // The demo's paused read never reaches the real app's defaults.
+        if isDemo { sourcesModel.pausedDefaults = aiDefaults }
+        let sourceWatcher = watchesOriginals ? MacSourceWatcher(database: database, roots: folderRoots, sources: sourcesModel) : nil
+        self.sourceWatcher = sourceWatcher
+        Task { @MainActor in sourceWatcher?.start() }
         // The demo keeps its copies apart from the real app's.
         let keptFiles = isDemo
             ? KeptFileStore(root: FileManager.default.temporaryDirectory.appending(path: "ShotDexDemoKept", directoryHint: .isDirectory))

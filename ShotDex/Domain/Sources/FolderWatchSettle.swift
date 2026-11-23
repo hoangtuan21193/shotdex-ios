@@ -11,6 +11,10 @@ struct FolderWatchSettle: Sendable {
 
     var isEmpty: Bool { pending.isEmpty }
 
+    /// The files still waiting, for the watcher to look at their sizes
+    /// again: a copy can grow with no new event while the system coalesces.
+    var pendingPaths: [String] { pending.keys.sorted() }
+
     /// A watcher event, or a poll of a pending file's size. A changed size
     /// starts the quiet period again.
     mutating func observe(path: String, size: Int64, at now: Date) {
