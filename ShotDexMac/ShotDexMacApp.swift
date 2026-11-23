@@ -9,9 +9,34 @@ enum ShotDexMacMain {
         if MacAgentProtocol.isAgentLaunch(CommandLine.arguments) {
             MacAgent.run()
         }
+        #if DEBUG
+        if MacUnitTestHost.isHostingTests { MacUnitTestHost.run() }
+        #endif
         ShotDexMacApp.main()
     }
 }
+
+#if DEBUG
+/// The app as the host of `ShotDexMacTests` (FS-18 AC-66): a bare
+/// application and nothing else. The real app would open the Library window
+/// on the user's own library, start indexing it and run the helper — none of
+/// which a unit test may touch. XCTest starts the tests once the application
+/// has finished launching.
+enum MacUnitTestHost {
+    /// Set only by the ShotDexMacTests scheme's Test action — never by an app
+    /// the UI driver launches, which must stay the real app.
+    static var isHostingTests: Bool {
+        ProcessInfo.processInfo.environment["SHOTDEX_MAC_UNIT_HOST"] == "1"
+    }
+
+    static func run() -> Never {
+        let application = NSApplication.shared
+        application.setActivationPolicy(.prohibited)
+        application.run()
+        exit(0)
+    }
+}
+#endif
 
 /// ShotDex for Mac (FS-18): one Library window — sidebar, toolbar, content.
 struct ShotDexMacApp: App {
@@ -122,49 +147,38 @@ struct MacBackupCommands: Commands {
             Button(String(localized: "Add Source…", comment: "Mac menu: File › Add Source… (the Add a Source sheet)")) {
                 NotificationCenter.default.post(name: .macShowAddSource, object: nil)
             }
-            Button(String(localized: "Add Folder…", comment: "Mac menu: File › Add Folder…")) {
+            Button(MacCommand.addFolder.title) {
                 NotificationCenter.default.post(name: .macAddFolder, object: nil)
             }
-            .keyboardShortcut("o", modifiers: [.command, .shift])
+            .macKey(.addFolder)
             Button(String(localized: "Add Photos Library…", comment: "Mac menu: File › Add Photos Library…")) {
                 NotificationCenter.default.post(name: .macAddPhotosLibrary, object: nil)
             }
-            Button(String(localized: "Import from Card…", comment: "Mac menu: File › Import from Card… (pick a memory card)")) {
+            Button(MacCommand.importFromCard.title) {
                 NotificationCenter.default.post(name: .macImportFromCard, object: nil)
             }
-            .keyboardShortcut("i", modifiers: [.command, .shift])
-            Button(String(localized: "Connect to Server…", comment: "Mac menu: File › Connect to Server…")) {
+            .macKey(.importFromCard)
+            Button(MacCommand.connectToServer.title) {
                 NotificationCenter.default.post(name: .macAddServer, object: nil)
             }
-            .keyboardShortcut("k", modifiers: .command)
+            .macKey(.connectToServer)
             Divider()
-            Button(String(localized: "New Smart Album…", comment: "Mac menu: File › New Smart Album…")) {
+            Button(MacCommand.newSmartAlbum.title) {
                 NotificationCenter.default.post(name: .macNewSmartAlbum, object: nil)
             }
-            .keyboardShortcut("n", modifiers: [.option, .command])
+            .macKey(.newSmartAlbum)
             Button(String(localized: "New Backup…", comment: "Mac menu: File › New Backup…")) {
                 NotificationCenter.default.post(name: .macNewBackup, object: nil)
             }
         }
-        // View › as Grid ⌘1 · as List ⌘2 (FS-18.02 §3).
-        CommandGroup(before: .toolbar) {
-            Button(String(localized: "as Grid", comment: "Mac menu: View › as Grid")) {
-                NotificationCenter.default.post(name: .macViewMode, object: "grid")
-            }
-            .keyboardShortcut("1", modifiers: .command)
-            Button(String(localized: "as List", comment: "Mac menu: View › as List")) {
-                NotificationCenter.default.post(name: .macViewMode, object: "list")
-            }
-            .keyboardShortcut("2", modifiers: .command)
-            Divider()
-        }
+        // View › as Grid · as List: `MacLibraryCommands` (a culling pass has its own Loupe/Grid).
         // Edit › Search ⌘F (FS-18.01b §2): the toolbar's search field.
         CommandGroup(after: .pasteboard) {
             Divider()
-            Button(String(localized: "Search", comment: "Mac menu: Edit › Search")) {
+            Button(MacCommand.search.title) {
                 NotificationCenter.default.post(name: .macFocusSearchRequest, object: nil)
             }
-            .keyboardShortcut("f", modifiers: .command)
+            .macKey(.search)
         }
     }
 }
@@ -178,10 +192,10 @@ struct MacCommonPhotosCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
-            Button(String(localized: "Find Common Photos…", comment: "Mac: compare folders for the same photos (FS-19.08)")) {
+            Button(MacCommand.findCommonPhotos.title) {
                 browser?.findCommonPhotosInSelection()
             }
-            .keyboardShortcut("f", modifiers: [.command, .shift])
+            .macKey(.findCommonPhotos)
             .disabled(browser == nil)
         }
     }
@@ -355,10 +369,10 @@ struct MacVideoStudioCommands: Commands {
 
     var body: some Commands {
         CommandGroup(before: .windowArrangement) {
-            Button(String(localized: "Video Studio", comment: "Mac menu: Window › Video Studio")) {
+            Button(MacCommand.videoStudio.title) {
                 MacVideoStudioRequest.showStudio(dependencies: dependencies, openWindow: openWindow)
             }
-            .keyboardShortcut("v", modifiers: [.option, .command])
+            .macKey(.videoStudio)
         }
     }
 }
@@ -369,14 +383,14 @@ struct MacActivityCommands: Commands {
 
     var body: some Commands {
         CommandGroup(before: .windowArrangement) {
-            Button(String(localized: "Activity", comment: "Mac menu: Window › Activity")) {
+            Button(MacCommand.activity.title) {
                 // From Settings or another app's window too: the Library window comes forward
                 // first, then its toolbar opens the popover (only the front one answers).
                 MacWindowRequest.showsActivity = true
                 MacMainWindow.bringForward(openWindow)
                 NotificationCenter.default.post(name: .macShowActivity, object: nil)
             }
-            .keyboardShortcut("0", modifiers: [.option, .command])
+            .macKey(.activity)
         }
     }
 }

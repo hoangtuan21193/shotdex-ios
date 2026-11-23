@@ -467,10 +467,10 @@ struct MacFilterCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .toolbar) {
-            Button(String(localized: "Filter and Sort…", comment: "Mac menu: View › Filter and Sort…")) {
+            Button(MacCommand.filterAndSort.title) {
                 NotificationCenter.default.post(name: .macShowFilterPopover, object: nil)
             }
-            .keyboardShortcut("l", modifiers: [.command, .shift])
+            .macKey(.filterAndSort)
             Button(showsFilterBar ? String(localized: "Hide Filter Bar", comment: "Mac menu: View › Hide Filter Bar")
                                   : String(localized: "Show Filter Bar", comment: "Mac menu: View › Show Filter Bar")) {
                 showsFilterBar.toggle()

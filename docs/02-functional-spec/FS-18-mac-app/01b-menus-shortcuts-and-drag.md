@@ -47,6 +47,12 @@ phần theo ngữ cảnh.
 - Menu Clip có **A** Select Tool · **B** Blade Tool · **T** Add Text · **N** Snapping; bốn phím này thuộc danh sách
   phím chung của FS-12.17b §3, chạy trên mọi thiết bị có bàn phím.
 
+- **Danh sách dữ liệu (2026-11-24, row 24i, AC-17/18/23):** bản đồ này là `MacCommand` (`ShotDexMac/MacCommandMap.swift`) —
+  menu và toolbar Library/Viewer/Editor/Cull lấy chữ + phím từ đó; phím Editor là `EditorShortcut` (chung với iPad), phím Video
+  Studio là `VideoShortcut`. Mọi nút toolbar có dòng menu: Go › Back ⌘[ / Forward ⌘], View › Show Sidebar ⌃⌘S (trong Editor là
+  Presets and History — trước là ⌥⌘P, trùng Start Culling Pass), Show Original, as Loupe + Show ▸ (Cull), File › Share ▸, Save and
+  Export… ⇧⌘E, Edit › Copy Edits ⇧⌘C / Paste Edits ⇧⌘V / Revert to Original…, Image › Edit ⌘E, Image › Editor ▸ (5 công cụ, chưa
+  phím chữ) + Done ⌘↩, View › Play Slideshow (tắt). Z ở Editor Mac chưa gắn (chưa có 1:1).
 - Không phím: Rescan, Merge N Groups…, Show in Library, Advanced Search…, Go to Date…, Window › ShotDex.
 - **Không có** New Window và Open in New Window ⌥⌘O (user 2026-11-23, luật ít cửa sổ — 01 §5).
 - **Rotate (2026-11-23, row 24h2, AC-20):** Rotate Counterclockwise ⌘R · Rotate Clockwise ⌥⌘R tác động lên ảnh đang mở

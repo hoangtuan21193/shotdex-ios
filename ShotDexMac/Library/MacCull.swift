@@ -393,7 +393,11 @@ struct MacCullPage: View {
         .focusedSceneValue(\.macCull, MacCullTarget(
             mark: { mark(model, $0) },
             moveRejected: { moveRejected(model) },
-            showsShortcuts: $showsShortcuts))
+            showsShortcuts: $showsShortcuts,
+            back: { close(model.currentId) },
+            isGrid: $isGrid,
+            show: Binding(get: { model.show }, set: { model.show = $0 }),
+            rejectedTitle: rejectedTitle(model)))
     }
 
     private func loupe(_ model: MacCullModel) -> some View {
@@ -433,13 +437,14 @@ struct MacCullPage: View {
     @ToolbarContentBuilder
     private func toolbar(_ model: MacCullModel) -> some ToolbarContent {
         ToolbarItem(placement: .navigation) {
-            Button { close(model.currentId) } label: { Label(String(localized: "Back", comment: "Mac culling: back to the place"), systemImage: "chevron.left") }
+            Button { close(model.currentId) } label: { Label(MacCommand.back.title, systemImage: "chevron.left") }
                 .help(String(localized: "Back to \(request.placeTitle) (Esc)", comment: "Mac culling: Back's tooltip"))
         }
         ToolbarItem(placement: .principal) {
+            // View › as Loupe · as Grid in the menu bar (AC-17).
             Picker(String(localized: "View", comment: "Mac culling: Loupe or Grid"), selection: $isGrid) {
-                Text("Loupe", comment: "Mac culling view: one photo large").tag(false)
-                Text("Grid", comment: "Mac culling view: the pass as a grid").tag(true)
+                Text(MacCommand.asLoupe.toolbarTitle).tag(false)
+                Text(MacCommand.asGrid.toolbarTitle).tag(true)
             }
             .pickerStyle(.segmented)
             .frame(width: 136)
@@ -468,7 +473,7 @@ struct MacCullPage: View {
             }
             .disabled(!model.isCurrentShown)
             Menu {
-                Picker(String(localized: "Show", comment: "Mac culling: which photos the pass visits"), selection: Binding(get: { model.show }, set: { model.show = $0 })) {
+                Picker(MacCommand.cullShow.title, selection: Binding(get: { model.show }, set: { model.show = $0 })) {
                     ForEach(MacCullShow.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
@@ -480,7 +485,7 @@ struct MacCullPage: View {
                 // Through the manager, so Edit › Undo loses the same entry.
                 if let undoManager, undoManager.canUndo { undoManager.undo() } else { model.undoLast() }
             } label: {
-                Label(String(localized: "Undo", comment: "Mac culling: undo the last mark"), systemImage: "arrow.uturn.backward")
+                Label(MacCommand.undo.title, systemImage: "arrow.uturn.backward")
             }
             .disabled(!model.canUndo)
             .help(String(localized: "Undo the last mark (⌘Z)", comment: "Mac culling: Undo tooltip"))
@@ -533,6 +538,14 @@ struct MacCullTarget {
     var mark: (MarkKeyAction) -> Void
     var moveRejected: () -> Void
     var showsShortcuts: Binding<Bool>
+    /// Go › Back ⌘[: out of the pass, to the place.
+    var back: () -> Void = {}
+    /// View › as Loupe / as Grid (the toolbar's Loupe | Grid).
+    var isGrid: Binding<Bool> = .constant(false)
+    /// View › Show ▸ (the toolbar's Show ▾).
+    var show: Binding<MacCullShow> = .constant(.all)
+    /// Image › Move to Trash reads as the toolbar's button: `Move 120 Rejected…` (01b §1, AC-21).
+    var rejectedTitle: String = MacCommand.moveToTrash.title
 }
 
 extension FocusedValues {

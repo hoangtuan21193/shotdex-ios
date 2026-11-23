@@ -20,6 +20,9 @@ xcodebuild -project ShotDex.xcodeproj -scheme ShotDex \
 # Single test class / method
 xcodebuild ... test -only-testing:ShotDexTests/DatabaseTests
 xcodebuild ... test -only-testing:ShotDexTests/DatabaseTests/testSomething
+
+# Mac unit tests (ShotDexMacTests, hosted by a bare ShotDexMac app — never the real library)
+xcodebuild -project ShotDex.xcodeproj -scheme ShotDexMacTests -destination 'platform=macOS,arch=arm64' test
 ```
 
 Run in simulator: build, then `xcrun simctl install <udid> <path/to/ShotDex.app>` + `xcrun simctl launch <udid> com.hoangtuan.shotdex`. Grant photo permission for testing: `xcrun simctl privacy <udid> grant photos com.hoangtuan.shotdex` (app may still prompt; permission dialog needs a UI tap).

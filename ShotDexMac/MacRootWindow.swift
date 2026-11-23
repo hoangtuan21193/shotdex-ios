@@ -1665,7 +1665,8 @@ struct MacRootWindow: View {
             sort: library.sort,
             quickLook: { photoMenu.quickLook(ids) },
             showInFinder: { photoMenu.showInFinder(ids) },
-            toggleFavorite: { photoMenu.toggleFavorite(ids) },
+            // The viewer's photo, else the selection (the viewer toolbar's Favorite is this row).
+            toggleFavorite: { photoMenu.toggleFavorite(viewerId.map { [$0] } ?? ids) },
             rate: { photoMenu.apply(.rate($0), to: ids) },
             flag: { photoMenu.apply(.flag($0), to: ids) },
             moveToTrash: { photoMenu.moveToTrash(ids) },
@@ -1830,7 +1831,34 @@ struct MacRootWindow: View {
                         NotificationCenter.default.post(name: .macToast, object: line)
                     }
                 }
-            })
+            },
+            // The toolbars' ◀, Edit, Share and sidebar button, as menu rows (AC-17).
+            // A tool page (Resize, Combine, a burst…) has its own ◀ and ⌘[: the menu row stays out of its way.
+            back: editor != nil || resize != nil || combine != nil || collage != nil || videoCompress != nil
+                || burstFrames != nil || commonPhotosRunId != nil ? nil
+                : viewerId != nil ? { viewerId = nil } : canGoBack ? { goBack() } : nil,
+            edit: viewerId != nil && viewerEditable && editor == nil ? { openEditor() } : nil,
+            share: showsPhotos && !(viewerId.map { [$0] } ?? ids).isEmpty
+                ? { service in photoMenu.share(viewerId.map { [$0] } ?? ids, with: service) } : nil,
+            showsSidebar: columnVisibility != .detailOnly,
+            toggleSidebar: pageOwnsWindow ? nil
+                : { withAnimation { columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly } })
+    }
+
+    /// The library toolbar's ◀ (Go › Back): an album back to where it was
+    /// opened, a Statistics drill back to Statistics.
+    private var canGoBack: Bool { selection?.isOpenedFromAlbums == true || drilledFromStatistics }
+
+    private func goBack() {
+        if drilledFromStatistics {
+            drilledFromStatistics = false
+            library?.criteria = .empty
+            library?.sourceScope = nil
+            returnsToStatisticsPage = true
+            selection = .statistics
+        } else {
+            selection = backTarget ?? .albums
+        }
     }
 
     /// Image › Start Culling Pass ⌥⌘P (FS-18.02 §7): the selected photos when
@@ -2461,8 +2489,8 @@ struct MacRootWindow: View {
     @ToolbarContentBuilder
     private var viewerToolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
-            Button { viewerId = nil } label: { Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left") }
-                .keyboardShortcut("[", modifiers: .command)
+            // ⌘[ is Go › Back's (`MacGoCommands`): one key, one row.
+            Button { viewerId = nil } label: { Label(MacCommand.back.title, systemImage: "chevron.left") }
                 .help(String(localized: "Back to \(selection?.title ?? "Library") (⌘[ or Esc)", comment: "Mac viewer toolbar: Back tooltip"))
         }
         ToolbarItemGroup(placement: .primaryAction) {
@@ -2480,7 +2508,7 @@ struct MacRootWindow: View {
             .help(String(localized: "Zoom", comment: "Mac viewer toolbar: the zoom popup"))
             Button { if let viewerId { photoMenu?.toggleFavorite([viewerId]) } } label: {
                 let isFavorite = viewerId.flatMap { tableDetails[$0]?.isFavorite } ?? false
-                Label(isFavorite ? String(localized: "Unfavorite", comment: "Mac viewer toolbar") : String(localized: "Favorite", comment: "Mac viewer toolbar"),
+                Label(isFavorite ? String(localized: "Unfavorite", comment: "Mac viewer toolbar") : MacCommand.favorite.title,
                       systemImage: isFavorite ? "heart.fill" : "heart")
             }
             .help(String(localized: "Favorite (.)", comment: "Mac viewer toolbar: Favorite tooltip"))
@@ -2490,23 +2518,22 @@ struct MacRootWindow: View {
                     Button(service.menuItemTitle) { if let viewerId { photoMenu?.share([viewerId], with: service) } }
                 }
             } label: {
-                Label(String(localized: "Share", comment: "Mac toolbar"), systemImage: "square.and.arrow.up")
+                Label(MacCommand.share.title, systemImage: "square.and.arrow.up")
             }
             .menuIndicator(.hidden)
-            .help(String(localized: "Share", comment: "Mac toolbar"))
+            .help(MacCommand.share.title)
             Button { showsInspector.toggle() } label: {
-                Label(showsInspector ? String(localized: "Hide Inspector", comment: "Mac toolbar")
-                                     : String(localized: "Show Inspector", comment: "Mac toolbar"),
-                      systemImage: "sidebar.right")
+                Label(MacCommand.toggleInspector.title(shown: showsInspector), systemImage: "sidebar.right")
             }
+            .help(MacCommand.toggleInspector.help(shown: showsInspector))
         }
         // Edit on its own at the right edge (board): navigation, not a command.
         ToolbarItemGroup(placement: .primaryAction) {
+            // ⌘E is Image › Edit's (`MacImageCommands`).
             Button { openEditor() } label: {
-                Label(String(localized: "Edit", comment: "Mac viewer toolbar: open the editor"), systemImage: "slider.horizontal.3")
+                Label(MacCommand.edit.title, systemImage: "slider.horizontal.3")
                     .labelStyle(.titleAndIcon)
             }
-            .keyboardShortcut("e", modifiers: .command)
             .disabled(!viewerEditable)
             .help(viewerEditable ? String(localized: "Edit this photo (⌘E)", comment: "Mac viewer toolbar: open the editor")
                                  : String(localized: "Photos library pictures can't be edited here yet", comment: "Mac viewer toolbar: Edit is off for a Photos picture"))
@@ -2518,24 +2545,14 @@ struct MacRootWindow: View {
     private var libraryToolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
             // Back from a place opened in Albums returns to Albums; a full history comes later.
-            Button {
-                if drilledFromStatistics {
-                    drilledFromStatistics = false
-                    library?.criteria = .empty
-                    library?.sourceScope = nil
-                    returnsToStatisticsPage = true
-                    selection = .statistics
-                } else {
-                    selection = backTarget ?? .albums
-                }
-            } label: { Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left") }
-                .keyboardShortcut("[", modifiers: .command)
-                .disabled(selection?.isOpenedFromAlbums != true && !drilledFromStatistics)
+            // ⌘[ and ⌘] are Go › Back / Forward's (`MacGoCommands`).
+            Button { goBack() } label: { Label(MacCommand.back.title, systemImage: "chevron.left") }
+                .disabled(!canGoBack)
                 .help(drilledFromStatistics
                       ? String(localized: "Back to Statistics", comment: "Mac toolbar: Back to Statistics after opening a bar's photos")
                       : selection?.isOpenedFromAlbums == true
                       ? String(localized: "Back to \((backTarget ?? .albums).title)", comment: "Mac toolbar: Back to the place an album was opened from") : "")
-            Button { } label: { Label(String(localized: "Forward", comment: "Mac toolbar"), systemImage: "chevron.right") }
+            Button { } label: { Label(MacCommand.forward.title, systemImage: "chevron.right") }
                 .disabled(true)
         }
         // No title in an album's toolbar (its header has it): the groups stay at the right.
@@ -2545,24 +2562,24 @@ struct MacRootWindow: View {
         if selection == .onThisDay {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button { showsDatePicker.toggle() } label: {
-                    Label(String(localized: "Choose Date", comment: "Mac On This Day toolbar"), systemImage: "calendar")
+                    Label(MacCommand.chooseDate.toolbarTitle, systemImage: "calendar")
                 }
-                .help(String(localized: "Choose Date…", comment: "Mac On This Day toolbar"))
+                .help(MacCommand.chooseDate.title)
                 .popover(isPresented: $showsDatePicker, arrowEdge: .bottom) {
                     MacOnThisDayDatePicker(date: $onThisDayDate)
                 }
                 Button { } label: {
-                    Label(String(localized: "Play Slideshow", comment: "Mac toolbar"), systemImage: "play")
+                    Label(MacCommand.playSlideshow.title, systemImage: "play")
                 }
                 .disabled(true)
-                .help(String(localized: "Play Slideshow", comment: "Mac toolbar"))
+                .help(MacCommand.playSlideshow.help)
             }
         }
         if selection != .onThisDay {
             ToolbarItemGroup(placement: .primaryAction) {
                 Picker(selection: $viewMode) {
-                    Label(String(localized: "Grid", comment: "Mac toolbar view mode"), systemImage: "square.grid.2x2").tag(MacViewMode.grid)
-                    Label(String(localized: "List", comment: "Mac toolbar view mode"), systemImage: "list.bullet").tag(MacViewMode.list)
+                    Label(MacCommand.asGrid.toolbarTitle, systemImage: "square.grid.2x2").tag(MacViewMode.grid)
+                    Label(MacCommand.asList.toolbarTitle, systemImage: "list.bullet").tag(MacViewMode.list)
                 } label: {
                     Text("View", comment: "Mac toolbar view mode picker")
                 }
@@ -2572,10 +2589,10 @@ struct MacRootWindow: View {
                     // Filled while something narrows the grid, as in Photos.
                     // One symbol, its variant switched: a new image would rebuild
                     // the item and close a popover open on it.
-                    Label(String(localized: "Filter and Sort", comment: "Mac toolbar"), systemImage: "line.3.horizontal.decrease.circle")
+                    Label(MacCommand.filterAndSort.toolbarTitle, systemImage: "line.3.horizontal.decrease.circle")
                         .symbolVariant(library?.hasActiveQuery == true ? .fill : .none)
                 }
-                .help(String(localized: "Filter and Sort", comment: "Mac toolbar"))
+                .help(MacCommand.filterAndSort.help)
                 .disabled(isLibraryEmpty)
                 .popover(isPresented: $showsFilterPopover, arrowEdge: .bottom) {
                     if let library {
@@ -2605,18 +2622,17 @@ struct MacRootWindow: View {
                     Button(service.menuItemTitle) { photoMenu?.share(photoSelection?.ids ?? [], with: service) }
                 }
             } label: {
-                Label(String(localized: "Share", comment: "Mac toolbar"), systemImage: "square.and.arrow.up")
+                Label(MacCommand.share.title, systemImage: "square.and.arrow.up")
             }
             .menuIndicator(.hidden)
             .help(photoSelection?.ids.isEmpty != false ? String(localized: "Select photos to share", comment: "Mac toolbar: Share is off with nothing selected")
-                                                       : String(localized: "Share", comment: "Mac toolbar"))
+                                                       : MacCommand.share.title)
             .disabled(isLibraryEmpty || photoSelection?.ids.isEmpty != false)
             // The label says what a click does (FS-18.01 §3).
             Button { showsInspector.toggle() } label: {
-                Label(showsInspector ? String(localized: "Hide Inspector", comment: "Mac toolbar")
-                                     : String(localized: "Show Inspector", comment: "Mac toolbar"),
-                      systemImage: "sidebar.right")
+                Label(MacCommand.toggleInspector.title(shown: showsInspector), systemImage: "sidebar.right")
             }
+            .help(MacCommand.toggleInspector.help(shown: showsInspector))
         }
     }
 

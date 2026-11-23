@@ -414,6 +414,8 @@ struct PhotoEditorScreen: View {
                 .disabled(!controller.canRedo)
             Button(EditorShortcut.showOriginal.title) { toggleSplitCompare() }
                 .keyboardShortcut(EditorShortcut.showOriginal.key)
+                // A bare key is text while a text layer is typed into.
+                .disabled(controller.isEditingText)
             Button(EditorShortcut.done.title) {
                 controller.commitCropSession()
                 if isFileCopy { flushAutosave() } else { presentSave(controller) }
@@ -428,6 +430,7 @@ struct PhotoEditorScreen: View {
                 .disabled(!dependencies.editClipboard.hasContent)
             Button(EditorShortcut.zoomFitActual.title) { chrome.requestFillZoomToggle() }
                 .keyboardShortcut(EditorShortcut.zoomFitActual.key)
+                .disabled(controller.isEditingText)
             Button(EditorShortcut.toggleSidebar.title) { setSidebarHidden(!isSidebarHidden) }
                 .keyboardShortcut(EditorShortcut.toggleSidebar.key)
             // Esc unwinds one level, it does not leave. With a mode up — Crop,

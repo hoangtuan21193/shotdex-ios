@@ -6,6 +6,7 @@ import SwiftUI
 /// the inspector of 320 on the right, the filmstrip under it. Always dark,
 /// chrome included (D10); the accent only on what commits.
 struct MacEditorPage: View {
+    @Environment(MacDependencies.self) private var dependencies
     @Bindable var model: MacEditorModel
     @Binding var showsInspector: Bool
     @Binding var zoom: MacViewerZoom
@@ -66,6 +67,9 @@ struct MacEditorPage: View {
         .onDeleteCommand {
             if model.tool == .heal { model.deleteSelectedSpot() } else if model.tool == .mask { model.deleteSelectedMaskPart() }
         }
+        // Its toolbar's buttons as menu rows (AC-17): Save and Export…, Copy/Paste Edits, Image › Editor ▸ …
+        .focusedSceneValue(\.macEditor, MacEditorTarget(model: model, showsInspector: $showsInspector, zoom: $zoom,
+                                                         asksRevert: $asksRevert, back: leave, clipboard: dependencies.editClipboard))
         .task { model.open() }
         // The frame is drawn over the fitted photo.
         .onChange(of: model.tool) { _, tool in if tool == .crop { zoom = .fit } }
@@ -99,20 +103,18 @@ struct MacEditorToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
             // A plain button, not a toggle: an on toggle in the toolbar draws in the accent, kept for what commits.
+            // View › Show Sidebar ⌃⌘S (`EditorShortcut`, as on the iPad) — not ⌥⌘P, Start Culling Pass's (AC-18).
             Button { model.showsPresets.toggle() } label: {
-                Label(String(localized: "Presets and History", comment: "Mac editor toolbar: the left panel"), systemImage: "sidebar.left")
+                Label(MacCommand.toggleSidebar.title(shown: model.showsPresets), systemImage: "sidebar.left")
             }
-            .accessibilityValue(model.showsPresets ? String(localized: "Shown", comment: "VoiceOver: a panel is shown")
-                                                   : String(localized: "Hidden", comment: "VoiceOver: a panel is hidden"))
-            .keyboardShortcut("p", modifiers: [.command, .option])
-            .help(String(localized: "Presets and History (⌥⌘P)", comment: "Mac editor toolbar"))
+            .help(String(localized: "Presets and History (\(EditorShortcut.toggleSidebar.keyLabel))", comment: "Mac editor toolbar: the left panel and its key"))
             .accessibilityIdentifier("editor.presets")
+            // ⌘[ is Go › Back's (`MacGoCommands`).
             Button {
                 model.leaveAfterDone { [close, model] in close(model.currentId) }
             } label: {
-                Label(String(localized: "Back", comment: "Mac toolbar"), systemImage: "chevron.left")
+                Label(MacCommand.back.title, systemImage: "chevron.left")
             }
-            .keyboardShortcut("[", modifiers: .command)
             .help(String(localized: "Back to the photo (⌘[ or Esc)", comment: "Mac editor toolbar: leave the editor"))
             .accessibilityIdentifier("editor.back")
         }
@@ -120,21 +122,23 @@ struct MacEditorToolbar: ToolbarContent {
             MacEditorTools(model: model)
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            Button(action: model.undo) { Label(String(localized: "Undo", comment: "Mac editor toolbar"), systemImage: "arrow.uturn.backward") }
-                .keyboardShortcut("z", modifiers: .command)
+            // Keys from `EditorShortcut`, the list the iPad editor uses too (AC-23).
+            Button(action: model.undo) { Label(MacCommand.undo.title, systemImage: "arrow.uturn.backward") }
+                .keyboardShortcut(EditorShortcut.undo.key)
                 .disabled(!model.canUndo)
-                .help(String(localized: "Undo (⌘Z)", comment: "Mac editor toolbar"))
+                .help(MacCommand.undo.help)
                 .accessibilityIdentifier("editor.undo")
-            Button(action: model.redo) { Label(String(localized: "Redo", comment: "Mac editor toolbar"), systemImage: "arrow.uturn.forward") }
-                .keyboardShortcut("z", modifiers: [.command, .shift])
+            Button(action: model.redo) { Label(MacCommand.redo.title, systemImage: "arrow.uturn.forward") }
+                .keyboardShortcut(EditorShortcut.redo.key)
                 .disabled(!model.canRedo)
-                .help(String(localized: "Redo (⇧⌘Z)", comment: "Mac editor toolbar"))
+                .help(MacCommand.redo.help)
                 .accessibilityIdentifier("editor.redo")
+            // View › Show Original; \ is this toggle's (a bare key is never a menu row's).
             Toggle(isOn: $model.showsBefore) {
-                Label(String(localized: "Before and After", comment: "Mac editor toolbar"), systemImage: "square.split.2x1")
+                Label(MacCommand.showOriginal.title, systemImage: "square.split.2x1")
             }
-            .keyboardShortcut("\\", modifiers: [])
-            .help(String(localized: "Show the original (\\)", comment: "Mac editor toolbar: Before and After"))
+            .keyboardShortcut(EditorShortcut.showOriginal.key)
+            .help(MacCommand.showOriginal.help)
             .accessibilityIdentifier("editor.before")
             Menu {
                 Picker(String(localized: "Zoom", comment: "Mac viewer toolbar: the zoom popup"), selection: $zoom) {
@@ -148,18 +152,17 @@ struct MacEditorToolbar: ToolbarContent {
             }
             .fixedSize()
             .help(String(localized: "Zoom", comment: "Mac viewer toolbar: the zoom popup"))
+            // ⇧⌘E is File › Save and Export…'s, ⌥⌘I View › Show Inspector's (`MacLibraryCommands`).
             Button { model.asksExport = true } label: {
-                Label(String(localized: "Save and Export", comment: "Mac editor toolbar: open the Save and Export sheet"), systemImage: "square.and.arrow.up")
+                Label(MacCommand.saveAndExport.toolbarTitle, systemImage: "square.and.arrow.up")
             }
-            .keyboardShortcut("e", modifiers: [.command, .shift])
             .disabled(model.load != .ready)
-            .help(String(localized: "Save and Export (⇧⌘E)", comment: "Mac editor toolbar"))
+            .help(MacCommand.saveAndExport.help)
             .accessibilityIdentifier("editor.export")
             Button { showsInspector.toggle() } label: {
-                Label(String(localized: "Inspector", comment: "Mac editor toolbar"), systemImage: "sidebar.right")
+                Label(MacCommand.toggleInspector.title(shown: showsInspector), systemImage: "sidebar.right")
             }
-            .keyboardShortcut("i", modifiers: [.command, .option])
-            .help(String(localized: "Show or hide the adjustments (⌥⌘I)", comment: "Mac editor toolbar"))
+            .help(MacCommand.toggleInspector.help(shown: showsInspector))
             .accessibilityIdentifier("editor.inspector")
         }
         ToolbarItemGroup(placement: .primaryAction) {
@@ -172,7 +175,7 @@ struct MacEditorToolbar: ToolbarContent {
             } else {
                 MacEditorSaveStatus(state: model.saveState, retry: model.retrySave)
             }
-            Button(String(localized: "Revert to Original…", comment: "Mac editor toolbar: drop every edit of this photo")) {
+            Button(MacCommand.revertToOriginal.title) {
                 asksRevert = true
             }
             .disabled(model.recipe == .identity || model.load != .ready)
@@ -190,11 +193,10 @@ private struct MacEditorTools: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            live(.adjust, String(localized: "Adjust", comment: "Mac editor tool"))
-            live(.crop, String(localized: "Crop", comment: "Mac editor tool"))
-            live(.mask, String(localized: "Mask", comment: "Mac editor tool"))
-            live(.heal, String(localized: "Heal", comment: "Mac editor tool"))
-            live(.markup, String(localized: "Markup", comment: "Mac editor tool"))
+            // Image › Editor ▸ has the same five rows (AC-17).
+            ForEach(MacCommand.editorTools.indices, id: \.self) { index in
+                live(MacCommand.editorTools[index].tool, MacCommand.editorTools[index].command.title)
+            }
         }
         .padding(2)
         .background(MacTheme.Editor.glass, in: Capsule())

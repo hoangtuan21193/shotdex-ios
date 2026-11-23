@@ -8,7 +8,7 @@ import os
 ///
 ///     post "com.hoangtuan.shotdex.debug.window" object "width 1090"
 ///     post "com.hoangtuan.shotdex.debug.window" object "inspector"
-///     post "com.hoangtuan.shotdex.debug.window" object "menus"   (logs File and Window)
+///     post "com.hoangtuan.shotdex.debug.window" object "menus"   (logs every menu, one level deep)
 ///
 /// Each change of the sidebar is logged (`category == "window"`).
 enum MacWindowProbe {
@@ -37,9 +37,16 @@ enum MacWindowProbe {
             window.setFrame(frame, display: true, animate: false)
             log.info("probe: window width \(window.frame.width, privacy: .public)")
         } else if parts.first == "menus" {
-            // What File and Window offer (no New Window: one Library window).
-            for menu in NSApp.mainMenu?.items ?? [] where ["File", "Window"].contains(menu.title) {
-                let titles = (menu.submenu?.items ?? []).map { $0.isSeparatorItem ? "—" : $0.title + ($0.keyEquivalent.isEmpty ? "" : " [\($0.keyEquivalentModifierMask.rawValue >> 16):\($0.keyEquivalent)]") }
+            // Every menu, one level of submenus (no New Window: one Library window; FS-18.01b map, AC-17/18).
+            func describe(_ item: NSMenuItem) -> String {
+                if item.isSeparatorItem { return "—" }
+                let key = item.keyEquivalent.isEmpty ? "" : " [\(item.keyEquivalentModifierMask.rawValue >> 16):\(item.keyEquivalent)]"
+                let state = item.isEnabled ? "" : " (off)"
+                let sub = item.submenu.map { " ▸ {" + $0.items.map(describe).joined(separator: " | ") + "}" } ?? ""
+                return item.title + key + state + sub
+            }
+            for menu in NSApp.mainMenu?.items ?? [] {
+                let titles = (menu.submenu?.items ?? []).map(describe)
                 log.info("probe: \(menu.title, privacy: .public): \(titles.joined(separator: " | "), privacy: .public)")
             }
             log.info("probe: windows \(NSApp.windows.filter { $0.isVisible }.map { $0.title }.joined(separator: " | "), privacy: .public)")

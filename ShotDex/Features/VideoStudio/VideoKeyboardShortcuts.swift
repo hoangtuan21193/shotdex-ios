@@ -12,30 +12,8 @@ import UIKit
 ///   key is listed twice. Undo and Redo stay in the layer there: the
 ///   system's Edit menu owns ⌘Z for every text field in the app.
 
-extension VideoShortcut.Key {
-    var keyEquivalent: KeyEquivalent {
-        switch input {
-        case .character(let character): KeyEquivalent(character)
-        case .space: .space
-        case .escape: .escape
-        case .delete: .delete
-        case .returnKey: .return
-        case .leftArrow: .leftArrow
-        case .rightArrow: .rightArrow
-        case .home: .home
-        case .end: .end
-        }
-    }
-
-    var eventModifiers: EventModifiers {
-        var modifiers: EventModifiers = []
-        if self.modifiers.contains(.command) { modifiers.insert(.command) }
-        if self.modifiers.contains(.shift) { modifiers.insert(.shift) }
-        if self.modifiers.contains(.option) { modifiers.insert(.option) }
-        if self.modifiers.contains(.control) { modifiers.insert(.control) }
-        return modifiers
-    }
-}
+// `VideoShortcut.Key.keyEquivalent` / `eventModifiers`: `Features/Shared/ShortcutKeyEquivalent.swift`
+// (shared with the Mac, where the editor's keys use it too).
 
 /// What a shortcut does, and whether it can right now — handed to the
 /// layer and, on the iPad, to the menu bar through a focused value.

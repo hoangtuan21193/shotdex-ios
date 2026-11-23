@@ -256,7 +256,7 @@ struct MacEditorDoneButton: View {
                 Text("Done", comment: "Mac editor toolbar: write the edit into the Photos library")
             }
         }
-        .keyboardShortcut(.return, modifiers: .command)
+        // ⌘↩ is Image › Editor › Done's (`MacImageCommands`, `EditorShortcut.done`).
         // The board's commit pill: black on the accent fill, a 36 capsule.
         .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
         .accessibilityValue(model.doneState == .writing
