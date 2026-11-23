@@ -49,6 +49,15 @@
         }
       }
     },
+    "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
+      "comment" : "Crop frame (VoiceOver hint)"
+    },
+    "Puts the photo back to level" : {
+      "comment" : "Transform ruler: VoiceOver hint on the Reset Angle value"
+    },
+    "Swipe up or down to turn the photo a tenth of a degree" : {
+      "comment" : "Transform ruler (VoiceOver hint)"
+    },
     "Align center" : {
       "comment" : "Editor text row: alignment button (VoiceOver)"
     },
@@ -61,11 +70,17 @@
     "Alignment" : {
       "comment" : "Editor text row: the three alignment buttons as one group (VoiceOver)"
     },
+    "Angle" : {
+      "comment" : "Transform ruler (VoiceOver): the photo's straighten angle"
+    },
     "Another smart album is already called “%@”. Choose a different name." : {
       "comment" : "Smart album name already used by another smart album; the name as typed"
     },
     "Filename contains %@" : {
       "comment" : "Search: token made from a word the search did not understand"
+    },
+    "Flip horizontal" : {
+      "comment" : "Transform: disc on the photo that mirrors it left to right"
     },
     "Ignore “%@”" : {
       "comment" : "VoiceOver: the invite chip's x"
@@ -84,6 +99,9 @@
     },
     "Remove Filename Search" : {
       "comment" : "Search: under No Results after the invite chip was taken up"
+    },
+    "Reset Angle" : {
+      "comment" : "Transform ruler: the value above the ruler; tap puts the angle back to 0"
     },
     "Size in pixels of this photo, %lld to %lld." : {
       "comment" : "Editor text row: message of the type-pixels alert, with the allowed range in pixels"

@@ -351,6 +351,7 @@
 				Features/Editing/EditorToolBar.swift,
 				Features/Editing/EditorToolPanels.swift,
 				Features/Editing/EditorTransformPanel.swift,
+				Features/Editing/EditorTransformRuler.swift,
 				Features/Editing/EditSourcePrompt.swift,
 				Features/Editing/HDRMergeSession.swift,
 				Features/Editing/LookExchangeModel.swift,

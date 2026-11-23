@@ -36,6 +36,12 @@ final class EditorChromeModel {
     /// Straighten Tool on: one finger on the photo draws a ruler instead of
     /// moving the crop frame. Off whenever Transform is left.
     var isStraightenToolOn = false
+    /// When two fingers last turned the photo in Transform (FS-03.17 §5
+    /// D11). A small turn moves each finger a few points — few enough for
+    /// the two-finger tap to read it as Undo and take the turn straight back,
+    /// so that tap stands down for a moment after a turn.
+    @ObservationIgnored var lastPhotoTurn = Date.distantPast
+    static let twoFingerUndoQuietAfterTurn: TimeInterval = 0.5
     /// The Mask tool's list of masks, opened from the name in its top row
     /// (FS-03.13c §2).
     var isMaskListOpen = false

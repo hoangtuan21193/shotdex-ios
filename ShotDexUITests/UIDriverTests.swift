@@ -215,6 +215,22 @@ final class UIDriverTests: XCTestCase {
             default: 3
             }
             target.pinch(withScale: CGFloat(scale), velocity: scale >= 1 ? speed : -speed)
+        case "rotate":
+            // Two fingers turning about the element's centre (FS-03.17 AC-11).
+            guard let degrees = step.degrees else { throw DriverError.missing("degrees") }
+            let target: XCUIElement
+            if step.label != nil {
+                target = try element(for: step)
+            } else if let type = step.type {
+                target = queryForType(type).element(boundBy: step.index ?? 0)
+                guard target.waitForExistence(timeout: step.seconds ?? 10) else {
+                    throw DriverError.notFound("an element of type \(type)")
+                }
+            } else {
+                target = app
+            }
+            let radians = CGFloat(degrees * .pi / 180)
+            target.rotate(radians, withVelocity: radians >= 0 ? 0.5 : -0.5)
         case "swipe":
             // A point drag when the step gives coordinates: the element
             // swipes start at the element's centre, and on a panel with a

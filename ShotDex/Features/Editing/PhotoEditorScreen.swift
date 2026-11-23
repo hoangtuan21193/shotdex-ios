@@ -1453,7 +1453,10 @@ struct PhotoEditorScreen: View {
             .background {
                 if horizontalSizeClass == .compact {
                     EditorTwoFingerTapCatcher {
-                        guard controller.canUndo else { return }
+                        guard controller.canUndo,
+                              Date().timeIntervalSince(chrome.lastPhotoTurn)
+                                > EditorChromeModel.twoFingerUndoQuietAfterTurn
+                        else { return }
                         controller.undo()
                     }
                 }

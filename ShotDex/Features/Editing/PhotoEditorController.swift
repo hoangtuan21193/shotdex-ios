@@ -298,6 +298,10 @@ final class PhotoEditorController {
     @ObservationIgnored private var interactiveRenderPending = false
     @ObservationIgnored private var renderGeneration = 0
     @ObservationIgnored private var isContinuousChange = false
+    /// The crop and angle a turn of the photo started from (ruler, two
+    /// fingers, Angle slider): each step fits the frame from there, so
+    /// turning back in the same gesture gives the frame back (FS-03.17 §5).
+    @ObservationIgnored private var straightenBase: (rect: NormalizedRect, degrees: Double)?
     /// A drag, pinch or slider sweep on an overlay layer is in progress. Its own
     /// flag rather than `isContinuousChange` because an overlay gesture must not
     /// drive the render loop at all — see `beginOverlayGesture`.
@@ -1033,12 +1037,14 @@ final class PhotoEditorController {
         guard !isContinuousChange else { return }
         history.record(recipe)
         isContinuousChange = true
+        straightenBase = nil
         scheduleInteractiveRender()
     }
 
     func endContinuousChange() {
         guard isContinuousChange else { return }
         isContinuousChange = false
+        straightenBase = nil
         // Next gesture re-picks its resolution from what this one measured.
         frozenInteractiveEdge = nil
         interactiveRenderPending = true
@@ -1717,23 +1723,38 @@ final class PhotoEditorController {
         case .original:
             // `Original` means the whole frame back, the way Photos reads it —
             // fitting the image's own ratio inside whatever frame was there just
-            // made the chip a shrink button.
-            recipe.crop.rect = .full
+            // made the chip a shrink button. On a turned photo: the whole
+            // photo carried to the angle, so the ratio stays the photo's own.
+            recipe.crop.rect = RotatedCropFit.rect(
+                .full,
+                from: 0,
+                to: recipe.crop.straightenDegrees,
+                imageAspect: effectiveImageAspect
+            )
         default:
             guard let ratio = aspect.ratio, ratio > 0 else { break }
             // Equal area, not inscribed: see `CropFrameGeometry`.
             recipe.crop.rect = CropFrameGeometry.rect(
                 matchingRatio: ratio,
                 keepingAreaOf: recipe.crop.rect,
-                imageAspect: effectiveImageAspect
+                imageAspect: cropSpaceAspect
             )
         }
+        recipe.crop.rect = RotatedCropFit.fitted(
+            recipe.crop.rect,
+            imageAspect: effectiveImageAspect,
+            degrees: recipe.crop.straightenDegrees
+        )
         scheduleRender()
     }
 
     func setCropRect(_ rect: NormalizedRect) {
         if !isContinuousChange { recordHistory() }
-        recipe.crop.rect = constrainedCropRect(rect)
+        recipe.crop.rect = RotatedCropFit.fitted(
+            constrainedCropRect(rect),
+            imageAspect: effectiveImageAspect,
+            degrees: recipe.crop.straightenDegrees
+        )
         scheduleRender()
     }
 
@@ -1763,7 +1784,7 @@ final class PhotoEditorController {
         )
 
         if let ratio = requestedCropRatio {
-            let normalizedRatio = ratio / max(0.0001, effectiveImageAspect)
+            let normalizedRatio = ratio / max(0.0001, cropSpaceAspect)
             if width / max(0.0001, height) > normalizedRatio {
                 height = width / normalizedRatio
             } else {
@@ -1780,12 +1801,12 @@ final class PhotoEditorController {
             height *= scale
         }
 
-        recipe.crop.rect = NormalizedRect(
+        recipe.crop.rect = onTurnedPhoto(NormalizedRect(
             x: movesRight ? fixedAnchor.x : fixedAnchor.x - width,
             y: movesDown ? fixedAnchor.y : fixedAnchor.y - height,
             width: width,
             height: height
-        )
+        ))
         scheduleRender()
     }
 
@@ -1819,7 +1840,7 @@ final class PhotoEditorController {
         // too. The axis that was not dragged grows or shrinks around its centre
         // and is then clamped back inside the image.
         if let ratio = requestedCropRatio {
-            let normalizedRatio = ratio / max(0.0001, effectiveImageAspect)
+            let normalizedRatio = ratio / max(0.0001, cropSpaceAspect)
             if edge.isHorizontal {
                 let height = min(1, rect.width / normalizedRatio)
                 let centerY = current.y + current.height / 2
@@ -1837,7 +1858,7 @@ final class PhotoEditorController {
             }
         }
 
-        recipe.crop.rect = clampedInsideImage(rect)
+        recipe.crop.rect = onTurnedPhoto(clampedInsideImage(rect))
         scheduleRender()
     }
 
@@ -1848,7 +1869,7 @@ final class PhotoEditorController {
         var rect = recipe.crop.rect
         rect.x = min(1 - rect.width, max(0, rect.x + dx))
         rect.y = min(1 - rect.height, max(0, rect.y + dy))
-        recipe.crop.rect = rect
+        recipe.crop.rect = onTurnedPhoto(rect)
         scheduleRender()
     }
 
@@ -1861,9 +1882,38 @@ final class PhotoEditorController {
         return result
     }
 
+    /// The frame a drag proposes, or as far towards it as stays on the turned
+    /// photo (FS-03.17 §5 D11).
+    private func onTurnedPhoto(_ proposed: NormalizedRect) -> NormalizedRect {
+        RotatedCropFit.furthestInside(
+            from: recipe.crop.rect,
+            toward: proposed,
+            imageAspect: effectiveImageAspect,
+            degrees: recipe.crop.straightenDegrees
+        )
+    }
+
+    /// Turns the photo; the frame shrinks about its centre only as far as it
+    /// must to stay on the photo, measured from where the gesture began.
     func setStraighten(_ degrees: Double) {
-        if !isContinuousChange { recordHistory() }
-        recipe.crop.straightenDegrees = min(45, max(-45, degrees))
+        if !isContinuousChange {
+            recordHistory()
+            straightenBase = nil
+        }
+        let base = straightenBase ?? RotatedCropFit.turnBase(
+            recipe.crop.rect,
+            degrees: recipe.crop.straightenDegrees,
+            imageAspect: effectiveImageAspect
+        )
+        if isContinuousChange { straightenBase = base }
+        let angle = min(45, max(-45, degrees))
+        recipe.crop.rect = RotatedCropFit.rect(
+            base.rect,
+            from: base.degrees,
+            to: angle,
+            imageAspect: effectiveImageAspect
+        )
+        recipe.crop.straightenDegrees = angle
         scheduleRender()
     }
 
@@ -2554,6 +2604,11 @@ final class PhotoEditorController {
     func rotate() {
         recordHistory()
         recipe.crop.quarterTurns = (recipe.crop.quarterTurns + 1) % 4
+        recipe.crop.rect = RotatedCropFit.fitted(
+            recipe.crop.rect,
+            imageAspect: effectiveImageAspect,
+            degrees: recipe.crop.straightenDegrees
+        )
         scheduleRender()
     }
 
@@ -4125,7 +4180,7 @@ final class PhotoEditorController {
         var width = min(1, max(0.05, rect.width))
         var height = min(1, max(0.05, rect.height))
         if let ratio = requestedCropRatio {
-            let normalizedRatio = ratio / max(0.0001, effectiveImageAspect)
+            let normalizedRatio = ratio / max(0.0001, cropSpaceAspect)
             if width / height > normalizedRatio {
                 width = height * normalizedRatio
             } else {
@@ -4141,6 +4196,17 @@ final class PhotoEditorController {
             height: height
         )
     }
+
+    /// Width over height of the space `crop.rect` is normalized in: the
+    /// turned photo's bounding box (`PhotoRenderService.applyCrop`). Ratio
+    /// locks measure against this, or a 1:1 at 10° came out 1.2:1.
+    private var cropSpaceAspect: Double {
+        RotatedCropFit.boundingAspect(imageAspect: effectiveImageAspect, degrees: recipe.crop.straightenDegrees)
+    }
+
+    /// The photo's own width over height after quarter turns — the shape the
+    /// Transform stage turns and the crop sits inside.
+    var cropImageAspect: Double { effectiveImageAspect }
 
     private var effectiveImageAspect: Double {
         let baseAspect: Double

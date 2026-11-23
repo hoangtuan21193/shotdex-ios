@@ -67,6 +67,9 @@ struct UIDriverStep: Decodable {
     /// (zoom in), below 1 closes them. The element is `label` (label or
     /// identifier), else the first of `type`, else the app.
     var scale: Double?
+    /// `rotate` only: degrees to turn two fingers, positive clockwise. The
+    /// element is `label`, else the first of `type`, else the app.
+    var degrees: Double?
 }
 
 struct UIDriverScript: Decodable {

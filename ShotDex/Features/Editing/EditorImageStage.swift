@@ -42,6 +42,9 @@ struct EditorImageStage: View {
     /// is not a permanent badge on the photo.
     @State private var isZooming = false
     @State private var panStartOffset = CGSize.zero
+    /// The photo is being turned — ruler or two fingers — so the crop frame
+    /// draws its fine 8×8 grid (FS-03.17 §5 D11).
+    @State private var isTurningPhoto = false
 
     private var isMaskDetail: Bool {
         controller.selectedTool == .masks && controller.editingMaskAdjustments
@@ -170,9 +173,11 @@ struct EditorImageStage: View {
                 width: max(1, proxy.size.width - inset * 2),
                 height: max(1, proxy.size.height - inset * 2)
             )
-            let imageRect = imageRect(in: contentSize)
-                .offsetBy(dx: (proxy.size.width - contentSize.width) / 2,
-                          dy: (proxy.size.height - contentSize.height) / 2)
+            let imageRect = controller.selectedTool == .crop
+                ? cropImageRect(stage: proxy.size, inset: inset)
+                : imageRect(in: contentSize)
+                    .offsetBy(dx: (proxy.size.width - contentSize.width) / 2,
+                              dy: (proxy.size.height - contentSize.height) / 2)
             ZStack {
                 Color.black
                 content(
@@ -215,6 +220,7 @@ struct EditorImageStage: View {
                 )
             }
             .task(id: overlayImageIDs) { await loadOverlayImages() }
+            .onChange(of: isTurningPhoto) { chrome.lastPhotoTurn = Date() }
         }
         .clipped()
     }
@@ -265,12 +271,22 @@ struct EditorImageStage: View {
     ) -> some View {
         if let image = controller.previewImage {
             ZStack {
-                Image(uiImage: image)
-                    .resizable()
-                    .interpolation(.high)
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: container.width, height: container.height)
-                    .position(x: stageSize.width / 2, y: stageSize.height / 2)
+                if controller.selectedTool == .crop {
+                    // The turned photo's whole bounding box, zoomed so no
+                    // corner reaches into the frame (FS-03.17 §5 D11).
+                    Image(uiImage: image)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: imageRect.width, height: imageRect.height)
+                        .position(x: imageRect.midX, y: imageRect.midY)
+                } else {
+                    Image(uiImage: image)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: container.width, height: container.height)
+                        .position(x: stageSize.width / 2, y: stageSize.height / 2)
+                }
 
                 // Where the picture clips (FS-03.18 §4), over the image and
                 // under every tool's handles; framing has the uncropped photo.
@@ -291,7 +307,7 @@ struct EditorImageStage: View {
                 }
 
                 if controller.selectedTool == .crop {
-                    EditorCropOverlay(controller: controller, imageRect: imageRect)
+                    EditorCropOverlay(controller: controller, imageRect: imageRect, isTurning: $isTurningPhoto)
                         // The ruler, or the guides, have the photo instead.
                         .allowsHitTesting(!isRulingStraighten && !isDrawingGuides)
                 }
@@ -762,6 +778,37 @@ struct EditorImageStage: View {
                 .accessibilityHint("Tap to fit the photo")
             }
 
+            if showsTransformChrome {
+                EditorTransformRuler(
+                    degrees: controller.recipe.crop.straightenDegrees,
+                    onBegin: {
+                        controller.beginContinuousChange()
+                        isTurningPhoto = true
+                    },
+                    onChange: { controller.setStraighten($0) },
+                    onEnd: {
+                        isTurningPhoto = false
+                        controller.endContinuousChange()
+                    },
+                    onSet: { controller.setStraighten($0) }
+                )
+                .frame(
+                    width: TransformAngleMath.rulerRect(stage: stageRect.size).width,
+                    height: TransformAngleMath.rulerHeight
+                )
+                .position(
+                    x: stageRect.minX + TransformAngleMath.rulerRect(stage: stageRect.size).midX,
+                    y: stageRect.minY + TransformAngleMath.rulerRect(stage: stageRect.size).midY
+                )
+
+                EditorTransformDiscs(controller: controller)
+                    .position(
+                        x: stageRect.minX + TransformAngleMath.discLeading + EditorTransformDiscs.width / 2,
+                        y: stageRect.minY + TransformAngleMath.discTop
+                            + EditorLayoutMetrics.editorFloatingCommandButtonSize / 2
+                    )
+            }
+
             // Fix Red Eye found nothing: said on the photo for 3s, no alert.
             if let notice = controller.redEyeNotice, controller.selectedTool == .heal {
                 EditorPillLabel(text: notice.uppercased())
@@ -1185,6 +1232,31 @@ struct EditorImageStage: View {
     /// Laid out from the controller's *stable* aspect rather than the preview
     /// bitmap: re-rendering the same recipe at a different resolution must not move
     /// the photo, or every guide and stroke on top of it shifts with it.
+    /// The Transform ruler and the Rotate 90° / Flip discs: the phone's
+    /// Transform, on the photo (FS-03.17 §5 D11). The wide layouts keep their
+    /// sidebar rows until FS-21 / the Duo boards move them.
+    private var showsTransformChrome: Bool {
+        controller.selectedTool == .crop && !chrome.isWideLayout && !chrome.isFullBleed
+    }
+
+    /// Cropping: the turned photo's bounding box, which is what the preview
+    /// renders while the Crop tool is up and what `crop.rect` is normalized in.
+    private func cropImageRect(stage: CGSize, inset: CGFloat) -> CGRect {
+        let aspect = controller.cropImageAspect
+        let photo = TransformAngleMath.photoRect(
+            stage: stage,
+            inset: inset,
+            imageAspect: aspect,
+            discSize: showsTransformChrome ? EditorLayoutMetrics.editorFloatingCommandButtonSize : nil,
+            showsRuler: showsTransformChrome
+        )
+        return TransformAngleMath.turnedPhotoRect(
+            photoRect: photo,
+            imageAspect: aspect,
+            degrees: controller.recipe.crop.straightenDegrees
+        )
+    }
+
     private func imageRect(in container: CGSize) -> CGRect {
         guard controller.previewImage != nil else {
             return CGRect(origin: .zero, size: container)
@@ -1391,17 +1463,34 @@ private struct EditorColorLoupe: View {
     }
 }
 
-/// Crop frame, dimming and rule-of-thirds grid, with the three ways Photos lets
-/// you reframe: drag a corner, drag an edge, or drag inside the frame to move it.
-/// A corner keeps its opposite corner as a fixed anchor for the whole drag.
+/// Crop frame, dimming and grids (FS-03.17 §5 D11): a white 1.5pt frame with
+/// a shadow, L corners and edge ticks; the rule-of-thirds grid while the
+/// frame is dragged and a fine 8×8 grid while the photo turns, nothing at
+/// rest. The three ways Photos lets you reframe — drag a corner, drag an
+/// edge, drag inside to move — plus two fingers turning the photo, the same
+/// angle the ruler sets. A corner keeps its opposite corner as a fixed anchor
+/// for the whole drag.
 struct EditorCropOverlay: View {
     @Bindable var controller: PhotoEditorController
     let imageRect: CGRect
+    /// The photo is turning (ruler or fingers): the 8×8 grid shows.
+    @Binding var isTurning: Bool
     @State private var activeCorner: EditorCropCorner?
     @State private var fixedAnchor: NormalizedPoint?
     @State private var activeEdge: CropEdge?
     @State private var isMovingFrame = false
     @State private var moveOrigin = CGPoint.zero
+    /// The angle a two-finger turn started from, while one is under way.
+    @State private var turnStart: Double?
+    @State private var isTurnSnapped = false
+    /// Gestures holding the controller's continuous change open: a turn can
+    /// start while a finger is already moving the frame, and the history step
+    /// must close only when the last of them lifts.
+    @State private var openGestures: Set<String> = []
+
+    private var isFraming: Bool {
+        activeCorner != nil || activeEdge != nil || isMovingFrame
+    }
 
     var body: some View {
         let cropRect = displayRect
@@ -1411,13 +1500,22 @@ struct EditorCropOverlay: View {
                 path.addRect(cropRect)
             }
             .fill(.black.opacity(0.58), style: FillStyle(eoFill: true))
+            .allowsHitTesting(false)
 
-            grid(cropRect)
+            // Two fingers anywhere on the photo turn it, outside the frame
+            // too; inside, the move area carries the same gesture.
+            Color.clear
+                .contentShape(Rectangle())
+                .frame(width: imageRect.width, height: imageRect.height)
+                .position(x: imageRect.midX, y: imageRect.midY)
+                .gesture(turnGesture)
+                .accessibilityHidden(true)
 
-            Path { path in
-                path.addRect(cropRect)
+            if isTurning || turnStart != nil {
+                grid(cropRect, divisions: Self.turningGridDivisions)
+            } else if isFraming {
+                grid(cropRect, divisions: 3)
             }
-            .stroke(.white.opacity(0.82), lineWidth: 1)
 
             // Inside the frame: pan it around. Sits below the handles so the
             // edges and corners keep priority where they overlap.
@@ -1426,55 +1524,100 @@ struct EditorCropOverlay: View {
                 .frame(width: max(0, cropRect.width - 44), height: max(0, cropRect.height - 44))
                 .position(x: cropRect.midX, y: cropRect.midY)
                 .gesture(moveGesture)
-                .accessibilityLabel("Crop frame")
-                .accessibilityHint("Drag to move the crop")
+                .simultaneousGesture(turnGesture)
+                .accessibilityHidden(true)
+
+            frameMarks(cropRect)
 
             ForEach(CropEdge.allCases) { edge in
                 edgeHandle(edge, in: cropRect)
             }
 
             ForEach(EditorCropCorner.allCases) { corner in
-                // Round knobs rather than L-brackets: they read the same at every
-                // corner and are an obvious grab target.
-                Circle()
-                    .fill(.white)
-                    .frame(width: 18, height: 18)
-                    .overlay {
-                        Circle().stroke(.black.opacity(0.25), lineWidth: 0.5)
-                    }
-                    .shadow(color: .black.opacity(0.5), radius: 3, y: 1)
+                Color.clear
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
                     .position(corner.point(in: cropRect))
                     .gesture(handleGesture(corner: corner))
-                    .accessibilityLabel("Crop \(corner.rawValue) corner")
-                    .accessibilityHint("Drag to resize the crop")
+                    // Drag-only: VoiceOver gets the ratio chips and the
+                    // Angle ruler instead of a handle it cannot move.
+                    .accessibilityHidden(true)
             }
         }
         .coordinateSpace(name: "cropCanvas")
     }
 
-    /// Short bar in the middle of each side, with a 44pt hit area that reaches
-    /// outside the frame so the edge is grabbable right on the line.
-    private func edgeHandle(_ edge: CropEdge, in rect: CGRect) -> some View {
-        let length: CGFloat = edge.isHorizontal
-            ? min(34, max(16, rect.height * 0.3))
-            : min(34, max(16, rect.width * 0.3))
-        return Capsule()
+    static let turningGridDivisions = 8
+    /// The frame line and its shadow (the layer frame's tokens, D12).
+    private static let lineWidth = OverlayHandleMath.frameLineWidth
+    /// L corner arm and edge tick: 20 long, 3 thick (board PH07).
+    private static let markLength = TransformAngleMath.cropMarkLength
+    private static let markThickness = TransformAngleMath.cropMarkThickness
+
+    /// The frame, its L corners just outside it and a tick centred on each
+    /// side — one shape, one shadow. Accessibility reads the whole frame.
+    private func frameMarks(_ frame: CGRect) -> some View {
+        let length = Self.markLength
+        let thick = Self.markThickness
+        // Drawn in the frame's own space so the element VoiceOver and the
+        // UI driver see is the frame itself; the marks reach 3pt past it.
+        let rect = CGRect(origin: .zero, size: frame.size)
+        return ZStack {
+            Rectangle()
+                .strokeBorder(.white, lineWidth: Self.lineWidth)
+            Path { path in
+                for corner in EditorCropCorner.allCases {
+                    let point = corner.point(in: rect)
+                    let outerX = point.x + (corner.movesRight ? thick : -thick)
+                    let outerY = point.y + (corner.movesDown ? thick : -thick)
+                    let barX = corner.movesRight ? outerX - length : outerX
+                    let barY = corner.movesDown ? outerY - thick : outerY
+                    path.addRect(CGRect(x: barX, y: barY, width: length, height: thick))
+                    let postX = corner.movesRight ? outerX - thick : outerX
+                    let postY = corner.movesDown ? outerY - length : outerY
+                    path.addRect(CGRect(x: postX, y: postY, width: thick, height: length))
+                }
+                path.addRect(CGRect(x: rect.midX - length / 2, y: rect.minY - thick / 2, width: length, height: thick))
+                path.addRect(CGRect(x: rect.midX - length / 2, y: rect.maxY - thick / 2, width: length, height: thick))
+                path.addRect(CGRect(x: rect.minX - thick / 2, y: rect.midY - length / 2, width: thick, height: length))
+                path.addRect(CGRect(x: rect.maxX - thick / 2, y: rect.midY - length / 2, width: thick, height: length))
+            }
             .fill(.white)
+        }
+        .frame(width: frame.width, height: frame.height)
+        .compositingGroup()
+        .shadow(
+            color: .black.opacity(OverlayHandleMath.shadowOpacity),
+            radius: OverlayHandleMath.frameShadowRadius
+        )
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        // The element VoiceOver and the UI driver read is the frame itself:
+        // the marks and the shadow reach past it and would widen it.
+        .overlay {
+            Color.clear
+                .frame(width: frame.width, height: frame.height)
+                .allowsHitTesting(false)
+                .accessibilityElement()
+                .accessibilityLabel("Crop frame")
+                .accessibilityHint("Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler.")
+        }
+        .position(x: frame.midX, y: frame.midY)
+    }
+
+    /// A 44pt touch strip along the middle of each side; the tick is drawn
+    /// by `frameMarks`.
+    private func edgeHandle(_ edge: CropEdge, in rect: CGRect) -> some View {
+        let length: CGFloat = edge.isHorizontal ? max(44, rect.height * 0.3) : max(44, rect.width * 0.3)
+        return Color.clear
             .frame(
-                width: edge.isHorizontal ? 3 : length,
-                height: edge.isHorizontal ? length : 3
-            )
-            .frame(
-                width: edge.isHorizontal ? 44 : max(44, length),
-                height: edge.isHorizontal ? max(44, length) : 44
+                width: edge.isHorizontal ? 44 : min(length, max(44, rect.width - 44)),
+                height: edge.isHorizontal ? min(length, max(44, rect.height - 44)) : 44
             )
             .contentShape(Rectangle())
             .position(position(of: edge, in: rect))
             .gesture(edgeGesture(edge))
-            .accessibilityLabel("Crop \(edge.rawValue) edge")
-            .accessibilityHint("Drag to resize the crop")
+            .accessibilityHidden(true)
     }
 
     private func position(of edge: CropEdge, in rect: CGRect) -> CGPoint {
@@ -1486,12 +1629,23 @@ struct EditorCropOverlay: View {
         }
     }
 
+    private func open(_ gesture: String) {
+        if openGestures.isEmpty { controller.beginContinuousChange() }
+        openGestures.insert(gesture)
+    }
+
+    private func close(_ gesture: String) {
+        guard openGestures.remove(gesture) != nil else { return }
+        if openGestures.isEmpty { controller.endContinuousChange() }
+    }
+
     private func edgeGesture(_ edge: CropEdge) -> some Gesture {
         DragGesture(coordinateSpace: .named("cropCanvas"))
             .onChanged { value in
+                guard turnStart == nil else { return }
                 if activeEdge != edge {
                     activeEdge = edge
-                    controller.beginContinuousChange()
+                    open("edge")
                 }
                 guard imageRect.width > 0, imageRect.height > 0 else { return }
                 let position: Double = edge.isHorizontal
@@ -1501,7 +1655,7 @@ struct EditorCropOverlay: View {
             }
             .onEnded { _ in
                 activeEdge = nil
-                controller.endContinuousChange()
+                close("edge")
             }
     }
 
@@ -1511,9 +1665,13 @@ struct EditorCropOverlay: View {
                 if !isMovingFrame {
                     isMovingFrame = true
                     moveOrigin = value.location
-                    controller.beginContinuousChange()
+                    open("move")
                 }
-                guard imageRect.width > 0, imageRect.height > 0 else { return }
+                // A second finger turned this into a turn: the frame holds.
+                guard turnStart == nil, imageRect.width > 0, imageRect.height > 0 else {
+                    moveOrigin = value.location
+                    return
+                }
                 controller.moveCropRect(
                     dx: (value.location.x - moveOrigin.x) / imageRect.width,
                     dy: (value.location.y - moveOrigin.y) / imageRect.height
@@ -1522,7 +1680,35 @@ struct EditorCropOverlay: View {
             }
             .onEnded { _ in
                 isMovingFrame = false
-                controller.endContinuousChange()
+                close("move")
+            }
+    }
+
+    /// Two fingers turn the photo (AC-11): the same angle, snap and haptic as
+    /// the ruler, one history step for the whole turn.
+    private var turnGesture: some Gesture {
+        RotateGesture(minimumAngleDelta: .degrees(TransformAngleMath.turnMinimumDegrees))
+            .onChanged { value in
+                if turnStart == nil {
+                    isTurning = true
+                    turnStart = controller.recipe.crop.straightenDegrees
+                    isTurnSnapped = controller.recipe.crop.straightenDegrees == 0
+                    open("turn")
+                }
+                guard let turnStart else { return }
+                let result = TransformAngleMath.angle(start: turnStart, fingersTurnedClockwise: value.rotation.degrees)
+                if result.isSnapped, !isTurnSnapped {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                }
+                isTurnSnapped = result.isSnapped
+                if result.degrees != controller.recipe.crop.straightenDegrees {
+                    controller.setStraighten(result.degrees)
+                }
+            }
+            .onEnded { _ in
+                turnStart = nil
+                isTurning = false
+                close("turn")
             }
     }
 
@@ -1536,32 +1722,33 @@ struct EditorCropOverlay: View {
         )
     }
 
-    private func grid(_ rect: CGRect) -> some View {
+    /// `divisions` − 1 lines each way, 1pt white at 28% (board PH07).
+    private func grid(_ rect: CGRect, divisions: Int) -> some View {
         Path { path in
-            for fraction in [1.0 / 3.0, 2.0 / 3.0] {
+            for index in 1..<divisions {
+                let fraction = CGFloat(index) / CGFloat(divisions)
                 path.move(to: CGPoint(x: rect.minX + rect.width * fraction, y: rect.minY))
-                path.addLine(
-                    to: CGPoint(x: rect.minX + rect.width * fraction, y: rect.maxY)
-                )
+                path.addLine(to: CGPoint(x: rect.minX + rect.width * fraction, y: rect.maxY))
                 path.move(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * fraction))
-                path.addLine(
-                    to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * fraction)
-                )
+                path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * fraction))
             }
         }
-        .stroke(.white.opacity(0.42), lineWidth: 0.7)
+        .stroke(EditorTheme.cropGridLine, lineWidth: 1)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private func handleGesture(corner: EditorCropCorner) -> some Gesture {
         DragGesture(coordinateSpace: .named("cropCanvas"))
             .onChanged { value in
+                guard turnStart == nil else { return }
                 if activeCorner != corner {
                     activeCorner = corner
                     let anchorPoint = corner.opposite.point(
                         in: controller.recipe.crop.rect.cgRect
                     )
                     fixedAnchor = NormalizedPoint(x: anchorPoint.x, y: anchorPoint.y)
-                    controller.beginContinuousChange()
+                    open("corner")
                 }
                 guard let fixedAnchor else { return }
                 let point = NormalizedPoint(
@@ -1578,7 +1765,7 @@ struct EditorCropOverlay: View {
             .onEnded { _ in
                 activeCorner = nil
                 fixedAnchor = nil
-                controller.endContinuousChange()
+                close("corner")
             }
     }
 }

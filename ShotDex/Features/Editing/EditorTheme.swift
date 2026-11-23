@@ -40,6 +40,15 @@ enum EditorTheme {
     static let overviewWindow = Color.white.opacity(0.5)
     /// The peak-hold tick on the level meter, below the hot threshold.
     static let meterPeak = Color.white.opacity(0.75)
+    /// The Transform ruler (FS-03.17 §5 D11, board PH07): its black plate
+    /// over the photo, the 5° and 1° ticks, and the crop frame's grids
+    /// (thirds while dragging, 8×8 while turning).
+    static let rulerPlate = Color.black.opacity(0.55)
+    static let rulerMajorTick = Color.white.opacity(0.75)
+    static let rulerMinorTick = Color.white.opacity(0.4)
+    static let cropGridLine = Color.white.opacity(0.28)
+    /// Under the ruler's reading, so it holds on a bright sky.
+    static let rulerValueShadow = Color.black.opacity(0.8)
     static let secondaryText = Color.white.opacity(0.55)
     static let dimText = Color.white.opacity(0.35)
     /// A whole slider row waiting on the slider above it — midpoint before

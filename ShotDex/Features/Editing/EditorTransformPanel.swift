@@ -26,8 +26,9 @@ struct EditorTransformSectionView: View {
 
     private var aspect: CropAspect { controller.recipe.crop.aspect }
 
-    /// Original · Free · 1:1 · 4:5 · More…, equal widths; then Rotate · Flip ·
-    /// Reset.
+    /// Original · Free · 1:1 · 4:5 · More…, equal widths; then Reset in the
+    /// first third — Rotate 90° and Flip are discs on the photo now
+    /// (FS-03.17 §5 D11, board PH07).
     private var cropRows: some View {
         VStack(spacing: 0) {
             HStack(spacing: EditorStripLayout.chipSpacing) {
@@ -49,15 +50,11 @@ struct EditorTransformSectionView: View {
             .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
 
             HStack(spacing: EditorStripLayout.chipSpacing) {
-                action("Rotate", icon: "rotate.right", isEnabled: true) { controller.rotate() }
-                action(
-                    "Flip",
-                    icon: "arrow.left.and.right.righttriangle.left.righttriangle.right",
-                    isEnabled: true
-                ) { controller.flip() }
                 action("Reset", icon: "arrow.counterclockwise", isEnabled: controller.recipe.crop != .identity) {
                     controller.resetCrop()
                 }
+                Color.clear.frame(maxWidth: .infinity).accessibilityHidden(true)
+                Color.clear.frame(maxWidth: .infinity).accessibilityHidden(true)
             }
             .padding(.horizontal, EditorStripLayout.horizontalInset)
             .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
@@ -109,10 +106,10 @@ struct EditorTransformSectionView: View {
 
     // MARK: Straighten
 
-    /// Angle, then Straighten Tool; the tool's how-to while it is on.
+    /// Straighten Tool and Auto; the tool's how-to while it is on. The angle
+    /// itself is the ruler on the photo (FS-03.17 §5 D11).
     private var straightenRows: some View {
         VStack(spacing: 0) {
-            angleRow
             HStack(spacing: EditorStripLayout.chipSpacing) {
                 Button {
                     chrome.isStraightenToolOn.toggle()
@@ -165,21 +162,5 @@ struct EditorTransformSectionView: View {
             guard !Task.isCancelled else { return }
             autoNote = nil
         }
-    }
-
-    private var angleRow: some View {
-        EditorPlainSliderRow(
-            title: "Angle",
-            value: controller.recipe.crop.straightenDegrees,
-            range: -45...45,
-            isBipolar: true,
-            valueText: String(format: "%.1f°", controller.recipe.crop.straightenDegrees),
-            isActive: false,
-            detent: 0,
-            onBeginDrag: { controller.beginContinuousChange() },
-            onDrag: { controller.setStraighten($0) },
-            onEndDrag: { controller.endContinuousChange() },
-            onReset: { controller.setStraighten(0) }
-        )
     }
 }
