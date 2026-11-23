@@ -1,6 +1,9 @@
 # FS-21.04 — Tiêu chí nghiệm thu
 
-`FS-21.04` · kịch bản `ShotDexUITests/scripts/fs21-*.json` (chưa có) · cập nhật 2026-10-04
+`FS-21.04` · kịch bản `ShotDexUITests/scripts/fs21-*.json` (chưa có, trừ `fs21-onboarding*`) · cập nhật 2026-10-04 · đối chiếu 2026-11-23
+
+Đối chiếu 2026-11-23: AC cũ giữ số; AC đã đổi ghi *(đối chiếu 11-23)*; AC-61…74 mới cho những gì ship sau 10-04, khối M
+và FS-03.17a. AC có `blocked-ask` chờ người dùng ([INTENTS_LOOP](../../_plans/INTENTS_LOOP.md) row 21).
 
 Máy: iPad Pro 13" iOS 26.5 (mặc định) và iOS 18.6 khi AC ghi. Thư viện mẫu 55,231 mục (54,027 ảnh + 1,204 video),
 album "Iceland 2026" 212 ảnh, smart album "Night ISO 3200+" 2,411 ảnh; ảnh test không có mặt người.
@@ -10,7 +13,7 @@ album "Iceland 2026" 212 ảnh, smart album "Night ISO 3200+" 2,411 ảnh; ảnh
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-1 | ngang 1376×1032, thư viện mẫu | mở app | không tab bar; sidebar x 8–328 (320), mỗi hàng cao 44; toolbar từ y 24 cao 44; 4 nhóm: 5 hàng Library, Sources, Collections, 8 hàng Utilities (On This iPad đứng đầu) | ⚠️ chưa có — `design-parity` `Main` (đề xuất `fs21-shell.json`) |
+| AC-1 | ngang 1376×1032, thư viện mẫu | mở app | không tab bar; sidebar x 8–328 (320), mỗi hàng cao 44; toolbar từ y 24 cao 44; 4 nhóm: 5 hàng Library, Sources, Collections, 7 hàng Utilities theo thứ tự On This iPad · Statistics · Duplicates · Event Albums · Collages · Video Projects · On Server *(đối chiếu 11-23: board `Main` vẽ 7, không 8)* | ⚠️ chưa có — `design-parity` `Main` (đề xuất `fs21-shell.json`) |
 | AC-2 | như AC-1, đang ở All Photos | chạm hàng Statistics | nội dung là Statistics, không có Back; sidebar không đổi, hàng Statistics mang trạng thái chọn | ⚠️ chưa có (`fs21-shell.json`) |
 | AC-3 | như AC-1 | chạm Hide Sidebar | sidebar biến mất, mép trái nội dung ≤ 16pt, toolbar có Show Sidebar; chạm nó → sidebar về x 8–328 | ⚠️ chưa có |
 | AC-4 | Library, mật độ mặc định, inspector đóng, lưới 7 cột | chạm Show Inspector | inspector rộng 360 ±1 bám mép phải (x 1016); lưới nằm trọn trong x 344–1000, 6 cột; đóng lại → 7 cột | ⚠️ chưa có |
@@ -22,7 +25,7 @@ album "Iceland 2026" 212 ảnh, smart album "Night ISO 3200+" 2,411 ảnh; ảnh
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-8 | Library, 0 ảnh chọn | chạm Select rồi chạm 5 ô | dòng phụ "5 selected · …"; toolbar có Compare · Edit · Share · ⋯ · Delete · Done, không còn Select; inspector mở, tiêu đề "5 Photos" | ⚠️ chưa có — `design-parity` `IP_LibrarySelect` |
+| AC-8 | Library, 0 ảnh chọn | chạm Select rồi chạm 5 ô | dòng phụ "5 selected · …"; toolbar có Compare · Edit · Share · ⋯ · Delete · Done, không còn Select; inspector mở, tiêu đề "5 Photos"; ⋯ có Keep on This iPad… *(đối chiếu 11-23)* | ⚠️ chưa có — `design-parity` `IP_LibrarySelect` |
 | AC-9 | đang chọn 5 ảnh | chạm Done | 0 ô chọn; toolbar về như AC-5; inspector về trạng thái trước Select | ⚠️ chưa có |
 | AC-10 | Library, không ở chế độ chọn | nhấn giữ một ô 0,6 s | menu ngữ cảnh mở, không vào chế độ chọn, menu không có cột phím tắt | ⚠️ chưa có |
 | AC-11 | chọn 5 ảnh | mở ⋯ | các dòng đúng thứ tự FS-01.06 §3 + Select All · Favorite · Adjust Date and Time… · Adjust Location…; Hide ở nhóm cuối | ⚠️ chưa có |
@@ -44,7 +47,7 @@ album "Iceland 2026" 212 ảnh, smart album "Night ISO 3200+" 2,411 ảnh; ảnh
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-20 | app ở Split View 1/3 (compact) | mở app | bố cục iPhone: tab bar Library · Collections · Statistics + Search, không sidebar, không inspector | ⚠️ chưa có — simctl không dựng Split View; kiểm tay |
+| AC-20 | app ở Split View 1/3 (compact) | mở app | bố cục iPhone: tab bar Library · Collections · Utilities + Search, không sidebar, không inspector *(đối chiếu 11-23)* | ⚠️ chưa có — simctl không dựng Split View; kiểm tay |
 | AC-21 | bề rộng 699 · 700 · 1099 · 1100 | gọi hàm chọn bố cục | 699 → bố cục iPhone; 700 → sidebar phủ, inspector sheet; 1099 → sidebar phủ; 1100 → sidebar ghim, inspector cột | ⚠️ chưa có — test thuần |
 | AC-21b | cửa sổ 1376×1032 · 1210×834 · 1032×1376 · 834×1210 · 688×1032 | gọi hàm chọn bố cục | ghim · ghim · phủ · phủ · bố cục iPhone; chiều cao không đổi kết quả | ⚠️ chưa có — test thuần |
 | AC-22 | Stage Manager ~1200pt, đang ở Statistics | thu cửa sổ về 650pt | bố cục iPhone, tab Statistics đang mở, cùng chỗ cuộn | ⚠️ chưa có — driver không đổi cỡ cửa sổ |
@@ -73,8 +76,8 @@ album "Iceland 2026" 212 ảnh, smart album "Night ISO 3200+" 2,411 ảnh; ảnh
 | AC-34 | Editor ngang, Exposure +0,65 | chạm Save | sheet Save Edit rộng 600 giữa màn có Save Changes · Save Copy; chưa chọn thì ảnh gốc không đổi | ⚠️ chưa có — `IP12_Save` |
 | AC-35 | Editor dọc | mở editor | inspector vẫn là cột bên phải, không sheet; PASS `IPP1_Edit` | ⚠️ chưa có |
 | AC-36 | Settings, chế độ sáng và tối | chạm gear | Settings chiếm cửa sổ, sidebar 320 có Done; ảnh 0 pixel amber; công tắc bật màu xanh hệ thống | ⚠️ chưa có — `design-parity` `IP_Settings` |
-| AC-37 | Settings mở từ hàng Duplicates | chạm Done | về Duplicates, cùng chỗ cuộn | ⚠️ chưa có |
-| AC-38 | danh sách lệnh ⋯ chọn nhiều, menu ngữ cảnh ô, ⋯ Viewer, menu bar | dựng cho bố cục iPad và iPhone | hai bên cùng một tập, trừ đúng 2 ngoại lệ New Window và Activity | ⚠️ chưa có — test thuần |
+| AC-37 | Settings mở từ hàng Duplicates | chạm Done | về Duplicates, cùng chỗ cuộn | ⚠️ chưa có (route cũ của plan đi qua Trips — Trips đã gỡ 10-24, route đi qua Duplicates) |
+| AC-38 | danh sách lệnh ⋯ chọn nhiều, menu ngữ cảnh ô, ⋯ Viewer, menu bar | dựng cho bố cục iPad và iPhone | hai bên cùng một tập, trừ đúng 2 ngoại lệ New Window và Activity | ⚠️ chưa có — test thuần · **blocked-ask**: hai ngoại lệ còn không sau luật Mac ít cửa sổ (01b §5) |
 | AC-39 | Resize 8 ảnh, Delete Originals tắt | gạt Delete Originals | nút toolbar đổi ngay "Resize 8 Photos" → "Resize 8 Photos and Delete Originals", thấy không cuộn | ⚠️ chưa có — `IP_Compress` |
 | AC-40 | Xuất collage ngang | mở Export | Share… và Save to Photos trên toolbar; không nút nào ghim đáy; inspector 360 | ⚠️ chưa có — `IP_CollageExport` |
 | AC-41 | Advanced Search có nháp 1 điều kiện | chạm ngoài form sheet | sheet vẫn mở, hiện Discard Changes? | ⚠️ chưa có |
@@ -87,21 +90,41 @@ album "Iceland 2026" 212 ảnh, smart album "Night ISO 3200+" 2,411 ảnh; ảnh
 |---|---|---|---|---|
 | AC-44 | trackpad, Library, chưa ở chế độ chọn | ⌘-chạm ô thứ 3; làm lại với ⇧-chạm | vào chế độ chọn, đúng 1 ô chọn, dòng phụ "1 selected · …", toolbar có Done; ảnh không mở | ⚠️ chưa có — driver không có phím bổ trợ; kiểm tay |
 | AC-45 | trackpad, đang chọn ô 3 | ⇧-chạm ô 10; rồi ⌘-chạm ô 5 | sau ⇧: 8 ô 3…10 chọn; sau ⌘: 7 ô, ô 5 bỏ | ⚠️ chưa có — như AC-44 |
-| AC-46 | bàn phím ngoài, Viewer ngang, inspector mở | bấm I; I; ⌥⌘I; ⌘I | inspector đóng; mở; đóng; form sheet Get Info 700×640 mở, inspector không đổi | ⚠️ chưa có — `Tools/ui-drive` chưa có bước phím |
+| AC-46 | bàn phím ngoài, Viewer ngang, inspector mở | bấm I; I; ⌥⌘I; ⌘I | inspector đóng; mở; đóng; form sheet Get Info 700×640 mở, inspector không đổi | ⚠️ chưa có — driver có `key` cmd/option (plan §2) · **blocked-ask**: Get Info sheet hay panel (01 §7) |
 | AC-47 | dọc 1032×1376, sidebar ẩn, index đang chạy | nhìn toolbar Library; mở sidebar | dòng phụ là tiến độ index (BD-03.04), không phải "54,027 photos · …"; sidebar mở → dòng phụ về số đếm, tiến độ ở chân sidebar | ⚠️ chưa có — dump dòng phụ |
 | AC-48 | ngang, index đang chạy | chạm Hide Sidebar; chờ index xong | dòng phụ hiện tiến độ; xong → về "54,027 photos · 1,204 videos" trong ≤ 2 s | ⚠️ chưa có |
 | AC-49 | Library ngang, mật độ mặc định, inspector đóng | pinch mở rộng một nấc; mở inspector; đóng mở lại app | số cột < 7; mở inspector → ít cột hơn nữa; sau khi mở lại cùng mật độ, cùng số cột | ⚠️ chưa có — `Tools/ui-drive` pinch + dump |
 | AC-50 | Library ngang, sắp theo ngày | dump lưới | có đầu nhóm "Monday, September 28 · Kyoto · 48 photos"; cùng thư viện trên iPhone 17: 0 đầu nhóm | ⚠️ chưa có — `design-parity` `Main` |
-| AC-51 | 8 câu Recents | chạm ô search trống | popover rộng 400 ±1 có các câu Recents dạng hàng + Clear Recent Searches; 0 thẻ Recents trên trang | ⚠️ chưa có — `IP_Search` |
-| AC-52 | chế độ sáng, iPad và iPhone 17 | mở Viewer, mở inspector / Info | nền vùng ảnh và inspector sáng (độ sáng điểm nền > 0,9); chế độ tối → nền tối | ⚠️ chưa có — `Tools/sim-shot` hai chế độ |
-| AC-53 | iPhone 17 và iPad | mở Settings | mục đầu tên "Sources"; 0 hàng tên "Photo Library" trong cây Settings; pane không có thẻ Your library | ⚠️ chưa có — dump |
+| AC-51 | 8 câu Recents | chạm ô search trống | Recents (dạng theo trả lời blocked-ask: hàng trong danh sách thả rộng 400 ±1 + Clear Recent Searches, **hoặc** 6 thẻ 150–200pt như 03b AC-16) rồi In Your Library ≤ 7 dòng có số (03c AC-12) | ⚠️ chưa có — **blocked-ask** (02 §2); `IP_Search` vẽ lại sau |
+| AC-52 | chế độ sáng, iPad và iPhone 17 | mở Viewer, mở inspector / Info | nền vùng ảnh và inspector sáng (độ sáng điểm nền > 0,9); chế độ tối → nền tối | ⚠️ một phần — nền Viewer đã theo sáng/tối (FS-02 §8 AC-7 ✅ iPad sáng + tối, AC-2 iPhone); inspector khung FS-21 chưa có |
+| AC-53 | iPhone 17 và iPad | mở Settings | mục đầu tên "Sources"; 0 hàng tên "Photo Library" trong cây Settings; pane không có thẻ Your library | ⚠️ một phần — tên "Sources" đã có (`SettingsSection.swift:34`), thẻ Your library còn (`SettingsScreen.swift:728`); chưa dump |
 | AC-54 | iPhone 17, editor 1 ảnh | dump dải công cụ | có "Adjust", "Crop"; 0 nhãn "Edit", "Transform"; panel vẫn cao 246 | ⚠️ chưa có — `design-parity` canvas iPhone |
 | AC-55 | iPhone 17 | mở ⋯ Library; mở ⋯ Viewer | Library có Grid / List và Go to Date…; Viewer có Rotate Counterclockwise, Rotate Clockwise, Print… | ⚠️ chưa có — dump menu |
-| AC-56 | iPhone 17, Duplicates nhóm 3 ảnh; Statistics thẻ donut | mở ⋯ nhóm; ⋯ thẻ, đổi kiểu | nhóm có "Keep All 3 Photos"; thẻ vẽ cột, còn sau khi mở lại app | ⚠️ chưa có — dump menu + ảnh |
+| AC-56 | iPhone 17, Duplicates nhóm 3 ảnh; Statistics thẻ donut | xem thanh nhóm; chạm Donut · Bars trên thẻ | nhóm có pill "Keep All" (Q6: chữ "Keep All 3 Photos"); thẻ vẽ cột, còn sau khi mở lại app *(đối chiếu 11-23: pill thay ⋯ nhóm theo Q6; công tắc trên thẻ thay ⋯ thẻ)* | ⚠️ một phần — code có (`213f09fd` thanh nhóm, `3647b827` Donut · Bars); chữ pill còn "Keep All", cột/đường chưa; chưa dump |
 | AC-57 | Collage ngang, 6 ảnh, 4 ô | mở; giữ Before and After 1 s; mở ⋯ | panel trái có 2 ảnh chưa đặt; khi giữ thấy bản gốc, thả về; ⋯ có Discard. 0 ảnh chưa đặt → không panel trái | ⚠️ chưa có — `design-parity` `IP_Collage` |
 | AC-58 | Resize 8 ảnh, dọc 1032×1376 | mở | inspector là cột 360 ±1 bên phải, không sheet; "Resize 8 Photos" trên toolbar | ⚠️ chưa có — `IPP23_Compress` (chưa vẽ) |
 | AC-59 | dọc 1032×1376, Editor và Viewer | dump toolbar | mọi nút toolbar ≥ 44×44 | ⚠️ chưa có — `design-parity` `IPP1_Edit` |
 | AC-60 | cài mới, iPad và iPhone 17 | mở app | thẻ chào có "Your photos stay where they are"; iPad: Continue rộng 320 ±1, cao 50 | ✅ 2026-11-13 — iPad dump: Continue 320 rộng; cao 48→50 (padding 7) sau lần đo, chưa đo lại |
 
-**Chưa chứng minh được:** AC-1…AC-60 (kể cả AC-21b, AC-27b) — chưa có code. AC-12…AC-16, AC-17…AC-19, AC-20, AC-22,
-AC-44…AC-46 cần năng lực driver chưa có (phím, phím bổ trợ, kéo-thả, Split View, đổi cỡ cửa sổ) hoặc kiểm tay.
+## 8. Đối chiếu 2026-11-23 — màn ship sau 10-04, khối M, FS-03.17a
+
+| # | Cho | Khi | Thì | Chứng minh bằng |
+|---|---|---|---|---|
+| AC-61 | ngang, sidebar ghim | chạm tiêu đề nhóm Utilities; rồi chạm hàng Event Albums | trang Utilities trong vùng nội dung: card Statistics trải 1016 trên cùng, 3 cột Library · Create · Elsewhere cùng hàng như tab Utilities iPhone; chạm hàng sidebar → Event Albums, **không** Back; mở Event Albums từ trang Utilities → có Back | ⚠️ chưa có — `design-parity` `IP_Utilities`, `SidebarItemTests` |
+| AC-62 | Viewer trong khung, inspector mở | chạm 1 lần giữa ảnh; chạm lại | sau ≤ 0,4 s không còn toolbar, filmstrip, inspector; nền đen; chạm lại → cả ba về, inspector mở như trước (FS-02 §8 AC-1/2 trong khung) | ⚠️ chưa có — `fs21-viewer.json` + `sim-shot` |
+| AC-63 | Viewer mở từ ô thứ 30, lật tới ảnh 40 | vuốt xuống quá 140pt; làm lại bằng Back | viewer đóng, lưới cuộn để ô 40 thấy trọn, ảnh thu về ô 40; sidebar hiện lại như lúc mở (FS-02 §8 AC-9, AC-18 trong khung) | ⚠️ chưa có |
+| AC-64 | Library ngang, thư viện mẫu | ⌘F, gõ `canon` | danh sách thả dưới ô ≤ 8 dòng (≤ 5 khi đã có kết quả) có số ảnh; vùng nội dung thành lưới kết quả với `Photos · N` ≤ 0,15 s sau phím cuối; chọn dòng Canon → viên trong ô; 0 nút Open in Library (03c AC-23 trong khung) | ⚠️ chưa có — dump; `design-parity` `IP_Search` sau khi vẽ lại |
+| AC-65 | chọn 3 ảnh | chạm Compare; đánh dấu Delete 1 ảnh; chạm Delete 1 | màn A/B (`IP_Compare`) có Keep / Delete từng ảnh và Delete 1 trên thanh trên; ảnh vào Recently Deleted; Viewer không có phần tử nào tên 2-Up, Survey, Single | ⚠️ chưa có — dump (màn A/B đã có trên iPad: `PhotoCompareScreen`) |
+| AC-66 | Settings ngang | dump cột mục | đúng 10 mục theo thứ tự Sources · Display · Playback · AI · People and Pets · Camera Database · Sharing and Export · Widgets · Notifications · Support; AI mở pane `IP_SettingsAI` | ⚠️ chưa có — `design-parity` `IP_Settings`, `IP_SettingsAI` |
+| AC-67 | Event Albums từ hàng sidebar, thư viện có sự kiện | mở | cột cài đặt 420 trái, xem trước phải có tiêu đề `N Albums`, trong vùng nội dung 1016; khớp `IP_EventAlbums` ≤ 2pt | ⚠️ chưa có — FS-25 AC-24 phần iPad đo lại trong khung |
+| AC-68 | chọn 4 ảnh trên server | ⋯ › Keep on This iPad…; chọn Viewing Copies; mở hàng On This iPad | form sheet `IP_KeepOnIPad`; sau đó trang On This iPad trong vùng nội dung có 4 mục đang tải (`IP_OnThisIPad`) | ⚠️ chưa có |
+| AC-69 | chọn 5 video | Compress Videos; chạm Compress; chờ xong | sidebar ẩn (tầng D), inspector cài đặt + Compress trên toolbar; lúc chạy một cột ≤ 760 giữa có Stop ở mép phải toolbar; xong: Done mép phải, hero "Saved X" (FS-24 wide) | ⚠️ chưa có — `design-parity` `IP_VideoCompress*` (màn đã có, FS-24 AC-24.11/12 ✅) |
+| AC-70 | Utilities › Backup | mở; New Backup… | trang Backup trong vùng nội dung có Back về Utilities, sidebar giữ nguyên; New Backup là form sheet ≤ 700×640 (`IP_BackupNew`) | ⚠️ chưa có — `design-parity` `IP_Backup*` |
+| AC-71 | Video Studio iPad ngang + dọc (khối M) | mở dự án mẫu; chọn clip 2; xoay | `design-parity` ≤ 2pt trên IL1–IL5, IP1–IP3, IP_Export; xoay giữ clip đang chọn (FS-12.03 AC-9, AC-10); sidebar app ẩn khi vào, Back về Video Projects | ⚠️ một phần — M1–M12 code + test hình học (`VideoStudioDeskGeometryTests`, `64b592f6`…`1a7d45fa`); parity (task 18 plan VS) chưa chạy |
+| AC-72 | Editor ngang và dọc | dump toolbar | lệnh cuối trước Save là Compare (◧); phím `B` bật/tắt chia đôi; Revert/Recall mờ khi không có gì, không biến mất; có/không `⋯` theo trả lời blocked-ask | ⚠️ chưa có — **blocked-ask** (`⋯`) |
+| AC-73 | iPad ngang | mở editor 1 ảnh | 0 phần tử của FS-03.17a: không cột 280, không băng đĩa nổi, không dải 6 công cụ ở chân cột (thay AC của 17a) | ⚠️ chưa có — `design-parity` `IP1_Edit` |
+| AC-74 | Utilities › Duplicates trên iPad ngang | mở | một hàng Back · Duplicates · lọc Exact · Similar · Burst rộng 340 ±1 ở giữa · ⇅ ↻; 0 dải trạng thái, 0 chữ "Checked"; mở từ hàng sidebar thì không Back (FS-06.06 màn rộng trong khung) | ⚠️ chưa có — `design-parity` `IP_Duplicates` |
+
+**Chưa chứng minh được:** AC-1…AC-74 (kể cả AC-21b, AC-27b) trừ AC-42, AC-60 (✅) và phần ghi "một phần" ở AC-52,
+AC-53, AC-56, AC-71. AC-12…AC-16, AC-17…AC-19, AC-20, AC-22, AC-44…AC-46 cần năng lực driver chưa có (ctrl, phím bổ
+trợ khi chạm, pinch, Split View, đổi cỡ cửa sổ) hoặc kiểm tay. Chờ người dùng: AC-38, AC-46, AC-51, AC-72.

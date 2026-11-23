@@ -117,3 +117,30 @@ thì xếp ❌, không hỏi lại. ⚠️ chỉ dành cho chỗ code có một 
   `PhotoListScreen`, `PlacesMapScreen.swift:40-46`), trang album hero 764×150 / tile 159, Duplicates danh sách nhóm 360
   — **không AC** ngoài board. Đề nghị `/spec` thêm AC trước khi làm; plan để chỗ ở khối F.
 - Phím "." Favorite, Space Quick Look (01 §7), Share popover (02 §3) — không AC.
+
+## Đối chiếu 2026-11-23 (INTENTS_LOOP row 21, chỉ tài liệu, không đọc lại toàn bộ code)
+
+Những gì ship sau 10-04 đổi trạng thái hoặc nội dung của AC; số dòng code chỉ ghi chỗ đã kiểm.
+
+| AC | Trước | Nay | Vì |
+|---|---|---|---|
+| AC-1 | ❌ "8 hàng Utilities" | ❌ 7 hàng (thêm Event Albums) | board `Main` vẽ 7; tab Utilities iPhone có từ 10-20 (`Features/Utilities/UtilitiesScreen.swift:236-250`) |
+| AC-20 | ✅ | ✅ nhãn tab đổi: Library · Collections · Utilities + Search | tab Utilities 10-20 |
+| AC-37 | ✅ (K4) | ✅, route qua Duplicates | Trips gỡ 10-24 |
+| AC-38, AC-46 | ❌ | ❌ + blocked-ask | luật Mac ít cửa sổ 11-07 (New Window, Activity, Get Info) |
+| AC-42 | ❌ | ✅ 2026-11-13 | `3f4d2034` |
+| AC-51 | ❌ popover Recents dạng hàng | ❌ + blocked-ask | FS-01.03c §5 (11-14) nói Recents dạng thẻ như 03b §5 |
+| AC-52 | ❌ | ⚠️ một phần | FS-02 §8 D2: nền Viewer theo sáng/tối (`PhotoDetailScreen.swift:316` ép tối đã gỡ) — inspector khung chưa có |
+| AC-53 | ❌ | ⚠️ một phần | `SettingsSection.swift:34` "Sources"; thẻ Your library còn (`SettingsScreen.swift:728`) |
+| AC-54 | ⚠️ | ⚠️ tên vẫn `Edit`/`Transform` (`EditorToolBar.swift:14-15`) | row 19e sửa board PH07/PH08 thành "Transform" — task 8 đổi về "Crop" |
+| AC-56 | ⚠️ | ⚠️ một phần | pill Keep All trên thẻ nhóm (`213f09fd`), Donut · Bars trên thẻ (`3647b827`) |
+| AC-60 | ❌ | ✅ 2026-11-13 | `3f4d2034` |
+| AC-61…AC-70, AC-73, AC-74 | — | ❌ | mới: Utilities trong khung, Viewer §8, Search 03c, Compare A/B, Settings 10 mục, Event Albums, On This iPad, Compress Videos, Backup, FS-03.17a, Duplicates màn rộng |
+| AC-71 | — | ⚠️ một phần | khối M: M1–M12 code `64b592f6`…`1a7d45fa`, parity chưa chạy |
+| AC-72 | — | ❌ + blocked-ask | Compare cuối trước Save (FS-03.18 §6); `⋯` chờ người dùng |
+
+Bỏ khỏi "Việc spec có mà không AC nào đo": Trips 3 cột, Places inspector (gỡ khỏi app 10-24); Duplicates danh sách nhóm
+360 (thay bởi FS-06.06 màn rộng, AC-74).
+
+**Tổng sau đối chiếu: 10 ✅ · 9 ⚠️ · 56 ❌ · 1 ❓ = 76** — ✅ +AC-42, AC-60; ⚠️ +AC-52, AC-53 (một phần), AC-71; ❌ −4 +13 mới;
+❓ AC-37 (thành ✅ khi task 55 khoá test). Bốn AC chờ người dùng: AC-38, AC-46, AC-51, AC-72.

@@ -1,6 +1,6 @@
 # FS-21.01 — Khung app iPad: sidebar, toolbar, inspector
 
-`FS-21.01` · gốc app + nhánh màn rộng của mọi màn · board `Main`, `IP_LibrarySelect`, `IP_MenuBar` · cập nhật 2026-10-04
+`FS-21.01` · gốc app + nhánh màn rộng của mọi màn · board `Main`, `IP_LibrarySelect`, `IP_MenuBar`, `IP_Utilities` · cập nhật 2026-10-04 · đối chiếu 2026-11-23
 
 **Một câu:** một cửa sổ ba vùng — sidebar 320 trái, nội dung giữa, inspector 360 phải — với toolbar 44 ở trên,
 dựng từ sidebar và toolbar của hệ thống.
@@ -26,14 +26,16 @@ dựng từ sidebar và toolbar của hệ thống.
 | (không tiêu đề) | All Photos · Favorites · Videos · RAW · Recently Added |
 | **Sources** `+` | từng nguồn: Photos Library, thư mục, ổ ngoài (nút Eject), server — trạng thái theo [FS-19](../FS-19-photo-sources/README.md) |
 | **Collections** `+` | On This Day · Albums › (mở ra danh sách phẳng) · các smart album |
-| **Utilities** | On This iPad · Statistics · Duplicates · Collages · Video Projects · On Server — bấm tiêu đề nhóm mở trang Utilities: card Statistics trên cùng, rồi Library · Create · Elsewhere (`IP_Utilities`, 2026-10-24; Places và Trips đã gỡ khỏi app) |
+| **Utilities** | **7 hàng** theo board `Main`: On This iPad · Statistics · Duplicates · Event Albums · Collages · Video Projects · On Server. Chạm **tiêu đề nhóm** mở trang Utilities trong vùng nội dung (`IP_Utilities`): card Statistics trải ngang trên cùng, rồi ba cột độc lập — **Library** (Backup · On This iPad · Duplicates · Event Albums · Resize · Compress Videos · Hidden khi có · album tiện ích) · **Create** (Collages · Video Projects · Focus Stack · Panorama · HDR · Stack Exposures) · **Elsewhere** (Local Network · Cloud). Cùng danh sách với tab Utilities của iPhone (`UtilitiesScreen.items(in:)`), không danh sách thứ hai. Places, Trips, nhóm Explore đã gỡ khỏi app (2026-10-24) |
 
 - Hàng cao **44**, nhãn 17, icon 22 màu accent, số đếm 15 màu phụ bên phải; tiêu đề nhóm 15 đậm vừa. Tối đa 2 cấp.
 - Đầu sidebar: **Hide Sidebar** trái, **Settings** (gear) phải. Chân: trạng thái index — "Up to date · indexed
   2 min ago", đang chạy thì tiến độ ([BD-03.04](../../01-basic-design/BD-03-metadata-indexing-flow/04-progress-and-background.md)).
   Sidebar ẩn thì tiến độ lên dòng phụ toolbar ([01b §2](01b-windows-and-access.md)).
 - Thẻ nhớ đang cắm là một hàng trong nhóm Sources; chạm mới mở màn nhập — không tự mở, không banner ([FS-20](../FS-20-card-ingest/README.md)).
-- Chạm một hàng = đổi nội dung, không đẩy màn. Hàng đang chọn nền xám, không accent.
+- Chạm một hàng = đổi nội dung, không đẩy màn, không Back. Màn mở **từ trang Utilities** (không phải từ hàng sidebar) thì
+  đẩy trong vùng nội dung và có Back về trang Utilities (board `IP_Duplicates`, `IP_EventAlbums`, `IP_Backup` vẽ Back).
+  Hàng đang chọn nền xám, không accent.
 - Nhận kéo-thả: ảnh thả lên một album thường → thêm vào album; thư mục từ Files thả lên Sources → thêm nguồn
   (FS-19). Smart album, Utilities, hàng Library không nhận: không sáng lên khi kéo qua.
 - `+` của Collections mở menu New Album · New Smart Album; `+` của Sources mở sheet Add a Source (FS-19).
@@ -60,7 +62,11 @@ dựng từ sidebar và toolbar của hệ thống.
 - **Select** (nút chữ) vào chế độ chọn; nút thành **Done**. Chạm ô = chọn/bỏ; kéo hai ngón hoặc kéo con trỏ = chọn
   cả dải. Nhấn giữ một ô vẫn mở menu ngữ cảnh, không vào chế độ chọn ([FS-01.06](../FS-01-library/06-multi-select.md) §1).
 - Toolbar khi chọn: `[Grid · List · Filter]` **Compare** · **Edit** `[Share · ⋯ · Delete]` Hide Inspector · Done.
-  Menu ⋯ giữ đúng danh sách của FS-01.06 §3 (thêm Select All · Favorite · Adjust Date and Time… · Adjust Location…).
+  **Compare** (2–6 ảnh) mở màn A/B dùng chung `PhotoCompareScreen` với nguồn `SelectionCompareModel` — Keep | Delete từng
+  ảnh, **Delete N** trên thanh trên ([FS-01.08](../FS-01-library/08-compare.md), board `IP_Compare`); không có chế độ so
+  sánh nào trong Viewer.
+  Menu ⋯ giữ đúng danh sách của FS-01.06 §3 (thêm Select All · Favorite · Adjust Date & Time… · Adjust Location… — Q2
+  của plan) và các lệnh ship sau 10-04 có trên iPhone: Keep on This iPad… (intent keep-offline), Upload to Server…
 - Inspector tự mở khi có ≥ 1 ảnh: số ảnh, khoảng ngày, dung lượng, nguồn, máy/ống, keyword chung, sao, cờ, Favorite.
 - Con trỏ: **⌘-chạm hoặc ⇧-chạm một ô khi chưa chọn gì** vào chế độ chọn với đúng ô đó (như Files trên iPad). Đang chọn:
   ⌘-chạm bật/tắt một ô, ⇧-chạm chọn cả dải từ ô chọn cuối. Chạm thường bằng con trỏ vẫn mở ảnh như ngón tay.
@@ -75,11 +81,14 @@ dựng từ sidebar và toolbar của hệ thống.
 - Có bàn phím: thanh menu iPadOS 26 (vuốt xuống từ đỉnh, hoặc giữ ⌘ để xem bảng phím tắt) có các menu **ShotDex ·
   File · Edit · View · Image · Go · Window · Help**, nội dung đúng board `IP_MenuBar`.
 - Phím tắt lấy bảng chuẩn của MAC_STYLE v2 §Shortcuts: ⌘F Search · ⌘1/⌘2 Grid/List · ⇧⌘L Filter and Sort… ·
-  ⌃⌘S sidebar · ⌥⌘I inspector · ⌘E Edit · ⌥⌘C Compare · ⌘I Get Info · ⌘R/⌥⌘R xoay · ⌘⌫ Delete.
+  ⌃⌘S sidebar · ⌥⌘I inspector · ⌘E Edit · ⌥⌘C Compare (mở màn A/B) · ⌘I Get Info · ⌘R/⌥⌘R xoay · ⌘⌫ Delete.
+  Trong Editor: `B` bật/tắt so sánh chia đôi (FS-03.18 §6).
 - Phím trần giữ như hôm nay: 0–5 sao, P/X/U cờ, "." Favorite, Esc đóng, ←/→ lật ảnh, Z phóng (Cull). Mới: Space =
   Quick Look ảnh đang chọn trong lưới — đường tắt của chạm mở Viewer, không phải chức năng mới.
 - **I trần** bật/tắt inspector ở mọi màn có inspector (giữ luật phím I của FS-02.03b §2); **⌥⌘I** làm cùng việc
   (bí danh theo Mac); **⌘I** mở Get Info (form sheet 700×640). Ba phím, hai việc, không phím nào đổi nghĩa.
+  *Chờ người dùng* (blocked-ask row 21): Mac đã đổi Get Info thành panel phải theo luật ít cửa sổ (2026-11-07) —
+  iPad giữ form sheet hay theo Mac.
 - Bảng phím Editor dùng chung với Mac (FS-18) khi có bàn phím.
 - Không legend phím trên màn nào ngoài bảng phím tắt của hệ thống.
 

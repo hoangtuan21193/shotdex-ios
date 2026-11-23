@@ -1,7 +1,7 @@
 # FS-21.02 — Từng màn iPad (1): Library, Search, Viewer, Editor, Collections, Statistics
 
 `FS-21.02` · nhánh màn rộng của `Features/Library`, `Search`, `PhotoDetail`, `Editing`, `Collections`, `Statistics`
-· cập nhật 2026-10-04
+· cập nhật 2026-10-04 · đối chiếu 2026-11-23
 
 **Một câu:** mỗi màn nói thứ gì dời đi đâu so với iPad hôm nay; luật khung (sidebar, toolbar, inspector) ở [01](01-shell.md).
 
@@ -21,38 +21,65 @@
 
 ## 2. Search và lọc — `IP_Search`, `IP_AdvancedSearch`
 
-- Search là **ô trên toolbar** (rộng ~264), không còn tab. Điều kiện thành token trong ô (Brand Sony · Focal 85mm),
-  mỗi token có nút xoá; ⌘F đặt con trỏ vào ô.
-- Chạm ô trống: popover 400 rộng dưới ô liệt kê **Recents dạng hàng** (câu + số ảnh) kèm Clear Recent Searches.
-  Gõ: cùng popover chuyển sang gợi ý — "In this search" (số ảnh), smart album khớp, Recent khớp.
+- Search là **ô trên toolbar** (rộng ~264), không còn tab. Điều kiện thành **viên** trong ô (Brand Sony · Focal 85mm,
+  `.searchable(text:tokens:)`), mỗi viên có nút xoá; ⌘F đặt con trỏ vào ô.
+- **Nội dung theo [FS-01.03c](../FS-01-library/03c-search-like-photos.md)** (Search giống Photos, 2026-11-14 — thay
+  bản popover "In this search / smart album khớp" của FS-21 10-04), cách vẽ theo bản Mac (03c §8): danh sách gợi ý thả
+  dưới ô (`.searchSuggestions`) — dòng đọc hiểu đầu tiên khi có, ≤ 8 dòng gợi ý (ảnh 40, phần gõ đậm, loại, số ảnh),
+  Did you mean (03c §6), dòng "Reading N photos…" khi đang index; chọn dòng = viên.
+- **Kết quả ngay trong vùng nội dung** (03c §4): lưới của cửa sổ đổi thành ảnh khớp 0,15 s sau phím cuối, đầu lưới
+  `Photos · N`; gợi ý thu còn ≤ 5 dòng khi có kết quả. Không cần Open in Library — ô tìm đã nằm trên Library. Chip mời
+  (03b §3) và `Remove Filename Search` nằm ở thanh phạm vi như Mac. 0 ảnh: `No Results` + `Try a different search.`
+- **Ô trống**: Recents rồi **In Your Library** (2 Camera, 2 Lens, 2 Place, năm mới nhất — 03c §5); thư viện rỗng:
+  dòng "Try: …". **Recents vẽ dạng gì ở khung FS-21 — chờ người dùng** (blocked-ask row 21): FS-21 10-04 chốt hàng
+  trong danh sách thả, bỏ thẻ (thay 03b §5, AC-16, AC-20); 03c 11-14 ghi "Recents (thẻ như cũ, 03b §5)" = một hàng 6
+  thẻ 150–200pt trên iPad. Board `IP_Search` vẽ lại sau khi có trả lời.
 - Dưới toolbar: dải phạm vi All Sources · Photos Library · Folders and Drives · Servers (FS-19) và Save as Smart Album….
 - Advanced Search: form sheet 700×640 trên Library mờ; luật nháp và Discard Changes? giữ như FS-01.05b §5.
 - Filter and Sort (toolbar): cùng các dòng của menu Filter hôm nay (FS-01.05b), mở dạng menu từ nút.
 
-- Không có hàng thẻ Recents trên iPad ở khung FS-21 — phần iPad của FS-01.03b §5 thay bằng popover trên. Duo inner
-  giữ 5 thẻ; bố cục iPhone < 700 giữ 3 thẻ.
+- Duo inner giữ 5 thẻ Recents; bố cục iPhone < 700 (Split View hẹp) giữ màn Search của iPhone (03c, 3 thẻ).
 
 ## 3. Viewer — `IP_Viewer`, `IP_Metadata`, `IP18_ViewerRating`, `IP19_ViewerMenu`, `IP_Share`, `IPP16_InfoKeywords`
 
 - Mở **trong cửa sổ**: sidebar ẩn, Back về lưới đúng chỗ cuộn và lựa chọn. Vuốt ngang vẫn lật ảnh, pinch phóng.
+- **Hành vi giống Photos của [FS-02 §8](../FS-02-photo-detail/README.md) áp nguyên trong khung** (2026-11-13…23):
+  mở là ảnh phóng ra từ ô, Back hoặc **vuốt xuống** (ảnh theo ngón, nhỏ dần tới 60%, nền mờ cho thấy lưới) đóng và
+  ảnh thu về ô của ảnh đang xem; ±2 ảnh giải mã sẵn; Esc đóng. **Chạm 1 lần** đảo một cờ `chromeHidden`: ẩn toolbar,
+  filmstrip, inspector, transport video, nền đen; chạm lại hiện tất cả, inspector về đúng trạng thái trước (nhớ theo
+  màn, 01 §4). Vì §8 nói "mở Info thì chrome hiện lại", inspector không bao giờ mở khi chrome ẩn; phím I/⌥⌘I khi
+  đang ẩn thì hiện chrome cùng inspector. Vòng tải iCloud 22pt vẫn hiện khi ẩn (`IP_ViewerCloudDownload`).
+- Sao/cờ đổi bằng phím hay menu báo bằng **toast** (FS-01.12 §7); không có bảng tóm tắt cạnh nút.
 - Toolbar: Show Sidebar · Back · tên file + nhãn định dạng, dòng phụ ngày · "12 of 112"
   · `[Zoom · Favorite · Rotate Counterclockwise · Share · Delete · ⋯]` · Hide Inspector · **Edit**.
 - Single · 2-Up · Survey đã bỏ 2026-10-24; Compare từ chế độ chọn là màn A/B của Duplicates ([FS-01.08](../FS-01-library/08-compare.md)).
 - Filmstrip cao 100 ở đáy vùng ảnh, ô 64, ô hiện tại viền amber; chạm ô để nhảy.
 - Inspector 360 (thay cột Photo Info): Rating and Flag (5 sao 44 · None/Pick/Reject) · Histogram · Caption and
   Keywords · Camera and Lens (+ 4 ô ISO/Focal/Aperture/Shutter) · Location (bản đồ) · File (Source, Original, Dimensions)
-  · **Get Info** → form sheet 700×640, bảng EXIF hai cột, Show All Raw Metadata.
+  · **Get Info** → form sheet 700×640, bảng EXIF hai cột, Show All Raw Metadata. Cùng thứ tự với inspector Viewer của Mac
+  (FS-18.02 §6, đã ship). Rating and Flag là control sửa được nên đứng đầu; section **Status** của FS-02.03 §3 trong
+  khung này chỉ còn `Original · In iCloud` (sao/cờ đã ở trên, không lặp). Get Info giữ đủ thứ tự V4 của FS-02.03 §3
+  (Format tên người đọc — `JPEG`, `RAW (ARW)` — FS-02 AC-19). Get Info là sheet hay panel: blocked-ask (01 §7).
 - Share: popover từ nút Share — Copy · Save to Files · Share With Location · Share Without Location (FS-08.06).
 - Dọc: toolbar Back · Favorite · Info · Share · ⋯ · Delete · Edit; Info là sheet dưới cao 576 có Done.
 
 - **Nền Viewer theo sáng/tối của hệ thống** ở mọi thiết bị (iPhone, iPad, Duo, Mac) — Viewer không phải tầng D
-  (MAC_STYLE v3). Inspector và sheet Info đi theo; luật "luôn tối" của FS-02.03b §2 bỏ.
+  (MAC_STYLE v3). Inspector và sheet Info đi theo; luật "luôn tối" của FS-02.03b §2 bỏ. **Đã ship** qua FS-02 §8 D2
+  (chrome hiện → `systemBackground`, chrome ẩn → đen; AC-7 iPad sáng + tối ✅).
 
 ## 4. Editor ngang — `IP1_Edit` … `IP24_FileName`
 
 - Tầng D. Toolbar: Show Sidebar · Back · tên file ▾ (Edit Version) + dòng phụ "Photos Library · Fujifilm X-T5 · 3 of 48"
-  · segmented **Adjust · Crop · Mask · Heal · Markup** · `[Undo · Redo]` `[Before and After · Zoom · ⋯]` · Hide Inspector · **Save**.
+  · segmented **Adjust · Crop · Mask · Heal · Markup** · `[Undo · Redo]` `[Zoom · ⋯]` · Hide Inspector · **Compare** ·
+  **Save**.
+- **Compare** (◧, "Before and After" trên board) là lệnh cuối, **ngay trước Save** — luật "luôn" của
+  [FS-03.18 §6](../FS-03-photo-editor/18-editing-feel-like-lightroom.md) (người dùng 2026-11-22: băng theo board FS-03.17,
+  Compare cuối băng). Chạm = bật/tắt so sánh chia đôi, vạch kéo được, phím `B`; giữ ngón trên ảnh vẫn xem gốc. Board
+  `IP1_Edit`…`IP24`, `IPP*` vẽ Before and After giữa cụm — sửa board khi code.
 - ⋯: History · Copy Edits · Paste Edits · Recall Last ShotDex Edit · Reset All · Revert to Original (đỏ, có xác nhận).
+  **Chờ người dùng** (blocked-ask row 21): board FS-21 có ⋯ này; quyết định 2026-11-22 "băng theo board FS-03.17 …
+  không `⋯`" và FS-03.17 §3 D4 (Copy/Paste ra khỏi editor, quyết định 30/9) nói không. FS-03.18 §6 để `⋯` trên iPad
+  "tới khi FS-21 thay băng". Revert và Recall mờ khi không có gì để làm, không biến mất (FS-03.17 §3).
 - Inspector 360: histogram có hai nút cảnh báo cháy sáng/tối · Look + Amount · các nhóm Light · Tone Curve · Color ·
   Color Mixer · Point Color · Grading · Effects · Lens Blur · Detail · Optics · Calibration, **mở/gập** từng nhóm, Auto, Reset.
 - Sidebar trái 320 (tối): Presets — My Looks · Presets · LUTs, và History. Nhiều ảnh: filmstrip 100 dưới ảnh, ô 88×60.
@@ -67,8 +94,12 @@
 
 ## 5b. Editor: iPad theo board, iPhone đổi tên
 
-- Editor iPad theo board, thay FS-03.17 §3 và FS-03.17a (cột 280, băng đĩa nổi, dải 6 công cụ, danh sách phẳng).
-- Một công cụ một tên ở mọi thiết bị: **Edit → Adjust**, **Transform → Crop** cả trên iPhone và Duo.
+- Editor iPad theo board, **thay FS-03.17a cả file** (người dùng 2026-11-22) và phần iPad của FS-03.17 §3 (cột 280,
+  băng đĩa nổi, dải 6 công cụ, danh sách phẳng). Phần chung của 17 §5 (thước Transform, tay nắm lớp, hàng chữ
+  B·I·U/px — row 19, 19c) giữ ở iPad; phần Duo (17b, 17c) không thuộc FS-21.
+- Một công cụ một tên ở mọi thiết bị: **Edit → Adjust**, **Transform → Crop** cả trên iPhone và Duo (người dùng
+  2026-10-04; code iPhone vẫn `Edit`/`Transform` ở `EditorToolBar.swift:14-15` — task 8). Row 19e (2026-11-23) sửa
+  board `PH07`/`PH08` thành "Transform" theo FS-03.13b bản cũ; task 8 đổi cả hai board về "Crop" cùng code.
 - iPhone và Duo **giữ bố cục** FS-03.13 (dải 6 công cụ, panel 246, danh sách phẳng); nhóm gập được chỉ ở iPad.
 
 ## 6. Collections — `IP_Collections`, `IP_AlbumDetail`, `IP_SmartAlbum*`, `IP_OnThisDay`, `IP_Duplicates`, `IP_Creations`, `IP_VideoProjects*`
@@ -81,8 +112,11 @@
 - Album, smart album: header + lưới như Library; Edit Smart Album là form sheet 700×640.
 - Places và Trips: đã gỡ khỏi app 2026-10-24 (board `IP_Places`, `IP_Trips` xoá theo).
 - Collages: lưới theo tháng, thẻ 242×224, `+` New Collage.
-- Duplicates: segmented Exact · Similar · Series · Bursts (kèm số nhóm) trên toolbar, Rescan, ⋯, **Delete N Photos** cuối
-  phải (chữ đỏ, không tô); danh sách nhóm 360 trái + chi tiết nhóm phải, thay lưới thẻ xếp gạch.
+- Duplicates: theo **[FS-06.06](../FS-06-collections/06-duplicates.md) màn rộng** (v3 + người dùng 2026-11-16 trên canvas
+  iPad — thay bản "segmented 4 đoạn + danh sách nhóm 360 + chi tiết" của FS-21 10-04): **một hàng** Back · *Duplicates* ·
+  hàng lọc **Exact · Similar · Burst** (rộng 340) ở giữa · ⇅ ↻; không dải trạng thái, không chữ "Checked …" (đang kiểm:
+  vòng xoay nhỏ, ↻ thành ✕ Stop Checking). Thẻ nhóm có thanh All Keep / All Trash · Keep All / Delete N. So sánh A/B
+  `IP_DuplicatesCompare` là cùng màn với Compare của lựa chọn. Back chỉ khi mở từ trang Utilities (01 §2).
 
 - Số đo trang album ở 1016pt theo board: hero **764×150**, tile album **159**. DESIGN §10.1e (hero 260 ở regular) và
   §10.1d (tile 192) đổi theo cho khung FS-21; iPhone và Duo giữ số của hai mục đó.

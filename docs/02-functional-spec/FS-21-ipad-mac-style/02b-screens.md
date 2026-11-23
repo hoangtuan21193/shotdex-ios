@@ -1,16 +1,20 @@
 # FS-21.02b — Từng màn iPad (2): Settings, công cụ tầng D, lần mở đầu, server, Video Studio
 
 `FS-21.02b` · nhánh màn rộng của `Features/Settings`, `Collage`, `Compression`, `Onboarding`, `ServerUpload`,
-`ServerImport` · cập nhật 2026-10-04
+`ServerImport`, `VideoStudio`, `VideoCompression`, `EventAlbums`, `Utilities`, `Backup` · cập nhật 2026-10-04 · đối chiếu 2026-11-23
 
 **Một câu:** phần còn lại của các màn iPad — cái gì dời lên toolbar, cái gì vào inspector 360, và lần mở đầu mới.
 
-## 1. Settings — `IP_Settings`, `IP_WidgetSettings`, `IP_CompressionPresets`, `IP_CameraDatabase`, `IP_Support*`, `IP_ServerList`, `IP_ServerForm`
+## 1. Settings — `IP_Settings`, `IP_SettingsAI`, `IP_SettingsAIProvider`, `IP_WidgetSettings`, `IP_CompressionPresets`, `IP_CameraDatabase`, `IP_Support*`, `IP_ServerList`, `IP_ServerForm`
 
 - Gear ở đầu sidebar (hoặc ⌘,) → Settings chiếm cả cửa sổ: sidebar 320 riêng của Settings (Hide Sidebar · **Done**),
   tiêu đề Settings 28 + dòng phụ, ô Search Settings, rồi các mục — hàng 44, ô biểu tượng 28, giá trị ngắn bên phải.
-- Mục trên board: **Sources** · Display · Playback · People and Pets "76%" · Camera Database "6 unknown" · Sharing and
-  Export · Widgets "3 designs" · Notifications "9:00 AM" · Support.
+- **10 mục**, đúng thứ tự board `IP_Settings` và nhóm của [FS-08.01b](../FS-08-settings/01b-rows-and-root.md):
+  **Sources** · Display · Playback · **AI** "Apple Intelligence" ([FS-08.07](../FS-08-settings/07-ai-providers.md), pane
+  `IP_SettingsAI`, nhà cung cấp `IP_SettingsAIProvider`) · **People and Pets** (Scan for People and Pets, số đã quét) ·
+  Camera Database "6 unknown" · Sharing and Export · Widgets "3 designs" · Notifications "9:00 AM" · Support. Một danh
+  sách mục cho mọi bố cục (FS-08 README). Thứ tự đánh số ở FS-08.01 §3 lệch với 01b và board — chủ FS-08 sửa 01 §3
+  theo 01b (03 §4).
 - Pane **Sources**: danh sách nguồn (tên, nhãn loại, đường dẫn · số mục, chấm trạng thái) với Manage Access… /
   Re-index / Remove… / Grant Access…; Add Folder or Drive… · Connect to Server…; nhóm Metadata (công tắc `.xmp`) và
   Drives and Indexing. Nội dung và hành vi: FS-19.
@@ -33,6 +37,8 @@
 | Combine Photos | Hide Inspector · Cancel · **Save** | tuỳ chọn của từng kiểu (Depth Map / Weighted, Retouch …) |
 | Cắt video | Cancel · Reset · **Save** | — (tay cắt 24×72 trên dải khung) |
 | Cull | Back · Reject · 1–5 sao · Pick · Undo, mỗi nút 44 | — (FS-01.12b) |
+| Compress Videos (FS-24) | Cancel · tiêu đề "Compress N Videos" · **Compress** (`IP_VideoCompress`) | Quality 4 hàng · Size · … như FS-24 §5; bấm Compress thì inspector đi, việc chiếm màn: một cột ≤ 760 giữa, thẻ hero (`IP_VideoCompressRun`/`Done`), **Stop** / **Done** ở mép phải toolbar (FS-24, người dùng 2026-11-20) |
+| Compare Videos (FS-24 §10) | Close · tên file · "Video 1 of 4" (`IP_VideoCompare`) | — (A/B cạnh nhau ≥ 700pt, Delete Original) |
 
 - Nút chính rời đáy cột lên **mép phải toolbar**, luôn thấy, không cần cuộn — kể cả ở cửa sổ thấp (NF-05 §4).
 - Chữ nút chính vẫn nói hết việc nó làm: "Resize 8 Photos and Delete Originals" khi bật xoá (FS-03.07 D4).
@@ -43,6 +49,9 @@
 - **⋯** có **Discard**, cùng hành vi menu Discard của FS-11 §3.
 - **Khay ảnh chưa đặt** là panel trái (chỗ sidebar, sidebar ẩn trong tầng D): thumbnail các ảnh chưa xếp ô, kéo ra
   khung dựng để đặt, kéo ô vào panel để cất. Ẩn khi rỗng; hiện thì khung dựng co vào phần còn lại.
+
+Board `IP_VideoCompress*`, `IP_VideoCompare` vẽ khung tầng D riêng (vẽ 11-17/18, không sidebar) — đúng luật tầng D
+ở trên (sidebar ẩn); chỉ đo lại vị trí nút chính theo toolbar 44 ở y 24 khi code.
 
 **Công cụ tầng D khi dọc** (1032 và 834): giữ **cột inspector 360 bên phải** như Editor dọc, nút chính trên toolbar,
 không thành sheet. Board dọc vẽ trước `/plan`: Collage, Xuất collage, Resize, Combine Photos (`IPP21…`, [03 §5](03-spec-deltas.md)).
@@ -76,8 +85,37 @@ không thành sheet. Board dọc vẽ trước `/plan`: Collage, Xuất collage,
 - iPad **không có Import to Library** từ server; muốn có bản trong Photos thì dùng **Save to Photos** — một lệnh xuất
   (FS-19). Board `IP_ServerBrowser` bỏ glyph "In Library"; `IP_MenuBar` bỏ "Import from Server… ⇧⌘I".
 
-## 5. Video Studio — `IL*`, `IP1_Main` …
+## 5. Video Studio iPad (khối M) — `IL*`, `IP1_Main` …
 
-- Số đo iPad (pool 320, inspector 360, đầu track 200, sheet xuất 700) do phiên Video Studio viết vào FS-12.03 / 03b / 16.
-- Từ FS-21 áp: toolbar kính ở trên, một nút nổi bật (Export) mép phải, inspector 360, menu bar có lệnh Video
-  (`F6_IL_Shortcuts`), skim bằng con trỏ chỉ là phần thêm (`F6_IL_HoverScrub`), Pencil cắt khi dọc (`F6_IP_PencilTrim`).
+**FS-21 thay bố cục iPad của Video Studio** (người dùng 2026-11-22: "khối M" của plan
+[vs-wide-and-duo-layout](../../_plans/2026-10-03-vs-wide-and-duo-layout.md) §Khối M chuyển sang FS-21). Số đo vẫn
+sống ở một chỗ — FS-12.03 §2–§3, §6 · 03b §1–§4 · 04b §2/§4–§6 · 09 §3 · 10 §3–§4 · 10b · 11–17 (hàng iPad) — FS-21
+không chép lại, chỉ là chủ của việc làm cho iPad khớp.
+
+- Khung: toolbar capsule kính 44 ở y 24 (Back · Undo/Redo/Show original · Video Settings · Quick Adjust/Inspector ·
+  **Export** 124×44 mép phải), pool nổi 320×568, inspector 360 từ y 0, khung ngang 604×340, hàng phát dưới khung +
+  hàng công cụ timeline, đầu track 200, thước 28, meter 44; dọc: khung 932×524, dock 3 cột 312, nút dock 104×44.
+- Tầng D: sidebar app ẩn khi vào (như Editor); Back về chỗ mở. iPhone và Duo (trong, ngoài) **không đổi**.
+- Menu bar có lệnh Video (`F6_IL_Shortcuts`), skim bằng con trỏ chỉ là phần thêm (`F6_IL_HoverScrub`, đã có
+  `336b2df9`), Pencil cắt khi dọc (`F6_IP_PencilTrim`).
+- **Tình trạng 2026-11-23:** M1–M12 đã code (`64b592f6` … `1a7d45fa`). Còn: vòng `design-parity` đủ board iPad (task 18
+  của plan VS: IL1–IL5, IP1–IP3, IP_Export) + chạy lại xoay giữ chọn (FS-12.03 AC-9, AC-10); ba board sửa trước khi
+  so (`F5_IL_Looks` Use Video Look chữ trắng, `F8_IL`/`F8_IP` pill Export `fill` khi sheet mở, `F6_IP_PencilTrim`
+  "−4 frames"); phần iPad của F1–F7 (FS-12.11–17) đọc số mới từ spec. AC-71.
+
+## 6. Màn ship sau 2026-10-04 — trong khung FS-21
+
+Các màn dưới đây có trên iPad từ trước khi FS-21 được code, vẽ trên canvas iPad theo kiểu Mac. Trong khung FS-21
+chúng là nội dung của hàng sidebar hoặc trang Utilities; hành vi giữ spec gốc, FS-21 chỉ nói chỗ đứng.
+
+| Màn | Spec | Board | Trong khung |
+|---|---|---|---|
+| Utilities | intent keep-offline, memory 10-24 | `IP_Utilities` | trang của tiêu đề nhóm Utilities (01 §2) |
+| On This iPad + Keep | [intent keep-offline](../../_intents/2026-10-19-keep-offline.md) | `IP_OnThisIPad`, `IP_KeepOnIPad` | hàng sidebar; Keep on This iPad… ở ⋯ lựa chọn và menu ≡ của album → form sheet |
+| Event Albums | [FS-25](../FS-25-event-albums/README.md) | `IP_EventAlbums`, `…Writing`, `…Done`, `…Return` | hàng sidebar; vùng nội dung 1016: cột cài đặt 420 trái + xem trước phải (FS-25.03 §6) |
+| Backup | [FS-22](../FS-22-backup/README.md) | `IP_Backup`, `IP_BackupNew`, `IP_BackupOrganize`, `IP_BackupCustomDate`, `IP_BackupRunning` | trang Utilities › Backup, Back về Utilities |
+| Hidden | FS-01 (Hidden) | `IP_Hidden` | trang Utilities › Hidden (chỉ khi có ảnh ẩn) |
+| Burst frames | [FS-02.05](../FS-02-photo-detail/05-burst-selection.md) | `IP_BurstFrames` | từ Viewer; giữ Single/Survey riêng của nó (không thuộc việc bỏ chế độ so sánh) |
+| Tải bản gốc iCloud | [FS-02.06](../FS-02-photo-detail/06-icloud-originals.md) | `IP_ViewerCloudDownload` | vòng tải trong toolbar Viewer, còn khi chrome ẩn |
+| Xoá theo nguồn | [FS-19](../FS-19-photo-sources/README.md) | `IP_DeleteCopies`, `IP_DeletePermanent` | hộp xác nhận từ Delete của toolbar |
+| Show in Photos App | FS-06.12 (row 2, 2026-11-22) | `IP_SmartAlbumEditor` | công tắc trong Edit Smart Album (form sheet 700×640) |

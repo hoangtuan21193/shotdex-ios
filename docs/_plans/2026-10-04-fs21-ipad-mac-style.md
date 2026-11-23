@@ -2,13 +2,13 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-21`](../02-functional-spec/FS-21-ipad-mac-style/README.md) — 62 AC (AC-1…AC-60, AC-21b, AC-27b), [04](../02-functional-spec/FS-21-ipad-mac-style/04-acceptance-criteria.md) |
+| Đặc tả | [`FS-21`](../02-functional-spec/FS-21-ipad-mac-style/README.md) — 76 AC (AC-1…AC-74, AC-21b, AC-27b; AC-61…74 thêm 2026-11-23), [04](../02-functional-spec/FS-21-ipad-mac-style/04-acceptance-criteria.md) |
 | Intent | [2026-10-04-ipad-mac-style](../_intents/2026-10-04-ipad-mac-style.md) (accepted) |
 | Quyết định | `.planboard/macos-app/SPEC-DECISIONS.md` (mục FS-21 + gói 13 điểm + "Planboard mac-ipad-v2"), `.planboard/macos-app/DECISIONS.md`, [mac-ipad-v2](../../.planboard/mac-ipad-v2/DECISIONS.md) — không mở lại |
 | Bảng AC ↔ code | [2026-10-04-fs21-ipad-mac-style-ac-table.md](2026-10-04-fs21-ipad-mac-style-ac-table.md) |
 | Design | `docs/design/ipad/project/` (`Main`, `IP_*`, `IP1…IP24`, `IPP1…IPP24`); DESIGN.md §10.1g |
 | Ngày | 2026-10-04 |
-| Trạng thái | **đã duyệt 2026-10-04** (planboard mac-ipad-v2); 59 task = 59 commit (+ task cho màn của A25 sau `/spec`) |
+| Trạng thái | **đã duyệt 2026-10-04** (planboard mac-ipad-v2); 59 task = 59 commit · **đối chiếu 2026-11-23** ([INTENTS_LOOP](INTENTS_LOOP.md) row 21): 73 task (0–72) — 3 xong bởi việc khác (42, 56, 57), 4 một phần (9, 32, 43, 54), 14 mới (59–72: màn ship sau 10-04, khối M Video Studio, FS-03.17a); 2 task chờ người dùng (61 Recents, 69 `⋯`) và phần New Window/Activity/Get Info của 28, 44 |
 
 ## 1. Hiểu đúng chưa
 
@@ -30,6 +30,9 @@ FS-03.17/17a mà spec FS-21 nói nó thay.
 
 **8 ✅ · 6 ⚠️ · 47 ❌ · 1 ❓** — bảng đầy đủ: [ac-table](2026-10-04-fs21-ipad-mac-style-ac-table.md).
 
+*Đối chiếu 2026-11-23:* 76 AC — thêm AC-61…74 (❌, trừ AC-71 ⚠️ một phần); AC-42, AC-60 ✅ (task 56, 57); AC-52,
+AC-53, AC-56 một phần; AC-38, AC-46, AC-51, AC-72 chờ người dùng. Chi tiết: §Đối chiếu 2026-11-23 cuối bảng AC.
+
 | | AC |
 |---|---|
 | ✅ khoá bằng test | AC-10 (+16), AC-14, AC-20, AC-28, AC-35, AC-36, AC-43 |
@@ -44,15 +47,16 @@ bước `key` với cmd/shift/option và bước `drag` (`ShotDexUITests/UIDrive
 
 ## 3. Phụ thuộc plan khác
 
-Thứ tự toàn cục: FS-19 → FS-20 → (FS-01.08c bất kỳ lúc nào) → **FS-21** → FS-18.
+Thứ tự toàn cục: FS-19 → FS-20 → **FS-21** → FS-18. (FS-01.08c bỏ 2026-10-24 — Compare = màn A/B của Duplicates, đã có
+`PhotoCompareScreen` + `SelectionCompareModel`; không còn chờ.)
 
 | Task FS-21 | Chờ | Vì |
 |---|---|---|
 | 13 nhóm Sources của sidebar (đủ hàng nguồn, Eject, `+`) | plan FS-19 (bảng sources + store) | hôm nay không có mô hình nguồn (không `PhotoSource`, không bảng `sources`) — task 13 làm nhóm với **một** hàng Photos Library cố định, FS-19 đổ dữ liệu vào |
 | 13 hàng thẻ nhớ trong Sources | plan FS-20 | hàng xuất hiện khi FS-20 có đường phát hiện thẻ |
-| 32 (Compare trên toolbar chọn), 43 (segmented Single · 2-Up · Survey trên toolbar Viewer) | plan FS-01.08c | Compare thành chế độ Viewer; FS-21 chỉ đặt chỗ cho segmented |
+| ~~32, 43 — plan FS-01.08c~~ | — | 08c bỏ 2026-10-24: task 32 nối Compare vào `SelectionCompareModel` sẵn có; task 43 không có segmented |
 | 54 nội dung pane Sources · 57 thẻ Add Folder or Drive / Connect to Server · 58 AC-30 offline | plan FS-19 | đổi tên mục + bỏ thẻ Your library là của FS-21; danh sách nguồn, Grant Access, offline là FS-19 |
-| — | FS-12 (phiên Video Studio) | Video Studio iPad không có task ở đây; chỉ dùng chung `ShellLayout` (đọc) và K8 nếu phiên đó muốn |
+| 71, 72 | — | **khối M thuộc FS-21 từ 2026-11-22**; M1–M12 đã code (`64b592f6`…`1a7d45fa`), còn parity + F1–F7 iPad |
 | FS-18 (Mac) đọc lại | task 9, 13, 28 | `ShellLayout`, `SidebarItem`, `CommandCatalog` viết trung lập nền tảng (K6) để Mac dùng |
 
 Task 1–12 (test khoá, ⚠️ độc lập, `ShellLayout`) **không chờ ai** — làm được ngay khi plan duyệt.
@@ -144,13 +148,13 @@ iPad 18.6, iPhone 17 khi AC ghi) và `design-parity` theo board. Cột "Tài li�
 | 6 | Khoá Statistics 3 cột ở 1016 | AC-43 | `StatisticsLayoutTests.threeColumnsAt1016` + dump | — | — |
 | **⚠️ độc lập** | | | | | |
 | 7 | Nhãn ⋯ chọn nhiều theo Q2 | AC-11 | `SelectionMenuOrderTests` trên `PhotoCommand.albumSelectionMenu` (catalog chưa có); dump | FS-21 01 §5 + AC-11 → "Adjust Date & Time…" / "Adjust Location…" (Q2) | — |
-| 8 | iPhone/Duo: Edit → Adjust, Transform → Crop; panel theo Q5 | AC-54 | `EditorToolTitleTests`; dump iPhone 17 | FS-03.13 · 13a · 13b · 17b · 17c (03 §4) | — |
-| 9 | Keep All N Photos + đổi kiểu biểu đồ theo Q6 | AC-56 | `ChartKindToggleTests` (bar↔donut, line↔bar, lưu qua `ChartStore`); dump iPhone | FS-06.06/06b, FS-07.01b (03 §4) | — |
+| 8 | iPhone/Duo: Edit → Adjust, Transform → Crop; panel theo Q5 (code vẫn `Edit`/`Transform`, `EditorToolBar.swift:14-15`; board `PH07`/`PH08` row 19e ghi "Transform" → đổi về "Crop" cùng commit) | AC-54 | `EditorToolTitleTests`; dump iPhone 17 | FS-03.13 · 13a · 13b · 17b · 17c (03 §4) | — |
+| 9 | Keep All N Photos + đổi kiểu biểu đồ theo Q6 — **một phần 2026-11-23**: pill Keep All (`213f09fd`) + Donut · Bars trên thẻ (`3647b827`) đã có; còn chữ "Keep All N Photos", cột/đường, test | AC-56 | `ChartKindToggleTests` (bar↔donut, line↔bar, lưu qua `ChartStore`); dump iPhone | FS-06.06/06b, FS-07.01b (03 §4) | — |
 | **A khung** | | | | | |
 | 10 | `ShellLayout.resolve(windowWidth:idiom:)` | AC-21 | `ShellLayoutTests` 699/700/1099/1100 **+ Duo 951 idiom phone → `.phone`** | DESIGN §10.1g (đã có), NF-05 §1 luật 3 · §3 | — |
 | 11 | Cỡ cửa sổ thật, chiều cao không đổi kết quả | AC-21b | `ShellLayoutTests` 5 cỡ | — | 10 |
 | 12 | Khoá Split View 1/3 = bố cục iPhone | AC-20 | `ShellLayoutTests.splitViewThirdIsPhone` + kiểm tay | — | 10 |
-| 13 | `ShellSplitView` + `SidebarItem` 4 nhóm (Sources: một hàng Photos Library) | AC-1 | `SidebarItemTests` (Library 5 hàng, Utilities 7 hàng, đủ 4 nhóm); `fs21-shell.json` + `design-parity Main` | FS-01 README; DESIGN §2 tầng C, §6 · §9; docs/README đầu file | K1, K3, K6 |
+| 13 | `ShellSplitView` + `SidebarItem` 4 nhóm (Sources: hàng từ bảng `sources` của FS-19 — đã ship) | AC-1 | `SidebarItemTests` (Library 5 hàng, Utilities 7 hàng gồm Event Albums, đủ 4 nhóm); `fs21-shell.json` + `design-parity Main` | FS-01 README; DESIGN §2 tầng C, §6 · §9; docs/README đầu file | K1, K3, K6 |
 | 14 | Hàng sidebar đổi nội dung | AC-2 | route; `SidebarItemTests.tabProjection` | — | 13 |
 | 15 | Hide/Show Sidebar | AC-3 | route dump x mép trái | — | 13 |
 | 16 | ⌃⌘S | AC-13 | route `key s` ctrl,cmd ×2 | — | 0, 15 |
@@ -166,12 +170,12 @@ iPad 18.6, iPhone 17 khi AC ghi) và `design-parity` theo board. Cột "Tài li�
 | 25 | Ô search trên toolbar + ⌘F | AC-12 | route `key f` cmd; dump focus | FS-01.03 | 23, 0 |
 | 26 | Popover gợi ý 400, Recents dạng hàng | AC-51 | dump; `design-parity IP_Search` | FS-01.03b §5, AC-16, AC-20 | 25 |
 | 27 | Advanced Search form sheet + Discard Changes? | AC-41 | route chạm ngoài; `AdvancedSearchDraftTests` (cờ nháp ở model) | FS-01.05b §3–§4, AC-26 | — |
-| 28 | `CommandCatalog` (K5); 3 builder đọc nó | AC-38 | `CommandCatalogTests.iPadAndPhoneShareEveryCommandButTwo` | NF-05 §1 luật 1 | K5 |
+| 28 | `CommandCatalog` (K5); 3 builder đọc nó — ngoại lệ New Window/Activity **chờ người dùng** | AC-38 | `CommandCatalogTests.iPadAndPhoneShareEveryCommandButTwo` | NF-05 §1 luật 1 | K5 |
 | 29 | Menu bar 8 menu (K7) | AC-15 | kiểm tay + ảnh bảng ⌘; `CommandCatalogTests.menuBarMatchesBoard` | DESIGN §10.3 (FS-18 07 §1) | 28, K7 |
 | **C inspector, chọn, kéo** | | | | | |
 | 30 | Số cột theo Q1 | AC-49 | `GridDensityTests` (7/6 ở 1016/656); route pinch | DESIGN §10.1c; FS-01.01b | Q1, 0 |
 | 31 | `.shellInspector` (K2) ở Library | AC-4 | dump x 1016, số cột | — | 30, K2 |
-| 32 | Chọn nhiều lên toolbar + inspector tóm tắt | AC-8 | `design-parity IP_LibrarySelect`; chạy lại task 2 cho phần inspector | FS-01.06 §1–§3 | 31, 28 |
+| 32 | Chọn nhiều lên toolbar + inspector tóm tắt; Compare mở `PhotoCompareScreen` (đã có, `SelectionCompareModel`) — **phần Compare xong**; ⋯ thêm Keep on This iPad… | AC-8 | `design-parity IP_LibrarySelect`; chạy lại task 2 cho phần inspector | FS-01.06 §1–§3 | 31, 28 |
 | 33 | Done trả toolbar + inspector | AC-9 | route | — | 32 |
 | 34 | Xoay giữ lựa chọn, inspector đổi dạng | AC-23, AC-24 | `fs21-rotate.json` (12 s + `sim-shot`) | FS-01.07 | 31 |
 | 35 | ⌘/⇧-chạm (`ModifierTapSelection`) | AC-44, AC-45 | `ModifierTapSelectionTests`; route `modifierTap` | FS-01.06 §1–§3 | 0, 32 |
@@ -183,9 +187,9 @@ iPad 18.6, iPhone 17 khi AC ghi) và `design-parity` theo board. Cột "Tài li�
 | 40 | Go to Date… | AC-55 (2/3) | `GoToDateTests` (ngày → index) | FS-01.02 | 28 |
 | 41 | Rotate ↺/↻ + Print… (Viewer, lựa chọn) | AC-55 (3/3, đóng AC) | `PhotoRotationTests` (recipe quarter turn hai chiều); dump ⋯ | FS-02.04, FS-01.06 §3 | 28 |
 | **E Viewer** | | | | | |
-| 42 | Viewer theo sáng/tối mọi thiết bị | AC-52 | `sim-shot` sáng/tối iPad + iPhone, độ sáng nền > 0,9 | FS-02 README, FS-02.03b §2 | — |
-| 43 | Viewer trong cửa sổ (K4), toolbar, Back đúng chỗ | AC-7 | `fs21-viewer.json` | FS-02 README · Chrome, FS-02.01b AC-7/10/12 | K4, 13 |
-| 44 | I · ⌥⌘I · ⌘I Get Info | AC-46 | route `key` | FS-02.03 §3, FS-02.03b §1–§2 | 43, 0 |
+| 42 | ✅ **xong bởi FS-02 §8 D2** (row 8, 2026-11-23: AC-7 iPad sáng + tối) — còn inspector khung, đi với 43 | AC-52 | `sim-shot` sáng/tối iPad + iPhone, độ sáng nền > 0,9 | FS-02 README, FS-02.03b §2 | — |
+| 43 | Viewer trong cửa sổ (K4), toolbar, Back đúng chỗ — **không** segmented Single · 2-Up · Survey (bỏ 10-24); inspector có Rating and Flag đầu, Status chỉ Original · In iCloud | AC-7 | `fs21-viewer.json` | FS-02 README · Chrome, FS-02.01b AC-7/10/12 | K4, 13 |
+| 44 | I · ⌥⌘I · ⌘I Get Info — Get Info sheet hay panel **chờ người dùng** | AC-46 | route `key` | FS-02.03 §3, FS-02.03b §1–§2 | 43, 0 |
 | 45 | Info dọc = sheet 576 Done | AC-26 | route xoay | FS-02.03b AC-7 | 43, 31 |
 | 46 | Inspector Viewer ở AX3 | AC-32 | route AX3 | — | 43 |
 | 47 | Toolbar dọc ≥ 44 (Viewer + Editor) | AC-59 | dump `IPP1_Edit`, `IPP16` | — | 43, 48 |
@@ -197,15 +201,30 @@ iPad 18.6, iPhone 17 khi AC ghi) và `design-parity` theo board. Cột "Tài li�
 | 52 | Resize: inspector + nút toolbar đổi chữ | AC-39 | `CompressionTitleTests` (tiêu đề ở `CompressionController`) + dump | FS-03.07 §4, AC-11, AC-13 | 50 |
 | 53 | Resize dọc giữ cột | AC-58 | `design-parity IPP23_Compress` | — | 52 |
 | **G Settings, lần mở đầu, nguồn** | | | | | |
-| 54 | Photo Library → Sources, bỏ thẻ Your library | AC-53 | `SettingsSectionTests`; dump iPhone + iPad | FS-08.01 §2–§3 · 01b §1 + AC, FS-08.02, FS-08.05 AC-3 (FS-18 07 §3) | — (pane: FS-19) |
-| 55 | Done của Settings về hàng trước | AC-37 | route Trips → gear → Done | FS-08.05 AC-12 | K4 |
-| 56 | Câu chào + Continue 320 | AC-60 | dump iPad + iPhone | FS-09 §2 | — |
-| 57 | Continue → thư viện trống 3 thẻ; quyền ở Add Photos Library | AC-42 | `fs21-first-run.json` (cài mới, `systemTap` Limited) | FS-09 §2–§3 + AC-2; NF-04 (FS-18 07 §3) | FS-19 |
+| 54 | Photo Library → Sources, bỏ thẻ Your library — **một phần**: tên Sources đã có (`SettingsSection.swift:34`); còn thẻ Your library | AC-53 | `SettingsSectionTests`; dump iPhone + iPad | FS-08.01 §2–§3 · 01b §1 + AC, FS-08.02, FS-08.05 AC-3 (FS-18 07 §3) | — (pane: FS-19) |
+| 55 | Done của Settings về hàng trước | AC-37 | route Duplicates → gear → Done (Trips đã gỡ 10-24) | FS-08.05 AC-12 | K4 |
+| 56 | ✅ **xong** `3f4d2034` (AC-60 ✅ 2026-11-13; cao 50 chưa đo lại) — Câu chào + Continue 320 | AC-60 | dump iPad + iPhone | FS-09 §2 | — |
+| 57 | ✅ **xong** `3f4d2034` (AC-42 ✅ 2026-11-13; nhánh Limited chưa chụp) — Continue → thư viện trống 3 thẻ; quyền ở Add Photos Library | AC-42 | `fs21-first-run.json` (cài mới, `systemTap` Limited) | FS-09 §2–§3 + AC-2; NF-04 (FS-18 07 §3) | FS-19 |
 | 58 | Hàng nguồn offline đọc "offline" | AC-30 | dump nhãn | — | FS-19 |
+| **H đối chiếu 2026-11-23** (màn ship sau 10-04, khối M, FS-03.17a) | | | | | |
+| 59 | Utilities trong khung: 7 hàng sidebar (`Main`) + trang Utilities trong vùng nội dung dựng từ `UtilitiesScreen.items(in:)`; Back chỉ khi mở từ trang | AC-61 (+ AC-1 7 hàng) | `SidebarItemTests.utilitiesRows`; `design-parity IP_Utilities` | 01 §2 (xong) | 13 |
+| 60 | Viewer trong khung giữ FS-02 §8: `chromeHidden` ẩn toolbar + filmstrip + inspector, vuốt xuống / Back thu về ô | AC-62, AC-63 | `fs21-viewer.json` + `sim-shot`; dùng lại `ViewerDismissDrag` | 02 §3 (xong) | 43 |
+| 61 | Search trong khung theo FS-01.03c §8 (kiểu Mac): `.searchSuggestions` dưới ô, kết quả thay lưới nội dung; Recents theo trả lời | AC-64, AC-51 | dump; `SearchSessionTests` giữ; `design-parity IP_Search` (vẽ lại) | 02 §2 (xong); FS-01.03b §5 | 25, **blocked-ask Recents** |
+| 62 | Settings 10 mục thứ tự 01b + AI, People and Pets trong split khung (thay phần mục của task 54) | AC-66 | `SettingsSectionTests.orderMatchesBoard`; `design-parity IP_Settings`, `IP_SettingsAI` | FS-08.01 §3 thứ tự | 54 |
+| 63 | Event Albums trong khung (hàng sidebar, cột 420 + xem trước trong 1016) | AC-67 | `design-parity IP_EventAlbums*` | FS-25.03 §6 (hàng iPad) | 59 |
+| 64 | On This iPad + Keep sheet trong khung | AC-68 | dump; `design-parity IP_OnThisIPad`, `IP_KeepOnIPad` | — | 59, 32 |
+| 65 | Compress Videos + Compare Videos: nút chính lên toolbar 44 @ y 24 (tầng D) | AC-69 | `design-parity IP_VideoCompress*`, `IP_VideoCompare` | FS-24 (wide) | 50 |
+| 66 | Backup trong khung (trang Utilities › Backup, sheet New Backup) | AC-70 | `design-parity IP_Backup*` | — | 59 |
+| 67 | Duplicates màn rộng FS-06.06 đặt vào khung (một hàng, lọc 340) + Compare lựa chọn = `PhotoCompareScreen` | AC-74, AC-65 | `design-parity IP_Duplicates`, `IP_Compare`; dump 0 "2-Up"/"Survey" | — | 59, 32 |
+| 68 | Màn còn lại vẽ sau 10-04: Hidden, Burst frames, tải iCloud, xoá theo nguồn, Show in Photos App — parity trong khung | (02b §6) | `design-parity IP_Hidden`, `IP_BurstFrames`, `IP_ViewerCloudDownload`, `IP_DeleteCopies`, `IP_DeletePermanent`, `IP_SmartAlbumEditor` | — | 13, 43 |
+| 69 | Editor toolbar: Compare về ngay trước Save, `B`; `⋯` theo trả lời; sửa board `IP*`/`IPP*` | AC-72 | dump; `design-parity IP1_Edit`, `IPP1_Edit` | FS-03.18 §6 (băng rộng) | 48, **blocked-ask `⋯`** |
+| 70 | FS-03.17a thay hẳn: xoá nhánh iPad cột 280/băng đĩa/dải 6 công cụ khỏi code; 17a ghi "thay bởi FS-21" | AC-73 | `EditorPanelLayoutTests` iPad; dump | FS-03.17a đầu file (row 19b nếu chưa làm) | 48 |
+| 71 | Khối M — phần còn lại: sửa 3 board (`F5_IL_Looks`, `F8_IL`/`F8_IP`, `F6_IP_PencilTrim`), vòng parity task 18 plan VS (IL1–IL5, IP1–IP3, IP_Export) + xoay FS-12.03 AC-9/10; Video Studio ẩn sidebar app | AC-71 | `Tools/design-board compare` từng board ≤ 2pt; `ipad-vs-*.json` | FS-12.03 AC-9, AC-10 ô "Chứng minh bằng" | 13 |
+| 72 | Khối M — F1–F7 phần iPad (FS-12.11–17 hàng iPad: pill, inspector 360, khung so sánh 448×252, loupe Ø152, "Skimming") đối chiếu với code, làm phần thiếu | (FS-12.11–17 AC iPad) | các plan F tương ứng; `design-parity F*_IL_*`, `F*_IP_*` | — | 71 |
 
-**Không có task cho:** Trips 3 cột, Places inspector, trang album 764×150/159, Duplicates danh sách 360, Combine
-Photos / Cull / cắt video (02b §2), phím "." và Space — spec có, AC không đo (cuối bảng AC). Đã chốt (A25): `/spec FS-21`
-thêm AC trước, rồi plan thêm task; không tự làm.
+**Không có task cho:** trang album 764×150/159, Combine Photos / Cull / cắt video (02b §2), phím "." và Space — spec
+có, AC không đo (cuối bảng AC). Đã chốt (A25): `/spec FS-21` thêm AC trước, rồi plan thêm task; không tự làm.
+(Trips, Places gỡ khỏi app 2026-10-24; Duplicates "danh sách 360" thay bởi FS-06.06 màn rộng → task 67.)
 
 ## 8. Đã chốt (planboard mac-ipad-v2) — câu hỏi ⚠️
 
@@ -219,7 +238,7 @@ Số Q của plan này → id trên board. Không câu nào khác đề xuất.
   ghim ảnh tham chiếu và Hide Inspector; History vào sidebar Presets — **Q7**.
 - **Q5** (AC-54) — code đúng (264); AC-54 thành "panel không đổi", dọn 4 comment 246 cùng commit — **A24**.
 - **Q6** (AC-56) — giữ pill, đổi chữ thành "Keep All N Photos", AC-56 đo pill; đổi kiểu biểu đồ làm như spec — **A23**.
-- **Màn chưa có AC** (Trips, Places, trang album, Duplicates, Combine, Cull, cắt video, phím . và Space) — `/spec FS-21`
+- **Màn chưa có AC** (trang album, Combine, Cull, cắt video, phím . và Space; Trips/Places đã gỡ, Duplicates có AC-74) — `/spec FS-21`
   thêm AC trước, rồi plan thêm task — **A25**.
 
 **Đổi so với bản nháp:** không task nào đổi; AC-37 thành ✅ theo K4; task cho các màn của A25 thêm sau `/spec` (chưa
@@ -266,4 +285,4 @@ Số Q của plan này → id trên board. Không câu nào khác đề xuất.
   (K7), `memory-leak` (K4), `photokit-guard` (task 57), `copy-consistency` (Q2, Adjust/Crop, Sources). Không cần
   `data-migration`, `extension-boundary` (không đụng kit/extension).
 - Dòng `Tiến độ` của intent: điều phối viên sửa (plan này không đụng file intent) —
-  `**chưa làm** (2026-10-04) — plan đã duyệt (planboard mac-ipad-v2), 59 task`.
+  `**chưa làm** (2026-10-04) — plan đã duyệt (planboard mac-ipad-v2), 59 task` → 2026-11-23: đối chiếu xong, 73 task.

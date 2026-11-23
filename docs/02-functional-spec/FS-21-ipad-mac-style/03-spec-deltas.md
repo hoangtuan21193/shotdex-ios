@@ -1,6 +1,6 @@
 # FS-21.03 — Section nào của tài liệu khác bị thay
 
-`FS-21.03` · danh sách gộp cho chủ tài liệu và `/plan` · cập nhật 2026-10-04
+`FS-21.03` · danh sách gộp cho chủ tài liệu và `/plan` · cập nhật 2026-10-04 · đối chiếu 2026-11-23
 
 **Một câu:** mỗi hàng dưới đây là một chỗ phải sửa trong tài liệu khác khi làm FS-21. §1–§3 là phần iPad (khung FS-21,
 bề rộng ≥ 700); §4 là phần đổi cho **mọi thiết bị** do các quyết định 2026-10-04; §5 là board phải vẽ trước `/plan`.
@@ -15,27 +15,32 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | FS-01.01b | 13 cột ở iPad 11" ngang theo mật độ | giữ luật mật độ + pinch; mặc định 7 cột ở 1016pt, 6 ở 656pt ([01b §1](01b-windows-and-access.md)) |
 | FS-01.02 §1–§2 | nav bar trong suốt không tiêu đề; gear trái, Filter + Select phải | toolbar có tiêu đề + dòng phụ; gear lên sidebar ([01 §3](01-shell.md)) |
 | FS-01.02 §3 | chip tự mang viên kính trên ảnh | thanh điều kiện dưới toolbar, cùng hành vi chip |
-| FS-01.03 | tab Search | ô search trên toolbar, token trong ô |
-| FS-01.03b §5 + AC-16, AC-20 | iPad: một hàng 6 thẻ Recents 150–200pt | iPad: Recents là hàng trong popover gợi ý 400; bỏ AC-16, AC-20 viết lại theo popover. Duo inner giữ 5 thẻ |
+| FS-01.03 · FS-01.03c §4–§5 | tab Search; kết quả trong màn Search + Open in Library | ô search trên toolbar, viên trong ô; gợi ý thả dưới ô như Mac (03c §8); kết quả thay lưới của vùng nội dung, không Open in Library ([02 §2](02-screens.md)) |
+| FS-01.03b §5 + AC-16, AC-20 · FS-01.03c §5 | iPad: một hàng 6 thẻ Recents 150–200pt | **chờ người dùng** (blocked-ask row 21): hàng trong danh sách thả (FS-21 10-04) hay giữ thẻ (03c 11-14). Duo inner giữ 5 thẻ |
 | FS-01.05b §3–§4 + AC-26 | sheet Advanced Search của hệ thống | form sheet 700×640; chạm ngoài khi có nháp vẫn hỏi Discard |
 | FS-01.06 §1–§3 | lớp phủ toàn màn, tab bar ẩn, thanh đáy | lệnh trên toolbar, inspector tóm tắt; ⌘/⇧-chạm khi chưa chọn vào chế độ chọn ([01 §5](01-shell.md)) |
 | FS-01.07 | "Tab đang mở" là trạng thái cửa sổ | hàng sidebar đang chọn + inspector mở/đóng; giữ khi đổi bố cục qua mốc 700/1100 |
 | FS-01.08 | Compare tầng D riêng | ~~trỏ sang FS-01.08c~~ — 08c bỏ 2026-10-24; Compare = màn A/B của Duplicates (FS-01.08) |
-| FS-02 README · Chrome | nút X 52 trên-trái, bảng tóm tắt ≤ 520 | toolbar Back … Edit, inspector 360 ([02 §3](02-screens.md)) |
+| FS-02 README · Chrome | nút X 52 trên-trái (bảng tóm tắt đã bỏ 2026-11-20) | toolbar Back … Edit, inspector 360 ([02 §3](02-screens.md)) |
+| FS-02 README §8 | chạm ẩn chrome, vuốt xuống đóng, phóng/thu về ô | **giữ** trong khung: chrome = toolbar + filmstrip + inspector; Back và vuốt xuống cùng thu về ô |
+| FS-02.03 §3 section Status | Rating, Flag, Original · In iCloud | khung FS-21: Rating and Flag là section sửa được đầu inspector (như Mac FS-18.02 §6); Status chỉ còn Original · In iCloud |
 | FS-02.03 §3 · FS-02.03b §1–§2 | cột Photo Info 360, tiêu đề + Done, phím I | inspector không tiêu đề, đóng bằng toolbar; I và ⌥⌘I bật/tắt, ⌘I Get Info sheet |
 | FS-02.01b AC-7, AC-10, AC-12 | Esc, ←/→ trên viewer toàn màn | giữ phím, viewer trong cửa sổ, Esc về lưới |
-| FS-03.17 §3 · FS-03.17a (cả file) | cột 280, băng đĩa, dải 6 công cụ, phẳng không gập | toolbar + segmented, inspector 360 gập được, Presets ở sidebar |
+| FS-03.17 §3 (phần iPad) · FS-03.17a (cả file, người dùng 2026-11-22) | cột 280, băng đĩa, dải 6 công cụ, phẳng không gập | toolbar + segmented, inspector 360 gập được, Presets ở sidebar; 17a ghi "thay bởi FS-21" (row 19b làm) |
+| FS-03.18 §6 (băng rộng) | iPad: Back · … · Undo · Redo · Fit · `⋯` · Compare · Save, `⋯` tới khi FS-21 | Compare cuối ngay trước Save; `⋯` **chờ người dùng** (blocked-ask row 21) |
 | FS-03.07 §4 + AC-11, AC-13 | hai pane, cột 400, nút chính ghim đáy | inspector 360, nút chính trên toolbar; dọc giữ cột ([02b §2](02b-screens.md)) |
 | FS-06.01 §2–§5 | tab Collections, hero 260, tile 192 | hàng Albums trong sidebar mở trang album; hero 764×150, tile 159 |
-| FS-06.06 §7 · FS-06.06b §4 + AC-18 | thẻ xếp gạch ≥ 400, thanh dưới giữa màn | danh sách nhóm 360 + chi tiết; Delete N Photos trên toolbar |
+| FS-06.06 §7 · FS-06.06b §4 + AC-18 | ~~thẻ xếp gạch ≥ 400, thanh dưới giữa màn~~ | **không đổi nữa**: FS-06.06 màn rộng (người dùng 2026-11-16, một hàng, lọc 340 giữa) thắng bản "danh sách 360 + chi tiết" của FS-21; FS-21 chỉ đặt nó vào khung |
 | FS-07.01 §6 · FS-07.03 AC-12, AC-29, AC-30 | 3 cột ở iPad ngang 1344pt | 3 cột 328 ở 1016pt; `+` trên toolbar giữ hai mục |
 | FS-08.05 AC-3, AC-12 | detail mở ở "Photo Library"; Done "về tab trước đó" | mở ở Sources; Done về hàng sidebar trước đó |
+| FS-08.01 §3 | thứ tự 10 mục đánh số khác 01b | theo 01b + board `IP_Settings`: Sources · Display · Playback · AI · People and Pets · Camera Database · Sharing and Export · Widgets · Notifications · Support (mọi thiết bị) |
+| FS-24 (wide) · FS-25.03 §6 | màn riêng toàn cửa sổ trên iPad | Compress Videos tầng D (sidebar ẩn); Event Albums là nội dung của hàng sidebar, cột 420 + xem trước trong 1016 ([02b §6](02b-screens.md)) |
 | FS-09 §2–§3 + AC-2 | Continue mở hộp quyền Photos; Continue ≤ 480 | Continue → thư viện trống 3 thẻ; hộp quyền khi Add Photos Library; Continue 320 |
 | FS-11 §3 | inspector 320, tab trên, Export ghim đáy, ô mẫu 66 | inspector 360, Export… trên toolbar, ô mẫu 76; Before and After + ⋯ Discard trên toolbar; khay là panel trái |
 | FS-11b §1–§2 + AC-1, AC-4 | hai pane, cột 400, Save/Share ghim đáy | inspector 360; Share… và Save to Photos trên toolbar; dọc giữ cột 360 |
 | FS-15 README · 02 §1, 02c | lối vào ⋯ › Upload to; Uploaded to Server trong Utilities | giữ, thêm ⇧⌘U; hàng On Server trong sidebar |
 | FS-17 README · 01 §1, §4 (regular) | iPad duyệt server rồi Import to Library | server là nguồn được index (FS-19); không Import to Library, Save to Photos là lệnh xuất |
-| FS-12.03 / 03b / 16 | số Video Studio iPad cũ | phiên Video Studio viết — FS-21 không đụng |
+| FS-12.03 / 03b / 04b / 09 / 10 / 10b / 16 (hàng iPad) | số Video Studio iPad kiểu Mac (khối M, đã viết 10-04, code M1–M12 xong) | **FS-21 là chủ việc từ 2026-11-22** (khối M); số giữ ở FS-12, FS-21 [02b §5](02b-screens.md) trỏ tới; còn parity + F1–F7 |
 
 ## 2. DESIGN.md
 
@@ -84,5 +89,10 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | `IP_Collage` | thêm Before and After, ⋯ Discard, khay ảnh chưa đặt ở panel trái |
 | `IPP21_Collage` · `IPP22_CollageExport` · `IPP23_Compress` · `IPP24_FocusStack` | mới, 1032×1376: tầng D dọc có cột inspector 360 (Stack Exposures, Panorama dùng chung bố cục `IPP24`; HDR đã có `IPP13`) |
 | `IP_ServerBrowser` · `IP_MenuBar` | bỏ glyph "In Library" và "Import from Server… ⇧⌘I" |
-| `IP_Compare` | vẽ lại 2026-10-24 thành màn A/B (cùng `IP_DuplicatesCompare`, thêm Delete N); `IP_CompareSurvey` xoá |
+| `IP_Compare` | vẽ lại 2026-10-24 thành màn A/B (cùng `IP_DuplicatesCompare`, thêm Delete N); `IP_CompareSurvey` xoá — xong |
+| `IP1_Edit`…`IP24`, `IPP1`…`IPP20` | Compare (Before and After) dời về ngay trước Save; `⋯` theo trả lời blocked-ask |
+| `IP_Search` | vẽ gợi ý 03c (dòng đọc hiểu, ≤ 8 dòng, `Photos · N` + lưới, In Your Library) sau trả lời blocked-ask về Recents |
+| `IP_Viewer` · `IP_Metadata` | Status chỉ còn Original · In iCloud; trạng thái chrome ẩn (tweak) |
+| `PH07` · `PH08` (canvas iPhone) | tiêu đề chân "Transform" (row 19e) → "Crop" cùng task 8 |
+| `F5_IL_Looks` · `F8_IL`/`F8_IP` · `F6_IP_PencilTrim` | sửa trước parity khối M (plan VS §Khối M) |
 | canvas iPhone, Duo | ⋯ mới ở Library, Viewer, Duplicates, Statistics; tên Adjust/Crop; Settings Sources; Viewer sáng |

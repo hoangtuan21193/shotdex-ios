@@ -1,6 +1,6 @@
 # FS-21.01b — Bề rộng cửa sổ, dọc, iOS trước 26, truy cập
 
-`FS-21.01b` · phần tiếp của [01](01-shell.md) · gốc app · cập nhật 2026-10-04
+`FS-21.01b` · phần tiếp của [01](01-shell.md) · gốc app · cập nhật 2026-10-04 · đối chiếu 2026-11-23
 
 **Một câu:** khi nào iPad dùng khung sidebar, khi nào rơi về bố cục iPhone, màn dọc thu gì lại, nhánh trước iOS 26
 trông ra sao, và luật truy cập cho các control mới.
@@ -11,7 +11,7 @@ Bố cục chọn theo **bề rộng cửa sổ, ba mốc cố định** — kh�
 
 | Bề rộng | Bố cục | Sidebar | Inspector |
 |---|---|---|---|
-| < 700 | bố cục iPhone (tab bar, nav bar, sheet) | không có | sheet như iPhone |
+| < 700 | bố cục iPhone (tab bar Library · Collections · Utilities + Search, nav bar, sheet) | không có | sheet như iPhone |
 | 700 – 1099 | khung FS-21 | **phủ** (ẩn sẵn, Show Sidebar mở) | sheet dưới có Done |
 | ≥ 1100 | khung FS-21 | **ghim** (hiện sẵn, Hide Sidebar ẩn) | cột 360 |
 
@@ -68,10 +68,13 @@ không đổi mật độ — chỉ chuyển giữa cặp số cột của mật
 | Go to Date… | ⋯ của Library |
 | Print… | ⋯ của Viewer và ⋯ của lựa chọn |
 | Rotate Counterclockwise / Clockwise | ⋯ của Viewer |
-| Keep All N Photos | ⋯ của nhóm ở Duplicates |
-| Đổi kiểu biểu đồ (donut/cột, cột/đường) | ⋯ của thẻ Statistics |
+| Keep All N Photos | pill trên thẻ nhóm Duplicates (Q6 của plan; thanh nhóm All Keep / All Trash · Keep All / Delete N đã có trên iPhone, `213f09fd`) |
+| Đổi kiểu biểu đồ (donut/cột, cột/đường) | công tắc Donut · Bars trên thẻ Statistics (đã có, `3647b827`); cột/đường chưa |
 
 - View › Show Filter Bar là đường tắt menu bar cho thanh điều kiện mà iPhone đã có (FS-01.02 §3) — không phải lệnh mới.
 - **Ngoại lệ nền tảng** (ghi vào NF-05 luật 1): Open in New Window / New Window và cửa sổ Activity — iPhone chỉ có một
   cửa sổ. Tiến độ trong Activity vẫn thấy trên iPhone ở chỗ của BD-03.04 và màn nhập.
+  **Chờ người dùng** (blocked-ask row 21): luật Mac ít cửa sổ (2026-11-07) đổi Activity thành popover từ toolbar và
+  chỉ mở cửa sổ mới khi bắt buộc; luật đó viết cho Mac, FS-21 mượn ngôn ngữ Mac — iPad giữ hai ngoại lệ này hay theo
+  Mac (Activity popover, bỏ New Window). Cùng câu với row 24g (⌥⌘O trên Mac). Chưa code phần này tới khi có trả lời.
 - Nguồn thư mục, ổ ngoài, server-là-nguồn và nhập thẻ có ở cả iPhone và Duo (FS-19, FS-20) — không là ngoại lệ.
