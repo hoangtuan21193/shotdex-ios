@@ -4,6 +4,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import Foundation
 import GRDB
+import os
 import ShotDexKit
 
 /// One editing session on the Mac (board `MAC_Edit`, FS-18.03): the photos
@@ -1977,12 +1978,20 @@ final class MacEditorModel {
         write(recipe, id: currentId)
     }
 
+    /// ⌘Q's gate: once `flushNow` wrote the newest recipe, a write queued
+    /// behind an older one finds it closed. Taken around each library write,
+    /// so the check and the write are one step.
+    private let quitGate = MacEditSave.QuitGate()
+
     /// ⌘Q: the write cannot wait for a task the app will not run.
     func flushNow() {
         saveTask?.cancel()
         saveTask = nil
-        guard recipe != savedRecipe else { return }
-        try? PhotoRecipeStore(database: dependencies.database).save(recipe, photoId: currentId)
+        // A write still in flight may hold an older recipe than the one on screen.
+        let pendingDiffers = written[currentId].map { $0 != recipe } ?? false
+        guard recipe != savedRecipe || pendingDiffers else { return }
+        let save = MacEditSave(database: dependencies.database, sidecars: dependencies.sidecarQueue, gate: quitGate)
+        guard save.writeNowAndClose(recipe, photoId: currentId) else { return }
         savedRecipe = recipe
     }
 
@@ -2004,16 +2013,14 @@ final class MacEditorModel {
             // Edited on the JPEG: kept on it; reverted to nothing: the setting decides again.
             if recipe.isIdentity { MacEditingDefaults.unmarkTwinEdited(id) } else { MacEditingDefaults.markTwinEdited(id) }
         }
-        let store = PhotoRecipeStore(database: dependencies.database)
-        let sidecars = dependencies.sidecarQueue
+        let save = MacEditSave(database: dependencies.database, sidecars: dependencies.sidecarQueue, gate: quitGate)
         written[id] = recipe
         saveState = .saving
         let previous = writeTask
         writeTask = Task { [weak self] in
             await previous?.value
-            let ok = await Task.detached(priority: .userInitiated) { (try? store.save(recipe, photoId: id)) != nil }.value
-            // The sidecar carries the recipe on to the folder (FS-19).
-            if ok { await sidecars.schedule([id]) }
+            // The row, then the sidecar that carries the recipe on to the folder (FS-19).
+            let ok = await save.write(recipe, photoId: id)
             guard let self else { return }
             if ok {
                 if recipe == .identity { self.editedIds.remove(id) } else { self.editedIds.insert(id) }
@@ -2026,7 +2033,7 @@ final class MacEditorModel {
             }
             guard id == self.currentId else { return }
             if ok { self.savedRecipe = recipe }
-            self.saveState = !ok ? .failed : (self.recipe == recipe ? (recipe == .identity ? .unchanged : .saved) : .saving)
+            self.saveState = MacEditSave.state(ok: ok, written: recipe, current: self.recipe)
         }
     }
 }

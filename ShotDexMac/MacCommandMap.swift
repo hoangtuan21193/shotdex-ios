@@ -20,7 +20,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
     case revertToOriginal, search, advancedSearch, syncEdits
     // View
     case asGrid, asList, asLoupe, filterAndSort, toggleSidebar, toggleInspector, showOriginal
-    case cullShow, zoomToFit, actualSize, playSlideshow, enterFullScreen
+    case cullShow, zoomToFit, actualSize, gridZoomIn, gridZoomOut, playSlideshow, enterFullScreen
     // Image
     case edit, quickLook, getInfo, rotateCounterclockwise, rotateClockwise, favorite, rating
     case pick, reject, clearFlag, startCullingPass, hidePhotos, moveToTrash
@@ -45,7 +45,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
              .revertToOriginal, .search, .advancedSearch: .edit
         case .syncEdits: nil
         case .asGrid, .asList, .asLoupe, .filterAndSort, .toggleSidebar, .toggleInspector, .showOriginal,
-             .cullShow, .zoomToFit, .actualSize, .playSlideshow, .enterFullScreen: .view
+             .cullShow, .zoomToFit, .actualSize, .gridZoomIn, .gridZoomOut, .playSlideshow, .enterFullScreen: .view
         case .edit, .quickLook, .getInfo, .rotateCounterclockwise, .rotateClockwise, .favorite, .rating,
              .pick, .reject, .clearFlag, .startCullingPass, .hidePhotos, .moveToTrash,
              .editorAdjust, .editorCrop, .editorMask, .editorHeal, .editorMarkup, .editorDone: .image
@@ -137,6 +137,9 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         case .showOriginal: EditorShortcut.showOriginal.key
         case .zoomToFit: Key(input: .character("0"), modifiers: [.command])
         case .actualSize: Key(input: .character("9"), modifiers: [.command])
+        // ⌘+ is ⌘= on the key (the label reads "+"), as the Video Studio's timeline zoom.
+        case .gridZoomIn: Key(input: .character("="), modifiers: [.command])
+        case .gridZoomOut: Key(input: .character("-"), modifiers: [.command])
         case .playSlideshow: Key(input: .character("s"), modifiers: [.option, .command])
         case .enterFullScreen: Key(input: .character("f"), modifiers: [.control, .command])
         case .edit: Key(input: .character("e"), modifiers: [.command])
@@ -213,6 +216,8 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         case .cullShow: String(localized: "Show", comment: "Mac culling: which photos the pass visits")
         case .zoomToFit: String(localized: "Zoom to Fit", comment: "Mac menu: View › Zoom to Fit (viewer)")
         case .actualSize: String(localized: "Actual Size", comment: "Mac menu: View › Actual Size (viewer)")
+        case .gridZoomIn: String(localized: "Zoom In", comment: "Mac menu: View › Zoom In (the grid: bigger tiles, fewer columns)")
+        case .gridZoomOut: String(localized: "Zoom Out", comment: "Mac menu: View › Zoom Out (the grid: smaller tiles, more columns)")
         case .playSlideshow: String(localized: "Play Slideshow", comment: "Mac toolbar")
         case .enterFullScreen: String(localized: "Enter Full Screen", comment: "Mac menu: View › Enter Full Screen")
         case .edit: String(localized: "Edit", comment: "Mac viewer toolbar: open the editor")

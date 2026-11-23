@@ -1,0 +1,1 @@
+../../ShotDexTests/KernelGoldenTests.swift

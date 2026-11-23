@@ -57,6 +57,10 @@ struct MacLibraryTarget {
     var showsSidebar = true
     /// Nil while a page (viewer, tool, pass) owns the window and hides the sidebar itself.
     var toggleSidebar: (() -> Void)? = nil
+    /// View › Zoom In / Zoom Out on the grid (AC-30): nil where no grid shows
+    /// or the tiles are already at their biggest / smallest.
+    var zoomGridIn: (() -> Void)? = nil
+    var zoomGridOut: (() -> Void)? = nil
 }
 
 /// The editor's way into the menu bar (board `MAC_Edit`, FS-18.01b §2): every
@@ -204,6 +208,13 @@ struct MacLibraryCommands: Commands {
             Button(MacCommand.actualSize.title) { viewerZoom?.wrappedValue = .actual }
                 .macKey(.actualSize)
                 .disabled(viewerZoom == nil || editor != nil)
+            // The grid's tiles (FS-18.02 §1): one column fewer or more; off over the viewer, the list and a page.
+            Button(MacCommand.gridZoomIn.title) { library?.zoomGridIn?() }
+                .macKey(.gridZoomIn)
+                .disabled(library?.zoomGridIn == nil)
+            Button(MacCommand.gridZoomOut.title) { library?.zoomGridOut?() }
+                .macKey(.gridZoomOut)
+                .disabled(library?.zoomGridOut == nil)
             Divider()
             // The toolbar's Play Slideshow (On This Day) comes with the slideshow: off until then.
             Button(MacCommand.playSlideshow.title) {}

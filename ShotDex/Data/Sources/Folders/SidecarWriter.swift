@@ -321,6 +321,14 @@ actor SidecarWriteQueue {
         return flush()
     }
 
+    /// The app is quitting (⌘Q in the Mac editor): `photoIds`' sidecars are
+    /// written on the caller's thread, without waiting for the queue's beat,
+    /// which would never come.
+    @discardableResult
+    nonisolated func writeNow(_ photoIds: [String]) -> SidecarWriter.Summary {
+        (try? writer.write(photoIds: photoIds)) ?? SidecarWriter.Summary()
+    }
+
     /// Writes everything waiting now.
     @discardableResult
     func flush() -> SidecarWriter.Summary {

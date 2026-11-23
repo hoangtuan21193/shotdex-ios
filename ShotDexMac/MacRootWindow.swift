@@ -187,6 +187,8 @@ struct MacRootWindow: View {
     @State private var albumChanges = 0
     /// Grid or list (FS-18.02 §3), kept between launches.
     @AppStorage("mac.library.viewMode") private var viewMode = MacViewMode.grid
+    /// The grid's columns, View › Zoom In / Zoom Out (AC-30), kept between launches.
+    @AppStorage(MacGridDensity.defaultsKey) private var gridColumns = MacGridMetrics.columns
     /// The list view's extra columns, by asset id.
     @State private var tableDetails: [String: LibraryTableQueries.Details] = [:]
     /// Bumped on each read of `tableDetails`, so the table sees a new read
@@ -1842,7 +1844,19 @@ struct MacRootWindow: View {
                 ? { service in photoMenu.share(viewerId.map { [$0] } ?? ids, with: service) } : nil,
             showsSidebar: columnVisibility != .detailOnly,
             toggleSidebar: pageOwnsWindow ? nil
-                : { withAnimation { columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly } })
+                : { withAnimation { columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly } },
+            // The count is read when the key runs: two quick presses are two steps.
+            zoomGridIn: showsGrid && MacGridDensity.zoomedIn(gridColumns) != nil
+                ? { if let next = MacGridDensity.zoomedIn(gridColumns) { gridColumns = next } } : nil,
+            zoomGridOut: showsGrid && MacGridDensity.zoomedOut(gridColumns) != nil
+                ? { if let next = MacGridDensity.zoomedOut(gridColumns) { gridColumns = next } } : nil)
+    }
+
+    /// The photo grid is what the window shows: not the list, the viewer or a page.
+    private var showsGrid: Bool {
+        guard let selection, isGridPlace(selection), !pageOwnsWindow, commonPhotosRunId == nil,
+              let library, !library.items.isEmpty else { return false }
+        return viewMode == .grid || selection == .onThisDay
     }
 
     /// The library toolbar's ◀ (Go › Back): an album back to where it was
@@ -1970,7 +1984,7 @@ struct MacRootWindow: View {
                                                                                isOnThisDay: selection == .onThisDay),
                                  yearHeaders: selection == .onThisDay ? MacYearHeaders(currentYear: Calendar.current.component(.year, from: Date()), showsAge: isOnThisDayToday, places: onThisDayPlaces) : nil,
                                  endKey: selection == .onThisDay ? "\(onThisDayDate)" : nil,
-                                 columns: isAlbumOpen ? MacGridMetrics.albumColumns : MacGridMetrics.columns,
+                                 columns: MacGridDensity.columns(library: gridColumns, isAlbum: isAlbumOpen),
                                  onServer: gridOnServer,
                                  offline: offlinePhotoIds, onSelection: { photoSelection?.set($0) },
                                  initialSelection: photoSelection?.idSet ?? [],

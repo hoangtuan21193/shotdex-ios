@@ -475,12 +475,11 @@ struct MacViewerEdits: View {
     }
 
     private func revert() {
-        let store = PhotoRecipeStore(database: dependencies.database), sidecars = dependencies.sidecarQueue, id = photoId
+        let save = MacEditSave(database: dependencies.database, sidecars: dependencies.sidecarQueue), id = photoId
         Task {
-            // Off the main actor; an identity recipe removes the row, and the
-            // sidecar is rewritten so the edit can't come back from it.
-            let ok = await Task.detached(priority: .userInitiated) { (try? store.save(.identity, photoId: id)) != nil }.value
-            if ok { await sidecars.schedule([id]) }
+            // An identity recipe removes the row, and the sidecar is
+            // rewritten so the edit can't come back from it.
+            let ok = await save.write(.identity, photoId: id)
             guard id == loadedFor else { return }
             if ok {
                 recipe = nil
@@ -493,13 +492,13 @@ struct MacViewerEdits: View {
 
     /// The copied look over this photo's recipe (its crop and layers kept), saved like an edit.
     private func paste() {
-        let store = PhotoRecipeStore(database: dependencies.database), sidecars = dependencies.sidecarQueue, id = photoId
+        let store = PhotoRecipeStore(database: dependencies.database), id = photoId
+        let save = MacEditSave(database: dependencies.database, sidecars: dependencies.sidecarQueue)
         let clipboard = dependencies.editClipboard
         Task {
             let current = await Task.detached(priority: .userInitiated) { (try? store.recipe(photoId: id)) ?? .identity }.value
             let pasted = clipboard.paste(onto: current)
-            let ok = await Task.detached(priority: .userInitiated) { (try? store.save(pasted, photoId: id)) != nil }.value
-            if ok { await sidecars.schedule([id]) }
+            let ok = await save.write(pasted, photoId: id)
             guard id == loadedFor else { return }
             if ok {
                 recipe = pasted

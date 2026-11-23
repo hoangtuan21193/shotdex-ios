@@ -522,9 +522,54 @@ enum MacGridMetrics {
     /// A flat grid's gap under the bar above it (board `MAC_SmartAlbum`).
     static let flatTopInset: CGFloat = 8
 
+    /// The smallest tile: below it a row has one column fewer instead.
+    static let minimumTileSide: CGFloat = 80
+
+    /// The columns a row really has: as many as asked, fewer where they
+    /// would come out under `minimumTileSide` (a narrow window zoomed out).
+    static func fittingColumns(contentWidth: CGFloat, columns: Int = columns) -> Int {
+        let usable = contentWidth - sideInset * 2
+        let fit = Int(((usable + spacing) / (minimumTileSide + spacing)).rounded(.down))
+        return max(1, min(columns, fit))
+    }
+
     static func tileSide(contentWidth: CGFloat, columns: Int = columns) -> CGFloat {
+        let columns = fittingColumns(contentWidth: contentWidth, columns: columns)
         let usable = contentWidth - sideInset * 2 - spacing * CGFloat(columns - 1)
-        return max(80, floor(usable / CGFloat(columns)))
+        return max(minimumTileSide, floor(usable / CGFloat(columns)))
+    }
+}
+
+/// View › Zoom In ⌘= / Zoom Out ⌘− on the grid (FS-18.02 §1, AC-30): one
+/// column fewer (bigger tiles) or one more, from the Library's 7; an album's
+/// grid keeps its one column more (8 at the start, board `MAC_AlbumDetail`).
+/// The count is the window's choice, kept across launches.
+enum MacGridDensity {
+    static let defaultsKey = "mac.library.gridColumns"
+    /// Three tiles of ~390 at 1440 to twelve of ~95.
+    static let columnRange = 3...12
+
+    /// A stored count outside the range (an older build, a hand edit) comes back inside it.
+    static func clamped(_ columns: Int) -> Int {
+        min(columnRange.upperBound, max(columnRange.lowerBound, columns))
+    }
+
+    /// Zoom In: one column fewer; nil at the biggest tiles (the row is off).
+    static func zoomedIn(_ columns: Int) -> Int? {
+        let columns = clamped(columns)
+        return columns > columnRange.lowerBound ? columns - 1 : nil
+    }
+
+    /// Zoom Out: one column more; nil at the smallest tiles.
+    static func zoomedOut(_ columns: Int) -> Int? {
+        let columns = clamped(columns)
+        return columns < columnRange.upperBound ? columns + 1 : nil
+    }
+
+    /// The Library's count where it shows `isAlbum`'s grid.
+    static func columns(library: Int, isAlbum: Bool) -> Int {
+        let library = clamped(library)
+        return isAlbum ? min(columnRange.upperBound, library + MacGridMetrics.albumColumns - MacGridMetrics.columns) : library
     }
 }
 
