@@ -48,7 +48,10 @@ tính năng qua Mac App Store, trong sandbox.
 
 ## 4. Recipe và dữ liệu
 
-- **Cùng một recipe**, render bằng cùng `ShotDexKit`: cùng recipe ra cùng ảnh trên Mac và iPhone.
+- **Cùng một recipe**, render bằng cùng `ShotDexKit`: cùng recipe ra cùng ảnh trên Mac và iPhone. Kiểm bằng golden:
+  mọi kernel so với **cùng** golden iOS ≤ 1/255; ảnh cả pipeline (đi qua noise reduction, sharpen, giải mã JPEG của
+  Apple — khác nhau giữa macOS và iOS như giữa iOS 26 và 27) có golden riêng của Mac `-macos27`, vẫn ≤ 1/255
+  (người dùng 2026-11-24, row 24i6).
 - Ảnh Photos: recipe nằm trong adjustment data của Photos ([FS-03.06](../FS-03-photo-editor/06-saving-recipe-and-live-photo.md))
   nên qua iCloud Photos sang iPhone vẫn mở đúng slider.
 - Ảnh thư mục/server: recipe nằm trong database theo id ảnh và trong vùng ShotDex của sidecar (FS-19). iPhone, iPad,

@@ -1,0 +1,51 @@
+#!/bin/bash
+# Record the Mac's own whole-picture goldens (FS-18 AC-64): pipeline-*-macosNN.png.
+#
+#   Tools/mac-record-kernel-golden
+#
+# The macOS twin of `touch build/record-kernel-golden`. ShotDexMacTests run in
+# the sandboxed Debug app, which can neither see build/ nor write the repo, so
+# the marker and the recording live in /private/tmp/shotdex-mac/ (the one
+# folder the Debug entitlements open). This sets the marker, runs the two
+# pipeline tests (the recording run fails on purpose), removes the marker,
+# copies the PNGs into ShotDexTests/Fixtures/KernelGolden and runs the tests
+# again so they must pass against what was just written. Kernel goldens are
+# shared with iOS and are never recorded here.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRATCH=/private/tmp/shotdex-mac
+MARKER="$SCRATCH/record-kernel-golden"
+OUT="$SCRATCH/KernelGolden"
+DEST="$ROOT/ShotDexTests/Fixtures/KernelGolden"
+TESTS=(
+    "-only-testing:ShotDexMacTests/KernelPipelineGoldenTests/groupsOneAndTwoMatchTheirGolden()"
+    "-only-testing:ShotDexMacTests/KernelPipelineGoldenTests/editsInOneCornerLeaveTheFarCornerAlone()"
+)
+# Prints the lines that matter; returns xcodebuild's own status. A run that
+# matched no test ("with 0 tests") counts as a failure, never a pass.
+run() {
+    local log
+    log="$(mktemp)"
+    set +e
+    xcodebuild test -project "$ROOT/ShotDex.xcodeproj" -scheme ShotDexMacTests \
+        -destination 'platform=macOS,arch=arm64' "${TESTS[@]}" >"$log" 2>&1
+    local status=$?
+    set -e
+    grep -E "error:|recorded|channels off|Test run with|TEST (SUCCEEDED|FAILED)" "$log" || true
+    if grep -q "Test run with 0 tests" "$log"; then status=1; fi
+    rm -f "$log"
+    return $status
+}
+mkdir -p "$SCRATCH"
+rm -rf "$OUT"
+touch "$MARKER"
+trap 'rm -f "$MARKER"' EXIT
+echo "== recording (fails on purpose)"
+run && { echo "the recording run passed: nothing was recorded" >&2; exit 1; } || true
+rm -f "$MARKER"
+shopt -s nullglob
+files=("$OUT"/pipeline-*-macos*.png)
+if [ ${#files[@]} -eq 0 ]; then echo "nothing recorded in $OUT" >&2; exit 1; fi
+for f in "${files[@]}"; do cp "$f" "$DEST/"; echo "wrote ${DEST#$ROOT/}/$(basename "$f")"; done
+echo "== checking against the new goldens"
+run || { echo "the new goldens do not pass — see above" >&2; exit 1; }

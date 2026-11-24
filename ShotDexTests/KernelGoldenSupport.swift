@@ -23,7 +23,14 @@ enum KernelGolden {
     /// On the Mac (`ShotDexMacTests`, FS-18 AC-64) the tests run inside the
     /// sandboxed app, which cannot read the repo: the same files — links in
     /// `ShotDexMacTests/` to the ones here — ship in the test bundle's
-    /// Resources. The Mac compares against the iOS goldens and never records.
+    /// Resources. Kernel goldens are the iOS ones and the Mac never records
+    /// them; the whole-picture `perSystem` goldens have their own `-macosNN`
+    /// files (user 2026-11-24, FS-18 AC-64).
+    ///
+    /// To capture those: `Tools/mac-record-kernel-golden`. The sandbox cannot
+    /// see `build/record-kernel-golden`, so its marker is the twin in the one
+    /// folder the Debug app may touch (`/private/tmp/shotdex-mac/`), and the
+    /// recording lands there for the tool to copy into `Fixtures/KernelGolden`.
     private final class BundleToken {}
     static let fixtures = Bundle(for: BundleToken.self).resourceURL ?? URL(fileURLWithPath: "/nonexistent")
     static let directory: URL = {
@@ -31,7 +38,17 @@ enum KernelGolden {
         return FileManager.default.fileExists(atPath: folder.path) ? folder : fixtures
     }()
     static let referencePhoto = fixtures.appendingPathComponent("kernel-reference.jpg")
+    private static let scratch = URL(fileURLWithPath: "/private/tmp/shotdex-mac", isDirectory: true)
+    /// Never true for the shared kernel goldens: see `check`.
     static var isRecording: Bool { false }
+    static var isRecordingPictures: Bool {
+        FileManager.default.fileExists(atPath: recordingMarker)
+    }
+    static let recordingDirectory = scratch.appendingPathComponent("KernelGolden", isDirectory: true)
+    /// `-macos27`: the Mac's own references for pictures that went through
+    /// Apple's filters.
+    static let systemSuffix = "macos"
+    static let recordingMarker = "/private/tmp/shotdex-mac/record-kernel-golden"
     #else
     static let fixtures = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
@@ -45,6 +62,10 @@ enum KernelGolden {
         .appendingPathComponent("build/record-kernel-golden")
 
     static var isRecording: Bool { FileManager.default.fileExists(atPath: marker.path) }
+    static var isRecordingPictures: Bool { isRecording }
+    static var recordingDirectory: URL { directory }
+    static let systemSuffix = "ios"
+    static let recordingMarker = "build/record-kernel-golden"
     #endif
 
     /// No colour management anywhere, float all the way: the numbers the
@@ -275,7 +296,9 @@ enum KernelGolden {
     /// reduction, sharpening, the plain vignette), whose output changes
     /// between iOS releases — iOS 27 moves the full pipeline by up to
     /// 117/255 with every kernel still matching. Those goldens are kept per
-    /// major version, so the check stays at 1/255 on each.
+    /// major version, so the check stays at 1/255 on each. The Mac keeps
+    /// its own set (`-macos27`): macOS decodes the reference JPEG and runs
+    /// noise reduction and sharpening differently from every iOS release.
     static func checkPicture(
         _ image: CGImage,
         named name: String,
@@ -283,10 +306,18 @@ enum KernelGolden {
         sourceLocation: SourceLocation = #_sourceLocation
     ) throws {
         let major = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
-        let file = perSystem ? "\(name)-ios\(major)" : name
+        let file = perSystem ? "\(name)-\(systemSuffix)\(major)" : name
         let url = directory.appendingPathComponent("\(file).png")
-        if isRecording {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        // The Mac records only its own per-system pictures; everything else
+        // it shares with iOS and must match.
+        #if os(macOS)
+        let records = perSystem && isRecordingPictures
+        #else
+        let records = isRecordingPictures
+        #endif
+        if records {
+            let url = recordingDirectory.appendingPathComponent("\(file).png")
+            try FileManager.default.createDirectory(at: recordingDirectory, withIntermediateDirectories: true)
             let destination = try #require(
                 CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)
             )
@@ -296,12 +327,12 @@ enum KernelGolden {
             let stored = try picture(pixels, width: image.width, height: image.height)
             CGImageDestinationAddImage(destination, stored, nil)
             try #require(CGImageDestinationFinalize(destination))
-            Issue.record("recorded \(name) — delete build/record-kernel-golden", sourceLocation: sourceLocation)
+            Issue.record("recorded \(file) — delete \(recordingMarker)", sourceLocation: sourceLocation)
             return
         }
         let source = try #require(
             CGImageSourceCreateWithURL(url as CFURL, nil),
-            "no golden for \(name) — capture with build/record-kernel-golden",
+            "no golden for \(file) — capture with \(recordingMarker)",
             sourceLocation: sourceLocation
         )
         let golden = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
@@ -319,28 +350,6 @@ enum KernelGolden {
             if delta > 1 { failures += 1 }
             worst = max(worst, delta)
         }
-        #if os(macOS)
-        // FS-18 AC-64, measured 2026-11-24 on macOS 27.2 against the iOS 27
-        // goldens: every kernel matches to 1/255, the whole picture does not —
-        // pipeline-groups-1-2 has 5,149 channels off (worst 44/255, all in the
-        // fine texture Apple's noise reduction and sharpening touch) and
-        // pipeline-far-corner 397 (worst 12/255, single pixels on the JPEG's
-        // 8×8 block grid: macOS and the iOS simulator decode the reference
-        // JPEG differently). Neither is ShotDex code; the spec (FS-18.05 §4)
-        // asks for the same picture and allows no Mac-only golden, so the
-        // mismatch stays visible here as a known issue until the user rules.
-        if perSystem {
-            // The measured gap may not grow: anything past 1% of the channels
-            // or 48/255 is a real change, not the decoder.
-            #expect(failures * 100 <= actual.count && worst <= 48,
-                    "\(name): \(failures) channels off, worst \(worst)/255 — past the gap measured on macOS 27.2", sourceLocation: sourceLocation)
-            // Not intermittent: the day the Mac matches, this reports it.
-            withKnownIssue("macOS decodes and filters differently from the iOS \(major) golden (FS-18 AC-64)") {
-                #expect(failures == 0, "\(name): \(failures) channels off, worst \(worst)/255", sourceLocation: sourceLocation)
-            }
-            return
-        }
-        #endif
         #expect(failures == 0, "\(name): \(failures) channels off, worst \(worst)/255", sourceLocation: sourceLocation)
     }
 
