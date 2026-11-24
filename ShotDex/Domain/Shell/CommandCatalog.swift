@@ -481,6 +481,22 @@ enum CommandCatalog {
         sections(of: surface).flatMap { $0 }
     }
 
+    /// The viewer's toolbar in the iPad frame (FS-21.02 §3, board
+    /// `IP_Viewer`): the capsule between the Zoom popup and the ⋯, in the
+    /// board's order. Info, the ⋯ (`viewerMenu`) and Edit stand apart.
+    static let viewerToolbar: [AppCommand] = [.favorite, .rotateCounterclockwise, .share, .delete]
+
+    /// The menu-bar rows a viewer pushed in the frame answers for the photo
+    /// on screen (FS-21.01 §7): Go › Back closes it, Image's rows act on that
+    /// photo and never on the grid's selection behind it. Every other Image
+    /// row is off while it is open.
+    static let viewerMenuBar: Set<AppCommand> = [
+        .back, .toggleInspector, .edit,
+        .rotateCounterclockwise, .rotateClockwise,
+        .favorite, .rating, .pick, .reject, .clearFlag,
+        .adjustDate, .adjustLocation, .duplicate, .print, .delete,
+    ]
+
     /// A menu-bar row: a command, or a submenu of commands.
     struct MenuRow: Equatable, Sendable {
         let command: AppCommand

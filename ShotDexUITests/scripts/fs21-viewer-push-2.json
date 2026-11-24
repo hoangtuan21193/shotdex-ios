@@ -1,0 +1,25 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 12},
+  {"action": "key", "text": "1", "direction": "cmd"}, {"action": "wait", "seconds": 3},
+  {"action": "tap", "x": 0.387, "y": 0.894}, {"action": "wait", "seconds": 7},
+  {"action": "dump", "name": "a01-viewer", "type": "button"},
+  {"action": "swipe", "x": 0.5, "y": 0.5, "direction": "right", "distance": 0.35}, {"action": "wait", "seconds": 5},
+  {"action": "dump", "name": "a02-after-swipe-right", "type": "staticText"},
+  {"action": "tap", "x": 0.6, "y": 0.5}, {"action": "wait", "seconds": 6},
+  {"action": "tap", "x": 0.6, "y": 0.5}, {"action": "wait", "seconds": 3},
+  {"action": "key", "text": "6", "direction": "option,cmd"}, {"action": "wait", "seconds": 7},
+  {"action": "dump", "name": "a04-go-statistics", "type": "button"},
+  {"action": "tap", "label": "T7 Archive, 1"}, {"action": "wait", "seconds": 6},
+  {"action": "tap", "label": "Photo, file type JPG", "type": "cell"}, {"action": "wait", "seconds": 7},
+  {"action": "dump", "name": "a05-t7-viewer", "type": "button"},
+  {"action": "swipe", "x": 0.5, "y": 0.5, "direction": "right", "distance": 0.35}, {"action": "wait", "seconds": 5},
+  {"action": "dump", "name": "a06-after-swipe-right", "type": "button"},
+  {"action": "swipe", "x": 0.004, "y": 0.5, "direction": "right", "distance": 0.4}, {"action": "wait", "seconds": 5},
+  {"action": "dump", "name": "a07-after-edge-swipe", "type": "button"},
+  {"action": "tap", "label": "Back"}, {"action": "wait", "seconds": 6},
+  {"action": "dump", "name": "a08-after-back", "type": "button"},
+  {"action": "wait", "seconds": 4}
+ ]
+}

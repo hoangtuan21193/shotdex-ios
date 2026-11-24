@@ -157,6 +157,9 @@ struct ShellCommandPublisher: View {
     var showsInspectorScreen = false
     /// One of the frame's own sheets (Add Source, New Smart Album) is up.
     var isSheetOpen = false
+    /// The photo viewer pushed in the content column: its rows replace the
+    /// selection's while it is open.
+    var viewer: ShellViewerPresence?
 
     @Environment(AppNavigation.self) private var navigation
 
@@ -176,11 +179,13 @@ struct ShellCommandPublisher: View {
 
     private var state: ShellCommandState {
         let bar = navigation.selectionBar
+        let viewerCommands = viewer?.isOpen == true ? viewer?.enabledCommands : nil
         let enabled = Self.enabled(
             selection: bar.map(SelectionFacts.init),
             inspectorShown: showsInspectorScreen ? (navigation.frameInspectorShown ?? false) : nil,
             canGoBack: canGoBack,
-            canSearch: Self.hasToolbarSearchField
+            canSearch: Self.hasToolbarSearchField,
+            viewerCommands: viewerCommands
         )
         let purposes = bar.map { bar in Set(CombinePurpose.menuRows.filter { $0.isEnabled(imageCount: bar.imageSelectionCount) }) } ?? []
         return ShellCommandState(
@@ -188,7 +193,7 @@ struct ShellCommandPublisher: View {
             enabled: enabled,
             isSidebarShown: isSidebarShown,
             isInspectorShown: showsInspectorScreen && navigation.frameInspectorShown == true,
-            combinePurposes: bar?.onCombine == nil ? [] : purposes
+            combinePurposes: bar?.onCombine == nil || viewerCommands != nil ? [] : purposes
         )
     }
 
@@ -236,11 +241,21 @@ struct ShellCommandPublisher: View {
         }
     }
 
-    /// The rows that can act now.
-    static func enabled(selection: SelectionFacts?, inspectorShown: Bool?, canGoBack: Bool, canSearch: Bool) -> Set<AppCommand> {
+    /// The rows that can act now. `viewerCommands`: a viewer is open in
+    /// the content column and answers these for its photo (FS-21.02 §3) —
+    /// the grid's selection behind it answers nothing, and Back closes it.
+    static func enabled(
+        selection: SelectionFacts?, inspectorShown: Bool?, canGoBack: Bool, canSearch: Bool,
+        viewerCommands: Set<AppCommand>? = nil
+    ) -> Set<AppCommand> {
         var enabled: Set<AppCommand> = [.settings, .newSmartAlbum, .connectToServer, .advancedSearch, .toggleSidebar, .goToDate]
         enabled.formUnion(AppCommand.allCases.filter { $0.sidebarItem != nil })
         if canSearch { enabled.insert(.search) }
+        if let viewerCommands {
+            enabled.insert(.back)
+            enabled.formUnion(viewerCommands.intersection(CommandCatalog.viewerMenuBar))
+            return enabled
+        }
         // The Library at its root: its inspector, and Grid / List.
         if inspectorShown != nil { enabled.formUnion([.toggleInspector, .asGrid, .asList]) }
         if canGoBack { enabled.insert(.back) }

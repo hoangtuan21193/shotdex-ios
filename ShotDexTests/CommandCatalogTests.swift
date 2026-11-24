@@ -195,6 +195,56 @@ import Testing
         #expect(CommandCatalog.builtMenuBar(.image).flatMap { $0 }.map(\.command).contains(.edit))
     }
 
+    /// FS-21.02 §3 (row 22f1): the viewer pushed in the frame draws the
+    /// board's toolbar capsule from the catalog, and while it is open the
+    /// menu bar answers for its photo — Back closes it, Image's rows act on
+    /// the photo on screen, and the grid's selection behind it answers nothing.
+    @Test func viewerInTheFrameAnswersTheMenuBar() {
+        #expect(CommandCatalog.viewerToolbar == [.favorite, .rotateCounterclockwise, .share, .delete])
+        let menuBar = Set(AppCommand.Menu.allCases.flatMap { CommandCatalog.builtMenuBar($0).flatMap { $0 }.flatMap { [$0.command] + $0.children } })
+        for command in CommandCatalog.viewerMenuBar {
+            #expect(command.isBuilt, "\(command) is answered by the viewer but not built")
+            #expect(menuBar.contains(command), "\(command) is not a menu-bar row")
+        }
+        #expect(CommandCatalog.viewerMenuBar.contains(.back))
+        let selection = ShellCommandPublisher.SelectionFacts(count: 3, imageCount: 3, offered: [.edit, .compare, .delete, .createCollage, .favorite])
+        let open = ShellCommandPublisher.enabled(
+            selection: selection, inspectorShown: nil, canGoBack: false, canSearch: true,
+            viewerCommands: [.favorite, .delete, .rotateClockwise, .createCollage]
+        )
+        #expect(open.isSuperset(of: [.back, .favorite, .delete, .rotateClockwise, .goStatistics, .toggleSidebar]))
+        #expect(!open.contains(.compare), "the grid's selection behind the viewer answers nothing")
+        #expect(!open.contains(.createCollage), "only the viewer's own rows")
+        #expect(!open.contains(.edit), "Edit only when the viewer offers it")
+        let closed = ShellCommandPublisher.enabled(selection: selection, inspectorShown: nil, canGoBack: false, canSearch: true)
+        #expect(closed.contains(.compare))
+        #expect(!closed.contains(.back))
+    }
+
+    /// The frame keeps the viewer's slot (22f R1): a stale lease — the
+    /// screen of an earlier viewer going away late — never closes a newer
+    /// viewer, and a reset (another row) forgets the viewer and its rows.
+    @Test @MainActor func viewerPresenceKeepsOneLease() {
+        let presence = ShellViewerPresence()
+        #expect(!presence.isOpen)
+        var closes = 0
+        let first = UUID()
+        presence.open(first) { closes += 1 }
+        let second = UUID()
+        presence.open(second) { closes += 10 }
+        presence.ended(first)
+        #expect(presence.isOpen, "an earlier viewer's end leaves the newer one open")
+        presence.answer(enabled: [.delete, .favorite], perform: { _ in }, rate: { _ in })
+        #expect(presence.enabledCommands == [.delete, .favorite])
+        presence.close()
+        #expect(closes == 10)
+        presence.reset()
+        #expect(!presence.isOpen)
+        #expect(presence.enabledCommands.isEmpty)
+        presence.ended(second)
+        #expect(!presence.isOpen)
+    }
+
     /// Image's rows answer only while photos are chosen; Compare from two.
     @Test func selectionRowsFollowTheSelection() {
         let none = ShellCommandPublisher.enabled(selection: nil, inspectorShown: nil, canGoBack: false, canSearch: true)

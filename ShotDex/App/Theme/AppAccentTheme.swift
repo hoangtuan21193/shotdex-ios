@@ -21,6 +21,20 @@ enum AppAccent {
 
     /// The same colour for the UIKit layers (the grid's cells are UIKit).
     static let uiColor = UIColor(color)
+
+    /// A filled control with words on it (DESIGN.md §10 `accentFill`): deep
+    /// enough under white text in light mode; the icon's own amber under
+    /// black text in dark mode (`onFill`).
+    static let fill = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.922, green: 0.584, blue: 0.149, alpha: 1)
+            : UIColor(red: 0.639, green: 0.369, blue: 0.039, alpha: 1)
+    })
+
+    /// Text and glyphs on `fill` (DESIGN.md §10 `onAccentFill`).
+    static let onFill = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark ? .black : .white
+    })
 }
 
 private struct AppAccentKey: EnvironmentKey {

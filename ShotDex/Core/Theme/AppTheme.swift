@@ -112,6 +112,10 @@ enum AppTheme {
         /// How long the automatic mask overlay stays after the finger lifts
         /// (DESIGN.md §11, FS-03.13c §3).
         static let maskOverlayFadeDelay: Duration = .milliseconds(1500)
+        /// The iPad frame's sidebar comes back this long after the viewer
+        /// closes: once the zoom has put the photo in its tile (≈ the system
+        /// pop), so the grid narrows after it lands, not under it.
+        static let sidebarAfterViewerDelay: Duration = .milliseconds(450)
     }
 }
 

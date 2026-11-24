@@ -11,7 +11,7 @@ import UIKit
 /// the stable id (for `fullScreenCover(item:)` identity) plus the starting
 /// index — resolved once, so an in-viewer deletion that prunes the source can't
 /// blank the cover by re-resolving a now-missing id every parent render.
-struct PhotoViewerTarget: Identifiable, Equatable {
+struct PhotoViewerTarget: Identifiable, Hashable {
     let id: String
     let startIndex: Int
 }
@@ -43,6 +43,13 @@ struct PhotoDetailScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppNavigation.self) private var navigation
+    /// Pushed in the iPad frame's content column (FS-21.02 §3, K4): Back is
+    /// the navigation bar's, the actions are the toolbar's, the menu bar stays.
+    @Environment(\.isViewerInFrame) private var isInFrame
+    @Environment(\.shellViewer) private var shellViewer
+    /// The page's width: under the frame's pinned width (1100) the toolbar
+    /// drops Zoom and Rotate, which stay in ⋯ and the menu bar (FS-21.02 §3).
+    @State private var pageWidth: CGFloat = 0
 
     let model: any PhotoBrowsingSource
     @State var currentIndex: Int
@@ -195,7 +202,9 @@ struct PhotoDetailScreen: View {
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: showsViewerChrome)
                 // Swipe-down: the grid shows through as the finger travels
                 // (the cover's own background is clear, `photoViewerCover`).
-                .opacity(dismissDrag.backgroundOpacity)
+                // Pushed in the frame nothing is under the page, so it stays
+                // opaque and the zoom back to the tile ends it (22f R1).
+                .opacity(isInFrame ? 1 : dismissDrag.backgroundOpacity)
 
             // UIKit UIPageViewController — pages are created lazily via its
             // data source, so a library of any size stays cheap and paging is
@@ -208,7 +217,7 @@ struct PhotoDetailScreen: View {
                 currentIndex: $currentIndex,
                 reseatToken: reseatToken,
                 videoBottomInset:
-                    max(bottomChromeHeight, Self.estimatedActionBarHeight)
+                    max(bottomChromeHeight, isInFrame ? 0 : Self.estimatedActionBarHeight)
                     + safeAreaBottom
                     + Self.videoActionBarClearance,
                 videoFullscreenEdgeInset: max(24, max(safeAreaTop, safeAreaBottom)),
@@ -271,8 +280,11 @@ struct PhotoDetailScreen: View {
             if showsViewerChrome {
                 VStack(spacing: 8) {
                     HStack(alignment: .top, spacing: 8) {
-                        GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") {
-                            dismiss()
+                        // In the frame the navigation bar's Back closes it.
+                        if !isInFrame {
+                            GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") {
+                                dismiss()
+                            }
                         }
                         // No summary of the photo up here (user 2026-11-20):
                         // date, camera and exposure are in Info, and the row
@@ -286,7 +298,8 @@ struct PhotoDetailScreen: View {
                     .padding(.horizontal)
                     .padding(.top, chromeTopInset)
                     Spacer()
-                    if let metadata = currentMetadata {
+                    // In the frame the toolbar carries them (`frameToolbar`).
+                    if !isInFrame, let metadata = currentMetadata {
                         actionBar(metadata)
                             .background(
                                 GeometryReader { proxy in
@@ -334,9 +347,29 @@ struct PhotoDetailScreen: View {
         .onPreferenceChange(SafeAreaTopKey.self) { safeAreaTop = $0 }
         .onPreferenceChange(ChromeHeightKey.self) { bottomChromeHeight = $0 }
         .background { arrowKeys }
+        .modifier(FrameViewerChrome(isInFrame: isInFrame, showsChrome: showsViewerChrome, reduceMotion: reduceMotion) {
+            frameToolbar
+        })
+        .background {
+            // The marks' bare keys (0–5, P, X, U) ride the bottom bar on a
+            // cover; in the frame there is none.
+            if isInFrame {
+                PhotoMarkKeyButtons(ids: { currentMetadata.map { [$0.assetId] } ?? [] })
+                frameKeys
+            }
+        }
         .statusBarHidden(shouldHideStatusBar)
-        // The iPad frame's menu bar steps aside while this covers it (FS-21.01 §7).
-        .focusedSceneValue(\.shellIsCovered, true)
+        // The iPad frame's menu bar steps aside while this covers it
+        // (FS-21.01 §7); pushed in the frame it stays, and answers for this
+        // photo (`answerMenuBar`).
+        .focusedSceneValue(\.shellIsCovered, !isInFrame || hasOwnPresentation ? true : nil)
+        .onChange(of: menuBarRows, initial: true) { _, rows in answerMenuBar(rows) }
+        // Chrome hidden in the frame: the window's status bar goes too.
+        .onChange(of: showsViewerChrome, initial: true) { _, shows in
+            guard isInFrame, let shellViewer, shellViewer.hidesStatusBar == shows else { return }
+            shellViewer.hidesStatusBar = !shows
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .persistentSystemOverlays(showsViewerChrome ? .automatic : .hidden)
         // Info opened by a swipe or a key brings the chrome back with it.
         .onChange(of: currentIndex, initial: true) { _, index in
@@ -790,6 +823,324 @@ struct PhotoDetailScreen: View {
         if !hide, isCurrentVideo { showVideoChrome() }
     }
 
+    // MARK: In the iPad frame (FS-21.02 §3)
+
+    /// The frame's toolbar on the pushed viewer (board `IP_Viewer`): Back
+    /// (the system's), the file name and its format over the date and
+    /// "12 of 112"; then Zoom · [Favorite · Rotate · Share · Delete · ⋯] ·
+    /// Info · **Edit**. It goes with the rest of the chrome on a tap.
+    @ToolbarContentBuilder
+    private var frameToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            ShellToolbarTitle(title: frameTitle, subtitle: frameSubtitle, badge: frameBadge)
+                .padding(.horizontal, AppTheme.Spacing.sm)
+        }
+        // One capsule, as the board draws it: [Zoom | ♡ ↺ ⇪ 🗑 ⋯ | Info].
+        // Under 1100pt, FS-21.02 §3's portrait order: Favorite · Info ·
+        // Share · ⋯ · Delete (Zoom and Rotate stay in ⋯ and the menu bar).
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if isNarrowFrame {
+                frameToolbarButton(.favorite)
+                frameInfoButton
+                frameToolbarButton(.share)
+                frameMoreMenu
+                frameToolbarButton(.delete)
+            } else {
+                if !isCurrentVideo {
+                    zoomMenu
+                }
+                ForEach(CommandCatalog.viewerToolbar) { command in
+                    frameToolbarButton(command)
+                }
+                frameMoreMenu
+                frameInfoButton
+            }
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            frameEditButton
+        }
+    }
+
+    @ViewBuilder
+    private var frameMoreMenu: some View {
+        if let metadata = currentMetadata {
+            overflowMenu(metadata, isOnToolbar: true)
+                .tint(.primary)
+        }
+    }
+
+    /// The inspector of FS-21.02 §3 is row 22f2; until then Info opens the
+    /// panel every viewer has. Bare I is `frameKeys`'.
+    private var frameInfoButton: some View {
+        Button {
+            isMetadataPresented = true
+        } label: {
+            Image(systemName: "info.circle")
+        }
+        .tint(.primary)
+        .accessibilityLabel(Text("Info", comment: "iPad viewer toolbar: open the photo's details"))
+        .help(Text("Info", comment: "iPad viewer toolbar: open the photo's details"))
+    }
+
+    /// One of `CommandCatalog.viewerToolbar`'s buttons.
+    @ViewBuilder
+    private func frameToolbarButton(_ command: AppCommand) -> some View {
+        let metadata = currentMetadata
+        switch command {
+        case .favorite:
+            let isFavorite = metadata?.isFavorite == true
+            Button {
+                if let current = currentMetadata { toggleFavorite(current) }
+            } label: {
+                Image(systemName: isFavorite ? "heart.fill" : "heart")
+            }
+            .tint(.primary)
+            .disabled(metadata == nil || currentAsset == nil)
+            .accessibilityLabel(isFavorite ? Text("Unfavorite") : Text("Favorite"))
+            .accessibilityAddTraits(isFavorite ? .isSelected : [])
+            .help(isFavorite ? Text("Unfavorite") : Text("Favorite"))
+        case .rotateCounterclockwise:
+            Button {
+                performMenuBar(.rotateCounterclockwise)
+            } label: {
+                Image(systemName: "rotate.left")
+            }
+            .tint(.primary)
+            .disabled(!menuBarRows.contains(.rotateCounterclockwise) || dependencies.photoRotator.isBusy)
+            .accessibilityLabel(command.title)
+            .help(command.title)
+        case .share:
+            Button {
+                if let current = currentMetadata { share(current) }
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .tint(.primary)
+            .keyboardShortcut("s", modifiers: .command)
+            .disabled(metadata == nil || filePhotoIsOffline)
+            .accessibilityLabel(command.title)
+            .help(command.title)
+        case .delete:
+            Button {
+                deleteCurrentPhoto()
+            } label: {
+                Image(systemName: "trash")
+            }
+            .tint(.primary)
+            .keyboardShortcut(.delete, modifiers: [])
+            .disabled(metadata == nil || filePhotoIsOffline)
+            .accessibilityLabel(Text("Delete"))
+            .help(Text("Delete"))
+        default:
+            EmptyView()
+        }
+    }
+
+    /// Board `IP_Viewer`: "Fit ⌃⌄". The chrome steps away while the photo
+    /// is zoomed in, so on screen it always reads Fit; Zoom In does what a
+    /// double tap does.
+    private var zoomMenu: some View {
+        Menu {
+            // The level it is at, checked and read as on by VoiceOver.
+            Toggle(isOn: .constant(true)) {
+                Text("Fit", comment: "iPad viewer toolbar: the zoom popup's level — the whole photo")
+            }
+            .disabled(true)
+            Button(AppCommand.zoomIn.title) {
+                // Named by photo: another window's viewer stays as it is.
+                NotificationCenter.default.post(name: .viewerZoomIn, object: model.photoId(at: currentIndex))
+            }
+            .disabled(isCurrentVideo)
+        } label: {
+            HStack(spacing: AppTheme.Spacing.xs) {
+                Text("Fit", comment: "iPad viewer toolbar: the zoom popup's level — the whole photo")
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .tint(.primary)
+        .accessibilityLabel(Text("Zoom"))
+        .accessibilityValue(Text("Fit", comment: "iPad viewer toolbar: the zoom popup's level — the whole photo"))
+    }
+
+    /// The one accent button on the screen (DESIGN.md "one screen, one
+    /// accent button"), as the board draws it.
+    @ViewBuilder
+    private var frameEditButton: some View {
+        // An HStack, not a Label: the toolbar draws a Label icon-only.
+        let button = Button {
+            performMenuBar(.edit)
+        } label: {
+            HStack(spacing: AppTheme.Spacing.sm) {
+                Image(systemName: "slider.horizontal.3")
+                Text("Edit")
+            }
+            .fontWeight(.semibold)
+            .foregroundStyle(AppAccent.onFill)
+        }
+        // DESIGN.md §10: a filled control with words is `accentFill` under
+        // `onAccentFill`, readable in both modes (R1: white on the stroke
+        // accent was ~3:1).
+        .tint(AppAccent.fill)
+        .disabled(!menuBarRows.contains(.edit))
+        .accessibilityLabel(Text("Edit"))
+        if #available(iOS 26.0, *) {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button.buttonStyle(.borderedProminent)
+        }
+    }
+
+    /// The file's name over the toolbar's second line.
+    private var frameTitle: String {
+        currentFilename ?? currentMetadata?.originalFilename ?? ""
+    }
+
+    /// RAW, HEIC, JPG… beside the name, as on the grid's tiles.
+    private var frameBadge: String? {
+        guard let name = currentFilename ?? currentMetadata?.originalFilename,
+              let dot = name.lastIndex(of: "."), dot != name.startIndex else { return nil }
+        return FileTypeBadge.text(forExtension: String(name[name.index(after: dot)...]))
+    }
+
+    /// "Monday, September 14, 2026 at 5:42 PM · 12 of 112" (FS-21.02 §3).
+    private var frameSubtitle: String {
+        let position = String(localized: "\(currentIndex + 1) of \(model.photoCount)", comment: "iPad viewer toolbar: which photo of the grid is open, e.g. 12 of 112")
+        guard let date = currentMetadata?.creationDateValue else { return position }
+        // Abbreviated, so "12 of 112" at the end still fits the 320pt
+        // title at larger text and in longer languages (R1).
+        let when = date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year().hour().minute())
+        return String(localized: "\(when) · \(position)", comment: "iPad viewer toolbar subtitle: the photo's date, then its place in the grid")
+    }
+
+    /// The frame is narrower than its pinned width: the portrait toolbar.
+    private var isNarrowFrame: Bool {
+        pageWidth > 0 && pageWidth < ShellLayout.pinnedMinimumWidth
+    }
+
+    /// A sheet or cover of the viewer's own is up: the menu bar steps aside
+    /// as it does for a cover, or ⌘[ and ⌘⌫ would act behind it (R1).
+    private var hasOwnPresentation: Bool {
+        isMetadataPresented || slideshow != nil || burstFrames != nil || trimTarget != nil
+            || panoramaTarget != nil || editorTarget != nil || fileEditorTarget != nil
+            || compressionTarget != nil || videoStudioTarget != nil || cullRequest != nil
+            || keepRequest != nil || fileExportRequest != nil || sourceDeletion != nil
+            || pendingHide != nil || liveVideoErrorMessage != nil || unsupportedRAWMessage != nil
+            || hasAssetActionPresentation
+    }
+
+    /// The viewer's own asset-action host (Adjust Date / Location, Add to
+    /// Collection, its error) is up. The share sheet and the status
+    /// popovers are UIKit/transient and left out.
+    private var hasAssetActionPresentation: Bool {
+        let actions = dependencies.viewerAssetActions
+        return actions.dateRequest != nil || actions.locationRequest != nil
+            || actions.addToCollectionRequest != nil || actions.errorMessage != nil
+    }
+
+    /// The bare keys that must work while the chrome is hidden too (the
+    /// toolbar goes with it): Esc and "." always; F favorites; I brings the
+    /// chrome back with Info (FS-21.02 §3). The cover keeps them on its
+    /// bottom bar.
+    private var frameKeys: some View {
+        ZStack {
+            Button("Close") { dismiss() }
+                .keyboardShortcut(.cancelAction)
+            // "." and F, one button each: the menu bar binds only ⌘/⌃ keys
+            // (`AppCommand.menuKey`), so neither reaches it. One title, so
+            // the ⌘ key list shows Favorite once per key.
+            Button("Favorite") { viewerKey(.period, metadata: currentMetadata) }
+                .keyboardShortcut(".", modifiers: [])
+            Button("Favorite") { viewerKey(.period, metadata: currentMetadata) }
+                .keyboardShortcut("f", modifiers: [])
+            Button("Info") {
+                isChromeHidden = false
+                isMetadataPresented = true
+            }
+            .keyboardShortcut("i", modifiers: [])
+        }
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
+    }
+
+    /// The menu-bar rows this photo answers (`CommandCatalog.viewerMenuBar`).
+    private var menuBarRows: Set<AppCommand> {
+        guard isInFrame, currentMetadata != nil else { return [] }
+        var rows: Set<AppCommand> = [.back, .toggleInspector, .favorite, .rating, .pick, .reject, .clearFlag]
+        if canEditCurrent { rows.insert(.edit) }
+        if !filePhotoIsOffline { rows.insert(.delete) }
+        if !isCurrentVideo { rows.formUnion([.rotateCounterclockwise, .rotateClockwise]) }
+        if !isFilePhoto {
+            rows.formUnion([.adjustDate, .adjustLocation, .duplicate])
+            if !isCurrentVideo { rows.insert(.print) }
+        }
+        if currentAsset == nil { rows.remove(.favorite) }
+        return rows
+    }
+
+    /// Hands the frame's menu bar this photo's rows (FS-21.01 §7). The
+    /// closures read the viewer's state when they run, so they are given
+    /// once per change of rows, not per render.
+    private func answerMenuBar(_ rows: Set<AppCommand>) {
+        guard isInFrame, let presence = shellViewer else { return }
+        presence.answer(enabled: rows, perform: { command in
+            performMenuBar(command)
+        }, rate: { stars in
+            guard let id = currentMetadata?.assetId else { return }
+            Task { await dependencies.photoMarks.apply(.rate(stars), to: [id]) }
+        })
+    }
+
+    /// A menu-bar row or a toolbar button, on the photo on screen.
+    private func performMenuBar(_ command: AppCommand) {
+        guard let metadata = currentMetadata, menuBarRows.contains(command) else { return }
+        let id = metadata.assetId
+        let actions = dependencies.viewerAssetActions
+        let marks = dependencies.photoMarks
+        switch command {
+        case .back: dismiss()
+        // The inspector is row 22f2; until then ⌥⌘I opens Info.
+        case .toggleInspector: isMetadataPresented.toggle()
+        case .edit: editCurrent()
+        case .favorite: toggleFavorite(metadata)
+        case .pick: Task { await marks.apply(.flag(.pick), to: [id]) }
+        case .reject: Task { await marks.apply(.flag(.reject), to: [id]) }
+        case .clearFlag: Task { await marks.apply(.flag(nil), to: [id]) }
+        case .rotateCounterclockwise: dependencies.photoRotator.rotate([id], .counterclockwise)
+        case .rotateClockwise: dependencies.photoRotator.rotate([id], .clockwise)
+        case .print: PhotoPrinter.print([id], photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
+        case .duplicate: actions.duplicate(ids: [id])
+        case .adjustDate: actions.presentAdjustDate(ids: [id])
+        case .adjustLocation: actions.presentAdjustLocation(ids: [id])
+        case .delete: deleteCurrentPhoto()
+        default: break
+        }
+    }
+
+    /// Edit opens what the bottom bar's Edit opens: the editor, a file
+    /// copy's editor, or Video Studio for a clip.
+    private var canEditCurrent: Bool {
+        if isCurrentVideo { return currentAsset != nil }
+        return currentAsset != nil || (isFilePhoto && fileEditURL != nil && !filePhotoIsOffline)
+    }
+
+    private func editCurrent() {
+        if isCurrentVideo, let currentAsset {
+            showVideoChrome()
+            videoStudioTarget = PhotoDetailActionTarget(id: currentAsset.localIdentifier, asset: currentAsset, sourceAlbum: model.sourceAlbum)
+        } else if let currentAsset {
+            openEditor(for: currentAsset)
+        } else if isFilePhoto, fileEditURL != nil {
+            openFileEditor()
+        }
+    }
+
     /// Photos-style three-zone action row: Share is isolated at the leading
     /// edge, Delete at the trailing edge, and non-destructive actions share one
     /// centered glass capsule.
@@ -905,7 +1256,7 @@ struct PhotoDetailScreen: View {
     /// Same action set as the grid's tile menu, plus the two that only make
     /// sense with a photo open — jumping to it on the map, and lifting its text.
     @ViewBuilder
-    private func overflowMenu(_ metadata: PhotoMetadata) -> some View {
+    private func overflowMenu(_ metadata: PhotoMetadata, isOnToolbar: Bool = false) -> some View {
         let actions = dependencies.viewerAssetActions
         let id = metadata.assetId
         // Rows and groups from the one catalog (FS-21 K5, AC-38): the iPad
@@ -919,11 +1270,16 @@ struct PhotoDetailScreen: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(.primary)
-                .frame(width: 48, height: 48)
-                .contentShape(Rectangle())
+            if isOnToolbar {
+                // The toolbar sizes its own items.
+                Image(systemName: "ellipsis")
+            } else {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
+            }
         }
         .accessibilityLabel("More actions")
     }
@@ -2524,6 +2880,8 @@ struct PhotoDetailPage: View {
     /// A genuinely unavailable image still gets feedback after a short grace.
     @State private var showLoadingIndicator = false
     @State private var loadingIndicatorTask: Task<Void, Never>?
+    /// Bumped by the frame toolbar's Zoom In (`viewerZoomIn`).
+    @State private var zoomInToken = 0
 
     var body: some View {
         Group {
@@ -2564,8 +2922,14 @@ struct PhotoDetailPage: View {
                         if holding { showOriginal() } else { hideOriginal() }
                     } : nil,
                     // One tap hides / shows the chrome (FS-02 §8 D1).
-                    onSingleTap: { onVideoTap?() }
+                    onSingleTap: { onVideoTap?() },
+                    zoomToggleToken: zoomInToken
                 )
+                .onReceive(NotificationCenter.default.publisher(for: .viewerZoomIn)) { note in
+                    guard loadState.isActive, let id = note.object as? String, id == source.photoId(at: index) else { return }
+                    loadFullResolution()
+                    zoomInToken &+= 1
+                }
                 .overlay {
                     if let livePhoto {
                         LivePhotoPlayerView(livePhoto: livePhoto) {
@@ -3521,6 +3885,28 @@ private extension View {
     }
 }
 
+/// The navigation bar of a viewer pushed in the iPad frame (FS-21.02 §3):
+/// its toolbar, inline, and gone with the rest of the chrome on a tap
+/// (FS-02 §8 D1 in the frame, AC-62). On a cover, nothing.
+private struct FrameViewerChrome<Items: ToolbarContent>: ViewModifier {
+    let isInFrame: Bool
+    let showsChrome: Bool
+    let reduceMotion: Bool
+    @ToolbarContentBuilder let items: () -> Items
+
+    func body(content: Content) -> some View {
+        if isInFrame {
+            content
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { items() }
+                .toolbar(showsChrome ? .visible : .hidden, for: .navigationBar)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: showsChrome)
+        } else {
+            content
+        }
+    }
+}
+
 /// A Hide waiting on the viewer's confirmation (FS-19.04 §3).
 struct PendingHide: Equatable {
     let id: String
@@ -3533,4 +3919,7 @@ struct PendingHide: Equatable {
 extension Notification.Name {
     /// The viewer's ← → on a paused video: step the active page's player.
     static let viewerStepFrame = Notification.Name("ShotDexViewerStepFrame")
+    /// The frame toolbar's Zoom › Zoom In: the page on screen zooms as a
+    /// double tap would.
+    static let viewerZoomIn = Notification.Name("ShotDexViewerZoomIn")
 }

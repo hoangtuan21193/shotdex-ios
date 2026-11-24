@@ -7,6 +7,9 @@
     "Chooses the column the list is sorted by" : {
       "comment" : "VoiceOver hint on the phone list's sort menu"
     },
+    "Info" : {
+      "comment" : "iPad viewer toolbar: open the photo's details"
+    },
     "Sort by %@, ascending" : {
       "comment" : "VoiceOver: the list's sorted column header, lowest first"
     },

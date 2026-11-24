@@ -30,6 +30,19 @@ private struct BackSwipeDisabler: UIViewControllerRepresentable {
             applyState()
         }
 
+        // A pushed screen's own controller leaving the stack may never be
+        // told `willMove(toParent: nil)` for this child: give the gestures
+        // back as it disappears, and take them again when it is back (22f1 R1).
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            applyState()
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            setPopGesturesEnabled(true)
+        }
+
         override func willMove(toParent parent: UIViewController?) {
             super.willMove(toParent: parent)
             // Restore the gesture when this view leaves the hierarchy so the

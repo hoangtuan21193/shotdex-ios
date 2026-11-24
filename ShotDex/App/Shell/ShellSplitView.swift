@@ -15,10 +15,81 @@ struct ShellContext {
     var isSidebarVisible: Bool
     /// Brings the sidebar back: the content's Show Sidebar button.
     var showSidebar: () -> Void
+    /// The photo viewer pushed in the content column (FS-21.02 §3, K4).
+    var viewer: ShellViewerPresence
 }
 
 extension EnvironmentValues {
     @Entry var shellContext: ShellContext? = nil
+    /// The frame's viewer slot, for the pushed viewer itself — its own entry
+    /// so the viewer does not re-render with every new `ShellContext`.
+    @Entry var shellViewer: ShellViewerPresence? = nil
+}
+
+/// The photo viewer pushed in the frame's content column (FS-21.02 §3, K4),
+/// kept by the frame and not by the screen that pushed it: the sidebar steps
+/// away while it is open and comes back as it was when it closes — also when
+/// the screen under it goes (another row, a reset stack, a rotation that
+/// rebuilds the columns), which the screen itself would never hear about
+/// (22f R1). While it is open the menu bar answers for its photo: ⌘[ closes
+/// it, Image's rows act on the photo on screen rather than the grid's
+/// selection behind it.
+@MainActor
+@Observable
+final class ShellViewerPresence {
+    /// The open viewer's lease; nil while none is open.
+    private(set) var lease: UUID?
+    /// The menu-bar rows the viewer answers now (`CommandCatalog.viewerMenuBar`).
+    private(set) var enabledCommands: Set<AppCommand> = []
+    /// The viewer's chrome is hidden (one tap): the status bar goes with it,
+    /// which only the window's root can hide (22f1 R1, measured).
+    var hidesStatusBar = false
+    @ObservationIgnored private var closeViewer: (() -> Void)?
+    @ObservationIgnored private(set) var perform: (AppCommand) -> Void = { _ in }
+    @ObservationIgnored private(set) var rate: (Int) -> Void = { _ in }
+
+    var isOpen: Bool { lease != nil }
+
+    /// A viewer was pushed; `close` pops it.
+    func open(_ lease: UUID, close: @escaping () -> Void) {
+        self.lease = lease
+        closeViewer = close
+    }
+
+    /// That viewer closed, or the screen that pushed it is gone. A later
+    /// viewer's lease is left alone.
+    func ended(_ lease: UUID) {
+        guard self.lease == lease else { return }
+        // Only the lease: rows a newer viewer already answered stay
+        // (they are read only while a viewer is open).
+        self.lease = nil
+        closeViewer = nil
+        if hidesStatusBar { hidesStatusBar = false }
+    }
+
+    /// Back, ⌘[, a row chosen, ⌘F: pops the open viewer.
+    func close() {
+        closeViewer?()
+    }
+
+    /// Forgets the viewer without asking it: its screen is gone with it.
+    func reset() {
+        lease = nil
+        closeViewer = nil
+        if hidesStatusBar { hidesStatusBar = false }
+        perform = { _ in }
+        rate = { _ in }
+        if !enabledCommands.isEmpty { enabledCommands = [] }
+    }
+
+    /// The viewer's menu-bar rows, refreshed as its photo changes. Kept
+    /// even before its lease arrives — the pushed page can render before the
+    /// screen under it hears that it opened — and read only while open.
+    func answer(enabled: Set<AppCommand>, perform: @escaping (AppCommand) -> Void, rate: @escaping (Int) -> Void) {
+        if enabledCommands != enabled { enabledCommands = enabled }
+        self.perform = perform
+        self.rate = rate
+    }
 }
 
 /// The iPad frame (FS-21.01, board `Main`): sidebar 320 · content, inside the
@@ -61,6 +132,14 @@ struct ShellSplitView: View {
     /// ShotDex's own albums (a library with sources beside Photos,
     /// FS-19.05 §6): rows under Albums › beside the Photos albums.
     @State private var shotDexAlbums = ShotDexAlbumList()
+    /// The viewer pushed in the content column, and the sidebar's state
+    /// from before it opened (FS-21.02 §3).
+    @State private var viewer = ShellViewerPresence()
+    @State private var sidebarBeforeViewer: Bool?
+    /// The row the content keeps showing for one more turn while the viewer
+    /// pushed on it closes: replacing the root in the same update as the pop
+    /// left the old photo up over the new row (22f1 R1, measured).
+    @State private var heldItem: SidebarItem?
 
     init(layout: ShellLayout, libraryModel: LibraryModel?, albumsModel: AlbumsModel?) {
         self.layout = layout
@@ -71,6 +150,12 @@ struct ShellSplitView: View {
     }
 
     private var item: SidebarItem { navigation.sidebarItem }
+
+    private var hidesSidebarToggle: Bool { isSidebarVisible || viewer.isOpen }
+
+    /// The row the content shows: the chosen one, or for one turn the one
+    /// under a closing viewer (`heldItem`).
+    private var shownItem: SidebarItem { heldItem ?? item }
 
     /// Whether the sidebar is on screen, kept by the frame itself: the
     /// split view rewrites `columnVisibility` on its own (to `.automatic`
@@ -99,11 +184,13 @@ struct ShellSplitView: View {
             // content's toolbar — on the root and on every pushed screen, where
             // a button of the frame's never reached the bar (row 22a, measured
             // overlay and pinned).
-            .toolbar(removing: isSidebarVisible ? .sidebarToggle : nil)
+            // Nor beside the viewer's Back: the viewer has the window to
+            // itself, and Back is the way out (22f R1).
+            .toolbar(removing: hidesSidebarToggle ? .sidebarToggle : nil)
         } detail: {
             NavigationStack(path: $detailPath) {
                 detailRoot
-                    .id(item)
+                    .id(shownItem)
             }
             // The selection bar floats over the content column, clear of the
             // sidebar — except the Library grid's, whose commands ride the
@@ -120,7 +207,8 @@ struct ShellSplitView: View {
                 layout: layout,
                 title: ShellSidebar.title(of: item, albums: albumsModel, shotDexAlbums: shotDexAlbums.albums, sources: dependencies.sources.rows),
                 isSidebarVisible: isSidebarVisible,
-                showSidebar: { setSidebarVisible(true) }
+                showSidebar: { setSidebarVisible(true) },
+                viewer: viewer
             ))
         }
         // Pinned (≥ 1100): the sidebar takes its 320 beside the content.
@@ -132,9 +220,11 @@ struct ShellSplitView: View {
         // through it is plan task 34 (row 22d), which moves that state into
         // the model.
         .navigationSplitViewStyle(Self.splitStyle(for: layout))
-        .onChange(of: layout) { _, newLayout in
-            setSidebarVisible(newLayout.showsSidebarAtFirst)
-        }
+        // The viewer's chrome hidden: the photo alone, no status bar.
+        .statusBarHidden(viewer.isOpen && viewer.hidesStatusBar)
+        .persistentSystemOverlays(viewer.isOpen && viewer.hidesStatusBar ? .hidden : .automatic)
+        .onChange(of: layout) { _, newLayout in layoutChanged(to: newLayout) }
+        .onChange(of: viewer.isOpen) { _, isOpen in viewerOpenChanged(isOpen) }
         // The system's own changes: a swipe or a tap outside closes a
         // laid-over sidebar, a swipe from the edge opens it.
         .onChange(of: columnVisibility) { _, visibility in
@@ -147,7 +237,17 @@ struct ShellSplitView: View {
         // Whoever moved the row — a tap, a restored scene, a Shortcut, a tab
         // chosen on the phone layout before the window widened — the grid
         // shows the row's place and the old row's pushed screens go.
-        .onChange(of: navigation.sidebarItem) { _, _ in
+        .onChange(of: navigation.sidebarItem) { oldItem, _ in
+            // The old row's screens go, and the viewer one of them pushed —
+            // whoever changed the row (a Go row, Show in All Photos, a
+            // removed source, a Shortcut): the old root stays one more turn
+            // so the pop runs before it is replaced.
+            if viewer.isOpen {
+                heldItem = oldItem
+                if !layout.showsSidebarAtFirst { sidebarBeforeViewer = nil }
+                closeViewer()
+                DispatchQueue.main.async { heldItem = nil }
+            }
             detailPath = NavigationPath()
             // Each row is its own grid: a selection made in All Photos must
             // not come along to Favorites and act on photos it does not show.
@@ -170,8 +270,9 @@ struct ShellSplitView: View {
         .background {
             ShellCommandPublisher(
                 target: commandTarget, isSidebarShown: isSidebarVisible, canGoBack: !detailPath.isEmpty,
-                showsInspectorScreen: item.showsLibraryGrid && detailPath.isEmpty,
-                isSheetOpen: isAddingSource || isCreatingSmartAlbum
+                showsInspectorScreen: item.showsLibraryGrid && detailPath.isEmpty && !viewer.isOpen,
+                isSheetOpen: isAddingSource || isCreatingSmartAlbum,
+                viewer: viewer
             )
         }
         // On the frame, not in the sidebar: File › Connect to Server… and
@@ -252,6 +353,8 @@ struct ShellSplitView: View {
     private func refreshCommandTarget() {
         commandTarget.perform = { perform($0) }
         commandTarget.rate = { stars in
+            // Over the viewer, its photo — not the grid's selection behind it.
+            if viewer.isOpen { viewer.rate(stars); return }
             guard let ids = navigation.selectionBar?.selectedIds, !ids.isEmpty else { return }
             Task { await dependencies.photoMarks.apply(.rate(stars), to: ids) }
         }
@@ -259,6 +362,23 @@ struct ShellSplitView: View {
     }
 
     private func perform(_ command: AppCommand) {
+        // The viewer answers its own rows (`CommandCatalog.viewerMenuBar`);
+        // anything that leaves the content (Go, ⌘F, Go to Date…) closes it
+        // first and runs on the next turn — a pushed viewer outlives a root
+        // replaced under it, so the row must not change in the same update
+        // (measured: the old photo stayed up over Statistics and T7, 22f1 R1).
+        if viewer.isOpen {
+            if CommandCatalog.viewerMenuBar.contains(command) {
+                if command == .back { viewer.close() } else { viewer.perform(command) }
+                return
+            }
+            if command.sidebarItem != nil || [.search, .advancedSearch, .goToDate].contains(command) {
+                if !layout.showsSidebarAtFirst { sidebarBeforeViewer = nil }
+                closeViewer()
+                DispatchQueue.main.async { perform(command) }
+                return
+            }
+        }
         if let row = command.sidebarItem {
             choose(row)
             return
@@ -331,6 +451,50 @@ struct ShellSplitView: View {
         }
     }
 
+    /// Under an open viewer the sidebar stays away; it comes back as the new
+    /// width would have it when the viewer closes.
+    private func layoutChanged(to newLayout: ShellLayout) {
+        if viewer.isOpen {
+            sidebarBeforeViewer = newLayout.showsSidebarAtFirst
+            setSidebarVisible(false)
+        } else {
+            setSidebarVisible(newLayout.showsSidebarAtFirst)
+        }
+    }
+
+    /// The viewer opened: the sidebar steps away. Closed — by Back, a swipe
+    /// down, Esc, ⌘[, or its screen going — back as it was; shown by hand
+    /// while the viewer was open, left shown.
+    private func viewerOpenChanged(_ isOpen: Bool) {
+        if isOpen {
+            sidebarBeforeViewer = sidebarBeforeViewer ?? isSidebarVisible
+            if isSidebarVisible { setSidebarVisible(false) }
+        } else {
+            guard sidebarBeforeViewer == true else {
+                sidebarBeforeViewer = nil
+                return
+            }
+            // After the zoom has put the photo back in its tile: the sidebar
+            // sliding in narrows the grid, and doing both at once left the
+            // grid laid out at the old width under the returning sidebar
+            // (measured frame, 22f1 R1).
+            Task { @MainActor in
+                try? await Task.sleep(for: AppTheme.Motion.sidebarAfterViewerDelay)
+                guard !viewer.isOpen, sidebarBeforeViewer == true else { return }
+                sidebarBeforeViewer = nil
+                if !isSidebarVisible { setSidebarVisible(true) }
+            }
+        }
+    }
+
+    /// Pops the viewer and gives the sidebar back now, not when the pop's
+    /// animation ends.
+    private func closeViewer() {
+        guard viewer.isOpen else { return }
+        viewer.close()
+        viewer.reset()
+    }
+
     private func setSidebarVisible(_ visible: Bool) {
         isSidebarVisible = visible
         withAnimation { columnVisibility = visible ? .all : .detailOnly }
@@ -354,9 +518,19 @@ struct ShellSplitView: View {
     /// sidebar gets out of the way of what was just chosen.
     private func choose(_ newItem: SidebarItem?) {
         guard let newItem else { return }
+        // A row tapped in a sidebar shown over the viewer: out of the viewer
+        // first, then the row (see `perform`).
+        if viewer.isOpen, newItem != navigation.sidebarItem {
+            // Laid over, the sidebar goes away after a choice: not back.
+            if !layout.showsSidebarAtFirst { sidebarBeforeViewer = nil }
+            closeViewer()
+            DispatchQueue.main.async { choose(newItem) }
+            return
+        }
         if newItem == navigation.sidebarItem {
             // Choosing the row the window is already on goes back to its root,
-            // the way a re-tapped tab does.
+            // the way a re-tapped tab does — out of the viewer too.
+            closeViewer()
             detailPath = NavigationPath()
             if newItem.showsLibraryGrid { navigation.resetLibraryToRoot() }
         } else {
@@ -388,7 +562,9 @@ struct ShellSplitView: View {
 
     @ViewBuilder
     private var detailRoot: some View {
-        switch item {
+        // `shownItem`, not `item`: the old row's screen keeps the closing
+        // viewer's push alive for its last turn (R2).
+        switch shownItem {
         case .allPhotos, .favorites, .videos, .raw, .recentlyAdded, .source:
             LibraryScreen(model: libraryModel)
         case .albums:
@@ -404,7 +580,7 @@ struct ShellSplitView: View {
 
     @ViewBuilder
     private var rowScreen: some View {
-        switch item {
+        switch shownItem {
         case .onThisDay:
             // A tapped reminder's day, or today.
             OnThisDayScreen(initialDate: navigation.sidebarOnThisDayDate ?? .now)
@@ -470,12 +646,25 @@ struct AnyNavigationSplitViewStyle: NavigationSplitViewStyle {
 struct ShellToolbarTitle: View {
     let title: String
     let subtitle: String
+    /// The viewer's file format beside the name (`RAW`, `HEIC`; board
+    /// `IP_Viewer`).
+    var badge: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .font(.title3.weight(.semibold))
-                .lineLimit(1)
+            HStack(spacing: AppTheme.Spacing.sm) {
+                Text(title)
+                    .font(.title3.weight(.semibold))
+                    .lineLimit(1)
+                if let badge {
+                    Text(verbatim: badge)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                }
+            }
             if !subtitle.isEmpty {
                 Text(subtitle)
                     .font(.footnote)

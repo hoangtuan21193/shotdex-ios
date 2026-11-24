@@ -60,8 +60,21 @@
   màn, 01 §4). Vì §8 nói "mở Info thì chrome hiện lại", inspector không bao giờ mở khi chrome ẩn; phím I/⌥⌘I khi
   đang ẩn thì hiện chrome cùng inspector. Vòng tải iCloud 22pt vẫn hiện khi ẩn (`IP_ViewerCloudDownload`).
 - Sao/cờ đổi bằng phím hay menu báo bằng **toast** (FS-01.12 §7); không có bảng tóm tắt cạnh nút.
-- Toolbar: Show Sidebar · Back · tên file + nhãn định dạng, dòng phụ ngày · "12 of 112"
-  · `[Zoom · Favorite · Rotate Counterclockwise · Share · Delete · ⋯]` · Hide Inspector · **Edit**.
+- Toolbar: Back · tên file + nhãn định dạng, dòng phụ ngày · "12 of 112"
+  · `[Zoom · Favorite · Rotate Counterclockwise · Share · Delete · ⋯]` · Hide Inspector · **Edit**. **Không** có Show
+  Sidebar cạnh Back (row 22f1): Viewer có cả cửa sổ, Back là đường ra; ⌃⌘S vẫn mở sidebar nếu muốn. Capsule giữa lấy
+  từ `CommandCatalog.viewerToolbar`; Zoom là popup `Fit ⌃⌄` (đang phóng thì chrome đã ẩn nên luôn đọc Fit; Zoom In =
+  chạm đúp). Toolbar thay thanh kính dưới đáy của cover — trong khung không còn thanh đó, không còn nút ✕.
+- **Đẩy (push) trong ngăn nội dung** bằng `navigationDestination`, phóng ra từ ô (`.zoom`, iOS 18+; iOS 17 đẩy
+  thường). Cử chỉ kéo-đóng riêng của zoom và vuốt-lùi mép/nội dung của stack đều tắt (ở ảnh 1, vuốt phải từng pop
+  Viewer — 22f R1); đóng bằng Back, Esc, ⌘[, hoặc vuốt xuống: trang giữ nền đặc trong lúc kéo (dưới một push không
+  có lưới để nhìn xuyên), thả quá ngưỡng thì zoom thu ảnh về ô.
+- **Sidebar do khung giữ** (`ShellViewerPresence`): ẩn khi Viewer mở, trả về như cũ khi đóng — kể cả khi màn bên dưới
+  mất đi (đổi hàng, ⌘F, Go to Date…, chọn lại hàng đang đứng) hay xoay qua mốc 1100 (khi đó trả về theo bề rộng mới).
+- **Thanh menu sống trong Viewer** (không còn `shellIsCovered`): Go › Back ⌘[ đóng Viewer; các hàng Image
+  (`CommandCatalog.viewerMenuBar`: Edit, Rotate ×2, Favorite, Rating, Pick/Reject/Clear, Adjust Date/Location,
+  Duplicate, Print…, Delete) và View › Show Inspector tác động lên **ảnh đang xem**, không lên lựa chọn của lưới phía
+  sau; hàng Image khác tắt. Go tới hàng khác đóng Viewer.
 - Single · 2-Up · Survey đã bỏ 2026-10-24; Compare từ chế độ chọn là màn A/B của Duplicates ([FS-01.08](../FS-01-library/08-compare.md)).
 - Filmstrip cao 100 ở đáy vùng ảnh, ô 64, ô hiện tại viền amber; chạm ô để nhảy.
 - Inspector 360 (thay cột Photo Info): Rating and Flag (5 sao 44 · None/Pick/Reject) · Histogram · Caption and

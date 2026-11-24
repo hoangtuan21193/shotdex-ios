@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 12},
+  {"action": "tap", "label": "T7 Archive, 1"}, {"action": "wait", "seconds": 6},
+  {"action": "tap", "label": "Photo, file type JPG", "type": "cell"}, {"action": "wait", "seconds": 7},
+  {"action": "dump", "name": "b01-t7-viewer", "type": "button"},
+  {"action": "swipe", "x": 0.5, "y": 0.5, "direction": "right", "distance": 0.35}, {"action": "wait", "seconds": 5},
+  {"action": "dump", "name": "b02-after-swipe-right", "type": "button"},
+  {"action": "swipe", "x": 0.004, "y": 0.5, "direction": "right", "distance": 0.4}, {"action": "wait", "seconds": 5},
+  {"action": "dump", "name": "b03-after-edge-swipe", "type": "button"},
+  {"action": "tap", "label": "Back"}, {"action": "wait", "seconds": 6},
+  {"action": "dump", "name": "b04-after-back", "type": "button"}
+ ]
+}
