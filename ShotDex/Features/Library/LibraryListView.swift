@@ -1,4 +1,5 @@
 #if os(iOS)
+import GameController
 import Photos
 import SwiftUI
 import UIKit
@@ -21,9 +22,18 @@ struct LibraryListView: View {
     let database: AppDatabase
     let viewerLink: PhotoViewerLink
     var bottomInset: CGFloat = 0
+    /// The iPad frame: ⌘/⇧-click, the keys and the header tick (row 22f4).
+    var isInFrame = false
     let onOpen: (String) -> Void
     let onToggle: (String) -> Void
+    /// ⌘- or ⇧-click (and Space): `order` is every row's photo, top down.
+    var onModifierTap: ((String, ModifierTapSelection.Modifier, _ order: () -> [String]) -> Void)? = nil
+    var onSelectAll: () -> Void = {}
+    var onDeselectAll: () -> Void = {}
+    var onEndSelection: () -> Void = {}
     let contextMenu: (String) -> UIMenu?
+    /// Right-click on a picked row: the selection's menu.
+    var selectionMenu: () -> UIMenu? = { nil }
 
     @Environment(PhotoMarks.self) private var photoMarks: PhotoMarks?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -58,6 +68,11 @@ struct LibraryListView: View {
                     compactSortBar
                 } else {
                     LibraryListHeader(layout: layout, sort: shownSort, isEnabled: { !hasFixedOrder || $0.sortOption(ascending: true) == nil },
+                                      tick: isSelecting && isInFrame
+                                          ? LibraryListHeaderTick(selected: model.selectedIds.count, total: model.items.count) : nil,
+                                      tickValue: String(localized: "\(model.selectedIds.count) of \(model.items.count) selected",
+                                                        comment: "VoiceOver: the list header's select-all tick, e.g. 3 of 102 selected"),
+                                      onTick: { $0.tapSelectsAll ? onSelectAll() : onDeselectAll() },
                                       onTap: tap)
                 }
             }
@@ -78,9 +93,15 @@ struct LibraryListView: View {
                 photoMarks: photoMarks,
                 viewerLink: viewerLink,
                 bottomInset: bottomInset,
+                isInFrame: isInFrame,
                 onOpen: onOpen,
                 onToggle: onToggle,
-                contextMenu: contextMenu
+                onModifierTap: onModifierTap,
+                onSelectAll: onSelectAll,
+                onDeselectAll: onDeselectAll,
+                onEndSelection: onEndSelection,
+                contextMenu: contextMenu,
+                selectionMenu: selectionMenu
             )
             .ignoresSafeArea(edges: .bottom)
             .accessibilityLabel(String(localized: "Photos", comment: "VoiceOver: the Library list's rows"))
@@ -173,11 +194,19 @@ private struct LibraryListHeader: View {
     let layout: LibraryListLayout
     let sort: LibraryListSort?
     let isEnabled: (LibraryListColumn) -> Bool
+    /// Selecting in the frame: the tick over the rows' tick column.
+    let tick: LibraryListHeaderTick?
+    /// "3 of 102 selected", for VoiceOver.
+    var tickValue = ""
+    let onTick: (LibraryListHeaderTick) -> Void
     let onTap: (LibraryListColumn) -> Void
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
+            if let tick, layout.tickWidth > 0 {
+                tickButton(tick)
+            }
             ForEach(layout.cells, id: \.column) { cell in
                 let isSorted = sort?.column == cell.column
                 Button {
@@ -211,6 +240,34 @@ private struct LibraryListHeader: View {
         .frame(height: LibraryListLayout.headerHeight)
         .background(.bar)
         .overlay(alignment: .bottom) { Divider() }
+    }
+
+    /// Board `IP_LibraryList`: the rows' circle, a dash while some rows are
+    /// picked, filled when all are. Tap: pick every row, or none.
+    private func tickButton(_ tick: LibraryListHeaderTick) -> some View {
+        Button {
+            onTick(tick)
+        } label: {
+            Image(systemName: Self.symbol(tick))
+            .font(.title3)
+            .foregroundStyle(tick == .none ? AnyShapeStyle(.secondary) : AnyShapeStyle(AppAccent.color))
+            .frame(width: LibraryListLayout.tickColumnWidth, height: LibraryListLayout.headerHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .hoverEffect(.highlight)
+        .accessibilityLabel(tick.tapSelectsAll
+            ? AppCommand.selectAll.title
+            : AppCommand.deselectAll.title)
+        .accessibilityValue(tickValue)
+    }
+
+    private static func symbol(_ tick: LibraryListHeaderTick) -> String {
+        switch tick {
+        case .none: "circle"
+        case .some: "minus.circle.fill"
+        case .all: "checkmark.circle.fill"
+        }
     }
 
     private func label(_ column: LibraryListColumn, isSorted: Bool) -> String {
@@ -281,9 +338,15 @@ private struct LibraryListTable: UIViewRepresentable {
     let photoMarks: PhotoMarks?
     let viewerLink: PhotoViewerLink
     let bottomInset: CGFloat
+    let isInFrame: Bool
     let onOpen: (String) -> Void
     let onToggle: (String) -> Void
+    let onModifierTap: ((String, ModifierTapSelection.Modifier, _ order: () -> [String]) -> Void)?
+    let onSelectAll: () -> Void
+    let onDeselectAll: () -> Void
+    let onEndSelection: () -> Void
     let contextMenu: (String) -> UIMenu?
+    let selectionMenu: () -> UIMenu?
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -291,7 +354,7 @@ private struct LibraryListTable: UIViewRepresentable {
         let flow = UICollectionViewFlowLayout()
         flow.minimumLineSpacing = 0
         flow.minimumInteritemSpacing = 0
-        let view = UICollectionView(frame: .zero, collectionViewLayout: flow)
+        let view = LibraryListCollectionView(frame: .zero, collectionViewLayout: flow)
         view.backgroundColor = .clear
         view.alwaysBounceVertical = true
         view.contentInsetAdjustmentBehavior = .always
@@ -301,7 +364,9 @@ private struct LibraryListTable: UIViewRepresentable {
         view.register(LibraryListCell.self, forCellWithReuseIdentifier: LibraryListCell.reuseIdentifier)
         view.dataSource = context.coordinator
         view.delegate = context.coordinator
+        view.keyHandler = context.coordinator
         context.coordinator.collectionView = view
+        context.coordinator.installModifierProbe(on: view)
         return view
     }
 
@@ -314,13 +379,26 @@ private struct LibraryListTable: UIViewRepresentable {
         // holds the link and the asset signal; closures of a list that is gone
         // hold it weakly and answer nothing.
         coordinator.register(link: viewerLink, signal: model.assetLoadSignal)
+        if let view = view as? LibraryListCollectionView {
+            view.tracksKeys = isInFrame
+            // Back in the chain once a field or a sheet let the keys go
+            // (search, then Esc, then ↑) — only while nothing else holds them.
+            view.claimKeysIfFree()
+        }
         coordinator.apply(self)
     }
 
     @MainActor
-    final class Coordinator: NSObject, UICollectionViewDataSource, UICollectionViewDelegate {
+    final class Coordinator: NSObject, UICollectionViewDataSource, UICollectionViewDelegate, UIGestureRecognizerDelegate,
+        LibraryListKeyHandler {
         var parent: LibraryListTable?
         weak var collectionView: UICollectionView?
+        /// The keyboard's row (↑ ↓, Return, Space), by photo so a re-sort
+        /// keeps it on the same photo.
+        private var cursorId: String?
+        private var modifierProbe: UITapGestureRecognizer?
+        /// The modifier keys of the last touch to land on the list.
+        private var lastTouchModifiers: UIKeyModifierFlags = []
         private var rowsKey: RowsKey?
         private var appliedLayout: LibraryListLayout?
         private var appliedCellKey: CellKey?
@@ -345,8 +423,15 @@ private struct LibraryListTable: UIViewRepresentable {
 
         func register(link: PhotoViewerLink, signal: GridAssetLoadSignal) {
             link.frameProvider = { [weak self] id in self?.thumbnailFrame(for: id) }
-            link.revealer = { [weak self] id in self?.reveal(id, at: .centeredVertically) }
-            link.jumper = { [weak self] id in self?.reveal(id, at: .top) }
+            link.revealer = { [weak self] id in
+                self?.reveal(id, at: .centeredVertically)
+                self?.recordPlace()
+            }
+            link.jumper = { [weak self] id in
+                self?.reveal(id, at: .top)
+                self?.recordPlace()
+            }
+            link.placer = { [weak self] id in self?.place(id) ?? false }
             // Assets arrive in chunks: the rows on screen draw their thumbnails.
             signal.handler = { [weak self] in self?.reconfigureVisible() }
         }
@@ -413,7 +498,7 @@ private struct LibraryListTable: UIViewRepresentable {
             guard let collectionView, let row = row(of: assetId), row < rowCount else { return }
             let indexPath = IndexPath(item: row, section: 0)
             if position == .top || !collectionView.indexPathsForVisibleItems.contains(indexPath) {
-                collectionView.scrollToItem(at: indexPath, at: position, animated: false)
+                scroll(toRow: indexPath.item, at: position)
                 collectionView.layoutIfNeeded()
             }
         }
@@ -458,6 +543,7 @@ private struct LibraryListTable: UIViewRepresentable {
                 layout: parent.layout,
                 isSelecting: parent.isSelecting,
                 isSelected: selected.contains(item.assetId),
+                isCursor: cursorId == item.assetId && parent.isInFrame,
                 asset: parent.model.asset(atFlatIndex: index),
                 photoLibrary: parent.photoLibrary
             )
@@ -469,17 +555,393 @@ private struct LibraryListTable: UIViewRepresentable {
             collectionView.deselectItem(at: indexPath, animated: false)
             guard let parent, let index = itemIndex(row: indexPath.item) else { return }
             let id = parent.model.items[index].assetId
+            // ⌘ or ⇧ held through the click: the frame's modified tap
+            // (FS-21.01 §5, AC-44/45 in the list), never the plain one.
+            let modifier = heldModifier()
+            lastTouchModifiers = []
+            moveCursor(to: id)
+            if let onModifierTap = parent.onModifierTap, let modifier {
+                onModifierTap(id, modifier) { [weak self] in self?.rowOrder() ?? [] }
+                return
+            }
             if parent.isSelecting { parent.onToggle(id) } else { parent.onOpen(id) }
         }
 
         func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                             point: CGPoint) -> UIContextMenuConfiguration? {
-            guard let parent, !parent.isSelecting, indexPaths.count == 1,
+            // The phone keeps no menu while selecting (as its grid).
+            guard let parent, indexPaths.count == 1, parent.isInFrame || !parent.isSelecting,
                   let index = itemIndex(row: indexPaths[0].item) else { return nil }
             let id = parent.model.items[index].assetId
+            // The keyboard's row follows the click, so the ring and the menu agree.
+            if parent.isInFrame { moveCursor(to: id) }
+            // A picked row stands for the selection (Finder, Files): its menu
+            // acts on every picked photo. An unpicked row keeps its own.
+            if parent.isSelecting, selected.contains(id) {
+                return UIContextMenuConfiguration(identifier: "selection" as NSString, previewProvider: nil) { _ in
+                    parent.selectionMenu()
+                }
+            }
             return UIContextMenuConfiguration(identifier: id as NSString, previewProvider: nil) { _ in
                 parent.contextMenu(id)
             }
+        }
+
+        // MARK: ⌘/⇧-click
+
+        func installModifierProbe(on view: UICollectionView) {
+            // A probe that never recognizes: it reads the keys held as each
+            // touch lands, for `didSelectItemAt` (the grid's way).
+            let probe = UITapGestureRecognizer()
+            probe.delegate = self
+            probe.cancelsTouchesInView = false
+            view.addGestureRecognizer(probe)
+            modifierProbe = probe
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
+            guard gestureRecognizer === modifierProbe else { return true }
+            lastTouchModifiers = event.modifierFlags
+            (collectionView as? LibraryListCollectionView)?.claimKeysIfNeeded()
+            return false
+        }
+
+        /// The touch's keys, else the keys' own presses, else the hardware
+        /// keyboard's state (a synthesized click carries no flags).
+        private func heldModifier() -> ModifierTapSelection.Modifier? {
+            guard parent?.onModifierTap != nil else { return nil }
+            for flags in [lastTouchModifiers, (collectionView as? LibraryListCollectionView)?.heldModifiers ?? []] {
+                if flags.contains(.command) { return .command }
+                if flags.contains(.shift) { return .shift }
+            }
+            guard let keyboard = GCKeyboard.coalesced?.keyboardInput else { return nil }
+            func pressed(_ codes: [GCKeyCode]) -> Bool { codes.contains { keyboard.button(forKeyCode: $0)?.isPressed == true } }
+            if pressed([.leftGUI, .rightGUI]) { return .command }
+            if pressed([.leftShift, .rightShift]) { return .shift }
+            return nil
+        }
+
+        /// Every row's photo, top down: a ⇧-click's run follows the rows
+        /// on screen, not the library's order under a local sort.
+        private func rowOrder() -> [String] {
+            guard let parent else { return [] }
+            return (0..<rowCount).compactMap { itemIndex(row: $0) }.map { parent.model.items[$0].assetId }
+        }
+
+        // MARK: Keys (row 22f4)
+
+        func action(for key: LibraryListKey) -> LibraryListKeyAction {
+            guard let parent, parent.isInFrame else { return .none }
+            return LibraryListKeyboard.action(for: key, cursor: cursorId.flatMap(row(of:)), rowCount: rowCount,
+                                              isSelecting: parent.isSelecting, firstVisibleRow: firstVisibleRow())
+        }
+
+        func perform(_ key: LibraryListKey) {
+            guard let parent else { return }
+            switch action(for: key) {
+            case .moveCursor(let row):
+                guard let index = itemIndex(row: row) else { return }
+                moveCursor(to: parent.model.items[index].assetId)
+                scrollToShow(row: row)
+            case .open(let row):
+                guard let index = itemIndex(row: row) else { return }
+                parent.onOpen(parent.model.items[index].assetId)
+            case .toggle(let row):
+                guard let index = itemIndex(row: row) else { return }
+                let id = parent.model.items[index].assetId
+                if let onModifierTap = parent.onModifierTap {
+                    // ⌘'s rule: starts a selection of this row, or toggles it.
+                    onModifierTap(id, .command) { [weak self] in self?.rowOrder() ?? [] }
+                } else {
+                    parent.onToggle(id)
+                }
+            case .selectAll: parent.onSelectAll()
+            case .deselectAll: parent.onDeselectAll()
+            case .endSelection: parent.onEndSelection()
+            case .clearCursor: moveCursor(to: nil)
+            case .none: break
+            }
+        }
+
+        private func moveCursor(to id: String?) {
+            guard id != cursorId else { return }
+            let old = cursorId
+            cursorId = id
+            guard let collectionView, let parent else { return }
+            for changed in [old, id].compactMap({ $0 }) {
+                guard let row = row(of: changed),
+                      let cell = collectionView.cellForItem(at: IndexPath(item: row, section: 0)) as? LibraryListCell
+                else { continue }
+                configure(cell, row: row, parent: parent)
+            }
+        }
+
+        /// The top row wholly on screen, under the header and the toolbar.
+        private func firstVisibleRow() -> Int? {
+            guard let collectionView else { return nil }
+            let visible = collectionView.bounds.inset(by: collectionView.adjustedContentInset)
+            return collectionView.indexPathsForVisibleItems
+                .filter { collectionView.layoutAttributesForItem(at: $0).map { visible.contains($0.frame) } ?? false }
+                .map(\.item).min()
+        }
+
+        private func scrollToShow(row: Int) {
+            guard let collectionView, let frame = collectionView.layoutAttributesForItem(at: IndexPath(item: row, section: 0))?.frame
+            else { return }
+            let visible = collectionView.bounds.inset(by: collectionView.adjustedContentInset)
+            guard !visible.contains(frame) else { return }
+            scroll(toRow: row, at: frame.minY < visible.minY ? .top : .bottom)
+            recordPlace()
+        }
+
+        /// Vertical only: `scrollToItem` also moves x to line the row up with
+        /// the insets, and the full-width rows slid sideways under the header
+        /// (measured, landscape 1376). Clamped to the content.
+        private func scroll(toRow row: Int, at position: UICollectionView.ScrollPosition) {
+            guard let collectionView,
+                  let frame = collectionView.layoutAttributesForItem(at: IndexPath(item: row, section: 0))?.frame else { return }
+            let inset = collectionView.adjustedContentInset
+            let visibleHeight = collectionView.bounds.height - inset.top - inset.bottom
+            let y: CGFloat = switch position {
+            case .top: frame.minY - inset.top
+            case .bottom: frame.maxY - visibleHeight - inset.top
+            default: frame.midY - visibleHeight / 2 - inset.top
+            }
+            let maxY = max(-inset.top, collectionView.contentSize.height + inset.bottom - collectionView.bounds.height)
+            collectionView.setContentOffset(CGPoint(x: -inset.left, y: min(max(y, -inset.top), maxY)), animated: false)
+        }
+
+        // MARK: Place (Grid ↔ List)
+
+        func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+            if !decelerate { recordPlace() }
+        }
+
+        func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { recordPlace() }
+
+        func scrollViewDidScrollToTop(_ scrollView: UIScrollView) { recordPlace() }
+
+        /// The photo in the middle of the screen; nil at the top, the newest
+        /// end, where the grid opens anyway.
+        private func recordPlace() {
+            guard let collectionView, let parent else { return }
+            let inset = collectionView.adjustedContentInset
+            // At the top under the library's own order: the newest end, where
+            // the grid opens anyway. A local sort's top is somewhere else.
+            guard collectionView.contentOffset.y + inset.top > 1 || parent.order != nil else {
+                parent.viewerLink.placeId = nil
+                return
+            }
+            let middle = CGPoint(x: collectionView.bounds.midX,
+                                 y: collectionView.contentOffset.y + inset.top + (collectionView.bounds.height - inset.top - inset.bottom) / 2)
+            guard let indexPath = collectionView.indexPathForItem(at: middle) ?? collectionView.indexPathsForVisibleItems.max(),
+                  let index = itemIndex(row: indexPath.item) else { return }
+            parent.viewerLink.placeId = parent.model.items[index].assetId
+        }
+
+        /// Grid → List: the grid's middle photo in the middle of the list.
+        /// False while the list has no height or rows yet: asked again.
+        private func place(_ assetId: String) -> Bool {
+            guard let collectionView, collectionView.window != nil else { return false }
+            collectionView.layoutIfNeeded()
+            guard collectionView.bounds.height > 0, rowCount > 0, rowCount == parent?.model.items.count else { return false }
+            guard let row = row(of: assetId), row < rowCount else { return true }
+            scroll(toRow: row, at: .centeredVertically)
+            collectionView.layoutIfNeeded()
+            return true
+        }
+    }
+}
+
+/// The keys the list answers, asked of its coordinator.
+@MainActor
+private protocol LibraryListKeyHandler: AnyObject {
+    func action(for key: LibraryListKey) -> LibraryListKeyAction
+    func perform(_ key: LibraryListKey)
+}
+
+/// The list's collection view stands in the responder chain in the frame:
+/// its key commands are the list's keys (no UIKit focus, which walked every
+/// visible cell), and the ⌘/⇧ presses it hears tell a modified click from a
+/// plain one when the touch carries no flags.
+private final class LibraryListCollectionView: UICollectionView {
+    weak var keyHandler: LibraryListKeyHandler?
+    var tracksKeys = false {
+        didSet {
+            guard tracksKeys != oldValue else { return }
+            if !tracksKeys {
+                heldModifiers = []
+                if isFirstResponder { resignFirstResponder() }
+            } else {
+                claimKeysIfFree()
+            }
+        }
+    }
+    private(set) var heldModifiers: UIKeyModifierFlags = []
+
+    override var canBecomeFirstResponder: Bool { tracksKeys && window != nil && !isCoveredBySheet }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { heldModifiers = [] } else { claimKeysIfFree() }
+        // An app going inactive loses the key-up (⌘-Tab away): ⌘ must not
+        // stay held and turn every later click into a ⌘-click (the grid's rule).
+        if window != nil, resignObserver == nil {
+            resignObserver = NotificationCenter.default.addObserver(
+                forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.heldModifiers = [] }
+            }
+        }
+    }
+
+    private var resignObserver: NSObjectProtocol?
+
+    deinit {
+        if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
+    }
+
+    /// After this update, when nothing else holds the keys: a list swapped
+    /// in under a focused search field must not take its typing.
+    func claimKeysIfFree() {
+        Task { @MainActor [weak self] in
+            guard let self, self.tracksKeys, self.window != nil, !self.isFirstResponder, !self.isCoveredBySheet,
+                  UIResponder.currentFirstResponder == nil else { return }
+            self.becomeFirstResponder()
+        }
+    }
+
+    /// A touch landed on the list: back in the chain if a field took it.
+    func claimKeysIfNeeded() {
+        guard tracksKeys, window != nil, !isFirstResponder else { return }
+        becomeFirstResponder()
+    }
+
+    @discardableResult
+    override func resignFirstResponder() -> Bool {
+        heldModifiers = []
+        return super.resignFirstResponder()
+    }
+
+    override var keyCommands: [UIKeyCommand]? {
+        guard tracksKeys else { return nil }
+        return Self.bindings.map { input, flags, key in
+            let command = UIKeyCommand(input: input, modifierFlags: flags, action: #selector(runKey(_:)))
+            // Over a text view's own arrows and Space (none here while the
+            // list holds the keys, but the system's scroll keys would win).
+            command.wantsPriorityOverSystemBehavior = true
+            // No title: Select All / Deselect All are not menu-bar rows yet
+            // (`CommandCatalog`: pending), so the ⌘-hold list stays as it is.
+            return command
+        }
+    }
+
+    /// ↑ ↓ Return Space Esc are the list's; ⌘A and ⇧⌘A the catalog's keys.
+    private static let bindings: [(String, UIKeyModifierFlags, LibraryListKey)] = {
+        var rows: [(String, UIKeyModifierFlags, LibraryListKey)] = [
+            (UIKeyCommand.inputUpArrow, [], .up),
+            (UIKeyCommand.inputDownArrow, [], .down),
+            ("\r", [], .open),
+            (" ", [], .toggle),
+        ]
+        for key in LibraryListKey.allCases {
+            guard let command = key.command?.key, case .character(let character) = command.input else { continue }
+            var flags: UIKeyModifierFlags = []
+            if command.modifiers.contains(.command) { flags.insert(.command) }
+            if command.modifiers.contains(.shift) { flags.insert(.shift) }
+            rows.append((String(character), flags, key))
+        }
+        return rows
+    }()
+
+    @objc private func runKey(_ command: UIKeyCommand) {
+        guard let key = key(for: command) else { return }
+        keyHandler?.perform(key)
+    }
+
+    private func key(for command: UIKeyCommand) -> LibraryListKey? {
+        let flags = command.modifierFlags.intersection([.command, .shift, .alternate, .control])
+        return Self.bindings.first { $0.0 == command.input && $0.1 == flags }?.2
+    }
+
+    /// A key that would do nothing (Return with no cursor) is not taken:
+    /// it goes on up the chain, to the screen's own keys.
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(runKey(_:)) {
+            // A sheet over the window (Go to Date, Export, Settings) leaves the
+            // list in it: its Return and Esc are the sheet's.
+            guard !isCoveredBySheet else { return false }
+            guard let command = sender as? UIKeyCommand, let key = key(for: command) else { return false }
+            return keyHandler?.action(for: key) != LibraryListKeyAction.none
+        }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    private static func bareKey(_ press: UIPress) -> LibraryListKey? {
+        guard let key = press.key, key.modifierFlags.intersection([.command, .shift, .alternate, .control]).isEmpty else { return nil }
+        switch key.keyCode {
+        case .keyboardEscape: return .escape
+        case .keyboardReturnOrEnter, .keypadEnter: return .open
+        default: return nil
+        }
+    }
+
+    private var isCoveredBySheet: Bool {
+        var responder: UIResponder? = self
+        while let next = responder?.next {
+            if let controller = next as? UIViewController, controller.presentedViewController != nil { return true }
+            responder = next
+        }
+        return false
+    }
+
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        track(presses, isDown: true)
+        // Esc and Return did not reach their key commands in a driven run
+        // (iPadOS 26.5; ↑ ↓ Space ⌘A did): read off the press as well, when
+        // it has work to do. A matched key command never gets here.
+        if tracksKeys, !isCoveredBySheet,
+           let press = presses.first(where: { Self.bareKey($0) != nil }),
+           let key = Self.bareKey(press),
+           keyHandler?.action(for: key) != LibraryListKeyAction.none {
+            keyHandler?.perform(key)
+            handledPresses.insert(ObjectIdentifier(press))
+            let rest = presses.subtracting([press])
+            if !rest.isEmpty { super.pressesBegan(rest, with: event) }
+            return
+        }
+        super.pressesBegan(presses, with: event)
+    }
+
+    override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        track(presses, isDown: false)
+        let rest = unhandled(presses)
+        if !rest.isEmpty { super.pressesEnded(rest, with: event) }
+    }
+
+    override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        track(presses, isDown: false)
+        let rest = unhandled(presses)
+        if !rest.isEmpty { super.pressesCancelled(rest, with: event) }
+    }
+
+    /// Presses this list took in `pressesBegan`: their end is not passed on
+    /// either, so nothing above sees an end with no begin.
+    private var handledPresses: Set<ObjectIdentifier> = []
+
+    private func unhandled(_ presses: Set<UIPress>) -> Set<UIPress> {
+        presses.filter { handledPresses.remove(ObjectIdentifier($0)) == nil }
+    }
+
+    private func track(_ presses: Set<UIPress>, isDown: Bool) {
+        for press in presses {
+            let flag: UIKeyModifierFlags
+            switch press.key?.keyCode {
+            case .keyboardLeftGUI?, .keyboardRightGUI?: flag = .command
+            case .keyboardLeftShift?, .keyboardRightShift?: flag = .shift
+            default: continue
+            }
+            if isDown { heldModifiers.insert(flag) } else { heldModifiers.remove(flag) }
         }
     }
 }
@@ -504,6 +966,8 @@ private final class LibraryListCell: UICollectionViewCell {
     private weak var photoLibrary: PhotoLibraryService?
     private var layout: LibraryListLayout?
     private var isRowSelected = false
+    private var isCursor = false
+    private var isHovered = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -537,8 +1001,53 @@ private final class LibraryListCell: UICollectionViewCell {
         contentView.addSubview(separator)
         isAccessibilityElement = true
         selectedBackgroundView = nil
-        // Hover with a pointer (FS-21.01 §8): a highlight, nothing more.
-        addInteraction(UIPointerInteraction(delegate: nil))
+        // Hover with a pointer (FS-21.01 §8): the row fills flat, as the
+        // Mac's table does — no lifted highlight over a 1000pt row.
+        addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(hover(_:))))
+        contentView.layer.cornerCurve = .continuous
+        // The outline is a CGColor: it does not follow light ↔ dark by itself.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: LibraryListCell, _: UITraitCollection) in
+            if cell.isCursor { cell.updateBackground() }
+        }
+    }
+
+    @objc private func hover(_ recognizer: UIHoverGestureRecognizer) {
+        let hovered = recognizer.state == .began || recognizer.state == .changed
+        guard hovered != isHovered else { return }
+        isHovered = hovered
+        updateBackground()
+    }
+
+    /// DESIGN.md §10 `fill`: a flat control fill (black 5 % / white 7 %),
+    /// for a hovered row and a pressed one alike.
+    private static let hoverFill = UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.07) : UIColor(white: 0, alpha: 0.05)
+    }
+
+    /// The Mac table's `accentSoft` (14 % accent light, 18 % dark), the
+    /// board `IP_LibraryList` picked row.
+    private static let pickedFill = UIColor { traits in
+        AppAccent.uiColor.resolvedColor(with: traits).withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.18 : 0.14)
+    }
+
+    /// Picked rows in the Mac's `accentSoft` (14 % accent), as the
+    /// sidebar's drop target (DESIGN §10.2 exception); a hovered or pressed
+    /// row fills flat; the keyboard's row has a 2pt full-accent outline
+    /// (≥ 3:1 over a picked row's tint), over whichever fill it has.
+    private func updateBackground() {
+        let fill: UIColor = if isRowSelected {
+            Self.pickedFill
+        } else if isHighlighted || isHovered {
+            Self.hoverFill
+        } else {
+            .clear
+        }
+        contentView.backgroundColor = fill
+        contentView.layer.borderWidth = isCursor ? 2 : 0
+        contentView.layer.cornerRadius = isCursor ? 6 : 0
+        // Full accent: the only sign of where Return and Space act, over a
+        // picked row's tint too (≥ 3:1).
+        contentView.layer.borderColor = isCursor ? AppAccent.uiColor.resolvedColor(with: traitCollection).cgColor : nil
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -561,13 +1070,17 @@ private final class LibraryListCell: UICollectionViewCell {
         detailLabel.text = nil
         starsLabel.attributedText = nil
         accessibilityLabel = nil
+        isCursor = false
+        isHovered = false
+        updateBackground()
     }
 
     func configure(item: LibraryGridItem, details: LibraryTableQueries.Details?, layout: LibraryListLayout,
-                   isSelecting: Bool, isSelected: Bool, asset: PHAsset?, photoLibrary: PhotoLibraryService) {
+                   isSelecting: Bool, isSelected: Bool, isCursor: Bool, asset: PHAsset?, photoLibrary: PhotoLibraryService) {
         self.photoLibrary = photoLibrary
         self.layout = layout
         isRowSelected = isSelected
+        self.isCursor = isCursor
         let compact = layout.isCompact
         let shown = Set(layout.cells.map(\.column))
         for (column, label) in labels {
@@ -590,9 +1103,7 @@ private final class LibraryListCell: UICollectionViewCell {
         tickView.image = UIImage(systemName: isSelected ? "checkmark.circle.fill" : "circle",
                                  withConfiguration: UIImage.SymbolConfiguration(textStyle: .title3))
         tickView.tintColor = isSelected ? AppAccent.uiColor : .secondaryLabel
-        // Board `IP_LibraryList`: picked rows in the Mac's `accentSoft` (14 %
-        // accent), as the sidebar's drop target (DESIGN §10.2 exception).
-        contentView.backgroundColor = isSelected ? AppAccent.uiColor.withAlphaComponent(0.14) : .clear
+        updateBackground()
         // The name is the row; the rest is its value (VoiceOver reads it after).
         accessibilityLabel = LibraryListColumn.name.text(for: item, details: details)
         let rating = details?.rating ?? 0
@@ -699,10 +1210,7 @@ private final class LibraryListCell: UICollectionViewCell {
     }
 
     override var isHighlighted: Bool {
-        didSet {
-            guard !isRowSelected else { return }
-            contentView.backgroundColor = isHighlighted ? .systemFill : .clear
-        }
+        didSet { updateBackground() }
     }
 }
 #endif

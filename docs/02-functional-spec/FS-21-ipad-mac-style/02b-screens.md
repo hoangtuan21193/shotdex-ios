@@ -43,6 +43,11 @@
 - Nút chính rời đáy cột lên **mép phải toolbar**, luôn thấy, không cần cuộn — kể cả ở cửa sổ thấp (NF-05 §4).
 - Chữ nút chính vẫn nói hết việc nó làm: "Resize 8 Photos and Delete Originals" khi bật xoá (FS-03.07 D4).
 - Xem trước lấy phần bên trái inspector; Collage khung dựng 800×800 ở 1016pt.
+- *Code 2026-11-25 (row 22g, task 50 phần khung + 52, 53, 65):* `ToolInspectorLayout` (Features/Shared) — nội dung trái,
+  inspector 360 phải (cả dọc 1032/834, mọi cửa sổ iPad ≥ 700; iPhone và Duo giữ bố cục riêng, `ShellLayout.toolInspectorIsColumn`),
+  Hide Inspector (⌥⌘I) + nút chính amber chữ đen ở mép phải toolbar. Resize: chữ nút từ `ResizeActionTitle` (đổi ngay khi gạt
+  Delete Originals, nút điện thoại cũng vậy); Return không chạy nút khi nút xoá bản gốc; Esc = Cancel. Compress Videos: Compress
+  lên toolbar, Stop/Done như trước. Collage và Xuất collage (task 50 phần Collage, 51) → row 22g2.
 
 **Collage giữ đủ lệnh của FS-11 §3** (board `IP_Collage` vẽ thêm):
 - **Before and After** trên toolbar: giữ để xem bản gốc, thả là về — cùng hành vi nút giữ-xem-gốc của điện thoại.

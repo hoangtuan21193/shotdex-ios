@@ -893,6 +893,13 @@
    "x": 26992,
    "y": 560
   },
+  "PH_LibraryList.dc.html": {
+   "h": 874,
+   "title": "iPhone · Library as List: menu \"Sorted by Date\", hàng 60 hai dòng (thumbnail 44, tên / ngày · máy · thông số), sao bên phải — khớp code row 22f4",
+   "w": 402,
+   "x": 44298,
+   "y": 560
+  },
   "PH_LibrarySelect.dc.html": {
    "h": 874,
    "title": "iPhone · Chọn ảnh: 5 ảnh badge amber, menu ⋯ mở (có Print…), thanh Share/pill/Delete",
@@ -1374,6 +1381,7 @@
   "PH_DeleteCopies.dc.html",
   "PH_EmptyLibrary.dc.html",
   "PH_LibraryMore.dc.html",
+  "PH_LibraryList.dc.html",
   "PH_ViewerMore.dc.html",
   "F5_P_SaveLook.dc.html",
   "TX_P_TextPanel.dc.html",

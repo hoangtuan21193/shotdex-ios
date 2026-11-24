@@ -1,0 +1,19 @@
+{"steps":[
+ {"action":"launch"},{"action":"wait","seconds":8},
+ {"action":"tap","label":"Filter and sort"},{"action":"wait","seconds":2},
+ {"action":"tap","label":"List"},{"action":"wait","seconds":3},
+ {"action":"screenshot","name":"i01-list"},{"action":"dump","name":"i01-list","type":"staticText","text":"snapshot"},
+ {"action":"tap","label":"Select photos"},{"action":"wait","seconds":2},
+ {"action":"tap","x":0.5,"y":0.21},{"action":"wait","seconds":1},
+ {"action":"tap","x":0.5,"y":0.28},{"action":"wait","seconds":2},
+ {"action":"screenshot","name":"i02-selecting"},
+ {"action":"tap","label":"More selection actions"},{"action":"wait","seconds":2},
+ {"action":"tap","label":"Resize"},{"action":"wait","seconds":6},
+ {"action":"screenshot","name":"i03-resize"},{"action":"dump","name":"i03-resize","type":"button","text":"snapshot"},
+ {"action":"swipe","x":0.5,"y":0.6,"direction":"up","distance":0.4},{"action":"wait","seconds":2},
+ {"action":"tap","label":"Delete Originals","type":"switch"},{"action":"wait","seconds":2},
+ {"action":"screenshot","name":"i04-keep-originals"},{"action":"dump","name":"i04-keep-originals","type":"button","text":"snapshot"},
+ {"action":"tap","label":"Cancel"},{"action":"wait","seconds":3},
+ {"action":"tap","label":"Filter and sort"},{"action":"wait","seconds":2},
+ {"action":"tap","label":"Grid"},{"action":"wait","seconds":2}
+]}

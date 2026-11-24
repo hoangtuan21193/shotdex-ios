@@ -45,6 +45,18 @@ import Testing
         #expect(ShellLayout.pinnedSidebar.showsSidebarAtFirst && ShellLayout.pinnedSidebar.inspectorIsColumn)
         #expect(ShellLayout.sidebarWidth == 320 && ShellLayout.inspectorWidth == 360)
     }
+
+    /// FS-21 K8, AC-39/AC-58: a tier-D tool keeps its 360pt inspector column
+    /// in portrait (1032, 834) where the Library's is a sheet; the phone
+    /// layout — the Duo's 951pt inner screen included — keeps its own.
+    @Test func toolsKeepTheInspectorColumnInPortrait() {
+        for width in [1376.0, 1032, 834, 700] {
+            #expect(ShellLayout.resolve(windowWidth: width, idiom: .pad).toolInspectorIsColumn)
+        }
+        #expect(!ShellLayout.resolve(windowWidth: 1032, idiom: .pad).inspectorIsColumn)
+        #expect(!ShellLayout.resolve(windowWidth: 699, idiom: .pad).toolInspectorIsColumn)
+        #expect(!ShellLayout.resolve(windowWidth: 951, idiom: .phone).toolInspectorIsColumn)
+    }
 }
 
 /// FS-21.01 §2 — the sidebar's groups and rows: AC-1, AC-2, AC-61.

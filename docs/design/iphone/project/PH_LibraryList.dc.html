@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iPhone · Library as List</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;padding:0;margin:0;cursor:default}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 402px; height: 874px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
+<!-- LIST (FS-21.02 §1 on the phone, FS-21.01b §5; code LibraryListView, LibraryListLayout.isCompact < 560pt):
+     no column header — a "Sorted by …" menu (44, .bar, hairline) names the order and lists the nine columns;
+     rows 60: thumbnail 44 (radius 4) at the 16 margin, gap 12, file name (body 17) over date · camera · focal ·
+     aperture · shutter · ISO (footnote 13, label2), stars (12) on the right when rated; hairline from the text.
+     Selecting adds a tick column before the thumbnail and picked rows in accentSoft (as IP_LibraryList). Grid / List and Go to Date…
+     are the first rows of the Filter menu (PH_LibraryMore). The tab bar floats over the rows as over the grid. -->
+<div role="table" aria-label="Photos" style="position:absolute;left:0;top:116px;width:402px;bottom:0;overflow:hidden">
+<button aria-label="Sorted by Date" aria-haspopup="menu" style="width:402px;height:44px;border:none;border-bottom:0.5px solid {{t.sep}};background:{{t.bar}};display:flex;align-items:center;gap:5px;padding:0 16px;box-sizing:border-box;font-size:15px;font-weight:600;color:{{t.label}}">Sorted by Date<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="12"><div role="row" aria-label="{{r.label}}" style="position:relative;height:60px;display:flex;align-items:center;">
+<div aria-hidden="true" style="width:44px;height:44px;border-radius:4px;background:{{r.thumb}};flex:none;margin-left:16px"></div>
+<div style="flex:1;min-width:0;margin-left:12px;margin-right:16px;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:17px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><sc-if value="{{r.rated}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="{{r.rateLabel}}" style="flex:none;font-size:12px;letter-spacing:1px"><span style="color:{{t.label}}">{{r.stars}}</span><span style="color:{{t.label3}}">{{r.empty}}</span></span></sc-if></div>
+<div style="font-size:13px;line-height:16px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.detail}}</div>
+</div>
+<div style="position:absolute;left:72px;right:0;bottom:0;height:0.5px;background:{{t.sep}}"></div>
+</div></sc-for>
+</div>
+<div style="position:absolute;left:0;top:0px;width:402px;height:130px;background:linear-gradient(180deg,{{edgeTop}} 0%,{{edgeClear}} 100%);pointer-events:none"></div>
+<div style="position:absolute;left:0;bottom:0px;width:402px;height:110px;background:linear-gradient(0deg,{{edgeTop}} 0%,{{edgeClear}} 100%);pointer-events:none"></div>
+<div style="position:absolute;left:20px;top:778px;width:290px;height:62px;border-radius:31px;background: {{t.glass}}; border: 1px solid {{t.glassStroke}}; box-shadow: {{t.glassShadow}}; backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);display:flex;align-items:center;padding:0 4px;box-sizing:border-box">
+<button aria-label="Library" style="flex:1;height:54px;border-radius:27px;border:none;background:{{t.fill}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{t.tint}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;color:{{t.tint}}"><rect x="6" y="7" width="15" height="12" rx="2"></rect><path d="M3 15V6a2 2 0 0 1 2-2h12"></path><path d="M8.5 16.5l3-3.5 2.2 2.4 1.8-1.8 2.5 2.9"></path></svg><span style="font-size:10px;font-weight:500">Library</span></button>
+<button aria-label="Collections" style="flex:1;height:54px;border-radius:27px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{t.label}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;color:{{t.label}}"><rect x="4" y="9" width="16" height="11" rx="2"></rect><path d="M6.5 6h11M9 3h6"></path></svg><span style="font-size:10px;font-weight:500">Collections</span></button>
+<button aria-label="Utilities" style="flex:1;height:54px;border-radius:27px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{t.label}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z M15 3.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z M5 13.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z M15 13.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z"></path></svg><span style="font-size:10px;font-weight:500">Utilities</span></button>
+</div>
+<button aria-label="Search" style="position:absolute;left:320px;top:778px;width:62px;height:62px;border-radius:31px;background: {{t.glass}}; border: 1px solid {{t.glassStroke}}; box-shadow: {{t.glassShadow}}; backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;color:{{t.label}}"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20.5 20.5"></path></svg></button>
+<button aria-label="Settings" style="position:absolute;left:16px;top:62px;width:44px;height:44px;border-radius:22px;background: {{t.glass}}; border: 1px solid {{t.glassStroke}}; box-shadow: {{t.glassShadow}}; backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);display:flex;align-items:center;justify-content:center;color:{{t.label}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;color:{{t.label}}"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+<button aria-label="Filter and sort" style="position:absolute;left:252px;top:62px;width:44px;height:44px;border-radius:22px;background: {{t.glass}}; border: 1px solid {{t.glassStroke}}; box-shadow: {{t.glassShadow}}; backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);display:flex;align-items:center;justify-content:center;color:{{t.label}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;color:{{t.label}}"><path d="M4 7h16M7 12h10M10 17h4"></path></svg></button>
+<button style="position:absolute;right:16px;top:62px;width:78px;height:44px;border-radius:22px;background: {{t.glass}}; border: 1px solid {{t.glassStroke}}; box-shadow: {{t.glassShadow}}; backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);font-size:17px;font-weight:500;color:{{t.label}};">Select</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":402,"height":874}}'>
+
+const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000', label2:'#6C6C70', label3:'#8E8E93',
+  sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
+  glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500',
+  accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#FFFFFF', onAccent:'#FFFFFF' };
+const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+  sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
+  glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
+  accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000' };
+const SKIES=[['#5B7FA6','#E8C39E'],['#2E4A6B','#9FB8C9'],['#7A5C8E','#F2A774'],['#3D6B5A','#C9D6A3'],['#8AA9C1','#F4E1C1'],
+ ['#1F3A4D','#D98C5F'],['#4F6D7A','#DDE2C6'],['#6B4E3D','#E2B07A'],['#355C7D','#C06C84'],['#2B5876','#4E4376'],['#A3B18A','#344E41'],['#D4A373','#606C38']];
+const tile=(i)=>{const s=SKIES[i%SKIES.length];return 'linear-gradient(180deg,'+s[0]+' 0%,'+s[1]+' 58%,#2F3B2F 58%,#1E271E 100%)';};
+// Rows: name, date (short, as the phone's locale writes it), camera, focal, aperture, shutter, ISO, stars.
+// Same sample day as IP_LibraryList / MAC_LibraryList.
+const ROWS=[
+ ['IMG_4821.CR3','9/28/26, 6:42 PM','Canon EOS R6 Mark II','85 mm','f/1.2','1/250 s','3200',4],
+ ['IMG_4820.CR3','9/28/26, 6:41 PM','Canon EOS R6 Mark II','85 mm','f/1.2','1/200 s','3200',3],
+ ['IMG_4817.CR3','9/28/26, 6:37 PM','Canon EOS R6 Mark II','85 mm','f/1.4','1/160 s','4000',5],
+ ['IMG_4815.CR3','9/28/26, 6:35 PM','Canon EOS R6 Mark II','85 mm','f/1.4','1/125 s','5000',0],
+ ['IMG_3302.HEIC','9/28/26, 5:58 PM','iPhone 16 Pro','24 mm','f/1.78','1/120 s','125',0],
+ ['DSCF2210.RAF','9/28/26, 5:20 PM','Fujifilm X-T5','23 mm','f/2','1/500 s','400',3],
+ ['DSCF2209.RAF','9/28/26, 5:19 PM','Fujifilm X-T5','23 mm','f/2','1/640 s','400',0],
+ ['DSC01877.ARW','9/28/26, 4:02 PM','Sony A7 IV','35 mm','f/1.4','1/2000 s','100',5],
+ ['DSC01876.ARW','9/28/26, 4:01 PM','Sony A7 IV','35 mm','f/1.4','1/1600 s','100',2],
+ ['DSC01870.ARW','9/28/26, 3:47 PM','Sony A7 IV','135 mm','f/2.8','1/800 s','250',3],
+ ['IMG_3298.HEIC','9/28/26, 2:12 PM','iPhone 16 Pro','24 mm','f/1.78','1/850 s','80',1],
+ ['IMG_4790.CR3','9/27/26, 7:05 PM','Canon EOS R6 Mark II','85 mm','f/1.2','1/160 s','6400',2]
+];
+class Component extends DCLogic {
+  renderVals() {
+    const dark=!!this.props.dark; const t = dark ? DARK : LIGHT; 
+    const rows=ROWS.map((x,i)=>{ const n=x[7];
+      return { name:x[0], detail:[x[1],x[2],x[3],x[4],x[5],'ISO '+x[6]].join(' · '), thumb:tile(i*5+3),
+        rated:n>0, stars:'★'.repeat(n), empty:'★'.repeat(5-n), rateLabel:n+(n===1?' star':' stars'),
+        label:x[0] }; });
+    return { t: Object.assign({}, t, { bar: dark ? 'rgba(22,22,24,0.86)' : 'rgba(249,249,249,0.86)' }), rows,
+      edgeTop: dark ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.72)', edgeClear: dark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0)' };
+  }
+}
+</script>
+</body>
+</html>

@@ -21,6 +21,25 @@ final class PhotoViewerLink {
     /// Scrolls the grid so the photo's row is at the top (Go to Date…).
     @ObservationIgnored var jumper: ((String) -> Void)?
 
+    /// Where the user left the Library's grid or list — the photo in the
+    /// middle of the screen when a scroll came to rest — so Grid ↔ List
+    /// lands on the same photos (FS-21.02 §1, row 22f4). Nil while the view
+    /// sits at its newest end (where both open).
+    @ObservationIgnored var placeId: String?
+    /// Puts a photo in the middle of the grid or the list now showing;
+    /// false while that view has no height or rows yet.
+    @ObservationIgnored var placer: ((String) -> Bool)?
+
+    /// Grid ↔ List: the new view back on the photos the old one showed —
+    /// asked again for a few frames until it has laid out.
+    func restorePlace() async {
+        guard let placeId else { return }
+        for _ in 0..<20 {
+            if placer?(placeId) == true { return }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
     /// Go to Date…: the photo's row at the top of the grid, no viewer involved.
     func jump(to assetId: String) { jumper?(assetId) }
 

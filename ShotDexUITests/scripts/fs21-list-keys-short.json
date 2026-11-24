@@ -1,0 +1,10 @@
+{"steps":[
+ {"action":"launch","arguments":["-ShotDexShellLayout","pinnedSidebar"]},{"action":"wait","seconds":8},
+ {"action":"key","text":"2","direction":"cmd"},{"action":"wait","seconds":2},
+ {"action":"screenshot","name":"s01-list"},
+ {"action":"key","text":"down"},{"action":"key","text":"down"},{"action":"wait","seconds":1},
+ {"action":"screenshot","name":"s02-cursor"},
+ {"action":"key","text":"space"},{"action":"wait","seconds":1},
+ {"action":"screenshot","name":"s03-space"},
+ {"action":"dump","name":"s03-space","type":"staticText","text":"snapshot"}
+]}

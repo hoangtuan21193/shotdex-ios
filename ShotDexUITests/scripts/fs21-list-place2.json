@@ -1,0 +1,152 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "key",
+   "text": "2",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "swipe",
+   "x": 0.6,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "x": 0.6,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "x": 0.6,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "x": 0.6,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "x": 0.6,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "x": 0.6,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "key",
+   "text": "1",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "key",
+   "text": "2",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "key",
+   "text": "down"
+  },
+  {
+   "action": "key",
+   "text": "down"
+  },
+  {
+   "action": "key",
+   "text": "return"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "key",
+   "text": "[",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "hover",
+   "x": 0.6,
+   "y": 0.31,
+   "seconds": 6
+  },
+  {
+   "action": "key",
+   "text": "1",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  }
+ ]
+}

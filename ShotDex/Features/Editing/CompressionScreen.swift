@@ -26,6 +26,25 @@ struct CompressionScreen: View {
     @State private var isCancelConfirmationPresented = false
     @State private var watermarkModel: WatermarkModel?
     @State private var width: CGFloat = 0
+    /// The frame's inspector column (FS-21 K8): Hide Inspector gives the
+    /// preview the window.
+    @State private var isInspectorShown = true
+
+    /// The iPad frame's layout: inspector 360 on the right, the main action
+    /// on the toolbar (FS-21.02b §2, AC-39, AC-58).
+    private var usesInspectorLayout: Bool { ToolInspectorFrame.applies(toWidth: width) }
+
+    /// iOS 26's toolbar floats its items over the content; before it, the
+    /// inspector's scroll would pass under a clear bar and its title.
+    private var usesClearBar: Bool {
+        guard usesInspectorLayout else { return false }
+        if #available(iOS 26.0, *) { return true } else { return false }
+    }
+
+    /// What the main button says, wherever it is (FS-03.07 D4).
+    private func actionTitle(_ controller: CompressionController) -> String {
+        ResizeActionTitle.title(photoCount: assets.count, deletesOriginals: controller.deletesOriginals)
+    }
 
     private var stage: some View {
         ZStack {
@@ -67,12 +86,34 @@ struct CompressionScreen: View {
                                 dismiss()
                             }
                         }
+                        // Esc with a keyboard: the toolbar corner is a long reach on 13".
+                        .keyboardShortcut(.cancelAction)
                     }
                 }
                 .prefersVerticalBar()
+                // The frame: Hide Inspector, then the main action at the
+                // trailing edge — always in sight, never under a scroll.
+                if usesInspectorLayout, let controller, !controller.didFinish {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        ToolInspectorToggle(isShown: $isInspectorShown)
+                        ToolPrimaryToolbarButton(
+                            title: actionTitle(controller),
+                            // Only when it still says the whole job: a short
+                            // title must never hide "and Delete Originals".
+                            shortTitle: controller.deletesOriginals
+                                ? nil : ResizeActionTitle.title(photoCount: assets.count, deletesOriginals: false),
+                            isEnabled: !controller.isLoading && !controller.isExporting,
+                            isDestructive: controller.deletesOriginals
+                        ) {
+                            controller.startExport()
+                        }
+                    }
+                }
             }
+            // The frame's tool: the stage runs up under a clear bar and the
+            // inspector column behind its trailing items (board `IP_Compress`).
             .toolbarBackground(EditorTheme.panelSolid, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarBackground(usesClearBar ? .hidden : .visible, for: .navigationBar)
             .navigationDestination(item: $watermarkModel) { model in
                 WatermarkScreen(model: model)
             }
@@ -83,6 +124,9 @@ struct CompressionScreen: View {
             controller?.schedulePreviewUpdate()
         }
         .preferredColorScheme(.dark)
+        // Over the iPad frame: the menu bar steps aside (FS-21.01 §7), so
+        // ⌘⌫ or ⌥⌘1 cannot act on the grid behind the tool.
+        .focusedSceneValue(\.shellIsCovered, true)
         .task {
             guard controller == nil else { return }
             let newController = CompressionController(
@@ -144,8 +188,16 @@ struct CompressionScreen: View {
                     dismiss()
                 }
             }
+        } else if usesInspectorLayout {
+            ToolInspectorLayout(isInspectorShown: isInspectorShown) {
+                preview(controller, height: nil)
+                    .padding(AppTheme.Spacing.xl)
+            } inspector: {
+                controls(controller)
+            }
+            .disabled(controller.isExporting)
         } else if width >= WideLayout.minimumWidth {
-            // Wide (the Duo's inner display, an iPad): the photo fills the
+            // Wide (the Duo's inner display): the photo fills the
             // leading side and the controls are an inspector beside it, with
             // the export button pinned under them (board `DI_Compress`) —
             // not a 700pt form column with black either side of it.
@@ -238,12 +290,12 @@ struct CompressionScreen: View {
         return Button {
             controller.startExport()
         } label: {
-            Label(
-                assets.count == 1 ? "Save to Photos" : "Resize \(assets.count) Photos",
-                systemImage: "arrow.down.circle.fill"
-            )
+            Label(actionTitle(controller), systemImage: "arrow.down.circle.fill")
             .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(isDisabled ? EditorTheme.dimText : .white)
+            // Black on the amber (8.9:1), as tier D's active glyphs (FS-03.07 §4).
+            .foregroundStyle(isDisabled ? EditorTheme.dimText : AppAccent.onFill)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
             .frame(height: AppTheme.Size.primaryActionHeight)
             .background(
@@ -258,9 +310,9 @@ struct CompressionScreen: View {
     private func presetSection(_ controller: CompressionController) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
             CompressionGroupLabel(text: "Size")
-            // In the wide layout's 340pt inspector a scrolling row hides half
-            // the presets past its edge; two columns show them all.
-            if isWide {
+            // In the wide layout's inspector a scrolling row hides half the
+            // presets past its edge; two columns show them all.
+            if isWide || usesInspectorLayout {
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: AppTheme.Spacing.sm), count: 2),
                     spacing: AppTheme.Spacing.sm

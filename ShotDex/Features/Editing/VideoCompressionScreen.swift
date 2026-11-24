@@ -32,6 +32,7 @@ struct VideoCompressionScreen: View {
     @State private var assets: [String: PHAsset] = [:]
     @State private var width: CGFloat = 0
     @State private var isStopConfirmationPresented = false
+    @State private var isInspectorShown = true
     /// Compare Videos open on this file (FS-24 §10).
     @State private var comparing: CompareStart?
 
@@ -39,7 +40,12 @@ struct VideoCompressionScreen: View {
         let id: String
     }
 
-    private var isWide: Bool { width >= WideLayout.minimumWidth }
+    /// The iPad frame (any width it holds, portrait too) or the Duo's wide
+    /// inner screen: the job owns the screen once it runs.
+    private var isWide: Bool { width >= WideLayout.minimumWidth || usesInspectorLayout }
+    /// The iPad frame's tool layout (FS-21 K8, AC-69): choices in the 360pt
+    /// column, Compress on the toolbar.
+    private var usesInspectorLayout: Bool { ToolInspectorFrame.applies(toWidth: width) }
 
     var body: some View {
         NavigationStack {
@@ -60,17 +66,36 @@ struct VideoCompressionScreen: View {
                 ToolbarItem(placement: .cancellationAction) {
                     if batch?.phase == .setup || batch == nil {
                         ToolbarCancelButton { dismiss() }
+                            .keyboardShortcut(.cancelAction)
                     }
                 }
                 .prefersVerticalBar()
                 // Wide, once the job runs: Stop and Done sit on the
                 // toolbar's trailing edge (FS-21.02b §2) and the screen
                 // below is the job itself.
+                // Hide Inspector, its own item (one item with the button
+                // beside it read as one element; a tap meant for the toggle
+                // started the job — measured).
+                ToolbarItem(placement: .primaryAction) {
+                    if usesInspectorLayout, batch?.phase == .setup {
+                        ToolInspectorToggle(isShown: $isInspectorShown)
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     if isWide, let batch {
                         switch batch.phase {
                         case .setup:
-                            EmptyView()
+                            if usesInspectorLayout {
+                                // The main action at the toolbar's trailing
+                                // edge (FS-21.02b §2), where Stop and Done
+                                // follow it.
+                                ToolPrimaryToolbarButton(
+                                    title: VideoCompressionCopy.compress,
+                                    isEnabled: !batch.items.allSatisfy { $0.source == nil }
+                                ) {
+                                    batch.start()
+                                }
+                            }
                         case .running:
                             Button(VideoCompressionCopy.stop) { isStopConfirmationPresented = true }
                                 .fontWeight(.regular)
@@ -91,6 +116,8 @@ struct VideoCompressionScreen: View {
             .toolbarBackground(.visible, for: .navigationBar)
         }
         .preferredColorScheme(.dark)
+        // Over the iPad frame: the menu bar steps aside (FS-21.01 §7).
+        .focusedSceneValue(\.shellIsCovered, true)
         .interactiveDismissDisabled(batch?.phase == .running)
         .task {
             guard batch == nil else { return }
@@ -160,8 +187,20 @@ struct VideoCompressionScreen: View {
                 .frame(maxWidth: Self.jobColumnWidth)
                 .frame(maxWidth: .infinity)
             }
+        } else if usesInspectorLayout {
+            ToolInspectorLayout(isInspectorShown: isInspectorShown) {
+                ScrollView {
+                    VStack(spacing: AppTheme.Spacing.sm) {
+                        header(batch)
+                        rows(batch)
+                    }
+                    .padding(AppTheme.Spacing.xl)
+                }
+            } inspector: {
+                inspector(batch)
+            }
         } else if isWide {
-            // Wide (iPad, the Duo's inner display): the list of videos fills
+            // Wide (the Duo's inner display): the list of videos fills
             // the leading side and the choices are an inspector beside it,
             // the button pinned under them — the same frame as Resize
             // (board `DI_Compress`).

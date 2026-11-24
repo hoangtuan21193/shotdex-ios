@@ -17,6 +17,12 @@
   Lens/Rating sắp tại chỗ và hết hiệu lực khi Sort By đổi; hẹp dần thì bỏ Lens, Camera, Shutter, Aperture, Focal; < 560pt
   hoặc cỡ chữ accessibility → hàng hai dòng + menu `Sorted by …`. Toolbar khung: segmented Grid · List trước Filter; ⌘1/⌘2
   (View › as Grid / as List); iPhone/Duo: hai hàng đầu menu Filter. Viewer lật theo thứ tự thư viện, không theo thứ tự cột.
+  *Code 2026-11-25 (row 22f4):* trong khung, bảng giữ phím khi không ô nhập nào giữ (first responder, không UIKit focus):
+  ↑/↓ dời hàng con trỏ (viền accent 2pt), Return mở ảnh, Space chọn/bỏ (bắt đầu chọn nếu chưa), ⌘A / ⇧⌘A chọn hết / bỏ hết,
+  Esc thoát chọn rồi bỏ con trỏ; sheet đang mở thì Return/Esc là của sheet. ⌘/⇧-click theo `ModifierTapSelection`, dải ⇧ theo
+  thứ tự hàng đang thấy. Khi chọn, tiêu đề có tick chọn-hết (trống · gạch · đầy). Hover tô phẳng `fill`; chuột phải trên hàng
+  đã chọn = menu cho cả lựa chọn. Grid ↔ List giữ chỗ: ảnh giữa màn của bên cũ nằm giữa bên mới (ở đầu mới nhất thì cả hai mở
+  ở đầu đó). iPhone có board `PH_LibraryList` (hàng hai dòng 60).
 - Dải trạng thái nguồn (đang thêm 33% · Pause · Stop; ổ offline · Locate · Remove Source) nằm đầu nội dung — luật ở FS-19.
 - Thanh điều kiện (chip, Match all, Edit/Clear) nằm ngay dưới toolbar như FS-01.02 §3.
 

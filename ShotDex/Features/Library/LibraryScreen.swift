@@ -618,11 +618,14 @@ struct LibraryScreen: View {
 
     /// ⌘/⇧-tap: starts a selection of that one tile, or toggles one / picks
     /// the run while selecting (`ModifierTapSelection`). Never opens the photo.
-    private func modifierTap(_ assetId: String, modifier: ModifierTapSelection.Modifier, model: LibraryModel) {
+    /// `rows`: the List's rows top down (a local sort is not the library's
+    /// order); nil for the grid, which is in library order.
+    private func modifierTap(_ assetId: String, modifier: ModifierTapSelection.Modifier, model: LibraryModel,
+                             rows: [String]? = nil) {
         if isIndexPanelExpanded { setIndexPanelExpanded(false) }
         guard !frameSearch.showsResults else { return }
         var selection = ModifierTapSelection(ids: selectedIds, anchor: model.selectionAnchor)
-        let order = modifier == .shift && isSelecting ? model.items.map(\.assetId) : []
+        let order = modifier == .shift && isSelecting ? (rows ?? model.items.map(\.assetId)) : []
         selection.tap(assetId, modifier: modifier, isSelecting: isSelecting, order: order)
         if !isSelecting { isSelecting = true }
         selectedIds = selection.ids
@@ -693,6 +696,8 @@ struct LibraryScreen: View {
             // shows leave the selection, so Delete and Share never act on
             // photos the user cannot see (FS-01.06 §2).
             .onChange(of: model.contentGeneration) {
+                // New photos under a new filter: no place to carry to the other view.
+                viewerLink.placeId = nil
                 guard isSelecting, !selectedIds.isEmpty else { return }
                 let showing = Set(model.items.lazy.map(\.assetId))
                 let kept = selectedIds.filter(showing.contains)
@@ -708,7 +713,14 @@ struct LibraryScreen: View {
                     // own top content inset instead.
                     .measureHeight(into: $topAccessoryHeight)
             }
+            // Grid ↔ List keeps the place (row 22f4): once the new view is in,
+            // the photo the old one left in the middle goes in its middle.
+            .onChange(of: viewMode) {
+                Task { @MainActor in await viewerLink.restorePlace() }
+            }
             .onChange(of: navigation.libraryRetapToken) {
+            // The re-tap jumps to the newest end: no place left to carry.
+            viewerLink.placeId = nil
             retapResetCount += 1
         }
         // Index-detail dropdown: opened from the toolbar token, drops into the
@@ -952,6 +964,7 @@ struct LibraryScreen: View {
             database: dependencies.libraryQueries.database,
             viewerLink: viewerLink,
             bottomInset: isSelecting && shellContext == nil ? navigation.selectionGridInset : bottomChromeInset,
+            isInFrame: shellContext != nil,
             onOpen: { assetId in
                 if isIndexPanelExpanded { setIndexPanelExpanded(false) }
                 guard let index = model.index(of: assetId) else { return }
@@ -961,9 +974,39 @@ struct LibraryScreen: View {
                 toggleSelection(of: assetId)
                 model.selectionAnchor = assetId
             },
-            contextMenu: { tileMenu(assetId: $0).makeMenu() }
+            // ⌘/⇧-click, Space and the header tick (FS-21.02 §1, row 22f4).
+            onModifierTap: shellContext == nil ? nil : { assetId, modifier, rows in
+                // The rows' order only for a ⇧ run (55k ids is not free).
+                modifierTap(assetId, modifier: modifier, model: model, rows: modifier == .shift && isSelecting ? rows() : nil)
+            },
+            onSelectAll: {
+                guard !frameSearch.showsResults else { return }
+                if !isSelecting { isSelecting = true }
+                selectedIds = model.items.map(\.assetId)
+            },
+            onDeselectAll: { selectedIds = [] },
+            onEndSelection: { withAnimation { stopSelecting() } },
+            contextMenu: { tileMenu(assetId: $0).makeMenu() },
+            selectionMenu: { selectionTileMenu(model)?.makeMenu() }
         )
         .sensoryFeedback(.selection, trigger: selectedIds.count)
+    }
+
+    /// Right-click on a picked row: the tile menu's rows, on every picked
+    /// photo (FS-21.02 §1, row 22f4).
+    private func selectionTileMenu(_ model: LibraryModel) -> PhotoTileContextMenu? {
+        guard let first = selectedIds.first else { return nil }
+        let actions = assetActions ?? dependencies.assetActions
+        return PhotoTileContextMenu(
+            assetId: first,
+            isVideo: false,
+            actions: actions,
+            onShare: shareSelected,
+            onAddToCollection: addToCollection,
+            onDuplicate: duplicateSelected,
+            onDelete: { deleteSelected(model) },
+            selection: selectedIds
+        )
     }
 
     private func photoGrid(_ model: LibraryModel) -> some View {

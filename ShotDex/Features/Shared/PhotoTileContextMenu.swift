@@ -25,10 +25,26 @@ struct PhotoTileContextMenu {
     var onEdit: (() -> Void)?
     var onShowInLibrary: (() -> Void)?
     var onRemoveFromAlbum: (() -> Void)?
+    /// Right-click on a picked row of the Library list (FS-21.02 §1, row
+    /// 22f4): every row acts on these photos, not the one under the pointer.
+    /// The closures above are the selection's then; Edit and Copy, which
+    /// take one photo, drop out.
+    var selection: [String]? = nil
 
-    private var asset: PHAsset? {
-        PhotoLibraryService.fetchAssets(ids: [assetId]).first
+    /// The photos the rows act on.
+    private var ids: [String] { selection ?? [assetId] }
+    private var isSingle: Bool { ids.count == 1 }
+
+    /// Favorite or Unfavorite: Unfavorite only when every photo is one.
+    /// A selection larger than a fetch worth doing at a right-click says
+    /// Favorite (the row sets them all).
+    private var areAllFavorites: Bool {
+        guard ids.count <= Self.favoriteCheckLimit else { return false }
+        let assets = PhotoLibraryService.fetchAssets(ids: ids)
+        return !assets.isEmpty && assets.allSatisfy(\.isFavorite)
     }
+
+    private static let favoriteCheckLimit = 500
 
     /// The rows and their groups come from the catalog (FS-21 K5, AC-38),
     /// so the iPad frame's right-click and the phone's long-press are one list.
@@ -49,34 +65,37 @@ struct PhotoTileContextMenu {
     private func elements(for command: AppCommand) -> [UIMenuElement] {
         switch command {
         case .favorite:
-            let isFavorite = asset?.isFavorite ?? false
+            let isFavorite = areAllFavorites
+            let ids = ids
             return [UIAction(
                 title: isFavorite ? "Unfavorite" : "Favorite",
                 image: UIImage(systemName: isFavorite ? "heart.slash" : "heart")
             ) { _ in
-                actions.setFavorite(!isFavorite, ids: [assetId])
+                actions.setFavorite(!isFavorite, ids: ids)
             }]
         case .marks:
             // Rating ▸ and Flag ▸ right after Favorite (FS-01.12 §6).
             guard let marks = actions.photoMarks else { return [] }
-            return PhotoMarkMenus.uiMenus(ids: [assetId], marks: marks)
+            return PhotoMarkMenus.uiMenus(ids: ids, marks: marks)
         case .edit:
-            guard let onEdit else { return [] }
+            guard let onEdit, isSingle else { return [] }
             return [action(.edit) { onEdit() }]
         case .share:
             return [action(.share) { onShare() }]
         case .copy:
             // A video's frames are not something the pasteboard can hold.
-            guard !isVideo else { return [] }
+            guard !isVideo, selection == nil else { return [] }
             return [action(.copy) { actions.copyToPasteboard(id: assetId) }]
         case .addToCollection:
             return [action(.addToCollection) { onAddToCollection() }]
         case .duplicate:
             return [action(.duplicate) { onDuplicate() }]
         case .adjustDate:
-            return [action(.adjustDate) { actions.presentAdjustDate(ids: [assetId]) }]
+            let ids = ids
+            return [action(.adjustDate) { actions.presentAdjustDate(ids: ids) }]
         case .adjustLocation:
-            return [action(.adjustLocation) { actions.presentAdjustLocation(ids: [assetId]) }]
+            let ids = ids
+            return [action(.adjustLocation) { actions.presentAdjustLocation(ids: ids) }]
         case .showInLibrary:
             guard let onShowInLibrary else { return [] }
             return [UIAction(
@@ -86,12 +105,13 @@ struct PhotoTileContextMenu {
         case .hide:
             // Hide by where the photo lives (FS-19.04 §3): one row, or Hide in
             // Photos and Hide in ShotDex Only for a photo in both.
-            return actions.hideCommands(ids: [assetId]).map { command in
+            let ids = ids
+            return actions.hideCommands(ids: ids).map { command in
                 UIAction(
                     title: command.title,
                     image: UIImage(systemName: "eye.slash"),
                     attributes: .destructive
-                ) { _ in actions.hide(command, ids: [assetId]) }
+                ) { _ in actions.hide(command, ids: ids) }
             }
         case .removeFromAlbum:
             guard let onRemoveFromAlbum else { return [] }

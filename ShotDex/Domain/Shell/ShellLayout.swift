@@ -54,4 +54,12 @@ enum ShellLayout: String, Equatable, Sendable {
 
     /// The inspector is a column beside the content; otherwise a sheet.
     var inspectorIsColumn: Bool { self == .pinnedSidebar }
+
+    /// A tier-D tool (Resize, Compress Videos, Collage and its export,
+    /// Combine Photos) keeps its inspector a 360pt column on the right and
+    /// its main action on the toolbar (FS-21 K8, `ToolInspectorLayout`) —
+    /// in portrait too, where the Library's inspector is a sheet: the tool
+    /// is a cover with no sidebar, so 1032pt has room (FS-21.02b §2, AC-58).
+    /// The phone layout — every iPhone, the Duo — keeps its own.
+    var toolInspectorIsColumn: Bool { usesFrame }
 }

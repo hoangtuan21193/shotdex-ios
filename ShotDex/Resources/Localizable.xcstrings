@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld of %lld selected" : {
+      "comment" : "VoiceOver: the list header's select-all tick, e.g. 3 of 102 selected"
+    },
     "Rating and Flag" : {
       "comment" : "iPad viewer inspector section: the photo's stars and Pick/Reject"
     },
@@ -9,6 +12,12 @@
     },
     "No camera data" : {
       "comment" : "iPad viewer inspector: the photo has no ISO, focal length, aperture or shutter"
+    },
+    "Resize %lld Photos and Delete Originals" : {
+      "comment" : "Resize screen: main button, several photos, Delete Originals on"
+    },
+    "Resize and Delete Original" : {
+      "comment" : "Resize screen: main button, one photo, Delete Originals on"
     },
     "Unknown" : {
       "comment" : "VoiceOver: an exposure value the photo does not have"

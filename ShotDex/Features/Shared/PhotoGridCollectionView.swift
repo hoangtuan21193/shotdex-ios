@@ -1070,6 +1070,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             link.frameProvider = { [weak self] id in self?.tileFrameInWindow(of: id) }
             link.revealer = { [weak self] id in self?.revealTile(of: id) }
             link.jumper = { [weak self] id in self?.jumpToTile(of: id) }
+            link.placer = { [weak self] id in self?.placeTile(of: id) ?? false }
         }
 
         /// Go to Date…: the photo's row at the top, under its day's header.
@@ -1085,6 +1086,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                                 collectionView.contentSize.height + collectionView.adjustedContentInset.bottom - collectionView.bounds.height)
             collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: min(max(top, -collectionView.adjustedContentInset.top), maxOffset)), animated: false)
             publishVisibleDate(collectionView)
+            recordPlace()
         }
 
         private func flatIndex(ofAsset id: String) -> Int? {
@@ -1113,6 +1115,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             guard !visible.contains(attributes.frame) else { return }
             collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
             collectionView.layoutIfNeeded()
+            recordPlace()
         }
 
         private func flatIndex(for indexPath: IndexPath) -> Int? {
@@ -1606,12 +1609,71 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             _ scrollView: UIScrollView,
             willDecelerate decelerate: Bool
         ) {
-            if !decelerate { upgradeVisibleThumbnails(scrollView) }
+            if !decelerate {
+                upgradeVisibleThumbnails(scrollView)
+                recordPlace()
+            }
         }
 
         func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
             upgradeVisibleThumbnails(scrollView)
+            recordPlace()
         }
+
+        // MARK: Place (Grid ↔ List, FS-21.02 §1, row 22f4)
+
+        /// The photo in the middle of the screen once a scroll comes to rest,
+        /// for the list to open on; nil at the newest end, where both open.
+        private func recordPlace() {
+            guard let link = parent.viewerLink, let collectionView else { return }
+            link.placeId = isAtAnchoredEnd(collectionView) ? nil : middlePhotoId(collectionView)
+        }
+
+        private func isAtAnchoredEnd(_ collectionView: UICollectionView) -> Bool {
+            let inset = collectionView.adjustedContentInset
+            guard parent.anchorsBottom else { return collectionView.contentOffset.y + inset.top <= 1 }
+            let bottom = collectionView.collectionViewLayout.collectionViewContentSize.height
+                - collectionView.bounds.height + inset.bottom
+            return bottom - collectionView.contentOffset.y <= 1
+        }
+
+        private func middlePhotoId(_ collectionView: UICollectionView) -> String? {
+            let inset = collectionView.adjustedContentInset
+            let top = collectionView.contentOffset.y + inset.top
+            let middle = CGPoint(x: collectionView.bounds.midX,
+                                 y: top + (collectionView.bounds.height - inset.top - inset.bottom) / 2)
+            let indexPath = collectionView.indexPathForItem(at: middle)
+                ?? collectionView.indexPathsForVisibleItems.min {
+                    abs((collectionView.layoutAttributesForItem(at: $0)?.frame.midY ?? 0) - middle.y)
+                        < abs((collectionView.layoutAttributesForItem(at: $1)?.frame.midY ?? 0) - middle.y)
+                }
+            guard let indexPath, let flat = flatIndex(for: indexPath) else { return nil }
+            return parent.photos[flat].assetId
+        }
+
+        /// Grid ↔ List: the photo the list showed, in the middle of the grid.
+        /// The user's place from here on, as after a scroll: the opening
+        /// anchor to the newest end must not take it back.
+        private func placeTile(of assetId: String) -> Bool {
+            guard let collectionView, collectionView.window != nil else { return false }
+            collectionView.layoutIfNeeded()
+            guard collectionView.bounds.height > 0, !parent.photos.isEmpty else { return false }
+            // Gone from these photos: nothing to place. Not in a section yet
+            // (the grid has not built them): asked again.
+            guard let flat = flatIndex(ofAsset: assetId) else { return true }
+            guard let indexPath = indexPath(forFlatIndex: flat),
+                  indexPath.section < collectionView.numberOfSections,
+                  indexPath.item < collectionView.numberOfItems(inSection: indexPath.section)
+            else { return false }
+            endAnchorTracking()
+            collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+            collectionView.layoutIfNeeded()
+            recordScrollAnchor()
+            publishVisibleDate(collectionView)
+            return true
+        }
+
+        func scrollViewDidScrollToTop(_ scrollView: UIScrollView) { recordPlace() }
 
         /// The grid came to rest: tiles whose local final was only a small
         /// iCloud proxy now fetch the cell-sized rendition over the network.
@@ -3204,18 +3266,19 @@ struct GridMetadataDisplayOptions: Equatable {
     }
 }
 
-private extension UIResponder {
+extension UIResponder {
     private static weak var foundFirstResponder: UIResponder?
 
     /// The responder holding the keys now, if any — found by sending a
     /// nil-targeted action, which UIKit delivers to the first responder.
+    /// Also the Library list's (it claims the keys the grid's way).
     static var currentFirstResponder: UIResponder? {
         foundFirstResponder = nil
         UIApplication.shared.sendAction(#selector(captureFirstResponder(_:)), to: nil, from: nil, for: nil)
         return foundFirstResponder
     }
 
-    @objc func captureFirstResponder(_ sender: Any?) {
+    @objc fileprivate func captureFirstResponder(_ sender: Any?) {
         UIResponder.foundFirstResponder = self
     }
 }
