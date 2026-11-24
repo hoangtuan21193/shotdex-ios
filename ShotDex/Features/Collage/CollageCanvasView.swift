@@ -127,6 +127,10 @@ struct CollageCanvasView: View {
             }
         }
         .coordinateSpace(name: "collageCanvas")
+        // One container VoiceOver can name before the cells (boards
+        // `IP_Collage`, `IPP21_Collage`).
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(String(localized: "Collage canvas, \(model.aspectLabel)", comment: "Collage: the canvas, read by VoiceOver with its aspect ratio"))
     }
 
     /// The canvas backdrop: a flat colour, or the selected photo blurred and
@@ -218,8 +222,12 @@ struct CollageCanvasView: View {
             ? pinchGesture(index: index, frame: frame) : nil)
         .accessibilityElement()
         .accessibilityLabel(cell?.isEmpty == true
-            ? String(localized: "Empty slot, double tap to choose a photo")
-            : String(localized: "Photo \(index + 1)"))
+            ? String(localized: "Cell \(index + 1), empty", comment: "Collage canvas: an empty cell, read by VoiceOver")
+            : String(localized: "Cell \(index + 1), photo", comment: "Collage canvas: a cell holding a photo, read by VoiceOver"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(cell?.isEmpty == true
+            ? String(localized: "Double-tap to choose a photo.", comment: "Collage canvas: hint on an empty cell")
+            : "")
     }
 
     private var borderUIColor: Color {

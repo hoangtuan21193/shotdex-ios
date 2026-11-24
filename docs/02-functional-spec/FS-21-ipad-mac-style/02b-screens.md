@@ -57,6 +57,15 @@
   phím `\` bật/tắt; rời khung thì tắt. Ảnh cất có menu/VO "Place in Next Empty Cell", ô có VO "Set Aside". Xuất collage:
   bố cục rộng cũng áp ở mọi cửa sổ iPad ≥ 700 (dọc 834), Esc = Back (tắt khi đang lưu), Return = Save to Photos.
   iPhone và Duo giữ bố cục cũ.
+- *Code 2026-11-25 (row 22g3):* inspector của khung là `CollageFrameInspector` (không còn panel điện thoại): Layout —
+  stepper Number of Photos 116×44 (− · N · +) + Save Preset; Aspect Ratio là pop-up 160×44 (các tỉ lệ + Custom… mở ô
+  W:H); "Layouts for N Photos" + lưới 4 cột ô 76 (preset trước, nhãn VO "Layout i of n") + ghi chú "59 layouts for 2–9
+  photos. Saved presets come first." Style — Border/Gap/Corner hàng 44 (nhãn 80 · slider · giá trị % 48), Background 5
+  ô 52×36 (White, Black, Gray, Custom Color mở bảng màu hệ thống dạng popover, Blurred Photo vẽ chính ảnh làm mờ; chọn =
+  vòng trắng 1,5 cách 2, không chọn mờ 70%), Blurred Photo thêm Blur/Darken, Polaroid là công tắc. Text — ô Title 44 gõ
+  tại chỗ (sửa chữ đang chọn; chưa chọn thì Return/rời ô thêm một tiêu đề), danh sách khi có chữ, Size/Opacity/Font/
+  Color/Delete Title cho chữ đang chọn, ô Caption mỗi ảnh khi Polaroid bật. Mỗi lần kéo slider / đổi nền là một bước Undo
+  (cả trên điện thoại). VoiceOver: khung "Collage canvas, 1:1", ô "Cell N, photo" / "Cell N, empty".
 
 **Collage giữ đủ lệnh của FS-11 §3** (board `IP_Collage` vẽ thêm):
 - **Before and After** trên toolbar: giữ để xem bản gốc, thả là về — cùng hành vi nút giữ-xem-gốc của điện thoại.

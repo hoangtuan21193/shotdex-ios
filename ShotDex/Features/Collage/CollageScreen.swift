@@ -355,53 +355,21 @@ struct CollageScreen: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// The board's one column: Layout, Style and Text one under the other
-    /// (the phone's three tabs), each under its own heading.
+    /// The board's one column (`IP_Collage`): Layout, Style and Text one
+    /// under the other, in the frame's own controls (`CollageFrameInspector`).
     private func frameInspector(_ model: CollageEditorModel) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            frameInspectorHeader(String(localized: "Layout", comment: "Collage, iPad inspector heading"))
-            CollageLayoutPanel(
-                model: model,
-                onSavePreset: {
-                    presetNameDraft = ""
-                    isSavingPreset = true
-                },
-                onRenamePreset: { preset in
-                    renameDraft = preset.name
-                    renamingPreset = preset
-                }
-            )
-            frameInspectorDivider
-            frameInspectorHeader(String(localized: "Style", comment: "Collage, iPad inspector heading"))
-            CollageStylePanel(model: model)
-            frameInspectorDivider
-            frameInspectorHeader(String(localized: "Text", comment: "Collage, iPad inspector heading"))
-            CollageTextPanel(
-                model: model,
-                onAddText: { isAddingText = true },
-                onEditText: { overlay in
-                    model.selectedOverlayID = overlay.id
-                    editingOverlay = overlay
-                },
-                onPickFont: { isFontPickerPresented = true }
-            )
-        }
-        .padding(.vertical, AppTheme.Spacing.lg)
-    }
-
-    private func frameInspectorHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(EditorTheme.secondaryText)
-            .padding(.horizontal, AppTheme.Size.screenMargin)
-            .padding(.bottom, AppTheme.Spacing.xs)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private var frameInspectorDivider: some View {
-        Rectangle().fill(EditorTheme.hairline).frame(height: 1)
-            .padding(.horizontal, AppTheme.Size.screenMargin)
-            .padding(.vertical, AppTheme.Spacing.lg)
+        CollageFrameInspector(
+            model: model,
+            onSavePreset: {
+                presetNameDraft = ""
+                isSavingPreset = true
+            },
+            onRenamePreset: { preset in
+                renameDraft = preset.name
+                renamingPreset = preset
+            },
+            onPickFont: { isFontPickerPresented = true }
+        )
     }
 
     // MARK: - Layout

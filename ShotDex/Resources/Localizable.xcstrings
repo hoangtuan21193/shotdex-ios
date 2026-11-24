@@ -4,8 +4,65 @@
     "%lld in cells" : {
       "comment" : "Collage toolbar subtitle: photos placed in a cell"
     },
+    "%lld layouts for %lld–%lld photos. Saved presets come first." : {
+      "comment" : "Collage, iPad inspector: under the layout tiles — how many layouts exist in all, and where saved presets go"
+    },
+    "Add a Title" : {
+      "comment" : "Collage, iPad inspector: placeholder in the title field"
+    },
+    "Aspect Ratio" : {
+      "comment" : "Collage, iPad inspector: the aspect ratio pop-up"
+    },
+    "Blurred Photo" : {
+      "comment" : "Collage background swatch: the photo itself, blurred"
+    },
+    "Blurred Photo adds Blur and Darken sliders." : {
+      "comment" : "Collage, iPad inspector: under the background swatches"
+    },
+    "Caption for Photo %lld" : {
+      "comment" : "Collage, iPad inspector: a Polaroid caption field, read by VoiceOver"
+    },
+    "Captions under each photo come with Polaroid." : {
+      "comment" : "Collage, iPad inspector: under the title field while Polaroid is off"
+    },
+    "Cell %lld, empty" : {
+      "comment" : "Collage canvas: an empty cell, read by VoiceOver"
+    },
+    "Cell %lld, photo" : {
+      "comment" : "Collage canvas: a cell holding a photo, read by VoiceOver"
+    },
+    "Collage canvas, %@" : {
+      "comment" : "Collage: the canvas, read by VoiceOver with its aspect ratio"
+    },
+    "Corner" : {
+      "comment" : "Collage, iPad inspector: slider for the cells’ corner radius"
+    },
+    "Decrease" : {
+      "comment" : "Collage, iPad inspector: one photo fewer in the collage (inside Number of Photos)"
+    },
+    "Delete Title" : {
+      "comment" : "Collage, iPad inspector: remove the selected title from the collage"
+    },
+    "Double-tap to choose a photo." : {
+      "comment" : "Collage canvas: hint on an empty cell"
+    },
+    "Edits the selected title." : {
+      "comment" : "Collage, iPad inspector: hint on the title field while a title is selected"
+    },
+    "Increase" : {
+      "comment" : "Collage, iPad inspector: one photo more in the collage (inside Number of Photos)"
+    },
+    "Layout %lld of %lld" : {
+      "comment" : "Collage, iPad inspector: a layout tile, read by VoiceOver"
+    },
+    "Layouts for %lld Photos" : {
+      "comment" : "Collage, iPad inspector: over the layout tiles for this many photos"
+    },
     "Not saved yet" : {
       "comment" : "Collage toolbar subtitle: the collage has not been exported"
+    },
+    "Number of Photos" : {
+      "comment" : "Collage, iPad inspector: the − N + stepper"
     },
     "Set Aside" : {
       "comment" : "Collage, iPad: the panel of photos not in a cell; also the VoiceOver action on a cell that moves its photo there"
@@ -72,6 +129,12 @@
     },
     "Resize and Delete Original" : {
       "comment" : "Resize screen: main button, one photo, Delete Originals on"
+    },
+    "Title added" : {
+      "comment" : "VoiceOver: typing in the collage’s empty title field added a title"
+    },
+    "Typing adds a title to the collage." : {
+      "comment" : "Collage, iPad inspector: hint on the empty title field"
     },
     "Unknown" : {
       "comment" : "VoiceOver: an exposure value the photo does not have"

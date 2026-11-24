@@ -261,7 +261,7 @@ private struct CollageAspectRow: View {
 
 /// Aspect chip: centred uppercase label, equal minimum width so a long name and
 /// a short one sit the same size (§5).
-private struct CollageAspectChipStyle: ButtonStyle {
+struct CollageAspectChipStyle: ButtonStyle {
     let isSelected: Bool
 
     func makeBody(configuration: Configuration) -> some View {
@@ -293,7 +293,7 @@ private struct CollageAspectChipStyle: ButtonStyle {
 /// Custom-ratio popover (§5): W : H fields with a swap, four shortcuts, and a
 /// yellow Apply. The frame previews on every keystroke; Apply is the one
 /// undoable commit and inserts the ratio for next time via the preset match.
-private struct CollageCustomAspectPopover: View {
+struct CollageCustomAspectPopover: View {
     @Bindable var model: CollageEditorModel
     @Binding var width: String
     @Binding var height: String
@@ -453,10 +453,14 @@ struct CollageStylePanel: View {
                     isBipolar: false,
                     valueText: String(format: "%.1f", model.recipe.borderWidth * 100),
                     isActive: false,
-                    onBeginDrag: {},
+                    onBeginDrag: { model.recordUndoPoint() },
                     onDrag: { model.setBorderWidth($0) },
-                    onEndDrag: {},
-                    onReset: { model.setBorderWidth(0) }
+                    onEndDrag: { model.dropUndoPointIfUnchanged() },
+                    onReset: {
+                    model.recordUndoPoint()
+                    model.setBorderWidth(0)
+                    model.dropUndoPointIfUnchanged()
+                }
                 )
                 EditorPlainSliderRow(
                     title: String(localized: "Gap"),
@@ -465,10 +469,14 @@ struct CollageStylePanel: View {
                     isBipolar: false,
                     valueText: String(format: "%.1f", model.recipe.gutter * 100),
                     isActive: false,
-                    onBeginDrag: {},
+                    onBeginDrag: { model.recordUndoPoint() },
                     onDrag: { model.setGutter($0) },
-                    onEndDrag: {},
-                    onReset: { model.setGutter(0.02) }
+                    onEndDrag: { model.dropUndoPointIfUnchanged() },
+                    onReset: {
+                    model.recordUndoPoint()
+                    model.setGutter(0.02)
+                    model.dropUndoPointIfUnchanged()
+                }
                 )
                 EditorPlainSliderRow(
                     title: String(localized: "Corners"),
@@ -477,10 +485,14 @@ struct CollageStylePanel: View {
                     isBipolar: false,
                     valueText: String(format: "%.1f", model.recipe.cornerRadius * 100),
                     isActive: false,
-                    onBeginDrag: {},
+                    onBeginDrag: { model.recordUndoPoint() },
                     onDrag: { model.setCornerRadius($0) },
-                    onEndDrag: {},
-                    onReset: { model.setCornerRadius(0) }
+                    onEndDrag: { model.dropUndoPointIfUnchanged() },
+                    onReset: {
+                    model.recordUndoPoint()
+                    model.setCornerRadius(0)
+                    model.dropUndoPointIfUnchanged()
+                }
                 )
                 EditorGroupHeader(title: String(localized: "Background"))
                 backgroundRow
@@ -511,6 +523,7 @@ struct CollageStylePanel: View {
     private func colorSwatch(_ color: OverlayColor, label: String) -> some View {
         let isSelected = model.recipe.backgroundMode == .color && model.recipe.background == color
         return Button {
+            if !isSelected { model.recordUndoPoint() }
             model.setBackground(color)
         } label: {
             RoundedRectangle.app(AppTheme.Radius.sm)
@@ -577,10 +590,14 @@ struct CollageStylePanel: View {
                 isBipolar: false,
                 valueText: String(format: "%.0f", model.recipe.backgroundBlur * 100),
                 isActive: false,
-                onBeginDrag: {},
+                onBeginDrag: { model.recordUndoPoint() },
                 onDrag: { model.setBackgroundBlur($0) },
-                onEndDrag: {},
-                onReset: { model.setBackgroundBlur(0.5) }
+                onEndDrag: { model.dropUndoPointIfUnchanged() },
+                onReset: {
+                    model.recordUndoPoint()
+                    model.setBackgroundBlur(0.5)
+                    model.dropUndoPointIfUnchanged()
+                }
             )
             EditorPlainSliderRow(
                 title: String(localized: "Darken"),
@@ -589,10 +606,14 @@ struct CollageStylePanel: View {
                 isBipolar: false,
                 valueText: String(format: "%.0f", model.recipe.backgroundDarken * 100),
                 isActive: false,
-                onBeginDrag: {},
+                onBeginDrag: { model.recordUndoPoint() },
                 onDrag: { model.setBackgroundDarken($0) },
-                onEndDrag: {},
-                onReset: { model.setBackgroundDarken(0.38) }
+                onEndDrag: { model.dropUndoPointIfUnchanged() },
+                onReset: {
+                    model.recordUndoPoint()
+                    model.setBackgroundDarken(0.38)
+                    model.dropUndoPointIfUnchanged()
+                }
             )
         }
     }

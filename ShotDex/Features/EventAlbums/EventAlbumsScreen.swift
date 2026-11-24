@@ -39,6 +39,7 @@ private struct EventAlbumsContent: View {
     @Bindable var model: EventAlbumsModel
     let isWide: Bool
     @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsPreview = false
     @State private var addingPlace = false
     @State private var confirmsRemove = false
@@ -220,7 +221,54 @@ private struct EventAlbumsContent: View {
         }
     }
 
+    @ViewBuilder
     private func bottomBar(create: Bool) -> some View {
+        // At accessibility sizes the row would squeeze the line into a
+        // column of single words: stack it as the phone does.
+        if create && isWide && !isDuoInner && !dynamicTypeSize.isAccessibilitySize {
+            // A narrow regular window (Split View, Stage Manager) leaves the
+            // line no room beside Create: stack it there too.
+            ViewThatFits(in: .horizontal) {
+                frameCreateBar
+                stackedBar(create: true)
+            }
+        } else {
+            stackedBar(create: create)
+        }
+    }
+
+    /// The iPad frame (FS-21 AC-67, board `IP_EventAlbums`): one row under
+    /// the preview — what Create does on the left, Create at its own width
+    /// on the right, as a Mac window's footer.
+    /// Below this the status line would wrap word by word beside Create.
+    private static let frameStatusMinWidth: CGFloat = 200
+
+    private var frameCreateBar: some View {
+        HStack(spacing: AppTheme.Spacing.md) {
+            if let message = statusLine(create: true) {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: Self.frameStatusMinWidth, maxWidth: .infinity, alignment: .leading)
+            } else {
+                Spacer(minLength: 0)
+            }
+            Button {
+                model.create()
+            } label: {
+                Text(buttonTitle(create: true))
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .fixedSize()
+            .disabled(model.newEvents.isEmpty || model.chosenEvents.isEmpty)
+        }
+        .padding(.horizontal, AppTheme.Spacing.lg)
+        .padding(.vertical, AppTheme.Spacing.lg)
+        .background(.bar)
+    }
+
+    private func stackedBar(create: Bool) -> some View {
         VStack(spacing: AppTheme.Spacing.sm) {
             if let message = statusLine(create: create) {
                 Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)

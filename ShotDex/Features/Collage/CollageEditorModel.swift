@@ -269,8 +269,34 @@ final class CollageEditorModel {
     /// Records the current state so the next mutation can be undone. Call before
     /// a discrete edit; continuous gestures commit once at the end.
     private func checkpoint() {
-        undoStack.append(snapshot())
+        // A step identical to the last one would take two Undos to leave.
+        let current = snapshot()
+        guard undoStack.last != current else { return }
+        undoStack.append(current)
         redoStack.removeAll()
+    }
+
+    /// Redo as it was when `recordUndoPoint()` opened a step, put back if
+    /// the step is dropped unchanged.
+    private var redoBeforeUndoPoint: [Snapshot]?
+
+    /// One undo step for an edit made of many small changes — a slider drag,
+    /// the colour picker — called once when it starts. Without it the style
+    /// changes were not undoable and closing did not ask before discarding them.
+    func recordUndoPoint() {
+        redoBeforeUndoPoint = redoStack
+        checkpoint()
+    }
+
+    /// Closes what `recordUndoPoint()` opened: a touch that changed nothing
+    /// (a tap on a slider, a colour picker opened and closed) leaves no step,
+    /// so it neither clears redo for nothing nor makes Close ask to discard.
+    func dropUndoPointIfUnchanged() {
+        if undoStack.last == snapshot() {
+            undoStack.removeLast()
+            if let redo = redoBeforeUndoPoint { redoStack = redo }
+        }
+        redoBeforeUndoPoint = nil
     }
 
     func undo() {
@@ -612,6 +638,16 @@ final class CollageEditorModel {
         selectedOverlayID = overlay.id
     }
 
+    /// Removes a text layer whose words were all erased, inside the step
+    /// that is already open.
+    func removeOverlayIfEmpty(_ id: UUID) {
+        guard let overlay = recipe.overlays.first(where: { $0.id == id }),
+              overlay.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { return }
+        recipe.overlays.removeAll { $0.id == id }
+        if selectedOverlayID == id { selectedOverlayID = nil }
+    }
+
     func updateSelectedOverlay(_ mutate: (inout PhotoOverlay) -> Void) {
         guard let selectedOverlayID,
               let index = recipe.overlays.firstIndex(where: { $0.id == selectedOverlayID })
@@ -619,9 +655,11 @@ final class CollageEditorModel {
         mutate(&recipe.overlays[index])
     }
 
-    func deleteSelectedOverlay() {
+    /// `recordsUndo: false` when the caller already opened the step (the
+    /// iPad title field removing a title it left empty).
+    func deleteSelectedOverlay(recordsUndo: Bool = true) {
         guard let selectedOverlayID else { return }
-        checkpoint()
+        if recordsUndo { checkpoint() }
         recipe.overlays.removeAll { $0.id == selectedOverlayID }
         self.selectedOverlayID = nil
     }

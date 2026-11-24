@@ -27,7 +27,12 @@ struct ToolInspectorLayout<Content: View, Inspector: View>: View {
                     inspector
                         .padding(inspectorPadding)
                 }
+                .scrollDismissesKeyboard(.interactively)
                 .frame(width: ShellLayout.inspectorWidth)
+                // One named region VoiceOver can jump to (the rotor's
+                // containers), as the Library's and the viewer's inspectors.
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(String(localized: "Inspector", comment: "VoiceOver: the settings column at the right of a tool or window"))
                 // The column runs up behind the toolbar (boards `IP_Compress`,
                 // `IP_VideoCompress`): its main action reads as the column's.
                 .background(EditorTheme.panelSolid.ignoresSafeArea(edges: .vertical))
