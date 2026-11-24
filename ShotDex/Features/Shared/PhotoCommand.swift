@@ -75,15 +75,47 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
 
     var label: Label<Text, Image> { Label(title, systemImage: systemImage) }
 
-    /// The selection ⋯ of an album, in order (FS-01.09 §2).
-    static let albumSelectionMenu: [PhotoCommand] = [
-        .pasteEdits, .combine, .cull, .collage, .video, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
-    ]
+    /// The catalog's command for this row (FS-21 K5): the lists' order lives
+    /// in `CommandCatalog`, the touch lists' words and glyphs here.
+    var command: AppCommand {
+        switch self {
+        case .edit: .edit
+        case .share: .share
+        case .copy: .copy
+        case .pasteEdits: .pasteEdits
+        case .combine: .combine
+        case .cull: .startCullingPass
+        case .collage: .createCollage
+        case .video: .createVideo
+        case .resize: .resize
+        case .export: .exportPhotos
+        case .addToCollection: .addToCollection
+        case .captionKeywords: .captionKeywords
+        case .exportEXIF: .exportEXIF
+        case .duplicate: .duplicate
+        case .saveToPhotos: .saveToPhotos
+        case .adjustDate: .adjustDate
+        case .adjustLocation: .adjustLocation
+        }
+    }
+
+    init?(_ command: AppCommand) {
+        guard let match = Self.allCases.first(where: { $0.command == command }) else { return nil }
+        self = match
+    }
+
+    /// The selection ⋯ of an album, in order (FS-01.09 §2): the catalog's
+    /// first group, the rows that are photo commands.
+    static var albumSelectionMenu: [PhotoCommand] {
+        CommandCatalog.sections(of: .selectionMenu)[0].compactMap(PhotoCommand.init)
+    }
 
     /// The Photos block of a selection's ⋯, after Select All, Favorite and
     /// the marks (FS-01.06 §3, FS-21 AC-11); Copy only for one photo. Hide
     /// is not here: it has the last group to itself.
-    static let selectionLibraryMenu: [PhotoCommand] = [.adjustDate, .adjustLocation, .copy]
+    static var selectionLibraryMenu: [PhotoCommand] {
+        CommandCatalog.sections(of: .selectionMenu)[1].compactMap(PhotoCommand.init)
+    }
 
     /// What works on a file: the album's rows minus the Photos-only ones,
     /// in the album's order, then the server's own Import (FS-17.06 §3).

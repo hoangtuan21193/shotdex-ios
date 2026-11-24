@@ -264,6 +264,7 @@
 				App/ScreenAwakeCoordinator.swift,
 				App/SelectionBarModel.swift,
 				App/SettingsSheet.swift,
+				App/Shell/ShellCommands.swift,
 				App/Shell/ShellSplitView.swift,
 				App/ShotDexApp.swift,
 				App/Theme/AppAccentTheme.swift,

@@ -98,7 +98,7 @@ cho bản tối). Board đã thay tại chỗ, cùng tên file — spec cũ trí
 |---|---|
 | Thiết bị | iPad 13" 1376×1032 / 1032×1376 · iPad 11" 1210×834 / 834×1210 · Split View · Stage Manager; mốc < 700 · 700–1099 · ≥ 1100 ([01b §1](01b-windows-and-access.md), [NF-05](../../04-non-functional-design/NF-05-device-and-os-compatibility.md)) |
 | iOS 26 vs trước | cùng một tập lệnh ở hai nhánh; trước 26 dùng sidebar/toolbar hệ thống iPadOS 17/18 ([01b §3](01b-windows-and-access.md)) |
-| Phone có mọi chức năng iPad | không lệnh nào chỉ có ở iPad, trừ New Window và Activity ([01b §5](01b-windows-and-access.md)) — hai ngoại lệ này **chờ người dùng** (blocked-ask: luật Mac ít cửa sổ 2026-11-07) |
+| Phone có mọi chức năng iPad | không lệnh nào chỉ có ở iPad — không ngoại lệ ([01b §5](01b-windows-and-access.md)): luật ít cửa sổ 2026-11-23 bỏ New Window và cửa sổ Activity |
 | Tầng | Editor, Resize, Collage, Combine Photos, Video Studio luôn tối (tầng D); Viewer và Compare theo sáng/tối ở mọi thiết bị |
 | Accent | amber ở mọi màn trừ Settings (tint hệ thống, [FS-08.01b](../FS-08-settings/01b-rows-and-root.md) AC-9) |
 | Truy cập | vùng chạm ≥ 44×44 kể cả khi glyph vẽ nhỏ hơn; chữ theo Dynamic Type ([NF-06](../../04-non-functional-design/NF-06-accessibility-and-localization.md)) |

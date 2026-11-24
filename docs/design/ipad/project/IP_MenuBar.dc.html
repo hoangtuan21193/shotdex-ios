@@ -264,10 +264,10 @@ class Component extends DCLogic {
     const M=(arr)=>menu(t,arr);
     const mApp=M([['About ShotDex'],'-',['Settings…','⌘,']]);
     const mFile=M([['New Album','⌘N'],['New Album with Selection','⇧⌘N'],['New Smart Album…','⌥⌘N'],['New Video Project'],['New Chart…'],'-',
-      ['Connect to Server…','⌘K'],'-',['Open','⌘O'],['Open in New Window','⌥⌘O'],'-',
+      ['Connect to Server…','⌘K'],'-',['Open','⌘O'],'-',
       ['Export','','s'],['Upload to Server…','⇧⌘U'],['Share','','s'],'-',['Close Window','⌘W'],['Print…','⌘P']]);
     // Servers are indexed sources (FS-19): no Import from Server; a copy in Photos is an export, Save to Photos.
-    const sExport=M([['Export 3 Photos…','⇧⌘E'],['Export Unmodified Originals…','⌥⇧⌘E'],['Export EXIF as CSV…'],'-',['Save to Photos']]);
+    const sExport=M([['Export 3 Photos…','⇧⌘E'],['Export Unmodified Originals…','⌥⇧⌘E'],['Export EXIF (CSV)'],'-',['Save to Photos']]);
     const mEdit=M([['Undo Rotate','⌘Z'],['Redo','⇧⌘Z'],'-',['Cut','⌘X'],['Copy','⌘C'],['Paste','⌘V'],['Select All','⌘A'],['Deselect All','⇧⌘A'],'-',
       ['Copy Edits','⇧⌘C'],['Paste Edits','⇧⌘V'],['Sync Edits','','s'],['Revert to Original…'],'-',['Search','⌘F'],['Advanced Search…']]);
     const sSync=M([['Sync Look…'],['Sync Everything…'],['Apply Previous'],'-',['Auto Sync','','c']]);
@@ -278,13 +278,14 @@ class Component extends DCLogic {
     const sSort=M([['Date Taken','','c'],['Date Modified'],['File Size'],'-',['Newest First','','c'],['Oldest First']]);
     const mImage=M([['Edit','⌘E'],['Compare','⌥⌘C'],['Quick Look','Space'],['Get Info','⌘I'],'-',
       ['Rotate Counterclockwise','⌘R'],['Rotate Clockwise','⌥⌘R'],'-',
-      ['Favorite','.'],['Rating','','s'],['Pick','P'],['Reject','X'],['Clear Flag','U'],['Start Culling Pass','⌥⌘P'],['Keywords…','⇧⌘K'],'-',
+      ['Favorite','.'],['Rating','','s'],['Pick','P'],['Reject','X'],['Clear Flag','U'],['Start Culling Pass','⌥⌘P'],['Caption & Keywords…','⇧⌘K'],'-',
       ['Adjust Date & Time…'],['Adjust Location…'],'-',['Create','','s'],['Combine Photos','','s'],['Resize…'],'-',
       ['Delete Rejected…'],['Duplicate','⌘D'],['Hide','⌘L'],['Delete','⌘⌫']]);
     const sRating=M([['None','0'],['★','1'],['★★','2'],['★★★','3'],['★★★★','4'],['★★★★★','5']]);
     const mGo=M([['Back','⌘['],['Forward','⌘]'],'-',['All Photos','⌥⌘1','c'],['Favorites','⌥⌘2'],['Videos','⌥⌘3'],['RAW','⌥⌘4'],['Recently Added','⌥⌘5'],'-',
       ['On This Day'],['Albums'],'-',['Statistics','⌥⌘6'],['Duplicates'],['Collages'],['Video Projects'],['On Server'],'-',['Go to Date…']]);
-    const mWindow=M([['New Window'],'-',['Video Studio','⌥⌘V'],['Activity','⌥⌘0'],'-',['All Photos','','c']]);
+    // Few-windows rule (user 2026-11-23): no New Window, Open in New Window or Activity window — Activity is a popover.
+    const mWindow=M([['Video Studio','⌥⌘V'],'-',['All Photos','','c']]);
     const mHelp=M([['ShotDex Help'],['Search Syntax'],['Keyboard Shortcuts','⌘/'],'-',['ShotDex Support…']]);
     const W=264, X=[16,286,556,826,1096], Y=54;
     const c1=column(X[0],Y,W,[{title:'File',rows:mFile},{title:'Image ▸ Rating',rows:sRating}]);

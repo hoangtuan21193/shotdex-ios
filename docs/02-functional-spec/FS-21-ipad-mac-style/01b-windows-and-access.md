@@ -72,9 +72,8 @@ không đổi mật độ — chỉ chuyển giữa cặp số cột của mật
 | Đổi kiểu biểu đồ (donut/cột, cột/đường) | công tắc Donut · Bars trên thẻ Statistics (đã có, `3647b827`); cột/đường chưa |
 
 - View › Show Filter Bar là đường tắt menu bar cho thanh điều kiện mà iPhone đã có (FS-01.02 §3) — không phải lệnh mới.
-- **Ngoại lệ nền tảng** (ghi vào NF-05 luật 1): Open in New Window / New Window và cửa sổ Activity — iPhone chỉ có một
-  cửa sổ. Tiến độ trong Activity vẫn thấy trên iPhone ở chỗ của BD-03.04 và màn nhập.
-  **Chờ người dùng** (blocked-ask row 21): luật Mac ít cửa sổ (2026-11-07) đổi Activity thành popover từ toolbar và
-  chỉ mở cửa sổ mới khi bắt buộc; luật đó viết cho Mac, FS-21 mượn ngôn ngữ Mac — iPad giữ hai ngoại lệ này hay theo
-  Mac (Activity popover, bỏ New Window). Cùng câu với row 24g (⌥⌘O trên Mac). Chưa code phần này tới khi có trả lời.
+- **Không có ngoại lệ nền tảng** (luật ít cửa sổ, người dùng 2026-11-23): iPad không có Open in New Window / New
+  Window (⌥⌘O) và không có cửa sổ Activity — Activity là popover từ toolbar, Get Info nằm trong inspector, như Mac.
+  Menu bar thay hàng New Window của hệ thống (File) và Window chỉ còn hàng của hệ thống. Mọi danh sách lệnh dựng từ
+  `CommandCatalog` (Domain), không theo bố cục (row 22c2, AC-38).
 - Nguồn thư mục, ổ ngoài, server-là-nguồn và nhập thẻ có ở cả iPhone và Duo (FS-19, FS-20) — không là ngoại lệ.

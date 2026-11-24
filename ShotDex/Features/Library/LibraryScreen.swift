@@ -146,6 +146,7 @@ struct LibraryScreen: View {
         ) {
             LibraryInspector(selectedIds: selectedIds)
         }
+        .modifier(InspectorMenuBarLink(isInFrame: shellContext != nil, isPresented: isInspectorPresented))
         .toolbar { toolbarContent }
         // After the toolbar and the inspector, like them: the field belongs to
         // the content column's bar.
@@ -300,15 +301,18 @@ struct LibraryScreen: View {
         }
         .fullScreenCover(item: $videoCompressionRequest, onDismiss: stopSelecting) { request in
             VideoCompressionScreen(request: request)
+                .focusedSceneValue(\.shellIsCovered, true)
         }
         .fullScreenCover(item: $compressionPresentation, onDismiss: stopSelecting) { presentation in
             CompressionScreen(
                 assets: presentation.assets,
                 sourceAlbum: presentation.sourceAlbum
             )
+            .focusedSceneValue(\.shellIsCovered, true)
         }
         .fullScreenCover(item: $collagePresentation) { presentation in
             CollageScreen(assets: presentation.assets, onSaved: openSavedPhoto)
+                .focusedSceneValue(\.shellIsCovered, true)
         }
         .fullScreenCover(item: $videoStudioPresentation) { presentation in
             VideoStudioScreen(
@@ -575,7 +579,7 @@ struct LibraryScreen: View {
                     .accessibilityHidden(showsResults)
                 // Always in the tree: a viewer opened from a result keeps its
                 // cover and its zoom link when the field empties under it.
-                FrameSearchResults(search: frameSearch)
+                FrameSearchResults(search: frameSearch) { tileMenu(assetId: $0).makeMenu() }
                     .opacity(showsResults ? 1 : 0)
                     .allowsHitTesting(showsResults)
                     .disabled(!showsResults)
@@ -1375,7 +1379,7 @@ struct LibraryScreen: View {
             .accessibilityLabel(isInspectorPresented.wrappedValue
                 ? String(localized: "Hide Inspector", comment: "iPad Library toolbar")
                 : String(localized: "Show Inspector", comment: "iPad Library toolbar"))
-            .keyboardShortcut("i", modifiers: [.command, .option])
+            // ⌥⌘I is View › Show Inspector's, in the menu bar.
         }
         // The search field after the inspector, before Select (board `Main`:
         // `[Search]` **Select**). Before iOS 26 the system places it.
@@ -1617,5 +1621,29 @@ private struct VisibleDateTitle: View {
                 .animation(.easeInOut(duration: 0.18), value: text)
                 .accessibilityLabel("Showing photos from \(text)")
         }
+    }
+}
+
+/// View › Show/Hide Inspector (⌥⌘I) in the iPad menu bar reads and toggles
+/// the Library's inspector (FS-21.01 §7); nothing to toggle on the phone layout.
+private struct InspectorMenuBarLink: ViewModifier {
+    let isInFrame: Bool
+    @Binding var isPresented: Bool
+    @Environment(AppNavigation.self) private var navigation
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: isInFrame ? isPresented : nil, initial: true) { _, shown in
+                navigation.frameInspectorShown = shown
+            }
+            .onChange(of: navigation.inspectorToggleToken) {
+                guard isInFrame else { return }
+                isPresented.toggle()
+            }
+            // Back from a viewer or a pushed screen: `initial` ran once only.
+            // No reset on disappear: a row change builds the next grid first
+            // and the old one's onDisappear landed after it, greying ⌥⌘I
+            // (route m29e) — the frame knows when a grid is showing.
+            .onAppear { navigation.frameInspectorShown = isInFrame ? isPresented : nil }
     }
 }

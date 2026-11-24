@@ -335,6 +335,8 @@ struct PhotoDetailScreen: View {
         .onPreferenceChange(ChromeHeightKey.self) { bottomChromeHeight = $0 }
         .background { arrowKeys }
         .statusBarHidden(shouldHideStatusBar)
+        // The iPad frame's menu bar steps aside while this covers it (FS-21.01 §7).
+        .focusedSceneValue(\.shellIsCovered, true)
         .persistentSystemOverlays(showsViewerChrome ? .automatic : .hidden)
         // Info opened by a swipe or a key brings the chrome back with it.
         .onChange(of: currentIndex, initial: true) { _, index in
@@ -906,180 +908,13 @@ struct PhotoDetailScreen: View {
     private func overflowMenu(_ metadata: PhotoMetadata) -> some View {
         let actions = dependencies.viewerAssetActions
         let id = metadata.assetId
+        // Rows and groups from the one catalog (FS-21 K5, AC-38): the iPad
+        // frame and the phone draw the same ⋯.
         Menu {
-            // Marks first: the viewer's chrome stays as it is, so the menu
-            // is where they are set by touch (FS-01.12 §7).
-            Section {
-                PhotoMarkMenus(ids: [id])
-                Button {
-                    cullRequest = CullRequest(assetIds: model.allPhotoIds(), startId: id)
-                } label: {
-                    Label(MarkCopy.cullFromHere, systemImage: PhotoCommand.cull.systemImage)
-                }
-            }
-            Section {
-                Button {
-                    actions.presentAddToCollection(ids: [id])
-                } label: {
-                    Label("Add to Collection", systemImage: "rectangle.stack.badge.plus")
-                }
-                // Caption and keywords sit at the top of Info (FS-02.07); the
-                // menu row opens it there, iOS 27 only (FS-02 §8 A6).
-                if !isFilePhoto, ExtendedMetadataSupport.isAvailable {
-                    Button {
-                        isMetadataPresented = true
-                    } label: {
-                        PhotoCommand.captionKeywords.label
-                    }
-                }
-                if !isFilePhoto {
-                    Button {
-                        actions.duplicate(ids: [id])
-                    } label: {
-                        Label("Duplicate", systemImage: "plus.square.on.square")
-                    }
-                }
-                if !isCurrentVideo, !isFilePhoto {
-                    Button {
-                        actions.copyToPasteboard(id: id)
-                    } label: {
-                        Label("Copy", systemImage: "doc.on.doc")
-                    }
-                    Button {
-                        isLiveTextActive.toggle()
-                    } label: {
-                        Label(
-                            isLiveTextActive
-                                ? "Stop Selecting in Photo"
-                                : "Select Text or Subject",
-                            systemImage: "text.viewfinder"
-                        )
-                    }
-                    if currentAsset?.mediaSubtypes.contains(.photoLive) == true {
-                        Button {
-                            saveLivePhotoAsVideo()
-                        } label: {
-                            Label("Save as Video", systemImage: "film")
-                        }
-                        .disabled(isSavingLiveVideo)
-                    }
-                }
-            }
-
-            Section {
-                if isCurrentVideo, let currentAsset {
-                    Button {
-                        trimTarget = VideoTrimPresentation(asset: currentAsset)
-                    } label: {
-                        Label("Trim", systemImage: "scissors")
-                    }
-                }
-                if !isCurrentVideo, let currentAsset {
-                    // "Resize", not "Compress": the Library's selection menu
-                    // and the tile menu both call it that, and the same action
-                    // must read the same everywhere.
-                    Button {
-                        compressionTarget = PhotoDetailActionTarget(
-                            id: currentAsset.localIdentifier,
-                            asset: currentAsset,
-                            sourceAlbum: model.sourceAlbum
-                        )
-                    } label: {
-                        Label("Resize", systemImage: "arrow.down.right.and.arrow.up.left")
-                    }
-                }
-                // Right under Resize, for photos and videos alike
-                // (FS-03.07c §1 item 1).
-                if !isFilePhoto {
-                    Button {
-                        fileExportRequest = FileExportRequest(model: .make(assetIds: [id], dependencies: dependencies))
-                    } label: {
-                        PhotoCommand.export.label
-                    }
-                    Button {
-                        actions.presentAdjustDate(ids: [id])
-                    } label: {
-                        PhotoCommand.adjustDate.label
-                    }
-                    Button {
-                        actions.presentAdjustLocation(ids: [id])
-                    } label: {
-                        PhotoCommand.adjustLocation.label
-                    }
-                }
-                // Keep on This iPhone: from every source, so outside the
-                // Photos-only block above.
-                if (try? dependencies.kept.item(id: id)) != nil {
-                    Button(role: .destructive) {
-                        dependencies.keepRunner.remove(ids: [id])
-                    } label: {
-                        Label(String(localized: "Remove from \(KeepDevice.name)", comment: "Viewer menu: delete this photo's kept copy"), systemImage: "minus.circle")
-                    }
-                } else {
-                    Button {
-                        keepRequest = KeepRequest(ids: [id])
-                    } label: {
-                        Label(KeepRequest.menuTitle, systemImage: "arrow.down.circle")
-                    }
-                }
-                if metadata.latitude != nil, metadata.longitude != nil {
-                    Button {
-                        openInMaps(metadata)
-                    } label: {
-                        Label("Show on Map", systemImage: "map")
-                    }
-                }
-            }
-
-            Section {
-                // Only where it means something. Opened from the Library the
-                // photo is already in All Photos, so the row would do nothing;
-                // from an album, a memory or a search result it is the
-                // way back to where the photo sits among everything else.
-                if !(model is LibraryModel), let id = currentAsset?.localIdentifier {
-                    Button {
-                        dismiss()
-                        navigation.openPhoto(assetId: id)
-                    } label: {
-                        Label("Show in All Photos", systemImage: "photo.on.rectangle.angled")
-                    }
-                }
-                if let currentAsset,
-                   PanoramaRecognition.isPanorama(asset: currentAsset, metadata: currentMetadata) {
-                    Button {
-                        panoramaTarget = PanoramaPresentation(asset: currentAsset)
-                    } label: {
-                        Label("View Panorama", systemImage: "pano")
-                    }
-                }
-                if let id = currentMetadata?.assetId, let burstId = dependencies.bursts.burstId(of: id) {
-                    // Replaces Show All Frames: the picker shows every frame
-                    // too, and can keep some and delete the rest (FS-02.05 §3).
-                    Button {
-                        burstFrames = BurstFramesRequest(burstId: burstId, startFrameId: id)
-                    } label: {
-                        Label(String(localized: "Choose Frames…", comment: "Viewer menu: open the frame picker on this burst"),
-                              systemImage: "square.stack.3d.down.right")
-                    }
-                }
-                Button {
-                    startSlideshow()
-                } label: {
-                    Label("Slideshow", systemImage: "play.rectangle")
-                }
-                .disabled(model.photoCount < 2)
-            }
-
-            Section {
-                ForEach(hideCommands, id: \.title) { command in
-                    Button(role: .destructive) {
-                        pendingHide = PendingHide(
-                            id: id,
-                            command: command,
-                            staysInPhotos: command == .hideInShotDexOnly || (command == .hide && currentAsset == nil)
-                        )
-                    } label: {
-                        Label(command.title, systemImage: "eye.slash")
+            ForEach(Array(CommandCatalog.sections(of: .viewerMenu).enumerated()), id: \.offset) { _, section in
+                Section {
+                    ForEach(section) { command in
+                        overflowRow(command, metadata: metadata, id: id, actions: actions)
                     }
                 }
             }
@@ -1091,6 +926,213 @@ struct PhotoDetailScreen: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("More actions")
+    }
+
+    /// The catalog rows `overflowRow` draws (held to the catalog by
+    /// `CommandCatalogTests`).
+    static let overflowCommands: Set<AppCommand> = [
+        .marks, .cullFromHere, .addToCollection, .captionKeywords, .duplicate, .copy, .liveText, .saveAsVideo,
+        .trim, .resize, .exportPhotos, .adjustDate, .adjustLocation, .keepOnDevice, .showOnMap,
+        .showInAllPhotos, .viewPanorama, .chooseFrames, .slideshow, .hide,
+    ]
+
+    /// One row of the viewer's ⋯ (`CommandCatalog.Surface.viewerMenu`); empty
+    /// where this photo has no use for it (a video's Copy, a file's Duplicate).
+    @ViewBuilder
+    private func overflowRow(_ command: AppCommand, metadata: PhotoMetadata, id: String, actions: AssetActionsCoordinator) -> some View {
+        switch command {
+        // Marks first: the viewer's chrome stays as it is, so the menu
+        // is where they are set by touch (FS-01.12 §7).
+        case .marks:
+            PhotoMarkMenus(ids: [id])
+        case .cullFromHere:
+            Button {
+                cullRequest = CullRequest(assetIds: model.allPhotoIds(), startId: id)
+            } label: {
+                Label(MarkCopy.cullFromHere, systemImage: PhotoCommand.cull.systemImage)
+            }
+        case .addToCollection:
+            Button {
+                actions.presentAddToCollection(ids: [id])
+            } label: {
+                Label("Add to Collection", systemImage: "rectangle.stack.badge.plus")
+            }
+        case .captionKeywords:
+            // Caption and keywords sit at the top of Info (FS-02.07); the
+            // menu row opens it there, iOS 27 only (FS-02 §8 A6).
+            if !isFilePhoto, ExtendedMetadataSupport.isAvailable {
+                Button {
+                    isMetadataPresented = true
+                } label: {
+                    PhotoCommand.captionKeywords.label
+                }
+            }
+        case .duplicate:
+            if !isFilePhoto {
+                Button {
+                    actions.duplicate(ids: [id])
+                } label: {
+                    Label("Duplicate", systemImage: "plus.square.on.square")
+                }
+            }
+        case .copy:
+            if !isCurrentVideo, !isFilePhoto {
+                Button {
+                    actions.copyToPasteboard(id: id)
+                } label: {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+            }
+        case .liveText:
+            if !isCurrentVideo, !isFilePhoto {
+                Button {
+                    isLiveTextActive.toggle()
+                } label: {
+                    Label(
+                        isLiveTextActive
+                            ? "Stop Selecting in Photo"
+                            : "Select Text or Subject",
+                        systemImage: "text.viewfinder"
+                    )
+                }
+            }
+        case .saveAsVideo:
+            if !isCurrentVideo, !isFilePhoto, currentAsset?.mediaSubtypes.contains(.photoLive) == true {
+                Button {
+                    saveLivePhotoAsVideo()
+                } label: {
+                    Label("Save as Video", systemImage: "film")
+                }
+                .disabled(isSavingLiveVideo)
+            }
+        case .trim:
+            if isCurrentVideo, let currentAsset {
+                Button {
+                    trimTarget = VideoTrimPresentation(asset: currentAsset)
+                } label: {
+                    Label("Trim", systemImage: "scissors")
+                }
+            }
+        case .resize:
+            if !isCurrentVideo, let currentAsset {
+                // "Resize", not "Compress": the Library's selection menu
+                // and the tile menu both call it that, and the same action
+                // must read the same everywhere.
+                Button {
+                    compressionTarget = PhotoDetailActionTarget(
+                        id: currentAsset.localIdentifier,
+                        asset: currentAsset,
+                        sourceAlbum: model.sourceAlbum
+                    )
+                } label: {
+                    Label("Resize", systemImage: "arrow.down.right.and.arrow.up.left")
+                }
+            }
+        // Right under Resize, for photos and videos alike
+        // (FS-03.07c §1 item 1).
+        case .exportPhotos:
+            if !isFilePhoto {
+                Button {
+                    fileExportRequest = FileExportRequest(model: .make(assetIds: [id], dependencies: dependencies))
+                } label: {
+                    PhotoCommand.export.label
+                }
+            }
+        case .adjustDate:
+            if !isFilePhoto {
+                Button {
+                    actions.presentAdjustDate(ids: [id])
+                } label: {
+                    PhotoCommand.adjustDate.label
+                }
+            }
+        case .adjustLocation:
+            if !isFilePhoto {
+                Button {
+                    actions.presentAdjustLocation(ids: [id])
+                } label: {
+                    PhotoCommand.adjustLocation.label
+                }
+            }
+        case .keepOnDevice:
+            // Keep on This iPhone: from every source, so outside the
+            // Photos-only rows above.
+            if (try? dependencies.kept.item(id: id)) != nil {
+                Button(role: .destructive) {
+                    dependencies.keepRunner.remove(ids: [id])
+                } label: {
+                    Label(String(localized: "Remove from \(KeepDevice.name)", comment: "Viewer menu: delete this photo's kept copy"), systemImage: "minus.circle")
+                }
+            } else {
+                Button {
+                    keepRequest = KeepRequest(ids: [id])
+                } label: {
+                    Label(KeepRequest.menuTitle, systemImage: "arrow.down.circle")
+                }
+            }
+        case .showOnMap:
+            if metadata.latitude != nil, metadata.longitude != nil {
+                Button {
+                    openInMaps(metadata)
+                } label: {
+                    Label("Show on Map", systemImage: "map")
+                }
+            }
+        case .showInAllPhotos:
+            // Only where it means something. Opened from the Library the
+            // photo is already in All Photos, so the row would do nothing;
+            // from an album, a memory or a search result it is the
+            // way back to where the photo sits among everything else.
+            if !(model is LibraryModel), let assetId = currentAsset?.localIdentifier {
+                Button {
+                    dismiss()
+                    navigation.openPhoto(assetId: assetId)
+                } label: {
+                    Label("Show in All Photos", systemImage: "photo.on.rectangle.angled")
+                }
+            }
+        case .viewPanorama:
+            if let currentAsset,
+               PanoramaRecognition.isPanorama(asset: currentAsset, metadata: currentMetadata) {
+                Button {
+                    panoramaTarget = PanoramaPresentation(asset: currentAsset)
+                } label: {
+                    Label("View Panorama", systemImage: "pano")
+                }
+            }
+        case .chooseFrames:
+            if let frameId = currentMetadata?.assetId, let burstId = dependencies.bursts.burstId(of: frameId) {
+                // Replaces Show All Frames: the picker shows every frame
+                // too, and can keep some and delete the rest (FS-02.05 §3).
+                Button {
+                    burstFrames = BurstFramesRequest(burstId: burstId, startFrameId: frameId)
+                } label: {
+                    Label(String(localized: "Choose Frames…", comment: "Viewer menu: open the frame picker on this burst"),
+                          systemImage: "square.stack.3d.down.right")
+                }
+            }
+        case .slideshow:
+            Button {
+                startSlideshow()
+            } label: {
+                Label("Slideshow", systemImage: "play.rectangle")
+            }
+            .disabled(model.photoCount < 2)
+        case .hide:
+            ForEach(hideCommands, id: \.title) { command in
+                Button(role: .destructive) {
+                    pendingHide = PendingHide(
+                        id: id,
+                        command: command,
+                        staysInPhotos: command == .hideInShotDexOnly || (command == .hide && currentAsset == nil)
+                    )
+                } label: {
+                    Label(command.title, systemImage: "eye.slash")
+                }
+            }
+        default:
+            EmptyView()
+        }
     }
 
     /// Notes the photo on screen as recently viewed. Called on appear and on

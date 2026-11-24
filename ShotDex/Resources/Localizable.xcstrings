@@ -96,6 +96,9 @@
     "1 was already in the album." : {
       "comment" : "Mac: one dropped photo was already in the album"
     },
+    "About ShotDex" : {
+      "comment" : "iPad menu bar: ShotDex › About ShotDex"
+    },
     "Add Source" : {
       "comment" : "iPad sidebar: add a folder, drive or server"
     },
@@ -111,6 +114,9 @@
     "Adjust groups" : {
       "comment" : "VoiceOver: the editor's Adjust list index (Light, Color…)"
     },
+    "Advanced Search…" : {
+      "comment" : "Mac menu: Edit › Advanced Search…"
+    },
     "Album names can't be blank." : {
       "comment" : "ShotDex album: create or rename with an empty name"
     },
@@ -119,6 +125,9 @@
     },
     "All Photos" : {
       "comment" : "iPad sidebar"
+    },
+    "Close Window" : {
+      "comment" : "iPad menu bar: File › Close Window (the system's)"
     },
     "Collections" : {
       "comment" : "iPad sidebar group"
@@ -147,6 +156,12 @@
     "Crop groups" : {
       "comment" : "VoiceOver: the editor's Crop list index (Crop, Straighten, Upright, Geometry)"
     },
+    "Cut" : {
+      "comment" : "Mac menu: Edit › Cut"
+    },
+    "Delete Rejected…" : {
+      "comment" : "iPad menu bar: Image › Delete Rejected…"
+    },
     "Download Original" : {
       "comment" : "Viewer: retry downloading a server photo's original"
     },
@@ -155,6 +170,24 @@
     },
     "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
       "comment" : "Crop frame (VoiceOver hint)"
+    },
+    "Export Unmodified Originals…" : {
+      "comment" : "iPad menu bar: File › Export › Export Unmodified Originals…"
+    },
+    "Filter and Sort…" : {
+      "comment" : "Mac menu: View › Filter and Sort…"
+    },
+    "Get Info" : {
+      "comment" : "Mac menu: Image › Get Info"
+    },
+    "Go" : {
+      "comment" : "iPad menu bar: the Go menu"
+    },
+    "Go to Date…" : {
+      "comment" : "iPad menu bar: Go › Go to Date…"
+    },
+    "Group by Day" : {
+      "comment" : "iPad menu bar: View › Group by Day"
     },
     "Groups stay inside one source. Copies in other sources are left alone." : {
       "comment" : "Duplicates: the note under the Source popup's choices on iPhone, iPad and Duo"
@@ -191,6 +224,12 @@
     },
     "More than %lld photos can be dragged onto an album, not into Finder. To save them as files, drag them in smaller batches." : {
       "comment" : "Mac toast: a drag of a very large selection carries no files; the argument is the limit, 500"
+    },
+    "New Album with Selection" : {
+      "comment" : "iPad menu bar: File › New Album with Selection"
+    },
+    "New Chart…" : {
+      "comment" : "iPad menu bar: File › New Chart… (Statistics)"
     },
     "New albums are ShotDex albums: they hold photos from any source and are not added to the Photos app." : {
       "comment" : "Add to Collection: footer under New Album once the library has a source besides Photos"
@@ -231,14 +270,26 @@
     "Opens the Utilities page" : {
       "comment" : "VoiceOver hint on the iPad sidebar's Utilities title"
     },
+    "Paste" : {
+      "comment" : "Mac menu: Edit › Paste"
+    },
     "Photos Albums" : {
       "comment" : "Add to Collection: albums of the Photos app"
     },
     "Photos Library items: Recently Deleted keeps them 30 days · folder and drive files go to the Trash" : {
       "comment" : "Mac Duplicates footer with file sources: where deleted photos and files go"
     },
+    "Play Slideshow" : {
+      "comment" : "Mac toolbar"
+    },
+    "Print…" : {
+      "comment" : "iPad menu bar: File › Print…"
+    },
     "Puts the photo back to level" : {
       "comment" : "Transform ruler: VoiceOver hint on the Reset Angle value"
+    },
+    "Quick Look" : {
+      "comment" : "Mac menu: Image › Quick Look"
     },
     "Read and Write .xmp Sidecars" : {
       "comment" : "Settings → Sources: switch that writes ratings and keywords to .xmp files next to each file"
@@ -300,11 +351,20 @@
     "Remove time of day filter %@" : {
       "comment" : "VoiceOver: remove button on a filter chip; the argument is an hour range such as 18:00–18:59"
     },
+    "Resize…" : {
+      "comment" : "iPad menu bar: Image › Resize… (opens the Resize screen)"
+    },
+    "Revert to Original…" : {
+      "comment" : "Mac editor toolbar: drop every edit of this photo"
+    },
     "Rotate Clockwise" : {
       "comment" : "Mac menu: Image › Rotate Clockwise (a quarter turn right)"
     },
     "Rotate Counterclockwise" : {
       "comment" : "Mac menu: Image › Rotate Counterclockwise (a quarter turn left)"
+    },
+    "Search Syntax" : {
+      "comment" : "iPad menu bar: Help › Search Syntax"
     },
     "Select photos in the library and choose Add to Collection." : {
       "comment" : "Empty ShotDex album: how to fill it"
@@ -312,11 +372,20 @@
     "Select photos to see when they were taken and how much space they take." : {
       "comment" : "iPad Library inspector with no photo selected"
     },
+    "Settings…" : {
+      "comment" : "Mac menu: ShotDex › Settings…"
+    },
     "ShotDex Album · %lld Photos" : {
       "comment" : "ShotDex album subtitle: the album kind and how many photos it shows"
     },
     "ShotDex Albums" : {
       "comment" : "Add to Collection: albums ShotDex keeps, holding photos from any source"
+    },
+    "ShotDex Help" : {
+      "comment" : "iPad menu bar: Help › ShotDex Help"
+    },
+    "ShotDex Support…" : {
+      "comment" : "iPad menu bar: Help › ShotDex Support…"
     },
     "ShotDex can’t change photos in Photos. Allow access in System Settings › Privacy & Security › Photos, then rotate again." : {
       "comment" : "Mac: Image › Rotate on Photos photos without write access to the Photos library"
@@ -326,6 +395,15 @@
     },
     "Show All Sources" : {
       "comment" : "Duplicates: empty source filter, back to every source"
+    },
+    "Show File Type Badges" : {
+      "comment" : "iPad menu bar: View › Show File Type Badges"
+    },
+    "Show Filter Bar" : {
+      "comment" : "iPad menu bar: View › Show Filter Bar"
+    },
+    "Show Info on Thumbnails" : {
+      "comment" : "iPad menu bar: View › Show Info on Thumbnails"
     },
     "Show as columns" : {
       "comment" : "Statistics card: draw a chart over time as columns"
@@ -339,6 +417,9 @@
     "Show Sidebar" : {
       "comment" : "iPad toolbar: bring the sidebar back (⌃⌘S)"
     },
+    "Show in Library" : {
+      "comment" : "Tile menu: open the photo in All Photos"
+    },
     "Shows groups from one source" : {
       "comment" : "VoiceOver hint: the Duplicates Source popup"
     },
@@ -351,11 +432,20 @@
     "Some copies checked" : {
       "comment" : "VoiceOver: a source row with some of its copies checked"
     },
+    "Some of these photos are in Photos and in another source." : {
+      "comment" : "iPad menu bar: Image › Hide on photos that can be hidden in Photos or in ShotDex only"
+    },
+    "Start Culling Pass" : {
+      "comment" : "Mac menu: Image › Start Culling Pass"
+    },
     "Stops the download. The preview stays." : {
       "comment" : "VoiceOver hint: tapping the server download ring"
     },
     "Swipe up or down to turn the photo a tenth of a degree" : {
       "comment" : "Transform ruler (VoiceOver hint)"
+    },
+    "Sync Edits" : {
+      "comment" : "Mac editor filmstrip: Sync N… (⇧⌘S)"
     },
     "That album was deleted. Nothing was added." : {
       "comment" : "Add to Collection: the chosen ShotDex album was deleted before the add"
@@ -389,6 +479,9 @@
     },
     "Up to date · indexed just now" : {
       "comment" : "Mac sidebar foot: indexed less than a minute ago"
+    },
+    "Video Studio" : {
+      "comment" : "Mac menu: Window › Video Studio"
     },
     "Videos can’t be rotated. Only photos turn with Rotate." : {
       "comment" : "Mac: Image › Rotate on a selection of videos only"
@@ -630,6 +723,12 @@
     },
     "^[%lld photo](inflect: true) had no Lightroom settings." : {
       "comment" : "Import Lightroom Edits: selected photos whose sidecar holds no Lightroom settings, after the imported count"
+    },
+    "as Grid" : {
+      "comment" : "Mac menu: View › as Grid"
+    },
+    "as List" : {
+      "comment" : "Mac menu: View › as List"
     },
     "ratings, flags and keywords stay in ShotDex" : {
       "comment" : "Settings, Read and Write .xmp Sidecars value line when off"

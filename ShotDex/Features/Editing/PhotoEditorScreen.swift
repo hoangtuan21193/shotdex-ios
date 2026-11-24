@@ -212,6 +212,9 @@ struct PhotoEditorScreen: View {
                 editorKeyboardShortcuts(controller)
             }
         }
+        // The iPad frame's menu bar steps aside while the editor is up: its
+        // ⌃⌘S and ⌘E would act on the window behind (FS-21.01 §7).
+        .focusedSceneValue(\.shellIsCovered, true)
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .task {

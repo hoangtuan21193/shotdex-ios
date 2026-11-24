@@ -59,7 +59,7 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 
 | Tài liệu | Đổi gì |
 |---|---|
-| NF-05 §1 luật 1 | ngoại lệ nền tảng có tên: Open in New Window / New Window, cửa sổ Activity (chỉ iPad, Mac) |
+| NF-05 §1 luật 1 | không ngoại lệ nền tảng: iPad không có New Window / Open in New Window / cửa sổ Activity (luật ít cửa sổ 2026-11-23) |
 | NF-05 §1 luật 3 · §3 | mốc < 700 bố cục iPhone · 700–1099 sidebar phủ · ≥ 1100 ghim; bỏ "lưới Library 9 cột ở 11" dọc" |
 | NF-06 §1 | thêm: hàng sidebar đọc tên + số + trạng thái; vùng chạm 44 cho nút sidebar vẽ 32/28 |
 | NF-04 | trạng thái rỗng iPad = thư viện trống 3 thẻ (`IP_EmptyLibrary`) |

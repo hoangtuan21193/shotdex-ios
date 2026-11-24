@@ -176,8 +176,12 @@ struct ShotDexApp: App {
                     await dependencies.refreshWidgetSnapshot()
                 }
         }
-        // The Video Studio's keys in the iPad's menu bar and ⌘ list, while
-        // the studio is open (FS-12.17b §4).
-        .commands { VideoStudioCommands() }
+        // The iPad frame's menu bar (FS-21.01 §7): ShotDex · File · Edit ·
+        // View · Image · Go · Window · Help. Then the Video Studio's keys,
+        // while the studio is open (FS-12.17b §4).
+        .commands {
+            ShellCommands()
+            VideoStudioCommands()
+        }
     }
 }

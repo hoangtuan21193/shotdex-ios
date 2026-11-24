@@ -34,6 +34,29 @@ final class AppNavigation {
     /// Whether the Settings sheet is showing.
     var isSettingsSheetPresented = false
 
+    // MARK: iPad menu bar (FS-21.01 §7, plan task 29)
+
+    /// The content's inspector, while the frame's screen has one: shown or
+    /// not, for View › Show/Hide Inspector. Nil: no inspector to toggle.
+    var frameInspectorShown: Bool?
+    /// Bumped by View › Show Inspector (⌥⌘I); the screen with the inspector
+    /// toggles it.
+    private(set) var inspectorToggleToken = 0
+    /// Set by Edit › Search (⌘F); the frame's search field takes the caret
+    /// and clears it — waiting while All Photos mounts when another row was open.
+    var pendingFrameSearchFocus = false
+
+    func toggleFrameInspector() {
+        inspectorToggleToken &+= 1
+    }
+
+    /// Edit › Search: the field lives on the Library grid's toolbar, so a
+    /// window on another row goes to All Photos first.
+    func focusFrameSearch() {
+        if !sidebarItem.showsLibraryGrid { sidebarItem = .allPhotos }
+        pendingFrameSearchFocus = true
+    }
+
     /// Set while a screen is in photo multi-select mode. The iOS 26 native tab
     /// bar is hidden per-screen via `.toolbar(.hidden, for: .tabBar)`.
     /// Legacy: the pre-26 custom tab bar hides on this as well as on

@@ -40,6 +40,19 @@ struct ShellSplitView: View {
     @State private var detailPath = NavigationPath()
     /// Stands in for the Collections model until the root has built it.
     @State private var fallbackAlbums = AlbumsModel()
+    /// The menu bar's way in (`ShellCommands`); its closures are refreshed
+    /// on every render.
+    @State private var commandTarget = ShellCommandTarget()
+    @State private var isAddingSource = false
+    /// Image › Hide on photos that can be hidden two ways.
+    @State private var hideChoice: HideChoice?
+
+    private struct HideChoice: Identifiable {
+        let id = UUID()
+        let ids: [String]
+        let commands: [HideCommand]
+    }
+    @State private var isCreatingSmartAlbum = false
 
     init(layout: ShellLayout, libraryModel: LibraryModel?, albumsModel: AlbumsModel?) {
         self.layout = layout
@@ -59,12 +72,15 @@ struct ShellSplitView: View {
 
     var body: some View {
         @Bindable var navigation = navigation
+        let _ = refreshCommandTarget()
         NavigationSplitView(columnVisibility: $columnVisibility) {
             ShellSidebar(
                 selection: Binding(get: { navigation.sidebarItem }, set: { choose($0) }),
                 libraryModel: libraryModel,
                 albumsModel: albumsModel,
-                hideSidebar: { setSidebarVisible(false) }
+                hideSidebar: { setSidebarVisible(false) },
+                addSource: { isAddingSource = true },
+                newSmartAlbum: { isCreatingSmartAlbum = true }
             )
             .navigationSplitViewColumnWidth(ShellLayout.sidebarWidth)
             // While the sidebar shows, the system's toggle would sit beside
@@ -123,16 +139,50 @@ struct ShellSplitView: View {
         .onChange(of: navigation.sidebarItem) { _, _ in
             detailPath = NavigationPath()
         }
+        // The target's closures hold this view's state, which holds the
+        // target: let go when the window's frame goes, and take them again
+        // when it is back (a cover over the frame also counts as gone).
+        .onAppear { refreshCommandTarget() }
+        .onDisappear {
+            commandTarget.perform = { _ in }
+            commandTarget.rate = { _ in }
+            commandTarget.combine = { _ in }
+        }
         .task(id: PlaceKey(item: item, hasModel: libraryModel != nil)) {
             applyPlace(item)
         }
-        // One ⌃⌘S for the window (FS-21.01 §7): the hidden sidebar's own
-        // button stays in the tree and would take the key otherwise.
+        // The menu bar (FS-21.01 §7): ⌃⌘S, ⌥⌘I, ⌘F, Image and Go answer
+        // through this window's target — one key, one row (`ShellCommands`).
         .background {
-            Button { setSidebarVisible(!isSidebarVisible) } label: { EmptyView() }
-                .keyboardShortcut("s", modifiers: [.control, .command])
-                .opacity(0)
-                .accessibilityHidden(true)
+            ShellCommandPublisher(
+                target: commandTarget, isSidebarShown: isSidebarVisible, canGoBack: !detailPath.isEmpty,
+                showsInspectorScreen: item.showsLibraryGrid && detailPath.isEmpty,
+                isSheetOpen: isAddingSource || isCreatingSmartAlbum
+            )
+        }
+        // On the frame, not in the sidebar: File › Connect to Server… and
+        // New Smart Album… open them while the sidebar is away too.
+        .sheet(isPresented: $isAddingSource) {
+            AddSourceSheet()
+        }
+        .confirmationDialog(
+            AppCommand.hide.title,
+            isPresented: Binding(get: { hideChoice != nil }, set: { if !$0 { hideChoice = nil } }),
+            presenting: hideChoice
+        ) { choice in
+            ForEach(choice.commands, id: \.title) { command in
+                Button(command.title) {
+                    navigation.selectionBar?.assetActions?.hide(command, ids: choice.ids)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Some of these photos are in Photos and in another source.", comment: "iPad menu bar: Image › Hide on photos that can be hidden in Photos or in ShotDex only")
+        }
+        .formSheet(isPresented: $isCreatingSmartAlbum) {
+            SmartAlbumEditorSheet(existing: nil, dependencies: dependencies) {
+                albumsModel?.load()
+            }
         }
         // A source removed (or a restored row whose source is gone): back to
         // All Photos rather than a grid narrowed to nothing.
@@ -140,6 +190,80 @@ struct ShellSplitView: View {
             guard case .source = item, !ids.isEmpty,
                   !item.isAvailable(sourceIds: ids, smartAlbumIds: []) else { return }
             navigation.sidebarItem = .allPhotos
+        }
+    }
+
+    /// The menu bar's rows, run on this window.
+    private func refreshCommandTarget() {
+        commandTarget.perform = { perform($0) }
+        commandTarget.rate = { stars in
+            guard let ids = navigation.selectionBar?.selectedIds, !ids.isEmpty else { return }
+            Task { await dependencies.photoMarks.apply(.rate(stars), to: ids) }
+        }
+        commandTarget.combine = { purpose in navigation.selectionBar?.onCombine?(purpose) }
+    }
+
+    private func perform(_ command: AppCommand) {
+        if let row = command.sidebarItem {
+            choose(row)
+            return
+        }
+        switch command {
+        case .settings: navigation.isSettingsSheetPresented = true
+        case .newSmartAlbum: isCreatingSmartAlbum = true
+        case .connectToServer: isAddingSource = true
+        case .search:
+            // The field is on the Library grid's root: from another row the
+            // window goes to All Photos, and its pushed screens go with it.
+            if !item.showsLibraryGrid { detailPath = NavigationPath() }
+            navigation.focusFrameSearch()
+        case .advancedSearch: navigation.openAdvancedSearch()
+        case .toggleSidebar: setSidebarVisible(!isSidebarVisible)
+        case .toggleInspector: navigation.toggleFrameInspector()
+        case .back: if !detailPath.isEmpty { detailPath.removeLast() }
+        default: performOnSelection(command)
+        }
+    }
+
+    /// Image's rows (and File's New Video Project, Export): the grid's
+    /// selection, through the same closures its ⋯ runs.
+    private func performOnSelection(_ command: AppCommand) {
+        guard let bar = navigation.selectionBar, !bar.selectedIds.isEmpty else { return }
+        let ids = bar.selectedIds
+        let marks = dependencies.photoMarks
+        switch command {
+        case .edit: bar.onEdit?()
+        case .compare: bar.onCompare?()
+        case .createCollage: bar.onCollage?()
+        case .createVideo, .newVideoProject: bar.onVideo?()
+        case .resize: bar.onCompress?()
+        case .duplicate: bar.onDuplicate?()
+        case .exportEXIF: bar.onExportEXIF?()
+        case .delete: bar.onDelete()
+        case .exportPhotos: navigation.fileExportRequest = FileExportRequest(model: .make(assetIds: ids, dependencies: dependencies))
+        case .startCullingPass: navigation.cullRequest = CullRequest(assetIds: ids)
+        case .captionKeywords: navigation.captionKeywordsRequest = CaptionKeywordsRequest(assetIds: ids)
+        case .favorite: bar.assetActions?.toggleFavorite(ids: ids)
+        case .adjustDate: bar.assetActions?.presentAdjustDate(ids: ids)
+        case .adjustLocation: bar.assetActions?.presentAdjustLocation(ids: ids)
+        case .pick: Task { await marks.apply(.flag(.pick), to: ids) }
+        case .reject: Task { await marks.apply(.flag(.reject), to: ids) }
+        case .clearFlag: Task { await marks.apply(.flag(nil), to: ids) }
+        case .hide:
+            guard let actions = bar.assetActions else { return }
+            // Hidden already: Unhide, as the ⋯ offers. Two ways to hide (in
+            // Photos, in ShotDex only): ask which, as the ⋯ lists both.
+            if bar.isSelectionAllHidden {
+                actions.toggleHidden(ids: ids)
+                return
+            }
+            let commands = actions.hideCommands(ids: ids)
+            if commands.count == 1, let only = commands.first {
+                actions.hide(only, ids: ids)
+            } else {
+                hideChoice = HideChoice(ids: ids, commands: commands)
+            }
+        default: break
         }
     }
 
@@ -300,13 +424,13 @@ struct ShellSidebar: View {
     let libraryModel: LibraryModel?
     let albumsModel: AlbumsModel?
     let hideSidebar: () -> Void
+    let addSource: () -> Void
+    let newSmartAlbum: () -> Void
 
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
 
     @State private var counts: [SidebarItem: Int] = [:]
-    @State private var isAddingSource = false
-    @State private var isCreatingSmartAlbum = false
 
     @AppStorage(SettingsKeys.eventAlbumsWaitingCount) private var eventAlbumsWaiting = 0
     @AppStorage(SettingsKeys.duplicateGroupCount) private var duplicateGroups = 0
@@ -334,7 +458,7 @@ struct ShellSidebar: View {
                 }
             } header: {
                 groupHeader(String(localized: "Sources", comment: "iPad sidebar group: photo sources")) {
-                    Button { isAddingSource = true } label: { addGlyph }
+                    Button(action: addSource) { addGlyph }
                         .buttonStyle(.plain)
                         .accessibilityLabel(String(localized: "Add Source", comment: "iPad sidebar: add a folder, drive or server"))
                 }
@@ -344,9 +468,7 @@ struct ShellSidebar: View {
             } header: {
                 groupHeader(String(localized: "Collections", comment: "iPad sidebar group")) {
                     Menu {
-                        Button(String(localized: "New Smart Album…", comment: "iPad sidebar: Collections + menu")) {
-                            isCreatingSmartAlbum = true
-                        }
+                        Button(String(localized: "New Smart Album…", comment: "iPad sidebar: Collections + menu"), action: newSmartAlbum)
                     } label: { addGlyph }
                     .menuStyle(.button)
                     .buttonStyle(.plain)
@@ -391,14 +513,6 @@ struct ShellSidebar: View {
         // The toolbar's search field raises the keyboard: the sidebar does not
         // make room for it — its foot rode up into the rows (row 22c shot).
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .sheet(isPresented: $isAddingSource) {
-            AddSourceSheet()
-        }
-        .formSheet(isPresented: $isCreatingSmartAlbum) {
-            SmartAlbumEditorSheet(existing: nil, dependencies: dependencies) {
-                albumsModel?.load()
-            }
-        }
         .task(id: countsKey) { await reloadCounts() }
     }
 

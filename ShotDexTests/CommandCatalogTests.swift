@@ -1,0 +1,193 @@
+import Foundation
+import Testing
+@testable import ShotDex
+
+/// FS-21 K5 / AC-38 and AC-15: one command vocabulary for the iPad menu bar
+/// and the touch lists, no command only one device class has, and the menu
+/// bar laid out as board `IP_MenuBar` draws it.
+@Suite struct CommandCatalogTests {
+    /// AC-38 (few-windows rule 2026-11-23): no exceptions — New Window, Open
+    /// in New Window and Activity are gone, and every menu-bar command has a
+    /// way on the iPhone that is not window chrome.
+    @Test func iPadAndPhoneShareEveryCommand() {
+        #expect(CommandCatalog.platformExceptions.isEmpty)
+        let menuBar = AppCommand.Menu.allCases.flatMap { menu in
+            CommandCatalog.menuBar(menu).flatMap { $0 }.flatMap { [$0.command] + $0.children }
+        }
+        let titles = Set(menuBar.map(\.title))
+        for gone in ["New Window", "Open in New Window", "Activity"] {
+            #expect(!titles.contains(gone), "\(gone) is a window the few-windows rule removed")
+        }
+        for command in menuBar {
+            switch command.phonePath {
+            case .system:
+                #expect(command.origin == .system, "\(command) claims the system's row but ShotDex draws it")
+            case .frameChrome:
+                // The sidebar and the inspector are the frame itself; Forward
+                // has no stack to go forward in on the phone.
+                #expect([.toggleSidebar, .toggleInspector, .forward].contains(command), "\(command) has no phone path")
+            case .list(let surface):
+                if CommandCatalog.commands(on: surface).contains(command) == false {
+                    // Reached through a row of that list (Export ▸ through Export…).
+                    #expect([.exportMenu, .exportUnmodifiedOriginals, .uploadToServer, .shareMenu, .newVideoProject,
+                             .selectAll, .deselectAll, .favorite, .rating, .pick, .reject, .clearFlag, .create, .playSlideshow]
+                        .contains(command), "\(command) names \(surface) but is not in it")
+                }
+            case .screen(let place):
+                #expect(!place.isEmpty)
+            }
+        }
+    }
+
+    /// The three touch lists draw from the catalog and hold each row once;
+    /// a photo command maps both ways.
+    @Test func touchListsHoldEachRowOnce() {
+        for surface in CommandCatalog.Surface.allCases {
+            let rows = CommandCatalog.commands(on: surface)
+            #expect(Set(rows).count == rows.count, "\(surface) repeats a row")
+        }
+        for command in PhotoCommand.allCases {
+            #expect(PhotoCommand(command.command) == command)
+        }
+        // The album's rows and the Photos block keep their order (FS-01.09 §2, AC-11).
+        #expect(PhotoCommand.albumSelectionMenu == [
+            .pasteEdits, .combine, .cull, .collage, .video, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
+        ])
+        #expect(PhotoCommand.selectionLibraryMenu == [.adjustDate, .adjustLocation, .copy])
+    }
+
+    /// Each view draws every row its list holds: a catalog row with no case
+    /// in the view's switch would vanish into `default` (R1 review). The
+    /// sets are written beside each switch, so a case deleted from a switch
+    /// without its set is not caught — only rows added to the catalog are.
+    @Test @MainActor func viewsDrawEveryCatalogRow() {
+        #expect(SelectionToolbarItems.handledCommands == Set(CommandCatalog.commands(on: .selectionMenu)))
+        #expect(PhotoTileContextMenu.handledCommands == Set(CommandCatalog.commands(on: .tileMenu)))
+        #expect(PhotoDetailScreen.overflowCommands == Set(CommandCatalog.commands(on: .viewerMenu)))
+    }
+
+    /// AC-15: eight menus, the board's rows in the board's groups (system rows
+    /// and rows still to build included, so the whole board is checked).
+    @Test func menuBarMatchesBoard() {
+        #expect(AppCommand.Menu.allCases.map(\.rawValue) == ["app", "file", "edit", "view", "image", "go", "window", "help"])
+        // Board `IP_MenuBar`, row by row. Where the board shows a live title
+        // the catalog holds the row's stem: "Export 3 Photos…" is Export…,
+        // "Undo Rotate" is Undo, "Hide Sidebar" (sidebar open) is Show Sidebar.
+        let board: [AppCommand.Menu: [[String]]] = [
+            .app: [["About ShotDex"], ["Settings…"]],
+            .file: [
+                ["New Album", "New Album with Selection", "New Smart Album…", "New Video Project", "New Chart…"],
+                ["Connect to Server…"],
+                ["Open"],
+                ["Export", "Upload to Server…", "Share"],
+                ["Close Window", "Print…"],
+            ],
+            .edit: [
+                ["Undo", "Redo"],
+                ["Cut", "Copy", "Paste", "Select All", "Deselect All"],
+                ["Copy Edits", "Paste Edits", "Sync Edits", "Revert to Original…"],
+                ["Search", "Advanced Search…"],
+            ],
+            .view: [
+                ["as Grid", "as List"],
+                ["Sort By", "Filter", "Filter and Sort…", "Show Filter Bar"],
+                ["Zoom In", "Zoom Out", "Show Info on Thumbnails", "Show File Type Badges", "Group by Day"],
+                ["Show Original"],
+                ["Show Sidebar", "Show Inspector"],
+                ["Play Slideshow"],
+            ],
+            .image: [
+                ["Edit", "Compare", "Quick Look", "Get Info"],
+                ["Rotate Counterclockwise", "Rotate Clockwise"],
+                ["Favorite", "Rating", "Pick", "Reject", "Clear Flag", "Start Culling Pass", "Caption & Keywords…"],
+                ["Adjust Date & Time…", "Adjust Location…"],
+                ["Create", "Combine Photos", "Resize…"],
+                ["Delete Rejected…", "Duplicate", "Hide", "Delete"],
+            ],
+            .go: [
+                ["Back", "Forward"],
+                ["All Photos", "Favorites", "Videos", "RAW", "Recently Added"],
+                ["On This Day", "Albums"],
+                ["Statistics", "Duplicates", "Collages", "Video Projects", "On Server"],
+                ["Go to Date…"],
+            ],
+            .window: [["Video Studio"]],
+            .help: [["ShotDex Help", "Search Syntax", "Keyboard Shortcuts"], ["ShotDex Support…"]],
+        ]
+        for menu in AppCommand.Menu.allCases {
+            let titles = CommandCatalog.menuBar(menu).map { $0.map(\.command.title) }
+            #expect(titles == board[menu], "\(menu) differs from IP_MenuBar")
+            for row in CommandCatalog.menuBar(menu).flatMap({ $0 }) {
+                #expect(row.command.menu == menu)
+                #expect(row.children.allSatisfy { $0.menu == menu })
+            }
+        }
+        // Submenus: File › Export, Image › Create.
+        #expect(CommandCatalog.menuBar(.file)[3][0].children == [.exportPhotos, .exportUnmodifiedOriginals, .exportEXIF, .saveToPhotos])
+        #expect(CommandCatalog.menuBar(.image)[4][0].children == [.createCollage, .createVideo])
+    }
+
+    /// The board's keys (IP_MenuBar, MAC_STYLE §Shortcuts), one command per
+    /// key, and the editor's from `EditorShortcut` (shared with the Mac).
+    @Test func keysAreTheBoardsAndUnique() {
+        typealias Key = VideoShortcut.Key
+        let commandKeys = AppCommand.allCases.compactMap { command in command.key.map { (command, $0) } }
+        var seen: [Key: AppCommand] = [:]
+        for (command, key) in commandKeys {
+            #expect(seen[key] == nil, "\(command) and \(seen[key].map(String.init(describing:)) ?? "") share \(VideoShortcut.label(key))")
+            seen[key] = command
+        }
+        #expect(AppCommand.search.key.map(VideoShortcut.label) == "⌘F")
+        #expect(AppCommand.toggleSidebar.key == EditorShortcut.toggleSidebar.key)
+        #expect(AppCommand.toggleInspector.key.map(VideoShortcut.label) == "⌥⌘I")
+        #expect(AppCommand.edit.key.map(VideoShortcut.label) == "⌘E")
+        #expect(AppCommand.compare.key.map(VideoShortcut.label) == "⌥⌘C")
+        #expect(AppCommand.getInfo.key.map(VideoShortcut.label) == "⌘I")
+        #expect(AppCommand.delete.key.map(VideoShortcut.label) == "⌘⌫")
+        #expect(AppCommand.goAllPhotos.key.map(VideoShortcut.label) == "⌥⌘1")
+        #expect(AppCommand.goStatistics.key.map(VideoShortcut.label) == "⌥⌘6")
+        // Bare keys (. P X U, Space) stay on the screens' hidden buttons (K7).
+        for command in [AppCommand.favorite, .pick, .reject, .clearFlag, .quickLook] {
+            #expect(command.key != nil)
+            #expect(command.menuKey == nil, "\(command)'s bare key would take letters typed in a field")
+        }
+    }
+
+    /// What ShotDex draws today: built rows only, Window left to the system.
+    @Test func builtMenuBarDropsPendingRows() {
+        for menu in AppCommand.Menu.allCases {
+            for row in CommandCatalog.builtMenuBar(menu).flatMap({ $0 }) {
+                #expect(row.command.isBuilt, "\(row.command) is drawn but not built")
+                #expect(row.children.allSatisfy { $0.isBuilt })
+            }
+        }
+        #expect(CommandCatalog.builtMenuBar(.window).isEmpty)
+        #expect(CommandCatalog.builtMenuBar(.go).flatMap { $0 }.map(\.command).first == .back)
+        #expect(CommandCatalog.builtMenuBar(.image).flatMap { $0 }.map(\.command).contains(.edit))
+    }
+
+    /// Image's rows answer only while photos are chosen; Compare from two.
+    @Test func selectionRowsFollowTheSelection() {
+        let none = ShellCommandPublisher.enabled(selection: nil, inspectorShown: nil, canGoBack: false, canSearch: true)
+        #expect(!none.contains(.edit))
+        #expect(!none.contains(.toggleInspector))
+        #expect(!none.contains(.back))
+        #expect(none.contains(.goStatistics))
+        #expect(none.contains(.search))
+        let offered: Set<AppCommand> = [.edit, .compare, .favorite, .hide, .delete, .resize]
+        let one = ShellCommandPublisher.enabled(
+            selection: .init(count: 1, imageCount: 1, offered: offered),
+            inspectorShown: false, canGoBack: true, canSearch: true
+        )
+        #expect(one.isSuperset(of: [.edit, .favorite, .delete, .resize, .toggleInspector, .back]))
+        #expect(!one.contains(.compare))
+        #expect(one.contains(.hide))
+        let two = ShellCommandPublisher.enabled(
+            selection: .init(count: 2, imageCount: 0, offered: offered),
+            inspectorShown: nil, canGoBack: false, canSearch: true
+        )
+        #expect(two.contains(.compare))
+        #expect(two.contains(.hide))
+        #expect(!two.contains(.edit), "videos only: nothing to edit")
+    }
+}

@@ -58,6 +58,8 @@ struct CullScreen: View {
         .background { keyButtons }
         .preferredColorScheme(.dark)
         .statusBarHidden(false)
+        // The iPad frame's menu bar steps aside while this covers it (FS-21.01 §7).
+        .focusedSceneValue(\.shellIsCovered, true)
         .onDisappear { model.stop() }
     }
 

@@ -120,6 +120,8 @@ struct PhotoCompareScreen: View {
             }
         }
         .preferredColorScheme(.dark)
+        // The iPad frame's menu bar steps aside while this covers it (FS-21.01 §7).
+        .focusedSceneValue(\.shellIsCovered, true)
         .onChange(of: isGone) { _, gone in if gone { dismiss() } }
         .task(id: source.ids) {
             guard let loader = source.factsLoader else { return }

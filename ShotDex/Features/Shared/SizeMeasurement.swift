@@ -115,8 +115,12 @@ private struct FormPresentation<Item: Identifiable, Form: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: isDuoInner ? .constant(nil) : $item, onDismiss: onDismiss, content: form)
-            .fullScreenCover(item: isDuoInner ? $item : .constant(nil), onDismiss: onDismiss, content: form)
+            .sheet(item: isDuoInner ? .constant(nil) : $item, onDismiss: onDismiss) { item in
+                form(item).focusedSceneValue(\.shellIsCovered, true)
+            }
+            .fullScreenCover(item: isDuoInner ? $item : .constant(nil), onDismiss: onDismiss) { item in
+                form(item).focusedSceneValue(\.shellIsCovered, true)
+            }
     }
 }
 
@@ -128,8 +132,14 @@ private struct FormPresentationFlag<Form: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: isDuoInner ? .constant(false) : $isPresented, onDismiss: onDismiss, content: form)
-            .fullScreenCover(isPresented: isDuoInner ? $isPresented : .constant(false), onDismiss: onDismiss, content: form)
+            .sheet(isPresented: isDuoInner ? .constant(false) : $isPresented, onDismiss: onDismiss, content: coveredForm)
+            .fullScreenCover(isPresented: isDuoInner ? $isPresented : .constant(false), onDismiss: onDismiss, content: coveredForm)
+    }
+
+    /// A form over the iPad frame: its menu bar steps aside (FS-21.01 §7),
+    /// so ⌥⌘1 or ⌘F cannot tear the form down from behind.
+    private func coveredForm() -> some View {
+        form().focusedSceneValue(\.shellIsCovered, true)
     }
 }
 

@@ -116,6 +116,7 @@ private struct FrameSearchField: ViewModifier {
     let onAdvanced: () -> Void
 
     @Environment(AppDependencies.self) private var dependencies
+    @Environment(AppNavigation.self) private var navigation
     @FocusState private var isFocused: Bool
 
     func body(content: Content) -> some View {
@@ -171,15 +172,14 @@ private struct FrameSearchField: ViewModifier {
                 .onChange(of: search.session?.service.recentSearches.queries ?? []) {
                     search.recents?.reload()
                 }
-                // ⌘F puts the caret in the field, the keyboard's way in (AC-12).
-                .background {
-                    Button(String(localized: "Search")) {
-                        search.isActive = true
-                        isFocused = true
-                    }
-                    .keyboardShortcut("f", modifiers: .command)
-                    .opacity(0)
-                    .accessibilityHidden(true)
+                // Edit › Search (⌘F) in the menu bar puts the caret in the
+                // field, the keyboard's way in (AC-12) — also from another
+                // row, once All Photos has mounted.
+                .onChange(of: navigation.pendingFrameSearchFocus, initial: true) { _, pending in
+                    guard pending else { return }
+                    navigation.pendingFrameSearchFocus = false
+                    search.isActive = true
+                    isFocused = true
                 }
         } else {
             content
@@ -235,11 +235,18 @@ private struct FrameSearchSuggestions: View {
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    // A plain row: the suggestion list drops a Section's header.
-                    Text("In Your Library")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .accessibilityAddTraits(.isHeader)
+                    // The suggestion list drops a Section's header, any row
+                    // that is not a button (a plain Text vanished, row 22c)
+                    // and a button holding a stack (the title riding on the
+                    // first row took the row with it, row 22c2): a button
+                    // that does nothing carries the title.
+                    Button {} label: {
+                        Text("In Your Library")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityRemoveTraits(.isButton)
+                    .accessibilityAddTraits(.isHeader)
                     ForEach(session.highlights) { group in
                         SearchSuggestionRow(suggestion: .group(group), typed: "", photoLibrary: photoLibrary) {
                             session.choose(group)
@@ -307,6 +314,9 @@ struct FrameSearchRecents: View {
 /// on the Library.
 struct FrameSearchResults: View {
     let search: FrameSearchModel
+    /// A result tile's long-press / right-click menu: the grid's own
+    /// (`PhotoTileContextMenu`, FS-21.01b §6), from the screen that hosts it.
+    var tileMenu: ((String) -> UIMenu?)? = nil
 
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @AppStorage(SettingsKeys.gridColumns) private var storedColumns = 3
@@ -416,6 +426,7 @@ struct FrameSearchResults: View {
             onNearEnd: {},
             onUserScroll: {},
             removal: results.lastRemoval,
+            contextMenuProvider: tileMenu.map { menu in { item in menu(item.assetId) } },
             viewerLink: viewerLink
         )
         .ignoresSafeArea(edges: .bottom)

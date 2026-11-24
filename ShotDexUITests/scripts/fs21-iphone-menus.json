@@ -1,0 +1,21 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "longPress", "x": 0.5, "y": 0.35, "seconds": 0.8}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "p38a-tile-menu"},
+  {"action": "dump", "name": "p38a-tile-menu", "type": "button"},
+  {"action": "tap", "x": 0.15, "y": 0.82}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Select photos"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.5, "y": 0.35}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "More selection actions"}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "p38b-selection-menu"},
+  {"action": "dump", "name": "p38b-selection-menu", "type": "button"},
+  {"action": "tap", "x": 0.15, "y": 0.82}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Done selecting"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.5, "y": 0.35}, {"action": "wait", "seconds": 4},
+  {"action": "tap", "label": "More actions"}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "p38c-viewer-menu"},
+  {"action": "dump", "name": "p38c-viewer-menu", "type": "button"}
+ ]
+}

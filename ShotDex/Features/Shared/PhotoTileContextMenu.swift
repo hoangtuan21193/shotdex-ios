@@ -30,103 +30,88 @@ struct PhotoTileContextMenu {
         PhotoLibraryService.fetchAssets(ids: [assetId]).first
     }
 
+    /// The rows and their groups come from the catalog (FS-21 K5, AC-38),
+    /// so the iPad frame's right-click and the phone's long-press are one list.
     func makeMenu() -> UIMenu {
-        let isFavorite = asset?.isFavorite ?? false
-        var primary: [UIMenuElement] = []
+        UIMenu(children: CommandCatalog.sections(of: .tileMenu).map { section in
+            UIMenu(options: .displayInline, children: section.flatMap(elements))
+        })
+    }
 
-        primary.append(
-            UIAction(
+    /// The catalog rows `elements(for:)` draws (held to the catalog by
+    /// `CommandCatalogTests`).
+    static let handledCommands: Set<AppCommand> = [
+        .favorite, .marks, .edit, .share, .copy, .addToCollection, .duplicate, .adjustDate, .adjustLocation,
+        .showInLibrary, .hide, .removeFromAlbum, .delete,
+    ]
+
+    /// One catalog row; empty where this tile or screen does not offer it.
+    private func elements(for command: AppCommand) -> [UIMenuElement] {
+        switch command {
+        case .favorite:
+            let isFavorite = asset?.isFavorite ?? false
+            return [UIAction(
                 title: isFavorite ? "Unfavorite" : "Favorite",
                 image: UIImage(systemName: isFavorite ? "heart.slash" : "heart")
             ) { _ in
                 actions.setFavorite(!isFavorite, ids: [assetId])
-            }
-        )
-        // Rating ▸ and Flag ▸ right after Favorite (FS-01.12 §6).
-        if let marks = actions.photoMarks {
-            primary.append(contentsOf: PhotoMarkMenus.uiMenus(ids: [assetId], marks: marks))
-        }
-        if let onEdit {
-            primary.append(
-                UIAction(title: PhotoCommand.edit.title, image: UIImage(systemName: PhotoCommand.edit.systemImage)) { _ in
-                    onEdit()
-                }
-            )
-        }
-        primary.append(
-            UIAction(title: PhotoCommand.share.title, image: UIImage(systemName: PhotoCommand.share.systemImage)) { _ in
-                onShare()
-            }
-        )
-        // A video's frames are not something the pasteboard can hold.
-        if !isVideo {
-            primary.append(
-                UIAction(title: PhotoCommand.copy.title, image: UIImage(systemName: PhotoCommand.copy.systemImage)) { _ in
-                    actions.copyToPasteboard(id: assetId)
-                }
-            )
-        }
-
-        let organise: [UIMenuElement] = [
-            UIAction(
-                title: PhotoCommand.addToCollection.title,
-                image: UIImage(systemName: PhotoCommand.addToCollection.systemImage)
-            ) { _ in onAddToCollection() },
-            UIAction(
-                title: PhotoCommand.duplicate.title,
-                image: UIImage(systemName: PhotoCommand.duplicate.systemImage)
-            ) { _ in onDuplicate() },
-            UIAction(
-                title: PhotoCommand.adjustDate.title,
-                image: UIImage(systemName: PhotoCommand.adjustDate.systemImage)
-            ) { _ in actions.presentAdjustDate(ids: [assetId]) },
-            UIAction(
-                title: PhotoCommand.adjustLocation.title,
-                image: UIImage(systemName: PhotoCommand.adjustLocation.systemImage)
-            ) { _ in actions.presentAdjustLocation(ids: [assetId]) },
-        ]
-
-        var destructive: [UIMenuElement] = []
-        if let onShowInLibrary {
-            destructive.append(
-                UIAction(
-                    title: "Show in Library",
-                    image: UIImage(systemName: "photo.on.rectangle.angled")
-                ) { _ in onShowInLibrary() }
-            )
-        }
-        // Hide by where the photo lives (FS-19.04 §3): one row, or Hide in
-        // Photos and Hide in ShotDex Only for a photo in both.
-        for command in actions.hideCommands(ids: [assetId]) {
-            destructive.append(
+            }]
+        case .marks:
+            // Rating ▸ and Flag ▸ right after Favorite (FS-01.12 §6).
+            guard let marks = actions.photoMarks else { return [] }
+            return PhotoMarkMenus.uiMenus(ids: [assetId], marks: marks)
+        case .edit:
+            guard let onEdit else { return [] }
+            return [action(.edit) { onEdit() }]
+        case .share:
+            return [action(.share) { onShare() }]
+        case .copy:
+            // A video's frames are not something the pasteboard can hold.
+            guard !isVideo else { return [] }
+            return [action(.copy) { actions.copyToPasteboard(id: assetId) }]
+        case .addToCollection:
+            return [action(.addToCollection) { onAddToCollection() }]
+        case .duplicate:
+            return [action(.duplicate) { onDuplicate() }]
+        case .adjustDate:
+            return [action(.adjustDate) { actions.presentAdjustDate(ids: [assetId]) }]
+        case .adjustLocation:
+            return [action(.adjustLocation) { actions.presentAdjustLocation(ids: [assetId]) }]
+        case .showInLibrary:
+            guard let onShowInLibrary else { return [] }
+            return [UIAction(
+                title: "Show in Library",
+                image: UIImage(systemName: "photo.on.rectangle.angled")
+            ) { _ in onShowInLibrary() }]
+        case .hide:
+            // Hide by where the photo lives (FS-19.04 §3): one row, or Hide in
+            // Photos and Hide in ShotDex Only for a photo in both.
+            return actions.hideCommands(ids: [assetId]).map { command in
                 UIAction(
                     title: command.title,
                     image: UIImage(systemName: "eye.slash"),
                     attributes: .destructive
                 ) { _ in actions.hide(command, ids: [assetId]) }
-            )
-        }
-        if let onRemoveFromAlbum {
-            destructive.append(
-                UIAction(
-                    title: "Remove from Album",
-                    image: UIImage(systemName: "minus.circle"),
-                    attributes: .destructive
-                ) { _ in onRemoveFromAlbum() }
-            )
-        }
-        destructive.append(
-            UIAction(
+            }
+        case .removeFromAlbum:
+            guard let onRemoveFromAlbum else { return [] }
+            return [UIAction(
+                title: "Remove from Album",
+                image: UIImage(systemName: "minus.circle"),
+                attributes: .destructive
+            ) { _ in onRemoveFromAlbum() }]
+        case .delete:
+            return [UIAction(
                 title: "Delete",
                 image: UIImage(systemName: "trash"),
                 attributes: .destructive
-            ) { _ in onDelete() }
-        )
+            ) { _ in onDelete() }]
+        default:
+            return []
+        }
+    }
 
-        return UIMenu(children: [
-            UIMenu(options: .displayInline, children: primary),
-            UIMenu(options: .displayInline, children: organise),
-            UIMenu(options: .displayInline, children: destructive),
-        ])
+    private func action(_ command: PhotoCommand, perform: @escaping () -> Void) -> UIAction {
+        UIAction(title: command.title, image: UIImage(systemName: command.systemImage)) { _ in perform() }
     }
 }

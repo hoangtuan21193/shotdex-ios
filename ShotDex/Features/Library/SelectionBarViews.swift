@@ -251,94 +251,16 @@ struct SelectionToolbarItems: ToolbarContent {
         }
         ToolbarItem(placement: .topBarTrailing) {
             if hasMenu {
+                // Rows and their order from the one catalog (FS-21 K5, AC-38):
+                // the iPad frame and the phone draw the same list.
                 Menu {
-                    if let onPasteEdits = model.onPasteEdits {
-                        Button(action: onPasteEdits) {
-                            PhotoCommand.pasteEdits.label
-                        }
-                        .disabled(model.imageSelectionCount < 1)
-                    }
-                    if let onCombine = model.onCombine {
-                        // A submenu, not a row per purpose: one entry in ⋯, and the
-                        // purposes inside it dim — never vanish — below two photos,
-                        // so the row still says what it can do (FS-01.09 §2).
-                        Menu {
-                            ForEach(CombinePurpose.menuRows) { purpose in
-                                Button {
-                                    onCombine(purpose)
-                                } label: {
-                                    Label(purpose.title, systemImage: purpose.systemImage)
-                                }
-                                .disabled(!purpose.isEnabled(imageCount: model.imageSelectionCount))
+                    ForEach(Array(CommandCatalog.sections(of: .selectionMenu).enumerated()), id: \.offset) { _, section in
+                        Section {
+                            ForEach(section) { command in
+                                row(command)
                             }
-                        } label: {
-                            PhotoCommand.combine.label
                         }
                     }
-                    // Right after Combine (FS-01.12b §5): a pass over what is
-                    // selected, in capture order.
-                    CullSelectionRow(ids: model.selectedIds)
-                    if let onCollage = model.onCollage {
-                        Button(action: onCollage) {
-                            PhotoCommand.collage.label
-                        }
-                        .disabled(!CollageTemplateCatalog.supportedCounts.contains(model.imageSelectionCount))
-                    }
-                    if let onVideo = model.onVideo {
-                        Button(action: onVideo) {
-                            PhotoCommand.video.label
-                        }
-                        .disabled(model.selectionCount < 1)
-                    }
-                    if let onCompress = model.onCompress {
-                        Button(action: onCompress) {
-                            PhotoCommand.resize.label
-                        }
-                        .disabled(model.imageSelectionCount < 1)
-                    }
-                    if let onCompressVideos = model.onCompressVideos {
-                        Button(action: onCompressVideos) {
-                            Label(VideoCompressionCopy.command, systemImage: "film.stack")
-                        }
-                        .disabled(model.selectionCount - model.imageSelectionCount < 1)
-                    }
-                    if model.offersFileExport {
-                        FileExportSelectionRow(ids: model.selectedIds)
-                    }
-                    if let onAddToCollection = model.onAddToCollection {
-                        Button(action: onAddToCollection) {
-                            PhotoCommand.addToCollection.label
-                        }
-                        .disabled(model.selectionCount < 1)
-                    }
-                    if CaptionKeywordsSelectionRow.isOffered(screenOffers: model.offersCaptionKeywords) {
-                        CaptionKeywordsSelectionRow(ids: model.selectedIds)
-                    }
-                    if let onExportEXIF = model.onExportEXIF {
-                        Button(action: onExportEXIF) {
-                            PhotoCommand.exportEXIF.label
-                        }
-                        .disabled(model.imageSelectionCount < 1)
-                    }
-                    LightroomEditsSelectionRow(ids: model.selectedIds)
-                    if let onUploadToServer = model.onUploadToServer {
-                        UploadToServerMenuRow(onPick: onUploadToServer)
-                            .disabled(model.selectionCount < 1)
-                    }
-                    if let onDuplicate = model.onDuplicate {
-                        Button(action: onDuplicate) {
-                            PhotoCommand.duplicate.label
-                        }
-                        .disabled(model.selectionCount < 1)
-                    }
-                    if let onKeepOnDevice = model.onKeepOnDevice {
-                        Button(action: onKeepOnDevice) {
-                            Label(KeepRequest.menuTitle, systemImage: "arrow.down.circle")
-                        }
-                        .disabled(model.selectionCount < 1)
-                    }
-                    libraryActions
-                    destructiveActions
                 } label: {
                     Image(systemName: "ellipsis")
                 }
@@ -363,21 +285,135 @@ struct SelectionToolbarItems: ToolbarContent {
 
 // MARK: - Selection menu sections
 
+extension SelectionToolbarItems {
+    /// The catalog rows `row(_:)` draws — `CommandCatalogTests` holds them
+    /// to `CommandCatalog.commands(on: .selectionMenu)`, so a row added to
+    /// the catalog cannot fall into `default` unseen.
+    static let handledCommands: Set<AppCommand> = [
+        .pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .resize, .compressVideos, .exportPhotos,
+        .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .duplicate, .keepOnDevice,
+        .selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy, .hide, .removeFromAlbum,
+    ]
+}
+
 private extension SelectionToolbarItems {
-    /// Favorite / Hide / Adjust Date & Time… / Adjust Location… / Copy, plus
-    /// Select All — the block Photos keeps in its own ⋯ menu. Grouped into a
-    /// `Section` so the system draws a divider between these and the
-    /// ShotDex-specific rows above.
+    /// One row of the selection's ⋯ (`CommandCatalog.Surface.selectionMenu`).
+    /// A row the screen does not offer (its closure is nil) is left out; one
+    /// it offers but the selection cannot use dims in place.
     @ViewBuilder
-    var libraryActions: some View {
-        Section {
+    func row(_ command: AppCommand) -> some View {
+        let ids = model.selectedIds
+        switch command {
+        case .pasteEdits:
+            if let onPasteEdits = model.onPasteEdits {
+                Button(action: onPasteEdits) {
+                    PhotoCommand.pasteEdits.label
+                }
+                .disabled(model.imageSelectionCount < 1)
+            }
+        case .combine:
+            if let onCombine = model.onCombine {
+                // A submenu, not a row per purpose: one entry in ⋯, and the
+                // purposes inside it dim — never vanish — below two photos,
+                // so the row still says what it can do (FS-01.09 §2).
+                Menu {
+                    ForEach(CombinePurpose.menuRows) { purpose in
+                        Button {
+                            onCombine(purpose)
+                        } label: {
+                            Label(purpose.title, systemImage: purpose.systemImage)
+                        }
+                        .disabled(!purpose.isEnabled(imageCount: model.imageSelectionCount))
+                    }
+                } label: {
+                    PhotoCommand.combine.label
+                }
+            }
+        case .startCullingPass:
+            // Right after Combine (FS-01.12b §5): a pass over what is
+            // selected, in capture order.
+            CullSelectionRow(ids: ids)
+        case .createCollage:
+            if let onCollage = model.onCollage {
+                Button(action: onCollage) {
+                    PhotoCommand.collage.label
+                }
+                .disabled(!CollageTemplateCatalog.supportedCounts.contains(model.imageSelectionCount))
+            }
+        case .createVideo:
+            if let onVideo = model.onVideo {
+                Button(action: onVideo) {
+                    PhotoCommand.video.label
+                }
+                .disabled(model.selectionCount < 1)
+            }
+        case .resize:
+            if let onCompress = model.onCompress {
+                Button(action: onCompress) {
+                    PhotoCommand.resize.label
+                }
+                .disabled(model.imageSelectionCount < 1)
+            }
+        case .compressVideos:
+            if let onCompressVideos = model.onCompressVideos {
+                Button(action: onCompressVideos) {
+                    Label(VideoCompressionCopy.command, systemImage: "film.stack")
+                }
+                .disabled(model.selectionCount - model.imageSelectionCount < 1)
+            }
+        case .exportPhotos:
+            if model.offersFileExport {
+                FileExportSelectionRow(ids: ids)
+            }
+        case .addToCollection:
+            if let onAddToCollection = model.onAddToCollection {
+                Button(action: onAddToCollection) {
+                    PhotoCommand.addToCollection.label
+                }
+                .disabled(model.selectionCount < 1)
+            }
+        case .captionKeywords:
+            if CaptionKeywordsSelectionRow.isOffered(screenOffers: model.offersCaptionKeywords) {
+                CaptionKeywordsSelectionRow(ids: ids)
+            }
+        case .exportEXIF:
+            if let onExportEXIF = model.onExportEXIF {
+                Button(action: onExportEXIF) {
+                    PhotoCommand.exportEXIF.label
+                }
+                .disabled(model.imageSelectionCount < 1)
+            }
+        case .lightroomEdits:
+            LightroomEditsSelectionRow(ids: ids)
+        case .uploadToServer:
+            if let onUploadToServer = model.onUploadToServer {
+                UploadToServerMenuRow(onPick: onUploadToServer)
+                    .disabled(model.selectionCount < 1)
+            }
+        case .duplicate:
+            if let onDuplicate = model.onDuplicate {
+                Button(action: onDuplicate) {
+                    PhotoCommand.duplicate.label
+                }
+                .disabled(model.selectionCount < 1)
+            }
+        case .keepOnDevice:
+            if let onKeepOnDevice = model.onKeepOnDevice {
+                Button(action: onKeepOnDevice) {
+                    Label(KeepRequest.menuTitle, systemImage: "arrow.down.circle")
+                }
+                .disabled(model.selectionCount < 1)
+            }
+        // Select All, Favorite, the marks, Adjust Date & Time…, Adjust
+        // Location…, Copy: the block Photos keeps in its own ⋯ menu.
+        case .selectAll:
             if let onSelectAll = model.onSelectAll {
                 Button(action: onSelectAll) {
                     Label("Select All", systemImage: "checkmark.circle")
                 }
             }
+        case .favorite:
             if let actions = model.assetActions {
-                let ids = model.selectedIds
                 let allFavorites = model.isSelectionAllFavorites
                 Button {
                     actions.toggleFavorite(ids: ids)
@@ -388,63 +424,60 @@ private extension SelectionToolbarItems {
                     )
                 }
                 .disabled(model.selectionCount < 1)
-
-                // Stars and flags sit with Favorite: the three marks a
-                // photographer puts on photos (FS-01.12 §6).
+            }
+        case .marks:
+            // Stars and flags sit with Favorite: the three marks a
+            // photographer puts on photos (FS-01.12 §6).
+            if model.assetActions != nil {
                 PhotoMarkMenus(ids: ids)
                     .disabled(model.selectionCount < 1)
-
-                ForEach(PhotoCommand.selectionLibraryMenu) { command in
-                    switch command {
-                    case .adjustDate:
-                        Button { actions.presentAdjustDate(ids: ids) } label: { command.label }
-                            .disabled(model.selectionCount < 1)
-                    case .adjustLocation:
-                        Button { actions.presentAdjustLocation(ids: ids) } label: { command.label }
-                            .disabled(model.selectionCount < 1)
-                    case .copy:
-                        if model.selectionCount == 1, let id = ids.first {
-                            Button { actions.copyToPasteboard(id: id) } label: { command.label }
-                        }
-                    default:
-                        EmptyView()
-                    }
-                }
             }
-        }
-    }
-
-    /// Rows that take photos out of something. Kept in their own section, below
-    /// everything else, so a mis-tap on the additive rows can't land here.
-    @ViewBuilder
-    var destructiveActions: some View {
-        Section {
+        case .adjustDate:
+            if let actions = model.assetActions {
+                Button { actions.presentAdjustDate(ids: ids) } label: { PhotoCommand.adjustDate.label }
+                    .disabled(model.selectionCount < 1)
+            }
+        case .adjustLocation:
+            if let actions = model.assetActions {
+                Button { actions.presentAdjustLocation(ids: ids) } label: { PhotoCommand.adjustLocation.label }
+                    .disabled(model.selectionCount < 1)
+            }
+        case .copy:
+            if let actions = model.assetActions, model.selectionCount == 1, let id = ids.first {
+                Button { actions.copyToPasteboard(id: id) } label: { PhotoCommand.copy.label }
+            }
+        // Rows that take photos out of something, in the last group, so a
+        // mis-tap on the additive rows can't land here.
+        case .hide:
             if let actions = model.assetActions {
                 if model.isSelectionAllHidden {
                     Button {
-                        actions.toggleHidden(ids: model.selectedIds)
+                        actions.toggleHidden(ids: ids)
                     } label: {
                         Label("Unhide", systemImage: "eye")
                     }
                     .disabled(model.selectionCount < 1)
                 } else {
                     // Hide by where the photos live (FS-19.04 §3).
-                    ForEach(actions.hideCommands(ids: model.selectedIds), id: \.title) { command in
+                    ForEach(actions.hideCommands(ids: ids), id: \.title) { hide in
                         Button(role: .destructive) {
-                            actions.hide(command, ids: model.selectedIds)
+                            actions.hide(hide, ids: ids)
                         } label: {
-                            Label(command.title, systemImage: "eye.slash")
+                            Label(hide.title, systemImage: "eye.slash")
                         }
                         .disabled(model.selectionCount < 1)
                     }
                 }
             }
+        case .removeFromAlbum:
             if let onRemoveFromAlbum = model.onRemoveFromAlbum {
                 Button(role: .destructive, action: onRemoveFromAlbum) {
                     Label("Remove from Album", systemImage: "minus.circle")
                 }
                 .disabled(model.selectionCount < 1)
             }
+        default:
+            EmptyView()
         }
     }
 }

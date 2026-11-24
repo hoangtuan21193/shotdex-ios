@@ -1,0 +1,277 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "f",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "typeText",
+   "text": "D90\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "f",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "direction": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "Iceland\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "f",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "direction": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "2026\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "f",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "direction": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "Dublin\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "f",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "direction": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "Test Cam\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "f",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "direction": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "ISO 400\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "f",
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "direction": "cmd"
+  },
+  {
+   "action": "key",
+   "text": "delete"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "s51-six-recents"
+  },
+  {
+   "action": "dump",
+   "name": "s51-six-recents",
+   "type": "button"
+  },
+  {
+   "action": "typeText",
+   "text": "D90\n"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "longPress",
+   "x": 0.4,
+   "y": 0.4,
+   "seconds": 0.8
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "s16-result-context-menu"
+  },
+  {
+   "action": "dump",
+   "name": "s16-result-context-menu",
+   "type": "button"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Filter and sort"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Advanced Filter\u2026"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "tap",
+   "label": "D90"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.12,
+   "direction": "down",
+   "distance": 0.4
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "s41a-swipe-discard"
+  },
+  {
+   "action": "dump",
+   "name": "s41a-swipe-discard",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.04,
+   "y": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "s41b-tap-outside-discard"
+  },
+  {
+   "action": "dump",
+   "name": "s41b-tap-outside-discard",
+   "type": "button"
+  }
+ ]
+}
