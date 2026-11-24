@@ -39,6 +39,10 @@ dựng từ sidebar và toolbar của hệ thống.
 - Nhận kéo-thả: ảnh thả lên một album thường → thêm vào album; thư mục từ Files thả lên Sources → thêm nguồn
   (FS-19). Smart album, Utilities, hàng Library không nhận: không sáng lên khi kéo qua.
 - `+` của Collections mở menu New Album · New Smart Album; `+` của Sources mở sheet Add a Source (FS-19).
+- *Code 2026-11-24 (row 22d):* Albums có nút mũi tên riêng (44, "Show/Hide Albums", Expanded/Collapsed) mở album
+  người dùng (album Photos) ngay dưới, thụt một cấp, nhớ theo cửa sổ; chạm tên Albums vẫn mở màn Albums. Hàng album nhận
+  ảnh thả (sáng nền accent 14 %, album chia sẻ không nhận), thả = thêm theo `AlbumDropPlan`, banner báo kết quả. Album
+  ShotDex (thư viện có nguồn ngoài Photos) chưa hiện dưới Albums › — chưa làm. `+` có New Album… (luật như màn Albums).
 
 ## 3. Toolbar
 
@@ -76,6 +80,16 @@ dựng từ sidebar và toolbar của hệ thống.
 - Inspector tự mở khi có ≥ 1 ảnh: số ảnh, khoảng ngày, dung lượng, nguồn, máy/ống, keyword chung, sao, cờ, Favorite.
 - Con trỏ: **⌘-chạm hoặc ⇧-chạm một ô khi chưa chọn gì** vào chế độ chọn với đúng ô đó (như Files trên iPad). Đang chọn:
   ⌘-chạm bật/tắt một ô, ⇧-chạm chọn cả dải từ ô chọn cuối. Chạm thường bằng con trỏ vẫn mở ảnh như ngón tay.
+- *Code 2026-11-24 (row 22d):* lựa chọn nằm trên `LibraryModel` (không phải `@State` của màn) nên xoay qua 1100 và qua
+  mốc 700 giữ nguyên; đổi hàng sidebar thì kết thúc lựa chọn (lưới mới không nhận lựa chọn của lưới cũ). Trong khung,
+  lưới Library không có thanh chọn nổi: Compare · Edit · `[Share · ⋯ · Delete]` · inspector · Done nằm bên phải toolbar
+  (tiêu đề trái không bị chen), dòng phụ "5 selected · 68.4 MB". Inspector tự mở thành cột ở ô chọn đầu tiên (ghim),
+  không tự mở sheet ở 700–1099; Done trả về như trước Select (`ShellInspectorState`, Domain). Inspector: tiêu đề +
+  ngày · dung lượng, Selection (Taken, Formats, nguồn), Gear, Keywords (chip chung / "n of m", nút Add Keywords… mở
+  Caption & Keywords — board vẽ ô nhập, chưa làm), Rating and Flags (5 sao, Pick/Reject/Clear Flag, Favorite) — chữ
+  dùng chung với Mac (`SelectionSummaryText`). ⇧ trên chính ô neo không đổi gì. Kéo: nhấn giữ (menu) rồi kéo một ô,
+  không cần Select, mọi thiết bị (Q3); đang chọn thì kéo ô đã chọn mang cả lựa chọn, ô chưa chọn không nhấc (giữ kéo
+  chọn dải).
 
 ## 6. Menu nhấn giữ và chuột phải
 

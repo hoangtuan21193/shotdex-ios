@@ -112,6 +112,35 @@ import Testing
         #expect(!SidebarItem.source("gone").isAvailable(sourceIds: ["here"], smartAlbumIds: []))
         #expect(SidebarItem.smartAlbum("a").isAvailable(sourceIds: [], smartAlbumIds: ["a"]))
         #expect(SidebarItem.statistics.isAvailable(sourceIds: [], smartAlbumIds: []))
+        #expect(!SidebarItem.album("gone").isAvailable(sourceIds: [], smartAlbumIds: [], albumIds: ["here"]))
+        // Albums not read yet: the restored album row stays until they are.
+        #expect(SidebarItem.album("a").isAvailable(sourceIds: [], smartAlbumIds: []))
+    }
+
+    /// FS-21.01 §2: Albums › opens a flat list of albums right under it, one
+    /// level in; collapsed, the albums are gone and the smart albums follow.
+    @Test func albumsExpandInPlace() {
+        #expect(SidebarItem.collectionRows(smartAlbumIds: ["night"], albumIds: ["iceland", "kyoto"], isAlbumsExpanded: true)
+            == [.onThisDay, .albums, .album("iceland"), .album("kyoto"), .smartAlbum("night")])
+        #expect(SidebarItem.collectionRows(smartAlbumIds: ["night"], albumIds: ["iceland"], isAlbumsExpanded: false)
+            == SidebarItem.rows(in: .collections, sourceIds: [], smartAlbumIds: ["night"]))
+        #expect(SidebarItem.album("iceland").isNested)
+        #expect(!SidebarItem.albums.isNested)
+        #expect(SidebarItem.album("iceland").group == .collections)
+        #expect(SidebarItem.album("iceland").tab == .collections)
+        #expect(!SidebarItem.album("iceland").showsLibraryGrid)
+        #expect(SidebarItem(storageKey: SidebarItem.album("A/B:1").storageKey) == .album("A/B:1"))
+        #expect(SidebarItem(storageKey: "album:") == nil)
+    }
+
+    /// AC-17–19 (plan task 37): only a plain album takes a dropped photo; a
+    /// smart album, Statistics, Utilities and the Library rows never light up.
+    @Test func dropPolicy() {
+        #expect(SidebarItem.album("iceland").acceptsPhotoDrop)
+        let refusing: [SidebarItem] = SidebarItem.libraryRows + SidebarItem.collectionRows + SidebarItem.utilityRows
+            + [.utilities, .smartAlbum("night"), .source("photos")]
+        let anyRefusingAccepts = refusing.contains { $0.acceptsPhotoDrop }
+        #expect(!anyRefusingAccepts)
     }
 }
 

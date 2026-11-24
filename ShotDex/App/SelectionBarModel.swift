@@ -99,6 +99,10 @@ struct SelectionBarModel {
     /// Album Detail only: take the photos out of this album without deleting
     /// them from the library.
     var onRemoveFromAlbum: (() -> Void)? = nil
+    /// The commands ride the iPad frame's toolbar (the Library grid, FS-21.01
+    /// §5): the frame draws no floating bar for this selection. Every other
+    /// screen's selection keeps the bar.
+    var isOnToolbar = false
 
     /// Whether every picked asset is already a favorite — flips the menu row
     /// between "Favorite" and "Unfavorite" the way Photos does.

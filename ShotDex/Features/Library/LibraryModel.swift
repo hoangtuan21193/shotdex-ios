@@ -241,6 +241,38 @@ final class LibraryModel {
             reload()
         }
     }
+    /// The Library grid's selection mode and its picks, in pick order
+    /// (Compare panes follow it). On the model, not the screen (FS-21 plan
+    /// tasks 34, 36): a rotation across 1100pt and a window crossing 700pt
+    /// each build the Library screen again, and the selection must survive
+    /// both (AC-22–24). The Mac keeps its own selection and leaves these alone.
+    var isSelecting = false
+    var selectedIds: [String] = [] {
+        didSet { selectionVersion &+= 1 }
+    }
+    /// Bumped on every change of `selectedIds`: a cheap key for work that
+    /// follows the selection (a select-all of 55k ids is not hashed per render).
+    private(set) var selectionVersion = 0
+    /// Where the next ⇧-tap's run starts (`ModifierTapSelection`).
+    var selectionAnchor: String?
+    /// The iPad frame's inspector column before a selection opened it
+    /// (FS-21.01 §5): Done puts it back (AC-9). Nil while the selection has
+    /// not opened it.
+    var inspectorBeforeSelection: Bool?
+    /// Ends the grid's selection — the iPad frame moved to another sidebar
+    /// row, whose grid must not inherit picks it does not show.
+    func endSelection() {
+        guard isSelecting || !selectedIds.isEmpty else { return }
+        isSelecting = false
+        selectedIds = []
+        selectionAnchor = nil
+    }
+
+    /// The frame's shape the Library was last shown in: a column open
+    /// mid-selection becomes the narrower window's sheet (AC-23), and comes
+    /// back as a column when the window widens again (AC-24).
+    var lastShellLayout: ShellLayout?
+
     /// A sidebar place (Mac, FS-18.01 §2): what the grid shows before any
     /// filter — Favorites, RAW, one source. Not a filter: the filter bar,
     /// the count line's "N of M" and Reset leave it alone, and the user's

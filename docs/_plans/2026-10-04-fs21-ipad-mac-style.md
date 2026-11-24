@@ -8,7 +8,7 @@
 | Bảng AC ↔ code | [2026-10-04-fs21-ipad-mac-style-ac-table.md](2026-10-04-fs21-ipad-mac-style-ac-table.md) |
 | Design | `docs/design/ipad/project/` (`Main`, `IP_*`, `IP1…IP24`, `IPP1…IPP24`); DESIGN.md §10.1g |
 | Ngày | 2026-10-04 |
-| Trạng thái | **đã duyệt 2026-10-04** (planboard mac-ipad-v2); 59 task = 59 commit · **đối chiếu 2026-11-23** ([INTENTS_LOOP](INTENTS_LOOP.md) row 21): 73 task (0–72) — 3 xong bởi việc khác (42, 56, 57), 4 một phần (9, 32, 43, 54), 14 mới (59–72: màn ship sau 10-04, khối M Video Studio, FS-03.17a); 2 task chờ người dùng (61 Recents, 69 `⋯`) và phần New Window/Activity/Get Info của 28, 44 · **2026-11-24**: row 22 chia 22a–22i ([INTENTS_LOOP](INTENTS_LOOP.md)); câu hỏi 61/69/28/44 đã có trả lời 11-23; 22a code task 10–15, 17–20, 22, 23 (một phần), 24, 31 (khung), 59 (hàng + trang) |
+| Trạng thái | **đã duyệt 2026-10-04** (planboard mac-ipad-v2); 59 task = 59 commit · **đối chiếu 2026-11-23** ([INTENTS_LOOP](INTENTS_LOOP.md) row 21): 73 task (0–72) — 3 xong bởi việc khác (42, 56, 57), 4 một phần (9, 32, 43, 54), 14 mới (59–72: màn ship sau 10-04, khối M Video Studio, FS-03.17a); 2 task chờ người dùng (61 Recents, 69 `⋯`) và phần New Window/Activity/Get Info của 28, 44 · **2026-11-24**: row 22 chia 22a–22i ([INTENTS_LOOP](INTENTS_LOOP.md)); câu hỏi 61/69/28/44 đã có trả lời 11-23; 22a code task 10–15, 17–20, 22, 23 (một phần), 24, 31 (khung), 59 (hàng + trang); 22d code task 30, 32–35, 36 (lựa chọn), 37 (code, route chưa) + New Album/Albums › — task 38 và phần còn lại sang 22d2 |
 
 ## 1. Hiểu đúng chưa
 

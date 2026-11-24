@@ -71,11 +71,44 @@ enum GridDensity {
     /// display scales the count with the width so the tile size the user
     /// pinched to survives unfolding, then tightens it by `regularTileScale`
     /// because a big screen earns more photos per row, not bigger ones.
-    static func columns(forDensity density: Int, width: CGFloat, isRegularWidth: Bool) -> Int {
+    static func columns(
+        forDensity density: Int, width: CGFloat, isRegularWidth: Bool, shellInspectorWidth: CGFloat? = nil
+    ) -> Int {
         let density = clamped(density)
+        if let shellInspectorWidth {
+            return shellColumns(forDensity: density, width: width, inspectorWidth: shellInspectorWidth)
+        }
         guard isRegularWidth, width > compactReferenceWidth else { return density }
         let reference = compactReferenceWidth * regularTileScale
         let scaled = (CGFloat(density) * width / reference).rounded()
         return clampedResolved(max(density, Int(scaled)))
+    }
+
+    // MARK: The iPad frame
+
+    /// The board's default grid in the iPad frame (FS-21.01b §1, DESIGN
+    /// §10.1g): the stored default density draws 7 columns across the
+    /// 1016pt content beside a pinned sidebar.
+    static let shellBoardWidth: CGFloat = 1016
+    static let shellBoardColumns = 7
+    static let defaultDensity = 3
+
+    /// Content width one stored column stands for in the frame.
+    static var shellReferenceWidth: CGFloat {
+        shellBoardWidth * CGFloat(defaultDensity) / CGFloat(shellBoardColumns)
+    }
+
+    /// The frame's columns (Q1 of the FS-21 plan): the density scaled to the
+    /// width the grid has with the inspector closed, then one column fewer
+    /// while the inspector takes its 360 — opening and closing it only moves
+    /// between the two counts of one density (7 ↔ 6 at the default), never
+    /// changes the density. `inspectorWidth` is 0 while it is closed (or a
+    /// sheet, which takes no width from the grid).
+    static func shellColumns(forDensity density: Int, width: CGFloat, inspectorWidth: CGFloat) -> Int {
+        let density = clamped(density)
+        let closedWidth = max(0, width) + max(0, inspectorWidth)
+        let closed = max(1, Int((CGFloat(density) * closedWidth / shellReferenceWidth).rounded()))
+        let drawn = inspectorWidth > 0 ? closed - 1 : closed
+        return clampedResolved(max(1, drawn))
     }
 }

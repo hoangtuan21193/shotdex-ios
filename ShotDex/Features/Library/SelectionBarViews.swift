@@ -201,6 +201,11 @@ struct SelectionToolbarItems: ToolbarContent {
     /// toolbar takes icon items only, so words stay behind in a row of their
     /// own while Filter, ⋯ and × stand in the rail.
     var usesIconItems = false
+    /// The iPad frame (FS-21.01 §5, board `IP_LibrarySelect`): no floating
+    /// bar, so the whole selection rides the toolbar's trailing side —
+    /// Compare · Edit, then `[Share · ⋯ · Delete]` — clear of the title on
+    /// the left; Done is the screen's, after the inspector toggle.
+    var isInFrame = false
 
     private var hasMenu: Bool {
         model.onCollage != nil || model.onVideo != nil || model.onCompress != nil || model.onCompressVideos != nil || model.onCombine != nil
@@ -212,6 +217,76 @@ struct SelectionToolbarItems: ToolbarContent {
     }
 
     var body: some ToolbarContent {
+        if isInFrame {
+            frameBody
+        } else {
+            phoneBody
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var frameBody: some ToolbarContent {
+        // Only the buttons the screen offers: an empty item would still draw
+        // its glass capsule.
+        if let onCompare = model.onCompare {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: onCompare) { Text("Compare") }
+                    .tint(.primary)
+                    .disabled(model.selectionCount < CompareSession.minimumCount)
+            }
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+        }
+        if let onEdit = model.onEdit {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: onEdit) { Text(PhotoCommand.edit.title) }
+                    .tint(.primary)
+                    .disabled(model.imageSelectionCount < 1)
+            }
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(action: model.onShare) { Image(systemName: "square.and.arrow.up") }
+                .tint(.primary)
+                .disabled(model.selectionCount == 0)
+                .accessibilityLabel(String(localized: "Share", comment: "iPad selection toolbar: share the selected photos"))
+        }
+        if hasMenu {
+            ToolbarItem(placement: .topBarTrailing) { moreMenu }
+        }
+        // Delete is an icon in the group, red — never the prominent action
+        // at the edge (FS-21.01 §3).
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(role: .destructive, action: model.onDelete) { Image(systemName: "trash") }
+                .tint(.red)
+                .disabled(model.selectionCount == 0 || model.isDeleting)
+                .accessibilityLabel(String(localized: "Delete", comment: "iPad selection toolbar: delete the selected photos"))
+        }
+    }
+
+    private var moreMenu: some View {
+        // Rows and their order from the one catalog (FS-21 K5, AC-38):
+        // the iPad frame and the phone draw the same list.
+        Menu {
+            ForEach(Array(CommandCatalog.sections(of: .selectionMenu).enumerated()), id: \.offset) { _, section in
+                Section {
+                    ForEach(section) { command in
+                        row(command)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .tint(.primary)
+        .accessibilityLabel("More selection actions")
+    }
+
+    @ToolbarContentBuilder
+    private var phoneBody: some ToolbarContent {
         // Compare is the one action with its own button: it takes the leading
         // slot the Settings gear vacates when selection starts, spelled out.
         ToolbarItem(placement: .topBarLeading) {
@@ -250,23 +325,7 @@ struct SelectionToolbarItems: ToolbarContent {
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            if hasMenu {
-                // Rows and their order from the one catalog (FS-21 K5, AC-38):
-                // the iPad frame and the phone draw the same list.
-                Menu {
-                    ForEach(Array(CommandCatalog.sections(of: .selectionMenu).enumerated()), id: \.offset) { _, section in
-                        Section {
-                            ForEach(section) { command in
-                                row(command)
-                            }
-                        }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                }
-                .tint(.primary)
-                .accessibilityLabel("More selection actions")
-            }
+            if hasMenu { moreMenu }
         }
         // Break the shared Liquid Glass container: × gets its own circle beside
         // the filter/⋯ capsule, the way Photos separates it.

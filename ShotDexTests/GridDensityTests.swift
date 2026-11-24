@@ -128,4 +128,49 @@ struct GridDensityTests {
         #expect(GridDensity.granularity(forColumns: 7) == .year)
         #expect(GridDensity.granularity(forColumns: 8) == .year)
     }
+
+    // MARK: The iPad frame (FS-21 plan task 30, AC-4, AC-49)
+
+    /// The board: 7 columns across 1016 at the default density, 6 across the
+    /// 656 left when the 360 inspector opens.
+    @Test func frameDrawsSevenThenSixWithTheInspector() {
+        #expect(GridDensity.columns(forDensity: 3, width: 1016, isRegularWidth: true, shellInspectorWidth: 0) == 7)
+        #expect(GridDensity.columns(forDensity: 3, width: 656, isRegularWidth: true, shellInspectorWidth: 360) == 6)
+    }
+
+    /// Opening the inspector moves between the two counts of one density —
+    /// at every density, one column fewer, never zero.
+    @Test func inspectorTakesExactlyOneColumnAtEveryDensity() {
+        for density in GridDensity.columnRange {
+            let closed = GridDensity.shellColumns(forDensity: density, width: 1016, inspectorWidth: 0)
+            let open = GridDensity.shellColumns(forDensity: density, width: 656, inspectorWidth: 360)
+            #expect(open == max(1, closed - 1))
+            #expect(open >= 1)
+        }
+    }
+
+    /// A pinch still changes the count (AC-49): a sparser density draws fewer
+    /// columns, a denser one more, at the same frame width.
+    @Test func frameColumnsFollowTheDensity() {
+        let counts = GridDensity.columnRange.map { GridDensity.shellColumns(forDensity: $0, width: 1016, inspectorWidth: 0) }
+        #expect(counts == counts.sorted())
+        #expect(GridDensity.shellColumns(forDensity: 2, width: 1016, inspectorWidth: 0) < 7)
+        #expect(GridDensity.shellColumns(forDensity: 2, width: 656, inspectorWidth: 360)
+            < GridDensity.shellColumns(forDensity: 2, width: 1016, inspectorWidth: 0))
+    }
+
+    /// Portrait 1032 (sidebar over the content, inspector a sheet) keeps the
+    /// board's 7; the sidebar hidden in landscape gives the extra width to
+    /// more columns.
+    @Test func frameWidthsOnTheThirteenInch() {
+        #expect(GridDensity.shellColumns(forDensity: 3, width: 1032, inspectorWidth: 0) == 7)
+        #expect(GridDensity.shellColumns(forDensity: 3, width: 1376, inspectorWidth: 0) == 9)
+        #expect(GridDensity.shellColumns(forDensity: 3, width: 1016, inspectorWidth: 360) == 8)
+    }
+
+    /// Off the frame nothing changes: the phone and the Duo keep the old math.
+    @Test func noFrameKeepsTheRegularWidthMath() {
+        #expect(GridDensity.columns(forDensity: 3, width: 834, isRegularWidth: true) == 9)
+        #expect(GridDensity.columns(forDensity: 3, width: 393, isRegularWidth: false, shellInspectorWidth: nil) == 3)
+    }
 }

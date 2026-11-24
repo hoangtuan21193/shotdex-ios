@@ -1,0 +1,56 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Show Inspector"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "modifierTap",
+   "x": 0.449,
+   "y": 0.427,
+   "direction": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "modifierTap",
+   "x": 0.532,
+   "y": 0.537,
+   "direction": "shift"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  },
+  {
+   "action": "tap",
+   "label": "Done"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "dark-end",
+   "type": "button"
+  }
+ ]
+}

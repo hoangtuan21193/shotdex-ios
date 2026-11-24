@@ -1,0 +1,19 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "screenshot", "name": "i01-library"},
+  {"action": "tap", "label": "Select photos"},
+  {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.5, "y": 0.6},
+  {"action": "tap", "x": 0.17, "y": 0.6},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "i02-selecting"},
+  {"action": "dump", "name": "i02-selecting", "type": "button"},
+  {"action": "tap", "label": "Done selecting"},
+  {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Collections"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "i03-collections"}
+ ]
+}

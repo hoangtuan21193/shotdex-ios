@@ -1,0 +1,20 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "dump", "name": "d04a-closed", "type": "image"},
+  {"action": "tap", "label": "Show Inspector"},
+  {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "d04b-open", "type": "image"},
+  {"action": "tap", "label": "Hide Inspector"},
+  {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "d04c-closed-again", "type": "image"},
+  {"action": "tap", "label": "Select photos"},
+  {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.348, "y": 0.70},
+  {"action": "wait", "seconds": 4},
+  {"action": "dump", "name": "d08a-one-images", "type": "image"},
+  {"action": "dump", "name": "d08a-one-buttons", "type": "button"},
+  {"action": "dump", "name": "d08a-one-texts", "type": "staticText"}
+ ]
+}

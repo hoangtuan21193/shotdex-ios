@@ -1,4 +1,5 @@
 #if os(iOS)
+import Photos
 import SwiftUI
 
 /// What a screen inside the iPad frame needs to draw its toolbar the frame's
@@ -53,6 +54,10 @@ struct ShellSplitView: View {
         let commands: [HideCommand]
     }
     @State private var isCreatingSmartAlbum = false
+    /// Collections › `+` › New Album… (FS-21.01 §2): the Albums screen's
+    /// naming alert, on the frame.
+    @State private var isNamingNewAlbum = false
+    @State private var newAlbumName = ""
 
     init(layout: ShellLayout, libraryModel: LibraryModel?, albumsModel: AlbumsModel?) {
         self.layout = layout
@@ -80,6 +85,7 @@ struct ShellSplitView: View {
                 albumsModel: albumsModel,
                 hideSidebar: { setSidebarVisible(false) },
                 addSource: { isAddingSource = true },
+                newAlbum: { newAlbumName = ""; isNamingNewAlbum = true },
                 newSmartAlbum: { isCreatingSmartAlbum = true }
             )
             .navigationSplitViewColumnWidth(ShellLayout.sidebarWidth)
@@ -96,15 +102,16 @@ struct ShellSplitView: View {
                     .id(item)
             }
             // The selection bar floats over the content column, clear of the
-            // sidebar; until the selection moves to the toolbar (row 22d) it
-            // still spans an open inspector.
+            // sidebar — except the Library grid's, whose commands ride the
+            // toolbar and whose summary is the inspector (FS-21.01 §5, row
+            // 22d); its `navigation.selectionBar` still feeds the menu bar.
             .overlay {
-                if let model = navigation.selectionBar {
+                if let model = navigation.selectionBar, !model.isOnToolbar {
                     SelectionOverlay(model: model)
                         .transition(.opacity)
                 }
             }
-            .animation(.snappy(duration: 0.25), value: navigation.selectionBar != nil)
+            .animation(.snappy(duration: 0.25), value: navigation.selectionBar.map { !$0.isOnToolbar } ?? false)
             .environment(\.shellContext, ShellContext(
                 layout: layout,
                 title: ShellSidebar.title(of: item, albums: albumsModel, sources: dependencies.sources.rows),
@@ -138,6 +145,9 @@ struct ShellSplitView: View {
         // shows the row's place and the old row's pushed screens go.
         .onChange(of: navigation.sidebarItem) { _, _ in
             detailPath = NavigationPath()
+            // Each row is its own grid: a selection made in All Photos must
+            // not come along to Favorites and act on photos it does not show.
+            libraryModel?.endSelection()
         }
         // The target's closures hold this view's state, which holds the
         // target: let go when the window's frame goes, and take them again
@@ -179,6 +189,11 @@ struct ShellSplitView: View {
         } message: { _ in
             Text("Some of these photos are in Photos and in another source.", comment: "iPad menu bar: Image › Hide on photos that can be hidden in Photos or in ShotDex only")
         }
+        .alert(String(localized: "New Album"), isPresented: $isNamingNewAlbum) {
+            TextField(String(localized: "Album Name", comment: "iPad sidebar: New Album alert field"), text: $newAlbumName)
+            Button("Cancel", role: .cancel) {}
+            Button(String(localized: "Create")) { createAlbum() }
+        }
         .formSheet(isPresented: $isCreatingSmartAlbum) {
             SmartAlbumEditorSheet(existing: nil, dependencies: dependencies) {
                 albumsModel?.load()
@@ -190,6 +205,28 @@ struct ShellSplitView: View {
             guard case .source = item, !ids.isEmpty,
                   !item.isAvailable(sourceIds: ids, smartAlbumIds: []) else { return }
             navigation.sidebarItem = .allPhotos
+        }
+        // An album deleted (here or in Photos) while it is the chosen row:
+        // back to Albums.
+        .onChange(of: albumsModel?.albums.map(\.id), initial: true) { _, ids in
+            guard case .album = item, let ids, !ids.isEmpty,
+                  !item.isAvailable(sourceIds: [], smartAlbumIds: [], albumIds: ids) else { return }
+            navigation.sidebarItem = .albums
+        }
+    }
+
+    /// The Albums screen's rule: a library with a source besides Photos gets
+    /// a ShotDex album, which can hold every photo; otherwise a Photos album.
+    private func createAlbum() {
+        let name = newAlbumName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        let store = ShotDexAlbumStore(database: dependencies.database)
+        if (try? store.newAlbumKind()) == .shotDex {
+            do { try store.create(name: name) } catch {
+                dependencies.banner.show(error.localizedDescription, readingTime: AddToCollectionSheet.toastReadingTime)
+            }
+        } else {
+            (albumsModel ?? fallbackAlbums).createAlbum(named: name)
         }
     }
 
@@ -340,6 +377,15 @@ struct ShellSplitView: View {
             // A tapped reminder's day, or today.
             OnThisDayScreen(initialDate: navigation.sidebarOnThisDayDate ?? .now)
                 .id(navigation.sidebarOnThisDayDate)
+        case .album(let id):
+            if let album = albumsModel?.albums.first(where: { $0.id == id }) {
+                AlbumDetailScreen(album: album)
+            } else {
+                ContentUnavailableView(
+                    String(localized: "Album Not Found", comment: "iPad sidebar: the chosen album was deleted"),
+                    systemImage: "rectangle.stack.badge.minus"
+                )
+            }
         case .smartAlbum(let id):
             if let album = albumsModel?.smartQueryAlbums.first(where: { $0.album.id == id })?.album {
                 SmartAlbumDetailScreen(album: album)
@@ -425,12 +471,18 @@ struct ShellSidebar: View {
     let albumsModel: AlbumsModel?
     let hideSidebar: () -> Void
     let addSource: () -> Void
+    let newAlbum: () -> Void
     let newSmartAlbum: () -> Void
 
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var counts: [SidebarItem: Int] = [:]
+    /// Albums › open in place (FS-21.01 §2), remembered per window.
+    @SceneStorage("sidebar.isAlbumsExpanded") private var isAlbumsExpanded = false
+    /// The album row a drag is over: lit, as the Mac sidebar does (AC-17).
+    @State private var dropTarget: SidebarItem?
 
     @AppStorage(SettingsKeys.eventAlbumsWaitingCount) private var eventAlbumsWaiting = 0
     @AppStorage(SettingsKeys.duplicateGroupCount) private var duplicateGroups = 0
@@ -442,6 +494,11 @@ struct ShellSidebar: View {
 
     private var sourceRows: [SourcesModel.Row] { dependencies.sources.rows }
     private var smartAlbums: [SmartAlbumTokenItem] { albumsModel?.smartQueryAlbums ?? [] }
+    /// The albums the user made, in the Albums screen's order: the rows
+    /// under Albums ›.
+    private var userAlbums: [AlbumItem] {
+        (albumsModel?.albums ?? []).filter { $0.group == .user && !$0.isSmart && $0.assetCollection != nil }
+    }
 
     var body: some View {
         // No `List(selection:)`: the system sidebar paints the chosen row in
@@ -464,10 +521,21 @@ struct ShellSidebar: View {
                 }
             }
             Section {
-                ForEach(SidebarItem.rows(in: .collections, sourceIds: [], smartAlbumIds: smartAlbums.map(\.id)), id: \.self) { row($0) }
+                ForEach(SidebarItem.collectionRows(
+                    smartAlbumIds: smartAlbums.map(\.id), albumIds: userAlbums.map(\.id), isAlbumsExpanded: isAlbumsExpanded
+                ), id: \.self) { item in
+                    if item.acceptsPhotoDrop {
+                        row(item).modifier(SidebarAlbumDrop(
+                            item: item, album: album(of: item), albumsModel: albumsModel, dropTarget: $dropTarget
+                        ))
+                    } else {
+                        row(item)
+                    }
+                }
             } header: {
                 groupHeader(String(localized: "Collections", comment: "iPad sidebar group")) {
                     Menu {
+                        Button(String(localized: "New Album…", comment: "iPad sidebar: Collections + menu"), action: newAlbum)
                         Button(String(localized: "New Smart Album…", comment: "iPad sidebar: Collections + menu"), action: newSmartAlbum)
                     } label: { addGlyph }
                     .menuStyle(.button)
@@ -541,28 +609,70 @@ struct ShellSidebar: View {
         }
     }
 
+    private func album(of item: SidebarItem) -> AlbumItem? {
+        guard case .album(let id) = item else { return nil }
+        return userAlbums.first { $0.id == id }
+    }
+
     private func row(_ item: SidebarItem) -> some View {
         let count = count(of: item)
         let title = Self.title(of: item, albums: albumsModel, sources: sourceRows)
         let isSelected = selection == item
-        return Button {
-            selection = item
+        let isDropTarget = dropTarget == item
+        return HStack(spacing: 0) {
+            Button {
+                selection = item
+            } label: {
+                rowLabel(item, title: title, count: count)
+            }
+            .buttonStyle(.plain)
+            .hoverEffect(.highlight)
+            // "All Photos, 55,231": the name, then the count (FS-21.01b §4).
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(count.map { "\(title), \($0)" } ?? title)
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityValue(Self.spokenStatus(of: item, sources: sourceRows) ?? "")
+            if item == .albums, !userAlbums.isEmpty {
+                albumsDisclosure
+            }
+        }
+        .listRowInsets(EdgeInsets(
+            top: 0,
+            leading: AppTheme.Spacing.lg + (item.isNested ? Self.iconSlot : 0),
+            bottom: 0,
+            trailing: item == .albums && !userAlbums.isEmpty ? AppTheme.Spacing.xs : AppTheme.Spacing.lg
+        ))
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
+                // The Mac board's `accentSoft` (14 % accent): a drop lights the
+                // row in the accent, unlike the grey of the chosen row.
+                .fill(isDropTarget ? AppAccent.color.opacity(0.14) : isSelected ? Color(.systemFill) : .clear)
+                .padding(.horizontal, AppTheme.Spacing.sm)
+        )
+    }
+
+    /// Albums › opens the albums in place, under the row (FS-21.01 §2);
+    /// VoiceOver reads it collapsed or expanded (FS-21.01b §4). Its own 44pt
+    /// target, so the row's name still opens the Albums screen.
+    private var albumsDisclosure: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.2)) { isAlbumsExpanded.toggle() }
         } label: {
-            rowLabel(item, title: title, count: count)
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color(.secondaryLabel))
+                .rotationEffect(.degrees(isAlbumsExpanded ? 90 : 0))
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
-        .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
-        .listRowBackground(
-            RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                .fill(isSelected ? Color(.systemFill) : .clear)
-                .padding(.horizontal, AppTheme.Spacing.sm)
-        )
-        // "All Photos, 55,231": the name, then the count (FS-21.01b §4).
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(count.map { "\(title), \($0)" } ?? title)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityValue(Self.spokenStatus(of: item, sources: sourceRows) ?? "")
+        .accessibilityLabel(isAlbumsExpanded
+            ? String(localized: "Hide Albums", comment: "iPad sidebar: collapse the albums under Albums")
+            : String(localized: "Show Albums", comment: "iPad sidebar: expand the albums under Albums"))
+        .accessibilityValue(isAlbumsExpanded
+            ? String(localized: "Expanded", comment: "VoiceOver: the albums under the iPad sidebar's Albums row show")
+            : String(localized: "Collapsed", comment: "VoiceOver: the albums under the iPad sidebar's Albums row are hidden"))
     }
 
     private func rowLabel(_ item: SidebarItem, title: String, count: String?) -> some View {
@@ -575,6 +685,11 @@ struct ShellSidebar: View {
             Text(title)
                 .font(.body)
                 .foregroundStyle(.primary)
+                // One line on the 44pt pitch — an album name like "2009-03-03
+                // Dublin 012" wrapped beside its count; the accessibility
+                // sizes still wrap rather than cut (FS-21.01b §4).
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .truncationMode(.middle)
             Spacer(minLength: AppTheme.Spacing.sm)
             if let count {
                 Text(count)
@@ -601,6 +716,8 @@ struct ShellSidebar: View {
         case .albums:
             let albums = albumsModel?.albums.count ?? 0
             return albums > 0 ? albums.formatted() : nil
+        case .album(let id):
+            return userAlbums.first { $0.id == id }.map { $0.count.formatted() }
         default:
             return counts[item].map { $0.formatted() }
         }
@@ -655,6 +772,7 @@ struct ShellSidebar: View {
         case .source(let id): sources.first { $0.id == id }?.name ?? String(localized: "Source", comment: "iPad sidebar: a photo source whose name is not known yet")
         case .onThisDay: String(localized: "On This Day", comment: "iPad sidebar")
         case .albums: String(localized: "Albums", comment: "iPad sidebar")
+        case .album(let id): albums?.albums.first { $0.id == id }?.title ?? String(localized: "Album", comment: "iPad sidebar: an album whose name is not known yet")
         case .smartAlbum(let id): albums?.smartQueryAlbums.first { $0.id == id }?.album.name ?? String(localized: "Smart Album", comment: "iPad sidebar: a smart album")
         case .utilities: String(localized: "Utilities", comment: "Title of the Utilities tab")
         case .onThisDevice: String(localized: "On This \(KeepDevice.name)", comment: "Utilities row: photos and videos kept on the device for offline use")
@@ -683,6 +801,7 @@ struct ShellSidebar: View {
             }
         case .onThisDay: "calendar"
         case .albums: "rectangle.stack"
+        case .album: "rectangle.stack"
         case .smartAlbum: "gearshape.2"
         case .utilities: "square.grid.2x2"
         case .onThisDevice: "arrow.down.circle"
@@ -705,6 +824,84 @@ struct ShellSidebar: View {
         default:
             return row.text.badge
         }
+    }
+}
+
+/// Photos dropped on an album row of the sidebar (FS-21.01 §2, AC-17/18):
+/// the row lights while a drag that it can take is over it, and the drop
+/// adds — never moves — the photos, as the Mac sidebar does
+/// (`AlbumDropPlan`): the ones already there are left alone, and the window
+/// says what did not go in. A shared album, which cannot take photos, never
+/// lights.
+private struct SidebarAlbumDrop: ViewModifier {
+    let item: SidebarItem
+    let album: AlbumItem?
+    let albumsModel: AlbumsModel?
+    @Binding var dropTarget: SidebarItem?
+
+    @Environment(AppDependencies.self) private var dependencies
+    @Environment(PhotoLibraryService.self) private var photoLibrary
+
+    private var collection: PHAssetCollection? {
+        guard let collection = album?.assetCollection, collection.canPerform(.addContent) else { return nil }
+        return collection
+    }
+
+    func body(content: Content) -> some View {
+        // An album that cannot take photos (a shared one) offers no drop at
+        // all, rather than a copy cursor that snaps back.
+        if collection == nil {
+            content
+        } else {
+            dropping(content)
+        }
+    }
+
+    private func dropping(_ content: Content) -> some View {
+        content
+            .dropDestination(for: PhotoDropPayload.self) { payloads, _ in
+                dropTarget = nil
+                return accept(payloads.map(\.assetIdentifier))
+            } isTargeted: { targeted in
+                if targeted, collection != nil {
+                    dropTarget = item
+                } else if dropTarget == item {
+                    dropTarget = nil
+                }
+            }
+    }
+
+    private func accept(_ ids: [String]) -> Bool {
+        guard let collection, !ids.isEmpty else { return false }
+        let title = album?.title
+        Task {
+            let assets = PhotoLibraryService.fetchAssets(ids: ids)
+            let members = Self.members(of: collection, among: ids)
+            let plan = AlbumDropPlan.plan(dragged: ids, albumMembers: members, addable: Set(assets.map(\.localIdentifier)))
+            let toAdd = Set(plan.toAdd)
+            do {
+                try await photoLibrary.addAssets(assets.filter { toAdd.contains($0.localIdentifier) }, to: collection)
+            } catch {
+                dependencies.banner.show(error.localizedDescription, readingTime: AddToCollectionSheet.toastReadingTime)
+                return
+            }
+            albumsModel?.load()
+            dependencies.banner.show(
+                plan.outcomeLine ?? AddToCollectionSheet.addedBanner(count: plan.toAdd.count, album: title),
+                readingTime: AddToCollectionSheet.toastReadingTime
+            )
+        }
+        return true
+    }
+
+    /// Which of `ids` the album already holds — one fetch, not one per photo.
+    private static func members(of collection: PHAssetCollection, among ids: [String]) -> Set<String> {
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "localIdentifier IN %@", ids)
+        let fetched = PHAsset.fetchAssets(in: collection, options: options)
+        var members = Set<String>()
+        fetched.enumerateObjects { asset, _, _ in members.insert(asset.localIdentifier) }
+        return members
     }
 }
 

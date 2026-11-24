@@ -78,6 +78,9 @@
     "%lld photos couldn’t be rotated. Open them in the editor to try again." : {
       "comment" : "Mac: Image › Rotate failed for several photos (more than 1)"
     },
+    "%lld picked" : {
+      "comment" : "Mac inspector: picked photos in the selection"
+    },
     "%lld videos weren’t rotated. Only photos turn with Rotate." : {
       "comment" : "Mac: Image › Rotate on photos and several videos (more than 1)"
     },
@@ -98,6 +101,12 @@
     },
     "About ShotDex" : {
       "comment" : "iPad menu bar: ShotDex › About ShotDex"
+    },
+    "Add Keywords to %lld Photos…" : {
+      "comment" : "Selection inspector: opens Caption & Keywords for the selection (plural)"
+    },
+    "Add Keywords…" : {
+      "comment" : "Selection inspector: opens Caption & Keywords for one photo"
     },
     "Add Source" : {
       "comment" : "iPad sidebar: add a folder, drive or server"
@@ -120,6 +129,9 @@
     "Album names can't be blank." : {
       "comment" : "ShotDex album: create or rename with an empty name"
     },
+    "Album Not Found" : {
+      "comment" : "iPad sidebar: the chosen album was deleted"
+    },
     "Album options" : {
       "comment" : "VoiceOver: a ShotDex album's ⋯ menu"
     },
@@ -128,6 +140,9 @@
     },
     "Close Window" : {
       "comment" : "iPad menu bar: File › Close Window (the system's)"
+    },
+    "Collapsed" : {
+      "comment" : "VoiceOver: the albums under the iPad sidebar's Albums row are hidden"
     },
     "Collections" : {
       "comment" : "iPad sidebar group"
@@ -171,11 +186,20 @@
     "Drag a corner or an edge to crop, drag inside to move it, turn with two fingers to straighten. With VoiceOver, use the ratios in the panel and the Angle ruler." : {
       "comment" : "Crop frame (VoiceOver hint)"
     },
+    "Expanded" : {
+      "comment" : "VoiceOver: the albums under the iPad sidebar's Albums row show"
+    },
     "Export Unmodified Originals…" : {
       "comment" : "iPad menu bar: File › Export › Export Unmodified Originals…"
     },
     "Filter and Sort…" : {
       "comment" : "Mac menu: View › Filter and Sort…"
+    },
+    "Formats" : {
+      "comment" : "Selection inspector: file formats of the selection"
+    },
+    "Gear" : {
+      "comment" : "Selection inspector: section"
     },
     "Get Info" : {
       "comment" : "Mac menu: Image › Get Info"
@@ -197,6 +221,9 @@
     },
     "Hidden in ShotDex; the file stays" : {
       "comment" : "Delete copies sheet: what Hide does to a copy"
+    },
+    "Hide Albums" : {
+      "comment" : "iPad sidebar: collapse the albums under Albums"
     },
     "Hide Sidebar" : {
       "comment" : "iPad sidebar: put the sidebar away (⌃⌘S)"
@@ -221,6 +248,9 @@
     },
     "Mask" : {
       "comment" : "Editor tool"
+    },
+    "Mixed · %lld to %lld stars" : {
+      "comment" : "Mac inspector: the selection's ratings differ"
     },
     "More than %lld photos can be dragged onto an album, not into Finder. To save them as files, drag them in smaller batches." : {
       "comment" : "Mac toast: a drag of a very large selection carries no files; the argument is the limit, 500"
@@ -267,6 +297,9 @@
     "Opened from here" : {
       "comment" : "Delete copies sheet: caption on the copy the photo was opened from"
     },
+    "Opens Caption & Keywords" : {
+      "comment" : "VoiceOver hint on the selection inspector's Add Keywords button"
+    },
     "Opens the Utilities page" : {
       "comment" : "VoiceOver hint on the iPad sidebar's Utilities title"
     },
@@ -290,6 +323,9 @@
     },
     "Quick Look" : {
       "comment" : "Mac menu: Image › Quick Look"
+    },
+    "Rating and Flags" : {
+      "comment" : "Selection inspector: section"
     },
     "Read and Write .xmp Sidecars" : {
       "comment" : "Settings → Sources: switch that writes ratings and keywords to .xmp files next to each file"
@@ -372,8 +408,14 @@
     "Select photos to see when they were taken and how much space they take." : {
       "comment" : "iPad Library inspector with no photo selected"
     },
+    "Selection" : {
+      "comment" : "Selection inspector: section"
+    },
     "Settings…" : {
       "comment" : "Mac menu: ShotDex › Settings…"
+    },
+    "Shared by all %lld" : {
+      "comment" : "Selection inspector: keywords every selected photo has"
     },
     "ShotDex Album · %lld Photos" : {
       "comment" : "ShotDex album subtitle: the album kind and how many photos it shows"
@@ -392,6 +434,9 @@
     },
     "ShotDex can’t read it from Photos. Allow access in System Settings › Privacy & Security › Photos." : {
       "comment" : "Mac: a photo dragged to Finder is in Photos but outside what ShotDex may read"
+    },
+    "Show Albums" : {
+      "comment" : "iPad sidebar: expand the albums under Albums"
     },
     "Show All Sources" : {
       "comment" : "Duplicates: empty source filter, back to every source"
@@ -446,6 +491,9 @@
     },
     "Sync Edits" : {
       "comment" : "Mac editor filmstrip: Sync N… (⇧⌘S)"
+    },
+    "Taken" : {
+      "comment" : "Selection inspector: date range of the selection"
     },
     "That album was deleted. Nothing was added." : {
       "comment" : "Add to Collection: the chosen ShotDex album was deleted before the add"

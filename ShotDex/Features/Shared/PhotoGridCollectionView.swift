@@ -1,3 +1,4 @@
+import GameController
 import Photos
 import SwiftUI
 import UIKit
@@ -113,6 +114,13 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
     /// Fires when PhotoKit assets for some rows have been fetched, so tiles
     /// drawn without one fill in (`GridAssetLoadSignal`).
     var assetLoadSignal: GridAssetLoadSignal? = nil
+    /// The iPad frame's inspector column beside the grid: 360 while it is
+    /// open, 0 while it is closed; nil off the frame. The frame draws its
+    /// own column counts (`GridDensity.shellColumns`, FS-21.01b §1).
+    var shellInspectorWidth: CGFloat? = nil
+    /// A tap with ⌘ or ⇧ held (a hardware keyboard with a pointer, FS-21.01
+    /// §5). Nil leaves modified taps as plain ones.
+    var onModifierTap: ((Item, ModifierTapSelection.Modifier) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -417,6 +425,22 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                 reconfigureVisibleCells(collectionView)
             }
             appliedColumns = newParent.columnCount
+            // ⌘/⇧-taps only where the screen takes them (the iPad frame).
+            if let grid = collectionView as? GridCollectionView {
+                grid.tracksModifierKeys = newParent.onModifierTap != nil
+            }
+            // The frame's inspector opened or closed: its own pair of column
+            // counts. The column changes the grid's width too, and the two
+            // land in either order: re-resolve after this update and again
+            // when the width settles (`onContentWidthChange`), so the last
+            // resolve sees both. Measured: the width alone left 5 columns
+            // beside an inspector opened by a selection.
+            if newParent.shellInspectorWidth != appliedShellInspectorWidth {
+                appliedShellInspectorWidth = newParent.shellInspectorWidth
+                if !isInitial {
+                    Task { @MainActor [weak self] in self?.reapplyLayoutIfColumnsChanged() }
+                }
+            }
 
             let refreshed = appliedContentRefreshVersion != nil
                 && newParent.contentRefreshVersion != appliedContentRefreshVersion
@@ -1110,7 +1134,8 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             return GridDensity.columns(
                 forDensity: density,
                 width: contentWidth,
-                isRegularWidth: collectionView.traitCollection.horizontalSizeClass == .regular
+                isRegularWidth: collectionView.traitCollection.horizontalSizeClass == .regular,
+                shellInspectorWidth: parent.shellInspectorWidth
             )
         }
 
@@ -1294,27 +1319,31 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         // MARK: Drag
 
         /// Photos drag out of the grid into another app, and onto an album
-        /// inside ShotDex.
+        /// inside ShotDex (the iPad sidebar's albums, FS-21.01 §2, AC-17–19).
         ///
-        /// **Only while selecting, and only from a selected tile.** Outside
-        /// selection mode a touch-and-hold on a tile is what *enters*
-        /// selection and starts range-selecting, and one touch cannot mean
-        /// both. Inside it, the two gestures divide cleanly: swipe-select
-        /// needs movement, so a finger that rests long enough for UIKit's lift
-        /// is unambiguously asking to drag.
+        /// **Touch-and-hold, then move — no Select first** (FS-21 plan Q3).
+        /// With a context menu on the tiles a touch-and-hold opens the menu
+        /// (AC-10), and moving the finger from there lifts the tile, as in
+        /// Photos. A grid without a menu keeps the older rule: its hold
+        /// enters selection and range-selects, so it drags only while
+        /// selecting.
         ///
-        /// The whole selection travels, not the one tile under the finger —
-        /// picking photos and then dragging them somewhere is one thought.
+        /// From a selected tile the whole selection travels, not the one
+        /// under the finger — picking photos and then dragging them somewhere
+        /// is one thought. Outside selection the held tile travels alone.
         func collectionView(
             _ collectionView: UICollectionView,
             itemsForBeginning session: any UIDragSession,
             at indexPath: IndexPath
         ) -> [UIDragItem] {
-            guard parent.isSelecting,
-                  let flatIndex = flatIndex(for: indexPath),
-                  appliedSelectedIds.contains(parent.photos[flatIndex].assetId)
-            else { return [] }
-            return selectedDragItems(startingAt: flatIndex)
+            guard let flatIndex = flatIndex(for: indexPath) else { return [] }
+            if parent.isSelecting, appliedSelectedIds.contains(parent.photos[flatIndex].assetId) {
+                return selectedDragItems(startingAt: flatIndex)
+            }
+            // While selecting, a resting finger on an unpicked tile is the
+            // start of a range drag, not a lift.
+            guard !parent.isSelecting, parent.contextMenuProvider != nil else { return [] }
+            return dragItems(for: [flatIndex])
         }
 
         /// Dragging another selected tile onto an existing drag is a no-op:
@@ -1347,7 +1376,11 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             where index != flatIndex && appliedSelectedIds.contains(parent.photos[index].assetId) {
                 ordered.append(index)
             }
-            return ordered.compactMap { index in
+            return dragItems(for: ordered)
+        }
+
+        private func dragItems(for indices: [Int]) -> [UIDragItem] {
+            indices.compactMap { index in
                 guard let asset = parent.assetProvider(index, parent.photos[index])
                 else { return nil }
                 let item = UIDragItem(itemProvider: PhotoDragItem.provider(for: asset))
@@ -1363,6 +1396,16 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         ) {
             collectionView.deselectItem(at: indexPath, animated: false)
             guard let flatIndex = flatIndex(for: indexPath) else { return }
+            // ⌘ or ⇧ held through the tap: the screen's modified tap, never
+            // the plain one (which would open the photo).
+            let modifier = heldModifier()
+            // Consumed: a selection with no touch behind it (VoiceOver) must
+            // not reuse the last touch's keys.
+            lastTouchModifiers = []
+            if let onModifierTap = parent.onModifierTap, let modifier {
+                onModifierTap(parent.photos[flatIndex], modifier)
+                return
+            }
             parent.onTap(flatIndex, parent.photos[flatIndex])
         }
 
@@ -1639,6 +1682,10 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
 
         private var pinchRecognizer: UIPinchGestureRecognizer?
         private var longPressRecognizer: UILongPressGestureRecognizer?
+        private var modifierTapRecognizer: UITapGestureRecognizer?
+        /// The modifier keys of the last touch to land on the grid.
+        private var lastTouchModifiers: UIKeyModifierFlags = []
+        private var appliedShellInspectorWidth: CGFloat?
         private var swipeRecognizer: UIPanGestureRecognizer?
 
         func installGestures(on collectionView: UICollectionView) {
@@ -1653,12 +1700,53 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             collectionView.addGestureRecognizer(longPress)
             longPressRecognizer = longPress
 
+            // ⌘/⇧-tap: a probe that never recognizes; it only reads the
+            // modifier keys of each touch as it lands (`shouldReceive`), for
+            // `didSelectItemAt` to tell a modified tap from a plain one.
+            let modifierProbe = UITapGestureRecognizer()
+            modifierProbe.delegate = self
+            modifierProbe.cancelsTouchesInView = false
+            collectionView.addGestureRecognizer(modifierProbe)
+            modifierTapRecognizer = modifierProbe
+
             let pan = UIPanGestureRecognizer(target: self, action: #selector(handleSwipeSelect(_:)))
             pan.maximumNumberOfTouches = 1
             pan.delegate = self
             pan.isEnabled = false
             collectionView.addGestureRecognizer(pan)
             swipeRecognizer = pan
+        }
+
+        /// The modifier-tap recognizer hears only a press with ⌘ or ⇧ held,
+        /// on a screen that handles one.
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
+            guard gestureRecognizer === modifierTapRecognizer else { return true }
+            lastTouchModifiers = event.modifierFlags
+            (collectionView as? GridCollectionView)?.claimKeysIfNeeded()
+            return false
+        }
+
+        /// The modifier held during the tap now ending: the touch event's
+        /// flags, or — when a pointer or a keyboard event carries none (a
+        /// synthesized or a finger tap with keys held) — the hardware
+        /// keyboard's own state.
+        private func heldModifier() -> ModifierTapSelection.Modifier? {
+            if let modifier = Self.modifier(of: lastTouchModifiers) { return modifier }
+            if let held = (collectionView as? GridCollectionView)?.heldModifiers,
+               let modifier = Self.modifier(of: held) { return modifier }
+            guard let keyboard = GCKeyboard.coalesced?.keyboardInput else { return nil }
+            func pressed(_ codes: [GCKeyCode]) -> Bool {
+                codes.contains { keyboard.button(forKeyCode: $0)?.isPressed == true }
+            }
+            if pressed([.leftGUI, .rightGUI]) { return .command }
+            if pressed([.leftShift, .rightShift]) { return .shift }
+            return nil
+        }
+
+        static func modifier(of flags: UIKeyModifierFlags) -> ModifierTapSelection.Modifier? {
+            if flags.contains(.command) { return .command }
+            if flags.contains(.shift) { return .shift }
+            return nil
         }
 
         /// Swipe-select pan runs alongside the collection view's own pan;
@@ -2143,6 +2231,98 @@ private final class GridDisplayLinkDriver {
 /// amount, which read as the grid re-flowing seconds after launch.
 private final class GridCollectionView: UICollectionView {
     var onAnchorNeeded: (() -> Void)?
+
+    // MARK: Modifier keys (FS-21.01 §5, AC-44/45)
+
+    /// The grid takes ⌘/⇧-taps: it stands in the responder chain so the
+    /// modifier keys' own presses reach it — a touch does not always carry
+    /// them (a synthesized tap, a finger with keys held).
+    var tracksModifierKeys = false {
+        didSet {
+            guard tracksModifierKeys != oldValue else { return }
+            if !tracksModifierKeys {
+                heldModifiers = []
+                if isFirstResponder { resignFirstResponder() }
+            } else {
+                claimKeysIfFree()
+            }
+        }
+    }
+    /// ⌘ and ⇧ as their presses left them.
+    private(set) var heldModifiers: UIKeyModifierFlags = []
+
+    override var canBecomeFirstResponder: Bool { tracksModifierKeys }
+
+    /// After this update, if nothing else holds the keys.
+    private func claimKeysIfFree() {
+        Task { @MainActor [weak self] in
+            guard let self, self.window != nil, UIResponder.currentFirstResponder == nil else { return }
+            self.claimKeysIfNeeded()
+        }
+    }
+
+    /// Called as a touch lands: back in the chain if a field took it away.
+    func claimKeysIfNeeded() {
+        guard tracksModifierKeys, window != nil, !isFirstResponder else { return }
+        becomeFirstResponder()
+    }
+
+    // Claimed on the first touch (the probe), and on appearing only when
+    // nothing else holds the keys: a grid swapped in under a focused search
+    // field must not take its typing.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { heldModifiers = [] }
+        if tracksModifierKeys { claimKeysIfFree() }
+        if window != nil, resignObserver == nil {
+            resignObserver = NotificationCenter.default.addObserver(
+                forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.heldModifiers = [] }
+            }
+        }
+    }
+
+    private var resignObserver: NSObjectProtocol?
+
+    deinit {
+        if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
+    }
+
+    /// A key-up that lands elsewhere (⌘F moving to the field, a sheet, the
+    /// app going inactive) must not leave ⌘ held for the next plain tap.
+    @discardableResult
+    override func resignFirstResponder() -> Bool {
+        heldModifiers = []
+        return super.resignFirstResponder()
+    }
+
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        track(presses, isDown: true)
+        super.pressesBegan(presses, with: event)
+    }
+
+    override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        track(presses, isDown: false)
+        super.pressesEnded(presses, with: event)
+    }
+
+    override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        track(presses, isDown: false)
+        super.pressesCancelled(presses, with: event)
+    }
+
+    private func track(_ presses: Set<UIPress>, isDown: Bool) {
+        for press in presses {
+            let flag: UIKeyModifierFlags
+            switch press.key?.keyCode {
+            case .keyboardLeftGUI?, .keyboardRightGUI?: flag = .command
+            case .keyboardLeftShift?, .keyboardRightShift?: flag = .shift
+            default: continue
+            }
+            if isDown { heldModifiers.insert(flag) } else { heldModifiers.remove(flag) }
+        }
+    }
     /// Fired when the width available to cells changes (fold, Split View,
     /// rotation), so the coordinator can re-resolve the column count.
     var onContentWidthChange: (() -> Void)?
@@ -2942,5 +3122,21 @@ struct GridMetadataDisplayOptions: Equatable {
             showsFileSize: flag("display.showFileSize", default: false),
             showsEquivalentFocalLength: flag("display.focalStyleEquivalent", default: false)
         )
+    }
+}
+
+private extension UIResponder {
+    private static weak var foundFirstResponder: UIResponder?
+
+    /// The responder holding the keys now, if any — found by sending a
+    /// nil-targeted action, which UIKit delivers to the first responder.
+    static var currentFirstResponder: UIResponder? {
+        foundFirstResponder = nil
+        UIApplication.shared.sendAction(#selector(captureFirstResponder(_:)), to: nil, from: nil, for: nil)
+        return foundFirstResponder
+    }
+
+    @objc func captureFirstResponder(_ sender: Any?) {
+        UIResponder.foundFirstResponder = self
     }
 }

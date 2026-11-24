@@ -39,12 +39,22 @@ struct LibraryScreen: View {
     @State private var viewerLink = PhotoViewerLink()
 
     /// Multi-select mode: uncapped selection of asset ids kept in pick
-    /// order (Compare panes follow it); ids survive grid reloads.
-    @State private var isSelecting = false
+    /// order (Compare panes follow it); ids survive grid reloads. Held by the
+    /// model so a rotation or a window crossing 700pt — each builds this
+    /// screen again — keeps it (FS-21 AC-22–24).
+    private var isSelecting: Bool {
+        get { model?.isSelecting ?? false }
+        nonmutating set { model?.isSelecting = newValue }
+    }
     /// The Duo's inner display, where the system stands the toolbar up in its
     /// trailing rail. Only icon items move there, so `Select` is drawn as one.
     @State private var isDuoInner = false
-    @State private var selectedIds: [String] = []
+    private var selectedIds: [String] {
+        get { model?.selectedIds ?? [] }
+        nonmutating set { model?.selectedIds = newValue }
+    }
+    /// What the selection holds, for the frame's inspector and toolbar line.
+    @State private var selectionSummary = LibrarySelectionSummary()
     @State private var compareRequest: CompareRequest?
     @State private var compressionPresentation: CompressionPresentation?
     @State private var videoCompressionRequest: VideoCompressionRequest?
@@ -103,7 +113,8 @@ struct LibraryScreen: View {
         photoLibrary.authorizationState == .notDetermined && !hasSourcesBeyondPhotos
     }
 
-    var body: some View {
+    /// The grid, or what stands in for it before Photos access.
+    private var authorizedContent: some View {
         Group {
             // Folders, drives and servers need no Photos access: with one of
             // them added, the grid shows their photos either way (FS-19.01 §1).
@@ -137,6 +148,11 @@ struct LibraryScreen: View {
             }
             }
         }
+    }
+
+    /// The grid with the frame's inspector, toolbar and search field.
+    private var framedContent: some View {
+        authorizedContent
         // The inspector before the toolbar: attached after it, `.inspector`
         // took the detail column's toolbar items with it.
         .shellInspector(
@@ -144,8 +160,16 @@ struct LibraryScreen: View {
             isPresented: isInspectorPresented,
             title: String(localized: "Inspector", comment: "iPad Library: title of the inspector sheet in a narrow window")
         ) {
-            LibraryInspector(selectedIds: selectedIds)
+            LibraryInspector(selectedIds: selectedIds, summaryModel: selectionSummary)
         }
+        .modifier(FrameSelectionInspector(
+            layout: shellContext?.layout,
+            model: model,
+            selectedIds: selectedIds,
+            summary: selectionSummary,
+            isColumnOpen: $isInspectorColumnOpen,
+            isSheetOpen: $isInspectorSheetOpen
+        ))
         .modifier(InspectorMenuBarLink(isInFrame: shellContext != nil, isPresented: isInspectorPresented))
         .toolbar { toolbarContent }
         // After the toolbar and the inspector, like them: the field belongs to
@@ -153,6 +177,10 @@ struct LibraryScreen: View {
         .frameSearch(frameSearch, isEnabled: shellContext != nil, libraryModel: model) {
             isAdvancedSearchPresented = true
         }
+    }
+
+    var body: some View {
+        framedContent
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
             let window = VideoStudioWindowClass.windowSize(
@@ -551,10 +579,24 @@ struct LibraryScreen: View {
         }
     }
 
+    /// ⌘/⇧-tap: starts a selection of that one tile, or toggles one / picks
+    /// the run while selecting (`ModifierTapSelection`). Never opens the photo.
+    private func modifierTap(_ assetId: String, modifier: ModifierTapSelection.Modifier, model: LibraryModel) {
+        if isIndexPanelExpanded { setIndexPanelExpanded(false) }
+        guard !frameSearch.showsResults else { return }
+        var selection = ModifierTapSelection(ids: selectedIds, anchor: model.selectionAnchor)
+        let order = modifier == .shift && isSelecting ? model.items.map(\.assetId) : []
+        selection.tap(assetId, modifier: modifier, isSelecting: isSelecting, order: order)
+        if !isSelecting { isSelecting = true }
+        selectedIds = selection.ids
+        model.selectionAnchor = selection.anchor
+    }
+
     private func stopSelecting() {
         isSelecting = false
         selectedIds = []
         swipeBaseline = []
+        model?.selectionAnchor = nil
     }
 
     private func isPhotoSelected(_ assetId: String) -> Bool {
@@ -778,7 +820,8 @@ struct LibraryScreen: View {
             offersCaptionKeywords: true,
             offersFileExport: true,
             assetActions: assetActions,
-            onSelectAll: { selectedIds = model.items.map(\.assetId) }
+            onSelectAll: { selectedIds = model.items.map(\.assetId) },
+            isOnToolbar: shellContext != nil
         )
     }
 
@@ -880,13 +923,15 @@ struct LibraryScreen: View {
             ),
             isSelecting: isSelecting,
             selectedIds: selectedIds,
-            bottomInset: isSelecting ? navigation.selectionGridInset : bottomChromeInset,
+            // The frame has no floating selection bar: nothing to clear.
+            bottomInset: isSelecting && shellContext == nil ? navigation.selectionGridInset : bottomChromeInset,
             topInset: topAccessoryHeight,
             photoLibrary: photoLibrary,
             onTap: { _, item in
                 if isIndexPanelExpanded { setIndexPanelExpanded(false) }
                 if isSelecting {
                     toggleSelection(of: item.assetId)
+                    model.selectionAnchor = item.assetId
                 } else if let index = model.index(of: item.assetId) {
                     viewerTarget = PhotoViewerTarget(id: item.assetId, startIndex: index)
                 }
@@ -918,7 +963,16 @@ struct LibraryScreen: View {
             onPullToRefresh: { model.reload() },
             scrubber: scrubberModel,
             viewerLink: viewerLink,
-            assetLoadSignal: model.assetLoadSignal
+            assetLoadSignal: model.assetLoadSignal,
+            // The frame's columns: 7 ↔ 6 as the inspector column opens and
+            // closes at the default density (FS-21.01b §1, AC-4, AC-49).
+            shellInspectorWidth: shellContext.map { shell in
+                shell.layout.inspectorIsColumn && isInspectorColumnOpen ? ShellLayout.inspectorWidth : 0
+            },
+            // ⌘-tap and ⇧-tap with a pointer (FS-21.01 §5, AC-44/45).
+            onModifierTap: shellContext == nil ? nil : { item, modifier in
+                modifierTap(item.assetId, modifier: modifier, model: model)
+            }
         )
         .overlay(alignment: .trailing) {
             if model.appliedSort.isDateOrdered {
@@ -1364,7 +1418,10 @@ struct LibraryScreen: View {
             }
         }
         if isSelecting, let selectionModel = selectionBarModel() {
-            SelectionToolbarItems(model: selectionModel, usesIconItems: false)
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+            SelectionToolbarItems(model: selectionModel, isInFrame: true)
         }
         if #available(iOS 26.0, *) {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
@@ -1386,10 +1443,18 @@ struct LibraryScreen: View {
         if #available(iOS 26.0, *) {
             DefaultToolbarItem(kind: .search, placement: .topBarTrailing)
         }
-        if !isSelecting {
-            if #available(iOS 26.0, *) {
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        if isSelecting {
+            // Select turns into Done (FS-21.01 §5); Done puts the toolbar and
+            // the inspector back as they were (AC-9).
+            ToolbarItem(placement: .topBarTrailing) {
+                ToolbarConfirmButton("Done") {
+                    withAnimation { stopSelecting() }
+                }
             }
+        } else {
             ToolbarItem(placement: .topBarTrailing) {
                 if model != nil {
                     Button {
@@ -1411,7 +1476,8 @@ struct LibraryScreen: View {
     private func frameSubtitle(_ shell: ShellContext) -> String {
         guard let model else { return "" }
         if isSelecting {
-            return String(localized: "\(selectedIds.count) selected", comment: "iPad and Mac toolbar subtitle: photos selected (plural)")
+            // "5 selected · 68.4 MB" once this selection's size is read.
+            return SelectionSummaryText.toolbarLine(count: selectedIds.count, summary: selectionSummary.summary(of: selectedIds))
         }
         let count = LibraryCountLine.text(shown: model.items.count, videos: model.videoCount, total: nil, isFiltered: false)
         return ToolbarSubtitle.line(
@@ -1645,5 +1711,86 @@ private struct InspectorMenuBarLink: ViewModifier {
             // and the old one's onDisappear landed after it, greying ⌥⌘I
             // (route m29e) — the frame knows when a grid is showing.
             .onAppear { navigation.frameInspectorShown = isInFrame ? isPresented : nil }
+    }
+}
+
+/// When the frame's selection summary is read again: new picks, new marks,
+/// or a change in Photos (a favorite).
+private struct SelectionSummaryKey: Hashable {
+    let selection: Int
+    let marks: Int
+    let library: Int
+}
+
+/// The frame's inspector through a selection and a change of window shape
+/// (`ShellInspectorState`, FS-21.01 §5, AC-8/9/23/24). Its memory lives on
+/// the model: a rotation across 1100pt builds this screen again.
+private struct FrameSelectionInspector: ViewModifier {
+    let layout: ShellLayout?
+    let model: LibraryModel?
+    let selectedIds: [String]
+    let summary: LibrarySelectionSummary
+    @Binding var isColumnOpen: Bool
+    @Binding var isSheetOpen: Bool
+
+    @Environment(AppDependencies.self) private var dependencies
+    @Environment(PhotoLibraryService.self) private var photoLibrary
+
+    private var selectionCount: Int { selectedIds.count }
+
+    func body(content: Content) -> some View {
+        content
+            // `0`–`5`, P, X, U on the selection (FS-01.12 §6, AC-14): on the
+            // phone the floating bar hosts these keys; the frame has none.
+            .background {
+                if layout != nil, let model, model.isSelecting {
+                    PhotoMarkKeyButtons(ids: { [model] in model.selectedIds })
+                }
+            }
+            // The frame reads what the selection holds — for its inspector and
+            // the toolbar's "5 selected · 68.4 MB" — again whenever a star, flag
+            // or favorite changes it (AC-14: the inspector says 4★ after `4`).
+            .task(id: SelectionSummaryKey(
+                selection: layout == nil ? -1 : model?.selectionVersion ?? 0,
+                marks: dependencies.photoMarks.version,
+                library: photoLibrary.assetChangeToken
+            )) {
+                summary.load(layout == nil ? [] : selectedIds, database: dependencies.database)
+            }
+            .onChange(of: selectionCount, initial: true) {
+                guard let layout, let model, model.isSelecting else { return }
+                update { $0.selectionChanged(count: selectionCount, layout: layout) }
+            }
+            .onChange(of: model?.isSelecting ?? false) { _, selecting in
+                guard layout != nil, !selecting else { return }
+                update { $0.selectionEnded() }
+            }
+            // Back on a grid whose selection ended elsewhere (another sidebar
+            // row ended it): the inspector goes back to how it was.
+            .onAppear {
+                guard layout != nil, let model, !model.isSelecting else { return }
+                update { $0.selectionEnded() }
+            }
+            .onChange(of: layout, initial: true) {
+                guard let layout, let model else { return }
+                let old = model.lastShellLayout
+                model.lastShellLayout = layout
+                update { $0.layoutChanged(from: old, to: layout, isSelecting: model.isSelecting, selectionCount: selectionCount) }
+            }
+    }
+
+    private func update(_ change: (inout ShellInspectorState) -> Void) {
+        guard let model else { return }
+        var state = ShellInspectorState(
+            isColumnOpen: isColumnOpen,
+            isSheetOpen: isSheetOpen,
+            columnBeforeSelection: model.inspectorBeforeSelection
+        )
+        change(&state)
+        if state.isColumnOpen != isColumnOpen { isColumnOpen = state.isColumnOpen }
+        if state.isSheetOpen != isSheetOpen { isSheetOpen = state.isSheetOpen }
+        if state.columnBeforeSelection != model.inspectorBeforeSelection {
+            model.inspectorBeforeSelection = state.columnBeforeSelection
+        }
     }
 }
