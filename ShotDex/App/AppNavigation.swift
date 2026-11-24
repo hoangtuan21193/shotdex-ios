@@ -34,10 +34,6 @@ final class AppNavigation {
     /// Whether the Settings sheet is showing.
     var isSettingsSheetPresented = false
 
-    /// The iPad frame's Search sheet (FS-21 row 22a): the frame has no
-    /// Search tab, and the toolbar's own search field is row 22c's.
-    var isFrameSearchPresented = false
-
     /// Set while a screen is in photo multi-select mode. The iOS 26 native tab
     /// bar is hidden per-screen via `.toolbar(.hidden, for: .tabBar)`.
     /// Legacy: the pre-26 custom tab bar hides on this as well as on

@@ -1,0 +1,25 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "key", "text": "f", "direction": "cmd"},
+  {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "c12-cmd-f"},
+  {"action": "dump", "name": "c12-cmd-f", "type": "searchField"},
+  {"action": "key", "text": "d"}, {"action": "key", "text": "9"}, {"action": "key", "text": "0"},
+  {"action": "wait", "seconds": 5},
+  {"action": "screenshot", "name": "c64-typed"},
+  {"action": "dump", "name": "c64-typed", "type": "button"},
+  {"action": "key", "text": "return"},
+  {"action": "wait", "seconds": 4},
+  {"action": "key", "text": "escape"},
+  {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "c64-closed"},
+  {"action": "key", "text": "f", "direction": "cmd"},
+  {"action": "wait", "seconds": 6},
+  {"action": "screenshot", "name": "c51-recents"},
+  {"action": "dump", "name": "c51-recents", "type": "button"},
+  {"action": "key", "text": "escape"},
+  {"action": "wait", "seconds": 2}
+ ]
+}

@@ -638,7 +638,7 @@ struct SearchInviteChip: View {
 
 /// One recent query as a picture card: the newest photo it finds, with the query
 /// written over it.
-private struct RecentSearchCardView: View {
+struct RecentSearchCardView: View {
     let card: RecentSearchCard
     let photoLibrary: PhotoLibraryService
     /// Width over height. Square on a phone; 3:2 once the row holds more

@@ -96,9 +96,9 @@ Board: `PH_AdvancedSearch`, `IP_AdvancedSearch`, `DI_AdvancedSearch`, `DC_Advanc
 | AC-19 | (S4) 3 điều kiện khớp 1.284 ảnh, iOS 26.5 và 18.6 | chờ 300ms sau lần sửa cuối | dưới tiêu đề ghi `Matches 1,284 photos`; chân Conditions không có số | ⚠️ chưa có |
 | AC-20 | (S4) Duo inner 951×669 (cửa sổ thấp < 720pt), 3 điều kiện, bàn phím ẩn | mở Advanced Search | 3 điều kiện + Add Condition thấy hết, không cuộn | ⚠️ chưa có |
 | AC-21 | (S4) iPhone 17 402pt, cỡ chữ AX3 | mở Advanced Search | hai dải trong một hàng, xuống hai dòng, không chữ nào bị cắt; VoiceOver đọc "Media Type" và "Match" riêng | ⚠️ chưa có |
-| AC-22 | (C1) sheet mở trống, thêm ISO > 3200 | vuốt xuống | sheet bật về, vẫn mở; alert Discard Changes? hiện ngay với `Discard`, `Keep Editing`; điều kiện còn | ⚠️ chưa có (đề xuất `advanced-search-discard.json`) |
+| AC-22 | (C1) sheet mở trống, thêm ISO > 3200 | vuốt xuống | sheet bật về, vẫn mở; alert Discard Changes? hiện ngay với `Discard`, `Keep Editing`; điều kiện còn | ⚠️ một phần (FS-21 row 22c) — vuốt xuống: sheet bật về, điều kiện còn; alert chưa hiện ngay (Cancel thì hiện `Discard Changes?` · `Discard` · `Keep Editing`) — `AdvancedSearchDraftTests` |
 | AC-23 | (C1) như AC-22, alert đang hiện | chạm Keep Editing | alert đóng; điều kiện ISO > 3200 còn; vuốt lần nữa lại hỏi | ⚠️ chưa có |
 | AC-24 | (C1) lưới đang áp f < 2; mở Edit, thêm ISO > 3200 | Cancel → Discard | sheet đóng; lưới vẫn f < 2, không có ISO | ⚠️ chưa có |
-| AC-25 | (C1) mở Edit với 2 điều kiện, không sửa gì | vuốt xuống | sheet đóng ngay, không alert | ⚠️ chưa có |
-| AC-26 | (C1) iPad 13", sheet có nháp | chạm ra ngoài sheet | sheet vẫn mở, alert Discard Changes? hiện | ⚠️ chưa có |
+| AC-25 | (C1) mở Edit với 2 điều kiện, không sửa gì | vuốt xuống | sheet đóng ngay, không alert | ✅ `AdvancedSearchDraftTests.untouchedQueryIsNoDraft` — không nháp thì không chặn đóng (`interactiveDismissDisabled(false)`), Cancel đóng ngay (row 22c) |
+| AC-26 | (C1) iPad 13", sheet có nháp | chạm ra ngoài sheet | sheet vẫn mở, alert Discard Changes? hiện | ⚠️ một phần (FS-21 row 22c) — iPad 26.5: chạm ngoài khi có nháp, sheet vẫn mở; alert chưa hiện ngay (Cancel thì có) — xem FS-21 AC-41 |
 | AC-27 | (C1) sheet có nháp 2 điều kiện | ra Home 10 giây rồi mở lại app | sheet còn mở, 2 điều kiện còn | ⚠️ chưa có |

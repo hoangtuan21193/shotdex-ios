@@ -1,0 +1,11 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "key", "text": "f", "direction": "cmd"}, {"action": "wait", "seconds": 6},
+  {"action": "screenshot", "name": "c51-recents-dark"},
+  {"action": "key", "text": "d"}, {"action": "key", "text": "9"}, {"action": "key", "text": "0"},
+  {"action": "wait", "seconds": 5},
+  {"action": "screenshot", "name": "c64-typed-dark"}
+ ]
+}

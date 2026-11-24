@@ -22,6 +22,9 @@ struct AdvancedSearchSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var query: SmartAlbumQuery
+    /// What the sheet opened with: anything else is a draft (FS-01.05b §4).
+    private let opened: SmartAlbumQuery
+    @State private var isDiscardAlertPresented = false
     @State private var folderPicker = SourceFolderPicker()
     @State private var matchCount: Int?
     @State private var isSaveAsAlbumPresented = false
@@ -50,6 +53,7 @@ struct AdvancedSearchSheet: View {
             initial.rules = [SmartAlbumRule()]
         }
         _query = State(initialValue: initial)
+        opened = initial
     }
 
     /// Library's sheet: applies to `LibraryModel.advancedQuery`, then calls
@@ -75,6 +79,17 @@ struct AdvancedSearchSheet: View {
 
     private var canApply: Bool { !query.isEmpty }
 
+    /// Unapplied changes: a swipe, a tap outside or Cancel asks first.
+    private var hasDraft: Bool { AdvancedSearchDraft.hasChanges(opened: opened, current: query) }
+
+    private func cancel() {
+        if hasDraft {
+            isDiscardAlertPresented = true
+        } else {
+            dismiss()
+        }
+    }
+
     var body: some View {
         NavigationStack {
             // Wide: scope and Save on a 320pt leading column, the
@@ -92,7 +107,7 @@ struct AdvancedSearchSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    ToolbarCancelButton("Cancel") { dismiss() }
+                    ToolbarCancelButton("Cancel", action: cancel)
                 }
                 .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
@@ -112,6 +127,17 @@ struct AdvancedSearchSheet: View {
             }
         }
         .sourceFolderPicker(folderPicker, query: $query)
+        // A draft keeps the sheet up: the swipe (or a tap outside the form
+        // sheet on an iPad) bounces it and asks at once (FS-01.05b §4, FS-21
+        // AC-41). Search never asks.
+        .dismissAttemptGuard(hasDraft) { isDiscardAlertPresented = true }
+        .alert(String(localized: "Discard Changes?", comment: "Advanced Search: closing with conditions not applied"),
+               isPresented: $isDiscardAlertPresented) {
+            Button(String(localized: "Discard", comment: "Advanced Search: close and drop the unapplied conditions"), role: .destructive) {
+                dismiss()
+            }
+            Button(String(localized: "Keep Editing", comment: "Advanced Search: stay in the sheet"), role: .cancel) {}
+        }
         .task {
             onPresent?()
             // Shared actor cache: the DISTINCT scans never block the sheet,

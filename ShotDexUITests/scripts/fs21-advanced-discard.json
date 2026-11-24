@@ -1,0 +1,12 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Filter and sort"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Advanced Filter…"}, {"action": "wait", "seconds": 4},
+  {"action": "tap", "label": "D90"}, {"action": "wait", "seconds": 3},
+  {"action": "swipe", "label": "Advanced Search", "direction": "down"}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "c41e-swipe"},
+  {"action": "dump", "name": "c41e-swipe", "type": "button"}
+ ]
+}

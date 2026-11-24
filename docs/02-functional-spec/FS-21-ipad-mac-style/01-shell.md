@@ -49,8 +49,10 @@ dựng từ sidebar và toolbar của hệ thống.
 - Viên kính cao 44, nút 44 rộng, glyph 20, khoảng giữa cụm 12. Nút icon có nhãn VoiceOver đúng tên lệnh.
 - Library: `[Grid · List · Filter and Sort]` `[Share · Show Inspector]` `[Search]` **Select**.
 - *Code 2026-11-24 (row 22a):* tiêu đề + dòng phụ nằm trong kính của toolbar (không trần như board) — lưới cuộn dưới
-  toolbar, dòng 13 trần trên ảnh sáng không đọc được. Tới khi ô search lên toolbar (row 22c) có nút Search (⌘F) mở sheet
-  Search sẵn có. Hide Sidebar trái đầu sidebar, Show Sidebar đầu toolbar màn gốc của vùng nội dung (màn đẩy: chưa — row 22a), ⌃⌘S một phím.
+  toolbar, dòng 13 trần trên ảnh sáng không đọc được. Ô search nằm trên toolbar (row 22c, `DefaultToolbarItem(kind: .search)` trên iOS 26:
+  sau Show Inspector, trước Select), ⌘F đặt con trỏ vào ô; Advanced Search là nút trong ô. Hide Sidebar trái đầu sidebar
+  (của app); sidebar ẩn thì **Show Sidebar của hệ thống** đứng đầu toolbar ở màn gốc (row 22c); màn đẩy từ trang Utilities chưa có
+  (cả nút hệ thống lẫn nút app — row 22c3), ⌃⌘S một phím.
   Inspector ở 700–1099 là form sheet giữa màn (iPad regular không có sheet đáy) — board `IPP16` chờ chốt.
 
 ## 4. Inspector

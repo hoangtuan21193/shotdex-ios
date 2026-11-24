@@ -1,0 +1,18 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "screenshot", "name": "p00-library"},
+  {"action": "tap", "label": "Settings"}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "p01-settings"},
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Filter and sort"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Advanced Filter…"}, {"action": "wait", "seconds": 4},
+  {"action": "tap", "label": "D90"}, {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Cancel"}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "p02-advanced-discard"},
+  {"action": "dump", "name": "p02-advanced-discard", "type": "button"},
+  {"action": "tap", "label": "Discard"}, {"action": "wait", "seconds": 2}
+ ]
+}

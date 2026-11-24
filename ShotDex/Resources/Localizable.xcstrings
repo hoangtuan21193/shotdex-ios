@@ -4090,6 +4090,12 @@
     "Clear Track" : {
       "comment" : "Video Studio colour: puts the window back where it was drawn"
     },
+    "Clear the search to filter" : {
+      "comment" : "iPad toolbar: pointer help on Filter while search results show"
+    },
+    "Clear the search to select" : {
+      "comment" : "iPad toolbar: pointer help on Select while search results show"
+    },
     "Clears people and cars that moved between frames. Shoot from a tripod." : {
       "comment" : "Stack Exposures: what Darken is for"
     },
@@ -5031,6 +5037,9 @@
     },
     "Discard Changes" : {
       "comment" : "Video Studio: the ✕ that closes a tool panel and throws away what it changed"
+    },
+    "Discard Changes?" : {
+      "comment" : "Advanced Search: closing with conditions not applied"
     },
     "Discard changes to %@?" : {
 

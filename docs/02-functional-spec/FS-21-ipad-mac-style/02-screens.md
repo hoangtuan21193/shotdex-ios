@@ -30,10 +30,11 @@
 - **Kết quả ngay trong vùng nội dung** (03c §4): lưới của cửa sổ đổi thành ảnh khớp 0,15 s sau phím cuối, đầu lưới
   `Photos · N`; gợi ý thu còn ≤ 5 dòng khi có kết quả. Không cần Open in Library — ô tìm đã nằm trên Library. Chip mời
   (03b §3) và `Remove Filename Search` nằm ở thanh phạm vi như Mac. 0 ảnh: `No Results` + `Try a different search.`
-- **Ô trống**: Recents rồi **In Your Library** (2 Camera, 2 Lens, 2 Place, năm mới nhất — 03c §5); thư viện rỗng:
-  dòng "Try: …". **Recents vẽ dạng gì ở khung FS-21 — chờ người dùng** (blocked-ask row 21): FS-21 10-04 chốt hàng
-  trong danh sách thả, bỏ thẻ (thay 03b §5, AC-16, AC-20); 03c 11-14 ghi "Recents (thẻ như cũ, 03b §5)" = một hàng 6
-  thẻ 150–200pt trên iPad. Board `IP_Search` vẽ lại sau khi có trả lời.
+- **Ô trống**: **Recents = một hàng 6 thẻ** (người dùng 2026-11-23, như 03c/03b §5) nằm trên lưới, dưới toolbar — thẻ
+  150–200pt, 3:2, `Clear`; vùng nội dung hẹp (inspector mở 656pt, dọc) chỉ vẽ số thẻ vừa (≥ 150pt mỗi thẻ, không tràn).
+  Danh sách thả dưới ô: dòng "Reading N photos…" khi đang index, rồi **In Your Library** (2 Camera, 2 Lens, 2 Place, năm
+  mới nhất — 03c §5); thư viện rỗng: dòng "Try: …". *Code 2026-11-24 (row 22c):* `FrameSearch.swift`; đang có kết quả
+  thì Filter và Select rời toolbar (chọn trên kết quả: row 22d), bắt đầu tìm khi đang chọn thì thoát chọn.
 - Dưới toolbar: dải phạm vi All Sources · Photos Library · Folders and Drives · Servers (FS-19) và Save as Smart Album….
 - Advanced Search: form sheet 700×640 trên Library mờ; luật nháp và Discard Changes? giữ như FS-01.05b §5.
 - Filter and Sort (toolbar): cùng các dòng của menu Filter hôm nay (FS-01.05b), mở dạng menu từ nút.

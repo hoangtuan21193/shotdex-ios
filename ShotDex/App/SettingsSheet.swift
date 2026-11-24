@@ -43,6 +43,23 @@ extension View {
     func settingsSheet(isPresented: Binding<Bool>, libraryModel: LibraryModel?) -> some View {
         fullScreenCover(isPresented: isPresented) {
             SettingsScreen(libraryModel: libraryModel)
+                // The system's own colours in Settings, not the app's amber:
+                // text buttons in the system tint, switches in system green
+                // (FS-21 AC-36, FS-08.01b AC-9). Named outright: `nil` falls
+                // back to the window's tint, which the app sets to amber.
+                .tint(Color(.systemBlue))
+                .toggleStyle(SystemSwitchToggleStyle())
         }
+    }
+}
+
+/// A switch in the system's green, whatever tint the screen around it has —
+/// Settings draws its text buttons in the system tint and its switches green
+/// (FS-08.01b AC-9).
+struct SystemSwitchToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration)
+            .toggleStyle(.switch)
+            .tint(Color(.systemGreen))
     }
 }

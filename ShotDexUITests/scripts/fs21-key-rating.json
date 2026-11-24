@@ -1,0 +1,13 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Select photos"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.45, "y": 0.2}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "b14a-two-stars-selected"},
+  {"action": "key", "text": "4"}, {"action": "wait", "seconds": 1},
+  {"action": "screenshot", "name": "b14b-four-stars"},
+  {"action": "key", "text": "0"}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "b14c-cleared"}
+ ]
+}

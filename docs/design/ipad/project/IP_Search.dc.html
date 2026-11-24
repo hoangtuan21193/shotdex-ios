@@ -96,18 +96,16 @@ input{font-family:inherit}
 <div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:{{foot.pct}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
 </div></sc-if>
 </nav>
-<!-- Suggestions popover (400 wide, arrow to the field): rows 44, no shortcut column -->
+<!-- Suggestions drop under the field (FS-21.02 §2, code row 22c): the reading row, then ≤ 5 values with kind and count once photos show; no Recents here (6 cards over the grid when the field is empty), Advanced Search is the field's own button -->
 <div style="position:absolute;left:1040px;top:72px;width:20px;height:10px;overflow:hidden"><div style="width:14px;height:14px;margin:4px 0 0 3px;transform:rotate(45deg);background:{{t.menu}};border:0.5px solid {{t.glassStroke}}"></div></div>
 <div role="listbox" aria-label="Search Suggestions" style="position:absolute;left:862px;top:81px;width:400px;padding:6px;border-radius:16px;background:{{t.menu}};border:0.5px solid {{t.glassStroke}};box-shadow:{{t.menuShadow}};box-sizing:border-box">
 <div role="option" aria-selected="true" style="height:44px;border-radius:10px;background:{{t.accentFill}};color:{{t.onAccentFill}};display:flex;align-items:center;gap:10px;padding:0 12px;font-size:17px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z M15.5 15.5L20.5 20.5"></path></svg><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Search “Sony 85mm”</span><span style="font-size:15px;font-variant-numeric:tabular-nums">642</span></div>
 <sc-for list="{{sugg}}" as="g" hint-placeholder-count="4">
-<div style="height:32px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 12px 4px;box-sizing:border-box;font-size:13px;font-weight:600;color:{{t.label2}}"><span>{{g.h}}</span><sc-if value="{{g.clear}}" hint-placeholder-val="{{false}}"><button aria-label="Clear Recent Searches" style="height:28px;border:none;background:none;font-size:15px;font-weight:400;color:{{t.accentText}}">Clear</button></sc-if></div>
+<sc-if value="{{g.h}}" hint-placeholder-val="{{false}}"><div style="height:32px;display:flex;align-items:flex-end;padding:0 12px 4px;box-sizing:border-box;font-size:13px;font-weight:600;color:{{t.label2}}"><span>{{g.h}}</span></div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
 <div role="option" aria-label="{{r.aria}}" style="height:44px;border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:17px;color:{{t.label}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.ic}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="{{r.d}}"></path></svg><span style="white-space:nowrap">{{r.l}}</span><span style="flex:1;min-width:0;font-size:15px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.note}}</span><span style="font-size:15px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{r.n}}</span></div>
 </sc-for>
 </sc-for>
-<div style="height:1px;background:{{t.sep}};margin:5px 12px"></div>
-<div role="option" style="height:44px;border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:17px;color:{{t.label}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.label2}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10 M18 7h2 M4 17h4 M12 17h8 M16 4v6 M10 14v6"></path></svg><span style="white-space:nowrap">Advanced Search…</span><span style="flex:1;min-width:0;text-align:right;font-size:13px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Try f/1.8 · before 2020</span></div>
 </div>
 </div>
 </x-dc>
@@ -239,14 +237,11 @@ class Component extends DCLogic {
     const groups=sidebar(t,{sel:'All Photos'});
     const SONY=['ISO 400 · 85mm · f/1.4','ISO 3200 · 85mm · f/1.4','ISO 100 · 85mm · f/1.8','ISO 800 · 85mm · f/2','ISO 1600 · 85mm · f/1.4','ISO 200 · 85mm · f/2.8'];
     const sections=[
-      {title:'September 2026', place:'Kyoto · Nara', count:'214 photos', tiles:tiles(21,3,{meta:SONY,ft:['RAW','RAW','HEIC','RAW','JPG'],noVideo:true})},
-      {title:'August 2026', place:'Osaka', count:'38 photos', tiles:tiles(14,30,{meta:SONY,ft:['RAW','RAW','HEIC'],noVideo:true})}
+      {title:'Photos · 642', place:'', count:'', tiles:tiles(35,3,{meta:SONY,ft:['RAW','RAW','HEIC','RAW','JPG'],noVideo:true})}
     ];
     const r=(l,d,note,n,ic)=>({l,d,note,n,ic:ic||t.accent,aria:l+(note?', '+note:'')+', '+n+' photos'});
     const sugg=[
-      {h:'Lenses in These Results', clear:false, rows:[r('FE 85mm F1.4 GM',I.lens,'In this search','418'),r('FE 85mm F1.8',I.lens,'In this search','224')]},
-      {h:'Saved Searches', clear:false, rows:[r('85mm Portraits',I.smart,'Smart Album','986')]},
-      {h:'Recent', clear:true, rows:[r('Kyoto',I.clock,'','1,204',t.label2),r('Fujifilm X-T5',I.clock,'','12,033',t.label2),r('ISO 3200',I.clock,'','2,976',t.label2)]}
+      {h:'', rows:[r('FE 85mm F1.4 GM',I.lens,'Lens','418'),r('FE 85mm F1.8',I.lens,'Lens','224'),r('ILCE-7M4',I.lens,'Camera','586'),r('85mm',I.lens,'Focal Length','642')]}
     ];
     const e=edges(dark);
     return { t, groups, sections, sugg, edge:e.edge, edgeClear:e.edgeClear, foot:IDLE_FOOT };

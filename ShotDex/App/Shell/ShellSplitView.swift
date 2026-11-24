@@ -16,33 +16,6 @@ struct ShellContext {
     var showSidebar: () -> Void
 }
 
-extension View {
-    /// Show Sidebar first on this screen's toolbar while the frame's sidebar
-    /// is away (board `Main`). On the content's root only: added to a pushed
-    /// screen (as a destination modifier or on the stack) it never reached
-    /// the bar (measured row 22a, overlay and pinned) — a pushed screen goes
-    /// Back to its root for it, or ⌃⌘S.
-    func showsSidebarButton() -> some View {
-        modifier(ShowSidebarButton())
-    }
-}
-
-private struct ShowSidebarButton: ViewModifier {
-    @Environment(\.shellContext) private var shellContext
-
-    func body(content: Content) -> some View {
-        content.toolbar {
-            if let shellContext, !shellContext.isSidebarVisible {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(action: shellContext.showSidebar) { Image(systemName: "sidebar.left") }
-                        .tint(.primary)
-                        .accessibilityLabel(String(localized: "Show Sidebar", comment: "iPad toolbar: bring the sidebar back (⌃⌘S)"))
-                }
-            }
-        }
-    }
-}
-
 extension EnvironmentValues {
     @Entry var shellContext: ShellContext? = nil
 }
@@ -67,7 +40,6 @@ struct ShellSplitView: View {
     @State private var detailPath = NavigationPath()
     /// Stands in for the Collections model until the root has built it.
     @State private var fallbackAlbums = AlbumsModel()
-    @State private var wantsAdvancedSearch = false
 
     init(layout: ShellLayout, libraryModel: LibraryModel?, albumsModel: AlbumsModel?) {
         self.layout = layout
@@ -95,15 +67,17 @@ struct ShellSplitView: View {
                 hideSidebar: { setSidebarVisible(false) }
             )
             .navigationSplitViewColumnWidth(ShellLayout.sidebarWidth)
-            // The system's toggle sits beside the gear on iPadOS 26; the board
-            // puts Hide Sidebar left of it and Show Sidebar first on the
-            // content's toolbar, so the frame draws both itself.
-            .toolbar(removing: .sidebarToggle)
+            // While the sidebar shows, the system's toggle would sit beside
+            // the gear; the board puts Hide Sidebar left of it, drawn by the
+            // sidebar. Once it is away, the system's own Show Sidebar leads the
+            // content's toolbar — on the root and on every pushed screen, where
+            // a button of the frame's never reached the bar (row 22a, measured
+            // overlay and pinned).
+            .toolbar(removing: isSidebarVisible ? .sidebarToggle : nil)
         } detail: {
             NavigationStack(path: $detailPath) {
                 detailRoot
                     .id(item)
-                    .showsSidebarButton()
             }
             // The selection bar floats over the content column, clear of the
             // sidebar; until the selection moves to the toolbar (row 22d) it
@@ -151,24 +125,6 @@ struct ShellSplitView: View {
         }
         .task(id: PlaceKey(item: item, hasModel: libraryModel != nil)) {
             applyPlace(item)
-        }
-        // Advanced Search opens once the Search sheet has gone: presented
-        // while it still animated out, the form sheet was refused.
-        .sheet(isPresented: $navigation.isFrameSearchPresented, onDismiss: {
-            if wantsAdvancedSearch {
-                wantsAdvancedSearch = false
-                navigation.openAdvancedSearch()
-            }
-        }) {
-            if let libraryModel {
-                SearchSheet(model: libraryModel, dependencies: dependencies) {
-                    wantsAdvancedSearch = true
-                    navigation.isFrameSearchPresented = false
-                }
-                .presentationDetents([.large])
-            } else {
-                ProgressView()
-            }
         }
         // One ⌃⌘S for the window (FS-21.01 §7): the hidden sidebar's own
         // button stays in the tree and would take the key otherwise.
@@ -424,6 +380,7 @@ struct ShellSidebar: View {
             ToolbarItem(placement: .topBarLeading) {
                 Button(action: hideSidebar) { Image(systemName: "sidebar.left") }
                     .tint(.primary)
+                    .hoverEffect(.highlight)
                     .accessibilityLabel(String(localized: "Hide Sidebar", comment: "iPad sidebar: put the sidebar away (⌃⌘S)"))
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -431,6 +388,9 @@ struct ShellSidebar: View {
             }
         }
         .modifier(SidebarFootBar(foot: ShellSidebarFoot(libraryModel: libraryModel)))
+        // The toolbar's search field raises the keyboard: the sidebar does not
+        // make room for it — its foot rode up into the rows (row 22c shot).
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .sheet(isPresented: $isAddingSource) {
             AddSourceSheet()
         }

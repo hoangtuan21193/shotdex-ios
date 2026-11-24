@@ -17,6 +17,8 @@ struct LibraryScreen: View {
     let model: LibraryModel?
 
     @State private var isAdvancedSearchPresented = false
+    /// The toolbar's search field in the iPad frame (FS-21.02 §2).
+    @State private var frameSearch = FrameSearchModel()
     /// The iPad frame, when the window has one (FS-21): the toolbar takes the
     /// frame's shape and the inspector its column. Nil on the phone layout.
     @Environment(\.shellContext) private var shellContext
@@ -107,7 +109,7 @@ struct LibraryScreen: View {
             // them added, the grid shows their photos either way (FS-19.01 §1).
             if !photoLibrary.authorizationState.canReadLibrary, photoLibrary.authorizationState != .notDetermined,
                hasSourcesBeyondPhotos, let model {
-                gridContent(model)
+                libraryContent(model)
             } else {
             switch photoLibrary.authorizationState {
             case .notDetermined:
@@ -128,7 +130,7 @@ struct LibraryScreen: View {
                 )
             case .authorized, .limited:
                 if let model {
-                    gridContent(model)
+                    libraryContent(model)
                 } else {
                     ProgressView()
                 }
@@ -145,6 +147,11 @@ struct LibraryScreen: View {
             LibraryInspector(selectedIds: selectedIds)
         }
         .toolbar { toolbarContent }
+        // After the toolbar and the inspector, like them: the field belongs to
+        // the content column's bar.
+        .frameSearch(frameSearch, isEnabled: shellContext != nil, libraryModel: model) {
+            isAdvancedSearchPresented = true
+        }
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
             let window = VideoStudioWindowClass.windowSize(
@@ -551,6 +558,50 @@ struct LibraryScreen: View {
     }
 
     // MARK: Grid
+
+    /// The grid, or — in the iPad frame while the toolbar's field holds a
+    /// search — the photos it finds (FS-21.02 §2). The grid stays underneath,
+    /// so its place and its selection are there when the search ends.
+    @ViewBuilder
+    private func libraryContent(_ model: LibraryModel) -> some View {
+        if shellContext != nil {
+            let showsResults = frameSearch.showsResults
+            ZStack {
+                gridContent(model)
+                    .opacity(showsResults ? 0 : 1)
+                    // Recents open: a tap beside the panel must not open a photo.
+                    .allowsHitTesting(!showsResults && !frameSearch.showsRecents)
+                    .disabled(showsResults)
+                    .accessibilityHidden(showsResults)
+                // Always in the tree: a viewer opened from a result keeps its
+                // cover and its zoom link when the field empties under it.
+                FrameSearchResults(search: frameSearch)
+                    .opacity(showsResults ? 1 : 0)
+                    .allowsHitTesting(showsResults)
+                    .disabled(!showsResults)
+                    .accessibilityHidden(!showsResults)
+            }
+            // The field is open and empty: recent searches laid over the top
+            // of the grid (FS-21 AC-51) — over it, not above it, so the grid
+            // keeps its place when the field opens and closes.
+            .overlay(alignment: .top) {
+                if frameSearch.showsRecents {
+                    FrameSearchRecents(search: frameSearch)
+                        .padding(.horizontal, AppTheme.Spacing.md)
+                        .padding(.top, AppTheme.Spacing.sm)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.snappy(duration: 0.2), value: frameSearch.showsRecents)
+            // A search replaces the grid the selection was made in: the
+            // selection ends rather than act on photos out of sight.
+            .onChange(of: showsResults) { _, shows in
+                if shows, isSelecting { withAnimation { stopSelecting() } }
+            }
+        } else {
+            gridContent(model)
+        }
+    }
 
     @ViewBuilder
     private func gridContent(_ model: LibraryModel) -> some View {
@@ -1299,9 +1350,13 @@ struct LibraryScreen: View {
             ShellToolbarTitle(title: shell.title, subtitle: frameSubtitle(shell))
                 .padding(.horizontal, AppTheme.Spacing.sm)
         }
+        // Filter and Select act on the grid: dimmed while the results stand
+        // in for it, kept in place so the toolbar does not reflow as one types.
         ToolbarItem(placement: .topBarTrailing) {
             if let model {
                 filterMenu(model)
+                    .disabled(frameSearch.showsResults)
+                    .help(frameSearch.showsResults ? String(localized: "Clear the search to filter", comment: "iPad toolbar: pointer help on Filter while search results show") : "")
             }
         }
         if isSelecting, let selectionModel = selectionBarModel() {
@@ -1309,19 +1364,6 @@ struct LibraryScreen: View {
         }
         if #available(iOS 26.0, *) {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
-        // Search until the toolbar's own field lands (row 22c): the frame
-        // has no Search tab, and an iPad must not lose search meanwhile.
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                navigation.isFrameSearchPresented = true
-            } label: {
-                Image(systemName: "magnifyingglass")
-            }
-            .tint(.primary)
-            .accessibilityLabel(String(localized: "Search"))
-            .keyboardShortcut("f", modifiers: .command)
-            .disabled(model == nil)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
@@ -1334,6 +1376,11 @@ struct LibraryScreen: View {
                 ? String(localized: "Hide Inspector", comment: "iPad Library toolbar")
                 : String(localized: "Show Inspector", comment: "iPad Library toolbar"))
             .keyboardShortcut("i", modifiers: [.command, .option])
+        }
+        // The search field after the inspector, before Select (board `Main`:
+        // `[Search]` **Select**). Before iOS 26 the system places it.
+        if #available(iOS 26.0, *) {
+            DefaultToolbarItem(kind: .search, placement: .topBarTrailing)
         }
         if !isSelecting {
             if #available(iOS 26.0, *) {
@@ -1348,6 +1395,8 @@ struct LibraryScreen: View {
                     }
                     .tint(.primary)
                     .accessibilityLabel("Select photos")
+                    .disabled(frameSearch.showsResults)
+                    .help(frameSearch.showsResults ? String(localized: "Clear the search to select", comment: "iPad toolbar: pointer help on Select while search results show") : "")
                 }
             }
         }
