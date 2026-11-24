@@ -1,0 +1,24 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Grid"}, {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "l30-grid"},
+  {"action": "tap", "label": "List"}, {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "l31-list"},
+  {"action": "tap", "label": "Name"}, {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "l32-by-name"},
+  {"action": "tap", "label": "Sort by Name, ascending"}, {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "l33-by-name-down"},
+  {"action": "tap", "label": "Date"}, {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Select photos"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.6, "y": 0.13}, {"action": "wait", "seconds": 1},
+  {"action": "tap", "x": 0.6, "y": 0.165}, {"action": "wait", "seconds": 2},
+  {"action": "dump", "name": "l34-selecting"},
+  {"action": "wait", "seconds": 25},
+  {"action": "key", "text": "1", "direction": "cmd"}, {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "l35-cmd1-grid"},
+  {"action": "key", "text": "2", "direction": "cmd"}, {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "l36-cmd2-list"}
+ ]
+}

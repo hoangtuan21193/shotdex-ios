@@ -1,6 +1,30 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Grid" : {
+      "comment" : "Library view mode: photos as tiles"
+    },
+    "Chooses the column the list is sorted by" : {
+      "comment" : "VoiceOver hint on the phone list's sort menu"
+    },
+    "Sort by %@, ascending" : {
+      "comment" : "VoiceOver: the list's sorted column header, lowest first"
+    },
+    "Sort by %@, descending" : {
+      "comment" : "VoiceOver: the list's sorted column header, highest first"
+    },
+    "Sort by %@" : {
+      "comment" : "VoiceOver: a list column header that sorts by it"
+    },
+    "Ascending" : {
+      "comment" : "VoiceOver: the list's sort runs lowest first"
+    },
+    "Descending" : {
+      "comment" : "VoiceOver: the list's sort runs highest first"
+    },
+    "^[%lld star](inflect: true)" : {
+      "comment" : "VoiceOver: a list row's rating"
+    },
     "Printing isn’t available on this device." : {
       "comment" : "Print… where the system offers no printing"
     },

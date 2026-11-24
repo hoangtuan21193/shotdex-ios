@@ -408,6 +408,7 @@
 				Features/Library/FilterTokenBar.swift,
 				Features/Library/FrameSearch.swift,
 				Features/Library/LibraryInspector.swift,
+				Features/Library/LibraryListView.swift,
 				Features/Library/LibraryScreen.swift,
 				Features/Library/LivePhotoPlayerView.swift,
 				Features/Library/MetadataPanel.swift,

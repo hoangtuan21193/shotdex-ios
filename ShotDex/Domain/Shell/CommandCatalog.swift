@@ -96,6 +96,8 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
              .duplicate, .hide, .delete,
              // The phone's ⋯ rows (FS-21.01b §5, row 22e, tasks 40–41).
              .rotateCounterclockwise, .rotateClockwise, .print, .goToDate,
+             // Grid / List (row 22e2, task 39).
+             .asGrid, .asList,
              .back, .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded,
              .goOnThisDay, .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer:
             .app
@@ -113,7 +115,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         // The editor's keys answer in the editor's own layer (`EditorShortcut`);
         // its menu rows come with the iPad editor's toolbar (task 48).
         case .copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal: .pending(task: 48)
-        case .asGrid, .asList: .pending(task: 39)
         case .sortBy, .filter, .filterAndSort, .showFilterBar, .showInfoOnThumbnails, .showFileTypeBadges, .groupByDay:
             .pending(task: 38)
         case .zoomIn, .zoomOut: .pending(task: 30)
@@ -403,7 +404,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .selectAll, .deselectAll: return .list(.selectionMenu)
         case .copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal: return .screen("editor")
         case .search, .advancedSearch: return .screen("Search tab")
-        case .asGrid, .asList: return .screen("Library ⋯ (task 39)")
+        case .asGrid, .asList: return .screen("Library filter menu")
         case .goToDate: return .screen("Library filter menu")
         case .sortBy, .filter, .filterAndSort, .showFilterBar, .showInfoOnThumbnails, .showFileTypeBadges, .groupByDay:
             return .screen("Library filter menu")

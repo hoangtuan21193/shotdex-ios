@@ -1,0 +1,18 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "dump", "name": "v01-grid"},
+  {"action": "tap", "x": 0.75, "y": 0.5}, {"action": "wait", "seconds": 4},
+  {"action": "dump", "name": "v02-viewer"},
+  {"action": "wait", "seconds": 15},
+  {"action": "tap", "x": 0.6, "y": 0.45}, {"action": "wait", "seconds": 2},
+  {"action": "dump", "name": "v03-chrome-hidden"},
+  {"action": "wait", "seconds": 12},
+  {"action": "tap", "x": 0.6, "y": 0.45}, {"action": "wait", "seconds": 2},
+  {"action": "dump", "name": "v04-chrome-back"},
+  {"action": "tap", "label": "Back"}, {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "v05-after-back"},
+  {"action": "wait", "seconds": 12}
+ ]
+}

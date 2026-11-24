@@ -241,7 +241,8 @@ struct ShellCommandPublisher: View {
         var enabled: Set<AppCommand> = [.settings, .newSmartAlbum, .connectToServer, .advancedSearch, .toggleSidebar, .goToDate]
         enabled.formUnion(AppCommand.allCases.filter { $0.sidebarItem != nil })
         if canSearch { enabled.insert(.search) }
-        if inspectorShown != nil { enabled.insert(.toggleInspector) }
+        // The Library at its root: its inspector, and Grid / List.
+        if inspectorShown != nil { enabled.formUnion([.toggleInspector, .asGrid, .asList]) }
         if canGoBack { enabled.insert(.back) }
         guard let selection, selection.count > 0 else { return enabled }
         for command in selection.offered {

@@ -12,6 +12,11 @@
   cờ, favorite, Live — cùng nội dung lớp phủ Display của iPhone ([FS-08](../FS-08-settings/README.md) › Display).
 - Chế độ **List** (`IP_LibraryList`): bảng hàng 44, cột Name · Date · Camera · Lens · Focal · Aperture · Shutter · ISO ·
   Rating, chạm tiêu đề cột để sắp; khi chọn có cột tick. iPhone có cùng chế độ qua ⋯ ([01b §5](01b-windows-and-access.md)).
+  *Code 2026-11-24 (row 22e2):* `LibraryListView` (collection view, hàng 44, tiêu đề 36) + `LibraryListLayout`/`LibraryListSort`
+  (Domain, dùng chung với bảng Mac): cột Date/Focal/Aperture/Shutter/ISO đặt thứ tự của thư viện (lưới theo), Name/Camera/
+  Lens/Rating sắp tại chỗ và hết hiệu lực khi Sort By đổi; hẹp dần thì bỏ Lens, Camera, Shutter, Aperture, Focal; < 560pt
+  hoặc cỡ chữ accessibility → hàng hai dòng + menu `Sorted by …`. Toolbar khung: segmented Grid · List trước Filter; ⌘1/⌘2
+  (View › as Grid / as List); iPhone/Duo: hai hàng đầu menu Filter. Viewer lật theo thứ tự thư viện, không theo thứ tự cột.
 - Dải trạng thái nguồn (đang thêm 33% · Pause · Stop; ổ offline · Locate · Remove Source) nằm đầu nội dung — luật ở FS-19.
 - Thanh điều kiện (chip, Match all, Edit/Clear) nằm ngay dưới toolbar như FS-01.02 §3.
 

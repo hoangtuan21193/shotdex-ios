@@ -61,6 +61,9 @@ struct LibraryScreen: View {
     /// Go to Date… in the iPad menu bar.
     @State private var isGoToDatePresented = false
     @AppStorage(LibraryDayGrouping.defaultsKey) private var groupsByDay = LibraryDayGrouping.defaultValue
+    /// Grid or List (FS-21.02 §1, FS-21.01b §5): the toolbar's segmented
+    /// control in the frame, the filter menu's first rows on the phone, ⌘1/⌘2.
+    @AppStorage(LibraryViewMode.defaultsKey) private var viewMode = LibraryViewMode.grid
     @State private var compareRequest: CompareRequest?
     @State private var compressionPresentation: CompressionPresentation?
     @State private var videoCompressionRequest: VideoCompressionRequest?
@@ -741,6 +744,8 @@ struct LibraryScreen: View {
                 emptyState(model)
                     .padding(.top, 80)
             }
+        } else if viewMode == .list {
+            photoList(model)
         } else {
             photoGrid(model)
         }
@@ -935,6 +940,30 @@ struct LibraryScreen: View {
                 actionErrorMessage = error.localizedDescription
             }
         }
+    }
+
+    /// List mode (board `IP_LibraryList`): the same photos, filter and
+    /// selection as the grid, as sortable rows.
+    private func photoList(_ model: LibraryModel) -> some View {
+        LibraryListView(
+            model: model,
+            isSelecting: isSelecting,
+            photoLibrary: photoLibrary,
+            database: dependencies.libraryQueries.database,
+            viewerLink: viewerLink,
+            bottomInset: isSelecting && shellContext == nil ? navigation.selectionGridInset : bottomChromeInset,
+            onOpen: { assetId in
+                if isIndexPanelExpanded { setIndexPanelExpanded(false) }
+                guard let index = model.index(of: assetId) else { return }
+                viewerTarget = PhotoViewerTarget(id: assetId, startIndex: index)
+            },
+            onToggle: { assetId in
+                toggleSelection(of: assetId)
+                model.selectionAnchor = assetId
+            },
+            contextMenu: { tileMenu(assetId: $0).makeMenu() }
+        )
+        .sensoryFeedback(.selection, trigger: selectedIds.count)
     }
 
     private func photoGrid(_ model: LibraryModel) -> some View {
@@ -1442,6 +1471,16 @@ struct LibraryScreen: View {
             ShellToolbarTitle(title: shell.title, subtitle: frameSubtitle(shell))
                 .padding(.horizontal, AppTheme.Spacing.sm)
         }
+        // Grid · List (board `IP_LibraryList`), its own capsule before Filter.
+        if model != nil {
+            ToolbarItem(placement: .topBarTrailing) {
+                viewModePicker
+                    .disabled(frameSearch.showsResults)
+            }
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+        }
         // Filter and Select act on the grid: dimmed while the results stand
         // in for it, kept in place so the toolbar does not reflow as one types.
         ToolbarItem(placement: .topBarTrailing) {
@@ -1642,12 +1681,27 @@ struct LibraryScreen: View {
             onShowAllItems: { model.criteria = FilterCriteria() },
             onAdvancedFilter: { isAdvancedSearchPresented = true },
             sources: model.sourceChoices,
-            browseActions: AnyView(Button {
-                isGoToDatePresented = true
-            } label: {
-                Label(AppCommand.goToDate.title, systemImage: "calendar")
-            }
-            .disabled(model.items.isEmpty))
+            browseActions: AnyView(Group {
+                // The phone's way to List mode (board `PH_LibraryMore`); the
+                // frame has the toolbar's segmented control instead.
+                if shellContext == nil {
+                    Picker(selection: $viewMode) {
+                        ForEach(LibraryViewMode.allCases, id: \.self) { mode in
+                            Label(mode.title, systemImage: mode.systemImage).tag(mode)
+                        }
+                    } label: {
+                        Text("View", comment: "iPad Library toolbar: the Grid / List picker's name for VoiceOver")
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+                Button {
+                    isGoToDatePresented = true
+                } label: {
+                    Label(AppCommand.goToDate.title, systemImage: "calendar")
+                }
+                .disabled(model.items.isEmpty)
+            })
         ) {
             Picker("Sort By", selection: Binding(
                 get: {
@@ -1660,6 +1714,23 @@ struct LibraryScreen: View {
                 }
             }
         }
+    }
+
+    /// Grid · List as two icon segments (board `IP_LibraryList`, the Mac's
+    /// toolbar picker); VoiceOver reads each segment's word.
+    private var viewModePicker: some View {
+        Picker(selection: $viewMode) {
+            ForEach(LibraryViewMode.allCases, id: \.self) { mode in
+                Label(mode.title, systemImage: mode.systemImage)
+                    .labelStyle(.iconOnly)
+                    .accessibilityLabel(mode.title)
+                    .tag(mode)
+            }
+        } label: {
+            Text("View", comment: "iPad Library toolbar: the Grid / List picker's name for VoiceOver")
+        }
+        .pickerStyle(.segmented)
+        .fixedSize()
     }
 
     // MARK: Permission states

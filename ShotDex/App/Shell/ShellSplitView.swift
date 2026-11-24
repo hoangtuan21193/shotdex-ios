@@ -278,6 +278,9 @@ struct ShellSplitView: View {
             navigation.openGoToDate()
         case .toggleSidebar: setSidebarVisible(!isSidebarVisible)
         case .toggleInspector: navigation.toggleFrameInspector()
+        // ⌘1 / ⌘2: the Library's own stored choice, which its toolbar shows.
+        case .asGrid: UserDefaults.standard.set(LibraryViewMode.grid.rawValue, forKey: LibraryViewMode.defaultsKey)
+        case .asList: UserDefaults.standard.set(LibraryViewMode.list.rawValue, forKey: LibraryViewMode.defaultsKey)
         case .back: if !detailPath.isEmpty { detailPath.removeLast() }
         default: performOnSelection(command)
         }

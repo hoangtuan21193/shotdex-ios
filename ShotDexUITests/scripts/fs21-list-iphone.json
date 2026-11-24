@@ -1,0 +1,18 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Filter and sort"}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "l20-filter-menu"}, {"action": "dump", "name": "l20-filter-menu"},
+  {"action": "tap", "label": "List"}, {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "l21-list"}, {"action": "dump", "name": "l21-list"},
+  {"action": "tap", "label": "Sorted by Date"}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "l22-sort-menu"},
+  {"action": "tap", "label": "Name"}, {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "l23-by-name"}, {"action": "dump", "name": "l23-by-name"},
+  {"action": "tap", "label": "Select photos"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.5, "y": 0.21}, {"action": "wait", "seconds": 1},
+  {"action": "tap", "x": 0.5, "y": 0.28}, {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "l24-selecting"}, {"action": "dump", "name": "l24-selecting"}
+ ]
+}

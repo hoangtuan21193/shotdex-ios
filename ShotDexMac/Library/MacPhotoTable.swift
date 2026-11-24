@@ -475,16 +475,10 @@ enum MacTableColumn: String, CaseIterable {
     /// first, as Finder does for dates and sizes.
     var ascendsFirst: Bool { ![.date, .iso, .focal, .rating, .size].contains(self) }
 
+    /// The shared column's library order (`LibraryListColumn`, iPad and
+    /// iPhone List mode too).
     func sortOption(ascending: Bool) -> SortOption? {
-        switch self {
-        case .date: ascending ? .dateTakenOldest : .dateTakenNewest
-        case .focal: ascending ? .focalLengthAscending : .focalLengthDescending
-        case .aperture: ascending ? .apertureAscending : .apertureDescending
-        case .shutter: ascending ? .shutterSpeedFastest : .shutterSpeedSlowest
-        case .iso: ascending ? .isoAscending : .isoDescending
-        case .size: ascending ? .fileSizeSmallest : .fileSizeLargest
-        default: nil
-        }
+        LibraryListColumn(rawValue: rawValue)?.sortOption(ascending: ascending)
     }
 
     static func column(for sort: SortOption) -> (MacTableColumn, Bool)? {
@@ -549,40 +543,17 @@ enum MacTableColumn: String, CaseIterable {
     }
 
     /// Name, Camera, Lens, Rating and Source are sorted here; the rest
-    /// come sorted from the library. Returns positions in `rows`, keys built
-    /// once (not per comparison) so 55k rows sort in milliseconds.
+    /// come sorted from the library — `LibraryListSort`, shared with the
+    /// iPad and iPhone List mode.
     nonisolated static func sortedOrder(_ rows: [LibraryGridItem], by descriptor: NSSortDescriptor,
                                         details: [String: LibraryTableQueries.Details]) -> [Int] {
-        guard let key = descriptor.key, let column = MacTableColumn(rawValue: key) else { return Array(rows.indices) }
-        let ascending = descriptor.ascending
-        func order<T: Comparable>(_ keys: [T?]) -> [Int] {
-            rows.indices.sorted { a, b in
-                switch (keys[a], keys[b]) {
-                case let (x?, y?): x == y ? a < b : (ascending ? x < y : x > y)
-                case (_?, nil): true
-                case (nil, _?): false
-                default: a < b
-                }
-            }
-        }
-        switch column {
-        case .name: return order(rows.map { $0.originalFilename?.localizedLowercase })
-        case .camera: return order(rows.map { details[$0.assetId]?.camera?.localizedLowercase })
-        case .lens: return order(rows.map { details[$0.assetId]?.lens?.localizedLowercase })
-        case .rating: return order(rows.map { details[$0.assetId]?.rating })
-        case .source: return order(rows.map { details[$0.assetId]?.sourceName?.localizedLowercase })
-        default: return Array(rows.indices)
-        }
+        guard let key = descriptor.key, let column = LibraryListColumn(rawValue: key) else { return Array(rows.indices) }
+        return LibraryListSort.sortedPositions(rows, column: column, ascending: descriptor.ascending, details: details)
     }
 }
 
 /// "★★★★·" — filled stars then dots to five, as on the board.
-enum MacStarText {
-    static func text(_ stars: Int) -> String {
-        let stars = max(0, min(5, stars))
-        return String(repeating: "★", count: stars) + String(repeating: "·", count: 5 - stars)
-    }
-}
+typealias MacStarText = ListStarText
 
 /// A row: amber (`accentFill`) while the table has the focus, grey `rowSel`
 /// when it does not (FS-18.02 §3, DESIGN.md §10b) — never the system blue.
