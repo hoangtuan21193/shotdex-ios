@@ -55,6 +55,12 @@ struct LibraryScreen: View {
     }
     /// What the selection holds, for the frame's inspector and toolbar line.
     @State private var selectionSummary = LibrarySelectionSummary()
+    /// The frame's day headers (FS-21.02 §1, AC-50), built off the main actor.
+    @State private var daySections = FrameDaySectionsModel()
+    /// Go to Date… (FS-21.01b §5, row 22e): the filter menu's row, Go ›
+    /// Go to Date… in the iPad menu bar.
+    @State private var isGoToDatePresented = false
+    @AppStorage(LibraryDayGrouping.defaultsKey) private var groupsByDay = LibraryDayGrouping.defaultValue
     @State private var compareRequest: CompareRequest?
     @State private var compressionPresentation: CompressionPresentation?
     @State private var videoCompressionRequest: VideoCompressionRequest?
@@ -160,7 +166,7 @@ struct LibraryScreen: View {
             isPresented: isInspectorPresented,
             title: String(localized: "Inspector", comment: "iPad Library: title of the inspector sheet in a narrow window")
         ) {
-            LibraryInspector(selectedIds: selectedIds, summaryModel: selectionSummary)
+            LibraryInspector(selectedIds: selectedIds, summaryModel: selectionSummary, selectionBar: isSelecting ? navigation.selectionBar : nil)
         }
         .modifier(FrameSelectionInspector(
             layout: shellContext?.layout,
@@ -171,6 +177,19 @@ struct LibraryScreen: View {
             isSheetOpen: $isInspectorSheetOpen
         ))
         .modifier(InspectorMenuBarLink(isInFrame: shellContext != nil, isPresented: isInspectorPresented))
+        .task(id: dayHeadersKey) {
+            guard let model, showsFrameDayHeaders(model) else { return }
+            await daySections.build(model.items, generation: model.contentGeneration,
+                                    granularity: GridDensity.granularity(forColumns: GridDensity.clamped(storedColumns)))
+        }
+        // The towns follow the index (geocoding fills them as it runs) and
+        // Photos, not the filter: one whole-library read per change.
+        .task(id: dayPlacesKey) {
+            guard let model, showsFrameDayHeaders(model) else { return }
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            await daySections.loadPlaces(queries: dependencies.libraryQueries)
+        }
         .toolbar { toolbarContent }
         // After the toolbar and the inspector, like them: the field belongs to
         // the content column's bar.
@@ -266,6 +285,21 @@ struct LibraryScreen: View {
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
             }
+        }
+        .sheet(isPresented: $isGoToDatePresented) {
+            if let model {
+                GoToDateSheet(creationDates: model.items.map(\.creationDateValue)) { index in
+                    guard model.items.indices.contains(index) else { return }
+                    viewerLink.jump(to: model.items[index].assetId)
+                }
+            }
+        }
+        // Pending, not a token: from another sidebar row the request lands
+        // before this grid exists (R1 review).
+        .onChange(of: navigation.pendingGoToDate && model != nil, initial: true) { _, pending in
+            guard pending else { return }
+            navigation.pendingGoToDate = false
+            isGoToDatePresented = true
         }
         .photoViewerCover(item: $viewerTarget, link: viewerLink) { target in
             if let model {
@@ -907,12 +941,12 @@ struct LibraryScreen: View {
         PhotoGridCollectionView(
             photos: model.items,
             assetProvider: { index, _ in model.asset(atFlatIndex: index) },
-            // One unbroken run of photos, never split into dated sections.
-            // The date the user needs is the one they are looking at, and that
-            // now rides in the title at the top of the screen — a header every
-            // few rows chops the grid up and pushes photos off screen for text
-            // that is only ever true for the rows right under it.
-            sectionMode: .flat,
+            // On the phone one unbroken run of photos, never split into dated
+            // sections: the date the user needs is the one they are looking
+            // at, and that rides in the title at the top of the screen. The
+            // iPad frame has no date title, and its width has room for a day
+            // row: "Monday, September 28 · Kyoto · 48 photos" (FS-21.02 §1).
+            sectionMode: daySections.mode(for: model, isOn: showsFrameDayHeaders(model)),
             anchorsBottom: true,
             contentVersion: model.contentGeneration,
             contentRefreshVersion: model.contentRefreshGeneration,
@@ -1471,6 +1505,26 @@ struct LibraryScreen: View {
         }
     }
 
+    /// Day rows in the frame only, and only where a day means something:
+    /// the Group by Day choice, a date order (FS-01.05 §5.1).
+    private func showsFrameDayHeaders(_ model: LibraryModel) -> Bool {
+        shellContext != nil && LibraryDayGrouping.showsDayHeaders(
+            groupsByDay: groupsByDay, isCollection: false, isDateOrdered: model.appliedSort.isDateOrdered, isOnThisDay: false
+        )
+    }
+
+    /// Rebuilds the day rows when the photos, the density's granularity or
+    /// the choice change.
+    private var dayHeadersKey: String {
+        guard let model, showsFrameDayHeaders(model) else { return "off" }
+        return "\(model.contentGeneration)|\(model.contentRefreshGeneration)|\(model.items.count)|\(GridDensity.granularity(forColumns: GridDensity.clamped(storedColumns)))|\(daySections.placesVersion)"
+    }
+
+    private var dayPlacesKey: String {
+        guard let model, showsFrameDayHeaders(model) else { return "off" }
+        return "\(photoLibrary.assetChangeToken)|\(model.isIndexing)"
+    }
+
     /// "54,027 photos · 1,204 videos"; "5 selected" while selecting; the
     /// index's progress when the sidebar is hidden (AC-47/48).
     private func frameSubtitle(_ shell: ShellContext) -> String {
@@ -1587,7 +1641,13 @@ struct LibraryScreen: View {
             isShowingAllItems: model.criteria.isEmpty,
             onShowAllItems: { model.criteria = FilterCriteria() },
             onAdvancedFilter: { isAdvancedSearchPresented = true },
-            sources: model.sourceChoices
+            sources: model.sourceChoices,
+            browseActions: AnyView(Button {
+                isGoToDatePresented = true
+            } label: {
+                Label(AppCommand.goToDate.title, systemImage: "calendar")
+            }
+            .disabled(model.items.isEmpty))
         ) {
             Picker("Sort By", selection: Binding(
                 get: {
@@ -1720,6 +1780,8 @@ private struct SelectionSummaryKey: Hashable {
     let selection: Int
     let marks: Int
     let library: Int
+    /// A keyword added or taken off from the inspector's own field.
+    let keywords: Int
 }
 
 /// The frame's inspector through a selection and a change of window shape
@@ -1753,7 +1815,8 @@ private struct FrameSelectionInspector: ViewModifier {
             .task(id: SelectionSummaryKey(
                 selection: layout == nil ? -1 : model?.selectionVersion ?? 0,
                 marks: dependencies.photoMarks.version,
-                library: photoLibrary.assetChangeToken
+                library: photoLibrary.assetChangeToken,
+                keywords: summary.keywordsVersion
             )) {
                 summary.load(layout == nil ? [] : selectedIds, database: dependencies.database)
             }
@@ -1794,3 +1857,108 @@ private struct FrameSelectionInspector: ViewModifier {
         }
     }
 }
+
+/// The iPad frame's day rows for the Library grid (FS-21.02 §1, AC-50): the
+/// sections cut off the main actor as soon as the photos change, the places
+/// read apart from them — once per index run or Photos change, never per
+/// filter keystroke — and the rows re-cut when they land. Until the
+/// sections match the photos on screen the grid stays flat: a stale cut
+/// would hand the grid the wrong item counts.
+@MainActor
+@Observable
+final class FrameDaySectionsModel {
+    private(set) var sections: [PhotoGridCustomSection] = []
+    /// The photos the sections were cut for: their generation and count.
+    private(set) var builtFor: (generation: Int, count: Int)?
+    /// Bumped when the places land: the rows are cut again with them.
+    private(set) var placesVersion = 0
+    @ObservationIgnored private var places: [Date: String] = [:]
+
+    func mode(for model: LibraryModel, isOn: Bool) -> PhotoGridSectionMode {
+        guard isOn, let builtFor, builtFor.generation == model.contentGeneration,
+              builtFor.count == model.items.count, !sections.isEmpty else { return .flat }
+        return .dayHeaders(sections)
+    }
+
+    /// The whole library's day → town, read off the main actor.
+    func loadPlaces(queries: LibraryQueries) async {
+        guard let read = try? await queries.placesByDay(), !Task.isCancelled else { return }
+        guard read != places else { return }
+        places = read
+        placesVersion &+= 1
+    }
+
+    func build(_ items: [LibraryGridItem], generation: Int, granularity: PhotoGridDateGranularity) async {
+        let places = places
+        let cut = await Task.detached(priority: .userInitiated) {
+            FrameDayHeaders.sections(
+                creationDates: items.map(\.creationDateValue),
+                isVideo: items.map { MediaKind(storedValue: $0.mediaType) == .video },
+                granularity: granularity,
+                places: places
+            )
+        }.value
+        guard !Task.isCancelled else { return }
+        sections = cut
+        builtFor = (generation, items.count)
+    }
+}
+
+/// Go to Date… (FS-21.01b §5, plan task 40): a day from the oldest photo's
+/// to the newest's; Go scrolls the grid to that day's first photo, or the
+/// nearest one when the day has none (`GoToDate`).
+private struct GoToDateSheet: View {
+    let creationDates: [Date?]
+    let onGo: (Int) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var day = Date()
+
+    /// Read once: the picker re-renders on every day tapped.
+    private let range: ClosedRange<Date>?
+
+    init(creationDates: [Date?], onGo: @escaping (Int) -> Void) {
+        self.creationDates = creationDates
+        self.onGo = onGo
+        self.range = GoToDate.range(of: creationDates)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let range {
+                    DatePicker(String(localized: "Date", comment: "Go to Date… sheet: the day picker's label"),
+                               selection: $day, in: range, displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                        .padding(.horizontal)
+                } else {
+                    ContentUnavailableView(String(localized: "No Dated Photos", comment: "Go to Date… with no photo that has a date"),
+                                           systemImage: "calendar.badge.exclamationmark")
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .navigationTitle(String(localized: "Go to Date", comment: "Go to Date… sheet title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    ToolbarCancelButton { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    ToolbarConfirmButton(String(localized: "Go", comment: "Go to Date… sheet: scroll to the chosen day")) {
+                        if let index = GoToDate.index(of: day, in: creationDates) { onGo(index) }
+                        dismiss()
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(range == nil)
+                }
+            }
+        }
+        // No medium detent: on the iPad's form sheet and at large text a
+        // half-height sheet cut the month's last week (row 22e shot).
+        .onAppear {
+            // Opens on the newest day, where the Library opens.
+            if let range { day = range.upperBound }
+        }
+    }
+}
+

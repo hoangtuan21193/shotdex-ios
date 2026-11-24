@@ -225,7 +225,8 @@ struct ShellCommandPublisher: View {
             if bar.onExportEXIF != nil { offered.insert(.exportEXIF) }
             if bar.offersFileExport { offered.insert(.exportPhotos) }
             if bar.assetActions != nil {
-                offered.formUnion([.favorite, .rating, .pick, .reject, .clearFlag, .adjustDate, .adjustLocation, .hide, .startCullingPass])
+                offered.formUnion([.favorite, .rating, .pick, .reject, .clearFlag, .adjustDate, .adjustLocation, .hide, .startCullingPass,
+                                   .rotateCounterclockwise, .rotateClockwise, .print])
             }
             // Which Hide rows apply is a database read: asked when the row
             // runs (one way hides, two ask which, all hidden unhides), not
@@ -237,7 +238,7 @@ struct ShellCommandPublisher: View {
 
     /// The rows that can act now.
     static func enabled(selection: SelectionFacts?, inspectorShown: Bool?, canGoBack: Bool, canSearch: Bool) -> Set<AppCommand> {
-        var enabled: Set<AppCommand> = [.settings, .newSmartAlbum, .connectToServer, .advancedSearch, .toggleSidebar]
+        var enabled: Set<AppCommand> = [.settings, .newSmartAlbum, .connectToServer, .advancedSearch, .toggleSidebar, .goToDate]
         enabled.formUnion(AppCommand.allCases.filter { $0.sidebarItem != nil })
         if canSearch { enabled.insert(.search) }
         if inspectorShown != nil { enabled.insert(.toggleInspector) }
@@ -245,7 +246,7 @@ struct ShellCommandPublisher: View {
         guard let selection, selection.count > 0 else { return enabled }
         for command in selection.offered {
             let usable: Bool = switch command {
-            case .edit, .resize, .exportEXIF: selection.imageCount >= 1
+            case .edit, .resize, .exportEXIF, .rotateCounterclockwise, .rotateClockwise, .print: selection.imageCount >= 1
             case .compare: selection.count >= CompareSession.minimumCount
             case .createCollage: CollageTemplateCatalog.supportedCounts.contains(selection.imageCount)
             default: true

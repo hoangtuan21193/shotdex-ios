@@ -50,6 +50,17 @@ final class AppNavigation {
         inspectorToggleToken &+= 1
     }
 
+    /// Set by Go › Go to Date…; the Library grid opens its date sheet and
+    /// clears it — waiting while All Photos mounts when another row was open.
+    var pendingGoToDate = false
+
+    /// Go › Go to Date…: the dates are the Library grid's, so a window on
+    /// another row goes to All Photos first (FS-21.01b §5, row 22e).
+    func openGoToDate() {
+        if !sidebarItem.showsLibraryGrid { sidebarItem = .allPhotos }
+        pendingGoToDate = true
+    }
+
     /// Edit › Search: the field lives on the Library grid's toolbar, so a
     /// window on another row goes to All Photos first.
     func focusFrameSearch() {

@@ -503,6 +503,8 @@
 				Features/Shared/PhotoListScreen.swift,
 				Features/Shared/PhotoMarkMenus.swift,
 				Features/Shared/PhotoMarkRow.swift,
+				Features/Shared/PhotoPrinter.swift,
+				Features/Shared/PhotoRotator.swift,
 				Features/Shared/PhotoShareSheet.swift,
 				Features/Shared/PhotoTileContextMenu.swift,
 				Features/Shared/PhotoViewerZoom.swift,

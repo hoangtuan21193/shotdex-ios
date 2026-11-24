@@ -932,7 +932,8 @@ struct PhotoDetailScreen: View {
     /// `CommandCatalogTests`).
     static let overflowCommands: Set<AppCommand> = [
         .marks, .cullFromHere, .addToCollection, .captionKeywords, .duplicate, .copy, .liveText, .saveAsVideo,
-        .trim, .resize, .exportPhotos, .adjustDate, .adjustLocation, .keepOnDevice, .showOnMap,
+        .rotateCounterclockwise, .rotateClockwise,
+        .trim, .resize, .exportPhotos, .adjustDate, .adjustLocation, .keepOnDevice, .showOnMap, .print,
         .showInAllPhotos, .viewPanorama, .chooseFrames, .slideshow, .hide,
     ]
 
@@ -1004,6 +1005,25 @@ struct PhotoDetailScreen: View {
                     Label("Save as Video", systemImage: "film")
                 }
                 .disabled(isSavingLiveVideo)
+            }
+        // A quarter turn of the edit (FS-21.01b §5, row 22e): a photo in
+        // Photos gets a Photos edit, a file photo a recipe.
+        case .rotateCounterclockwise, .rotateClockwise:
+            if !isCurrentVideo {
+                Button {
+                    dependencies.photoRotator.rotate([id], command == .rotateClockwise ? .clockwise : .counterclockwise)
+                } label: {
+                    Label(command.title, systemImage: command == .rotateClockwise ? "rotate.right" : "rotate.left")
+                }
+                .disabled(dependencies.photoRotator.isBusy)
+            }
+        case .print:
+            if !isCurrentVideo, !isFilePhoto {
+                Button {
+                    PhotoPrinter.print([id], photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
+                } label: {
+                    Label(command.title, systemImage: "printer")
+                }
             }
         case .trim:
             if isCurrentVideo, let currentAsset {

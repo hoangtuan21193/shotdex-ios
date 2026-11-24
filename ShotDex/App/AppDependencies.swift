@@ -127,6 +127,9 @@ final class AppDependencies {
     let lookExchange: LookExchangeModel
     /// The app-level banner every full-screen surface hosts (FS-03.14c §4).
     let banner: AppBannerModel
+    /// Rotate Counterclockwise / Clockwise from the viewer's ⋯ and the menu
+    /// bar (FS-21.01b §5): one turn at a time, in order.
+    let photoRotator: PhotoRotator
     /// Looks opened from AirDrop, Files, Messages or Mail (FS-03.14c §4).
     let lookInbox: LookInbox
     /// The order and visibility of the Collections tab's sections.
@@ -549,6 +552,8 @@ final class AppDependencies {
         self.lookExchange = LookExchangeModel(looks: lookPresets, luts: importedLUTs)
         let banner = AppBannerModel()
         self.banner = banner
+        self.photoRotator = PhotoRotator(database: database, sidecarQueue: sidecarQueue,
+                                         photoEditing: photoEditing, banner: banner)
         // A star Photos refused goes back on the tile and says so, with the
         // same command one tap away (FS-01.12 AC-10, NF-04).
         let readPhotosRatings: @Sendable ([String]) -> [String: Int] = { ids in

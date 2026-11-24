@@ -65,9 +65,9 @@ không đổi mật độ — chỉ chuyển giữa cặp số cột của mật
 | Lệnh | Chỗ trên iPhone |
 |---|---|
 | Chế độ List (bảng cột sắp được) | ⋯ của Library: Grid / List |
-| Go to Date… | ⋯ của Library |
-| Print… | ⋯ của Viewer và ⋯ của lựa chọn |
-| Rotate Counterclockwise / Clockwise | ⋯ của Viewer |
+| Go to Date… | ⋯ của Library — mục đầu menu Filter (board `PH_LibraryMore`), sheet chọn ngày → ảnh đầu tiên của ngày, không có thì ảnh gần nhất (`GoToDate`); iPad thêm Go › Go to Date… *(row 22e)* |
+| Print… | ⋯ của Viewer và ⋯ của lựa chọn — sheet in của hệ thống, chỉ ảnh trong Photos (video, ảnh file được đếm và báo); File › Print… ⌘P *(row 22e)* |
+| Rotate Counterclockwise / Clockwise | ⋯ của Viewer — quay ¼ bản sửa (Photos: bản sửa PhotoKit; ảnh file: recipe), video bỏ qua; Image › Rotate ⌘R / ⌥⌘R trên lựa chọn *(row 22e)* |
 | Keep All N Photos | pill trên thẻ nhóm Duplicates (Q6 của plan; thanh nhóm All Keep / All Trash · Keep All / Delete N đã có trên iPhone, `213f09fd`) |
 | Đổi kiểu biểu đồ (donut/cột, cột/đường) | công tắc Donut · Bars trên thẻ Statistics (đã có, `3647b827`); cột/đường chưa |
 

@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 12},
+  {"action": "tap", "label": "Filter and sort"}, {"action": "wait", "seconds": 25},
+  {"action": "dump", "name": "f1-filter-menu", "type": "button"},
+  {"action": "tap", "label": "Go to Date…"}, {"action": "wait", "seconds": 25},
+  {"action": "dump", "name": "f2-go-to-date", "type": "button"}
+ ]
+}

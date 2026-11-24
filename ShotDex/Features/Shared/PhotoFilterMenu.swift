@@ -23,6 +23,9 @@ struct PhotoFilterMenu<SortContent: View>: View {
     /// A last section for what the screen does with the whole set — Album
     /// Detail's Keep on This iPhone. Nil on every other grid.
     var setActions: AnyView? = nil
+    /// A first section for how the grid is browsed — the Library's Go to
+    /// Date… (board `PH_LibraryMore`, FS-21.01b §5). Nil elsewhere.
+    var browseActions: AnyView? = nil
     /// The Sort By submenu's contents — a `Picker`, so the current order carries
     /// the system checkmark on every screen.
     @ViewBuilder var sortContent: SortContent
@@ -32,6 +35,9 @@ struct PhotoFilterMenu<SortContent: View>: View {
 
     var body: some View {
         Menu {
+            if let browseActions {
+                Section { browseActions }
+            }
             if let criteria {
                 filterSection(criteria)
             }

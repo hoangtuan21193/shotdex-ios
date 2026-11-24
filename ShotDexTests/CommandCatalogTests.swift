@@ -56,6 +56,35 @@ import Testing
         #expect(PhotoCommand.selectionLibraryMenu == [.adjustDate, .adjustLocation, .copy])
     }
 
+    /// The iPad's rows the phone gained through its ⋯ (FS-21.01b §5, row 22e,
+    /// AC-55): Rotate both ways and Print… in the viewer's, Print… in a
+    /// selection's, Go to Date… in the Library's filter menu.
+    @Test func phoneMenusCarryRotatePrintAndGoToDate() {
+        let viewer = CommandCatalog.commands(on: .viewerMenu)
+        for command in [AppCommand.rotateCounterclockwise, .rotateClockwise, .print] {
+            #expect(viewer.contains(command))
+            #expect(command.isBuilt)
+            #expect(command.phonePath == .list(.selectionMenu) || command.phonePath == .list(.viewerMenu))
+        }
+        #expect(CommandCatalog.commands(on: .selectionMenu).contains(.print))
+        #expect(AppCommand.goToDate.isBuilt)
+        #expect(AppCommand.goToDate.phonePath == .screen("Library filter menu"))
+        #expect(AppCommand.rotateCounterclockwise.key.map(VideoShortcut.label) == "⌘R")
+        #expect(AppCommand.rotateClockwise.key.map(VideoShortcut.label) == "⌥⌘R")
+        #expect(AppCommand.print.key.map(VideoShortcut.label) == "⌘P")
+        let enabled = ShellCommandPublisher.enabled(
+            selection: .init(count: 1, imageCount: 1, offered: [.rotateClockwise, .print]),
+            inspectorShown: nil, canGoBack: false, canSearch: true
+        )
+        #expect(enabled.isSuperset(of: [.rotateClockwise, .print, .goToDate]))
+        let videosOnly = ShellCommandPublisher.enabled(
+            selection: .init(count: 1, imageCount: 0, offered: [.rotateClockwise, .print]),
+            inspectorShown: nil, canGoBack: false, canSearch: true
+        )
+        #expect(!videosOnly.contains(.rotateClockwise), "a video does not turn")
+        #expect(!videosOnly.contains(.print))
+    }
+
     /// Each view draws every row its list holds: a catalog row with no case
     /// in the view's switch would vanish into `default` (R1 review). The
     /// sets are written beside each switch, so a case deleted from a switch

@@ -120,7 +120,7 @@ final class MacPhotoRotator {
         chain = Task { [weak self] in
             await previous?.value
             guard let self else { return }
-            let plan = PhotoRotation.plan(await Self.items(ids, database: self.dependencies.database))
+            let plan = PhotoRotation.plan(await PhotoRotationQueries(database: self.dependencies.database).items(ids))
             guard !plan.isEmpty else {
                 NSSound.beep()
                 self.report(String(localized: "Videos can’t be rotated. Only photos turn with Rotate.",
@@ -250,32 +250,6 @@ final class MacPhotoRotator {
             }
         }
         undoManager.setActionName(String(localized: "Rotate", comment: "Mac: Edit › Undo Rotate (Image › Rotate Clockwise / Counterclockwise)"))
-    }
-
-    /// The photos' copies and kind, one read per 900 ids.
-    nonisolated private static func items(_ ids: [String], database: AppDatabase) async -> [PhotoRotation.Item] {
-        await Task.detached(priority: .userInitiated) {
-            var items: [String: PhotoRotation.Item] = [:]
-            try? database.reader.read { db in
-                for start in stride(from: 0, to: ids.count, by: 900) {
-                    let chunk = Array(ids[start..<min(ids.count, start + 900)])
-                    let marks = databaseQuestionMarks(count: chunk.count)
-                    let rows = try Row.fetchAll(db, sql: """
-                        SELECT m.assetId, m.mediaType,
-                               (SELECT group_concat(c.kind) FROM photo_copies c WHERE c.photoId = m.assetId AND c.missingSince IS NULL) AS kinds
-                        FROM photo_metadata m WHERE m.assetId IN (\(marks))
-                        """, arguments: StatementArguments(chunk))
-                    for row in rows {
-                        guard let id: String = row["assetId"] else { continue }
-                        let kinds: String? = row["kinds"]
-                        let mediaType: Int? = row["mediaType"]
-                        items[id] = PhotoRotation.Item(id: id, copyKinds: kinds.map { $0.split(separator: ",").map(String.init) } ?? [],
-                                                       isVideo: MediaKind(storedValue: mediaType ?? 1) == .video)
-                    }
-                }
-            }
-            return ids.compactMap { items[$0] }
-        }.value
     }
 }
 

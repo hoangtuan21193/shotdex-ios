@@ -223,6 +223,21 @@ struct LibraryQueries: Sendable {
         return tally.compactMapValues { names in names.max { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) }?.key }
     }
 
+    /// The town most of each day's photos were taken in, the whole library
+    /// at once — the iPad frame's day headers ("Monday, September 28 ·
+    /// Kyoto", FS-21.02 §1). One read of the dated, placed rows; days are
+    /// cut in the user's calendar, not SQLite's.
+    func placesByDay(calendar: Calendar = .current) async throws -> [Date: String] {
+        let rows: [(date: Date, place: String)] = try await database.reader.read { db in
+            try Row.fetchAll(db, sql: """
+                SELECT creationDate, COALESCE(placeLocality, placeAdminArea) AS town FROM photo_metadata
+                WHERE creationDate IS NOT NULL AND COALESCE(placeLocality, placeAdminArea) IS NOT NULL
+                  AND \(PhotoVisibility.condition)
+                """).map { (Date(timeIntervalSince1970: TimeInterval($0["creationDate"] as Int)), $0["town"] as String) }
+        }
+        return FrameDayHeaders.topPlaces(rows, calendar: calendar)
+    }
+
     /// The towns most of these photos were taken in, most first — an album's
     /// header ("Reykjavík, Vík, Höfn, Akureyri").
     func topPlaces(ids: [String], limit: Int) async throws -> [String] {

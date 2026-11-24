@@ -1,0 +1,23 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 16},
+  {"action": "dump", "name": "a1-day-headers", "type": "staticText"},
+  {"action": "tap", "label": "Filter and sort"}, {"action": "wait", "seconds": 10},
+  {"action": "dump", "name": "a2-filter-menu", "type": "button"},
+  {"action": "tap", "label": "Go to Date…"}, {"action": "wait", "seconds": 12},
+  {"action": "dump", "name": "a3-go-to-date", "type": "button"},
+  {"action": "tap", "label": "Go"}, {"action": "wait", "seconds": 12},
+  {"action": "dump", "name": "a4-after-go", "type": "staticText"},
+  {"action": "key", "text": "i", "direction": "option,cmd"}, {"action": "wait", "seconds": 12},
+  {"action": "dump", "name": "a5-option-cmd-i", "type": "button"},
+  {"action": "key", "text": "i", "direction": "option,cmd"}, {"action": "wait", "seconds": 4},
+  {"action": "tap", "label": "Select photos"}, {"action": "wait", "seconds": 3},
+  {"action": "tap", "x": 0.45, "y": 0.45}, {"action": "wait", "seconds": 1},
+  {"action": "tap", "x": 0.53, "y": 0.45}, {"action": "wait", "seconds": 1},
+  {"action": "tap", "x": 0.61, "y": 0.45}, {"action": "wait", "seconds": 14},
+  {"action": "dump", "name": "a6-selection-inspector", "type": "staticText"},
+  {"action": "tap", "label": "Show Selected"}, {"action": "wait", "seconds": 12},
+  {"action": "dump", "name": "a7-show-selected", "type": "button"}
+ ]
+}

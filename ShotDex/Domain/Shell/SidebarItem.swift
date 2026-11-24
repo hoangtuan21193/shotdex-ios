@@ -13,8 +13,10 @@ enum SidebarItem: Hashable, Sendable {
     /// A photo source by its id (FS-19): Photos Library, a folder, a drive, a server.
     case source(String)
     case onThisDay, albums
-    /// A user album under Albums › (Photos' `localIdentifier`), shown when
-    /// Albums is expanded in place (FS-21.01 §2: "Albums › mở ra danh sách phẳng").
+    /// A user album under Albums ›, shown when Albums is expanded in place
+    /// (FS-21.01 §2: "Albums › mở ra danh sách phẳng"): a Photos album by its
+    /// `localIdentifier`, or a ShotDex album (FS-19.05 §6) by its id — both
+    /// take dropped photos; the view knows which list the id is in.
     case album(String)
     /// A ShotDex smart album by its id.
     case smartAlbum(String)

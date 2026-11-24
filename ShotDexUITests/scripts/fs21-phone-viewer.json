@@ -1,0 +1,37 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "x": 0.17,
+   "y": 0.76
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "tap",
+   "label": "More actions"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "e5-viewer-menu"
+  },
+  {
+   "action": "dump",
+   "name": "e5-viewer-menu",
+   "type": "button"
+  }
+ ]
+}

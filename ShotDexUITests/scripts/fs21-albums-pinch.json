@@ -1,0 +1,23 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "dump", "name": "b0-cells", "type": "cell"},
+  {"action": "pinch", "scale": 1.7, "velocity": "slow"}, {"action": "wait", "seconds": 8},
+  {"action": "dump", "name": "b1-after-pinch", "type": "cell"},
+  {"action": "tap", "label": "Show Inspector"}, {"action": "wait", "seconds": 8},
+  {"action": "dump", "name": "b2-inspector-open", "type": "cell"},
+  {"action": "tap", "label": "Hide Inspector"}, {"action": "wait", "seconds": 3},
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "dump", "name": "b3-relaunched", "type": "cell"},
+  {"action": "tap", "label": "New Collection"}, {"action": "wait", "seconds": 4},
+  {"action": "tap", "label": "New Album…"}, {"action": "wait", "seconds": 4},
+  {"action": "typeText", "text": "Kyoto Walk"}, {"action": "wait", "seconds": 1},
+  {"action": "tap", "label": "Create"}, {"action": "wait", "seconds": 6},
+  {"action": "tap", "label": "Show Albums"}, {"action": "wait", "seconds": 14},
+  {"action": "dump", "name": "b4-albums-expanded", "type": "button"},
+  {"action": "tap", "label": "Kyoto Walk, 0"}, {"action": "wait", "seconds": 14},
+  {"action": "dump", "name": "b5-shotdex-album", "type": "staticText"}
+ ]
+}

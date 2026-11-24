@@ -58,6 +58,9 @@ struct ShellSplitView: View {
     /// naming alert, on the frame.
     @State private var isNamingNewAlbum = false
     @State private var newAlbumName = ""
+    /// ShotDex's own albums (a library with sources beside Photos,
+    /// FS-19.05 §6): rows under Albums › beside the Photos albums.
+    @State private var shotDexAlbums = ShotDexAlbumList()
 
     init(layout: ShellLayout, libraryModel: LibraryModel?, albumsModel: AlbumsModel?) {
         self.layout = layout
@@ -83,6 +86,7 @@ struct ShellSplitView: View {
                 selection: Binding(get: { navigation.sidebarItem }, set: { choose($0) }),
                 libraryModel: libraryModel,
                 albumsModel: albumsModel,
+                shotDexAlbums: shotDexAlbums,
                 hideSidebar: { setSidebarVisible(false) },
                 addSource: { isAddingSource = true },
                 newAlbum: { newAlbumName = ""; isNamingNewAlbum = true },
@@ -114,7 +118,7 @@ struct ShellSplitView: View {
             .animation(.snappy(duration: 0.25), value: navigation.selectionBar.map { !$0.isOnToolbar } ?? false)
             .environment(\.shellContext, ShellContext(
                 layout: layout,
-                title: ShellSidebar.title(of: item, albums: albumsModel, sources: dependencies.sources.rows),
+                title: ShellSidebar.title(of: item, albums: albumsModel, shotDexAlbums: shotDexAlbums.albums, sources: dependencies.sources.rows),
                 isSidebarVisible: isSidebarVisible,
                 showSidebar: { setSidebarVisible(true) }
             ))
@@ -208,11 +212,25 @@ struct ShellSplitView: View {
         }
         // An album deleted (here or in Photos) while it is the chosen row:
         // back to Albums.
-        .onChange(of: albumsModel?.albums.map(\.id), initial: true) { _, ids in
-            guard case .album = item, let ids, !ids.isEmpty,
-                  !item.isAvailable(sourceIds: [], smartAlbumIds: [], albumIds: ids) else { return }
-            navigation.sidebarItem = .albums
+        .onChange(of: AlbumIdsKey(photos: albumsModel?.albums.map(\.id), shotDex: shotDexAlbums.isLoaded ? shotDexAlbums.albums.map(\.id) : nil),
+                  initial: true) { _, key in
+            // Each kind judged by its own list once that list is known: a
+            // Photos album (`localIdentifier`, "…/L0/001") by Photos' — empty
+            // until it loads, so never judged empty — a ShotDex album (a
+            // UUID) by ShotDex's once read (R2 review: a restored Photos
+            // album was dropped before Photos' list arrived).
+            guard case .album(let id) = item else { return }
+            let isGone: Bool
+            if id.contains("/") {
+                guard let photos = key.photos, !photos.isEmpty else { return }
+                isGone = !photos.contains(id)
+            } else {
+                guard let shotDex = key.shotDex else { return }
+                isGone = !shotDex.contains(id) && !(key.photos ?? []).contains(id)
+            }
+            if isGone { navigation.sidebarItem = .albums }
         }
+        .task { await shotDexAlbums.follow(dependencies.database) }
     }
 
     /// The Albums screen's rule: a library with a source besides Photos gets
@@ -255,6 +273,9 @@ struct ShellSplitView: View {
             if !item.showsLibraryGrid { detailPath = NavigationPath() }
             navigation.focusFrameSearch()
         case .advancedSearch: navigation.openAdvancedSearch()
+        case .goToDate:
+            if !item.showsLibraryGrid { detailPath = NavigationPath() }
+            navigation.openGoToDate()
         case .toggleSidebar: setSidebarVisible(!isSidebarVisible)
         case .toggleInspector: navigation.toggleFrameInspector()
         case .back: if !detailPath.isEmpty { detailPath.removeLast() }
@@ -283,6 +304,9 @@ struct ShellSplitView: View {
         case .favorite: bar.assetActions?.toggleFavorite(ids: ids)
         case .adjustDate: bar.assetActions?.presentAdjustDate(ids: ids)
         case .adjustLocation: bar.assetActions?.presentAdjustLocation(ids: ids)
+        case .rotateCounterclockwise: dependencies.photoRotator.rotate(ids, .counterclockwise)
+        case .rotateClockwise: dependencies.photoRotator.rotate(ids, .clockwise)
+        case .print: PhotoPrinter.print(ids, photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
         case .pick: Task { await marks.apply(.flag(.pick), to: ids) }
         case .reject: Task { await marks.apply(.flag(.reject), to: ids) }
         case .clearFlag: Task { await marks.apply(.flag(nil), to: ids) }
@@ -307,6 +331,11 @@ struct ShellSplitView: View {
     private func setSidebarVisible(_ visible: Bool) {
         isSidebarVisible = visible
         withAnimation { columnVisibility = visible ? .all : .detailOnly }
+    }
+
+    private struct AlbumIdsKey: Equatable {
+        let photos: [String]?
+        let shotDex: [String]?
     }
 
     private struct PlaceKey: Hashable {
@@ -380,6 +409,8 @@ struct ShellSplitView: View {
         case .album(let id):
             if let album = albumsModel?.albums.first(where: { $0.id == id }) {
                 AlbumDetailScreen(album: album)
+            } else if shotDexAlbums.albums.contains(where: { $0.id == id }) {
+                ShotDexAlbumScreen(albumId: id)
             } else {
                 ContentUnavailableView(
                     String(localized: "Album Not Found", comment: "iPad sidebar: the chosen album was deleted"),
@@ -469,6 +500,7 @@ struct ShellSidebar: View {
     @Binding var selection: SidebarItem?
     let libraryModel: LibraryModel?
     let albumsModel: AlbumsModel?
+    let shotDexAlbums: ShotDexAlbumList
     let hideSidebar: () -> Void
     let addSource: () -> Void
     let newAlbum: () -> Void
@@ -499,6 +531,9 @@ struct ShellSidebar: View {
     private var userAlbums: [AlbumItem] {
         (albumsModel?.albums ?? []).filter { $0.group == .user && !$0.isSmart && $0.assetCollection != nil }
     }
+    /// Every row under Albums ›: ShotDex's own first, then the Photos
+    /// albums (DESIGN §9: My Albums' order).
+    private var nestedAlbumIds: [String] { shotDexAlbums.albums.map(\.id) + userAlbums.map(\.id) }
 
     var body: some View {
         // No `List(selection:)`: the system sidebar paints the chosen row in
@@ -522,11 +557,12 @@ struct ShellSidebar: View {
             }
             Section {
                 ForEach(SidebarItem.collectionRows(
-                    smartAlbumIds: smartAlbums.map(\.id), albumIds: userAlbums.map(\.id), isAlbumsExpanded: isAlbumsExpanded
+                    smartAlbumIds: smartAlbums.map(\.id), albumIds: nestedAlbumIds, isAlbumsExpanded: isAlbumsExpanded
                 ), id: \.self) { item in
                     if item.acceptsPhotoDrop {
                         row(item).modifier(SidebarAlbumDrop(
-                            item: item, album: album(of: item), albumsModel: albumsModel, dropTarget: $dropTarget
+                            item: item, album: album(of: item), shotDexAlbum: shotDexAlbum(of: item),
+                            albumsModel: albumsModel, dropTarget: $dropTarget
                         ))
                     } else {
                         row(item)
@@ -614,9 +650,14 @@ struct ShellSidebar: View {
         return userAlbums.first { $0.id == id }
     }
 
+    private func shotDexAlbum(of item: SidebarItem) -> ShotDexAlbumStore.Album? {
+        guard case .album(let id) = item else { return nil }
+        return shotDexAlbums.albums.first { $0.id == id }
+    }
+
     private func row(_ item: SidebarItem) -> some View {
         let count = count(of: item)
-        let title = Self.title(of: item, albums: albumsModel, sources: sourceRows)
+        let title = Self.title(of: item, albums: albumsModel, shotDexAlbums: shotDexAlbums.albums, sources: sourceRows)
         let isSelected = selection == item
         let isDropTarget = dropTarget == item
         return HStack(spacing: 0) {
@@ -631,8 +672,10 @@ struct ShellSidebar: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(count.map { "\(title), \($0)" } ?? title)
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-            .accessibilityValue(Self.spokenStatus(of: item, sources: sourceRows) ?? "")
-            if item == .albums, !userAlbums.isEmpty {
+            .accessibilityValue(shotDexAlbum(of: item) != nil
+                ? String(localized: "ShotDex album", comment: "VoiceOver value of an iPad sidebar row that is an album ShotDex keeps (not in Photos)")
+                : Self.spokenStatus(of: item, sources: sourceRows) ?? "")
+            if item == .albums, !nestedAlbumIds.isEmpty {
                 albumsDisclosure
             }
         }
@@ -640,7 +683,7 @@ struct ShellSidebar: View {
             top: 0,
             leading: AppTheme.Spacing.lg + (item.isNested ? Self.iconSlot : 0),
             bottom: 0,
-            trailing: item == .albums && !userAlbums.isEmpty ? AppTheme.Spacing.xs : AppTheme.Spacing.lg
+            trailing: item == .albums && !nestedAlbumIds.isEmpty ? AppTheme.Spacing.xs : AppTheme.Spacing.lg
         ))
         .listRowBackground(
             RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
@@ -677,7 +720,7 @@ struct ShellSidebar: View {
 
     private func rowLabel(_ item: SidebarItem, title: String, count: String?) -> some View {
         HStack(spacing: AppTheme.Spacing.md) {
-            Image(systemName: Self.symbol(of: item, sources: sourceRows))
+            Image(systemName: shotDexAlbum(of: item) != nil ? "square.on.square" : Self.symbol(of: item, sources: sourceRows))
                 .font(.system(size: Self.iconSize))
                 .foregroundStyle(AppAccent.color)
                 .frame(width: Self.iconSlot)
@@ -714,10 +757,11 @@ struct ShellSidebar: View {
             if let counted = counts[item] { return counted.formatted() }
             return sourceRows.first { $0.id == id }.map { $0.text.count.formatted() }
         case .albums:
-            let albums = albumsModel?.albums.count ?? 0
+            let albums = (albumsModel?.albums.count ?? 0) + shotDexAlbums.albums.count
             return albums > 0 ? albums.formatted() : nil
         case .album(let id):
             return userAlbums.first { $0.id == id }.map { $0.count.formatted() }
+                ?? shotDexAlbums.albums.first { $0.id == id }.map { $0.count.formatted() }
         default:
             return counts[item].map { $0.formatted() }
         }
@@ -762,7 +806,8 @@ struct ShellSidebar: View {
 
     // MARK: Names and glyphs
 
-    static func title(of item: SidebarItem, albums: AlbumsModel?, sources: [SourcesModel.Row]) -> String {
+    static func title(of item: SidebarItem, albums: AlbumsModel?, shotDexAlbums: [ShotDexAlbumStore.Album] = [],
+                      sources: [SourcesModel.Row]) -> String {
         switch item {
         case .allPhotos: String(localized: "All Photos", comment: "iPad sidebar")
         case .favorites: String(localized: "Favorites", comment: "iPad sidebar")
@@ -772,7 +817,8 @@ struct ShellSidebar: View {
         case .source(let id): sources.first { $0.id == id }?.name ?? String(localized: "Source", comment: "iPad sidebar: a photo source whose name is not known yet")
         case .onThisDay: String(localized: "On This Day", comment: "iPad sidebar")
         case .albums: String(localized: "Albums", comment: "iPad sidebar")
-        case .album(let id): albums?.albums.first { $0.id == id }?.title ?? String(localized: "Album", comment: "iPad sidebar: an album whose name is not known yet")
+        case .album(let id): albums?.albums.first { $0.id == id }?.title ?? shotDexAlbums.first { $0.id == id }?.name
+            ?? String(localized: "Album", comment: "iPad sidebar: an album whose name is not known yet")
         case .smartAlbum(let id): albums?.smartQueryAlbums.first { $0.id == id }?.album.name ?? String(localized: "Smart Album", comment: "iPad sidebar: a smart album")
         case .utilities: String(localized: "Utilities", comment: "Title of the Utilities tab")
         case .onThisDevice: String(localized: "On This \(KeepDevice.name)", comment: "Utilities row: photos and videos kept on the device for offline use")
@@ -836,6 +882,8 @@ struct ShellSidebar: View {
 private struct SidebarAlbumDrop: ViewModifier {
     let item: SidebarItem
     let album: AlbumItem?
+    /// A ShotDex album takes every photo, from any source.
+    let shotDexAlbum: ShotDexAlbumStore.Album?
     let albumsModel: AlbumsModel?
     @Binding var dropTarget: SidebarItem?
 
@@ -850,7 +898,7 @@ private struct SidebarAlbumDrop: ViewModifier {
     func body(content: Content) -> some View {
         // An album that cannot take photos (a shared one) offers no drop at
         // all, rather than a copy cursor that snaps back.
-        if collection == nil {
+        if collection == nil, shotDexAlbum == nil {
             content
         } else {
             dropping(content)
@@ -863,7 +911,7 @@ private struct SidebarAlbumDrop: ViewModifier {
                 dropTarget = nil
                 return accept(payloads.map(\.assetIdentifier))
             } isTargeted: { targeted in
-                if targeted, collection != nil {
+                if targeted, collection != nil || shotDexAlbum != nil {
                     dropTarget = item
                 } else if dropTarget == item {
                     dropTarget = nil
@@ -872,6 +920,7 @@ private struct SidebarAlbumDrop: ViewModifier {
     }
 
     private func accept(_ ids: [String]) -> Bool {
+        if let shotDexAlbum { return acceptIntoShotDexAlbum(shotDexAlbum, ids) }
         guard let collection, !ids.isEmpty else { return false }
         let title = album?.title
         Task {
@@ -890,6 +939,33 @@ private struct SidebarAlbumDrop: ViewModifier {
                 plan.outcomeLine ?? AddToCollectionSheet.addedBanner(count: plan.toAdd.count, album: title),
                 readingTime: AddToCollectionSheet.toastReadingTime
             )
+        }
+        return true
+    }
+
+    /// A ShotDex album (FS-19.05 §6) holds photos from every source: the
+    /// plan has no "not addable" — only the ones already there.
+    private func acceptIntoShotDexAlbum(_ album: ShotDexAlbumStore.Album, _ ids: [String]) -> Bool {
+        guard !ids.isEmpty else { return false }
+        let store = ShotDexAlbumStore(database: dependencies.database)
+        Task {
+            do {
+                var (plan, added) = try await Task.detached(priority: .userInitiated) {
+                    let members = Set(try store.photoIds(in: album.id))
+                    let plan = AlbumDropPlan.plan(dragged: ids, albumMembers: members)
+                    return (plan, try store.addNew(photoIds: plan.toAdd, to: album.id))
+                }.value
+                // `addNew` resolves aliases and sees hidden members: what it
+                // skipped was already in the album (R1 review).
+                plan.alreadyInAlbum += plan.toAdd.count - added.count
+                plan.toAdd = added
+                dependencies.banner.show(
+                    plan.outcomeLine ?? AddToCollectionSheet.addedBanner(count: added.count, album: album.name),
+                    readingTime: AddToCollectionSheet.toastReadingTime
+                )
+            } catch {
+                dependencies.banner.show(error.localizedDescription, readingTime: AddToCollectionSheet.toastReadingTime)
+            }
         }
         return true
     }
@@ -1020,6 +1096,34 @@ private struct ShellInspectorModifier<Inspector: View>: ViewModifier {
                 }
                 .presentationDetents([.height(Self.sheetHeight), .large])
             }
+    }
+}
+/// ShotDex's own albums for the sidebar (FS-19.05 §6), kept on their tables
+/// as the Albums screen keeps its tiles: one made or filled anywhere shows.
+@MainActor
+@Observable
+final class ShotDexAlbumList {
+    private(set) var albums: [ShotDexAlbumStore.Album] = []
+    /// Read at least once: until then a chosen ShotDex album is not "gone".
+    private(set) var isLoaded = false
+
+    func follow(_ database: AppDatabase) async {
+        let store = ShotDexAlbumStore(database: database)
+        albums = await Self.read(store)
+        isLoaded = true
+        for await _ in DatabaseChangeSignal.changes(in: database, tables: ["shotdex_albums", "shotdex_album_members", "photo_copies"]) {
+            guard !Task.isCancelled else { return }
+            // An index pass writes `photo_copies` all along: wait a beat,
+            // read once, off the main actor (R1 review).
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            let read = await Self.read(store)
+            if read != albums { albums = read }
+        }
+    }
+
+    nonisolated private static func read(_ store: ShotDexAlbumStore) async -> [ShotDexAlbumStore.Album] {
+        await Task.detached(priority: .utility) { (try? store.albums()) ?? [] }.value
     }
 }
 #endif

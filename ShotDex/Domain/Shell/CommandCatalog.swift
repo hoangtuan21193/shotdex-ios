@@ -94,6 +94,8 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
              .edit, .compare, .favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords,
              .adjustDate, .adjustLocation, .create, .createCollage, .createVideo, .combine, .resize,
              .duplicate, .hide, .delete,
+             // The phone's ⋯ rows (FS-21.01b §5, row 22e, tasks 40–41).
+             .rotateCounterclockwise, .rotateClockwise, .print, .goToDate,
              .back, .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded,
              .goOnThisDay, .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer:
             .app
@@ -117,10 +119,8 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .zoomIn, .zoomOut: .pending(task: 30)
         case .playSlideshow, .quickLook: .pending(task: 43)
         case .getInfo: .pending(task: 44)
-        case .rotateCounterclockwise, .rotateClockwise, .print: .pending(task: 41)
         case .deleteRejected: .pending(task: 32)
         case .forward: .pending(task: 43)
-        case .goToDate: .pending(task: 40)
         case .videoStudio: .pending(task: 71)
         case .help, .searchSyntax, .keyboardShortcuts, .support: .pending(task: 62)
         }
@@ -379,7 +379,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     var needsSelection: Bool {
         switch menu {
         case .image: true
-        default: self == .newVideoProject || self == .exportMenu || self == .exportPhotos || self == .exportEXIF
+        default: self == .newVideoProject || self == .exportMenu || self == .exportPhotos || self == .exportEXIF || self == .print
         }
     }
 
@@ -400,11 +400,11 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .uploadToServer: return .list(.selectionMenu)
         case .shareMenu, .newVideoProject: return .list(.selectionMenu)
         case .saveToPhotos: return .screen("server selection ⋯")
-        case .print, .rotateCounterclockwise, .rotateClockwise: return .screen("viewer ⋯ (task 41)")
         case .selectAll, .deselectAll: return .list(.selectionMenu)
         case .copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal: return .screen("editor")
         case .search, .advancedSearch: return .screen("Search tab")
-        case .asGrid, .asList, .goToDate: return .screen("Library ⋯ (tasks 39, 40)")
+        case .asGrid, .asList: return .screen("Library ⋯ (task 39)")
+        case .goToDate: return .screen("Library filter menu")
         case .sortBy, .filter, .filterAndSort, .showFilterBar, .showInfoOnThumbnails, .showFileTypeBadges, .groupByDay:
             return .screen("Library filter menu")
         case .zoomIn, .zoomOut: return .screen("pinch on the grid")
@@ -454,7 +454,7 @@ enum CommandCatalog {
         case .selectionMenu:
             [
                 [.pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .resize, .compressVideos, .exportPhotos,
-                 .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .duplicate, .keepOnDevice],
+                 .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .print, .duplicate, .keepOnDevice],
                 [.selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy],
                 [.hide, .removeFromAlbum],
             ]
@@ -467,9 +467,10 @@ enum CommandCatalog {
         case .viewerMenu:
             [
                 [.marks, .cullFromHere],
-                [.addToCollection, .captionKeywords, .duplicate, .copy, .liveText, .saveAsVideo],
+                // Board `PH_ViewerMore`: the turns after Copy, Print… above Slideshow.
+                [.addToCollection, .captionKeywords, .duplicate, .copy, .rotateCounterclockwise, .rotateClockwise, .liveText, .saveAsVideo],
                 [.trim, .resize, .exportPhotos, .adjustDate, .adjustLocation, .keepOnDevice, .showOnMap],
-                [.showInAllPhotos, .viewPanorama, .chooseFrames, .slideshow],
+                [.showInAllPhotos, .viewPanorama, .chooseFrames, .print, .slideshow],
                 [.hide],
             ]
         }

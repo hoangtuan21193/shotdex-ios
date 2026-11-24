@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// One date section of the photo grid: a contiguous run of flat indices into
@@ -27,6 +28,10 @@ struct PhotoGridSection: Equatable, Identifiable, Sendable {
 struct PhotoGridCustomSection: Equatable, Sendable {
     let range: Range<Int>
     let title: String
+    /// The iPad frame's day header (`PhotoGridSectionMode.dayHeaders`): the
+    /// place after the date, and the count at the row's end. Nil elsewhere.
+    var detail: String? = nil
+    var count: String? = nil
 }
 
 /// A list owner's note that its latest `photos` is the previous list minus
@@ -54,13 +59,36 @@ enum PhotoGridSectionMode: Equatable, Sendable {
     case dates
     case flat
     case custom([PhotoGridCustomSection])
+    /// The iPad frame's day headers (FS-21.02 §1, AC-50): screen-supplied
+    /// sections drawn as a plain row — "Monday, September 28 · Kyoto · 48
+    /// photos" — that scrolls with its photos instead of a pinned capsule.
+    case dayHeaders([PhotoGridCustomSection])
 
     var hasHeaders: Bool { self != .flat }
+
+    /// Headers stay at the top while their section scrolls under them: the
+    /// glass capsules do; the frame's plain rows have no background to stay
+    /// readable over photos, so they scroll away like the Mac's.
+    var pinsHeaders: Bool {
+        switch self {
+        case .dates, .custom: true
+        case .flat, .dayHeaders: false
+        }
+    }
+
+    /// The header's height: the capsule's 32, the frame's day row 48
+    /// (board `Main`: a 20pt title over a 2pt gap above the photos).
+    var headerHeight: CGFloat {
+        if case .dayHeaders = self { 48 } else { 32 }
+    }
 
     /// Screen-supplied sections, empty for the grid-owned modes — lets a
     /// consumer diff them without unwrapping the enum.
     var customSections: [PhotoGridCustomSection] {
-        if case .custom(let sections) = self { sections } else { [] }
+        switch self {
+        case .custom(let sections), .dayHeaders(let sections): sections
+        case .dates, .flat: []
+        }
     }
 }
 

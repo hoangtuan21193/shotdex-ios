@@ -274,6 +274,9 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         private struct ResolvedSection: Equatable {
             let range: Range<Int>
             let title: String?
+            /// The frame's day row: the place and the count (`dayHeaders`).
+            var detail: String? = nil
+            var count: String? = nil
         }
         private var appliedContentVersion: Int?
         private var appliedContentRefreshVersion: Int?
@@ -400,7 +403,11 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             // or deleted elsewhere) must not teleport them to the anchor end —
             // keep the tile they were looking at. Captured before `parent` and
             // the sections are swapped, so ids and frames are the on-screen ones.
-            let preservedScroll = contentReplaced && !isInitial
+            // The same for a change of sections alone: the iPad frame's day
+            // rows land a beat after their photos, and 48pt rows inserted
+            // above a fixed offset would carry the reader away (R1 review).
+            let sectionsWillChange = newParent.sectionMode.customSections != appliedCustomSections
+            let preservedScroll = (contentReplaced || sectionsWillChange) && !isInitial
                 ? preservableScroll(collectionView)
                 : nil
 
@@ -461,6 +468,13 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                     let restored = preservedScroll
                         .map { restoreScroll($0, in: collectionView) } ?? false
                     if !restored { anchor(collectionView) }
+                } else if sectionsChanged {
+                    // Same photos, new section rows: keep the tile in view,
+                    // or stay at the anchored end where the reader was.
+                    collectionView.layoutIfNeeded()
+                    let restored = preservedScroll
+                        .map { restoreScroll($0, in: collectionView) } ?? false
+                    if !restored, preservedScroll == nil { anchor(collectionView) }
                 }
                 appliedContentVersion = newParent.contentVersion
                 appliedPhotoCount = newParent.photos.count
@@ -880,6 +894,10 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         /// arithmetic (no per-item callbacks during a zoom frame).
         private func syncLayoutMetrics() {
             guard let gridLayout else { return }
+            // The mode can change under one layout (a sort that is no
+            // longer by date drops the frame's day rows).
+            gridLayout.pinsHeaders = parent.sectionMode.pinsHeaders
+            gridLayout.headerHeight = parent.sectionMode.headerHeight
             gridLayout.sections = sections.map {
                 PhotoGridLayoutSection(
                     itemCount: $0.range.count,
@@ -916,7 +934,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                         title: dateTitle(for: $0.kind, granularity: granularity)
                     )
                 }
-            case .custom(let supplied):
+            case .custom(let supplied), .dayHeaders(let supplied):
                 // The screen's sections and its photos arrive in the same
                 // SwiftUI update, but clamp anyway: a momentarily stale pair
                 // must degrade to fewer tiles, never to an item count that
@@ -925,7 +943,8 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                     let upper = min(section.range.upperBound, parent.photos.count)
                     guard section.range.lowerBound < upper else { return nil }
                     return ResolvedSection(
-                        range: section.range.lowerBound..<upper, title: section.title
+                        range: section.range.lowerBound..<upper, title: section.title,
+                        detail: section.detail, count: section.count
                     )
                 }
             }
@@ -1050,6 +1069,22 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             guard let link = parent.viewerLink else { return }
             link.frameProvider = { [weak self] id in self?.tileFrameInWindow(of: id) }
             link.revealer = { [weak self] id in self?.revealTile(of: id) }
+            link.jumper = { [weak self] id in self?.jumpToTile(of: id) }
+        }
+
+        /// Go to Date…: the photo's row at the top, under its day's header.
+        private func jumpToTile(of assetId: String) {
+            guard let collectionView,
+                  let flat = flatIndex(ofAsset: assetId),
+                  let indexPath = indexPath(forFlatIndex: flat),
+                  let attributes = collectionView.layoutAttributesForItem(at: indexPath)
+            else { return }
+            let header = parent.sectionMode.hasHeaders && !parent.sectionMode.pinsHeaders ? parent.sectionMode.headerHeight : 0
+            let top = attributes.frame.minY - header - collectionView.adjustedContentInset.top
+            let maxOffset = max(-collectionView.adjustedContentInset.top,
+                                collectionView.contentSize.height + collectionView.adjustedContentInset.bottom - collectionView.bounds.height)
+            collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: min(max(top, -collectionView.adjustedContentInset.top), maxOffset)), animated: false)
+            publishVisibleDate(collectionView)
         }
 
         private func flatIndex(ofAsset id: String) -> Int? {
@@ -1164,7 +1199,8 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         func makeLayout(density: Int) -> PhotoGridLayout {
             let layout = PhotoGridLayout()
             layout.setColumns(resolvedColumns(density))
-            layout.pinsHeaders = parent.sectionMode.hasHeaders
+            layout.pinsHeaders = parent.sectionMode.pinsHeaders
+            layout.headerHeight = parent.sectionMode.headerHeight
             layout.oneColumnHeight = { [weak self] flatIndex, width in
                 self?.itemSize(width: width, columns: 1, flatIndex: flatIndex).height ?? width
             }
@@ -1306,11 +1342,14 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             let view = collectionView.dequeueReusableSupplementaryView(
                 ofKind: kind, withReuseIdentifier: Self.headerReuseId, for: indexPath
             ) as! UICollectionViewCell
-            let title = sections.indices.contains(indexPath.section)
-                ? sections[indexPath.section].title ?? ""
-                : ""
+            let section = sections.indices.contains(indexPath.section) ? sections[indexPath.section] : nil
+            let title = section?.title ?? ""
             view.contentConfiguration = UIHostingConfiguration {
-                GridSectionHeader(title: title)
+                if let count = section?.count {
+                    FrameDayHeaderRow(title: title, detail: section?.detail, count: count)
+                } else {
+                    GridSectionHeader(title: title)
+                }
             }
             .margins(.all, 0)
             return view
@@ -2411,6 +2450,46 @@ struct GridSectionHeader: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The iPad frame's day header (FS-21.02 §1, board `Main`): "Monday,
+/// September 28" 20 semibold, the place in secondary beside it, the count at
+/// the row's end — a plain row that scrolls with its photos, as on the Mac.
+struct FrameDayHeaderRow: View {
+    let title: String
+    let detail: String?
+    let count: String
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.sm) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .layoutPriority(1)
+                // The row is the layout's fixed 48: at the accessibility
+                // sizes the words shrink before they cut.
+                .minimumScaleFactor(0.6)
+            // At the accessibility sizes the fixed row has room for the
+            // date and the count only: the place gives way (R2 a11y).
+            if let detail, !dynamicTypeSize.isAccessibilitySize {
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: AppTheme.Spacing.md)
+            Text(count)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+        }
+        .lineLimit(1)
+        .padding(.horizontal, AppTheme.Spacing.sm)
+        .padding(.bottom, AppTheme.Spacing.sm)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 

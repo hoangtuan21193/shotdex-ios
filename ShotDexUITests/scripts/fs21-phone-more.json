@@ -1,0 +1,27 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "screenshot", "name": "e0-library"},
+  {"action": "dump", "name": "e0-library", "type": "staticText"},
+  {"action": "tap", "label": "Filter and sort"}, {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "e1-filter-menu"},
+  {"action": "dump", "name": "e1-filter-menu", "type": "button"},
+  {"action": "tap", "label": "Go to Date…"}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "e2-go-to-date"},
+  {"action": "dump", "name": "e2-go-to-date", "type": "button"},
+  {"action": "tap", "label": "Go"}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "e3-after-go"},
+  {"action": "tap", "label": "Select photos"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.5, "y": 0.35}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "More selection actions"}, {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "e4-selection-menu"},
+  {"action": "dump", "name": "e4-selection-menu", "type": "button"},
+  {"action": "tap", "x": 0.15, "y": 0.82}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Done selecting"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "x": 0.17, "y": 0.76}, {"action": "wait", "seconds": 5},
+  {"action": "tap", "label": "More actions"}, {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "e5-viewer-menu"},
+  {"action": "dump", "name": "e5-viewer-menu", "type": "button"}
+ ]
+}

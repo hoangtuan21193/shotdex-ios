@@ -17,6 +17,11 @@ final class PhotoViewerLink {
 
     @ObservationIgnored var frameProvider: ((String) -> CGRect?)?
     @ObservationIgnored var revealer: ((String) -> Void)?
+    /// Scrolls the grid so the photo's row is at the top (Go to Date…).
+    @ObservationIgnored var jumper: ((String) -> Void)?
+
+    /// Go to Date…: the photo's row at the top of the grid, no viewer involved.
+    func jump(to assetId: String) { jumper?(assetId) }
 
     /// The viewer moved to `assetId`: its tile is scrolled into view (hidden
     /// behind the viewer, so no one sees it move) and becomes the zoom target.

@@ -35,7 +35,15 @@ struct PhotoGridLayoutSection: Equatable {
 final class PhotoGridLayout: UICollectionViewLayout {
 
     static let spacing: CGFloat = 2
-    static let headerHeight: CGFloat = 32
+    /// A section header's height: the pinned capsule's 32 unless the owner
+    /// sets another (the iPad frame's day rows, `PhotoGridSectionMode`).
+    var headerHeight: CGFloat = 32 {
+        didSet {
+            guard headerHeight != oldValue else { return }
+            dropLevels()
+            invalidateLayout()
+        }
+    }
 
     // MARK: Inputs
 
@@ -263,7 +271,7 @@ final class PhotoGridLayout: UICollectionViewLayout {
         var flat = 0
         for (index, section) in sections.enumerated() {
             sectionTops.append(y)
-            let header = section.hasHeader ? Self.headerHeight : 0
+            let header = section.hasHeader ? headerHeight : 0
             let itemsTop = y + header
             itemTops.append(itemsTop)
             var itemsHeight: CGFloat = 0
@@ -405,7 +413,7 @@ final class PhotoGridLayout: UICollectionViewLayout {
     }
 
     private func headerFrame(section: Int, in level: Level) -> CGRect {
-        CGRect(x: 0, y: level.sectionTops[section], width: preparedWidth, height: Self.headerHeight)
+        CGRect(x: 0, y: level.sectionTops[section], width: preparedWidth, height: headerHeight)
     }
 
     private func footerFrame(in level: Level) -> CGRect {
@@ -522,11 +530,11 @@ final class PhotoGridLayout: UICollectionViewLayout {
 
     private func pinnedHeaderFrame(section: Int) -> CGRect {
         let top = blendedSectionTop(section)
-        var frame = CGRect(x: 0, y: top, width: preparedWidth, height: Self.headerHeight)
+        var frame = CGRect(x: 0, y: top, width: preparedWidth, height: headerHeight)
         guard pinsHeaders, let collectionView else { return frame }
         let visibleTop = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
         let sectionBottom = top + blendedSectionHeight(section)
-        frame.origin.y = min(max(top, visibleTop), sectionBottom - Self.headerHeight)
+        frame.origin.y = min(max(top, visibleTop), sectionBottom - headerHeight)
         return frame
     }
 

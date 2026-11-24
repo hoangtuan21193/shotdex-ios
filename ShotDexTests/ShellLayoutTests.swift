@@ -133,6 +133,19 @@ import Testing
         #expect(SidebarItem(storageKey: "album:") == nil)
     }
 
+    /// A library with sources beside Photos keeps ShotDex albums (FS-19.05 §6):
+    /// they sit under Albums › after the Photos albums, take drops, and a
+    /// restored row stays only while either list has it (row 22d2).
+    @Test func shotDexAlbumsSitUnderAlbums() {
+        let photos = "9F2C1A/L0/040", shotDex = "6D3B7E2A-1F4C-4B8E-9A0D-2C5E7F1A3B9C"
+        #expect(SidebarItem.collectionRows(smartAlbumIds: [], albumIds: [photos, shotDex], isAlbumsExpanded: true)
+            == [.onThisDay, .albums, .album(photos), .album(shotDex)])
+        #expect(SidebarItem.album(shotDex).acceptsPhotoDrop)
+        #expect(SidebarItem(storageKey: SidebarItem.album(shotDex).storageKey) == .album(shotDex))
+        #expect(SidebarItem.album(shotDex).isAvailable(sourceIds: [], smartAlbumIds: [], albumIds: [photos, shotDex]))
+        #expect(!SidebarItem.album(shotDex).isAvailable(sourceIds: [], smartAlbumIds: [], albumIds: [photos]))
+    }
+
     /// AC-17–19 (plan task 37): only a plain album takes a dropped photo; a
     /// smart album, Statistics, Utilities and the Library rows never light up.
     @Test func dropPolicy() {

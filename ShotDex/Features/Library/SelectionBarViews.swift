@@ -351,7 +351,7 @@ extension SelectionToolbarItems {
     static let handledCommands: Set<AppCommand> = [
         .pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .resize, .compressVideos, .exportPhotos,
         .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .duplicate, .keepOnDevice,
-        .selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy, .hide, .removeFromAlbum,
+        .selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy, .print, .hide, .removeFromAlbum,
     ]
 }
 
@@ -504,6 +504,12 @@ private extension SelectionToolbarItems {
         case .copy:
             if let actions = model.assetActions, model.selectionCount == 1, let id = ids.first {
                 Button { actions.copyToPasteboard(id: id) } label: { PhotoCommand.copy.label }
+            }
+        // The system's print sheet over the photos (FS-21.01b §5, row 22e).
+        case .print:
+            if model.assetActions != nil {
+                PrintSelectionRow(ids: ids)
+                    .disabled(model.imageSelectionCount < 1)
             }
         // Rows that take photos out of something, in the last group, so a
         // mis-tap on the additive rows can't land here.
@@ -721,6 +727,21 @@ struct LightroomEditsSelectionRow: View {
                 if !isFirst { AccessibilityNotification.Announcement(line).post() }
                 isFirst = false
             }
+        }
+    }
+}
+
+/// Print… in a selection's ⋯ (FS-21.01b §5): the photos in Photos, through
+/// the system's print sheet (`PhotoPrinter`).
+private struct PrintSelectionRow: View {
+    let ids: [String]
+    @Environment(AppDependencies.self) private var dependencies
+
+    var body: some View {
+        Button {
+            PhotoPrinter.print(ids, photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
+        } label: {
+            Label(AppCommand.print.title, systemImage: "printer")
         }
     }
 }

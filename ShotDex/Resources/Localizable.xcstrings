@@ -1,6 +1,69 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Printing isn’t available on this device." : {
+      "comment" : "Print… where the system offers no printing"
+    },
+    "Rotating…" : {
+      "comment" : "Rotate on one photo in Photos: shown while Photos writes it"
+    },
+    "Preparing to print…" : {
+      "comment" : "Print… on one photo, while it is read (from iCloud if need be)"
+    },
+    "ShotDex album" : {
+      "comment" : "VoiceOver value of an iPad sidebar row that is an album ShotDex keeps (not in Photos)"
+    },
+    "Show Selected" : {
+      "comment" : "Selection inspector: shows every selected photo, each tap deselecting it"
+    },
+    "Shows the selected photos; tap one to deselect it" : {
+      "comment" : "VoiceOver hint on the selection inspector's Show Selected"
+    },
+    "Add keyword" : {
+      "comment" : "Selection inspector: keyword field for one photo"
+    },
+    "Add keyword to all %lld" : {
+      "comment" : "Selection inspector: keyword field that adds to every selected photo (plural)"
+    },
+    "%lld of these photos are in Photos and didn’t take the change — Photos may not allow changes to them." : {
+      "comment" : "Selection inspector keyword field: some Photos photos skipped (plural)"
+    },
+    "Some photos couldn’t be updated." : {
+      "comment" : "Selection inspector keyword field: a write failed"
+    },
+    "No Dated Photos" : {
+      "comment" : "Go to Date… with no photo that has a date"
+    },
+    "Go to Date" : {
+      "comment" : "Go to Date… sheet title"
+    },
+    "These photos can’t be printed from here. Share them and choose Print." : {
+      "comment" : "Print… on a selection with no photo in Photos (videos, file photos)"
+    },
+    "Preparing %lld photos to print…" : {
+      "comment" : "Print… on several photos, while they are read (plural)"
+    },
+    "The photos couldn’t be read for printing. Try again when they have downloaded." : {
+      "comment" : "Print… when no photo could be read from Photos (offline iCloud originals)"
+    },
+    "1 item can’t be printed from here and was left out." : {
+      "comment" : "Print…: one video, file photo or unreadable photo left out"
+    },
+    "%lld items can’t be printed from here and were left out." : {
+      "comment" : "Print…: videos, file photos or unreadable photos left out (plural)"
+    },
+    "ShotDex can’t change photos in Photos. Allow access in Settings › Privacy & Security › Photos, then rotate again." : {
+      "comment" : "iPhone/iPad: Rotate on Photos photos without access to change the Photos library"
+    },
+    "Rotating %lld photos…" : {
+      "comment" : "Rotate on several photos in Photos: shown while they are written (plural)"
+    },
+    "1 photo was edited in another app and wasn’t rotated. Rotate it in Photos." : {
+      "comment" : "Rotate skipped a photo whose edit ShotDex did not make"
+    },
+    "%lld photos were edited in another app and weren’t rotated. Rotate them in Photos." : {
+      "comment" : "Rotate skipped photos whose edits ShotDex did not make (plural)"
+    },
     "" : {
 
     },

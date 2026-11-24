@@ -17,7 +17,11 @@
 
 - **Đầu nhóm ngày** trong lưới khi ở khung FS-21 (bề rộng ≥ 700): dòng "Monday, September 28 · Kyoto · 48 photos"
   giữa các nhóm, cấp ngày/tháng/năm theo mật độ đã lưu. Ngoại lệ màn rộng của DESIGN §10.2, cùng Mac; iPhone, Duo
-  và bố cục iPhone < 700 giữ lưới phẳng, ngày trên tiêu đề.
+  và bố cục iPhone < 700 giữ lưới phẳng, ngày trên tiêu đề. *Code 2026-11-24 (row 22d2):* hàng thường 48pt cuộn theo
+  ảnh (không ghim, như Mac), tiêu đề 20 semibold · nơi 15 secondary · số "48 photos" / "3 photos · 2 videos" bên phải;
+  năm khác năm nay ghi thêm năm ("Sunday, September 28, 2025"); nơi = thị trấn nhiều ảnh nhất của ngày, đọc một lần
+  cho cả thư viện mỗi lượt index/đổi Photos (`FrameDayHeaders`, `LibraryQueries.placesByDay`); tôn trọng Group by Day
+  và chỉ khi sắp theo ngày.
 
 ## 2. Search và lọc — `IP_Search`, `IP_AdvancedSearch`
 

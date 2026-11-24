@@ -2,14 +2,15 @@ import Foundation
 import os
 
 /// Adds a keyword to, or takes one off, every selected photo (the Mac
-/// inspector, FS-18.02 §2), and writes Get Info's caption and title (§8): photos in Photos through Photos itself
+/// inspector, FS-18.02 §2; the iPad frame's inspector field, FS-21.01 §4),
+/// and writes Get Info's caption and title (§8): photos in Photos through Photos itself
 /// (`CaptionKeywordService`, FS-02.07 §4 — the mirror follows), file photos
 /// into `photo_user_keyword` and on to their `.xmp` sidecars (FS-19.02 §5).
 /// A photo with both kinds of copy gets both. Keywords are matched by case
 /// (`caseKey`) as everywhere else: an add skips a photo that has the word in
 /// another case, a remove takes every case off. Everything runs off the main
 /// actor; the caller re-reads the selection when it returns.
-struct MacKeywordEditor {
+struct PhotoKeywordEditor {
     let database: AppDatabase
     let captionKeywords: CaptionKeywordService?
     let sidecarQueue: SidecarWriteQueue
@@ -133,7 +134,7 @@ struct MacKeywordEditor {
     }
 
     private func writePhotos(_ ids: [String], change: @escaping @Sendable (CaptionKeywords) -> CaptionKeywordChange?) async -> Outcome {
-        #if DEBUG
+        #if os(macOS) && DEBUG
         // The demo has no Photos library: its keywords are only the mirror's rows.
         if MacDemoLibrary.isOn {
             let store = PhotoKeywordStore(database: database)
@@ -171,3 +172,8 @@ struct MacKeywordEditor {
         }
     }
 }
+
+#if os(macOS)
+/// The Mac's name for it, from before the iPad inspector shared it.
+typealias MacKeywordEditor = PhotoKeywordEditor
+#endif

@@ -85,9 +85,11 @@ dựng từ sidebar và toolbar của hệ thống.
   lưới Library không có thanh chọn nổi: Compare · Edit · `[Share · ⋯ · Delete]` · inspector · Done nằm bên phải toolbar
   (tiêu đề trái không bị chen), dòng phụ "5 selected · 68.4 MB". Inspector tự mở thành cột ở ô chọn đầu tiên (ghim),
   không tự mở sheet ở 700–1099; Done trả về như trước Select (`ShellInspectorState`, Domain). Inspector: tiêu đề +
-  ngày · dung lượng, Selection (Taken, Formats, nguồn), Gear, Keywords (chip chung / "n of m", nút Add Keywords… mở
-  Caption & Keywords — board vẽ ô nhập, chưa làm), Rating and Flags (5 sao, Pick/Reject/Clear Flag, Favorite) — chữ
-  dùng chung với Mac (`SelectionSummaryText`). ⇧ trên chính ô neo không đổi gì. Kéo: nhấn giữ (menu) rồi kéo một ô,
+  ngày · dung lượng, Selection (Taken, Formats, nguồn), Gear, Keywords (chip chung / "n of m"; *row 22d2:* ô "Add keyword
+  to all N" + × trên chip ghi cho cả lựa chọn qua `PhotoKeywordEditor` — chung với Mac; trước iOS 27 chỉ hiện khi lựa
+  chọn toàn ảnh file, Caption & Keywords… vẫn ở ⋯), Rating and Flags (5 sao, Pick/Reject/Clear Flag, Favorite) — chữ
+  dùng chung với Mac (`SelectionSummaryText`). *Row 22d2:* đầu inspector có tối đa 3 ảnh xếp chồng và **Show Selected**
+  (mở `SelectedItemsSheet`, cùng sheet nút đếm của iPhone). ⇧ trên chính ô neo không đổi gì. Kéo: nhấn giữ (menu) rồi kéo một ô,
   không cần Select, mọi thiết bị (Q3); đang chọn thì kéo ô đã chọn mang cả lựa chọn, ô chưa chọn không nhấc (giữ kéo
   chọn dải).
 
