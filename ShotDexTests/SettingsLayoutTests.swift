@@ -104,7 +104,20 @@ struct SettingsLayoutTests {
         }
     }
 
-    /// The three rows that moved into the library card scroll to the card.
+    /// FS-21 AC-66 (plan task 62) and AC-53 (task 54): ten items in the board's
+    /// order (`IP_Settings`, FS-08.01b), the sidebar and the phone's root the
+    /// same list; the first is Sources and nothing is called Photo Library.
+    @Test func orderMatchesBoard() {
+        let titles = SettingsSection.allCases.map { String(localized: $0.title) }
+        #expect(titles == ["Sources", "Display", "Playback", "AI", "People and Pets", "Camera Database",
+                           "Sharing and Export", "Widgets", "Notifications", "Support"])
+        #expect(SettingsCategory.allCases.flatMap(\.sections) == SettingsSection.allCases)
+        let rootTitles = SettingsDestination.allCases.map { String(localized: $0.title) }
+        #expect(!rootTitles.contains("Photo Library"))
+        #expect(!titles.contains("Photo Library"))
+    }
+
+    /// The three rows the old library card held land on the index status row.
     @Test func libraryCardRowsScrollToTheCard() {
         for label in [SettingsRowLabel.indexedPhotosAndVideos, .lastIndexed, .reindexLibrary] {
             #expect(label.scrollAnchor == .indexedPhotosAndVideos)

@@ -21,6 +21,10 @@ struct CollageCanvasView: View {
     @Bindable var model: CollageEditorModel
     let onFillRequest: (Int) -> Void
     let onEditText: (PhotoOverlay) -> Void
+    /// Where the Set Aside photos sit: a lifted cell let go on that side of
+    /// the canvas is set aside (FS-21.02b §2 — the frame's left panel or
+    /// bottom strip; above the canvas always counts).
+    var traySide: CollageFrame.TraySide = .top
 
     /// In-flight pan/zoom for the cell under the finger; committed (clamped) on end.
     @State private var draftOffset: CGSize = .zero
@@ -107,7 +111,7 @@ struct CollageCanvasView: View {
             backgroundView(canvasSize: canvasSize)
 
             ForEach(Array(frames.enumerated()), id: \.offset) { index, frame in
-                cellView(index: index, frame: frame, radius: radius, borderWidth: borderWidth, frames: frames)
+                cellView(index: index, frame: frame, radius: radius, borderWidth: borderWidth, frames: frames, canvasSize: canvasSize)
             }
 
             if !model.isShowingOriginal && !model.isLiftingCell {
@@ -160,7 +164,7 @@ struct CollageCanvasView: View {
     // MARK: - Cells
 
     @ViewBuilder
-    private func cellView(index: Int, frame: CGRect, radius: CGFloat, borderWidth: CGFloat, frames: [CGRect]) -> some View {
+    private func cellView(index: Int, frame: CGRect, radius: CGFloat, borderWidth: CGFloat, frames: [CGRect], canvasSize: CGSize) -> some View {
         let isDropTarget = lift?.dropTarget == index && lift?.index != index
         let isLifted = lift?.index == index
         let isPolaroid = model.recipe.isPolaroid
@@ -200,7 +204,15 @@ struct CollageCanvasView: View {
             drop(providers, into: index)
         }
         .onTapGesture { tap(index) }
-        .gesture(liftGesture(index: index, frames: frames))
+        // The hold-and-drag to the tray, for VoiceOver (FS-21.02b §2).
+        .accessibilityActions {
+            if !isEmpty(index) {
+                Button(String(localized: "Set Aside", comment: "Collage cell: VoiceOver action that moves the photo to the Set Aside panel")) {
+                    model.setAside(index)
+                }
+            }
+        }
+        .gesture(liftGesture(index: index, frames: frames, canvasSize: canvasSize))
         .simultaneousGesture(panGesture(index: index, frame: frame))
         .simultaneousGesture(contentCell == index || model.liftedCellIndex == nil
             ? pinchGesture(index: index, frame: frame) : nil)
@@ -449,14 +461,14 @@ struct CollageCanvasView: View {
         return true
     }
 
-    private func liftGesture(index: Int, frames: [CGRect]) -> some Gesture {
+    private func liftGesture(index: Int, frames: [CGRect], canvasSize: CGSize) -> some Gesture {
         LongPressGesture(minimumDuration: 0.5)
             .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named("collageCanvas")))
             .updating($lift) { value, state, _ in
                 guard !isEmpty(index), frames.indices.contains(index) else { return }
                 guard case .second(true, let drag) = value else { return }
                 let location = drag?.location ?? CGPoint(x: frames[index].midX, y: frames[index].midY)
-                let overTray = location.y < 0
+                let overTray = CollageFrame.isOverTray(location, canvasSize: canvasSize, side: traySide)
                 state = LiftInfo(
                     index: index,
                     location: location,
@@ -467,7 +479,7 @@ struct CollageCanvasView: View {
             .onEnded { value in
                 guard case .second(_, let drag?) = value, !isEmpty(index) else { return }
                 let location = drag.location
-                if location.y < 0 {
+                if CollageFrame.isOverTray(location, canvasSize: canvasSize, side: traySide) {
                     model.setAside(index)
                     dropFeedback &+= 1
                 } else if let target = CollageGeometry.cellIndex(at: location, frames: frames),

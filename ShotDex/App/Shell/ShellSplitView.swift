@@ -1063,12 +1063,7 @@ struct ShellSidebar: View {
     /// there ("Server, offline") — FS-21.01b §4, AC-30.
     static func spokenStatus(of item: SidebarItem, sources: [SourcesModel.Row]) -> String? {
         guard case .source(let id) = item, let row = sources.first(where: { $0.id == id }) else { return nil }
-        switch row.text.status {
-        case .offline:
-            return String(localized: "\(row.text.badge), offline", comment: "VoiceOver value of an iPad sidebar source row that is not connected; the argument is its kind")
-        default:
-            return row.text.badge
-        }
+        return row.text.spokenStatus
     }
 }
 

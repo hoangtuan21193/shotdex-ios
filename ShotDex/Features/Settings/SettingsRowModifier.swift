@@ -23,7 +23,9 @@ private struct SettingsRowMarker: ViewModifier {
     let label: SettingsRowLabel
 
     func body(content: Content) -> some View {
-        let isFlashing = navigation.flashedRow == label
+        // A row other labels land on (`scrollAnchor`) lights for them too:
+        // Last Indexed and Re-index Library are the index status row.
+        let isFlashing = navigation.flashedRow?.scrollAnchor == label
         content
             .id(label)
             .settingsRowInsets()

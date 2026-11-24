@@ -1,6 +1,60 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld in cells" : {
+      "comment" : "Collage toolbar subtitle: photos placed in a cell"
+    },
+    "Not saved yet" : {
+      "comment" : "Collage toolbar subtitle: the collage has not been exported"
+    },
+    "Set Aside" : {
+      "comment" : "Collage, iPad: the panel of photos not in a cell; also the VoiceOver action on a cell that moves its photo there"
+    },
+    "Not in a cell. Drag one onto a cell to place it." : {
+      "comment" : "Collage, iPad: what the Set Aside panel holds"
+    },
+    "Drag a cell here to set its photo aside" : {
+      "comment" : "Collage, iPad: the drop zone at the foot of the Set Aside panel"
+    },
+    "Place in Next Empty Cell" : {
+      "comment" : "Collage, iPad: put a set-aside photo in the first empty cell (menu and VoiceOver action)"
+    },
+    "Set-aside photo %lld of %lld" : {
+      "comment" : "Collage, iPad: VoiceOver name of a photo in the Set Aside panel"
+    },
+    "Showing the photos only" : {
+      "comment" : "Collage Before and After: VoiceOver value while on"
+    },
+    "Double-tap to show or hide the text and seams." : {
+      "comment" : "Collage Before and After: VoiceOver hint"
+    },
+    "Indexing is running." : {
+      "comment" : "Settings: VoiceOver hint on a dimmed Re-index while a run goes"
+    },
+    "Set Aside, %lld photos" : {
+      "comment" : "Collage, iPad: VoiceOver name of the Set Aside panel with its count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Set Aside, 1 photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Set Aside, %lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld selected" : {
       "comment" : "VoiceOver: the list header's select-all tick, e.g. 3 of 102 selected"
     },

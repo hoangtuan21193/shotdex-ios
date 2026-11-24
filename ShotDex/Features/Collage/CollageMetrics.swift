@@ -114,13 +114,22 @@ enum CollageMetrics {
 
     static let templateCellSize: CGFloat = 52
 
-    /// Template tiles are pictures of a layout, not glyphs: on a 1032pt stage
-    /// a 52pt tile is too small to read the layout it is offering. The side
-    /// inspector lays them four to a row in its 288pt content (FS-11 Z2).
-    static func templateCellSize(isRegularWidth: Bool) -> CGFloat {
-        isRegularWidth ? inspectorTemplateCellSize : templateCellSize
-    }
-
     static let inspectorTemplateCellSize: CGFloat = 66
     static let inspectorTemplateColumns = 4
+
+    // MARK: The iPad frame (FS-21.02b §2, boards `IP_Collage`, `IPP21_Collage`)
+
+    /// Four tiles fill the 360pt inspector's 328pt content: 4 × 76 + 3 × 8.
+    static let frameTemplateCellSize: CGFloat = 76
+    /// The Set Aside panel in the sidebar's place (landscape), inset 8.
+    static let frameTrayPanelWidth: CGFloat = 188
+    /// A set-aside photo in that panel, 3:2.
+    static let frameTrayPanelThumbnail = CGSize(width: 156, height: 104)
+    /// The dashed drop zone at the foot of that panel; grows with its text.
+    static let frameTrayDropZoneHeight: CGFloat = 96
+    /// The thinnest band beside the canvas still drawn as a drop target
+    /// while a cell is lifted — a drop there sets it aside either way.
+    static let frameDropBandMinimum: CGFloat = 12
+    /// A photo in the portrait strip under the canvas.
+    static let frameTrayStripThumbnail = CGSize(width: 120, height: 80)
 }

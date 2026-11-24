@@ -30,6 +30,15 @@ import Testing
         #expect(SourceRowText(kind: .onDevice, status: .reading(done: 12, total: 0), count: 12).detail(now: now) == "Reading… 12 items so far")
     }
 
+    /// FS-21 AC-30 (plan task 58): VoiceOver on an unplugged drive's sidebar
+    /// row hears its kind and "offline"; a source that is there, its kind only.
+    @Test func offlineSourceSaysOfflineToVoiceOver() {
+        #expect(SourceRowText(kind: .drive, status: .offline, count: 26_107).spokenStatus == "USB-C Drive, offline")
+        #expect(SourceRowText(kind: .server(protocolName: "SMB"), status: .offline, count: 3).spokenStatus == "Server, offline")
+        #expect(SourceRowText(kind: .drive, status: .online, count: 26_107).spokenStatus == "USB-C Drive")
+        #expect(SourceRowText(kind: .onDevice, status: .needsAccess, count: 1).spokenStatus == "On My iPhone")
+    }
+
     /// A read that finished a moment "after" now — the stored stamp and the
     /// clock disagree by a fraction — still reads as the past, never "in 0 sec."
     @Test func justReadIsNeverInTheFuture() {

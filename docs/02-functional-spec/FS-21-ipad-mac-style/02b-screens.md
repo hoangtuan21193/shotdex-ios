@@ -48,6 +48,15 @@
   Hide Inspector (⌥⌘I) + nút chính amber chữ đen ở mép phải toolbar. Resize: chữ nút từ `ResizeActionTitle` (đổi ngay khi gạt
   Delete Originals, nút điện thoại cũng vậy); Return không chạy nút khi nút xoá bản gốc; Esc = Cancel. Compress Videos: Compress
   lên toolbar, Stop/Done như trước. Collage và Xuất collage (task 50 phần Collage, 51) → row 22g2.
+- *Code 2026-11-25 (row 22g2, task 50 phần Collage + 51):* Collage trong khung = `ToolInspectorLayout` (padding 0, các
+  panel tự lề 16) + toolbar hệ thống: Back · [Undo · Redo] · [Before and After · ⋯ Discard] · "Collage" + dòng phụ
+  (`CollageFrame.subtitle`: "6 photos · 4 in cells · 1:1 · Not saved yet") · Hide Inspector · **Export…**. Inspector một
+  cột Layout / Style / Text (ô layout 76). Set Aside: panel trái 188 khi vùng làm việc rộng hơn cao, dải dưới khi dọc
+  (`CollageFrame.traySide`), ẩn khi rỗng; thả ô đang nhấc sang phía đó (hoặc trên khung) là cất (`isOverTray`); chưa có
+  ảnh cất thì vùng thả sáng trong khe cạnh khung (`gutter`), không đè ô. Before and After giữ để xem ảnh trần, VoiceOver và
+  phím `\` bật/tắt; rời khung thì tắt. Ảnh cất có menu/VO "Place in Next Empty Cell", ô có VO "Set Aside". Xuất collage:
+  bố cục rộng cũng áp ở mọi cửa sổ iPad ≥ 700 (dọc 834), Esc = Back (tắt khi đang lưu), Return = Save to Photos.
+  iPhone và Duo giữ bố cục cũ.
 
 **Collage giữ đủ lệnh của FS-11 §3** (board `IP_Collage` vẽ thêm):
 - **Before and After** trên toolbar: giữ để xem bản gốc, thả là về — cùng hành vi nút giữ-xem-gốc của điện thoại.

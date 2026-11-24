@@ -308,6 +308,7 @@
 				Features/Collage/CollageEditorModel.swift,
 				Features/Collage/CollageExportPreparation.swift,
 				Features/Collage/CollageExportScreen.swift,
+				Features/Collage/CollageFrameViews.swift,
 				Features/Collage/CollageMediaPicker.swift,
 				Features/Collage/CollageMetrics.swift,
 				Features/Collage/CollagePanelViews.swift,

@@ -12,6 +12,9 @@ import UIKit
 /// `ShellLayout.toolInspectorIsColumn`.
 struct ToolInspectorLayout<Content: View, Inspector: View>: View {
     var isInspectorShown = true
+    /// Around the inspector's content. Collage's panels carry their own
+    /// 16pt margins (they are the phone's panels too), so it passes 0.
+    var inspectorPadding: CGFloat = AppTheme.Spacing.lg
     @ViewBuilder var content: Content
     @ViewBuilder var inspector: Inspector
 
@@ -22,7 +25,7 @@ struct ToolInspectorLayout<Content: View, Inspector: View>: View {
             if isInspectorShown {
                 ScrollView {
                     inspector
-                        .padding(AppTheme.Spacing.lg)
+                        .padding(inspectorPadding)
                 }
                 .frame(width: ShellLayout.inspectorWidth)
                 // The column runs up behind the toolbar (boards `IP_Compress`,

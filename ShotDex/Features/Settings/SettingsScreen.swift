@@ -11,6 +11,7 @@ struct SettingsScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppDependencies.self) private var dependencies
     @Environment(AppNavigation.self) private var appNavigation
@@ -203,11 +204,6 @@ struct SettingsScreen: View {
         List {
             if #unavailable(iOS 26.0) {
                 legacySubtitleRow
-            }
-            Section {
-                rootLibraryCard
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
             }
             ForEach(SettingsCategory.allCases) { category in
                 Section {
@@ -634,20 +630,21 @@ struct SettingsScreen: View {
 
     // MARK: Photo Library
 
-    /// The library card, then access and the indexing switches. The card is
-    /// where Indexed Photos and Videos, Last Indexed and Re-index live now —
-    /// one status in one place (FS-08.01b §1), the row labels kept so search
-    /// still lands on it.
+    /// Access, the index's status with Re-index, then the indexing switches.
+    /// No "Your library" card over the page any more (FS-21 task 54, AC-53,
+    /// board `IP_Settings`): the Photos Library row above already says its
+    /// count and its access; what the card added — read how far, when, and
+    /// Re-index — is one row here, which Indexed Photos and Videos, Last
+    /// Indexed and Re-index Library still land on from search.
     @ViewBuilder
     private func photoLibrarySection(showsHeader: Bool) -> some View {
         Section {
-            pageLibraryCard
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-        }
-        Section {
             valueRow(.access, value: SettingsSummary.accessDetail(photoLibrary.authorizationState))
                 .settingsRow(.access)
+            indexStatusRow
+            if let model = libraryModel, model.isIndexing {
+                indexRunDetails(model)
+            }
             if photoLibrary.authorizationState == .limited {
                 Button {
                     photoLibrary.presentLimitedLibraryPicker()
@@ -744,32 +741,35 @@ struct SettingsScreen: View {
         libraryModel?.startIndexing(fullReindex: true, manual: true)
     }
 
-    /// The root's card: the status only. Everything about a run in progress
-    /// is one tap away on the Photo Library page.
-    private var rootLibraryCard: some View {
-        SettingsLibraryCard(status: libraryStatus, canReindex: canReindex, reindex: reindex)
-            .accessibilityIdentifier("settings.libraryCard")
-    }
-
-    /// The page's card, which a search for "indexed", "last indexed" or
-    /// "re-index" lands on — so it carries those rows' scroll id and flash.
-    private var pageLibraryCard: some View {
-        let isFlashing = navigation.flashedRow.map { $0.scrollAnchor == .indexedPhotosAndVideos } ?? false
-        return SettingsLibraryCard(status: libraryStatus, canReindex: canReindex, reindex: reindex) {
-            if let model = libraryModel, model.isIndexing {
-                indexRunDetails(model)
+    /// How much of the library is read and when, with Re-index beside it —
+    /// the status the "Your library" card used to carry (FS-08.01b §1),
+    /// as a row. Re-index greys out while a run goes rather than turning into
+    /// Cancel under the finger (FS-08.02 §1); Cancel is in the details below.
+    private var indexStatusRow: some View {
+        // On a phone and at accessibility sizes the button goes under the
+        // words: beside them it cut the status short ("Up to date · jus…",
+        // measured on iPhone 17).
+        let stacks = dynamicTypeSize.isAccessibilitySize || horizontalSizeClass == .compact
+        let layout = stacks
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: AppTheme.Spacing.sm))
+        return layout {
+            rowLabel(.indexedPhotosAndVideos, value: SettingsSummary.joined(libraryStatus.counts, libraryStatus.status))
+            if !stacks {
+                Spacer(minLength: 0)
             }
+            Button(action: reindex) {
+                Text("Re-index", comment: "Settings › Sources, index status row: button that reads the whole library again")
+            }
+            .buttonStyle(.bordered)
+            .disabled(!canReindex)
+            .fixedSize()
+            .accessibilityLabel(SettingsRowLabel.reindexLibrary.title)
+            .accessibilityHint(libraryModel?.isIndexing == true
+                ? Text("Indexing is running.", comment: "Settings: VoiceOver hint on a dimmed Re-index while a run goes")
+                : Text(verbatim: ""))
         }
-        .overlay {
-            RoundedRectangle.app(AppTheme.Radius.lg)
-                .fill(Color.accentColor.opacity(isFlashing ? 0.18 : 0))
-                .allowsHitTesting(false)
-        }
-        .animation(AppTheme.Motion.standard, value: isFlashing)
-        .id(Row.indexedPhotosAndVideos)
-        .accessibilityIdentifier(
-            isFlashing ? "settings.libraryCard.flashing" : "settings.libraryCard"
-        )
+        .settingsRow(.indexedPhotosAndVideos)
     }
 
     /// The index actions that are rows — Continue Indexing — disabled while a
@@ -810,8 +810,8 @@ struct SettingsScreen: View {
         }
     }
 
-    /// What a run in progress is doing, under the card's bar on the Photo
-    /// Library page: counts, speed, network, warnings, and Cancel.
+    /// What a run in progress is doing, under the index status row in
+    /// Sources: counts, speed, network, warnings, and Cancel.
     private func indexRunDetails(_ model: LibraryModel) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
             if let progress = model.indexProgress, progress.total > 0 {

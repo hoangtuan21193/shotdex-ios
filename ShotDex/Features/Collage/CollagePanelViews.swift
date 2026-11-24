@@ -13,6 +13,7 @@ import ShotDexKit
 struct CollageLayoutPanel: View {
     @Bindable var model: CollageEditorModel
     @Environment(\.usesRegularToolChrome) private var usesRegularToolChrome
+    @Environment(\.collageInspectorTileSize) private var inspectorTileSize
     let onSavePreset: () -> Void
     let onRenamePreset: (CollagePreset) -> Void
 
@@ -45,7 +46,7 @@ struct CollageLayoutPanel: View {
     }
 
     private var templateGrid: some View {
-        let column = GridItem(.fixed(CollageMetrics.inspectorTemplateCellSize), spacing: AppTheme.Spacing.sm)
+        let column = GridItem(.fixed(inspectorTileSize), spacing: AppTheme.Spacing.sm)
         return LazyVGrid(
             columns: Array(repeating: column, count: CollageMetrics.inspectorTemplateColumns),
             alignment: .leading,
@@ -95,8 +96,9 @@ struct CollagePresetChip: View {
     let preset: CollagePreset
 
     @Environment(\.usesRegularToolChrome) private var usesRegularToolChrome
+    @Environment(\.collageInspectorTileSize) private var inspectorTileSize
     private var side: CGFloat {
-        CollageMetrics.templateCellSize(isRegularWidth: usesRegularToolChrome)
+        usesRegularToolChrome ? inspectorTileSize : CollageMetrics.templateCellSize
     }
 
     var body: some View {
@@ -393,10 +395,11 @@ struct CollageTemplateThumbnail: View {
     var isSelected: Bool
 
     @Environment(\.usesRegularToolChrome) private var usesRegularToolChrome
+    @Environment(\.collageInspectorTileSize) private var inspectorTileSize
     /// A template tile is a picture of a layout, not a glyph — at 52pt on a
     /// 1032pt stage the layout it is offering cannot be read.
     private var side: CGFloat {
-        CollageMetrics.templateCellSize(isRegularWidth: usesRegularToolChrome)
+        usesRegularToolChrome ? inspectorTileSize : CollageMetrics.templateCellSize
     }
     private var inner: CGFloat { side - 10 }
 

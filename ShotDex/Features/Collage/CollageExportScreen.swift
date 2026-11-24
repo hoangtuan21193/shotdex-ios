@@ -25,7 +25,9 @@ struct CollageExportScreen: View {
 
     /// The Duo's inner display and an iPad: preview leading, the options an
     /// inspector beside it, the action on the toolbar (board `IP_CollageExport`).
-    private var isWide: Bool { width >= WideLayout.minimumWidth }
+    /// Any iPad window the frame holds counts too, portrait 834 included
+    /// (FS-21.02b §2: a tier-D tool keeps its 360 column, never a sheet).
+    private var isWide: Bool { width >= WideLayout.minimumWidth || ToolInspectorFrame.applies(toWidth: width) }
 
     private var pixelSize: CGSize { model.outputPixelSize(for: options.size) }
     private var dimensionsText: String { "\(Int(pixelSize.width)) × \(Int(pixelSize.height))" }
@@ -46,6 +48,8 @@ struct CollageExportScreen: View {
         }
         .measureWidth(into: $width)
         .preferredColorScheme(.dark)
+        // Over the iPad frame the menu bar steps aside (FS-21.01 §7).
+        .focusedSceneValue(\.shellIsCovered, true)
         .task { preview = await model.renderPreview() }
         .onChange(of: model.composedFile) { _, file in
             guard let file, let serverExport else { return }
@@ -175,7 +179,12 @@ struct CollageExportScreen: View {
                     .editorGlass(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Back"))
+            .hoverEffect(.highlight)
+            .accessibilityLabel(AppCommand.back.title)
+            // Esc with a keyboard: the corner is a long reach on 13". Not
+            // while the collage is being saved — the editor guards the same.
+            .keyboardShortcut(.cancelAction)
+            .disabled(isBusy)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("Export")
@@ -219,7 +228,10 @@ struct CollageExportScreen: View {
             .background(EditorTheme.accent.opacity(model.isExporting ? 0.6 : 1), in: Capsule())
         }
         .buttonStyle(.plain)
+        .hoverEffect(.highlight)
         .disabled(isBusy)
+        // Return saves (AC-40): the one accent action on the screen.
+        .keyboardShortcut(.defaultAction)
     }
 
     /// Share… beside Save to Photos (board `IP_CollageExport`): a glass

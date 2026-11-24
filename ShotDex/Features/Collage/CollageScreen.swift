@@ -55,6 +55,15 @@ struct CollageScreen: View {
     @State private var presetNameDraft = ""
     @State private var renamingPreset: CollagePreset?
     @State private var renameDraft = ""
+    @State private var width: CGFloat = 0
+    /// The frame's inspector column (FS-21 K8): Hide Inspector gives the
+    /// canvas the window.
+    @State private var isInspectorShown = true
+
+    /// The iPad frame's layout (FS-21.02b §2, plan task 50, AC-57): the
+    /// canvas left, the 360 inspector right, the commands on a toolbar. The
+    /// phone and the Duo keep their own (`ShellLayout.toolInspectorIsColumn`).
+    private var usesFrame: Bool { ToolInspectorFrame.applies(toWidth: width) }
 
     var body: some View {
         modals(rootContent)
@@ -66,16 +75,27 @@ struct CollageScreen: View {
     private var rootContent: some View {
         ZStack {
             EditorTheme.background.ignoresSafeArea()
-            if let model {
-                editor(model)
-            } else {
+            if let model, width > 0 {
+                if usesFrame {
+                    frameEditor(model)
+                } else {
+                    editor(model)
+                }
+            } else if model == nil {
                 ProgressView()
             }
         }
+        .measureWidth(into: $width)
+        // Into or out of the frame mid-hold: the canvas never stays bare.
+        .onChange(of: usesFrame) { model?.isShowingOriginal = false }
         .preferredColorScheme(.dark)
         // Hide the system clock/battery and let the command band ride up level
-        // with the Dynamic Island, like the photo editor.
-        .statusBarHidden(true)
+        // with the Dynamic Island, like the photo editor. The frame keeps the
+        // iPad's status bar, as every tool there does.
+        .statusBarHidden(width > 0 && !usesFrame)
+        // Over the app, on any iPad window: the menu bar steps aside
+        // (FS-21.01 §7), so a ⌘⌫ or ⌥⌘1 cannot reach the grid behind it.
+        .focusedSceneValue(\.shellIsCovered, true)
         .task {
             guard model == nil else { return }
             let newModel = CollageEditorModel(
@@ -210,6 +230,178 @@ struct CollageScreen: View {
                 onCancel: { editingOverlay = nil }
             )
         }
+    }
+
+    // MARK: - The iPad frame (FS-21.02b §2)
+
+    private func frameEditor(_ model: CollageEditorModel) -> some View {
+        NavigationStack {
+            ToolInspectorLayout(isInspectorShown: isInspectorShown, inspectorPadding: 0) {
+                CollageFrameWorkArea(
+                    model: model,
+                    photoLibrary: dependencies.photoLibrary,
+                    onFillRequest: { index in fillingCellIndex = index },
+                    onEditText: { overlay in
+                        model.selectedOverlayID = overlay.id
+                        editingOverlay = overlay
+                    }
+                )
+            } inspector: {
+                frameInspector(model)
+            }
+            .background(EditorTheme.background.ignoresSafeArea())
+            .background { keyboardShortcuts(model) }
+            .environment(\.usesRegularToolChrome, true)
+            .environment(\.collageInspectorTileSize, CollageMetrics.frameTemplateCellSize)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { frameToolbar(model) }
+            // iOS 26 floats the items over the work area (board `IP_Collage`:
+            // the inspector runs up behind Export…); before it, a solid bar.
+            .toolbarBackground(EditorTheme.panelSolid, for: .navigationBar)
+            .toolbarBackground(usesClearBar ? .hidden : .visible, for: .navigationBar)
+        }
+    }
+
+    private var usesClearBar: Bool {
+        if #available(iOS 26.0, *) { return true } else { return false }
+    }
+
+    /// Back · [Undo · Redo] · [Before and After · ⋯] · title, and Hide
+    /// Inspector · Export… at the trailing edge (FS-21.02b §2).
+    @ToolbarContentBuilder
+    private func frameToolbar(_ model: CollageEditorModel) -> some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button { close(model) } label: {
+                Image(systemName: "chevron.left")
+            }
+            .tint(.white)
+            .accessibilityLabel(AppCommand.back.title)
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarLeading)
+        }
+        ToolbarItemGroup(placement: .topBarLeading) {
+            Button {
+                withAnimation(EditorTheme.animation) { model.undo() }
+            } label: {
+                Image(systemName: "arrow.uturn.backward")
+            }
+            .tint(.white)
+            .disabled(!model.canUndo)
+            .accessibilityLabel(AppCommand.undo.title)
+            Button {
+                withAnimation(EditorTheme.animation) { model.redo() }
+            } label: {
+                Image(systemName: "arrow.uturn.forward")
+            }
+            .tint(.white)
+            .disabled(!model.canRedo)
+            .accessibilityLabel(AppCommand.redo.title)
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarLeading)
+        }
+        ToolbarItemGroup(placement: .topBarLeading) {
+            CollageBeforeAfterButton(model: model)
+            Menu {
+                Button(role: .destructive) {
+                    close(model)
+                } label: {
+                    Label(String(localized: "Discard", comment: "Collage ⋯ menu: throw the collage away"), systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+            }
+            .tint(.white)
+            .accessibilityLabel(String(localized: "More", comment: "Collage, iPad toolbar: the ⋯ menu"))
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) { frameTitle(model) }
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) { frameTitle(model) }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            ToolInspectorToggle(isShown: $isInspectorShown)
+            ToolPrimaryToolbarButton(
+                title: String(localized: "Export…", comment: "Collage, iPad toolbar: open the export settings"),
+                isEnabled: !model.isExporting && model.template != nil && model.placedCount > 0
+            ) {
+                isExportPresented = true
+            }
+        }
+    }
+
+    private func frameTitle(_ model: CollageEditorModel) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text("Collage", comment: "Collage, iPad toolbar title")
+                .font(.headline)
+                .foregroundStyle(.white)
+            Text(CollageFrame.subtitle(
+                photoCount: model.placedCount + model.unplaced.count,
+                placedCount: model.placedCount,
+                aspect: model.aspectLabel,
+                isSaved: restoring != nil && !model.hasEdits
+            ))
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(EditorTheme.secondaryText)
+            .lineLimit(1)
+        }
+        .fixedSize()
+        // A toolbar title: capped so it never pushes Export… off at
+        // accessibility sizes.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The board's one column: Layout, Style and Text one under the other
+    /// (the phone's three tabs), each under its own heading.
+    private func frameInspector(_ model: CollageEditorModel) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            frameInspectorHeader(String(localized: "Layout", comment: "Collage, iPad inspector heading"))
+            CollageLayoutPanel(
+                model: model,
+                onSavePreset: {
+                    presetNameDraft = ""
+                    isSavingPreset = true
+                },
+                onRenamePreset: { preset in
+                    renameDraft = preset.name
+                    renamingPreset = preset
+                }
+            )
+            frameInspectorDivider
+            frameInspectorHeader(String(localized: "Style", comment: "Collage, iPad inspector heading"))
+            CollageStylePanel(model: model)
+            frameInspectorDivider
+            frameInspectorHeader(String(localized: "Text", comment: "Collage, iPad inspector heading"))
+            CollageTextPanel(
+                model: model,
+                onAddText: { isAddingText = true },
+                onEditText: { overlay in
+                    model.selectedOverlayID = overlay.id
+                    editingOverlay = overlay
+                },
+                onPickFont: { isFontPickerPresented = true }
+            )
+        }
+        .padding(.vertical, AppTheme.Spacing.lg)
+    }
+
+    private func frameInspectorHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(EditorTheme.secondaryText)
+            .padding(.horizontal, AppTheme.Size.screenMargin)
+            .padding(.bottom, AppTheme.Spacing.xs)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var frameInspectorDivider: some View {
+        Rectangle().fill(EditorTheme.hairline).frame(height: 1)
+            .padding(.horizontal, AppTheme.Size.screenMargin)
+            .padding(.vertical, AppTheme.Spacing.lg)
     }
 
     // MARK: - Layout
@@ -383,18 +575,26 @@ struct CollageScreen: View {
     /// the hierarchy, and the undo pair lives inside a nested view.
     private func keyboardShortcuts(_ model: CollageEditorModel) -> some View {
         ZStack {
-            Button("Undo") { withAnimation(EditorTheme.animation) { model.undo() } }
-                .keyboardShortcut("z", modifiers: .command)
+            Button(AppCommand.undo.title) { withAnimation(EditorTheme.animation) { model.undo() } }
+                .keyboardShortcut(AppCommand.undo.key?.keyboardShortcut)
                 .disabled(!model.canUndo)
-            Button("Redo") { withAnimation(EditorTheme.animation) { model.redo() } }
-                .keyboardShortcut("z", modifiers: [.command, .shift])
+            Button(AppCommand.redo.title) { withAnimation(EditorTheme.animation) { model.redo() } }
+                .keyboardShortcut(AppCommand.redo.key?.keyboardShortcut)
                 .disabled(!model.canRedo)
             Button("Back") { close(model) }
                 .keyboardShortcut(.cancelAction)
+            // \ shows the bare photos (`AppCommand.showOriginal`), as in the
+            // photo editor; the frame's Before and After, from the keyboard.
+            Button(AppCommand.showOriginal.title) { model.isShowingOriginal.toggle() }
+                .keyboardShortcut(AppCommand.showOriginal.key?.keyboardShortcut)
+                .disabled(!usesFrame)
         }
         .opacity(0)
         .frame(width: 0, height: 0)
         .accessibilityHidden(true)
+        // Under the export cover none of these may reach the editor: Esc
+        // there is the export's own, and ⌘Z would change what it is saving.
+        .disabled(isExportPresented)
     }
 
     private func close(_ model: CollageEditorModel) {
@@ -689,7 +889,7 @@ private struct CollageUnplacedTray: View {
 /// The set-aside drop target shown at the top while a photo is lifted (§7). An
 /// overlay, not part of the layout flow, so appearing it never disturbs the live
 /// canvas gesture underneath.
-private struct CollageDropBanner: View {
+struct CollageDropBanner: View {
     var body: some View {
         Text("Drop here to set aside")
             .font(.system(size: 12, weight: .semibold))
@@ -709,7 +909,7 @@ private struct CollageDropBanner: View {
 
 /// Bottom hint shown while a cell is lifted, naming the other branch of the
 /// gesture so the tray's "set aside" prompt is not read as the only option (§7).
-private struct CollageSwapHUD: View {
+struct CollageSwapHUD: View {
     var body: some View {
         Text("Or drop on another photo to swap")
             .font(.system(size: 12, weight: .medium))
@@ -723,7 +923,7 @@ private struct CollageSwapHUD: View {
 
 /// Toast confirming a set-aside, with a one-tap Undo (§4). Auto-dismissed by the
 /// screen after a few seconds.
-private struct CollageUndoToast: View {
+struct CollageUndoToast: View {
     let message: String
     let onUndo: () -> Void
 
@@ -745,10 +945,13 @@ private struct CollageUndoToast: View {
     }
 }
 
-private struct CollageTrayThumbnail: View {
+struct CollageTrayThumbnail: View {
     let assetID: String
     @Bindable var model: CollageEditorModel
     let photoLibrary: PhotoLibraryService
+    /// The phone's 36pt square; the frame's Set Aside panel draws 3:2.
+    var size = CGSize(width: CollageMetrics.trayThumbnailSize, height: CollageMetrics.trayThumbnailSize)
+    var label = String(localized: "Unplaced photo, drag to place")
 
     @State private var image: UIImage?
 
@@ -760,11 +963,11 @@ private struct CollageTrayThumbnail: View {
                     Image(uiImage: image).resizable().scaledToFill()
                 }
             }
-            .frame(width: CollageMetrics.trayThumbnailSize, height: CollageMetrics.trayThumbnailSize)
+            .frame(width: size.width, height: size.height)
             .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
-            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
+            .frame(width: max(size.width, AppTheme.Size.minTouch), height: max(size.height, AppTheme.Size.minTouch))
             .contentShape(Rectangle())
-            .accessibilityLabel(String(localized: "Unplaced photo, drag to place"))
+            .accessibilityLabel(label)
             // Drag a tray photo down onto a cell to place it there (§7) — and
             // out of the app, where it has to be the photo. `.draggable(String)`
             // registers plain text, so a collage photo dropped into Mail used
@@ -781,7 +984,8 @@ private struct CollageTrayThumbnail: View {
                 guard model.image(forAsset: assetID) == nil, let asset = model.asset(id: assetID) else { return }
                 _ = photoLibrary.requestThumbnail(
                     for: asset,
-                    targetSize: CGSize(width: 120, height: 120),
+                    // Twice the drawn size, never under the phone's 120.
+                    targetSize: CGSize(width: max(120, size.width * 2), height: max(120, size.height * 2)),
                     allowNetwork: false
                 ) { result in
                     if let result { image = result }

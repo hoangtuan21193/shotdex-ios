@@ -12,7 +12,7 @@ các nhóm mà **mỗi hàng nói giá trị hiện tại của nó**, không ph
 |---|---|
 | Tiêu đề | **Settings** cỡ lớn, dưới là một dòng phụ: "How ShotDex reads, shows and shares your photos" |
 | Tìm kiếm | ô Search ngay dưới dòng phụ (luật tìm theo hàng giữ nguyên, [01 §5](01-layout-and-search.md)) |
-| Thẻ **Your library** (gánh luôn các hàng Indexed Photos and Videos, Last Indexed, Re-index cũ của FS-08.02) | "55,231 photos · 1,204 videos · indexed" · một vạch tiến độ · "Up to date · 2 min ago" (đang index: "Reading photo info · 64%") · nút chữ **Re-index**; bo `r-lg` |
+| ~~Thẻ **Your library**~~ — **bỏ** (FS-21 task 54, AC-53, 2026-11-25) | trang gốc không còn thẻ; số ảnh và quyền nằm trên hàng Photos Library của Sources, còn "55,231 photos · 1,204 videos · indexed · Up to date · 2 min ago" + nút **Re-index** là **một hàng** Indexed Photos and Videos trong trang Sources (nhóm Access and indexing) |
 | Nhóm | tên viết thường như câu: Library and viewing · Sharing and export · Widgets and notifications · Help |
 | Chân trang | "ShotDex 1.0 (24)" giữa + một câu nói những thứ khác nằm ở đâu (Collections, Statistics) |
 
@@ -53,12 +53,12 @@ các nhóm mà **mỗi hàng nói giá trị hiện tại của nó**, không ph
 
 | # | Cho | Khi | Thì | Chứng minh |
 |---|---|---|---|---|
-| AC-1 | iPhone 17, thư viện 55,231 ảnh đã index | mở Settings | thấy tiêu đề, dòng phụ, Search, thẻ Your library ghi đúng số ảnh/video, 4 nhóm tên viết thường; không thấy hàng công tắc nào ở trang gốc | ⚠️ chưa có (`settings-root.json`) |
+| AC-1 | iPhone 17, thư viện 55,231 ảnh đã index | mở Settings | thấy tiêu đề, dòng phụ, Search, **không** thẻ Your library (FS-21 AC-53), 4 nhóm tên viết thường; không thấy hàng công tắc nào ở trang gốc | ⚠️ chưa có (`settings-root.json`) |
 | AC-2 | như AC-1 | chạm hàng Photo Library | trang Photo Library chồng lên, có Back "Settings", hàng Access ghi "Full Access" | ⚠️ chưa có |
 | AC-3 | Use Cellular Data bật | quay về trang gốc | dòng giá trị Photo Library đổi thành "Full Access · indexing on Wi-Fi and cellular" | ⚠️ chưa có |
-| AC-4 | đang index 64% | mở Settings | thẻ ghi "Reading photo info · 64%", vạch dài 64% ±2 | ⚠️ chưa có |
-| AC-5 | iPad 13" ngang | mở Settings | cột mục 320pt, mỗi mục có ô 28pt + giá trị ngắn bên phải; trang Photo Library bên phải có thẻ Your library ở đầu | ⚠️ chưa có |
-| AC-6 | quyền `.limited` | mở Settings | dòng giá trị Photo Library ghi "Limited Access", thẻ Your library ghi số ảnh nhìn thấy | ⚠️ chưa có |
+| AC-4 | đang index 64% | mở Settings › Sources | hàng Indexed Photos and Videos ghi "Reading photo info · 64%" (thẻ và vạch bỏ — FS-21 task 54) | ⚠️ chưa có |
+| AC-5 | iPad 13" ngang | mở Settings | cột mục 320pt, mỗi mục có ô 28pt + giá trị ngắn bên phải; trang Sources bên phải, không thẻ Your library (FS-21 AC-53) | ⚠️ chưa có |
+| AC-6 | quyền `.limited` | mở Settings | dòng giá trị Photo Library ghi "Limited Access", hàng Photos Library của Sources ghi số ảnh nhìn thấy | ⚠️ chưa có |
 | AC-7 | VoiceOver, trang gốc | focus hàng Resize Presets | đọc "Resize Presets, 4 built-in, 3 custom, button" — ô biểu tượng không đọc riêng | ⚠️ chưa có |
 | AC-8 | gõ "cellular" vào Search ở trang gốc | chạm kết quả | mở trang Photo Library, cuộn tới hàng Use Cellular Data và nháy 1,2 s ([01 §5](01-layout-and-search.md)) | ⚠️ chưa có |
 | AC-9 | chế độ tối | mở Settings | ô biểu tượng nền 24%, chữ đạt 4.5:1, không có màu amber nào | ⚠️ chưa có |

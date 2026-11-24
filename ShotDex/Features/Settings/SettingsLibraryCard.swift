@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// What the "Your library" card says (FS-08.01b §1), worked out from the index
-/// counts — pure, so each state has a test rather than a screenshot.
+/// What the index status row in Settings › Sources says (FS-08.01b §1 — once
+/// the "Your library" card, a row since FS-21 task 54), worked out from the
+/// index counts — pure, so each state has a test rather than a screenshot.
 struct SettingsLibraryStatus: Equatable {
     /// "55,231 photos · 1,204 videos · indexed".
     let counts: String
@@ -92,61 +93,5 @@ struct SettingsLibraryStatus: Equatable {
         formatter.unitsStyle = .short
         formatter.locale = locale
         return formatter.localizedString(for: date, relativeTo: now)
-    }
-}
-
-/// The "Your library" card at the top of the compact root and of the Photo
-/// Library page: counts, one bar, one status line, and Re-index.
-///
-/// Re-index greys out while a run is going rather than turning into Cancel
-/// under the finger — the second tap of a double tap would otherwise stop the
-/// run it just started (FS-08.02 §1). The page variant carries Cancel and the
-/// run's details underneath instead.
-struct SettingsLibraryCard<Details: View>: View {
-    let status: SettingsLibraryStatus
-    let canReindex: Bool
-    let reindex: () -> Void
-    @ViewBuilder var details: () -> Details
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Your library", comment: "Settings: title of the library status card")
-                    .font(.headline)
-                Spacer(minLength: AppTheme.Spacing.sm)
-                Button(action: reindex) {
-                    Text("Re-index", comment: "Settings, Your library card: button that reads the whole library again")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .buttonStyle(.borderless)
-                .disabled(!canReindex)
-                .accessibilityLabel(SettingsRowLabel.reindexLibrary.title)
-            }
-            Text(status.counts)
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .padding(.top, 2)
-            ProgressView(value: status.fraction)
-                .tint(status.isComplete ? .green : nil)
-                .padding(.top, AppTheme.Spacing.md)
-                .accessibilityLabel(Text("Index progress", comment: "Settings, Your library card: VoiceOver name of the progress bar"))
-            Text(status.status)
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .padding(.top, AppTheme.Spacing.sm)
-            details()
-        }
-        .padding(.horizontal, AppTheme.Spacing.lg)
-        .padding(.vertical, AppTheme.Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
-    }
-}
-
-extension SettingsLibraryCard where Details == EmptyView {
-    init(status: SettingsLibraryStatus, canReindex: Bool, reindex: @escaping () -> Void) {
-        self.init(status: status, canReindex: canReindex, reindex: reindex) { EmptyView() }
     }
 }

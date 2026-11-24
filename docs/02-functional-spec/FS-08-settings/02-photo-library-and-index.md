@@ -9,7 +9,7 @@
 
 - Nút **Continue Indexing** hiện theo **số ảnh chưa đọc xong**, không theo "số ảnh thử lại được".
 - Hàng "đã index bao nhiêu" **không được đếm theo số dòng trong database**.
-- **Mỗi nút index đứng riêng** (Continue Indexing là một hàng, Re-index là nút chữ trên thẻ Your library), và bị **làm mờ** khi đang chạy chứ không bị ẩn.
+- **Mỗi nút index đứng riêng** (Continue Indexing là một hàng, Re-index là nút trên hàng Indexed Photos and Videos — thẻ Your library bỏ theo FS-21 task 54), và bị **làm mờ** khi đang chạy chứ không bị ẩn.
 - App **không bao giờ** giữ màn sáng cho lượt index tự động khi máy đang ở chế độ tiết kiệm pin.
 
 ## 2. Các hàng
@@ -20,7 +20,7 @@
 | **Continue Indexing (N)** | chỉ hiện khi còn ảnh chưa đọc xong; chạy qua chính model Library nên tiến độ và nút huỷ dùng chung giao diện với mọi lượt index |
 | **Use Cellular Data for Indexing** | mặc định **tắt**; dòng phụ nói rõ mỗi ảnh chỉ tải vài trăm KB, và Wi-Fi thì luôn được phép |
 | **Keep Screen Awake** | Off · While Working · While ShotDex Is Open — mặc định **Off** |
-| Thẻ **Your library** (đầu trang) | số ảnh/video đã index (`12,495 of 54,971`, gọn còn một số khi đọc hết, đang chạy lấy số sống từ tiến độ) · vạch tiến độ **không chạy hoạt ảnh** · lần index gần nhất · nút chữ **Re-index** (mờ khi đang chạy); đang chạy thì dưới vạch có Cancel, tốc độ, mạng, cảnh báo — [01b §1](01b-rows-and-root.md) |
+| Hàng **Indexed Photos and Videos** (thay thẻ Your library, FS-21 task 54) | số ảnh/video đã index (`12,495 of 54,971`, gọn còn một số khi đọc hết, đang chạy lấy số sống từ tiến độ) · lần index gần nhất · nút **Re-index** cuối hàng (mờ khi đang chạy); đang chạy thì hàng dưới có Cancel, tốc độ, mạng, cảnh báo — [01b §1](01b-rows-and-root.md) |
 | Library Size | tổng dung lượng đã biết; chưa biết hết thì in kèm `~` vì con số mới là **sàn** |
 | Privacy | giải thích xử lý cục bộ + **Clear local metadata index** (phá huỷ, có hộp xác nhận) |
 

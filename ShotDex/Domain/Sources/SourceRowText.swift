@@ -106,4 +106,12 @@ struct SourceRowText: Equatable, Sendable {
 
     /// "Offline" capsule in the Sources group.
     var isOffline: Bool { status == .offline }
+
+    /// What VoiceOver reads after a sidebar source row's name and count: its
+    /// kind, then "offline" when it is not there ("External, offline") —
+    /// FS-21.01b §4, AC-30. The capsule is drawn; this is the spoken half.
+    var spokenStatus: String {
+        guard isOffline else { return badge }
+        return String(localized: "\(badge), offline", comment: "VoiceOver value of an iPad sidebar source row that is not connected; the argument is its kind")
+    }
 }
