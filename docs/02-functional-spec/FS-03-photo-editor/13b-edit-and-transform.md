@@ -1,5 +1,7 @@
 # FS-03.13b — Edit và Transform trên iPhone
 
+> **Tên công cụ (2026-11-24, FS-21 Q5 / AC-54, INTENTS_LOOP row 22b):** trên màn hình **Edit → Adjust, Transform → Crop** (iPhone, Duo dọc và màn ngoài). Chữ "Edit"/"Transform" còn lại trong tài liệu này là tên cũ, cũng là tên `case` trong code (`EditorTool.edit/.transform`). iPad/rail rộng vẫn "Edit" tới FS-21 task 33.
+
 `FS-03.13b` · tier D · `Features/Editing/EditorToolPanels.swift` · cập nhật 2026-09-28
 
 **Một câu:** Edit là **một** danh sách slider cuộn dọc có nhãn nhóm dính và mục lục để nhảy; Transform thay Crop,

@@ -522,7 +522,7 @@ struct EditorColorGradingSection: View {
                 // scroll is just the rows for whichever region is selected there.
                 // Grade is three rows per region — Hue / Saturation / Luminance —
                 // not a tint wheel: the whole panel is one row language now, and the
-                // wheel needed height the fixed 246pt slab does not have. Hue and
+                // wheel needed height the fixed 264pt slab does not have. Hue and
                 // Saturation write through the same `setGradingHueSat` the wheel did.
                 gradingRow(
                     id: "grading.hue",

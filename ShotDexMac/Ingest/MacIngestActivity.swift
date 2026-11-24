@@ -139,7 +139,7 @@ struct MacIngestActivityCard: View {
         let rows = model.files.rows
         return VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                MacIngestFileRow(row: row, root: model.root, backsUp: backsUp, isAlternate: index.isMultiple(of: 2) == false)
+                MacIngestFileRow(row: row, source: model.source, backsUp: backsUp, isAlternate: index.isMultiple(of: 2) == false)
             }
         }
         .background(MacTheme.content)
@@ -183,7 +183,7 @@ struct MacIngestFoot: View {
 /// it copies, a green check once its copy reads back as the card's bytes.
 private struct MacIngestFileRow: View {
     let row: IngestFileList.Row
-    let root: URL
+    let source: IngestCardSource
     let backsUp: Bool
     var isAlternate = false
     @State private var image: CGImage?
@@ -219,7 +219,7 @@ private struct MacIngestFileRow: View {
         .accessibilityLabel(row.name)
         .accessibilityValue(MacIngestActivityWords.status(row, backsUp: backsUp))
         .task(id: row.id) {
-            image = await MacCardThumbnails.shared.image(for: row.id, on: root)
+            image = await MacCardThumbnails.shared.image(for: row.id, on: source)
         }
     }
 

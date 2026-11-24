@@ -776,7 +776,7 @@ private final class HorizontalPanGestureRecognizer: UIPanGestureRecognizer {
 ///
 /// It exists because on a phone the undo disc is in the band's top-left corner —
 /// the one place a right thumb cannot reach without regripping — while the whole
-/// working surface (panel, wheel, Save) is glued to the bottom 246pt, and the
+/// working surface (panel, wheel, Save) is glued to the bottom 264pt, and the
 /// only other route was ⌘Z on a keyboard the phone does not have.
 ///
 /// The recogniser is installed on the **superview**, not on this zero-sized view,

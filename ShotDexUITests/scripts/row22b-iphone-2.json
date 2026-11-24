@@ -1,0 +1,29 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Utilities"},
+  {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Duplicates", "type": "button"},
+  {"action": "wait", "seconds": 10},
+  {"action": "screenshot", "name": "02-duplicates"},
+  {"action": "dump", "name": "02-duplicates", "type": "button"},
+
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Search"},
+  {"action": "wait", "seconds": 3},
+  {"action": "typeText", "text": "D800E\n"},
+  {"action": "wait", "seconds": 5},
+  {"action": "tap", "x": 0.17, "y": 0.3},
+  {"action": "wait", "seconds": 6},
+  {"action": "tap", "label": "Edit", "type": "button"},
+  {"action": "wait", "seconds": 12},
+  {"action": "screenshot", "name": "05-editor-tools"},
+  {"action": "dump", "name": "05-editor-tools", "type": "button"},
+  {"action": "tap", "label": "Crop", "type": "button"},
+  {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "06-crop-session"},
+  {"action": "dump", "name": "06-crop-session", "type": "button"}
+ ]
+}

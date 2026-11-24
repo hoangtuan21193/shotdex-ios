@@ -6,9 +6,9 @@ import Foundation
 /// toolchain in the loop; every field is optional because each action reads
 /// only the two or three it needs.
 struct UIDriverStep: Decodable {
-    /// `launch`, `activate`, `tap`, `tapIndex`, `longPress`, `typeText`,
-    /// `key`, `holdKeys`, `hover`, `swipe`, `drag`, `pinch`, `scrollTo`,
-    /// `wait`, `screenshot`, `dump`,
+    /// `launch`, `activate`, `tap`, `tapIndex`, `modifierTap`, `longPress`,
+    /// `typeText`, `key`, `holdKeys`, `hover`, `swipe`, `drag`, `pinch`,
+    /// `rotate`, `scrollTo`, `wait`, `screenshot`, `dump`,
     /// `back`, `home`.
     let action: String
     /// Accessibility label or identifier of the element to act on.
@@ -37,7 +37,10 @@ struct UIDriverStep: Decodable {
     /// Text for `typeText`; for `key`, the one key to press — a character,
     /// or `left` / `right` / `up` / `down` / `escape` / `home` / `end` /
     /// `delete` / `return` / `space` / `tab` — with `cmd`, `shift`,
-    /// `option`, `ctrl` in `direction` (comma-separated) as modifiers.
+    /// `option`, `ctrl` in `direction` (comma-separated) as modifiers —
+    /// `{"action":"key","text":"s","direction":"ctrl,cmd"}` is ⌃⌘S.
+    /// `modifierTap` taps `label` or `x`/`y` with the modifiers in
+    /// `direction` held (`cmd` = ⌘-tap, `shift` = ⇧-tap; FS-21 AC-44/45).
     /// `holdKeys` holds the modifiers in `direction` for `seconds`, and when
     /// it has a `name` takes a screenshot and a button dump while they are
     /// down (the ⌘ list of FS-12.17b §4). `hover` rests the pointer at

@@ -1,5 +1,7 @@
 # FS-03.13 — Editor trên iPhone: thanh 6 công cụ, panel theo ảnh
 
+> **Tên công cụ (2026-11-24, FS-21 Q5 / AC-54, INTENTS_LOOP row 22b):** trên màn hình **Edit → Adjust, Transform → Crop** (iPhone, Duo dọc và màn ngoài). Chữ "Edit"/"Transform" còn lại trong tài liệu này là tên cũ, cũng là tên `case` trong code (`EditorTool.edit/.transform`). iPad/rail rộng vẫn "Edit" tới FS-21 task 33.
+
 `FS-03.13` · tier D · `Features/Editing/PhotoEditorScreen.swift` · `Domain/Editing/EditorLayoutMetrics.swift`
 · intent [2026-09-27-editor-iphone-layout](../../_intents/2026-09-27-editor-iphone-layout.md) · cập nhật 2026-09-28
 

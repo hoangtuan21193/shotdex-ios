@@ -22,18 +22,75 @@ final class CardStore {
     private(set) var connected: [String: URL] = [:]
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var watch: Task<Void, Never>?
+    /// Cameras on the cable (FS-20 §4): a second way in, beside the cards
+    /// picked once in Files or a panel.
+    let cameras: CameraBrowser
 
     static let limit = 5
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, cameras: CameraBrowser = CameraBrowser()) {
         self.defaults = defaults
+        self.cameras = cameras
         if let data = defaults.data(forKey: SettingsKeys.ingestCards),
            let decoded = try? JSONDecoder().decode([RememberedCard].self, from: data) {
             remembered = decoded
         }
     }
 
-    var connectedCards: [RememberedCard] { remembered.filter { connected[$0.id] != nil } }
+    /// Every card with a row in Sources now: the folder cards plugged in,
+    /// newest pick first, then the cameras on the cable.
+    var connectedCards: [RememberedCard] { remembered.filter { connected[$0.id] != nil } + cameraCards }
+
+    /// The cameras that get a row (`CameraRoster.visible`): a card already
+    /// here as a folder card is not listed again. A camera is never
+    /// remembered — its row lives as long as the cable — so its
+    /// `RememberedCard` has no bookmark and is never written down.
+    var cameraCards: [RememberedCard] {
+        let folders = remembered.compactMap { card in
+            connected[card.id].map { CameraRoster.FolderCard(name: card.name, path: $0.standardizedFileURL.path) }
+        }
+        return CameraRoster.visible(cameras.devices, folderCards: folders).map {
+            RememberedCard(id: CameraRoster.cardID($0.id), name: $0.name, bookmark: Data())
+        }
+    }
+
+    /// Plugged in now, either way.
+    func isConnected(_ id: String) -> Bool {
+        connected[id] != nil || cameraCards.contains { $0.id == id }
+    }
+
+    /// How an import reads the card: its folder, or the camera.
+    func source(for id: String) -> IngestCardSource? {
+        if let root = connected[id] { return .folder(root) }
+        guard let deviceID = CameraRoster.deviceID(id), cameraCards.contains(where: { $0.id == id }),
+              let reader = cameras.reader(for: deviceID) else { return nil }
+        return .camera(reader)
+    }
+
+    /// A camera's row says "Camera"; a card the system shows as a camera
+    /// is still a memory card.
+    func isCameraDevice(_ id: String) -> Bool {
+        guard let deviceID = CameraRoster.deviceID(id) else { return false }
+        return cameras.devices.first { $0.id == deviceID }.map { !$0.isMassStorage } ?? false
+    }
+
+    /// A camera that says it can let its card go (FS-20 AC-18).
+    func canEjectCamera(_ id: String) -> Bool {
+        guard let deviceID = CameraRoster.deviceID(id) else { return false }
+        return cameras.devices.first { $0.id == deviceID }?.canEject ?? false
+    }
+
+    /// Mac: where a card the system shows as a camera is mounted — ejected
+    /// like a volume, so it leaves Finder too.
+    func cameraVolumePath(_ id: String) -> String? {
+        guard let deviceID = CameraRoster.deviceID(id) else { return nil }
+        return cameras.devices.first { $0.id == deviceID }?.volumePath
+    }
+
+    func ejectCamera(_ id: String) async -> Bool {
+        guard canEjectCamera(id), let deviceID = CameraRoster.deviceID(id) else { return false }
+        return await cameras.eject(deviceID)
+    }
 
     /// Choose Card…: the folder picked in Files — the card's root.
     @discardableResult
@@ -99,6 +156,7 @@ final class CardStore {
 
     /// Every second while the app is in front (plan K4).
     func startWatching() {
+        cameras.start()
         guard watch == nil else { return }
         watch = Task { [weak self] in
             while !Task.isCancelled {
@@ -109,6 +167,7 @@ final class CardStore {
     }
 
     func stopWatching() {
+        cameras.stop()
         watch?.cancel()
         watch = nil
     }

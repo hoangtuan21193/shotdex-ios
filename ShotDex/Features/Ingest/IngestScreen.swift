@@ -110,9 +110,31 @@ struct IngestScreen: View {
         case .loading:
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failedToRead:
-            ContentUnavailableView(String(localized: "Couldn't read \(model.card.name).", table: IngestCopy.table,
-                                          comment: "Import from Card: the card's file list could not be read"),
-                                   systemImage: "sdcard")
+            ContentUnavailableView {
+                Label(String(localized: "Couldn't read \(model.card.name).", table: IngestCopy.table,
+                             comment: "Import from Card: the card's file list could not be read"),
+                      systemImage: model.isCamera ? "camera" : "sdcard")
+            } description: {
+                switch model.readFailure {
+                case .notAuthorized:
+                    Text("Allow ShotDex to read the camera's photos in Settings, then try again.", tableName: IngestCopy.table,
+                         comment: "Import from Card: the user said no to reading a camera's contents")
+                case .notResponding:
+                    Text("The camera isn't answering. Turn it on, unlock it and set its USB mode to share photos, then try again.",
+                         tableName: IngestCopy.table, comment: "Import from Card: a camera that lists nothing")
+                default:
+                    Text("Check that it's plugged in, then try again.", tableName: IngestCopy.table,
+                         comment: "Import from Card: the card's file list could not be read")
+                }
+            } actions: {
+                if model.readFailure == .notAuthorized, let settings = URL(string: UIApplication.openSettingsURLString) {
+                    Link(String(localized: "Open Settings", table: IngestCopy.table, comment: "Import from Card: open the app's Settings to allow camera access"),
+                         destination: settings)
+                }
+                Button(String(localized: "Try Again", table: IngestCopy.table, comment: "Import from Card: list the card again")) {
+                    Task { await model.reload() }
+                }
+            }
         default:
             if model.days.isEmpty {
                 VStack(spacing: AppTheme.Spacing.md) {
@@ -158,7 +180,7 @@ struct IngestScreen: View {
                 .accessibilityElement(children: .combine)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: IngestMetrics.tileMinimum), spacing: 2)], spacing: 2) {
                     ForEach(day.items) { item in
-                        IngestTile(item: item, root: model.root,
+                        IngestTile(item: item, source: model.source,
                                    isImported: model.imported.contains(item.id),
                                    isChecked: model.selection.checked.contains(item.id))
                             .onTapGesture { if !model.isRunning { model.toggle(item) } }
@@ -195,7 +217,7 @@ enum IngestMetrics {
 /// top-left when new, *Imported* when not.
 struct IngestTile: View {
     let item: CardItem
-    let root: URL
+    let source: IngestCardSource
     let isImported: Bool
     let isChecked: Bool
     @State private var image: UIImage?
@@ -262,7 +284,7 @@ struct IngestTile: View {
             .task(id: item.id) {
                 // A RAW with no preview of its own shows its JPEG's.
                 for file in item.files where !CardCatalog.audioExtensions.contains(file.pathExtension) {
-                    if let found = await IngestThumbnails.shared.image(for: root.appendingPathComponent(file.path)) {
+                    if let found = await IngestThumbnails.shared.image(for: file.path, on: source) {
                         image = found
                         return
                     }
@@ -284,13 +306,42 @@ struct IngestTile: View {
 actor IngestThumbnails {
     static let shared = IngestThumbnails()
     private let cache = NSCache<NSURL, UIImage>()
+    /// A camera's previews, by camera and path: there is no file URL.
+    private let cameraCache = NSCache<NSString, UIImage>()
     private var reading = 0
 
-    init() { cache.countLimit = 400 }
+    init() {
+        cache.countLimit = 400
+        cameraCache.countLimit = 400
+    }
+
+    func image(for path: String, on source: IngestCardSource) async -> UIImage? {
+        switch source {
+        case .folder(let root):
+            return await image(for: root.appendingPathComponent(path))
+        case .camera(let camera):
+            let key = (camera.transport.deviceID + "/" + path) as NSString
+            if let cached = cameraCache.object(forKey: key) { return cached }
+            while reading >= 2 {
+                try? await Task.sleep(for: .milliseconds(30))
+                if Task.isCancelled { return nil }
+            }
+            guard !Task.isCancelled else { return nil }
+            reading += 1
+            defer { reading -= 1 }
+            guard let thumbnail = await camera.thumbnailImage(path, maxPixel: 300) else { return nil }
+            let image = UIImage(cgImage: thumbnail)
+            cameraCache.setObject(image, forKey: key)
+            return image
+        }
+    }
 
     func image(for url: URL) async -> UIImage? {
         if let cached = cache.object(forKey: url as NSURL) { return cached }
-        while reading >= 2 { try? await Task.sleep(for: .milliseconds(30)) }
+        while reading >= 2 {
+            try? await Task.sleep(for: .milliseconds(30))
+            if Task.isCancelled { return nil }
+        }
         guard !Task.isCancelled else { return nil }
         reading += 1
         defer { reading -= 1 }

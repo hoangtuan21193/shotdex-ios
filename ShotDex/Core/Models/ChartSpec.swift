@@ -28,7 +28,9 @@ struct ChartSpec: Codable, Identifiable, Equatable, Sendable {
     /// Bars or Columns in the Mac editor (board `MAC_ChartEditor`) for a
     /// `.bar` chart: horizontal rows or vertical columns. Nil follows the
     /// axis — rows for names, columns for numbers and times of day. The
-    /// phone draws its own way and ignores it.
+    /// phone draws its own way and ignores it for `.bar`. On a `.line`
+    /// chart it is the iPhone/iPad card's Columns · Line switch (FS-21
+    /// AC-56): true draws each period as a column; the Mac ignores that.
     var drawsColumns: Bool?
 
     init(
@@ -140,6 +142,73 @@ struct ChartSpec: Codable, Identifiable, Equatable, Sendable {
         var copy = self
         copy.kind = kind
         return copy
+    }
+
+    /// Whether the card offers Columns · Line (FS-21 Q6, AC-56): a chart
+    /// over time reads as well in columns as along a line.
+    var switchesBetweenColumnsAndLine: Bool {
+        kind == .line && dimension?.axisKind == .temporal
+    }
+
+    /// The two looks the card's switch offers, in its order; empty when the
+    /// card has none.
+    var cardStyles: [ChartCardStyle] {
+        if switchesBetweenDonutAndBars { return [.donut, .bars] }
+        if switchesBetweenColumnsAndLine { return [.columns, .line] }
+        return []
+    }
+
+    /// Which of `cardStyles` the chart is drawn as now.
+    var cardStyle: ChartCardStyle? {
+        guard !cardStyles.isEmpty else { return nil }
+        switch kind {
+        case .donut: return .donut
+        case .bar: return .bars
+        case .line: return drawsColumns == true ? .columns : .line
+        case .kpi: return nil
+        }
+    }
+
+    /// This chart drawn as `style`, everything else kept — the dimension,
+    /// metric, scope, split and id — so the switch is a look, not a new
+    /// chart; nil when the card does not offer `style`.
+    func styled(_ style: ChartCardStyle) -> ChartSpec? {
+        guard cardStyles.contains(style) else { return nil }
+        var copy = self
+        switch style {
+        case .donut: copy.kind = .donut
+        case .bars: copy.kind = .bar
+        case .columns: copy.drawsColumns = true
+        case .line: copy.drawsColumns = nil
+        }
+        return copy
+    }
+}
+
+/// A look on a Statistics card's own switch (FS-21 Q6, AC-56): Donut · Bars
+/// for shares of a category, Columns · Line for a count over time.
+enum ChartCardStyle: String, CaseIterable, Sendable {
+    case donut
+    case bars
+    case columns
+    case line
+
+    var title: String {
+        switch self {
+        case .donut: String(localized: "Show as donut", comment: "Statistics card: draw the chart as a donut")
+        case .bars: String(localized: "Show as bars", comment: "Statistics card: draw the chart as bars")
+        case .columns: String(localized: "Show as columns", comment: "Statistics card: draw a chart over time as columns")
+        case .line: String(localized: "Show as line", comment: "Statistics card: draw a chart over time as a line")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .donut: "chart.pie.fill"
+        case .bars: "chart.bar.fill"
+        case .columns: "chart.bar.xaxis"
+        case .line: "chart.xyaxis.line"
+        }
     }
 }
 

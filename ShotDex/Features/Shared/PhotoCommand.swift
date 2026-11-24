@@ -20,6 +20,10 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
     case exportEXIF
     case duplicate
     case saveToPhotos
+    /// Open a sheet, so their rows end in an ellipsis (FS-21 Q2, AC-11);
+    /// the sheets' own titles do not.
+    case adjustDate
+    case adjustLocation
 
     var id: String { rawValue }
 
@@ -42,6 +46,8 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
         // An export, not an import (FS-19.03 §4, D5): the photo is already in
         // the library through its server copy; this puts a copy in Photos.
         case .saveToPhotos: String(localized: "Save to Photos", comment: "Photo command: copy server originals into the Photos library")
+        case .adjustDate: String(localized: "Adjust Date & Time…", comment: "Photo command: opens the Adjust Date & Time sheet")
+        case .adjustLocation: String(localized: "Adjust Location…", comment: "Photo command: opens the Adjust Location sheet")
         }
     }
 
@@ -62,6 +68,8 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
         case .exportEXIF: "doc.badge.arrow.up"
         case .duplicate: "plus.square.on.square"
         case .saveToPhotos: "arrow.down.circle"
+        case .adjustDate: "calendar"
+        case .adjustLocation: "mappin.and.ellipse"
         }
     }
 
@@ -71,6 +79,11 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
     static let albumSelectionMenu: [PhotoCommand] = [
         .pasteEdits, .combine, .cull, .collage, .video, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
     ]
+
+    /// The Photos block of a selection's ⋯, after Select All, Favorite and
+    /// the marks (FS-01.06 §3, FS-21 AC-11); Copy only for one photo. Hide
+    /// is not here: it has the last group to itself.
+    static let selectionLibraryMenu: [PhotoCommand] = [.adjustDate, .adjustLocation, .copy]
 
     /// What works on a file: the album's rows minus the Photos-only ones,
     /// in the album's order, then the server's own Import (FS-17.06 §3).

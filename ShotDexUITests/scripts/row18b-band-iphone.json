@@ -79,7 +79,7 @@
   },
   {
    "action": "tap",
-   "label": "Transform"
+   "label": "Crop"
   },
   {
    "action": "wait",

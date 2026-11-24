@@ -53,10 +53,34 @@ struct SourcesGroup: View {
             dependencies.cards.startWatching()
         }
         .fullScreenCover(item: $openCard) { card in
-            if let root = dependencies.cards.connected[card.id] {
-                IngestScreen(model: dependencies.ingest.model(for: card, root: root, dependencies: dependencies))
+            // A run keeps its own reader to the end; otherwise the card must be here.
+            if let running = dependencies.ingest.models[card.id], running.isRunning {
+                IngestScreen(model: running).environment(dependencies)
+            } else if let source = dependencies.cards.source(for: card.id) {
+                IngestScreen(model: dependencies.ingest.model(for: card, source: source, dependencies: dependencies))
                     .environment(dependencies)
+            } else {
+                // Pulled out mid-run, and the run has now ended: what it did, and a way out.
+                NavigationStack {
+                    ContentUnavailableView(String(localized: "\(card.name) isn't connected.", table: IngestCopy.table,
+                                                  comment: "Import from Card: the card or camera was pulled out"),
+                                           systemImage: "sdcard",
+                                           description: Text(verbatim: dependencies.ingest.models[card.id]?.endingMessage ?? ""))
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(String(localized: "Done", table: IngestCopy.table, comment: "Import from Card: close a card that was pulled out")) {
+                                    openCard = nil
+                                }
+                            }
+                        }
+                }
             }
+        }
+        // A card or camera pulled out with nothing running: its screen goes
+        // with it, back here, instead of a blank cover.
+        .onChange(of: openCard.map { dependencies.cards.isConnected($0.id) }) { _, isConnected in
+            guard let card = openCard, isConnected == false, dependencies.ingest.models[card.id]?.isRunning != true else { return }
+            openCard = nil
         }
         .sheet(isPresented: $isAddingSource) {
             AddSourceSheet()
@@ -68,14 +92,15 @@ struct SourcesGroup: View {
     /// import has got.
     private func cardRow(_ card: RememberedCard) -> some View {
         let model = dependencies.ingest.models[card.id]
+        let isCamera = dependencies.cards.isCameraDevice(card.id)
         return HStack(spacing: AppTheme.Spacing.md) {
-            Image(systemName: "sdcard")
+            Image(systemName: isCamera ? "camera" : "sdcard")
                 .frame(width: 24)
                 .foregroundStyle(Color(.secondaryLabel))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name).lineLimit(1)
-                Text(cardDetail(model))
+                Text(cardDetail(model, isCamera: isCamera))
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(Color(.secondaryLabel))
@@ -95,8 +120,10 @@ struct SourcesGroup: View {
         .accessibilityHint(Text("Import from Card", tableName: IngestCopy.table, comment: "VoiceOver hint of a card's row in Sources"))
     }
 
-    private func cardDetail(_ model: IngestModel?) -> String {
-        let kind = String(localized: "Memory card", table: IngestCopy.table, comment: "Collections: what a card row is")
+    private func cardDetail(_ model: IngestModel?, isCamera: Bool) -> String {
+        let kind = isCamera
+            ? String(localized: "Camera", table: IngestCopy.table, comment: "Collections: what a camera row is (a camera on the USB cable)")
+            : String(localized: "Memory card", table: IngestCopy.table, comment: "Collections: what a card row is")
         guard let model else { return kind }
         if model.isRunning {
             return String(localized: "Importing \(model.progress.fraction.formatted(.percent.precision(.fractionLength(0))))",

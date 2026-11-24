@@ -136,6 +136,18 @@ final class UIDriverTests: XCTestCase {
             } else {
                 try element(for: step).tap()
             }
+        case "modifierTap":
+            // A tap with keys held — ⌘-tap adds a photo to the selection,
+            // ⇧-tap extends it (FS-21 AC-44/45). The modifiers come in
+            // `direction` like `key`; the target is a label or a point.
+            let flags = Self.modifiers(step.direction)
+            guard !flags.isEmpty else { throw DriverError.missing("direction (cmd, shift, option, ctrl)") }
+            if let point = coordinate(for: step) {
+                XCUIElement.perform(withKeyModifiers: flags) { point.tap() }
+            } else {
+                let target = try element(for: step)
+                XCUIElement.perform(withKeyModifiers: flags) { target.tap() }
+            }
         case "doubleTap":
             if let point = coordinate(for: step) {
                 point.doubleTap()

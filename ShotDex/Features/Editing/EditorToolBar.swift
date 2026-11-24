@@ -8,14 +8,16 @@ enum EditorTool: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    /// The names on the bar (FS-21 Q5, AC-54): Adjust and Crop, the words
+    /// Photos uses, on every device — the cases keep their old names.
     var title: String {
         switch self {
-        case .presets: "Presets"
-        case .edit: "Edit"
-        case .transform: "Transform"
-        case .mask: "Mask"
-        case .heal: "Heal"
-        case .markup: "Markup"
+        case .presets: String(localized: "Presets", comment: "Editor tool")
+        case .edit: String(localized: "Adjust", comment: "Editor tool: the adjustment list (Light, Color…)")
+        case .transform: String(localized: "Crop", comment: "Editor tool: crop, straighten and perspective")
+        case .mask: String(localized: "Mask", comment: "Editor tool")
+        case .heal: String(localized: "Heal", comment: "Editor tool")
+        case .markup: String(localized: "Markup", comment: "Editor tool")
         }
     }
 

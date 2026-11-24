@@ -24,7 +24,7 @@ struct ChartContentView: View {
             case .kpi: kpiBody
             case .bar: spec.dimension?.axisKind == .cyclic ? AnyView(cyclicBody) : AnyView(barBody)
             case .donut: donutBody
-            case .line: lineBody
+            case .line: spec.cardStyle == .columns ? AnyView(columnsOverTimeBody) : AnyView(lineBody)
             }
         }
     }
@@ -155,6 +155,47 @@ struct ChartContentView: View {
         .accessibilityLabel("\(spec.title) line chart")
     }
 
+    /// A chart over time drawn as columns (the card's Columns · Line switch,
+    /// FS-21 AC-56): one column per period, stacked by series, on the same
+    /// axis labels as the line.
+    /// One series follows the palette's rule (FS-07.01b): every column
+    /// quiet, the largest in the full accent.
+    private var columnsOverTimeBody: some View {
+        let hasSeries = known.contains { $0.series != nil }
+        let largest = known.map(\.value).max()
+        return Chart(known) { datum in
+            if hasSeries {
+                BarMark(
+                    x: .value("Period", datum.label),
+                    y: .value("Value", datum.value)
+                )
+                .foregroundStyle(by: .value("Series", datum.series ?? spec.title))
+                .cornerRadius(2)
+            } else {
+                BarMark(
+                    x: .value("Period", datum.label),
+                    y: .value("Value", datum.value)
+                )
+                .foregroundStyle(datum.value == largest ? ChartPalette.emphasis : ChartPalette.quiet)
+                .cornerRadius(2)
+            }
+        }
+        .chartForegroundStyleScale(range: ChartPalette.range(count: Set(known.compactMap(\.series)).count))
+        .chartLegend(hasSeries ? .visible : .hidden)
+        .chartXAxis {
+            let periods = Self.axisPeriods(known.map(\.label), maxLabels: 4)
+            AxisMarks(values: periods) { value in
+                let period = value.as(String.self)
+                AxisValueLabel(anchor: period == periods.first && periods.count > 1
+                    ? .topLeading
+                    : period == periods.last && periods.count > 1 ? .topTrailing : .top)
+            }
+        }
+        .frame(height: 200)
+        .padding(.vertical, 4)
+        .accessibilityLabel("\(spec.title) column chart")
+    }
+
     /// At most `maxLabels` of the distinct periods, evenly spaced, first and
     /// last included.
     static func axisPeriods(_ labels: [String], maxLabels: Int) -> [String] {
@@ -222,8 +263,9 @@ struct ChartCard: View {
     var onDelete: () -> Void
     /// Opens the Library with a bar's filter, under the Source popup's choice.
     var onDrill: (FilterCriteria) -> Void
-    /// Redraws the chart as the other of Donut · Bars, saved with it.
-    var onSwitchKind: ((ChartKind) -> Void)?
+    /// Redraws the chart as the other of its two looks (Donut · Bars,
+    /// Columns · Line), saved with it.
+    var onRestyle: ((ChartCardStyle) -> Void)?
 
     private var unknownCount: Int { data.first { $0.isUnknown }.map { Int($0.value) } ?? 0 }
 
@@ -253,8 +295,8 @@ struct ChartCard: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            if spec.switchesBetweenDonutAndBars, let onSwitchKind {
-                kindSwitch(onSwitchKind)
+            if let style = spec.cardStyle, let onRestyle {
+                styleSwitch(current: style, onRestyle)
             }
             Menu {
                 Button("Edit", systemImage: "pencil", action: onEdit)
@@ -270,19 +312,21 @@ struct ChartCard: View {
         }
     }
 
-    /// Donut · Bars on the card itself, as the boards draw it: the same data
-    /// read as shares or as a ranking is a glance, not a trip to the editor.
-    private func kindSwitch(_ onSwitchKind: @escaping (ChartKind) -> Void) -> some View {
+    /// Donut · Bars or Columns · Line on the card itself, as the boards draw
+    /// it: the same data read another way is a glance, not a trip to the
+    /// editor.
+    private func styleSwitch(current: ChartCardStyle, _ onRestyle: @escaping (ChartCardStyle) -> Void) -> some View {
         Picker(
             "Chart style",
-            selection: Binding(get: { spec.kind }, set: { onSwitchKind($0) })
+            selection: Binding(get: { current }, set: { onRestyle($0) })
         ) {
-            Label("Show as donut", systemImage: "chart.pie.fill")
-                .labelStyle(.iconOnly)
-                .tag(ChartKind.donut)
-            Label("Show as bars", systemImage: "chart.bar.fill")
-                .labelStyle(.iconOnly)
-                .tag(ChartKind.bar)
+            ForEach(spec.cardStyles, id: \.self) { style in
+                Label(style.title, systemImage: style.systemImage)
+                    .labelStyle(.iconOnly)
+                    // An image segment can read as the symbol's name.
+                    .accessibilityLabel(style.title)
+                    .tag(style)
+            }
         }
         .pickerStyle(.segmented)
         .fixedSize()

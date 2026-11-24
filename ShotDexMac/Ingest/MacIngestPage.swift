@@ -16,7 +16,7 @@ struct MacIngestPage: View {
             if let model = dependencies.cards.center.models[cardId] {
                 MacIngestContent(model: model, showsInspector: $showsInspector)
                     .id(cardId)
-            } else if dependencies.cards.root(cardId) != nil {
+            } else if dependencies.cards.isConnected(cardId) {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 notConnected
@@ -95,12 +95,17 @@ private struct MacIngestContent: View {
         case .failedToRead:
             ContentUnavailableView {
                 Label(String(localized: "Can't Read \(model.card.name)", comment: "Mac Import from Card: the card's files could not be listed"),
-                      systemImage: "sdcard")
+                      systemImage: model.isCamera ? "camera" : "sdcard")
             } description: {
-                Text("Check that the card is plugged in, then try again.", comment: "Mac Import from Card: the card's files could not be listed")
+                if model.readFailure == .notResponding {
+                    Text("The camera isn't answering. Turn it on, unlock it and set its USB mode to share photos, then try again.",
+                         comment: "Mac Import from Card: a camera that lists nothing")
+                } else {
+                    Text("Check that it's plugged in, then try again.", comment: "Mac Import from Card: the card's (or camera's) files could not be listed")
+                }
             } actions: {
                 Button(String(localized: "Try Again", comment: "Mac Import from Card: list the card again")) {
-                    Task { await model.load() }
+                    Task { await model.reload() }
                 }
             }
         case .ready, .running, .finished:
@@ -182,7 +187,7 @@ private struct MacIngestContent: View {
                     case .tiles(_, let items):
                         MacIngestTileRow(model: model, items: items, side: tileSide)
                     case .line(let item):
-                        MacIngestListRow(item: item, root: model.root,
+                        MacIngestListRow(item: item, source: model.source,
                                          isImported: model.imported.contains(item.id),
                                          isChecked: model.selection.checked.contains(item.id),
                                          isLocked: model.isRunning) { model.toggle(item) }
@@ -313,10 +318,11 @@ private struct MacIngestHeader: View {
     let isEjecting: Bool
     let eject: () -> Void
     let stop: () -> Void
+    @Environment(MacDependencies.self) private var dependencies
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "sdcard")
+            Image(systemName: dependencies.cards.isCamera(model.card.id) ? "camera" : "sdcard")
                 .font(.system(size: 18))
                 .foregroundStyle(MacTheme.accent)
                 .frame(width: 40, height: 40)
@@ -362,9 +368,12 @@ private struct MacIngestHeader: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// `Memory card · 41.2 GB of 64 GB used`.
+    /// `Memory card · 41.2 GB of 64 GB used`, or `Camera` for a camera on
+    /// the cable (it does not say how full its card is).
     private var details: String {
-        var parts = [String(localized: "Memory card", comment: "Mac Import from Card header: what the source is")]
+        var parts = [dependencies.cards.isCamera(model.card.id)
+            ? String(localized: "Camera", comment: "Mac Import from Card header: the source is a camera on the USB cable")
+            : String(localized: "Memory card", comment: "Mac Import from Card header: what the source is")]
         // A folder standing in for a card would show this Mac's disk: only a card's own volume says.
         if canEject, let space = model.cardSpace { parts.append(IngestCopy.usedOf(used: space.used, total: space.total)) }
         return parts.joined(separator: " · ")
@@ -487,7 +496,7 @@ private struct MacIngestTileRow: View {
     var body: some View {
         HStack(spacing: 1) {
             ForEach(items) { item in
-                MacIngestTile(item: item, root: model.root,
+                MacIngestTile(item: item, source: model.source,
                               isImported: model.imported.contains(item.id),
                               isChecked: model.selection.checked.contains(item.id),
                               isLocked: model.isRunning) { model.toggle(item) }
@@ -505,7 +514,7 @@ private struct MacIngestTileRow: View {
 /// partner), time, type and size — or Imported.
 private struct MacIngestListRow: View {
     let item: CardItem
-    let root: URL
+    let source: IngestCardSource
     let isImported: Bool
     let isChecked: Bool
     let isLocked: Bool
@@ -556,7 +565,7 @@ private struct MacIngestListRow: View {
                             : isChecked ? String(localized: "Checked", comment: "Mac Import from Card: a ticked tile")
                             : String(localized: "Not checked", comment: "Mac Import from Card: an unticked tile"))
         .task(id: item.id) {
-            image = await MacCardThumbnails.shared.image(for: item.primary.path, on: root)
+            image = await MacCardThumbnails.shared.image(for: item.primary.path, on: source)
         }
     }
 
@@ -592,7 +601,7 @@ private struct MacIngestCheckbox: View {
 
 private struct MacIngestTile: View {
     let item: CardItem
-    let root: URL
+    let source: IngestCardSource
     let isImported: Bool
     let isChecked: Bool
     let isLocked: Bool
@@ -640,7 +649,7 @@ private struct MacIngestTile: View {
                             : isChecked ? String(localized: "Checked", comment: "Mac Import from Card: a ticked tile")
                             : String(localized: "Not checked", comment: "Mac Import from Card: an unticked tile"))
         .task(id: item.id) {
-            image = await MacCardThumbnails.shared.image(for: item.primary.path, on: root)
+            image = await MacCardThumbnails.shared.image(for: item.primary.path, on: source)
         }
     }
 
@@ -676,9 +685,34 @@ private struct MacIngestTile: View {
 actor MacCardThumbnails {
     static let shared = MacCardThumbnails()
     private let cache = NSCache<NSURL, CGImageBox>()
+    /// A camera's previews, by camera and path: there is no file URL.
+    private let cameraCache = NSCache<NSString, CGImageBox>()
     private var reading = 0
 
-    init() { cache.countLimit = 600 }
+    init() {
+        cache.countLimit = 600
+        cameraCache.countLimit = 600
+    }
+
+    func image(for path: String, on source: IngestCardSource) async -> CGImage? {
+        switch source {
+        case .folder(let root):
+            return await image(for: path, on: root)
+        case .camera(let camera):
+            let key = (camera.transport.deviceID + "/" + path) as NSString
+            if let cached = cameraCache.object(forKey: key) { return cached.image }
+            while reading >= 2 {
+                try? await Task.sleep(for: .milliseconds(30))
+                if Task.isCancelled { return nil }
+            }
+            guard !Task.isCancelled else { return nil }
+            reading += 1
+            defer { reading -= 1 }
+            guard let image = await camera.thumbnailImage(path, maxPixel: 300) else { return nil }
+            cameraCache.setObject(CGImageBox(image), forKey: key)
+            return image
+        }
+    }
 
     /// The sandbox lets the card be read only inside its security scope:
     /// opened around each read.

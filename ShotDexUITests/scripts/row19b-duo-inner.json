@@ -8,7 +8,7 @@
     { "action": "wait", "seconds": 15 },
     { "action": "dump", "name": "di1", "text": "snapshot" },
     { "action": "wait", "seconds": 20 },
-    { "action": "tap", "label": "Transform" },
+    { "action": "tap", "label": "Crop" },
     { "action": "wait", "seconds": 10 },
     { "action": "dump", "name": "di3", "text": "snapshot" },
     { "action": "wait", "seconds": 20 }

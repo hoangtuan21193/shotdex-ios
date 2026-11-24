@@ -28,4 +28,19 @@ extension View {
         padding(max(0, (AppTheme.Size.minTouch - drawnSide) / 2))
             .contentShape(Rectangle())
     }
+
+    /// A band disc's touch shape: its circle, or — on the Duo cover's band,
+    /// whose top 19pt take no touches — a layout frame grown into the
+    /// rectangle below the dead band (FS-03.17c §2, row 19b2). The frame
+    /// itself grows, not just the content shape, because the Undo `Menu`
+    /// hit-tests by its label's layout frame.
+    @ViewBuilder
+    func bandHitShape(_ coverItem: DuoCoverBandItem?) -> some View {
+        if let coverItem {
+            padding(EditorLayoutMetrics.duoCoverBandHitPadding(coverItem))
+                .contentShape(Rectangle())
+        } else {
+            contentShape(Circle())
+        }
+    }
 }

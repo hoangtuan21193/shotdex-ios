@@ -1,5 +1,7 @@
 # FS-03.17c — Editor iPhone Duo màn ngoài 466×678
 
+> **Tên công cụ (2026-11-24, FS-21 Q5 / AC-54, INTENTS_LOOP row 22b):** trên màn hình **Edit → Adjust, Transform → Crop** (iPhone, Duo dọc và màn ngoài). Chữ "Edit"/"Transform" còn lại trong tài liệu này là tên cũ, cũng là tên `case` trong code (`EditorTool.edit/.transform`). iPad/rail rộng vẫn "Edit" tới FS-21 task 33.
+
 `FS-03.17c` · tier D · `Features/Editing/` · cập nhật 2026-11-24
 
 **Một câu:** gập Duo lại, editor dùng 382pt safe area của màn ngoài 466×678: băng trên cùng rộng hết 382; dưới nó ảnh và panel
@@ -18,20 +20,27 @@ của safe area; dải x382–466 để trống cho hệ thống (bảng vẽ s�
 
 | Vùng | Số |
 |---|---|
-| Băng | x0–382 × y0–44 (`duoCoverBandHeight`), đĩa 34 giữa băng, không dải nền: Back 16 · Undo 55 · Redo 94 · History 133 · Reset All 172 · Revert 211 · Recall 250 · Compare 293 · histogram 46×28 ở 332 (hết ở 378, 4pt trước dải). **Giống nhau trong và ngoài công cụ** (như băng Duo trong dọc): 4 đĩa trạng thái vẫn ở, Compare vẫn ở |
+| Băng | x0–382 × y0–44 (`duoCoverBandHeight`), đĩa 34 **vẽ ở y9–43**, không dải nền: Back 16 · Undo 55 · Redo 94 · History 133 · Reset All 172 · Revert 211 · Recall 250 · Compare 293 · histogram 46×28 ở 332 (hết ở 378, 4pt trước dải). **Giống nhau trong và ngoài công cụ** (như băng Duo trong dọc): 4 đĩa trạng thái vẫn ở, Compare vẫn ở |
 | Tên công cụ trên băng | không có, kể cả trong công cụ (ô sáng trên cột và VoiceOver nói tên) |
 | Vùng ảnh | x0 y44, 326×300 |
 | Panel | x0 y344, 326×300 (`duoCoverListHeight`), bo 22; y644–678 là inset home |
 | Cột công cụ | x326–382 (56, `EditorToolColumn.width`), nền tối editor, từ y44 tới y644 |
 | Ô công cụ | 52×54, x328, từ y52 bước 54 (tới y376); ô đang dùng chữ trắng đậm + vạch trắng 16×2 dưới (như dải iPhone); còn lại trắng 38% (`EditorTheme.glyphIdle`); cả cột là một nhóm VoiceOver "Tools" |
 | Save | chân cột: đĩa accent **✓** vẽ 36 (x336 y588–624), **vùng chạm 44×44** (x332–376 y584–628, `minimumHitTarget(drawnSide:)`), cách inset home 16 — cùng mẫu Save tầng D với `PH01`/`DIP1`: accent chỉ trên Save, glyph ✓ đen, không icon export (DESIGN.md §6 "Chiều cao chạm tối thiểu: 44×44" và §9; quyết 2026-11-23, row 18c) |
-| Trong công cụ (Transform, Mask, Heal, Markup, Curve, Mask mới, lớp mới) | 6 ô vẫn hiện, ô đang dùng sáng, ô khác trắng 28% (`EditorTheme.glyphDisabled`, DESIGN.md §9 disabled) và không chạm được, kể cả VoiceOver (D10; ô đang mở là tiêu đề, Curve đọc "Edit, Curve"); ở chân cột ✕ đĩa kính 44 (y528–572) trên ✓ đĩa trắng 44 glyph đen (y584–628), cách 12; glyph cả hai 17 semibold — chỗ của Save; **Save ẩn** tới khi ra. Curve (từ Edit hay từ mask) là công cụ trong công cụ như trên iPhone (FS-03.13b §2): ô Edit sáng, ✕/✓ ở chân cột |
+| Trong công cụ (Transform, Mask, Heal, Markup, Curve, Mask mới, lớp mới) | 6 ô vẫn hiện, ô đang dùng sáng, ô khác trắng 28% (`EditorTheme.glyphDisabled`, DESIGN.md §9 disabled) và không chạm được, kể cả VoiceOver (D10; ô đang mở là tiêu đề, Curve đọc "Adjust, Curve"); ở chân cột ✕ đĩa kính 44 (y528–572) trên ✓ đĩa trắng 44 glyph đen (y584–628), cách 12; glyph cả hai 17 semibold — chỗ của Save; **Save ẩn** tới khi ra. Curve (từ Edit hay từ mask) là công cụ trong công cụ như trên iPhone (FS-03.13b §2): ô Edit sáng, ✕/✓ ở chân cột |
 | Dải 84 | x382–466: thanh dọc của hệ thống, app không đặt gì |
 
-⚠️ CẦN QUYẾT (còn mở, row 19b): **băng trong dải chết 0–19pt**. Code vẽ băng y0–44, đĩa ở y5–39, nên 14pt trên của mỗi
-đĩa nằm trong dải không nhận chạm (đo trên simulator). Phương án: (a) băng y9 như bảng cũ, vùng chạm 44 mở xuống dưới
-(y9–53); (b) hạ băng xuống y19, ảnh mất 10–14pt. Bảng `DC*` vẫn vẽ y9 tới khi chốt (lệch code 4pt — đã biết).
-`duo-ux-review` (row 19b) nghiêng về (a): đĩa ở y5 thì nửa trên của Back chạm không ăn.
+**Dải chết 0–19pt — đã chốt (a)** (người dùng 2026-11-24, row 19b2): 19pt trên cùng của màn ngoài không nhận chạm (đo trên
+simulator), nên đĩa vẽ ở y9 như bảng và **vùng chạm của mọi nút trên băng bắt đầu ở y19, cao 44 (y19–63)**, 19pt cuối thò
+xuống mép trên của ảnh (băng nằm trên ảnh, `zIndex`). Không gì chạm được ở y0–19. Ngang: mỗi vùng lấy nửa khe 5pt hai bên
+nên các vùng nối liền từ x13,5 tới x380,5, không hở, không chồng (Compare nhận thêm 4pt dư của băng; ranh Compare |
+histogram ở x328 = mép ô cột). Rộng 39 (đĩa), 41,5 (Compare), 52,5 (histogram) — **dưới 44 theo chiều ngang**, vì đĩa cách
+nhau 39. Histogram nằm trên cột nên vùng chạm dừng ở y52 (ô đầu của cột) — **33 cao**, nút duy nhất dưới 44. Số:
+`EditorLayoutMetrics.duoCoverBandHitPadding`, khoá bằng `EditorPanelLayoutTests.duoCoverBandTouchAreasClearTheDeadBand`.
+**Cái giá (đã biết):** 19pt trên của ảnh (y44–63, chỉ ảnh dọc/vuông chạm tới — ảnh ngang 3:2 bắt đầu ~y85) thuộc về nút
+băng: tay cầm trên của khung crop còn nửa tầm với, cọ mask/heal không bắt đầu được ở đó, pinch có một ngón ở đó mất ngón đó.
+VoiceOver khung các nút là hình chữ nhật y19–63, lệch 10pt dưới đĩa vẽ. Đổi lại ảnh giữ đủ 300pt (phương án (b) hạ băng
+làm ảnh mất 19pt).
 
 ⚠️ CẦN QUYẾT: **lỗ camera** — không còn liên quan tới editor (cột không vào dải), chỉ giữ cho Video Studio
 (FS-12.07b).
@@ -56,8 +65,8 @@ Thiết bị: iPhone Duo iOS 27, gập. Chụp `Tools/sim-shot <udid> out.png co
 | AC-44 | Duo gập, Edit | dump | Save và 6 ô nằm trong x326–382 × y44–644; không phần tử nào của app ở x ≥ 382 | ⚠️ chưa có — thay AC-44 của 13d |
 | AC-45 | Duo gập, trong Transform | dump; chạm ô Mask | ✕ ở y528–572, ✓ ở y584–628 (x332–376), không có Save, 6 ô vẫn hiện; chạm Mask không đổi công cụ | ⚠️ chưa có — thay AC-45 của 13d |
 | AC-46 | Duo gập, trong Transform | chạm ✓ | ra Edit; Save hiện lại ở y584–628; crop đã áp | ⚠️ chưa có |
-| AC-47 | Duo gập, Edit | chạm Back ở điểm (33, 46) — trong vùng chạm 44, dưới phần vẽ 34 | editor đóng | ⚠️ chưa có |
+| AC-47 | Duo gập, Edit, chưa sửa gì | chạm Back ở điểm (33, 46) — trong vùng chạm y19–63, dưới phần vẽ y9–43; rồi chạm (33, 14) | (33, 46): editor đóng; (33, 14): không gì xảy ra | ⚠️ hình học khoá bằng `duoCoverBandTouchAreasClearTheDeadBand` (row 19b2); **dump màn ngoài chờ người gập máy** — cần đo cả Undo (chạm + giữ), Compare, histogram ở y55 vì vùng thò ra ngoài khung 44 của băng |
 | AC-48 | Duo gập, màn thư viện (status bar hiện) | dump | không phần tử nào của app ở x ≥ 382 (editor cũng vậy, §1) | ⚠️ chưa có |
 | AC-49 | Duo mở, trong editor dọc | gập máy | editor ở màn ngoài theo bảng `DC*` tương ứng, chỉnh sửa còn nguyên | ⚠️ chưa có — cần người gập bằng tay |
 
-**Chưa chứng minh được:** AC-43…AC-49 — code khung §2 có (row 19b, 2026-11-24: băng 382, cột 56 cạnh dải, Save ở chân, ✕/✓ 44, ô mờ trong công cụ; `EditorPanelLayoutTests.duoCoverColumnFitsBetweenBandAndHomeInset`), nhưng chưa chụp: simulator Duo đang mở và simctl không gập được — cần người gập bằng tay. AC-47 còn chờ ⚠️ dải chết §2.
+**Chưa chứng minh được:** AC-43…AC-49 — code khung §2 có (row 19b, 2026-11-24: băng 382, cột 56 cạnh dải, Save ở chân, ✕/✓ 44, ô mờ trong công cụ; `EditorPanelLayoutTests.duoCoverColumnFitsBetweenBandAndHomeInset`), nhưng chưa chụp: simulator Duo đang mở và simctl không gập được — cần người gập bằng tay. Dải chết §2 đã chốt và code (row 19b2); AC-47 chờ dump màn ngoài.

@@ -1083,7 +1083,10 @@ struct PhotoEditorScreen: View {
     private func duoCoverBody(_ controller: PhotoEditorController, bottomInset: CGFloat) -> some View {
         VStack(spacing: 0) {
             if !chrome.isFullBleed {
+                // Above the photo, so the touch areas hanging 19pt below
+                // the band win over the photo's gestures (row 19b2).
                 duoCoverBand(controller)
+                    .zIndex(1)
             }
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
@@ -1122,33 +1125,45 @@ struct PhotoEditorScreen: View {
     /// one, like the upright inner band. Save is in the column.
     private func duoCoverBand(_ controller: PhotoEditorController) -> some View {
         let side = EditorLayoutMetrics.editorFloatingCommandButtonSize
-        return HStack(spacing: 5) {
-            // One flexible group, so the slack is one gap and not a Spacer's
-            // two: 16 + seven discs + Compare + histogram + 4 fill 378 of 382.
-            HStack(spacing: 5) {
-                backButton(controller, side: side)
-                undoHoldMenu(controller)
-                circleCommand("arrow.uturn.forward", isEnabled: controller.canRedo) { controller.redo() }
-                    .accessibilityLabel("Redo")
-                editStateDiscs(controller)
+        let histogramHit = EditorLayoutMetrics.duoCoverBandHitSize(.histogram)
+        // Every item's layout frame *is* its touch area (row 19b2): 44 tall
+        // from y19, below the dead band, the drawing riding 10pt above it at
+        // y9 (the boards). So the items sit flush (spacing 0 — each area
+        // carries half the drawn 5pt gap) and the row hangs 19pt below the
+        // 44pt band, over the photo's top edge.
+        return HStack(alignment: .top, spacing: 0) {
+            // Seven areas from 13.5, then Compare (which carries the band's
+            // 4pt slack) and the histogram to 382 − 2.5: the areas fill the
+            // band edge to edge. The group still flexes, so a cover a point
+            // wider or narrower only moves the seam, never the discs' order.
+            HStack(alignment: .top, spacing: 0) {
+                backButton(controller, side: side, coverHit: true)
+                undoHoldMenu(controller, coverHit: true)
+                circleCommand("arrow.uturn.forward", isEnabled: controller.canRedo, coverHit: .disc) {
+                    controller.redo()
+                }
+                .accessibilityLabel("Redo")
+                editStateDiscs(controller, coverHit: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            beforeAfterButton(controller)
-            EditorHistogramPill(histogram: controller.histogram, namespace: histogramNamespace) {
+            beforeAfterButton(controller, coverHit: true)
+            EditorHistogramPill(
+                histogram: controller.histogram,
+                namespace: histogramNamespace,
+                hitPadding: EditorLayoutMetrics.duoCoverBandHitPadding(.histogram)
+            ) {
                 withAnimation(EditorHistogramTransition.animation) {
                     chrome.isHistogramCollapsed = false
                 }
             }
-            .frame(
-                width: EditorLayoutMetrics.duoBandHistogramSize.width,
-                height: EditorLayoutMetrics.duoBandHistogramSize.height
-            )
+            .frame(width: histogramHit.width, height: histogramHit.height)
         }
         // DC boards: Back at x 16, the histogram ending 4pt short of the
-        // vertical bar.
-        .padding(.leading, AppTheme.Spacing.lg)
-        .padding(.trailing, AppTheme.Spacing.xs)
-        .frame(height: EditorLayoutMetrics.duoCoverBandHeight)
+        // vertical bar — less the half gap each end area carries.
+        .padding(.leading, EditorLayoutMetrics.duoCoverBandLeadingInset)
+        .padding(.trailing, EditorLayoutMetrics.duoCoverBandTrailingInset)
+        .padding(.top, EditorLayoutMetrics.duoCoverDeadBandHeight)
+        .frame(height: EditorLayoutMetrics.duoCoverBandHeight, alignment: .top)
         .background(EditorTheme.background)
     }
 
@@ -1208,7 +1223,7 @@ struct PhotoEditorScreen: View {
     /// Wide layout (iPad, the Duo's inner display, a wide window): Lightroom on a
     /// desktop. The tools stand beside the photo as a sidebar of collapsible
     /// groups instead of a slab under it, which is the only way a landscape photo
-    /// gets height — a 246pt panel takes a third of an iPad's short side. Back
+    /// gets height — a 264pt panel takes a third of an iPad's short side. Back
     /// and Save move up into the band so they stay reachable with the sidebar
     /// collapsed.
     /// Where the wide band's row of discs starts: under the top safe area, and
@@ -2460,8 +2475,13 @@ struct PhotoEditorScreen: View {
     /// edit right, the divider draggable. Holding the photo still shows the
     /// original. A plain button like Undo: every variant that also read a
     /// hold on the disc lost the tap.
-    private func beforeAfterButton(_ controller: PhotoEditorController) -> some View {
-        circleCommand("rectangle.split.2x1", isEnabled: true, isActive: chrome.showsSplitCompare) {
+    private func beforeAfterButton(_ controller: PhotoEditorController, coverHit: Bool = false) -> some View {
+        circleCommand(
+            "rectangle.split.2x1",
+            isEnabled: true,
+            isActive: chrome.showsSplitCompare,
+            coverHit: coverHit ? .compare : nil
+        ) {
             toggleSplitCompare()
         }
         .accessibilityLabel("Compare Before and After")
@@ -2479,8 +2499,10 @@ struct PhotoEditorScreen: View {
     /// press on Undo), then Reset All, Revert, Recall, Copy / Paste Edits, Fit,
     /// Source. A menu with a primary action is the system's own tap-or-hold
     /// control, so the tap is never lost to the hold.
-    private func undoHoldMenu(_ controller: PhotoEditorController) -> some View {
-        let size = EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: horizontalSizeClass == .regular)
+    private func undoHoldMenu(_ controller: PhotoEditorController, coverHit: Bool = false) -> some View {
+        let size = coverHit
+            ? EditorLayoutMetrics.editorFloatingCommandButtonSize
+            : EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: horizontalSizeClass == .regular)
         return Menu {
             duoUndoMenuItems(controller)
         } label: {
@@ -2489,7 +2511,7 @@ struct PhotoEditorScreen: View {
                 .foregroundStyle(controller.canUndo ? Color.white.opacity(0.9) : Color.white.opacity(0.28))
                 .frame(width: size, height: size)
                 .background { floatingCircleFill }
-                .contentShape(Circle())
+                .bandHitShape(coverHit ? .disc : nil)
         } primaryAction: {
             if controller.canUndo { controller.undo() }
         }
@@ -2515,21 +2537,23 @@ struct PhotoEditorScreen: View {
     /// History · Reset All · Revert to Original · Recall Last ShotDex Edit, the
     /// FS-03.17 §3 group. Revert and Recall dim when there is nothing to do and
     /// never disappear, so the band does not jump.
-    private func editStateDiscs(_ controller: PhotoEditorController) -> some View {
-        HStack(spacing: 5) {
-            circleCommand("clock.arrow.circlepath", isEnabled: true) { showHistory() }
+    private func editStateDiscs(_ controller: PhotoEditorController, coverHit: Bool = false) -> some View {
+        let hit: DuoCoverBandItem? = coverHit ? .disc : nil
+        return HStack(alignment: .top, spacing: coverHit ? 0 : 5) {
+            circleCommand("clock.arrow.circlepath", isEnabled: true, coverHit: hit) { showHistory() }
                 .accessibilityLabel("History")
-            circleCommand("arrow.counterclockwise", isEnabled: !controller.recipe.isIdentity) {
+            circleCommand("arrow.counterclockwise", isEnabled: !controller.recipe.isIdentity, coverHit: hit) {
                 controller.reset()
             }
             .accessibilityLabel("Reset All")
-            circleCommand("arrow.uturn.backward.circle", isEnabled: controller.canRevertToOriginal) {
+            circleCommand("arrow.uturn.backward.circle", isEnabled: controller.canRevertToOriginal, coverHit: hit) {
                 isRevertConfirmationPresented = true
             }
             .accessibilityLabel("Revert to Original")
             circleCommand(
                 "arrow.trianglehead.clockwise",
-                isEnabled: controller.recalledRecipe != nil && controller.canRecall
+                isEnabled: controller.recalledRecipe != nil && controller.canRecall,
+                coverHit: hit
             ) {
                 controller.recallLastEdit()
             }
@@ -2543,9 +2567,14 @@ struct PhotoEditorScreen: View {
         _ systemName: String,
         isEnabled: Bool,
         isActive: Bool = false,
+        coverHit: DuoCoverBandItem? = nil,
         action: @escaping () -> Void
     ) -> some View {
-        let size = EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: horizontalSizeClass == .regular)
+        // The cover's touch areas are worked out for the 34pt disc the DC
+        // boards draw, whatever size class the cover reports.
+        let size = coverHit != nil
+            ? EditorLayoutMetrics.editorFloatingCommandButtonSize
+            : EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: horizontalSizeClass == .regular)
         return Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 15, weight: .medium))
@@ -2562,7 +2591,7 @@ struct PhotoEditorScreen: View {
                         floatingCircleFill
                     }
                 }
-                .contentShape(Circle())
+                .bandHitShape(coverHit)
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
@@ -3185,7 +3214,7 @@ struct PhotoEditorScreen: View {
     /// the command band, where the circles beside them are 44 — so the caller
     /// passes the band's own size rather than leaving two neighbours six points
     /// apart, both of them under the 44pt minimum.
-    private func backButton(_ controller: PhotoEditorController, side: CGFloat = 38) -> some View {
+    private func backButton(_ controller: PhotoEditorController, side: CGFloat = 38, coverHit: Bool = false) -> some View {
         Button {
             if hasUnsavedWork {
                 isDiscardConfirmationPresented = true
@@ -3198,7 +3227,7 @@ struct PhotoEditorScreen: View {
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
                 .background(EditorTheme.trackChip, in: Circle())
-                .contentShape(Circle())
+                .bandHitShape(coverHit ? .disc : nil)
         }
         .buttonStyle(.plain)
         .hoverEffect(.lift)

@@ -284,6 +284,9 @@ enum EditorHistogramTransition {
 struct EditorHistogramPill: View {
     let histogram: PhotoHistogram
     let namespace: Namespace.ID
+    /// The Duo cover's band (row 19b2): the touch area reaches this far past
+    /// the drawing — the caller frames the pill to the grown size.
+    var hitPadding: EdgeInsets?
     let onExpand: () -> Void
 
     var body: some View {
@@ -296,6 +299,7 @@ struct EditorHistogramPill: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .matchedGeometryEffect(id: EditorHistogramTransition.id, in: namespace)
+                .padding(hitPadding ?? EdgeInsets())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

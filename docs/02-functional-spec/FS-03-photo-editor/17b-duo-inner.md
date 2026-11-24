@@ -1,5 +1,7 @@
 # FS-03.17b — Editor iPhone Duo màn trong (ngang và dọc)
 
+> **Tên công cụ (2026-11-24, FS-21 Q5 / AC-54, INTENTS_LOOP row 22b):** trên màn hình **Edit → Adjust, Transform → Crop** (iPhone, Duo dọc và màn ngoài). Chữ "Edit"/"Transform" còn lại trong tài liệu này là tên cũ, cũng là tên `case` trong code (`EditorTool.edit/.transform`). iPad/rail rộng vẫn "Edit" tới FS-21 task 33.
+
 `FS-03.17b` · tier D · `Features/Editing/` · cập nhật 2026-10-01
 
 **Một câu:** mở Duo ra, editor ngang 951×669 là bản iPad thu nhỏ (cột 260, đĩa băng 40); xoay máy dọc 669×951 thì

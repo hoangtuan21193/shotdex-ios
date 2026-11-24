@@ -14,6 +14,26 @@ enum EditorHistogramCorner: String, CaseIterable, Codable, Sendable {
     var isLeading: Bool { self == .topLeading || self == .bottomLeading }
 }
 
+/// The kinds of control on the Duo cover's band, by drawn shape: the 34pt
+/// discs (Back, Undo, Redo, History, Reset All, Revert, Recall), Compare
+/// (a disc whose touch area stops at the tool column) and the 46×28
+/// histogram over the column (FS-03.17c §2).
+enum DuoCoverBandItem: CaseIterable, Sendable {
+    case disc
+    case compare
+    case histogram
+
+    var drawnSize: CGSize {
+        switch self {
+        case .disc, .compare:
+            CGSize(width: EditorLayoutMetrics.editorFloatingCommandButtonSize,
+                   height: EditorLayoutMetrics.editorFloatingCommandButtonSize)
+        case .histogram:
+            EditorLayoutMetrics.duoBandHistogramSize
+        }
+    }
+}
+
 /// Fixed geometry of the editor. The panel never resizes — not while scrolling,
 /// changing tab, entering a mask, or dragging a slider. Only full-bleed takes it
 /// away, so its height is a pure function of the screen.
@@ -64,6 +84,76 @@ enum EditorLayoutMetrics {
 
     static func usesDuoCoverColumn(isWide: Bool, windowTrailingInset: CGFloat) -> Bool {
         !isWide && windowTrailingInset >= duoCoverRailMinimum
+    }
+
+    // MARK: Duo cover band touch areas (FS-03.17c §2, row 19b2)
+
+    /// The cover's top 19pt take no touches (measured on the simulator), so
+    /// the band draws its 34pt discs at y9 like the DC boards and grows each
+    /// touch area **downward**: 44 tall from y19, its last 19pt over the top
+    /// of the photo (user 2026-11-24, option (a)).
+    static let duoCoverDeadBandHeight: CGFloat = 19
+    static let duoCoverBandDiscTop: CGFloat = 9
+    /// The drawn gap between neighbours; each touch area takes half of it on
+    /// either side, so the areas tile the band with no gap and no overlap.
+    static let duoCoverBandGap: CGFloat = 5
+    /// What is left of 382 once the nine controls and their gaps are laid
+    /// out from 16 to 378 (board: Recall ends 284, Compare starts 293).
+    static let duoCoverBandSlack: CGFloat = 4
+    /// The band's own insets, less the half gap each end area carries:
+    /// Back drawn at 16, the histogram ending at 378 (4 short of 382).
+    static let duoCoverBandLeadingInset: CGFloat = AppTheme.Spacing.lg - duoCoverBandGap / 2
+    static let duoCoverBandTrailingInset: CGFloat = AppTheme.Spacing.xs - duoCoverBandGap / 2
+    /// The tool column's first cell (band 44 + 8 inset) and its leading edge
+    /// (column x326 + 2): no band touch area may reach into a cell.
+    static let duoCoverColumnCellsTop: CGFloat = duoCoverBandHeight + AppTheme.Spacing.sm
+    static let duoCoverColumnCellsMinX: CGFloat = 328
+
+    /// How far each band touch area reaches past its drawing — the padding
+    /// that turns the drawn control into its touch area. `top` is negative:
+    /// the area starts *below* the drawing's top, at the dead band's edge.
+    /// Compare stops at the column's cell edge (x328) and the histogram,
+    /// which sits wholly over the column, stops at its first cell (y52) —
+    /// 33pt tall, the one band area under 44 (FS-03.17c §2).
+    static func duoCoverBandHitPadding(_ item: DuoCoverBandItem) -> EdgeInsets {
+        let drawn = item.drawnSize
+        let drawnTop = duoCoverBandDiscTop + (editorFloatingCommandButtonSize - drawn.height) / 2
+        let hitTop = duoCoverDeadBandHeight
+        let hitBottom = item == .histogram ? duoCoverColumnCellsTop : hitTop + AppTheme.Size.minTouch
+        let half = duoCoverBandGap / 2
+        // Compare is drawn 293–327 and the histogram from 332 (board): their
+        // 5pt gap splits 1 | 4, so the boundary falls on the cells' edge x328.
+        let compareTrailing: CGFloat = 1
+        // The 4pt the board leaves between Recall (ends 284) and Compare
+        // (293) beyond the 5pt gap: Compare's area takes it, so no tap in
+        // the band falls between two areas onto the photo.
+        let compareLeading = half + duoCoverBandSlack
+        let leading: CGFloat
+        let trailing: CGFloat
+        switch item {
+        case .disc:
+            (leading, trailing) = (half, half)
+        case .compare:
+            (leading, trailing) = (compareLeading, compareTrailing)
+        case .histogram:
+            (leading, trailing) = (duoCoverBandGap - compareTrailing, half)
+        }
+        return EdgeInsets(
+            top: drawnTop - hitTop,
+            leading: leading,
+            bottom: hitBottom - (drawnTop + drawn.height),
+            trailing: trailing
+        )
+    }
+
+    /// The touch area's size: the drawing grown by its padding.
+    static func duoCoverBandHitSize(_ item: DuoCoverBandItem) -> CGSize {
+        let drawn = item.drawnSize
+        let padding = duoCoverBandHitPadding(item)
+        return CGSize(
+            width: drawn.width + padding.leading + padding.trailing,
+            height: drawn.height + padding.top + padding.bottom
+        )
     }
 
     /// 344 when the photo, fitted to the stage width, still fits the height a

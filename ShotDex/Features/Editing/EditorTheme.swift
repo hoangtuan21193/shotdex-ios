@@ -142,7 +142,7 @@ enum EditorTheme {
 
     // MARK: Scaling type (wide sidebar)
     //
-    // Tier D is fixed-size by design (DESIGN.md §7.2): the phone's 246pt slab has
+    // Tier D is fixed-size by design (DESIGN.md §7.2): the phone's 264pt slab has
     // no room to grow, and a relative font there pushes rows out of it. The wide
     // sidebar has no fixed heights left, so its own labels scale with the user's
     // text size instead of ignoring it — which is the rule §13 asks for wherever

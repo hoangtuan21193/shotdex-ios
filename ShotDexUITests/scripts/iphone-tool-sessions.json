@@ -40,7 +40,7 @@
   {"action": "wait", "seconds": 3},
   {"action": "screenshot", "name": "5-after-discard"},
   {"action": "wait", "seconds": 4},
-  {"action": "tap", "label": "Transform", "type": "button"},
+  {"action": "tap", "label": "Crop", "type": "button"},
   {"action": "wait", "seconds": 3},
   {"action": "tap", "label": "1:1", "type": "button"},
   {"action": "wait", "seconds": 2},

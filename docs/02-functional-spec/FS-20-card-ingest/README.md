@@ -207,3 +207,41 @@ Màn `MAC_Ingest` là một trang trong cửa sổ chính (không mở cửa s�
 
 Kiểm: `ShotDexMacUITests/scripts/mac-ingest.json`, `mac-ingest-activity.json` (demo `-ShotDexSection ingest -ShotDexSlowIngest`: thẻ giả 23 ảnh
 HIF trong thư mục tạm, nguồn đích “T7 RAW Archive”).
+
+## 12. Máy ảnh USB qua khung máy ảnh của hệ thống (row 24j, 2026-11-24)
+
+§4 "đường thứ nhất", mọi thiết bị (Mac, iPad, iPhone, Duo — cùng mã):
+
+- **Nhận.** `CameraBrowser` (ImageCaptureCore, `Data/Sources/Ingest/CameraBrowser.swift`) dò máy ảnh cắm vào cổng của
+  máy (không dò mạng) khi Sources hiện (iOS: cùng lúc với `CardStore.startWatching`; Mac: khi cửa sổ mở). Mỗi máy là
+  một hàng trong Sources, glyph máy ảnh, dòng phụ / VoiceOver *Camera*; hàng biến mất khi rút cáp. Không nhớ máy ảnh
+  (không bookmark) — hàng sống theo cáp.
+- **Hàng nào hiện** (`CameraRoster.visible`, Domain, có test): máy ảnh USB luôn có hàng; thẻ mà hệ thống cũng thấy
+  như máy ảnh (có `DCIM`, mass storage) chỉ có hàng khi **chưa** có mặt dưới dạng thẻ thư mục — Mac so đường gắn ổ
+  (thẻ thư mục nằm trong ổ đó là cùng thẻ), iOS so tên ổ; một thẻ, một hàng, và đường thư mục thắng (nhả được bằng
+  Finder, giữ bookmark của AC-20). Giới hạn đã biết trên iOS: hai thẻ cùng tên ổ (`EOS_DIGITAL`) cắm cùng lúc, một đã
+  chọn trong Files → thẻ kia không có hàng qua đường máy ảnh. iPhone/iPad đang khoá hoặc chưa tin máy (*access
+  restricted*) không có hàng; mở khoá thì hiện.
+- **Đọc** (`CameraCardReader`, Domain, có test): cùng `CardReader` với thẻ — cùng danh sách file (đường `DCIM/100CANON/…`
+  dựng từ thư mục của máy), cùng khối 1 MB, đọc theo offset tới đúng cỡ file máy báo; trả thiếu trước cuối file =
+  *không đọc được* (bản chép thiếu không bao giờ tự khớp SHA với chính nó); máy rút giữa chừng = *thẻ bị rút* (dừng mẻ,
+  §8). Ngày của file là ngày file trên thẻ (như đầu đọc thẻ) để cùng một ảnh đọc hai đường vẫn là "đã nhập". Mọi
+  yêu cầu tới máy (mở phiên, đọc, thumbnail, nhả) kết thúc khi máy trả lời, khi mẻ bị huỷ, hoặc khi máy rút / đóng phiên
+  — không bao giờ treo mẻ. Danh mục đứng yên 30 s → *The camera isn't answering. Turn it on, unlock it and set its USB
+  mode to share photos, then try again.* + **Try Again**. Rút rồi cắm lại máy: màn mở lại với đầu đọc mới.
+- **Quyền (iOS).** Lần đầu mở màn Import của một máy ảnh, iOS hỏi quyền đọc nội dung máy ảnh (của hệ thống, không có
+  câu riêng của app); từ chối → màn *Couldn't read X.* · *Allow ShotDex to read the camera's photos in Settings, then
+  try again.* + **Open Settings** + **Try Again**. Mac không hỏi.
+- **Rút giữa chừng (iPhone).** Không chạy gì → màn đóng, về Sources; đang chạy → màn ở lại tới khi mẻ dừng, rồi
+  *X isn't connected.* + lời kết §8 + Done.
+- **Khác thẻ:** header không có dung lượng (máy không báo); **không chạy hash nền** (sẽ kéo mọi byte qua cáp hai lần):
+  "đã nhập" chỉ theo tên + byte + giờ chụp của lịch sử — AC-22 không áp cho máy ảnh.
+- **Nhả (AC-18).** Chỉ khi `IngestSummary.canEject` (mọi bản đã kiểm, không lỗi) và máy báo nhả được
+  (`ICDeviceCanEjectOrDisconnect` — thẻ mass storage; máy PTP thường không báo, khi đó không có nút ⏏ và banner chỉ
+  *Imported N photos. You can remove X now.*). Mac: nút ⏏ ở hàng/header và After Import › Eject qua `MacIngestCards`
+  như thẻ; thẻ mass storage có đường gắn ổ thì nhả như ổ (`NSWorkspace`, rời cả Finder), máy PTP qua `requestEject`.
+  iOS: khác Q3
+  (thẻ trong Files không nhả được) — máy ảnh nhả được từ app, banner *Imported N photos. X ejected.*; máy từ chối →
+  *You can remove X now.*
+- **Cần máy thật** (row 30): mọi bước với máy ảnh/đầu đọc thật — hàng hiện ≤ 2 s, catalog, đọc, thumbnail, quyền iOS,
+  nhả; sandbox Mac với ImageCaptureCore (nếu không thấy máy: thử entitlement `com.apple.security.device.usb`).

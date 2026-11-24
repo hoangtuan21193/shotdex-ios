@@ -1,0 +1,34 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Select photos"},
+  {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Photo, file type", "type": "cell", "index": 0},
+  {"action": "tap", "label": "Photo, file type", "type": "cell", "index": 1},
+  {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "More selection actions"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "01-selection-menu"},
+  {"action": "dump", "name": "01-selection-menu", "type": "button"},
+
+  {"action": "launch"},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Show Sidebar"},
+  {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Statistics"},
+  {"action": "wait", "seconds": 8},
+  {"action": "screenshot", "name": "02-statistics"},
+  {"action": "dump", "name": "02-statistics", "type": "button"},
+  {"action": "swipe", "x": 0.5, "y": 0.8, "direction": "up", "distance": 0.5, "seconds": 0.3},
+  {"action": "swipe", "x": 0.5, "y": 0.8, "direction": "up", "distance": 0.5, "seconds": 0.3},
+  {"action": "scrollTo", "label": "Show as line"},
+  {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Show as columns"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "03-statistics-columns"},
+  {"action": "dump", "name": "03-statistics-columns", "type": "button"},
+  {"action": "tap", "label": "Show as line"},
+  {"action": "wait", "seconds": 2}
+ ]
+}

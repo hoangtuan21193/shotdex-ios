@@ -5,8 +5,11 @@
 #   Tools/ui-drive <udid-or-name> <script.json> [out-dir]
 #
 # The script is a list of steps; see ShotDexUITests/UIDriver.swift for the
-# fields and ShotDexUITests/scripts/ for examples. Pass "-" as the script to
-# run the default (launch, screenshot, dump the first screen).
+# fields and ShotDexUITests/scripts/ for examples. Keyboard and pointer steps
+# (FS-21 task 0): `key` with modifiers in `direction` ("ctrl,cmd" = ⌃⌘),
+# `modifierTap` (⌘-/⇧-tap a label or point), `pinch` (`scale`, on `label`,
+# `type` or the app), `holdKeys`, `hover`, `drag`, `rotate`. Pass "-" as the
+# script to run the default (launch, screenshot, dump the first screen).
 #
 # Output lands in out-dir (default /tmp/shotdex-ui/<script name>):
 #   <name>.png     screenshots
@@ -18,7 +21,7 @@
 set -euo pipefail
 
 if [ $# -lt 2 ]; then
-    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
     exit 64
 fi
 
@@ -51,10 +54,18 @@ esac
 BUNDLE="$OUT/result.xcresult"
 rm -rf "$BUNDLE"
 
+# UI_DRIVE_DERIVED_DATA builds into a DerivedData of your own (e.g.
+# build/sim) when another session is building the default one.
+DERIVED=()
+if [ -n "${UI_DRIVE_DERIVED_DATA:-}" ]; then
+    DERIVED=(-derivedDataPath "$UI_DRIVE_DERIVED_DATA")
+fi
+
 xcodebuild test \
     -project "$ROOT/ShotDex.xcodeproj" \
     -scheme ShotDexUIDriver \
     -destination "$DEST" \
+    ${DERIVED[@]+"${DERIVED[@]}"} \
     -resultBundlePath "$BUNDLE" \
     -only-testing:ShotDexUITests/UIDriverTests/testRunScript \
     2>&1 | grep -E "error:|Testing (failed|passed)|TEST (SUCCEEDED|FAILED)|step [0-9]+ " || true

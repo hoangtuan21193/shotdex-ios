@@ -1,0 +1,1 @@
+../../ShotDexTests/CameraCardTests.swift

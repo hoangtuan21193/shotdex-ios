@@ -1,5 +1,7 @@
 # FS-03.13a — Khung, băng trên, thanh 6 công cụ
 
+> **Tên công cụ (2026-11-24, FS-21 Q5 / AC-54, INTENTS_LOOP row 22b):** trên màn hình **Edit → Adjust, Transform → Crop** (iPhone, Duo dọc và màn ngoài). Chữ "Edit"/"Transform" còn lại trong tài liệu này là tên cũ, cũng là tên `case` trong code (`EditorTool.edit/.transform`). iPad/rail rộng vẫn "Edit" tới FS-21 task 33.
+
 `FS-03.13a` · tier D · `Features/Editing/EditorChromeModel.swift` · cập nhật 2026-09-28
 
 **Một câu:** từ trên xuống — băng lệnh gọn hai bên Dynamic Island với Save luôn hiện, ảnh, panel cao theo phần
@@ -59,7 +61,7 @@ Ký hiệu: H cao màn · T băng trên · F filmstrip (56 hoặc 0) · W rộng
 
 ## 4. Thanh 6 công cụ
 
-- 54pt, **6 ô chia đều**, không cuộn: **Presets · Edit · Transform · Mask · Heal · Markup**. Ô: icon 22 · nhãn
+- 54pt, **6 ô chia đều**, không cuộn: **Presets · Adjust · Crop · Mask · Heal · Markup**. Ô: icon 22 · nhãn
   10,5pt (token nhãn tab) · vạch 16×2. Không khung bo từng ô.
 - Chưa chọn = trắng 38%, chữ thường; đang chọn = trắng, chữ đậm, vạch trắng. Không accent.
 - Thanh này **thay hẳn bánh xe nhóm** ở mọi layout không sidebar, kể cả Duo màn ngoài; không còn bánh xe nào.
@@ -113,7 +115,7 @@ Máy: iPhone 17 (402×874) iOS 26.5 và 18.6; SE 375×667 khi ghi rõ. Script `T
 | AC-11 | Edit, Exposure +1,00 | giữ ảnh 1,0s rồi nhả; lặp lại ở Presets với Velvia | lúc giữ ảnh là bản gốc (histogram khớp gốc), nhả là bản sửa, ở cả Edit và Presets; ở Mask Brush cùng cú giữ vẽ 1 dấu, không hiện gốc | `ShotDexUITests/scripts/iphone-tool-sessions.json` + chụp lúc giữ (`hold-1` Edit: ảnh gốc, nút so sánh sáng; `hold-2` Presets; `hold-3` Mask Brush: con trỏ cọ, ảnh vẫn là bản sửa; iPhone 17 26.5; slider đổi là Contrast +0,74 thay Exposure +1) |
 | AC-12 | VoiceOver bật | dump băng trên, thanh, stage | nhãn Back · Undo · Redo · RGB histogram · Compare Before and After · Save · Cancel · Apply (nhãn histogram theo code — chốt E1; không còn ⋯ từ hàng 18d); stage có hành động "Show Original" | nhãn trong code: Back · Undo · Redo · RGB histogram · Compare Before and After · Save (`PhotoEditorScreen`; không còn ⋯ "More editor actions" và Undo không còn gợi ý/thao tác giữ lâu — hàng 18d, 2026-11-23), Cancel · Apply (`EditorToolBar`), hành động "Show Original" (`EditorImageStage`) · ⚠️ dump VoiceOver chưa chạy |
 | AC-13 | ~~một ảnh, clipboard rỗng~~ | ~~mở ⋯~~ | **Bỏ** (user 2026-11-23, hàng 18d): iPhone không còn ⋯ hay menu giữ Undo. Thay bằng: giữ lâu Undo 1,2s không mở menu nào, chạm Undo = Undo | hàng 18d: `build/intents-loop/row18d/` (dump băng không có menu sau giữ lâu) |
-| AC-14 | lần lượt Presets, Edit, Transform, Mask, Heal, Markup, iOS 26.5 và 18.6 | chụp từng màn | 0 px accent ngoài Save; tập hành động hai nhánh như nhau; nhãn "Transform" không bị cắt trên SE 375 | `iphone-editor-frame.json` (Edit · Presets · Transform · Mask · Heal · Markup, ✕/✓) + `Tools/accent-check` 0 px ngoài Save trên cả 7 ảnh (iOS 26.5) · `EditorPanelLayoutTests.sixToolsCoverEveryGroup` · thanh không rẽ nhánh `#available` · ⚠️ 18.6 và SE 375 chưa chụp (máy này không có sim SE) |
+| AC-14 | lần lượt Presets, Edit, Transform, Mask, Heal, Markup, iOS 26.5 và 18.6 | chụp từng màn | 0 px accent ngoài Save; tập hành động hai nhánh như nhau; nhãn "Crop" (trước là "Transform") không bị cắt trên SE 375 | `iphone-editor-frame.json` (Edit · Presets · Transform · Mask · Heal · Markup, ✕/✓) + `Tools/accent-check` 0 px ngoài Save trên cả 7 ảnh (iOS 26.5) · `EditorPanelLayoutTests.sixToolsCoverEveryGroup` · thanh không rẽ nhánh `#available` · ⚠️ 18.6 và SE 375 chưa chụp (máy này không có sim SE) |
 
 Thiếu bộ nhớ: AC-43 · Duo màn ngoài: AC-44, AC-45 — ở [13d](13d-presets-batch-devices.md#4-tiêu-chí-nghiệm-thu).
 

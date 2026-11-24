@@ -102,6 +102,15 @@
     "Added ^[%lld photo](inflect: true)." : {
       "comment" : "Mac: photos a drop on a sidebar album added; reasons for the others follow"
     },
+    "Adjust Date & Time…" : {
+      "comment" : "Photo command: opens the Adjust Date & Time sheet"
+    },
+    "Adjust Location…" : {
+      "comment" : "Photo command: opens the Adjust Location sheet"
+    },
+    "Adjust groups" : {
+      "comment" : "VoiceOver: the editor's Adjust list index (Light, Color…)"
+    },
     "Album names can't be blank." : {
       "comment" : "ShotDex album: create or rename with an empty name"
     },
@@ -132,6 +141,12 @@
     "Counts the photos with a copy in one source" : {
       "comment" : "VoiceOver hint: the Statistics Source popup"
     },
+    "Crop" : {
+      "comment" : "Editor tool: crop, straighten and perspective"
+    },
+    "Crop groups" : {
+      "comment" : "VoiceOver: the editor's Crop list index (Crop, Straighten, Upright, Geometry)"
+    },
     "Download Original" : {
       "comment" : "Viewer: retry downloading a server photo's original"
     },
@@ -143,6 +158,9 @@
     },
     "Groups stay inside one source. Copies in other sources are left alone." : {
       "comment" : "Duplicates: the note under the Source popup's choices on iPhone, iPad and Duo"
+    },
+    "Heal" : {
+      "comment" : "Editor tool"
     },
     "Hidden in ShotDex; the file stays" : {
       "comment" : "Delete copies sheet: what Hide does to a copy"
@@ -159,8 +177,17 @@
     "Importing Lightroom edits for ^[%lld photo](inflect: true)…" : {
       "comment" : "Import Lightroom Edits: the line shown while sidecars are read"
     },
+    "Keep All %lld Photos" : {
+      "comment" : "Duplicates card: keep every photo of this group; the number is the group's size (always 2 or more)"
+    },
     "Lightroom reads these sidecars for RAW files; Capture One and Bridge read them for every format. Photos Library items keep their metadata in Photos." : {
       "comment" : "Settings → Sources: footer under Read and Write .xmp Sidecars"
+    },
+    "Markup" : {
+      "comment" : "Editor tool"
+    },
+    "Mask" : {
+      "comment" : "Editor tool"
     },
     "More than %lld photos can be dragged onto an album, not into Finder. To save them as files, drag them in smaller batches." : {
       "comment" : "Mac toast: a drag of a very large selection carries no files; the argument is the limit, 500"
@@ -300,6 +327,12 @@
     "Show All Sources" : {
       "comment" : "Duplicates: empty source filter, back to every source"
     },
+    "Show as columns" : {
+      "comment" : "Statistics card: draw a chart over time as columns"
+    },
+    "Show as line" : {
+      "comment" : "Statistics card: draw a chart over time as a line"
+    },
     "Show groups from one source" : {
       "comment" : "Mac Duplicates toolbar tooltip: the Source popup"
     },
@@ -326,6 +359,9 @@
     },
     "That album was deleted. Nothing was added." : {
       "comment" : "Add to Collection: the chosen ShotDex album was deleted before the add"
+    },
+    "The camera isn't answering. Turn it on, unlock it and set its USB mode to share photos, then try again." : {
+      "comment" : "Mac Import from Card: a camera that lists nothing"
     },
     "The files were deleted, but the kept photos didn't get the stars, flags and keywords of their copies." : {
       "comment" : "Duplicates: FileMerge failed after a delete"
@@ -3689,7 +3725,7 @@
       "comment" : "Sync sheet group"
     },
     "Camera" : {
-      "comment" : "File name token chip\nMac filter bar chip key: camera body\nSearch suggestion kind: a camera model\nWhat differs: row label"
+      "comment" : "File name token chip\nMac filter bar chip key: camera body\nSearch suggestion kind: a camera model\nWhat differs: row label\nCard import: a camera on the cable that gives no name\nMac sidebar: what a camera row is (a camera on the USB cable), for VoiceOver\nMac Import from Card header: the source is a camera on the USB cable"
     },
     "Camera & Lens" : {
       "comment" : "Info panel section title"

@@ -83,7 +83,7 @@ struct MacSidebar: View {
                 ForEach(dependencies.cards.connected) { card in
                     Label {
                         MacCardRowTitle(card: card)
-                    } icon: { MacSidebar.icon("sdcard") }
+                    } icon: { MacSidebar.icon(dependencies.cards.isCamera(card.id) ? "camera" : "sdcard") }
                         .tag(MacSidebarItem.card(card.id))
                         .listRowBackground(ground(.card(card.id)))
                 }
@@ -738,6 +738,8 @@ private struct MacCardRowTitle: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityValue(String(localized: "Memory card", comment: "Mac sidebar: what a card row is, for VoiceOver"))
+        .accessibilityValue(dependencies.cards.isCamera(card.id)
+            ? String(localized: "Camera", comment: "Mac sidebar: what a camera row is (a camera on the USB cable), for VoiceOver")
+            : String(localized: "Memory card", comment: "Mac sidebar: what a card row is, for VoiceOver"))
     }
 }

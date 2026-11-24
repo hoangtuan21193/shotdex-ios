@@ -12,7 +12,7 @@
   {"action": "wait", "seconds": 3},
   {"action": "screenshot", "name": "2-presets"},
   {"action": "wait", "seconds": 4},
-  {"action": "tap", "label": "Transform", "type": "button"},
+  {"action": "tap", "label": "Crop", "type": "button"},
   {"action": "wait", "seconds": 3},
   {"action": "screenshot", "name": "3-transform"},
   {"action": "wait", "seconds": 4},

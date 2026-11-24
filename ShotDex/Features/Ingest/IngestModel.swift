@@ -35,8 +35,21 @@ final class IngestModel {
         case failedToRead
     }
 
+    /// Why the card could not be listed, for what the screen says.
+    enum ReadFailure: Equatable {
+        /// iOS: the user said no to reading a camera's contents.
+        case notAuthorized
+        /// A camera that lists nothing and does not move.
+        case notResponding
+        case other
+    }
+    private(set) var readFailure: ReadFailure?
+
     let card: RememberedCard
-    let root: URL
+    /// The card's folder, or the camera it is in.
+    let source: IngestCardSource
+    /// The card's folder; nil for a camera on the cable.
+    var root: URL? { source.root }
 
     private(set) var phase: Phase = .loading
     private(set) var items: [CardItem] = []
@@ -118,21 +131,31 @@ final class IngestModel {
     /// (After Import › Eject), not in a page that may be gone.
     @ObservationIgnored var onFinish: (@MainActor (IngestModel, IngestSummary) -> Void)?
 
-    init(card: RememberedCard, root: URL, dependencies: any IngestEnvironment) {
+    init(card: RememberedCard, source: IngestCardSource, dependencies: any IngestEnvironment) {
         self.card = card
-        self.root = root
+        self.source = source
         self.dependencies = dependencies
         settings = IngestSettingsStore.load()
     }
 
-    var reader: FolderCardReader {
-        var reader = FolderCardReader(root: root, name: card.name)
-        #if DEBUG
-        // `-ShotDexSlowIngest`: a pause per chunk, so a UI script can
-        // photograph the run on a card of small test files.
-        if ProcessInfo.processInfo.arguments.contains("-ShotDexSlowIngest") { reader.pace = .milliseconds(700) }
-        #endif
-        return reader
+    var reader: any CardReader {
+        switch source {
+        case .camera(let camera):
+            return camera
+        case .folder(let root):
+            var reader = FolderCardReader(root: root, name: card.name)
+            #if DEBUG
+            // `-ShotDexSlowIngest`: a pause per chunk, so a UI script can
+            // photograph the run on a card of small test files.
+            if ProcessInfo.processInfo.arguments.contains("-ShotDexSlowIngest") { reader.pace = .milliseconds(700) }
+            #endif
+            return reader
+        }
+    }
+
+    /// A camera on the cable, not a card in a reader.
+    var isCamera: Bool {
+        if case .camera = source { true } else { false }
     }
     var isRunning: Bool { phase == .running }
 
@@ -140,16 +163,30 @@ final class IngestModel {
 
     func load() async {
         loadDestinations()
-        let isAccessing = root.startAccessingSecurityScopedResource()
-        defer { if isAccessing { root.stopAccessingSecurityScopedResource() } }
-        if let values = try? root.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityKey]),
+        let root = self.root
+        let isAccessing = root?.startAccessingSecurityScopedResource() ?? false
+        defer { if isAccessing { root?.stopAccessingSecurityScopedResource() } }
+        // A camera says nothing of its card's size: the header shows the name only.
+        if let values = try? root?.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityKey]),
            let total = values.volumeTotalCapacity, let free = values.volumeAvailableCapacity {
             cardSpace = (Int64(total - free), Int64(total))
         }
-        guard let files = try? await reader.list() else {
+        let files: [CardFile]
+        do {
+            files = try await reader.list()
+        } catch is CancellationError {
+            // The screen went before the card answered: it reads again next time.
+            return
+        } catch {
+            readFailure = switch error {
+            case CameraTransportError.notAuthorized: .notAuthorized
+            case CameraTransportError.notResponding: .notResponding
+            default: .other
+            }
             phase = .failedToRead
             return
         }
+        readFailure = nil
         items = CardCatalog.items(files)
         refreshImported()
         selection = IngestSelection(items: items, imported: imported)
@@ -162,14 +199,20 @@ final class IngestModel {
     /// source loses its tick. Import never waits for it.
     private func startHashPass() {
         hashTask?.cancel()
+        // A camera would send every byte over the cable twice — once here,
+        // once to import — for a hash that only refines the history: its
+        // photos are matched by name, size and date alone (FS-20 §12).
+        guard !isCamera else { return }
         let root = self.root
+        // The content hash reads ranges of a file on disk; a camera's files
+        // get the SHA-256 against the history only.
         let pass = CardHashPass(database: dependencies.database, reader: reader,
-                                fileURL: { root.appendingPathComponent($0.path) })
+                                fileURL: { file in root?.appendingPathComponent(file.path) })
         let files = items.map(\.primary)
         let sink = IngestEventSink(model: self)
         hashTask = Task.detached(priority: .utility) {
-            let isAccessing = root.startAccessingSecurityScopedResource()
-            defer { if isAccessing { root.stopAccessingSecurityScopedResource() } }
+            let isAccessing = root?.startAccessingSecurityScopedResource() ?? false
+            defer { if isAccessing { root?.stopAccessingSecurityScopedResource() } }
             await pass.run(files) { path, result in
                 await sink.model?.hashed(path, result)
             }
@@ -191,6 +234,14 @@ final class IngestModel {
         var checked = selection.checked
         if isImported { checked.remove(item.id) } else { checked.insert(item.id) }
         selection = IngestSelection(items: items, imported: imported, keeping: checked)
+    }
+
+    /// Try Again after a card that could not be read.
+    func reload() async {
+        guard phase == .failedToRead else { return }
+        phase = .loading
+        readFailure = nil
+        await load()
     }
 
     func loadDestinations() {
@@ -383,6 +434,7 @@ final class IngestModel {
         activeSince = .now
         files = IngestFileList(order: chosenItems.map { IngestFileList.Entry(id: $0.id, name: $0.primary.name, bytes: $0.byteCount) })
         let reader = self.reader
+        let cardRoot = self.root
         let settings = self.settings
         let backupRoot = settings.backsUp ? self.backupRoot : nil
         let backupName = settings.backupFolder?.title ?? ""
@@ -391,8 +443,8 @@ final class IngestModel {
         activeRecorder = makeRecorder()
         let sink = IngestEventSink(model: self)
         runTask = Task { [weak self] in
-            let isAccessing = reader.root.startAccessingSecurityScopedResource()
-            defer { if isAccessing { reader.root.stopAccessingSecurityScopedResource() } }
+            let isAccessing = cardRoot?.startAccessingSecurityScopedResource() ?? false
+            defer { if isAccessing { cardRoot?.stopAccessingSecurityScopedResource() } }
             let writer = LocalFolderWriter(root: destinationRoot)
             let plan: FileExportPlan
             if let existingPlan {
@@ -497,6 +549,20 @@ final class IngestModel {
         readSourceIfDue(force: true)
         onFinish?(self, summary)
         let count = summary.imported.count
+        #if os(iOS)
+        // A camera on the cable can be let go from the app (FS-20 AC-18),
+        // unlike a card in Files: eject, then say so.
+        if case .camera(let camera) = source, settings.ejectsAfterImport, summary.canEject(backupEnabled: settings.backsUp) {
+            cancelHashPass()
+            let dependencies = self.dependencies
+            let name = card.name
+            Task {
+                let ejected = await camera.eject()
+                dependencies.announceImport(IngestCopy.finishedBanner(count: count, card: name, ejected: ejected, canRemove: !ejected))
+            }
+            return
+        }
+        #endif
         if summary.canEject(backupEnabled: settings.backsUp) {
             // A card in Files can't be ejected from an app on iOS: say it is
             // safe to remove instead (plan Q3).
@@ -538,9 +604,15 @@ final class IngestCenter {
     /// it carry on after the app leaves (AC-26).
     @ObservationIgnored var onUserStart: (@MainActor (IngestModel) -> Void)?
 
-    func model(for card: RememberedCard, root: URL, dependencies: any IngestEnvironment) -> IngestModel {
-        if let existing = models[card.id] { return existing }
-        let model = IngestModel(card: card, root: root, dependencies: dependencies)
+    func model(for card: RememberedCard, source: IngestCardSource, dependencies: any IngestEnvironment) -> IngestModel {
+        // A camera unplugged and plugged back in has a new reader; a model
+        // still holding the old one would read nothing. A running one keeps it.
+        // A finished one keeps its summary (Import Remaining, Retry Failed).
+        if let existing = models[card.id] {
+            if existing.isRunning || existing.source.isSameReader(as: source) { return existing }
+            if case .finished = existing.phase { return existing }
+        }
+        let model = IngestModel(card: card, source: source, dependencies: dependencies)
         model.onUserStart = { [weak self] in self?.onUserStart?($0) }
         models[card.id] = model
         return model

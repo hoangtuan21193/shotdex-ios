@@ -77,12 +77,12 @@ struct PhotoTileContextMenu {
                 image: UIImage(systemName: PhotoCommand.duplicate.systemImage)
             ) { _ in onDuplicate() },
             UIAction(
-                title: "Adjust Date & Time",
-                image: UIImage(systemName: "calendar")
+                title: PhotoCommand.adjustDate.title,
+                image: UIImage(systemName: PhotoCommand.adjustDate.systemImage)
             ) { _ in actions.presentAdjustDate(ids: [assetId]) },
             UIAction(
-                title: "Adjust Location",
-                image: UIImage(systemName: "mappin.and.ellipse")
+                title: PhotoCommand.adjustLocation.title,
+                image: UIImage(systemName: PhotoCommand.adjustLocation.systemImage)
             ) { _ in actions.presentAdjustLocation(ids: [assetId]) },
         ]
 

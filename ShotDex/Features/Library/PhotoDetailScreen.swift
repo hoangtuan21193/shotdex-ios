@@ -999,12 +999,12 @@ struct PhotoDetailScreen: View {
                     Button {
                         actions.presentAdjustDate(ids: [id])
                     } label: {
-                        Label("Adjust Date & Time", systemImage: "calendar")
+                        PhotoCommand.adjustDate.label
                     }
                     Button {
                         actions.presentAdjustLocation(ids: [id])
                     } label: {
-                        Label("Adjust Location", systemImage: "mappin.and.ellipse")
+                        PhotoCommand.adjustLocation.label
                     }
                 }
                 // Keep on This iPhone: from every source, so outside the

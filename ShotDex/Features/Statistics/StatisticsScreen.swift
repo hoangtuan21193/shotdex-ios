@@ -119,10 +119,10 @@ struct StatisticsScreen: View {
     /// Narrowest a chart card may be: below this a bar chart's labels start
     /// truncating. Three columns are the ceiling — wider than that and a card
     /// is a label at one edge and a number at the other.
-    private static let minimumCardWidth: CGFloat = 320
-    private static let maximumColumnCount = 3
+    static let minimumCardWidth: CGFloat = 320
+    static let maximumColumnCount = 3
 
-    private static let cardSpacing: CGFloat = 16
+    static let cardSpacing: CGFloat = 16
 
     /// Air below the last card, so the dashboard does not end against the
     /// floating tab bar.
@@ -131,10 +131,19 @@ struct StatisticsScreen: View {
     /// Columns that fit `width` at `minimumCardWidth`, clamped to 2...3 —
     /// `usesColumns` already guarantees a regular-width screen, which is
     /// always wide enough for two.
-    private static func columnCount(forWidth width: CGFloat) -> Int {
-        let usable = width - cardSpacing // the outer margins
+    static func columnCount(forWidth width: CGFloat) -> Int {
+        // Both outer margins: with one, 1008–1023pt dealt three cards of
+        // 315 (StatisticsLayoutTests).
+        let usable = width - cardSpacing * 2
         let fits = Int((usable + cardSpacing) / (minimumCardWidth + cardSpacing))
         return min(maximumColumnCount, max(2, fits))
+    }
+
+    /// One column's card in `width` of content: the 16pt margins and gutters
+    /// out, the rest shared (FS-21 AC-43: 328 at 1048, under a 1016 Insights).
+    static func cardWidth(forWidth width: CGFloat) -> CGFloat {
+        let count = CGFloat(columnCount(forWidth: width))
+        return (width - cardSpacing * 2 - cardSpacing * (count - 1)) / count
     }
 
     /// Charts lay out in columns on a wide screen, and in a reorderable list
@@ -345,8 +354,8 @@ struct StatisticsScreen: View {
             onDuplicate: { model.addChart(duplicate(of: spec)) },
             onDelete: { model.deleteChart(id: spec.id) },
             onDrill: { drill(model, $0) },
-            onSwitchKind: { kind in
-                if let switched = spec.switched(to: kind) { model.updateChart(switched) }
+            onRestyle: { style in
+                if let restyled = spec.styled(style) { model.updateChart(restyled) }
             }
         )
     }

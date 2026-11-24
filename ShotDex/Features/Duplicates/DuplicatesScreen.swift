@@ -1375,18 +1375,14 @@ struct DuplicateGroupBar: View {
         let everyKept = marked.isEmpty
         let everyTrashed = marked.count == group.count
         return HStack(spacing: AppTheme.Spacing.md) {
-            HStack(spacing: 0) {
-                selectButton(String(localized: "All Keep", comment: "Duplicates card: take every Trash mark off this group"),
-                             symbol: "checkmark", isOn: everyKept) {
-                    withAnimation(AppTheme.Motion.standard) { model.keepEvery(in: group) }
-                }
-                selectButton(String(localized: "All Trash", comment: "Duplicates card: mark every photo of this group for Trash"),
-                             symbol: "trash", isOn: everyTrashed) {
-                    withAnimation(AppTheme.Motion.standard) { model.markAll(in: group) }
-                }
+            // Words when they fit, glyphs when they do not: beside "Keep All
+            // 3 Photos" on a 402pt phone the words cut to "All…" (row 22b).
+            // VoiceOver reads the words either way.
+            ViewThatFits(in: .horizontal) {
+                selectSwitch(everyKept: everyKept, everyTrashed: everyTrashed, showsTitles: true)
+                selectSwitch(everyKept: everyKept, everyTrashed: everyTrashed, showsTitles: false)
             }
-            .padding(2)
-            .background(Color(.tertiarySystemFill), in: Capsule())
+            .layoutPriority(1)
             if let title {
                 Text(title)
                     .font(.footnote)
@@ -1400,7 +1396,8 @@ struct DuplicateGroupBar: View {
                 Button {
                     withAnimation(AppTheme.Motion.standard) { model.toggleKeepAll(group) }
                 } label: {
-                    Label(String(localized: "Keep All", comment: "Duplicates card: keep every photo of this group"),
+                    // Says how many it keeps (FS-21 Q6, AC-56): "Keep All 3 Photos".
+                    Label(String(localized: "Keep All \(group.count) Photos", comment: "Duplicates card: keep every photo of this group; the number is the group's size (always 2 or more)"),
                           systemImage: "checkmark")
                         .barPill(fill: .accentColor)
                 }
@@ -1421,19 +1418,57 @@ struct DuplicateGroupBar: View {
         .frame(height: DuplicateGroupBar.height)
     }
 
-    private func selectButton(_ title: String, symbol: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+    private func selectSwitch(everyKept: Bool, everyTrashed: Bool, showsTitles: Bool) -> some View {
+        HStack(spacing: 0) {
+            selectButton(String(localized: "All Keep", comment: "Duplicates card: take every Trash mark off this group"),
+                         symbol: "checkmark", isOn: everyKept, showsTitle: showsTitles) {
+                withAnimation(AppTheme.Motion.standard) { model.keepEvery(in: group) }
+            }
+            selectButton(String(localized: "All Trash", comment: "Duplicates card: mark every photo of this group for Trash"),
+                         symbol: "trash", isOn: everyTrashed, showsTitle: showsTitles) {
+                withAnimation(AppTheme.Motion.standard) { model.markAll(in: group) }
+            }
+        }
+        .padding(2)
+        .background(Color(.tertiarySystemFill), in: Capsule())
+        .fixedSize()
+    }
+
+    private func selectButton(
+        _ title: String,
+        symbol: String,
+        isOn: Bool,
+        showsTitle: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             Label(title, systemImage: symbol)
+                .labelStyle(BarSwitchLabelStyle(showsTitle: showsTitle))
                 .font(.footnote.weight(.semibold))
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(height: DuplicateGroupBar.height - 4)
                 .background(isOn ? Color(.systemFill) : .clear, in: Capsule())
                 .contentShape(Capsule())
+                .minimumHitTarget(drawnHeight: DuplicateGroupBar.height - 4)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(title))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
+}
+
+/// Title and icon, or the icon alone with the title kept for VoiceOver.
+private struct BarSwitchLabelStyle: LabelStyle {
+    let showsTitle: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if showsTitle {
+            Label(configuration)
+        } else {
+            configuration.icon
+        }
+    }
 }
 
 // MARK: - Wide-screen group rows (FS-06.06 §7.4a)
@@ -1520,6 +1555,10 @@ private extension View {
             .frame(height: DuplicateGroupBar.height)
             .background(fill, in: Capsule())
             .contentShape(Capsule())
+            // The pill says what it does in full; the switch beside it is
+            // the one that gives way (to glyphs).
+            .fixedSize()
+            .minimumHitTarget(drawnHeight: DuplicateGroupBar.height)
     }
 }
 

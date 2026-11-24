@@ -42,7 +42,7 @@
   },
   {
    "action": "tap",
-   "label": "Transform"
+   "label": "Crop"
   },
   {
    "action": "wait",
@@ -50,7 +50,7 @@
   },
   {
    "action": "tap",
-   "label": "Crop, Transform groups"
+   "label": "Crop, Crop groups"
   },
   {
    "action": "wait",

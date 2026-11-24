@@ -480,6 +480,15 @@ struct EditorPanelLayoutTests {
         #expect(!EditorLayoutMetrics.usesSidebar(width: 900, height: 560))
     }
 
+    /// FS-21 AC-35 (task 4): the editor held upright on an iPad keeps its
+    /// tool column beside the photo — 13" 1032×1376 and 11" 834×1210 — it
+    /// never falls back to the phone's bottom slab or a sheet.
+    @Test func portraitIPadsKeepTheColumn() {
+        for size in [CGSize(width: 1032, height: 1376), CGSize(width: 834, height: 1210)] {
+            #expect(EditorLayoutMetrics.usesSidebar(width: size.width, height: size.height))
+        }
+    }
+
     /// Five sections, and the panel says so in one place: the catalog. A screen
     /// that hand-listed them is how Color went missing from one device once.
     /// AC-1: the list the screen actually draws, not a catalog copy of it.
@@ -646,7 +655,7 @@ struct EditorPanelLayoutTests {
     /// FS-03.13 AC-14. Six tools, fixed, in order; every group lights exactly
     /// one of them; the four that build on the photo open a session.
     @Test func sixToolsCoverEveryGroup() {
-        #expect(EditorTool.allCases.map(\.title) == ["Presets", "Edit", "Transform", "Mask", "Heal", "Markup"])
+        #expect(EditorTool.allCases.map(\.title) == ["Presets", "Adjust", "Crop", "Mask", "Heal", "Markup"])
         #expect(EditorTool.allCases.filter(\.isSession) == [.transform, .mask, .heal, .markup])
         for group in EditorGroup.allCases {
             let tool = EditorTool.tool(for: group)
@@ -803,6 +812,86 @@ struct EditorPanelLayoutTests {
         // Photo and list: 326 wide; photo 300 tall over the 300 list.
         #expect(safeWidth - Column.width == 326)
         #expect(columnHeight - EditorLayoutMetrics.duoCoverListHeight == 300)
+    }
+
+    /// FS-03.17c §2 (row 19b2): the cover's band keeps its discs drawn at y9
+    /// (the DC boards) and every touch area starts at y19, below the dead
+    /// band, 44 tall (the histogram over the column stops at its first cell);
+    /// the areas tile the band with no overlap, stay out of the vertical bar
+    /// and the column's cells, and AC-47's tap at (33, 46) lands on Back.
+    @Test func duoCoverBandTouchAreasClearTheDeadBand() {
+        typealias Metrics = EditorLayoutMetrics
+        let bandWidth: CGFloat = 382
+        let half = Metrics.duoCoverBandGap / 2
+        // Lay the band out the way `duoCoverBand` does: seven discs flush from
+        // 16 − half, Compare and the histogram flush against 382 − (4 − half).
+        let leadingItems = Array(repeating: DuoCoverBandItem.disc, count: 7)
+        var x = Metrics.duoCoverBandLeadingInset
+        var hits: [(item: DuoCoverBandItem, hit: CGRect, drawn: CGRect)] = []
+        func place(_ item: DuoCoverBandItem, at minX: CGFloat) {
+            let padding = Metrics.duoCoverBandHitPadding(item)
+            let size = Metrics.duoCoverBandHitSize(item)
+            let hit = CGRect(x: minX, y: Metrics.duoCoverDeadBandHeight, width: size.width, height: size.height)
+            let drawn = CGRect(
+                x: hit.minX + padding.leading,
+                y: hit.minY + padding.top,
+                width: item.drawnSize.width,
+                height: item.drawnSize.height
+            )
+            hits.append((item, hit, drawn))
+        }
+        for item in leadingItems {
+            place(item, at: x)
+            x += Metrics.duoCoverBandHitSize(item).width
+        }
+        let trailingEdge = bandWidth - Metrics.duoCoverBandTrailingInset
+        let histogramWidth = Metrics.duoCoverBandHitSize(.histogram).width
+        let compareWidth = Metrics.duoCoverBandHitSize(.compare).width
+        place(.compare, at: trailingEdge - histogramWidth - compareWidth)
+        place(.histogram, at: trailingEdge - histogramWidth)
+
+        // Drawn where the DC boards draw them.
+        #expect(hits.map(\.drawn.minX) == [16, 55, 94, 133, 172, 211, 250, 293, 332])
+        for entry in hits where entry.item != .histogram {
+            #expect(entry.drawn.minY == Metrics.duoCoverBandDiscTop)
+        }
+        #expect(hits.last?.drawn.maxX == 378)
+        #expect(hits.last?.drawn.midY == hits.first?.drawn.midY)
+
+        for (index, entry) in hits.enumerated() {
+            // Nothing tappable in the dead band, and every drawn control is
+            // still under its own area below it.
+            #expect(entry.hit.minY == Metrics.duoCoverDeadBandHeight)
+            #expect(entry.hit.minX <= entry.drawn.minX && entry.hit.maxX >= entry.drawn.maxX)
+            #expect(entry.hit.maxY >= entry.drawn.maxY)
+            #expect(entry.hit.maxX <= bandWidth)
+            if entry.item == .histogram {
+                #expect(entry.hit.maxY == Metrics.duoCoverColumnCellsTop)
+            } else {
+                #expect(entry.hit.height == AppTheme.Size.minTouch)
+            }
+            // Clear of the column's cells (x ≥ 328 from y52).
+            if entry.hit.maxX > Metrics.duoCoverColumnCellsMinX {
+                #expect(entry.hit.maxY <= Metrics.duoCoverColumnCellsTop)
+            }
+            if index > 0 {
+                #expect(hits[index - 1].hit.maxX <= entry.hit.minX)
+            }
+        }
+        // Edge to edge with no seam: one area ends where the next begins —
+        // Recall's meets Compare's too, because Compare carries the 4pt slack
+        // — so a tap anywhere in the band lands on a control, never on the
+        // photo under it.
+        for index in 1..<hits.count {
+            #expect(hits[index - 1].hit.maxX == hits[index].hit.minX)
+        }
+        #expect(hits.first?.hit.minX == AppTheme.Spacing.lg - half)
+        #expect(hits.last?.drawn.maxX == bandWidth - AppTheme.Spacing.xs)
+        #expect(hits.last?.hit.maxX == trailingEdge)
+        #expect(hits[7].hit.maxX == Metrics.duoCoverColumnCellsMinX)
+        // AC-47: Back takes a tap under its drawing, at (33, 46).
+        #expect(hits[0].hit.contains(CGPoint(x: 33, y: 46)))
+        #expect(!hits[0].drawn.contains(CGPoint(x: 33, y: 46)))
     }
 
     /// FS-03.17c §2, D10: the four sessions and Curve (from Edit or a mask)

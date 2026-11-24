@@ -33,7 +33,7 @@ struct EditorEditList: View {
         EditorSectionList(
             sections: EditorEditIndex.groups,
             title: { EditorEditIndex.title(of: $0, blackAndWhite: controller.isBlackAndWhite) },
-            indexName: "Edit groups",
+            indexName: String(localized: "Adjust groups", comment: "VoiceOver: the editor's Adjust list index (Light, Color…)"),
             remembered: $chrome.editListGroup,
             rememberedOffset: $chrome.editListOffset,
             scrollRequest: $chrome.editListScrollRequest,
@@ -56,7 +56,7 @@ struct EditorTransformList: View {
         EditorSectionList(
             sections: EditorTransformSection.shown,
             title: \.title,
-            indexName: "Transform groups",
+            indexName: String(localized: "Crop groups", comment: "VoiceOver: the editor's Crop list index (Crop, Straighten, Upright, Geometry)"),
             remembered: $chrome.transformListSection,
             rememberedOffset: $chrome.transformListOffset,
             scrollRequest: $chrome.transformListScrollRequest,
@@ -77,7 +77,7 @@ struct EditorTransformList: View {
 struct EditorSectionList<Section: Hashable>: View {
     let sections: [Section]
     let title: (Section) -> String
-    /// What VoiceOver calls the index: "Light, Edit groups".
+    /// What VoiceOver calls the index: "Light, Adjust groups".
     let indexName: String
     @Binding var remembered: Section?
     /// The offset the list had when it disappeared; restored when it comes

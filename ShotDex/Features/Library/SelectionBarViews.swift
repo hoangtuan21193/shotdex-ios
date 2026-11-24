@@ -364,7 +364,7 @@ struct SelectionToolbarItems: ToolbarContent {
 // MARK: - Selection menu sections
 
 private extension SelectionToolbarItems {
-    /// Favorite / Hide / Adjust Date & Time / Adjust Location / Copy, plus
+    /// Favorite / Hide / Adjust Date & Time… / Adjust Location… / Copy, plus
     /// Select All — the block Photos keeps in its own ⋯ menu. Grouped into a
     /// `Section` so the system draws a divider between these and the
     /// ShotDex-specific rows above.
@@ -394,25 +394,20 @@ private extension SelectionToolbarItems {
                 PhotoMarkMenus(ids: ids)
                     .disabled(model.selectionCount < 1)
 
-                Button {
-                    actions.presentAdjustDate(ids: ids)
-                } label: {
-                    Label("Adjust Date & Time", systemImage: "calendar")
-                }
-                .disabled(model.selectionCount < 1)
-
-                Button {
-                    actions.presentAdjustLocation(ids: ids)
-                } label: {
-                    Label("Adjust Location", systemImage: "mappin.and.ellipse")
-                }
-                .disabled(model.selectionCount < 1)
-
-                if model.selectionCount == 1, let id = ids.first {
-                    Button {
-                        actions.copyToPasteboard(id: id)
-                    } label: {
-                        PhotoCommand.copy.label
+                ForEach(PhotoCommand.selectionLibraryMenu) { command in
+                    switch command {
+                    case .adjustDate:
+                        Button { actions.presentAdjustDate(ids: ids) } label: { command.label }
+                            .disabled(model.selectionCount < 1)
+                    case .adjustLocation:
+                        Button { actions.presentAdjustLocation(ids: ids) } label: { command.label }
+                            .disabled(model.selectionCount < 1)
+                    case .copy:
+                        if model.selectionCount == 1, let id = ids.first {
+                            Button { actions.copyToPasteboard(id: id) } label: { command.label }
+                        }
+                    default:
+                        EmptyView()
                     }
                 }
             }
