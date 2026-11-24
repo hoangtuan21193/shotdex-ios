@@ -1,6 +1,33 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Rating and Flag" : {
+      "comment" : "iPad viewer inspector section: the photo's stars and Pick/Reject"
+    },
+    "Camera and Lens" : {
+      "comment" : "iPad viewer inspector section"
+    },
+    "No camera data" : {
+      "comment" : "iPad viewer inspector: the photo has no ISO, focal length, aperture or shutter"
+    },
+    "Unknown" : {
+      "comment" : "VoiceOver: an exposure value the photo does not have"
+    },
+    "Shows every fact the file holds" : {
+      "comment" : "VoiceOver hint: the viewer inspector's Get Info button"
+    },
+    "%lld × %lld · %@ MP" : {
+      "comment" : "iPad viewer inspector: pixel dimensions, then megapixels"
+    },
+    "Mostly dark" : {
+      "comment" : "VoiceOver: the histogram's shape"
+    },
+    "Mostly bright" : {
+      "comment" : "VoiceOver: the histogram's shape"
+    },
+    "Even" : {
+      "comment" : "VoiceOver: the histogram's shape"
+    },
     "Grid" : {
       "comment" : "Library view mode: photos as tiles"
     },

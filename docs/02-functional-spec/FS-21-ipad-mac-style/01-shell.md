@@ -108,9 +108,9 @@ dựng từ sidebar và toolbar của hệ thống.
 - Phím trần giữ như hôm nay: 0–5 sao, P/X/U cờ, "." Favorite, Esc đóng, ←/→ lật ảnh, Z phóng (Cull). Mới: Space =
   Quick Look ảnh đang chọn trong lưới — đường tắt của chạm mở Viewer, không phải chức năng mới.
 - **I trần** bật/tắt inspector ở mọi màn có inspector (giữ luật phím I của FS-02.03b §2); **⌥⌘I** làm cùng việc
-  (bí danh theo Mac); **⌘I** mở Get Info (form sheet 700×640). Ba phím, hai việc, không phím nào đổi nghĩa.
-  *Chờ người dùng* (blocked-ask row 21): Mac đã đổi Get Info thành panel phải theo luật ít cửa sổ (2026-11-07) —
-  iPad giữ form sheet hay theo Mac.
+  (bí danh theo Mac); **⌘I** mở inspector và cuộn tới đoạn **Get Info** (ở lưới Library: mở inspector của lựa chọn).
+  Ba phím, hai việc, không phím nào đổi nghĩa. **Get Info nằm trong inspector**, không có sheet hay cửa sổ riêng —
+  luật ít cửa sổ của người dùng 2026-11-23, như panel phải của Mac (row 22f2, `ViewerInspectorState`).
 - Bảng phím Editor dùng chung với Mac (FS-18) khi có bàn phím.
 - Không legend phím trên màn nào ngoài bảng phím tắt của hệ thống.
 

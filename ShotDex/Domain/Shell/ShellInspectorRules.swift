@@ -52,3 +52,76 @@ struct ShellInspectorState: Equatable, Sendable {
         }
     }
 }
+
+/// The photo viewer's inspector in the iPad frame (FS-21.02 §3, row 22f2):
+/// a 360pt column in the pinned layout, the 576pt sheet with Done between
+/// 700 and 1099pt (board `IPP16_InfoKeywords`). Three keys, two jobs
+/// (FS-21.01 §7): I and ⌥⌘I toggle it, ⌘I opens it at Get Info — the
+/// few-windows rule (2026-11-23) put Get Info inside the inspector, as on
+/// the Mac. The inspector goes with the rest of the chrome on a tap and
+/// comes back as it was (FS-02 §8 in the frame, AC-62); a key that opens it
+/// while the chrome is hidden brings the chrome back with it.
+struct ViewerInspectorState: Equatable, Sendable {
+    /// The column, remembered per window (FS-21.01 §4: per screen).
+    var isColumnOpen: Bool
+    /// The sheet a 700–1099pt window shows instead; never restored.
+    var isSheetOpen = false
+    /// Bumped by each ⌘I: the inspector scrolls to Get Info.
+    private(set) var getInfoRequest = 0
+
+    init(isColumnOpen: Bool, isSheetOpen: Bool = false) {
+        self.isColumnOpen = isColumnOpen
+        self.isSheetOpen = isSheetOpen
+    }
+
+    enum Request: Equatable, Sendable {
+        /// I, ⌥⌘I, the toolbar's Show / Hide Inspector or Info.
+        case toggle
+        /// ⌘I.
+        case getInfo
+    }
+
+    /// The column is on screen: open, and the chrome is up.
+    func showsColumn(layout: ShellLayout?, isChromeHidden: Bool) -> Bool {
+        layout?.inspectorIsColumn == true && isColumnOpen && !isChromeHidden
+    }
+
+    /// Open in the window's current shape (the column, or the sheet).
+    func isOpen(layout: ShellLayout?) -> Bool {
+        layout?.inspectorIsColumn == true ? isColumnOpen : isSheetOpen
+    }
+
+    /// Runs a key or a button. Returns true when the chrome must come back
+    /// first: the inspector never opens on a bare photo (FS-02 §8).
+    @discardableResult
+    mutating func handle(_ request: Request, layout: ShellLayout?, isChromeHidden: Bool) -> Bool {
+        guard let layout, layout != .phone else { return false }
+        let open: Bool
+        switch request {
+        case .toggle:
+            // Hidden with the chrome, it reads as closed: the key opens it.
+            open = isChromeHidden || !isOpen(layout: layout)
+        case .getInfo:
+            open = true
+            getInfoRequest &+= 1
+        }
+        if layout.inspectorIsColumn { isColumnOpen = open } else { isSheetOpen = open }
+        return isChromeHidden && open
+    }
+
+    /// The window crossed 1100pt (AC-26): an open column becomes the sheet
+    /// over the same photo, an open sheet becomes the column. The phone
+    /// layout has neither. Never a sheet over a bare photo (R1): with the
+    /// chrome hidden the column's state is kept for later and no sheet pops.
+    mutating func layoutChanged(from old: ShellLayout?, to new: ShellLayout?, isChromeHidden: Bool = false) {
+        guard old != new, let new else { return }
+        if new.inspectorIsColumn {
+            if isSheetOpen { isColumnOpen = true }
+            isSheetOpen = false
+        } else if new == .phone {
+            isSheetOpen = false
+        } else if old?.inspectorIsColumn == true {
+            isSheetOpen = isColumnOpen && !isChromeHidden
+        }
+    }
+}

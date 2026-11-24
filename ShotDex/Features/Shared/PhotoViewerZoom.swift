@@ -48,6 +48,10 @@ extension EnvironmentValues {
     /// K4) rather than covering the window: the navigation bar's Back is its
     /// Close, and its actions ride the toolbar instead of the bottom bar.
     @Entry var isViewerInFrame = false
+    /// The frame's shape around a pushed viewer: its inspector is a column
+    /// when pinned, the 576pt sheet between 700 and 1099pt (row 22f2). Its
+    /// own entry, so the viewer does not re-render with every `ShellContext`.
+    @Entry var viewerFrameLayout: ShellLayout? = nil
 }
 
 private struct PhotoViewerLinkKey: EnvironmentKey {
@@ -93,7 +97,7 @@ private struct PhotoViewerCoverModifier<CoverContent: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         if let shellContext {
-            pushed(content, presence: shellContext.viewer)
+            pushed(content, presence: shellContext.viewer, layout: shellContext.layout)
         } else if #available(iOS 18.0, *) {
             content
                 .overlay { source }
@@ -133,7 +137,7 @@ private struct PhotoViewerCoverModifier<CoverContent: View>: ViewModifier {
     /// right popped the viewer (22f R1). Back, Esc, ⌘[ and the viewer's own
     /// swipe down close it.
     @ViewBuilder
-    private func pushed(_ content: Content, presence: ShellViewerPresence) -> some View {
+    private func pushed(_ content: Content, presence: ShellViewerPresence, layout: ShellLayout) -> some View {
         content
             .overlay {
                 if #available(iOS 18.0, *) { source }
@@ -143,6 +147,7 @@ private struct PhotoViewerCoverModifier<CoverContent: View>: ViewModifier {
                     .environment(\.photoViewerLink, link)
                     .environment(\.isViewerInFrame, true)
                     .environment(\.shellViewer, presence)
+                    .environment(\.viewerFrameLayout, layout)
                     .modifier(ZoomPushTransition(sourceID: Self.sourceID, namespace: zoom))
                     .disablesBackSwipe(true)
                     // `interactiveDismissDisabled` is the cover's; a push's

@@ -44,6 +44,9 @@ final class ShellViewerPresence {
     /// The viewer's chrome is hidden (one tap): the status bar goes with it,
     /// which only the window's root can hide (22f1 R1, measured).
     var hidesStatusBar = false
+    /// The viewer's inspector is open (row 22f2): View › Show / Hide
+    /// Inspector reads it while the viewer is up.
+    var isInspectorShown = false
     @ObservationIgnored private var closeViewer: (() -> Void)?
     @ObservationIgnored private(set) var perform: (AppCommand) -> Void = { _ in }
     @ObservationIgnored private(set) var rate: (Int) -> Void = { _ in }
@@ -65,6 +68,7 @@ final class ShellViewerPresence {
         self.lease = nil
         closeViewer = nil
         if hidesStatusBar { hidesStatusBar = false }
+        if isInspectorShown { isInspectorShown = false }
     }
 
     /// Back, ⌘[, a row chosen, ⌘F: pops the open viewer.
@@ -77,6 +81,7 @@ final class ShellViewerPresence {
         lease = nil
         closeViewer = nil
         if hidesStatusBar { hidesStatusBar = false }
+        if isInspectorShown { isInspectorShown = false }
         perform = { _ in }
         rate = { _ in }
         if !enabledCommands.isEmpty { enabledCommands = [] }
@@ -398,6 +403,8 @@ struct ShellSplitView: View {
             navigation.openGoToDate()
         case .toggleSidebar: setSidebarVisible(!isSidebarVisible)
         case .toggleInspector: navigation.toggleFrameInspector()
+        // ⌘I on the grid: the Library's inspector is where its facts are.
+        case .getInfo: if navigation.frameInspectorShown == false { navigation.toggleFrameInspector() }
         // ⌘1 / ⌘2: the Library's own stored choice, which its toolbar shows.
         case .asGrid: UserDefaults.standard.set(LibraryViewMode.grid.rawValue, forKey: LibraryViewMode.defaultsKey)
         case .asList: UserDefaults.standard.set(LibraryViewMode.list.rawValue, forKey: LibraryViewMode.defaultsKey)

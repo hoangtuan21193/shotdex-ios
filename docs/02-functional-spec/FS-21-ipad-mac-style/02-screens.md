@@ -76,15 +76,24 @@
   Duplicate, Print…, Delete) và View › Show Inspector tác động lên **ảnh đang xem**, không lên lựa chọn của lưới phía
   sau; hàng Image khác tắt. Go tới hàng khác đóng Viewer.
 - Single · 2-Up · Survey đã bỏ 2026-10-24; Compare từ chế độ chọn là màn A/B của Duplicates ([FS-01.08](../FS-01-library/08-compare.md)).
-- Filmstrip cao 100 ở đáy vùng ảnh, ô 64, ô hiện tại viền amber; chạm ô để nhảy.
-- Inspector 360 (thay cột Photo Info): Rating and Flag (5 sao 44 · None/Pick/Reject) · Histogram · Caption and
-  Keywords · Camera and Lens (+ 4 ô ISO/Focal/Aperture/Shutter) · Location (bản đồ) · File (Source, Original, Dimensions)
-  · **Get Info** → form sheet 700×640, bảng EXIF hai cột, Show All Raw Metadata. Cùng thứ tự với inspector Viewer của Mac
-  (FS-18.02 §6, đã ship). Rating and Flag là control sửa được nên đứng đầu; section **Status** của FS-02.03 §3 trong
-  khung này chỉ còn `Original · In iCloud` (sao/cờ đã ở trên, không lặp). Get Info giữ đủ thứ tự V4 của FS-02.03 §3
-  (Format tên người đọc — `JPEG`, `RAW (ARW)` — FS-02 AC-19). Get Info là sheet hay panel: blocked-ask (01 §7).
+- Filmstrip cao 100 ở đáy vùng ảnh, ô 64 cách 6, ô hiện tại viền amber 3 trong viền nền 2; chạm ô để nhảy (row 22f3,
+  `ViewerFilmstrip`: ô lười, ảnh nhỏ cục bộ — không tải iCloud; ẩn cùng chrome; chiều cao vào khoảng chừa cho transport video).
+- Inspector 360 (thay cột Photo Info; `ViewerInspector`, row 22f2): Rating and Flag (5 sao 44 · None/Pick/Reject) ·
+  Histogram · Caption and Keywords (iOS 27 — dưới 27 Photos không có caption/keyword để đọc, đoạn không vẽ) · Camera and
+  Lens (+ 4 ô ISO/Focal/Aperture/Shutter, dòng EV · chương trình · đo sáng khi đã đọc file) · Location (bản đồ 64) · File
+  (Source, Original, Dimensions; nút **Get Info** cạnh tiêu đề cuộn xuống) · **Get Info** là đoạn cuối **trong
+  inspector** (luật ít cửa sổ, người dùng 2026-11-23 — không còn form sheet 700×640): các nhóm của FS-02.03 §3 theo đúng
+  thứ tự V4, hai dữ kiện mỗi hàng (một ở cỡ chữ accessibility), rồi **Show All Raw Metadata** mở ngay tại chỗ. File chỉ
+  được đọc (ImageIO, có thể tải bản gốc) khi đoạn Get Info lộ ra hay khi bấm ⌘I; trước đó là dữ kiện của index. Cùng thứ
+  tự với inspector Viewer của Mac (FS-18.02 §6). Rating and Flag là control sửa được nên đứng đầu; section **Status** của
+  FS-02.03 §3 trong khung này chỉ còn `Original · In iCloud`, đứng ở hàng Original của File ("In iCloud · 48.2 MB", ảnh có
+  sẵn thì chỉ cỡ file). Toolbar ngang: nút **Show/Hide Inspector** (`sidebar.trailing`, nhấn = đang mở) ở cuối capsule.
+  Chạm ẩn chrome thì inspector ẩn theo và về đúng trạng thái; **phóng to không ẩn inspector** (trang đổi bề rộng dưới
+  ngón đang phóng). Mở/đóng cột nhớ theo cửa sổ (`viewer.isInspectorPresented`, mặc định mở như board). Nền inspector Viewer **đặc** (không kính iOS 26 — nằm cạnh ảnh, màu ảnh từng loang qua); ảnh và filmstrip dừng ở mép cột. Xoay/kéo cửa sổ hẹp lại qua 1100: đợi 300 ms cửa sổ đứng yên rồi mới đổi cột → sheet; rộng ra thì đổi ngay.
 - Share: popover từ nút Share — Copy · Save to Files · Share With Location · Share Without Location (FS-08.06).
-- Dọc: toolbar Back · Favorite · Info · Share · ⋯ · Delete · Edit; Info là sheet dưới cao 576 có Done.
+- Dọc: toolbar Back · Favorite · Info · Share · ⋯ · Delete · Edit; Info (hay I, ⌘I) là sheet dưới cao 576 tiêu đề "Info" có
+  Done, cùng nội dung inspector (board `IPP_Viewer` + `IPP16_InfoKeywords`). Sheet là modal: khi nó mở, thanh menu nhường (⌘[ / ⌘⌫ không tác động phía sau) nên I và ⌘I không đóng được — Done hoặc vuốt xuống đóng. Trên iPadOS 26 sheet nổi giữa màn. Xoay qua mốc 1100 khi đang mở: cột ↔ sheet,
+  cùng ảnh (AC-26). Mọi nút toolbar dọc chạm ≥ 44×44 (AC-59).
 
 - **Nền Viewer theo sáng/tối của hệ thống** ở mọi thiết bị (iPhone, iPad, Duo, Mac) — Viewer không phải tầng D
   (MAC_STYLE v3). Inspector và sheet Info đi theo; luật "luôn tối" của FS-02.03b §2 bỏ. **Đã ship** qua FS-02 §8 D2

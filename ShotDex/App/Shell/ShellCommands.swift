@@ -192,7 +192,9 @@ struct ShellCommandPublisher: View {
             target: target,
             enabled: enabled,
             isSidebarShown: isSidebarShown,
-            isInspectorShown: showsInspectorScreen && navigation.frameInspectorShown == true,
+            // Over the viewer, its own inspector (row 22f2).
+            isInspectorShown: viewerCommands != nil ? viewer?.isInspectorShown == true
+                : showsInspectorScreen && navigation.frameInspectorShown == true,
             combinePurposes: bar?.onCombine == nil || viewerCommands != nil ? [] : purposes
         )
     }
@@ -260,6 +262,8 @@ struct ShellCommandPublisher: View {
         if inspectorShown != nil { enabled.formUnion([.toggleInspector, .asGrid, .asList]) }
         if canGoBack { enabled.insert(.back) }
         guard let selection, selection.count > 0 else { return enabled }
+        // ⌘I opens the Library's inspector on the chosen photos.
+        if inspectorShown != nil { enabled.insert(.getInfo) }
         for command in selection.offered {
             let usable: Bool = switch command {
             case .edit, .resize, .exportEXIF, .rotateCounterclockwise, .rotateClockwise, .print: selection.imageCount >= 1

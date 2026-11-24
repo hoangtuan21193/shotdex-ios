@@ -422,7 +422,7 @@ struct MetadataPanel: View {
 /// Two fields per row keeps the photographer summary scannable without hiding
 /// information. Accessibility text sizes fall back to one column so values are
 /// never truncated just to preserve density.
-private struct CompactMetadataGrid: View {
+struct CompactMetadataGrid: View {
     let rows: [MetadataReportRow]
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

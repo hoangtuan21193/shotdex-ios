@@ -221,6 +221,27 @@ import Testing
         #expect(!closed.contains(.back))
     }
 
+    /// Row 22f2: Get Info lives in the inspector (few-windows rule,
+    /// 2026-11-23). ⌘I is built, the viewer answers it for its photo, and on
+    /// the Library grid it opens the inspector on the chosen photos — only
+    /// while something is chosen and the screen has an inspector.
+    @Test func getInfoIsTheInspectorsKey() {
+        #expect(AppCommand.getInfo.isBuilt)
+        #expect(CommandCatalog.viewerMenuBar.isSuperset(of: [.getInfo, .toggleInspector]))
+        let imageRows = CommandCatalog.builtMenuBar(.image).flatMap { $0 }.map(\.command)
+        #expect(imageRows.contains(.getInfo))
+        let open = ShellCommandPublisher.enabled(
+            selection: nil, inspectorShown: nil, canGoBack: false, canSearch: true,
+            viewerCommands: [.getInfo, .toggleInspector]
+        )
+        #expect(open.isSuperset(of: [.getInfo, .toggleInspector]))
+        let one = ShellCommandPublisher.SelectionFacts(count: 1, imageCount: 1, offered: [.delete])
+        #expect(ShellCommandPublisher.enabled(selection: one, inspectorShown: false, canGoBack: false, canSearch: true).contains(.getInfo))
+        #expect(!ShellCommandPublisher.enabled(selection: nil, inspectorShown: false, canGoBack: false, canSearch: true).contains(.getInfo))
+        #expect(!ShellCommandPublisher.enabled(selection: one, inspectorShown: nil, canGoBack: true, canSearch: true).contains(.getInfo),
+                "no inspector on this screen: nothing for ⌘I to open")
+    }
+
     /// The frame keeps the viewer's slot (22f R1): a stale lease — the
     /// screen of an earlier viewer going away late — never closes a newer
     /// viewer, and a reset (another row) forgets the viewer and its rows.

@@ -24,7 +24,7 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | FS-02 README · Chrome | nút X 52 trên-trái (bảng tóm tắt đã bỏ 2026-11-20) | toolbar Back … Edit, inspector 360 ([02 §3](02-screens.md)) |
 | FS-02 README §8 | chạm ẩn chrome, vuốt xuống đóng, phóng/thu về ô | **giữ** trong khung: chrome = toolbar + filmstrip + inspector; Back và vuốt xuống cùng thu về ô |
 | FS-02.03 §3 section Status | Rating, Flag, Original · In iCloud | khung FS-21: Rating and Flag là section sửa được đầu inspector (như Mac FS-18.02 §6); Status chỉ còn Original · In iCloud |
-| FS-02.03 §3 · FS-02.03b §1–§2 | cột Photo Info 360, tiêu đề + Done, phím I | inspector không tiêu đề, đóng bằng toolbar; I và ⌥⌘I bật/tắt, ⌘I Get Info sheet |
+| FS-02.03 §3 · FS-02.03b §1–§2 | cột Photo Info 360, tiêu đề + Done, phím I | inspector không tiêu đề, đóng bằng toolbar; I và ⌥⌘I bật/tắt, ⌘I mở inspector tại Get Info (Get Info nằm trong inspector, row 22f2) |
 | FS-02.01b AC-7, AC-10, AC-12 | Esc, ←/→ trên viewer toàn màn | giữ phím, viewer trong cửa sổ, Esc về lưới |
 | FS-03.17 §3 (phần iPad) · FS-03.17a (cả file, người dùng 2026-11-22) | cột 280, băng đĩa, dải 6 công cụ, phẳng không gập | toolbar + segmented, inspector 360 gập được, Presets ở sidebar; 17a ghi "thay bởi FS-21" (row 19b làm) |
 | FS-03.18 §6 (băng rộng) | iPad: Back · … · Undo · Redo · Fit · `⋯` · Compare · Save, `⋯` tới khi FS-21 | Compare cuối ngay trước Save; `⋯` **chờ người dùng** (blocked-ask row 21) |

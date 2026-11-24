@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {"action": "launch"}, {"action": "wait", "seconds": 10},
+  {"action": "tap", "x": 0.5, "y": 0.217}, {"action": "wait", "seconds": 6},
+  {"action": "screenshot", "name": "q1-viewer"}, {"action": "dump", "name": "q1-viewer", "type": "button"},
+  {"action": "tap", "label": "Info", "type": "button"}, {"action": "wait", "seconds": 5},
+  {"action": "screenshot", "name": "q2-info"}, {"action": "dump", "name": "q2-info", "type": "button"},
+  {"action": "swipe", "x": 0.5, "y": 0.45, "direction": "down", "distance": 0.5}, {"action": "wait", "seconds": 3},
+  {"action": "tap", "x": 0.5, "y": 0.5}, {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "q3-hidden"},
+  {"action": "tap", "x": 0.5, "y": 0.5}, {"action": "wait", "seconds": 3},
+  {"action": "swipe", "x": 0.5, "y": 0.4, "direction": "down", "distance": 0.4}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "q4-closed"}
+ ]
+}

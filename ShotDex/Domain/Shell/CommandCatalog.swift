@@ -90,7 +90,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .about, .undo, .redo, .cut, .copy, .paste, .closeWindow: .system
         case .settings, .newSmartAlbum, .newVideoProject, .connectToServer, .exportMenu, .exportPhotos, .exportEXIF,
-             .search, .advancedSearch, .toggleSidebar, .toggleInspector,
+             .search, .advancedSearch, .toggleSidebar, .toggleInspector, .getInfo,
              .edit, .compare, .favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords,
              .adjustDate, .adjustLocation, .create, .createCollage, .createVideo, .combine, .resize,
              .duplicate, .hide, .delete,
@@ -119,7 +119,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
             .pending(task: 38)
         case .zoomIn, .zoomOut: .pending(task: 30)
         case .playSlideshow, .quickLook: .pending(task: 43)
-        case .getInfo: .pending(task: 44)
         case .deleteRejected: .pending(task: 32)
         case .forward: .pending(task: 43)
         case .videoStudio: .pending(task: 71)
@@ -491,7 +490,7 @@ enum CommandCatalog {
     /// photo and never on the grid's selection behind it. Every other Image
     /// row is off while it is open.
     static let viewerMenuBar: Set<AppCommand> = [
-        .back, .toggleInspector, .edit,
+        .back, .toggleInspector, .getInfo, .edit,
         .rotateCounterclockwise, .rotateClockwise,
         .favorite, .rating, .pick, .reject, .clearFlag,
         .adjustDate, .adjustLocation, .duplicate, .print, .delete,

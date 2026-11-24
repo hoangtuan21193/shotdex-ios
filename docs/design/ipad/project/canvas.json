@@ -40,7 +40,7 @@
   },
   "IP_Viewer.dc.html": {
    "h": 1032,
-   "title": "iPad · Xem ảnh trong cửa sổ: Single · 2-Up · Survey, inspector phải, filmstrip",
+   "title": "iPad · Viewer trong cửa sổ: inspector 360 (Rating and Flag … File, Get Info ở cuối inspector), filmstrip 100, toolbar có Hide Inspector",
    "w": 1376,
    "x": 16016,
    "y": 560
@@ -1072,6 +1072,13 @@
    "w": 1920,
    "x": 116520,
    "y": 560
+  },
+  "IPP_Viewer.dc.html": {
+   "h": 1376,
+   "title": "iPad dọc · Viewer trong cửa sổ: toolbar Back · Favorite · Info · Share · ⋯ · Delete · Edit (≥ 44), filmstrip 100, không cột inspector — Info/I/⌘I mở sheet 576 (row 22f2/22f3)",
+   "w": 1032,
+   "x": 21840,
+   "y": 560
   }
  },
  "order": [
@@ -1088,6 +1095,7 @@
   "IP_AdvancedSearch.dc.html",
   "IP_Viewer.dc.html",
   "IP_ViewerCloudDownload.dc.html",
+  "IPP_Viewer.dc.html",
   "IP_Metadata.dc.html",
   "IP_Compare.dc.html",
   "IP_VideoTrim.dc.html",

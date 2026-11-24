@@ -47,6 +47,28 @@ struct PhotoDetailScreen: View {
     /// the navigation bar's, the actions are the toolbar's, the menu bar stays.
     @Environment(\.isViewerInFrame) private var isInFrame
     @Environment(\.shellViewer) private var shellViewer
+    /// The frame's shape: the inspector is a column when pinned, the 576pt
+    /// sheet between 700 and 1099pt (FS-21.02 §3, row 22f2).
+    @Environment(\.viewerFrameLayout) private var frameLayout
+    /// The inspector's column, remembered per window (FS-21.01 §4); the
+    /// board draws it open.
+    @SceneStorage("viewer.isInspectorPresented") private var isInspectorColumnRemembered = true
+    @State private var inspector = ViewerInspectorState(isColumnOpen: true)
+    /// The remembered column has been read: until then no column is laid
+    /// out, so a closed one does not appear and vanish during the push (R1).
+    @State private var hasRestoredInspector = false
+    /// The layout the inspector was last fitted to; a live resize settles
+    /// before the column turns into the sheet (`settleInspectorLayout`).
+    @State private var inspectorLayout: ShellLayout?
+    /// ⌘I or the File section's Get Info: the inspector scrolls there.
+    @State private var scrollsToGetInfo = false
+    /// A frame toolbar glyph's width: the bar adds 7pt a side, so each
+    /// button is the board's 44pt (FS-21 AC-59; measured 58 with a 44pt
+    /// label, 40.5 with none).
+    private static let toolbarGlyphWidth: CGFloat = AppTheme.Size.minTouch - 14
+    /// Hide Inspector's pressed disc: inside the 44pt capsule, 4pt clear of it.
+    private static let pressedDiscSide: CGFloat = AppTheme.Size.minTouch - 8
+
     /// The page's width: under the frame's pinned width (1100) the toolbar
     /// drops Zoom and Rotate, which stay in ⋯ and the menu bar (FS-21.02 §3).
     @State private var pageWidth: CGFloat = 0
@@ -259,7 +281,13 @@ struct PhotoDetailScreen: View {
                 onZoomChange: { scale in
                     withAnimation(.easeInOut(duration: 0.2)) { isZoomed = scale > 1.01 }
                 },
-                onSwipeUp: { isMetadataPresented = true },
+                onSwipeUp: {
+                    if isInFrame {
+                        if !inspector.isOpen(layout: frameLayout) || isChromeHidden { runInspector(.toggle) }
+                    } else {
+                        isMetadataPresented = true
+                    }
+                },
                 onDownloadStateChange: { index, progress, downloading in
                     // Only an explicit zoom/original stream needs to extend the
                     // indexing pause. Local paging reports false merely to
@@ -274,7 +302,10 @@ struct PhotoDetailScreen: View {
                     refreshRowMetadata(index: index)
                 }
             )
-            .ignoresSafeArea()
+            // Under the bars, never under the inspector column: the column
+            // is a trailing safe area, and the photo fits beside it (R1,
+            // measured: a square photo ran 360pt under the column).
+            .ignoresSafeArea(edges: isInFrame ? [.top, .bottom, .leading] : .all)
             .modifier(DismissDragPhotoEffect(drag: dismissDrag, reduceMotion: reduceMotion))
 
             if showsViewerChrome {
@@ -298,7 +329,25 @@ struct PhotoDetailScreen: View {
                     .padding(.horizontal)
                     .padding(.top, chromeTopInset)
                     Spacer()
-                    // In the frame the toolbar carries them (`frameToolbar`).
+                    // In the frame the toolbar carries them (`frameToolbar`);
+                    // the filmstrip takes the foot of the column (row 22f3).
+                    if isInFrame {
+                        ViewerFilmstrip(
+                            source: model,
+                            currentIndex: currentIndex,
+                            trailingInset: frameLayout?.inspectorIsColumn == true && inspectorShown ? ShellLayout.inspectorWidth : 0,
+                            // The page's colour: a clip's page is black (R1: a white strip under it).
+                            background: isCurrentVideo ? .black : Color(.systemBackground)
+                        ) { index in
+                            jump(to: index)
+                        }
+                        .ignoresSafeArea(edges: .bottom)
+                        .background(
+                            GeometryReader { proxy in
+                                Color.clear.preference(key: ChromeHeightKey.self, value: proxy.size.height)
+                            }
+                        )
+                    }
                     if !isInFrame, let metadata = currentMetadata {
                         actionBar(metadata)
                             .background(
@@ -347,6 +396,23 @@ struct PhotoDetailScreen: View {
         .onPreferenceChange(SafeAreaTopKey.self) { safeAreaTop = $0 }
         .onPreferenceChange(ChromeHeightKey.self) { bottomChromeHeight = $0 }
         .background { arrowKeys }
+        // The inspector before the toolbar: attached after it, `.inspector`
+        // took the column's toolbar items with it (as on the Library).
+        .shellInspector(
+            isInFrame ? frameLayout : nil,
+            isPresented: inspectorBinding,
+            title: String(localized: "Info", comment: "iPad viewer: title of the inspector sheet in a narrow window")
+        ) {
+            ViewerInspector(
+                asset: currentAsset,
+                metadata: currentMetadata,
+                marks: currentMetadata.flatMap(currentMarks),
+                isOriginalInCloud: isOriginalInCloud,
+                scrollsToGetInfo: $scrollsToGetInfo
+            )
+            .environment(dependencies)
+            .environment(photoLibrary)
+        }
         .modifier(FrameViewerChrome(isInFrame: isInFrame, showsChrome: showsViewerChrome, reduceMotion: reduceMotion) {
             frameToolbar
         })
@@ -377,6 +443,23 @@ struct PhotoDetailScreen: View {
         }
         .onChange(of: isMetadataPresented) { _, presented in
             if presented { isChromeHidden = false }
+        }
+        // The inspector's remembered column, and its shape across 1100pt (AC-26).
+        .onAppear {
+            if !hasRestoredInspector {
+                inspector.isColumnOpen = isInspectorColumnRemembered
+                inspectorLayout = frameLayout
+                hasRestoredInspector = true
+            }
+        }
+        .onChange(of: inspector.isColumnOpen) { _, open in isInspectorColumnRemembered = open }
+        // A Stage Manager drag crosses 1100pt many times: the column turns
+        // into the sheet (or back) once the width has settled (R1).
+        .task(id: frameLayout) { await settleInspectorLayout() }
+        .onChange(of: inspector.getInfoRequest) { _, _ in scrollsToGetInfo = true }
+        .onChange(of: inspectorShown, initial: true) { _, shown in
+            guard isInFrame, let shellViewer, shellViewer.isInspectorShown != shown else { return }
+            shellViewer.isInspectorShown = shown
         }
         // Esc closes, as the hardware keyboard rules say (FS-02.01b §2, §8 A6).
         .onKeyPress(.escape) {
@@ -444,7 +527,8 @@ struct PhotoDetailScreen: View {
                 openEditor(for: currentAsset)
             }
         }
-        .formSheet(isPresented: $isMetadataPresented) {
+        // In the frame the inspector holds Info (`frameInspector`).
+        .formSheet(isPresented: isInFrame ? .constant(false) : $isMetadataPresented) {
             MetadataPanel(
                 asset: currentAsset,
                 indexedMetadata: currentMetadata,
@@ -853,7 +937,7 @@ struct PhotoDetailScreen: View {
                     frameToolbarButton(command)
                 }
                 frameMoreMenu
-                frameInfoButton
+                frameInspectorButton
             }
         }
         if #available(iOS 26.0, *) {
@@ -872,17 +956,97 @@ struct PhotoDetailScreen: View {
         }
     }
 
-    /// The inspector of FS-21.02 §3 is row 22f2; until then Info opens the
-    /// panel every viewer has. Bare I is `frameKeys`'.
+    /// Portrait (700–1099pt): Info opens the inspector as the 576pt sheet
+    /// (FS-21.02 §3, board `IPP16_InfoKeywords`). Bare I is `frameKeys`'.
     private var frameInfoButton: some View {
         Button {
-            isMetadataPresented = true
+            runInspector(.toggle)
         } label: {
             Image(systemName: "info.circle")
+                .frame(minWidth: Self.toolbarGlyphWidth)
         }
         .tint(.primary)
         .accessibilityLabel(Text("Info", comment: "iPad viewer toolbar: open the photo's details"))
         .help(Text("Info", comment: "iPad viewer toolbar: open the photo's details"))
+    }
+
+    /// Landscape: Show / Hide Inspector at the capsule's end (board
+    /// `IP_Viewer`), pressed while the column is open.
+    private var frameInspectorButton: some View {
+        let shown = inspectorShown
+        return Button {
+            runInspector(.toggle)
+        } label: {
+            Image(systemName: "sidebar.trailing")
+                .frame(minWidth: Self.toolbarGlyphWidth)
+                // Pressed while the column is open (board): a grey disc,
+                // not the accent — tier B chrome.
+                .background {
+                    if shown {
+                        Circle().fill(Color(.tertiarySystemFill))
+                            .frame(width: Self.pressedDiscSide, height: Self.pressedDiscSide)
+                    }
+                }
+        }
+        .tint(.primary)
+        // The words say the state ("Hide Inspector"); no selected trait on top (R1).
+        .accessibilityLabel(AppCommand.toggleInspector.title(shown: shown))
+        .help(AppCommand.toggleInspector.title(shown: shown))
+    }
+
+    /// The inspector is on screen now (column with the chrome up, or the sheet).
+    private var inspectorShown: Bool {
+        guard isInFrame, hasRestoredInspector else { return false }
+        return frameLayout?.inspectorIsColumn == true
+            ? inspector.showsColumn(layout: frameLayout, isChromeHidden: hidesInspectorWithChrome)
+            : inspector.isSheetOpen
+    }
+
+    /// A tap that hid the chrome, or a clip gone full screen, takes the
+    /// column with it (FS-02 §8 in the frame, AC-62). Zooming in does not:
+    /// the page would change width under the zoom.
+    private var hidesInspectorWithChrome: Bool {
+        // A tap while zoomed in waits for the zoom to end (R2): the column
+        // going would resize the page under the zoom.
+        (isChromeHidden && !isZoomed) || isVideoFullscreen
+    }
+
+    private func settleInspectorLayout() async {
+        guard frameLayout != inspectorLayout else { return }
+        // Only the shrink waits (column → sheet, where a drag flaps); a
+        // window that grows gets its column at once (R2).
+        if frameLayout?.inspectorIsColumn != true {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+        }
+        inspector.layoutChanged(from: inspectorLayout, to: frameLayout, isChromeHidden: hidesInspectorWithChrome)
+        inspectorLayout = frameLayout
+    }
+
+    /// `shellInspector`'s binding: the column follows the chrome without
+    /// forgetting it was open; a close the system makes is kept.
+    private var inspectorBinding: Binding<Bool> {
+        Binding {
+            inspectorShown
+        } set: { open in
+            if frameLayout?.inspectorIsColumn == true {
+                // Hidden with the chrome is not closed.
+                if open || !hidesInspectorWithChrome { inspector.isColumnOpen = open }
+            } else {
+                inspector.isSheetOpen = open
+            }
+        }
+    }
+
+    /// I, ⌥⌘I, ⌘I and the toolbar's buttons (FS-21.01 §7): a key that opens
+    /// the inspector over a bare photo brings the chrome back with it.
+    private func runInspector(_ request: ViewerInspectorState.Request) {
+        let bringsChrome = inspector.handle(request, layout: frameLayout, isChromeHidden: hidesInspectorWithChrome)
+        if bringsChrome {
+            if isVideoFullscreen { isVideoFullscreen = false }
+            let change = { isChromeHidden = false }
+            if reduceMotion { change() } else { withAnimation(.easeInOut(duration: 0.2)) { change() } }
+        }
     }
 
     /// One of `CommandCatalog.viewerToolbar`'s buttons.
@@ -896,6 +1060,7 @@ struct PhotoDetailScreen: View {
                 if let current = currentMetadata { toggleFavorite(current) }
             } label: {
                 Image(systemName: isFavorite ? "heart.fill" : "heart")
+                    .frame(minWidth: Self.toolbarGlyphWidth)
             }
             .tint(.primary)
             .disabled(metadata == nil || currentAsset == nil)
@@ -907,6 +1072,7 @@ struct PhotoDetailScreen: View {
                 performMenuBar(.rotateCounterclockwise)
             } label: {
                 Image(systemName: "rotate.left")
+                    .frame(minWidth: Self.toolbarGlyphWidth)
             }
             .tint(.primary)
             .disabled(!menuBarRows.contains(.rotateCounterclockwise) || dependencies.photoRotator.isBusy)
@@ -917,6 +1083,7 @@ struct PhotoDetailScreen: View {
                 if let current = currentMetadata { share(current) }
             } label: {
                 Image(systemName: "square.and.arrow.up")
+                    .frame(minWidth: Self.toolbarGlyphWidth)
             }
             .tint(.primary)
             .keyboardShortcut("s", modifiers: .command)
@@ -928,6 +1095,7 @@ struct PhotoDetailScreen: View {
                 deleteCurrentPhoto()
             } label: {
                 Image(systemName: "trash")
+                    .frame(minWidth: Self.toolbarGlyphWidth)
             }
             .tint(.primary)
             .keyboardShortcut(.delete, modifiers: [])
@@ -1020,13 +1188,16 @@ struct PhotoDetailScreen: View {
 
     /// The frame is narrower than its pinned width: the portrait toolbar.
     private var isNarrowFrame: Bool {
-        pageWidth > 0 && pageWidth < ShellLayout.pinnedMinimumWidth
+        // The window's shape, not the page's: an open inspector takes 360
+        // from the page and would flip the toolbar to the portrait set.
+        if let frameLayout { return !frameLayout.inspectorIsColumn }
+        return pageWidth > 0 && pageWidth < ShellLayout.pinnedMinimumWidth
     }
 
     /// A sheet or cover of the viewer's own is up: the menu bar steps aside
     /// as it does for a cover, or ⌘[ and ⌘⌫ would act behind it (R1).
     private var hasOwnPresentation: Bool {
-        isMetadataPresented || slideshow != nil || burstFrames != nil || trimTarget != nil
+        isMetadataPresented || (inspector.isSheetOpen && frameLayout?.inspectorIsColumn == false) || slideshow != nil || burstFrames != nil || trimTarget != nil
             || panoramaTarget != nil || editorTarget != nil || fileEditorTarget != nil
             || compressionTarget != nil || videoStudioTarget != nil || cullRequest != nil
             || keepRequest != nil || fileExportRequest != nil || sourceDeletion != nil
@@ -1058,11 +1229,10 @@ struct PhotoDetailScreen: View {
                 .keyboardShortcut(".", modifiers: [])
             Button("Favorite") { viewerKey(.period, metadata: currentMetadata) }
                 .keyboardShortcut("f", modifiers: [])
-            Button("Info") {
-                isChromeHidden = false
-                isMetadataPresented = true
-            }
-            .keyboardShortcut("i", modifiers: [])
+            // Bare I toggles the inspector (FS-21.01 §7); hidden with the
+            // chrome, it comes back with it.
+            Button("Info") { runInspector(.toggle) }
+                .keyboardShortcut("i", modifiers: [])
         }
         .opacity(0)
         .frame(width: 0, height: 0)
@@ -1072,7 +1242,7 @@ struct PhotoDetailScreen: View {
     /// The menu-bar rows this photo answers (`CommandCatalog.viewerMenuBar`).
     private var menuBarRows: Set<AppCommand> {
         guard isInFrame, currentMetadata != nil else { return [] }
-        var rows: Set<AppCommand> = [.back, .toggleInspector, .favorite, .rating, .pick, .reject, .clearFlag]
+        var rows: Set<AppCommand> = [.back, .toggleInspector, .getInfo, .favorite, .rating, .pick, .reject, .clearFlag]
         if canEditCurrent { rows.insert(.edit) }
         if !filePhotoIsOffline { rows.insert(.delete) }
         if !isCurrentVideo { rows.formUnion([.rotateCounterclockwise, .rotateClockwise]) }
@@ -1105,8 +1275,9 @@ struct PhotoDetailScreen: View {
         let marks = dependencies.photoMarks
         switch command {
         case .back: dismiss()
-        // The inspector is row 22f2; until then ⌥⌘I opens Info.
-        case .toggleInspector: isMetadataPresented.toggle()
+        // ⌥⌘I toggles the inspector, ⌘I opens it at Get Info (FS-21.01 §7).
+        case .toggleInspector: runInspector(.toggle)
+        case .getInfo: runInspector(.getInfo)
         case .edit: editCurrent()
         case .favorite: toggleFavorite(metadata)
         case .pick: Task { await marks.apply(.flag(.pick), to: [id]) }
@@ -1271,8 +1442,9 @@ struct PhotoDetailScreen: View {
             }
         } label: {
             if isOnToolbar {
-                // The toolbar sizes its own items.
+                // 44pt like the capsule's other buttons (FS-21 AC-59).
                 Image(systemName: "ellipsis")
+                    .frame(minWidth: Self.toolbarGlyphWidth)
             } else {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 20, weight: .medium))
@@ -1319,7 +1491,13 @@ struct PhotoDetailScreen: View {
             // menu row opens it there, iOS 27 only (FS-02 §8 A6).
             if !isFilePhoto, ExtendedMetadataSupport.isAvailable {
                 Button {
-                    isMetadataPresented = true
+                    // In the frame the inspector holds them (row 22f2 R1: the
+                    // cover's sheet is off there and the flag stuck).
+                    if isInFrame {
+                        if !inspectorShown { runInspector(.toggle) }
+                    } else {
+                        isMetadataPresented = true
+                    }
                 } label: {
                     PhotoCommand.captionKeywords.label
                 }
@@ -1599,6 +1777,14 @@ struct PhotoDetailScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
+    }
+
+    /// The filmstrip's tap: straight to that photo, as an arrow key pages.
+    private func jump(to index: Int) {
+        guard index != currentIndex, model.photoId(at: index) != nil else { return }
+        currentIndex = index
+        reseatToken += 1
+        refreshCurrentPhoto()
     }
 
     /// ← → and "." through the one rule every device shares (`ViewerKeyMap`).
