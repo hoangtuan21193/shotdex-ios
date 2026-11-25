@@ -11,7 +11,7 @@ struct BackupListScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.openURL) private var openURL
-    @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.isInShellFrame) private var isInShellFrame
 
     @State private var form: BackupFormModel?
     @State private var deleting: BackupJob?
@@ -20,11 +20,10 @@ struct BackupListScreen: View {
 
     private var coordinator: BackupCoordinator { dependencies.backupCoordinator }
 
-    /// The iPad frame. Not `\.shellContext`: a page pushed from the
-    /// Utilities page does not get it, and the frame drops a pushed page's
+    /// The iPad frame (`\.isInShellFrame`): the frame drops a pushed page's
     /// centred title, so Backup titles itself on the left (board `IP_Backup`).
     private var isFrame: Bool {
-        sizeClass == .regular && !isDuoInner && UIDevice.current.userInterfaceIdiom == .pad
+        isInShellFrame
     }
 
     var body: some View {

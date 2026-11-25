@@ -12,6 +12,7 @@ struct AlbumDetailScreen: View {
     @Environment(\.presentServerUpload) private var presentServerUpload
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
+    @Environment(\.isInShellFrame) private var isInShellFrame
 
     let album: AlbumItem
 
@@ -178,6 +179,7 @@ struct AlbumDetailScreen: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             topAccessories
         }
+        .frameSelectionKeys(isFrame && isSelecting)
         .onChange(of: filter) {
             model?.setFilter(filter)
             pruneSelectionToFilter()
@@ -229,7 +231,7 @@ struct AlbumDetailScreen: View {
             ),
             isSelecting: isSelecting,
             selectedIds: selectedIds,
-            bottomInset: isSelecting ? navigation.selectionGridInset : bottomChromeInset,
+            bottomInset: isSelecting && !isFrame ? navigation.selectionGridInset : bottomChromeInset,
             photoLibrary: photoLibrary,
             onTap: { _, metadata in
                 if isSelecting {
@@ -392,13 +394,13 @@ struct AlbumDetailScreen: View {
     }
 
     private func presentCollage(_ model: AlbumDetailModel) {
-        let assets = selectedImageIDs(model).compactMap { model.assetsById[$0] }
-        guard CollageTemplateCatalog.supportedCounts.contains(assets.count) else { return }
+        let imageIDs = selectedImageIDs(model)
+        let assets = imageIDs.compactMap { model.assetsById[$0] }
         // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable),
-                  CollageTemplateCatalog.supportedCounts.contains(kept.count) else { return }
+            guard let kept = await SelectionCreatePrompt.resolve(.collage, pickedIds: imageIDs, assets: assets, unreadable: unreadable)
+            else { return }
             collagePresentation = CollagePresentation(assets: kept)
         }
     }
@@ -456,13 +458,13 @@ struct AlbumDetailScreen: View {
     }
 
     private func presentVideoStudio(_ model: AlbumDetailModel) {
+        let picked = selectedIds
         let assets = selectedIds.compactMap { model.assetsById[$0] }
-        guard !assets.isEmpty else { return }
         // RAWs iOS can't read: asked once, before the studio opens (FS-03.04b AC-18).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable),
-                  !kept.isEmpty else { return }
+            guard let kept = await SelectionCreatePrompt.resolve(.video, pickedIds: picked, assets: assets, unreadable: unreadable)
+            else { return }
             videoStudioPresentation = VideoStudioPresentation(assets: kept, mode: .multiClip)
         }
     }
@@ -570,9 +572,13 @@ struct AlbumDetailScreen: View {
             // smart albums have no membership to remove from.
             onRemoveFromAlbum: model.sourceAlbum.map { album in
                 { removeFromAlbum(model, album: album) }
-            }
+            },
+            isOnToolbar: isFrame
         )
     }
+
+    /// The iPad frame: the selection rides the toolbar (row 22i10).
+    private var isFrame: Bool { isInShellFrame }
 
     private var bottomChromeInset: CGFloat {
         AppTheme.Size.bottomChromeClearance
@@ -722,7 +728,11 @@ struct AlbumDetailScreen: View {
             }
         }
         if isSelecting, let selectionModel = selectionBarModel() {
-            SelectionToolbarItems(model: selectionModel)
+            if isFrame {
+                FrameSelectionToolbar(title: album.title, model: selectionModel)
+            } else {
+                SelectionToolbarItems(model: selectionModel)
+            }
         }
         // Select gets its own Liquid Glass capsule, split off from the filter.
         if !isSelecting {

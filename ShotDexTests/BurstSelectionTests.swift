@@ -248,3 +248,34 @@ struct FramePickerDeleteTests {
     }
 }
 
+
+/// The iPad frame picker's words and badge placement (board `IP_BurstFrames`, row 22i8).
+struct BurstFramesPadTests {
+    private let frames = (1...24).map { BurstFrame(id: "f\($0)", isSuggested: false, isPickedInPhotos: false) }
+
+    @Test func titleCountsTheFrames() {
+        #expect(BurstSelection(frames: frames).countTitle(name: "Burst") == "Burst · 24 frames")
+        #expect(BurstSelection(frames: Array(frames.prefix(1))).countTitle(name: "Burst") == "Burst · 1 frame")
+    }
+
+    @Test func summarySaysDateSpanAndKept() {
+        var selection = BurstSelection(frames: frames)
+        selection.keep(["f1", "f2", "f3"])
+        let first = Date(timeIntervalSince1970: 1_790_000_000)
+        let line = selection.summaryLine(first: first, last: first.addingTimeInterval(5.2))
+        #expect(line.hasPrefix(first.formatted(date: .abbreviated, time: .omitted)))
+        #expect(line.contains("within 6 seconds"))
+        #expect(line.hasSuffix("3 kept"))
+        // One instant reads "within 1 second", never "0 seconds".
+        #expect(selection.summaryLine(first: first, last: first).contains("within 1 second"))
+        #expect(selection.summaryLine(first: nil, last: nil) == "3 kept")
+    }
+
+    @Test func badgesSitOnTheFittedPhoto() {
+        // A 4:3 landscape photo in a wide box: full height, narrower width.
+        let size = PhotoFit.fittedSize(pixelWidth: 4000, pixelHeight: 3000, in: CGSize(width: 1200, height: 600))
+        #expect(size == CGSize(width: 800, height: 600))
+        // Unknown size: the whole box.
+        #expect(PhotoFit.fittedSize(pixelWidth: 0, pixelHeight: 0, in: CGSize(width: 10, height: 20)) == CGSize(width: 10, height: 20))
+    }
+}

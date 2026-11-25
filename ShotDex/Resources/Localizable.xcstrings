@@ -1,6 +1,10 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · ^[%lld frame](inflect: true)" : {
+      "comment" : "iPad frame picker title: what is open and how many frames it has",
+      "extractionState" : "manual"
+    },
     "%lld backups · each one watches its source" : {
       "comment" : "Backup frame subtitle: how many jobs (plural); each keeps watching its source",
       "extractionState" : "manual",
@@ -25,8 +29,48 @@
         }
       }
     },
+    "%lld kept" : {
+      "comment" : "iPad frame picker subtitle: how many frames are kept",
+      "extractionState" : "manual"
+    },
+    "A collage needs at least 2 photos iOS can read." : {
+      "comment" : "Create Collage refused: too few photos left after skipping RAWs iOS can't read",
+      "extractionState" : "manual"
+    },
+    "A collage needs at least 2 photos in Photos Library. Photos in folders, on drives and on servers can't go into a collage." : {
+      "comment" : "Create Collage refused: fewer than 2 picked photos are in Photos Library",
+      "extractionState" : "manual"
+    },
+    "A collage needs at least 2 photos." : {
+      "comment" : "Create Collage refused: fewer than 2 photos left",
+      "extractionState" : "manual"
+    },
+    "A collage takes up to %lld photos." : {
+      "comment" : "Create Collage refused: too many photos picked",
+      "extractionState" : "manual"
+    },
+    "A video is made from photos and videos in Photos Library. Items in folders, on drives and on servers can't go into a video." : {
+      "comment" : "Create Video refused: nothing picked is in Photos Library",
+      "extractionState" : "manual"
+    },
+    "A video needs at least 1 photo or video iOS can read." : {
+      "comment" : "Create Video refused: nothing left after skipping RAWs iOS can't read",
+      "extractionState" : "manual"
+    },
+    "A video needs at least 1 photo or video." : {
+      "comment" : "Create Video refused: nothing left to use",
+      "extractionState" : "manual"
+    },
     "Add a server to back up to." : {
       "comment" : "Backup form footer: why Start is off — no connection"
+    },
+    "Can't Create Collage" : {
+      "comment" : "Create Collage refused: alert title",
+      "extractionState" : "manual"
+    },
+    "Can't Create Video" : {
+      "comment" : "Create Video refused: alert title",
+      "extractionState" : "manual"
     },
     "Choose a folder in %@" : {
       "comment" : "Backup form: no source folder chosen yet; the argument names the source"
@@ -39,6 +83,30 @@
     },
     "Choose a folder to back up to start." : {
       "comment" : "Backup form footer: why Start is off — no folder chosen in the source"
+    },
+    "Create Collage with ^[%lld Photo](inflect: true)?" : {
+      "comment" : "Create Collage: asks before leaving out photos from other sources",
+      "extractionState" : "manual"
+    },
+    "Create Video with ^[%lld Item](inflect: true)?" : {
+      "comment" : "Create Video: asks before leaving out items from other sources",
+      "extractionState" : "manual"
+    },
+    "Deletes the kept copies, not the photos." : {
+      "comment" : "VoiceOver hint: On This iPad's Remove from iPad",
+      "extractionState" : "manual"
+    },
+    "Name the album to save it." : {
+      "comment" : "Smart album count bar note: Save is off until the album has a name",
+      "extractionState" : "manual"
+    },
+    "Only photos and videos in Photos Library go into a video. ^[%lld item](inflect: true) from other sources will be left out." : {
+      "comment" : "Create Video: how many picked items from folders, drives or servers are left out",
+      "extractionState" : "manual"
+    },
+    "Only photos in Photos Library go into a collage. ^[%lld photo](inflect: true) from other sources will be left out." : {
+      "comment" : "Create Collage: how many picked photos from folders, drives or servers are left out",
+      "extractionState" : "manual"
     },
     "Skip %@" : {
       "comment" : "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"
@@ -1077,6 +1145,10 @@
     },
     "ratings, flags and keywords, next to each file" : {
       "comment" : "Settings, Read and Write .xmp Sidecars value line when on"
+    },
+    "within ^[%lld second](inflect: true)" : {
+      "comment" : "iPad frame picker subtitle: how long the burst took",
+      "extractionState" : "manual"
     },
     "—" : {
       "comment" : "Video Studio level meter: the mix is silent at the playhead"

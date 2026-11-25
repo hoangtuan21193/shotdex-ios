@@ -157,6 +157,9 @@ struct ShotDexAlbumScreen: View {
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.isInShellFrame) private var isInShellFrame
+    /// The iPad frame: the selection rides the toolbar (row 22i10).
+    private var isFrame: Bool { isInShellFrame }
 
     @State private var model: ShotDexAlbumModel?
     @State private var viewerTarget: PhotoViewerTarget?
@@ -182,10 +185,16 @@ struct ShotDexAlbumScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    GridNavigationTitle(title: title, subtitle: isSelecting ? selectedCaption : subtitle)
+                    if !(isFrame && isSelecting) {
+                        GridNavigationTitle(title: title, subtitle: isSelecting ? selectedCaption : subtitle)
+                    }
                 }
                 if isSelecting, let selectionModel = selectionBarModel() {
-                    SelectionToolbarItems(model: selectionModel)
+                    if isFrame {
+                        FrameSelectionToolbar(title: title, model: selectionModel)
+                    } else {
+                        SelectionToolbarItems(model: selectionModel)
+                    }
                 } else {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
@@ -216,6 +225,7 @@ struct ShotDexAlbumScreen: View {
             .toolbar(isSelecting ? .hidden : .automatic, for: .tabBar)
             .disablesBackSwipe(isSelecting)
             .navigationBarBackButtonHidden(isSelecting)
+            .frameSelectionKeys(isFrame && isSelecting)
             .onChange(of: isSelecting) { navigation.hidesTabBar = isSelecting }
             .onChange(of: selectedIds) {
                 navigation.selectionBar = isSelecting ? selectionBarModel() : nil
@@ -329,7 +339,7 @@ struct ShotDexAlbumScreen: View {
             ),
             isSelecting: isSelecting,
             selectedIds: selectedIds,
-            bottomInset: isSelecting ? navigation.selectionGridInset : AppTheme.Size.bottomChromeClearance,
+            bottomInset: isSelecting && !isFrame ? navigation.selectionGridInset : AppTheme.Size.bottomChromeClearance,
             photoLibrary: photoLibrary,
             onTap: { _, item in
                 if isSelecting {
@@ -469,7 +479,8 @@ struct ShotDexAlbumScreen: View {
             onDeselectAll: { selectedIds = [] },
             onDelete: { deleteSelected() },
             onAddToCollection: { [selectedIds] in actions.presentAddToCollection(ids: selectedIds) },
-            onRemoveFromAlbum: { removeSelected() }
+            onRemoveFromAlbum: { removeSelected() },
+            isOnToolbar: isFrame
         )
     }
 }

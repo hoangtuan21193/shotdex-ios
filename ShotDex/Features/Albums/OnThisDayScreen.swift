@@ -17,6 +17,9 @@ struct OnThisDayScreen: View {
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
     @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.isInShellFrame) private var isInShellFrame
+    /// The iPad frame: the selection rides the toolbar (row 22i10).
+    private var isFrame: Bool { isInShellFrame }
 
     @State private var model: OnThisDayModel?
     @State private var viewerTarget: PhotoViewerTarget?
@@ -53,14 +56,18 @@ struct OnThisDayScreen: View {
                 placeholder(isLoading: true)
             }
         }
-        .navigationTitle(dateTitle)
+        // In the frame the selecting toolbar titles itself on the left.
+        .navigationTitle(isFrame && isSelecting ? "" : dateTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
+        .frameSelectionKeys(isFrame && isSelecting)
         // Selection keeps the navigation bar (its ⋯ and × live there, Photos
         // style) so the title and the grid's pinned date header stay put; only
         // the tab bar hides, clearing the bottom for `SelectionOverlay`.
         .toolbar(isSelecting ? .hidden : .automatic, for: .tabBar)
         .disablesBackSwipe(isSelecting)
+        // In the frame Done is the way out, as on the other grids.
+        .navigationBarBackButtonHidden(isFrame && isSelecting)
         .onChange(of: isSelecting) { navigation.hidesTabBar = isSelecting }
         .onChange(of: selectionSnapshot) {
             navigation.selectionBar = isSelecting ? selectionBarModel() : nil
@@ -172,7 +179,7 @@ struct OnThisDayScreen: View {
             ),
             isSelecting: isSelecting,
             selectedIds: selectedIds,
-            bottomInset: isSelecting ? navigation.selectionGridInset : bottomChromeInset,
+            bottomInset: isSelecting && !isFrame ? navigation.selectionGridInset : bottomChromeInset,
             photoLibrary: photoLibrary,
             onTap: { flatIndex, metadata in
                 if isSelecting {
@@ -336,7 +343,8 @@ struct OnThisDayScreen: View {
             onDelete: deleteSelected,
             offersFileExport: true,
             assetActions: assetActions,
-            onSelectAll: { selectedIds = (model?.photos ?? []).map(\.assetId) }
+            onSelectAll: { selectedIds = (model?.photos ?? []).map(\.assetId) },
+            isOnToolbar: isFrame
         )
     }
 
@@ -418,6 +426,9 @@ struct OnThisDayScreen: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         // Browsing: date picker + Select. Selecting: the shared ⋯ + × items.
+        // In the frame the empty browsing items go while selecting: an empty
+        // item still draws its glass capsule before the selection's (R2).
+        if !(isFrame && isSelecting) {
         ToolbarItem(placement: .topBarTrailing) {
             if !isSelecting {
                 Button {
@@ -439,8 +450,13 @@ struct OnThisDayScreen: View {
                 SelectPhotosButton { isSelecting = true }
             }
         }
+        }
         if isSelecting {
-            SelectionToolbarItems(model: selectionBarModel())
+            if isFrame {
+                FrameSelectionToolbar(title: dateTitle, model: selectionBarModel())
+            } else {
+                SelectionToolbarItems(model: selectionBarModel())
+            }
         }
     }
 

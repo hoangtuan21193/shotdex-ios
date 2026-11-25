@@ -24,6 +24,11 @@ extension EnvironmentValues {
     /// The frame's viewer slot, for the pushed viewer itself — its own entry
     /// so the viewer does not re-render with every new `ShellContext`.
     @Entry var shellViewer: ShellViewerPresence? = nil
+    /// Inside the iPad frame — the content column of `ShellSplitView`, pushed
+    /// pages included. The frame is chosen by window width (≥ 700pt), not by
+    /// size class: a regular-width window under 700pt (Split View) gets the
+    /// phone's tab root, so a grid there keeps the floating bar (22i10 R1).
+    @Entry var isInShellFrame = false
 }
 
 /// The photo viewer pushed in the frame's content column (FS-21.02 §3, K4),
@@ -197,17 +202,12 @@ struct ShellSplitView: View {
                 detailRoot
                     .id(shownItem)
             }
-            // The selection bar floats over the content column, clear of the
-            // sidebar — except the Library grid's, whose commands ride the
-            // toolbar and whose summary is the inspector (FS-21.01 §5, row
-            // 22d); its `navigation.selectionBar` still feeds the menu bar.
-            .overlay {
-                if let model = navigation.selectionBar, !model.isOnToolbar {
-                    SelectionOverlay(model: model)
-                        .transition(.opacity)
-                }
-            }
-            .animation(.snappy(duration: 0.25), value: navigation.selectionBar.map { !$0.isOnToolbar } ?? false)
+            // A floating selection bar would sit over the content column,
+            // clear of the sidebar — but every grid in the frame puts its
+            // commands on the toolbar (FS-21.01 §5, rows 22d, 22i10); its
+            // `navigation.selectionBar` still feeds the menu bar.
+            .overlay { ShellSelectionOverlay() }
+            .environment(\.isInShellFrame, true)
             .environment(\.shellContext, ShellContext(
                 layout: layout,
                 title: ShellSidebar.title(of: item, albums: albumsModel, shotDexAlbums: shotDexAlbums.albums, sources: dependencies.sources.rows),
@@ -629,6 +629,34 @@ struct ShellSplitView: View {
         default:
             EmptyView()
         }
+    }
+}
+
+/// The floating selection bar over the frame's content column, for a
+/// selecting screen whose commands do not ride the toolbar. Every grid in the
+/// frame now puts them there (`FrameSelectionToolbar`, row 22i10); this stays
+/// for anything that does not.
+///
+/// Its own view, reading `AppNavigation` itself: the split view calls its
+/// `detail:` closure on its own schedule, and the bar must follow
+/// `navigation.selectionBar` wherever that closure was built (22i6 measured
+/// no bar for a selection on a pushed page).
+struct ShellSelectionOverlay: View {
+    @Environment(AppNavigation.self) private var navigation
+
+    private var model: SelectionBarModel? {
+        guard let model = navigation.selectionBar, !model.isOnToolbar else { return nil }
+        return model
+    }
+
+    var body: some View {
+        ZStack {
+            if let model {
+                SelectionOverlay(model: model)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: model != nil)
     }
 }
 

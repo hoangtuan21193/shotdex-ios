@@ -114,6 +114,33 @@ struct BurstSelection: Equatable, Sendable {
             : String(localized: "Photos move to Recently Deleted.", comment: "Burst frame picker: where deleted frames go")
     }
 
+    /// `Burst · 24 frames` — the iPad's leading title (board `IP_BurstFrames`,
+    /// row 22i8); `name` is the request's own ("Burst", a group's name).
+    func countTitle(name: String) -> String {
+        String(AttributedString(
+            localized: "\(name) · ^[\(count) frame](inflect: true)",
+            comment: "iPad frame picker title: what is open and how many frames it has"
+        ).characters)
+    }
+
+    /// `Sep 27, 2026 · within 6 seconds · 3 kept` — under the iPad title.
+    /// `first`/`last`: when the first and the last frame were taken.
+    func summaryLine(first: Date?, last: Date?) -> String {
+        var parts: [String] = []
+        if let first {
+            parts.append(first.formatted(date: .abbreviated, time: .omitted))
+            if let last {
+                let seconds = max(1, Int(abs(last.timeIntervalSince(first)).rounded(.up)))
+                parts.append(String(AttributedString(
+                    localized: "within ^[\(seconds) second](inflect: true)",
+                    comment: "iPad frame picker subtitle: how long the burst took"
+                ).characters))
+            }
+        }
+        parts.append(String(localized: "\(keptIds.count) kept", comment: "iPad frame picker subtitle: how many frames are kept"))
+        return parts.joined(separator: " · ")
+    }
+
     /// `Frame 3 of 24, Suggested, kept` (§7).
     func accessibilityLabel(at index: Int) -> String {
         guard frames.indices.contains(index) else { return "" }
@@ -173,5 +200,17 @@ struct BurstSummary: Equatable, Sendable, Identifiable {
     /// `3 bursts`.
     static func countTitle(_ count: Int) -> String {
         String(localized: "\(count) bursts", table: "Bursts", comment: "Bursts tab: the summary line, how many bursts")
+    }
+}
+
+/// Where a photo lands when it is fitted into a box, aspect kept — the
+/// frame picker puts its badges on the photo's corners, not the box's
+/// (board `IP_BurstFrames`, row 22i8).
+enum PhotoFit {
+    /// The photo's size inside `box`; the whole box when the size is unknown.
+    static func fittedSize(pixelWidth: Int, pixelHeight: Int, in box: CGSize) -> CGSize {
+        guard pixelWidth > 0, pixelHeight > 0, box.width > 0, box.height > 0 else { return box }
+        let scale = min(box.width / CGFloat(pixelWidth), box.height / CGFloat(pixelHeight))
+        return CGSize(width: CGFloat(pixelWidth) * scale, height: CGFloat(pixelHeight) * scale)
     }
 }

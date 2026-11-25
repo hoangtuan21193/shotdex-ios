@@ -258,12 +258,27 @@ struct SelectionToolbarItems: ToolbarContent {
             ToolbarItem(placement: .topBarTrailing) { moreMenu }
         }
         // Delete is an icon in the group, red — never the prominent action
-        // at the edge (FS-21.01 §3).
+        // at the edge (FS-21.01 §3). On This iPad's selection removes the
+        // kept copies instead, worded as its floating bar words it.
         ToolbarItem(placement: .topBarTrailing) {
-            Button(role: .destructive, action: model.onDelete) { Image(systemName: "trash") }
+            if let onRemoveFromDevice = model.onRemoveFromDevice {
+                // Red like Delete beside it on other grids: it deletes the
+                // kept copies (the photos stay in the library).
+                Button(role: .destructive, action: onRemoveFromDevice) {
+                    Text(String(
+                        localized: "Remove from \(KeepDevice.name)",
+                        comment: "On This iPhone selection bar: delete the kept copies of the selected photos, not the photos"
+                    ))
+                }
                 .tint(.red)
                 .disabled(model.selectionCount == 0 || model.isDeleting)
-                .accessibilityLabel(String(localized: "Delete", comment: "iPad selection toolbar: delete the selected photos"))
+                .accessibilityHint(String(localized: "Deletes the kept copies, not the photos.", comment: "VoiceOver hint: On This iPad's Remove from iPad"))
+            } else {
+                Button(role: .destructive, action: model.onDelete) { Image(systemName: "trash") }
+                    .tint(.red)
+                    .disabled(model.selectionCount == 0 || model.isDeleting)
+                    .accessibilityLabel(String(localized: "Delete", comment: "iPad selection toolbar: delete the selected photos"))
+            }
         }
     }
 
@@ -338,6 +353,63 @@ struct SelectionToolbarItems: ToolbarContent {
             }
             .tint(.primary)
             .accessibilityLabel("Done selecting")
+        }
+    }
+}
+
+// MARK: - Frame selection toolbar
+
+/// A selecting grid's whole toolbar in the iPad frame (FS-21.01 §5, row
+/// 22i10): the grid's name over "N selected" on the left, then the Library's
+/// selection items — Compare · Edit · `[Share · ⋯ · Delete]` — and Done, which
+/// Esc presses. The frame lays no floating bar over these grids (their
+/// `SelectionBarModel.isOnToolbar` is set), so album, smart album, On This
+/// Day and On This iPad act on a selection exactly as All Photos does.
+/// Screens pair it with `frameSelectionKeys(_:)` for the mark keys.
+struct FrameSelectionToolbar: ToolbarContent {
+    let title: String
+    let model: SelectionBarModel
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            ShellToolbarTitle(
+                title: title,
+                subtitle: SelectionSummaryText.toolbarLine(count: model.selectionCount, summary: nil)
+            )
+            .padding(.horizontal, AppTheme.Spacing.sm)
+        }
+        SelectionToolbarItems(model: model, isInFrame: true)
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            ToolbarConfirmButton("Done") {
+                withAnimation { model.onClose() }
+            }
+            .keyboardShortcut(.cancelAction)
+        }
+    }
+}
+
+extension View {
+    /// 0–5 / P / X / U on the selection while a frame grid selects: the
+    /// floating bar that hosts them elsewhere is not drawn there.
+    func frameSelectionKeys(_ isActive: Bool) -> some View {
+        modifier(FrameSelectionKeys(isActive: isActive))
+    }
+}
+
+private struct FrameSelectionKeys: ViewModifier {
+    let isActive: Bool
+    /// Read when a key fires: a key command keeps the closure it was
+    /// registered with (as `SelectionOverlay`).
+    @Environment(AppNavigation.self) private var navigation
+
+    func body(content: Content) -> some View {
+        content.background {
+            if isActive {
+                PhotoMarkKeyButtons(ids: { [navigation] in navigation.selectionBar?.selectedIds ?? [] })
+            }
         }
     }
 }

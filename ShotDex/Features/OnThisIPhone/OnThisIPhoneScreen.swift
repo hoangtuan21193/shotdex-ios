@@ -13,7 +13,9 @@ struct OnThisIPhoneScreen: View {
     @Environment(\.assetActions) private var assetActions
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
-    @Environment(\.shellContext) private var shellContext
+    @Environment(\.isInShellFrame) private var isInShellFrame
+    /// The iPad frame: the selection rides the toolbar (row 22i10).
+    private var isFrame: Bool { isInShellFrame }
 
     @State private var model: OnThisIPhoneModel?
     @State private var viewerTarget: PhotoViewerTarget?
@@ -33,22 +35,26 @@ struct OnThisIPhoneScreen: View {
         content
             // In the iPad frame the title sits on the left over its counts
             // (board `IP_OnThisIPad`), as the Library row's does.
-            .navigationTitle(isSelecting || shellContext != nil ? "" : title)
+            .navigationTitle(isSelecting || isFrame ? "" : title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if shellContext != nil, !isSelecting {
+                if isFrame, !isSelecting {
                     ToolbarItem(placement: .topBarLeading) {
                         ShellToolbarTitle(title: title, subtitle: model.map(frameSubtitle) ?? "")
                             .padding(.horizontal, AppTheme.Spacing.sm)
                     }
                 }
                 ToolbarItem(placement: .principal) {
-                    if isSelecting {
+                    if isSelecting, !isFrame {
                         GridNavigationTitle(title: title, subtitle: String(localized: "\(selectedIds.count) selected", comment: "On This iPhone subtitle while selecting"))
                     }
                 }
                 if isSelecting, let selectionModel = selectionBarModel() {
-                    SelectionToolbarItems(model: selectionModel)
+                    if isFrame {
+                        FrameSelectionToolbar(title: title, model: selectionModel)
+                    } else {
+                        SelectionToolbarItems(model: selectionModel)
+                    }
                 } else {
                     ToolbarItem(placement: .topBarTrailing) { moreMenu }
                     if model?.items.isEmpty == false {
@@ -61,6 +67,7 @@ struct OnThisIPhoneScreen: View {
             .toolbar(isSelecting ? .hidden : .automatic, for: .tabBar)
             .disablesBackSwipe(isSelecting)
             .navigationBarBackButtonHidden(isSelecting)
+            .frameSelectionKeys(isFrame && isSelecting)
             .onChange(of: isSelecting) { navigation.hidesTabBar = isSelecting }
             .onChange(of: selectedIds) {
                 navigation.selectionBar = isSelecting ? selectionBarModel() : nil
@@ -249,7 +256,7 @@ struct OnThisIPhoneScreen: View {
             ),
             isSelecting: isSelecting,
             selectedIds: selectedIds,
-            bottomInset: isSelecting ? navigation.selectionGridInset : AppTheme.Size.bottomChromeClearance,
+            bottomInset: isSelecting && !isFrame ? navigation.selectionGridInset : AppTheme.Size.bottomChromeClearance,
             photoLibrary: photoLibrary,
             onTap: { _, item in
                 if isSelecting {
@@ -347,7 +354,8 @@ struct OnThisIPhoneScreen: View {
             onDeselectAll: { selectedIds = [] },
             onDelete: {},
             onRemoveFromDevice: { removeSelected() },
-            onSelectAll: { selectedIds = model?.items.map(\.assetId) ?? [] }
+            onSelectAll: { selectedIds = model?.items.map(\.assetId) ?? [] },
+            isOnToolbar: isFrame
         )
     }
 }

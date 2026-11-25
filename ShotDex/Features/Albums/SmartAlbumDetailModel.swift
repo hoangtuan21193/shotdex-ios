@@ -31,7 +31,13 @@ final class SmartAlbumDetailModel {
 
     /// Matching rows in display sort order (newest first = top of the grid;
     /// top-anchored, so no reverse — unlike the bottom-anchored Library grid).
-    private(set) var items: [LibraryGridItem] = []
+    private(set) var items: [LibraryGridItem] = [] {
+        // Once per load, not per selection change (22i10 R1): the selection
+        // counts its images against this set.
+        didSet { imageIds = Set(items.lazy.filter { $0.mediaType == PHAssetMediaType.image.rawValue }.map(\.assetId)) }
+    }
+    /// The ids of `items` that are images, by the index's media type.
+    @ObservationIgnored private(set) var imageIds: Set<String> = []
     /// Bumped when the content is replaced (initial load, delete) so the grid
     /// re-anchors.
     private(set) var contentGeneration = 0

@@ -54,6 +54,7 @@ private struct EventAlbumsContent: View {
     @Bindable var model: EventAlbumsModel
     let isWide: Bool
     @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.isInShellFrame) private var isInShellFrame
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsPreview = false
     @State private var addingPlace = false
@@ -141,7 +142,7 @@ private struct EventAlbumsContent: View {
     /// The iPad frame (FS-21 AC-67): settings and the right pane stay side
     /// by side through writing and done, as the `IP_EventAlbums*` boards draw
     /// them. The Duo's inner display keeps its own writing and done screens.
-    private var isFrame: Bool { isWide && !isDuoInner }
+    private var isFrame: Bool { isWide && isInShellFrame }
 
     private func frameColumns(locked: Bool, @ViewBuilder trailing: () -> some View) -> some View {
         HStack(spacing: 0) {

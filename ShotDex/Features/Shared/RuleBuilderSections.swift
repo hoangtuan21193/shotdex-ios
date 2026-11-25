@@ -87,11 +87,85 @@ struct RuleBuilderSections: View {
 
     enum Parts {
         case all, scope, conditions
+        /// Media Type and Match as labelled rows, no sections — the iPad
+        /// editor's Mac-style form puts them under Name (board
+        /// `IP_SmartAlbumEditor`, row 22i8).
+        case labelledScope
     }
 
+    /// The label column of the labelled rows; the host's Name row uses it too.
+    static let labelWidth: CGFloat = 118
+    /// Media Type's three segments and Match's two, at the board's widths
+    /// (`IP_SmartAlbumEditor`): Match leaves room for its caption beside it.
+    static let mediaTypeSegmentedWidth: CGFloat = 328
+    static let matchSegmentedWidth: CGFloat = 218
+
     var body: some View {
-        if parts != .conditions { scopeSections }
-        if parts != .scope { conditionsSection }
+        switch parts {
+        case .all:
+            scopeSections
+            conditionsSection
+        case .scope: scopeSections
+        case .conditions: conditionsSection
+        case .labelledScope: labelledScopeRows
+        }
+    }
+
+    /// One row of the labelled form: the label right-aligned in its column,
+    /// the control after it. The control carries the name for VoiceOver.
+    static func labelledRow<Content: View>(_ label: Text, @ViewBuilder content: () -> Content) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.md) {
+            label
+                .foregroundStyle(.secondary)
+                .frame(width: labelWidth, alignment: .trailing)
+                .accessibilityHidden(true)
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private var labelledScopeRows: some View {
+        Self.labelledRow(Text("Media Type")) {
+            Picker("Media Type", selection: mediaKind) {
+                Text("All").tag(MediaKind?.none)
+                ForEach(MediaKind.allCases) { kind in
+                    Text(kind.displayName).tag(MediaKind?.some(kind))
+                }
+            }
+            .pickerStyle(.segmented)
+            .frame(maxWidth: Self.mediaTypeSegmentedWidth)
+        }
+        Self.labelledRow(Text("Match")) {
+            if query.conditionCount(excluding: []) > 1 {
+                HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.md) {
+                    Picker("Match", selection: $query.matchMode) {
+                        Text("All").tag(RuleMatchMode.all)
+                        Text("Any").tag(RuleMatchMode.any)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: Self.matchSegmentedWidth)
+                    Text(query.matchMode == .all
+                        ? "Photos must match every condition below."
+                        : "Photos must match at least one condition below.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                // The row's label is hidden from VoiceOver: name it here.
+                Text("Match the following condition")
+                    .accessibilityLabel("Match")
+                    .accessibilityValue(Text("Match the following condition"))
+            }
+        }
+        if query.matchMode == .any, mediaKind.wrappedValue != nil {
+            Self.labelledRow(Text(verbatim: "")) {
+                Text("Counts as one of the conditions, so it widens the match rather than narrowing it.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 
     @ViewBuilder

@@ -529,13 +529,15 @@ struct LibraryScreen: View {
     }
 
     private func presentCollage(_ model: LibraryModel) {
-        let assets = PhotoLibraryService.fetchAssets(ids: selectedImageIDs(model))
-        guard CollageTemplateCatalog.supportedCounts.contains(assets.count) else { return }
+        let imageIDs = selectedImageIDs(model)
+        // Only Photos Library assets come back: a photo in a folder or on a
+        // server is asked about, not dropped in silence (row 22i9).
+        let assets = PhotoLibraryService.fetchAssets(ids: imageIDs)
         // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable),
-                  CollageTemplateCatalog.supportedCounts.contains(kept.count) else { return }
+            guard let kept = await SelectionCreatePrompt.resolve(.collage, pickedIds: imageIDs, assets: assets, unreadable: unreadable)
+            else { return }
             collagePresentation = CollagePresentation(assets: kept)
         }
     }
@@ -557,13 +559,13 @@ struct LibraryScreen: View {
     }
 
     private func presentVideoStudio(_ model: LibraryModel) {
+        let picked = selectedIds
         let assets = PhotoLibraryService.fetchAssets(ids: selectedIds)
-        guard !assets.isEmpty else { return }
         // RAWs iOS can't read: asked once, before the studio opens (FS-03.04b AC-18).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable),
-                  !kept.isEmpty else { return }
+            guard let kept = await SelectionCreatePrompt.resolve(.video, pickedIds: picked, assets: assets, unreadable: unreadable)
+            else { return }
             videoStudioPresentation = VideoStudioPresentation(assets: kept, mode: .multiClip)
         }
     }
@@ -1569,6 +1571,8 @@ struct LibraryScreen: View {
                 ToolbarConfirmButton("Done") {
                     withAnimation { stopSelecting() }
                 }
+                // Esc, as on every other grid in the frame (22i10 R1).
+                .keyboardShortcut(.cancelAction)
             }
         } else {
             ToolbarItem(placement: .topBarTrailing) {

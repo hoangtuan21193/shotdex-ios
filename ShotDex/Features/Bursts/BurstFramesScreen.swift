@@ -22,6 +22,9 @@ struct BurstFramesScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.appAccent) private var accent
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var model: BurstFramesModel?
     @State private var synchronizer = CompareScrollSynchronizer()
@@ -32,6 +35,15 @@ struct BurstFramesScreen: View {
 
     /// Survey is an iPad mode: a phone has no room for two frames worth judging.
     private var offersSurvey: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    /// The iPad (board `IP_BurstFrames`, row 22i8): the title on the left
+    /// over its date and span, the filmstrip along the bottom in both modes,
+    /// and the red Keep N, remove M before Done. The phone and the Duo keep
+    /// their own (`PH_BurstFrames`, `DI_BurstFrames`); so do accessibility
+    /// text sizes, whose words would not fit the one-line bars.
+    private var isPadLayout: Bool {
+        sizeClass == .regular && !isDuoInner && !dynamicTypeSize.isAccessibilitySize
+            && UIDevice.current.userInterfaceIdiom == .pad
+    }
     static let surveyCount = 6
 
     static let filmstripCell: CGFloat = 56
@@ -117,10 +129,11 @@ struct BurstFramesScreen: View {
                     if isSurvey {
                         surveyGrid(model)
                         filmstrip(model, vertical: false)
-                    } else if isWide {
-                        // Duo inner (951×669) and landscape iPad: the strip
-                        // runs down the right edge so the frame keeps the
-                        // whole height (§8, board `DI_BurstFrames`).
+                    } else if isWide, !isPadLayout {
+                        // Duo inner (951×669), and a wide window at accessibility
+                        // sizes: the strip runs down the right edge so the frame
+                        // keeps the whole height (§8, board `DI_BurstFrames`).
+                        // The iPad keeps it along the bottom (`IP_BurstFrames`).
                         HStack(spacing: 0) {
                             bigFrame(model)
                             filmstrip(model, vertical: true)
@@ -139,7 +152,62 @@ struct BurstFramesScreen: View {
     // MARK: Top bar
 
     /// Keep Only Suggested (a burst) · title · Zoom to face.
+    @ViewBuilder
     private func topBar(_ model: BurstFramesModel) -> some View {
+        if isPadLayout {
+            padTopBar(model)
+        } else {
+            phoneTopBar(model)
+        }
+    }
+
+    /// `Burst · 24 frames` over `Sep 27, 2026 · within 6 seconds · 3 kept`
+    /// on the left; Keep Only Suggested, Single/Survey and Zoom to face on
+    /// the right (board `IP_BurstFrames`).
+    private func padTopBar(_ model: BurstFramesModel) -> some View {
+        let selection = model.selection
+        let currentId = selection.current?.id
+        let name = request.title ?? String(localized: "Burst", comment: "iPad frame picker title when the request has no name")
+        return HStack(spacing: AppTheme.Spacing.md) {
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.xs / 2) {
+                Text(selection.countTitle(name: name))
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .accessibilityAddTraits(.isHeader)
+                Text(selection.summaryLine(
+                    first: selection.frames.first.flatMap { model.asset(for: $0.id)?.creationDate },
+                    last: selection.frames.last.flatMap { model.asset(for: $0.id)?.creationDate }
+                ))
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(EditorTheme.secondaryText)
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if selection.hasSuggestions {
+                glassButton(String(localized: "Keep Only Suggested", comment: "Burst frame picker: keep exactly the frames Photos suggested")) {
+                    model.keepOnlySuggested()
+                }
+            }
+            Picker(String(localized: "View", comment: "Frame picker: one frame or several"), selection: $isSurvey) {
+                Text(String(localized: "Single", comment: "Frame picker: one big frame")).tag(false)
+                Text(String(localized: "Survey", comment: "Frame picker: several frames side by side")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            .colorScheme(.dark)
+            if let currentId, let face = model.faceRect(for: currentId) {
+                glassButton(String(localized: "Zoom to face", comment: "Frame picker: zoom the big frame onto the largest face")) {
+                    zoomToFace(face, model: model)
+                }
+            }
+        }
+        .padding(.horizontal, CullLayout.edgeInset)
+        .frame(height: CullLayout.topBarHeight)
+        .padding(.bottom, AppTheme.Spacing.sm)
+    }
+
+    private func phoneTopBar(_ model: BurstFramesModel) -> some View {
         let currentId = model.selection.current?.id
         return HStack(spacing: AppTheme.Spacing.md) {
             if model.selection.hasSuggestions {
@@ -224,7 +292,9 @@ struct BurstFramesScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .topLeading) {
+        // On the photo's own corners, not the black around a fitted frame:
+        // `Sharpest` sat in the margin left of a landscape photo (row 22i8).
+        .onPhoto(frame.flatMap { model.asset(for: $0.id) }, topLeading: {
             if let frame {
                 HStack(spacing: AppTheme.Spacing.xs) {
                     if frame.isSuggested { chip(BurstSelection.suggestedTitle, fill: accent, text: .black) }
@@ -233,11 +303,10 @@ struct BurstFramesScreen: View {
                         chip(title, fill: .black.opacity(0.55), text: .white)
                     }
                 }
-                .padding(CullLayout.edgeInset)
+                .padding(AppTheme.Spacing.sm)
                 .allowsHitTesting(false)
             }
-        }
-        .overlay(alignment: .bottomTrailing) {
+        }, bottomTrailing: {
             Button {
                 model.toggleKeepCurrent()
             } label: {
@@ -246,11 +315,11 @@ struct BurstFramesScreen: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(CullLayout.edgeInset)
+            .padding(AppTheme.Spacing.xs)
             .accessibilityLabel(isKept
                 ? String(localized: "Don't keep", comment: "Frame picker: take the keep back")
                 : String(localized: "Keep", comment: "Frame picker: keep this frame"))
-        }
+        })
         .contextMenu {
             if let frame {
                 Button {
@@ -327,14 +396,13 @@ struct BurstFramesScreen: View {
                                 Rectangle().strokeBorder(accent, lineWidth: 2).allowsHitTesting(false)
                             }
                         }
-                        .overlay(alignment: .topLeading) {
+                        .onPhoto(model.asset(for: frame.id), topLeading: {
                             HStack(spacing: AppTheme.Spacing.xs) {
                                 ForEach(model.chips(for: frame.id), id: \.self) { chip($0, fill: .black.opacity(0.55), text: .white) }
                             }
                             .padding(AppTheme.Spacing.sm)
                             .allowsHitTesting(false)
-                        }
-                        .overlay(alignment: .bottomTrailing) {
+                        }, bottomTrailing: {
                             Button {
                                 model.show(index)
                                 model.toggleKeepCurrent()
@@ -342,8 +410,11 @@ struct BurstFramesScreen: View {
                                 keepBadge(isKept: isKept, size: 30).frame(width: 44, height: 44).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .padding(AppTheme.Spacing.sm)
-                        }
+                            .padding(AppTheme.Spacing.xs)
+                            .accessibilityLabel(isKept
+                                ? String(localized: "Don't keep", comment: "Frame picker: take the keep back")
+                                : String(localized: "Keep", comment: "Frame picker: keep this frame"))
+                        })
                         .clipped()
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel(selection.accessibilityLabel(at: index))
@@ -398,7 +469,18 @@ struct BurstFramesScreen: View {
                 if vertical {
                     LazyVStack(spacing: 4) { cells }.padding(.vertical, AppTheme.Spacing.sm)
                 } else {
-                    LazyHStack(spacing: 4) { cells }.padding(.horizontal, CullLayout.edgeInset)
+                    if isPadLayout {
+                        // A short run sits centred under the photo, a long one
+                        // scrolls from the leading edge (`IP_BurstFrames`); the
+                        // phone's strip keeps its board.
+                        LazyHStack(spacing: 4) { cells }
+                            .padding(.horizontal, CullLayout.edgeInset)
+                            .containerRelativeFrame(.horizontal, alignment: .center) { length, _ in
+                                max(length, CGFloat(selection.count) * (cell + 4) + CullLayout.edgeInset * 2)
+                            }
+                    } else {
+                        LazyHStack(spacing: 4) { cells }.padding(.horizontal, CullLayout.edgeInset)
+                    }
                 }
             }
             .scrollIndicators(.hidden)
@@ -415,7 +497,66 @@ struct BurstFramesScreen: View {
     // MARK: Bottom
 
     /// Done · Keep 3, remove 21 — both in the thumb zone (A6).
+    @ViewBuilder
     private func bottomBar(_ model: BurstFramesModel) -> some View {
+        if isPadLayout {
+            padBottomBar(model)
+        } else {
+            phoneBottomBar(model)
+        }
+    }
+
+    /// The red `Keep 3, remove 21` with its trash, then Done, centred under
+    /// the strip (board `IP_BurstFrames`); the reason it is off on the line
+    /// and the line under it.
+    private func padBottomBar(_ model: BurstFramesModel) -> some View {
+        let selection = model.selection
+        return VStack(spacing: AppTheme.Spacing.sm) {
+            HStack(spacing: AppTheme.Spacing.md) {
+                Button {
+                    Task { await delete(model) }
+                } label: {
+                    Label(selection.deleteTitle, systemImage: "trash")
+                        .font(.headline)
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .padding(.horizontal, AppTheme.Spacing.xl)
+                        .frame(height: 48)
+                        .background(Capsule().fill(Color.red))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .hoverEffect(.highlight)
+                .disabled(!selection.canDelete || model.isDeleting)
+                .opacity(selection.canDelete && !model.isDeleting ? 1 : 0.35)
+                .keyboardShortcut(.delete, modifiers: .command)
+                Button {
+                    close(model)
+                } label: {
+                    Text(String(localized: "Done", comment: "Frame picker: close, keeping the picks as the group's marks"))
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, AppTheme.Spacing.xl)
+                        .frame(height: 48)
+                        .editorGlass(Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .hoverEffect(.highlight)
+                .keyboardShortcut(.escape, modifiers: [])
+            }
+            // The reason the red button is off, read once, after it.
+            Text(selection.deleteFootnote)
+                .font(.caption)
+                .foregroundStyle(EditorTheme.secondaryText)
+        }
+        .padding(.horizontal, CullLayout.edgeInset)
+        .padding(.top, AppTheme.Spacing.sm)
+        .padding(.bottom, AppTheme.Spacing.md)
+    }
+
+    private func phoneBottomBar(_ model: BurstFramesModel) -> some View {
         let selection = model.selection
         return VStack(spacing: AppTheme.Spacing.sm) {
             HStack(spacing: AppTheme.Spacing.md) {
@@ -523,6 +664,32 @@ struct BurstBigFrame: View {
         }
         _ = photoLibrary.requestDetailImage(for: asset, targetSize: target, allowNetwork: true, progress: { _ in }) { result, isDegraded in
             if let result, !isDegraded { image = result }
+        }
+    }
+}
+
+private extension View {
+    /// Lays the two corner overlays on the photo as it is drawn — fitted
+    /// into this view, aspect kept — rather than on the view's own corners.
+    /// No asset yet: the view's corners.
+    func onPhoto<TopLeading: View, BottomTrailing: View>(
+        _ asset: PHAsset?,
+        @ViewBuilder topLeading: () -> TopLeading,
+        @ViewBuilder bottomTrailing: () -> BottomTrailing
+    ) -> some View {
+        let topLeading = topLeading()
+        let bottomTrailing = bottomTrailing()
+        return overlay {
+            GeometryReader { proxy in
+                let size = PhotoFit.fittedSize(
+                    pixelWidth: asset?.pixelWidth ?? 0, pixelHeight: asset?.pixelHeight ?? 0, in: proxy.size
+                )
+                Color.clear
+                    .frame(width: size.width, height: size.height)
+                    .overlay(alignment: .topLeading) { topLeading }
+                    .overlay(alignment: .bottomTrailing) { bottomTrailing }
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
         }
     }
 }

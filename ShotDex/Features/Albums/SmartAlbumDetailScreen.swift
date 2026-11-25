@@ -41,6 +41,9 @@ struct SmartAlbumDetailScreen: View {
     /// Date of the photos under the top of the grid, shown under the title.
     @State private var visibleDate: String?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.isInShellFrame) private var isInShellFrame
+    /// The iPad frame: the selection rides the toolbar (row 22i10).
+    private var isFrame: Bool { isInShellFrame }
     /// Regular width: the name and date sit at the right end of the
     /// conditions bar, and the bar's own title row goes (user 2026-11-11).
     private var titleInBar: Bool { horizontalSizeClass == .regular && !album.query.isEmpty }
@@ -108,6 +111,7 @@ struct SmartAlbumDetailScreen: View {
         // Compare · Edit · Filter · ⋯ · × — with it, × is pushed off a 402pt bar.
         .navigationBarBackButtonHidden(isSelecting)
         .onChange(of: isSelecting) { navigation.hidesTabBar = isSelecting }
+        .frameSelectionKeys(isFrame && isSelecting)
         .onChange(of: selectionSnapshot) {
             navigation.selectionBar = isSelecting ? selectionBarModel() : nil
         }
@@ -591,7 +595,7 @@ struct SmartAlbumDetailScreen: View {
             ),
             isSelecting: isSelecting,
             selectedIds: selectedIds,
-            bottomInset: isSelecting ? navigation.selectionGridInset : bottomChromeInset,
+            bottomInset: isSelecting && !isFrame ? navigation.selectionGridInset : bottomChromeInset,
             photoLibrary: photoLibrary,
             onTap: { _, item in
                 if isSelecting {
@@ -673,19 +677,26 @@ struct SmartAlbumDetailScreen: View {
         )
     }
 
+    private func selectedImageItemCount(_ model: SmartAlbumDetailModel) -> Int {
+        return selectedIds.filter(model.imageIds.contains).count
+    }
+
     /// Selected *image* asset ids in pick order (videos dropped) for Collage.
     private func selectedImageIDs(_ model: SmartAlbumDetailModel) -> [String] {
         selectedIds.filter { model.asset(for: $0)?.mediaType == .image }
     }
 
     private func presentCollage(_ model: SmartAlbumDetailModel) {
-        let assets = selectedImageIDs(model).compactMap { model.asset(for: $0) }
-        guard CollageTemplateCatalog.supportedCounts.contains(assets.count) else { return }
+        // A smart album lists indexed photos from every source; only those
+        // in Photos Library go in, and the rest are asked about (row 22i9).
+        let picked = selectedIds.filter(model.imageIds.contains)
+        // One fetch for the whole selection, not one per id (22i9 R1).
+        let assets = PhotoLibraryService.fetchAssets(ids: selectedIds).filter { $0.mediaType == .image }
         // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable),
-                  CollageTemplateCatalog.supportedCounts.contains(kept.count) else { return }
+            guard let kept = await SelectionCreatePrompt.resolve(.collage, pickedIds: picked, assets: assets, unreadable: unreadable)
+            else { return }
             collagePresentation = CollagePresentation(assets: kept)
         }
     }
@@ -703,13 +714,15 @@ struct SmartAlbumDetailScreen: View {
     }
 
     private func presentVideoStudio(_ model: SmartAlbumDetailModel) {
-        let assets = selectedIds.compactMap { model.asset(for: $0) }
-        guard !assets.isEmpty else { return }
+        // Items from other sources count as picked and are said to be left
+        // out (row 22i9).
+        let picked = selectedIds
+        let assets = PhotoLibraryService.fetchAssets(ids: selectedIds)
         // RAWs iOS can't read: asked once, before the studio opens (FS-03.04b AC-18).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable),
-                  !kept.isEmpty else { return }
+            guard let kept = await SelectionCreatePrompt.resolve(.video, pickedIds: picked, assets: assets, unreadable: unreadable)
+            else { return }
             videoStudioPresentation = VideoStudioPresentation(assets: kept, mode: .multiClip)
         }
     }
@@ -785,7 +798,10 @@ struct SmartAlbumDetailScreen: View {
         guard let model else { return nil }
         return SelectionBarModel(
             selectionCount: selectedIds.count,
-            imageSelectionCount: selectedImageIDs(model).count,
+            // By the index's media type, as Library counts it: a photo from a
+            // folder counts, and Collage then says it is left out (row 22i9)
+            // instead of dimming with no reason — and no PhotoKit fetch per id.
+            imageSelectionCount: selectedImageItemCount(model),
             selectedIds: selectedIds,
             photoLibrary: photoLibrary,
             libraryQueries: dependencies.libraryQueries,
@@ -814,7 +830,8 @@ struct SmartAlbumDetailScreen: View {
             offersCaptionKeywords: true,
             offersFileExport: true,
             assetActions: assetActions,
-            onSelectAll: { selectedIds = model.items.map(\.assetId) }
+            onSelectAll: { selectedIds = model.items.map(\.assetId) },
+            isOnToolbar: isFrame
         )
     }
 
@@ -903,7 +920,11 @@ struct SmartAlbumDetailScreen: View {
             }
         }
         if isSelecting, let selectionModel = selectionBarModel() {
-            SelectionToolbarItems(model: selectionModel)
+            if isFrame {
+                FrameSelectionToolbar(title: album.name, model: selectionModel)
+            } else {
+                SelectionToolbarItems(model: selectionModel)
+            }
         }
         if !isSelecting {
             // Filter · ⋯ · Select (board PH_SmartAlbum, FS-06.08 §3c D4).

@@ -13,6 +13,9 @@ struct SmartAlbumEditorSheet: View {
     var onSaved: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var name: String
     @State private var query: SmartAlbumQuery
@@ -65,39 +68,26 @@ struct SmartAlbumEditorSheet: View {
         !trimmedName.isEmpty && !query.isEmpty && !isDuplicateName
     }
 
+    /// The iPad: a 700pt sheet with Mac-style labelled rows — Name, Media
+    /// Type, Match — over the conditions (board `IP_SmartAlbumEditor`, row
+    /// 22i8). The Duo's inner display and accessibility sizes keep the
+    /// grouped columns; the phone its full-height form.
+    /// iOS 18 and later: before it the sheet cannot be sized, and the
+    /// labelled rows would fold in the 580pt default.
+    private var usesLabelledLayout: Bool {
+        guard #available(iOS 18.0, *) else { return false }
+        return sizeClass == .regular && !isDuoInner && !dynamicTypeSize.isAccessibilitySize
+            && UIDevice.current.userInterfaceIdiom == .pad
+    }
+
     var body: some View {
         NavigationStack {
-            // Wide: name and scope on a 320pt leading column, the conditions
-            // beside them (board `DI_SmartAlbumEditor`).
-            AdaptiveFormColumns(leadingWidth: 320) {
-                Section {
-                    TextField("Smart Album Name", text: $name)
-                    // The red line is a footer VoiceOver reaches only by
-                    // swiping past the field: say it when it appears.
-                    // Read again on focus, whatever the announcement lost to the typing echo.
-                    .accessibilityHint(isDuplicateName ? SmartAlbumStore.NameError.takenMessage(trimmedName) : "")
-                    .onChange(of: isDuplicateName) { _, isTaken in
-                        if isTaken {
-                            // High priority: a default one is dropped under the echo of the key just typed.
-                            var message = AttributedString(SmartAlbumStore.NameError.takenMessage(trimmedName))
-                            message.accessibilitySpeechAnnouncementPriority = .high
-                            AccessibilityNotification.Announcement(message).post()
-                        }
-                    }
-                } header: {
-                    Text("Name")
-                } footer: {
-                    if isDuplicateName {
-                        Text(SmartAlbumStore.NameError.takenMessage(trimmedName))
-                            .foregroundStyle(.red)
-                    }
+            Group {
+                if usesLabelledLayout {
+                    labelledForm
+                } else {
+                    groupedForm
                 }
-
-                rules(.scope)
-            } trailing: {
-                rules(.conditions)
-            } closing: {
-                keepInPhotosSection
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { countBar }
             .navigationTitle(existing == nil ? "New Smart Album" : "Edit Smart Album")
@@ -115,6 +105,7 @@ struct SmartAlbumEditorSheet: View {
                 .prefersVerticalBar()
             }
         }
+        .modifier(SmartAlbumEditorSizing(isLabelled: usesLabelledLayout))
         .alert(
             String(localized: "Couldn’t Save Smart Album", comment: "Alert title: saving a smart album failed"),
             isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })
@@ -130,6 +121,76 @@ struct SmartAlbumEditorSheet: View {
         .sourceFolderPicker(folderPicker, query: $query)
         .task { await prepare() }
         .task(id: query) { await recomputeCount(for: query) }
+    }
+
+    /// Name, Media Type and Match as labelled rows on the sheet's ground,
+    /// then the conditions and Show in Photos App as cards.
+    private var labelledForm: some View {
+        Form {
+            Section {
+                RuleBuilderSections.labelledRow(Text("Name")) {
+                    TextField("Smart Album Name", text: $name)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityLabel("Name")
+                        .accessibilityHint(isDuplicateName ? SmartAlbumStore.NameError.takenMessage(trimmedName) : "")
+                        .onChange(of: isDuplicateName) { _, isTaken in
+                            if isTaken { announceTakenName() }
+                        }
+                }
+                if isDuplicateName {
+                    RuleBuilderSections.labelledRow(Text(verbatim: "")) {
+                        Text(SmartAlbumStore.NameError.takenMessage(trimmedName))
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                    }
+                }
+                rules(.labelledScope)
+            }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: AppTheme.Spacing.sm, leading: 0, bottom: AppTheme.Spacing.sm, trailing: 0))
+
+            rules(.conditions)
+            keepInPhotosSection
+        }
+        .formStyle(.grouped)
+    }
+
+    private func announceTakenName() {
+        // High priority: a default one is dropped under the echo of the key just typed.
+        var message = AttributedString(SmartAlbumStore.NameError.takenMessage(trimmedName))
+        message.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(message).post()
+    }
+
+    private var groupedForm: some View {
+            // Wide: name and scope on a 320pt leading column, the conditions
+            // beside them (board `DI_SmartAlbumEditor`).
+            AdaptiveFormColumns(leadingWidth: 320) {
+                Section {
+                    TextField("Smart Album Name", text: $name)
+                    // The red line is a footer VoiceOver reaches only by
+                    // swiping past the field: say it when it appears.
+                    // Read again on focus, whatever the announcement lost to the typing echo.
+                    .accessibilityHint(isDuplicateName ? SmartAlbumStore.NameError.takenMessage(trimmedName) : "")
+                    .onChange(of: isDuplicateName) { _, isTaken in
+                        if isTaken { announceTakenName() }
+                    }
+                } header: {
+                    Text("Name")
+                } footer: {
+                    if isDuplicateName {
+                        Text(SmartAlbumStore.NameError.takenMessage(trimmedName))
+                            .foregroundStyle(.red)
+                    }
+                }
+
+                rules(.scope)
+            } trailing: {
+                rules(.conditions)
+            } closing: {
+                keepInPhotosSection
+            }
     }
 
     /// Show in Photos App — last in one column, under Match in two (FS-06.12 §6).
@@ -218,6 +279,11 @@ struct SmartAlbumEditorSheet: View {
 
     private var countNotes: [String] {
         var notes: [String] = []
+        // Save is off without a name: say so, or the condition note below
+        // reads as the reason (22i8 R2).
+        if trimmedName.isEmpty {
+            notes.append(String(localized: "Name the album to save it.", comment: "Smart album count bar note: Save is off until the album has a name"))
+        }
         if incompleteCount > 0 {
             notes.append(incompleteCount == 1
                 ? String(localized: "1 incomplete condition won’t be saved.", comment: "Smart album count bar note")
@@ -308,4 +374,25 @@ struct SmartAlbumEditorSheet: View {
         onSaved()
         dismiss()
     }
+}
+
+/// The iPad editor is a 700pt form sheet over the frame (board
+/// `IP_SmartAlbumEditor`): the default 580pt sheet folded Match's caption and
+/// left Show in Photos App below the fold. Up to 940pt tall; a shorter window
+/// fits it. Elsewhere the sheet is the presenter's.
+private struct SmartAlbumEditorSizing: ViewModifier {
+    let isLabelled: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), isLabelled {
+            content
+                .frame(idealWidth: Self.width, maxWidth: Self.width, idealHeight: Self.height, maxHeight: Self.height)
+                .presentationSizing(.fitted)
+        } else {
+            content
+        }
+    }
+
+    private static let width: CGFloat = 700
+    private static let height: CGFloat = 940
 }

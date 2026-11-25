@@ -11,8 +11,7 @@ struct HiddenPhotosScreen: View {
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.isInShellFrame) private var isInShellFrame
 
     @State private var model: HiddenPhotosModel?
     @State private var viewerTarget: PhotoViewerTarget?
@@ -115,10 +114,10 @@ struct HiddenPhotosScreen: View {
         )
     }
 
-    /// The iPad frame. Not `\.shellContext`: Hidden is pushed from the
-    /// Utilities page, which does not pass it on (as Backup).
+    /// The iPad frame, by the frame's own flag (`\.isInShellFrame`), not
+    /// the size class: a regular window under 700pt has the phone's tabs.
     private var isFrame: Bool {
-        sizeClass == .regular && !isDuoInner && UIDevice.current.userInterfaceIdiom == .pad
+        isInShellFrame
     }
 
     /// "Unhide 2 Photos" in the frame's toolbar: words on `accentFill`, an
