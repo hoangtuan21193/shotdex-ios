@@ -17,6 +17,12 @@ hay đang chờ gì.
   **Add a Server**, mở form FS-15.01.
 - iPad (regular width): chạm thẻ = **chọn**, chi tiết job (nội dung 5/5) hiện ở cột phải; đầu cột có **Back Up Now** và
   **Edit**; Delete Job ở menu nhấn giữ. Duo trong: hai cột, chạm thẻ vẫn mở 5/5 như iPhone.
+  Trong khung FS-21 (2026-11-25, row 22i7): dòng phụ `N backups · each one watches its source`, New Backup là viên
+  accent có chữ; khung phải: tiêu đề + Back Up Now + Edit trên thẻ, Pause/Resume trung tính 140×44 cạnh dòng Watching,
+  số của lượt chạy là lưới 2×2 (một cột ở cỡ chữ trợ năng). New Backup trên iPad là form sheet ≤ 700×640 **kiểu Mac**:
+  cột nhãn bên trái, nguồn là thẻ, Folder là ô + Choose… (cả hàng bấm được), What to Copy segmented, Cancel/Start ở
+  chân sheet (Esc/Return chỉ ở trang gốc), một dòng nói vì sao Start đang tắt. Duo trong và cỡ chữ trợ năng giữ form
+  nhóm. Organize / Custom Date trong sheet iPad: xem trước 260 bên trái, menu bên phải.
 - Thư mục đích mặc định theo tên loại máy: `Backup/iPhone`, `Backup/iPad`.
 - Dòng chú thích cuối màn giữ câu của board: chép bản gốc đầy đủ, file đã có ở đích bỏ qua, dừng thì làm tiếp.
 

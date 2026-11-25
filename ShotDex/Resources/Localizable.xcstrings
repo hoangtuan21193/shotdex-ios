@@ -1,6 +1,45 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld backups · each one watches its source" : {
+      "comment" : "Backup frame subtitle: how many jobs (plural); each keeps watching its source",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld backup · it watches its source"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld backups · each one watches its source"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add a server to back up to." : {
+      "comment" : "Backup form footer: why Start is off — no connection"
+    },
+    "Choose a folder in %@" : {
+      "comment" : "Backup form: no source folder chosen yet; the argument names the source"
+    },
+    "Choose a folder on %@" : {
+      "comment" : "Backup form: no server folder chosen yet; the argument names the server"
+    },
+    "Choose a folder on the server to start." : {
+      "comment" : "Backup form footer: why Start is off — no destination folder"
+    },
+    "Choose a folder to back up to start." : {
+      "comment" : "Backup form footer: why Start is off — no folder chosen in the source"
+    },
     "Skip %@" : {
       "comment" : "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"
     },

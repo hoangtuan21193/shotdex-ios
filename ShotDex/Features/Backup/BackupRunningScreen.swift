@@ -7,9 +7,14 @@ import SwiftUI
 struct BackupRunningScreen: View {
     let jobId: String
     var isEmbedded = false
+    /// Edit beside Back Up Now in the iPad pane (board `IP_Backup`); the
+    /// list owns the form.
+    var onEdit: (() -> Void)?
 
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.displayScale) private var displayScale
     @State private var keepsScreenOn = false
 
     private var coordinator: BackupCoordinator { dependencies.backupCoordinator }
@@ -43,13 +48,31 @@ struct BackupRunningScreen: View {
                     LabeledContent {
                         EmptyView()
                     } label: {
-                        Text(file).monospacedDigit()
-                        Text(phaseText(progress.phase)).font(.footnote).foregroundStyle(.secondary)
+                        // The kind of file in flight (board `IP_BackupRunning`).
+                        Label {
+                            Text(file).monospacedDigit()
+                            Text(phaseText(progress.phase)).font(.footnote).foregroundStyle(.secondary)
+                        } icon: {
+                            Image(systemName: Self.isVideoFile(file) ? "video" : "photo")
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
             }
+            if isEmbedded, let progress, progress.total > 0 {
+                // The pane draws the run's numbers as a 2×2 grid (board
+                // `IP_BackupRunning`); the phone keeps its rows.
+                Section {
+                    totalsGrid(progress)
+                        .listRowInsets(EdgeInsets())
+                }
+            }
+            // The pane's grid already holds the numbers: no empty section.
+            if !(isEmbedded && (progress?.total ?? 0) > 0) || duplicates > 0 {
             Section {
-                totals(state: state, progress: progress, backedUp: coordinator.backedUpItems[job.id] ?? 0)
+                if !(isEmbedded && (progress?.total ?? 0) > 0) {
+                    totals(state: state, progress: progress, backedUp: coordinator.backedUpItems[job.id] ?? 0)
+                }
                 if duplicates > 0 {
                     NavigationLink {
                         BackupDuplicatesScreen(jobId: job.id, connectionName: info.connectionName)
@@ -59,6 +82,7 @@ struct BackupRunningScreen: View {
                             .monospacedDigit()
                     }
                 }
+            }
             }
             Section {
                 if !failed.isEmpty {
@@ -81,6 +105,9 @@ struct BackupRunningScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if isEmbedded { embeddedHeader(job, info: info) }
+        }
         .navigationTitle(isEmbedded ? "" : "\(info.sourceName) → \(info.connectionName)")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: keepsScreenOn) { _, on in
@@ -92,25 +119,61 @@ struct BackupRunningScreen: View {
         .onAppear { keepsScreenOn = job.settings.keepsScreenOn }
     }
 
+    /// The pane's title row above the card, Back Up Now and Edit at its end
+    /// (board `IP_Backup`).
+    @ViewBuilder
+    private func embeddedHeader(_ job: BackupJob, info: BackupJobInfo) -> some View {
+        let title = VStack(alignment: .leading, spacing: 2) {
+            Text("\(info.sourceName) → \(info.connectionName)").font(.title3.weight(.semibold))
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.8)
+                .accessibilityAddTraits(.isHeader)
+            Text(info.subtitle).font(.footnote).foregroundStyle(.secondary)
+        }
+        let buttons = HStack {
+            Button { coordinator.backUpNow(job.id) } label: {
+                Label(String(localized: "Back Up Now", comment: "Backup: compare the source now"), systemImage: "arrow.clockwise")
+            }
+            .buttonStyle(.bordered)
+            // New Backup is the screen's accent button (DESIGN.md §3.1).
+            .tint(.primary)
+            if let onEdit {
+                Button(String(localized: "Edit", comment: "Backup: edit a job"), action: onEdit)
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
+            }
+        }
+        // The buttons go under the title where one row would crush it.
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                title
+                Spacer()
+                buttons
+            }
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+                title
+                buttons
+            }
+        }
+        .controlSize(.large)
+        .padding(.horizontal, AppTheme.Spacing.xl)
+        .padding(.vertical, AppTheme.Spacing.sm)
+        .background(Color(.systemGroupedBackground))
+    }
+
+    /// The pane's Pause/Resume label: the board's 140 wide button
+    /// (`IP_Backup`) less the capsule's inset; 30 high inside it makes 44.
+    private static let paneActionWidth: CGFloat = 112
+    private static let paneLabelHeight: CGFloat = 30
+
+    private static func isVideoFile(_ name: String) -> Bool {
+        ["mov", "mp4", "m4v", "avi", "mts"].contains((name as NSString).pathExtension.lowercased())
+    }
+
     private func header(_ job: BackupJob, info: BackupJobInfo, state: BackupJobState, progress: BackupProgress?) -> some View {
         let status = info.status
         let percent = Int(((status.fraction ?? (state.status == .watching ? 1 : 0)) * 100).rounded())
         return VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            if isEmbedded {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(info.sourceName) → \(info.connectionName)").font(.title3.weight(.semibold))
-                        Text(info.subtitle).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button { coordinator.backUpNow(job.id) } label: {
-                        Label(String(localized: "Back Up Now", comment: "Backup: compare the source now"), systemImage: "arrow.clockwise")
-                    }
-                    .buttonStyle(.bordered)
-                    // Pause/Resume below keeps the accent (DESIGN.md §3.1).
-                    .tint(.primary)
-                }
-            }
             if state.status == .uploading || state.status == .watching {
                 HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.sm) {
                     Text(state.status == .uploading && progress?.isFirstRun == false
@@ -139,52 +202,148 @@ struct BackupRunningScreen: View {
             if state.status == .uploading || state.status == .watching || status.fraction != nil {
                 ProgressView(value: status.fraction ?? (state.status == .watching ? 1 : 0))
             }
-            if let action = status.action {
-                Button {
-                    switch action {
-                    case .pause: coordinator.pause(job.id)
-                    case .resume: coordinator.resume(job.id)
-                    case .retry: coordinator.retry(job.id)
-                    case .openSettings:
-                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                    case .editServer: break
+            if isEmbedded {
+                // The pane: Pause at its own width with the watching line
+                // beside it (board `IP_Backup`).
+                let action = status.action.map { action in
+                    actionButton(action, job: job)
+                        .fixedSize()
+                        // Beside the list, New Backup is the screen's one
+                        // accent button (DESIGN.md §3.1); the phone's
+                        // pushed detail keeps Pause in accent.
+                        .tint(.primary)
+                }
+                let watching = state.status == .watching || state.status == .uploading
+                // The watching line goes under Pause where the row is short
+                // of room (large text).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: AppTheme.Spacing.lg) {
+                        action
+                        if watching { watchingLine }
                     }
-                } label: {
-                    Label(action.title, systemImage: action == .pause ? "pause" : "play")
-                        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
+                    VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+                        action
+                        if watching { watchingLine }
+                    }
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                // Pushed full width on the Duo's inner display (867pt) the
-                // capsule ran 800pt across; a phone's width is the cap.
-                .frame(maxWidth: 400)
-            }
-            if state.status == .watching || state.status == .uploading {
-                Label {
-                    Text(String(localized: "Watching · new photos back up as they appear", comment: "Backup detail: the job keeps watching its source"))
-                        .foregroundStyle(.secondary)
-                } icon: {
-                    Image(systemName: "eye").foregroundStyle(.green)
+            } else {
+                if let action = status.action {
+                    actionButton(action, job: job)
+                        // Pushed full width on the Duo's inner display (867pt) the
+                        // capsule ran 800pt across; a phone's width is the cap.
+                        .frame(maxWidth: 400)
                 }
-                .font(.footnote)
+                if state.status == .watching || state.status == .uploading { watchingLine }
             }
         }
         .padding(.vertical, AppTheme.Spacing.xs)
     }
 
+    /// Full width with a 44pt label on a phone; the pane's button is drawn
+    /// 44 high overall, like the card's (board `IP_Backup`).
+    private func actionButton(_ action: BackupStatusText.Action, job: BackupJob) -> some View {
+        Button {
+            switch action {
+            case .pause: coordinator.pause(job.id)
+            case .resume: coordinator.resume(job.id)
+            case .retry: coordinator.retry(job.id)
+            case .openSettings:
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            case .editServer: break
+            }
+        } label: {
+            if isEmbedded {
+                // The pane draws it 140×44 overall (board `IP_Backup`): the
+                // bordered capsule adds its own inset around this label.
+                Label(action.title, systemImage: action == .pause ? "pause" : "play")
+                    .frame(width: Self.paneActionWidth, height: Self.paneLabelHeight)
+            } else {
+                Label(action.title, systemImage: action == .pause ? "pause" : "play")
+                    .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
+            }
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .contentShape(Capsule().inset(by: isEmbedded ? -7 : 0))
+    }
+
+    private var watchingLine: some View {
+        Label {
+            Text(String(localized: "Watching · new photos back up as they appear", comment: "Backup detail: the job keeps watching its source"))
+                .foregroundStyle(.secondary)
+        } icon: {
+            Image(systemName: "eye").foregroundStyle(.green)
+        }
+        .font(.footnote)
+    }
+
+    /// Backed Up · Size over Speed · Time Left, the pane's run numbers
+    /// (board `IP_BackupRunning`); one column at accessibility sizes, where
+    /// two would cut the values.
+    @ViewBuilder
+    private func totalsGrid(_ progress: BackupProgress) -> some View {
+        let cells = runNumbers(progress)
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
+                    if index > 0 { Divider() }
+                    totalsCell(cell)
+                }
+            }
+        } else {
+            Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+                ForEach(Array(stride(from: 0, to: cells.count, by: 2)), id: \.self) { start in
+                    if start > 0 { Divider() }
+                    GridRow {
+                        totalsCell(cells[start])
+                            .overlay(alignment: .trailing) {
+                                Rectangle().fill(Color(.separator)).frame(width: 1 / displayScale)
+                            }
+                        if start + 1 < cells.count { totalsCell(cells[start + 1]) } else { Color.clear }
+                    }
+                }
+            }
+        }
+    }
+
+    private func totalsCell(_ cell: (label: String, value: String)) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(cell.label).font(.caption).foregroundStyle(.secondary)
+            Text(cell.value).font(.title3.weight(.semibold)).monospacedDigit()
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, AppTheme.Spacing.lg)
+        .padding(.vertical, AppTheme.Spacing.md)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Backed Up · Size · Speed · Time Left of a run with numbers, for the
+    /// phone's rows and the pane's grid alike. Speed and Time Left only once
+    /// the speed is known.
+    private func runNumbers(_ progress: BackupProgress) -> [(label: String, value: String)] {
+        var cells: [(label: String, value: String)] = [
+            (String(localized: "Backed Up", comment: "Backup detail row"),
+             String(localized: "\(progress.done.formatted()) of \(progress.total.formatted())", comment: "Backup detail: files done of files")),
+            (String(localized: "Size", comment: "Backup detail row"),
+             String(localized: "\(progress.bytesDone.formatted(.byteCount(style: .file))) of \(progress.bytesTotal.formatted(.byteCount(style: .file)))",
+                    comment: "Backup detail: bytes copied of bytes to copy, e.g. 18.4 GB of 52.1 GB")),
+        ]
+        if let rate = coordinator.bytesPerSecond[jobId] {
+            let minutes = max(1, Int((Double(progress.bytesTotal - progress.bytesDone) / rate / 60).rounded()))
+            cells.append((String(localized: "Speed", comment: "Backup detail row"), "\(Int64(rate).formatted(.byteCount(style: .file)))/s"))
+            cells.append((String(localized: "Time Left", comment: "Backup detail row"),
+                          String(localized: "About \(minutes) min", comment: "Backup detail: time left")))
+        }
+        return cells
+    }
+
     private func totals(state: BackupJobState, progress: BackupProgress?, backedUp: Int) -> some View {
         Group {
             if let progress, progress.total > 0 {
-                LabeledContent(String(localized: "Backed Up", comment: "Backup detail row"),
-                               value: String(localized: "\(progress.done.formatted()) of \(progress.total.formatted())", comment: "Backup detail: files done of files"))
-                LabeledContent(String(localized: "Size", comment: "Backup detail row"),
-                               value: "\(progress.bytesDone.formatted(.byteCount(style: .file))) of \(progress.bytesTotal.formatted(.byteCount(style: .file)))")
-                if let rate = coordinator.bytesPerSecond[jobId] {
-                    LabeledContent(String(localized: "Speed", comment: "Backup detail row"),
-                                   value: "\(Int64(rate).formatted(.byteCount(style: .file)))/s")
-                    let minutes = max(1, Int((Double(progress.bytesTotal - progress.bytesDone) / rate / 60).rounded()))
-                    LabeledContent(String(localized: "Time Left", comment: "Backup detail row"),
-                                   value: String(localized: "About \(minutes) min", comment: "Backup detail: time left"))
+                ForEach(runNumbers(progress), id: \.label) { cell in
+                    LabeledContent(cell.label, value: cell.value)
                 }
             } else {
                 LabeledContent(String(localized: "Backed Up", comment: "Backup detail row"),

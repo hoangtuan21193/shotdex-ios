@@ -83,6 +83,30 @@ import Testing
         #expect(try grid.count(matching: FilterCriteria()) == 7)
     }
 
+    /// Row 22i6: the explanation names only file and server sources whose
+    /// files stay put; the footer still names every source, Photos included.
+    @Test func hiddenFileSourceNamesLeaveOutPhotosLibrary() throws {
+        let database = try AppDatabase.makeEmpty()
+        let home = try SourceStore(database: database).addServer(name: "NAS Home", connectionId: "C1")
+        try database.writer.write { db in
+            for id in ["P", "N"] {
+                try db.execute(sql: "INSERT INTO photos (id, createdAt) VALUES (?, 1)", arguments: [id])
+                try db.execute(sql: "INSERT INTO photo_metadata (assetId, mediaType, isFavorite, indexedAt, exifStatus) VALUES (?, 1, 0, 1, 'indexed')", arguments: [id])
+            }
+            try db.execute(sql: "INSERT INTO photo_copies (id, photoId, sourceId, kind, photoKitId) VALUES ('photos:P', 'P', 'photos-library', 'photos', 'P')")
+            try db.execute(sql: "INSERT INTO photo_copies (id, photoId, sourceId, kind, relativePath, relativePathKey) VALUES ('c-N', 'N', ?, 'server', 'N.ARW', 'n.arw')",
+                           arguments: [home])
+        }
+        let hidden = HiddenCopyStore(database: database)
+        try hidden.hide(photoIds: ["P"])
+        #expect(try hidden.hiddenCount() == 1)
+        #expect(try hidden.hiddenFileSourceNames().isEmpty)
+        #expect(try hidden.hiddenSourceNames() == ["Photos Library"])
+        try hidden.hide(photoIds: ["N"])
+        #expect(try hidden.hiddenFileSourceNames() == ["NAS Home"])
+        #expect(try hidden.hiddenSourceNames() == ["NAS Home", "Photos Library"])
+    }
+
     /// K6 gate (FS-19 plan, board A5): the visibility rule is an EXISTS per
     /// row. At 55,000 photos with 60,000 copies, counting the grid and
     /// reading its first page each stay well under a frame budget's worth

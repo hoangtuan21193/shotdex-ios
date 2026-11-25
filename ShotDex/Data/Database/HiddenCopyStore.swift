@@ -88,6 +88,19 @@ struct HiddenCopyStore: Sendable {
         }
     }
 
+    /// The file and server sources among them — the ones whose files the
+    /// explanation says stay untouched. Not the Photos library: "the files
+    /// on Photos Library are not changed" misread (row 22i6, measured on iPad).
+    func hiddenFileSourceNames() throws -> [String] {
+        try database.reader.read { db in
+            try String.fetchAll(db, sql: """
+                SELECT DISTINCT s.name FROM photo_copies c JOIN sources s ON s.id = c.sourceId
+                WHERE c.isHidden = 1 AND c.missingSince IS NULL AND s.kind != 'photos'
+                ORDER BY s.name
+                """)
+        }
+    }
+
     /// What a source's own view shows: photos with a copy there that is
     /// not hidden. Hiding the NAS Home copy takes the photo out of NAS
     /// Home's view even while it stays in the grid through another copy.

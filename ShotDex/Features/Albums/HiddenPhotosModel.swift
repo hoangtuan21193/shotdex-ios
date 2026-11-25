@@ -17,6 +17,8 @@ final class HiddenPhotosModel {
     private(set) var items: [LibraryGridItem] = []
     /// The sources the hidden photos are on, for the grid's footer.
     private(set) var sourceNames: [String] = []
+    /// File and server sources only: whose files the explanation says stay.
+    private(set) var fileSourceNames: [String] = []
     private(set) var contentGeneration = 0
     private(set) var contentRefreshGeneration = 0
     /// Tells the grid that PhotoKit assets for some rows have arrived.
@@ -54,6 +56,7 @@ final class HiddenPhotosModel {
     func load() async {
         let rows = (try? await store.hiddenGridItems()) ?? []
         sourceNames = (try? store.hiddenSourceNames()) ?? []
+        fileSourceNames = (try? store.hiddenFileSourceNames()) ?? []
         isLoaded = true
         guard rows.map(\.assetId) != items.map(\.assetId) else { return }
         items = rows
@@ -72,6 +75,7 @@ final class HiddenPhotosModel {
         try store.unhide(photoIds: ids)
         drop(Set(ids))
         sourceNames = (try? store.hiddenSourceNames()) ?? []
+        fileSourceNames = (try? store.hiddenFileSourceNames()) ?? []
     }
 
     private func drop(_ ids: Set<String>) {

@@ -47,20 +47,13 @@ struct BackupListScreen: View {
         .toolbar {
             if isFrame {
                 ToolbarItem(placement: .topBarLeading) {
-                    ShellToolbarTitle(title: String(localized: "Backup", comment: "Backup screen title"), subtitle: "")
+                    ShellToolbarTitle(title: String(localized: "Backup", comment: "Backup screen title"), subtitle: frameSubtitle)
                         .padding(.horizontal, AppTheme.Spacing.sm)
                 }
             }
             ToolbarItem(placement: .primaryAction) {
                 if isFrame {
-                    Button {
-                        openForm(editing: nil)
-                    } label: {
-                        Label(String(localized: "New Backup", comment: "Backup: add a job"), systemImage: "plus")
-                            .labelStyle(.titleAndIcon)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(dependencies.fileServerCatalog.servers.isEmpty && coordinator.jobs.isEmpty)
+                    frameNewBackupButton
                 } else {
                     Button {
                         openForm(editing: nil)
@@ -104,6 +97,40 @@ struct BackupListScreen: View {
             coordinator.sourcesTick()
             dependencies.fileServerCatalog.reload()
         }
+    }
+
+    /// The worded accent pill of the board (`IP_Backup`). An HStack, not a
+    /// Label: the iOS 26 toolbar draws a Label as its icon only (the viewer's
+    /// Edit does the same).
+    @ViewBuilder
+    private var frameNewBackupButton: some View {
+        let button = Button {
+            openForm(editing: nil)
+        } label: {
+            HStack(spacing: AppTheme.Spacing.sm) {
+                Image(systemName: "plus")
+                Text(String(localized: "New Backup", comment: "Backup: add a job"))
+            }
+            .fontWeight(.semibold)
+            .foregroundStyle(AppAccent.onFill)
+        }
+        .tint(AppAccent.fill)
+        .disabled(dependencies.fileServerCatalog.servers.isEmpty && coordinator.jobs.isEmpty)
+        .accessibilityLabel(String(localized: "New Backup", comment: "Backup: add a job"))
+        if #available(iOS 26.0, *) {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button.buttonStyle(.borderedProminent)
+        }
+    }
+
+    /// "4 backups · each one watches its source" under the frame title
+    /// (board `IP_Backup`); nothing while there is no backup.
+    private var frameSubtitle: String {
+        let count = coordinator.jobs.count
+        guard count > 0 else { return "" }
+        return String(localized: "\(count) backups · each one watches its source",
+                      comment: "Backup frame subtitle: how many jobs (plural); each keeps watching its source")
     }
 
     // MARK: Layouts
@@ -156,7 +183,9 @@ struct BackupListScreen: View {
                 .frame(width: 440 + AppTheme.Size.screenMargin * 2)
             Group {
                 if let id = selectedJobId ?? coordinator.jobs.first?.id {
-                    BackupRunningScreen(jobId: id, isEmbedded: true)
+                    BackupRunningScreen(jobId: id, isEmbedded: true) {
+                        if let job = coordinator.jobs.first(where: { $0.id == id }) { openForm(editing: job) }
+                    }
                 } else {
                     Color.clear
                 }

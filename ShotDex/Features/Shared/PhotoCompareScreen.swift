@@ -66,6 +66,9 @@ struct PhotoCompareScreen: View {
     /// What *What differs* compares, read once per set of photos.
     @State private var facts: [String: PhotoFacts] = [:]
     @State private var showsDifferences = false
+    /// The filmstrip's visible width: a strip shorter than it sits centred
+    /// under the panes (board `IP_Compare`), a longer one scrolls.
+    @State private var filmstripWidth: CGFloat = 0
     @State private var differencesExpanded = false
 
     private var isGone: Bool { source.ids.count < CompareSession.minimumCount }
@@ -611,8 +614,9 @@ struct PhotoCompareScreen: View {
                 }
                 .padding(.horizontal, AppTheme.Spacing.lg)
                 .padding(.vertical, 4)
-                .frame(minWidth: 0)
+                .frame(minWidth: filmstripWidth)
             }
+            .measureWidth(into: $filmstripWidth)
             .scrollClipDisabled()
             .frame(height: side + 8)
             .onAppear { reader.scrollTo(ids[1], anchor: .center) }

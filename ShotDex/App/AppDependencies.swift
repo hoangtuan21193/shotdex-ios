@@ -600,6 +600,19 @@ final class AppDependencies {
             database: database, store: backups, servers: fileServers, roots: folderRoots, connectionLock: connectionLock
         ))
         self.backupCoordinator = backupCoordinator
+        #if DEBUG
+        // `-ShotDexDemoBackupRun <job id>`: that job looks mid-run (board
+        // `IP_BackupRunning`) and no job ever runs — for screenshots only.
+        let launchArguments = ProcessInfo.processInfo.arguments
+        if let index = launchArguments.firstIndex(of: "-ShotDexDemoBackupRun"), launchArguments.indices.contains(index + 1) {
+            backupCoordinator.showDemoRun(
+                jobId: launchArguments[index + 1],
+                progress: BackupProgress(done: 1_204, total: 3_580, bytesDone: 18_400_000_000, bytesTotal: 52_100_000_000,
+                                         isFirstRun: true, currentFile: "DSC04512.ARW", phase: .uploading),
+                bytesPerSecond: 38_000_000
+            )
+        }
+        #endif
         self.backupBackground = BackupBackgroundService(coordinator: backupCoordinator, servers: fileServers)
         self.serverUploadIndex = ServerUploadIndex(store: serverUploads)
         self.serverDownloads = ServerDownloadStore(database: database)

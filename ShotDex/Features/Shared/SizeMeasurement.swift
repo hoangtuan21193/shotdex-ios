@@ -53,6 +53,10 @@ enum WideLayout {
 struct AdaptiveFormColumns<Leading: View, Trailing: View, Closing: View>: View {
     /// The leading column's width, margins excluded; nil splits in halves.
     var leadingWidth: CGFloat?
+    /// Where it splits; a form whose leading column is narrow (a preview
+    /// beside its menus) splits sooner — Backup › Organize in the 700pt
+    /// iPad form sheet (board `IP_BackupOrganize`).
+    var minimumWidth: CGFloat = WideLayout.minimumWidth
     @ViewBuilder var leading: () -> Leading
     @ViewBuilder var trailing: () -> Trailing
     /// What acts on the fields — options, Test — so it follows them in one
@@ -63,7 +67,7 @@ struct AdaptiveFormColumns<Leading: View, Trailing: View, Closing: View>: View {
 
     var body: some View {
         Group {
-            if width >= WideLayout.minimumWidth {
+            if width >= minimumWidth {
                 HStack(alignment: .top, spacing: 0) {
                     Form {
                         leading()
@@ -93,9 +97,10 @@ struct AdaptiveFormColumns<Leading: View, Trailing: View, Closing: View>: View {
 
 extension AdaptiveFormColumns where Closing == EmptyView {
     init(leadingWidth: CGFloat? = nil,
+         minimumWidth: CGFloat = WideLayout.minimumWidth,
          @ViewBuilder leading: @escaping () -> Leading,
          @ViewBuilder trailing: @escaping () -> Trailing) {
-        self.init(leadingWidth: leadingWidth, leading: leading, trailing: trailing, closing: { EmptyView() })
+        self.init(leadingWidth: leadingWidth, minimumWidth: minimumWidth, leading: leading, trailing: trailing, closing: { EmptyView() })
     }
 }
 

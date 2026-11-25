@@ -68,7 +68,10 @@ struct DuplicatesScreen: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Duplicates")
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(WideTitleRemoval(isRegular: isRegular))
+        // Only while the principal slot is empty: with the filter there the
+        // bar has no title to show, and removing the title in the iPad frame
+        // took the filter out with it (row 22i5, measured on iPad 26.5).
+        .modifier(WideTitleRemoval(isRegular: isRegular, removesTitle: model?.presentFilters.isEmpty ?? true))
         .task {
             if model == nil { model = DuplicatesModel(dependencies: dependencies) }
         }
@@ -665,10 +668,13 @@ struct DuplicatesScreen: View {
 /// *Duplicates* in the middle — and VoiceOver reads both (row 13b).
 private struct WideTitleRemoval: ViewModifier {
     let isRegular: Bool
+    /// False while the filter holds the principal slot; one view structure
+    /// either way, so the list is not rebuilt when the cache loads (R1).
+    let removesTitle: Bool
 
     func body(content: Content) -> some View {
         if isRegular, #available(iOS 18.0, *) {
-            content.toolbar(removing: .title)
+            content.toolbar(removing: removesTitle ? .title : nil)
         } else {
             content
         }

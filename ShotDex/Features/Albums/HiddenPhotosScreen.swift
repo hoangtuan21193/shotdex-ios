@@ -11,6 +11,8 @@ struct HiddenPhotosScreen: View {
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isDuoInner) private var isDuoInner
 
     @State private var model: HiddenPhotosModel?
     @State private var viewerTarget: PhotoViewerTarget?
@@ -25,16 +27,39 @@ struct HiddenPhotosScreen: View {
 
     var body: some View {
         content
-            .navigationTitle(isSelecting ? "" : title)
+            .navigationTitle(isSelecting || isFrame ? "" : title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                // Always in the principal slot, like an album's title: the
-                // plain inline title sat at the leading edge on the Duo's inner
-                // display while every other grid centres its own.
-                ToolbarItem(placement: .principal) {
-                    GridNavigationTitle(title: title, subtitle: isSelecting ? selectedCaption : nil)
+                if isFrame {
+                    // The iPad frame: the title on the left over what is
+                    // selected (board `IP_Hidden`), as On This iPad does.
+                    ToolbarItem(placement: .topBarLeading) {
+                        ShellToolbarTitle(title: title, subtitle: isSelecting ? selectedCaption : "")
+                            .padding(.horizontal, AppTheme.Spacing.sm)
+                    }
+                } else {
+                    // Always in the principal slot, like an album's title: the
+                    // plain inline title sat at the leading edge on the Duo's inner
+                    // display while every other grid centres its own.
+                    ToolbarItem(placement: .principal) {
+                        GridNavigationTitle(title: title, subtitle: isSelecting ? selectedCaption : nil)
+                    }
                 }
-                if isSelecting, let selectionModel = selectionBarModel() {
+                if isSelecting, isFrame {
+                    // The iPad frame draws no floating bar for a page pushed
+                    // from Utilities (measured, row 22i6): Unhide rides the
+                    // toolbar as the screen's one accent button, then Done
+                    // (board `IP_Hidden`).
+                    ToolbarItem(placement: .topBarTrailing) { frameUnhideButton }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { withAnimation { stopSelecting() } } label: {
+                            Text(String(localized: "Done", comment: "Hidden frame toolbar: leave selection"))
+                        }
+                        .tint(.primary)
+                        .keyboardShortcut(.cancelAction)
+                        .accessibilityLabel(String(localized: "Done Selecting", comment: "VoiceOver: leave selection"))
+                    }
+                } else if isSelecting, let selectionModel = selectionBarModel() {
                     SelectionToolbarItems(model: selectionModel)
                 } else if model?.items.isEmpty == false {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -90,6 +115,41 @@ struct HiddenPhotosScreen: View {
         )
     }
 
+    /// The iPad frame. Not `\.shellContext`: Hidden is pushed from the
+    /// Utilities page, which does not pass it on (as Backup).
+    private var isFrame: Bool {
+        sizeClass == .regular && !isDuoInner && UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    /// "Unhide 2 Photos" in the frame's toolbar: words on `accentFill`, an
+    /// HStack so the iOS 26 toolbar keeps them (as the viewer's Edit).
+    @ViewBuilder
+    private var frameUnhideButton: some View {
+        let button = Button {
+            unhideSelected()
+        } label: {
+            HStack(spacing: AppTheme.Spacing.sm) {
+                Image(systemName: "eye")
+                // No "Unhide 0 Photos" while nothing is picked.
+                if selectedIds.isEmpty {
+                    Text(String(localized: "Unhide", comment: "Hidden frame toolbar: Unhide before any photo is selected"))
+                } else {
+                    Text(String(localized: "Unhide \(selectedIds.count) Photos",
+                                comment: "Hidden section selection bar: bring the selected photos back to the library"))
+                }
+            }
+            .fontWeight(.semibold)
+            .foregroundStyle(AppAccent.onFill)
+        }
+        .tint(AppAccent.fill)
+        .disabled(selectedIds.isEmpty)
+        if #available(iOS 26.0, *) {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button.buttonStyle(.borderedProminent)
+        }
+    }
+
     private var selectedCaption: String {
         String(localized: "\(selectedIds.count) selected", comment: "Hidden section subtitle while selecting")
     }
@@ -128,7 +188,7 @@ struct HiddenPhotosScreen: View {
     }
 
     private var explanationText: String {
-        let names = model?.sourceNames.filter { $0 != "Photos" } ?? []
+        let names = model?.fileSourceNames ?? []
         guard !names.isEmpty else {
             return String(
                 localized: "Hidden in ShotDex: out of the library, search, albums and Statistics. The Hidden album of the Photos app is not shown here.",
@@ -163,7 +223,8 @@ struct HiddenPhotosScreen: View {
             ),
             isSelecting: isSelecting,
             selectedIds: selectedIds,
-            bottomInset: isSelecting ? navigation.selectionGridInset : AppTheme.Size.bottomChromeClearance,
+            // The frame draws no floating bar here (Unhide is on the toolbar).
+            bottomInset: isSelecting && !isFrame ? navigation.selectionGridInset : AppTheme.Size.bottomChromeClearance,
             photoLibrary: photoLibrary,
             onTap: { _, item in
                 if isSelecting {
@@ -258,7 +319,8 @@ struct HiddenPhotosScreen: View {
             onDeselect: { toggleSelection(of: $0) },
             onDeselectAll: { selectedIds = [] },
             onDelete: {},
-            onUnhide: { unhideSelected() }
+            onUnhide: { unhideSelected() },
+            isOnToolbar: isFrame
         )
     }
 }

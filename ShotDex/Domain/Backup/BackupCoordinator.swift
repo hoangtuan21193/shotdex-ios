@@ -249,7 +249,24 @@ final class BackupCoordinator {
         update(jobId) { $0.status = .watching }
     }
 
+    #if DEBUG
+    /// `-ShotDexDemoBackupRun`: the screens show a run that is not happening
+    /// (board `IP_BackupRunning`) — nothing is ever queued, so no file is read
+    /// or sent. Set once at launch; never in a release build.
+    @ObservationIgnored private(set) var isDemo = false
+
+    /// Shows `progress` as the run of `jobId` and stops every real run.
+    func showDemoRun(jobId: String, progress live: BackupProgress, bytesPerSecond speed: Double) {
+        isDemo = true
+        queue.removeAll()
+        showRemoteRun(jobId: jobId, progress: live, bytesPerSecond: speed)
+    }
+    #endif
+
     private func enqueue(_ ids: [String], retriesExhausted: Bool = false) {
+        #if DEBUG
+        if isDemo { return }
+        #endif
         for id in ids where states[id]?.status != .pausedByUser {
             if let index = queue.firstIndex(where: { $0.id == id }) {
                 if retriesExhausted { queue[index].retriesExhausted = true }

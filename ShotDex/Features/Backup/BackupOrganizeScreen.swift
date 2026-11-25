@@ -3,6 +3,7 @@ import SwiftUI
 /// Organize (FS-22.01 §3–§5, board `PH_BackupOrganize` 3/5): folder levels,
 /// a name style per level, where videos go, file names.
 struct BackupOrganizeScreen: View {
+    @Environment(\.isDuoInner) private var isDuoInner
     @Binding var settings: BackupSettings
     let previewRoot: String
     /// Opens Custom… for the Month or the Day level.
@@ -13,13 +14,17 @@ struct BackupOrganizeScreen: View {
     private let sample = BackupOrganizeText.sampleDate
 
     var body: some View {
-        Form {
+        // Preview beside the menus where the sheet is wide enough — the
+        // iPad's 700pt form sheet (board `IP_BackupOrganize`); one column on
+        // a phone.
+        AdaptiveFormColumns(leadingWidth: BackupFolderPreview.usesSheetColumns(isDuoInner: isDuoInner) ? BackupFolderPreview.columnWidth : nil,
+                            minimumWidth: BackupFolderPreview.usesSheetColumns(isDuoInner: isDuoInner) ? BackupFolderPreview.splitWidth : WideLayout.minimumWidth) {
             Section {
                 BackupFolderPreview(root: previewRoot, organize: organize)
             } header: {
                 Text(String(localized: "Preview", comment: "Organize section: the folder tree"))
             }
-
+        } trailing: {
             Section {
                 Picker(String(localized: "Levels", comment: "Organize row: how deep the folders go"), selection: $settings.organize.levels) {
                     ForEach(BackupOrganize.Levels.backup, id: \.self) { Text(BackupOrganizeText.levels($0)).tag($0) }
@@ -144,6 +149,19 @@ struct BackupFolderPreview: View {
     let root: String
     let organize: BackupOrganize
 
+    /// The preview column beside the menus in the iPad's 700pt form sheet,
+    /// and the width from which Organize and Custom Date split in two
+    /// (boards `IP_BackupOrganize`, `IP_BackupCustomDate`). The Duo inner
+    /// display keeps the form's own halves (`DI_BackupOrganize`).
+    static let columnWidth: CGFloat = 260
+    static let splitWidth: CGFloat = 640
+
+    /// The iPad form sheet only: a phone in landscape and the Duo inner
+    /// display keep the form's own split at `WideLayout.minimumWidth` (R2).
+    static func usesSheetColumns(isDuoInner: Bool) -> Bool {
+        !isDuoInner && UIDevice.current.userInterfaceIdiom == .pad
+    }
+
     var body: some View {
         let rows = BackupPreviewTree.rows(organize: organize)
         VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
@@ -172,6 +190,7 @@ struct BackupCustomDateScreen: View {
     let previewRoot: String
 
     @State private var typedSeparator = ""
+    @Environment(\.isDuoInner) private var isDuoInner
     @Environment(\.appAccent) private var accent
     private var names: BackupDateName { BackupOrganizeText.names }
     private let sample = BackupOrganizeText.sampleDate
@@ -186,10 +205,14 @@ struct BackupCustomDateScreen: View {
     }
 
     var body: some View {
-        Form {
+        // Same two columns as Organize in the iPad form sheet (board
+        // `IP_BackupCustomDate`).
+        AdaptiveFormColumns(leadingWidth: BackupFolderPreview.usesSheetColumns(isDuoInner: isDuoInner) ? BackupFolderPreview.columnWidth : nil,
+                            minimumWidth: BackupFolderPreview.usesSheetColumns(isDuoInner: isDuoInner) ? BackupFolderPreview.splitWidth : WideLayout.minimumWidth) {
             Section(String(localized: "Preview", comment: "Custom date section")) {
                 BackupFolderPreview(root: previewRoot, organize: organize)
             }
+        } trailing: {
             Section(part == .month
                 ? String(localized: "Month Folder", comment: "Custom date section")
                 : String(localized: "Day Folder", comment: "Custom date section")) {
