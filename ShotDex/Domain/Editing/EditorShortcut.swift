@@ -17,7 +17,7 @@ import Foundation
 ///
 /// A key with no modifier answers only while nobody is typing.
 enum EditorShortcut: String, CaseIterable, Identifiable, Sendable {
-    case undo, redo, copyEdits, pasteEdits, showOriginal, toggleSidebar, zoomFitActual, done, cancel
+    case undo, redo, copyEdits, pasteEdits, showOriginal, compare, toggleSidebar, zoomFitActual, done, cancel
 
     var id: String { rawValue }
 
@@ -30,6 +30,7 @@ enum EditorShortcut: String, CaseIterable, Identifiable, Sendable {
         case .copyEdits: Key(input: .character("c"), modifiers: [.command, .shift])
         case .pasteEdits: Key(input: .character("v"), modifiers: [.command, .shift])
         case .showOriginal: Key(input: .character("\\"))
+        case .compare: Key(input: .character("b"))
         case .toggleSidebar: Key(input: .character("s"), modifiers: [.control, .command])
         case .zoomFitActual: Key(input: .character("z"))
         case .done: Key(input: .returnKey, modifiers: [.command])
@@ -45,6 +46,7 @@ enum EditorShortcut: String, CaseIterable, Identifiable, Sendable {
         case .copyEdits: String(localized: "Copy Edits", comment: "Editor keyboard shortcut (⇧⌘C): copy this photo's look")
         case .pasteEdits: String(localized: "Paste Edits", comment: "Editor keyboard shortcut (⇧⌘V): lay the copied look on this photo")
         case .showOriginal: String(localized: "Show Original", comment: "Editor keyboard shortcut (\\): the photo before the edit")
+        case .compare: String(localized: "Compare Before and After", comment: "Editor keyboard shortcut (B): split the photo, original left and edit right")
         case .toggleSidebar: String(localized: "Show or Hide Sidebar", comment: "Editor keyboard shortcut (⌃⌘S): the presets and history panel")
         case .zoomFitActual: String(localized: "Toggle Zoom", comment: "Editor keyboard shortcut (Z): the canvas's two zooms (fit ⇄ fill on iPad)")
         case .done: String(localized: "Done", comment: "Editor keyboard shortcut (⌘↩): write the edit")

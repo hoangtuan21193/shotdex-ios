@@ -107,20 +107,24 @@
 
 ## 4. Editor ngang — `IP1_Edit` … `IP24_FileName`
 
-- Tầng D. Toolbar: Show Sidebar · Back · tên file ▾ (Edit Version) + dòng phụ "Photos Library · Fujifilm X-T5 · 3 of 48"
-  · segmented **Adjust · Crop · Mask · Heal · Markup** · `[Undo · Redo]` `[Zoom · ⋯]` · Hide Inspector · **Compare** ·
-  **Save**.
+- Tầng D. Toolbar: `[Show Sidebar | Back]` · tên file (▾ Edit Version khi ảnh là cặp RAW + JPEG) + dòng phụ
+  "Photos Library · Fujifilm X-T5 · 3 of 48" · segmented **Adjust · Crop · Mask · Heal · Markup** · một capsule
+  `[Undo · Redo | History · Reset All · Revert · Recall | Fit · Hide Inspector | Compare]` · **Save** (code row 23a,
+  2026-11-25; board `IP*`/`IPP*` sửa theo). Công cụ vào hàng thứ hai khi cửa sổ < ~1210 (dọc, Split View).
+  Trong công cụ Save vẫn ở cuối; Reset/Cancel/Apply ở chân inspector.
 - **Compare** (◧, "Before and After" trên board) là lệnh cuối, **ngay trước Save** — luật "luôn" của
   [FS-03.18 §6](../FS-03-photo-editor/18-editing-feel-like-lightroom.md) (người dùng 2026-11-22: băng theo board FS-03.17,
   Compare cuối băng). Chạm = bật/tắt so sánh chia đôi, vạch kéo được, phím `B`; giữ ngón trên ảnh vẫn xem gốc. Board
   `IP1_Edit`…`IP24`, `IPP*` vẽ Before and After giữa cụm — sửa board khi code.
-- ⋯: History · Copy Edits · Paste Edits · Recall Last ShotDex Edit · Reset All · Revert to Original (đỏ, có xác nhận).
-  **Chờ người dùng** (blocked-ask row 21): board FS-21 có ⋯ này; quyết định 2026-11-22 "băng theo board FS-03.17 …
-  không `⋯`" và FS-03.17 §3 D4 (Copy/Paste ra khỏi editor, quyết định 30/9) nói không. FS-03.18 §6 để `⋯` trên iPad
-  "tới khi FS-21 thay băng". Revert và Recall mờ khi không có gì để làm, không biến mất (FS-03.17 §3).
+- **Không `⋯`** (người dùng 2026-11-23: "iPad editor band has no ⋯, same as iPhone"). History · Reset All · Revert ·
+  Recall nằm trong capsule toolbar (băng FS-03.17); Revert và Recall mờ khi không có gì để làm, không biến mất.
+  Copy/Paste Edits: phím ⇧⌘C/⇧⌘V và menu chuột phải trên ảnh. Source (RAW/JPEG) là menu trên tên file.
+  Bỏ khỏi màn hình (vẫn ở chỗ khác): Use as Reference (giữ lâu ô filmstrip), Show Mask Overlay/Invert/Reset Curve
+  (trong panel của công cụ). Ẩn inspector thì histogram ẩn theo (không có pill trên toolbar).
 - Inspector 360: histogram có hai nút cảnh báo cháy sáng/tối · Look + Amount · các nhóm Light · Tone Curve · Color ·
   Color Mixer · Point Color · Grading · Effects · Lens Blur · Detail · Optics · Calibration, **mở/gập** từng nhóm, Auto, Reset.
-- Sidebar trái 320 (tối): Presets — My Looks · Presets · LUTs, và History. Nhiều ảnh: filmstrip 100 dưới ảnh, ô 88×60.
+- Sidebar trái 320 (tối): Presets — My Looks · Presets · LUTs, và History (segmented Presets | History). Cửa sổ
+  hẹp (ảnh còn < 400 giữa hai cột, vd. dọc có inspector) thì sidebar **phủ** lên ảnh. Esc đóng sidebar trước. Nhiều ảnh: filmstrip 100 dưới ảnh, ô 88×60.
 - **Lưu giữ kiểu iOS**: Save mở sheet Save Edit 600 (Save Changes · Save Copy, JPEG | HEIC, Metadata — FS-03.17 D6).
   Không tự lưu như Mac; lưu ảnh nguồn thư mục/server theo FS-19.
 

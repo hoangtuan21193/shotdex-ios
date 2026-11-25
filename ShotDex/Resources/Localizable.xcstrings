@@ -96,6 +96,12 @@
       "comment" : "VoiceOver hint: On This iPad's Remove from iPad",
       "extractionState" : "manual"
     },
+    "Editor toolbar" : {
+      "comment" : "VoiceOver: the iPad editor's toolbar"
+    },
+    "Edit Version" : {
+      "comment" : "iPad editor toolbar: the file name, a menu of RAW / JPEG versions to edit"
+    },
     "Name the album to save it." : {
       "comment" : "Smart album count bar note: Save is off until the album has a name",
       "extractionState" : "manual"
@@ -108,8 +114,14 @@
       "comment" : "Create Collage: how many picked photos from folders, drives or servers are left out",
       "extractionState" : "manual"
     },
+    "Sidebar" : {
+      "comment" : "iPad editor: the left sidebar's Presets / History switch\nVoiceOver: the iPad editor's Presets and History column"
+    },
     "Skip %@" : {
       "comment" : "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"
+    },
+    "Tool" : {
+      "comment" : "VoiceOver: the iPad editor's Adjust / Crop / Mask / Heal / Markup picker"
     },
     "Writing to Photos · settings are locked until it finishes" : {
       "comment" : "Event Albums iPad: status line beside Stop while albums are written"

@@ -2,6 +2,10 @@
 
 `FS-03.17a` · tier D · `Features/Editing/` · cập nhật 2026-10-01
 
+> **Thay bởi FS-21** (người dùng 2026-11-22; code row 23a, 2026-11-25): editor iPad theo
+> [FS-21.02 §4–§5](../../FS-21-ipad-mac-style/02-screens.md) — toolbar một hàng, inspector 360 cố định, sidebar trái 320
+> Presets/History. Không còn cột 280, băng đĩa nổi, dải 6 công cụ hay rail ở iPad (FS-21 AC-73). File này chỉ còn là lịch sử.
+
 > **Đã thay bởi [FS-21](../FS-21-ipad-mac-style/README.md)** (người dùng 2026-11-22: "FS-21 iPad Mac-style: BUILD IT",
 > thay cả file này — [FS-21 §3 spec deltas](../FS-21-ipad-mac-style/03-spec-deltas.md), AC-73). Giữ lại làm lịch sử;
 > không code theo file này nữa, không chứng minh AC-18…AC-32 của nó. Ghi 2026-11-24 (INTENTS_LOOP row 19b).

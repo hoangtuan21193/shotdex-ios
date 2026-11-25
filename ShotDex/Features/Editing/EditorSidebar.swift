@@ -457,3 +457,9 @@ extension View {
         }
     }
 }
+
+extension EditorFrameLayout {
+    /// The iPad frame's tool picker, in the board's order (FS-21.02 §4).
+    /// Presets is the left sidebar's.
+    static let tools: [EditorRailMode] = [.edit, .crop, .mask, .heal, .markup]
+}

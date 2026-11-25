@@ -32,6 +32,10 @@ struct BurstFramesScreen: View {
     @State private var faceTaps = 0
     /// iPad: 2–6 frames side by side, zoomed together (Compare's Survey).
     @State private var isSurvey = false
+    /// The big frame's zoom, 1 = Fit — the iPad Zoom popup's label (row 22i11).
+    @State private var zoomScale: CGFloat = 1
+    /// The area the big frame is fitted into, for the popup's 100%.
+    @State private var frameArea: CGSize = .zero
 
     /// Survey is an iPad mode: a phone has no room for two frames worth judging.
     private var offersSurvey: Bool { UIDevice.current.userInterfaceIdiom == .pad }
@@ -78,6 +82,14 @@ struct BurstFramesScreen: View {
                 }
             )
             model = made
+            // Written only when the label would change: every pinch frame
+            // re-rendering the whole picker is what this avoids.
+            synchronizer.onZoomChange = { scale in
+                let isFit = BurstZoomLabel.isFit(scale)
+                if isFit != BurstZoomLabel.isFit(zoomScale) || abs(scale - zoomScale) / max(zoomScale, 0.01) > 0.01 {
+                    zoomScale = isFit ? 1 : scale
+                }
+            }
             await made.load()
         }
     }
@@ -201,10 +213,83 @@ struct BurstFramesScreen: View {
                     zoomToFace(face, model: model)
                 }
             }
+            if !isSurvey {
+                zoomMenu(model)
+            }
         }
         .padding(.horizontal, CullLayout.edgeInset)
         .frame(height: CullLayout.topBarHeight)
         .padding(.bottom, AppTheme.Spacing.sm)
+    }
+
+    /// Fit · 100% · 200% (board `IP_BurstFrames`): the label says where the
+    /// frame is now, the way the Compare and viewer popups do; pinching
+    /// updates it. 100% is one photo pixel per screen pixel of the fitted frame.
+    private func zoomMenu(_ model: BurstFramesModel) -> some View {
+        let actual = actualScale(model)
+        let label = BurstZoomLabel.title(zoomScale: zoomScale, actualScale: actual)
+        return Menu {
+            Button {
+                synchronizer.zoom(frameAt: 0, to: 1)
+            } label: {
+                if BurstZoomLabel.isFit(zoomScale) {
+                    Label(BurstZoomLabel.fitTitle, systemImage: "checkmark")
+                } else {
+                    Text(BurstZoomLabel.fitTitle)
+                }
+            }
+            ForEach([1.0, 2.0], id: \.self) { factor in
+                let title = BurstZoomLabel.percent(factor)
+                Button {
+                    synchronizer.zoom(frameAt: 0, to: actual * factor)
+                } label: {
+                    if BurstZoomLabel.isAt(factor: factor, zoomScale: zoomScale, actualScale: actual) {
+                        Label(title, systemImage: "checkmark")
+                    } else {
+                        Text(title)
+                    }
+                }
+                // Past the frame's deepest zoom the row would land short of
+                // what it says (a 48 MP frame's 200%); below Fit it would
+                // do nothing (a frame smaller than the screen).
+                .disabled(actual * factor > BurstZoomLabel.maximumZoomScale || actual * factor < 1)
+            }
+        } label: {
+            HStack(spacing: AppTheme.Spacing.xs) {
+                Text(label)
+                    .monospacedDigit()
+                    .frame(minWidth: BurstZoomLabel.labelMinWidth)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(EditorTheme.secondaryText)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, AppTheme.Spacing.md)
+            .frame(height: CullLayout.control)
+            .editorGlass(Capsule())
+            .contentShape(Capsule())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .fixedSize()
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .hoverEffect(.highlight)
+        .help(String(localized: "Zoom", comment: "Frame picker: the zoom popup (Fit, 100%, 200%)"))
+        .accessibilityLabel(String(localized: "Zoom", comment: "Frame picker: the zoom popup (Fit, 100%, 200%)"))
+        .accessibilityValue(label)
+    }
+
+    /// The zoom scale (1 = Fit) that shows the current frame at 100%.
+    private func actualScale(_ model: BurstFramesModel) -> CGFloat {
+        guard let id = model.selection.current?.id, let asset = model.asset(for: id),
+              asset.pixelWidth > 0, asset.pixelHeight > 0,
+              frameArea.width > 0, frameArea.height > 0 else { return 1 }
+        return BurstZoomLabel.actualScale(
+            pixelSize: CGSize(width: asset.pixelWidth, height: asset.pixelHeight),
+            area: frameArea,
+            displayScale: ActiveDisplay.scale
+        )
     }
 
     private func phoneTopBar(_ model: BurstFramesModel) -> some View {
@@ -292,6 +377,7 @@ struct BurstFramesScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { frameArea = $0 }
         // On the photo's own corners, not the black around a fitted frame:
         // `Sharpest` sat in the margin left of a landscape photo (row 22i8).
         .onPhoto(frame.flatMap { model.asset(for: $0.id) }, topLeading: {

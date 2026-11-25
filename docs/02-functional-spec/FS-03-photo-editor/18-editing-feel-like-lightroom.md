@@ -62,8 +62,11 @@ Intent [2026-11-14-editor-feel-like-lightroom](../../_intents/2026-11-14-editor-
     histogram 46×28 · Compare · Save.
   - **Duo màn ngoài** (bảng DC): Back · Undo · Redo · History · Reset All · Revert · Recall · Compare · histogram; Save ở
     dải 84. Không `⋯`. Menu giữ Undo giờ chỉ còn ở Duo (màn ngoài và màn trong dọc), mang Copy/Paste Edits, Fit/Fill, Source, mục Curve, tới khi làm lại băng Duo (FS-03.17b/c). Trong công cụ bốn đĩa History…Recall nhường chỗ cho tên công cụ (dải phải lúc đó chỉ có ✕ ✓; ô sáng theo 17c là hàng 19).
-  - **iPad, Duo màn trong ngang** (băng rộng): Back | … | Undo · Redo · Fit · `⋯` · Compare · Save (có gương khi panel
-    ở trái). `⋯` của băng rộng còn tới khi FS-21 (iPad) / FS-03.17b (Duo) thay băng.
+  - **iPad** (FS-21.02 §4, row 23a 2026-11-25): toolbar `[Show Sidebar | Back]` · tên file ▾ · công cụ ·
+    `[Undo · Redo | History · Reset All · Revert · Recall | Fit · Hide Inspector | Compare]` · Save. **Không `⋯`**
+    (người dùng 2026-11-23). Phím `B` = Compare.
+  - **Duo màn trong ngang** (băng rộng): Back | … | Undo · Redo · Fit · `⋯` · Compare · Save (có gương khi panel
+    ở trái). `⋯` của băng rộng còn tới khi FS-03.17b thay băng.
 - Revert và Recall trên đĩa mờ khi không có gì để làm, không biến mất (FS-03.17 §3).
 
 ## 7. Lịch sử (D6)

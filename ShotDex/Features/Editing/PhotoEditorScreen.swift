@@ -20,6 +20,7 @@ struct PhotoEditorScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let origin: PhotoEditOrigin
     /// Every photo opened together, when the editor was entered from a multi-photo
@@ -187,6 +188,11 @@ struct PhotoEditorScreen: View {
     @State private var showsBatchFailures = false
     @State private var isSaveLookPresented = false
     @State private var lookName = ""
+    /// The iPad frame's left sidebar on Presets (FS-21.02 §4). History has
+    /// its own flag (`chrome.showsHistoryPanel`); either one shows the column.
+    @State private var isFramePresetsShown = false
+    /// The file name the frame's toolbar shows, read once per photo.
+    @State private var frameFileName: String?
     /// Ties the band's histogram pill to the floating card so expanding /
     /// collapsing animates as one object moving between the two.
     @Namespace private var histogramNamespace
@@ -419,6 +425,10 @@ struct PhotoEditorScreen: View {
                 .keyboardShortcut(EditorShortcut.showOriginal.key)
                 // A bare key is text while a text layer is typed into.
                 .disabled(controller.isEditingText)
+            // B: Compare's own key (FS-21.02 §4, AC-72).
+            Button(EditorShortcut.compare.title) { toggleSplitCompare() }
+                .keyboardShortcut(EditorShortcut.compare.key)
+                .disabled(controller.isEditingText)
             Button(EditorShortcut.done.title) {
                 controller.commitCropSession()
                 if isFileCopy { flushAutosave() } else { presentSave(controller) }
@@ -434,7 +444,15 @@ struct PhotoEditorScreen: View {
             Button(EditorShortcut.zoomFitActual.title) { chrome.requestFillZoomToggle() }
                 .keyboardShortcut(EditorShortcut.zoomFitActual.key)
                 .disabled(controller.isEditingText)
-            Button(EditorShortcut.toggleSidebar.title) { setSidebarHidden(!isSidebarHidden) }
+            Button(EditorShortcut.toggleSidebar.title) {
+                // The frame's sidebar is the Presets/History column; the
+                // inspector has its own key (⌥⌘I, on its toolbar button).
+                if usesFrameEditor && chrome.isWideLayout {
+                    toggleFrameSidebar(controller)
+                } else {
+                    setSidebarHidden(!isSidebarHidden)
+                }
+            }
                 .keyboardShortcut(EditorShortcut.toggleSidebar.key)
             // Esc unwinds one level, it does not leave. With a mode up — Crop,
             // Mask, Markup, Presets — it backs out of the mode (and out of Crop
@@ -443,7 +461,10 @@ struct PhotoEditorScreen: View {
             // Back, so on a Magic Keyboard iPad the key that means "cancel this"
             // threw the whole session away from inside a crop.
             Button("Cancel") {
-                if railMode != .edit {
+                if usesFrameEditor, chrome.isWideLayout, showsFrameSidebar {
+                    // The frame's Presets/History sidebar is one level too.
+                    toggleFrameSidebar(controller)
+                } else if railMode != .edit {
                     withAnimation(EditorTheme.animation) {
                         selectGroup(
                             .light,
@@ -854,7 +875,15 @@ struct PhotoEditorScreen: View {
                 height: proxy.size.height
             )
             Group {
-                if isWide {
+                if isWide, usesFrameEditor {
+                    frameBody(
+                        controller,
+                        rowTop: proxy.safeAreaInsets.top + AppTheme.Spacing.sm,
+                        safeArea: proxy.safeAreaInsets,
+                        canvasWidth: proxy.size.width,
+                        canvasHeight: proxy.size.height
+                    )
+                } else if isWide {
                     wideBody(
                         controller,
                         // The editor claims the safe areas, so the bar has to
@@ -985,6 +1014,8 @@ struct PhotoEditorScreen: View {
             } else {
             PhotoEditorSaveSheet(
                 controller: controller,
+                subtitle: saveSheetSubtitle,
+                usesCards: usesSaveCards,
                 pendingCount: pendingSaveCount,
                 saveAll: { format, metadata, savesCopy in
                     isSaveSheetPresented = false
@@ -1018,8 +1049,7 @@ struct PhotoEditorScreen: View {
             // At medium on the Duo's 669pt inner display the sheet ended inside
             // Save as Copy's footnote, with Save Changes — the main action —
             // below the fold.
-            .presentationDetents(isDuoInner ? [.large] : [.medium, .large])
-            .presentationDragIndicator(.visible)
+            .modifier(EditorSaveSheetSizing(usesCards: usesSaveCards))
             }
         }
         .sheet(isPresented: $chrome.isNewMaskSheetPresented) {
@@ -1341,6 +1371,534 @@ struct PhotoEditorScreen: View {
         .animation(EditorTheme.animation, value: sidebarEdge)
     }
 
+    // MARK: iPad frame (FS-21.02 §4–§5)
+
+    /// The iPad in its frame, not the Duo (FS-03.17b) and not a phone.
+    private var usesFrameEditor: Bool {
+        EditorFrameLayout.applies(
+            isPad: UIDevice.current.userInterfaceIdiom == .pad,
+            isDuoInner: isDuoInner,
+            isWideEditor: true
+        )
+    }
+
+    /// The left sidebar is up: Presets, History, or a Look being browsed.
+    private var showsFrameSidebar: Bool {
+        isFramePresetsShown || chrome.showsHistoryPanel || railMode == .presets
+    }
+
+    private func toggleFrameSidebar(_ controller: PhotoEditorController) {
+        withAnimation(EditorTheme.animation) {
+            if showsFrameSidebar {
+                isFramePresetsShown = false
+                chrome.showsHistoryPanel = false
+                if railMode == .presets { selectGroup(.light, in: controller) }
+            } else {
+                isFramePresetsShown = true
+            }
+        }
+    }
+
+    /// Boards `IP1_Edit` / `IPP1_Edit`: the toolbar across the top, the
+    /// photo and its filmstrip, the 360 inspector on the right running up
+    /// behind the toolbar, and the 320 Presets/History sidebar on the left
+    /// when it is asked for. Replaces FS-03.17a's rail, resizable column and
+    /// floating band (AC-73).
+    private func frameBody(
+        _ controller: PhotoEditorController,
+        rowTop: CGFloat,
+        safeArea: EdgeInsets,
+        canvasWidth: CGFloat,
+        canvasHeight: CGFloat
+    ) -> some View {
+        let toolsOnRow = EditorFrameLayout.toolsFitOnToolbarRow(width: canvasWidth)
+        let toolbarHeight = rowTop + EditorFrameLayout.control + AppTheme.Spacing.sm
+            + (toolsOnRow ? 0 : EditorFrameLayout.control + AppTheme.Spacing.sm)
+        let showsInspector = !isSidebarHidden
+        let showsSidebar = showsFrameSidebar
+        let isShortColumn = canvasHeight < EditorLayoutMetrics.sidebarShortColumnHeight
+        let sidebarOverlays = EditorFrameLayout.sidebarOverlaysPhoto(
+            windowWidth: canvasWidth, showsInspector: showsInspector
+        )
+        let sideWidth = (showsInspector ? EditorFrameLayout.inspectorWidth : 0)
+            + (showsSidebar && !sidebarOverlays ? EditorFrameLayout.sidebarWidth : 0)
+        return HStack(spacing: 0) {
+            if showsSidebar, !sidebarOverlays {
+                frameSidebar(controller, top: toolbarHeight, safeArea: safeArea)
+                    .transition(.move(edge: .leading))
+                Rectangle().fill(EditorTheme.panelTopHairline).frame(width: 1)
+            }
+            VStack(spacing: 0) {
+                Color.clear.frame(height: toolbarHeight)
+                if let reference = session?.referencePhoto, !controller.isEditingDrawing {
+                    referenceSplit(
+                        controller,
+                        reference: reference,
+                        canvas: CGSize(width: canvasWidth - sideWidth, height: canvasHeight - toolbarHeight)
+                    )
+                    .transition(.opacity)
+                } else {
+                    imageStage(controller)
+                }
+                filmstrip(controller, canvasHeight: canvasHeight)
+            }
+            // A narrow window (Split View, Stage Manager) cannot hold the
+            // photo between two columns: the sidebar floats over it there.
+            .overlay(alignment: .leading) {
+                if showsSidebar, sidebarOverlays {
+                    frameSidebar(controller, top: toolbarHeight, safeArea: safeArea)
+                        .shadow(color: .black.opacity(0.5), radius: 12)
+                        .transition(.move(edge: .leading))
+                }
+            }
+            if showsInspector {
+                Rectangle().fill(EditorTheme.panelTopHairline).frame(width: 1)
+                sidebarColumn(
+                    controller,
+                    safeArea: safeArea,
+                    canvasWidth: canvasWidth,
+                    canvasHeight: canvasHeight - toolbarHeight,
+                    isShortColumn: isShortColumn,
+                    frameTop: toolbarHeight
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .overlay(alignment: .top) {
+            frameToolbar(controller, toolsOnRow: toolsOnRow, rowTop: rowTop)
+        }
+        .animation(EditorTheme.animation, value: showsInspector)
+        .animation(EditorTheme.animation, value: showsSidebar)
+        .task(id: session?.current?.id ?? origin.id) {
+            frameFileName = nil
+            let name = await Self.fileName(of: session?.current ?? origin)
+            guard !Task.isCancelled else { return }
+            frameFileName = name
+        }
+    }
+
+    /// Show Sidebar · Back · name over source line · tools · [Undo · Redo]
+    /// [History · Reset All · Revert · Recall] · Fit · Hide Inspector ·
+    /// Compare · Save (FS-21.02 §4; no `⋯`, user 2026-11-23). Portrait: the
+    /// tools take a second row under it (`IPP1_Edit`).
+    private func frameToolbar(
+        _ controller: PhotoEditorController,
+        toolsOnRow: Bool,
+        rowTop: CGFloat
+    ) -> some View {
+        let sidebarTitle = showsFrameSidebar
+            ? String(localized: "Hide Sidebar", comment: "iPad editor toolbar: hide the Presets and History sidebar")
+            : String(localized: "Show Sidebar", comment: "iPad editor toolbar: show the Presets and History sidebar")
+        let inspectorTitle = isSidebarHidden
+            ? String(localized: "Show Inspector", comment: "iPad editor toolbar: show the adjustments column")
+            : String(localized: "Hide Inspector", comment: "iPad editor toolbar: hide the adjustments column")
+        return VStack(spacing: AppTheme.Spacing.sm) {
+            HStack(spacing: 0) {
+                frameCapsule {
+                    frameIcon("sidebar.leading", label: sidebarTitle, isActive: showsFrameSidebar, announcesState: false) {
+                        toggleFrameSidebar(controller)
+                    }
+                    frameSeparator
+                    frameIcon("chevron.backward", label: String(localized: "Back", comment: "iPad editor toolbar: leave the editor")) {
+                        if hasUnsavedWork { isDiscardConfirmationPresented = true } else { dismiss() }
+                    }
+                }
+                frameTitle(controller)
+                    .padding(.leading, EditorFrameLayout.groupGap)
+                    .frame(minWidth: 0, maxWidth: toolsOnRow ? EditorFrameLayout.titleMaxWidth : .infinity, alignment: .leading)
+                    .layoutPriority(-1)
+                if toolsOnRow {
+                    Spacer(minLength: EditorFrameLayout.groupGap)
+                    frameToolPicker(controller)
+                }
+                Spacer(minLength: EditorFrameLayout.groupGap)
+                HStack(spacing: EditorFrameLayout.groupGap) {
+                    frameCapsule {
+                        frameIcon("arrow.uturn.backward", label: String(localized: "Undo", comment: "iPad editor toolbar"), isEnabled: controller.canUndo) {
+                            controller.undo()
+                        }
+                        frameIcon("arrow.uturn.forward", label: String(localized: "Redo", comment: "iPad editor toolbar"), isEnabled: controller.canRedo) {
+                            controller.redo()
+                        }
+                        frameSeparator
+                        // History · Reset All · Revert · Recall (FS-03.17 §3):
+                        // Revert and Recall dim when there is nothing to do
+                        // and never disappear, so the toolbar does not jump.
+                        frameIcon("clock.arrow.circlepath", label: String(localized: "History", comment: "iPad editor toolbar: open the History sidebar"), isActive: chrome.showsHistoryPanel) {
+                            if chrome.showsHistoryPanel {
+                                withAnimation(EditorTheme.animation) { chrome.showsHistoryPanel = false }
+                            } else {
+                                showHistory()
+                            }
+                        }
+                        frameIcon("arrow.counterclockwise", label: String(localized: "Reset All", comment: "iPad editor toolbar"), isEnabled: !controller.recipe.isIdentity) {
+                            controller.reset()
+                        }
+                        frameIcon("arrow.uturn.backward.circle", label: String(localized: "Revert to Original", comment: "iPad editor toolbar"), isEnabled: controller.canRevertToOriginal) {
+                            isRevertConfirmationPresented = true
+                        }
+                        frameIcon("arrow.trianglehead.clockwise", label: String(localized: "Recall Last ShotDex Edit", comment: "iPad editor toolbar"), isEnabled: controller.recalledRecipe != nil && controller.canRecall) {
+                            controller.recallLastEdit()
+                        }
+                        frameSeparator
+                        frameIcon(
+                            isFillingCanvas
+                                ? "arrow.down.forward.and.arrow.up.backward"
+                                : "arrow.up.backward.and.arrow.down.forward",
+                            label: isFillingCanvas
+                                ? String(localized: "Fit Photo", comment: "iPad editor toolbar: show the whole photo")
+                                : String(localized: "Fill Screen", comment: "iPad editor toolbar: fill the canvas with the photo"),
+                            isActive: isFillingCanvas,
+                            announcesState: false
+                        ) {
+                            chrome.requestFillZoomToggle()
+                        }
+                        frameIcon("sidebar.trailing", label: inspectorTitle, isActive: !isSidebarHidden, announcesState: false) {
+                            withAnimation(EditorTheme.animation) { setSidebarHidden(!isSidebarHidden) }
+                        }
+                        .keyboardShortcut("i", modifiers: [.option, .command])
+                        frameSeparator
+                        // Compare is the last command before Save (FS-03.18 §6).
+                        frameIcon("rectangle.split.2x1", label: String(localized: "Compare Before and After", comment: "iPad editor toolbar: split the photo, original left"), isActive: chrome.showsSplitCompare) {
+                            toggleSplitCompare()
+                        }
+                    }
+                    frameSaveButton(controller)
+                }
+            }
+            .frame(height: EditorFrameLayout.control)
+            if !toolsOnRow {
+                // Centred over the photo, not the whole window (`IPP1_Edit`).
+                frameToolPicker(controller)
+                    .frame(maxWidth: .infinity)
+                    .padding(.trailing, isSidebarHidden ? 0 : EditorFrameLayout.inspectorWidth - EditorFrameLayout.edgeInset)
+            }
+        }
+        .padding(.horizontal, EditorFrameLayout.edgeInset)
+        .padding(.top, rowTop)
+        .padding(.bottom, AppTheme.Spacing.sm)
+        // One 44pt row: its text stops growing at xxLarge rather than clip
+        // (tier D keeps fixed chrome; VoiceOver reads every name in full).
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(String(localized: "Editor toolbar", comment: "VoiceOver: the iPad editor's toolbar"))
+    }
+
+    /// A glass capsule of 44×40 toolbar buttons (board `IP1_Edit`).
+    private func frameCapsule<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 0) { content() }
+            .padding(.horizontal, EditorFrameLayout.capsuleInset)
+            .frame(height: EditorFrameLayout.control)
+            .background { Color.clear.editorGlass(Capsule()) }
+    }
+
+    private var frameSeparator: some View {
+        Rectangle()
+            .fill(EditorTheme.hairline)
+            .frame(width: 1, height: EditorFrameLayout.separatorHeight)
+            .padding(.horizontal, (EditorFrameLayout.separatorWidth - 1) / 2)
+            .accessibilityHidden(true)
+    }
+
+    /// One toolbar glyph: 44 wide, 40 drawn, a 44 touch row; filled when on,
+    /// dimmed (not removed) when there is nothing to do. The name is the
+    /// VoiceOver label and the pointer's tooltip.
+    private func frameIcon(
+        _ systemName: String,
+        label: String,
+        isEnabled: Bool = true,
+        isActive: Bool = false,
+        /// Off for a button whose label already flips (Show / Hide): the
+        /// state is said once, not as "Hide Inspector, selected".
+        announcesState: Bool = true,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(isEnabled ? Color.white : EditorTheme.glyphDisabled)
+                .frame(width: EditorFrameLayout.control, height: EditorFrameLayout.toolSegmentHeight)
+                .background {
+                    if isActive { Capsule().fill(EditorTheme.chipSelected) }
+                }
+                .frame(height: EditorFrameLayout.control)
+                .contentShape(Rectangle())
+                .contentShape(.hoverEffect, Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .hoverEffect(.highlight)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isActive && announcesState ? .isSelected : [])
+        .help(label)
+    }
+
+    /// Save: the accent pill at the toolbar's height (board 78×44). A file
+    /// copy saves itself and shows its status instead (FS-19.02 §8).
+    @ViewBuilder
+    private func frameSaveButton(_ controller: PhotoEditorController) -> some View {
+        if isFileCopy {
+            saveButton(controller, side: EditorFrameLayout.control)
+        } else {
+            Button {
+                controller.commitCropSession()
+                presentSave(controller)
+            } label: {
+                Text(saveTitle)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.black)
+                    .lineLimit(1)
+                    .padding(.horizontal, AppTheme.Spacing.xl)
+                    .frame(height: EditorFrameLayout.control)
+                    .background(EditorTheme.accent, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(controller.isLoading || controller.isSaving)
+            .hoverEffect(.lift)
+            .accessibilityLabel(saveTitle)
+        }
+    }
+
+    /// The file name over "Photos Library · Fujifilm X-T5 · 3 of 48".
+    private func frameTitle(_ controller: PhotoEditorController) -> some View {
+        let current = session?.current ?? origin
+        let index = session.flatMap { session in session.photos.firstIndex { $0.id == current.id } }
+        let subtitle = EditorFrameLayout.subtitle(
+            source: Self.sourceName(of: current),
+            camera: current.id == origin.id ? metadata?.normalizedCameraModel ?? metadata?.cameraModel : nil,
+            index: index,
+            count: session?.photos.count ?? 1
+        )
+        let text = VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: AppTheme.Spacing.xs) {
+                Text(frameFileName ?? "")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                if controller.sourceOptions.count > 1 {
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(EditorTheme.secondaryText)
+                }
+            }
+            if !subtitle.isEmpty {
+                Text(subtitle)
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(EditorTheme.secondaryText)
+            }
+        }
+        .lineLimit(1)
+        .truncationMode(.middle)
+        // The name ▾ is the Edit Version menu of a RAW + JPEG pair
+        // (FS-21.02 §4) — the Source rows the old ⋯ carried.
+        return Group {
+            if controller.sourceOptions.count > 1 {
+                Menu {
+                    ForEach(controller.sourceOptions) { option in
+                        sourceMenuItem(option, controller: controller)
+                    }
+                } label: {
+                    text.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .hoverEffect(.highlight)
+                .accessibilityLabel(String(localized: "Edit Version", comment: "iPad editor toolbar: the file name, a menu of RAW / JPEG versions to edit"))
+                .accessibilityValue([frameFileName, subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+            } else {
+                text
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityHidden(frameFileName == nil && subtitle.isEmpty)
+            }
+        }
+    }
+
+    /// Adjust · Crop · Mask · Heal · Markup — one capsule, the open tool
+    /// filled (board: 386 wide, segments 76×40).
+    private func frameToolPicker(_ controller: PhotoEditorController) -> some View {
+        let selected: EditorRailMode = railMode == .presets ? .edit : railMode
+        return HStack(spacing: 0) {
+            ForEach(EditorFrameLayout.tools) { mode in
+                let isSelected = mode == selected
+                Button {
+                    withAnimation(EditorTheme.animation) {
+                        // A tool's Apply / Cancel live in the inspector: bring
+                        // it back, the way the old rail did.
+                        if isSidebarHidden { setSidebarHidden(false) }
+                        guard mode != selected else { return }
+                        selectGroup(mode.group, in: controller, discardingCrop: false)
+                    }
+                } label: {
+                    Text(Self.frameToolTitle(mode))
+                        .font(.system(size: 15, weight: isSelected ? .semibold : .medium))
+                        .foregroundStyle(isSelected ? Color.white : EditorTheme.secondaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(width: EditorFrameLayout.toolSegmentWidth, height: EditorFrameLayout.toolSegmentHeight)
+                        .background {
+                            if isSelected { Capsule().fill(EditorTheme.chipSelected) }
+                        }
+                        // Drawn 40, touched 44 (DESIGN.md §6, tier D).
+                        .frame(height: EditorFrameLayout.control)
+                        .contentShape(Rectangle())
+                        .contentShape(.hoverEffect, Capsule())
+                }
+                .buttonStyle(.plain)
+                .hoverEffect(.highlight)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, EditorFrameLayout.toolPickerInset)
+        .frame(height: EditorFrameLayout.control)
+        .background { Color.clear.editorGlass(Capsule()) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(String(localized: "Tool", comment: "VoiceOver: the iPad editor's Adjust / Crop / Mask / Heal / Markup picker"))
+    }
+
+    private static func frameToolTitle(_ mode: EditorRailMode) -> String {
+        switch mode {
+        case .edit: EditorTool.edit.title
+        case .crop: EditorTool.transform.title
+        case .mask: EditorTool.mask.title
+        case .heal: EditorTool.heal.title
+        case .markup: EditorTool.markup.title
+        case .presets: EditorTool.presets.title
+        }
+    }
+
+    /// Presets (My Looks · Presets · LUTs) or History, 320 wide, under the
+    /// toolbar (FS-21.02 §4).
+    private func frameSidebar(
+        _ controller: PhotoEditorController,
+        top: CGFloat,
+        safeArea: EdgeInsets
+    ) -> some View {
+        let showsHistory = chrome.showsHistoryPanel
+        return VStack(spacing: 0) {
+            Color.clear.frame(height: top)
+            Picker(String(localized: "Sidebar", comment: "iPad editor: the left sidebar's Presets / History switch"), selection: Binding(
+                get: { showsHistory },
+                set: { history in
+                    withAnimation(EditorTheme.animation) {
+                        chrome.showsHistoryPanel = history
+                        isFramePresetsShown = !history
+                    }
+                }
+            )) {
+                Text(EditorTool.presets.title).tag(false)
+                Text("History").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .colorScheme(.dark)
+            .padding(.horizontal, AppTheme.Spacing.md)
+            .padding(.bottom, AppTheme.Spacing.sm)
+            ScrollView(.vertical) {
+                if showsHistory {
+                    EditorHistoryPanel(controller: controller)
+                } else {
+                    sidebarSectionBody(.presets, controller: controller)
+                }
+                Color.clear.frame(height: safeArea.bottom + AppTheme.Spacing.xxl)
+            }
+            .environment(\.editorPanelScrolls, false)
+        }
+        .environment(\.editorSliderStacked, true)
+        .environment(\.editorUsesPanelStyle, true)
+        .environment(\.editorPanelShowsTitle, false)
+        .frame(width: EditorFrameLayout.sidebarWidth)
+        .background(EditorTheme.panelSolid)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(String(localized: "Sidebar", comment: "VoiceOver: the iPad editor's Presets and History column"))
+    }
+
+    /// Show Shadow Clipping / Show Highlight Clipping on the inspector's
+    /// histogram, top corners (board `IP1_Edit`): the same toggles the
+    /// phone's floating card carries.
+    private func frameClippingButtons(_ controller: PhotoEditorController) -> some View {
+        HStack {
+            clippingToggle(
+                isOn: controller.showsShadowClipping,
+                tint: EditorTheme.shadowClipping,
+                corner: "arrowtriangle.down.fill",
+                label: String(localized: "Show Shadow Clipping", comment: "iPad editor inspector: mark pure-black pixels on the photo")
+            ) { controller.showsShadowClipping.toggle() }
+            Spacer()
+            clippingToggle(
+                isOn: controller.showsHighlightClipping,
+                tint: EditorTheme.clipping,
+                corner: "arrowtriangle.up.fill",
+                label: String(localized: "Show Highlight Clipping", comment: "iPad editor inspector: mark pure-white pixels on the photo")
+            ) { controller.showsHighlightClipping.toggle() }
+        }
+        .padding(.horizontal, -AppTheme.Spacing.xs)
+        .padding(.top, -AppTheme.Spacing.xs)
+    }
+
+    private func clippingToggle(
+        isOn: Bool,
+        tint: Color,
+        corner: String,
+        label: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: corner)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(isOn ? tint : EditorTheme.secondaryText)
+                .frame(width: EditorFrameLayout.clippingButton, height: EditorFrameLayout.clippingButton)
+                .background {
+                    if isOn { RoundedRectangle.app(AppTheme.Radius.sm).fill(EditorTheme.chipSelected) }
+                }
+                .frame(width: EditorFrameLayout.control, height: EditorFrameLayout.control)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .hoverEffect(.highlight)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// Where the photo lives, for the toolbar's second line.
+    private static func sourceName(of origin: PhotoEditOrigin) -> String? {
+        switch origin {
+        case .asset: String(localized: "Photos Library", comment: "iPad editor toolbar subtitle: the photo is in the Photos library")
+        case .serverFile(let photo): photo.primaryURL.deletingLastPathComponent().lastPathComponent
+        case .fileCopy(let file): file.url.deletingLastPathComponent().lastPathComponent
+        }
+    }
+
+    /// The original file's name; PhotoKit's resource lookup off the main actor.
+    private static func fileName(of origin: PhotoEditOrigin) async -> String? {
+        switch origin {
+        case .asset(let asset):
+            let id = asset.localIdentifier
+            return await Task.detached(priority: .utility) {
+                guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else { return nil }
+                return PHAssetResource.assetResources(for: asset).first?.originalFilename
+            }.value
+        case .serverFile(let photo): return photo.primaryURL.lastPathComponent
+        case .fileCopy(let file): return file.url.lastPathComponent
+        }
+    }
+
+    /// Save Edit as the iPad frame's 600pt card sheet (FS-21 AC-34).
+    private var usesSaveCards: Bool {
+        PhotoEditorSaveSheet.usesCards(
+            isPad: UIDevice.current.userInterfaceIdiom == .pad,
+            isRegular: horizontalSizeClass == .regular && chrome.isWideLayout,
+            isDuoInner: isDuoInner,
+            isAccessibilitySize: typeSize.isAccessibilitySize
+        )
+    }
+
+    /// "DSCF4127.RAF · Photos Library" for the iPad Save Edit sheet.
+    private var saveSheetSubtitle: String {
+        [frameFileName, Self.sourceName(of: session?.current ?? origin)]
+            .compactMap { $0 }
+            .joined(separator: " · ")
+    }
+
     /// The canvas cut in two, the way round that leaves both frames biggest.
     @ViewBuilder
     private func referenceSplit(
@@ -1623,9 +2181,17 @@ struct PhotoEditorScreen: View {
         safeArea: EdgeInsets,
         canvasWidth: CGFloat,
         canvasHeight: CGFloat,
-        isShortColumn: Bool
+        isShortColumn: Bool,
+        frameTop: CGFloat? = nil
     ) -> some View {
-        VStack(spacing: 0) {
+        // The iPad frame's inspector (FS-21.02 §4): fixed 360 under the
+        // toolbar, no mode title (the toolbar's tools name it), History and
+        // Presets in the left sidebar instead.
+        let isInFrame = frameTop != nil
+        let showsHistory = chrome.showsHistoryPanel && !isInFrame
+        let mode: EditorRailMode = isInFrame && railMode == .presets ? .edit : railMode
+        return VStack(spacing: 0) {
+            if let frameTop { Color.clear.frame(height: frameTop) }
             // The histogram is the first thing in the panel and it never leaves,
             // the way every desktop raw editor has it: it is read continuously
             // while the sliders move, so parking it behind a tap (the phone's
@@ -1649,26 +2215,32 @@ struct PhotoEditorScreen: View {
                     EditorTheme.control,
                     in: RoundedRectangle.app(AppTheme.Radius.lg)
                 )
-                .padding(.horizontal, AppTheme.Spacing.md)
-                .padding(.top, AppTheme.Spacing.md)
-                .padding(.bottom, AppTheme.Spacing.sm)
                 .accessibilityElement()
                 .accessibilityLabel("RGB histogram")
                 .accessibilityValue(histogramClippingSummary(controller))
+                // Inside the card's top corners (board `IP1_Edit`).
+                .overlay(alignment: .top) {
+                    if isInFrame { frameClippingButtons(controller) }
+                }
+                .padding(.horizontal, AppTheme.Spacing.md)
+                .padding(.top, AppTheme.Spacing.md)
+                .padding(.bottom, AppTheme.Spacing.sm)
 
             // The mode title, except on the Duo's inner display, where the
             // rail beside the panel already names it and the 40pt goes to the
             // cards. History keeps it there too: it carries Done.
-            if !isDuoInner || chrome.showsHistoryPanel {
+            if isInFrame {
+                if mode == .edit { sidebarLookRow(controller) }
+            } else if !isDuoInner || chrome.showsHistoryPanel {
                 sidebarModeHeader(controller)
             }
 
             ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 LazyVStack(spacing: 0) {
-                    if chrome.showsHistoryPanel {
+                    if showsHistory {
                         EditorHistoryPanel(controller: controller)
-                    } else if railMode == .edit {
+                    } else if mode == .edit {
                         ForEach(Self.sidebarParameterGroups) { group in
                             EditorSidebarSection(
                                 group: group,
@@ -1696,7 +2268,7 @@ struct PhotoEditorScreen: View {
                         if controller.isEditingDrawing {
                             sidebarDrawControls(controller)
                         } else {
-                            sidebarSectionBody(railMode.group, controller: controller)
+                            sidebarSectionBody(mode.group, controller: controller)
                                 .padding(.top, AppTheme.Spacing.sm)
                         }
 
@@ -1705,7 +2277,7 @@ struct PhotoEditorScreen: View {
                         // the empty panel raises — *adjust what, exactly?* —
                         // without a sentence, and it is why the `+` above is the
                         // only live control on the panel.
-                        if railMode == .mask, controller.recipe.masks.isEmpty {
+                        if mode == .mask, controller.recipe.masks.isEmpty {
                             ForEach(Self.sidebarParameterGroups) { group in
                                 EditorSidebarSection(
                                     group: group,
@@ -1755,7 +2327,7 @@ struct PhotoEditorScreen: View {
             // Only the three stage modes have a foot. Edit and Presets end with
             // the list, and Save lives in the command band with the rest of the
             // document commands.
-            if Self.stageModes.contains(railMode), !chrome.showsHistoryPanel {
+            if Self.stageModes.contains(mode), !showsHistory {
                 Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
                 sidebarCommitBar(controller, safeArea: safeArea)
             } else {
@@ -1771,7 +2343,7 @@ struct PhotoEditorScreen: View {
         // says "MASK", and the panel repeating it in a larger font 40pt below
         // was the same name twice.
         .environment(\.editorPanelShowsTitle, false)
-        .frame(width: sidebarWidth(in: canvasWidth))
+        .frame(width: isInFrame ? EditorFrameLayout.inspectorWidth : sidebarWidth(in: canvasWidth))
         .background(EditorTheme.panelSolid)
     }
 
@@ -1785,6 +2357,9 @@ struct PhotoEditorScreen: View {
         }
         withAnimation(EditorTheme.animation) {
             chrome.showsHistoryPanel = true
+            // In the frame History is the left sidebar's; the inspector
+            // stays as the user left it.
+            if usesFrameEditor { isFramePresetsShown = false; return }
             if isSidebarHidden { setSidebarHidden(false) }
         }
     }
@@ -1796,7 +2371,9 @@ struct PhotoEditorScreen: View {
     /// reach the top of the list, whatever sits below it. Sections not laid
     /// out yet count as a collapsed header.
     private var sidebarTailPadding: CGFloat {
-        guard railMode == .edit, !chrome.showsHistoryPanel, let anchor = sidebarScrollAnchor,
+        let historyInColumn = chrome.showsHistoryPanel && !(usesFrameEditor && chrome.isWideLayout)
+        let isEditing = railMode == .edit || (usesFrameEditor && railMode == .presets)
+        guard isEditing, !historyInColumn, let anchor = sidebarScrollAnchor,
               let start = Self.sidebarParameterGroups.firstIndex(of: anchor) else {
             return AppTheme.Spacing.xxl
         }
@@ -1902,7 +2479,14 @@ struct PhotoEditorScreen: View {
             Spacer(minLength: 8)
             Button {
                 withAnimation(EditorTheme.animation) {
-                    selectGroup(.presets, in: controller)
+                    if usesFrameEditor, chrome.isWideLayout {
+                        // The frame's Presets live in the left sidebar,
+                        // which stays open across tool changes.
+                        chrome.showsHistoryPanel = false
+                        isFramePresetsShown = true
+                    } else {
+                        selectGroup(.presets, in: controller)
+                    }
                 }
             } label: {
                 Text("Browse")
@@ -3986,6 +4570,11 @@ struct PhotoEditorScreen: View {
 private struct PhotoEditorSaveSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var controller: PhotoEditorController
+    /// "DSCF4127.RAF · Photos Library" under the iPad sheet's title.
+    var subtitle: String?
+    /// The iPad frame's card layout (decided by the presenter, which knows
+    /// the window; inside a form sheet the size class can read compact).
+    var usesCards = false
     /// Photos in this run carrying edits. Zero for a single-photo session, which
     /// hides the batch row entirely.
     var pendingCount: Int = 0
@@ -4000,7 +4589,181 @@ private struct PhotoEditorSaveSheet: View {
     /// What a copy keeps; starts at the Settings default (FS-08.06 §4).
     @State private var copyMetadata = MetadataLevel.sharingDefault()
 
+    /// The iPad's Save Edit (board `IP12_Save`, FS-21 AC-34): a 600pt sheet
+    /// of two cards and a button row, not the phone's grouped list. The Duo
+    /// and accessibility text sizes keep the list, which scrolls.
+    static func usesCards(isPad: Bool, isRegular: Bool, isDuoInner: Bool, isAccessibilitySize: Bool) -> Bool {
+        isPad && isRegular && !isDuoInner && !isAccessibilitySize
+    }
+
     var body: some View {
+        if usesCards {
+            cardBody
+        } else {
+            listBody
+        }
+    }
+
+    private func saveChanges() {
+        guard let format else { return }
+        Task {
+            await controller.saveChanges(format: format)
+            if controller.savedAssetID != nil { onFinished() }
+        }
+    }
+
+    private func saveCopy() {
+        guard let format else { return }
+        Task {
+            await controller.saveCopy(format: format, metadata: copyMetadata)
+            if controller.savedAssetID != nil { onFinished() }
+        }
+    }
+
+    private var canSaveChanges: Bool {
+        format != nil && controller.asset?.canPerform(.content) == true
+    }
+
+    /// Title · Format · Save Changes card · Save Copy card · [batch card] ·
+    /// Cancel … Save Copy · Save Changes. Return saves changes, Esc cancels.
+    private var cardBody: some View {
+        VStack(spacing: 0) {
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.lg) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Save Edit")
+                            .font(.title3.weight(.semibold))
+                            .accessibilityAddTraits(.isHeader)
+                        if let subtitle, !subtitle.isEmpty {
+                            Text(subtitle)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+                        HStack(spacing: AppTheme.Spacing.xl) {
+                            Text("Format")
+                                .accessibilityHidden(true)
+                            Picker("Format", selection: $format) {
+                                Text("JPEG").tag(PhotoOutputFormat.jpeg as PhotoOutputFormat?)
+                                Text("HEIC").tag(PhotoOutputFormat.heic as PhotoOutputFormat?)
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .fixedSize()
+                        }
+                        if format == .heic, !controller.supportsHEICEditOutput {
+                            Label(
+                                "Photos doesn't support an HEIC edited version of this photo. ShotDex will save a maximum-quality JPEG.",
+                                systemImage: "exclamationmark.triangle.fill"
+                            )
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                        }
+                        Text("Full resolution at maximum quality. If Photos doesn't support HEIC for this photo, ShotDex falls back to JPEG and tells you.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    saveCard(title: "Save Changes", systemImage: "square.and.arrow.down") {
+                        Text("Save Changes keeps everything — the photo's date, location and metadata — and is non-destructive: Photos keeps the original and ShotDex reopens this photo with the saved crop, sliders and masks. A Live Photo keeps its motion.")
+                            .foregroundStyle(.secondary)
+                    }
+                    saveCard(title: "Save as Copy", systemImage: "plus.square.on.square") {
+                        HStack(spacing: AppTheme.Spacing.lg) {
+                            Text("Metadata")
+                                .foregroundStyle(.primary)
+                                .accessibilityHidden(true)
+                            Picker("Metadata", selection: $copyMetadata) {
+                                ForEach(MetadataLevel.allCases, id: \.self) { level in
+                                    Text(level.title).tag(level)
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                        }
+                        Text("A new still photo with the metadata you choose. No Location also leaves the copy's place empty in Photos; No Metadata dates it today.")
+                            .foregroundStyle(.secondary)
+                    }
+                    if pendingCount > 1, let saveAll {
+                        saveCard(title: "Save Changes to \(pendingCount) Photos", systemImage: "square.and.arrow.down.on.square") {
+                            Text("Writes every photo in this run that has edits. One that fails keeps its edits so you can try it again.")
+                                .foregroundStyle(.secondary)
+                            HStack(spacing: AppTheme.Spacing.md) {
+                                Button("Save Changes to \(pendingCount) Photos") {
+                                    guard let format else { return }
+                                    saveAll(format, .all, false)
+                                }
+                                Button("Save \(pendingCount) Copies") {
+                                    guard let format else { return }
+                                    saveAll(format, copyMetadata, true)
+                                }
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(format == nil)
+                        }
+                    }
+                }
+                .padding(AppTheme.Spacing.xxl)
+            }
+            Divider()
+            HStack(spacing: AppTheme.Spacing.md) {
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(.bordered)
+                    .keyboardShortcut(.cancelAction)
+                Spacer(minLength: AppTheme.Spacing.md)
+                Button("Save as Copy") { saveCopy() }
+                    .buttonStyle(.bordered)
+                    .disabled(format == nil)
+                Button("Save Changes") { saveChanges() }
+                    .buttonStyle(.borderedProminent)
+                    .foregroundStyle(.black)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!canSaveChanges)
+            }
+            .controlSize(.large)
+            .padding(.horizontal, AppTheme.Spacing.xxl)
+            .padding(.vertical, AppTheme.Spacing.lg)
+        }
+        .disabled(controller.isSaving)
+        .overlay {
+            if controller.isSaving {
+                ZStack {
+                    Color.black.opacity(0.35).ignoresSafeArea()
+                    ProgressView("Rendering full resolution…")
+                        .padding(AppTheme.Spacing.xl)
+                        .glassBackground(RoundedRectangle.app(AppTheme.Radius.lg))
+                }
+            }
+        }
+    }
+
+    private func saveCard<Content: View>(
+        title: LocalizedStringKey,
+        systemImage: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+            Label {
+                Text(title).font(.headline)
+            } icon: {
+                Image(systemName: systemImage).foregroundStyle(AppAccent.color)
+            }
+            .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+                content()
+            }
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(AppTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .accessibilityElement(children: .contain)
+    }
+
+    private var listBody: some View {
         NavigationStack {
             List {
                 Section {
@@ -4111,6 +4874,31 @@ private struct PhotoEditorSaveSheet: View {
     }
 }
 
+
+/// Save Edit's size: a 600pt form sheet on iPad (board `IP12_Save`, FS-21
+/// AC-34); the phone's medium/large detents elsewhere, and large on the
+/// Duo's 669pt inner display, where medium ended inside Save as Copy's
+/// footnote with Save Changes below the fold.
+private struct EditorSaveSheetSizing: ViewModifier {
+    let usesCards: Bool
+    @Environment(\.isDuoInner) private var isDuoInner
+
+    static let width: CGFloat = 600
+    static let maxHeight: CGFloat = 760
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), usesCards {
+            content
+                .frame(idealWidth: Self.width, maxWidth: Self.width, maxHeight: Self.maxHeight)
+                .fixedSize(horizontal: false, vertical: true)
+                .presentationSizing(.fitted)
+        } else {
+            content
+                .presentationDetents(isDuoInner ? [.large] : [.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+}
 
 /// The alert for a photo that would not open (FS-03.09 AC-15). A modifier of
 /// its own because the screen's body is already at the type checker's limit.
