@@ -154,7 +154,7 @@ enum VideoExportWriter {
         // audio tracks the builder always adds, and reading those through an
         // audio mix fails with a format error (-12710). Drop empty tracks.
         let audioTracks = composition.tracks(withMediaType: .audio)
-            .filter { $0.timeRange.duration.seconds > 0.01 }
+            .filter(VideoCompositionBuilder.carriesMedia)
         var audioOutput: AVAssetReaderAudioMixOutput?
         if !audioTracks.isEmpty {
             let output = AVAssetReaderAudioMixOutput(

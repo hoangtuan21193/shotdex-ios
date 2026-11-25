@@ -707,9 +707,12 @@ struct VideoMissingLUTBanner: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
+            // The sentence carries the meaning; the glyph would add "Warning"
+            // to it under `.combine`.
             Image(systemName: "exclamationmark.triangle")
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(.white.opacity(0.6))
+                .accessibilityHidden(true)
             Text(VideoStudioCopy.looksMissingLUT(count))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.white.opacity(0.8))

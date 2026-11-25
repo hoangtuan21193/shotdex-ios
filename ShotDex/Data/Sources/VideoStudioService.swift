@@ -468,7 +468,7 @@ final class VideoStudioService {
         // backbone tracks, and a photo-only project leaves them empty. Reading an
         // empty track through an engaged audio mix fails, so drop them.
         for track in composition.tracks(withMediaType: .audio)
-        where track.timeRange.duration.seconds <= 0.01 {
+        where !VideoCompositionBuilder.carriesMedia(track) {
             composition.removeTrack(track)
         }
         let item = AVPlayerItem(asset: composition)

@@ -985,6 +985,7 @@ private struct EdgeHandleAccessibility: ViewModifier {
         content
             .accessibilityLabel(Text(verbatim: VideoStudioCopy.edgeHandleName(name, trailing: edge == .trailing)))
             .accessibilityValue(Text(verbatim: model.clipEdgeTime(clip.id, edge: edge).map(VideoFrameGrid.hundredths) ?? ""))
+            .accessibilityHint(Text(verbatim: VideoStudioCopy.edgeHandleHint))
             .accessibilityAdjustableAction { direction in
                 model.stepClipEdge(clip.id, edge: edge, by: direction == .increment ? 1 : -1)
             }

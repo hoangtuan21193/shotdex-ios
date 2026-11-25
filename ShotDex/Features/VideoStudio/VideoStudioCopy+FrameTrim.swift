@@ -55,6 +55,12 @@ extension VideoStudioCopy {
             : String(localized: "\(itemName) start", table: table, comment: "VoiceOver: a clip's leading edge handle on the Video Studio timeline (e.g. Clip 2 start); adjustable a frame at a time")
     }
 
+    /// VoiceOver's hint on a clip's edge handle — only the step: the
+    /// adjustable trait already says to swipe up or down.
+    static var edgeHandleHint: String {
+        String(localized: "Moves one frame per swipe.", table: table, comment: "VoiceOver hint after the adjustable trait's own: a clip's edge handle on the Video Studio timeline moves one frame per swipe")
+    }
+
     /// The pill at Frame zoom (§6).
     static var frameZoomPill: String {
         String(localized: "Frame zoom · 1 frame = \(Int(TimelineZoomMath.pointsPerFrame)) pt", table: table, comment: "Video Studio timeline: the pill shown at the deepest zoom, where one frame is this many points wide")

@@ -158,7 +158,19 @@ final class UIDriverTests: XCTestCase {
             if let point = coordinate(for: step) {
                 point.press(forDuration: step.seconds ?? 1.0)
             } else {
-                try element(for: step).press(forDuration: step.seconds ?? 1.0)
+                // A drawn-only element (a timeline clip's edge handle is
+                // `.allowsHitTesting(false)`, its touch lives in the scroll
+                // view's drag zone) is "not hittable" to XCUITest, which then
+                // refuses `element.press` — while a finger there works. Such
+                // an element is pressed at its centre; anything hittable keeps
+                // `element.press`, which scrolls it into view first.
+                let target = try element(for: step)
+                if target.isHittable {
+                    target.press(forDuration: step.seconds ?? 1.0)
+                } else {
+                    target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                        .press(forDuration: step.seconds ?? 1.0)
+                }
             }
         case "typeText":
             guard let text = step.text else { throw DriverError.missing("text") }

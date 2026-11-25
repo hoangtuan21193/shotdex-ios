@@ -1801,6 +1801,18 @@
       "comment": "Video Studio beats: under Cut Clips to Beat — what it does",
       "extractionState": "manual"
     },
+    "Moves one frame per swipe.": {
+      "comment": "VoiceOver hint after the adjustable trait's own: a clip's edge handle on the Video Studio timeline moves one frame per swipe",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves one frame per swipe."
+          }
+        }
+      }
+    },
     "Music": {
       "comment": "Video Studio: a music bed on the timeline",
       "extractionState": "manual"

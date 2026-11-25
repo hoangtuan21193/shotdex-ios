@@ -444,6 +444,21 @@ enum VideoCompositionBuilder {
         }
     }
 
+    /// Whether a composition track holds any media. An empty track's time
+    /// range is not zero on every OS: iOS 27.1 reports an invalid CMTime
+    /// (no flags), whose `.seconds` is NaN — and `NaN <= 0.01` is false, so
+    /// "drop the tracks shorter than a frame" kept both empty audio tracks of
+    /// a photo-only project, and the player failed to build their audio
+    /// pipeline (-12784 → "The preview can't play this project"). That is
+    /// one of two causes on the Duo 27.1 simulator; the other — any
+    /// AVVideoComposition, Apple's own included, fails -12784 once a video
+    /// target exists — is the runtime's, not ours (INTENTS_LOOP row 20d2).
+    /// 0.01 s: shorter than any frame the project can have.
+    static func carriesMedia(_ track: AVCompositionTrack) -> Bool {
+        let duration = track.timeRange.duration
+        return duration.isNumeric && duration.seconds > 0.01
+    }
+
     static func time(_ seconds: Double) -> CMTime {
         CMTime(value: CMTimeValue((seconds * Double(timescale)).rounded()), timescale: timescale)
     }
