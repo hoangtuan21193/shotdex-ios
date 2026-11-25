@@ -1682,6 +1682,20 @@
       "w": 951,
       "x": 84642,
       "y": 560
+    },
+    "DI_Unlock.dc.html": {
+      "h": 669,
+      "title": "Unlock ShotDex màn trong (FS-27): form sheet 700×560 hai cột, không cuộn trên 669; cùng state với PH_Unlock (offer · trial · gate* · pending · offline · unlocked); màn ngoài dùng bố cục PH_Unlock",
+      "w": 951,
+      "x": 85673,
+      "y": 560
+    },
+    "DI_ExternalDisplay.dc.html": {
+      "h": 669,
+      "title": "Màn trong · Màn hình ngoài (FS-26 §5, 28b): Viewer đang chiếu, viên dưới Close; state submenu (⋯ › External Display) · blank · slideshow = bàn trình chiếu cạnh nhau (Now 560 + cột 319) · disconnected = toast; màn ngoài Duo dùng bố cục iPhone",
+      "w": 951,
+      "x": 86704,
+      "y": 560
     }
   },
   "createdOnFiles": {
@@ -2054,7 +2068,9 @@
     "DC_EventAlbumsPreview.dc.html",
     "DC_EventAlbumsWriting.dc.html",
     "DC_EventAlbumsDone.dc.html",
-    "DC_EventAlbumsReturn.dc.html"
+    "DC_EventAlbumsReturn.dc.html",
+    "DI_Unlock.dc.html",
+    "DI_ExternalDisplay.dc.html"
   ],
   "pages": [],
   "title": "ShotDex · iPhone Duo"

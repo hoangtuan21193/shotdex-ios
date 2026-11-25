@@ -1163,9 +1163,16 @@
   },
   "PH_Unlock.dc.html": {
    "h": 874,
-   "title": "Unlock ShotDex (FS-27, chưa chốt): sheet mua một lần — tweak lock A/B/C = ba phương án khoá, state offer · gate · trial · pending (Ask to Buy) · offline · unlocked, family = dòng Family Sharing; giá $39.99 là giá thử",
+   "title": "Unlock ShotDex (FS-27, chốt 26/11): sheet mua một lần $9.99 — tuần đầu miễn phí tự chạy, không nút dùng thử, không Family Sharing; state offer (hết tuần) · trial (còn 5 ngày) · gateSave · gateBackup · gateDownload · gateSync · pending (Ask to Buy) · offline · unlocked",
    "w": 402,
    "x": 43816,
+   "y": 560
+  },
+  "PH_ExternalDisplay.dc.html": {
+   "h": 874,
+   "title": "iPhone · Màn hình ngoài (FS-26 §5, 28b): Viewer đang chiếu — viên On External Display dưới Close; state menu (⋯ có External Display) · submenu (1920 × 1080: Show Info · Match Zoom · Start Slideshow · Blank Display) · blank · slideshow = bàn trình chiếu xếp dọc · disconnected = toast",
+   "w": 402,
+   "x": 44780,
    "y": 560
   }
  },
@@ -1401,7 +1408,8 @@
   "PH_EventAlbumsLookup.dc.html",
   "PH_EventAlbumsWriting.dc.html",
   "PH_EventAlbumsReturn.dc.html",
-  "PH_Unlock.dc.html"
+  "PH_Unlock.dc.html",
+  "PH_ExternalDisplay.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",

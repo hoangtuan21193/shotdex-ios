@@ -1,76 +1,147 @@
 # FS-27 — Mua một lần (StoreKit 2)
 
-`FS-27` · tier A (màn mua, hàng Settings) · Data: dịch vụ quyền mua (chưa có) · Domain: bảng hành động trả phí (chưa có) ·
-`ShotDex.storekit` (chưa có) · `ShotDexTests/Purchase*Tests.swift` (chưa có) · cập nhật 2026-11-23
+`FS-27` · tier A (màn mua, hàng Settings) · Data: dịch vụ quyền mua + đồng hồ dùng thử (chưa có) · Domain: bảng hành
+động cần mua (chưa có) · `ShotDex.storekit` (chưa có) · `ShotDexTests/Purchase*Tests.swift`, `TrialClockTests.swift`
+(chưa có) · cập nhật 2026-11-26
 
-**Một câu:** một lần mua `ShotDex Unlock` mở khoá phần trả phí trên iPhone, iPad, Duo và Mac cùng Apple Account; có dùng
-thử, có Restore Purchases, chạy được khi mất mạng; hoàn tiền thì khoá lại nhưng không bao giờ đụng tới việc đã làm.
+**Một câu:** tuần đầu ShotDex mở hết; sau đó ai chưa mua vẫn duyệt, xem thông tin và sửa ảnh bằng mọi công cụ, nhưng
+lưu, Backup, tải từ server và đồng bộ nguồn cần một lần mua `ShotDex Unlock` **$9.99** — mở khoá iPhone, iPad, Duo và
+Mac cùng Apple Account, chạy được khi mất mạng; hoàn tiền thì khoá lại nhưng không bao giờ đụng tới việc đã làm.
 
-Nguồn: [intent 2026-11-23-one-time-purchase](../../_intents/2026-11-23-one-time-purchase.md) (draft) · quyết định 2026-09-30
-([user-wishes](../../_intents/2026-09-30-user-wishes-research.md) mục 13, chốt 3) · board iPhone `PH_Unlock` (tweak `lock`
-A/B/C cho ba phương án, `state` cho từng trạng thái) · tiêu chí ở [01](01-acceptance-criteria.md).
-
-> **Chưa chốt — người dùng trả lời trước khi code:** giá (§4), khoá cái gì (§3), Family Sharing (§4). Mọi thứ khác và
-> toàn bộ AC ở [01](01-acceptance-criteria.md) đúng với cả ba phương án.
+Nguồn: [intent 2026-11-23-one-time-purchase](../../_intents/2026-11-23-one-time-purchase.md) (chốt 2026-11-26) · trả lời
+người dùng 2026-11-26 ([INTENTS_LOOP](../../_plans/INTENTS_LOOP.md) "User 2026-11-26 (row 30 batch)") · board
+`PH_Unlock` (iPhone), `IP_Unlock` (iPad), `DI_Unlock` (Duo trong), `MAC_Unlock` (Mac) — tweak `state` cho từng trạng
+thái · tiêu chí ở [01](01-acceptance-criteria.md).
 
 ## 1. Người dùng cần gì
 
-Người chụp thử app vài ngày trên ảnh của chính mình, thấy đáng thì trả một lần, xong — không gia hạn, không bị nhắc
-mỗi tuần. Mua trên iPhone thì iPad và Mac cũng mở. Mất mạng giữa buổi chụp không làm app khoá lại. Trước khi bấm vào
-một việc cần mua, họ biết nó cần mua; không bao giờ mất một bản sửa vì hết hạn dùng thử giữa chừng.
+Người chụp dùng đủ mọi thứ một tuần trên ảnh của chính mình, thấy đáng thì trả một lần, xong — không gia hạn, không bị
+nhắc mỗi ngày. Không mua thì ShotDex vẫn là một app xem ảnh và xem EXIF tốt, và họ vẫn thử được mọi công cụ sửa — chỉ
+không mang kết quả ra được. Mua trên iPhone thì iPad và Mac cũng mở. Mất mạng giữa buổi chụp không làm app khoá lại.
+Không bao giờ mất một bản sửa vì bấm Save đúng lúc hết hạn.
 
 ## 2. Phạm vi
 
-**Có:** sản phẩm mua một lần + sản phẩm dùng thử giá 0 (phương án A, B); màn `Unlock ShotDex`; hàng Settings; chỗ chặn ở
-hành động trả phí; Restore Purchases; Ask to Buy; hoàn tiền/thu hồi; Family Sharing (nếu bật); universal purchase Mac;
-file cấu hình StoreKit và test không cần App Store thật.
+**Có:** sản phẩm mua một lần `ShotDex Unlock`; đồng hồ dùng thử 7 ngày tự chạy; màn `Unlock ShotDex`; hàng Settings; một
+dòng ở Onboarding; chỗ chặn ở mỗi lối lưu/Backup/tải/đồng bộ (§3); Restore Purchases; Ask to Buy; hoàn tiền/thu hồi;
+universal purchase Mac; cờ build mở khoá bản tự cài của chủ dự án; file cấu hình StoreKit và test không cần App Store thật.
 
-**Cố ý không có:** subscription, watermark, quảng cáo, tài khoản ShotDex, server kiểm biên lai — người dùng 2026-09-30 và
-luật "không rời máy". Mua trong extension — extension của ShotDex không làm việc trả phí nào (Share chỉ ghi ảnh vào
-thư viện, Edit in ShotDex chỉ mở app — [EX-03](../../03-extensions-and-integrations/EX-03-share-extension.md),
+**Cố ý không có:** subscription, watermark, quảng cáo, tài khoản ShotDex, server kiểm biên lai, DeviceCheck (cần server)
+— người dùng 2026-09-30 và luật "không rời máy". **Family Sharing** (người dùng 2026-11-26: tắt). Mua trong extension —
+extension của ShotDex không làm việc cần mua nào (Share chỉ ghi ảnh vào thư viện, Edit in ShotDex chỉ mở app —
+[EX-03](../../03-extensions-and-integrations/EX-03-share-extension.md),
 [EX-05](../../03-extensions-and-integrations/EX-05-edit-action-extension.md)); chỗ chặn nằm trong app.
 
-## 3. Khoá cái gì — ⚠️ CẦN QUYẾT (ba phương án)
+## 3. Khoá cái gì (người dùng 2026-11-26)
 
-**Luôn miễn phí ở mọi phương án** (luật, không phải lựa chọn): xem ảnh, tìm, lọc, chia sẻ/xuất **ảnh gốc**, xoá, mở lại
-và xem những gì đã làm (bản sửa đã lưu, collage, project Video Studio), Backup những gì Backup đang chạy, Restore.
+Ba giai đoạn: **tuần miễn phí** (mọi thứ mở) → **chưa mua** (bảng dưới) → **đã mua** (mọi thứ mở). Bảng hành động cần
+mua là **một nguồn** trong Domain cho iPhone, iPad, Duo và Mac (luật phone có mọi chức năng iPad); menu, phím tắt, kéo-thả,
+Shortcuts đều đọc cùng bảng.
 
-| | **A — Sắp xếp miễn phí, tạo ra cần mua** | **B — Công cụ chuyên cần mua** | **C — 25 lần lưu miễn phí** |
-|---|---|---|---|
-| Miễn phí | thư viện, Search, lọc, Statistics, album, smart album, Duplicates, Event Albums, nguồn thư mục/ổ/server, Backup lên NAS, widget | như A **+ editor cơ bản** (Adjust, Crop, Filters, Markup) và Resize | mọi thứ, tới lần lưu thứ 25 |
-| Cần mua | lưu bản sửa từ Editor, xuất từ Video Studio, Collage, Combine (Panorama, HDR, Focus Stack), Resize, Compress Videos | RAW nâng cao, Mask, Heal, Color Mixer/Point Color, Video Studio, Combine, nguồn server + Backup NAS, **bản Mac** | lần lưu thứ 26 trở đi (bản sửa, video, collage, combine) |
-| Dùng thử | 14 ngày đủ mọi thứ | 14 ngày phần Pro | không có đồng hồ — 25 lần là phần thử |
-| Hợp với 09-30 | gần nhất (phác thảo của người dùng) | lệch: Mac và NAS bị khoá | lệch: "khoá xuất" là điều bị ghét nhất |
-| Được | ranh giới một câu ("sắp xếp miễn phí, tạo ra cần mua"); ít chỗ chặn (6 lối vào); người chưa mua vẫn có app quản lý thư viện đầy đủ | nhiều người dùng miễn phí hơn → nhiều đánh giá; giá trị trả phí rõ cho dân chuyên | thử theo nhịp của mình, không bị đồng hồ ép; không cần sản phẩm trial |
-| Mất | Backup/NAS, Event Albums — tính năng lớn — cho không; người chỉ sửa ảnh thấy chặn ngay ngày 15 | ~12 chỗ chặn, ranh giới mờ (Crop free mà Mask không?); test gấp đôi; khoá cả bản Mac là lạ với universal purchase | đếm ngược trên màn = nhắc mua liên tục; bộ đếm phải sống qua cài lại (Keychain); gần như "khoá xuất" |
+### 3.1 Luôn miễn phí
 
-Đề xuất: **A**. Bảng hành động trả phí là **một nguồn** cho iPhone, iPad, Duo, Mac (luật phone có mọi chức năng iPad).
+| Nhóm | Hành động |
+|---|---|
+| Duyệt | thư viện, Search, lọc, Statistics, Viewer (ảnh, video, Live Photo), Info và mọi metadata, slideshow, màn hình ngoài (FS-26), widget |
+| Sửa (không lưu) | mở Editor, **mọi công cụ** (Adjust, Crop, Filters, Markup, Mask, Heal, Color, RAW…), Before/After, Undo; mở và sửa project Video Studio, collage, Combine — bản nháp tự lưu của project vẫn lưu (là chỗ làm việc, không phải đầu ra) |
+| Dữ liệu của mình | xoá, Recently Deleted, Hide; **Revert to Original** / bỏ bản sửa đã lưu; mở lại bản sửa, collage, project đã lưu |
+| Chia sẻ ảnh gốc | Share/Export **ảnh gốc chưa sửa** — ⚠️ CẦN QUYẾT (intent câu 3), mặc định miễn phí |
+| Sắp xếp | sao, cờ, yêu thích, album, smart album, Add to Collection, từ khoá, caption, sửa ngày/vị trí, Duplicates (xem, giữ, xoá), Event Albums, Show in Photos App — ⚠️ CẦN QUYẾT (intent câu 1), mặc định miễn phí |
+| Nguồn | **thêm** nguồn thư mục/ổ/server (lưu cấu hình, không index); index **Photos Library** luôn chạy (không có nó thì không có metadata để xem); duyệt hàng đã index trước khi hết hạn; mở ảnh cỡ lớn từ server — ⚠️ CẦN QUYẾT (intent câu 4), mặc định là "duyệt" |
+| Mua | màn mua, Restore Purchases, Settings |
 
-## 4. Giá, Family Sharing, sản phẩm
+### 3.2 Cần mua sau tuần miễn phí (bảng chỗ chặn)
 
-- **Giá — ⚠️ CẦN QUYẾT:** $29.99 · **$39.99 (đề xuất)** · $49.99; App Store tự quy đổi theo nước. App hiện giá lấy từ
-  App Store, không bao giờ viết cứng.
-- **Family Sharing — ⚠️ CẦN QUYẾT:** bật (đề xuất) → tới 5 người trong nhóm gia đình được mở khoá; **bật rồi không tắt
-  lại được**. Tắt → mỗi Apple Account mua riêng.
-- Sản phẩm: một non-consumable `ShotDex Unlock`; với A, B thêm non-consumable giá 0 `14-Day Trial` (cách App Store cho
-  app không subscription có dùng thử, Guideline 3.1.1). Một app record cho iOS và Mac (cùng bundle id) → universal purchase.
+| Lối vào | Câu trên màn mua (`state`) | Ghi chú |
+|---|---|---|
+| Editor: Save, Save as Copy, Export bản sửa, Share từ Editor | `Saving edits needs ShotDex Unlock.` (`gateSave`) | bản sửa nằm nguyên trong Editor khi đóng màn mua |
+| Copy/Paste Edits, áp Look/preset cho nhiều ảnh, sửa hàng loạt | như trên | lưu vào ảnh khác cũng là lưu |
+| Xoay ảnh, cắt video ngay trong Viewer | như trên | ⚠️ CẦN QUYẾT (intent câu 2), mặc định cần mua |
+| Sửa ảnh trên server rồi lưu (FS-17.06) | như trên | |
+| Video Studio: Export, Share video | `Exporting video needs ShotDex Unlock.` (`gateSave`) | project vẫn tự lưu nháp |
+| Collage: Save / Export | `Saving collages needs ShotDex Unlock.` (`gateSave`) | |
+| Combine (Panorama, HDR, Focus Stack): Save | `Saving combined photos needs ShotDex Unlock.` (`gateSave`) | ghép và xem trước miễn phí |
+| Resize: Save | `Saving resized copies needs ShotDex Unlock.` (`gateSave`) | |
+| Compress Videos (FS-24): Compress | `Compressing videos needs ShotDex Unlock.` (`gateSave`) | đầu ra là file mới |
+| Backup (FS-22): tạo job, Back Up Now, backup liên tục | `Backing up needs ShotDex Unlock.` (`gateBackup`) | §5 "Backup khi hết hạn" |
+| Upload to Server (FS-15), Common Photos chép/chuyển (Mac, FS-19.08) | `Backing up needs ShotDex Unlock.` (`gateBackup`) | ⚠️ CẦN QUYẾT (intent câu 6), mặc định cần mua |
+| Tải từ NAS/server: Import from Server (FS-17), Keep on This iPhone/iPad/Mac cho ảnh server, Save to Photos từ ảnh server | `Downloading from servers needs ShotDex Unlock.` (`gateDownload`) | duyệt server vẫn được |
+| Chép vào máy từ ổ cứng, thẻ nhớ/máy ảnh (FS-20), Files (FS-10) | như trên, chữ `Copying photos to this iPhone needs ShotDex Unlock.` | ⚠️ CẦN QUYẾT (intent câu 5), mặc định cần mua |
+| Đồng bộ nguồn: index lần đầu, quét lại, nhận file mới của nguồn thư mục/ổ/server; On-Server Check (FS-19.07) | `Syncing sources needs ShotDex Unlock.` (`gateSync`) | hàng nguồn ghi `Not Syncing`, chạm → màn mua |
+| Chia sẻ index qua iCloud (Mac index giùm thiết bị khác) | `gateSync` | ⚠️ CẦN QUYẾT (intent câu 7), mặc định cần mua |
+
+### 3.3 Câu còn treo — lý do của mặc định
+
+1. **Sắp xếp miễn phí**: không tạo ra file, không ra khỏi máy; khoá nó thì app chỉ còn là trình xem.
+2. **Xoay/cắt trong Viewer cần mua**: kết quả được ghi như một bản sửa (Photos edit hoặc recipe + `.xmp`); miễn phí thì
+   Viewer thành lối vòng qua Save.
+3. **Ảnh gốc miễn phí**: luật cũ "không giữ dữ liệu làm con tin"; chia sẻ đúng file người dùng đã có.
+4. **Mở ảnh server là duyệt**: chặn nó thì nguồn server đã thêm không xem được gì ngoài thumbnail — trái với "duyệt
+   miễn phí". "Tải" = chép file vào máy/thư viện để giữ.
+5. **Chép từ ổ/thẻ/Files cần mua**: cùng bản chất với tải từ NAS (đưa file mới vào thư viện); miễn phí thì người dùng
+   hỏi vì sao NAS khác ổ.
+6. **Upload/Common Photos cần mua**: là ghi file ra chỗ khác, cùng nhóm với Backup.
+7. **Chia sẻ index qua iCloud cần mua**: là đồng bộ; thiết bị chưa mua vẫn thấy index của chính nó.
+8. **Dùng thử tự chạy**: người dùng chốt "1 tuần đầu"; Guideline 3.1.1 mô tả dùng thử cho app không subscription bằng sản
+   phẩm `XX-day Trial` giá 0 mà người dùng phải bấm mua — tức không tự chạy. ShotDex nói rõ thời hạn, cái gì khoá sau đó
+   và giá ngay ở Onboarding (điều 3.1.1 đòi), và tính tuần từ `AppTransaction` do App Store ký. Nếu Review từ chối →
+   thêm sản phẩm `7-Day Trial` giá 0 và nút `Start Free Week` ở Onboarding; đồng hồ khi đó tính từ ngày mua đã ký của nó.
+
+## 4. Giá, sản phẩm, cờ build
+
+- **Giá $9.99** (người dùng 2026-11-26); App Store tự quy đổi theo nước. App hiện giá lấy từ sản phẩm, không bao giờ viết
+  cứng (kể cả dòng Onboarding).
+- Sản phẩm: một non-consumable `ShotDex Unlock`, **không** bật Family Sharing (người dùng 2026-11-26). Một app record cho
+  iOS và Mac (cùng bundle id) → universal purchase.
+- **Cờ build chủ dự án**: điều kiện biên dịch `SHOTDEX_OWNER_UNLOCK` → quyền mua = đã mua, hàng Settings
+  `Unlocked · Developer Build`. Chỉ có ở cấu hình **Debug** và cấu hình mới **`Release-Local`** (bản sao Release, dùng
+  cho `/Applications/ShotDex.app` tự cài và build Release thử trên máy). Cấu hình **`Release`** — cấu hình Archive dùng
+  lên App Store/TestFlight — **không bao giờ** có cờ; `/release-check` và một bước build fail nếu thấy cờ trong Release
+  của bất kỳ target nào. Debug muốn thử khoá: launch argument `-ShotDexEntitlement trial|expired|unlocked` (chỉ DEBUG)
+  ghi đè cờ.
 
 ## 5. Hành vi
 
-- **Chỗ chặn:** chạm hành động trả phí khi chưa mua → mở `Unlock ShotDex` với dòng ngữ cảnh (`Saving edits needs
-  ShotDex Unlock.`); mua xong → hành động **tự chạy tiếp**, không phải chạm lại. Nút của hành động trả phí không mờ đi
-  (mờ = hỏng); có ký hiệu khoá nhỏ 12pt cạnh chữ trong menu.
-- **Chặn ở lúc bắt đầu, không ở lúc kết thúc:** việc đã mở (bản sửa đang dở, export đang chạy) luôn lưu được, kể cả
-  khi dùng thử vừa hết hay vừa bị hoàn tiền.
-- **Dùng thử:** `Start Free Trial` = mua sản phẩm giá 0; hết hạn = ngày mua gốc đã ký + 14 ngày, nên cài lại hay máy khác
-  không reset. Giờ "bây giờ" là giờ lớn nhất từng thấy — vặn đồng hồ lùi không kéo dài dùng thử.
-- **Mua:** thành công → mở khoá ngay; người dùng huỷ → im lặng, không báo lỗi; Ask to Buy → `Waiting for Approval`,
-  được duyệt lúc nào app mở khoá lúc đó (kể cả lần mở sau); lỗi → câu nói rõ + `Try Again`.
+### Tuần miễn phí — đồng hồ
+
+- **Bắt đầu**: `AppTransaction.originalPurchaseDate` — ngày Apple Account này lần đầu có ShotDex từ App Store, do App
+  Store ký, đọc được không cần server. **Hết**: bắt đầu + 7 ngày (168 giờ).
+- **Được gì**: xoá app cài lại, máy mới cùng Apple Account, iPad/Mac cùng Apple Account → cùng một tuần, không reset
+  (giao dịch đã ký đi theo tài khoản). Vặn giờ máy lùi không kéo dài: "bây giờ" là giờ lớn nhất từng thấy (Keychain) và
+  `signedDate` của `AppTransaction` khi vừa làm mới online.
+- **Dự phòng**: lần đầu mở mà chưa đọc được `AppTransaction` (mất mạng, bản build Xcode) → dùng ngày thấy app lần đầu
+  lưu trong Keychain; đọc được `AppTransaction` sau đó → lấy ngày **sớm hơn** trong hai ngày.
+- **Không làm được** (ghi rõ, không hứa): Apple Account khác trên cùng máy có tuần mới (không có định danh máy nào dùng
+  được mà không cần server — DeviceCheck cần server, bị loại); Keychain sống qua xoá app là hành vi hiện tại của iOS,
+  Apple không cam kết; TestFlight/sandbox có `originalPurchaseDate` riêng mỗi lần cài thử nên không chứng minh được hành
+  vi thật; universal purchase có dùng chung `originalPurchaseDate` giữa iOS và Mac hay không — kiểm ở TestFlight (row 30).
+- **Nhắc**: hàng Settings hiện số ngày còn lại; **một** banner lúc còn 1 ngày (`Your free week ends tomorrow.`); lần mở
+  đầu tiên sau khi hết → màn mua `state` `offer` một lần. Không nhắc gì thêm.
+
+### Chỗ chặn
+
+- Chạm một lối của §3.2 khi chưa mua và hết tuần → mở `Unlock ShotDex` với thẻ ngữ cảnh (câu của bảng + dòng phụ nói việc
+  đang làm còn nguyên); mua xong → hành động **tự chạy tiếp**, không phải chạm lại. Đóng màn mua → quay về đúng chỗ,
+  không mất gì (Editor giữ bản sửa và Undo).
+- **Nói trước khi bấm**: nút/lối cần mua không mờ đi (mờ = hỏng); trong menu có ký hiệu khoá 12pt cạnh chữ (VoiceOver
+  `Requires ShotDex Unlock`); nút Save tròn của Editor có chấm khoá nhỏ ở góc; mở Editor sau khi hết tuần → một lần mỗi
+  phiên `EditorPillLabel` `Editing is free. Saving needs ShotDex Unlock.` 4 s.
+- **Chặn ở lúc bắt đầu, không ở lúc kết thúc**: export/lưu/backup đã chạy trước khi hết tuần (hay trước khi bị hoàn tiền)
+  chạy xong; phiên Editor mở trong tuần miễn phí lưu được phiên đó.
+- **Backup khi hết hạn**: lượt backup đang chạy chạy xong, lượt kế không bắt đầu; job giữ nguyên cấu hình; màn Backup ghi
+  `Paused — Backing up needs ShotDex Unlock.`; **không bao giờ xoá gì trên NAS**. Mua → job chạy tiếp từ chỗ dừng.
+- **Nguồn khi hết hạn**: thêm nguồn vẫn được, hàng nguồn ghi `Not Syncing` (chữ phụ, không đỏ); hàng đã index trước đó
+  vẫn duyệt được nhưng file mới không vào; chạm `Not Syncing` → màn mua `gateSync`. Mua → index bắt đầu, không phải thêm lại.
+
+### Mua, khôi phục, lỗi
+
+- **Mua:** thành công → mở khoá ngay, màn `state` `unlocked`; người dùng huỷ → im lặng, không báo lỗi; Ask to Buy →
+  `Waiting for Approval`, được duyệt lúc nào app mở khoá lúc đó (kể cả lần mở sau); lỗi → câu nói rõ + `Try Again`.
 - **Restore Purchases** trên màn mua và trong Settings; không có gì để khôi phục → `No purchases to restore for this
   Apple Account.`
 - **Mất mạng:** giao dịch đã ký StoreKit giữ trên máy là đủ; app mở khoá không cần mạng. Chưa từng tải được giá → nút
   mua mờ, `Can't reach the App Store. Check your connection.`
-- **Hoàn tiền, thu hồi, rời nhóm gia đình:** giao dịch bị thu hồi → khoá lại từ lần chạm kế tiếp; ảnh, bản sửa, project
+- **Hoàn tiền, thu hồi:** giao dịch bị thu hồi → khoá lại từ lần chạm kế tiếp; ảnh, bản sửa, project, nguồn, bản backup
   không bị xoá hay giấu; một banner một lần `ShotDex Unlock was refunded.`
 - **Giao dịch không xác minh được** (chữ ký sai) → coi như chưa mua.
 - **Thanh toán bị tắt** (Screen Time) → nút mua mờ, `Purchases are turned off on this device.`; Restore vẫn chạy.
@@ -79,28 +150,29 @@ và xem những gì đã làm (bản sửa đã lưu, collage, project Video Stu
 
 | Màn | Nội dung |
 |---|---|
-| `Unlock ShotDex` (board `PH_Unlock`) | sheet; biểu tượng app 64, tiêu đề, `One purchase. No subscription.`; hai nhóm `Always Free` / `With Unlock` theo phương án; nút chính `Unlock for $39.99` (nút accent duy nhất); `Start Free Trial` (viền) nếu A/B và chưa dùng thử; `Restore Purchases`; chân `Works on iPhone, iPad and Mac with the same Apple Account.` (+ dòng Family Sharing nếu bật) |
-| Settings › hàng `ShotDex Unlock` | giá trị bên phải: `Free Trial · 9 Days Left` · `Unlocked` · `Not Unlocked`; mở màn mua |
-| iPad, Duo trong | cùng nội dung, form sheet 540×720 (như Add to Collection); Duo ngoài: sheet toàn màn trừ rail 84 |
-| Mac | sheet 480 trên cửa sổ; Settings › General có hàng trạng thái |
-
-⚠️ chưa có board iPad/Duo/Mac — vẽ sau khi người dùng chốt phương án (nội dung danh sách phụ thuộc §3).
+| `Unlock ShotDex` iPhone (board `PH_Unlock`) | page sheet; biểu tượng app 56, tiêu đề, `One purchase. No subscription.`; thẻ ngữ cảnh (tuần miễn phí còn N ngày / hết tuần / câu của lối bị chặn); nhóm `With Unlock` (5 hàng: lưu bản sửa · xuất video, collage, combine · resize và compress · backup · tải và đồng bộ) và `Always Free` (một câu); khối dưới ghim: `Unlock for $9.99` (nút accent duy nhất, 50, r-md) · `Restore Purchases` 44 · chân `Works on iPhone, iPad and Mac with the same Apple Account.` Không có nút dùng thử, không dòng Family Sharing |
+| iPad (board `IP_Unlock`), Duo trong (`DI_Unlock`) | form sheet **700×560** hai cột (vừa trần 700×640 của IPAD_STYLE và màn Duo cao 669): trái = đầu trang, thẻ ngữ cảnh, nút; phải = hai nhóm danh sách. Duo ngoài: page sheet toàn màn như iPhone, chừa rail 84 (không board riêng, dùng bố cục `PH_Unlock`) |
+| Mac (board `MAC_Unlock`) | sheet 480 trên cửa sổ Library, kiểu MAC_STYLE: hàng nút dưới phải `Close` · `Unlock for $9.99` (accentFill), `Restore Purchases` dưới trái; Settings › General có hàng trạng thái |
+| Settings › hàng `ShotDex Unlock` | giá trị bên phải: `Free Trial · 5 Days Left` · `Unlocked` · `Unlocked · Developer Build` · `Not Unlocked`; mở màn mua |
+| Onboarding (FS-09) | một dòng dưới nút cuối: `Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`). Board Onboarding sửa ở row code 29c |
 
 ## 7. Dữ liệu và ràng buộc
 
 | Mặt | Ràng buộc |
 |---|---|
-| Lưu | không đụng DB; StoreKit giữ giao dịch đã ký; app nhớ "trạng thái xác minh gần nhất" chỉ để vẽ ngay lúc mở app, luôn kiểm lại. Phương án C: bộ đếm lần lưu trong Keychain (sống qua cài lại) |
-| Riêng tư | chỉ nói chuyện với App Store; không analytics; nhãn riêng tư App Store và privacy manifest không đổi (không thu dữ liệu) |
-| Test | `ShotDex.storekit` trong repo, gắn vào Run của scheme `ShotDex` và `ShotDexMac`; unit test dùng phiên StoreKitTest (mua, huỷ, Ask to Buy, lỗi, hoàn tiền, đổi giờ); không test nào chạm App Store thật |
-| Mac | universal purchase chỉ chạy với bản bán qua Mac App Store; bản Release tự cài của chủ dự án — ⚠️ CẦN QUYẾT (intent câu 5), mặc định mở khoá bằng cờ build không ship |
+| Lưu | không đụng DB; StoreKit giữ giao dịch và `AppTransaction` đã ký; Keychain giữ ngày thấy app lần đầu và giờ lớn nhất từng thấy; app nhớ "trạng thái xác minh gần nhất" chỉ để vẽ ngay lúc mở app, luôn kiểm lại |
+| Riêng tư | chỉ nói chuyện với App Store; không analytics; nhãn riêng tư App Store và privacy manifest không có mục thu dữ liệu mới |
+| Test | `ShotDex.storekit` trong repo (`ShotDex Unlock` $9.99, không family-shareable), gắn vào Run của scheme `ShotDex` và `ShotDexMac`; unit test dùng phiên StoreKitTest (mua, huỷ, Ask to Buy, lỗi, hoàn tiền) và đồng hồ + nguồn `AppTransaction` giả; không test nào chạm App Store thật |
+| Mac | universal purchase chỉ chạy với bản bán qua Mac App Store; bản tự cài dùng `Release-Local` (cờ build, §4) |
 | Truy cập | màn mua theo Dynamic Type tới AX5; ký hiệu khoá có nhãn VoiceOver `Requires ShotDex Unlock` |
 
 ## 8. Rủi ro đã biết
 
 | Rủi ro | Xử lý |
 |---|---|
-| Bật Family Sharing là không quay lại được | hỏi người dùng trước (§4); không bật trong App Store Connect khi chưa có câu trả lời |
-| App Review từ chối dùng thử giá 0 đặt sai tên | tên đúng mẫu `14-Day Trial`, mô tả nói rõ thời hạn và cái gì khoá sau đó |
-| Chặn rải rác, quên một lối vào (menu, phím tắt, Shortcuts, kéo-thả) | mọi lối vào đọc cùng một bảng; test duyệt cả bảng (AC-14) |
-| Giờ máy bị vặn lùi | dùng giờ lớn nhất từng thấy (AC-12) |
+| App Review không nhận dùng thử tự chạy (Guideline 3.1.1) | Onboarding nói rõ thời hạn, cái gì khoá, giá; phương án lùi sẵn ở §3.3 câu 8 |
+| Cờ build lọt vào bản App Store | cờ chỉ ở Debug + `Release-Local`; bước build fail khi `CONFIGURATION = Release` mà có cờ; `/release-check` kiểm (AC-21) |
+| Chặn rải rác, quên một lối vào (menu, phím tắt, Shortcuts, kéo-thả, batch) | mọi lối vào đọc cùng một bảng; test duyệt cả bảng (AC-14) |
+| Giờ máy bị vặn lùi | giờ lớn nhất từng thấy + `signedDate` (AC-12) |
+| Hết hạn giữa một việc dài (export, backup) | chặn lúc bắt đầu, không lúc kết thúc (AC-27) |
+| Người dùng sửa 20 phút rồi mới biết không lưu được | pill một lần khi mở Editor + chấm khoá trên Save (§5) |

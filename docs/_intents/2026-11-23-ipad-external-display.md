@@ -2,10 +2,10 @@
 
 | Trường | Giá trị |
 |---|---|
-| Tác giả | Hoang Tuan (người dùng) · Claude soạn (loop row 28) |
-| Ngày | 2026-11-23 |
-| Trạng thái | draft — chờ người dùng duyệt (INTENTS_LOOP row 28) |
-| Tiến độ | **chưa làm** (2026-11-23) — spec [FS-26](../02-functional-spec/FS-26-external-display.md), 18 AC; board iPad `IP_ExternalDisplay`, `IP_ExternalScreen` (chưa publish) |
+| Tác giả | Hoang Tuan (người dùng) · Claude soạn (loop row 28, cập nhật row 28b) |
+| Ngày | 2026-11-23 · trả lời của người dùng 2026-11-26 |
+| Trạng thái | **chốt một phần 2026-11-26** — câu 3, 4, 5 đã trả lời; câu 1 (theo zoom) và câu 2 (không mở ảnh) chờ mockup trên canvas (INTENTS_LOOP row 30c) |
+| Tiến độ | **spec + design, chưa code** (2026-11-26, row 28b) — spec [FS-26](../02-functional-spec/FS-26-external-display.md), 20 AC; board iPad `IP_ExternalDisplay`, `IP_ExternalScreen` (thêm content `videoStudio`), iPhone `PH_ExternalDisplay`, Duo `DI_ExternalDisplay` (chưa publish); code chờ câu 1–2 (row 30c) |
 | Nguồn | phản hồi người dùng — mục 11 của [user-wishes-research](2026-09-30-user-wishes-research.md) (2026-09-30); người dùng đưa vào phạm vi 2026-11-22 ([INTENTS_LOOP](../_plans/INTENTS_LOOP.md)) |
 | Spec sinh ra từ đây | [FS-26 Màn hình ngoài](../02-functional-spec/FS-26-external-display.md) |
 
@@ -32,7 +32,7 @@ sạch — mirror thì lộ giao diện và lưới, Stage Manager thì mất b�
 - Cắm cáp (hoặc AirPlay Screen Mirroring tới Apple TV): **màn ngoài chỉ có ảnh**, tràn khung trên nền đen; iPad giữ
   nguyên giao diện làm việc. Không chrome, không lưới, không thanh trạng thái trên màn ngoài.
 - Ảnh trên màn ngoài **đi theo việc đang làm trên iPad**: ảnh đang xem trong Viewer, bản đang sửa trong Editor, hai ảnh
-  A/B trong Compare, slideshow đang chạy.
+  A/B trong Compare, slideshow đang chạy, khung preview của Video Studio.
 - Slideshow: chạy trên màn ngoài, iPad thành bàn người trình chiếu — ảnh hiện tại, ảnh kế tiếp, nút điều khiển.
 - Có một nút **làm đen màn ngoài** ngay lập tức (đi tìm ảnh tiếp mà khách không thấy gì).
 - Rút cáp: không mất gì, không có gì nhảy lung tung trên iPad; slideshow tạm dừng.
@@ -41,7 +41,7 @@ sạch — mirror thì lộ giao diện và lưới, Stage Manager thì mất b�
 
 ## Affected users and systems — phạm vi ảnh hưởng
 
-- **Màn hình**: Viewer, Editor, Compare (màn A/B), Slideshow; menu ⋯ / toolbar của Viewer thêm nút màn ngoài.
+- **Màn hình**: Viewer, Editor, Compare (màn A/B), Slideshow, **Video Studio** (khung preview, người dùng 2026-11-26); menu ⋯ / toolbar của Viewer thêm nút màn ngoài.
 - **Thiết bị**: iPad (chính), iPhone USB-C và Duo cắm cáp — người dùng 2026-09-30 chốt *"cùng một scene external
   display cho mọi máy"*; luật "phone có mọi chức năng iPad". Không áp cho Mac (Mac có nhiều màn hình thật).
 - **Tầng code**: `App/` (scene thứ hai, cấu hình scene trong Info.plist), `Features/` (Viewer, Editor, Compare,
@@ -59,22 +59,27 @@ sạch — mirror thì lộ giao diện và lưới, Stage Manager thì mất b�
   phải "New Window" — người dùng không mở, không đóng nó.
 - Band editor đã chốt theo board FS-03.17 (người dùng 2026-11-22/23, không `⋯`): không nhét thêm nút vào band.
 
+## Quyết định của người dùng (2026-11-26) — không hỏi lại
+
+| Câu | Trả lời |
+|---|---|
+| 3. Ảnh trong Hidden có chiếu không? | **Không bao giờ** — đang xem Hidden (và Recently Deleted) thì màn ngoài đen |
+| 4. Video Studio chiếu preview ra màn ngoài? | **Có, ngay đợt này** — khung preview tại playhead, fit trên nền đen, không timeline/tay nắm/khung chọn |
+| 5. Editor có nút màn ngoài riêng? | **Không** — Editor (và Video Studio) tự chiếu theo; phím `B` làm đen; không thêm nút vào band |
+
 ## Open questions — câu hỏi còn treo
 
-Mỗi câu có phương án mặc định; spec viết theo mặc định và đánh dấu `⚠️ CẦN QUYẾT`.
+Spec viết theo mặc định và đánh dấu `⚠️ CẦN QUYẾT`. Người dùng 2026-11-26: hai câu này chưa hình dung được → vẽ mockup
+các phương án trên canvas rồi hỏi lại (INTENTS_LOOP row 30c).
 
 1. **Màn ngoài có theo zoom/kéo của iPad không?** Mặc định: **có** (Match iPad Zoom bật sẵn) — chỉ cho khách xem
-   chi tiết mắt, nét. Tắt thì màn ngoài luôn hiện cả ảnh.
+   chi tiết mắt, nét. Tắt thì màn ngoài luôn hiện cả ảnh. (Tên mục trên iPhone/Duo cũng theo câu này: board phone ghi
+   `Match Zoom`.)
 2. **Đang ở lưới (không mở ảnh nào) thì màn ngoài hiện gì?** Mặc định: **giữ ảnh vừa xem cuối**; chưa xem ảnh nào thì
    đen. Phương án khác: luôn đen khi rời Viewer.
-3. **Ảnh trong Hidden có được chiếu không?** Mặc định: **không** — đang xem Hidden thì màn ngoài đen.
-4. **Video Studio có chiếu khung preview ra màn ngoài trong đợt này không?** Mặc định: **không**, để đợt sau
-   (timeline nhiều trạng thái, cần board riêng cho khối M).
-5. **Editor có nút điều khiển màn ngoài riêng không?** Mặc định: **không** — editor tự chiếu bản đang sửa; Blank
-   Display bằng phím `B` hoặc từ Viewer. (Band editor đã chốt, không thêm nút.)
 6. **"Mirror iPad" khi màn ngoài đang dành cho ảnh**: cần spike xem app trả màn ngoài lại cho hệ thống mirror được
-   không. Claude tự làm spike ở `/plan`, không cần người dùng trả lời.
+   không. Claude tự làm spike lúc code, không cần người dùng trả lời.
 
 ---
 
-_Khi được duyệt: commit riêng một commit, rồi code theo [FS-26](../02-functional-spec/FS-26-external-display.md)._
+_Code khi câu 1–2 có trả lời (row 30c), theo [FS-26](../02-functional-spec/FS-26-external-display.md)._

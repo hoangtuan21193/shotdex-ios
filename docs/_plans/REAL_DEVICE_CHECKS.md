@@ -55,5 +55,5 @@ camera shows: try `com.apple.security.device.usb`) · 30 s stall message with a 
 
 - Row 22c4: touch path to Show Sidebar on screens pushed while the sidebar is hidden.
 - Row 20d3: amber accent and off-scale radii on Video Studio controls vs DESIGN.md (spots listed in row 30).
-- Row 28: external display Q1–Q5 (FS-26).
-- Row 29: one-time purchase Q1–Q4 (FS-27).
+- Row 28: external display — Q3/Q4/Q5 answered 2026-11-26 (row 28b); Q1 follow zoom, Q2 no photo open still open → mockups in row 30c (FS-26).
+- Row 29: one-time purchase — answered 2026-11-26 (row 29b, FS-27 rewritten); 8 small follow-ups with defaults in the FS-27 intent (organizing free? Viewer rotate/trim, originals, opening server photos, drive/card/Files copies, Upload/Common Photos, iCloud shared index, App Review fallback for the automatic free week). Device/TestFlight-only: AC-11 universal purchase on Mac, AC-13 reinstall keeps the week, whether iOS and Mac share `originalPurchaseDate`.

@@ -81,7 +81,9 @@ input{font-family:inherit}
 <div role="status" aria-label="{{pill.label}}" style="position:absolute;left:24px;top:108px;height:32px;padding:0 14px 0 10px;border-radius:16px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-sizing:border-box;display:flex;align-items:center;gap:8px;font-size:15px;color:{{t.label}};white-space:nowrap">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{pill.icon}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v11H3z M8 20h8 M12 16v4"></path></svg>{{pill.text}}</div>
 </sc-if>
-<!-- FS-26 §5: External Display menu, pull-down from the toolbar button. One item list for iPad, iPhone and Duo. -->
+<!-- FS-26 §5: External Display menu, pull-down from the toolbar button. One item list for iPad, iPhone and Duo.
+     Match iPad Zoom (and its name on the phone, "Match Zoom") waits for FS-26 Q1 — mockups in row 30c. Editor and Video
+     Studio get no button (user 2026-11-26): they follow automatically, key B blanks. Hidden is never shown (black). -->
 <sc-if value="{{showMenu}}" hint-placeholder-val="{{false}}">
 <div role="menu" aria-label="External Display" style="position:absolute;left:{{menuLeft}}px;top:76px;width:300px;padding:6px;border-radius:16px;background:{{t.menu}};border:0.5px solid {{t.glassStroke}};box-shadow:{{t.menuShadow}};box-sizing:border-box">
 <sc-for list="{{menuRows}}" as="m" hint-placeholder-count="7">

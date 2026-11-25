@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Duo inner · Unlock ShotDex</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;padding:0;margin:0}
+</style>
+</helmet>
+<div style="width: 951px; height: 669px; position: relative; overflow: hidden; background: {{t.backdrop}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
+<!-- FS-27 §6 — Unlock ShotDex on the Duo inner display (951x669, the shortest screen we ship): form sheet 700x560,
+     top 54, two columns so the 669pt height never scrolls. Same content and states as PH_Unlock / IP_Unlock. iOS tokens
+     like the other DI_* sheets; Unlock 50 (r-md). The cover display uses the PH_Unlock layout as a full page sheet left of
+     the 84pt rail (no board of its own). Row 29b, 2026-11-26. -->
+<div style="position:absolute;inset:0;background:{{t.dim}}"></div>
+<div role="dialog" aria-label="Unlock ShotDex" style="position:absolute;left:126px;top:54px;width:700px;height:560px;border-radius:24px;background:{{t.sheet}};box-shadow:none;overflow:hidden">
+<button aria-label="Close" style="position:absolute;left:16px;top:12px;width:44px;height:44px;border-radius:22px;border:1px solid {{t.glassStroke}};background:{{t.glass}};box-shadow:{{t.glassShadow}};display:flex;align-items:center;justify-content:center;padding:0;color:{{t.label}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
+<!-- left column 280: header, context card, buttons pinned at the bottom -->
+<div style="position:absolute;left:24px;top:64px;width:280px"><div aria-hidden="true" style="width:56px;height:56px;border-radius:13px;background:linear-gradient(160deg,#F2B45A 0%,#C6730E 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.15);flex:none"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z M12 10.5a3.5 3.5 0 1 0 0.01 0z"></path></svg></div></div>
+<div style="position:absolute;left:24px;width:280px;top:132px;font-size:28px;font-weight:700;line-height:34px">{{title}}</div>
+<div style="position:absolute;left:24px;width:280px;top:168px;font-size:17px;line-height:22px;color:{{t.label2}}">{{subtitle}}</div>
+<div style="position:absolute;left:24px;width:280px;top:206px">
+<sc-if value="{{card.show}}" hint-placeholder-val="{{false}}">
+<div role="status" style="border-radius:12px;background:{{t.card}};border:none;padding:10px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:flex-start;gap:10px;font-size:17px;line-height:22px;font-weight:600"><span style="display:flex;color:{{t.label2}};padding-top:1px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{card.icon}}"></path></svg></span><span style="flex:1">{{card.title}}</span><sc-if value="{{card.hasValue}}" hint-placeholder-val="{{false}}"><span style="font-size:15px;font-weight:400;color:{{t.label2}};font-variant-numeric:tabular-nums;white-space:nowrap">{{card.value}}</span></sc-if></div>
+<sc-if value="{{card.hasSub}}" hint-placeholder-val="{{false}}"><div style="font-size:15px;line-height:20px;color:{{t.label2}};padding-left:30px">{{card.sub}}</div></sc-if>
+<sc-if value="{{card.bar}}" hint-placeholder-val="{{false}}"><div role="progressbar" aria-label="{{card.title}}" style="height:4px;border-radius:2px;background:{{t.fill}};overflow:hidden"><div style="width:{{card.pct}};height:4px;background:{{t.label2}}"></div></div></sc-if>
+</div>
+</sc-if>
+</div>
+<div style="position:absolute;left:24px;width:280px;bottom:24px;display:flex;flex-direction:column;gap:8px">
+<button aria-disabled="{{primary.dis}}" style="height:50px;border-radius:12px;border:none;background:{{primary.bg}};color:{{primary.fg}};font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px">
+<sc-if value="{{primary.spin}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" opacity="0.9"></path></svg></sc-if>{{primary.text}}</button>
+<sc-if value="{{showRestore}}" hint-placeholder-val="{{true}}"><button style="height:44px;border:none;background:none;color:{{t.tint}};font-size:17px">Restore Purchases</button></sc-if>
+<sc-if value="{{hasFooter}}" hint-placeholder-val="{{true}}"><div style="text-align:center;font-size:13px;line-height:18px;color:{{t.label2}}">{{footer}}</div></sc-if>
+</div>
+<!-- right column 348: what Unlock adds, what stays free -->
+<div style="position:absolute;left:328px;width:348px;top:64px;display:flex;flex-direction:column;gap:16px">
+<sc-if value="{{showLists}}" hint-placeholder-val="{{true}}">
+<div><div style="padding:0 16px 6px 16px;font-size:13px;color:{{t.label2}};text-transform:uppercase;letter-spacing:0.2px">With Unlock</div>
+<div style="background:{{t.card}};border:none;border-radius:12px;overflow:hidden">
+<sc-for list="{{paid}}" as="r" hint-placeholder-count="5">
+<div style="position:relative;min-height:44px;display:flex;align-items:center;gap:12px;padding:0 16px">
+<sc-if value="{{r.sep}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:50px;right:0;top:0;height:0.5px;background:{{t.sep}}"></div></sc-if>
+<span style="color:{{t.tint}};display:flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+<span style="flex:1;font-size:17px;line-height:22px;padding:11px 0">{{r.text}}</span></div>
+</sc-for>
+</div></div>
+<div><div style="padding:0 16px 6px 16px;font-size:13px;color:{{t.label2}};text-transform:uppercase;letter-spacing:0.2px">Always Free</div>
+<div style="background:{{t.card}};border:none;border-radius:12px;padding:11px 16px;font-size:17px;line-height:22px">{{free}}</div></div>
+</sc-if>
+</div>
+<div style="position:absolute;left:328px;width:348px;top:150px">
+<sc-if value="{{unlocked}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+<div style="width:72px;height:72px;border-radius:36px;background:{{t.green}};display:flex;align-items:center;justify-content:center"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<div style="font-size:22px;font-weight:600">Thank you!</div>
+<div style="font-size:17px;line-height:22px;color:{{t.label2}};max-width:300px">Every tool in ShotDex is now yours, on iPhone, iPad and Mac.</div>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"select","options":["offer","trial","gateSave","gateBackup","gateDownload","gateSync","pending","offline","unlocked"],"default":"offer"},"$preview":{"width":951,"height":669}}'>
+const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000', label2:'#6C6C70', label3:'#8E8E93', sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)', glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500', accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#F2F2F7', onAccent:'#FFFFFF', disabledFill:'rgba(120,120,128,0.16)', disabledText:'rgba(60,60,67,0.30)', backdrop:'#FFFFFF' };
+const DARK = { bg:'#000000', grouped:'#1C1C1E', card:'#2C2C2E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70', sep:'#38383A', fill:'#3A3A3C', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)', glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A', accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000', disabledFill:'rgba(120,120,128,0.24)', disabledText:'rgba(235,235,245,0.30)', backdrop:'#000000' };
+// FS-27 One-time purchase — user's lock model 2026-11-26: first week free with everything; after it, browse + edit
+// stay free, saving / backup / server downloads / source sync need ShotDex Unlock ($9.99, no Family Sharing, no trial
+// button: the week starts by itself from AppTransaction.originalPurchaseDate). One content block for every device.
+const IC = {
+  edit:'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M16 4v6 M10 14v6',
+  film:'M4 4h16v16H4z M8 4v16 M16 4v16 M4 9h4 M4 15h4 M16 9h4 M16 15h4',
+  resize:'M4 14v6h6 M20 10V4h-6 M4 20l7-7 M20 4l-7 7',
+  backup:'M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.5 4.5 0 0 0 7 18z M12 16v-5 M9.5 13.5L12 11l2.5 2.5',
+  server:'M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01',
+  lock:'M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  clock:'M12 3a9 9 0 1 0 0.01 0z M12 7v5l3.5 2'
+};
+const PAID = [[IC.edit,'Save edited photos'],[IC.film,'Video, collage and combine exports'],[IC.resize,'Resize photos and compress videos'],
+  [IC.backup,'Back up to your NAS or server'],[IC.server,'Server downloads and source syncing']];
+const FREE = 'Browse your library, see every detail and try every editing tool.';
+// Context card per state (FS-27 §3.2 sentence + what is still intact). trial: day 3 of 7 (2 used -> 29%).
+const CARDS = {
+  offer:{icon:IC.clock, title:'Free Trial Ended', value:'Dec 8', sub:''},
+  trial:{icon:IC.clock, title:'Free Trial · 5 Days Left', value:'Ends Dec 8', sub:'', bar:'29%'},
+  gateSave:{icon:IC.lock, title:'Saving edits needs ShotDex Unlock.', value:'', sub:'Your edits stay open in the editor.'},
+  gateBackup:{icon:IC.lock, title:'Backing up needs ShotDex Unlock.', value:'', sub:'Backup to NAS Home is paused. Nothing on it was removed.'},
+  gateDownload:{icon:IC.lock, title:'Downloading from servers needs ShotDex Unlock.', value:'', sub:'You can still browse NAS Home.'},
+  gateSync:{icon:IC.lock, title:'Syncing sources needs ShotDex Unlock.', value:'', sub:'Client Shoots was added. It syncs as soon as you unlock.'}
+};
+function unlockVals(t, st) {
+  const price = '$9.99';
+  const c = CARDS[st];
+  const card = c ? {show:true, icon:c.icon, title:c.title, value:c.value, hasValue:!!c.value, sub:c.sub, hasSub:!!c.sub, bar:!!c.bar, pct:c.bar||'0%'} : {show:false};
+  let primary = {text:'Unlock for '+price, bg:t.accentFill||t.accent, fg:t.onAccentFill||t.onAccent, dis:'false', spin:false};
+  if (st==='pending') primary = {text:'Waiting for Approval', bg:t.disabledFill, fg:t.disabledText, dis:'true', spin:true};
+  if (st==='offline') primary = {text:'Unlock', bg:t.disabledFill, fg:t.disabledText, dis:'true', spin:false};
+  if (st==='unlocked') primary = {text:'Done', bg:t.accentFill||t.accent, fg:t.onAccentFill||t.onAccent, dis:'false', spin:false};
+  let footer = 'Works on iPhone, iPad and Mac with the same Apple Account.';
+  if (st==='pending') footer = 'Someone in your family needs to approve this purchase. ShotDex unlocks as soon as they do.';
+  if (st==='offline') footer = "Can't reach the App Store. Check your connection.";
+  if (st==='unlocked') footer = '';
+  return { t, title: st==='unlocked' ? 'ShotDex Is Unlocked' : 'Unlock ShotDex', subtitle:'One purchase. No subscription.',
+    card, paid: PAID.map((r,i)=>({icon:r[0], text:r[1], sep:i>0})), free:FREE,
+    showLists: st!=='unlocked', unlocked: st==='unlocked', primary, showRestore: st!=='unlocked' && st!=='pending', footer,
+    hasFooter: !!footer };
+}
+class Component extends DCLogic {
+  renderVals() {
+    const t = this.props.dark ? DARK : LIGHT;
+    const v = unlockVals(t, this.props.state || 'offer');
+    return v;
+  }
+}
+</script>
+</body>
+</html>

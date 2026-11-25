@@ -665,6 +665,14 @@
    "h": 900,
    "title": "Mac · Thả file ảnh lẻ (DSC0001.JPG từ Downloads) lên cửa sổ: hỏi Add Folder · Copy to Photos Library · Cancel (FS-18.01b §5, AC-28); thư mục đã là nguồn → chỉ Copy",
    "radius": 16
+  },
+  "MAC_Unlock.dc.html": {
+   "h": 470,
+   "title": "Mac · Sheet Unlock ShotDex 480 (FS-27): Restore Purchases trái, Close · Unlock for $9.99 phải; cùng state với PH_Unlock; bản tự cài Release-Local không bao giờ thấy sheet này",
+   "w": 480,
+   "x": 16700,
+   "y": 6710,
+   "radius": 16
   }
  },
  "order": [
@@ -748,7 +756,8 @@
   "MAC_EventAlbums.dc.html",
   "MAC_EventAlbumsWriting.dc.html",
   "MAC_EventAlbumsDone.dc.html",
-  "MAC_EventAlbumsReturn.dc.html"
+  "MAC_EventAlbumsReturn.dc.html",
+  "MAC_Unlock.dc.html"
  ],
  "notes": {
   "row_lib": {

@@ -34,16 +34,32 @@ body{margin:0}
 <div style="position:absolute;left:0;width:960px;top:876px;text-align:center;font-size:15px;font-weight:600;color:rgba(255,255,255,0.60)">A</div>
 <div style="position:absolute;left:960px;width:960px;top:876px;text-align:center;font-size:15px;font-weight:600;color:rgba(255,255,255,0.60)">B</div>
 </sc-if>
+<!-- FS-26 §4 Video Studio (user 2026-11-26: in scope now): the project's preview frame at the playhead, fitted on black by
+     the project's aspect (16:9 -> 1920x1080, 9:16 -> 608x1080 centred). Text, stickers, Look and transitions render as in the
+     export; never the timeline, handles, the text selection frame, safe-area guides or the "Preview unavailable" pill.
+     The iPad keeps its own preview; Play / pause / scrub follow it. Tweak "aspect" = project ratio. -->
+<sc-if value="{{vs}}" hint-placeholder-val="{{false}}">
+<div role="img" aria-label="Video Studio preview, Kyoto Autumn, 0:12" style="position:absolute;left:{{vsLeft}}px;top:0;width:{{vsW}}px;height:1080px;overflow:hidden">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,#2B3F5C 0%,#C77D52 48%,#E9B27A 55%,#3A2A22 55%,#1B1411 100%)"></div>
+<div style="position:absolute;inset:0;background:#2A1E1A;clip-path:polygon(0% 55%,8% 40%,12% 41%,14% 30%,17% 41%,22% 42%,30% 48%,40% 46%,52% 50%,60% 44%,64% 44%,66% 36%,68% 44%,78% 47%,90% 45%,100% 49%,100% 56%,0% 56%)"></div>
+<div style="position:absolute;inset:0;background:#B5462E;opacity:0.85;clip-path:polygon(60% 44%,66% 34%,72% 44%,70% 44%,70% 52%,62% 52%,62% 44%)"></div>
+<div style="position:absolute;left:0;right:0;top:55%;height:8%;background:linear-gradient(180deg,rgba(255,200,140,0.35),rgba(255,200,140,0))"></div>
+<div style="position:absolute;left:0;right:0;bottom:{{vsTextBottom}}px;text-align:center;font-size:{{vsTextSize}}px;font-weight:700;letter-spacing:1px;color:#FFFFFF;text-shadow:0 2px 12px rgba(0,0,0,0.55)">Kyoto, Autumn</div>
+</div>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"content":{"editor":"select","options":["photo","info","editor","compare","blank"],"default":"photo"},"$preview":{"width":1920,"height":1080}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"content":{"editor":"select","options":["photo","info","editor","compare","videoStudio","blank"],"default":"photo"},"aspect":{"editor":"select","options":["16:9","9:16"],"default":"16:9"},"$preview":{"width":1920,"height":1080}}'>
 // FS-26 External display (2026-11-23). photo = Viewer; info = Show Info on; editor = the edit in progress, no tool
-// overlays (here: Exposure +1.0 drawn as brightness); compare = Compare A/B; blank = Blank Display, or Hidden open.
+// overlays (here: Exposure +1.0 drawn as brightness); compare = Compare A/B; videoStudio = Video Studio preview frame
+// (row 28b, user 2026-11-26), aspect 16:9 or 9:16; blank = Blank Display, or Hidden / Recently Deleted open (never shown).
 class Component extends DCLogic {
   renderVals() {
     const c = this.props.content || 'photo';
     const single = c === 'photo' || c === 'info' || c === 'editor';
-    return { single, info: c === 'info', compare: c === 'compare',
+    const tall = this.props.aspect === '9:16';
+    return { single, info: c === 'info', compare: c === 'compare', vs: c === 'videoStudio',
+      vsLeft: tall ? 656 : 0, vsW: tall ? 608 : 1920, vsTextBottom: tall ? 220 : 120, vsTextSize: tall ? 44 : 64,
       look: c === 'editor' ? 'brightness(1.28) saturate(1.08)' : 'none',
       photoLabel: c === 'editor' ? 'Edited photo, DSC04211.ARW' : 'Photo, DSC04211.ARW' };
   }
