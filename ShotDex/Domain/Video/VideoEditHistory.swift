@@ -50,6 +50,31 @@ struct VideoEditHistory: Sendable {
         redoEntries.removeAll()
     }
 
+    /// How long after a VoiceOver adjust the next one on the same control
+    /// still belongs to it. A burst of swipes is one change, as one drag is.
+    static let adjustmentWindow: TimeInterval = 1.5
+
+    /// The last VoiceOver adjust: which control, when, and the step it made.
+    private var lastAdjustment: (key: String, time: Date, sequence: Int)?
+
+    /// A VoiceOver swipe on an adjustable control (FS-12.04 §5): the first
+    /// swipe records a step, and every swipe on the same control within
+    /// `adjustmentWindow` of the one before joins it — unless anything else
+    /// became a step in between, or the step was undone.
+    mutating func pushAdjustment(_ before: VideoProjectRecipe, key: String, at now: Date) {
+        if let last = lastAdjustment,
+           last.key == key,
+           now.timeIntervalSince(last.time) <= Self.adjustmentWindow,
+           newestSequence == last.sequence,
+           redoEntries.isEmpty {
+            lastAdjustment = (key, now, last.sequence)
+            return
+        }
+        guard !isGrouping else { return }
+        push(before)
+        lastAdjustment = newestSequence.map { (key, now, $0) }
+    }
+
     mutating func beginGroup(_ before: VideoProjectRecipe) {
         guard !isGrouping else { return }
         push(before)
@@ -63,6 +88,7 @@ struct VideoEditHistory: Sendable {
     /// Steps back from `current`; returns the project to restore.
     mutating func undo(from current: VideoProjectRecipe) -> VideoProjectRecipe? {
         isGrouping = false
+        lastAdjustment = nil
         guard let entry = undoEntries.popLast() else { return nil }
         redoEntries.append(Entry(sequence: entry.sequence, snapshot: current))
         return entry.snapshot
@@ -71,6 +97,7 @@ struct VideoEditHistory: Sendable {
     /// Steps forward from `current`; returns the project to restore.
     mutating func redo(from current: VideoProjectRecipe) -> VideoProjectRecipe? {
         isGrouping = false
+        lastAdjustment = nil
         guard let entry = redoEntries.popLast() else { return nil }
         undoEntries.append(Entry(sequence: entry.sequence, snapshot: current))
         return entry.snapshot

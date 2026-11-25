@@ -39,6 +39,9 @@ struct EditorValueSlider: View {
     /// Overrides the spoken accessibility name; defaults to `label` (which is often
     /// an abbreviation like "TEMP").
     var accessibilityName: String?
+    /// Called before a VoiceOver swipe changes the value — where a caller
+    /// that groups undo per gesture opens the step a swipe burst shares.
+    var onAccessibilityAdjust: (() -> Void)?
     let onBeginDrag: () -> Void
     let onDrag: (Double) -> Void
     var onEndDrag: (Double, Double, Bool) -> Void = { _, _, _ in }
@@ -60,15 +63,26 @@ struct EditorValueSlider: View {
         .background(isActive && !usesPanelStyle ? Color.white.opacity(0.05) : .clear)
         .contentShape(Rectangle())
         .overlay { gestureCatcher }
-        .accessibilityElement(children: .combine)
+        // `.ignore`, not `.combine`: the row's own texts — the upper-cased
+        // name and the number — would be read again after the label and
+        // value given here ("Volume, VOLUME, 80, 80").
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityName ?? label)
         .accessibilityValue(valueText)
         .accessibilityAdjustableAction { direction in
             let step = (range.upperBound - range.lowerBound) / 40
             let next = direction == .increment ? value + step : value - step
             let clamped = min(range.upperBound, max(range.lowerBound, next))
+            onAccessibilityAdjust?()
             onDrag(clamped)
             onEndDrag(value, clamped, false)
+        }
+        // The track's context menu, which `.ignore` takes out of reach.
+        .accessibilityActions {
+            Button("Reset", action: onReset)
+            if let onEditValue {
+                Button("Enter Value…", action: onEditValue)
+            }
         }
     }
 

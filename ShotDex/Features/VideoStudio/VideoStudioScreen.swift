@@ -573,6 +573,34 @@ struct VideoStudioScreen: View {
                     .disabled(model.isExportBusy)
                 preview(model)
                     .frame(height: phone.frame.height)
+                    // The phone's one cue for the frame trim (FS-12.17 §3):
+                    // the first clip ever selected here gets a line at
+                    // the frame's head — clear of the Play disc and of
+                    // "Preview unavailable" under it — gone after a few
+                    // seconds or when a handle is held.
+                    .overlay(alignment: .top) {
+                        if model.isFrameTrimTipShown, model.selectedClipID != nil {
+                            ActionToast(text: VideoStudioCopy.frameTrimTip, dark: true)
+                                .padding(.top, AppTheme.Spacing.sm)
+                                .transition(.opacity)
+                                .accessibilityIdentifier("frameTrimTip")
+                                // Another clip selected while it shows: its
+                                // read and hide clocks start over.
+                                .id(model.selectedClipID)
+                                .task {
+                                    guard (try? await Task.sleep(for: VideoStudioMetrics.frameTrimTipReadTime)) != nil else { return }
+                                    model.frameTrimTipWasSeen()
+                                    guard (try? await Task.sleep(for: VideoStudioMetrics.frameTrimTipDuration - VideoStudioMetrics.frameTrimTipReadTime)) != nil else { return }
+                                    model.isFrameTrimTipShown = false
+                                }
+                        }
+                    }
+                    .animation(EditorTheme.animation, value: model.isFrameTrimTipShown)
+                    // VoiceOver has the edge handles' adjustable action and
+                    // its own hint; a silent toast would only sit there.
+                    .onChange(of: model.selectedClipID) {
+                        model.selectionChangedForFrameTrimTip(isVoiceOverRunning: UIAccessibility.isVoiceOverRunning)
+                    }
                 // Not "no transport" — the same commands in the shape a
                 // phone has room for. See `VideoCompactTransportBar`.
                 VideoCompactTransportBar(model: model)
@@ -1013,6 +1041,11 @@ struct VideoStudioScreen: View {
             // rather than a black stage under a live Play button (DUO_LOOP 38b).
             if !model.hasPreviewFrame, let first = model.recipe.clips.first {
                 VideoPreviewStill(assetID: first.assetID, serverFile: model.serverFileURL(for: first.assetID))
+            }
+            // After the one alert, the stage keeps saying it — quietly, in
+            // place — until a preview plays again (FS-12.01 §8).
+            if model.isPreviewUnavailable {
+                VideoPreviewUnavailableBadge()
             }
             // A library item under the pointer (FS-12.17b §6): its frame
             // over the project's, as it is in the source — no look yet.
@@ -1662,6 +1695,24 @@ private struct VideoExportSheetSizing: ViewModifier {
                 .frame(idealWidth: sheet.width, idealHeight: height)
                 .presentationCornerRadius(sheet.cornerRadius)
         }
+    }
+}
+
+/// "Preview unavailable" under the frame's Play disc once the preview failed
+/// and the alert said why (FS-12.01 §8): the tier-D pill (`EditorPillLabel`,
+/// 28), not a second alert — the clips, the edits and Export all still work.
+private struct VideoPreviewUnavailableBadge: View {
+    var body: some View {
+        EditorPillLabel(text: VideoStudioCopy.previewUnavailable, systemImage: "play.slash")
+        // Under the frame's 56 Play disc, 8 below it — the stage's centre
+        // is the Play button's.
+        .offset(y: VideoStudioMetrics.previewUnavailableCentreOffset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .allowsHitTesting(false)
+        // The pill's glyph would read "play slash" under `.combine`.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(VideoStudioCopy.previewUnavailable)
+        .accessibilityIdentifier("previewUnavailable")
     }
 }
 

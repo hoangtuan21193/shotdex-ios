@@ -177,4 +177,19 @@ enum VideoLookEditing {
             .filter { isMissingLUT($0, lutExists: lutExists) }
             .count
     }
+
+    /// Where a look that lost its LUT is picked again — the target of the
+    /// missing-LUT line's jump (§6): the whole video's look first, else the
+    /// first clip, in timeline order, whose own look lost it.
+    enum MissingLUTPlace: Equatable {
+        case wholeVideo
+        case clip(UUID)
+    }
+
+    static func firstMissingLUTPlace(in recipe: VideoProjectRecipe, lutExists: (String) -> Bool) -> MissingLUTPlace? {
+        if let look = recipe.look, isMissingLUT(look, lutExists: lutExists) { return .wholeVideo }
+        return recipe.clips
+            .first { $0.look.map { isMissingLUT($0, lutExists: lutExists) } ?? false }
+            .map { .clip($0.id) }
+    }
 }

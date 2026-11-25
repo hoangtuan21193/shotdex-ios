@@ -167,3 +167,29 @@ struct VideoDropGeometry: Equatable {
         }
     }
 }
+
+/// Whether the preview can play, and whether its failure has been said
+/// (FS-12.01 §8). Every edit rebuilds the preview item; one that fails the
+/// same way each time brings the alert once, then the stage shows a quiet
+/// "Preview unavailable" in place until an item plays again.
+struct VideoPreviewHealth: Equatable {
+    /// The newest item failed: the stage says so in place.
+    private(set) var isUnavailable = false
+    /// The failure was said since a preview last played.
+    private(set) var hasReportedFailure = false
+
+    /// An item failed. True when this failure is the one to say aloud.
+    mutating func itemFailed() -> Bool {
+        isUnavailable = true
+        guard !hasReportedFailure else { return false }
+        hasReportedFailure = true
+        return true
+    }
+
+    /// An item is ready to play: the placeholder goes, and the next
+    /// failure is new.
+    mutating func itemReady() {
+        isUnavailable = false
+        hasReportedFailure = false
+    }
+}

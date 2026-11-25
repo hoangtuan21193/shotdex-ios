@@ -117,6 +117,12 @@ tắt dần trong 0,2s đầu và cuối) · blurIn/blurOut (12→0 trong tối 
   từ track về asset là yếu, asset chết thì chèn thất bại; (2) preview cũng phải **bỏ track âm thanh rỗng**
   như export — project ảnh-không-nhạc chạy im lặng được, nhưng thêm nhạc là bản trộn vào cuộc rồi đọc phải
   track rỗng và hỏng.
+- **Preview hỏng** (item của player báo failed): alert "The preview can't play this project. Your clips and edits are
+  kept." **một lần** cho mỗi chuỗi hỏng — mỗi lần sửa dựng lại item, item hỏng y hệt không gọi alert lại. Sau alert,
+  khung preview hiện tại chỗ viên tầng D `EditorPillLabel` `play.slash` · "**Preview unavailable**" (cao 28, tâm dưới tâm
+  khung 50 — dưới đĩa Play 56 cách 8; không nhận chạm) tới khi một item phát được thì viên và chốt alert cùng xoá (`VideoPreviewHealth`). Sửa và Export vẫn chạy
+  (export đọc qua AVAssetReader, không qua player). Board: `P1_Main` (iPhone) và `DI1_Main` (Duo trong) có tweak
+  `previewUnavailable`.
 
 ## 9. Export
 

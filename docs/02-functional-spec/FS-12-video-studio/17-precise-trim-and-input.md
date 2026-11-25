@@ -29,6 +29,13 @@ không thể lệch: một chạm là một khung.
 
 - **Vào:** giữ yên tay nắm mép **0,5 s** (lệch ≤ 4pt). Kéo ngay thì vẫn là trim thường của FS-12.05.
   Trên Duo trong và iPad còn vào được bằng ô **Trim** của hàng lệnh; khi đó mép hoạt động là mép gần playhead hơn.
+- **Gợi ý trên iPhone** (row 20d3): iPhone không có ô Trim mở chế độ này và không có khối PRECISION (Duo trong/iPad ghi
+  "Hold a clip edge…" dưới hai công tắc), nên **lần đầu tiên chọn một clip trên máy** (một lần mỗi lần cài,
+  `VideoInputPreferences.hasShownFrameTrimTip` — chỉ tính là đã hiện khi viên ở trên màn ≥ 1,5 s; bỏ chọn sớm hơn thì lần
+  chọn sau hiện lại) hiện một viên `ActionToast` tối "Hold a clip edge to trim frame by
+  frame." ở đầu khung preview, cách mép trên khung 8 (không đè nút Play và viên "Preview unavailable" dưới nó); tự tắt sau 5 s, tắt khi bỏ chọn hoặc khi vào chế độ, không nhận chạm; **không hiện khi VoiceOver đang chạy** (tay nắm mép đã tự nói). Board
+  `F6_P_PreciseTrim` không vẽ (nó vẽ lúc đã trong chế độ); lane không có dòng gợi ý cố định. VoiceOver: tay nắm mép là
+  phần tử adjustable, gợi ý "Moves one frame per swipe."
 - **Mép hoạt động:** mép vừa giữ. Chạm tay nắm còn lại để đổi mép; nhãn và kính lúp đổi theo.
 - **✓** ghi cả phiên thành **một** bước undo. **✕** trả clip về đúng lúc vào chế độ, không để lại bước undo.
 - **Back** ở băng trên khi đang trong chế độ = ✓ rồi rời màn. *Vì người dùng đã thấy kết quả, bỏ âm thầm là mất việc.*

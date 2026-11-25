@@ -18,6 +18,8 @@ final class VideoInputPreferences {
         static let keyboardListShown = "video.keyboardListShown"
         /// This iPad has reported a Pencil hovering (17 §8).
         static let pencilHoverSeen = "video.pencilHoverSeen"
+        /// The phone's "hold a clip edge" cue has shown once (17 §3).
+        static let frameTrimTipShown = "video.frameTrimTipShown"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -30,6 +32,7 @@ final class VideoInputPreferences {
         pencilHover = Self.bool(Key.pencilHover, defaults, default: true)
         hasShownKeyboardList = Self.bool(Key.keyboardListShown, defaults, default: false)
         hasSeenPencilHover = Self.bool(Key.pencilHoverSeen, defaults, default: false)
+        hasShownFrameTrimTip = Self.bool(Key.frameTrimTipShown, defaults, default: false)
     }
 
     /// PRECISION — Frame steps with haptics: a selection tick each frame.
@@ -59,6 +62,12 @@ final class VideoInputPreferences {
     /// The hover switch shows only after this.
     var hasSeenPencilHover: Bool {
         didSet { defaults.set(hasSeenPencilHover, forKey: Key.pencilHoverSeen) }
+    }
+
+    /// The phone's one-time cue that holding a clip edge trims frame by
+    /// frame has been shown.
+    var hasShownFrameTrimTip: Bool {
+        didSet { defaults.set(hasShownFrameTrimTip, forKey: Key.frameTrimTipShown) }
     }
 
     private static func bool(_ key: String, _ defaults: UserDefaults, default value: Bool) -> Bool {

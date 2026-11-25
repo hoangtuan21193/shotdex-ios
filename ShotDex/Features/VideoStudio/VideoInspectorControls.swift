@@ -15,6 +15,9 @@ struct InspectorSlider: View {
     var anchor: Double = 0
     var notch = false
     var detent: Double?
+    /// What VoiceOver calls the row when the drawn name leans on its
+    /// header — "In" under FADE is "Fade in".
+    var accessibilityName: String?
     let model: VideoStudioModel
     let set: (Double) -> Void
     let reset: () -> Void
@@ -23,6 +26,9 @@ struct InspectorSlider: View {
         EditorValueSlider(
             label: label, value: value, range: range, valueText: valueText,
             isActive: false, anchor: anchor, showsAnchorNotch: notch, detent: detent,
+            accessibilityName: accessibilityName,
+            // A burst of VoiceOver swipes is one undo step, as a drag is.
+            onAccessibilityAdjust: { model.noteAccessibilityAdjust(accessibilityName ?? label) },
             onBeginDrag: { model.beginUndoGroup() },
             onDrag: set,
             onEndDrag: { _, _, _ in model.endUndoGroup() },
@@ -55,7 +61,10 @@ struct MutableVolumeRow: View {
             }
             .buttonStyle(.plain)
             .padding(.leading, 4)
-            .accessibilityLabel(isMuted ? VideoStudioCopy.unmute : VideoStudioCopy.mute)
+            // One name, its state as the toggle's: "Mute, selected" while
+            // muted — not a label that flips between Mute and Unmute.
+            .accessibilityLabel(VideoStudioCopy.mute)
+            .accessibilityAddTraits(isMuted ? [.isToggle, .isSelected] : .isToggle)
             InspectorSlider(
                 label: "Volume", value: volume, range: 0...1,
                 valueText: "\(Int(volume * 100))", model: model,
@@ -311,7 +320,9 @@ struct ClipEffectRow: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(EditorTheme.dimText)
                 .padding(.leading, 14)
-            ScrollView(.horizontal, showsIndicators: false) {
+            // Seven tiles do not fit the phone or the Duo's column: the
+            // edge that hides some fades (FS-12.04b §2).
+            VideoOverflowScrollRow {
                 HStack(spacing: 8) {
                     ForEach(VideoClipPanelSections.motionOptions) { effect in
                         chip(effect)

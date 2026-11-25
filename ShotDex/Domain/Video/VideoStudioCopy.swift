@@ -485,8 +485,19 @@ enum VideoStudioCopy {
         String(localized: "Mute", table: table, comment: "Video Studio: the speaker at the head of a Volume row — silences the clip or the song, keeping its level")
     }
 
-    static var unmute: String {
-        String(localized: "Unmute", table: table, comment: "Video Studio: the speaker at the head of a Volume row — brings back the clip's or the song's level")
+    /// A Speed chip to VoiceOver (FS-12.04b §6): "0.5 times speed",
+    /// "Normal speed" — the drawn "0.5×" reads as a multiplication.
+    static func speedPresetName(_ speed: Double) -> String {
+        if abs(speed - 1) < 0.001 {
+            return String(localized: "Normal speed", table: table, comment: "VoiceOver: the 1× Speed chip of a Video Studio clip panel")
+        }
+        let rate = speed.formatted(.number.precision(.significantDigits(1...2)))
+        return String(localized: "\(rate) times speed", table: table, comment: "VoiceOver: a Speed chip of a Video Studio clip panel, e.g. 0.5 times speed, 4 times speed")
+    }
+
+    /// The stage after the preview failed and said so once (FS-12.01 §8).
+    static var previewUnavailable: String {
+        String(localized: "Preview unavailable", table: table, comment: "Video Studio: quiet line in the preview frame after the preview player could not load the project; editing and export still work")
     }
 
     /// FS-12.04 §7: a clip whose original is still in iCloud.

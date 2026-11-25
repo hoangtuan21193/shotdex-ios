@@ -39,6 +39,11 @@ extension VideoStudioCopy {
         String(localized: "Hold a clip edge to trim frame by frame. Pinch the timeline out until one frame is 12 pt.", table: table, comment: "Video Studio frame trim: the note under the Precision switches")
     }
 
+    /// The phone's one-time cue the first time a clip is selected (§3).
+    static var frameTrimTip: String {
+        String(localized: "Hold a clip edge to trim frame by frame.", table: table, comment: "Video Studio on iPhone: one-time note the first time a clip is selected — holding its edge handle opens the frame-by-frame trim")
+    }
+
     static var minusOneFrame: String {
         String(localized: "−1 Frame", table: table, comment: "Video Studio frame trim: moves the trimmed edge one frame earlier")
     }

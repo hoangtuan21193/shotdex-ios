@@ -165,17 +165,25 @@ struct VideoStudioSheetHost: View {
                 .accessibilityLabel(VideoStudioCopy.discardChanges)
             }
             .padding(.leading, 14)
-            .padding(.trailing, 10)
+            .padding(.trailing, musicHead.trailing)
             .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
+            // The Duo's inner column runs into the display's top-right
+            // corner: the head comes down and the ✕ in, clear of the curve.
+            .padding(.top, musicHead.top)
             .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
             VideoMusicPanelContent(model: model, importedMusic: importedMusic, onImport: actions.onImportMusic)
         }
     }
 
+    private var musicHead: VideoStudioMetrics.MusicPanelHead {
+        windowClass == .duoInner ? .duoInner : .standard
+    }
+
     /// The Text tool's panel (FS-12.04 §3–4, boards TX_P_TextPanel,
     /// TX_DC_TextPanel, TX_DI_TextPanel): a 46pt title — glyph, "Text", ✕
     /// — over Add Text, Auto Captions and the fonts used; the Duo's inner
-    /// column has no title, as its Music has none. Opening it changes
+    /// column has no title (its Music has one, inset from the corner).
+    /// Opening it changes
     /// nothing, so ✕ only closes.
     private var textPanel: some View {
         VStack(spacing: 0) {
@@ -998,13 +1006,17 @@ struct VideoStudioSheetHost: View {
             sectionHeader(Text("Fade", tableName: VideoStudioCopy.table, comment: "Video Studio clip panel: header over the clip's fade in and fade out"))
             InspectorSlider(
                 label: "In", value: clip.fadeIn, range: 0...max(0.1, clip.maximumFade()),
-                valueText: String(format: "%.1fs", clip.fadeIn), model: model,
+                valueText: String(format: "%.1fs", clip.fadeIn),
+                accessibilityName: String(localized: "Fade in", table: VideoStudioCopy.table, comment: "Video Studio iPad clip panel: the fade-in slider"),
+                model: model,
                 set: { model.setFade($0, at: .start, for: clip.id) },
                 reset: { model.pushUndo(); model.setFade(0, at: .start, for: clip.id) }
             )
             InspectorSlider(
                 label: "Out", value: clip.fadeOut, range: 0...max(0.1, clip.maximumFade()),
-                valueText: String(format: "%.1fs", clip.fadeOut), model: model,
+                valueText: String(format: "%.1fs", clip.fadeOut),
+                accessibilityName: String(localized: "Fade out", table: VideoStudioCopy.table, comment: "Video Studio iPad clip panel: the fade-out slider"),
+                model: model,
                 set: { model.setFade($0, at: .end, for: clip.id) },
                 reset: { model.pushUndo(); model.setFade(0, at: .end, for: clip.id) }
             )
@@ -1113,6 +1125,8 @@ struct VideoStudioSheetHost: View {
                 .font(.system(size: 12))
                 .foregroundStyle(EditorTheme.dimText)
                 .frame(width: 64, alignment: .leading)
+                // Each chip says "… speed" itself.
+                .accessibilityHidden(true)
             ForEach(VideoClipPanelSections.speedPresets, id: \.self) { speed in
                 let isOn = abs(clip.speed - speed) < 0.001
                 Button {
@@ -1124,15 +1138,33 @@ struct VideoStudioSheetHost: View {
                         .font(.system(size: 12, weight: .semibold).monospacedDigit())
                         .foregroundStyle(isOn ? Color.black : Color.white)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 30)
+                        .frame(height: VideoStudioMetrics.speedChipHeight)
                         .background(Capsule().fill(isOn ? Color.white : Color.white.opacity(0.06)))
+                        // Drawn 30, touched 44 (the Duo's chips are 37 wide):
+                        // the shape grows into the row's padding and the gaps
+                        // and is padded back, so nothing moves.
+                        .padding(Self.speedChipGrowth)
+                        .contentShape(Rectangle())
+                        .padding(Self.negated(Self.speedChipGrowth))
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(VideoStudioCopy.speedPresetName(speed))
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 4)
+        // Its chips' touch reaches 2pt into the row below: drawn above it.
+        .zIndex(1)
+    }
+
+    private static var speedChipGrowth: EdgeInsets {
+        let growth = VideoStudioMetrics.speedChipTouchGrowth
+        return EdgeInsets(top: growth.top, leading: growth.side, bottom: growth.bottom, trailing: growth.side)
+    }
+
+    private static func negated(_ insets: EdgeInsets) -> EdgeInsets {
+        EdgeInsets(top: -insets.top, leading: -insets.leading, bottom: -insets.bottom, trailing: -insets.trailing)
     }
 
     /// How long a still stays on screen, 0.5–10 s. Stills only: a video's

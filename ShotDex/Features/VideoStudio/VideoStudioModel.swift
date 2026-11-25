@@ -185,9 +185,13 @@ final class VideoStudioModel {
     /// stage shows the first clip's still instead of black; once true it
     /// stays true across rebuilds, so an edit never flashes the still.
     private(set) var hasPreviewFrame = false
-    /// Whether the preview's failure has been said since a preview last
-    /// played — the alert comes once, not once per rebuild.
-    @ObservationIgnored private var hasReportedPreviewFailure = false
+    /// Whether the preview plays, and whether its failure was said: the
+    /// alert comes once, not once per rebuild, and the stage then shows
+    /// "Preview unavailable" in place (FS-12.01 §8).
+    private(set) var previewHealth = VideoPreviewHealth()
+    /// The phone's one-time "hold a clip edge" cue is up (FS-12.17 §3).
+    var isFrameTrimTipShown = false
+    var isPreviewUnavailable: Bool { previewHealth.isUnavailable }
     private static let previewLog = Logger(subsystem: "com.hoangtuan.shotdex", category: "VideoPreview")
     /// Loop with an Out (FS-12.17b §5): the player turns back to In there.
     private var loopBoundaryObserver: Any?
@@ -2084,6 +2088,16 @@ final class VideoStudioModel {
         history.beginGroup(recipe)
     }
 
+    /// A VoiceOver swipe on an adjustable control is about to change the
+    /// project: a burst of swipes on one control is one undo step, as one
+    /// drag is (FS-12.04 §5). `key` names the control.
+    func noteAccessibilityAdjust(_ key: String, at now: Date = .now) {
+        // The open item or tool is part of the control's name: Volume on
+        // clip 1 and Volume on clip 2 are two controls, two steps.
+        let scope = session.map { String(describing: $0.target) } ?? "none"
+        history.pushAdjustment(recipe, key: "\(scope)|\(key)", at: now)
+    }
+
     func endUndoGroup() {
         history.endGroup()
     }
@@ -3224,6 +3238,23 @@ final class VideoStudioModel {
     /// Looks whose LUT file is gone, for the line over Export (§6).
     var missingLUTLookCount: Int {
         VideoLookEditing.missingLUTLookCount(in: recipe, lutExists: lutExists)
+    }
+
+    /// The missing-LUT line in Video Settings, tapped (§6): the Look that
+    /// lost its LUT opens on its LUTs shelf, where it is picked again —
+    /// the whole video's panel, or the clip's own Look block.
+    func showMissingLUTLook() {
+        guard let place = VideoLookEditing.firstMissingLUTPlace(in: recipe, lutExists: lutExists) else { return }
+        switch place {
+        case .wholeVideo:
+            showToolPanel(.look)
+            lookTarget = .allClips
+        case .clip(let id):
+            selectClip(id)
+            if activeItemCommand != .look { toggleItemSection(.look) }
+        }
+        lookTab = .filter
+        lookShelf = .luts
     }
 
     /// Amount of the whole video's look. No undo push per tick — the slider
@@ -4369,8 +4400,12 @@ final class VideoStudioModel {
 
     private func observeStatus(of item: AVPlayerItem) {
         if item.status == .readyToPlay {
-            hasPreviewFrame = true
-            hasReportedPreviewFailure = false
+            if Self.forcesPreviewFailure {
+                previewItemFailed(summary: "forced by -ShotDexFailPreview")
+            } else {
+                hasPreviewFrame = true
+                previewHealth.itemReady()
+            }
         }
         itemStatusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             let status = item.status
@@ -4379,28 +4414,47 @@ final class VideoStudioModel {
                 guard let self, item === self.playerItem else { return }
                 switch status {
                 case .readyToPlay:
+                    // `-ShotDexFailPreview` (DEBUG): a UI route photographs
+                    // the failed preview (FS-12.01 §8) on a simulator whose
+                    // player plays — every item reports failed instead.
+                    if Self.forcesPreviewFailure {
+                        self.previewItemFailed(summary: "forced by -ShotDexFailPreview")
+                        return
+                    }
                     self.hasPreviewFrame = true
-                    self.hasReportedPreviewFailure = false
+                    self.previewHealth.itemReady()
                 case .failed:
                     let underlying = error?.userInfo[NSUnderlyingErrorKey] as? NSError
                     let summary = "\(error?.domain ?? "-") \(error?.code ?? 0) \(error?.localizedDescription ?? "-") underlying \(underlying?.domain ?? "-") \(underlying?.code ?? 0)"
-                    Self.previewLog.error("Preview item failed: \(summary, privacy: .public)")
-                    // Every edit rebuilds the item; one that fails the same
-                    // way each time must not bring the alert back after
-                    // every trim. Said once, until a preview plays again.
-                    guard !self.hasReportedPreviewFailure else { return }
-                    self.hasReportedPreviewFailure = true
-                    // AVFoundation's own text here is "The operation could
-                    // not be completed"; the codes go to the log instead.
-                    self.errorMessage = String(
-                        localized: "The preview can't play this project. Your clips and edits are kept.",
-                        comment: "Video Studio: the preview player failed to load the project"
-                    )
+                    self.previewItemFailed(summary: summary)
                 default:
                     break
                 }
             }
         }
+    }
+
+    private static var forcesPreviewFailure: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-ShotDexFailPreview")
+        #else
+        false
+        #endif
+    }
+
+    private func previewItemFailed(summary: String) {
+        Self.previewLog.error("Preview item failed: \(summary, privacy: .public)")
+        // Every edit rebuilds the item; one that fails the same way each
+        // time must not bring the alert back after every trim. Said once,
+        // until a preview plays again; the stage keeps saying it quietly
+        // meanwhile.
+        guard previewHealth.itemFailed() else { return }
+        // AVFoundation's own text here is "The operation could not be
+        // completed"; the codes go to the log instead.
+        errorMessage = String(
+            localized: "The preview can't play this project. Your clips and edits are kept.",
+            comment: "Video Studio: the preview player failed to load the project"
+        )
     }
 
     private func attachObservers(to player: AVPlayer) {

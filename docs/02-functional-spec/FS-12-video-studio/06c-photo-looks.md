@@ -109,6 +109,10 @@ Ngân sách preview: **30 khung/giây = 33,3 ms/khung** ở cạnh dài 1280. Ex
 - **LUT mất file** (LUT chọn thẳng, hoặc LUT bên trong một My Look): phần đó render như không có, phần còn lại giữ.
   - Pill thành "Kodak 2383 · Missing"; chú thích: "Kodak 2383 is missing. Import it again, then pick it in LUTs."
   - Export không bị chặn; sheet Export thêm một dòng phụ trên nút Export: "1 look is missing its LUT and exports without it."
+  - Cùng dòng ở đầu **Video Settings** là **nút** (row 20d3): có `›` ở phải (11 semibold, `glyphIdle`), vẽ 30 chạm 44; chạm → Video Settings đóng (giữ thay đổi),
+    mở Look có LUT mất ở kệ **LUTs** — look cả video nếu nó mất, không thì khối Look của clip đầu tiên (theo thứ tự
+    timeline) có LUT mất (`VideoLookEditing.firstMissingLUTPlace`). Gợi ý VoiceOver "Opens the look on its LUTs to pick
+    the LUT again." Dòng trong sheet Export chỉ báo, không là nút.
   - Nhập lại cùng file cấp id mới nên **không tự nối lại**; người dùng chọn lại một chạm.
 
 ## 6b. Save as Look… — look của video thành một My Look

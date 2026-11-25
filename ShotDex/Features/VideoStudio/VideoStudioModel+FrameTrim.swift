@@ -30,6 +30,7 @@ extension VideoStudioModel {
         }
         if selectedClipID != clipID { selectClip(clipID) }
         if isPlaying { togglePlayback() }
+        isFrameTrimTipShown = false
         frameTrim = FrameTrimSession(
             clipID: clipID,
             clip: recipe.clips[index],
@@ -39,6 +40,39 @@ extension VideoStudioModel {
         )
         followFrameTrimEdge()
         return true
+    }
+
+    /// The phone's cue (§3): the first time a clip is selected on this
+    /// device, a quiet line says its edges can be held. The Duo and the
+    /// iPad say it under their PRECISION switches instead. Once per install.
+    /// The selection changed: a clip selected offers the cue; nothing
+    /// selected takes it away (and it is still spent — once per install).
+    /// Never under VoiceOver, whose edge handles say it themselves.
+    func selectionChangedForFrameTrimTip(isVoiceOverRunning: Bool, preferences: VideoInputPreferences? = nil) {
+        guard selectedClipID != nil else {
+            isFrameTrimTipShown = false
+            return
+        }
+        guard !isVoiceOverRunning else { return }
+        offerFrameTrimTip(preferences: preferences)
+    }
+
+    func offerFrameTrimTip(preferences: VideoInputPreferences? = nil) {
+        let preferences = preferences ?? .shared
+        guard !preferences.hasShownFrameTrimTip,
+              selectedClipID != nil,
+              !isLaneLocked(.video),
+              frameTrim == nil
+        else { return }
+        isFrameTrimTipShown = true
+    }
+
+    /// The cue has been on screen long enough to read: only now is it
+    /// spent. A selection gone again in a blink — or one the app made —
+    /// leaves it for the next clip.
+    func frameTrimTipWasSeen(preferences: VideoInputPreferences? = nil) {
+        guard isFrameTrimTipShown else { return }
+        (preferences ?? .shared).hasShownFrameTrimTip = true
     }
 
     /// The Trim cell (Duo inner, iPad — §3): the edge nearer the playhead.

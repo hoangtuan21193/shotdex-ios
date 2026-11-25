@@ -23,7 +23,7 @@ Mô hình chọn (✕ · tên · ✓): [04 §5](04-tools-and-inspector.md).
 | Thuộc tính | Giá trị |
 |---|---|
 | Ô | **64×56**, bo `r-cell` 10, icon trên + nhãn 10pt weight 500, khoảng icon–nhãn 5 |
-| Hàng | đệm ngang 10, khoảng giữa ô 4, cao 56; mép phải có dải mờ 32pt về màu panel |
+| Hàng | đệm ngang 10, khoảng giữa ô 4, cao 56; dải mờ 32pt về màu panel **ở mép đang che ô**: mép phải khi còn ô phía sau, mép trái khi đã cuộn khỏi đầu; hàng vừa đủ chỗ thì không có dải nào (row 20d3 — dải luôn hiện không nói được hàng còn cuộn hay đã hết). Hàng ô MOTION (7 ô 54×44, không vừa iPhone lẫn cột 264 của Duo) theo cùng luật |
 | Đang bật | nền trắng 14% |
 | Không làm được lúc này | glyph trắng 28%, có chú thích ở dòng dưới hàng (vd. "Waiting for iCloud") |
 | Ngăn dưới hàng | đường kẻ 1pt trắng 7%, cách hàng 6, cách nội dung 4 |
@@ -65,6 +65,18 @@ Vị trí hàng: iPhone y panel + 10; Duo ngoài panel + 6; Duo trong cột ph�
 - Speed, Volume, Edit, Font, Color, Style, Align, Animate cuộn dòng/nhóm của mình lên đầu; không có khối riêng.
 - Phần nội dung mặc định của clip video: Speed (chip 0.5× 1× 2× 4×) · Volume · FADE (Fade in, Fade out) · MOTION
   (chip hiệu ứng) — **không có dòng Duration** (chốt 2026-10-03, [05 §3](05-cutting-markers-and-fades.md)).
+  Chip Speed vẽ cao 30 (rộng 37 trong cột 264 của Duo) nhưng **vùng chạm 44×44**: lên 4 (dòng thường là dòng đầu của
+  scroll view, mà scroll view không nhận chạm trên mép nó), xuống 10 (đệm dòng 4 + khe 4 + 2 của dòng Volume, dòng Speed
+  vẽ đè bằng `zIndex`), ngang 3,5 mỗi bên vào khe giữa chip; rồi trả lại đệm nên không gì dời chỗ
+  (`VideoStudioMetrics.speedChipTouchGrowth`). VoiceOver: "0.5 times
+  speed" · "Normal speed" · "2 times speed" · "4 times speed", chip đang chọn có trait Selected; chữ "Speed" đầu
+  dòng ẩn với VoiceOver (mỗi chip đã nói).
+- **Trợ năng của dòng slider iPhone/Duo** (`InspectorSlider` → `EditorValueSlider`): một phần tử với nhãn + giá trị
+  riêng, **không** gộp chữ con (`.ignore`, trước là `.combine` nên đọc "Volume, VOLUME, 80, 80"); Reset và Enter
+  Value… là action của phần tử. Fade In/Out đọc "Fade in" / "Fade out". **Một loạt vuốt VoiceOver trên cùng một
+  slider là một bước undo**, như một lần kéo: vuốt sau cách vuốt trước ≤ 1,5 s và không có bước nào khác chen vào
+  thì gộp (`VideoEditHistory.pushAdjustment`) — trước đó vuốt VoiceOver không tạo bước undo nào (iPhone/Duo) hoặc
+  mỗi vuốt một bước (iPad).
 - Ảnh và khung freeze: Duration (slider 0,5–10 s) · FADE · MOTION.
 - **iPad (kiểu Mac, 2026-10-04): chọn một trong nhiều là nút pop-up**, không phải lưới chip — cùng lựa chọn, cùng
   thứ tự với iPhone/Duo (chúng giữ chip):
@@ -109,7 +121,8 @@ Vị trí hàng: iPhone y panel + 10; Duo ngoài panel + 6; Duo trong cột ph�
 
 ## 5. Nút loa ở dòng Volume
 
-- Đĩa 26pt nền trắng 10% (iPad kiểu Mac: **40**) ở đầu dòng Volume của clip video và của nhạc; nhãn trợ năng "Mute" / "Unmute".
+- Đĩa 26pt nền trắng 10% (iPad kiểu Mac: **40**) ở đầu dòng Volume của clip video và của nhạc; nhãn trợ năng luôn là
+  "Mute" (chuỗi "Unmute" bỏ), trait Toggle, thêm Selected khi đang tắt tiếng (trước: nhãn đổi "Mute"/"Unmute", không nói trạng thái).
 - Bật Mute: glyph loa gạch, slider mờ 30% nhưng **giữ số** — tắt Mute trả đúng mức cũ. Mỗi lần chạm một bước undo.
 
 ## 6. Panel không đổi chiều cao

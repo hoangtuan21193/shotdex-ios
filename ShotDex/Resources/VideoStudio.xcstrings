@@ -61,6 +61,18 @@
         }
       }
     },
+    "%@ times speed": {
+      "comment": "VoiceOver: a Speed chip of a Video Studio clip panel, e.g. 0.5 times speed, 4 times speed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ times speed"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "comment": "Video Projects: a draft's subtitle — when it was edited, then how many clips",
       "extractionState": "manual"
@@ -1501,6 +1513,18 @@
       "comment": "Video Studio Video Settings: under the codec choice",
       "extractionState": "manual"
     },
+    "Hold a clip edge to trim frame by frame.": {
+      "comment": "Video Studio on iPhone: one-time note the first time a clip is selected — holding its edge handle opens the frame-by-frame trim",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold a clip edge to trim frame by frame."
+          }
+        }
+      }
+    },
     "Hold a clip edge to trim frame by frame. Pinch the timeline out until one frame is 12 pt.": {
       "comment": "Video Studio frame trim: the note under the Precision switches",
       "extractionState": "manual",
@@ -1873,6 +1897,18 @@
       "comment": "Video Studio Look panel: a photo setting skipped on video",
       "extractionState": "manual"
     },
+    "Normal speed": {
+      "comment": "VoiceOver: the 1× Speed chip of a Video Studio clip panel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal speed"
+          }
+        }
+      }
+    },
     "Not downloaded": {
       "comment": "Video Studio iPad skim: the video is only in iCloud, so the frame shows its thumbnail",
       "extractionState": "manual",
@@ -1932,6 +1968,18 @@
     "Open Settings": {
       "comment": "Video Studio: opens the app's page in Settings",
       "extractionState": "manual"
+    },
+    "Opens the look on its LUTs to pick the LUT again.": {
+      "comment": "VoiceOver hint: tapping the missing-LUT line in Video Settings opens the Look panel on its LUTs shelf",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the look on its LUTs to pick the LUT again."
+          }
+        }
+      }
     },
     "Option": {
       "comment": "VoiceOver: the Option key",
@@ -2085,6 +2133,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Precision"
+          }
+        }
+      }
+    },
+    "Preview unavailable": {
+      "comment": "Video Studio: quiet line in the preview frame after the preview player could not load the project; editing and export still work",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview unavailable"
           }
         }
       }
@@ -2536,10 +2596,6 @@
           }
         }
       }
-    },
-    "Unmute": {
-      "comment": "Video Studio: the speaker at the head of a Volume row — brings back the clip's or the song's level",
-      "extractionState": "manual"
     },
     "Upright": {
       "comment": "Video Studio Look panel: a photo setting skipped on video",

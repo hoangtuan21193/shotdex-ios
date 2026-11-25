@@ -704,8 +704,29 @@ extension VideoLookTarget {
 /// warning glyph. Export is never blocked by it.
 struct VideoMissingLUTBanner: View {
     let count: Int
+    /// Video Settings' line is a button: it opens the Look that lost its
+    /// LUT on its LUTs shelf, where it is picked again. Export's is not —
+    /// it only says what the file will lack.
+    var onShowLook: (() -> Void)?
 
     var body: some View {
+        if let onShowLook {
+            Button(action: onShowLook) {
+                line
+                    // Drawn 30, touched 44 (DESIGN.md §6).
+                    .minimumHitTarget(drawnHeight: VideoStudioMetrics.missingLUTLineHeight)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(VideoStudioCopy.showMissingLUTLookHint)
+            .accessibilityIdentifier("missingLUTLine")
+        } else {
+            line
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("missingLUTLine")
+        }
+    }
+
+    private var line: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             // The sentence carries the meaning; the glyph would add "Warning"
             // to it under `.combine`.
@@ -718,11 +739,15 @@ struct VideoMissingLUTBanner: View {
                 .foregroundStyle(.white.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
+            if onShowLook != nil {
+                Image(systemName: "chevron.right")
+                    .font(EditorTheme.pillLabel)
+                    .foregroundStyle(EditorTheme.glyphIdle)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.06)))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("missingLUTLine")
     }
 }

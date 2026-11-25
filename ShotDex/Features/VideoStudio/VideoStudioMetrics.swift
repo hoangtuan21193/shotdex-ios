@@ -48,6 +48,24 @@ enum VideoStudioMetrics {
     /// Trim's Start/End to Playhead chips (FS-12.04b §4).
     static let trimChipHeight: CGFloat = 30
     static let trimChipRadius: CGFloat = 8
+    /// How long the phone's "Hold a clip edge" cue stays (FS-12.17 §3).
+    static let frameTrimTipDuration: Duration = .seconds(5)
+    /// On screen this long, the cue counts as shown and will not come back.
+    static let frameTrimTipReadTime: Duration = .milliseconds(1500)
+    /// The missing-LUT line's drawn height (FS-12.06c §6, boards ES_*).
+    static let missingLUTLineHeight: CGFloat = 30
+    /// The "Preview unavailable" pill (FS-12.01 §8, a 28 `EditorPillLabel`):
+    /// its centre below the frame's — half the 56 Play disc, 8, half its 28.
+    static let previewUnavailableCentreOffset: CGFloat = 28 + 8 + 14
+    /// The phone's and the Duo's Speed chips (FS-12.04b §6): drawn 30 tall
+    /// — 37 wide in the Duo's 264 column — touched 44 × 44. The growth is
+    /// the touch shape's overhang on each side, padded back out. Up only 4:
+    /// the row is often the first in the panel's scroll view, which takes
+    /// no touches above its own top (measured: a tap 4.8 above the chip
+    /// missed); down 10, through the row's 4, the 4 gap and 2 of the row
+    /// below — the Speed row is drawn over it (`zIndex`) so that 2 is its.
+    static let speedChipHeight: CGFloat = 30
+    static let speedChipTouchGrowth: (top: CGFloat, side: CGFloat, bottom: CGFloat) = (4, 3.5, 10)
     /// The speaker at the head of a Volume row (FS-12.04b §5).
     static let muteDisc: CGFloat = 26
     /// A selected clip's edge handles (FS-12.05 §3): 12pt tabs outside the
@@ -61,6 +79,17 @@ enum VideoStudioMetrics {
     static let sessionButton: CGFloat = 44
     /// The Music panel's title row (board P4).
     static let musicPanelTitleHeight: CGFloat = 46
+    /// The Music panel's head inset. On the Duo's inner display the column
+    /// is the display's top-right corner, whose curve (about 60pt, measured
+    /// on a masked frame) clipped the 32 ✕ at 909–941 × 7–39 by 4–5pt: the
+    /// head comes down 11 and in 10, putting it at 899–931 × 18–50
+    /// (board DI4_Music, row 20d3).
+    struct MusicPanelHead: Equatable {
+        let top: CGFloat
+        let trailing: CGFloat
+        static let standard = MusicPanelHead(top: 0, trailing: 10)
+        static let duoInner = MusicPanelHead(top: 11, trailing: 20)
+    }
     /// A cell of the phone's tool row (FS-12.04 §3): five of them, 72×52,
     /// spread over the width from a 6pt inset — on 402pt at x 9, 87, 165…
     static let toolCellSize = CGSize(width: 72, height: 52)

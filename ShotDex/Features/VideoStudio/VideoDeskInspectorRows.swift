@@ -35,7 +35,7 @@ struct DeskSliderRow: View {
                 .accessibilityHidden(true)
             DeskSlider(
                 value: value, range: range, anchor: anchor ?? range.lowerBound, trackColor: trackColor,
-                showsAnchorNotch: showsAnchorNotch, detent: detent, model: model, set: set, reset: reset
+                showsAnchorNotch: showsAnchorNotch, detent: detent, adjustKey: label, model: model, set: set, reset: reset
             )
                 .accessibilityLabel(Text(label))
                 .accessibilityValue(Text(valueText))
@@ -59,6 +59,9 @@ struct DeskSlider: View {
     var trackColor: Color = EditorTheme.sliderNeutralTrack
     var showsAnchorNotch = false
     var detent: Double?
+    /// Names the control for undo: a burst of VoiceOver swipes on it is one
+    /// step (FS-12.04 §5).
+    let adjustKey: String
     let model: VideoStudioModel
     let set: (Double) -> Void
     let reset: () -> Void
@@ -142,7 +145,7 @@ struct DeskSlider: View {
         .accessibilityElement()
         .accessibilityAdjustableAction { direction in
             let step = (range.upperBound - range.lowerBound) / 20
-            model.pushUndo()
+            model.noteAccessibilityAdjust(adjustKey)
             switch direction {
             case .increment: set(stepped(min(range.upperBound, value + step)))
             case .decrement: set(stepped(max(range.lowerBound, value - step)))
@@ -175,7 +178,8 @@ struct DeskVolumeRow: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isMuted ? VideoStudioCopy.unmute : VideoStudioCopy.mute)
+            .accessibilityLabel(VideoStudioCopy.mute)
+            .accessibilityAddTraits(isMuted ? [.isToggle, .isSelected] : .isToggle)
             .padding(.trailing, DeskRowMetrics.muteGap)
             DeskSliderRow(
                 label: String(localized: "Volume", table: VideoStudioCopy.table, comment: "Video Studio: a clip's or a bed's own level"),

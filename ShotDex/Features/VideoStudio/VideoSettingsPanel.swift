@@ -37,6 +37,13 @@ struct VideoSettingsPanel: View {
         }
     }
 
+    /// The missing-LUT line, tapped (FS-12.06c §6): Video Settings closes,
+    /// keeping what it changed, and the Look that lost its LUT opens.
+    private func showMissingLUTLook() {
+        onDone?()
+        model.showMissingLUTLook()
+    }
+
     // MARK: iPad form (FS-12.10 §3)
 
     private typealias Form = VideoStudioMetrics.SettingsForm
@@ -73,7 +80,7 @@ struct VideoSettingsPanel: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: Form.rowGap) {
                     if model.missingLUTLookCount > 0 {
-                        VideoMissingLUTBanner(count: model.missingLUTLookCount)
+                        VideoMissingLUTBanner(count: model.missingLUTLookCount, onShowLook: showMissingLUTLook)
                     }
                     formRow(VideoStudioCopy.ratioTitle, height: VideoStudioMetrics.popUpHeight) {
                         VideoPopUpButton(
@@ -199,7 +206,7 @@ struct VideoSettingsPanel: View {
                     // Board ES_*: the look-LUT line at the panel's head
                     // (FS-12.06c §6).
                     if model.missingLUTLookCount > 0 {
-                        VideoMissingLUTBanner(count: model.missingLUTLookCount)
+                        VideoMissingLUTBanner(count: model.missingLUTLookCount, onShowLook: showMissingLUTLook)
                             .padding(.horizontal, 16)
                             .padding(.top, 6)
                     }

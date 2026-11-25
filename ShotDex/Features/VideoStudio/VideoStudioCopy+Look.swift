@@ -91,6 +91,12 @@ extension VideoStudioCopy {
     static func looksMissingLUT(_ count: Int) -> String {
         String(localized: "\(count) looks are missing their LUT and export without it.", table: table, comment: "Video Studio Export: how many looks (the video's and clips' own) lost their LUT file; the export goes on without it")
     }
+
+    /// VoiceOver's hint on the missing-LUT line in Video Settings, which
+    /// opens the Look that lost its LUT (§6).
+    static var showMissingLUTLookHint: String {
+        String(localized: "Opens the look on its LUTs to pick the LUT again.", table: table, comment: "VoiceOver hint: tapping the missing-LUT line in Video Settings opens the Look panel on its LUTs shelf")
+    }
 }
 
 extension VideoStudioCopy {
