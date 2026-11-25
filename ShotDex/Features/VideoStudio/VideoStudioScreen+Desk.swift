@@ -96,21 +96,28 @@ extension VideoStudioScreen {
             VideoViewerToolStrip(model: model)
                 .placed(quickAdjustStrip(box))
         }
+        // Side by Side spans the frame's box. Landscape: the meter moves to
+        // the box's edge beside the right-hand frame, 40 over and under the
+        // pair, and the play row ends 33 past the box so Before and After
+        // stands under the After frame's edge (board F7_IL; FS-12.15 §4: x
+        // 945 with the pool shut). Portrait: the meter and the row's end
+        // (the 44pt button) stand past the box, where a 16:9 frame puts them
+        // anyway — a taller project's narrower frame would leave them over
+        // the After frame (F7_IP, button at 960).
+        let isSideBySide = model.compare?.mode == .sideBySide
+        let isLandscape = currentWindowClass == .iPadLandscape
         if let meter = frames.meter {
-            // Side by Side spans the frame's box; the meter moves to the
-            // box's edge, beside the After frame (board F7_IL).
-            let placedMeter = model.compare?.mode == .sideBySide
-                ? CGRect(x: box.maxX - 1, y: box.minY + 40, width: meter.width, height: min(meter.height, box.height - 40))
-                : meter
+            let placedMeter = deskMeterRect(meter, box: box, model: model, isSideBySide: isSideBySide, isLandscape: isLandscape)
             VideoAudioMeterColumn(model: model, meter: levelMeter, width: placedMeter.width)
                 .placed(placedMeter)
         }
         if let playRow = frames.playRow {
-            // Side by Side: the row runs to the After frame's edge, Before
-            // and After at its end (FS-12.15 §4: x 945 with the pool shut).
-            let row = model.compare?.mode == .sideBySide
-                ? CGRect(x: playRow.minX, y: playRow.minY, width: box.maxX + 33 - playRow.minX, height: playRow.height)
-                : playRow
+            let rowEnd: CGFloat? = switch (isSideBySide, isLandscape) {
+            case (true, true): box.maxX + VideoStudioDeskGeometry.sideBySideRowOverhang
+            case (true, false): box.maxX + VideoStudioDeskGeometry.beforeAfterButton
+            default: nil
+            }
+            let row = rowEnd.map { CGRect(x: playRow.minX, y: playRow.minY, width: $0 - playRow.minX, height: playRow.height) } ?? playRow
             VideoPlayRow(model: model, groupMidX: (frames.playGroupMidX ?? row.midX) - row.minX)
                 .placed(row)
         }
@@ -377,6 +384,21 @@ extension VideoStudioScreen {
     }
 
     // MARK: Shared pieces
+
+    /// The meter's rect: beside the frame, or — Side by Side — at the
+    /// frame box's trailing edge (see `deskStage`).
+    func deskMeterRect(_ meter: CGRect, box: CGRect, model: VideoStudioModel, isSideBySide: Bool, isLandscape: Bool) -> CGRect {
+        guard isSideBySide else { return meter }
+        guard isLandscape else {
+            return CGRect(x: box.maxX + VideoStudioDeskGeometry.meterGap, y: box.minY, width: meter.width, height: box.height)
+        }
+        let canvas = model.recipe.canvasSize()
+        let trimmed = quickAdjustTrimmed(box)
+        return VideoBeforeAfter.deskSideBySideMeter(
+            beside: VideoBeforeAfter.deskSideBySideFrames(inBox: trimmed, aspect: canvas.width / max(canvas.height, 1), isPortrait: false),
+            inBox: trimmed, width: meter.width
+        )
+    }
 
     /// The stage less the Quick Adjust strip when it is open: the strip
     /// is 44pt taken off the bottom of the frame's box (FS-12.03b §1).

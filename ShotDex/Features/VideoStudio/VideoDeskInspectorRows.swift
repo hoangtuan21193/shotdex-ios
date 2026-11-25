@@ -13,6 +13,12 @@ struct DeskSliderRow: View {
     let valueText: String
     /// Where the white trail starts.
     var anchor: Double?
+    /// The track under the trail: neutral, or the beat colour for Offset.
+    var trackColor: Color = EditorTheme.sliderNeutralTrack
+    /// A tick at the anchor, and a value the drag sticks to near it
+    /// (Offset's 0, FS-12.12 §5).
+    var showsAnchorNotch = false
+    var detent: Double?
     var labelWidth: CGFloat = DeskRowMetrics.labelWidth
     let model: VideoStudioModel
     let set: (Double) -> Void
@@ -25,7 +31,12 @@ struct DeskSliderRow: View {
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .frame(width: labelWidth, alignment: .leading)
-            DeskSlider(value: value, range: range, anchor: anchor ?? range.lowerBound, model: model, set: set, reset: reset)
+                // The slider says it: VoiceOver would read the name twice.
+                .accessibilityHidden(true)
+            DeskSlider(
+                value: value, range: range, anchor: anchor ?? range.lowerBound, trackColor: trackColor,
+                showsAnchorNotch: showsAnchorNotch, detent: detent, model: model, set: set, reset: reset
+            )
                 .accessibilityLabel(Text(label))
                 .accessibilityValue(Text(valueText))
             Text(valueText)
@@ -45,11 +56,36 @@ struct DeskSlider: View {
     let value: Double
     let range: ClosedRange<Double>
     let anchor: Double
+    var trackColor: Color = EditorTheme.sliderNeutralTrack
+    var showsAnchorNotch = false
+    var detent: Double?
     let model: VideoStudioModel
     let set: (Double) -> Void
     let reset: () -> Void
 
     @State private var isDragging = false
+    /// On the detent since the last move: the haptic fires once on the way in.
+    @State private var isHoldingDetent = false
+
+    /// The phone slider's rule (`EditorValueSlider`): a zone measured in
+    /// points pulls the value onto the detent, with a selection haptic on
+    /// the way in.
+    private func snapped(_ value: Double, trackWidth: CGFloat) -> Double {
+        guard let detent else { return value }
+        let result = EditorLayoutMetrics.snapped(value, detent: detent, range: range, trackWidth: trackWidth)
+        let isOnDetent = result == detent
+        if isOnDetent, !isHoldingDetent {
+            UISelectionFeedbackGenerator().selectionChanged()
+        }
+        isHoldingDetent = isOnDetent
+        return result
+    }
+
+    /// A VoiceOver step that crosses the detent stops on it.
+    private func stepped(_ next: Double) -> Double {
+        guard let detent, (value - detent) * (next - detent) < 0 else { return next }
+        return detent
+    }
 
     private func fraction(_ value: Double) -> CGFloat {
         let span = range.upperBound - range.lowerBound
@@ -65,8 +101,14 @@ struct DeskSlider: View {
             let anchorX = knob / 2 + fraction(anchor) * travel
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(EditorTheme.sliderNeutralTrack)
+                    .fill(trackColor)
                     .frame(height: DeskRowMetrics.track)
+                if showsAnchorNotch {
+                    Capsule()
+                        .fill(Color.white.opacity(0.55))
+                        .frame(width: 2, height: DeskRowMetrics.notchHeight)
+                        .offset(x: anchorX - 1)
+                }
                 Capsule()
                     .fill(Color.white.opacity(0.75))
                     .frame(width: abs(x - anchorX), height: DeskRowMetrics.track)
@@ -87,7 +129,8 @@ struct DeskSlider: View {
                             model.beginUndoGroup()
                         }
                         let progress = min(max((drag.location.x - knob / 2) / travel, 0), 1)
-                        set(range.lowerBound + Double(progress) * (range.upperBound - range.lowerBound))
+                        let next = range.lowerBound + Double(progress) * (range.upperBound - range.lowerBound)
+                        set(snapped(next, trackWidth: travel))
                     }
                     .onEnded { _ in
                         isDragging = false
@@ -101,8 +144,8 @@ struct DeskSlider: View {
             let step = (range.upperBound - range.lowerBound) / 20
             model.pushUndo()
             switch direction {
-            case .increment: set(min(range.upperBound, value + step))
-            case .decrement: set(max(range.lowerBound, value - step))
+            case .increment: set(stepped(min(range.upperBound, value + step)))
+            case .decrement: set(stepped(max(range.lowerBound, value - step)))
             @unknown default: break
             }
         }
@@ -202,6 +245,10 @@ enum DeskRowMetrics {
     /// Section headers ("Fade", "Motion"): 15pt semibold, 28 tall.
     static let headerSize: CGFloat = 15
     static let headerHeight: CGFloat = 28
+    /// The multi-select panel's headers: 24, the rows' gaps around them
+    /// (board F1_IL_MultiSelect).
+    static let groupHeaderHeight: CGFloat = 24
+    static let notchHeight: CGFloat = 12
 }
 
 /// A caption's colours on the iPad (IL3/IP3): seven 44pt targets — White,

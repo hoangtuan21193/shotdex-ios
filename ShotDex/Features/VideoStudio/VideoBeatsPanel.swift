@@ -95,65 +95,101 @@ struct VideoBeatsPanel: View {
         .opacity(canSnap || music.beatSnap.isOn ? 1 : 0.28)
     }
 
-    /// SNAP TO: Every Beat · Every Bar (§5) — two 30pt segments on the
-    /// phone, a 36pt segmented control on the iPad.
+    /// SNAP TO: Every Beat · Every Bar (§5) — two 30pt segments under a
+    /// header on the phone; on the iPad one 328×36 segmented control whose
+    /// name only VoiceOver reads (board F2_IL_BeatSnap).
+    @ViewBuilder
     private var snapToRow: some View {
         let canSnap = model.canSnap(to: music)
-        return VStack(alignment: .leading, spacing: 6) {
-            if !isCover {
-                Text(String(localized: "Snap To", table: VideoStudioCopy.table, comment: "Video Studio beats: header over Every Beat and Every Bar"))
-                    .font(.system(size: isDesk ? 17 : 11, weight: .semibold))
-                    .foregroundStyle(isDesk ? .white : EditorTheme.dimText)
-                    .textCase(isDesk ? nil : .uppercase)
-            }
-            HStack(spacing: isCover ? 8 : 4) {
-                ForEach(BeatGrid.Division.allCases, id: \.self) { division in
-                    let isOn = music.beatSnap.division == division
-                    Button { model.setBeatDivision(division, for: music.id) } label: {
-                        Text(division == .beat ? VideoStudioCopy.everyBeat : VideoStudioCopy.everyBar)
-                            .font(.system(size: isDesk ? 15 : 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: isDesk ? 32 : isCover ? 28 : 30)
-                            .background(
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(isOn ? Color.white.opacity(0.18) : Color.white.opacity(0.06))
-                            )
-                            .contentShape(Rectangle())
+        if isDesk {
+            VideoDeskSegmented(
+                items: BeatGrid.Division.allCases.map { division in
+                    (division, division == .beat ? VideoStudioCopy.everyBeat : VideoStudioCopy.everyBar, "beatDivision.\(division)")
+                },
+                selection: Binding(
+                    get: { music.beatSnap.division },
+                    set: { model.setBeatDivision($0, for: music.id) }
+                ),
+                label: Text(snapToTitle)
+            )
+            .padding(.horizontal, inset)
+            .disabled(!canSnap)
+            .opacity(canSnap ? 1 : 0.28)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                if !isCover {
+                    Text(snapToTitle)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(EditorTheme.dimText)
+                        .textCase(.uppercase)
+                }
+                HStack(spacing: isCover ? 8 : 4) {
+                    ForEach(BeatGrid.Division.allCases, id: \.self) { division in
+                        let isOn = music.beatSnap.division == division
+                        Button { model.setBeatDivision(division, for: music.id) } label: {
+                            Text(division == .beat ? VideoStudioCopy.everyBeat : VideoStudioCopy.everyBar)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: isCover ? 28 : 30)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                        .fill(isOn ? Color.white.opacity(0.18) : Color.white.opacity(0.06))
+                                )
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
+            .padding(.horizontal, inset)
+            .disabled(!canSnap)
+            .opacity(canSnap ? 1 : 0.28)
         }
-        .padding(.horizontal, inset)
-        .disabled(!canSnap)
-        .opacity(canSnap ? 1 : 0.28)
+    }
+
+    private var snapToTitle: String {
+        String(localized: "Snap To", table: VideoStudioCopy.table, comment: "Video Studio beats: header over Every Beat and Every Bar")
     }
 
     /// Offset −250…+250 ms, a notch at 0 (§5): the grid moves under a
     /// beat that was found a hair early or late.
+    @ViewBuilder
     private var offsetRow: some View {
         let canSnap = model.canSnap(to: music)
+        let label = String(localized: "Offset", table: VideoStudioCopy.table, comment: "Video Studio beats: shifts every beat of the bed a few milliseconds earlier or later")
+        let range = Double(MusicBeatSnap.offsetRange.lowerBound)...Double(MusicBeatSnap.offsetRange.upperBound)
         // The track is the beat colour, with a white trail from 0 — never
         // the accent fill the other studio sliders draw (AC-16).
-        let beatTrack = LinearGradient(
-            colors: [EditorTheme.timelineBeat.opacity(0.35), EditorTheme.timelineBeat.opacity(0.35)],
-            startPoint: .leading, endPoint: .trailing
-        )
-        return EditorValueSlider(
-            label: String(localized: "Offset", table: VideoStudioCopy.table, comment: "Video Studio beats: shifts every beat of the bed a few milliseconds earlier or later"),
-            value: Double(music.beatSnap.offsetMs),
-            range: Double(MusicBeatSnap.offsetRange.lowerBound)...Double(MusicBeatSnap.offsetRange.upperBound),
-            valueText: VideoStudioCopy.offsetMilliseconds(music.beatSnap.offsetMs),
-            anchor: 0, showsAnchorNotch: true, detent: 0,
-            trackGradient: beatTrack,
-            showsTrailOverGradient: true,
-            onBeginDrag: { model.beginUndoGroup() },
-            onDrag: { model.setBeatOffset(Int($0.rounded()), for: music.id) },
-            onEndDrag: { _, _, _ in model.endUndoGroup() },
-            onReset: { model.pushUndo(); model.setBeatOffset(0, for: music.id) }
-        )
+        let beatColor = EditorTheme.timelineBeat.opacity(0.35)
+        Group {
+            if isDesk {
+                // The iPad's Mac-style row, 44 tall (F2_IL_BeatSnap).
+                DeskSliderRow(
+                    label: label, value: Double(music.beatSnap.offsetMs), range: range,
+                    valueText: VideoStudioCopy.offsetMilliseconds(music.beatSnap.offsetMs),
+                    anchor: 0, trackColor: beatColor, showsAnchorNotch: true, detent: 0, model: model,
+                    set: { model.setBeatOffset(Int($0.rounded()), for: music.id) },
+                    reset: { model.pushUndo(); model.setBeatOffset(0, for: music.id) }
+                )
+                .padding(.horizontal, inset)
+            } else {
+                EditorValueSlider(
+                    label: label,
+                    value: Double(music.beatSnap.offsetMs),
+                    range: range,
+                    valueText: VideoStudioCopy.offsetMilliseconds(music.beatSnap.offsetMs),
+                    anchor: 0, showsAnchorNotch: true, detent: 0,
+                    trackGradient: LinearGradient(colors: [beatColor, beatColor], startPoint: .leading, endPoint: .trailing),
+                    showsTrailOverGradient: true,
+                    onBeginDrag: { model.beginUndoGroup() },
+                    onDrag: { model.setBeatOffset(Int($0.rounded()), for: music.id) },
+                    onEndDrag: { _, _, _ in model.endUndoGroup() },
+                    onReset: { model.pushUndo(); model.setBeatOffset(0, for: music.id) }
+                )
+            }
+        }
         .disabled(!canSnap)
         .opacity(canSnap ? 1 : 0.28)
     }

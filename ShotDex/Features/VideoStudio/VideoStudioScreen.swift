@@ -1051,8 +1051,12 @@ struct VideoStudioScreen: View {
             .scaleEffect(exportFitScale(model))
             exportFramingOverlay(model)
             // In Split the play button moves to After's half, clear of the
-            // line's handle (FS-12.15 §4) — the stage draws it there.
-            if !model.isPlaying, model.compare?.mode != .split, !model.isFrameTrimming {
+            // line's handle (FS-12.15 §4) — the stage draws it there. Side
+            // by Side on the iPad has none: it would straddle the gap
+            // between the two frames, and the play row under them plays
+            // (boards F7_IL, F7_IP).
+            if !model.isPlaying, model.compare?.mode != .split, !model.isFrameTrimming,
+               !(model.compare?.mode == .sideBySide && (currentWindowClass == .iPadLandscape || currentWindowClass == .iPadPortrait)) {
                 // `.editorGlass`, like every other round control this app
                 // floats over a photo. This was a hand-rolled colour plus
                 // `.ultraThinMaterial` from the feature's first commit —

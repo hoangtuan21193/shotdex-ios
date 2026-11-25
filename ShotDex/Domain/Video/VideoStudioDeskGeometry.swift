@@ -87,6 +87,9 @@ enum VideoStudioDeskGeometry {
     static let playGroupWidth: CGFloat = 278
     /// Before and After: 44, its leading edge on the frame's trailing one.
     static let beforeAfterButton: CGFloat = 44
+    /// Landscape Side by Side: the play row ends this far past the frame's
+    /// box, Before and After at its end (F7_IL: x 945 with the pool shut).
+    static let sideBySideRowOverhang: CGFloat = 33
     /// Under the play row: 6 to the bottom of the inspector, then 12 in
     /// which the divider's grabber sits, then the timeline's tool row.
     static let inspectorBelowPlayRow: CGFloat = 6

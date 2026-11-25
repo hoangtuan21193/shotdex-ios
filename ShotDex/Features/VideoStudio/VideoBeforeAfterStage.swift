@@ -34,19 +34,18 @@ struct VideoBeforeAfterStage: View {
     /// The level meter's column, kept clear of the frames on the iPad.
     static let meterAllowance: CGFloat = 0
 
-    /// The two frames: centred on the Duo; on the iPad 80 under the stage's
-    /// top — under Side by Side · Split — as the boards draw them.
+    /// The two frames: centred on the Duo; on the iPad placed as the boards
+    /// draw them, under Side by Side · Split (`deskSideBySideFrames`).
     static func frames(in stage: CGRect, aspect: CGFloat, inset: CGFloat, gap: CGFloat, windowClass: VideoStudioWindowClass?) -> (left: CGRect, right: CGRect) {
-        var frames = VideoBeforeAfter.sideBySideFrames(in: stage, aspect: aspect, inset: inset, gap: gap)
-        if windowClass == .iPadLandscape || windowClass == .iPadPortrait {
-            let top = stage.minY + (windowClass == .iPadPortrait ? 143 : 80)
-            if top + frames.left.height <= stage.maxY {
-                frames.left.origin.y = top
-                frames.right.origin.y = top
-            }
+        switch windowClass {
+        case .iPadLandscape, .iPadPortrait:
+            VideoBeforeAfter.deskSideBySideFrames(inBox: stage, aspect: aspect, isPortrait: windowClass == .iPadPortrait)
+        default:
+            VideoBeforeAfter.sideBySideFrames(in: stage, aspect: aspect, inset: inset, gap: gap)
         }
-        return frames
     }
+
+    private var isDesk: Bool { windowClass == .iPadLandscape || windowClass == .iPadPortrait }
 
     private var sideBySide: some View {
         let aspect = model.recipe.canvasSize().width / max(model.recipe.canvasSize().height, 1)
@@ -66,14 +65,34 @@ struct VideoBeforeAfterStage: View {
                 .position(x: afterFrame.midX, y: afterFrame.midY)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(VideoStudioCopy.after)
+            // The iPad has no Play over the pair (it would straddle the gap):
+            // a tap on either frame plays and pauses. The player views take
+            // no touches, so the taps land on a clear layer over them.
+            if isDesk {
+                ForEach([beforeFrame, afterFrame], id: \.minX) { frame in
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .frame(width: frame.width, height: frame.height)
+                        .position(x: frame.midX, y: frame.midY)
+                        .onTapGesture { model.togglePlayback() }
+                        .accessibilityHidden(true)
+                }
+            }
             Text(model.hasNothingToCompare ? VideoStudioCopy.noEditsToCompare : VideoStudioCopy.bothSidesPlay(
                 windowClass == .duoInner, at: VideoStudioMetrics.captionTime(model.currentTime)
             ))
             .font(.system(size: windowClass == .duoInner ? 12 : 15))
             .foregroundStyle(.white.opacity(0.55))
             .lineLimit(1)
-            .frame(width: stage.width)
-            .position(x: stage.midX, y: frames.left.maxY + 20)
+            // On the iPad it spans the pair, its top 12 under them (F7_IL
+            // 424, F7_IP 493); on the Duo the stage, as before.
+            .frame(width: isDesk ? frames.right.maxX - frames.left.minX : stage.width)
+            .position(
+                x: isDesk ? (frames.left.minX + frames.right.maxX) / 2 : stage.midX,
+                y: isDesk
+                    ? frames.left.maxY + VideoBeforeAfter.deskCaptionGap + VideoBeforeAfter.deskCaptionHeight / 2
+                    : frames.left.maxY + 20
+            )
             .accessibilityIdentifier("compareCaption")
         }
         .frame(width: stage.maxX, height: stage.maxY, alignment: .topLeading)

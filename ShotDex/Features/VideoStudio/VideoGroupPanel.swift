@@ -17,18 +17,14 @@ struct VideoGroupPanel: View {
 
     /// Every board puts the section titles and the line under Speed 16 in.
     private let inset: CGFloat = 16
-    /// Where the chips start, as the boards draw them: under the iPad's
-    /// slider track — the shared slider's 14pt margin, label column and gap
-    /// (`EditorValueSlider`), 1126 against the board's 1129 — and at 88 on
-    /// the phone (F1_P), 82 in the Duo's 264 column (F1_DI), where the
-    /// shared slider's longer label column would leave the chips no room.
     /// The Duo's 264 column: smaller chips (board F1_DI_Reorder).
     private var isColumn: Bool { !isDesk && showsLookTiles }
 
-    private var chipLead: CGFloat {
-        if isDesk { return 14 + EditorLayoutMetrics.editorRowLabelWidth + AppTheme.Spacing.sm }
-        return showsLookTiles ? 82 : 88
-    }
+    /// Where the chips start, as the boards draw them: 88 on the phone
+    /// (F1_P), 82 in the Duo's 264 column (F1_DI), where the shared
+    /// slider's longer label column would leave the chips no room. The
+    /// iPad draws `DeskSpeedPresets` at the desk slider's start instead.
+    private var chipLead: CGFloat { showsLookTiles ? 82 : 88 }
 
     var body: some View {
         let summary = model.groupSummary
@@ -54,17 +50,36 @@ struct VideoGroupPanel: View {
         // The phone's and the Duo's chips sit right under the slider's row;
         // the iPad's well 2 below it (F1_P, F1_DI, F1_IL).
         return VStack(alignment: .leading, spacing: isDesk ? 2 : 0) {
-            InspectorSlider(
-                label: String(localized: "Speed", table: VideoStudioCopy.table, comment: "Video Studio clip panel: label of the playback-rate chips"),
-                value: common ?? 1,
-                range: VideoClip.speedRange,
-                valueText: common.map(Self.speedText) ?? VideoStudioCopy.mixed,
-                model: model,
-                set: { model.setGroupSpeed($0) },
-                reset: { model.chooseGroupSpeed(1) }
-            )
-            speedChips(common)
-            .padding(.leading, chipLead)
+            if isDesk {
+                // The iPad's Mac-style rows, as one clip's (IL2): Speed 44 —
+                // label 96 · slider · value 60 — over the 232×36 presets at
+                // the slider's start (board F1_IL_MultiSelect).
+                DeskSliderRow(
+                    label: String(localized: "Speed", table: VideoStudioCopy.table, comment: "Video Studio clip panel: label of the playback-rate chips"),
+                    value: common ?? 1, range: VideoClip.speedRange,
+                    valueText: common.map(Self.speedText) ?? VideoStudioCopy.mixed,
+                    anchor: VideoClip.speedRange.lowerBound,
+                    model: model,
+                    set: { model.setGroupSpeed(($0 * 20).rounded() / 20) },
+                    reset: { model.chooseGroupSpeed(1) }
+                )
+                .padding(.horizontal, inset)
+                DeskSpeedPresets(speed: common) { model.chooseGroupSpeed($0) }
+                    .padding(.leading, inset + DeskRowMetrics.labelWidth)
+                    .padding(.trailing, inset)
+            } else {
+                InspectorSlider(
+                    label: String(localized: "Speed", table: VideoStudioCopy.table, comment: "Video Studio clip panel: label of the playback-rate chips"),
+                    value: common ?? 1,
+                    range: VideoClip.speedRange,
+                    valueText: common.map(Self.speedText) ?? VideoStudioCopy.mixed,
+                    model: model,
+                    set: { model.setGroupSpeed($0) },
+                    reset: { model.chooseGroupSpeed(1) }
+                )
+                speedChips(common)
+                    .padding(.leading, chipLead)
+            }
             if let note = VideoStudioCopy.speedNote(
                 videos: summary.videos,
                 stills: VideoClipGroupEditing.stillsSpeedLeaves(model.selectedClipIDs, in: model.recipe)
@@ -76,7 +91,9 @@ struct VideoGroupPanel: View {
                     .padding(.horizontal, inset)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.top, 4)
+        // The iPad's Audio header stands 8 under the note (F1_IL).
+        .padding(.bottom, isDesk ? 7 : 4)
     }
 
     // MARK: Volume
@@ -86,14 +103,25 @@ struct VideoGroupPanel: View {
     @ViewBuilder
     private var volumeSection: some View {
         if isDesk {
-            sectionHeader(Text("Audio", tableName: VideoStudioCopy.table, comment: "Video Studio iPad clip panel: header over the clips' volume"))
+            VStack(alignment: .leading, spacing: 0) {
+                sectionHeader(Text("Audio", tableName: VideoStudioCopy.table, comment: "Video Studio iPad clip panel: header over the clips' volume"))
+                DeskVolumeRow(
+                    isMuted: model.isGroupMuted, volume: model.groupVolume, model: model,
+                    toggleMute: { model.toggleGroupMuted() },
+                    set: { model.setGroupVolume($0) },
+                    reset: { model.pushUndo(); model.setGroupVolume(1) }
+                )
+                .padding(.leading, inset - DeskRowMetrics.muteGap)
+                .padding(.trailing, inset)
+            }
+        } else {
+            MutableVolumeRow(
+                isMuted: model.isGroupMuted, volume: model.groupVolume, model: model,
+                toggleMute: { model.toggleGroupMuted() },
+                set: { model.setGroupVolume($0) },
+                reset: { model.pushUndo(); model.setGroupVolume(1) }
+            )
         }
-        MutableVolumeRow(
-            isMuted: model.isGroupMuted, volume: model.groupVolume, model: model,
-            toggleMute: { model.toggleGroupMuted() },
-            set: { model.setGroupVolume($0) },
-            reset: { model.pushUndo(); model.setGroupVolume(1) }
-        )
     }
 
     // MARK: Fade
@@ -104,14 +132,24 @@ struct VideoGroupPanel: View {
             sectionHeader(Text("Fade", tableName: VideoStudioCopy.table, comment: "Video Studio clip panel: header over the clip's fade in and fade out"))
             ForEach([VideoStudioModel.ClipEnd.start, .end], id: \.self) { end in
                 let common = model.groupFade(at: end)
-                InspectorSlider(
-                    label: Self.fadeLabel(end, isDesk: isDesk),
-                    value: common ?? 0, range: 0...top,
-                    valueText: common.map { String(format: "%.1fs", $0) } ?? VideoStudioCopy.mixed,
-                    model: model,
-                    set: { model.setGroupFade($0, at: end) },
-                    reset: { model.pushUndo(); model.setGroupFade(0, at: end) }
-                )
+                let valueText = common.map { String(format: "%.1fs", $0) } ?? VideoStudioCopy.mixed
+                if isDesk {
+                    DeskSliderRow(
+                        label: Self.fadeLabel(end, isDesk: true),
+                        value: common ?? 0, range: 0...top, valueText: valueText, model: model,
+                        set: { model.setGroupFade($0, at: end) },
+                        reset: { model.pushUndo(); model.setGroupFade(0, at: end) }
+                    )
+                    .padding(.horizontal, inset)
+                } else {
+                    InspectorSlider(
+                        label: Self.fadeLabel(end, isDesk: false),
+                        value: common ?? 0, range: 0...top, valueText: valueText,
+                        model: model,
+                        set: { model.setGroupFade($0, at: end) },
+                        reset: { model.pushUndo(); model.setGroupFade(0, at: end) }
+                    )
+                }
             }
         }
     }
@@ -200,13 +238,17 @@ struct VideoGroupPanel: View {
     @ViewBuilder
     private func sectionHeader(_ text: Text) -> some View {
         if isDesk {
+            // As one clip's headers (IL2), 24 tall here: the rows above
+            // and the panel's 4pt spacing give the board's gaps (F1_IL:
+            // Audio 8 under the note, Fade 4 under Volume, Look 6 under
+            // Fade out).
             text
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: DeskRowMetrics.headerSize, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(height: VideoStudioMetrics.deskSectionTitleHeight)
+                .frame(height: DeskRowMetrics.groupHeaderHeight)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, inset)
-                .padding(.top, 8)
+                .accessibilityAddTraits(.isHeader)
         } else {
             text
                 .font(.system(size: 11, weight: .semibold))
@@ -218,28 +260,14 @@ struct VideoGroupPanel: View {
     }
 
     /// 0.5× · 1× · 2× · 4×: content-sized chips 28 tall on the phone and
-    /// the Duo; on the iPad a segmented control, four 56×32 segments in a
-    /// 232×36 well (board F1_IL_MultiSelect).
-    @ViewBuilder
+    /// the Duo (the iPad has `DeskSpeedPresets`).
     private func speedChips(_ common: Double?) -> some View {
-        let presets = VideoClipPanelSections.speedPresets
-        if isDesk {
-            HStack(spacing: 2) {
-                ForEach(presets, id: \.self) { speed in
-                    chip(speed, isOn: common.map { abs($0 - speed) < 0.001 } ?? false)
-                        .frame(width: 56, height: 32)
-                }
+        HStack(spacing: 6) {
+            ForEach(VideoClipPanelSections.speedPresets, id: \.self) { speed in
+                chip(speed, isOn: common.map { abs($0 - speed) < 0.001 } ?? false)
             }
-            .padding(2)
-            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.white.opacity(0.08)))
-        } else {
-            HStack(spacing: 6) {
-                ForEach(presets, id: \.self) { speed in
-                    chip(speed, isOn: common.map { abs($0 - speed) < 0.001 } ?? false)
-                }
-            }
-            .fixedSize()
         }
+        .fixedSize()
     }
 
     private func chip(_ speed: Double, isOn: Bool) -> some View {
@@ -247,14 +275,14 @@ struct VideoGroupPanel: View {
             model.chooseGroupSpeed(speed)
         } label: {
             Text(Self.speedText(speed))
-                .font(.system(size: isDesk ? 15 : (isColumn ? 11 : 12), weight: .semibold).monospacedDigit())
+                .font(.system(size: isColumn ? 11 : 12, weight: .semibold).monospacedDigit())
                 .foregroundStyle(isOn ? Color.black : Color.white)
-                .padding(.horizontal, isDesk ? 0 : (isColumn ? 10 : 12))
-                .frame(minWidth: isDesk ? nil : (isColumn ? 28 : 34), maxWidth: isDesk ? .infinity : nil, maxHeight: isDesk ? .infinity : nil)
-                .frame(height: isDesk ? nil : 28)
+                .padding(.horizontal, isColumn ? 10 : 12)
+                .frame(minWidth: isColumn ? 28 : 34)
+                .frame(height: 28)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(isOn ? Color.white : (isDesk ? Color.clear : Color.white.opacity(0.08)))
+                        .fill(isOn ? Color.white : Color.white.opacity(0.08))
                 )
                 .contentShape(Rectangle())
         }

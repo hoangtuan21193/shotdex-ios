@@ -145,11 +145,21 @@ struct VideoBeforeAfterTests {
     }
 
     /// AC-6: iPad landscape, the pool folded — two frames of 448×252, 16
-    /// apart, x 33 and 497 in the stage the board draws (x 17…961).
+    /// apart, at x 33 and 497 and y 160, in the frame box the desk really
+    /// lays out (board F7_IL); the meter moves to 955/120, 44×332.
     @Test func iPadLandscapeFrames() {
-        let frames = VideoBeforeAfter.sideBySideFrames(in: CGRect(x: 17, y: 80, width: 944, height: 440), aspect: 16.0 / 9, inset: 16, gap: 16)
+        let desk = VideoStudioDeskGeometry.iPadLandscape(.init(
+            window: CGSize(width: 1376, height: 1032), canvas: CGSize(width: 1920, height: 1080),
+            isPoolOpen: false, isInspectorOpen: true, laneNeed: 304
+        ))
+        let box = desk.frameBox!
+        let frames = VideoBeforeAfter.deskSideBySideFrames(inBox: box, aspect: 16.0 / 9, isPortrait: false)
         #expect(abs(frames.left.minX - 33) <= 1 && abs(frames.right.minX - 497) <= 1)
+        #expect(abs(frames.left.minY - 160) <= 1)
         #expect(abs(frames.left.width - 448) <= 1 && abs(frames.left.height - 252) <= 1)
+        let meter = VideoBeforeAfter.deskSideBySideMeter(beside: frames, inBox: box, width: 44)
+        #expect(abs(meter.minX - 955) <= 1 && abs(meter.minY - 120) <= 1 && abs(meter.height - 332) <= 1)
+        #expect(abs(frames.left.maxY + VideoBeforeAfter.deskCaptionGap - 424) <= 1, "caption top")
         // And the pool folds and comes back as it was.
         var columns = VideoDeskColumns()
         columns.isPoolOpen = true
@@ -163,16 +173,54 @@ struct VideoBeforeAfterTests {
         #expect(fresh.isPoolOpen == nil, "back to the window's default")
     }
 
-    /// AC-9: iPad portrait, Swap sides — After at x 28, Before at x 502.
+    /// AC-6 for a project taller than 16:9: the frames keep the board's
+    /// top under Side by Side · Split and shrink so the caption under them
+    /// stays in the box — 4:3, 1:1 and 9:16, both orientations, and with
+    /// Quick Adjust's strip taking 44 off the box.
+    @Test(arguments: [4.0 / 3, 1, 9.0 / 16], [false, true])
+    func tallProjectsKeepTheTopAndTheCaptionInTheBox(aspect: Double, isPortrait: Bool) {
+        let input = VideoStudioDeskGeometry.Input(
+            window: isPortrait ? CGSize(width: 1032, height: 1376) : CGSize(width: 1376, height: 1032),
+            canvas: CGSize(width: 1920, height: 1080), isPoolOpen: false, isInspectorOpen: true, laneNeed: 304
+        )
+        let full = (isPortrait ? VideoStudioDeskGeometry.iPadPortrait(input) : VideoStudioDeskGeometry.iPadLandscape(input)).frameBox!
+        for box in [full, CGRect(x: full.minX, y: full.minY, width: full.width, height: full.height - 44)] {
+            let frames = VideoBeforeAfter.deskSideBySideFrames(inBox: box, aspect: aspect, isPortrait: isPortrait)
+            #expect(abs(frames.left.minY - (box.minY + (isPortrait ? 143 : 80))) <= 0.5, "under the segmented control")
+            #expect(frames.left.maxY + VideoBeforeAfter.deskCaptionGap + VideoBeforeAfter.deskCaptionHeight <= box.maxY + 0.5)
+            #expect(abs(frames.left.width / frames.left.height - aspect) < 0.01)
+            #expect(abs(frames.right.minX - frames.left.maxX - 16) < 0.001)
+            #expect(frames.right.maxX <= box.maxX - (isPortrait ? 0 : 11) + 0.5)
+        }
+    }
+
+    /// A box too short for the band over the frames (a Stage Manager
+    /// window): the pair and its caption centre as one block inside it.
+    @Test func aShortBoxCentresThePairAndItsCaption() {
+        let box = CGRect(x: 16, y: 80, width: 600, height: 200)
+        let frames = VideoBeforeAfter.deskSideBySideFrames(inBox: box, aspect: 4.0 / 3, isPortrait: false)
+        let captionBottom = frames.left.maxY + VideoBeforeAfter.deskCaptionGap + VideoBeforeAfter.deskCaptionHeight
+        #expect(frames.left.minY >= box.minY - 0.5 && captionBottom <= box.maxY + 0.5)
+        #expect(abs((frames.left.minY - box.minY) - (box.maxY - captionBottom)) < 0.5)
+    }
+
+    /// AC-9: iPad portrait, Swap sides — After at x 28, Before at x 502,
+    /// 458×258 at y 223 in the desk's real frame box (board F7_IP).
     @Test func swapPutsAfterLeft() {
         let model = VideoStudioModelFixture.model(clips: gradedRecipe().clips, configure: { $0 = self.gradedRecipe() })
         model.toggleBeforeAfter(sideBySide: true)
         model.swapCompareSides()
         #expect(model.compare?.isSwapped == true)
-        let frames = VideoBeforeAfter.sideBySideFrames(in: CGRect(x: 12, y: 120, width: 964, height: 400), aspect: 16.0 / 9, inset: 16, gap: 16)
+        let desk = VideoStudioDeskGeometry.iPadPortrait(.init(
+            window: CGSize(width: 1032, height: 1376), canvas: CGSize(width: 1920, height: 1080),
+            isPoolOpen: false, isInspectorOpen: true, laneNeed: 304
+        ))
+        let frames = VideoBeforeAfter.deskSideBySideFrames(inBox: desk.frameBox!, aspect: 16.0 / 9, isPortrait: true)
         let after = model.compare!.isSwapped ? frames.left : frames.right
         let before = model.compare!.isSwapped ? frames.right : frames.left
         #expect(abs(after.minX - 28) <= 1 && abs(before.minX - 502) <= 1)
+        #expect(abs(after.minY - 223) <= 1 && abs(after.height - 258) <= 1)
+        #expect(abs(after.maxY + VideoBeforeAfter.deskCaptionGap - 493) <= 1, "caption top (F7_IP)")
         #expect(abs(after.width - 458) <= 1)
     }
 }
