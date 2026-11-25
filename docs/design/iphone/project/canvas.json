@@ -1174,6 +1174,27 @@
    "w": 402,
    "x": 44780,
    "y": 560
+  },
+  "Q30c_B1_AmberToday.dc.html": {
+   "h": 874,
+   "title": "30c · Q-B option 1 — Keep today: amber for the chosen Motion and the slider fill (corners 8 · 10 · 6)",
+   "w": 402,
+   "x": 460,
+   "y": 6668
+  },
+  "Q30c_B2_FollowDesignMd.dc.html": {
+   "h": 874,
+   "title": "30c · Q-B option 2 — Follow DESIGN.md: amber only on Export, teal for what is chosen, white slider fill (corners 8 · 12 · 8)",
+   "w": 402,
+   "x": 942,
+   "y": 6668
+  },
+  "Q30c_B3_TealChosenAmberSliders.dc.html": {
+   "h": 874,
+   "title": "30c · Q-B option 3 — Mix: teal for what is chosen, sliders stay amber (corners unchanged)",
+   "w": 402,
+   "x": 1424,
+   "y": 6668
   }
  },
  "createdOnFiles": {
@@ -1252,6 +1273,31 @@
    "w": 460,
    "x": 15946,
    "y": 4834
+  },
+  "q30c_title": {
+   "kind": "title1",
+   "x": 0,
+   "y": 6108,
+   "text": "30c — Choose by eye (2026-11-26)",
+   "maxW": 16000,
+   "size": "xxl"
+  },
+  "q30c_note": {
+   "fill": "orange",
+   "maxH": 600,
+   "size": 24,
+   "text": "Hàng câu hỏi TẠM (row 30c, 26/11): người dùng chọn bằng mắt rồi xoá cả hàng này — các board ở đây không phải thiết kế đã chốt và không có trong code. Mỗi board là một phương án; tên phương án nằm ở tiêu đề board. Viền nét đứt hồng và nhãn hồng là chú thích, không phải nút của app. Q-B: màu vàng (amber) trong panel clip của Video Studio so với DESIGN.md (amber chỉ cho Export, đang chọn = xanh #57BFD1). Màn: clip video đang chọn, lệnh Speed sáng.",
+   "w": 380,
+   "x": 0,
+   "y": 6408
+  },
+  "q30c_row_b": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "Q-B · Video Studio: màu cho thứ đang chọn và thanh trượt — iPhone 402×874",
+   "w": 240,
+   "x": 460,
+   "y": 6408
   }
  },
  "order": [
@@ -1409,7 +1455,10 @@
   "PH_EventAlbumsWriting.dc.html",
   "PH_EventAlbumsReturn.dc.html",
   "PH_Unlock.dc.html",
-  "PH_ExternalDisplay.dc.html"
+  "PH_ExternalDisplay.dc.html",
+  "Q30c_B1_AmberToday.dc.html",
+  "Q30c_B2_FollowDesignMd.dc.html",
+  "Q30c_B3_TealChosenAmberSliders.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",
