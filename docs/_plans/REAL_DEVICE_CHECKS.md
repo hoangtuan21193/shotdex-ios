@@ -1,0 +1,59 @@
+# Real-device and by-hand checks (INTENTS_LOOP row 30, 2026-11-26)
+
+Everything the all-intents loop could not prove on a simulator. Grouped by what is needed, so one sitting
+with one device clears one block. Row numbers point at `INTENTS_LOOP.md`, AC numbers at the FS named.
+
+## A. An iOS 18.6 runtime (pre-26 path of every `#available(iOS 26)` branch)
+
+No 18.6 runtime is installed and the loop may not download one (7–10 GB, user rule). Blocked:
+FS-12 07 AC-10 (rows 20c/20c2) · FS-02 §8 AC-10 (row 8) · FS-01 AC-22 (rows 9/9b) · FS-06.12 / 19.07 18.6 shots
+(rows 10, 11) · FS-25 Event Albums (row 15) · FS-21 AC-27/27b/28 iPad 18.6 (rows 22b2, 22c, 22c3) · row 7.
+**To unblock:** say "add the 18.6 runtime" (one `xcrun simctl runtime add`), then one loop pass re-runs them.
+
+## B. iPhone Duo simulator by hand (fold, cover, orientation)
+
+simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-resizability skill without your OK.
+- **Reset first:** the Duo inner has rendered portrait (iPad dock layout) since 2026-11-25; ui-drive orientation steps
+  do not restore it. Reboot or re-open it by hand.
+- Then re-shoot on a masked frame: DI4_Music ✕ at 899–931 × 18–50 (row 20d3) and the Look/Export ✕ (row 20d4).
+- Fold to the cover: FS-12 Video Studio cover DC1–DC4, DC2_Collapsed, MP_DC_Media, ES_DC, F6_DC_*, DC_Export (row 20e);
+  editor cover DC1–DC12 AC-43…49 (rows 18, 19b, 19b2); Smart Album editor AC-257 (row 11b); Event Albums (row 15);
+  row 14 AC-16; fold/unfold mid-tool state survives (rows 19b, 20b).
+
+## C. A real iPhone / iPad (iOS 26.x or 27.x)
+
+- **Video Studio (FS-12):** preview of any composition on 27.x (Duo 27.1 sim refuses every AVVideoComposition on
+  a playback target, -12784; run the four-variant probe from row 20d2) · 04 AC-11 offline iCloud clip · 05 AC-3/8/10
+  trim haptics and system drag cancel · 05 AC-11 / 17 AC-13 iCloud clip of unknown length · 09 AC-10 Media in airplane
+  mode · 09 AC-11 Recents on 55k library < 60 MB · 10 AC-12 bitrate 10 Mbps ±15 % at 1080p30 · 10 AC-13 Blur background
+  30 fps · 10b AC-4 4K60 HEVC memory · 10b AC-14 H.264 2160×3840 refused by the device encoder · 17 AC-8 36pt drag =
+  3 frames + haptic count · 17 AC-14 VoiceOver swipe on an edge handle · VoiceOver burst = one undo, "Normal speed" and
+  Mute readouts (row 20d3) · P5 music on the timeline (needs Files/licensed audio).
+- **Hardware keyboard:** FS-12 17b AC-9/10/11/18 (Esc, ⌘⌫, held keys), 17b AC-15 F6_DI_Keyboard on the Duo;
+  FS-02 AC-16 Esc; FS-21 22f4 list keys; FS-21 AC-15 ⌘-hold shortcut list picture.
+- **iPad trackpad / Stage Manager (FS-21, row 22d2):** AC-16 right-click a tile; AC-17/18/19 drag a tile and a
+  3-photo selection onto a Photos album and a ShotDex album row (row lights, count grows, smart album/Statistics never
+  light); AC-22 Stage Manager ~1200 → 650 on Statistics keeps tab and scroll; AC-23/24 rotate a 5-photo selection with
+  the inspector open; AC-25 portrait laid-over sidebar scrim.
+- **Photos writes and printing (row 22e):** Rotate on a Photos photo (modify prompt once per photo); Print… to a printer.
+- **Permissions:** FS-06.12 AC-1 and limited-library shots where the permission sheet needs a hand tap (rows 10, 11).
+
+## D. USB camera and SD reader (FS-20, row 24j) — Mac + iPhone/iPad
+
+AC-19 camera row ≤ 2 s and gone on unplug · catalogue a 64 GB card · import 3 photos byte-identical · thumbnails ·
+iOS contents-permission prompt + denial screen · AC-18 eject (mass storage via NSWorkspace with an ICC session open;
+PTP refuses → toast) · a mass-storage card seen both ways shows one row · Mac sandbox with ImageCaptureCore (if no
+camera shows: try `com.apple.security.device.usb`) · 30 s stall message with a sleeping camera.
+
+## E. NAS with real files / real Mac
+
+- FS-21 AC-68: keep 4 server photos as Viewing Copies on the iPad, see 4 downloading, then the kept grid (row 22i3).
+- FS-19.07 (row 11): AC-109/110 need `MacAgent` split behind a protocol or a real Mac; AC-111/112 the delete gate
+  (demo stays silent on Move to Trash); AC-113 window 1422 vs board 1440.
+
+## F. Decisions only you can make (asked at the end of the loop)
+
+- Row 22c4: touch path to Show Sidebar on screens pushed while the sidebar is hidden.
+- Row 20d3: amber accent and off-scale radii on Video Studio controls vs DESIGN.md (spots listed in row 30).
+- Row 28: external display Q1–Q5 (FS-26).
+- Row 29: one-time purchase Q1–Q4 (FS-27).
