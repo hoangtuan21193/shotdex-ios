@@ -221,4 +221,19 @@ struct VideoStudioReviewFollowUpTests {
         #expect(model.beginFrameTrim(model.recipe.clips[1].id, edge: .trailing))
         #expect(!model.isFrameTrimTipShown)
     }
+
+    // MARK: Corner clearance (row 20d4)
+
+    /// Only the Duo's inner column runs into a display corner: there every
+    /// head with ✕ (Music, the Look session, Export) comes down 11 and in
+    /// 20, a 32 button landing at 899–931 × 18–50; phone, cover and iPad
+    /// keep the plain head.
+    @Test func onlyTheDuoInnerHeadClearsTheCorner() {
+        typealias Head = VideoStudioMetrics.CornerPanelHead
+        let windowClasses: [VideoStudioWindowClass?] = VideoStudioWindowClass.allCases + [nil]
+        for windowClass in windowClasses {
+            let expected = windowClass == .duoInner ? Head(top: 11, trailing: 20) : Head(top: 0, trailing: 10)
+            #expect(Head.for(windowClass) == expected, "\(String(describing: windowClass))")
+        }
+    }
 }

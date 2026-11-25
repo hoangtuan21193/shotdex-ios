@@ -59,8 +59,13 @@ Người dựng cần biết nút nào **thêm** thứ mới, nút nào **chỉn
 | Media | đáy thành ✕ · Media · ✓ như một phiên ([09](09-media-panel.md)) |
 | Look | ✕ và ✓ ở tiêu đề panel ([06c §7](06c-photo-looks.md)); tiêu đề **không có** nút so sánh (bỏ 2026-10-05, board F5_P_Looks) — trước/sau của iPhone và Duo ngoài là Before and After của [15 §4](15-before-after.md), chưa có tới khi FS-12.15 xong |
 | Music | tiêu đề 46pt: icon 24 · "Add Music" 14,5 · ✕ 32 ở phải; thanh dưới giữ 5 công cụ |
-| Text | iPhone và Duo ngoài: tiêu đề 46pt icon 24 · "Text" 14,5 · ✕ 32 ("Close"); Duo trong: cột 264 không tiêu đề, như Music. Nút 48 bo 12 nền trắng 8%, lề 16 (iPhone) / 14 (Duo); dòng font 44. Panel không đổi project: ✕ chỉ đóng; Add Text, một font hay Auto Captions đóng panel và mở phiên của thứ vừa thêm |
+| Text | iPhone và Duo ngoài: tiêu đề 46pt icon 24 · "Text" 14,5 · ✕ 32 ("Close"); Duo trong: cột 264 không tiêu đề. Nút 48 bo 12 nền trắng 8%, lề 16 (iPhone) / 14 (Duo); dòng font 44. Panel không đổi project: ✕ chỉ đóng; Add Text, một font hay Auto Captions đóng panel và mở phiên của thứ vừa thêm |
 | Video Settings | chỉ có Done ✓ ở tiêu đề, không ✕ — mọi thay đổi áp ngay ([10 §4](10-video-settings-and-export.md)) |
+
+- **Góc màn trong Duo** (rows 20d3, 20d4): cột 264 của Duo trong nằm ở góc trên phải màn, đường cong (~60pt) ăn mất mép
+  nút ở y 7. Mọi tiêu đề có ✕/✓ ở đó — Music, phiên Look, Export ([10](10-video-settings-and-export.md)) — xuống 11 và
+  vào 20 từ mép (`VideoStudioMetrics.CornerPanelHead.for`): ✕ Music và ✓ Look ở 899–931 × 18–50, ✕ Look 859–891, ✕ Export
+  (28) 903–931 × 20–48. Tiêu đề Look lúc rảnh (không nút) giữ ở đỉnh; iPhone, Duo ngoài, iPad không đổi.
 
 - **✕ ở đâu cũng là: bỏ mọi thay đổi từ lúc mở panel**, không để lại bước undo nào — cùng luật với ✕ của item.
 - Đóng bằng cách khác — ✓, chạm lại ô công cụ, vuốt grabber xuống, chạm timeline trống, mở công cụ khác — là

@@ -79,16 +79,25 @@ enum VideoStudioMetrics {
     static let sessionButton: CGFloat = 44
     /// The Music panel's title row (board P4).
     static let musicPanelTitleHeight: CGFloat = 46
-    /// The Music panel's head inset. On the Duo's inner display the column
-    /// is the display's top-right corner, whose curve (about 60pt, measured
-    /// on a masked frame) clipped the 32 ✕ at 909–941 × 7–39 by 4–5pt: the
-    /// head comes down 11 and in 10, putting it at 899–931 × 18–50
-    /// (board DI4_Music, row 20d3).
-    struct MusicPanelHead: Equatable {
+    /// The head inset of a panel whose title row carries ✕ (and ✓) at the
+    /// column's top-right: Music, the Look tool session and Export. On the
+    /// Duo's inner display that column is the display's top-right corner,
+    /// whose curve (about 60pt, measured on a masked frame: 26pt deep at
+    /// y 7, 13 at y 18, 5 at y 30) clipped a 32 ✕ at 909–941 × 7–39 by
+    /// 4–5pt: the head comes down 11 and its trailing inset grows from 10
+    /// to 20 — the column is flush with the display's right edge — putting a 32 ✕ (Music, Look's ✓) at
+    /// 899–931 × 18–50 and Export's 28 ✕ at 903–931 × 20–48 (boards
+    /// DI4_Music, F5_DI_Looks, F8_DI_ExportPresets; rows 20d3, 20d4).
+    /// Everywhere else the head sits at the top, 10 in.
+    struct CornerPanelHead: Equatable {
         let top: CGFloat
         let trailing: CGFloat
-        static let standard = MusicPanelHead(top: 0, trailing: 10)
-        static let duoInner = MusicPanelHead(top: 11, trailing: 20)
+        static let standard = CornerPanelHead(top: 0, trailing: 10)
+        static let duoInner = CornerPanelHead(top: 11, trailing: 20)
+
+        static func `for`(_ windowClass: VideoStudioWindowClass?) -> CornerPanelHead {
+            windowClass == .duoInner ? .duoInner : .standard
+        }
     }
     /// A cell of the phone's tool row (FS-12.04 §3): five of them, 72×52,
     /// spread over the width from a 6pt inset — on 402pt at x 9, 87, 165…

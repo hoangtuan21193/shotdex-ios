@@ -493,9 +493,16 @@ struct VideoExportPanel: View {
             }
         }
         .padding(.leading, 14)
-        .padding(.trailing, 10)
+        .padding(.trailing, head.trailing)
         .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
+        // The Duo inner column's ✕ comes down and in, clear of the
+        // display's top-right corner (board F8_DI_ExportPresets).
+        .padding(.top, head.top)
     }
+
+    /// Applied in every state, so the title stays put when the ✕ goes
+    /// while an export runs.
+    private var head: VideoStudioMetrics.CornerPanelHead { .for(windowClass) }
 
     // MARK: States
 

@@ -165,18 +165,14 @@ struct VideoStudioSheetHost: View {
                 .accessibilityLabel(VideoStudioCopy.discardChanges)
             }
             .padding(.leading, 14)
-            .padding(.trailing, musicHead.trailing)
+            .padding(.trailing, VideoStudioMetrics.CornerPanelHead.for(windowClass).trailing)
             .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
             // The Duo's inner column runs into the display's top-right
             // corner: the head comes down and the ✕ in, clear of the curve.
-            .padding(.top, musicHead.top)
+            .padding(.top, VideoStudioMetrics.CornerPanelHead.for(windowClass).top)
             .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
             VideoMusicPanelContent(model: model, importedMusic: importedMusic, onImport: actions.onImportMusic)
         }
-    }
-
-    private var musicHead: VideoStudioMetrics.MusicPanelHead {
-        windowClass == .duoInner ? .duoInner : .standard
     }
 
     /// The Text tool's panel (FS-12.04 §3–4, boards TX_P_TextPanel,
@@ -292,7 +288,8 @@ struct VideoStudioSheetHost: View {
     }
 
     /// The Look tool's panel (FS-12.06c §3, board F5_P_Looks): a 46pt title
-    /// — glyph, "Look", "Whole video", ✕, ✓ — over the panel. No compare
+    /// — glyph, "Look", "Whole video", ✕, ✓ — over the panel (57 on the Duo
+    /// inner, whose head clears the display corner; board F5_DI_Looks). No compare
     /// button: the board draws none, and the phone's Before and After comes
     /// with FS-12.15 (board F7_P_BeforeAfter).
     private var lookToolPanel: some View {
@@ -303,7 +300,8 @@ struct VideoStudioSheetHost: View {
     }
 
     private func lookTitle(showsSessionButtons: Bool) -> some View {
-        HStack(spacing: 8) {
+        let head: VideoStudioMetrics.CornerPanelHead = showsSessionButtons ? .for(windowClass) : .standard
+        return HStack(spacing: 8) {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(Color.white.opacity(0.20))
                 .frame(width: 24, height: 24)
@@ -352,8 +350,12 @@ struct VideoStudioSheetHost: View {
         }
         .lineLimit(1)
         .padding(.leading, 14)
-        .padding(.trailing, 10)
+        .padding(.trailing, head.trailing)
         .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
+        // With ✕ and ✓ at the Duo inner column's top-right the head comes
+        // down and in, clear of the display's corner (board F5_DI_Looks);
+        // the idle title has nothing there and stays put (DI1_Main).
+        .padding(.top, head.top)
     }
 
     /// One of the dock's add buttons: glyph and name, 104×44, radius 12.
