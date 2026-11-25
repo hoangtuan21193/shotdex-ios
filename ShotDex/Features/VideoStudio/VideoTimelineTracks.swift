@@ -551,12 +551,29 @@ private struct VideoTrack: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Transition")
-            .offset(
-                x: x - lanes.transitionChip / 2,
-                y: (lanes.clipCell - lanes.transitionChip) / 2
-            )
+            // A selected neighbour's trim handle sits under the chip's
+            // middle: the chip steps back (dim, no touches) and the handle
+            // takes the touch (row 20c). VoiceOver still reaches it — its
+            // activation does not go through hit-testing.
+            .opacity(borders(selected: index) ? 0.35 : 1)
+            .allowsHitTesting(!borders(selected: index))
+            // The ZStack centres it vertically on the clips (`.leading`);
+            // the old vertical nudge drew it 17pt below the clips' centre
+            // on the phone (measured, row 20c), and off it on the Duo and
+            // the iPad too.
+            .offset(x: x - lanes.transitionChip / 2)
             .zIndex(2)
         }
+    }
+
+    /// Whether the clip before or after cut `index` is selected — its trim
+    /// handle is then where the chip is.
+    private func borders(selected index: Int) -> Bool {
+        let clips = model.recipe.clips
+        guard index + 1 < clips.count else { return false }
+        // Handles show on the one selected clip, not on a multi-selection.
+        guard let id = model.selectedClipID else { return false }
+        return clips[index].id == id || clips[index + 1].id == id
     }
 
     private func transitionGlyph(_ kind: VideoTransitionKind) -> String {

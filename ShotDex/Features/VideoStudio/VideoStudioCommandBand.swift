@@ -304,7 +304,7 @@ struct VideoSettingsButton: View {
     }
 
     @Bindable var model: VideoStudioModel
-    var style: Style = .twoLine
+    let style: Style
     /// The iPad opens Video Settings as a popover under the button
     /// (FS-12.10 §3) rather than in the inspector column.
     var presentsPopover = false
@@ -342,6 +342,10 @@ struct VideoSettingsButton: View {
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .padding(.horizontal, 9)
+                // At least 154 on the Duo's bottom row (board DI1_Main), so
+                // a short ratio name does not move Export — the button is
+                // `fixedSize`, so a longer line still grows it.
+                .frame(minWidth: VideoStudioDeskGeometry.duoSettingsButtonWidth, alignment: .leading)
                 .frame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)

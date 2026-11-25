@@ -9,6 +9,12 @@ enum VideoStudioCopy {
 
     /// The clips' own audio for the whole project (FS-12.04 §2) — the label of
     /// the one project-wide level, wherever it is shown.
+    /// A font row of the Text panel, as VoiceOver says it (board TX_P:
+    /// "Add Text in Georgia") — the row's own words are "Aa" and the name.
+    static func addText(in font: String) -> String {
+        String(localized: "Add Text in \(font)", table: table, comment: "VoiceOver: a font row in the Video Studio Text panel — adds a caption in that font (e.g. Add Text in Georgia)")
+    }
+
     static var videoSound: String {
         String(localized: "Video sound", table: table, comment: "Video Studio: the clips' own audio level for the whole project")
     }

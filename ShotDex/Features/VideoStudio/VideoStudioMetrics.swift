@@ -458,7 +458,8 @@ enum VideoStudioMetrics {
         /// The zoom a timeline opens at on this window (FS-12.03 §2–4).
         var pointsPerSecond: CGFloat
         /// Above the ruler, between the ruler and the first lane, and between
-        /// lanes: 8 · 3 · 3 on the phone and the Duo; 0 · 4 · 4 on the iPad,
+        /// lanes: 8 · 3 · 3 on the Duo's cover; 0 · 4 · 3 on the phone and
+        /// the Duo's inner display; 0 · 4 · 4 on the iPad,
         /// whose lanes start 32 under the timeline's top (FS-12.03b §4).
         var topPadding: CGFloat = VideoStudioMetrics.timelineTopPadding
         var rulerGap: CGFloat = VideoStudioMetrics.rulerToTracks
@@ -486,9 +487,13 @@ enum VideoStudioMetrics {
 
         /// FS-12.07 §4 — the phone's own tier, since its fixed-frame stack
         /// (tools plan task 43).
+        /// The ruler from the timeline's top and lanes 4 under it, as on
+        /// the Duo's inner display (boards P1/P8: the text lane at 326 + 37,
+        /// the transition chip centred on the video lane at 446).
         static let phone = Lanes(
             overlay: 40, video: 80, music: 46, ruler: 33, clipCell: 60,
             gutter: 30, gutterStyle: .glyphs, pointsPerSecond: 55,
+            topPadding: 0, rulerGap: 4,
             transitionChip: 26
         )
         static let duo = Lanes(

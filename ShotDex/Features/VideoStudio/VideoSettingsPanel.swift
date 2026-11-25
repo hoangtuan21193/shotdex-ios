@@ -224,7 +224,7 @@ struct VideoSettingsPanel: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(VideoStudioCopy.videoSettings)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.white)
@@ -242,13 +242,25 @@ struct VideoSettingsPanel: View {
                     .foregroundStyle(.black)
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(Color.white))
+                    // A 30 disc, a 44 target: grow the hit frame, then give
+                    // the 7 back to the layout so the disc does not move.
+                    .padding(7)
+                    .contentShape(Rectangle())
+                    .padding(-7)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(VideoStudioCopy.done))
         }
-        .padding(.horizontal, inset)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
+        .padding(.leading, inset)
+        // ✓ 10 from the edge where the inset is 16 — phone and Duo inner
+        // (board P6: x 362 of 402, DI5 the same); 8 on the Duo cover.
+        .padding(.trailing, inset - 6)
+        // Board P6/ES_P: the title 7 under the panel's top, the rule 6
+        // under the second line; the Duo's column starts at the window's
+        // top, so 17 there and the rule right under (board DI5: title 17,
+        // RATIO 65).
+        .padding(.top, window == .duoColumn ? 17 : 7)
+        .padding(.bottom, window == .duoColumn ? 0 : 6)
     }
 
     // MARK: Sections
@@ -258,7 +270,7 @@ struct VideoSettingsPanel: View {
             .font(.system(size: 11, weight: .bold))
             .tracking(0.6)
             .foregroundStyle(.white.opacity(0.7))
-            .frame(maxWidth: .infinity, minHeight: 28, alignment: .bottomLeading)
+            .frame(maxWidth: .infinity, minHeight: 22, alignment: .bottomLeading)
             .padding(.horizontal, inset)
             .padding(.bottom, 6)
     }
@@ -266,6 +278,8 @@ struct VideoSettingsPanel: View {
     private var ratioSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             sectionLabel(VideoStudioCopy.ratioHeader)
+                // 15 under the rule, where the others are 9 under a row.
+                .padding(.top, 6)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(VideoAspect.allCases) { aspect in
                     choice(isOn: model.recipe.aspect == aspect, height: 30, fontSize: 13) {
@@ -376,7 +390,10 @@ struct VideoSettingsPanel: View {
             .accessibilityLabel(Text(VideoStudioCopy.customColour))
             Spacer(minLength: 0)
         }
-        .frame(height: 30)
+        .frame(height: isForm ? 30 : 28)
+        // The panel's 4 under the swatches (board P6); the iPad form's row
+        // centres it in 44 on its own.
+        .padding(.bottom, isForm ? 0 : 4)
     }
 
     private var imageRow: some View {
@@ -512,6 +529,7 @@ struct VideoSettingsPanel: View {
             .foregroundStyle(.white.opacity(0.35))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 5)
+            .padding(.bottom, 2)
     }
 
     /// A frame in a ratio — the glyph of the ratio buttons and of the

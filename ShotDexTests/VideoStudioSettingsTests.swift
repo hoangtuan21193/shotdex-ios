@@ -104,6 +104,16 @@ extension VideoStudioSettingsTests {
         #expect(VideoToolPanel.videoSettings.title == "Video Settings")
     }
 
+    /// Row 20c: the phone's grid and the Duo cover's have the same shape,
+    /// and Video Settings asks "is this the cover?" to drop the project's
+    /// length and take the 14pt inset — the phone must not answer yes.
+    @Test func thePhoneIsNotTheDuoCover() {
+        #expect(VideoMediaGridMetrics.phone != .cover)
+        for windowClass in VideoStudioWindowClass.allCases {
+            #expect(VideoMediaGridMetrics.for(windowClass).window == windowClass)
+        }
+    }
+
     /// FS-12.10 AC-9 (iPad form): the popover is 400×548 — 16 in, labels in
     /// 96, 8 to the controls in 264, 16 out; Ratio is a 150 pop-up that
     /// offers every ratio, in VideoAspect's order.

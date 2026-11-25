@@ -49,7 +49,8 @@ struct VideoTextToolContent: View {
                     .foregroundStyle(isPool ? EditorTheme.secondaryText : .white.opacity(0.35))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, isPool ? inset + 4 : inset)
-                    .padding(.top, 6)
+                    // Board TX_P: the note 4 under Auto Captions.
+                    .padding(.top, isPool ? 6 : 4)
                 sectionTitle
                 if model.fontRecents.isEmpty {
                     Text("Fonts you use appear here, ready to reuse.", comment: "Video Studio media pool: empty state for the text tab")
@@ -119,7 +120,8 @@ struct VideoTextToolContent: View {
                 .frame(height: 28, alignment: .bottom)
                 .padding(.bottom, 6)
                 .padding(.horizontal, inset)
-                .padding(.top, 12)
+                // Board TX_P: the caps at 648, the first font row at 667.
+                .padding(.top, 10)
                 .accessibilityAddTraits(.isHeader)
         }
     }
@@ -146,6 +148,7 @@ struct VideoTextToolContent: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, isPool ? Pool.rowInset : 0)
+        .accessibilityLabel(VideoStudioCopy.addText(in: font.displayName))
         .accessibilityHint(Text("Adds a caption in this font", comment: "Video Studio media pool: what tapping a font row does"))
     }
 

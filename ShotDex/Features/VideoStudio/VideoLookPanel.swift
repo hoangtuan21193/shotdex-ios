@@ -394,6 +394,10 @@ struct VideoLookPanel: View {
                     .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.55))
                     .lineLimit(1)
                     .frame(width: style.fillsColumns ? nil : style.tile.width + 8)
+                    // The name may run 4 past each side of its tile, but the
+                    // tile sets the step: 70 + 10 on the phone (board F5_P),
+                    // not 78 + 10.
+                    .padding(.horizontal, style.fillsColumns ? 0 : -4)
                     .frame(maxWidth: style.fillsColumns ? .infinity : nil)
             }
             .contentShape(Rectangle())

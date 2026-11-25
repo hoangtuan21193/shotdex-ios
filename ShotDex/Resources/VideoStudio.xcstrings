@@ -613,6 +613,10 @@
         }
       }
     },
+    "Add Text in %@": {
+      "comment": "VoiceOver: a font row in the Video Studio Text panel — adds a caption in that font (e.g. Add Text in Georgia)",
+      "extractionState": "manual"
+    },
     "Adjust": {
       "comment": "Video Studio compare, iPad portrait: the column of exposure, contrast, saturation and warmth",
       "extractionState": "manual"

@@ -41,6 +41,8 @@ struct VideoStudioLayoutTests {
         }
         #expect([Lanes.phone.overlay, Lanes.phone.video, Lanes.phone.music] == [40, 80, 46])
         #expect(Lanes.phone.ruler == 33 && Lanes.phone.clipCell == 60)
+        // Lanes 37 under the timeline's top, as boards P1/P8 draw them.
+        #expect(Lanes.phone.topPadding + Lanes.phone.ruler + Lanes.phone.rulerGap == 37)
         #expect(Lanes.duo.ruler == 33 && Lanes.duo.clipCell == 54)
         #expect(Lanes.desk.ruler == 28 && Lanes.desk.clipCell == 88)
     }

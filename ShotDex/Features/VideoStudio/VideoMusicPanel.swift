@@ -41,6 +41,9 @@ struct VideoMusicPanelContent: View {
                     .font(.system(size: isPool ? 13 : 11))
                     .foregroundStyle(.white.opacity(isPool ? 0.55 : 0.35))
                     .padding(.horizontal, textInset)
+                    // Board P4: the caption 6 under the slider row, Add
+                    // Music from Files… at 563, MY MUSIC at 632.
+                    .padding(.top, isPool ? 0 : 6)
                     .padding(.bottom, isPool ? 10 : 8)
                 importButton
                 Group {
@@ -55,7 +58,7 @@ struct VideoMusicPanelContent: View {
                         Text(VideoStudioCopy.myMusic)
                             .font(.system(size: 11, weight: .bold)).tracking(0.6)
                             .foregroundStyle(.white.opacity(0.7))
-                            .padding(.top, 18)
+                            .padding(.top, 21)
                             .padding(.bottom, 6)
                     }
                 }

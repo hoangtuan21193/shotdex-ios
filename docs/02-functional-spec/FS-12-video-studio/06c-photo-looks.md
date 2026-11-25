@@ -41,7 +41,7 @@ Import Look… dùng chung kho với editor ảnh; **Save as Look…** lưu look
   "Look" · dòng phụ · ✕ · ✓. Nút giữ-để-xem-bản-gốc từng nằm ở đây đã bỏ khỏi code. Trước/sau của iPhone và Duo
   ngoài là nút **Before and After** của [FS-12.15 §4](15-before-after.md) (board F7_P/F7_DC, cùng tiêu đề này) —
   **chưa có cho tới khi FS-12.15 xong**; tới lúc đó hai máy này không có lối xem bản gốc. iPad giữ Show original ở
-  capsule Undo · Redo và Before and After cuối hàng phát; Duo trong giữ đĩa Show original trên khung.
+  capsule Undo · Redo và Before and After cuối hàng phát; Duo trong: đĩa **Before and After** 36 ở (156, 32) trên khung thay Show original ([15 §4](15-before-after.md)).
 - Ô My Looks nhập từ preset mang nhãn **XMP** góc trên phải, như canvas. (Editor ảnh hôm nay ghi "Imported" dưới
   tên; đổi editor theo canvas là việc riêng ở `REVIEW_QUEUE.md`, không thuộc spec này.)
 - Ô vẽ khung của clip dưới playhead qua từng look; chưa có ảnh thì vẽ gradient hai tông của look (luật của editor).

@@ -35,7 +35,7 @@ struct VideoStudioDuoBottomRow: View {
             if let title {
                 sessionGroup(title)
             } else {
-                HStack(spacing: 10) {
+                HStack(spacing: Geometry.duoSettingsToExportGap) {
                     VideoSettingsButton(model: model, style: .twoLine)
                     exportPill
                 }
@@ -112,8 +112,10 @@ struct VideoStudioDuoBottomRow: View {
             Text("Export", comment: "Video Studio: renders the video and saves it")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.black)
-                .padding(.horizontal, 18)
-                .frame(height: Geometry.duoExportHeight)
+                .lineLimit(1)
+                .padding(.horizontal, 15)
+                // 78 in English (board DI1_Main); a longer word grows it.
+                .frame(minWidth: Geometry.duoExportWidth, minHeight: Geometry.duoExportHeight)
                 .background(Capsule().fill(EditorTheme.accent))
                 .contentShape(Capsule())
         }

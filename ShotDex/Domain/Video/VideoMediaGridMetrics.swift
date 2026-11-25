@@ -9,17 +9,22 @@ struct VideoMediaGridMetrics: Equatable {
     let gap: CGFloat
     /// Space at the leading and trailing edge.
     let inset: CGFloat
+    /// The window the grid is for. The phone and the Duo cover share a
+    /// shape, so without it `== .cover` was true on the phone too and the
+    /// phone's Video Settings took the cover's 14pt inset and dropped the
+    /// project's length (row 20c).
+    let window: VideoStudioWindowClass
 
     /// Phone: four columns of 99 with 2pt gaps, edge to edge.
-    static let phone = VideoMediaGridMetrics(columns: 4, gap: 2, inset: 0)
+    static let phone = VideoMediaGridMetrics(columns: 4, gap: 2, inset: 0, window: .phone)
     /// The iPad's 320pt pool: three of 96, gaps of 4, 12 at the edges.
-    static let pool = VideoMediaGridMetrics(columns: 3, gap: 4, inset: 12)
+    static let pool = VideoMediaGridMetrics(columns: 3, gap: 4, inset: 12, window: .iPadLandscape)
     /// The iPad portrait dock: eight of 121.5, gaps of 4, 16 at the edges.
-    static let dock = VideoMediaGridMetrics(columns: 8, gap: 4, inset: 16)
+    static let dock = VideoMediaGridMetrics(columns: 8, gap: 4, inset: 16, window: .iPadPortrait)
     /// The Duo's 264pt inner column: three of 80, gaps of 4.
-    static let duoColumn = VideoMediaGridMetrics(columns: 3, gap: 4, inset: 8)
+    static let duoColumn = VideoMediaGridMetrics(columns: 3, gap: 4, inset: 8, window: .duoInner)
     /// The Duo cover's 382pt panel: four of 94, 2pt gaps, edge to edge.
-    static let cover = VideoMediaGridMetrics(columns: 4, gap: 2, inset: 0)
+    static let cover = VideoMediaGridMetrics(columns: 4, gap: 2, inset: 0, window: .duoCover)
 
     static func `for`(_ windowClass: VideoStudioWindowClass) -> VideoMediaGridMetrics {
         switch windowClass {
