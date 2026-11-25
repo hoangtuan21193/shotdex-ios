@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import ShotDexKit
 import Testing
 @testable import ShotDex
@@ -175,6 +176,29 @@ extension VideoSplitDuplicateTests {
 
         model.cancelSession()
         #expect(model.recipe.overlays.map(\.id) == [overlay.id])
+        #expect(model.selectedOverlayID == nil)
+        #expect(!model.canUndo)
+    }
+
+    /// FS-12.04b AC-8 for a sticker: Duplicate selects a copy of the same
+    /// photo, nudged, timed like the original; ✕ takes the copy away and
+    /// leaves no step behind.
+    @Test func duplicateStickerThenCancelLeavesTheOriginal() {
+        let sticker = PhotoOverlay.image(id: UUID(), assetIdentifier: "Falls")
+        let model = VideoStudioModelFixture.model { $0.overlays = [TimedOverlay(overlay: sticker, start: 2, duration: 3)] }
+        model.selectOverlay(sticker.id)
+        model.duplicateSelectedOverlay()
+        #expect(model.recipe.overlays.count == 2)
+        let copy = model.recipe.overlays[1]
+        #expect(copy.overlay.id != sticker.id)
+        #expect(copy.overlay.kind == sticker.kind)
+        #expect(copy.start == 2)
+        #expect(copy.duration == 3)
+        #expect(copy.overlay.center != sticker.center)
+        #expect(model.selectedOverlayID == copy.overlay.id)
+
+        model.cancelSession()
+        #expect(model.recipe.overlays.map(\.id) == [sticker.id])
         #expect(model.selectedOverlayID == nil)
         #expect(!model.canUndo)
     }

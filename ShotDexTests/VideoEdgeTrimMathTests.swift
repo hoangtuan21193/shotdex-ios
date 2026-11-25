@@ -166,4 +166,23 @@ extension VideoEdgeTrimMathTests {
         #expect(inward.trimStart == 3)
         #expect(!inward.hitLimit)
     }
+
+    /// The app's own shape of that clip: load seeds `trimEnd` only from a
+    /// length it knows (the asset's, or the library's for an unavailable
+    /// clip), so a clip with neither has no `trimEnd` and no
+    /// `sourceDuration` and shows the 0.1 s minimum. Dragging its trailing
+    /// edge out must not invent a length; dragging in cannot go below the
+    /// minimum.
+    @Test func unseededClipNeverGrows() {
+        let clip = VideoClip(assetID: "icloud", kind: .video)
+        #expect(clip.trimEnd == nil)
+        #expect(clip.sourceDuration == nil)
+        let out = VideoEdgeTrimMath.drag(clip, edge: .trailing, by: 3)
+        #expect(out.duration == VideoClip.minimumClipDuration)
+        #expect(out.trimEnd == nil, "the load must still be able to seed it")
+        #expect(out.hitLimit)
+        let leadingOut = VideoEdgeTrimMath.drag(clip, edge: .leading, by: -3)
+        #expect(leadingOut.trimStart == 0)
+        #expect(leadingOut.duration == VideoClip.minimumClipDuration)
+    }
 }

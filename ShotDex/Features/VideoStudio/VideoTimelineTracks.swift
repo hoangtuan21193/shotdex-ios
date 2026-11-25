@@ -537,7 +537,7 @@ private struct VideoTrack: View {
                 Image(systemName: transition.kind == .none ? "bowtie" : transitionGlyph(transition.kind))
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.black)
-                    .frame(width: VideoStudioMetrics.transitionChipSize, height: VideoStudioMetrics.transitionChipSize)
+                    .frame(width: lanes.transitionChip, height: lanes.transitionChip)
                     .background(
                         RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
                             .fill(Color.white.opacity(0.92))
@@ -552,8 +552,8 @@ private struct VideoTrack: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Transition")
             .offset(
-                x: x - VideoStudioMetrics.transitionChipSize / 2,
-                y: (lanes.clipCell - VideoStudioMetrics.transitionChipSize) / 2
+                x: x - lanes.transitionChip / 2,
+                y: (lanes.clipCell - lanes.transitionChip) / 2
             )
             .zIndex(2)
         }

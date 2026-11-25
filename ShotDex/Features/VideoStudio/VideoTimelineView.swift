@@ -26,6 +26,13 @@ struct VideoTimelineView: View {
     /// A zoom the layout imposes for now — the Duo cover's 18pt a second
     /// while a group is selected (FS-12.11 §4). Nil gives back the user's.
     var zoomOverride: CGFloat? = nil
+    /// The phone's slice over an open panel (FS-12.07 §3, AC-5): scroll the
+    /// lanes so the selected item's lane is the one in the window.
+    var followsSelectedLane = false
+    /// False while the phone's panel leaves no slice: the view keeps its
+    /// state (the user's zoom) but builds nothing, so playback does no
+    /// per-tick work for a timeline nobody can see.
+    var isActive = true
 
     /// Opens at the window's own zoom (`Lanes.pointsPerSecond`) — set once,
     /// on appear, so a pinch the user made is never taken back.
@@ -72,6 +79,14 @@ struct VideoTimelineView: View {
     }
 
     var body: some View {
+        if isActive {
+            timeline
+        } else {
+            Color.clear
+        }
+    }
+
+    private var timeline: some View {
         GeometryReader { geo in
             let screenWidth = geo.size.width
             let halfWidth = VideoStudioMetrics.rowAreaHalfWidth(screenWidth: screenWidth, gutter: lanes.gutter)
@@ -131,7 +146,8 @@ struct VideoTimelineView: View {
                             }
                             pencilHoverX = x
                         },
-                        onPencilDoubleTap: { model.pencilDoubleTapped() }
+                        onPencilDoubleTap: { model.pencilDoubleTapped() },
+                        verticalTarget: selectedLaneOffset
                     ) {
                         TimelineTracksContent(
                             model: model,
@@ -257,6 +273,37 @@ struct VideoTimelineView: View {
             .frame(height: height)
             .frame(maxWidth: .infinity, alignment: .leading)
             .offset(y: top)
+    }
+
+    /// Where the lane stack scrolls so the selected lane fills the window
+    /// under the ruler — nil when nothing asks for it, or when there is no
+    /// window to fill.
+    private var selectedLaneOffset: CGFloat? {
+        guard followsSelectedLane, let lane = activeLane else { return nil }
+        let top: CGFloat
+        let laneHeight: CGFloat
+        switch lane {
+        case .captions:
+            top = lanes.captionLaneTop
+            laneHeight = lanes.caption
+        case .overlay(let index):
+            top = lanes.overlayLaneTop(index)
+            laneHeight = lanes.overlay
+        case .video:
+            top = lanes.videoLaneTop(overlayLanes: model.overlayLaneCount)
+            laneHeight = lanes.video
+        case .music(let index):
+            top = lanes.musicLaneTop(index, overlayLanes: model.overlayLaneCount)
+            laneHeight = lanes.music
+        }
+        let window = lanes.laneViewportHeight(timelineHeight: height)
+        guard window > 0 else { return nil }
+        return VideoPhoneLayout.sliceOffset(
+            laneTop: top,
+            laneHeight: laneHeight,
+            window: window,
+            contentHeight: contentHeight
+        )
     }
 
     /// The lane the selection sits in, so its gutter icon lights up.

@@ -493,10 +493,10 @@ struct VideoStudioScreen: View {
     }
 
     /// The phone (FS-12.07): the top band over the Dynamic Island, the
-    /// frame, the compact transport, the timeline and the tool row, as one
-    /// stack whose heights `VideoStudioMetrics.stackLayout` decides. The
-    /// panel slides over the bars. This body belongs to the phone plan;
-    /// every other window class has its own in `VideoStudioScreen+Desk`.
+    /// frame fixed at its ratio's size, the compact transport, the timeline
+    /// and the bottom row, placed by `VideoPhoneLayout`. A panel takes its
+    /// height from the timeline and never moves the frame. Every other
+    /// window class has its own body in `VideoStudioScreen+Desk`.
     private func phoneBody(_ model: VideoStudioModel, proxy: GeometryProxy) -> some View {
         // The band spans the Dynamic Island: it grows to the device's top
         // safe inset so its row lands level with the island.
@@ -505,126 +505,107 @@ struct VideoStudioScreen: View {
             safeAreaTop: proxy.safeAreaInsets.top
         )
         // A selected item swaps the tool row for ✕ · name · ✓ (FS-12.04
-        // §5). The panel carries it at its foot, in the row's place, so it
-        // stands a row taller.
+        // §5). The panel carries it at its foot, in the row's place.
         let showsSessionFooter = model.sessionFooterTitle != nil
-        // The Look tool's panel stands over the tool row (FS-12.06c §3).
-        // So does the keyboard's list (FS-12.17b §4, board F6_P_Keyboard).
-        // So does the Text panel (FS-12.04 §4, board TX_P_TextPanel): the
-        // five tools stay, Text lit.
-        let showsTextTool = model.inspectorTarget == .none && model.activeToolPanel == .text
-        let showsLookTool = (model.inspectorTarget == .none && model.activeToolPanel == .look) || model.isShortcutListInPanel || showsTextTool
-        // A clip's Look block stands 340 too, over its ✕ · name · ✓ footer
-        // (board F5_P_ClipLook).
-        let showsClipLook = (model.inspectorTarget == .clip || model.inspectorTarget == .clips) && model.activeItemCommand == .look
-        // A multi-select group (FS-12.11 §3, board F1_P_MultiSelect): a 260
-        // panel slides over the lower lanes and nothing lifts — the timeline
-        // keeps its whole height, so the clips above the panel can still be
-        // tapped into the group.
-        let showsGroup = model.inspectorTarget == .clips && !showsClipLook
-        let contentHeight = showsLookTool || showsClipLook
-            ? VideoStudioMetrics.lookSheetHeight
-            : (showsGroup ? VideoStudioMetrics.groupSheetHeight : VideoStudioMetrics.sheetHeight)
-        let panelHeight = showsLookTool
-            ? VideoStudioMetrics.lookSheetHeight
-            : contentHeight + proxy.safeAreaInsets.bottom
-                + (showsSessionFooter ? VideoStudioMetrics.toolbarHeight : 0)
-        let lanes = VideoStudioMetrics.Lanes.for(.phone)
         // The reader sits inside the safe area while the stack below ignores
         // it, so the stack's real height is the reader's plus both insets.
         let screen = CGSize(
             width: proxy.size.width,
             height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
         )
-        let idleLayout = VideoStudioMetrics.stackLayout(
-            screen: screen,
-            bandHeight: bandHeight,
-            bottomInset: proxy.safeAreaInsets.bottom,
-            canvas: model.recipe.canvasSize(),
-            presentsSheet: false,
-            timelineContentHeight: lanes.timelineContentHeight(
-                overlayLanes: max(1, model.overlayLaneCount),
-                musicLanes: max(1, model.musicLaneCount)
-            ),
-            showsBottomBar: false,
-            deskChromeHeight: VideoStudioMetrics.compactTransportHeight
+        // The frame is fixed under the band for the whole project, sized by
+        // its ratio; a panel takes its height from the timeline, never from
+        // the frame (FS-12.07 §1–3, boards P1–P12).
+        let phone = VideoPhoneLayout(
+            width: screen.width, height: screen.height, aspect: model.recipe.aspect,
+            bandHeight: bandHeight, bottomInset: proxy.safeAreaInsets.bottom
         )
-        // The group's panel lifts the stack only as far as keeps the video
-        // lane clear of it: none on a 16:9 project, where the lane already
-        // stands above y 530; a taller frame gives up what it must.
-        let groupLift = showsGroup
-            ? VideoStudioMetrics.groupPanelLift(
-                timelineTop: bandHeight + idleLayout.preview + VideoStudioMetrics.compactTransportHeight + VideoStudioMetrics.previewTimelineGap,
-                videoLaneBottom: lanes.topPadding + lanes.ruler + lanes.rulerGap
-                    + lanes.videoLaneTop(overlayLanes: max(1, model.overlayLaneCount)) + lanes.video,
-                panelTop: screen.height - panelHeight
-            )
-            : 0
+        // A multi-select group (FS-12.11 §3, board F1_P_MultiSelect): a 260
+        // panel slides over the lower lanes and the timeline keeps its whole
+        // height, so the clips above the panel can still be tapped into the
+        // group. A clip's Look block is the ordinary item panel (F5_P_ClipLook).
+        let showsClipLook = (model.inspectorTarget == .clip || model.inspectorTarget == .clips) && model.activeItemCommand == .look
+        let showsGroup = model.inspectorTarget == .clips && !showsClipLook
         // The frame trim (FS-12.17 §4, board F6_P_PreciseTrim): the panel
         // goes, the timeline has its idle height back, and ✕ · "Trim · Clip
         // 2" · ✓ stands where the tools were.
         let isFrameTrimming = model.isFrameTrimming
-        var layout = (showsGroup && groupLift == 0) || isFrameTrimming ? idleLayout : VideoStudioMetrics.stackLayout(
-            screen: screen,
-            bandHeight: bandHeight,
-            bottomInset: proxy.safeAreaInsets.bottom,
-            canvas: model.recipe.canvasSize(),
-            presentsSheet: model.presentsSheet,
-            // The timeline takes what its lanes need and no more: the
-            // surplus belongs around the frame being edited.
-            timelineContentHeight: lanes.timelineContentHeight(
-                overlayLanes: max(1, model.overlayLaneCount),
-                musicLanes: max(1, model.musicLaneCount)
-            ),
-            // Back and Export are in the top band (FS-12.07 §2), so there
-            // is no bottom band to pay for.
-            showsBottomBar: false,
-            deskChromeHeight: VideoStudioMetrics.compactTransportHeight,
-            presentsSessionFooter: showsSessionFooter,
-            sheetHeight: showsGroup
-                ? groupLift
-                : (showsLookTool ? VideoStudioMetrics.lookSheetHeight + VideoStudioMetrics.toolbarHeight : contentHeight)
-        )
-        // The keyboard's list leaves the frame as it was (FS-12.17b §4,
-        // AC-8): the timeline gives up what the panel takes, down to a
-        // slice — the list is reference, the frame is the work.
-        if model.isShortcutListInPanel, !isFrameTrimming {
-            let canvas = model.recipe.canvasSize()
-            let natural = canvas.width > 0 ? screen.width * canvas.height / canvas.width : layout.preview
-            layout = layout.keepingPicture(of: idleLayout, natural: natural)
-        }
+        let presentsPanel = model.presentsSheet && !isFrameTrimming
+        // Media's library grid runs to the screen's foot over the tools
+        // (board MP_P_MediaPicker); an item's panel carries its footer
+        // there. Every other tool panel — Look, Text, Music, Video Settings,
+        // the keyboard's list — stands on the tool row, its tool lit
+        // underneath (boards F5_P_Looks, TX_P_TextPanel, P4, P6,
+        // F6_P_Keyboard).
+        let isMediaTool = model.inspectorTarget == .none && model.activeToolPanel == .media && !model.isShortcutListInPanel
+        // Export Video's preset list runs to the foot too, its Export button
+        // where the tools were (board F8_P_ExportPresets); once a run starts
+        // the panel stands on the tool row again, the tools dimmed under it
+        // (board P7_Export).
+        let isExportReady = model.inspectorTarget == .none && model.activeToolPanel == .export
+            && !model.isShortcutListInPanel && !model.isExportBusy
+        // The keyboard's list stands on the tool row even over a selected
+        // item (board F6_P_Keyboard): it is reference, not the item's panel.
+        let showsList = model.isShortcutListInPanel
+        let carriesFooter = showsSessionFooter && !showsList
+        let coversToolRow = presentsPanel && (carriesFooter || isMediaTool || isExportReady)
+        // Pulled down to its 78pt strip (board P9_Collapsed): only an item's
+        // panel, and only where there is no slice to keep.
+        let canCollapse = carriesFooter && !showsGroup && phone.canCollapse
+        let isCollapsed = presentsPanel && canCollapse && model.session?.isCollapsed == true
+        let panelBody: CGFloat = showsGroup
+            ? VideoStudioMetrics.groupSheetHeight
+            : (isCollapsed ? VideoPhoneLayout.collapsedPanel : phone.panel)
+        let rowAndStrip = VideoPhoneLayout.bottomRowHeight + phone.bottomStrip
+        let panelHeight = coversToolRow ? panelBody + rowAndStrip : panelBody
+        // What of the timeline shows: all of it with no panel (or a group's,
+        // or the frame trim), the slice over the overview with a panel up,
+        // the rest over a pulled-down panel.
+        let visibleTimeline: CGFloat = !presentsPanel || showsGroup
+            ? phone.idleTimeline
+            : (isCollapsed ? phone.collapsedTimeline : phone.slice)
+        let showsOverview = presentsPanel && !showsGroup && !isCollapsed
+        let lanes = VideoStudioMetrics.Lanes.for(.phone)
         return ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 VideoStudioTopBand(model: model, phoneActions: actions(model))
-                    .frame(height: bandHeight, alignment: .top)
+                    .frame(height: phone.top, alignment: .top)
                     .disabled(model.isExportBusy)
                 preview(model)
-                    .frame(height: layout.preview)
+                    .frame(height: phone.frame.height)
                 // Not "no transport" — the same commands in the shape a
                 // phone has room for. See `VideoCompactTransportBar`.
                 VideoCompactTransportBar(model: model)
-                Color.clear.frame(height: VideoStudioMetrics.previewTimelineGap)
-                if !layout.hidesTimeline {
-                    VideoTimelineView(
-                        model: model,
-                        height: layout.timeline,
-                        onAddOverlay: { addTextOverlay(model) },
-                        onAddMusic: { model.toggleToolPanel(.music) },
-                        onAddMedia: { addMedia(model) },
-                        onEditText: { editingOverlay = $0 },
-                        onTransition: { model.editingTransitionIndex = $0 },
-                        onVisibleDuration: { timelineVisibleDuration = $0 }
-                    )
-                    // Drop photos or clips straight onto the timeline.
-                    .onDrop(
-                        of: [PhotoDragItem.assetIdentifierType] + PhotoDropImport.acceptedTypes,
-                        isTargeted: nil
-                    ) { providers in
-                        appendDroppedMedia(providers, to: model)
-                    }
+                    .frame(height: VideoPhoneLayout.transportHeight)
+                // One timeline whatever the state, so a pinch the user made
+                // and the lane they scrolled to survive a panel opening; with
+                // no slice it stands at zero height, out of sight and out of
+                // VoiceOver's reach.
+                VideoTimelineView(
+                    model: model,
+                    height: max(visibleTimeline, 1),
+                    onAddOverlay: { addTextOverlay(model) },
+                    onAddMusic: { model.toggleToolPanel(.music) },
+                    onAddMedia: { addMedia(model) },
+                    onEditText: { editingOverlay = $0 },
+                    onTransition: { model.editingTransitionIndex = $0 },
+                    onVisibleDuration: { timelineVisibleDuration = $0 },
+                    followsSelectedLane: presentsPanel && !showsGroup && visibleTimeline > 0,
+                    isActive: visibleTimeline > 0
+                )
+                .frame(height: visibleTimeline > 0 ? visibleTimeline : 0)
+                .clipped()
+                .opacity(visibleTimeline > 0 ? 1 : 0)
+                .allowsHitTesting(visibleTimeline > 0)
+                .accessibilityHidden(visibleTimeline == 0)
+                // Drop photos or clips straight onto the timeline.
+                .onDrop(
+                    of: [PhotoDragItem.assetIdentifierType] + PhotoDropImport.acceptedTypes,
+                    isTargeted: nil
+                ) { providers in
+                    appendDroppedMedia(providers, to: model)
                 }
-                // Sits under the panel; keeps the timeline above it.
-                Color.clear.frame(height: layout.lift)
+                Spacer(minLength: 0)
                 if isFrameTrimming, let title = model.frameTrimTitle() {
                     VideoSessionFooter(
                         title: title,
@@ -632,26 +613,61 @@ struct VideoStudioScreen: View {
                         onCommit: { model.commitFrameTrim() }
                     )
                     .accessibilityIdentifier("frameTrimFooter")
+                } else if coversToolRow {
+                    // An item's panel or Media covers the five tools (FS-12.04
+                    // AC-8: on a phone the ✕ · name · ✓ footer replaces
+                    // them). Covered must mean gone, not just out of sight:
+                    // measured 2026-11-25, the covered row was still five
+                    // buttons in the accessibility tree, and
+                    // `.accessibilityHidden` on the row did not take them out.
+                    Color.clear.frame(height: VideoPhoneLayout.bottomRowHeight)
                 } else {
                     VideoStudioToolbar(model: model, actions: actions(model))
                 }
-                Color.clear.frame(height: proxy.safeAreaInsets.bottom)
+                Color.clear.frame(height: phone.bottomStrip)
             }
 
             if isFrameTrimming {
                 // ‹ −1 Frame · 0:09.07 · +1 Frame ›, 14 above the footer.
                 VideoFrameTrimPill(model: model)
-                    .padding(.bottom, VideoStudioMetrics.toolbarHeight + proxy.safeAreaInsets.bottom + VideoStudioMetrics.FrameTrim.pillGap)
+                    .padding(.bottom, VideoStudioMetrics.toolbarHeight + phone.bottomStrip + VideoStudioMetrics.FrameTrim.pillGap)
             }
 
-            // The panel slides over the bars; the layout underneath never
-            // moves, so the timeline stays exactly where the user left it.
-            if model.presentsSheet, !isFrameTrimming {
-                contextPanel(model, height: panelHeight, showsFooter: showsSessionFooter, bottomInset: proxy.safeAreaInsets.bottom)
-                    .padding(.bottom, showsLookTool ? VideoStudioMetrics.toolbarHeight + proxy.safeAreaInsets.bottom : 0)
-                    .transition(.move(edge: .bottom))
+            // The project overview over the panel (FS-12.07 §3): a 378×22 bar
+            // 12 in, centred in its 28 strip; drag to seek.
+            if showsOverview {
+                VideoTimelineOverview(model: model, visibleDuration: timelineVisibleDuration, barPadding: .zero)
+                    .frame(width: phone.overviewBar.width, height: phone.overviewBar.height)
+                    .padding(.horizontal, phone.overviewBar.minX)
+                    .padding(.vertical, (VideoPhoneLayout.overviewHeight - phone.overviewBar.height) / 2)
+                    .background(EditorTheme.background)
+                    .padding(.bottom, screen.height - phone.overviewTop - VideoPhoneLayout.overviewHeight)
+                    .transition(.opacity)
+            }
+
+            // The panel slides over the timeline; the frame and the transport
+            // never move, so the timeline stays exactly where the user left it.
+            if presentsPanel {
+                contextPanel(
+                    model, height: panelHeight, showsFooter: carriesFooter, bottomInset: phone.bottomStrip,
+                    collapses: canCollapse,
+                    grabberOverlays: true,
+                    // Export Video's list covers the row with no footer of
+                    // its own: it keeps the home strip clear as a footer does.
+                    footStrip: isExportReady ? phone.bottomStrip : 0,
+                    isCollapsed: isCollapsed,
+                    pullBand: carriesFooter && !showsGroup
+                )
+                .padding(.bottom, coversToolRow ? 0 : rowAndStrip)
+                .transition(.move(edge: .bottom))
             }
         }
+        // The stack is the screen, exactly: every band above is placed
+        // from the top and every panel from the bottom of the same 874.
+        .frame(width: screen.width, height: screen.height)
+        // A new ratio is a new layout: a pulled-down panel comes back up
+        // rather than reappearing at 78 on a ratio that has a slice.
+        .onChange(of: model.recipe.aspect) { _, _ in model.setPanelCollapsed(false) }
         .overlayPreferenceValue(FrameTrimLoupeAnchorKey.self) { anchor in
             frameTrimLoupe(model, anchor: anchor, diameter: VideoStudioMetrics.FrameTrim.loupeDiameterPhone, gap: VideoStudioMetrics.FrameTrim.loupeGapPhone, compact: true)
         }
@@ -659,6 +675,7 @@ struct VideoStudioScreen: View {
         .environment(\.videoLaneMetrics, lanes)
         .environment(\.usesRegularToolChrome, false)
         .animation(EditorTheme.animation, value: model.presentsSheet)
+        .animation(EditorTheme.animation, value: isCollapsed)
         .ignoresSafeArea(.container, edges: [.top, .bottom])
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
@@ -795,37 +812,30 @@ struct VideoStudioScreen: View {
         height: CGFloat,
         showsFooter: Bool = false,
         bottomInset: CGFloat = 0,
-        showsGrabber: Bool = true
+        showsGrabber: Bool = true,
+        /// The phone's item panel on a project with no timeline slice pulls
+        /// down to its 78pt strip like the Duo cover's (FS-12.07 §3).
+        collapses: Bool = false,
+        /// The phone's panels: the grabber rides over the content's own top
+        /// padding instead of standing a 17pt row above it (boards P2, P4,
+        /// P6, P9_Collapsed draw the content from the panel's top).
+        grabberOverlays: Bool = false,
+        footStrip: CGFloat = 0,
+        isCollapsed: Bool = false,
+        /// The phone's item panel: the pull is the panel's own over its top
+        /// 44 (the horizontal command row), not the 17pt grabber. Not on a
+        /// tool panel, whose list scrolls from its top.
+        pullBand: Bool = false
     ) -> some View {
         VStack(spacing: 0) {
-            if showsGrabber {
-                Capsule()
-                    .fill(Color.white.opacity(0.22))
-                    .frame(width: 36, height: 5)
-                    .padding(.vertical, 6)
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 8)
-                            .onEnded { value in
-                                let dy = value.translation.height
-                                // The Duo cover pulls a selected item's panel
-                                // down to its 78pt strip and back (FS-12.07b
-                                // §4); elsewhere a pull down closes and keeps.
-                                if currentWindowClass == .duoCover, model.selectionTitle != nil, !model.isSelectingClips {
-                                    if dy > 40 { model.setPanelCollapsed(true) } else if dy < -40 { model.setPanelCollapsed(false) }
-                                } else if dy > 40 {
-                                    if model.isShortcutListInPanel { model.closeShortcutList() } else { model.clearSelection() }
-                                }
-                            }
-                    )
-                    .accessibilityElement()
-                    .accessibilityLabel(Text(verbatim: VideoStudioCopy.panelGrabber))
-                    .accessibilityIdentifier("panelGrabber")
+            if showsGrabber, !grabberOverlays {
+                panelGrabber(model, collapses: collapses, isCollapsed: isCollapsed)
             }
             VideoStudioSheetHost(
                 model: model, actions: actions(model), importedMusic: importedMusic,
-                server: server, onServerExported: serverExported
+                server: server, onServerExported: serverExported,
+                grabberOverlays: grabberOverlays,
+                isCollapsed: isCollapsed
             )
             if showsFooter, let title = model.sessionFooterTitle {
                 VideoSessionFooter(
@@ -834,9 +844,32 @@ struct VideoStudioScreen: View {
                     onCommit: { model.commitSession() }
                 )
                 Color.clear.frame(height: bottomInset)
+            } else if footStrip > 0 {
+                Color.clear.frame(height: footStrip)
             }
         }
         .frame(height: height, alignment: .top)
+        .overlay(alignment: .top) {
+            if showsGrabber, grabberOverlays {
+                // Drawn only where the band pulls; on a tool panel it takes
+                // its own touches, narrower than the panel so the header's
+                // ✕ and ✓ at the trailing edge keep theirs.
+                panelGrabber(model, collapses: collapses, isCollapsed: isCollapsed, takesTouches: !pullBand)
+                    .frame(width: pullBand ? nil : VideoStudioMetrics.phoneGrabberTouchWidth)
+            }
+        }
+        // The phone's pull: anywhere over the panel's top 44, beside the
+        // touches of what is there (the command cells, a header's ✕ and ✓),
+        // so the target is a thumb's width tall and not the 17pt band.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: VideoStudioMetrics.grabberDragMinimum)
+                .onEnded { value in
+                    guard value.startLocation.y < VideoStudioMetrics.phonePanelPullBand,
+                          abs(value.translation.height) > abs(value.translation.width) else { return }
+                    pull(value.translation.height, model: model, pullsDown: pullsDown(model, collapses: collapses))
+                },
+            including: showsGrabber && grabberOverlays && pullBand ? .all : .subviews
+        )
         .background(EditorTheme.panelSolid)
         .clipShape(UnevenRoundedRectangle(
             cornerRadii: .init(topLeading: AppTheme.Radius.lg, topTrailing: AppTheme.Radius.lg),
@@ -848,9 +881,70 @@ struct VideoStudioScreen: View {
                 style: .continuous
             )
             .strokeBorder(EditorTheme.panelTopHairline, lineWidth: 1)
+            .allowsHitTesting(false)
         }
         // Reads as a layer above the timeline rather than part of the stack.
         .shadow(color: .black.opacity(0.45), radius: 14, y: -2)
+    }
+
+    /// The 36×5 grabber in a 17pt band. Pulling it down pulls a selected
+    /// item's panel to its 78pt strip where the layout allows (the Duo
+    /// cover, a phone project with no slice) and back up; elsewhere a pull
+    /// down closes the panel and keeps what it changed. On the phone it is
+    /// drawn only (`takesTouches` false): the pull is the panel's own, over
+    /// its top 44, so the command cells under the grabber keep their taps.
+    private func panelGrabber(_ model: VideoStudioModel, collapses: Bool, isCollapsed: Bool, takesTouches: Bool = true) -> some View {
+        let pullsDown = pullsDown(model, collapses: collapses)
+        return Capsule()
+            .fill(Color.white.opacity(0.22))
+            .frame(width: VideoStudioMetrics.grabberSize.width, height: VideoStudioMetrics.grabberSize.height)
+            .padding(.vertical, VideoStudioMetrics.grabberBandPadding)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: VideoStudioMetrics.grabberDragMinimum)
+                    .onEnded { pull($0.translation.height, model: model, pullsDown: pullsDown) },
+                including: takesTouches ? .all : .none
+            )
+            .allowsHitTesting(takesTouches)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: VideoStudioCopy.panelGrabber))
+            .accessibilityValue(Text(verbatim: pullsDown ? (isCollapsed ? VideoStudioCopy.panelCollapsed : VideoStudioCopy.panelExpanded) : ""))
+            .accessibilityIdentifier("panelGrabber")
+            // VoiceOver cannot drag: the pull is an action, like the
+            // system sheet's grabber.
+            .accessibilityAction(named: Text(verbatim: !pullsDown ? VideoStudioCopy.closePanel
+                : (isCollapsed ? VideoStudioCopy.expandPanel : VideoStudioCopy.collapsePanel))) {
+                pull(isCollapsed ? -VideoStudioMetrics.grabberPullDistance - 1 : VideoStudioMetrics.grabberPullDistance + 1,
+                     model: model, pullsDown: pullsDown)
+            }
+    }
+
+    private func pullsDown(_ model: VideoStudioModel, collapses: Bool) -> Bool {
+        (currentWindowClass == .duoCover || collapses) && model.selectionTitle != nil && !model.isSelectingClips
+    }
+
+    /// A vertical pull of `dy` on the panel's head: past the threshold down
+    /// it collapses (or closes, where nothing collapses), up it expands.
+    private func pull(_ dy: CGFloat, model: VideoStudioModel, pullsDown: Bool) {
+        let threshold = VideoStudioMetrics.grabberPullDistance
+        if pullsDown {
+            let collapse: Bool
+            if dy > threshold { collapse = true } else if dy < -threshold { collapse = false } else { return }
+            guard (model.session?.isCollapsed == true) != collapse else { return }
+            model.setPanelCollapsed(collapse)
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            // Said, not focus-moved: a layout change posted in this pass
+            // lands before the 78pt layout exists and sends focus to the
+            // screen's start.
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: collapse ? VideoStudioCopy.panelCollapsed : VideoStudioCopy.panelExpanded
+            )
+        } else if dy > threshold {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            if model.isShortcutListInPanel { model.closeShortcutList() } else { model.clearSelection() }
+        }
     }
 
     func actions(_ model: VideoStudioModel) -> VideoInspectorActions {

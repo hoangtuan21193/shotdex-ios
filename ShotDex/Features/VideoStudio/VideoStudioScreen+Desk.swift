@@ -338,7 +338,7 @@ extension VideoStudioScreen {
                     }
                     // The list has no strip to pull down to: no grabber, its
                     // head at 334 as the board draws it.
-                    contextPanel(model, height: window.height - selection.panel.minY, showsGrabber: !showsList)
+                    contextPanel(model, height: window.height - selection.panel.minY, showsGrabber: !showsList, isCollapsed: !showsList && model.session?.isCollapsed == true)
                         .frame(width: selection.panel.width)
                         .offset(x: selection.panel.minX, y: selection.panel.minY)
                         .transition(.move(edge: .bottom))

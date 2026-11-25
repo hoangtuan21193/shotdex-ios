@@ -135,6 +135,10 @@ struct VideoTimelineScroller<Content: View>: UIViewRepresentable {
     var onPencilHover: (CGFloat?) -> Void = { _ in }
     /// The Pencil's double-tap.
     var onPencilDoubleTap: () -> Void = {}
+    /// A vertical offset the layout asks for — the phone's timeline slice
+    /// scrolled to the selected item's lane (FS-12.07 AC-5). Applied once
+    /// per new value, so the user's own vertical scroll afterwards stands.
+    var verticalTarget: CGFloat? = nil
     @ViewBuilder var content: () -> Content
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -264,6 +268,7 @@ struct VideoTimelineScroller<Content: View>: UIViewRepresentable {
             guard let coordinator, let scrollView else { return }
             coordinator.applyContentHeight(scrollView)
             coordinator.syncOffsetIfIdle(scrollView)
+            coordinator.flushVerticalTarget(scrollView)
         }
         return scrollView
     }
@@ -288,6 +293,7 @@ struct VideoTimelineScroller<Content: View>: UIViewRepresentable {
         coordinator.zonePan?.allowedTouchTypes = pencilOwnsEdges ? fingers : everything
 
         coordinator.syncOffsetIfIdle(scrollView)
+        coordinator.applyVerticalTarget(verticalTarget, to: scrollView)
     }
 
     /// A timeline that goes away under a held edge (a layout change) still
@@ -356,6 +362,72 @@ struct VideoTimelineScroller<Content: View>: UIViewRepresentable {
 
         private var isProgrammaticScroll = false
         private var lastVerticalOffset: CGFloat = 0
+        private var appliedVerticalTarget: CGFloat?
+        /// The offset the layout asked for, held until the user scrolls:
+        /// the panel that asks for it shrinks the timeline over several
+        /// animated layout passes, and an offset set on the first one does
+        /// not survive the rest (measured 2026-11-25), so each pass sets it
+        /// again within what that pass's bounds allow.
+        private var pendingVerticalTarget: CGFloat?
+        private var lastFlushHeight: CGFloat?
+        private var flushPasses = 0
+        private let maximumFlushPasses = 40
+
+        /// Scrolls the lanes to `target`, once per new value; nil forgets
+        /// it, so the same lane asked for again scrolls again.
+        func applyVerticalTarget(_ target: CGFloat?, to scrollView: UIScrollView) {
+            guard let target else {
+                appliedVerticalTarget = nil
+                pendingVerticalTarget = nil
+                return
+            }
+            if let applied = appliedVerticalTarget, abs(applied - target) < 0.5 { return }
+            appliedVerticalTarget = target
+            pendingVerticalTarget = target
+            lastFlushHeight = nil
+            flushPasses = 0
+            scrollView.setNeedsLayout()
+        }
+
+        func flushVerticalTarget(_ scrollView: UIScrollView) {
+            guard let target = pendingVerticalTarget, scrollView.bounds.height > 0 else { return }
+            // A hold that never settles (content and lanes disagreeing) must
+            // not keep overriding the user: a panel's animation is a dozen
+            // passes at most.
+            flushPasses += 1
+            if flushPasses > maximumFlushPasses {
+                releaseVerticalTarget()
+                return
+            }
+            let height = scrollView.bounds.height
+            let maximum = max(0, scrollView.contentSize.height - height)
+            let y = min(max(0, target), maximum)
+            if abs(scrollView.contentOffset.y - y) <= 0.5 {
+                // The target itself reached (not a clamp of it on bounds
+                // still too tall), on bounds that held still since the last
+                // pass: the layout has settled and the hold lets go, so a
+                // later scroll (VoiceOver's three-finger one, a lane added)
+                // is the user's.
+                if abs(y - target) <= 0.5, let last = lastFlushHeight, abs(last - height) < 0.5 {
+                    pendingVerticalTarget = nil
+                    lastFlushHeight = nil
+                } else {
+                    lastFlushHeight = height
+                }
+                return
+            }
+            lastFlushHeight = height
+            isProgrammaticScroll = true
+            scrollView.contentOffset.y = y
+            isProgrammaticScroll = false
+        }
+
+        /// The user's own vertical scroll ends the layout's hold on it.
+        func releaseVerticalTarget() {
+            pendingVerticalTarget = nil
+            lastFlushHeight = nil
+        }
+
         private(set) var isPinching = false
         private var pinchAnchorTime: Double = 0
         private var activeZone: TimelineDragZone?
@@ -413,6 +485,7 @@ struct VideoTimelineScroller<Content: View>: UIViewRepresentable {
         // MARK: UIScrollViewDelegate
 
         func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+            releaseVerticalTarget()
             parent.onScrubStart()
         }
 

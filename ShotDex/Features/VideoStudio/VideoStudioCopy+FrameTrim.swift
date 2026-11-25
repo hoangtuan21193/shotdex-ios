@@ -95,6 +95,28 @@ extension VideoStudioCopy {
         String(localized: "Double-tap the Pencil to switch between trim and scrub.", table: table, comment: "Video Studio iPad frame trim: what a double-tap on the Apple Pencil does")
     }
 
+    /// VoiceOver actions on the grabber (a drag VoiceOver cannot make).
+    static var collapsePanel: String {
+        String(localized: "Collapse Panel", table: table, comment: "VoiceOver action on the Video Studio panel's grabber: pulls a selected item's panel down to its command row so the timeline shows")
+    }
+
+    static var expandPanel: String {
+        String(localized: "Expand Panel", table: table, comment: "VoiceOver action on the Video Studio panel's grabber: brings a pulled-down panel back to full height")
+    }
+
+    static var closePanel: String {
+        String(localized: "Close Panel", table: table, comment: "VoiceOver action on the Video Studio panel's grabber: closes the panel and keeps what it changed")
+    }
+
+    /// The grabber's state, read after its name where it pulls down.
+    static var panelCollapsed: String {
+        String(localized: "Collapsed", table: table, comment: "VoiceOver value of the Video Studio panel's grabber: the panel is pulled down to its command row")
+    }
+
+    static var panelExpanded: String {
+        String(localized: "Expanded", table: table, comment: "VoiceOver value of the Video Studio panel's grabber: the panel stands at full height")
+    }
+
     /// VoiceOver's name for the panel's grabber.
     static var panelGrabber: String {
         String(localized: "Panel Handle", table: table, comment: "VoiceOver: the grabber at the top of the Video Studio panel — drag down to pull the panel down or close it")

@@ -574,12 +574,14 @@ struct VideoExportPanel: View {
                 }
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .frame(height: Self.startButtonHeight)
                 .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(EditorTheme.accent))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.bottom, 12)
+            // The phone's button stands centred in the bottom row it covers
+            // (796–846 in 790–852; board F8_P_ExportPresets 797).
+            .padding(.bottom, windowClass == .phone ? (VideoPhoneLayout.bottomRowHeight - Self.startButtonHeight) / 2 : 12)
             .accessibilityIdentifier("exportStartButton")
         }
     }
@@ -588,6 +590,8 @@ struct VideoExportPanel: View {
     private var closeSize: CGFloat { windowClass == .duoInner ? 28 : 32 }
 
     private var isDuo: Bool { windowClass == .duoInner || windowClass == .duoCover }
+    /// The Export button at the foot of the preset list.
+    static let startButtonHeight: CGFloat = 50
 
     private func exporting(_ progress: Double) -> some View {
         VStack(alignment: .leading, spacing: 10) {

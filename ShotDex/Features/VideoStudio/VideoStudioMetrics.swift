@@ -24,7 +24,7 @@ enum VideoStudioMetrics {
     static let previewMinimumHeight: CGFloat = 150
     /// Gap between the preview and the timeline.
     static let previewTimelineGap: CGFloat = 8
-    static let toolbarHeight: CGFloat = 62
+    static let toolbarHeight: CGFloat = VideoPhoneLayout.bottomRowHeight
     /// A selected item's command row (FS-12.04b §2): 64×56 cells, 4 apart,
     /// 10 in from the panel's edges, a 32pt fade at the trailing edge; the
     /// row sits 10 below the panel's top, a 1pt rule 6 under it.
@@ -33,6 +33,18 @@ enum VideoStudioMetrics {
     static let itemCommandRowInset: CGFloat = 10
     static let itemCommandFade: CGFloat = 32
     static let itemCommandRowTop: CGFloat = 10
+    /// The panel's grabber (DESIGN.md §0): a 36×5 capsule in a 17pt band.
+    static let grabberSize = CGSize(width: 36, height: 5)
+    static let grabberBandPadding: CGFloat = 6
+    /// A drag starts after 8pt and pulls past 40.
+    static let grabberDragMinimum: CGFloat = 8
+    static let grabberPullDistance: CGFloat = 40
+    /// The phone pulls its panel from anywhere in the panel's top 44 — a
+    /// touch target, where the drawn grabber is 17 tall.
+    static let phonePanelPullBand: CGFloat = 44
+    /// A phone tool panel's grabber takes its own touches over this width,
+    /// so the header's ✕ and ✓ at the trailing edge keep theirs.
+    static let phoneGrabberTouchWidth: CGFloat = 120
     /// Trim's Start/End to Playhead chips (FS-12.04b §4).
     static let trimChipHeight: CGFloat = 30
     static let trimChipRadius: CGFloat = 8
@@ -85,14 +97,14 @@ enum VideoStudioMetrics {
     /// tweak should happen "without ever having to open the inspector".
     static let viewerToolStripHeight: CGFloat = 44
     /// The whole-project strip above the ruler.
-    static let timelineOverviewHeight: CGFloat = 22
+    static let timelineOverviewHeight: CGFloat = VideoPhoneLayout.overviewBarHeight
 
     /// The phone's own transport row: the same playhead commands as the desk
     /// bar, in one row that fits 320pt — the frame-accurate stepping inline,
     /// the rest behind an overflow menu. Shorter than the desk row because it
     /// carries no play pill: the frame has a 56pt play button on it already,
     /// and a tap on the stage pauses.
-    static let compactTransportHeight: CGFloat = 40
+    static let compactTransportHeight: CGFloat = VideoPhoneLayout.transportHeight
 
     /// The look picker in the Filter panel: a 62pt tile, its name, and the
     /// gap between them.
@@ -289,10 +301,6 @@ enum VideoStudioMetrics {
     /// Height of the contextual panel (selection + global tools), above the
     /// device's bottom safe inset. It slides over the bars, never displaces them.
     static let sheetHeight: CGFloat = 264
-    /// The Look panel on the phone (FS-12.06c §3, board F5_P_Looks): 340
-    /// tall at y 450, standing over the tool row rather than covering it,
-    /// so Look stays lit under it.
-    static let lookSheetHeight: CGFloat = 340
 
     // MARK: Beats (FS-12.12 §3)
 
@@ -340,12 +348,6 @@ enum VideoStudioMetrics {
     /// scroll under a dragged group.
     static let groupAutoScrollEdge: CGFloat = 44
 
-    /// How far the phone's stack lifts under the group panel: just enough
-    /// for the video lane to clear the panel's top by 8 — zero whenever it
-    /// already does, which keeps the 16:9 board's frame at its 226.
-    static func groupPanelLift(timelineTop: CGFloat, videoLaneBottom: CGFloat, panelTop: CGFloat) -> CGFloat {
-        max(0, timelineTop + videoLaneBottom + 8 - panelTop)
-    }
     /// The pill at the head of the lanes: 190×22, 6 past the gutter and 5
     /// under the timeline's top (phone, Duo); 154×26 at the ruler's head on
     /// the iPad (x 212).
@@ -388,162 +390,6 @@ enum VideoStudioMetrics {
         static let ratioWidth: CGFloat = 150
         static let doneSize = CGSize(width: 72, height: 44)
         static let rowGap: CGFloat = 6
-    }
-    /// How far the contextual panel reaches above the toolbar and bottom bar.
-    /// The stack lifts by this much while the panel is up, so the whole timeline
-    /// stays visible above it and the selected band never hides under the panel.
-    static var sheetLift: CGFloat { sheetHeight - toolbarHeight - bottomBarHeight }
-
-    /// How far the stack lifts so the panel covers nothing that matters: the
-    /// panel's height, less whatever bands it lands on top of. With the tools
-    /// in a rail and the project actions in the top band there are none, so
-    /// it is the whole panel.
-    static func sheetLift(usesToolRail: Bool, showsBottomBar: Bool = true, sheetHeight: CGFloat = sheetHeight) -> CGFloat {
-        sheetHeight
-            - (usesToolRail ? 0 : toolbarHeight)
-            - (showsBottomBar ? bottomBarHeight : 0)
-    }
-
-    /// The preview / timeline split for one screen. Pure, so it is unit-tested.
-    struct StackLayout: Equatable {
-        /// This layout with the picture as big as `idle` shows it — the
-        /// stage no taller than the picture needs (`natural`, the frame's
-        /// height at full width) — and the timeline takes the difference
-        /// (FS-12.17b AC-8: the keyboard's list leaves the frame alone).
-        func keepingPicture(of idle: StackLayout, natural: CGFloat) -> StackLayout {
-            let total = preview + timeline
-            var kept = self
-            kept.preview = min(total, max(preview, min(idle.preview, natural)))
-            kept.timeline = total - kept.preview
-            return kept
-        }
-
-        var preview: CGFloat
-        var timeline: CGFloat
-        /// Spacer under the timeline while the panel is up (`sheetLift`), zero
-        /// otherwise — and zero when the panel is docked, because a docked
-        /// panel covers nothing and so nothing has to move out of its way.
-        var lift: CGFloat
-        /// Height reserved *in the stack* for the contextual panel, when the
-        /// window has room to spare for it. Zero means the panel slides over
-        /// the bars as it does on a phone.
-        var dockedPanel: CGFloat = 0
-        /// On a window too short to hold the frame, the lanes and the panel
-        /// at once, the timeline stands down while the panel is up rather
-        /// than every band being squeezed under its own floor.
-        var hidesTimeline = false
-    }
-
-    /// `timelineContentHeight` is what the lanes in this project actually
-    /// occupy. On a phone the timeline is always the smaller half and the
-    /// parameter changes nothing; on an iPad the leftover is 600pt, and giving
-    /// all of it to the timeline drew three lanes at the top of an empty black
-    /// field with the playhead ruled down the middle of the nothing. The
-    /// timeline takes what it needs and the preview keeps the rest.
-    static func stackLayout(
-        screen: CGSize,
-        bandHeight: CGFloat,
-        bottomInset: CGFloat,
-        canvas: CGSize,
-        presentsSheet: Bool,
-        timelineContentHeight: CGFloat = .greatestFiniteMagnitude,
-        usesToolRail: Bool = false,
-        /// `true` lets the contextual panel take a place in the stack instead
-        /// of sliding over the bars, but only where the window has that much
-        /// height going spare. Callers pass the regular-width flag.
-        panelMayDock: Bool = false,
-        /// `false` where Back, the read-out and Export have moved into the top
-        /// band, so the bottom band is not drawn and costs no height.
-        showsBottomBar: Bool = true,
-        /// Points the user has dragged the divider to give the timeline more
-        /// than its lanes need. Clamped to `timelineExtraRange`.
-        timelineExtraHeight: CGFloat = 0,
-        /// Viewer header + transport + overview, on a window wide enough for
-        /// them. They are fixed bands like the toolbar, so they come out of
-        /// the same pot the preview and the timeline divide.
-        deskChromeHeight: CGFloat = 0,
-        /// The panel carries the ✕ · name · ✓ footer in the tool row's place,
-        /// so it reaches the row's height higher and the stack lifts that
-        /// much more.
-        presentsSessionFooter: Bool = false,
-        /// How tall the open panel is. The Look panel stands 340 over the
-        /// tool row (FS-12.06c §3), others 264 over it.
-        sheetHeight: CGFloat = VideoStudioMetrics.sheetHeight
-    ) -> StackLayout {
-        let footerLift = presentsSessionFooter && !usesToolRail ? toolbarHeight : 0
-        // The rail takes the tools out of the vertical stack entirely, so the
-        // 62pt the row used to cost goes back to the preview and the timeline.
-        let toolRow = usesToolRail ? 0 : toolbarHeight
-        let natural = canvas.width > 0 ? screen.width * canvas.height / canvas.width : 0
-        let extra = min(max(0, timelineExtraHeight), timelineExtraRange.upperBound)
-        let wanted = max(timelineMinimumHeight, timelineContentHeight) + extra
-
-        // What the timeline must keep when the preview is clamped. It is the
-        // lanes' own height, not the phone's 248: at `Lanes.desk` one
-        // overlay and one music lane want 255, so reserving 248 handed the
-        // preview 7pt the lanes needed and left them scrolling on every
-        // regular-width window. A caller that passes no content height is
-        // asking for the old behaviour — the timeline takes the leftover —
-        // and gets the floor.
-        // (`.greatestFiniteMagnitude` *is* finite, so the sentinel has to be
-        // compared for, not tested with `isFinite` — doing that clamped the
-        // phone's preview to its 150pt floor.)
-        let reserve = timelineContentHeight == .greatestFiniteMagnitude ? timelineMinimumHeight : wanted
-
-        let bottomBand = showsBottomBar ? bottomBarHeight : 0
-
-        func split(lift: CGFloat, dock: CGFloat) -> StackLayout {
-            let fixed = bandHeight + previewTimelineGap + toolRow + bottomBand
-                + bottomInset + lift + dock + deskChromeHeight
-            let usable = max(0, screen.height - fixed)
-            let previewCap = max(previewMinimumHeight, usable - reserve)
-            var preview = min(max(natural > 0 ? natural : usable, previewMinimumHeight), previewCap)
-            var timeline = max(0, usable - preview)
-            if timeline > wanted {
-                preview += timeline - wanted
-                timeline = wanted
-            }
-            return StackLayout(preview: preview, timeline: timeline, lift: lift, dockedPanel: dock)
-        }
-
-        guard presentsSheet else { return split(lift: 0, dock: 0) }
-
-        // A window can be too short to hold the frame, the lanes and the
-        // panel at once. Measured on the iPhone Duo's cover display
-        // (382×644): opening the panel there put the preview on its 150pt
-        // floor *and* the timeline 108pt under its own — three regions, all
-        // broken, to edit one clip. The timeline stands down instead; it is
-        // the one of the three the user can get back by deselecting, and a
-        // frame they cannot see is worth less than lanes they cannot reach.
-        let openable = split(lift: sheetLift(usesToolRail: usesToolRail, showsBottomBar: showsBottomBar, sheetHeight: sheetHeight) + footerLift, dock: 0)
-        if !panelMayDock,
-           screen.height <= shortWindowHeight,
-           openable.preview <= previewMinimumHeight,
-           openable.timeline < timelineMinimumHeight {
-            var standDown = split(lift: sheetHeight - (showsBottomBar ? bottomBarHeight : 0) - (usesToolRail ? 0 : toolbarHeight), dock: 0)
-            let idle = split(lift: 0, dock: 0)
-            standDown.preview = idle.preview
-            standDown.timeline = 0
-            standDown.hidesTimeline = true
-            return standDown
-        }
-
-        // Docking is worth it only when the slack the preview is padding with
-        // would still leave the frame its natural size afterwards. A portrait
-        // iPad showing a 16:9 project has ~470pt of black around the frame;
-        // spending 264 of it on the panel covers nothing, moves nothing, and
-        // leaves the timeline exactly where the user scrolled it. A phone has
-        // no such slack, so the panel keeps sliding over the bars.
-        if panelMayDock {
-            let undocked = split(lift: 0, dock: 0)
-            if undocked.preview - natural >= sheetHeight + bottomInset {
-                return split(lift: 0, dock: sheetHeight + bottomInset)
-            }
-        }
-        return split(
-            lift: sheetLift(usesToolRail: usesToolRail, showsBottomBar: showsBottomBar, sheetHeight: sheetHeight) + footerLift,
-            dock: 0
-        )
     }
 
     /// Shorter than any shipping iPhone — the smallest is 667pt — so this is
@@ -621,6 +467,9 @@ enum VideoStudioMetrics {
         /// §4): 44 on the iPad, 34 on the Duo; 0 when the project has no
         /// lane or the window has no room for one (the phone: Voice chips).
         var caption: CGFloat = 0
+        /// The transition chip between two clips: 26 on the phone (FS-12.07
+        /// §4), 22 elsewhere.
+        var transitionChip: CGFloat = VideoStudioMetrics.transitionChipSize
 
         /// The leading column of the lane stack.
         enum GutterStyle: Equatable, Sendable {
@@ -635,11 +484,12 @@ enum VideoStudioMetrics {
             case headers
         }
 
-        /// FS-12.07 §4 — taken up by the phone layout when its stack is
-        /// rebuilt (tools plan, task 43); until then the phone draws `duo`.
+        /// FS-12.07 §4 — the phone's own tier, since its fixed-frame stack
+        /// (tools plan task 43).
         static let phone = Lanes(
             overlay: 40, video: 80, music: 46, ruler: 33, clipCell: 60,
-            gutter: 30, gutterStyle: .glyphs, pointsPerSecond: 55
+            gutter: 30, gutterStyle: .glyphs, pointsPerSecond: 55,
+            transitionChip: 26
         )
         static let duo = Lanes(
             overlay: 34, video: 66, music: 40, ruler: 33, clipCell: 54,
@@ -680,7 +530,9 @@ enum VideoStudioMetrics {
         /// The tier a window of `windowClass` draws its lanes at.
         static func `for`(_ windowClass: VideoStudioWindowClass) -> Lanes {
             switch windowClass {
-            case .phone, .duoCover:
+            case .phone:
+                return .phone
+            case .duoCover:
                 return .duo
             case .duoInner:
                 // The ruler from the timeline's top, lanes 4 under it

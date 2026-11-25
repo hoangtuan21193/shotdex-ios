@@ -74,12 +74,21 @@ struct VideoStudioSheetHost: View {
         if isDeskInspector { return 0 }
         // Pulled down to 78 (FS-12.07b §4): the row sits right under the
         // grabber — 17 + 56 + 5.
-        if model.session?.isCollapsed == true { return 0 }
+        if isCollapsed { return grabberOverlays ? VideoStudioMetrics.itemCommandRowTop : 0 }
         return layout == .dock ? VideoStudioDeskGeometry.dockCommandRowTop : VideoStudioMetrics.itemCommandRowTop
     }
     /// A project of server photos, for Export Video's destination.
     var server: ServerVideoStudioLaunch?
     var onServerExported: () -> Void = {}
+    /// The phone draws the grabber over the panel's top padding rather than
+    /// above it (boards P2, P9_Collapsed: the command row 10 under the
+    /// panel's top, pulled down or not).
+    var grabberOverlays = false
+    /// The item's panel pulled down to its 78pt strip, as the caller's
+    /// layout decided it (the Duo cover, a phone project with no slice) —
+    /// not the session's flag alone, which outlives a fold or a ratio
+    /// change into a layout that cannot pull down.
+    var isCollapsed = false
 
     var body: some View {
         Group {
@@ -421,38 +430,51 @@ struct VideoStudioSheetHost: View {
                 inset: commandRowInset
             )
             .padding(.top, commandRowTop)
-            if let note = model.itemCommandNote {
-                Text(note)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.35))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, VideoStudioMetrics.itemCommandRowInset)
-                    .padding(.top, 2)
-            }
-            if layout == .dock {
-                // The dock's columns start 12 under the row (y 1129 on the
-                // boards), no rule: the dock's own top rule is enough.
-                Color.clear.frame(height: VideoStudioDeskGeometry.dockParamTop - VideoStudioDeskGeometry.dockCommandRowTop - VideoStudioMetrics.itemCommandCell.height)
+            // Pulled down to the 78pt strip (FS-12.07 §3, FS-12.07b §4): the
+            // row is all there is. The rule and the controls under it would
+            // only push the strip taller than its 78 (measured on the phone:
+            // the strip and its footer stood 18pt too high).
+            if isCollapsed {
+                Spacer(minLength: 0)
             } else {
-                Rectangle()
-                    .fill(Color.white.opacity(0.07))
-                    .frame(height: 1)
-                    .padding(.top, 6)
-                    .padding(.bottom, 4)
+                itemControls
             }
-            if model.inspectorTarget == .clip || model.inspectorTarget == .clips, model.activeItemCommand == .look {
-                // Look (FS-12.06c §3): the clip's own look block takes the
-                // panel, as Trim's chips take it for a cut.
-                VideoLookPanel(model: model, mode: .clip, usesTallScopes: layout != .band)
-                    .frame(maxHeight: .infinity, alignment: .top)
-            } else if layout == .dock, model.inspectorTarget == .clip, model.isFrameTrimming, let clip = model.selectedClip {
-                dockTrimColumns(clip)
-            } else if layout == .dock, model.inspectorTarget == .clip, let clip = model.selectedClip {
-                dockClipColumns(clip)
-            } else {
-                paramZone
-                    .frame(maxHeight: .infinity, alignment: .top)
-            }
+        }
+    }
+
+    @ViewBuilder
+    private var itemControls: some View {
+        if let note = model.itemCommandNote {
+            Text(note)
+                .font(.system(size: 11))
+                .foregroundStyle(.white.opacity(0.35))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, VideoStudioMetrics.itemCommandRowInset)
+                .padding(.top, 2)
+        }
+        if layout == .dock {
+            // The dock's columns start 12 under the row (y 1129 on the
+            // boards), no rule: the dock's own top rule is enough.
+            Color.clear.frame(height: VideoStudioDeskGeometry.dockParamTop - VideoStudioDeskGeometry.dockCommandRowTop - VideoStudioMetrics.itemCommandCell.height)
+        } else {
+            Rectangle()
+                .fill(Color.white.opacity(0.07))
+                .frame(height: 1)
+                .padding(.top, 6)
+                .padding(.bottom, 4)
+        }
+        if model.inspectorTarget == .clip || model.inspectorTarget == .clips, model.activeItemCommand == .look {
+            // Look (FS-12.06c §3): the clip's own look block takes the
+            // panel, as Trim's chips take it for a cut.
+            VideoLookPanel(model: model, mode: .clip, usesTallScopes: layout != .band)
+                .frame(maxHeight: .infinity, alignment: .top)
+        } else if layout == .dock, model.inspectorTarget == .clip, model.isFrameTrimming, let clip = model.selectedClip {
+            dockTrimColumns(clip)
+        } else if layout == .dock, model.inspectorTarget == .clip, let clip = model.selectedClip {
+            dockClipColumns(clip)
+        } else {
+            paramZone
+                .frame(maxHeight: .infinity, alignment: .top)
         }
     }
 

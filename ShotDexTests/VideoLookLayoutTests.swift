@@ -27,25 +27,10 @@ struct VideoLookLayoutTests {
         #expect(dock.dockColumns && dock.columns == 3 && dock.segmented && dock.amountHeight == 44)
         #expect(abs(3 * dock.tile.width + 2 * dock.tileGap - VideoStudioDeskGeometry.dockColumnWidth(width: 1032)) < 1)
         #expect(dock.tile.height + 5 + dock.tileLabelSize + 4 == 72)
-        // The phone's panel: 340 tall, standing on the 62 tool row.
-        #expect(VideoStudioMetrics.lookSheetHeight == 340)
+        // The phone's panel: 340 tall on a 16:9 project, standing on the 62
+        // tool row (board F5_P_Looks: 450–790).
+        let phoneStack = VideoPhoneLayout(width: 402, height: 874, aspect: .r16x9, bandHeight: 62, bottomInset: 34)
+        #expect(phoneStack.panel == 340 && phoneStack.panelTop == 450 && phoneStack.bottomRowTop == 790)
         #expect(VideoStudioMetrics.toolbarHeight == 62)
-    }
-
-    /// With the Look panel open the phone's stack lifts by the panel's
-    /// height, so the timeline stays clear above it.
-    @Test func phoneStackLiftsForTheLookPanel() {
-        let screen = CGSize(width: 402, height: 874)
-        let look = VideoStudioMetrics.stackLayout(
-            screen: screen, bandHeight: 62, bottomInset: 34, canvas: CGSize(width: 1920, height: 1080),
-            presentsSheet: true, timelineContentHeight: 200, showsBottomBar: false,
-            sheetHeight: VideoStudioMetrics.lookSheetHeight + VideoStudioMetrics.toolbarHeight
-        )
-        #expect(look.lift == VideoStudioMetrics.lookSheetHeight)
-        let other = VideoStudioMetrics.stackLayout(
-            screen: screen, bandHeight: 62, bottomInset: 34, canvas: CGSize(width: 1920, height: 1080),
-            presentsSheet: true, timelineContentHeight: 200, showsBottomBar: false
-        )
-        #expect(other.lift == VideoStudioMetrics.sheetHeight - VideoStudioMetrics.toolbarHeight)
     }
 }

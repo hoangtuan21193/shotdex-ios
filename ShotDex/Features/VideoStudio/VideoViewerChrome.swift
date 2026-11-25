@@ -446,6 +446,9 @@ struct VideoTimelineOverview: View {
     @Bindable var model: VideoStudioModel
     /// Seconds visible in the timeline viewport, for the window rectangle.
     let visibleDuration: Double
+    /// The strip's padding around the bar. The phone pads the strip itself
+    /// so the element is the bar alone (378×22 at x 12, FS-12.07 §3).
+    var barPadding = CGSize(width: 10, height: 4)
 
     var body: some View {
         GeometryReader { geo in
@@ -543,8 +546,8 @@ struct VideoTimelineOverview: View {
             .onDisappear { model.overviewDropGeometry = nil }
         }
         .frame(height: VideoStudioMetrics.timelineOverviewHeight)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
+        .padding(.horizontal, barPadding.width)
+        .padding(.vertical, barPadding.height)
         .background(EditorTheme.background)
         .accessibilityElement()
         .accessibilityLabel(Text("Project Overview", comment: "Video Studio: the whole-project strip above the timeline"))

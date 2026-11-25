@@ -399,9 +399,11 @@ struct VideoLookPanel: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
+        // The button is already one element; `.accessibilityElement(children:
+        // .ignore)` on it made a second one around it, so every tile was read
+        // (and dumped) twice — "Look Vivid" and "Vivid".
         .accessibilityLabel(VideoStudioCopy.lookTileLabel(name: item.name(model.presetName), isImported: item.isImported))
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func amountRow(_ look: VideoLook) -> some View {

@@ -39,6 +39,16 @@ enum VideoEdgeTrimMath {
                 hitLimit: abs(clamped - wanted) > 0.000_001
             )
         case .video:
+            // No length at all — nothing seeded, nothing known: there is
+            // nothing to cut, and writing a `trimEnd` would stop the load
+            // from seeding the real one later.
+            if clip.sourceDuration == nil, clip.trimEnd == nil {
+                return Result(
+                    trimStart: clip.trimStart, trimEnd: nil,
+                    photoDuration: clip.photoDuration, duration: clip.effectiveDuration,
+                    hitLimit: delta != 0
+                )
+            }
             let speed = max(clip.speed, VideoClip.speedRange.lowerBound)
             let minimumSource = VideoClip.minimumClipDuration * speed
             let sourceDelta = delta * speed
@@ -53,13 +63,16 @@ enum VideoEdgeTrimMath {
             switch edge {
             case .leading:
                 let floor = known == nil ? start : 0
-                let ceiling = end - minimumSource
+                // `max`: a clip with no length at all (nothing seeded) has
+                // its ceiling below its floor, and the drag must not push
+                // `trimStart` negative.
+                let ceiling = max(floor, end - minimumSource)
                 let wanted = start + sourceDelta
                 newStart = min(max(wanted, floor), ceiling)
                 hitLimit = abs(newStart - wanted) > 0.000_001
             case .trailing:
                 let floor = start + minimumSource
-                let ceiling = known ?? end
+                let ceiling = max(floor, known ?? end)
                 let wanted = end + sourceDelta
                 newEnd = min(max(wanted, floor), ceiling)
                 hitLimit = abs(newEnd - wanted) > 0.000_001

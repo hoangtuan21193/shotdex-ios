@@ -52,13 +52,14 @@ struct VideoStudioMultiSelectTests {
         #expect(model.selectedClipIDs == [clip2])
     }
 
-    /// The phone's group panel lifts the stack only as far as keeps the
-    /// video lane 8 clear of it: nothing for the 16:9 board (timeline at
-    /// 326, lane bottom 147 under it, panel top 518), the difference for a
-    /// square frame that pushed the timeline down to 490.
-    @Test func phoneGroupPanelLiftsOnlyWhatTheLaneNeeds() {
-        #expect(VideoStudioMetrics.groupPanelLift(timelineTop: 326, videoLaneBottom: 147, panelTop: 518) == 0)
-        #expect(VideoStudioMetrics.groupPanelLift(timelineTop: 490, videoLaneBottom: 147, panelTop: 518) == 127)
+    /// The phone's group panel lifts nothing (board F1_P_MultiSelect): the
+    /// frame stays at its ratio's size and the 260 panel rides over the
+    /// lower lanes; on the 16:9 board the video lane (timeline 326 + 147)
+    /// stays clear of the panel's top at 790 − 260 = 530.
+    @Test func phoneGroupPanelLeavesTheFrameAlone() {
+        let phone = VideoPhoneLayout(width: 402, height: 874, aspect: .r16x9, bandHeight: 62, bottomInset: 34)
+        #expect(phone.frame.height == 226)
+        #expect(phone.timelineTop + 147 + 8 <= phone.bottomRowTop - VideoStudioMetrics.groupSheetHeight)
     }
 
     /// AC-2: clips 3 and 4 tapped into clip 2's group — "3 selected ·
