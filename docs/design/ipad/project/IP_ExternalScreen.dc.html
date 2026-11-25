@@ -17,7 +17,7 @@ body{margin:0}
      Always black, never chrome, never touch. The photo is fitted to the real frame of the display (3:2 -> 1620x1080).
      The dark tweak changes nothing here: the external screen is black in light and dark alike, like the Viewer with chrome hidden. -->
 <sc-if value="{{single}}" hint-placeholder-val="{{true}}">
-<div role="img" aria-label="{{photoLabel}}" style="position:absolute;left:150px;top:0;width:1620px;height:1080px;overflow:hidden;filter:{{look}}"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#4F6D8F 0%,#8E8FA6 34%,#D9A784 58%,#F0C49A 62%)"></div><div style="position:absolute;inset:0;background:#4A4E5E;clip-path:polygon(0% 58%,14% 50%,26% 55%,47.5% 22.5%,62% 46%,76% 42%,90% 50%,100% 47%,100% 62%,0% 62%)"></div><div style="position:absolute;inset:0;background:#E9EEF2;opacity:0.92;clip-path:polygon(44.2% 29%,47.5% 22.5%,50.8% 29%,49.3% 30.5%,47.5% 28.8%,45.6% 30.6%)"></div><div style="position:absolute;inset:0;background:#2E3A36;clip-path:polygon(0% 62%,18% 57%,34% 61%,52% 56%,70% 60%,86% 55%,100% 59%,100% 64%,0% 64%)"></div><div style="position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(180deg,#5D5A4C 0%,#2A3029 30%,#1A211C 100%)"></div><div style="position:absolute;left:0;right:0;top:64%;height:1px;background:rgba(255,220,170,0.55)"></div></div>
+<div role="img" aria-label="{{photoLabel}}" style="position:absolute;left:150px;top:0;width:1620px;height:1080px;overflow:hidden;filter:{{look}}"><div style="position:absolute;inset:0;transform:{{zoom}};transform-origin:47.5% 34%"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#4F6D8F 0%,#8E8FA6 34%,#D9A784 58%,#F0C49A 62%)"></div><div style="position:absolute;inset:0;background:#4A4E5E;clip-path:polygon(0% 58%,14% 50%,26% 55%,47.5% 22.5%,62% 46%,76% 42%,90% 50%,100% 47%,100% 62%,0% 62%)"></div><div style="position:absolute;inset:0;background:#E9EEF2;opacity:0.92;clip-path:polygon(44.2% 29%,47.5% 22.5%,50.8% 29%,49.3% 30.5%,47.5% 28.8%,45.6% 30.6%)"></div><div style="position:absolute;inset:0;background:#2E3A36;clip-path:polygon(0% 62%,18% 57%,34% 61%,52% 56%,70% 60%,86% 55%,100% 59%,100% 64%,0% 64%)"></div><div style="position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(180deg,#5D5A4C 0%,#2A3029 30%,#1A211C 100%)"></div><div style="position:absolute;left:0;right:0;top:64%;height:1px;background:rgba(255,220,170,0.55)"></div></div></div>
 </sc-if>
 <!-- Show Info: one 17pt line bottom-left, 48 from the edge, on a 96-high band of black 30%; caption as a second 15pt line -->
 <sc-if value="{{info}}" hint-placeholder-val="{{false}}">
@@ -49,16 +49,19 @@ body{margin:0}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"content":{"editor":"select","options":["photo","info","editor","compare","videoStudio","blank"],"default":"photo"},"aspect":{"editor":"select","options":["16:9","9:16"],"default":"16:9"},"$preview":{"width":1920,"height":1080}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"content":{"editor":"select","options":["photo","zoomed","info","editor","compare","videoStudio","blank"],"default":"photo"},"aspect":{"editor":"select","options":["16:9","9:16"],"default":"16:9"},"$preview":{"width":1920,"height":1080}}'>
 // FS-26 External display (2026-11-23). photo = Viewer; info = Show Info on; editor = the edit in progress, no tool
 // overlays (here: Exposure +1.0 drawn as brightness); compare = Compare A/B; videoStudio = Video Studio preview frame
 // (row 28b, user 2026-11-26), aspect 16:9 or 9:16; blank = Blank Display, or Hidden / Recently Deleted open (never shown).
+// zoomed = Match iPad Zoom on (default) while the iPad is zoomed in: the same part of the photo, fitted (IP_ExternalDisplay
+// state zoomed; user 2026-11-26, Q1). photo is also what stays up when no photo is open on the iPad — grid, Collections,
+// Utilities, Settings keep the last photo shown; black only before any photo was shown (Q2).
 class Component extends DCLogic {
   renderVals() {
     const c = this.props.content || 'photo';
-    const single = c === 'photo' || c === 'info' || c === 'editor';
+    const single = c === 'photo' || c === 'zoomed' || c === 'info' || c === 'editor';
     const tall = this.props.aspect === '9:16';
-    return { single, info: c === 'info', compare: c === 'compare', vs: c === 'videoStudio',
+    return { single, zoom: c === 'zoomed' ? 'scale(2.2)' : 'none', info: c === 'info', compare: c === 'compare', vs: c === 'videoStudio',
       vsLeft: tall ? 656 : 0, vsW: tall ? 608 : 1920, vsTextBottom: tall ? 220 : 120, vsTextSize: tall ? 44 : 64,
       look: c === 'editor' ? 'brightness(1.28) saturate(1.08)' : 'none',
       photoLabel: c === 'editor' ? 'Edited photo, DSC04211.ARW' : 'Photo, DSC04211.ARW' };

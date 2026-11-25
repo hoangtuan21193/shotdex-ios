@@ -67,8 +67,9 @@ const LIGHT = { bg:'#FFFFFF', label:'#000000', label2:'#6C6C70', sep:'#C6C6C8', 
 const DARK = { bg:'#000000', label:'#FFFFFF', label2:'#98989F', sep:'#38383A', fill:'#2C2C2E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', accent:'#EB9526', menu:'rgba(44,44,46,0.94)', menuHi:'rgba(120,120,128,0.32)' };
 // FS-26 External display on iPhone / Duo (row 28b, 2026-11-26). Same Viewer; the External Display items live in ⋯ as a
-// submenu (one item list for iPad, iPhone and Duo, built from one source). "Match Zoom" = the iPad's "Match iPad Zoom";
-// both wait for FS-26 Q1 (row 30c). Hidden never shows on the external screen (user 2026-11-26).
+// submenu (one item list for iPad, iPhone and Duo, built from one source). Label names the device the user holds:
+// "Match iPhone Zoom" here, "Match iPad Zoom" on iPad (row 28c); on by default, the external screen follows this zoom and
+// pan (user 2026-11-26, FS-26 Q1). No photo open -> the external screen keeps the last photo (Q2). Hidden never shows.
 const MENU=[
   ['Rating','M12 3l2.8 6 6.2.6-4.8 4.2 1.4 6.2-5.6-3.2-5.6 3.2 1.4-6.2L3 9.6 9.2 9z','★★★★☆'],
   ['Flag','M5 21V4 M5 4h11l-2 4 2 4H5','Picked'],
@@ -93,7 +94,7 @@ function extVals(t, st, res, sub){
   const hasDisplay = st!=='disconnected' && st!=='slideshow';
   const pill = st==='blank' ? {text:'External Display Blank', label:'External display is blank', icon:t.label2}
                             : {text:'On External Display', label:'Showing on external display', icon:t.accent};
-  const SUBMENU=[{h:'External Display', v:res}, ['Show Info','M4 5h16v14H4z M7 15h10'], ['Match Zoom','M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z M15.5 15.5L20.5 20.5','','c'], '-',
+  const SUBMENU=[{h:'External Display', v:res}, ['Show Info','M4 5h16v14H4z M7 15h10'], ['Match iPhone Zoom','M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z M15.5 15.5L20.5 20.5','','c'], '-',
     ['Start Slideshow','M7 5l12 7-12 7z'], ['Blank Display','M3 5h18v11H3z M8 20h8 M12 16v4']];
   const showMenu = st==='menu' || st==='submenu';
   return { t, hasDisplay, pill, showMenu, menu: rows(t, st==='submenu' ? SUBMENU : MENU), menuLabel: st==='submenu' ? 'External Display' : 'More actions',

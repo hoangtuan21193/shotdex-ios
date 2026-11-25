@@ -2,10 +2,10 @@
 
 | Trường | Giá trị |
 |---|---|
-| Tác giả | Hoang Tuan (người dùng) · Claude soạn (loop row 28, cập nhật row 28b) |
+| Tác giả | Hoang Tuan (người dùng) · Claude soạn (loop row 28, cập nhật row 28b, 28c) |
 | Ngày | 2026-11-23 · trả lời của người dùng 2026-11-26 |
-| Trạng thái | **chốt một phần 2026-11-26** — câu 3, 4, 5 đã trả lời; câu 1 (theo zoom) và câu 2 (không mở ảnh) chờ mockup trên canvas (INTENTS_LOOP row 30c) |
-| Tiến độ | **spec + design, chưa code** (2026-11-26, row 28b) — spec [FS-26](../02-functional-spec/FS-26-external-display.md), 20 AC; board iPad `IP_ExternalDisplay`, `IP_ExternalScreen` (thêm content `videoStudio`), iPhone `PH_ExternalDisplay`, Duo `DI_ExternalDisplay` (chưa publish); code chờ câu 1–2 (row 30c) |
+| Trạng thái | **chốt 2026-11-26** — câu 3, 4, 5 trả lời trong chat; câu 1 (theo zoom) và câu 2 (không mở ảnh) chọn trên mockup canvas (INTENTS_LOOP row 30c); câu 6 Claude tự quyết lúc code |
+| Tiến độ | **spec + design xong, sẵn sàng code** (2026-11-26, row 28c) — spec [FS-26](../02-functional-spec/FS-26-external-display.md), 21 AC; board iPad `IP_ExternalDisplay` (thêm state `zoomed`), `IP_ExternalScreen` (content `zoomed`, `videoStudio`), iPhone `PH_ExternalDisplay`, Duo `DI_ExternalDisplay` (`Match iPhone Zoom`; chưa publish); code theo INTENTS_LOOP row 28d–28i |
 | Nguồn | phản hồi người dùng — mục 11 của [user-wishes-research](2026-09-30-user-wishes-research.md) (2026-09-30); người dùng đưa vào phạm vi 2026-11-22 ([INTENTS_LOOP](../_plans/INTENTS_LOOP.md)) |
 | Spec sinh ra từ đây | [FS-26 Màn hình ngoài](../02-functional-spec/FS-26-external-display.md) |
 
@@ -66,20 +66,15 @@ sạch — mirror thì lộ giao diện và lưới, Stage Manager thì mất b�
 | 3. Ảnh trong Hidden có chiếu không? | **Không bao giờ** — đang xem Hidden (và Recently Deleted) thì màn ngoài đen |
 | 4. Video Studio chiếu preview ra màn ngoài? | **Có, ngay đợt này** — khung preview tại playhead, fit trên nền đen, không timeline/tay nắm/khung chọn |
 | 5. Editor có nút màn ngoài riêng? | **Không** — Editor (và Video Studio) tự chiếu theo; phím `B` làm đen; không thêm nút vào band |
+| 1. Màn ngoài có theo zoom/kéo của iPad không? | **Có** (chọn trên canvas, row 30c) — giữ tuỳ chọn **Match iPad Zoom**, bật sẵn; tắt thì luôn cả ảnh. Nhãn theo máy đang cầm: `Match iPad Zoom` trên iPad, `Match iPhone Zoom` trên iPhone và Duo (Claude chốt row 28c — một mục, một khoá cài đặt) |
+| 2. Không mở ảnh nào (lưới, Collections, Settings…) thì màn ngoài hiện gì? | **Giữ ảnh vừa chiếu cuối** (chọn trên canvas, row 30c); chưa chiếu gì từ lúc mở app → đen; Hidden / Recently Deleted vẫn đen (câu 3) |
 
 ## Open questions — câu hỏi còn treo
 
-Spec viết theo mặc định và đánh dấu `⚠️ CẦN QUYẾT`. Người dùng 2026-11-26: hai câu này chưa hình dung được → vẽ mockup
-các phương án trên canvas rồi hỏi lại (INTENTS_LOOP row 30c).
-
-1. **Màn ngoài có theo zoom/kéo của iPad không?** Mặc định: **có** (Match iPad Zoom bật sẵn) — chỉ cho khách xem
-   chi tiết mắt, nét. Tắt thì màn ngoài luôn hiện cả ảnh. (Tên mục trên iPhone/Duo cũng theo câu này: board phone ghi
-   `Match Zoom`.)
-2. **Đang ở lưới (không mở ảnh nào) thì màn ngoài hiện gì?** Mặc định: **giữ ảnh vừa xem cuối**; chưa xem ảnh nào thì
-   đen. Phương án khác: luôn đen khi rời Viewer.
-6. **"Mirror iPad" khi màn ngoài đang dành cho ảnh**: cần spike xem app trả màn ngoài lại cho hệ thống mirror được
-   không. Claude tự làm spike lúc code, không cần người dùng trả lời.
+Không còn câu nào cho người dùng. Câu 6 — **"Mirror iPad" khi màn ngoài đang dành cho ảnh**: Claude làm spike lúc code
+(row 28d) xem app trả màn ngoài lại cho hệ thống mirror được không, và tự quyết; không được thì không có mục, ghi "về
+Home để mirror".
 
 ---
 
-_Code khi câu 1–2 có trả lời (row 30c), theo [FS-26](../02-functional-spec/FS-26-external-display.md)._
+_Code theo [FS-26](../02-functional-spec/FS-26-external-display.md), INTENTS_LOOP row 28d–28i._

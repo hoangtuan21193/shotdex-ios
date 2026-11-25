@@ -1107,34 +1107,6 @@
    "w": 2832,
    "x": 3452,
    "y": 10408
-  },
-  "Q30c_C1a_ExternalFollowsZoom.dc.html": {
-   "h": 1128,
-   "title": "30c · Q-C Q1 option 1 — TV follows the iPad zoom (same zoomed part)",
-   "w": 2656,
-   "x": 460,
-   "y": 12180
-  },
-  "Q30c_C1b_ExternalWholePhoto.dc.html": {
-   "h": 1128,
-   "title": "30c · Q-C Q1 option 2 — TV always shows the whole photo",
-   "w": 2656,
-   "x": 3236,
-   "y": 12180
-  },
-  "Q30c_C2a_ExternalKeepsLastPhoto.dc.html": {
-   "h": 1128,
-   "title": "30c · Q-C Q2 option 1 — No photo open: TV keeps the last photo",
-   "w": 2656,
-   "x": 460,
-   "y": 13952
-  },
-  "Q30c_C2b_ExternalGoesBlack.dc.html": {
-   "h": 1128,
-   "title": "30c · Q-C Q2 option 2 — No photo open: TV goes black",
-   "w": 2656,
-   "x": 3236,
-   "y": 13952
   }
  },
  "order": [
@@ -1290,11 +1262,7 @@
   "IP_Unlock.dc.html",
   "Q30c_A1_FloatingButton.dc.html",
   "Q30c_A2_OpensLikeSidebarRow.dc.html",
-  "Q30c_A3_BackThenShowSidebar.dc.html",
-  "Q30c_C1a_ExternalFollowsZoom.dc.html",
-  "Q30c_C1b_ExternalWholePhoto.dc.html",
-  "Q30c_C2a_ExternalKeepsLastPhoto.dc.html",
-  "Q30c_C2b_ExternalGoesBlack.dc.html"
+  "Q30c_A3_BackThenShowSidebar.dc.html"
  ],
  "notes": {
   "sec_app": {
@@ -1419,22 +1387,6 @@
    "w": 240,
    "x": 460,
    "y": 10148
-  },
-  "q30c_row_c1": {
-   "kind": "title1",
-   "maxW": 8000,
-   "text": "Q-C Q1 · iPad phóng to ảnh: màn hình ngoài hiện gì? (FS-26, row 28)",
-   "w": 240,
-   "x": 460,
-   "y": 11920
-  },
-  "q30c_row_c2": {
-   "kind": "title1",
-   "maxW": 8000,
-   "text": "Q-C Q2 · iPad không mở ảnh nào (lưới, Settings): màn hình ngoài hiện gì? (FS-26, row 28)",
-   "w": 240,
-   "x": 460,
-   "y": 13692
   }
  },
  "designSystems": [],

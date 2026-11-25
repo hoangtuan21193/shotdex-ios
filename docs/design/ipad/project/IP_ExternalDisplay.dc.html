@@ -18,7 +18,7 @@ input{font-family:inherit}
 <!-- STAGE: the photo on the window background (the Viewer is not tier D); sidebar hidden while the viewer is open -->
 <!-- Single tap toggles chrome (FS-02 §8); double tap zooms; state persists across swipe; swipe down closes (photo shrinks back to its grid cell). -->
 <!-- Chrome hidden: toolbar, filmstrip and inspector all go, so the stage is the whole screen and the photo refits to it (1376 x 917, centred). -->
-<div role="img" aria-label="Photo, DSC04211.ARW" style="position:absolute;left:{{ph.left}}px;top:{{ph.top}}px;width:{{ph.w}}px;height:{{ph.h}}px;overflow:hidden"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#4F6D8F 0%,#8E8FA6 34%,#D9A784 58%,#F0C49A 62%)"></div><div style="position:absolute;inset:0;background:#4A4E5E;clip-path:polygon(0% 58%,14% 50%,26% 55%,47.5% 22.5%,62% 46%,76% 42%,90% 50%,100% 47%,100% 62%,0% 62%)"></div><div style="position:absolute;inset:0;background:#E9EEF2;opacity:0.92;clip-path:polygon(44.2% 29%,47.5% 22.5%,50.8% 29%,49.3% 30.5%,47.5% 28.8%,45.6% 30.6%)"></div><div style="position:absolute;inset:0;background:#2E3A36;clip-path:polygon(0% 62%,18% 57%,34% 61%,52% 56%,70% 60%,86% 55%,100% 59%,100% 64%,0% 64%)"></div><div style="position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(180deg,#5D5A4C 0%,#2A3029 30%,#1A211C 100%)"></div><div style="position:absolute;left:0;right:0;top:64%;height:1px;background:rgba(255,220,170,0.55)"></div></div>
+<div role="img" aria-label="Photo, DSC04211.ARW" style="position:absolute;left:{{ph.left}}px;top:{{ph.top}}px;width:{{ph.w}}px;height:{{ph.h}}px;overflow:hidden"><div style="position:absolute;inset:0;transform:{{phZoom}};transform-origin:47.5% 34%"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#4F6D8F 0%,#8E8FA6 34%,#D9A784 58%,#F0C49A 62%)"></div><div style="position:absolute;inset:0;background:#4A4E5E;clip-path:polygon(0% 58%,14% 50%,26% 55%,47.5% 22.5%,62% 46%,76% 42%,90% 50%,100% 47%,100% 62%,0% 62%)"></div><div style="position:absolute;inset:0;background:#E9EEF2;opacity:0.92;clip-path:polygon(44.2% 29%,47.5% 22.5%,50.8% 29%,49.3% 30.5%,47.5% 28.8%,45.6% 30.6%)"></div><div style="position:absolute;inset:0;background:#2E3A36;clip-path:polygon(0% 62%,18% 57%,34% 61%,52% 56%,70% 60%,86% 55%,100% 59%,100% 64%,0% 64%)"></div><div style="position:absolute;left:0;right:0;top:64%;bottom:0;background:linear-gradient(180deg,#5D5A4C 0%,#2A3029 30%,#1A211C 100%)"></div><div style="position:absolute;left:0;right:0;top:64%;height:1px;background:rgba(255,220,170,0.55)"></div></div></div>
 <sc-if value="{{showChrome}}" hint-placeholder-val="{{true}}">
 <!-- FILMSTRIP: thumbnails only (zoom in the toolbar, counter in the subtitle) -->
 <div aria-label="Filmstrip" style="position:absolute;left:0;width:1016px;top:932px;bottom:0;border-top:1px solid {{t.sep}};box-sizing:border-box">
@@ -76,14 +76,16 @@ input{font-family:inherit}
      (under the toolbar, left of the inspector), hidden = 16pt inside the top-trailing corner of the refitted photo -->
 <sc-if value="{{downloading}}" hint-placeholder-val="{{false}}"><div role="progressbar" aria-label="Downloading from iCloud, 40%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" style="position:absolute;left:{{ring.left}}px;top:{{ring.top}}px;width:28px;height:28px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:{{ring.bg}};border:1px solid {{ring.stroke}};box-shadow:{{ring.shadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);color:{{ring.fg}}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="display:block"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="2.4"></circle><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18.85 47.12" transform="rotate(-90 10 10)"></circle></svg></div></sc-if>
 
-<!-- FS-26 §5: status pill on the stage, under the toolbar, while a display shows ShotDex (32 high, pill tier A/B) -->
-<sc-if value="{{hasDisplay}}" hint-placeholder-val="{{true}}">
+<!-- FS-26 §5: status pill on the stage, under the toolbar, while a display shows ShotDex (32 high, pill tier A/B); it goes with the chrome -->
+<sc-if value="{{showPill}}" hint-placeholder-val="{{true}}">
 <div role="status" aria-label="{{pill.label}}" style="position:absolute;left:24px;top:108px;height:32px;padding:0 14px 0 10px;border-radius:16px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-sizing:border-box;display:flex;align-items:center;gap:8px;font-size:15px;color:{{t.label}};white-space:nowrap">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{pill.icon}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v11H3z M8 20h8 M12 16v4"></path></svg>{{pill.text}}</div>
 </sc-if>
 <!-- FS-26 §5: External Display menu, pull-down from the toolbar button. One item list for iPad, iPhone and Duo.
-     Match iPad Zoom (and its name on the phone, "Match Zoom") waits for FS-26 Q1 — mockups in row 30c. Editor and Video
-     Studio get no button (user 2026-11-26): they follow automatically, key B blanks. Hidden is never shown (black). -->
+     Match iPad Zoom (on by default; "Match iPhone Zoom" on iPhone and Duo, row 28c): the external screen shows the same
+     zoomed-in part as the iPad (state zoomed; user 2026-11-26, Q1). Off -> always the whole photo. No photo open (grid,
+     Collections, Utilities, Settings) -> the external screen keeps the last photo (Q2). Editor and Video Studio get no
+     button (user 2026-11-26): they follow automatically, key B blanks. Hidden is never shown (black). -->
 <sc-if value="{{showMenu}}" hint-placeholder-val="{{false}}">
 <div role="menu" aria-label="External Display" style="position:absolute;left:{{menuLeft}}px;top:76px;width:300px;padding:6px;border-radius:16px;background:{{t.menu}};border:0.5px solid {{t.glassStroke}};box-shadow:{{t.menuShadow}};box-sizing:border-box">
 <sc-for list="{{menuRows}}" as="m" hint-placeholder-count="7">
@@ -134,7 +136,7 @@ input{font-family:inherit}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"select","options":["showing","menu","blank","slideshow","disconnected"],"default":"showing"},"$preview":{"width":1376,"height":1032}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"select","options":["showing","zoomed","menu","blank","slideshow","disconnected"],"default":"showing"},"$preview":{"width":1376,"height":1032}}'>
 // FS-26 External display (2026-11-23). Built on IP_Viewer: same Viewer, plus the External Display button, status pill,
 // menu, presenter view (slideshow) and the unplugged toast. The external screen itself is IP_ExternalScreen.
 // iPad · Mac style (docs/design/ipad/IPAD_STYLE.md). Tokens are the Mac v2 tokens verbatim (MAC_STYLE.md):
@@ -269,7 +271,8 @@ class Component extends DCLogic {
     const map = dark ? {land:'#2E3235', water:'#1F3B57', park:'#2C4433', road:'#4A4F55'} : {land:'#EEEAE0', water:'#A9CDEB', park:'#C9DFB4', road:'#FFFFFF'};
     // FS-02 §8: chrome "hidden" = one tap; toolbar, filmstrip and inspector go, the page turns black in light and dark
     // alike and the photo refits to the full screen (3:2 -> 1376 x 917). Only the download ring stays.
-    const showChrome = true;
+    // zoomed (Match iPad Zoom, row 28c): zooming hides the chrome (FS-21 02 §Viewer), so the stage is the whole screen
+    const showChrome = (this.props.state || 'showing') !== 'zoomed';
     const ph = showChrome ? { left:24, top:162, w:968, h:645 } : { left:0, top:58, w:1376, h:917 };
     const ring = showChrome
       ? { left:972, top:84, bg:t.glass, stroke:t.glassStroke, shadow:t.glassShadow, fg:t.label }
@@ -281,8 +284,10 @@ class Component extends DCLogic {
                        : { text:'On External Display', label:'Showing on external display', icon:t.accent };
     const menuRows = menu(t, [{h:'External Display · 3840 × 2160'}, ['Show Info',''], ['Match iPad Zoom','','c'], '-', ['Start Slideshow',''], ['Blank Display','B']]);
     return { t, map, strip:strip(t,5), bg: showChrome ? t.content : '#000000', showChrome, downloading: false, ph, ring,
-      hasDisplay, pill, showMenu: st === 'menu', menuRows, menuLeft: 1376 - 16 - 300 - 160,
-      presenter: st === 'slideshow', counter: '3 of 20', showToast: st === 'disconnected' };
+      hasDisplay, showPill: hasDisplay && showChrome, pill, showMenu: st === 'menu', menuRows, menuLeft: 1376 - 16 - 300 - 160,
+      presenter: st === 'slideshow', counter: '3 of 20', showToast: st === 'disconnected',
+      // zoomed: photo at 2.2x around the mountain top; IP_ExternalScreen content zoomed shows the same part (Match iPad Zoom on)
+      phZoom: st === 'zoomed' ? 'scale(2.2)' : 'none' };
   }
 }
 </script>
