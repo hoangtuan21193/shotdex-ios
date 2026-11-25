@@ -26,6 +26,9 @@ final class EventAlbumsModel {
     private(set) var photosWithoutPlaceName = 0
     private(set) var hasLocations = true
     private(set) var errorMessage: String?
+    /// Off for the DEBUG demo library, whose counts must not reach the
+    /// Utilities and sidebar "N New" badge.
+    var publishesWaitingCount = true
 
     private let store: EventAlbumStore
     private let writer: EventAlbumWriter
@@ -33,6 +36,12 @@ final class EventAlbumsModel {
     private let canWrite: @MainActor () -> Bool
     private var photos: [EventPhoto] = []
     private var regroupTask: Task<Void, Never>?
+
+    /// A knob changed beside the done pane (iPad frame): the preview and
+    /// Create come back with the new grouping.
+    private func leaveDone() {
+        if case .done = phase { phase = .ready }
+    }
     private var writeTask: Task<Void, Never>?
 
     init(database: AppDatabase, photos: EventAlbumPhotos, canWrite: @escaping @MainActor () -> Bool) {
@@ -88,19 +97,26 @@ final class EventAlbumsModel {
         let task = Task.detached(priority: .userInitiated) {
             EventGrouper.group(photos, places: places, settings: knobs, defaultTimeZone: .current)
         }
+        regroupTask = Task { _ = await task.value }
+        let current = regroupTask
         var result = await task.value
+        // A later knob change started its own pass: that one wins.
+        guard current == regroupTask else { return }
         try? await writer.adopt(result.events)
         result.events = (try? writer.matchKnown(result.events)) ?? result.events
         grouping = result
         records = (try? store.records()) ?? [:]
         newEvents = result.events.filter { records[$0.key] == nil }
         leftOut.formIntersection(newEvents.map(\.key))
-        UserDefaults.standard.set(isFirstRun ? 0 : newEvents.count, forKey: SettingsKeys.eventAlbumsWaitingCount)
+        if publishesWaitingCount {
+            UserDefaults.standard.set(isFirstRun ? 0 : newEvents.count, forKey: SettingsKeys.eventAlbumsWaitingCount)
+        }
     }
 
     // MARK: Knobs
 
     func setPlace(_ id: String, enabled: Bool) {
+        leaveDone()
         guard let index = places.firstIndex(where: { $0.id == id }) else { return }
         places[index].isEnabled = enabled
         try? store.save(places[index])
@@ -108,6 +124,7 @@ final class EventAlbumsModel {
     }
 
     func addPlace(name: String, latitude: Double, longitude: Double) {
+        leaveDone()
         let place = FrequentPlace(
             id: "custom-\(UUID().uuidString)", kind: .custom,
             name: name.isEmpty ? FrequentPlace.Kind.custom.defaultName : name,
@@ -119,24 +136,28 @@ final class EventAlbumsModel {
     }
 
     func deletePlace(_ id: String) {
+        leaveDone()
         try? store.deletePlace(id: id)
         places.removeAll { $0.id == id && $0.kind == .custom }
         Task { await regroup() }
     }
 
     func setMinimumPhotos(_ value: Int) {
+        leaveDone()
         settings.minimumPhotos = min(max(value, EventGrouper.Settings.range.lowerBound), EventGrouper.Settings.range.upperBound)
         try? store.save(settings)
         Task { await regroup() }
     }
 
     func setJoinsDays(_ value: Bool) {
+        leaveDone()
         settings.joinsDays = value
         try? store.save(settings)
         Task { await regroup() }
     }
 
     func setKeepsUnprocessed(_ value: Bool) {
+        leaveDone()
         settings.keepsUnprocessed = value
         try? store.save(settings)
     }
@@ -167,7 +188,7 @@ final class EventAlbumsModel {
                 records = (try? store.records()) ?? [:]
                 newEvents = grouping.events.filter { records[$0.key] == nil }
                 leftOut = []
-                UserDefaults.standard.set(0, forKey: SettingsKeys.eventAlbumsWaitingCount)
+                if publishesWaitingCount { UserDefaults.standard.set(0, forKey: SettingsKeys.eventAlbumsWaitingCount) }
                 let unprocessed = settings.keepsUnprocessed ? await writer.unprocessedCount() : 0
                 phase = .done(albums: madeAlbumCount, eventPhotos: madePhotoCount, unprocessed: unprocessed)
             } catch is CancellationError {

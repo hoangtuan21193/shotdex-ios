@@ -11,6 +11,7 @@ struct EventAlbumsScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.shellContext) private var shellContext
     @State private var model: EventAlbumsModel?
 
     var body: some View {
@@ -21,9 +22,23 @@ struct EventAlbumsScreen: View {
                 ProgressView()
             }
         }
-        .navigationTitle(Text("Event Albums", comment: "Event Albums screen title (FS-25)"))
+        // The iPad frame titles a row's page on the left, as the Library
+        // does (board `IP_EventAlbums`); a sidebar row has no Back.
+        .navigationTitle(shellContext == nil ? Text("Event Albums", comment: "Event Albums screen title (FS-25)") : Text(verbatim: ""))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if shellContext != nil {
+                ToolbarItem(placement: .topBarLeading) {
+                    ShellToolbarTitle(title: String(localized: "Event Albums", comment: "Event Albums screen title (FS-25)"), subtitle: "")
+                        .padding(.horizontal, AppTheme.Spacing.sm)
+                }
+            }
+        }
         .task {
+            #if DEBUG && os(iOS)
+            // `-ShotDexDemoEvents`: an in-memory library and Photos (no PhotoKit writes).
+            if model == nil, let demo = await EventAlbumsDemo.model() { model = demo }
+            #endif
             if model == nil {
                 let library = photoLibrary
                 model = EventAlbumsModel(database: dependencies.database,
@@ -81,13 +96,29 @@ private struct EventAlbumsContent: View {
                 }
             }
         case .writing(let progress):
-            // A phone-width column on wide screens, not a 1,300pt bar (wide-screen rule).
-            EventAlbumsWritingView(progress: progress, stop: model.stop)
-                .frame(maxWidth: 560)
+            if isFrame {
+                // IP_EventAlbumsWriting: the settings stay, locked, beside the progress.
+                frameColumns(locked: true) {
+                    EventAlbumsFrameWritingPane(progress: progress, keepsUnprocessed: model.settings.keepsUnprocessed)
+                        .safeAreaInset(edge: .bottom) { frameStopBar }
+                }
+            } else {
+                // A phone-width column on wide screens, not a 1,300pt bar (wide-screen rule).
+                EventAlbumsWritingView(progress: progress, stop: model.stop)
+                    .frame(maxWidth: 560)
+            }
         case .done(let albums, let eventPhotos, let unprocessed):
-            EventAlbumsDoneView(model: model, albums: albums, eventPhotos: eventPhotos, unprocessed: unprocessed,
-                                confirmsRemove: $confirmsRemove)
-                .frame(maxWidth: 560)
+            if isFrame {
+                // IP_EventAlbumsDone: the result in the preview's place.
+                frameColumns(locked: false) {
+                    EventAlbumsDoneView(model: model, albums: albums, eventPhotos: eventPhotos, unprocessed: unprocessed,
+                                        confirmsRemove: $confirmsRemove, isFrame: true)
+                }
+            } else {
+                EventAlbumsDoneView(model: model, albums: albums, eventPhotos: eventPhotos, unprocessed: unprocessed,
+                                    confirmsRemove: $confirmsRemove)
+                    .frame(maxWidth: 560)
+            }
         case .ready:
             ready
         }
@@ -96,11 +127,7 @@ private struct EventAlbumsContent: View {
     @ViewBuilder
     private var ready: some View {
         if isWide {
-            HStack(spacing: 0) {
-                // FS-25.03 §6: 420 on the iPad, 360 on the Duo's 951pt inner display.
-                settingsList
-                    .frame(width: isDuoInner ? 360 : 420)
-                Divider()
+            frameColumns(locked: false) {
                 // No pushed screen to title it here, so the list heads itself (IP_/DI_EventAlbums).
                 EventAlbumsPreviewList(model: model, showsHeading: true)
                     .safeAreaInset(edge: .bottom) { bottomBar(create: true) }
@@ -109,6 +136,50 @@ private struct EventAlbumsContent: View {
             settingsList
                 .safeAreaInset(edge: .bottom) { bottomBar(create: false) }
         }
+    }
+
+    /// The iPad frame (FS-21 AC-67): settings and the right pane stay side
+    /// by side through writing and done, as the `IP_EventAlbums*` boards draw
+    /// them. The Duo's inner display keeps its own writing and done screens.
+    private var isFrame: Bool { isWide && !isDuoInner }
+
+    private func frameColumns(locked: Bool, @ViewBuilder trailing: () -> some View) -> some View {
+        HStack(spacing: 0) {
+            // FS-25.03 §6: 420 on the iPad, 360 on the Duo's 951pt inner display.
+            settingsList
+                .frame(width: isDuoInner ? 360 : 420)
+                // Nothing in it may change while Photos is being written.
+                .disabled(locked)
+                .opacity(locked ? 0.5 : 1)
+                // VoiceOver goes straight to the progress, not through dimmed rows.
+                .accessibilityHidden(locked)
+            Divider()
+            trailing()
+        }
+    }
+
+    /// Under the progress (IP_EventAlbumsWriting): why the settings are
+    /// greyed out, and Stop at Create's place.
+    private var frameStopBar: some View {
+        // Stacked at accessibility sizes, as the Create bar does.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: AppTheme.Spacing.md))
+        return layout {
+            Text("Writing to Photos · settings are locked until it finishes",
+                 comment: "Event Albums iPad: status line beside Stop while albums are written")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(String(localized: "Stop", comment: "Event Albums: stop writing"), action: model.stop)
+                .buttonStyle(.bordered)
+                // Grey, as the board draws it: Stop is not the accent action.
+                .tint(Color(.label))
+                .controlSize(.large)
+                .fixedSize()
+        }
+        .padding(AppTheme.Spacing.lg)
+        .background(.bar)
     }
 
     private var settingsList: some View {
@@ -150,6 +221,9 @@ private struct EventAlbumsContent: View {
                             }
                         } icon: { Image(systemName: icon(for: place.kind)) }
                     }
+                    // On means "left out": VoiceOver says so (board `IP_EventAlbums`).
+                    .accessibilityLabel(Text("Skip \(place.name)", comment: "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"))
+                    .accessibilityHint(place.kind == .custom ? "" : placeDetail(place))
                     .swipeActions {
                         if place.kind == .custom {
                             Button(String(localized: "Delete"), role: .destructive) { model.deletePlace(place.id) }
@@ -249,7 +323,10 @@ private struct EventAlbumsContent: View {
                 Text(message)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                    .frame(minWidth: Self.frameStatusMinWidth, maxWidth: .infinity, alignment: .leading)
+                    .frame(minWidth: Self.frameStatusMinWidth, idealWidth: Self.frameStatusMinWidth, maxWidth: .infinity, alignment: .leading)
+                    // Wraps beside Create rather than making ViewThatFits drop
+                    // to the stacked bar whenever the line is long.
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Spacer(minLength: 0)
             }
@@ -481,6 +558,9 @@ private struct EventAlbumsDoneView: View {
     let eventPhotos: Int
     let unprocessed: Int
     @Binding var confirmsRemove: Bool
+    /// iPad frame (IP_EventAlbumsDone): Open Photos at its own width on the
+    /// right of the bar, as Create was; rows carry their icons.
+    var isFrame = false
 
     var body: some View {
         List {
@@ -494,11 +574,17 @@ private struct EventAlbumsDoneView: View {
                 .listRowBackground(Color.clear)
             }
             Section {
-                LabeledContent(String(localized: "Event albums", comment: "Event Albums done row"),
-                               value: String(localized: "\(eventPhotos) photos", comment: "Event Albums: photo count"))
+                LabeledContent {
+                    Text("\(eventPhotos) photos", comment: "Event Albums: photo count")
+                } label: {
+                    doneRowLabel(String(localized: "Event albums", comment: "Event Albums done row"), systemImage: "mappin.and.ellipse")
+                }
                 if model.settings.keepsUnprocessed {
-                    LabeledContent(String(localized: "Unprocessed", comment: "Event Albums done row"),
-                                   value: String(localized: "\(unprocessed) photos", comment: "Event Albums: photo count"))
+                    LabeledContent {
+                        Text("\(unprocessed) photos", comment: "Event Albums: photo count")
+                    } label: {
+                        doneRowLabel(String(localized: "Unprocessed", comment: "Event Albums done row"), systemImage: "line.3.horizontal")
+                    }
                 }
             } footer: {
                 Text("Unprocessed holds every photo not in an event, including Home and Work. New photos join these albums on their own; new events wait here for you. Renamed or deleted albums are left alone.",
@@ -515,9 +601,11 @@ private struct EventAlbumsDoneView: View {
             Button {
                 if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
             } label: {
-                Text("Open Photos", comment: "Event Albums: open the Photos app").frame(maxWidth: .infinity)
+                Text("Open Photos", comment: "Event Albums: open the Photos app").frame(maxWidth: isFrame ? nil : .infinity)
             }
             .buttonStyle(.borderedProminent).controlSize(.large)
+            .fixedSize(horizontal: isFrame, vertical: false)
+            .frame(maxWidth: .infinity, alignment: isFrame ? .trailing : .center)
             .padding(AppTheme.Spacing.lg)
             .background(.bar)
         }
@@ -527,6 +615,75 @@ private struct EventAlbumsDoneView: View {
         ) {
             Button(String(localized: "Remove Albums"), role: .destructive) { Task { await model.removeAll() } }
         }
+    }
+}
+
+extension EventAlbumsDoneView {
+    /// The phone keeps plain rows; the iPad frame gives each its glyph.
+    @ViewBuilder
+    fileprivate func doneRowLabel(_ title: String, systemImage: String) -> some View {
+        if isFrame {
+            Label(title, systemImage: systemImage)
+        } else {
+            Text(title)
+        }
+    }
+}
+
+/// Writing in the iPad frame (IP_EventAlbumsWriting): where it is in the
+/// preview's place, one bar per count, Unprocessed after the albums.
+private struct EventAlbumsFrameWritingPane: View {
+    let progress: EventAlbumWriter.Progress
+    let keepsUnprocessed: Bool
+
+    var body: some View {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
+                    Text("Creating albums… \(progress.albumsDone) of \(progress.albumsTotal)",
+                         comment: "Event Albums iPad: writing progress heading")
+                        .font(.title3.weight(.semibold))
+                        .monospacedDigit()
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Adding photos… \(progress.photosDone) of \(progress.photosTotal)",
+                         comment: "Event Albums iPad: photos progress under the heading")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.updatesFrequently)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
+            }
+            Section {
+                progressRow(String(localized: "Albums", comment: "Event Albums progress row"),
+                            done: progress.albumsDone, total: progress.albumsTotal)
+                progressRow(String(localized: "Photos added", comment: "Event Albums progress row"),
+                            done: progress.photosDone, total: progress.photosTotal)
+                if keepsUnprocessed {
+                    LabeledContent(String(localized: "Unprocessed", comment: "Event Albums done row")) {
+                        Text("Next", comment: "Event Albums iPad: the Unprocessed album is written after the event albums")
+                    }
+                    .foregroundStyle(.secondary)
+                }
+            } footer: {
+                Text("If you leave or ShotDex closes, it picks up where it stopped next time. Albums already made stay in Photos.",
+                     comment: "Event Albums: writing can resume")
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+
+    private func progressRow(_ title: String, done: Int, total: Int) -> some View {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+            LabeledContent(title) {
+                Text("\(done) of \(total)", comment: "Event Albums progress: n of total").monospacedDigit()
+            }
+            ProgressView(value: Double(done), total: Double(max(total, 1)))
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

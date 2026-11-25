@@ -13,6 +13,7 @@ struct OnThisIPhoneScreen: View {
     @Environment(\.assetActions) private var assetActions
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
+    @Environment(\.shellContext) private var shellContext
 
     @State private var model: OnThisIPhoneModel?
     @State private var viewerTarget: PhotoViewerTarget?
@@ -30,9 +31,17 @@ struct OnThisIPhoneScreen: View {
 
     var body: some View {
         content
-            .navigationTitle(isSelecting ? "" : title)
+            // In the iPad frame the title sits on the left over its counts
+            // (board `IP_OnThisIPad`), as the Library row's does.
+            .navigationTitle(isSelecting || shellContext != nil ? "" : title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if shellContext != nil, !isSelecting {
+                    ToolbarItem(placement: .topBarLeading) {
+                        ShellToolbarTitle(title: title, subtitle: model.map(frameSubtitle) ?? "")
+                            .padding(.horizontal, AppTheme.Spacing.sm)
+                    }
+                }
                 ToolbarItem(placement: .principal) {
                     if isSelecting {
                         GridNavigationTitle(title: title, subtitle: String(localized: "\(selectedIds.count) selected", comment: "On This iPhone subtitle while selecting"))
@@ -265,12 +274,16 @@ struct OnThisIPhoneScreen: View {
         .ignoresSafeArea(edges: .bottom)
     }
 
-    private func footer(_ model: OnThisIPhoneModel) -> String {
+    /// Under the frame's title: what is kept, by kind ("212 photos · 14 videos").
+    private func frameSubtitle(_ model: OnThisIPhoneModel) -> String {
         [
             model.keptPhotoCount > 0 ? String(localized: "\(model.keptPhotoCount) photos", comment: "On This iPhone footer: kept photo count") : nil,
             model.keptVideoCount > 0 ? String(localized: "\(model.keptVideoCount) videos", comment: "On This iPhone footer: kept video count") : nil,
-            KeepOnIPhoneSheet.format(model.keptBytes),
         ].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private func footer(_ model: OnThisIPhoneModel) -> String {
+        [frameSubtitle(model), KeepOnIPhoneSheet.format(model.keptBytes)].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     // MARK: Selection

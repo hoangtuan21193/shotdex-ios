@@ -112,6 +112,7 @@ struct KeepOnIPhoneSheet: View {
         .presentationDetents(isDuoInner
             ? [.height(request.album == nil ? 430 : 500)]
             : [.height(request.album == nil ? 520 : 590), .large])
+        .modifier(KeepSheetPadSizing(hasAlbum: request.album != nil))
         .task {
             estimate = (try? dependencies.kept.estimate(ids: request.ids)) ?? KeepEstimate(photos: request.ids.count)
             freeSpace = KeptFileStore.freeSpace()
@@ -181,6 +182,30 @@ struct KeepOnIPhoneSheet: View {
 
     static func format(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+}
+
+/// The iPad's form sheet (board `IP_KeepOnIPad`, FS-21 AC-68): 580pt wide
+/// and as tall as the options, the footer and the button — the system form
+/// sheet left a third of it empty. Detents do nothing at regular width, and
+/// the Duo's inner display keeps its own heights.
+private struct KeepSheetPadSizing: ViewModifier {
+    let hasAlbum: Bool
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        // At accessibility sizes the footer outgrows a fixed height: the system sheet then.
+        if #available(iOS 18.0, *), sizeClass == .regular, !isDuoInner, !dynamicTypeSize.isAccessibilitySize {
+            content
+                .frame(idealWidth: 580, idealHeight: hasAlbum ? 520 : 420)
+                .presentationSizing(.fitted)
+                // A form sheet has no detents to drag between.
+                .presentationDragIndicator(.hidden)
+        } else {
+            content
+        }
     }
 }
 

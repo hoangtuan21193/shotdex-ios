@@ -11,6 +11,7 @@ struct BackupListScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.openURL) private var openURL
+    @Environment(\.isDuoInner) private var isDuoInner
 
     @State private var form: BackupFormModel?
     @State private var deleting: BackupJob?
@@ -18,6 +19,13 @@ struct BackupListScreen: View {
     @State private var editingServer: FileServer?
 
     private var coordinator: BackupCoordinator { dependencies.backupCoordinator }
+
+    /// The iPad frame. Not `\.shellContext`: a page pushed from the
+    /// Utilities page does not get it, and the frame drops a pushed page's
+    /// centred title, so Backup titles itself on the left (board `IP_Backup`).
+    private var isFrame: Bool {
+        sizeClass == .regular && !isDuoInner && UIDevice.current.userInterfaceIdiom == .pad
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -32,16 +40,36 @@ struct BackupListScreen: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "Backup", comment: "Backup screen title"))
+        // The iPad frame (board `IP_Backup`): the title on the left after
+        // Back, New Backup as a worded accent button; the phone keeps its
+        // centred title and `+`.
+        .navigationTitle(!isFrame ? String(localized: "Backup", comment: "Backup screen title") : "")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    openForm(editing: nil)
-                } label: {
-                    Image(systemName: "plus")
+            if isFrame {
+                ToolbarItem(placement: .topBarLeading) {
+                    ShellToolbarTitle(title: String(localized: "Backup", comment: "Backup screen title"), subtitle: "")
+                        .padding(.horizontal, AppTheme.Spacing.sm)
                 }
-                .accessibilityLabel(String(localized: "New Backup", comment: "Backup: add a job"))
-                .disabled(dependencies.fileServerCatalog.servers.isEmpty && coordinator.jobs.isEmpty)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                if isFrame {
+                    Button {
+                        openForm(editing: nil)
+                    } label: {
+                        Label(String(localized: "New Backup", comment: "Backup: add a job"), systemImage: "plus")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(dependencies.fileServerCatalog.servers.isEmpty && coordinator.jobs.isEmpty)
+                } else {
+                    Button {
+                        openForm(editing: nil)
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel(String(localized: "New Backup", comment: "Backup: add a job"))
+                    .disabled(dependencies.fileServerCatalog.servers.isEmpty && coordinator.jobs.isEmpty)
+                }
             }
         }
         .formSheet(item: $form) { model in
@@ -344,14 +372,29 @@ private struct BackupTitleLabelStyle: LabelStyle {
     }
 }
 
-/// On iPad the form gets a page-sized sheet so Organize shows without
-/// scrolling; phones keep the full-height sheet.
+/// On iPad the form is a form sheet of at most 700×640 over the frame
+/// (FS-21 AC-70, board `IP_BackupNew`) — a page-sized sheet covered the
+/// whole content column; Organize scrolls into view. Phones and compact
+/// windows keep the full-height sheet.
 private struct BackupSheetSizing: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    /// The Duo's inner display is regular but 669pt tall: it keeps the page sheet.
+    @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *) {
+        // The Duo inner display and accessibility text sizes keep the page sheet.
+        if #available(iOS 18.0, *), sizeClass == .regular, isDuoInner || dynamicTypeSize.isAccessibilitySize {
             content.presentationSizing(.page)
+        } else if #available(iOS 18.0, *), sizeClass == .regular {
+            content
+                .frame(idealWidth: Self.width, maxWidth: Self.width, idealHeight: Self.height, maxHeight: Self.height)
+                .presentationSizing(.fitted)
         } else {
             content.presentationDetents([.large])
         }
     }
+
+    private static let width: CGFloat = 700
+    private static let height: CGFloat = 640
 }

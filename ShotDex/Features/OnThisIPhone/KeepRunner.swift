@@ -174,6 +174,18 @@ final class KeepRunner {
         revision += 1
         let environment = Fetch(openCopies: openCopies, folderRoots: folderRoots, serverLoader: serverLoader)
         do {
+            #if DEBUG
+            // `-ShotDexSlowKeep`: every item takes 30 s longer, so the
+            // downloading state (board `IP_OnThisIPad`) can be photographed on
+            // a simulator whose photos are all local. Pause or removal cancels
+            // it like a real download (the catch below).
+            if ProcessInfo.processInfo.arguments.contains("-ShotDexSlowKeep") {
+                for step in 1...30 {
+                    try await Task.sleep(for: .seconds(1))
+                    progress = Double(step) / 60
+                }
+            }
+            #endif
             let work = try files.makeWorkFolder()
             defer { try? FileManager.default.removeItem(at: work) }
             let fetched = try await environment.fetch(item, into: work) { [weak self] value in
