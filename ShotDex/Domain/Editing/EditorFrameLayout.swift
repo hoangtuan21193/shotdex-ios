@@ -26,8 +26,6 @@ enum EditorFrameLayout {
     /// The file name never goes below this before the tools take a row of
     /// their own.
     static let titleMinWidth: CGFloat = 136
-    /// …and never more than this beside the tools on one row.
-    static let titleMaxWidth: CGFloat = 360
     static let separatorHeight: CGFloat = 22
     /// The histogram's clipping toggles: drawn 36, touched 44 (board).
     static let clippingButton: CGFloat = 36
@@ -37,6 +35,13 @@ enum EditorFrameLayout {
     /// The accent Save pill as it draws "Save" (board 78; "Export" on a
     /// server run is ~95 and takes it from the title).
     static let saveWidth: CGFloat = 78
+
+    /// The histogram card's EXIF line under the graph (board 112 = 92 + 20).
+    static let exifStripHeight: CGFloat = 20
+    /// The inspector's drawn controls — the Look picker, the Amount field,
+    /// a stage tool's Reset / Cancel / Apply — draw 36 inside a 44 touch.
+    static let inspectorControlHeight: CGFloat = 36
+    static let lookAmountWidth: CGFloat = 56
 
     /// How many tools the picker holds (`tools`, in the app target).
     static let toolCount = 5
@@ -75,6 +80,35 @@ enum EditorFrameLayout {
         return width >= needed
     }
 
+    /// The status bar's band, kept clear even though the editor hides the
+    /// status bar: the toolbar sits at y 32 as every `IP*` board draws it,
+    /// and its corner capsules stay off the display's ~36pt corner curve.
+    static let toolbarTop: CGFloat = 24
+
+    /// The file name's column on a one-row toolbar, its 12pt lead included:
+    /// 279 puts the tools at x 408 at 1376 (board `IP1_Edit`); a narrower
+    /// window gives it what is left after the tools and commands.
+    static let titleColumnMaxWidth: CGFloat = 279
+
+    static func titleColumnWidth(width: CGFloat) -> CGFloat {
+        let fixed = edgeInset * 2 + leadingWidth + groupGap + toolPickerWidth + groupGap + trailingWidth
+        return min(titleColumnMaxWidth, max(0, width - fixed))
+    }
+
+    /// Whether the file name keeps at least `titleMinWidth` on the first row
+    /// once the tools have gone to the second. A Split View or Stage Manager
+    /// window near the wide editor's 700pt floor leaves it ~28pt beside the
+    /// commands: there it moves down to the second row, before the tools.
+    static func titleFitsOnToolbarRow(width: CGFloat) -> Bool {
+        width - (edgeInset * 2 + leadingWidth + groupGap + groupGap + trailingWidth) >= titleMinWidth
+    }
+
+    /// Whether the tools' row is wide enough to centre them over the photo
+    /// alone (beside the inspector); narrower, they take the window's width.
+    static func toolsFitOverPhoto(width: CGFloat, showsInspector: Bool) -> Bool {
+        width - (showsInspector ? inspectorWidth : 0) - edgeInset * 2 >= toolPickerWidth
+    }
+
     /// Whether the sidebar has to float over the photo: side by side it
     /// would leave the photo less than `minimumPhotoWidth` (Split View,
     /// Stage Manager, a portrait window with the inspector up).
@@ -91,6 +125,41 @@ enum EditorFrameLayout {
         if let camera, !camera.isEmpty { parts.append(camera) }
         if let index, count > 1 {
             parts.append(String(localized: "\(index + 1) of \(count)", comment: "iPad editor toolbar subtitle: this photo's place in the run being edited, e.g. 3 of 48"))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// "ISO 400", "56 mm", "f/1.4", "1/250 s" — what the row knows, in
+    /// that order (board `IP1_Edit`'s histogram foot). Empty without a row.
+    static func exifStrip(_ metadata: PhotoMetadata?) -> [String] {
+        guard let metadata else { return [] }
+        var cells: [String] = []
+        if let iso = metadata.iso, iso > 0 { cells.append("ISO \(iso)") }
+        if let focal = metadata.focalLength, focal > 0 {
+            cells.append(focal.formatted(.number.precision(.fractionLength(0...1))) + " mm")
+        }
+        if let aperture = metadata.aperture, aperture > 0 {
+            cells.append("f/" + aperture.formatted(.number.precision(.fractionLength(0...1))))
+        }
+        if let shutter = metadata.shutterSpeedSeconds, shutter > 0 {
+            cells.append(SelectionSummaryText.shutterText(shutter) + " s")
+        }
+        return cells
+    }
+
+    /// The Look Amount field's text as 0–100, or nil when it is not a number.
+    static func lookAmount(typed text: String) -> Int? {
+        let digits = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "%", with: "")
+        guard let value = Int(digits) else { return nil }
+        return min(100, max(0, value))
+    }
+
+    /// "DSCF4127.RAF · Photos Library · 9 adjustments" under Save Edit's
+    /// title on the iPad (board `IP12_Save`). No count while nothing changed.
+    static func saveSubtitle(fileName: String?, source: String?, adjustmentCount: Int) -> String {
+        var parts = [fileName, source].compactMap { $0 }.filter { !$0.isEmpty }
+        if adjustmentCount > 0 {
+            parts.append(String(localized: "\(adjustmentCount) adjustments", comment: "iPad Save Edit sheet subtitle: how many things the edit changes, e.g. 9 adjustments"))
         }
         return parts.joined(separator: " · ")
     }

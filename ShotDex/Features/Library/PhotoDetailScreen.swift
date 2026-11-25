@@ -34,7 +34,13 @@ private struct PhotoDetailActionTarget: Identifiable {
 /// Fullscreen photo viewer: horizontal paging between photos, pinch/double-tap
 /// zoom, swipe-down to dismiss, share, favorite, and the metadata panel.
 struct PhotoDetailScreen: View {
-    @Environment(\.dismiss) private var dismiss
+    /// The environment's dismiss, read by a zero-size child instead of
+    /// this body: with accessibility on (VoiceOver, Voice Control, a UI
+    /// test) the frame's navigation stack hands down a new `DismissAction`
+    /// on every update, and a body that reads it re-rendered forever — the
+    /// main thread pinned at 100% the moment a viewer was pushed in the
+    /// iPad frame (row 23b, measured with `_printChanges`: "_dismiss changed").
+    @State private var dismiss = DismissActionBox()
     /// The grid this viewer came from: it follows the photo on screen so the
     /// close zoom lands on the right tile (FS-02 §8 D5).
     @Environment(\.photoViewerLink) private var viewerLink
@@ -425,6 +431,7 @@ struct PhotoDetailScreen: View {
             }
         }
         .statusBarHidden(shouldHideStatusBar)
+        .background { DismissActionReader(box: dismiss) }
         // The iPad frame's menu bar steps aside while this covers it
         // (FS-21.01 §7); pushed in the frame it stays, and answers for this
         // photo (`answerMenuBar`).

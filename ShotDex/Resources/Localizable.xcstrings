@@ -5,6 +5,30 @@
       "comment" : "iPad frame picker title: what is open and how many frames it has",
       "extractionState" : "manual"
     },
+    "%lld adjustments" : {
+      "comment" : "iPad Save Edit sheet subtitle: how many things the edit changes, e.g. 9 adjustments",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld adjustment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld adjustments"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld backups · each one watches its source" : {
       "comment" : "Backup frame subtitle: how many jobs (plural); each keeps watching its source",
       "extractionState" : "manual",
@@ -102,6 +126,10 @@
     "Edit Version" : {
       "comment" : "iPad editor toolbar: the file name, a menu of RAW / JPEG versions to edit"
     },
+    "Look Amount" : {
+      "comment" : "VoiceOver: the iPad editor's look strength field, 0 to 100",
+      "extractionState" : "manual"
+    },
     "Name the album to save it." : {
       "comment" : "Smart album count bar note: Save is off until the album has a name",
       "extractionState" : "manual"
@@ -114,6 +142,10 @@
       "comment" : "Create Collage: how many picked photos from folders, drives or servers are left out",
       "extractionState" : "manual"
     },
+    "Opens Presets in the sidebar." : {
+      "comment" : "VoiceOver hint: the iPad editor's look picker",
+      "extractionState" : "manual"
+    },
     "Sidebar" : {
       "comment" : "iPad editor: the left sidebar's Presets / History switch\nVoiceOver: the iPad editor's Presets and History column"
     },
@@ -122,6 +154,10 @@
     },
     "Tool" : {
       "comment" : "VoiceOver: the iPad editor's Adjust / Crop / Mask / Heal / Markup picker"
+    },
+    "Turns on after you pick a look." : {
+      "comment" : "VoiceOver hint: the iPad editor's Look Amount field while the photo has no look",
+      "extractionState" : "manual"
     },
     "Writing to Photos · settings are locked until it finishes" : {
       "comment" : "Event Albums iPad: status line beside Stop while albums are written"

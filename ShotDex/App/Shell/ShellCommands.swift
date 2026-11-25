@@ -29,8 +29,29 @@ struct ShellCommandState: Equatable {
     }
 }
 
+/// The photo editor's way into the menu bar (row 23b): one object per
+/// editor, its closure refreshed on every render, as `ShellCommandTarget`.
+@MainActor
+final class EditorCommandTarget {
+    var perform: (AppCommand) -> Void = { _ in }
+}
+
+/// The editor's rows (`CommandCatalog.editorMenuBar`) and which can act now.
+/// Equal while the enabled set holds, so the menus rebuild only when a row
+/// greys out or comes back.
+struct EditorCommandState: Equatable {
+    let target: EditorCommandTarget
+    let enabled: Set<AppCommand>
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.target === rhs.target && lhs.enabled == rhs.enabled
+    }
+}
+
 extension FocusedValues {
     @Entry var shellCommands: ShellCommandState?
+    /// Set by the photo editor on an iPad while it is up.
+    @Entry var editorCommands: EditorCommandState?
     /// Set by a screen that covers the frame and binds keys of its own —
     /// the editor, the viewer, Compare, a burst's frames, the culling pass —
     /// so ⌘⌫ or ⌥⌘1 never act on the window behind it.
@@ -45,11 +66,14 @@ extension FocusedValues {
 /// keeps only the system's rows. Every row is off while the window has no
 /// frame (a phone-sized window — the phone layout keeps its own buttons and
 /// tabs), while a cover with keys of its own is up (Video Studio, editor,
-/// viewer, Compare, burst frames, culling) or a sheet is open.
+/// viewer, Compare, burst frames, culling) or a sheet is open; the editor's
+/// own rows (Copy / Paste / Sync Edits, Revert to Original…, Show Original)
+/// then answer for it (`EditorCommandState`).
 struct ShellCommands: Commands {
     @FocusedValue(\.shellCommands) private var state: ShellCommandState?
     @FocusedValue(\.videoStudioKeyboard) private var videoStudio: VideoStudioKeyboardState?
     @FocusedValue(\.shellIsCovered) private var shellIsCovered: Bool?
+    @FocusedValue(\.editorCommands) private var editor: EditorCommandState?
 
     var body: some Commands {
         CommandGroup(replacing: .appSettings) {
@@ -124,7 +148,19 @@ struct ShellCommands: Commands {
         }
     }
 
+    @ViewBuilder
     private func button(_ command: AppCommand, state: ShellCommandState?) -> some View {
+        if CommandCatalog.editorMenuBar.contains(command) {
+            // The editor's rows answer for the photo on its canvas.
+            Button(command.title) { editor?.target.perform(command) }
+                .menuKey(command.menuKey)
+                .disabled(editor?.enabled.contains(command) != true)
+        } else {
+            shellButton(command, state: state)
+        }
+    }
+
+    private func shellButton(_ command: AppCommand, state: ShellCommandState?) -> some View {
         let shown: Bool = switch command {
         case .toggleSidebar: state?.isSidebarShown ?? false
         case .toggleInspector: state?.isInspectorShown ?? false

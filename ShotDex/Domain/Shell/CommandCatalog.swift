@@ -99,7 +99,10 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
              // Grid / List (row 22e2, task 39).
              .asGrid, .asList,
              .back, .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded,
-             .goOnThisDay, .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer:
+             .goOnThisDay, .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer,
+             // The editor's rows, answered by the editor while it is up
+             // (`CommandCatalog.editorMenuBar`, row 23b, task 48).
+             .copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal:
             .app
         // The touch lists' own rows are all built.
         case .marks, .share, .compressVideos, .addToCollection, .lightroomEdits, .keepOnDevice,
@@ -112,9 +115,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         // ⌘A / ⇧⌘A would take the system's Select All from every text field;
         // they come with the selection on the toolbar (⌘/⇧-tap, task 35).
         case .selectAll, .deselectAll: .pending(task: 35)
-        // The editor's keys answer in the editor's own layer (`EditorShortcut`);
-        // its menu rows come with the iPad editor's toolbar (task 48).
-        case .copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal: .pending(task: 48)
         case .sortBy, .filter, .filterAndSort, .showFilterBar, .showInfoOnThumbnails, .showFileTypeBadges, .groupByDay:
             .pending(task: 38)
         case .zoomIn, .zoomOut: .pending(task: 30)
@@ -495,6 +495,38 @@ enum CommandCatalog {
         .favorite, .rating, .pick, .reject, .clearFlag,
         .adjustDate, .adjustLocation, .duplicate, .print, .delete,
     ]
+
+    /// The menu-bar rows the photo editor answers while it is up (FS-21.02
+    /// §4, row 23b): the shell's rows step aside behind it, these act on the
+    /// photo on the canvas. Their keys are `EditorShortcut`'s — ⇧⌘C / ⇧⌘V
+    /// bind here; Show Original's bare `\\` stays on the editor's own layer.
+    static let editorMenuBar: [AppCommand] = [.copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal]
+
+    /// What the editor on screen can do now, as plain facts.
+    struct EditorFacts: Equatable, Sendable {
+        /// The photo carries an edit worth copying.
+        var hasEdit: Bool
+        /// A copied edit is waiting.
+        var hasCopiedEdit: Bool
+        /// More than one photo is open together.
+        var isMultiPhoto: Bool
+        var canRevertToOriginal: Bool
+        /// A text layer is being typed into: bare keys and edits wait.
+        var isTyping: Bool
+        /// Opening, saving: nothing acts.
+        var isBusy: Bool
+    }
+
+    /// The editor's rows that can act now.
+    static func editorEnabled(_ facts: EditorFacts) -> Set<AppCommand> {
+        guard !facts.isBusy, !facts.isTyping else { return [] }
+        var enabled: Set<AppCommand> = [.showOriginal]
+        if facts.hasEdit { enabled.insert(.copyEdits) }
+        if facts.hasCopiedEdit { enabled.insert(.pasteEdits) }
+        if facts.isMultiPhoto { enabled.insert(.syncEdits) }
+        if facts.canRevertToOriginal { enabled.insert(.revertToOriginal) }
+        return enabled
+    }
 
     /// A menu-bar row: a command, or a submenu of commands.
     struct MenuRow: Equatable, Sendable {

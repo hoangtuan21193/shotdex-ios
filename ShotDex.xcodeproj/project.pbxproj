@@ -486,6 +486,7 @@
 				Features/Shared/AdjustLocationSheet.swift,
 				Features/Shared/AutocompleteTokenField.swift,
 				Features/Shared/BackSwipeDisabler.swift,
+				Features/Shared/DismissActionBox.swift,
 				Features/Shared/DismissAttemptGuard.swift,
 				Features/Shared/ExifCSVExporter.swift,
 				Features/Shared/FilterEmptyState.swift,

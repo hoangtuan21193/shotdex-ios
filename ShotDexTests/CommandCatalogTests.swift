@@ -290,4 +290,35 @@ import Testing
         #expect(two.contains(.hide))
         #expect(!two.contains(.edit), "videos only: nothing to edit")
     }
+
+    /// Row 23b (task 48): the editor's Edit and View rows are built and
+    /// drawn, keyed by `EditorShortcut`, and act only on what the photo on the
+    /// canvas can do — nothing while it opens, saves or a text layer is typed.
+    @Test func editorRowsAnswerForThePhotoOnTheCanvas() {
+        let menuBar = Set(AppCommand.Menu.allCases.flatMap { CommandCatalog.builtMenuBar($0).flatMap { $0 }.map(\.command) })
+        for command in CommandCatalog.editorMenuBar {
+            #expect(command.isBuilt)
+            #expect(menuBar.contains(command), "\(command) is not drawn")
+        }
+        #expect(AppCommand.copyEdits.menuKey.map(VideoShortcut.label) == "⇧⌘C")
+        #expect(AppCommand.pasteEdits.menuKey.map(VideoShortcut.label) == "⇧⌘V")
+        // A bare key never binds in the menu bar (it would eat typed letters).
+        #expect(AppCommand.showOriginal.menuKey == nil)
+        let idle = CommandCatalog.EditorFacts(
+            hasEdit: false, hasCopiedEdit: false, isMultiPhoto: false, canRevertToOriginal: false, isTyping: false, isBusy: false
+        )
+        #expect(CommandCatalog.editorEnabled(idle) == [.showOriginal])
+        var full = idle
+        full.hasEdit = true
+        full.hasCopiedEdit = true
+        full.isMultiPhoto = true
+        full.canRevertToOriginal = true
+        #expect(CommandCatalog.editorEnabled(full) == Set(CommandCatalog.editorMenuBar))
+        var typing = full
+        typing.isTyping = true
+        #expect(CommandCatalog.editorEnabled(typing).isEmpty)
+        var busy = full
+        busy.isBusy = true
+        #expect(CommandCatalog.editorEnabled(busy).isEmpty)
+    }
 }

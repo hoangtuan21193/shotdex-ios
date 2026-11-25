@@ -193,6 +193,16 @@ struct PhotoEditorScreen: View {
     @State private var isFramePresetsShown = false
     /// The file name the frame's toolbar shows, read once per photo.
     @State private var frameFileName: String?
+    /// The menu bar's way in (iPad): one per editor, its closure refreshed
+    /// on every render.
+    @State private var commandTarget = EditorCommandTarget()
+    /// The indexed row of the photo on the frame's canvas, for its EXIF
+    /// strip and the toolbar's camera; read once per photo.
+    @State private var frameMetadata: PhotoMetadata?
+    /// The Look Amount field's text while it is being typed into; nil
+    /// shows the photo's own value.
+    @State private var lookAmountDraft: String?
+    @FocusState private var isLookAmountFocused: Bool
     /// Ties the band's histogram pill to the floating card so expanding /
     /// collapsing animates as one object moving between the two.
     @Namespace private var histogramNamespace
@@ -221,6 +231,8 @@ struct PhotoEditorScreen: View {
         // The iPad frame's menu bar steps aside while the editor is up: its
         // ⌃⌘S and ⌘E would act on the window behind (FS-21.01 §7).
         .focusedSceneValue(\.shellIsCovered, true)
+        // …and its own rows answer for this photo (row 23b).
+        .focusedSceneValue(\.editorCommands, editorCommandState)
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .task {
@@ -415,7 +427,11 @@ struct PhotoEditorScreen: View {
     /// and a shortcut attached to a menu item only fires while that menu is open.
     private func editorKeyboardShortcuts(_ controller: PhotoEditorController) -> some View {
         ZStack {
-            Button(EditorShortcut.undo.title) { controller.undo() }
+            Button(EditorShortcut.undo.title) {
+                // A typed Amount lands first, so ⌘Z undoes it, not the step before.
+                endLookAmountEditing(controller, commits: true)
+                controller.undo()
+            }
                 .keyboardShortcut(EditorShortcut.undo.key)
                 .disabled(!controller.canUndo)
             Button(EditorShortcut.redo.title) { controller.redo() }
@@ -423,27 +439,33 @@ struct PhotoEditorScreen: View {
                 .disabled(!controller.canRedo)
             Button(EditorShortcut.showOriginal.title) { toggleSplitCompare() }
                 .keyboardShortcut(EditorShortcut.showOriginal.key)
-                // A bare key is text while a text layer is typed into.
-                .disabled(controller.isEditingText)
+                // A bare key is text while a text layer or the Look Amount
+                // field is typed into.
+                .disabled(isTyping(controller))
             // B: Compare's own key (FS-21.02 §4, AC-72).
             Button(EditorShortcut.compare.title) { toggleSplitCompare() }
                 .keyboardShortcut(EditorShortcut.compare.key)
-                .disabled(controller.isEditingText)
+                .disabled(isTyping(controller))
             Button(EditorShortcut.done.title) {
+                endLookAmountEditing(controller, commits: true)
                 controller.commitCropSession()
                 if isFileCopy { flushAutosave() } else { presentSave(controller) }
             }
             .keyboardShortcut(EditorShortcut.done.key)
             .disabled(controller.isLoading || controller.isSaving)
-            Button(EditorShortcut.copyEdits.title) { dependencies.editClipboard.copy(from: controller.recipe) }
-                .keyboardShortcut(EditorShortcut.copyEdits.key)
-                .disabled(controller.recipe.isIdentity)
-            Button(EditorShortcut.pasteEdits.title) { controller.pasteEdits(from: dependencies.editClipboard) }
-                .keyboardShortcut(EditorShortcut.pasteEdits.key)
-                .disabled(!dependencies.editClipboard.hasContent)
+            // On an iPad the menu bar's Edit rows bind ⇧⌘C / ⇧⌘V
+            // (`editorCommandState`); a second binding here would race them.
+            if !Self.hasMenuBar {
+                Button(EditorShortcut.copyEdits.title) { dependencies.editClipboard.copy(from: controller.recipe) }
+                    .keyboardShortcut(EditorShortcut.copyEdits.key)
+                    .disabled(controller.recipe.isIdentity)
+                Button(EditorShortcut.pasteEdits.title) { controller.pasteEdits(from: dependencies.editClipboard) }
+                    .keyboardShortcut(EditorShortcut.pasteEdits.key)
+                    .disabled(!dependencies.editClipboard.hasContent)
+            }
             Button(EditorShortcut.zoomFitActual.title) { chrome.requestFillZoomToggle() }
                 .keyboardShortcut(EditorShortcut.zoomFitActual.key)
-                .disabled(controller.isEditingText)
+                .disabled(isTyping(controller))
             Button(EditorShortcut.toggleSidebar.title) {
                 // The frame's sidebar is the Presets/History column; the
                 // inspector has its own key (⌥⌘I, on its toolbar button).
@@ -461,7 +483,10 @@ struct PhotoEditorScreen: View {
             // Back, so on a Magic Keyboard iPad the key that means "cancel this"
             // threw the whole session away from inside a crop.
             Button("Cancel") {
-                if usesFrameEditor, chrome.isWideLayout, showsFrameSidebar {
+                if isLookAmountFocused {
+                    // Esc in the Amount field puts the old value back.
+                    endLookAmountEditing(controller, commits: false)
+                } else if usesFrameEditor, chrome.isWideLayout, showsFrameSidebar {
                     // The frame's Presets/History sidebar is one level too.
                     toggleFrameSidebar(controller)
                 } else if railMode != .edit {
@@ -483,6 +508,53 @@ struct PhotoEditorScreen: View {
         .opacity(0)
         .frame(width: 0, height: 0)
         .accessibilityHidden(true)
+    }
+
+    // MARK: Menu bar (iPad)
+
+    /// An iPad draws the menu bar (FS-21.01 §7); the phone and the Duo do not.
+    private static var hasMenuBar: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    /// Edit › Copy Edits · Paste Edits · Sync Edits · Revert to Original…
+    /// and View › Show Original, answered for the photo on the canvas while
+    /// the editor is up (row 23b). Off while a sheet or alert of its own is
+    /// up, the photo is opening or saving, or a text layer is being typed.
+    private var editorCommandState: EditorCommandState? {
+        guard Self.hasMenuBar, let controller else { return nil }
+        commandTarget.perform = { command in performMenuCommand(command, controller: controller) }
+        // Every sheet and alert of the editor's own: the old hidden key
+        // buttons went quiet behind them, menu-bar rows do not.
+        let isCovered = isSaveSheetPresented || syncSheet != nil || isRevertConfirmationPresented
+            || isDiscardConfirmationPresented || pendingToolCancel != nil || isFallbackNoticePresented
+            || isRenamePresented || isLayerRenamePresented || isFontPickerPresented || isImagePickerPresented
+            || isSignatureLibraryPresented || isSignatureNamePresented || isSaveLookPresented || showsBatchFailures
+            || chrome.isNewMaskSheetPresented || chrome.isMaskPickerPresented || chrome.isHistorySheetPresented
+        let facts = CommandCatalog.EditorFacts(
+            hasEdit: !controller.recipe.isIdentity,
+            hasCopiedEdit: dependencies.editClipboard.hasContent,
+            isMultiPhoto: session?.isMultiPhoto == true,
+            canRevertToOriginal: controller.canRevertToOriginal,
+            isTyping: isTyping(controller),
+            isBusy: controller.isLoading || controller.isSaving || isCovered
+        )
+        return EditorCommandState(target: commandTarget, enabled: CommandCatalog.editorEnabled(facts))
+    }
+
+    /// A text layer or the Look Amount field has the keys.
+    private func isTyping(_ controller: PhotoEditorController) -> Bool {
+        controller.isEditingText || isLookAmountFocused
+    }
+
+    private func performMenuCommand(_ command: AppCommand, controller: PhotoEditorController) {
+        switch command {
+        case .copyEdits: dependencies.editClipboard.copy(from: controller.recipe)
+        case .pasteEdits: controller.pasteEdits(from: dependencies.editClipboard)
+        case .syncEdits: syncEditsToAll(.look)
+        case .revertToOriginal: if controller.canRevertToOriginal { isRevertConfirmationPresented = true }
+        // The same toggle as its `\` key and B.
+        case .showOriginal: toggleSplitCompare()
+        default: break
+        }
     }
 
     // MARK: Multi-photo session
@@ -878,7 +950,7 @@ struct PhotoEditorScreen: View {
                 if isWide, usesFrameEditor {
                     frameBody(
                         controller,
-                        rowTop: proxy.safeAreaInsets.top + AppTheme.Spacing.sm,
+                        rowTop: max(proxy.safeAreaInsets.top, EditorFrameLayout.toolbarTop) + AppTheme.Spacing.sm,
                         safeArea: proxy.safeAreaInsets,
                         canvasWidth: proxy.size.width,
                         canvasHeight: proxy.size.height
@@ -1415,6 +1487,13 @@ struct PhotoEditorScreen: View {
         let toolbarHeight = rowTop + EditorFrameLayout.control + AppTheme.Spacing.sm
             + (toolsOnRow ? 0 : EditorFrameLayout.control + AppTheme.Spacing.sm)
         let showsInspector = !isSidebarHidden
+        // The second row (portrait) sits over the photo only: the inspector
+        // runs up beside it to the first row (`IPP1_Edit`), unless the row
+        // spans the window (a narrow one, the name on it too).
+        let secondRowOverPhoto = !toolsOnRow
+            && EditorFrameLayout.titleFitsOnToolbarRow(width: canvasWidth)
+            && EditorFrameLayout.toolsFitOverPhoto(width: canvasWidth, showsInspector: showsInspector)
+        let inspectorTop = secondRowOverPhoto ? rowTop + EditorFrameLayout.control + AppTheme.Spacing.sm : toolbarHeight
         let showsSidebar = showsFrameSidebar
         let isShortColumn = canvasHeight < EditorLayoutMetrics.sidebarShortColumnHeight
         let sidebarOverlays = EditorFrameLayout.sidebarOverlaysPhoto(
@@ -1446,9 +1525,26 @@ struct PhotoEditorScreen: View {
             // photo between two columns: the sidebar floats over it there.
             .overlay(alignment: .leading) {
                 if showsSidebar, sidebarOverlays {
+                    // One ZStack: the overlay's own alignment places the pair
+                    // as a whole, so without it the sidebar sat centred over
+                    // the photo (measured portrait, row 23b).
+                    ZStack(alignment: .leading) {
+                    // A tap on the dimmed photo puts the floating sidebar
+                    // away, as a popover's outside tap does.
+                    EditorTheme.sidebarScrim
+                        .padding(.top, toolbarHeight)
+                        .contentShape(Rectangle())
+                        .onTapGesture { toggleFrameSidebar(controller) }
+                        .accessibilityHidden(true)
+                        .transition(.opacity)
                     frameSidebar(controller, top: toolbarHeight, safeArea: safeArea)
                         .shadow(color: .black.opacity(0.5), radius: 12)
+                        .accessibilityAction(.escape) { toggleFrameSidebar(controller) }
+                        // The dimmed photo and inspector behind it are out
+                        // of reach for VoiceOver too; escape closes it.
+                        .accessibilityAddTraits(.isModal)
                         .transition(.move(edge: .leading))
+                    }
                 }
             }
             if showsInspector {
@@ -1457,23 +1553,34 @@ struct PhotoEditorScreen: View {
                     controller,
                     safeArea: safeArea,
                     canvasWidth: canvasWidth,
-                    canvasHeight: canvasHeight - toolbarHeight,
+                    canvasHeight: canvasHeight - inspectorTop,
                     isShortColumn: isShortColumn,
-                    frameTop: toolbarHeight
+                    frameTop: inspectorTop
                 )
                 .transition(.move(edge: .trailing))
             }
         }
         .overlay(alignment: .top) {
-            frameToolbar(controller, toolsOnRow: toolsOnRow, rowTop: rowTop)
+            frameToolbar(controller, toolsOnRow: toolsOnRow, rowTop: rowTop, width: canvasWidth)
         }
         .animation(EditorTheme.animation, value: showsInspector)
         .animation(EditorTheme.animation, value: showsSidebar)
         .task(id: session?.current?.id ?? origin.id) {
             frameFileName = nil
-            let name = await Self.fileName(of: session?.current ?? origin)
+            // A half-typed Amount belongs to the photo it was typed on.
+            if isLookAmountFocused { endLookAmountEditing(nil, commits: false) }
+            let current = session?.current ?? origin
+            frameMetadata = current.id == origin.id ? metadata : nil
+            let name = await Self.fileName(of: current)
             guard !Task.isCancelled else { return }
             frameFileName = name
+            if case .asset(let asset) = current {
+                let id = asset.localIdentifier
+                let queries = dependencies.libraryQueries
+                let row = await Task.detached(priority: .utility) { try? queries.metadata(assetId: id) }.value
+                guard !Task.isCancelled else { return }
+                if let row { frameMetadata = row }
+            }
         }
     }
 
@@ -1484,8 +1591,11 @@ struct PhotoEditorScreen: View {
     private func frameToolbar(
         _ controller: PhotoEditorController,
         toolsOnRow: Bool,
-        rowTop: CGFloat
+        rowTop: CGFloat,
+        width: CGFloat
     ) -> some View {
+        let titleOnRow = toolsOnRow || EditorFrameLayout.titleFitsOnToolbarRow(width: width)
+        let toolsOverPhoto = EditorFrameLayout.toolsFitOverPhoto(width: width, showsInspector: !isSidebarHidden)
         let sidebarTitle = showsFrameSidebar
             ? String(localized: "Hide Sidebar", comment: "iPad editor toolbar: hide the Presets and History sidebar")
             : String(localized: "Show Sidebar", comment: "iPad editor toolbar: show the Presets and History sidebar")
@@ -1503,18 +1613,25 @@ struct PhotoEditorScreen: View {
                         if hasUnsavedWork { isDiscardConfirmationPresented = true } else { dismiss() }
                     }
                 }
-                frameTitle(controller)
-                    .padding(.leading, EditorFrameLayout.groupGap)
-                    .frame(minWidth: 0, maxWidth: toolsOnRow ? EditorFrameLayout.titleMaxWidth : .infinity, alignment: .leading)
-                    .layoutPriority(-1)
                 if toolsOnRow {
-                    Spacer(minLength: EditorFrameLayout.groupGap)
+                    // A fixed column, so the tools stand where the board
+                    // puts them (x 408 at 1376) whatever the name's length.
+                    frameTitle(controller)
+                        .padding(.leading, EditorFrameLayout.groupGap)
+                        .frame(width: EditorFrameLayout.titleColumnWidth(width: width), alignment: .leading)
                     frameToolPicker(controller)
+                        .padding(.leading, EditorFrameLayout.groupGap)
+                } else if titleOnRow {
+                    frameTitle(controller)
+                        .padding(.leading, EditorFrameLayout.groupGap)
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(-1)
                 }
                 Spacer(minLength: EditorFrameLayout.groupGap)
                 HStack(spacing: EditorFrameLayout.groupGap) {
                     frameCapsule {
                         frameIcon("arrow.uturn.backward", label: String(localized: "Undo", comment: "iPad editor toolbar"), isEnabled: controller.canUndo) {
+                            endLookAmountEditing(controller, commits: true)
                             controller.undo()
                         }
                         frameIcon("arrow.uturn.forward", label: String(localized: "Redo", comment: "iPad editor toolbar"), isEnabled: controller.canRedo) {
@@ -1568,10 +1685,21 @@ struct PhotoEditorScreen: View {
             }
             .frame(height: EditorFrameLayout.control)
             if !toolsOnRow {
-                // Centred over the photo, not the whole window (`IPP1_Edit`).
-                frameToolPicker(controller)
-                    .frame(maxWidth: .infinity)
-                    .padding(.trailing, isSidebarHidden ? 0 : EditorFrameLayout.inspectorWidth - EditorFrameLayout.edgeInset)
+                if titleOnRow {
+                    // Centred over the photo, not the whole window (`IPP1_Edit`).
+                    frameToolPicker(controller)
+                        .frame(maxWidth: .infinity)
+                        .padding(.trailing, isSidebarHidden || !toolsOverPhoto ? 0 : EditorFrameLayout.inspectorWidth - EditorFrameLayout.edgeInset)
+                } else {
+                    // A narrow window: the name leads the second row, the
+                    // tools end it.
+                    HStack(spacing: EditorFrameLayout.groupGap) {
+                        frameTitle(controller)
+                            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                            .layoutPriority(-1)
+                        frameToolPicker(controller)
+                    }
+                }
             }
         }
         .padding(.horizontal, EditorFrameLayout.edgeInset)
@@ -1666,7 +1794,7 @@ struct PhotoEditorScreen: View {
         let index = session.flatMap { session in session.photos.firstIndex { $0.id == current.id } }
         let subtitle = EditorFrameLayout.subtitle(
             source: Self.sourceName(of: current),
-            camera: current.id == origin.id ? metadata?.normalizedCameraModel ?? metadata?.cameraModel : nil,
+            camera: (frameMetadata ?? (current.id == origin.id ? metadata : nil)).flatMap { $0.normalizedCameraModel ?? $0.cameraModel },
             index: index,
             count: session?.photos.count ?? 1
         )
@@ -1835,6 +1963,153 @@ struct PhotoEditorScreen: View {
         .padding(.top, -AppTheme.Spacing.xs)
     }
 
+    /// ISO 400 · 56 mm · f/1.4 · 1/250 s, spread across the histogram
+    /// card's foot (board `IP1_Edit`). Empty, it keeps its height.
+    private func frameExifStrip(_ cells: [String]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
+                if index > 0 { Spacer(minLength: AppTheme.Spacing.xs) }
+                Text(verbatim: cell)
+            }
+        }
+        .font(.footnote)
+        .monospacedDigit()
+        .foregroundStyle(EditorTheme.secondaryText)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        // Fixed chrome in tier D: the line stops growing at xxLarge rather
+        // than spill out of the card (VoiceOver reads it in full).
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.horizontal, AppTheme.Spacing.md)
+        .frame(maxWidth: .infinity, minHeight: EditorFrameLayout.exifStripHeight, alignment: .top)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Exposure", comment: "VoiceOver: the iPad editor's ISO, focal length, aperture and shutter line"))
+        .accessibilityValue(cells.joined(separator: ", "))
+        .accessibilityHidden(cells.isEmpty)
+    }
+
+    /// The look's name: a film look's, an imported LUT's, or Original.
+    private func lookName(_ controller: PhotoEditorController) -> String {
+        if let id = controller.recipe.lutID,
+           let lut = dependencies.importedLUTs.luts.first(where: { $0.id == id }) {
+            return lut.displayName
+        }
+        return controller.recipe.filter.displayName
+    }
+
+    private func hasLook(_ controller: PhotoEditorController) -> Bool {
+        controller.recipe.filter != .original || controller.recipe.lutID != nil
+    }
+
+    /// Look · [the look ▾] · Amount [100] — board `IP1_Edit`. The look's
+    /// name opens the Presets sidebar (the old Browse); Amount is how much
+    /// of it is mixed in, typed 0–100 (Return, Tab or a tap elsewhere keeps
+    /// it, Esc puts the old value back), off while the photo has no look.
+    private func frameLookRow(_ controller: PhotoEditorController) -> some View {
+        let hasLook = hasLook(controller)
+        let amount = Int((controller.recipe.filterIntensity * 100).rounded())
+        let name = lookName(controller)
+        return HStack(spacing: AppTheme.Spacing.sm) {
+            Text("Look")
+                .font(.body)
+                .foregroundStyle(EditorTheme.secondaryText)
+                .fixedSize()
+                .accessibilityHidden(true)
+            Button {
+                withAnimation(EditorTheme.animation) {
+                    chrome.showsHistoryPanel = false
+                    isFramePresetsShown = true
+                }
+            } label: {
+                HStack(spacing: AppTheme.Spacing.sm) {
+                    Text(verbatim: name)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(EditorTheme.secondaryText)
+                }
+                .font(.subheadline)
+                .foregroundStyle(.white)
+                .padding(.leading, AppTheme.Spacing.md)
+                .padding(.trailing, AppTheme.Spacing.sm)
+                .frame(height: EditorFrameLayout.inspectorControlHeight)
+                .background(EditorTheme.chipIdle, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .frame(height: EditorFrameLayout.control)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hoverEffect(.highlight)
+            .accessibilityLabel(String(localized: "Look", comment: "VoiceOver: the iPad editor's look picker; opens the Presets sidebar"))
+            .accessibilityValue(name)
+            .accessibilityHint(String(localized: "Opens Presets in the sidebar.", comment: "VoiceOver hint: the iPad editor's look picker"))
+            Text("Amount", comment: "iPad editor inspector: how much of the look is mixed in")
+                .font(.subheadline)
+                .foregroundStyle(EditorTheme.secondaryText)
+                .fixedSize()
+                .accessibilityHidden(true)
+            TextField(
+                String(localized: "Amount", comment: "iPad editor inspector: how much of the look is mixed in"),
+                text: Binding(
+                    get: { lookAmountDraft ?? String(amount) },
+                    // A field resigning can write its text back late: only
+                    // while it has focus is that a draft.
+                    set: { if isLookAmountFocused { lookAmountDraft = $0 } }
+                )
+            )
+                .focused($isLookAmountFocused)
+                // A Return key on the iPad's own keyboard (the number pad has none).
+                .keyboardType(.numbersAndPunctuation)
+                .submitLabel(.done)
+                .multilineTextAlignment(.trailing)
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(hasLook ? Color.white : EditorTheme.dimText)
+                .padding(.horizontal, AppTheme.Spacing.sm)
+                .frame(width: EditorFrameLayout.lookAmountWidth, height: EditorFrameLayout.inspectorControlHeight)
+                .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .overlay {
+                    RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(EditorTheme.hairline, lineWidth: 1)
+                }
+                .minimumHitTarget(drawnHeight: EditorFrameLayout.inspectorControlHeight)
+                .hoverEffect(.highlight)
+                .disabled(!hasLook)
+                .onSubmit { endLookAmountEditing(controller, commits: true) }
+                .onChange(of: isLookAmountFocused) { _, focused in
+                    // Focus went elsewhere (a tap, Tab): keep what was typed.
+                    if !focused { commitLookAmount(controller) }
+                }
+                .accessibilityLabel(String(localized: "Look Amount", comment: "VoiceOver: the iPad editor's look strength field, 0 to 100"))
+                .accessibilityHint(hasLook ? "" : String(localized: "Turns on after you pick a look.", comment: "VoiceOver hint: the iPad editor's Look Amount field while the photo has no look"))
+        }
+        // One fixed row of the inspector: its words stop growing at
+        // xxLarge (tier D), VoiceOver reads them in full.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.horizontal, AppTheme.Spacing.lg)
+        .frame(height: EditorLayoutMetrics.sidebarLookRowHeight)
+    }
+
+    /// Leaves the Amount field, keeping the typed value or not. With no
+    /// controller (the photo changed under it) nothing is written.
+    private func endLookAmountEditing(_ controller: PhotoEditorController?, commits: Bool) {
+        guard isLookAmountFocused else { return }
+        if commits, let controller { commitLookAmount(controller) }
+        lookAmountDraft = nil
+        isLookAmountFocused = false
+    }
+
+    /// The typed Amount, clamped to 0–100; anything else (or a photo that
+    /// has lost its look meanwhile) leaves the value as it was.
+    private func commitLookAmount(_ controller: PhotoEditorController) {
+        defer { lookAmountDraft = nil }
+        guard hasLook(controller), let draft = lookAmountDraft,
+              let value = EditorFrameLayout.lookAmount(typed: draft) else { return }
+        let intensity = Double(value) / 100
+        if abs(intensity - controller.recipe.filterIntensity) > 0.0001 {
+            controller.setFilterIntensity(intensity)
+        }
+    }
+
     private func clippingToggle(
         isOn: Bool,
         tint: Color,
@@ -1892,11 +2167,13 @@ struct PhotoEditorScreen: View {
         )
     }
 
-    /// "DSCF4127.RAF · Photos Library" for the iPad Save Edit sheet.
+    /// "DSCF4127.RAF · Photos Library · 9 adjustments" for the iPad Save Edit sheet.
     private var saveSheetSubtitle: String {
-        [frameFileName, Self.sourceName(of: session?.current ?? origin)]
-            .compactMap { $0 }
-            .joined(separator: " · ")
+        EditorFrameLayout.saveSubtitle(
+            fileName: frameFileName,
+            source: Self.sourceName(of: session?.current ?? origin),
+            adjustmentCount: controller.map { EditorAdjustmentSummary.adjustmentCount(of: $0.recipe) } ?? 0
+        )
     }
 
     /// The canvas cut in two, the way round that leaves both frames biggest.
@@ -2203,21 +2480,31 @@ struct PhotoEditorScreen: View {
             // band alone: 56pt instead of 92. Handing it back to the command
             // band — which is what this used to do — cost a tap per glance on
             // the one device where the glance matters most.
-            EditorHistogramSparkline(histogram: controller.histogram)
-                .padding(isShortColumn ? AppTheme.Spacing.xs : AppTheme.Spacing.sm)
-                .frame(
-                    height: EditorLayoutMetrics.sidebarHistogramHeight(
-                        forColumnHeight: canvasHeight,
-                        isDuoInner: isDuoInner
+            // The frame's card carries the photo's exposure under the graph
+            // (board `IP1_Edit`: ISO · focal length · aperture · shutter).
+            let exif = isInFrame ? EditorFrameLayout.exifStrip(frameMetadata) : []
+            VStack(spacing: 0) {
+                EditorHistogramSparkline(histogram: controller.histogram)
+                    .padding(isShortColumn ? AppTheme.Spacing.xs : AppTheme.Spacing.sm)
+                    .frame(
+                        height: EditorLayoutMetrics.sidebarHistogramHeight(
+                            forColumnHeight: canvasHeight,
+                            isDuoInner: isDuoInner
+                        )
                     )
-                )
+                    .accessibilityElement()
+                    .accessibilityLabel("RGB histogram")
+                    .accessibilityValue(histogramClippingSummary(controller))
+                // The strip's height is kept while the next photo's row
+                // loads, so the inspector does not jump on every step.
+                if isInFrame {
+                    frameExifStrip(exif)
+                }
+            }
                 .background(
                     EditorTheme.control,
                     in: RoundedRectangle.app(AppTheme.Radius.lg)
                 )
-                .accessibilityElement()
-                .accessibilityLabel("RGB histogram")
-                .accessibilityValue(histogramClippingSummary(controller))
                 // Inside the card's top corners (board `IP1_Edit`).
                 .overlay(alignment: .top) {
                     if isInFrame { frameClippingButtons(controller) }
@@ -2230,7 +2517,7 @@ struct PhotoEditorScreen: View {
             // rail beside the panel already names it and the 40pt goes to the
             // cards. History keeps it there too: it carries Done.
             if isInFrame {
-                if mode == .edit { sidebarLookRow(controller) }
+                if mode == .edit { frameLookRow(controller) }
             } else if !isDuoInner || chrome.showsHistoryPanel {
                 sidebarModeHeader(controller)
             }
@@ -2462,51 +2749,6 @@ struct PhotoEditorScreen: View {
         .frame(height: EditorLayoutMetrics.sidebarModeHeaderHeight)
     }
 
-    /// The film look the photo is on, and the way to another one — Lightroom's
-    /// Profile / Browse row. It is the first decision of an edit and the one
-    /// thing the adjustment stack cannot show, because a look is not a slider.
-    private func sidebarLookRow(_ controller: PhotoEditorController) -> some View {
-        HStack(spacing: AppTheme.Spacing.sm) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Look")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.white)
-                Text(controller.recipe.filter.displayName)
-                    .font(.system(size: 11))
-                    .foregroundStyle(EditorTheme.secondaryText)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            Button {
-                withAnimation(EditorTheme.animation) {
-                    if usesFrameEditor, chrome.isWideLayout {
-                        // The frame's Presets live in the left sidebar,
-                        // which stays open across tool changes.
-                        chrome.showsHistoryPanel = false
-                        isFramePresetsShown = true
-                    } else {
-                        selectGroup(.presets, in: controller)
-                    }
-                }
-            } label: {
-                Text("Browse")
-                    .font(EditorTheme.pillLabel)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, AppTheme.Spacing.md)
-                    .frame(height: AppTheme.Size.pillHeightDark)
-                    .background(EditorTheme.control, in: Capsule())
-                    .overlay {
-                        Capsule().strokeBorder(EditorTheme.hairline, lineWidth: 1)
-                    }
-            }
-            .buttonStyle(.plain)
-            .hoverEffect(.highlight)
-            .accessibilityLabel("Browse Looks")
-        }
-        .padding(.horizontal, AppTheme.Spacing.lg)
-        .frame(height: EditorLayoutMetrics.sidebarLookRowHeight)
-    }
-
     /// The panel's foot: Reset on the leading edge, Save filling the rest.
     /// Lightroom parks its reset in exactly this corner; Save has no Lightroom
     /// counterpart because Lightroom has nothing to save to.
@@ -2522,7 +2764,13 @@ struct PhotoEditorScreen: View {
         _ controller: PhotoEditorController,
         safeArea: EdgeInsets
     ) -> some View {
-        HStack(spacing: AppTheme.Spacing.md) {
+        // In the iPad frame the foot is sized like the frame's other
+        // controls — 36 drawn, 44 touched, 15pt words — not the phone
+        // panel's 32pt pills with 11pt words (row 23b).
+        let isFrame = usesFrameEditor && chrome.isWideLayout
+        let height = isFrame ? EditorFrameLayout.inspectorControlHeight : EditorLayoutMetrics.editorPrimaryButtonHeight
+        let label = isFrame ? Font.subheadline.weight(.semibold) : EditorTheme.pillLabel
+        return HStack(spacing: AppTheme.Spacing.md) {
             // Markup's ↺ is on its Layers row (FS-03.09 AC-29): two buttons
             // emptying one stack was one too many.
             if railMode != .markup {
@@ -2532,12 +2780,9 @@ struct PhotoEditorScreen: View {
                 Image(systemName: "arrow.counterclockwise")
                     .font(EditorTheme.commandGlyph)
                     .foregroundStyle(stageModeHasWork(controller) ? .white : EditorTheme.dimText)
-                    .frame(
-                        width: EditorLayoutMetrics.editorPrimaryButtonHeight,
-                        height: EditorLayoutMetrics.editorPrimaryButtonHeight
-                    )
+                    .frame(width: height, height: height)
                     .background(EditorTheme.control, in: Circle())
-                    .minimumHitTarget(drawnHeight: EditorLayoutMetrics.editorPrimaryButtonHeight)
+                    .minimumHitTarget(drawnHeight: height)
             }
             .buttonStyle(.plain)
             .disabled(!stageModeHasWork(controller))
@@ -2551,11 +2796,13 @@ struct PhotoEditorScreen: View {
                 cancelStageMode(controller)
             } label: {
                 Text("Cancel")
-                    .font(EditorTheme.pillLabel)
+                    .font(label)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .foregroundStyle(.white.opacity(0.9))
-                    .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
+                    .frame(height: height)
                     .padding(.horizontal, AppTheme.Spacing.sm)
-                    .minimumHitTarget(drawnHeight: EditorLayoutMetrics.editorPrimaryButtonHeight)
+                    .minimumHitTarget(drawnHeight: height)
             }
             .buttonStyle(.plain)
             .hoverEffect(.highlight)
@@ -2564,19 +2811,23 @@ struct PhotoEditorScreen: View {
                 applyStageMode(controller)
             } label: {
                 Text("Apply")
-                    .font(EditorTheme.pillLabel)
+                    .font(label)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .foregroundStyle(.black)
-                    .padding(.horizontal, AppTheme.Spacing.md)
-                    .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
-                    .frame(maxWidth: EditorLayoutMetrics.editorPrimaryButtonMaxWidth)
+                    .padding(.horizontal, isFrame ? AppTheme.Spacing.lg : AppTheme.Spacing.md)
+                    .frame(height: height)
+                    .frame(maxWidth: isFrame ? nil : EditorLayoutMetrics.editorPrimaryButtonMaxWidth)
                     .background(EditorTheme.accent, in: Capsule())
-                    .minimumHitTarget(drawnHeight: EditorLayoutMetrics.editorPrimaryButtonHeight)
+                    .minimumHitTarget(drawnHeight: height)
             }
             .buttonStyle(.plain)
             .hoverEffect(.highlight)
         }
         .padding(.horizontal, AppTheme.Spacing.md)
-        .frame(height: EditorLayoutMetrics.sidebarCommitBarHeight)
+        .frame(height: isFrame ? height + AppTheme.Spacing.sm * 2 : EditorLayoutMetrics.sidebarCommitBarHeight)
+        // The frame's fixed 36pt pills stop growing at xxLarge (tier D).
+        .dynamicTypeSize(isFrame ? ...DynamicTypeSize.xxLarge : ...DynamicTypeSize.accessibility5)
         .padding(.bottom, safeArea.bottom)
         .background(EditorTheme.panelSolid)
     }

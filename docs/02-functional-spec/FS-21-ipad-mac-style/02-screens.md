@@ -110,8 +110,10 @@
 - Tầng D. Toolbar: `[Show Sidebar | Back]` · tên file (▾ Edit Version khi ảnh là cặp RAW + JPEG) + dòng phụ
   "Photos Library · Fujifilm X-T5 · 3 of 48" · segmented **Adjust · Crop · Mask · Heal · Markup** · một capsule
   `[Undo · Redo | History · Reset All · Revert · Recall | Fit · Hide Inspector | Compare]` · **Save** (code row 23a,
-  2026-11-25; board `IP*`/`IPP*` sửa theo). Công cụ vào hàng thứ hai khi cửa sổ < ~1210 (dọc, Split View).
-  Trong công cụ Save vẫn ở cuối; Reset/Cancel/Apply ở chân inspector.
+  2026-11-25; board `IP*`/`IPP*` sửa theo). Hàng toolbar ở y 32 dù thanh trạng thái ẩn (giữ dải 24, nút góc tránh góc bo màn hình), cột tên file 279 để công cụ đứng ở x 408 như board (row 23b). Công cụ vào hàng thứ hai khi cửa sổ < ~1210 (dọc, Split View); cửa sổ hẹp tới mức tên file còn < 136 (Split View ~700–
+  800) thì tên file xuống đầu hàng thứ hai, công cụ ở cuối hàng (row 23b).
+  Trong công cụ Save vẫn ở cuối; Reset/Cancel/Apply ở chân inspector (36 vẽ / 44 chạm, chữ 15 — board `IP3`–`IP6`,
+  `IP10`/`IP11`, `IPP2`/`IPP5`–`IPP7`, `IPP10`/`IPP11` vẽ chân này từ row 23b).
 - **Compare** (◧, "Before and After" trên board) là lệnh cuối, **ngay trước Save** — luật "luôn" của
   [FS-03.18 §6](../FS-03-photo-editor/18-editing-feel-like-lightroom.md) (người dùng 2026-11-22: băng theo board FS-03.17,
   Compare cuối băng). Chạm = bật/tắt so sánh chia đôi, vạch kéo được, phím `B`; giữ ngón trên ảnh vẫn xem gốc. Board
@@ -120,17 +122,25 @@
   Recall nằm trong capsule toolbar (băng FS-03.17); Revert và Recall mờ khi không có gì để làm, không biến mất.
   Copy/Paste Edits: phím ⇧⌘C/⇧⌘V và menu chuột phải trên ảnh. Source (RAW/JPEG) là menu trên tên file.
   Bỏ khỏi màn hình (vẫn ở chỗ khác): Use as Reference (giữ lâu ô filmstrip), Show Mask Overlay/Invert/Reset Curve
-  (trong panel của công cụ). Ẩn inspector thì histogram ẩn theo (không có pill trên toolbar).
-- Inspector 360: histogram có hai nút cảnh báo cháy sáng/tối · Look + Amount · các nhóm Light · Tone Curve · Color ·
+  (trong panel của công cụ). Ẩn inspector thì histogram ẩn theo (không có pill trên toolbar) — giữ nguyên ở row 23b:
+  histogram là một phần của inspector, Hide Inspector là để nhìn ảnh trọn khung.
+- Inspector 360: histogram có hai nút cảnh báo cháy sáng/tối và dòng EXIF dưới đồ thị (ISO · tiêu cự · khẩu · tốc độ,
+  chỉ phần dữ liệu có) · Look [tên look ▾ — mở Presets ở sidebar] + Amount (ô số 0–100, mờ khi ảnh không có look) · các nhóm Light · Tone Curve · Color ·
   Color Mixer · Point Color · Grading · Effects · Lens Blur · Detail · Optics · Calibration, **mở/gập** từng nhóm, Auto, Reset.
 - Sidebar trái 320 (tối): Presets — My Looks · Presets · LUTs, và History (segmented Presets | History). Cửa sổ
-  hẹp (ảnh còn < 400 giữa hai cột, vd. dọc có inspector) thì sidebar **phủ** lên ảnh. Esc đóng sidebar trước. Nhiều ảnh: filmstrip 100 dưới ảnh, ô 88×60.
-- **Lưu giữ kiểu iOS**: Save mở sheet Save Edit 600 (Save Changes · Save Copy, JPEG | HEIC, Metadata — FS-03.17 D6).
+  hẹp (ảnh còn < 400 giữa hai cột, vd. dọc có inspector) thì sidebar **phủ** lên ảnh, ảnh tối 35% sau nó; chạm
+  ra ngoài (lên ảnh) hoặc Esc thì sidebar đóng. Esc đóng sidebar trước. Nhiều ảnh: filmstrip 100 dưới ảnh, ô 88×60.
+- **Lưu giữ kiểu iOS**: Save mở sheet Save Edit 600 (Save Changes · Save Copy, JPEG | HEIC, Metadata — FS-03.17 D6);
+  dòng phụ "DSCF4127.RAF · Photos Library · 9 adjustments" (đếm slider đã đổi, look, khung, từng mask, từng lớp markup…).
+- Thanh menu khi Editor mở: Edit › Copy Edits ⇧⌘C · Paste Edits ⇧⌘V · Sync Edits (nhiều ảnh) · Revert to Original…,
+  View › Show Original (`\`, cùng việc với B) — trả lời cho ảnh trên khung; mờ khi đang mở/lưu, đang gõ chữ, hay sheet/alert
+  của Editor đang mở (`CommandCatalog.editorMenuBar`, row 23b).
   Không tự lưu như Mac; lưu ảnh nguồn thư mục/server theo FS-19.
 
 ## 5. Editor dọc — `IPP1_Edit` … `IPP20_FileName`
 
 - Giữ **cột inspector** ~360 bên phải (ảnh 668 rộng), không thành sheet — chỉnh ảnh cần thấy cả ảnh lẫn slider.
+  Cột chạy lên tới ngay dưới hàng toolbar thứ nhất, cạnh hàng công cụ (hàng công cụ chỉ nằm trên ảnh, row 23b).
 - Toolbar một hàng (Back · Undo · Redo · Before and After · Zoom · ⋯ · Hide Inspector · Save), nút 44; segmented công
   cụ là hàng thứ hai ở y 92. Presets mở sidebar **phủ** (`IPP4_Presets`).
 

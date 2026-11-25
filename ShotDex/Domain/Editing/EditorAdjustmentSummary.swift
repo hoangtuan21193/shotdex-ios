@@ -18,6 +18,27 @@ enum EditorAdjustmentSummary {
         return "\(shown) +\(parts.count - limit)"
     }
 
+    /// How many things the edit changes, for "DSCF4127.RAF · Photos Library ·
+    /// 9 adjustments" on the iPad Save Edit sheet (board `IP12_Save`): every
+    /// slider moved off its default (Lens Correction's default-on switch
+    /// aside), the look, the framing (crop, Upright), each mask and each
+    /// markup layer, and one each for the colour tools, the curve, the
+    /// retouch spots, Lens Blur and a non-default vignette style.
+    static func adjustmentCount(of recipe: PhotoEditRecipe) -> Int {
+        let sliders = changedKinds(from: .zero, to: recipe.adjustments).filter { $0 != .lensCorrection }.count
+        let parts: [Bool] = [
+            recipe.filter != .original || recipe.lutID != nil,
+            recipe.crop != .identity || !recipe.upright.isIdentity,
+            !recipe.color.isIdentity,
+            !recipe.curve.isIdentity,
+            !recipe.healing.isEmpty || !recipe.redEyes.isEmpty,
+            recipe.lensProfile != nil,
+            !recipe.lensBlur.isIdentity,
+            recipe.vignetteStyle != .highlightPriority,
+        ]
+        return sliders + parts.filter { $0 }.count + recipe.masks.count + recipe.overlays.count
+    }
+
     /// Label for one History step: what the move from `previous` to `current`
     /// did. Mask-scoped changes are prefixed with the mask's name so a step reads
     /// `Subject 1 · Exposure +0.80`.

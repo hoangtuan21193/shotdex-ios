@@ -77,6 +77,9 @@ enum EditorTheme {
     static let sliderNotch = Color.white.opacity(0.22)
     static let sliderNeutralTrack = Color.white.opacity(0.14)
     static let chipSelected = Color.white.opacity(0.2)
+    /// Behind a sidebar floating over the photo (DESIGN.md `scrim`, dark:
+    /// black 35%); a tap on it puts the sidebar away.
+    static let sidebarScrim = Color.black.opacity(0.35)
     static let chipIdle = Color.white.opacity(0.06)
     static let swatchIdle = 0.7
     static let chipLabel = Font.system(size: 13, weight: .medium)
