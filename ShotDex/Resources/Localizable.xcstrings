@@ -350,6 +350,14 @@
       "comment" : "Viewer status pill: the photo is shown on the external screen",
       "extractionState" : "manual"
     },
+    "On My Mac" : {
+      "comment" : "Sources: badge of a folder on this Mac, when the iPad app runs on a Mac",
+      "extractionState" : "manual"
+    },
+    "On My iPad" : {
+      "comment" : "Sources: badge of a folder on this iPad",
+      "extractionState" : "manual"
+    },
     "One purchase. No subscription." : {
       "comment" : "Unlock sheet: line under the title",
       "extractionState" : "manual"

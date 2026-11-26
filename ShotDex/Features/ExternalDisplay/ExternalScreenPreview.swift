@@ -97,17 +97,21 @@ struct ExternalScreenPreviewHost: View {
 }
 
 /// `-ShotDexFakeExternalDisplay pip`: the external screen, 480×270 (iPad)
-/// or 160×90 (iPhone, Duo), over the app's bottom-trailing corner.
+/// or 160×90 (iPhone, Duo), over the app's bottom-trailing corner — while
+/// the fake display is plugged in. `-ShotDexFakeExternalUnplugAfter` takes
+/// it away, as pulling the cable takes the real screen away.
 struct ExternalScreenPictureInPicture: View {
     @Environment(AppDependencies.self) private var dependencies
 
     var body: some View {
-        let width: CGFloat = ExternalDisplayHandset.current == .iPad ? 480 : 160
-        ExternalScreenView(session: ExternalScreenPreview.fakeSession, database: dependencies.database)
-            .frame(width: width, height: width * 9 / 16)
-            .border(Color.gray, width: 1)
-            .padding(24)
-            .allowsHitTesting(false)
+        if dependencies.externalDisplay.display(for: ExternalScreenPreview.fakeSession) != nil {
+            let width: CGFloat = ExternalDisplayHandset.current == .iPad ? 480 : 160
+            ExternalScreenView(session: ExternalScreenPreview.fakeSession, database: dependencies.database)
+                .frame(width: width, height: width * 9 / 16)
+                .border(Color.gray, width: 1)
+                .padding(24)
+                .allowsHitTesting(false)
+        }
     }
 }
 #endif

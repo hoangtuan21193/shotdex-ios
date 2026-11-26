@@ -1,7 +1,25 @@
 import Foundation
 
+/// The device a folder "on this device" lives on — what its badge names
+/// (`On My iPhone`, `On My iPad`). The app reads it from the device and hands
+/// it in; the Domain does not ask UIKit. The iPhone Duo is a phone.
+enum SourceDevice: Equatable, Sendable, CaseIterable {
+    case iPhone
+    case iPad
+    /// The iPhone/iPad app running on a Mac. The Mac app's own badge is
+    /// `This Mac` (board `MAC_SettingsSources`).
+    case mac
+
+    /// From what the app reads off the device (`userInterfaceIdiom == .pad`,
+    /// `isiOSAppOnMac`): a Mac wins over its iPad idiom; anything not an
+    /// iPad — the Duo included — is a phone.
+    init(isPad: Bool, runsOnMac: Bool) {
+        self = runsOnMac ? .mac : isPad ? .iPad : .iPhone
+    }
+}
+
 /// The words of one row in Settings › Sources and the Sources group
-/// (FS-19.01b §1, boards `PH_SettingsSources`, `PH_Sources`).
+/// (FS-19.01b §1, boards `PH_SettingsSources`, `PH_Sources`, `IP_Settings`).
 struct SourceRowText: Equatable, Sendable {
     enum Kind: Equatable, Sendable {
         case photos
@@ -34,6 +52,8 @@ struct SourceRowText: Equatable, Sendable {
     /// After the free week without ShotDex Unlock (FS-27 §5 "Nguồn khi hết
     /// hạn"): the source is listed and browsable, nothing new is read.
     var isNotSyncing = false
+    /// The device this app runs on, for the `.onDevice` badge.
+    var device: SourceDevice = .iPhone
 
     /// `Not Syncing` — the words a tap on opens the Unlock sheet from.
     static let notSyncing = String(localized: "Not Syncing", comment: "Sources: the source is kept but not read until ShotDex Unlock is bought; tap opens the Unlock sheet")
@@ -55,10 +75,17 @@ struct SourceRowText: Equatable, Sendable {
         switch kind {
         case .photos: String(localized: "Photos", comment: "Sources: badge of the Photos library row")
         #if os(macOS)
+        // The native Mac app's word (board `MAC_SettingsSources`); the iPad
+        // app running on a Mac says `On My Mac`, as Files does there.
         case .onDevice: String(localized: "This Mac", comment: "Mac Sources: badge of a folder on this Mac")
         case .drive: String(localized: "External", comment: "Mac Sources: badge of an external drive")
         #else
-        case .onDevice: String(localized: "On My iPhone", comment: "Sources: badge of a folder on this device")
+        case .onDevice:
+            switch device {
+            case .iPhone: String(localized: "On My iPhone", comment: "Sources: badge of a folder on this device")
+            case .iPad: String(localized: "On My iPad", comment: "Sources: badge of a folder on this iPad")
+            case .mac: String(localized: "On My Mac", comment: "Sources: badge of a folder on this Mac, when the iPad app runs on a Mac")
+            }
         #endif
         case .iCloudDrive: String(localized: "iCloud Drive", comment: "Sources: badge of a folder in iCloud Drive")
         #if !os(macOS)

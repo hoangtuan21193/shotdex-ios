@@ -2,6 +2,9 @@ import Foundation
 import GRDB
 import Observation
 import os
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Every source the library reads, for Settings › Sources and the Sources
 /// group in Collections (FS-19.01 §1, FS-19.01b §1).
@@ -179,6 +182,17 @@ final class SourcesModel {
         }
     }
 
+    /// What an `On My …` badge names: this iPad, this iPhone (the Duo is a
+    /// phone), or a Mac running the iPad app.
+    static let device: SourceDevice = {
+        #if canImport(UIKit) && !os(macOS)
+        return SourceDevice(isPad: UIDevice.current.userInterfaceIdiom == .pad,
+                            runsOnMac: ProcessInfo.processInfo.isiOSAppOnMac)
+        #else
+        return .mac
+        #endif
+    }()
+
     private func apply(_ snapshot: Snapshot) {
         lastSnapshotAt = Date()
         let sources = snapshot.sources, counts = snapshot.counts, statuses = snapshot.statuses
@@ -205,7 +219,8 @@ final class SourcesModel {
                 kind: kind, status: status, count: counts[source.id] ?? 0,
                 photosAccess: source.kind == "photos" ? access : nil,
                 photosAccessIsFull: photoLibrary.authorizationState == .authorized,
-                lastReadAt: source.kind == "photos" ? nil : info?.lastRead.map { Date(timeIntervalSince1970: TimeInterval($0)) }),
+                lastReadAt: source.kind == "photos" ? nil : info?.lastRead.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+                device: Self.device),
                 sidecarProblem: snapshot.readOnlySidecars[source.id].flatMap {
                     SidecarWriter.problemLine(reason: .readOnly, photos: $0, sourceName: source.name)
                 })
