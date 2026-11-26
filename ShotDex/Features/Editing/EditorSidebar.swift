@@ -414,6 +414,21 @@ extension EnvironmentValues {
     }
 }
 
+/// True in Video Studio (user 2026-11-26, row 20d5): the shared tier-D controls
+/// that light the accent in their older look — a slider's fill and its active
+/// number, a selected chip — draw white the way the photo editor's panel does,
+/// keeping their geometry. The accent is spent on Export alone.
+private struct EditorUsesNeutralSelectionKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var editorUsesNeutralSelection: Bool {
+        get { self[EditorUsesNeutralSelectionKey.self] }
+        set { self[EditorUsesNeutralSelectionKey.self] = newValue }
+    }
+}
+
 extension EnvironmentValues {
     var editorPanelScrolls: Bool {
         get { self[EditorPanelScrollsKey.self] }

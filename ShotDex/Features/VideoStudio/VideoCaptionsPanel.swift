@@ -230,7 +230,7 @@ struct VideoCaptionsPanel: View {
                 }
                 .foregroundStyle(.white)
             }
-            .tint(.green)
+            .modifier(VideoSwitchStyle(isDesk: isDesk))
             .frame(height: isDesk ? 44 : 32)
             if !lane.burnsIn {
                 Text(VideoStudioCopy.subtitleTrackNote)
@@ -552,7 +552,7 @@ struct CaptionTextField: View {
             .textFieldStyle(.plain)
             .font(.system(size: isDesk ? 17 : 14))
             .foregroundStyle(.white)
-            .tint(EditorTheme.accent)
+            .tint(.white)
             .submitLabel(.done)
             .focused($isFocused)
             .task(id: cue.id) { draft = cue.text }

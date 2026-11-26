@@ -32,10 +32,8 @@ struct VideoTransitionSheet: View {
                     onClose()
                 } label: {
                     Text("Apply to All", comment: "Video Studio: puts this transition on every cut in the project")
-                        .font(EditorTheme.pillLabel)
-                        .foregroundStyle(EditorTheme.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(VideoTextButtonStyle())
                 .disabled(model.recipe.transitions.count < 2)
             }
             .padding(.horizontal, AppTheme.Spacing.lg)
@@ -108,7 +106,7 @@ struct VideoTransitionSheet: View {
             .frame(width: 74, height: 56)
             .background(
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.commandCellRadius, style: .continuous)
-                    .fill(isOn ? EditorTheme.accent : EditorTheme.trackChip)
+                    .fill(isOn ? Color.white : EditorTheme.trackChip)
             )
             .contentShape(Rectangle())
         }

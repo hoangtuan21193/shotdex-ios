@@ -281,7 +281,7 @@ struct VideoGroupPanel: View {
                 .frame(minWidth: isColumn ? 28 : 34)
                 .frame(height: 28)
                 .background(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
                         .fill(isOn ? Color.white : Color.white.opacity(0.08))
                 )
                 .contentShape(Rectangle())

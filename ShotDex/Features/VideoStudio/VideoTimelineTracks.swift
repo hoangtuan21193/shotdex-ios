@@ -543,9 +543,14 @@ private struct VideoTrack: View {
                             .fill(Color.white.opacity(0.92))
                     )
                     .overlay {
+                        // A cut that has a transition: the photo editor's
+                        // chosen-tile ring — white 1.5, clear of the chip
+                        // (was an accent border; accent is Export's).
                         if transition.kind != .none {
-                            RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                                .strokeBorder(EditorTheme.accent, lineWidth: 2)
+                            let gap = VideoStudioMetrics.transitionRingGap
+                            RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius + gap, style: .continuous)
+                                .strokeBorder(.white, lineWidth: 1.5)
+                                .padding(-gap)
                         }
                     }
             }

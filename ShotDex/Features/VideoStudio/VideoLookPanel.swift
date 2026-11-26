@@ -359,7 +359,7 @@ struct VideoLookPanel: View {
 
     private func tile(_ item: VideoLookTile) -> some View {
         let isSelected = item.isChosen(in: model.lookSlot, slotIsClip: model.lookTarget != .allClips)
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
         return Button {
             model.chooseLook(item.look.source)
         } label: {
@@ -586,7 +586,7 @@ struct VideoLookPanel: View {
                         .frame(height: style.segmented ? height - 4 : height)
                         .background(
                             RoundedRectangle(cornerRadius: style.segmented ? 10 : 8, style: .continuous)
-                                .fill(isOn ? Color.white.opacity(0.20) : (style.segmented ? Color.clear : Color.white.opacity(0.06)))
+                                .fill(isOn ? EditorTheme.chipSelected : (style.segmented ? Color.clear : EditorTheme.chipIdle))
                         )
                         .contentShape(Rectangle())
                 }
@@ -748,6 +748,6 @@ struct VideoMissingLUTBanner: View {
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.06)))
+        .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(EditorTheme.chipIdle))
     }
 }

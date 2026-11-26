@@ -14,7 +14,9 @@ import ShotDexKit
 /// Inside the photo editor's panel (`editorUsesPanelStyle`, FS-03.12) it draws a
 /// round white knob, a white fill only when the value is off its rest point, and no
 /// accent anywhere — dragging does not recolour the row. Everywhere else (Collage,
-/// Video Studio, the other tier-D tools) it keeps the white bar and accent fill.
+/// Video Studio, the other tier-D tools) it keeps the white bar; the fill is accent,
+/// except in Video Studio (`editorUsesNeutralSelection`), where it is the panel's
+/// white 50 %.
 ///
 /// - `range` sets min/max. `anchor` is where the accent fill starts and the notch
 ///   sits — the centre for a two-way row, the left end for a one-way one.
@@ -55,6 +57,7 @@ struct EditorValueSlider: View {
     @State private var trackWidth: CGFloat = 1
     @Environment(\.editorSliderStacked) private var isStacked
     @Environment(\.editorUsesPanelStyle) private var usesPanelStyle
+    @Environment(\.editorUsesNeutralSelection) private var usesNeutralSelection
 
     var body: some View {
         Group {
@@ -170,9 +173,15 @@ struct EditorValueSlider: View {
         } else {
             Text(valueText)
                 .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
-                .foregroundStyle(isActive ? EditorTheme.accent : Color.white.opacity(0.85))
+                .foregroundStyle(isActive ? activeValueColor : Color.white.opacity(0.85))
                 .lineLimit(1)
         }
+    }
+
+    /// The number of a row being dragged: accent in the older tier-D tools,
+    /// white in Video Studio (`editorUsesNeutralSelection`).
+    private var activeValueColor: Color {
+        usesNeutralSelection ? .white : EditorTheme.accent
     }
 
     @ViewBuilder
@@ -388,15 +397,19 @@ struct EditorValueSlider: View {
             .shadow(color: .black.opacity(0.5), radius: 1)
     }
 
+    /// The trail from the anchor to the cursor. Accent with a glow in the older
+    /// tier-D tools; in Video Studio the photo editor's fill — white 50 %, no
+    /// glow (`EditorTheme.sliderFill`, user 2026-11-26).
     @ViewBuilder
     private func accentFill(width: CGFloat, fraction: CGFloat, anchor: CGFloat) -> some View {
         let start = min(fraction, anchor)
         let end = max(fraction, anchor)
+        let color = usesNeutralSelection ? EditorTheme.sliderFill : EditorTheme.accent
         Capsule()
-            .fill(EditorTheme.accent)
+            .fill(color)
             .frame(width: max(0, (end - start) * width), height: 4)
             .offset(x: start * width)
-            .shadow(color: EditorTheme.accent.opacity(0.65), radius: 5)
+            .shadow(color: usesNeutralSelection ? .clear : color.opacity(0.65), radius: 5)
     }
 }
 

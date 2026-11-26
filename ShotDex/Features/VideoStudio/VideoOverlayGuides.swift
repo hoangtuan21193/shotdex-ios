@@ -43,7 +43,7 @@ struct VideoOverlayCanvas: View {
                 selectedID: model.selectedOverlayID,
                 images: images,
                 contentRect: contentRect,
-                accent: UIColor(EditorTheme.accent).cgColor
+                selectionColor: UIColor.white.cgColor
             )
 
             // Two-finger scale/rotate for the selected layer, and a single-finger
@@ -98,7 +98,8 @@ private struct VideoOverlayProxyLayer: View {
     let selectedID: UUID?
     let images: [UUID: CGImage]
     let contentRect: CGRect
-    let accent: CGColor
+    /// The dashed box round the selected overlay: white, as the photo editor draws its frame.
+    let selectionColor: CGColor
 
     var body: some View {
         Canvas { context, size in
@@ -208,7 +209,7 @@ private struct VideoOverlayProxyLayer: View {
         context.concatenate(
             TextOverlayLayout.transform(for: overlay, contentSize: contentSize, point: point)
         )
-        context.setStrokeColor(accent)
+        context.setStrokeColor(selectionColor)
         context.setLineWidth(1)
         context.setLineDash(phase: 0, lengths: [5, 4])
         context.stroke(CGRect(origin: .zero, size: contentSize).insetBy(dx: -4, dy: -4))
@@ -299,12 +300,12 @@ private struct VideoOverlaySnapGuides: View {
         ZStack {
             if snappedAxes.contains("x") {
                 Rectangle()
-                    .fill(EditorTheme.accent.opacity(0.75))
+                    .fill(Color.white.opacity(0.75))
                     .frame(width: 1, height: contentRect.height)
             }
             if snappedAxes.contains("y") {
                 Rectangle()
-                    .fill(EditorTheme.accent.opacity(0.75))
+                    .fill(Color.white.opacity(0.75))
                     .frame(width: contentRect.width, height: 1)
             }
         }

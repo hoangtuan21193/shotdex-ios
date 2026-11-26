@@ -100,7 +100,7 @@ struct OverlayTextField: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: isDesk ? 17 : 13.5))
                 .foregroundStyle(.white)
-                .tint(EditorTheme.accent)
+                .tint(.white)
                 .submitLabel(.done)
                 .focused($isFocused)
                 .task(id: overlay.id) {
@@ -183,7 +183,8 @@ struct OverlaySwatchRow: View {
                 .overlay { Circle().strokeBorder(EditorTheme.hairline, lineWidth: 1) }
                 .overlay {
                     if isSelected {
-                        Circle().strokeBorder(EditorTheme.accent, lineWidth: 2).frame(width: 33, height: 33)
+                        // The photo editor's swatch ring: white 1.5, clear of the disc.
+                        Circle().strokeBorder(.white, lineWidth: 1.5).frame(width: 33, height: 33)
                     }
                 }
                 .frame(width: 34, height: 34)
@@ -230,16 +231,12 @@ struct OverlayAnimationRow: View {
                 // Same reason as the command cells: a 54pt chip fits the
                 // English word and not its translation.
                 Text(kind.displayName)
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.system(size: 9, weight: isSelected ? .semibold : .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .foregroundStyle(isSelected ? EditorTheme.accent : .white)
             .frame(width: 54, height: 44)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isSelected ? EditorTheme.accent.opacity(0.18) : Color.white.opacity(0.05))
-            )
+            .videoChoiceTile(isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(kind.displayName)
@@ -339,16 +336,12 @@ struct ClipEffectRow: View {
             VStack(spacing: 4) {
                 Image(systemName: effect.systemImage).font(.system(size: 16, weight: .regular))
                 Text(effect.displayName)
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.system(size: 9, weight: isSelected ? .semibold : .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .foregroundStyle(isSelected ? EditorTheme.accent : .white)
             .frame(width: 54, height: 44)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isSelected ? EditorTheme.accent.opacity(0.18) : Color.white.opacity(0.05))
-            )
+            .videoChoiceTile(isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(effect.displayName)
@@ -370,12 +363,8 @@ struct OverlayAlignmentRow: View {
                 } label: {
                     Image(systemName: alignment.systemImage)
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(isSelected ? EditorTheme.accent : .white)
                         .frame(maxWidth: .infinity, minHeight: 34)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(isSelected ? EditorTheme.accent.opacity(0.18) : Color.white.opacity(0.05))
-                        )
+                        .videoChoiceTile(isSelected: isSelected)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(alignment.rawValue)
@@ -387,3 +376,50 @@ struct OverlayAlignmentRow: View {
     }
 }
 
+
+extension View {
+    /// A choice tile in a Video Studio panel — Motion, Animate In/Out, the
+    /// caption's alignment and B / I: white glyph and text on white 20 % when
+    /// chosen, 6 % otherwise, `r-sm`. The photo editor panel's chip
+    /// (`EditorTheme.chipSelected` / `chipIdle`, FS-03.12); never accent,
+    /// which is Export's alone (user 2026-11-26, DESIGN.md §3.3).
+    func videoChoiceTile(isSelected: Bool) -> some View {
+        foregroundStyle(.white)
+            .background(
+                RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                    .fill(isSelected ? EditorTheme.chipSelected : EditorTheme.chipIdle)
+            )
+    }
+}
+
+/// A Video Studio switch. In the phone and Duo panels, the photo editor's
+/// (`EditorSwitchToggleStyle`: solid white track when on, faint when off); in
+/// the iPad's Mac-style columns the system switch in green, as
+/// `VideoDeskSwitchRow` draws it. Never the accent, which is Export's alone
+/// (user 2026-11-26).
+struct VideoSwitchStyle: ViewModifier {
+    let isDesk: Bool
+
+    func body(content: Content) -> some View {
+        if isDesk {
+            content.tint(.green)
+        } else {
+            content.toggleStyle(EditorSwitchToggleStyle())
+        }
+    }
+}
+
+/// A text action in a Video Studio panel head — Reset, Apply to All: white
+/// pill-label text, white 28 % while it has nothing to do (`glyphDisabled`).
+/// White rather than accent (the accent is Export's, user 2026-11-26); the
+/// disabled tone so a Reset with nothing to reset does not look tappable.
+struct VideoTextButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(EditorTheme.pillLabel)
+            .foregroundStyle(isEnabled ? Color.white : EditorTheme.glyphDisabled)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}

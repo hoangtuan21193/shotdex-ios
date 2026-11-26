@@ -89,6 +89,7 @@ struct VideoBeatsPanel: View {
                     .foregroundStyle(.white)
             }
         }
+        .modifier(VideoSwitchStyle(isDesk: isDesk))
         .padding(.horizontal, inset)
         .frame(height: isDesk ? 44 : isCover ? 40 : 42)
         .disabled(!canSnap && !music.beatSnap.isOn)
@@ -133,8 +134,8 @@ struct VideoBeatsPanel: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: isCover ? 28 : 30)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                        .fill(isOn ? Color.white.opacity(0.18) : Color.white.opacity(0.06))
+                                    RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                                        .fill(isOn ? EditorTheme.chipSelected : EditorTheme.chipIdle)
                                 )
                                 .contentShape(Rectangle())
                         }
@@ -160,8 +161,8 @@ struct VideoBeatsPanel: View {
         let canSnap = model.canSnap(to: music)
         let label = String(localized: "Offset", table: VideoStudioCopy.table, comment: "Video Studio beats: shifts every beat of the bed a few milliseconds earlier or later")
         let range = Double(MusicBeatSnap.offsetRange.lowerBound)...Double(MusicBeatSnap.offsetRange.upperBound)
-        // The track is the beat colour, with a white trail from 0 — never
-        // the accent fill the other studio sliders draw (AC-16).
+        // The track is the beat colour, with a white trail from 0 rather
+        // than the plain fill the other studio sliders draw (AC-16).
         let beatColor = EditorTheme.timelineBeat.opacity(0.35)
         Group {
             if isDesk {
@@ -275,8 +276,8 @@ struct VideoBeatsPanel: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: isDesk ? 32 : 28)
                             .background(
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(isOn ? Color.white.opacity(0.18) : Color.white.opacity(0.06))
+                                RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                                    .fill(isOn ? EditorTheme.chipSelected : EditorTheme.chipIdle)
                             )
                             .contentShape(Rectangle())
                     }

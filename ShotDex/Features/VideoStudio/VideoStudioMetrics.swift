@@ -690,6 +690,10 @@ enum VideoStudioMetrics {
     // MARK: Bands & controls (timeline-only radius exception r-track = 6)
 
     static let trackRadius: CGFloat = 6
+    /// How far the white ring of a cut that has a transition sits outside
+    /// its chip — the photo editor's chosen-tile ring (1.5 wide, 3.5 clear,
+    /// `EditorTileSelection`), row 20d5.
+    static let transitionRingGap: CGFloat = 3.5
     static let commandCellRadius: CGFloat = 10
 
     static let chipBandHeight: CGFloat = 28

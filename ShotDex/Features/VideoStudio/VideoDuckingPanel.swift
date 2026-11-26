@@ -129,6 +129,7 @@ struct VideoDuckingPanel: View {
                 .font(.system(size: isDesk ? 15 : 12, weight: .semibold))
                 .foregroundStyle(isDesk ? .white : .white.opacity(0.75))
         }
+        .modifier(VideoSwitchStyle(isDesk: isDesk))
         .padding(.horizontal, inset)
         .frame(height: isDesk ? 44 : 38)
     }
@@ -196,8 +197,8 @@ struct VideoDuckingPanel: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: isDesk ? 32 : 28)
                             .background(
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(isOn ? Color.white.opacity(0.18) : Color.white.opacity(0.06))
+                                RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                                    .fill(isOn ? EditorTheme.chipSelected : EditorTheme.chipIdle)
                             )
                             .contentShape(Rectangle())
                     }

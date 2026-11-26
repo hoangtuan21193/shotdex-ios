@@ -190,7 +190,7 @@ struct VideoColorPanel: View {
                 Button { model.addNode() } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(EditorTheme.accent)
+                        .foregroundStyle(.white)
                         .frame(width: 28, height: 24)
                         .contentShape(Rectangle())
                 }
@@ -243,7 +243,7 @@ struct VideoColorPanel: View {
                 // says at a glance which of them is carrying the grade.
                 if !node.isIdentity {
                     Circle()
-                        .fill(isSelected ? Color.black.opacity(0.55) : EditorTheme.accent)
+                        .fill(isSelected ? Color.black.opacity(0.55) : Color.white)
                         .frame(width: 5, height: 5)
                 }
             }
@@ -377,7 +377,7 @@ struct VideoColorPanel: View {
                 .padding(.horizontal, 12)
                 .frame(height: 28)
                 .background(
-                    Capsule().fill(isOn ? EditorTheme.accent : EditorTheme.trackChip)
+                    Capsule().fill(isOn ? Color.white : EditorTheme.trackChip)
                 )
         }
         .buttonStyle(.plain)
@@ -397,10 +397,8 @@ struct VideoColorPanel: View {
                     model.resetColor()
                 } label: {
                     Text("Reset", comment: "Video Studio colour: puts the whole grade back to neutral")
-                        .font(EditorTheme.pillLabel)
-                        .foregroundStyle(EditorTheme.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(VideoTextButtonStyle())
                 .disabled(model.activeNode.color.isIdentity)
             }
 
@@ -451,10 +449,8 @@ struct VideoColorPanel: View {
                 Spacer(minLength: 0)
                 Button { model.resetCurve(curveChannel) } label: {
                     Text("Reset", comment: "Video Studio colour: straightens the shown channel's curve")
-                        .font(EditorTheme.pillLabel)
-                        .foregroundStyle(EditorTheme.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(VideoTextButtonStyle())
                 .disabled(model.activeNode.curve[curveChannel] == ToneCurveAdjustments.linear)
             }
 
@@ -490,10 +486,8 @@ struct VideoColorPanel: View {
                 Spacer(minLength: 0)
                 Button { model.resetMixerBand(band) } label: {
                     Text("Reset", comment: "Video Studio colour: clears the shown band")
-                        .font(EditorTheme.pillLabel)
-                        .foregroundStyle(EditorTheme.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(VideoTextButtonStyle())
                 .disabled(model.activeNode.color.mixer[band].isIdentity)
             }
 
@@ -528,13 +522,13 @@ struct VideoColorPanel: View {
                 .foregroundStyle(isOn ? Color.black : Color.white)
                 .padding(.horizontal, 9)
                 .frame(height: 26)
-                .background(Capsule().fill(isOn ? EditorTheme.accent : EditorTheme.trackChip))
+                .background(Capsule().fill(isOn ? Color.white : EditorTheme.trackChip))
                 .overlay(alignment: .topTrailing) {
                     // A dot on a band that has been dialled: without it the
                     // only way to find your own edits is to tap all eight.
                     if touched, !isOn {
                         Circle()
-                            .fill(EditorTheme.accent)
+                            .fill(Color.white)
                             .frame(width: 5, height: 5)
                             .offset(x: -3, y: 3)
                     }
@@ -618,7 +612,7 @@ struct VideoColorPanel: View {
             if isTracking {
                 HStack(spacing: 8) {
                     ProgressView(value: model.trackingProgress)
-                        .tint(EditorTheme.accent)
+                        .tint(.white)
                     Button { model.cancelTracking() } label: {
                         Text("Stop", comment: "Video Studio colour: abandons a window track in progress")
                             .font(EditorTheme.pillLabel)
@@ -637,7 +631,7 @@ struct VideoColorPanel: View {
                             Image(systemName: "dot.viewfinder")
                         }
                         .font(EditorTheme.rowLabel)
-                        .foregroundStyle(EditorTheme.accent)
+                        .foregroundStyle(.white)
                     }
                     .buttonStyle(.plain)
 
@@ -698,14 +692,15 @@ struct VideoColorPanel: View {
             Button { model.selectedMaskID = isOn ? nil : mask.id } label: {
                 Text(mask.name)
                     .font(.system(size: 12, weight: isOn ? .semibold : .regular))
-                    .foregroundStyle(isOn ? EditorTheme.accent : .white)
+                    .foregroundStyle(.white)
                 Spacer(minLength: 0)
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
 
             Button { model.toggleMaskInverted(mask.id) } label: {
                 Image(systemName: mask.isInverted ? "circle.righthalf.filled" : "circle.lefthalf.filled")
-                    .foregroundStyle(mask.isInverted ? EditorTheme.accent : EditorTheme.dimText)
+                    .foregroundStyle(mask.isInverted ? Color.white : EditorTheme.dimText)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Invert window", comment: "Video Studio colour: grades outside the window instead of inside"))
@@ -726,6 +721,15 @@ struct VideoColorPanel: View {
         }
         .font(.system(size: 13))
         .padding(.vertical, 4)
+        // The chosen window: the photo editor's selected chip behind the
+        // row, drawn past its edges so nothing moves (was an accent name).
+        .background {
+            if isOn {
+                RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                    .fill(EditorTheme.chipSelected)
+                    .padding(.horizontal, -AppTheme.Spacing.xs)
+            }
+        }
     }
 
     @ViewBuilder

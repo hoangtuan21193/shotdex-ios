@@ -223,7 +223,7 @@ struct VideoPrecisionBlock: View {
                         .foregroundStyle(.white)
                         .lineLimit(2)
                 }
-                .tint(.green)
+                .modifier(VideoSwitchStyle(isDesk: false))
             }
             .padding(.horizontal, 16)
             .frame(height: 38)
@@ -256,7 +256,7 @@ struct VideoDeskSwitchRow: View {
             Spacer(minLength: 0)
             Toggle(isOn: isOn) { Text(verbatim: title) }
                 .labelsHidden()
-                .tint(.green)
+                .modifier(VideoSwitchStyle(isDesk: true))
                 .accessibilityLabel(Text(verbatim: title))
         }
         .frame(height: 44)

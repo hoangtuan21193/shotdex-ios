@@ -156,11 +156,11 @@ struct VideoMediaPoolColumn: View {
             HStack(spacing: 8) {
                 Image(systemName: systemImage)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(EditorTheme.accent)
+                    .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                 Text(title)
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(EditorTheme.accent)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)

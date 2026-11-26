@@ -1034,6 +1034,7 @@ private struct EditorChipBody: View {
     let isSelected: Bool
     let horizontalPadding: CGFloat
     @Environment(\.editorUsesPanelStyle) private var usesPanelStyle
+    @Environment(\.editorUsesNeutralSelection) private var usesNeutralSelection
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
@@ -1049,14 +1050,16 @@ private struct EditorChipBody: View {
                 .opacity(configuration.isPressed ? 0.7 : 1)
                 .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
         } else {
+            // Selected: accent in the older tier-D tools; white with black
+            // text in Video Studio, like its Speed chips (user 2026-11-26).
             configuration.label
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(isSelected ? .white : EditorTheme.secondaryText)
+                .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : EditorTheme.secondaryText)
                 .padding(.horizontal, 10)
                 .frame(height: 28)
                 .background(
                     isSelected
-                        ? EditorTheme.accent
+                        ? (usesNeutralSelection ? Color.white : EditorTheme.accent)
                         : EditorTheme.control.opacity(configuration.isPressed ? 0.6 : 1),
                     in: shape
                 )

@@ -176,7 +176,8 @@ struct VideoTrackBadgeRow: View {
             switchDisc(
                 systemImage: isLocked ? "lock.fill" : "lock.open",
                 isOn: isLocked,
-                onTint: EditorTheme.accent,
+                onTint: .black,
+                onDisc: .white,
                 label: lane.lockLabel
             ) { model.toggleLaneLock(lane) }
                 .offset(x: Lanes.badgeLockX - (Lanes.badgeTouchWidth - Lanes.badgeDisc) / 2)
@@ -199,6 +200,9 @@ struct VideoTrackBadgeRow: View {
         systemImage: String,
         isOn: Bool,
         onTint: Color,
+        /// The disc while on — the lock lights white with a black glyph,
+        /// like the studio's other on switches (never accent: Export's).
+        onDisc: Color = Color.white.opacity(0.10),
         label: String,
         action: @escaping () -> Void
     ) -> some View {
@@ -207,7 +211,7 @@ struct VideoTrackBadgeRow: View {
                 .font(.system(size: Lanes.badgeGlyph, weight: .medium))
                 .foregroundStyle(isOn ? onTint : Color.white.opacity(0.75))
                 .frame(width: Lanes.badgeDisc, height: Lanes.badgeDisc)
-                .background(Circle().fill(Color.white.opacity(0.10)))
+                .background(Circle().fill(isOn ? onDisc : Color.white.opacity(0.10)))
                 .frame(width: Lanes.badgeTouchWidth, height: height)
                 .contentShape(Rectangle())
         }

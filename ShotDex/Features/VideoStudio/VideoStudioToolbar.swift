@@ -109,7 +109,6 @@ struct VideoToolbarCell: View {
 
     private var tintColor: Color {
         switch command.tint {
-        case .accent: EditorTheme.accent
         case .destructive: EditorTheme.timelineDestructive
         case .normal: .white
         }

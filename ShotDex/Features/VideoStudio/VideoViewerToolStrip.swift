@@ -116,7 +116,7 @@ struct VideoViewerToolStrip: View {
                     .font(.system(size: 11, weight: .medium))
                 Text(item.readout)
                     .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(EditorTheme.accent)
+                    .foregroundStyle(.white)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
@@ -155,7 +155,7 @@ struct VideoViewerToolStrip: View {
                 in: item.range,
                 onEditingChanged: { editing in if editing { model.pushUndo() } }
             )
-            .tint(EditorTheme.accent)
+            .tint(.white)
 
             Text(item.readout)
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())

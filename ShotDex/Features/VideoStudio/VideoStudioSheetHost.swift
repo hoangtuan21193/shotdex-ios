@@ -1303,13 +1303,9 @@ struct VideoStudioSheetHost: View {
                 Image(systemName: systemImage).font(.system(size: 14, weight: .medium))
                 Text(title).font(.system(size: 12.5, weight: .semibold))
             }
-            .foregroundStyle(isOn ? EditorTheme.accent : .white)
             .frame(maxWidth: .infinity)
             .frame(height: 36)
-            .background(
-                RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                    .fill(isOn ? EditorTheme.accent.opacity(0.18) : Color.white.opacity(0.05))
-            )
+            .videoChoiceTile(isSelected: isOn)
             .contentShape(Rectangle().inset(by: VideoStudioMetrics.fontToggleHitInset))
         }
         .buttonStyle(.plain)

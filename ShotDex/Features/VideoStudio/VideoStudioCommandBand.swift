@@ -92,10 +92,11 @@ struct VideoStudioTopBand: View {
 
 // MARK: - Inspector icon command band (spec §5.3)
 
-/// One command in the inspector's icon band. `tint` distinguishes the accent
-/// Add and the destructive Delete from the neutral commands.
+/// One command in the inspector's icon band. `tint` distinguishes the
+/// destructive Delete from the neutral commands (no accent cell: the accent
+/// is Export's alone).
 struct VideoCommand: Identifiable {
-    enum Tint { case normal, accent, destructive }
+    enum Tint { case normal, destructive }
     let id = UUID()
     let title: LocalizedStringKey
     let systemImage: String

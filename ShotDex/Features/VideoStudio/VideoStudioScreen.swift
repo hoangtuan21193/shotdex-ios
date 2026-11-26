@@ -278,6 +278,13 @@ struct VideoStudioScreen: View {
                 model.errorMessage = error.localizedDescription
             }
         }
+        // Last, so the sheets above get it too: the shared tier-D slider and
+        // chip draw their selection white, as the photo editor does — the
+        // accent is Export's alone (user 2026-11-26, DESIGN.md §3.3).
+        .environment(\.editorUsesNeutralSelection, true)
+        // And white for every system control that would take the app's
+        // amber tint — spinners, carets, plain buttons, alert buttons.
+        .tint(.white)
     }
 
     /// The caption editor, laid over the studio the way the photo editor's is —
@@ -1400,7 +1407,7 @@ struct VideoMusicChooserSheet: View {
             Text("Music").font(EditorTheme.panelTitle).foregroundStyle(.white).padding(.top, 20)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8, pinnedViews: [.sectionHeaders]) {
-                    // Add-your-own sits at the top (accent), then the user's
+                    // Add-your-own sits at the top, then the user's
                     // reusable imports. No bundled beds.
                     importRow
 
@@ -1463,14 +1470,14 @@ struct VideoMusicChooserSheet: View {
     private var importRow: some View {
         Button { preview.stop(); dismiss(); onImport() } label: {
             HStack(spacing: 10) {
-                Image(systemName: "plus.circle.fill").font(.system(size: 22)).foregroundStyle(EditorTheme.accent)
+                Image(systemName: "plus.circle.fill").font(.system(size: 22)).foregroundStyle(.white)
                 Text("Add Music from Files…").font(EditorTheme.rowLabel).foregroundStyle(.white)
                 Spacer()
                 Image(systemName: "square.and.arrow.down").font(.system(size: 14)).foregroundStyle(EditorTheme.dimText)
             }
             .padding(.horizontal, 12)
             .frame(height: 48)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(EditorTheme.accent.opacity(0.14)))
+            .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(EditorTheme.trackChip))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1521,7 +1528,7 @@ struct VideoMusicChooserSheet: View {
                 } label: {
                     Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
                         .font(.system(size: 24))
-                        .foregroundStyle(isPlaying ? EditorTheme.accent : .white.opacity(0.85))
+                        .foregroundStyle(isPlaying ? Color.white : .white.opacity(0.85))
                         .frame(width: 30, height: 30)
                 }
                 .buttonStyle(.plain)
@@ -1545,7 +1552,7 @@ struct VideoMusicChooserSheet: View {
                     } else {
                         Spacer(minLength: 0)
                     }
-                    if selected { Image(systemName: "checkmark").foregroundStyle(EditorTheme.accent) }
+                    if selected { Image(systemName: "checkmark").foregroundStyle(.white) }
                 }
                 .foregroundStyle(selected ? .white : EditorTheme.secondaryText)
                 .contentShape(Rectangle())
@@ -1611,7 +1618,7 @@ struct MusicRowWaveform: View {
             let gap: CGFloat = 1
             let barW = max(1, (size.width - CGFloat(n - 1) * gap) / CGFloat(n))
             let mid = size.height / 2
-            let color = active ? EditorTheme.accent : Color.white.opacity(0.32)
+            let color = active ? Color.white.opacity(0.85) : Color.white.opacity(0.32)
             for (i, s) in samples.enumerated() {
                 let h = max(1, CGFloat(s) * size.height)
                 let x = CGFloat(i) * (barW + gap)

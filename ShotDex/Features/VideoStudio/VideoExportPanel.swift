@@ -180,7 +180,7 @@ struct VideoExportPanel: View {
                 .accessibilityHidden(!model.isListeningForExport || isSaving)
             ProgressView(value: fraction)
                 .progressViewStyle(.linear)
-                .tint(EditorTheme.accent)
+                .tint(.white)
                 .accessibilityLabel(Text(isSaving ? headline : VideoStudioCopy.exportingAccessibility(percent)))
             Text(verbatim: detail)
                 .font(.footnote.monospacedDigit())

@@ -10,6 +10,8 @@ import ShotDexKit
 /// ride above the keyboard, which is the one reason ShotDex's text entry earns more
 /// than a bare field: they are how a caption becomes reusable across photos.
 struct EditorInlineTextEditor: View {
+    /// Video Studio: Done and the caret are white — its accent is Export's.
+    @Environment(\.editorUsesNeutralSelection) private var usesNeutralSelection
     let initialText: String
     let tokens: OverlayTokenValues
     /// Whether the token chips ride above the keyboard. Off in the Video Studio,
@@ -77,7 +79,7 @@ struct EditorInlineTextEditor: View {
 
             Button("Done") { onCommit(text) }
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(EditorTheme.accent)
+                .foregroundStyle(usesNeutralSelection ? Color.white : EditorTheme.accent)
                 .frame(minWidth: 52, minHeight: 44, alignment: .trailing)
         }
         .padding(.horizontal, 26)
@@ -92,7 +94,7 @@ struct EditorInlineTextEditor: View {
             .font(.system(size: 30, weight: .semibold))
             .multilineTextAlignment(textAlignment)
             .foregroundStyle(.white)
-            .tint(EditorTheme.accent)
+            .tint(usesNeutralSelection ? Color.white : EditorTheme.accent)
             .scrollContentBackground(.hidden)
             .background(.clear)
             .focused($isFocused)

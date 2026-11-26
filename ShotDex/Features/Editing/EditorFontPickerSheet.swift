@@ -20,6 +20,9 @@ struct EditorFontPickerSheet: View {
     let onPick: (OverlayFontChoice) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// Video Studio: the chosen recent font is white with black text, like its
+    /// other solid chips — the accent is Export's.
+    @Environment(\.editorUsesNeutralSelection) private var usesNeutralSelection
 
     var body: some View {
         NavigationStack {
@@ -66,11 +69,11 @@ struct EditorFontPickerSheet: View {
                                 // choosing between.
                                 .font(preview(for: choice))
                                 .lineLimit(1)
-                                .foregroundStyle(isSelected ? .white : EditorTheme.secondaryText)
+                                .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : EditorTheme.secondaryText)
                                 .padding(.horizontal, 14)
                                 .frame(height: 40)
                                 .background(
-                                    isSelected ? EditorTheme.accent : EditorTheme.control,
+                                    isSelected ? (usesNeutralSelection ? Color.white : EditorTheme.accent) : EditorTheme.control,
                                     in: Capsule()
                                 )
                         }
