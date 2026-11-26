@@ -19,11 +19,104 @@ struct ShellContext {
     var viewer: ShellViewerPresence
 }
 
+/// Opens a Utilities or Collections page item as its sidebar row
+/// (`AppNavigation.openPageItem`, row 22c4). A reference the frame keeps and
+/// refreshes, so the pages' tiles do not re-render with every new
+/// `ShellContext` (its closures are new on each render).
+@MainActor
+final class ShellPageOpener {
+    var open: (_ value: any Hashable, _ row: SidebarItem) -> Void = { _, _ in }
+}
+
+/// A link on the Utilities or Collections page. Inside the iPad frame an item
+/// that is also a sidebar row opens exactly as that row (FS-21.01 §2, AC-61,
+/// row 22c4): selected in the sidebar, a root with no Back, Show Sidebar in
+/// its usual place. Everywhere else — the phone layout, the Duo, and any item
+/// with no row — it pushes as before.
+struct PageItemLink<Value: Hashable, Label: View>: View {
+    @Environment(\.shellPageOpener) private var opener
+    let value: Value
+    let row: SidebarItem?
+    @ViewBuilder let label: () -> Label
+
+    init(value: Value, row: SidebarItem?, @ViewBuilder label: @escaping () -> Label) {
+        self.value = value
+        self.row = row
+        self.label = label
+    }
+
+    /// The row is read from the destination itself (`SidebarItem(pageDestination:)`).
+    init(value: Value, @ViewBuilder label: @escaping () -> Label) {
+        self.init(value: value, row: SidebarItem(pageDestination: value), label: label)
+    }
+
+    var body: some View {
+        if let opener, let row {
+            Button { opener.open(value, row) } label: { label() }
+        } else {
+            NavigationLink(value: value) { label() }
+        }
+    }
+}
+
+/// The Utilities and Collections pages inside the frame: the row's name as
+/// an inline title. With the phone's large title (or none, on Collections)
+/// the system's Show Sidebar never came to the bar while the sidebar was
+/// hidden, so a root page had no way back to it but ⌃⌘S (row 22c4, measured).
+struct ShellPageTitle: ViewModifier {
+    @Environment(\.shellContext) private var shell
+
+    func body(content: Content) -> some View {
+        if let shell {
+            content
+                .navigationTitle(Text(verbatim: shell.title))
+                .navigationBarTitleDisplayMode(.inline)
+        } else {
+            content
+        }
+    }
+}
+
+extension AlbumItem {
+    /// An album the user made in Photos: a row under the sidebar's Albums ›.
+    var isSidebarRow: Bool { group == .user && !isSmart && assetCollection != nil }
+
+    /// Its sidebar row, for a page tile (`PageItemLink`); nil for a system,
+    /// smart or shared album, which pushes.
+    var sidebarRow: SidebarItem? { isSidebarRow ? .album(id) : nil }
+}
+
+extension SidebarItem {
+    /// The sidebar row a page destination stands for, when there is one: the
+    /// Utilities page's seven tools that are also rows, and the Collections
+    /// page's On This Day, smart albums and ShotDex albums. A Photos album's
+    /// id is a plain `String` that also names system albums (Media Types,
+    /// Recents), so its row is passed by the page, which knows the album.
+    init?(pageDestination value: any Hashable) {
+        switch value {
+        case is StatisticsDestination: self = .statistics
+        case is OnThisIPhoneDestination: self = .onThisDevice
+        case is DuplicatesDestination: self = .duplicates
+        case is EventAlbumsDestination: self = .eventAlbums
+        case is OnServerDestination: self = .onServer
+        case let creations as CreationsDestination:
+            self = creations.kind == .collage ? .collages : .videoProjects
+        // A reminder's day is a route, not the row (`openOnThisDay`).
+        case let day as OnThisDayDestination where day.date == nil: self = .onThisDay
+        case let smart as SmartAlbumDestination: self = .smartAlbum(smart.id)
+        case let album as ShotDexAlbumDestination: self = .album(album.id)
+        default: return nil
+        }
+    }
+}
+
 extension EnvironmentValues {
     @Entry var shellContext: ShellContext? = nil
     /// The frame's viewer slot, for the pushed viewer itself — its own entry
     /// so the viewer does not re-render with every new `ShellContext`.
     @Entry var shellViewer: ShellViewerPresence? = nil
+    /// The frame's page-item opener (`PageItemLink`); nil on the phone layout.
+    @Entry var shellPageOpener: ShellPageOpener? = nil
     /// Inside the iPad frame — the content column of `ShellSplitView`, pushed
     /// pages included. The frame is chosen by window width (≥ 700pt), not by
     /// size class: a regular-width window under 700pt (Split View) gets the
@@ -125,6 +218,7 @@ struct ShellSplitView: View {
     /// The menu bar's way in (`ShellCommands`); its closures are refreshed
     /// on every render.
     @State private var commandTarget = ShellCommandTarget()
+    @State private var pageOpener = ShellPageOpener()
     @State private var isAddingSource = false
     /// Image › Hide on photos that can be hidden two ways.
     @State private var hideChoice: HideChoice?
@@ -215,6 +309,7 @@ struct ShellSplitView: View {
                 showSidebar: { setSidebarVisible(true) },
                 viewer: viewer
             ))
+            .environment(\.shellPageOpener, pageOpener)
         }
         // Pinned (≥ 1100): the sidebar takes its 320 beside the content.
         // Laid over (700–1099): the content keeps the whole width and Show
@@ -356,6 +451,7 @@ struct ShellSplitView: View {
 
     /// The menu bar's rows, run on this window.
     private func refreshCommandTarget() {
+        pageOpener.open = { value, row in openPageItem(value, row: row) }
         commandTarget.perform = { perform($0) }
         commandTarget.rate = { stars in
             // Over the viewer, its photo — not the grid's selection behind it.
@@ -546,6 +642,15 @@ struct ShellSplitView: View {
         if !layout.showsSidebarAtFirst { setSidebarVisible(false) }
     }
 
+    /// A Utilities or Collections page item that is also a sidebar row: the
+    /// row is chosen, as a tap on it would (row 22c4); the row change empties
+    /// the stack. The page is a root, so no viewer is open over it.
+    private func openPageItem(_ value: any Hashable, row: SidebarItem) {
+        navigation.openPageItem(value, row: row, path: &detailPath)
+        // Laid over, the sidebar steps away after a choice, as for a row tap.
+        if !layout.showsSidebarAtFirst, isSidebarVisible { setSidebarVisible(false) }
+    }
+
     /// Library and Sources rows show the one Library grid on a place; the
     /// grid's own filter, sort and selection stay on top of it.
     private func applyPlace(_ item: SidebarItem) {
@@ -660,6 +765,25 @@ struct ShellSelectionOverlay: View {
     }
 }
 
+/// Keeps the sidebar's chosen row on screen when it was chosen elsewhere.
+private struct SidebarScrollsToSelection: ViewModifier {
+    let selection: SidebarItem?
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { proxy in
+            content.onChange(of: selection, initial: true) { _, item in
+                guard let item else { return }
+                // After Albums › has opened for a nested album (its 0.2 s
+                // animation), so the row exists to scroll to.
+                Task { @MainActor in
+                    if item.isNested { try? await Task.sleep(for: .milliseconds(250)) }
+                    proxy.scrollTo(item)
+                }
+            }
+        }
+    }
+}
+
 /// Type-erases the split style so the frame can pick `.balanced` or
 /// `.prominentDetail` by its layout.
 
@@ -756,7 +880,7 @@ struct ShellSidebar: View {
     /// The albums the user made, in the Albums screen's order: the rows
     /// under Albums ›.
     private var userAlbums: [AlbumItem] {
-        (albumsModel?.albums ?? []).filter { $0.group == .user && !$0.isSmart && $0.assetCollection != nil }
+        (albumsModel?.albums ?? []).filter(\.isSidebarRow)
     }
     /// Every row under Albums ›: ShotDex's own first, then the Photos
     /// albums (DESIGN §9: My Albums' order).
@@ -845,6 +969,19 @@ struct ShellSidebar: View {
         // make room for it — its foot rode up into the rows (row 22c shot).
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .task(id: countsKey) { await reloadCounts() }
+        // An album opened from the Collections page (row 22c4) or restored
+        // with Albums closed: its row opens in place, so the selection shows.
+        .onChange(of: selection, initial: true) { _, item in
+            if item?.isNested == true, !isAlbumsExpanded {
+                withAnimation(.snappy(duration: 0.2)) { isAlbumsExpanded = true }
+            }
+        }
+        // A row chosen from outside the sidebar — a Utilities or Collections
+        // page item (row 22c4), a route, a restored scene — is scrolled into
+        // view, so the selection shows when the sidebar comes back. A row
+        // already on screen does not move. Outermost, so the list's own
+        // modifiers stay on the list.
+        .modifier(SidebarScrollsToSelection(selection: selection))
     }
 
     /// Drawn at the counts' trailing edge; the 44pt square it answers in
@@ -883,6 +1020,12 @@ struct ShellSidebar: View {
     }
 
     private func row(_ item: SidebarItem) -> some View {
+        rowContent(item)
+            // `SidebarScrollsToSelection` scrolls to this.
+            .id(item)
+    }
+
+    private func rowContent(_ item: SidebarItem) -> some View {
         let count = count(of: item)
         let title = Self.title(of: item, albums: albumsModel, shotDexAlbums: shotDexAlbums.albums, sources: sourceRows)
         let isSelected = selection == item

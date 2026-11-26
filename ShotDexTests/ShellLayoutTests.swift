@@ -259,6 +259,77 @@ import Testing
         #expect(!navigation.takeAdvancedSearchRequest())
     }
 
+    /// FS-21 AC-61 (row 22c4): a page item that is also a sidebar row opens
+    /// as that row — selected, a root (empty path, no Back).
+    @Test func pageItemWithARowSelectsItAndLeavesThePathEmpty() {
+        let navigation = AppNavigation()
+        navigation.sidebarItem = .utilities
+        var path = NavigationPath([BackupScreenDestination()])
+        navigation.openPageItem(StatisticsDestination(), row: SidebarItem(pageDestination: StatisticsDestination()), path: &path)
+        #expect(navigation.sidebarItem == .statistics)
+        #expect(navigation.selectedTab == .utilities)
+        #expect(path.isEmpty)
+    }
+
+    /// The row already chosen: back to its root, never a push of itself.
+    @Test func pageItemForTheChosenRowGoesToItsRoot() {
+        let navigation = AppNavigation()
+        navigation.sidebarItem = .duplicates
+        var path = NavigationPath([HiddenPhotosDestination()])
+        navigation.openPageItem(DuplicatesDestination(), row: .duplicates, path: &path)
+        #expect(navigation.sidebarItem == .duplicates)
+        #expect(path.isEmpty)
+    }
+
+    /// A stale push under the page is dropped too: the row is a root.
+    @Test func pageItemWithARowClearsAnyPush() {
+        let navigation = AppNavigation()
+        navigation.sidebarItem = .albums
+        var path = NavigationPath([HiddenPhotosDestination()])
+        navigation.openPageItem(SmartAlbumDestination(id: "night"), row: .smartAlbum("night"), path: &path)
+        #expect(navigation.sidebarItem == .smartAlbum("night"))
+        #expect(path.isEmpty)
+    }
+
+    /// Backup, Cloud, Hidden, a system album: no row, so they push with Back.
+    @Test func pageItemWithoutARowPushes() {
+        let navigation = AppNavigation()
+        navigation.sidebarItem = .utilities
+        var path = NavigationPath()
+        navigation.openPageItem(BackupScreenDestination(), row: SidebarItem(pageDestination: BackupScreenDestination()), path: &path)
+        #expect(navigation.sidebarItem == .utilities)
+        #expect(path.count == 1)
+    }
+
+    /// Every Utilities page tool that is a sidebar row maps to it; the others
+    /// have none.
+    @Test func pageDestinationsMapToRows() {
+        #expect(SidebarItem(pageDestination: StatisticsDestination()) == .statistics)
+        #expect(SidebarItem(pageDestination: OnThisIPhoneDestination()) == .onThisDevice)
+        #expect(SidebarItem(pageDestination: DuplicatesDestination()) == .duplicates)
+        #expect(SidebarItem(pageDestination: EventAlbumsDestination()) == .eventAlbums)
+        #expect(SidebarItem(pageDestination: CreationsDestination(kind: .collage)) == .collages)
+        #expect(SidebarItem(pageDestination: CreationsDestination(kind: .video)) == .videoProjects)
+        #expect(SidebarItem(pageDestination: OnServerDestination()) == .onServer)
+        #expect(SidebarItem(pageDestination: OnThisDayDestination()) == .onThisDay)
+        #expect(SidebarItem(pageDestination: SmartAlbumDestination(id: "s")) == .smartAlbum("s"))
+        #expect(SidebarItem(pageDestination: ShotDexAlbumDestination(id: "a")) == .album("a"))
+        // The seven Utilities rows are all reachable from the page.
+        let destinations: [any Hashable] = [
+            StatisticsDestination(), OnThisIPhoneDestination(), DuplicatesDestination(), EventAlbumsDestination(),
+            CreationsDestination(kind: .collage), CreationsDestination(kind: .video), OnServerDestination(),
+        ]
+        let mapped = destinations.map { SidebarItem(pageDestination: $0) }
+        #expect(Set(mapped.compactMap { $0 }) == Set(SidebarItem.utilityRows))
+        // No row: these push.
+        #expect(SidebarItem(pageDestination: BackupScreenDestination()) == nil)
+        #expect(SidebarItem(pageDestination: OnCloudDestination()) == nil)
+        #expect(SidebarItem(pageDestination: HiddenPhotosDestination()) == nil)
+        #expect(SidebarItem(pageDestination: OnThisDayDestination(date: Date(timeIntervalSince1970: 1_790_000_000))) == nil)
+        // A Photos album id is a String: the page passes its row itself.
+        #expect(SidebarItem(pageDestination: "album-id") == nil)
+    }
+
     @Test func placesOfTheGridRows() {
         #expect(ShellSplitView.place(for: .allPhotos) == nil)
         #expect(ShellSplitView.place(for: .favorites) == .favorites)

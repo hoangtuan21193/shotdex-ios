@@ -1,0 +1,17 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Utilities"}, {"action": "wait", "seconds": 4},
+  {"action": "key", "text": "s", "direction": "ctrl,cmd"}, {"action": "wait", "seconds": 20},
+  {"action": "dump", "name": "5-utilities-hidden", "type": "button"},
+  {"action": "key", "text": "s", "direction": "ctrl,cmd"}, {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Albums, 9"}, {"action": "wait", "seconds": 4},
+  {"action": "key", "text": "s", "direction": "ctrl,cmd"}, {"action": "wait", "seconds": 20},
+  {"action": "dump", "name": "6-collections-hidden", "type": "button"},
+  {"action": "tap", "label": "Kyoto Walk"}, {"action": "wait", "seconds": 20},
+  {"action": "dump", "name": "7-album-hidden", "type": "button"},
+  {"action": "tap", "label": "Show Sidebar"}, {"action": "wait", "seconds": 20},
+  {"action": "dump", "name": "8-album-sidebar", "type": "button"}
+ ]
+}

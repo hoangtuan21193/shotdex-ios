@@ -1,0 +1,17 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Utilities"}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "i1-utilities"},
+  {"action": "dump", "name": "i1-utilities", "type": "button"},
+  {"action": "tap", "label": "Statistics"}, {"action": "wait", "seconds": 5},
+  {"action": "screenshot", "name": "i2-statistics-pushed"},
+  {"action": "dump", "name": "i2-statistics-pushed", "type": "button"},
+  {"action": "tap", "label": "Collections"}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "i3-collections"},
+  {"action": "tap", "label": "Toast Check, ShotDex album, 2 photos"}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "i4-album-pushed"},
+  {"action": "dump", "name": "i4-album-pushed", "type": "button"}
+ ]
+}

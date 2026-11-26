@@ -33,8 +33,13 @@ dựng từ sidebar và toolbar của hệ thống.
   2 min ago", đang chạy thì tiến độ ([BD-03.04](../../01-basic-design/BD-03-metadata-indexing-flow/04-progress-and-background.md)).
   Sidebar ẩn thì tiến độ lên dòng phụ toolbar ([01b §2](01b-windows-and-access.md)).
 - Thẻ nhớ đang cắm là một hàng trong nhóm Sources; chạm mới mở màn nhập — không tự mở, không banner ([FS-20](../FS-20-card-ingest/README.md)).
-- Chạm một hàng = đổi nội dung, không đẩy màn, không Back. Màn mở **từ trang Utilities** (không phải từ hàng sidebar) thì
-  đẩy trong vùng nội dung và có Back về trang Utilities (board `IP_Duplicates`, `IP_EventAlbums`, `IP_Backup` vẽ Back).
+- Chạm một hàng = đổi nội dung, không đẩy màn, không Back. Một mục trên **trang Utilities** hoặc **trang Collections
+  (Albums)** mà **cũng là một hàng sidebar** (Statistics, On This iPad, Duplicates, Event Albums, Collages, Video
+  Projects, Local Network; On This Day, smart album, album của người dùng / album ShotDex) mở **y như chạm hàng đó**:
+  hàng được chọn trong sidebar (album lồng thì Albums › tự mở), màn là gốc của vùng nội dung, **không Back**, Show
+  Sidebar ở chỗ quen thuộc khi sidebar ẩn (người dùng chọn trên canvas 2026-11-26, row 30c/22c4). Mục **không** có hàng
+  sidebar (Backup, Cloud, Hidden, Media Types, album hệ thống, album chia sẻ, Network) vẫn đẩy trong vùng nội dung và có
+  Back về trang (board `IP_Backup` vẽ Back). iPhone, Duo (bố cục phone) và cửa sổ iPad < 700pt không đổi: vẫn đẩy.
   Hàng đang chọn nền xám, không accent.
 - Nhận kéo-thả: ảnh thả lên một album thường → thêm vào album; thư mục từ Files thả lên Sources → thêm nguồn
   (FS-19). Smart album, Utilities, hàng Library không nhận: không sáng lên khi kéo qua.

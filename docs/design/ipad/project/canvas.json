@@ -1086,27 +1086,6 @@
    "w": 1376,
    "x": 118520,
    "y": 560
-  },
-  "Q30c_A1_FloatingButton.dc.html": {
-   "h": 1128,
-   "title": "30c · Q-A option 1 — Floating Show Sidebar button over the page",
-   "w": 1376,
-   "x": 460,
-   "y": 10408
-  },
-  "Q30c_A2_OpensLikeSidebarRow.dc.html": {
-   "h": 1128,
-   "title": "30c · Q-A option 2 — Statistics opens like a sidebar row (no Back, Show Sidebar in its usual place)",
-   "w": 1376,
-   "x": 1956,
-   "y": 10408
-  },
-  "Q30c_A3_BackThenShowSidebar.dc.html": {
-   "h": 1128,
-   "title": "30c · Q-A option 3 — No new button: Back first, then Show Sidebar",
-   "w": 2832,
-   "x": 3452,
-   "y": 10408
   }
  },
  "order": [
@@ -1259,10 +1238,7 @@
   "IP_EventAlbumsReturn.dc.html",
   "IP_ExternalDisplay.dc.html",
   "IP_ExternalScreen.dc.html",
-  "IP_Unlock.dc.html",
-  "Q30c_A1_FloatingButton.dc.html",
-  "Q30c_A2_OpensLikeSidebarRow.dc.html",
-  "Q30c_A3_BackThenShowSidebar.dc.html"
+  "IP_Unlock.dc.html"
  ],
  "notes": {
   "sec_app": {
@@ -1362,31 +1338,6 @@
    "w": 460,
    "x": 11160,
    "y": 8072
-  },
-  "q30c_title": {
-   "kind": "title1",
-   "x": 0,
-   "y": 9848,
-   "text": "30c — Choose by eye (2026-11-26)",
-   "maxW": 16000,
-   "size": "xxl"
-  },
-  "q30c_note": {
-   "fill": "orange",
-   "maxH": 600,
-   "size": 24,
-   "text": "Hàng câu hỏi TẠM (row 30c, 26/11): người dùng chọn bằng mắt rồi xoá cả hàng này — các board ở đây không phải thiết kế đã chốt và không có trong code. Mỗi board là một phương án; tên phương án nằm ở tiêu đề board. Viền nét đứt hồng và nhãn hồng là chú thích, không phải nút của app. Q-A: lấy lại sidebar trên màn mở từ trang Utilities khi sidebar đang ẩn (row 22c4). Q-C: màn hình ngoài (FS-26) — Q1 khi iPad phóng to ảnh, Q2 khi không mở ảnh nào.",
-   "w": 380,
-   "x": 0,
-   "y": 10148
-  },
-  "q30c_row_a": {
-   "kind": "title1",
-   "maxW": 8000,
-   "text": "Q-A · Lấy lại sidebar trên màn mở từ trang Utilities (sidebar đang ẩn) — iPad 1376×1032",
-   "w": 240,
-   "x": 460,
-   "y": 10148
   }
  },
  "designSystems": [],

@@ -23,6 +23,8 @@ struct UtilitiesScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
+    /// Inside the iPad frame the gear is the sidebar's (`SettingsButton`).
+    @Environment(\.isInShellFrame) private var isInShellFrame
 
     /// The Collections model, for the system utility albums (Recently
     /// Deleted, Unable to Upload) it already enumerates.
@@ -72,7 +74,8 @@ struct UtilitiesScreen: View {
             VStack(spacing: 0) {
                 // Statistics leads, as a card of its own: the one tool here
                 // with something to say before it is opened.
-                NavigationLink(value: StatisticsDestination()) {
+                // In the iPad frame it opens as the Statistics row (22c4).
+                PageItemLink(value: StatisticsDestination()) {
                     StatisticsOverviewCard(overview: overview, isWide: columnCount > 1)
                 }
                 .buttonStyle(.plain)
@@ -102,9 +105,15 @@ struct UtilitiesScreen: View {
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { contentWidth = $0 }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(String(localized: "Utilities", comment: "Title of the Utilities tab"))
+        .modifier(ShellPageTitle())
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                SettingsButton()
+            // Not even an empty item in the frame: an empty leading item took
+            // the place of the system's Show Sidebar while the sidebar was
+            // hidden (row 22c4, measured).
+            if !isInShellFrame {
+                ToolbarItem(placement: .topBarLeading) {
+                    SettingsButton()
+                }
             }
         }
         .task(id: photoLibrary.collectionsTabTokens) {
@@ -347,8 +356,10 @@ struct UtilitiesScreen: View {
         }
     }
 
+    /// A tool that is also a sidebar row opens as that row in the iPad frame
+    /// (FS-21 AC-61, row 22c4); the rest push.
     private func link(_ value: some Hashable, _ title: String, _ systemImage: String, count: Int? = nil, newCount: Int? = nil, spokenDetail: String? = nil) -> some View {
-        NavigationLink(value: value) {
+        PageItemLink(value: value) {
             UtilityRowLabel(title: title, systemImage: systemImage, count: count, newCount: newCount, spokenDetail: spokenDetail)
         }
         .buttonStyle(.plain)

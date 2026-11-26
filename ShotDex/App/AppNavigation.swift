@@ -61,6 +61,21 @@ final class AppNavigation {
         pendingGoToDate = true
     }
 
+    /// An item chosen on the Utilities or Collections page in the iPad frame
+    /// (FS-21.01 §2, AC-61, row 22c4). One that is also a sidebar row — `row`
+    /// — opens exactly as that row does: the row is selected, its screen is
+    /// the content's root, there is no Back, and Show Sidebar stays where it
+    /// always is. Anything else is pushed onto the content's stack, with Back.
+    func openPageItem(_ value: some Hashable, row: SidebarItem?, path: inout NavigationPath) {
+        guard let row else {
+            path.append(value)
+            return
+        }
+        // The row already chosen goes back to its root, as a re-tapped row does.
+        path = NavigationPath()
+        if row != sidebarItem { sidebarItem = row }
+    }
+
     /// Edit › Search: the field lives on the Library grid's toolbar, so a
     /// window on another row goes to All Photos first.
     func focusFrameSearch() {

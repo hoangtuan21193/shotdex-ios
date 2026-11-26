@@ -4,6 +4,8 @@ import SwiftUI
 /// Collections tab: On This Day hero, then one row of cover tiles per
 /// collection group, then the Media Types and Utilities lists.
 struct AlbumsScreen: View {
+    /// Inside the iPad frame the gear is the sidebar's (`SettingsButton`).
+    @Environment(\.isInShellFrame) private var isInShellFrame
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     /// One-line card height for the Media Types and Utilities bands, scaled
     /// with the text inside so a row never crops the card.
@@ -147,9 +149,14 @@ struct AlbumsScreen: View {
                 }
             }
         }
+        .modifier(ShellPageTitle())
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                SettingsButton()
+            // Not in the iPad frame: the gear is the sidebar's, and an empty
+            // leading item took the place of Show Sidebar (row 22c4).
+            if !isInShellFrame {
+                ToolbarItem(placement: .topBarLeading) {
+                    SettingsButton()
+                }
             }
             // Separate item so the "+" gets its own Liquid Glass circle on
             // iOS 26 instead of sharing the settings button's capsule.
@@ -420,7 +427,8 @@ struct AlbumsScreen: View {
             OnThisDayEmptyRow()
                 .padding(.horizontal)
         } else {
-            NavigationLink(value: OnThisDayDestination()) {
+            // In the iPad frame it opens as the On This Day row (22c4).
+            PageItemLink(value: OnThisDayDestination()) {
                 OnThisDayCard(
                     count: model.onThisDayCount,
                     coverAsset: model.onThisDayCover
@@ -600,7 +608,7 @@ struct AlbumsScreen: View {
                     // ShotDex albums first (FS-19.05 §6): the ones that can
                     // take a photo from any source.
                     ForEach(shotDexAlbums) { album in
-                        NavigationLink(value: ShotDexAlbumDestination(id: album.id)) {
+                        PageItemLink(value: ShotDexAlbumDestination(id: album.id)) {
                             ShotDexAlbumToken(album: album)
                         }
                         .buttonStyle(.plain)
@@ -618,7 +626,7 @@ struct AlbumsScreen: View {
                         }
                     }
                     ForEach(albums) { album in
-                        NavigationLink(value: album.id) {
+                        PageItemLink(value: album.id, row: album.sidebarRow) {
                             AlbumToken(album: album)
                         }
                         .buttonStyle(.plain)
@@ -666,7 +674,7 @@ struct AlbumsScreen: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: tileSpacing) {
                     ForEach(model.smartQueryAlbums) { item in
-                        NavigationLink(value: SmartAlbumDestination(id: item.album.id)) {
+                        PageItemLink(value: SmartAlbumDestination(id: item.album.id)) {
                             SmartAlbumToken(item: item)
                         }
                         .buttonStyle(.plain)
@@ -939,14 +947,14 @@ extension AlbumsScreen {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: tileSpacing) {
                     ForEach(pinnedAlbums) { album in
-                        NavigationLink(value: album.id) {
+                        PageItemLink(value: album.id, row: album.sidebarRow) {
                             AlbumToken(album: album)
                         }
                         .buttonStyle(.plain)
                         .contextMenu { pinButton(.album(album.id)) }
                     }
                     ForEach(pinnedSmartAlbums) { item in
-                        NavigationLink(value: SmartAlbumDestination(id: item.album.id)) {
+                        PageItemLink(value: SmartAlbumDestination(id: item.album.id)) {
                             SmartAlbumToken(item: item)
                         }
                         .buttonStyle(.plain)
@@ -966,7 +974,7 @@ extension AlbumsScreen {
     fileprivate func pinnedUtilityLink(_ target: CollectionPinStore.Target) -> some View {
         switch target {
         case .duplicates:
-            NavigationLink(value: DuplicatesDestination()) {
+            PageItemLink(value: DuplicatesDestination()) {
                 DuplicatesToken()
             }
             .buttonStyle(.plain)

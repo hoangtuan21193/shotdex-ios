@@ -168,7 +168,7 @@
   iPad — thay bản "segmented 4 đoạn + danh sách nhóm 360 + chi tiết" của FS-21 10-04): **một hàng** Back · *Duplicates* ·
   hàng lọc **Exact · Similar · Burst** (rộng 340) ở giữa · ⇅ ↻; không dải trạng thái, không chữ "Checked …" (đang kiểm:
   vòng xoay nhỏ, ↻ thành ✕ Stop Checking). Thẻ nhóm có thanh All Keep / All Trash · Keep All / Delete N. So sánh A/B
-  `IP_DuplicatesCompare` là cùng màn với Compare của lựa chọn. Back chỉ khi mở từ trang Utilities (01 §2).
+  `IP_DuplicatesCompare` là cùng màn với Compare của lựa chọn. Không Back trong khung: mở từ hàng sidebar hay từ trang Utilities đều là màn gốc (01 §2, 22c4).
 
 - Số đo trang album ở 1016pt theo board: hero **764×150**, tile album **159**. DESIGN §10.1e (hero 260 ở regular) và
   §10.1d (tile 192) đổi theo cho khung FS-21; iPhone và Duo giữ số của hai mục đó.
