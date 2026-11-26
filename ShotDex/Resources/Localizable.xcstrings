@@ -2864,7 +2864,27 @@
       }
     },
     "%lld items" : {
-      "comment" : "Kept album chip: item count\nSources: how many photos and videos a source holds"
+      "comment" : "Kept album chip: item count\nSources: how many photos and videos a source holds",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld items are waiting. Indexing keeps retrying on its own — cellular or a different network usually helps too." : {
 
@@ -6805,7 +6825,27 @@
       "comment" : "Connection form: Folder footer when the connection is a source"
     },
     "Folder not found on the server · %lld photos kept" : {
-      "comment" : "Sources: the connection's folder was renamed or moved on the server; its photos stay"
+      "comment" : "Sources: the connection's folder was renamed or moved on the server; its photos stay",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Folder not found on the server · %lld photo kept"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Folder not found on the server · %lld photos kept"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Folder or Drive" : {
       "comment" : "Add a Source: a folder in Files or a USB-C drive\nEmpty library: the folder card title"
@@ -8841,7 +8881,27 @@
       "comment" : "Export folder row: its drive is unplugged\nImport option: backup drive unplugged\nSources: a drive source that is unplugged"
     },
     "Not connected · %lld photos kept" : {
-      "comment" : "Sources: an unplugged drive, its photos stay"
+      "comment" : "Sources: an unplugged drive, its photos stay",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not connected · %lld photo kept"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not connected · %lld photos kept"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Not downloaded" : {
       "comment" : "Video Studio iPad skim: the video is only in iCloud, so the frame shows its thumbnail"
@@ -8949,7 +9009,27 @@
       "comment" : "Sources: a server source whose server does not answer"
     },
     "Not reachable · %lld photos kept" : {
-      "comment" : "Sources: a server that does not answer"
+      "comment" : "Sources: a server that does not answer",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not reachable · %lld photo kept"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not reachable · %lld photos kept"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Not Requested" : {
       "comment" : "Settings → Photo Library: photo access not asked for yet"

@@ -1,0 +1,22 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexEntitlement", "expired"]},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Utilities"},
+  {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Backup"},
+  {"action": "wait", "seconds": 4},
+  {"action": "dump", "name": "DI_Backup"},
+  {"action": "wait", "seconds": 14},
+  {"action": "tap", "label": "Collections"},
+  {"action": "wait", "seconds": 4},
+  {"action": "dump", "name": "DI_Sources", "type": "button"},
+  {"action": "wait", "seconds": 14},
+  {"action": "tap", "label": "Settings"},
+  {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Sources", "type": "button"},
+  {"action": "wait", "seconds": 3},
+  {"action": "dump", "name": "DI_SettingsSources"},
+  {"action": "wait", "seconds": 14}
+ ]
+}

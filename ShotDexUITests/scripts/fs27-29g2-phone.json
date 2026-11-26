@@ -1,0 +1,32 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexEntitlement", "expired"]},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Collections", "type": "button"},
+  {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Settings"},
+  {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Sources"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "s2-settings-not-syncing"},
+  {"action": "dump", "name": "PH_SettingsSources"},
+  {"action": "tap", "label": "T7 Archive", "x": 0.4, "y": 0.75},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "s3-gate-sync"},
+  {"action": "dump", "name": "s3-gate-sync", "type": "button"},
+  {"action": "launch", "arguments": ["-ShotDexEntitlement", "expired"]},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Utilities", "type": "button"},
+  {"action": "wait", "seconds": 2},
+  {"action": "scrollTo", "label": "Backup"},
+  {"action": "tap", "label": "Backup"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "b1-backup-paused"},
+  {"action": "dump", "name": "PH_Backup"},
+  {"action": "tap", "label": "Collections", "type": "button"},
+  {"action": "wait", "seconds": 2},
+  {"action": "scrollTo", "label": "NAS Home"},
+  {"action": "wait", "seconds": 1},
+  {"action": "screenshot", "name": "s1-collections-not-syncing"}
+ ]
+}
