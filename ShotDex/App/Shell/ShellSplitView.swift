@@ -121,6 +121,9 @@ extension EnvironmentValues {
     /// pages included. The frame is chosen by window width (≥ 700pt), not by
     /// size class: a regular-width window under 700pt (Split View) gets the
     /// phone's tab root, so a grid there keeps the floating bar (22i10 R1).
+    /// First-level pages pushed from the Utilities and Collections pages get
+    /// it by hand (`CollectionsDestinations.framed`): the stack's environment
+    /// did not reach them (row 22c5). Their own pushes do not.
     @Entry var isInShellFrame = false
 }
 
@@ -294,6 +297,11 @@ struct ShellSplitView: View {
         } detail: {
             NavigationStack(path: $detailPath) {
                 detailRoot
+                    // Show Sidebar on a screen that was already up when the
+                    // sidebar went (⌃⌘S, the sidebar's Hide Sidebar, a
+                    // swipe; the viewer opening or closing flips it too):
+                    // see `NavigationBarRelayout`.
+                    .background { NavigationBarRelayout(trigger: hidesSidebarToggle) }
                     .id(shownItem)
             }
             // A floating selection bar would sit over the content column,
@@ -1489,6 +1497,54 @@ final class ShotDexAlbumList {
 
     nonisolated private static func read(_ store: ShotDexAlbumStore) async -> [ShotDexAlbumStore.Album] {
         await Task.detached(priority: .utility) { (try? store.albums()) ?? [] }.value
+    }
+}
+
+/// Lays the content column's navigation bar out again once the sidebar has
+/// come or gone. The system's Show Sidebar is let back into the content's
+/// bar by lifting `.toolbar(removing: .sidebarToggle)` in the same update
+/// that starts the hide, and the bar on screen did not lay its items out
+/// again when the column finished collapsing: a root that was up at the
+/// time (the Utilities and Collections pages, an album or smart album row)
+/// went 10–25 s, or for good, with no Show Sidebar, while a screen built
+/// after the hide (a push, another row) had it at once (row 22c5, measured
+/// on iPad 13" 26.5). The Library root escaped it only because its search
+/// field changes width with the column. Never lifting the removal fixed it
+/// too, but then the sidebar's toggle sits right of the gear, not left of it
+/// as the board draws. The bar is the stack's, shared with every pushed
+/// screen, so one probe on the root serves them all.
+private struct NavigationBarRelayout: UIViewControllerRepresentable {
+    let trigger: Bool
+
+    final class Probe: UIViewController {
+        var lastTrigger: Bool?
+        /// The passes still to come; a newer flip replaces them.
+        var pending: [DispatchWorkItem] = []
+    }
+
+    func makeUIViewController(context: Context) -> Probe {
+        let probe = Probe()
+        probe.view.isUserInteractionEnabled = false
+        return probe
+    }
+
+    func updateUIViewController(_ probe: Probe, context: Context) {
+        defer { probe.lastTrigger = trigger }
+        // A new root (another row) builds fresh bar items of its own — but
+        // over the content (700–1099) a row tap also puts the sidebar away
+        // in the same update, so a first look with the toggle due counts.
+        guard probe.lastTrigger.map({ $0 != trigger }) ?? !trigger else { return }
+        // After the column's animation, and once more in case it ran long.
+        probe.pending.forEach { $0.cancel() }
+        probe.pending = [0.4, 1.0].map { delay in
+            let pass = DispatchWorkItem { [weak probe] in
+                guard let bar = probe?.navigationController?.navigationBar else { return }
+                bar.setNeedsLayout()
+                bar.layoutIfNeeded()
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: pass)
+            return pass
+        }
     }
 }
 #endif

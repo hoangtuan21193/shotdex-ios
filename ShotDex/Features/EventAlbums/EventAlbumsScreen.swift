@@ -11,7 +11,10 @@ struct EventAlbumsScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.shellContext) private var shellContext
+    /// The frame's flag, not `\.shellContext`: a pushed Event Albums gets
+    /// only the flag (`CollectionsDestinations.framed`), and its content
+    /// already lays out the frame's way by it (row 22c5 review).
+    @Environment(\.isInShellFrame) private var isInShellFrame
     @State private var model: EventAlbumsModel?
 
     var body: some View {
@@ -23,11 +26,12 @@ struct EventAlbumsScreen: View {
             }
         }
         // The iPad frame titles a row's page on the left, as the Library
-        // does (board `IP_EventAlbums`); a sidebar row has no Back.
-        .navigationTitle(shellContext == nil ? Text("Event Albums", comment: "Event Albums screen title (FS-25)") : Text(verbatim: ""))
+        // does (board `IP_EventAlbums`); as a sidebar row it has no Back,
+        // pushed it sits after Back as Backup's does.
+        .navigationTitle(!isInShellFrame ? Text("Event Albums", comment: "Event Albums screen title (FS-25)") : Text(verbatim: ""))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if shellContext != nil {
+            if isInShellFrame {
                 ToolbarItem(placement: .topBarLeading) {
                     ShellToolbarTitle(title: String(localized: "Event Albums", comment: "Event Albums screen title (FS-25)"), subtitle: "")
                         .padding(.horizontal, AppTheme.Spacing.sm)

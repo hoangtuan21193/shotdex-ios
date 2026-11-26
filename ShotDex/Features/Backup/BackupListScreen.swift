@@ -43,6 +43,9 @@ struct BackupListScreen: View {
         // Back, New Backup as a worded accent button; the phone keeps its
         // centred title and `+`.
         .navigationTitle(!isFrame ? String(localized: "Backup", comment: "Backup screen title") : "")
+        // Its own bar in the frame, not the Utilities page's inherited title
+        // mode (row 22c5); the phone keeps the page's large title.
+        .navigationBarTitleDisplayMode(isFrame ? .inline : .automatic)
         .toolbar {
             if isFrame {
                 ToolbarItem(placement: .topBarLeading) {

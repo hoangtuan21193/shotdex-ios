@@ -1,0 +1,189 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "IP_Utilities"
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "t1-utilities-1s",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "t1-utilities-3s",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Backup"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "t2-backup-hidden",
+   "type": "button"
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "IP_Backup"
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "t4-backup-hidden-inplace",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "t5-back-root",
+   "type": "button"
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "t5b-root-shown",
+   "type": "button"
+  },
+  {
+   "action": "tap",
+   "label": "Albums"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "dump",
+   "name": "t6-collections-1s",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "t6-collections-3s",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "scrollTo",
+   "label": "Videos"
+  },
+  {
+   "action": "tap",
+   "label": "Videos"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "IP_AlbumDetail"
+  },
+  {
+   "action": "wait",
+   "seconds": 20
+  }
+ ]
+}

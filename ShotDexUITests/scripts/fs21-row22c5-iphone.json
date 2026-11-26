@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"action": "launch"},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Utilities"}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "i1-utilities"}, {"action": "dump", "name": "i1-utilities", "type": "button"},
+  {"action": "tap", "label": "Backup"}, {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "i2-backup"}, {"action": "dump", "name": "i2-backup"}
+ ]
+}

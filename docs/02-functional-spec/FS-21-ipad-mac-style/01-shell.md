@@ -60,8 +60,13 @@ dựng từ sidebar và toolbar của hệ thống.
 - *Code 2026-11-24 (row 22a):* tiêu đề + dòng phụ nằm trong kính của toolbar (không trần như board) — lưới cuộn dưới
   toolbar, dòng 13 trần trên ảnh sáng không đọc được. Ô search nằm trên toolbar (row 22c, `DefaultToolbarItem(kind: .search)` trên iOS 26:
   sau Show Inspector, trước Select), ⌘F đặt con trỏ vào ô; Advanced Search là nút trong ô. Hide Sidebar trái đầu sidebar
-  (của app); sidebar ẩn thì **Show Sidebar của hệ thống** đứng đầu toolbar ở màn gốc (row 22c); màn đẩy từ trang Utilities chưa có
-  (cả nút hệ thống lẫn nút app — row 22c3), ⌃⌘S một phím.
+  (của app); sidebar ẩn thì **Show Sidebar của hệ thống** đứng đầu toolbar — ở màn gốc lẫn màn đẩy, **ngay** khi sidebar
+  vừa ẩn (row 22c5: thanh của cột nội dung được dàn lại sau khi cột sidebar đóng — trước đó màn đang mở như trang
+  Utilities/Collections hay một album chờ 10–25 s hoặc không bao giờ có), ⌃⌘S một phím.
+  Màn đẩy từ trang Utilities/Collections nhận cờ khung (`isInShellFrame`) qua `CollectionsDestinations` — môi trường
+  đặt ngoài `NavigationStack` không tới chúng, nên Backup từng vẽ tiêu đề giữa + `+` của iPhone thay vì board
+  `IP_Backup` (row 22c5). Tiêu đề inline của trang Utilities/Collections chỉ ở chính hai trang đó; màn đẩy tự đặt
+  kiểu tiêu đề của mình.
   Inspector ở 700–1099 là form sheet giữa màn (iPad regular không có sheet đáy) — board `IPP16` chờ chốt.
 
 ## 4. Inspector
