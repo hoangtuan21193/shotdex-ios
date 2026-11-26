@@ -14,7 +14,8 @@ import SwiftUI
 /// (`ExternalDisplayModel.editFrame`, the photo itself until the first one is
 /// up) and Compare's A/B pair (`ExternalComparePair`). Row 28h draws the
 /// slideshow's photo as a Viewer photo (whole, crossfaded, Show Info) and
-/// decodes its next one ahead. Video Studio (28i) falls back to black.
+/// decodes its next one ahead. Row 28i draws the Video Studio's project
+/// (`ExternalStudioFrame`) on the studio's own player.
 struct ExternalScreenView: View {
     /// The scene session this screen is drawn on: its own display's pixels.
     let session: String
@@ -50,7 +51,12 @@ struct ExternalScreenView: View {
             let bounds = CGRect(origin: .zero, size: proxy.size)
             ZStack(alignment: .topLeading) {
                 Color.black
-                if let pair = comparePair {
+                if let projectId = studioProjectId, let studio = model.studio(for: projectId) {
+                    // The Video Studio's project: its frame from the studio's
+                    // own player, overlays re-drawn at this size (row 28i).
+                    ExternalStudioFrame(studio: studio, player: model.studioPlayer(for: projectId))
+                        .zIndex(1)
+                } else if let pair = comparePair {
                     // Compare A/B: a pair of its own, each half decoded at
                     // half the screen (FS-26 §4 Compare row, AC-7).
                     ExternalComparePair(a: pair.a, b: pair.b, pixels: pixels(for: proxy.size))
@@ -276,6 +282,12 @@ struct ExternalScreenView: View {
 
     /// Nothing is shown: Blank, Hidden, a withdrawn photo, nothing yet.
     private var isBlack: Bool { model.content == .black }
+
+    /// The Video Studio project on screen, if that is what it shows.
+    private var studioProjectId: String? {
+        guard case .item(.videoStudio(let id)) = model.content else { return nil }
+        return id
+    }
 
     /// Compare's pair, when that is what the screen shows.
     private var comparePair: (a: String, b: String)? {

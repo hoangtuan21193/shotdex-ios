@@ -108,6 +108,25 @@ simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-
   iPhone (stacked) and Duo inner (side by side) reads at arm's length; Duo cover uses the iPhone layout left of the rail.
 
 
+- **External display, Video Studio (FS-26, row 28i)** — iPad M-series + 1920×1080 monitor/TV by cable (and a 4K one),
+  Magic Keyboard; then an iPhone 17 (USB-C → HDMI) and the iPhone Duo inner display (the Duo 27.1 **simulator** refuses
+  every `AVVideoComposition` on a playback target, -12784, so the Duo has no sim proof at all): **AC-19** a 16:9 project
+  with one text block, the block selected → the TV shows the frame 1920×1080 with the text, **no** dashed selection
+  box, timeline, handles, snap lines, Play disc or `Preview unavailable`; play / pause / drag the playhead to 0:12 → the
+  TV follows the iPad within a frame (watch both side by side, or film both at 240 fps); switch the project to 9:16 in
+  Video Settings → a 608×1080 column centred on black; the iPad keeps its own preview throughout · audio plays once
+  (from the route the system picked), not doubled · Before/After Side by Side and Split → the TV shows After only;
+  hold to see the original → the clip without the look, no text · open Export and export → the TV holds the last frame
+  · close the studio while projected → the TV keeps the last frame; open a photo → it replaces it; close the studio
+  again, then unplug and re-plug → black (by design: the studio deleted its session files) — and check whether a
+  project of **server or iCloud-downloaded** clips still shows its held frame after close (the held player's files are
+  gone; reasoned, not measured) · rotate the external display mode (System Settings › Displays) with a held frame →
+  black or kept, note which · **AC-20** in the studio press `B` → the TV goes black at the next frame, VoiceOver says
+  `External display is blank`; `B` again → the frame is back; while typing in a text block `B` types a `b`; the command
+  row and the ⌘ list show no new button (the ⌘ list gains `Blank Display` / `Show External Display`) · memory: one
+  extra `AVPlayerLayer` only — Xcode memory gauge with and without the TV during 60 s of playback ≤ 20 MB apart
+  (captions at 4K draw their own plate cache) · Duo inner: the same AC-19 route on the device.
+
 ## D. USB camera and SD reader (FS-20, row 24j) — Mac + iPhone/iPad
 
 AC-19 camera row ≤ 2 s and gone on unplug · catalogue a 64 GB card · import 3 photos byte-identical · thumbnails ·

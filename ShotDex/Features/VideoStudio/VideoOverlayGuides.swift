@@ -88,6 +88,31 @@ struct VideoOverlayCanvas: View {
     }
 }
 
+/// The project's text and stickers at the playhead as the export bakes them, with
+/// none of the canvas's working chrome — no selection box, no move or pinch
+/// targets, no snap guides: the external screen's layer (FS-26 §4 Video Studio row,
+/// AC-19). Same rasterizer as the canvas, measured against `contentRect`.
+struct VideoOverlayProjectionLayer: View {
+    let model: VideoStudioModel
+    let contentRect: CGRect
+    let images: [UUID: CGImage]
+
+    var body: some View {
+        VideoOverlayProxyLayer(
+            timedOverlays: model.recipe.overlays.filter {
+                $0.isActive(at: model.currentTime, total: model.totalDuration) && $0.overlay.hasVisibleEffect
+            },
+            currentTime: model.currentTime,
+            totalDuration: model.totalDuration,
+            selectedID: nil,
+            images: images,
+            contentRect: contentRect,
+            selectionColor: UIColor.clear.cgColor
+        )
+        .position(x: contentRect.midX, y: contentRect.midY)
+    }
+}
+
 /// Draws the active overlays live, plus a dashed selection box around the selected
 /// one. Runs the renderer's rasterizer, never SwiftUI `Text`, so an outline, a
 /// shadow and Core Text's line breaking match the export bake to the pixel.

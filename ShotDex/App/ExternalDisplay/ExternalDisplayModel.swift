@@ -95,6 +95,8 @@ final class ExternalDisplayModel {
         if displays.isEmpty {
             noticeDisconnectIfUnplugged()
             video = nil
+            // A closed studio's held player and model are not kept for a
+            // screen that is gone; an open studio reports again on re-plug.
             // The edit frame is display-sized: not held for a screen that is
             // gone. The editor renders it again on re-plug (it watches
             // `isProjecting`); the photo itself stands in until then.
@@ -124,6 +126,10 @@ final class ExternalDisplayModel {
             guard !Task.isCancelled, let self, self.displays.isEmpty, self.appIsActive() else { return }
             self.disconnectNotice += 1
             self.showDisconnectToast()
+            // Really unplugged (not the app going to the background, which
+            // disconnects the scene too and must come back with the same
+            // frame, AC-13): a closed studio's player and model go.
+            self.dropClosedStudio()
         }
     }
 
@@ -319,6 +325,107 @@ final class ExternalDisplayModel {
         self.video = nil
     }
 
+    // MARK: Video Studio (FS-26 §4 Video Studio row, row 28i)
+
+    /// The open (or last) Video Studio project: the external scene adds a
+    /// layer of its own on the studio's `AVPlayer` — one decode — and draws
+    /// the project's text, stickers and captions over it from the studio's
+    /// model. Kept after the studio closes while a display shows it, so the
+    /// screen stays on the project's last frame (Q2) until something else is
+    /// shown; the studio's model is held with it (its overlays and playhead).
+    struct Studio {
+        let projectId: String
+        let source: any ExternalStudioSource
+        /// The studio's player, taken as it closed (the studio lets go of
+        /// its own): the paused player keeps the last frame up.
+        var heldPlayer: AVPlayer?
+        /// The studio is on the device; `false` once it closed.
+        var isOpen = true
+        /// Decoded sticker images, by `imageID` (loaded by the studio screen).
+        var images: [UUID: CGImage] = [:]
+    }
+
+    private(set) var studio: Studio?
+
+    /// The studio opened `projectId`, or something it projects changed (a
+    /// display came, Blank went off). Reports the project while a display
+    /// shows ShotDex (`ExternalStudioProjection.reportsProject`).
+    func openStudio(_ source: any ExternalStudioSource, projectId: String) {
+        // A studio already closed never comes back as open: the reporter of
+        // a screen that is going away may still fire.
+        guard !source.isClosed else { return }
+        if studio?.projectId != projectId || studio?.source !== source {
+            studio = Studio(projectId: projectId, source: source)
+        } else {
+            studio?.isOpen = true
+            studio?.heldPlayer = nil
+        }
+        guard ExternalStudioProjection.reportsProject(isProjecting: isProjecting,
+                                                      isInPrivateContext: projection.isInPrivateContext),
+              projection.lastShown != .videoStudio(projectId: projectId) else { return }
+        show(.videoStudio(projectId: projectId))
+    }
+
+    /// The studio's sticker images changed (one added, the project loaded).
+    func updateStudioImages(_ images: [UUID: CGImage], projectId: String) {
+        guard studio?.projectId == projectId else { return }
+        studio?.images = images
+    }
+
+    /// The studio is closing — call before it lets go of its player. While
+    /// the project is on a display, its paused player and model stay for the
+    /// last frame; otherwise nothing is held. Only the studio that opened the
+    /// session closes it: a late close from a screen already replaced by a
+    /// new one of the same project changes nothing.
+    func closeStudio(_ source: any ExternalStudioSource, projectId: String) {
+        guard var closing = studio, closing.projectId == projectId, closing.source === source else { return }
+        guard isProjecting, !projection.isInPrivateContext,
+              projection.lastShown == .videoStudio(projectId: projectId) else {
+            // Nothing held to draw it: not promised for a re-plug or after
+            // Hidden either.
+            projection.forget(.videoStudio(projectId: projectId))
+            studio = nil
+            return
+        }
+        closing.heldPlayer = closing.source.player
+        closing.isOpen = false
+        studio = closing
+    }
+
+    /// The studio session the external screen draws for `projectId`, when
+    /// its frame is on screen (not black, not blank).
+    func studio(for projectId: String) -> Studio? {
+        guard case .item(.videoStudio(let id)) = content, id == projectId,
+              studio?.projectId == projectId else { return nil }
+        return studio
+    }
+
+    /// The player drawn for the project on screen: the open studio's own
+    /// (it rebuilds items on it), or the one held after it closed.
+    func studioPlayer(for projectId: String) -> AVPlayer? {
+        guard let studio = studio(for: projectId) else { return nil }
+        return studio.isOpen ? studio.source.player : studio.heldPlayer
+    }
+
+    /// A closed studio's player cannot be drawn again once its display or
+    /// the screen's privacy let go of it (the studio deleted its session
+    /// files as it closed): the session goes, and with it the project as the
+    /// "last shown" — black, rather than a frame promised back that never
+    /// comes (FS-26 §4 Video Studio row).
+    private func dropClosedStudio() {
+        guard let studio, !studio.isOpen else { return }
+        projection.forget(.videoStudio(projectId: studio.projectId))
+        self.studio = nil
+    }
+
+    /// A closed studio is released by anything else shown; an open one is
+    /// the screen's owner's (it reports again).
+    private func releaseStudio(unlessShowing item: ExternalProjectionItem) {
+        guard let studio, !studio.isOpen else { return }
+        if case .videoStudio(let id) = item, id == studio.projectId { return }
+        self.studio = nil
+    }
+
     // MARK: What the device shows
 
     func show(_ item: ExternalProjectionItem) {
@@ -329,6 +436,7 @@ final class ExternalDisplayModel {
         // with it nothing changes on screen: the held clip stays held.
         guard !projection.isInPrivateContext else { return }
         releaseVideo(unlessShowing: item)
+        releaseStudio(unlessShowing: item)
         if case .slideshow = item {} else { slideshowAhead = nil }
         if let frame = editFrame, item != .edit(assetId: frame.assetId) {
             // Back to the same photo after the edit (saved): its last full
@@ -425,6 +533,12 @@ final class ExternalDisplayModel {
         if let ahead = slideshowAhead, ids.contains(ahead.next) || ids.contains(ahead.slide) {
             slideshowAhead = nil
         }
+        // A project with a clip just hidden or deleted leaves the screen too
+        // (the frame shows that clip); a closed one is released with it.
+        if let studio, !ids.isDisjoint(with: studio.source.projectedAssetIds) {
+            projection.forget(.videoStudio(projectId: studio.projectId))
+            if !studio.isOpen { self.studio = nil }
+        }
         projection.withdraw(ids)
     }
 
@@ -446,11 +560,25 @@ final class ExternalDisplayModel {
         editFrame = nil
         heldEdit = nil
         slideshowAhead = nil
+        dropClosedStudio()
     }
 
     fileprivate func leavePrivateContext(_ token: UUID) {
         projection.leavePrivateContext(token)
     }
+}
+
+/// The Video Studio as the external screen sees it (row 28i): its preview
+/// player. `VideoStudioModel` conforms; the external scene casts back to it
+/// for the project's overlays, tests hand in a stand-in.
+@MainActor
+protocol ExternalStudioSource: AnyObject {
+    var player: AVPlayer? { get }
+    /// The studio closed: it never reports again.
+    var isClosed: Bool { get }
+    /// The library items the project's clips come from: hiding or deleting
+    /// one withdraws the project's frame (FS-26 §4 Hidden row).
+    var projectedAssetIds: Set<String> { get }
 }
 
 /// One open private context (FS-26 §4 Hidden row). A screen keeps it in

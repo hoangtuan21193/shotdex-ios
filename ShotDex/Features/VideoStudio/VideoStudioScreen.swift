@@ -130,6 +130,15 @@ struct VideoStudioScreen: View {
             if let model, model.mediaDrag != nil {
                 VideoMediaDragOverlay(model: model)
             }
+            #if DEBUG
+            // `-ShotDexFakeExternalDisplay pip`: the app-level corner is under
+            // this cover, so the studio draws the external screen too.
+            if ExternalScreenPreview.showsPictureInPicture {
+                ExternalScreenPictureInPicture()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .ignoresSafeArea()
+            }
+            #endif
         }
         // FS-12.18 §6: a draft that would not write says so and offers the
         // write again; nothing blocks, the project in memory is all there.
@@ -182,6 +191,9 @@ struct VideoStudioScreen: View {
         .onDisappear {
             dependencies.duplicateAutoCheck?.toolClosed()
             textInputMonitor.stop()
+            // Before the model lets go of its player: the external screen
+            // keeps the project's last frame on it (FS-26 §4, row 28i).
+            if let model { dependencies.externalDisplay.closeStudio(model, projectId: model.creationID) }
             model?.close()
             levelMeter.cancelDecoding()
         }
@@ -191,6 +203,10 @@ struct VideoStudioScreen: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { model?.sceneDidChange() }
         }
+        // The project on the external screen (FS-26 §4 Video Studio row):
+        // no button, the same player, overlays at the display's size.
+        .projectsStudioToExternalDisplay(model, images: stickerImages)
+        .externalDisplayDisconnectToast(top: 64, dark: true)
         .interactiveDismissDisabled(model?.hasEdits == true || isExporting)
         // Only a project of server photos asks (FS-17.06 §5): it has no
         // draft. Every other project saved itself on the way out.

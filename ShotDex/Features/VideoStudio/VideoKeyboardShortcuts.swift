@@ -140,6 +140,9 @@ extension VideoStudioScreen {
                     .frame(width: 0, height: 0)
                     .accessibilityHidden(true)
             }
+            // Bare B: Blank Display while an external display shows ShotDex
+            // (FS-26 §5, AC-20) — in no list, on no row.
+            .background { VideoStudioExternalBlankKey(model: model, modalIsUp: presentsModal) }
             .focusedSceneValue(\.videoStudioKeyboard, state)
     }
 

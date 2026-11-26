@@ -549,14 +549,8 @@ struct PhotoEditorScreen: View {
             // AC-20), which adds no button to the band; Compare stays on it.
             if blanksExternalDisplayOnB {
                 // Says what the key does next: blank, or show again.
-                Button(dependencies.externalDisplay.isBlank
-                       ? String(localized: "Show External Display",
-                                comment: "Editor keyboard shortcut (B) while the external display is blank: show the edit on it again")
-                       : ExternalDisplayMenuItem.blankDisplay.title) {
-                    dependencies.externalDisplay.toggleBlank()
-                    AccessibilityNotification.Announcement(
-                        ExternalDisplayStatusPill.statusText(isBlank: dependencies.externalDisplay.isBlank)
-                    ).post()
+                Button(ExternalDisplayBlankKey.title(isBlank: dependencies.externalDisplay.isBlank)) {
+                    ExternalDisplayBlankKey.toggle(dependencies.externalDisplay)
                 }
                 .keyboardShortcut(EditorShortcut.compare.key)
                 .disabled(isTyping(controller))

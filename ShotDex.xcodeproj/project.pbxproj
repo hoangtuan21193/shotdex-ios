@@ -586,6 +586,7 @@
 				Features/VideoStudio/VideoStudioDock.swift,
 				Features/VideoStudio/VideoStudioDuoBottomRow.swift,
 				Features/VideoStudio/VideoStudioDuoCoverRail.swift,
+				Features/VideoStudio/VideoStudioExternalProjection.swift,
 				"Features/VideoStudio/VideoStudioScreen+Desk.swift",
 				Features/VideoStudio/VideoStudioScreen.swift,
 				Features/VideoStudio/VideoStudioSheetHost.swift,

@@ -348,7 +348,7 @@ final class VideoStudioModel {
     private var isInitializing = true
     /// Set by `close()`: work still in flight — a load, a rebuild, a music
     /// length — stops instead of reviving a player nobody is watching.
-    private var isClosed = false
+    private(set) var isClosed = false
 
     /// Whether a draft write may happen now: not while the sources load,
     /// not after they failed to.
@@ -1881,6 +1881,11 @@ final class VideoStudioModel {
         }
         service.setServerFiles([:])
         service.cleanupSession()
+        // A closed studio may stay alive a while for the external screen's
+        // last frame (FS-26 §4, row 28i): what only the open studio draws goes.
+        waveformsByURL = [:]
+        skimThumbnail = nil
+        skimImage = nil
     }
 
     // MARK: - Transport
