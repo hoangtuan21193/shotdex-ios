@@ -171,8 +171,10 @@ enum ExternalInfoLine {
 }
 
 /// The External Display menu (FS-26 §5, board `IP_ExternalDisplay` state
-/// `menu`): one list for iPad, iPhone and Duo, so the phone's ⋯ submenu
-/// (row 28f) is built from the same source (AC-16).
+/// `menu`): one list for iPad, iPhone and Duo — the iPad toolbar menu and
+/// the phone's ⋯ › External Display submenu (row 28f, boards
+/// `PH_ExternalDisplay` / `DI_ExternalDisplay` state `submenu`) both draw
+/// `sections` through `ExternalDisplayMenuRows` (AC-16).
 enum ExternalDisplayMenuItem: CaseIterable, Equatable, Sendable {
     case showInfo
     case matchZoom
@@ -181,4 +183,60 @@ enum ExternalDisplayMenuItem: CaseIterable, Equatable, Sendable {
 
     /// Groups, in order, separated by a divider.
     static let sections: [[ExternalDisplayMenuItem]] = [[.showInfo, .matchZoom], [.startSlideshow, .blankDisplay]]
+
+    /// The saved setting a toggle row changes: one key per row whatever the
+    /// device (FS-26 §7) — `Match iPad Zoom` and `Match iPhone Zoom` are the
+    /// same setting. `nil` for an action (Start Slideshow) and for Blank
+    /// Display, which is session state, never saved (AC-11).
+    var settingsKey: String? {
+        switch self {
+        case .showInfo: SettingsKeys.externalDisplayShowsInfo
+        case .matchZoom: SettingsKeys.externalDisplayMatchesZoom
+        case .startSlideshow, .blankDisplay: nil
+        }
+    }
+
+    /// The row's words. The zoom item names the device in hand (FS-26 §5,
+    /// row 28c): `Match iPad Zoom` on iPad, `Match iPhone Zoom` on iPhone and
+    /// the Duo — one item, one setting key.
+    func title(on handset: ExternalDisplayHandset) -> String {
+        switch self {
+        case .showInfo:
+            String(localized: "Show Info", comment: "External Display menu: show the camera line under the photo on the external screen")
+        case .matchZoom:
+            switch handset {
+            case .iPad:
+                String(localized: "Match iPad Zoom", comment: "External Display menu: the external screen shows the part of the photo the iPad is zoomed into")
+            case .iPhone:
+                String(localized: "Match iPhone Zoom", comment: "External Display menu: the external screen shows the part of the photo the iPhone is zoomed into")
+            }
+        case .startSlideshow:
+            String(localized: "Start Slideshow", comment: "External Display menu: start a slideshow from this photo")
+        case .blankDisplay:
+            String(localized: "Blank Display", comment: "External Display menu and key B: turn the external screen black, or show the photo again")
+        }
+    }
+}
+
+/// The device in hand, for the one word of the External Display menu that
+/// changes with it (FS-26 §5). The iPhone Duo is an iPhone.
+enum ExternalDisplayHandset: CaseIterable, Sendable {
+    case iPad
+    case iPhone
+}
+
+/// Where the External Display items live in the Viewer (FS-26 §5): a button
+/// of their own on the iPad frame's toolbar; on a cover Viewer (iPhone, the
+/// Duo, an iPad viewer outside the frame) a row of ⋯ with a submenu, right
+/// under Slideshow (boards `PH_ExternalDisplay`, `DI_ExternalDisplay`).
+/// Neither while no display shows ShotDex, nor in a private viewer (Hidden).
+enum ExternalDisplayMenuPlacement: Equatable, Sendable {
+    case none
+    case toolbarButton
+    case moreSubmenu
+
+    static func resolve(isProjecting: Bool, isPrivate: Bool, isInFrame: Bool) -> Self {
+        guard isProjecting, !isPrivate else { return .none }
+        return isInFrame ? .toolbarButton : .moreSubmenu
+    }
 }

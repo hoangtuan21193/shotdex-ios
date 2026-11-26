@@ -60,6 +60,20 @@ simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-
   1920×1080 · HDR: an HDR (gain-map) HEIC on an HDR TV/monitor (`potentialEDRHeadroom > 1`) is brighter than SDR, and
   SDR on an SDR panel · 0.3 s crossfade between photos, cut with Reduce Motion on · a folder/drive photo (T7 Archive)
   and a photo kept on This iPad project like a library photo; a server-only photo does not.
+- **External display, iPhone / Duo + Viewer video (FS-26, row 28f)** — an iPhone 17 (USB-C → HDMI 1920×1080) and,
+  when one exists, a real Duo; plus the iPad set-up above for video: AC-16 open a photo, ⋯ › External Display → the
+  submenu has Show Info, Match iPhone Zoom ✓, Start Slideshow, Blank Display, `1920 × 1080` under the row's name; the
+  screen shows the photo fitted (as AC-1 at 1080p); turn Match iPhone Zoom off on the phone → off on the iPad build too
+  (one setting) · pill `On External Display` under Close, `External Display Blank` after Blank Display · **video**:
+  open a clip → it plays on the TV, the phone shows its still with the controls; play/pause/scrub/±10 s on the phone
+  move the TV within a frame; sound follows the system route (TV over HDMI, AirPods if connected); pill reads
+  `Playing on External Display` and VoiceOver says it once · check the phone's own layer is not starved when a second
+  `AVPlayerLayer` is attached (spinner never stuck, no "taking too long" after 15 s) — the sim's PiP shows both
+  layers draw, a device may differ · Blank while a clip plays → TV black, the phone plays the clip itself; Blank off →
+  TV again · close the Viewer while the clip plays → TV holds the clip's last frame, paused; open a photo → it replaces
+  it · open Hidden while a clip was last shown → black; leave → the clip's still (not the moving clip) · unplug during
+  playback → the phone plays on, re-plug → the TV picks the clip up again on the same player · a keyboard on the phone
+  (or iPad cover viewer): `B` blanks/unblanks once per press.
 
 ## D. USB camera and SD reader (FS-20, row 24j) — Mac + iPhone/iPad
 

@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreGraphics
 import Foundation
 import Testing
@@ -393,6 +394,226 @@ struct ExternalDisplayMenuItemTests {
         #expect(flat == [.showInfo, .matchZoom, .startSlideshow, .blankDisplay])
         #expect(Set(flat.map { "\($0)" }).count == ExternalDisplayMenuItem.allCases.count)
         #expect(ExternalDisplayMenuItem.sections.count == 2, "one divider, between the view and the actions")
+    }
+
+    /// AC-16: iterating the one source, every device gets every row — the
+    /// phone's submenu is not a hand-written second list (the
+    /// phone-has-every-iPad-feature rule) — and only the zoom row's device
+    /// word differs.
+    @Test func everyDeviceGetsEveryRowFromTheOneList() {
+        for item in ExternalDisplayMenuItem.allCases {
+            #expect(ExternalDisplayMenuItem.sections.flatMap { $0 }.filter { $0 == item }.count == 1)
+            let iPad = item.title(on: .iPad)
+            let iPhone = item.title(on: .iPhone)
+            #expect(!iPad.isEmpty && !iPhone.isEmpty)
+            if item == .matchZoom {
+                #expect(iPad == "Match iPad Zoom")
+                #expect(iPhone == "Match iPhone Zoom")
+            } else {
+                #expect(iPad == iPhone, "\(item): only the zoom row names the device")
+            }
+        }
+        #expect(ExternalDisplayMenuItem.allCases.map { $0.title(on: .iPhone) }
+                == ["Show Info", "Match iPhone Zoom", "Start Slideshow", "Blank Display"])
+    }
+
+    /// AC-16, §7: one setting per toggle whatever the device — Match iPad
+    /// Zoom and Match iPhone Zoom are one key; Blank Display is never saved.
+    @Test func oneSettingKeyPerToggle() {
+        #expect(ExternalDisplayMenuItem.matchZoom.settingsKey == SettingsKeys.externalDisplayMatchesZoom)
+        #expect(ExternalDisplayMenuItem.showInfo.settingsKey == SettingsKeys.externalDisplayShowsInfo)
+        #expect(ExternalDisplayMenuItem.blankDisplay.settingsKey == nil, "session state (AC-11)")
+        #expect(ExternalDisplayMenuItem.startSlideshow.settingsKey == nil)
+        let keys = ExternalDisplayMenuItem.allCases.compactMap(\.settingsKey)
+        #expect(Set(keys).count == keys.count)
+    }
+
+    /// §5: the toolbar button in the iPad frame, ⋯ › External Display on a
+    /// cover (iPhone, Duo, an iPad viewer outside the frame); neither with
+    /// no display or in Hidden.
+    @Test(arguments: [
+        (true, false, true, ExternalDisplayMenuPlacement.toolbarButton),
+        (true, false, false, .moreSubmenu),
+        (false, false, true, .none),
+        (false, false, false, .none),
+        (true, true, true, .none),
+        (true, true, false, .none),
+        (false, true, true, .none),
+        (false, true, false, .none),
+    ])
+    func placement(isProjecting: Bool, isPrivate: Bool, isInFrame: Bool, expected: ExternalDisplayMenuPlacement) {
+        #expect(ExternalDisplayMenuPlacement.resolve(isProjecting: isProjecting, isPrivate: isPrivate,
+                                                     isInFrame: isInFrame) == expected)
+    }
+}
+
+/// FS-26 §4 Viewer video row (row 28f): the Viewer's own player plays on the
+/// external scene; the device shows the still.
+@MainActor
+struct ExternalDisplayVideoTests {
+    private func connectedModel() -> ExternalDisplayModel {
+        let model = ExternalDisplayModel()
+        model.displayConnected(.init(bounds: CGSize(width: 1920, height: 1080),
+                                     pixelSize: CGSize(width: 1920, height: 1080)), session: "s")
+        return model
+    }
+
+    @Test func handedPlayerPlaysWhileTheClipIsShown() {
+        let model = connectedModel()
+        let player = AVPlayer()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(player, assetId: "v")
+        #expect(model.player(for: "v") === player)
+        #expect(model.playsVideoExternally("v"))
+        #expect(model.player(for: "x") == nil)
+    }
+
+    /// The Viewer may hand the player over before paging lets the clip out.
+    @Test func playerHandedBeforeTheClipIsShownIsKept() {
+        let model = connectedModel()
+        let player = AVPlayer()
+        model.show(.photo(assetId: "p", region: nil))
+        model.attachVideo(player, assetId: "v")
+        #expect(model.player(for: "v") == nil, "the photo is on screen")
+        model.show(.video(assetId: "v"))
+        #expect(model.player(for: "v") === player)
+    }
+
+    /// Q2: the Viewer closes and lets go — the screen stays on the clip's
+    /// last frame; showing anything else releases it.
+    @Test func heldUntilSomethingElseIsShown() {
+        let model = connectedModel()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(AVPlayer(), assetId: "v")
+        #expect(model.video != nil, "kept for the last frame")
+        model.show(.photo(assetId: "p", region: nil))
+        #expect(model.video == nil, "released")
+    }
+
+    /// Blank: black on the screen, so the device plays the clip itself.
+    @Test func blankHandsTheClipBackToTheDevice() {
+        let model = connectedModel()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(AVPlayer(), assetId: "v")
+        model.isBlank = true
+        #expect(!model.playsVideoExternally("v"))
+        #expect(model.player(for: "v") == nil)
+        model.isBlank = false
+        #expect(model.playsVideoExternally("v"), "the player was kept through Blank")
+    }
+
+    /// AC-15: no player is taken from Hidden.
+    @Test func privateContextRefusesThePlayer() {
+        let model = connectedModel()
+        let lease = model.privateContextLease()
+        lease.begin()
+        model.attachVideo(AVPlayer(), assetId: "h")
+        #expect(model.video == nil)
+        lease.end()
+    }
+
+    /// A hidden or deleted clip goes, black on the screen.
+    @Test func withdrawingTheClipReleasesIt() {
+        let model = connectedModel()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(AVPlayer(), assetId: "v")
+        model.withdraw(["v"])
+        #expect(model.video == nil)
+        #expect(model.content == .black)
+    }
+
+    @Test func withdrawingAnotherPhotoKeepsTheClip() {
+        let model = connectedModel()
+        let player = AVPlayer()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(player, assetId: "v")
+        model.withdraw(["other"])
+        #expect(model.player(for: "v") === player)
+    }
+
+    /// Opening Hidden lets the held clip's player go; the clip itself is
+    /// still what comes back when Hidden closes (its still, until the
+    /// Viewer plays it again).
+    @Test func openingHiddenReleasesTheHeldPlayer() {
+        let model = connectedModel()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(AVPlayer(), assetId: "v")
+        let lease = model.privateContextLease()
+        lease.begin()
+        model.show(.photo(assetId: "hidden", region: nil))
+        #expect(model.video == nil)
+        #expect(model.content == .black)
+        lease.end()
+        #expect(model.content == .item(.video(assetId: "v")))
+    }
+
+    @Test func noDisplayNoHandover() {
+        let model = ExternalDisplayModel()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(AVPlayer(), assetId: "v")
+        #expect(model.video == nil)
+        #expect(!model.playsVideoExternally("v"))
+    }
+
+    /// Unplugged, the player goes; the clip stays what was shown last, and
+    /// the Viewer hands a player over again on re-plug.
+    @Test func unplugReleasesAndReplugTakesAgain() {
+        let model = connectedModel()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(AVPlayer(), assetId: "v")
+        model.displayDisconnected(session: "s")
+        #expect(model.video == nil)
+        #expect(model.content == .item(.video(assetId: "v")))
+        model.displayConnected(.init(bounds: CGSize(width: 1920, height: 1080),
+                                     pixelSize: CGSize(width: 1920, height: 1080)), session: "s")
+        let fresh = AVPlayer()
+        model.attachVideo(fresh, assetId: "v")
+        #expect(model.player(for: "v") === fresh)
+    }
+
+    @Test func disconnectingOneOfTwoDisplaysKeepsTheClip() {
+        let model = connectedModel()
+        model.displayConnected(.init(bounds: CGSize(width: 1920, height: 1080),
+                                     pixelSize: CGSize(width: 1920, height: 1080)), session: "t")
+        let player = AVPlayer()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(player, assetId: "v")
+        model.displayDisconnected(session: "s")
+        #expect(model.player(for: "v") === player, "the other screen still plays it")
+        model.displayDisconnected(session: "t")
+        #expect(model.video == nil)
+    }
+
+    @Test func showingAnotherClipReleasesTheFirst() {
+        let model = connectedModel()
+        let a = AVPlayer(), b = AVPlayer()
+        model.show(.video(assetId: "a"))
+        model.attachVideo(a, assetId: "a")
+        model.show(.video(assetId: "b"))
+        #expect(model.video == nil, "a's player is not kept for b")
+        model.attachVideo(b, assetId: "b")
+        #expect(model.player(for: "b") === b)
+        #expect(model.player(for: "a") == nil)
+    }
+
+    @Test func newPlayerForTheSameClipReplacesTheOld() {
+        let model = connectedModel()
+        let old = AVPlayer(), new = AVPlayer()
+        model.show(.video(assetId: "v"))
+        model.attachVideo(old, assetId: "v")
+        model.show(.video(assetId: "v"))
+        #expect(model.player(for: "v") === old, "showing the same clip again keeps its player")
+        model.attachVideo(new, assetId: "v")
+        #expect(model.player(for: "v") === new)
+    }
+
+    @Test func deviceKeepsPlayingWhenNothingWasHandedOver() {
+        let model = connectedModel()
+        model.show(.video(assetId: "v"))
+        #expect(!model.playsVideoExternally("v"), "no player handed over")
+        model.attachVideo(AVPlayer(), assetId: "v")
+        model.show(.photo(assetId: "p", region: nil))
+        #expect(!model.playsVideoExternally("v"), "another item is on screen")
     }
 }
 

@@ -9,27 +9,18 @@ struct ExternalDisplayMenuButton: View {
     /// The capsule's glyph width and its pressed disc (the Viewer's).
     let glyphWidth: CGFloat
     let pressedDiscSide: CGFloat
+    /// Off with fewer than two photos, as ⋯ › Slideshow.
+    let canStartSlideshow: Bool
     /// Start Slideshow: the Viewer's own slideshow (row 28h moves it to the
     /// external screen with the presenter view).
     let onStartSlideshow: () -> Void
 
     @Environment(ExternalDisplayModel.self) private var model
-    @AppStorage(SettingsKeys.externalDisplayShowsInfo) private var showsInfo = false
-    @AppStorage(SettingsKeys.externalDisplayMatchesZoom) private var matchesZoom = true
 
     var body: some View {
         Menu {
-            ForEach(Array(ExternalDisplayMenuItem.sections.enumerated()), id: \.offset) { index, section in
-                if index == 0 {
-                    Section {
-                        rows(section)
-                    } header: {
-                        Text(header)
-                    }
-                } else {
-                    Section { rows(section) }
-                }
-            }
+            ExternalDisplayMenuRows(header: header, canStartSlideshow: canStartSlideshow,
+                                    onStartSlideshow: onStartSlideshow)
         } label: {
             Image(systemName: "display")
                 .frame(minWidth: glyphWidth)
@@ -47,6 +38,56 @@ struct ExternalDisplayMenuButton: View {
         .help(Text("External Display", comment: "iPad viewer toolbar: the menu of what the external screen shows"))
     }
 
+    /// "External Display · 3840 × 2160": the display's native pixels.
+    private var header: Text {
+        guard let size = ExternalDisplayMenuRows.pixelText(model.display) else {
+            return Text("External Display", comment: "iPad viewer toolbar: the menu of what the external screen shows")
+        }
+        // Two lines on purpose: the system menu is 224pt wide, and the board's
+        // one line "External Display · 3840 × 2160" broke inside the number.
+        return Text(String(localized: "External Display\n\(size.width) × \(size.height)",
+                           comment: "External Display menu header: the name, then on a second line the display's resolution in pixels, e.g. 3840 × 2160"))
+    }
+}
+
+/// The rows of the External Display menu, from the one list every device
+/// shares (`ExternalDisplayMenuItem.sections`, AC-16): the iPad toolbar
+/// menu and the phone's ⋯ › External Display submenu draw this view, so a
+/// row added to the list reaches both. Toggles change the one setting key
+/// of their row (`settingsKey`); Blank Display is the session's switch.
+struct ExternalDisplayMenuRows: View {
+    /// The name and the display's size on iPad; the size alone in the
+    /// phone's submenu, whose title is already the name.
+    let header: Text?
+    /// The header goes over the last group instead of the first: a menu the
+    /// system opens upward from a bottom bar is drawn upside down, groups and
+    /// rows reversed with each header kept over its own group — so the last
+    /// group's header is the one that ends up on top.
+    var headerOnLastGroup = false
+    /// Off with fewer than two photos (the slideshow needs two), as ⋯ ›
+    /// Slideshow is.
+    let canStartSlideshow: Bool
+    let onStartSlideshow: () -> Void
+
+    @Environment(ExternalDisplayModel.self) private var model
+    @AppStorage(SettingsKeys.externalDisplayShowsInfo) private var showsInfo = false
+    @AppStorage(SettingsKeys.externalDisplayMatchesZoom) private var matchesZoom = true
+
+    var body: some View {
+        let headed = headerOnLastGroup ? ExternalDisplayMenuItem.sections.count - 1 : 0
+        ForEach(Array(ExternalDisplayMenuItem.sections.enumerated()), id: \.offset) { index, section in
+            if index == headed, let header {
+                Section {
+                    rows(section)
+                } header: {
+                    header
+                }
+            } else {
+                Section { rows(section) }
+            }
+        }
+    }
+
     @ViewBuilder
     private func rows(_ items: [ExternalDisplayMenuItem]) -> some View {
         ForEach(items, id: \.self) { item in
@@ -57,6 +98,7 @@ struct ExternalDisplayMenuButton: View {
                 Toggle(isOn: $matchesZoom) { Text(item.title) }
             case .startSlideshow:
                 Button(item.title, action: onStartSlideshow)
+                    .disabled(!canStartSlideshow)
             case .blankDisplay:
                 // Key B is the Viewer's hidden key button (one binding): a
                 // system menu draws no hint for a bare key anyway.
@@ -65,38 +107,56 @@ struct ExternalDisplayMenuButton: View {
         }
     }
 
-    /// "External Display · 3840 × 2160": the display's native pixels.
-    private var header: String {
-        guard let pixels = model.display?.pixelSize else {
-            return String(localized: "External Display", comment: "iPad viewer toolbar: the menu of what the external screen shows")
+    /// The display's native pixels as the boards write them (3840 × 2160):
+    /// digits with no group separator.
+    static func pixelText(_ display: ExternalDisplayModel.Display?) -> (width: String, height: String)? {
+        guard let pixels = display?.pixelSize, pixels.width > 0, pixels.height > 0 else { return nil }
+        return (String(Int(pixels.width.rounded())), String(Int(pixels.height.rounded())))
+    }
+}
+
+/// ⋯ › External Display on a cover Viewer — iPhone, the Duo, an iPad viewer
+/// outside the frame (FS-26 §5, boards `PH_ExternalDisplay` /
+/// `DI_ExternalDisplay` state `submenu`): a row right under Slideshow that
+/// opens the same rows as the iPad's toolbar menu. The ⋯ sits in the bottom
+/// bar on every cover, so the system always opens it upward and draws it
+/// upside down (`menuOrder(.fixed)` is not honoured on a submenu, and a
+/// submenu row shows no subtitle): the size header rides on the last group to
+/// end up on top, as the board has it.
+struct ExternalDisplaySubmenu: View {
+    let canStartSlideshow: Bool
+    let onStartSlideshow: () -> Void
+
+    @Environment(ExternalDisplayModel.self) private var model
+
+    var body: some View {
+        Menu {
+            ExternalDisplayMenuRows(header: sizeHeader, headerOnLastGroup: true,
+                                    canStartSlideshow: canStartSlideshow, onStartSlideshow: onStartSlideshow)
+        } label: {
+            Label {
+                Text("External Display", comment: "iPad viewer toolbar: the menu of what the external screen shows")
+            } icon: {
+                Image(systemName: "display")
+            }
         }
-        // Digits as the board writes them (3840 × 2160), no group separator.
-        let width = String(Int(pixels.width.rounded()))
-        let height = String(Int(pixels.height.rounded()))
-        // Two lines on purpose: the system menu is 224pt wide, and the board's
-        // one line "External Display · 3840 × 2160" broke inside the number.
-        return String(localized: "External Display\n\(width) × \(height)",
-                      comment: "External Display menu header: the name, then on a second line the display's resolution in pixels, e.g. 3840 × 2160")
+        .accessibilityValue(ExternalDisplayStatusPill.statusText(isBlank: model.isBlank))
+    }
+
+    private var sizeHeader: Text? {
+        ExternalDisplayMenuRows.pixelText(model.display).map { Text(verbatim: "\($0.width) × \($0.height)") }
     }
 }
 
 extension ExternalDisplayMenuItem {
-    /// The row's words. The zoom item names the device in hand (FS-26 §5,
-    /// row 28c): `Match iPad Zoom` on iPad, `Match iPhone Zoom` on iPhone and
-    /// the Duo — one item, one setting key.
-    var title: String {
-        switch self {
-        case .showInfo:
-            String(localized: "Show Info", comment: "External Display menu: show the camera line under the photo on the external screen")
-        case .matchZoom:
-            UIDevice.current.userInterfaceIdiom == .pad
-                ? String(localized: "Match iPad Zoom", comment: "External Display menu: the external screen shows the part of the photo the iPad is zoomed into")
-                : String(localized: "Match iPhone Zoom", comment: "External Display menu: the external screen shows the part of the photo the iPhone is zoomed into")
-        case .startSlideshow:
-            String(localized: "Start Slideshow", comment: "External Display menu: start a slideshow from this photo")
-        case .blankDisplay:
-            String(localized: "Blank Display", comment: "External Display menu and key B: turn the external screen black, or show the photo again")
-        }
+    /// The row's words on the device in hand (`title(on:)`).
+    @MainActor var title: String { title(on: .current) }
+}
+
+extension ExternalDisplayHandset {
+    /// The iPhone Duo reports `.phone`: it is an iPhone (FS-26 §5).
+    @MainActor static var current: ExternalDisplayHandset {
+        UIDevice.current.userInterfaceIdiom == .pad ? .iPad : .iPhone
     }
 }
 
@@ -104,6 +164,10 @@ extension ExternalDisplayMenuItem {
 /// board `IP_ExternalDisplay`): `On External Display`, or `External Display
 /// Blank`. 32pt, glass like the toolbar's capsules; it goes with the chrome.
 struct ExternalDisplayStatusPill: View {
+    /// The Viewer's clip plays on the external screen (FS-26 §4 video row):
+    /// the phone shows only its still, so the pill says where it plays.
+    var playsVideo = false
+
     @Environment(ExternalDisplayModel.self) private var model
 
     var body: some View {
@@ -115,10 +179,16 @@ struct ExternalDisplayStatusPill: View {
                 .foregroundStyle(blank ? AnyShapeStyle(.secondary) : AnyShapeStyle(AppAccent.color))
             Text(blank
                  ? String(localized: "External Display Blank", comment: "Viewer status pill: the external screen is black (Blank Display)")
-                 : String(localized: "On External Display", comment: "Viewer status pill: the photo is shown on the external screen"))
+                 : playsVideo
+                    ? String(localized: "Playing on External Display", comment: "Viewer status pill: the video plays on the external screen; the phone shows its still")
+                    : String(localized: "On External Display", comment: "Viewer status pill: the photo is shown on the external screen"))
                 .font(.subheadline)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
+                // The longest line ("Playing on External Display") at the
+                // first accessibility size on a 402pt phone shrinks a little
+                // rather than cut.
+                .minimumScaleFactor(0.75)
         }
         .padding(.leading, 10)
         .padding(.trailing, 14)
@@ -129,15 +199,18 @@ struct ExternalDisplayStatusPill: View {
         // toolbar button's value too, at any size).
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.statusText(isBlank: blank))
+        .accessibilityLabel(Self.statusText(isBlank: blank, playsVideo: playsVideo))
     }
 
     static let height: CGFloat = 32
 
     /// What VoiceOver reads for the pill and the button's value.
-    static func statusText(isBlank: Bool) -> String {
-        isBlank
-            ? String(localized: "External display is blank", comment: "VoiceOver: the external screen is black")
+    static func statusText(isBlank: Bool, playsVideo: Bool = false) -> String {
+        if isBlank {
+            return String(localized: "External display is blank", comment: "VoiceOver: the external screen is black")
+        }
+        return playsVideo
+            ? String(localized: "Playing on external display", comment: "VoiceOver: the video plays on the external screen, the phone shows its still")
             : String(localized: "Showing on external display", comment: "VoiceOver: the photo is shown on the external screen")
     }
 }

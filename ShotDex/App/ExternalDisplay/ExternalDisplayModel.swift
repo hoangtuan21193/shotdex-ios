@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreGraphics
 import Foundation
 import SwiftUI
@@ -69,6 +70,55 @@ final class ExternalDisplayModel {
     func displayDisconnected(session: String) {
         displays[session] = nil
         sessions.removeAll { $0 == session }
+        // Nothing to draw the clip on: its player is not held for a screen
+        // that is gone (the Viewer hands it over again on re-plug, and the
+        // still of the video stands in until then).
+        if displays.isEmpty { video = nil }
+    }
+
+    // MARK: Viewer video (FS-26 §4 Viewer video row, row 28f)
+
+    /// The Viewer's player of a video, handed over so the external scene
+    /// plays it on a layer of its own — the same `AVPlayer`, decoded once.
+    /// Kept after the Viewer lets go of it (the page closes and pauses it),
+    /// so the external screen stays on the clip's last frame (Q2) until
+    /// something else is shown.
+    struct Video {
+        let assetId: String
+        let player: AVPlayer
+    }
+
+    private(set) var video: Video?
+
+    /// The Viewer's page of `assetId` has `player` ready. Taken only while a
+    /// display shows ShotDex and no private album is open (a Hidden clip is
+    /// never handed over, AC-15); drawn only while that clip is what the
+    /// screen shows (`player(for:)`).
+    func attachVideo(_ player: AVPlayer, assetId: String) {
+        guard isProjecting, !projection.isInPrivateContext else { return }
+        if video?.assetId == assetId, video?.player === player { return }
+        video = Video(assetId: assetId, player: player)
+    }
+
+    /// The player the external screen draws for `assetId`, if the Viewer
+    /// handed one over and that clip is on screen (not black, not blank).
+    func player(for assetId: String) -> AVPlayer? {
+        guard case .item(.video(let id)) = content, id == assetId, video?.assetId == assetId else { return nil }
+        return video?.player
+    }
+
+    /// The clip plays on the external screen now: the device shows its
+    /// still frame and keeps the controls (FS-26 §4). Blank → the device
+    /// plays it itself again, nobody else is watching.
+    func playsVideoExternally(_ assetId: String) -> Bool {
+        isProjecting && player(for: assetId) != nil
+    }
+
+    /// Anything shown that is not this clip lets its player go.
+    private func releaseVideo(unlessShowing item: ExternalProjectionItem) {
+        guard let video else { return }
+        if case .video(let id) = item, id == video.assetId { return }
+        self.video = nil
     }
 
     // MARK: What the device shows
@@ -77,6 +127,10 @@ final class ExternalDisplayModel {
         pendingPage?.cancel()
         pendingPage = nil
         pendingItem = nil
+        // A private context drops the item (`ExternalProjection.show`), and
+        // with it nothing changes on screen: the held clip stays held.
+        guard !projection.isInPrivateContext else { return }
+        releaseVideo(unlessShowing: item)
         projection.show(item)
     }
 
@@ -143,6 +197,7 @@ final class ExternalDisplayModel {
             pendingPage = nil
             self.pendingItem = nil
         }
+        if let video, ids.contains(video.assetId) { self.video = nil }
         projection.withdraw(ids)
     }
 
@@ -156,6 +211,10 @@ final class ExternalDisplayModel {
 
     fileprivate func enterPrivateContext(_ token: UUID) {
         projection.enterPrivateContext(token)
+        // Black while Hidden is open: the held clip's player goes (its
+        // still stands in when Hidden closes; the Viewer hands a player
+        // over again when it plays).
+        video = nil
     }
 
     fileprivate func leavePrivateContext(_ token: UUID) {
@@ -206,6 +265,11 @@ final class ExternalPrivacyLease {
 }
 
 extension EnvironmentValues {
+    /// The external display a Viewer page hands its video player to (FS-26
+    /// §4), or `nil` in a private viewer (Hidden) — a page is hosted by
+    /// UIKit, so the pager passes it in explicitly.
+    @Entry var externalVideoDisplay: ExternalDisplayModel? = nil
+
     /// The content below shows private photos (Hidden): a viewer opened
     /// here reports nothing to the external screen and holds it black
     /// (FS-26 §4, AC-15).

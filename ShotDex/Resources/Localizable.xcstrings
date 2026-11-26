@@ -302,6 +302,14 @@
       "comment" : "VoiceOver hint: the iPad editor's look picker",
       "extractionState" : "manual"
     },
+    "Playing on External Display" : {
+      "comment" : "Viewer status pill: the video plays on the external screen; the phone shows its still",
+      "extractionState" : "manual"
+    },
+    "Playing on external display" : {
+      "comment" : "VoiceOver: the video plays on the external screen, the phone shows its still",
+      "extractionState" : "manual"
+    },
     "Purchases are turned off on this device." : {
       "comment" : "Unlock sheet: Screen Time turned In-App Purchases off",
       "extractionState" : "manual"

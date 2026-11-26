@@ -36,12 +36,15 @@ enum ExternalScreenPreview {
         return CGRect(x: 0.475 * (1 - 1 / scale), y: 0.34 * (1 - 1 / scale), width: 1 / scale, height: 1 / scale)
     }()
 
-    /// Reports a 4K display, as a cable would (AC-1's 3840×2160).
+    /// Reports a display as a cable would: 4K on iPad (AC-1's 3840×2160),
+    /// 1920×1080 on iPhone and the Duo (AC-16, boards `PH_ExternalDisplay`
+    /// and `DI_ExternalDisplay`).
     @MainActor
     static func connectFakeDisplayIfAsked(_ model: ExternalDisplayModel) {
         guard fakesDisplay || mode != nil else { return }
-        model.displayConnected(.init(bounds: CGSize(width: 1920, height: 1080),
-                                     pixelSize: CGSize(width: 3840, height: 2160)),
+        let pixels = ExternalDisplayHandset.current == .iPad
+            ? CGSize(width: 3840, height: 2160) : CGSize(width: 1920, height: 1080)
+        model.displayConnected(.init(bounds: CGSize(width: 1920, height: 1080), pixelSize: pixels),
                                session: fakeSession)
     }
 
@@ -82,14 +85,15 @@ struct ExternalScreenPreviewHost: View {
     }
 }
 
-/// `-ShotDexFakeExternalDisplay pip`: the external screen, 480×270, over the
-/// app's bottom-trailing corner.
+/// `-ShotDexFakeExternalDisplay pip`: the external screen, 480×270 (iPad)
+/// or 160×90 (iPhone, Duo), over the app's bottom-trailing corner.
 struct ExternalScreenPictureInPicture: View {
     @Environment(AppDependencies.self) private var dependencies
 
     var body: some View {
+        let width: CGFloat = ExternalDisplayHandset.current == .iPad ? 480 : 160
         ExternalScreenView(session: ExternalScreenPreview.fakeSession, database: dependencies.database)
-            .frame(width: 480, height: 270)
+            .frame(width: width, height: width * 9 / 16)
             .border(Color.gray, width: 1)
             .padding(24)
             .allowsHitTesting(false)

@@ -83,6 +83,9 @@ struct PhotoDetailScreen: View {
     private static let externalPillTop: CGFloat = 6
     /// …and its inset from the chrome row's leading edge (board x 24).
     private static let externalPillLeading: CGFloat = 6
+    /// On a cover, the pill's gap under Close (boards `PH_ExternalDisplay`:
+    /// Close 70–122, pill 134; `DI_ExternalDisplay`: Close 32–84, pill 96).
+    private static let externalPillGap: CGFloat = 12
 
     /// The page's width: under the frame's pinned width (1100) the toolbar
     /// drops Zoom and Rotate, which stay in ⋯ and the menu bar (FS-21.02 §3).
@@ -250,6 +253,9 @@ struct PhotoDetailScreen: View {
             PhotoPager(
                 source: model,
                 photoLibrary: photoLibrary,
+                // A private viewer (Hidden) hands no clip to the external
+                // screen (FS-26 §4, AC-15).
+                externalVideoDisplay: isExternalProjectionPrivate ? nil : dependencies.externalDisplay,
                 originalFetcher: dependencies.originalFetcher,
                 currentIndex: $currentIndex,
                 reseatToken: reseatToken,
@@ -332,13 +338,21 @@ struct PhotoDetailScreen: View {
                     HStack(alignment: .top, spacing: 8) {
                         // In the frame the navigation bar's Back closes it.
                         if !isInFrame {
-                            GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") {
-                                dismiss()
+                            // FS-26 §5 on a cover (boards `PH_ExternalDisplay`,
+                            // `DI_ExternalDisplay`): the status pill under Close,
+                            // 12pt below it; it goes with the chrome.
+                            VStack(alignment: .leading, spacing: Self.externalPillGap) {
+                                GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") {
+                                    dismiss()
+                                }
+                                if showsExternalDisplayControls {
+                                    ExternalDisplayStatusPill(playsVideo: currentVideoPlaysExternally)
+                                }
                             }
                         } else if showsExternalDisplayControls {
                             // FS-26 §5: on the stage under the toolbar; it
                             // goes with the chrome.
-                            ExternalDisplayStatusPill()
+                            ExternalDisplayStatusPill(playsVideo: currentVideoPlaysExternally)
                                 .padding(.top, Self.externalPillTop)
                                 .padding(.leading, Self.externalPillLeading)
                         }
@@ -395,6 +409,17 @@ struct PhotoDetailScreen: View {
         // original: the ring alone, top-right, until it arrives (FS-02.06
         // AC-2). No number; VoiceOver reads the percent.
         .overlay(alignment: .topTrailing) { zoomedDownloadCorner }
+        #if DEBUG
+        // `-ShotDexFakeExternalDisplay pip` on a cover: the app-level corner
+        // is under the cover, so the viewer draws the small external screen
+        // itself, top-trailing, clear of Close and the pill.
+        .overlay(alignment: .topTrailing) {
+            if !isInFrame, ExternalScreenPreview.showsPictureInPicture {
+                ExternalScreenPictureInPicture()
+                    .padding(.top, 40)
+            }
+        }
+        #endif
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
             let window = VideoStudioWindowClass.windowSize(
@@ -487,7 +512,15 @@ struct PhotoDetailScreen: View {
         // pill only changes in place.
         .onChange(of: dependencies.externalDisplay.isBlank) { _, blank in
             guard showsExternalDisplayControls else { return }
+            // Blank off with a clip held: the clip's own line below says it.
+            guard blank || !currentVideoPlaysExternally else { return }
             AccessibilityNotification.Announcement(ExternalDisplayStatusPill.statusText(isBlank: blank)).post()
+        }
+        // The clip moves to the external screen (the phone keeps its still):
+        // said once, as the pill changes.
+        .onChange(of: currentVideoPlaysExternally) { _, plays in
+            guard plays else { return }
+            AccessibilityNotification.Announcement(ExternalDisplayStatusPill.statusText(isBlank: false, playsVideo: true)).post()
         }
         .onChange(of: inspectorShown, initial: true) { _, shown in
             guard isInFrame, let shellViewer, shellViewer.isInspectorShown != shown else { return }
@@ -1033,17 +1066,32 @@ struct PhotoDetailScreen: View {
     /// screen is black whatever the menu says.
     @ViewBuilder
     private var frameExternalDisplayButton: some View {
-        if showsExternalDisplayControls {
+        if externalDisplayPlacement == .toolbarButton {
             ExternalDisplayMenuButton(
                 glyphWidth: Self.toolbarGlyphWidth,
                 pressedDiscSide: Self.pressedDiscSide,
+                canStartSlideshow: model.photoCount > 1,
                 onStartSlideshow: startSlideshow
             )
         }
     }
 
+    /// The status pill, the announcement and key B: while a display shows
+    /// ShotDex, outside a private viewer — in the frame and on a cover alike.
     private var showsExternalDisplayControls: Bool {
-        isInFrame && dependencies.externalDisplay.isProjecting && !isExternalProjectionPrivate
+        externalDisplayPlacement != .none
+    }
+
+    /// The clip on screen plays on the external screen (FS-26 §4 video row).
+    private var currentVideoPlaysExternally: Bool {
+        guard showsExternalDisplayControls, isCurrentVideo, let id = currentAsset?.localIdentifier else { return false }
+        return dependencies.externalDisplay.playsVideoExternally(id)
+    }
+
+    /// Toolbar button in the frame, ⋯ › External Display on a cover (FS-26 §5).
+    private var externalDisplayPlacement: ExternalDisplayMenuPlacement {
+        .resolve(isProjecting: dependencies.externalDisplay.isProjecting,
+                 isPrivate: isExternalProjectionPrivate, isInFrame: isInFrame)
     }
 
     @ViewBuilder
@@ -1331,13 +1379,6 @@ struct PhotoDetailScreen: View {
             // chrome, it comes back with it.
             Button("Info") { runInspector(.toggle) }
                 .keyboardShortcut("i", modifiers: [])
-            // B blanks the external screen, and shows it again (FS-26 §5, AC-5).
-            if showsExternalDisplayControls {
-                Button(ExternalDisplayMenuItem.blankDisplay.title) {
-                    dependencies.externalDisplay.toggleBlank()
-                }
-                .keyboardShortcut("b", modifiers: [])
-            }
         }
         .opacity(0)
         .frame(width: 0, height: 0)
@@ -1777,6 +1818,12 @@ struct PhotoDetailScreen: View {
                 Label("Slideshow", systemImage: "play.rectangle")
             }
             .disabled(model.photoCount < 2)
+            // FS-26 §5 on a cover: right under Slideshow, the External
+            // Display rows the iPad has on its toolbar, as a submenu
+            // (boards `PH_ExternalDisplay`, `DI_ExternalDisplay`).
+            if externalDisplayPlacement == .moreSubmenu {
+                ExternalDisplaySubmenu(canStartSlideshow: model.photoCount > 1, onStartSlideshow: startSlideshow)
+            }
         case .hide:
             ForEach(hideCommands, id: \.title) { command in
                 Button(role: .destructive) {
@@ -1920,6 +1967,14 @@ struct PhotoDetailScreen: View {
                 .keyboardShortcut(.leftArrow, modifiers: [])
             Button("Next") { viewerKey(.right) }
                 .keyboardShortcut(.rightArrow, modifiers: [])
+            // B blanks the external screen, and shows it again (FS-26 §5,
+            // AC-5) — in the frame and on a cover, one binding.
+            if showsExternalDisplayControls {
+                Button(ExternalDisplayMenuItem.blankDisplay.title) {
+                    dependencies.externalDisplay.toggleBlank()
+                }
+                .keyboardShortcut("b", modifiers: [])
+            }
         }
         .opacity(0)
         .accessibilityHidden(true)
@@ -2345,6 +2400,9 @@ private struct DetailVideoPlayer: View {
     let fullscreenEdgeInset: CGFloat
     let isFullscreen: Bool
     let isChromeVisible: Bool
+    /// The clip's still frame while it plays on the external screen (FS-26
+    /// §4): drawn over the video, under the controls, which keep working.
+    let still: UIImage?
     let onFullscreenChange: (Bool) -> Void
     let onPlaybackChange: (Bool) -> Void
     let onInteraction: () -> Void
@@ -2400,6 +2458,21 @@ private struct DetailVideoPlayer: View {
                     Color.black
                 }
 
+                // On the external screen (FS-26 §4): the device holds the
+                // still; taps still reach the video view under it (chrome,
+                // double-tap skips).
+                if let still {
+                    Color.black
+                        .transition(.opacity)
+                        .overlay {
+                            Image(uiImage: still)
+                                .resizable()
+                                .scaledToFit()
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+
                 // Below `statusOverlay`: the spinner, the iCloud ring and the
                 // failure card all share this centre, and a clip that cannot
                 // play must not have transport sitting on top of the reason.
@@ -2432,6 +2505,8 @@ private struct DetailVideoPlayer: View {
                     .transition(.opacity)
                 }
             }
+            // The still comes and goes with a short fade (cut under Reduce Motion).
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: still == nil)
             .modifier(
                 VideoFullscreenLayout(
                     isFullscreen: isFullscreen,
@@ -3097,6 +3172,9 @@ struct PhotoDetailPage: View {
     }
 
     @Environment(PhotoLibraryService.self) private var photoLibrary
+    /// FS-26 §4 Viewer video row: the clip plays on the external screen on
+    /// this page's own player; the page shows its still. `nil` in Hidden.
+    @Environment(\.externalVideoDisplay) private var externalDisplay
 
     let source: any PhotoBrowsingSource
     let index: Int
@@ -3178,6 +3256,11 @@ struct PhotoDetailPage: View {
     @State private var loadingIndicatorTask: Task<Void, Never>?
     /// Bumped by the frame toolbar's Zoom In (`viewerZoomIn`).
     @State private var zoomInToken = 0
+    /// The clip's still frame, shown here while the clip plays on the
+    /// external screen (FS-26 §4: the device keeps the still and the
+    /// controls). Loaded the first time it is needed.
+    @State private var externalStill: UIImage?
+    @State private var externalStillRequestId: PHImageRequestID?
 
     var body: some View {
         Group {
@@ -3198,6 +3281,7 @@ struct PhotoDetailPage: View {
                     fullscreenEdgeInset: loadState.videoFullscreenEdgeInset,
                     isFullscreen: loadState.isVideoFullscreen,
                     isChromeVisible: loadState.isVideoChromeVisible,
+                    still: playsOnExternalDisplay ? externalStill : nil,
                     onFullscreenChange: { onVideoFullscreenChange?($0) },
                     onPlaybackChange: { onVideoPlaybackChange?($0) },
                     onInteraction: { onVideoInteraction?() },
@@ -3289,6 +3373,12 @@ struct PhotoDetailPage: View {
         // even after the image was zoomed.
         .ignoresSafeArea()
         .onAppear { load() }
+        // FS-26 §4: the page on screen hands its clip's player to the
+        // external screen once it exists, and again after a re-plug.
+        .onChange(of: videoHandover, initial: true) { _, _ in handOverVideo() }
+        .onChange(of: playsOnExternalDisplay, initial: true) { _, plays in
+            if plays { loadExternalStill() }
+        }
         .onChange(of: loadState.isActive) { _, active in
             if active {
                 if isVideo {
@@ -3321,6 +3411,10 @@ struct PhotoDetailPage: View {
                 self.serverOriginalId = nil
             }
             videoModel.tearDown()
+            if let externalStillRequestId {
+                photoLibrary.cancelThumbnailRequest(externalStillRequestId)
+                self.externalStillRequestId = nil
+            }
             loadingIndicatorTask?.cancel()
             loadingIndicatorTask = nil
             if let localPreviewRequestId {
@@ -3344,6 +3438,57 @@ struct PhotoDetailPage: View {
             localBestRequestId = nil
             localOriginalRequestId = nil
         }
+    }
+
+    // MARK: External display (FS-26 §4 Viewer video row)
+
+    private struct VideoHandover: Equatable {
+        var isActive: Bool
+        var player: ObjectIdentifier?
+        var isProjecting: Bool
+    }
+
+    private var videoHandover: VideoHandover {
+        VideoHandover(isActive: loadState.isActive,
+                      player: videoModel.player.map(ObjectIdentifier.init),
+                      isProjecting: externalDisplay?.isProjecting == true)
+    }
+
+    /// The page on screen gives the external screen its player: one
+    /// `AVPlayer`, a second layer on the external scene, so play, pause,
+    /// scrub and the ±10 s skips here drive the clip there.
+    private func handOverVideo() {
+        guard loadState.isActive, isVideo, let player = videoModel.player,
+              let id = asset?.localIdentifier, let externalDisplay, externalDisplay.isProjecting
+        else { return }
+        externalDisplay.attachVideo(player, assetId: id)
+    }
+
+    /// This page's clip is playing on the external screen now — on this
+    /// page's own player (a viewer reopened on a clip the screen still holds
+    /// shows the clip itself until it has handed its new player over).
+    private var playsOnExternalDisplay: Bool {
+        guard isVideo, let id = asset?.localIdentifier, let player = videoModel.player,
+              let externalDisplay, externalDisplay.playsVideoExternally(id)
+        else { return false }
+        return externalDisplay.video?.player === player
+    }
+
+    private func loadExternalStill() {
+        guard externalStill == nil, externalStillRequestId == nil, let asset else { return }
+        let requestId = photoLibrary.requestThumbnail(
+            for: asset,
+            targetSize: targetSize,
+            contentMode: .aspectFit
+        ) { image, delivery in
+            // A delivery after the page let go (cancelled on disappear) is
+            // dropped. A preview shows and waits for the final; the final or
+            // a failure settles the request, so the next need asks again.
+            guard externalStillRequestId != nil else { return }
+            if let image { externalStill = image }
+            if image == nil || !delivery.isDegraded { externalStillRequestId = nil }
+        }
+        externalStillRequestId = requestId == PHInvalidImageRequestID ? nil : requestId
     }
 
     /// Fetches the motion track on demand and plays it once. Photos only
@@ -3795,6 +3940,9 @@ struct PhotoDetailPage: View {
 private struct PhotoPager: UIViewControllerRepresentable {
     let source: any PhotoBrowsingSource
     let photoLibrary: PhotoLibraryService
+    /// Where a page's video plays besides the device (FS-26 §4); `nil` in a
+    /// private viewer. Passed into each page: they are UIKit-hosted.
+    let externalVideoDisplay: ExternalDisplayModel?
     /// Plays a scripted download before the zoom's own request (FS-02.06);
     /// PhotoKit's returns at once.
     let originalFetcher: any OriginalFetching
@@ -3919,6 +4067,7 @@ private struct PhotoPager: UIViewControllerRepresentable {
                 }
             )
             .environment(parent.photoLibrary)
+            .environment(\.externalVideoDisplay, parent.externalVideoDisplay)
             let isVideo = parent.source.photoId(at: index)
                 .flatMap { parent.source.asset(for: $0) }?.mediaType == .video
             let host = PhotoPageHost(

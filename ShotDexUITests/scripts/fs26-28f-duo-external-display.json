@@ -1,0 +1,26 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexFakeExternalDisplay", "pip"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Photo, file type", "type": "cell", "index": 2},
+  {"action": "wait", "seconds": 4},
+  {"action": "dump", "name": "d1-showing", "text": "snapshot"},
+  {"action": "wait", "seconds": 14},
+  {"action": "tap", "label": "More actions"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "External Display"}, {"action": "wait", "seconds": 2},
+  {"action": "dump", "name": "d2-submenu", "text": "snapshot"},
+  {"action": "wait", "seconds": 14},
+  {"action": "tap", "label": "Blank Display"}, {"action": "wait", "seconds": 2},
+  {"action": "dump", "name": "d3-blank", "text": "snapshot"},
+  {"action": "wait", "seconds": 14},
+  {"action": "tap", "label": "More actions"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "External Display"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Blank Display"}, {"action": "wait", "seconds": 2},
+  {"action": "tap", "label": "Close"}, {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Video", "type": "cell", "index": 0},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "x": 0.5, "y": 0.3},
+  {"action": "dump", "name": "d4-video", "text": "snapshot"},
+  {"action": "wait", "seconds": 14}
+ ]
+}

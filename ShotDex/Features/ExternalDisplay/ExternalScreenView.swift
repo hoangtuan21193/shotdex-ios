@@ -1,3 +1,4 @@
+import AVFoundation
 import Photos
 import SwiftUI
 
@@ -7,7 +8,9 @@ import SwiftUI
 ///
 /// Row 28e draws the Viewer's photo: the zoom region (Match iPad Zoom), the
 /// 0.3 s crossfade between photos (cut under Reduce Motion), HDR on a display
-/// that reports extended range, and the Show Info line. Video (28f), the
+/// that reports extended range, and the Show Info line. Row 28f plays the
+/// Viewer's video on the Viewer's own player (a second layer), over the
+/// clip's still until its first frame is up. The
 /// edit and A/B pair (28g), slideshow (28h) and Video Studio frame (28i) are
 /// drawn by those rows; until then they fall back to the plain photo where
 /// there is one, black where there is not.
@@ -59,6 +62,13 @@ struct ExternalScreenView: View {
                             removal: .opacity.animation(.linear(duration: 0.01)
                                 .delay(AppTheme.Motion.externalCrossfadeDuration))
                         ))
+                }
+                // A video: the Viewer's player on a layer of this scene,
+                // fitted like the still under it (FS-26 §4 Viewer video row).
+                if let assetId, let player = model.player(for: assetId) {
+                    ExternalVideoLayer(player: player)
+                        .id(ObjectIdentifier(player))
+                        .zIndex(1.5)
                 }
                 if showsInfo, let info, info.assetId == loader.imageAssetId, assetId != nil {
                     infoBand(info)
@@ -295,5 +305,35 @@ struct ExternalScreenView: View {
         )
         let caption = read?.caption?.trimmingCharacters(in: .whitespacesAndNewlines)
         info = Info(assetId: assetId, line: line, caption: caption?.isEmpty == false ? caption : nil)
+    }
+}
+
+/// The external scene's own `AVPlayerLayer` on the Viewer's player (FS-26
+/// §4): one decode, two layers. Fitted on clear, so the clip's still shows
+/// under it until the first frame is ready; never takes touches.
+private struct ExternalVideoLayer: UIViewRepresentable {
+    let player: AVPlayer
+
+    func makeUIView(context: Context) -> PlayerView {
+        let view = PlayerView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        view.playerLayer.videoGravity = .resizeAspect
+        view.playerLayer.player = player
+        return view
+    }
+
+    func updateUIView(_ view: PlayerView, context: Context) {
+        if view.playerLayer.player !== player { view.playerLayer.player = player }
+    }
+
+    static func dismantleUIView(_ view: PlayerView, coordinator: ()) {
+        // The player outlives this layer (the Viewer owns it).
+        view.playerLayer.player = nil
+    }
+
+    final class PlayerView: UIView {
+        override static var layerClass: AnyClass { AVPlayerLayer.self }
+        var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
     }
 }
