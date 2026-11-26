@@ -113,6 +113,9 @@ final class MacDependencies: LibraryServices {
     }()
     /// The On Server check's counts for the sidebar foot (FS-19.07 §7).
     let onServerStatus = MacOnServerStatus()
+    /// ShotDex Unlock on this Apple Account (FS-27): the same store as iOS —
+    /// a universal purchase unlocks both. Started when the window appears.
+    let purchases = PurchaseStore.live()
     /// Exports from the editor while they write (FS-18.03 §4: in Activity, not modal).
     let exports = MacExportActivity()
     /// Memory cards and their imports (FS-20, board `MAC_Ingest`). Declared

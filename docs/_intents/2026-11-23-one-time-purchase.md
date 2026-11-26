@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn (loop row 29, viết lại row 29b) |
 | Ngày | 2026-11-23 · trả lời của người dùng 2026-11-26 |
 | Trạng thái | **chốt 2026-11-26** — giá, Family Sharing, bản Mac tự cài, mô hình khoá ([INTENTS_LOOP](../_plans/INTENTS_LOOP.md) "User 2026-11-26 (row 30 batch)"); còn 8 câu nhỏ ở cuối, mỗi câu có mặc định |
-| Tiến độ | **spec + design xong, chưa code** (2026-11-26, row 29b) — spec [FS-27](../02-functional-spec/FS-27-one-time-purchase/README.md), 29 AC; board `PH_Unlock` (iPhone), `IP_Unlock` (iPad), `DI_Unlock` (Duo trong), `MAC_Unlock` (Mac), chưa publish; code theo các row 29c… của INTENTS_LOOP |
+| Tiến độ | **spec + design xong, chưa code** (2026-11-26, row 29b) — spec [FS-27](../02-functional-spec/FS-27-one-time-purchase/README.md), 29 AC; board `PH_Unlock` (iPhone), `IP_Unlock` (iPad), `DI_Unlock` (Duo trong), `MAC_Unlock` (Mac), chưa publish; code theo các row 29c… của INTENTS_LOOP. **29c xong** (2026-11-26): `ShotDex.storekit`, `PurchaseStore` + `StoreKitPurchaseClient` (StoreKit 2), luật quyền mua ở Domain, test; còn 29d–29i (đồng hồ dùng thử, bảng chặn, màn mua, chỗ chặn, Onboarding, Mac) |
 | Nguồn | phản hồi người dùng — mục 13 của [user-wishes-research](2026-09-30-user-wishes-research.md) (2026-09-30: chọn mua đứt); người dùng đưa vào phạm vi 2026-11-22, chốt 2026-11-26 ([INTENTS_LOOP](../_plans/INTENTS_LOOP.md)) |
 | Spec sinh ra từ đây | [FS-27 Mua một lần](../02-functional-spec/FS-27-one-time-purchase/README.md) |
 

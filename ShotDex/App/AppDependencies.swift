@@ -108,6 +108,7 @@ final class AppDependencies {
         actions.photoMarks = photoMarks
         actions.hideService = hideService
         actions.onHiddenInShotDex = { [sources] in sources.photosDeleted() }
+        actions.onPhotosWithdrawn = { [externalDisplay] ids in externalDisplay.withdraw(ids) }
         return actions
     }
 
@@ -127,6 +128,12 @@ final class AppDependencies {
     let lookExchange: LookExchangeModel
     /// The app-level banner every full-screen surface hosts (FS-03.14c §4).
     let banner: AppBannerModel
+    /// The external screen (FS-26): connected display and what it shows.
+    /// Session state only — a fresh launch starts black (AC-21).
+    let externalDisplay = ExternalDisplayModel()
+    /// ShotDex Unlock on this Apple Account (FS-27): price, purchase,
+    /// restore, refunds. Started at launch by `ShotDexApp`.
+    let purchases: PurchaseStore
     /// Rotate Counterclockwise / Clockwise from the viewer's ⋯ and the menu
     /// bar (FS-21.01b §5): one turn at a time, in order.
     let photoRotator: PhotoRotator
@@ -552,6 +559,7 @@ final class AppDependencies {
         self.lookExchange = LookExchangeModel(looks: lookPresets, luts: importedLUTs)
         let banner = AppBannerModel()
         self.banner = banner
+        self.purchases = PurchaseStore.live()
         self.photoRotator = PhotoRotator(database: database, sidecarQueue: sidecarQueue,
                                          photoEditing: photoEditing, banner: banner)
         // A star Photos refused goes back on the tile and says so, with the
@@ -717,6 +725,7 @@ final class AppDependencies {
         for actions in [assetActions, viewerAssetActions] {
             actions.hideService = hideService
             actions.onHiddenInShotDex = { [sources] in sources.photosDeleted() }
+            actions.onPhotosWithdrawn = { [externalDisplay] ids in externalDisplay.withdraw(ids) }
         }
         Task { [photoLibrary, database, sources] in
             await photoLibrary.fileThumbnails.reloadInBackground(database)

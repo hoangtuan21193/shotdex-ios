@@ -76,6 +76,9 @@ struct ShotDexMacApp: App {
                     appDelegate.runs = dependencies.commonPhotos
                     appDelegate.uploads = dependencies.uploads
                     dependencies.startGatheringInApp()
+                    // FS-27: the Transaction.updates listener, in the app only
+                    // (the helper never shows this window).
+                    dependencies.purchases.start()
                     // Smart albums as albums in Photos (FS-06.12 §9).
                     dependencies.startKeepingInPhotos()
                     // Scan for People and Pets, when it is on (FS-18.04 §3).

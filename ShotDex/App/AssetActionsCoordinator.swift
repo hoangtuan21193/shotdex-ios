@@ -131,6 +131,10 @@ final class AssetActionsCoordinator {
     /// Tells the grids that ShotDex hid photos — no PhotoKit change comes
     /// for a copy flag.
     @ObservationIgnored var onHiddenInShotDex: (() -> Void)?
+    /// Photos that left the user's view — hidden or moved to Recently
+    /// Deleted. The external screen drops them (FS-26 §4). Set by the
+    /// composition root.
+    @ObservationIgnored var onPhotosWithdrawn: (([String]) -> Void)?
 
     /// The Hide rows for a selection: plain Hide, or Hide in Photos and Hide
     /// in ShotDex Only once any photo is in Photos and somewhere else.
@@ -142,6 +146,9 @@ final class AssetActionsCoordinator {
     func hide(_ command: HideCommand, ids: [String]) {
         guard let hideService else { return toggleHidden(ids: ids) }
         perform {
+            // Off the external screen before the hide is even written: a
+            // failed hide leaves it black, never the other way round.
+            self.onPhotosWithdrawn?(ids)
             try await hideService.run(command, photoIds: ids)
             self.onHiddenInShotDex?()
             self.toastMessage = ids.count == 1 ? "Photo Hidden" : "\(ids.count) Photos Hidden"
@@ -159,6 +166,7 @@ final class AssetActionsCoordinator {
         guard !assets.isEmpty else { return }
         let hide = !assets.allSatisfy(\.isHidden)
         perform {
+            if hide { self.onPhotosWithdrawn?(assets.map(\.localIdentifier)) }
             try await self.photoLibrary.setHidden(hide, for: assets)
             self.toastMessage = hide
                 ? (assets.count == 1 ? "Photo Hidden" : "\(assets.count) Photos Hidden")
@@ -273,6 +281,7 @@ final class AssetActionsCoordinator {
         guard !assets.isEmpty else { return }
         perform {
             try await self.photoLibrary.deleteAssetsCheckingServer(assets)
+            self.onPhotosWithdrawn?(ids)
         }
     }
 

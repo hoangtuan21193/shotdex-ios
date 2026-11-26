@@ -56,6 +56,10 @@ struct PhotoDetailScreen: View {
     /// The frame's shape: the inspector is a column when pinned, the 576pt
     /// sheet between 700 and 1099pt (FS-21.02 §3, row 22f2).
     @Environment(\.viewerFrameLayout) private var frameLayout
+    /// Opened from Hidden: nothing goes to the external screen, and it
+    /// stays black while this viewer is up (FS-26 §4, AC-15).
+    @Environment(\.isExternalProjectionPrivate) private var isExternalProjectionPrivate
+    @State private var externalPrivacy: ExternalPrivacyLease?
     /// The inspector's column, remembered per window (FS-21.01 §4); the
     /// board draws it open.
     @SceneStorage("viewer.isInspectorPresented") private var isInspectorColumnRemembered = true
@@ -613,10 +617,17 @@ struct PhotoDetailScreen: View {
             // spawning iCloud reads so this photo's download comes through
             // in seconds instead of queueing behind the EXIF pass.
             dependencies.indexInteractionGate.beginInteraction()
+            if isExternalProjectionPrivate {
+                if externalPrivacy == nil {
+                    externalPrivacy = dependencies.externalDisplay.privateContextLease()
+                }
+                externalPrivacy?.begin()
+            }
             refreshCurrentPhoto()
         }
         .onDisappear {
             dependencies.indexInteractionGate.endInteraction()
+            externalPrivacy?.end()
             stallWatchTask?.cancel()
             stallWatchTask = nil
             videoChromeHideTask?.cancel()
@@ -713,6 +724,18 @@ struct PhotoDetailScreen: View {
         updateFilename(assetId: assetId)
         probeOriginal()
         publishHandoffActivity()
+        projectCurrentPhoto(assetId: assetId)
+    }
+
+    /// The photo on screen goes to the external screen (FS-26 §4); it stays
+    /// there after the viewer closes. A private viewer (Hidden) reports
+    /// nothing. Folder-source photos (no PHAsset) wait for row 28e's
+    /// decode ladder; the zoom region for Match iPad Zoom comes with it.
+    private func projectCurrentPhoto(assetId: String) {
+        guard !isExternalProjectionPrivate, let currentAsset else { return }
+        dependencies.externalDisplay.show(currentAsset.mediaType == .video
+            ? .video(assetId: assetId)
+            : .photo(assetId: assetId, region: nil))
     }
 
     /// Offers the photo on screen to the user's other devices.
@@ -2082,6 +2105,7 @@ struct PhotoDetailScreen: View {
     /// the viewer moves on the way a Photos deletion does.
     private func afterSourceDeletion(_ removed: Set<String>) {
         guard !removed.isEmpty else { return }
+        dependencies.externalDisplay.withdraw(removed)
         model.removeDeleted(ids: removed)
         let count = model.photoCount
         guard count > 0 else {
@@ -2113,6 +2137,8 @@ struct PhotoDetailScreen: View {
                 // leave the viewer as is.
                 return
             }
+            // Recently Deleted is never on the external screen (FS-26 §4).
+            dependencies.externalDisplay.withdraw([assetId])
             let count = model.photoCount
             guard count > 0 else {
                 dismiss()

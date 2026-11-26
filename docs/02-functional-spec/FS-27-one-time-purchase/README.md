@@ -91,8 +91,12 @@ Shortcuts đều đọc cùng bảng.
 
 - **Giá $9.99** (người dùng 2026-11-26); App Store tự quy đổi theo nước. App hiện giá lấy từ sản phẩm, không bao giờ viết
   cứng (kể cả dòng Onboarding).
-- Sản phẩm: một non-consumable `ShotDex Unlock`, **không** bật Family Sharing (người dùng 2026-11-26). Một app record cho
-  iOS và Mac (cùng bundle id) → universal purchase.
+- Sản phẩm: một non-consumable `ShotDex Unlock`, product id `com.hoangtuan.shotdex.unlock`, **không** bật Family Sharing
+  (người dùng 2026-11-26). Một app record cho iOS và Mac (cùng bundle id) → universal purchase.
+- Code (row 29c): `PurchaseStore` (Data/Purchase, `@MainActor @Observable`, trong `AppDependencies.purchases` và
+  `MacDependencies.purchases`, `start()` lúc mở app) trên `StoreKitPurchaseClient` (StoreKit 2); luật quyền mua thuần ở
+  `Domain/Purchase/PurchaseEntitlement.swift` (`.unknown` · `.notPurchased` · `.purchased` · `.revoked`). Chữ trên màn hình
+  không nằm ở đây — store chỉ trả trường hợp (`PurchaseFailure`, `PurchaseRestoreOutcome`), màn mua (row 29e) viết câu.
 - **Cờ build chủ dự án**: điều kiện biên dịch `SHOTDEX_OWNER_UNLOCK` → quyền mua = đã mua, hàng Settings
   `Unlocked · Developer Build`. Chỉ có ở cấu hình **Debug** và cấu hình mới **`Release-Local`** (bản sao Release, dùng
   cho `/Applications/ShotDex.app` tự cài và build Release thử trên máy). Cấu hình **`Release`** — cấu hình Archive dùng

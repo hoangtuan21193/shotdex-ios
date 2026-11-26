@@ -21,6 +21,8 @@ struct HiddenPhotosScreen: View {
     @State private var selectedIds: [String] = []
     @State private var swipeBaseline: [String] = []
     @State private var errorMessage: String?
+    /// Holds the external screen black while Hidden is on screen (FS-26 §4, AC-15).
+    @State private var externalPrivacy: ExternalPrivacyLease?
 
     @AppStorage(SettingsKeys.gridColumns) private var storedColumns = 3
 
@@ -76,9 +78,16 @@ struct HiddenPhotosScreen: View {
             .onChange(of: isSelecting) {
                 navigation.selectionBar = isSelecting ? selectionBarModel() : nil
             }
+            .onAppear {
+                if externalPrivacy == nil {
+                    externalPrivacy = dependencies.externalDisplay.privateContextLease()
+                }
+                externalPrivacy?.begin()
+            }
             .onDisappear {
                 navigation.hidesTabBar = false
                 if isSelecting { navigation.selectionBar = nil }
+                externalPrivacy?.end()
             }
             .task {
                 if model == nil {
@@ -90,6 +99,8 @@ struct HiddenPhotosScreen: View {
             .photoViewerCover(item: $viewerTarget, link: viewerLink, onDismiss: reload) { target in
                 if let model {
                     PhotoDetailScreen(model: model, currentIndex: target.startIndex)
+                        // Hidden photos never reach the external screen (FS-26 §4).
+                        .environment(\.isExternalProjectionPrivate, true)
                 }
             }
             .alert(

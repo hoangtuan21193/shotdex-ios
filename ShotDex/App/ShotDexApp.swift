@@ -5,6 +5,9 @@ import SwiftUI
 @main
 struct ShotDexApp: App {
     @State private var dependencies: AppDependencies
+    /// Hands the external display its own scene (FS-26); SwiftUI keeps
+    /// every other scene.
+    @UIApplicationDelegateAdaptor(ShotDexAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     /// The staggered catch-up passes of the current foreground (see `.active`).
     @State private var foregroundWork: Task<Void, Never>?
@@ -15,6 +18,9 @@ struct ShotDexApp: App {
         MetadataLevel.migrateLegacySharingSwitch()
         let dependencies = AppDependencies.live()
         _dependencies = State(initialValue: dependencies)
+        // Before any scene connects: the external scene's delegate is made
+        // by UIKit from its class and reads the model from here (FS-26).
+        ExternalDisplaySceneDelegate.host = (dependencies.externalDisplay, dependencies.photoLibrary)
         // BGTaskScheduler requires registration before launch finishes.
         dependencies.backgroundIndex.register()
         dependencies.backupBackground.register()
@@ -29,6 +35,9 @@ struct ShotDexApp: App {
         dependencies.fileServerCatalog.reload()
         dependencies.backupCoordinator.startWatching(photoLibrary: dependencies.photoLibrary)
         dependencies.onServerCheck.appBecameActive()
+        // FS-27: the Transaction.updates listener goes in at launch (an Ask to
+        // Buy approval or a refund that came while the app was closed).
+        dependencies.purchases.start()
         // Not for a launch into the background (a background task): the
         // check is foreground work.
         if UIApplication.shared.applicationState != .background {
@@ -45,9 +54,24 @@ struct ShotDexApp: App {
         UIWindow.appearance().tintColor = AppAccent.uiColor
     }
 
+    /// The app, or — `-ShotDexExternalScreenPreview` in DEBUG — what the
+    /// external screen draws, for a simulator with no display attached.
+    @ViewBuilder private var rootView: some View {
+        #if DEBUG
+        if let mode = ExternalScreenPreview.mode {
+            ExternalScreenPreviewHost(mode: mode)
+                .environment(dependencies.externalDisplay)
+        } else {
+            RootTabView()
+        }
+        #else
+        RootTabView()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            rootView
                 .tint(AppAccent.color)
                 .environment(dependencies)
                 .environment(dependencies.photoLibrary)

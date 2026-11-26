@@ -37,6 +37,14 @@ simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-
   the inspector open; AC-25 portrait laid-over sidebar scrim.
 - **Photos writes and printing (row 22e):** Rotate on a Photos photo (modify prompt once per photo); Print… to a printer.
 - **Permissions:** FS-06.12 AC-1 and limited-library shots where the permission sheet needs a hand tap (rows 10, 11).
+- **External display (FS-26, row 28d)** — `simctl` cannot attach a display (Xcode 27.1); Simulator.app › I/O ›
+  External Displays by hand, or an iPad + USB-C/HDMI monitor and an Apple TV: AC-1 photo 3240×2160 centred on a 4K
+  panel, black, no chrome (iPad button/pill come with row 28e) · AC-11 Blank, unplug, re-plug ≤ 2 s → still black ·
+  AC-12 Stage Manager **Extend**, drag the window to a 2560×1440 display → no projection, FS-21 layout · AC-13 Home →
+  display mirrors the Home Screen; back → same photo ≤ 1 s · AC-15/21 on the real screen: grid keeps X, Hidden black,
+  leave Hidden → X, force-quit + relaunch → black · Mirror spike: launch with `-ShotDexExternalMirrorSpike` (external
+  window created but never shown) and note whether the display **mirrors the iPad** or stays black — mirrors → FS-26
+  §3 may offer "Mirror iPad"; black → the "no Mirror item" decision stands. Also: overscan on a TV (photo edge inside the picture? fit uses the scene's safe area, decode uses `nativeBounds`), and the main window still launches with the app delegate under Stage Manager.
 
 ## D. USB camera and SD reader (FS-20, row 24j) — Mac + iPhone/iPad
 
