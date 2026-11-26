@@ -297,6 +297,11 @@ extension View {
     func macUnlockSheet(item: Binding<UnlockRequest?>, access: AccessStore) -> some View {
         sheet(item: item) { request in
             MacUnlockSheet(request: request, access: access)
+                // Any Unlock sheet after the week is the offer, as on iOS
+                // (row 29k): a gate's sheet uses up the reminder, and the
+                // week can end, or the purchase read land, while it is open.
+                .onAppear { access.unlockSheetShown() }
+                .onDisappear { access.unlockSheetShown() }
         }
     }
 }

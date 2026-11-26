@@ -479,4 +479,178 @@ final class TrialReminderTests {
         let blank = PurchaseProductInfo(id: PurchaseProduct.unlockID, displayName: "x", displayPrice: "", price: 0)
         #expect(OnboardingPurchaseLine.line(for: .trial(daysLeft: 7, endsAt: Self.ends), product: .available(blank)) == .noPrice)
     }
+
+    // MARK: Pacing (row 29k: one wait for iOS and the Mac)
+
+    /// A scripted run: `idle` answers each `isIdle` in turn (the last one
+    /// repeats), `shows` each `show`; every sleep is recorded, none waits.
+    final class PacingScript {
+        var idle: [Bool]
+        var shows: [Bool]
+        var due: TrialReminder? = .endsTomorrow
+        var sleeps: [Duration] = []
+        var shown: [TrialReminder] = []
+        var idleAsks = 0
+        /// Sleeps after which the next one throws, as a cancelled task's does.
+        var sleepsBeforeCancel = 50
+
+        init(idle: [Bool], shows: [Bool] = [true]) {
+            self.idle = idle
+            self.shows = shows
+        }
+
+        func isIdle() -> Bool {
+            defer { idleAsks += 1 }
+            return idle[min(idleAsks, idle.count - 1)]
+        }
+
+        func show(_ reminder: TrialReminder) -> Bool {
+            shown.append(reminder)
+            let stuck = shows[min(shown.count - 1, shows.count - 1)]
+            if stuck { due = nil }
+            return stuck
+        }
+
+        func sleep(_ duration: Duration) throws {
+            if sleeps.count >= sleepsBeforeCancel { throw CancellationError() }
+            sleeps.append(duration)
+        }
+
+        func run() async {
+            await TrialReminderPacing.run(due: { self.due }, isIdle: { self.isIdle() },
+                                          show: { self.show($0) }, sleep: { try self.sleep($0) })
+        }
+    }
+
+    /// Quiet, then still quiet after the settle: shown once, then it stops.
+    @Test func pacingShowsAfterTheSettleWhenStillQuiet() async {
+        let script = PacingScript(idle: [true])
+        await script.run()
+        #expect(script.shown == [.endsTomorrow])
+        #expect(script.sleeps == [TrialReminderPacing.settle])
+    }
+
+    /// Busy at first: it looks again every `idleCheck` and never shows
+    /// while busy; quiet later → settle → shown.
+    @Test func pacingWaitsWhileBusy() async {
+        let script = PacingScript(idle: [false, false, true])
+        await script.run()
+        #expect(script.shown == [.endsTomorrow])
+        #expect(script.sleeps == [TrialReminderPacing.idleCheck, TrialReminderPacing.idleCheck,
+                                  TrialReminderPacing.settle])
+    }
+
+    /// Quiet, then busy again by the end of the settle (a sheet opened, the
+    /// window went to the back): not shown that time.
+    @Test func pacingDoesNotShowWhenBusyAfterTheSettle() async {
+        let script = PacingScript(idle: [true, false, true])
+        await script.run()
+        #expect(script.shown == [.endsTomorrow])
+        #expect(script.sleeps == [TrialReminderPacing.settle, TrialReminderPacing.idleCheck,
+                                  TrialReminderPacing.settle])
+        #expect(script.idleAsks == 4)
+    }
+
+    /// A banner that another replaced did not stick: still due, tried again.
+    @Test func pacingRetriesAReminderThatDidNotStick() async {
+        let script = PacingScript(idle: [true], shows: [false, true])
+        await script.run()
+        #expect(script.shown == [.endsTomorrow, .endsTomorrow])
+    }
+
+    /// Nothing due: no wait at all, nothing shown.
+    @Test func pacingDoesNothingWhenNothingIsDue() async {
+        let script = PacingScript(idle: [true])
+        script.due = nil
+        await script.run()
+        #expect(script.shown.isEmpty)
+        #expect(script.sleeps.isEmpty)
+        #expect(script.idleAsks == 0)
+    }
+
+    /// Cancelled (the window went to the back, the state changed): returns
+    /// without showing — the reminder stays due for the next run.
+    @Test func pacingStopsWhenCancelled() async {
+        let script = PacingScript(idle: [false])
+        script.sleepsBeforeCancel = 3
+        await script.run()
+        #expect(script.shown.isEmpty)
+        #expect(script.due == .endsTomorrow)
+        #expect(script.sleeps.count == 3)
+    }
+
+    /// Due no longer by the end of the settle (another window showed it, or
+    /// the purchase landed): not shown.
+    @Test func pacingDropsAReminderNoLongerDueAfterTheSettle() async {
+        let script = PacingScript(idle: [true])
+        var asks = 0
+        await TrialReminderPacing.run(due: { asks += 1; return asks == 1 ? .weekEnded : nil },
+                                      isIdle: { script.isIdle() }, show: { script.show($0) },
+                                      sleep: { try script.sleep($0) })
+        #expect(script.shown.isEmpty)
+    }
+
+    /// Both platforms' timings (FS-27 §5): looks every 2 s, quiet 1.5 s first.
+    @Test func pacingTimings() {
+        #expect(TrialReminderPacing.idleCheck == .seconds(2))
+        #expect(TrialReminderPacing.settle == .milliseconds(1500))
+    }
+
+    /// `show` throws (its hold is cancelled mid-wait): the run ends, no
+    /// retry, no further wait.
+    @Test func pacingStopsWhenShowThrows() async {
+        let script = PacingScript(idle: [true])
+        await TrialReminderPacing.run(due: { script.due }, isIdle: { script.isIdle() },
+                                      show: { reminder in
+                                          script.shown.append(reminder)
+                                          throw CancellationError()
+                                      },
+                                      sleep: { try script.sleep($0) })
+        #expect(script.shown == [.endsTomorrow])
+        #expect(script.sleeps == [TrialReminderPacing.settle])
+        #expect(script.due == .endsTomorrow)
+    }
+
+    /// Cancelled during the settle itself, though quiet: never shown.
+    @Test func pacingStopsWhenCancelledDuringTheSettle() async {
+        let script = PacingScript(idle: [true])
+        script.sleepsBeforeCancel = 0
+        await script.run()
+        #expect(script.shown.isEmpty)
+        #expect(script.sleeps.isEmpty)
+        #expect(script.due == .endsTomorrow)
+    }
+
+    /// What is shown is what is due after the settle (the week ended
+    /// meanwhile), not what was due when the wait began.
+    @Test func pacingShowsWhatIsDueAfterTheSettle() async {
+        let script = PacingScript(idle: [true])
+        var asks = 0
+        await TrialReminderPacing.run(due: {
+                                          asks += 1
+                                          guard script.shown.isEmpty else { return nil }
+                                          return asks == 1 ? .endsTomorrow : .weekEnded
+                                      },
+                                      isIdle: { script.isIdle() }, show: { script.show($0) },
+                                      sleep: { try script.sleep($0) })
+        #expect(script.shown == [.weekEnded])
+    }
+
+    /// A reminder that did not stick: wait `idleCheck`, settle again, retry.
+    @Test func pacingRetryWaitsBeforeTryingAgain() async {
+        let script = PacingScript(idle: [true], shows: [false, true])
+        await script.run()
+        #expect(script.sleeps == [TrialReminderPacing.settle, TrialReminderPacing.idleCheck,
+                                  TrialReminderPacing.settle])
+    }
+
+    /// The default sleep is the real one: cancelling the task ends the loop.
+    @Test(.timeLimit(.minutes(1))) func pacingEndsWhenTheRealTaskIsCancelled() async {
+        let task = Task { @MainActor in
+            await TrialReminderPacing.run(due: { .endsTomorrow }, isIdle: { false },
+                                          show: { _ in Issue.record("shown while busy"); return true })
+        }
+        task.cancel()
+        await task.value
+    }
 }

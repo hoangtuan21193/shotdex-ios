@@ -703,7 +703,8 @@ struct MacRootWindow: View {
             }
             .modifier(MacUnlockHost(unlockRequest: $unlockRequest,
                                     access: dependencies.access,
-                                    backupControl: dependencies.backupControl))
+                                    backupControl: dependencies.backupControl,
+                                    isOnPage: pageOwnsWindow))
             .sheet(item: $serverForm) { request in
                 MacServerFormSheet(editing: request.editing) { _ in
                     NotificationCenter.default.post(name: .macServersChanged, object: nil)
@@ -3197,7 +3198,13 @@ private struct MacUnlockHost: ViewModifier {
     @Binding var unlockRequest: UnlockRequest?
     let access: AccessStore
     let backupControl: MacBackupControl
+    /// A page owns the window (viewer, editor, a tool, a culling pass): the
+    /// trial reminders wait until the person is back on the library.
+    let isOnPage: Bool
     @Environment(\.appearsActive) private var appearsActive
+    /// This Library window: another window's sheet neither blocks this one
+    /// nor is where a reminder shows.
+    @State private var window = MacWindowBox()
 
     func body(content: Content) -> some View {
         content
@@ -3219,6 +3226,20 @@ private struct MacUnlockHost: ViewModifier {
                 guard !Task.isCancelled, access.takeRefundNotice() else { return }
                 MacDependencies.showToast(UnlockCopy.refunded)
             }
+            // The free week's two reminders (FS-27 §5, AC-29, row 29k), the
+            // iOS rules and marks: `Your free week ends tomorrow.` as the
+            // window's toast once, and the Unlock sheet's `offer` once after
+            // the week — only while this window is key with nothing over it
+            // and no page (editor, viewer, a tool) owns it.
+            // The helper has no window, so it never shows either.
+            .background(MacWindowReader(box: window))
+            .task(id: MacTrialReminderTrigger(state: access.state,
+                                              isChecked: access.purchases.hasCheckedEntitlement,
+                                              isActive: appearsActive && !isOnPage)) {
+                guard appearsActive, !isOnPage else { return }
+                await TrialReminderPacing.run(due: { access.dueReminder() }, isIdle: { isIdle },
+                                              show: { try await show($0) })
+            }
             .onChange(of: backupControl.unlockRequest?.id) { _, id in
                 guard id != nil, let request = backupControl.unlockRequest else { return }
                 backupControl.unlockRequest = nil
@@ -3231,6 +3252,87 @@ private struct MacUnlockHost: ViewModifier {
                 }
                 #endif
             }
+    }
+}
+
+extension MacUnlockHost {
+    /// Shows it and marks it shown. The toast counts once it has been up a
+    /// moment, or was clicked away: another toast can replace it (there is no
+    /// queue), and then it is still due and the wait goes on. Cancelled while
+    /// it is up (the window went to the back) still counts — it was on screen.
+    private func show(_ reminder: TrialReminder) async throws -> Bool {
+        switch reminder {
+        case .endsTomorrow:
+            let line = UnlockCopy.endsTomorrow
+            MacToast.clickedLine = nil
+            MacToast.postedLine = nil
+            MacDependencies.showToast(line)
+            func wasSeen() -> Bool { MacToast.showingLine == line || MacToast.clickedLine == line }
+            do {
+                try await Task.sleep(for: TrialReminderPacing.settle)
+            } catch {
+                // Reached the screen (even if its window has closed since).
+                if MacToast.postedLine == line { access.markReminderShown(.endsTomorrow) }
+                throw error
+            }
+            guard wasSeen() else { return false }
+            access.markReminderShown(.endsTomorrow)
+            return true
+        case .weekEnded:
+            access.markReminderShown(.weekEnded)
+            unlockRequest = UnlockRequest(prompt: .reminder)
+            return true
+        }
+    }
+
+    /// The app in front; this window key with no sheet, modal alert or
+    /// popover over it (a sheet takes the key away from its window) and on
+    /// its own screens — not the editor, the viewer or another page that owns
+    /// the window; nothing being typed, no mouse button held (a drag); its own
+    /// Unlock sheet not asked for; and no other toast up.
+    private var isIdle: Bool {
+        guard !isOnPage, unlockRequest == nil, MacToast.showingLine == nil, NSApp.isActive,
+              NSEvent.pressedMouseButtons == 0,
+              NSApp.modalWindow == nil, let library = window.value, library.isKeyWindow,
+              library.attachedSheet == nil, !(library.firstResponder is NSText) else { return false }
+        return (library.childWindows ?? []).allSatisfy { !$0.isVisible }
+    }
+}
+
+/// What the trial reminders wait on: the access state, the first StoreKit
+/// read and the window being in front.
+private struct MacTrialReminderTrigger: Equatable {
+    let state: AccessState
+    let isChecked: Bool
+    let isActive: Bool
+}
+
+/// The window a view sits in, read once it is in one.
+@MainActor
+private final class MacWindowBox {
+    weak var value: NSWindow?
+}
+
+private struct MacWindowReader: NSViewRepresentable {
+    let box: MacWindowBox
+
+    func makeNSView(context: Context) -> NSView {
+        let view = Probe()
+        view.box = box
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        (nsView as? Probe)?.box = box
+        box.value = nsView.window
+    }
+
+    private final class Probe: NSView {
+        var box: MacWindowBox?
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            box?.value = window
+        }
     }
 }
 

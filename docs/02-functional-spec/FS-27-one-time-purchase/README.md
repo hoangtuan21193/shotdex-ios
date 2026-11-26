@@ -193,8 +193,14 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
   `MAC_SettingsGeneral` tweak `unlock`. Hoàn tiền: toast của cửa sổ `ShotDex Unlock was refunded.` một lần, chỉ khi cửa
   sổ đang ở trước, không có sheet, sau lần đọc StoreKit của lần mở này (lấy sau 0,5 s để toast chắc chắn đang nghe) —
   board `Main` tweak `refunded`. Mac không có cửa sổ Onboarding: dòng Onboarding nằm dưới dòng riêng tư của màn đầu
-  tiên (`MacEmptyLibrary`, board `MAC_EmptyLibrary` tweak `purchase`), cùng luật `OnboardingPurchaseLine`. **Chưa có
-  trên Mac:** banner `Your free week ends tomorrow.` và màn `offer` sau tuần (row 29k).
+  tiên (`MacEmptyLibrary`, board `MAC_EmptyLibrary` tweak `purchase`), cùng luật `OnboardingPurchaseLine`. **Nhắc trên
+  Mac (row 29k):** banner `Your free week ends tomorrow.` là toast của cửa sổ Library (như toast hoàn tiền, 5 s, bấm để
+  đóng — bấm đi cũng tính đã thấy) và màn `offer` là sheet `MAC_Unlock` trên cửa sổ đó — cùng luật, cùng dấu "đã hiện"
+  với iOS (§5 "Code nhắc"), cùng nhịp `TrialReminderPacing`. "Không bận" trên Mac: cửa sổ là key, app ở trước, không
+  sheet/alert/popover, không trang nào chiếm cửa sổ (viewer, Editor, Resize, Compress, Burst, Collage, Combine, Cull),
+  không đang gõ chữ hay giữ chuột, không toast khác, không sheet mua nào đã được hỏi (`MacUnlockHost`,
+  `MacRootWindow.swift`). Mọi sheet mua trên Mac cũng gọi `unlockSheetShown()` như iOS. Helper `--agent` không có cửa
+  sổ nên không bao giờ hiện nhắc. Board `Main` tweak `trialReminder`; `offer` = `MAC_Unlock` `state` `offer`.
 
 ## 5. Hành vi
 
@@ -252,12 +258,14 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
   `trialReminders` (Features/Unlock/UnlockSheet.swift) ở hai gốc của `RootTabView` (không ở Onboarding) — chờ lúc
   **không bận**: cửa sổ của chính nó không có sheet/cover/alert nào (viewer và Editor là cover), không đang chọn, không
   banner khác, không màn mua nào đang mở, không ở tab Search (iOS 26 bỏ sheet trên tab đó); yên 1,5 s rồi mới hiện; hỏi
-  lại mỗi 2 s. Banner 4 s, không nút (giống banner hoàn tiền); màn `offer` là `UnlockPrompt.reminder`. Một màn mua bất kỳ
+  lại mỗi 2 s (nhịp chung iOS/Mac: `TrialReminderPacing`, row 29k). Banner 4 s, không nút (giống banner hoàn tiền);
+  màn `offer` là `UnlockPrompt.reminder`. Mac: §4b. Một màn mua bất kỳ
   (của chỗ chặn) hiện sau khi hết tuần cũng tính là đã đưa `offer`.
   - Chấp nhận, không hỏi lại: bay về phía đông qua nửa đêm có thể nhảy từ 2 ngày xuống 0 → không banner, chỉ màn `offer`
     sau đó; cả ngày cuối không lúc nào rảnh (hay không mở app) → không banner; dấu "đã hiện" nằm trong `UserDefaults` nên
     xoá app cài lại thì mỗi cái hiện lại tối đa một lần cho bản cài đó.
-  - Banner chỉ tính "đã hiện" khi còn trên màn sau 1,5 s (banner khác thay nó → vẫn còn nợ, thử lại); màn `offer` tính
+  - Banner chỉ tính "đã hiện" khi còn trên màn sau 1,5 s, hoặc khi việc chờ bị huỷ lúc nó đang trên màn (app vào nền,
+    cửa sổ ra sau) (banner khác thay nó → vẫn còn nợ, thử lại); màn `offer` tính
     lúc đặt `unlockRequest`. Một màn mua bất kỳ đóng lại sau khi hết tuần cũng đánh dấu `offer` (tuần hết lúc màn đang mở).
   - Giới hạn đã biết: StoreKit đọc quyền mua không báo lỗi — mất mạng mà đọc ra rỗng thì coi như "đã đọc, chưa mua", nên
     người đã mua ở máy khác, mở app lần đầu sau tuần khi mất mạng, vẫn có thể gặp màn `offer` (một lần; mua/khôi phục

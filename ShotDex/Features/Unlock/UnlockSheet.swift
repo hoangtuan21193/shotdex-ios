@@ -95,13 +95,6 @@ private struct TrialReminderHost: ViewModifier {
     /// external display) neither blocks this one nor is where it shows.
     @State private var scene = WindowSceneBox()
 
-    /// How often a due reminder looks for a quiet moment.
-    private static let idleCheck: Duration = .seconds(2)
-    /// How long it must stay quiet first: never the instant the app comes
-    /// forward, a viewer closes or a selection ends — a reminder that lands
-    /// under a finger mid-gesture is missed or swiped away.
-    private static let settle: Duration = .milliseconds(1500)
-
     /// Four seconds, like the refund banner; DEBUG `-ShotDexStickyReminder`
     /// holds it for a UI script's dump and screenshot.
     private static var bannerTime: Duration {
@@ -118,31 +111,29 @@ private struct TrialReminderHost: ViewModifier {
             .background(WindowSceneReader(box: scene))
             .task(id: trigger) {
                 guard trigger.isActive else { return }
-                while access.dueReminder() != nil {
-                    do {
-                        if isIdle {
-                            try await Task.sleep(for: Self.settle)
-                            // Still quiet, still due, still this scene's turn.
-                            if isIdle, let due = access.dueReminder(), try await show(due) {
-                                return
-                            }
-                        }
-                        try await Task.sleep(for: Self.idleCheck)
-                    } catch {
-                        return
-                    }
-                }
+                // Never the instant the app comes forward, a viewer closes or
+                // a selection ends: one pacing with the Mac (row 29k).
+                await TrialReminderPacing.run(due: { access.dueReminder() }, isIdle: { isIdle },
+                                              show: { try await show($0) })
             }
     }
 
     /// Shows it and marks it shown. The banner counts once it has been up a
-    /// moment: another banner can replace it (there is no queue), and then
-    /// it is still due and the loop tries again.
+    /// moment, or when the wait is cancelled while it is up: another banner
+    /// can replace it (there is no queue), and then it is still due and the
+    /// loop tries again.
     private func show(_ reminder: TrialReminder) async throws -> Bool {
         switch reminder {
         case .endsTomorrow:
             banner.show(UnlockCopy.endsTomorrow, readingTime: Self.bannerTime)
-            try await Task.sleep(for: Self.settle)
+            do {
+                try await Task.sleep(for: TrialReminderPacing.settle)
+            } catch {
+                // Cancelled while it is up (the app went to the background):
+                // it was on screen, so it does not come back.
+                if banner.current?.text == UnlockCopy.endsTomorrow { access.markReminderShown(.endsTomorrow) }
+                throw error
+            }
             guard banner.current?.text == UnlockCopy.endsTomorrow else { return false }
             access.markReminderShown(.endsTomorrow)
             return true

@@ -88,3 +88,38 @@ enum OnboardingPurchaseLine: Sendable, Equatable {
         return .price(price)
     }
 }
+
+/// How a due reminder waits for a quiet moment (FS-27 §5) — one pacing for
+/// iOS and the Mac, each bringing its own "quiet" and its own way to show.
+/// Asks every `idleCheck`; once quiet, waits `settle` and asks again, so a
+/// reminder never lands the instant the app comes forward or a sheet closes,
+/// under a pointer or a finger mid-gesture. `show` returns false when the
+/// reminder did not stick (a banner another banner replaced): it is still
+/// due and the wait goes on. Returns once shown, once nothing is due, or
+/// when cancelled.
+enum TrialReminderPacing {
+    /// How often a due reminder looks for a quiet moment.
+    static let idleCheck: Duration = .seconds(2)
+    /// How long it must stay quiet first — and how long a banner must stay
+    /// up before it counts as seen.
+    static let settle: Duration = .milliseconds(1500)
+
+    @MainActor
+    static func run(due: () -> TrialReminder?,
+                    isIdle: () -> Bool,
+                    show: (TrialReminder) async throws -> Bool,
+                    sleep: (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) async {
+        while due() != nil {
+            do {
+                if isIdle() {
+                    try await sleep(settle)
+                    // Still quiet, still due, still this window's turn.
+                    if isIdle(), let reminder = due(), try await show(reminder) { return }
+                }
+                try await sleep(idleCheck)
+            } catch {
+                return
+            }
+        }
+    }
+}
