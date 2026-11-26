@@ -1,8 +1,9 @@
 # FS-27 — Mua một lần (StoreKit 2)
 
-`FS-27` · tier A (màn mua, hàng Settings) · Data: dịch vụ quyền mua + đồng hồ dùng thử (chưa có) · Domain: bảng hành
-động cần mua (chưa có) · `ShotDex.storekit` (chưa có) · `ShotDexTests/Purchase*Tests.swift`, `TrialClockTests.swift`
-(chưa có) · cập nhật 2026-11-26
+`FS-27` · tier A (màn mua, hàng Settings) · Data: `PurchaseStore`, `AccessStore` (đồng hồ dùng thử) · Domain:
+`PurchaseEntitlement`, `TrialClock`, `AccessState`; bảng hành động cần mua (chưa có, row 29e) · `ShotDex.storekit` ·
+`Tools/ReleaseLocal.xcconfig`, `Tools/owner-flag-check` · `ShotDexTests/Purchase*Tests.swift`, `TrialClockTests.swift`,
+`AccessStateTests.swift` · cập nhật 2026-11-26
 
 **Một câu:** tuần đầu ShotDex mở hết; sau đó ai chưa mua vẫn duyệt, xem thông tin và sửa ảnh bằng mọi công cụ, nhưng
 lưu, Backup, tải từ server và đồng bộ nguồn cần một lần mua `ShotDex Unlock` **$9.99** — mở khoá iPhone, iPad, Duo và
@@ -97,12 +98,25 @@ Shortcuts đều đọc cùng bảng.
   `MacDependencies.purchases`, `start()` lúc mở app) trên `StoreKitPurchaseClient` (StoreKit 2); luật quyền mua thuần ở
   `Domain/Purchase/PurchaseEntitlement.swift` (`.unknown` · `.notPurchased` · `.purchased` · `.revoked`). Chữ trên màn hình
   không nằm ở đây — store chỉ trả trường hợp (`PurchaseFailure`, `PurchaseRestoreOutcome`), màn mua (row 29e) viết câu.
-- **Cờ build chủ dự án**: điều kiện biên dịch `SHOTDEX_OWNER_UNLOCK` → quyền mua = đã mua, hàng Settings
-  `Unlocked · Developer Build`. Chỉ có ở cấu hình **Debug** và cấu hình mới **`Release-Local`** (bản sao Release, dùng
-  cho `/Applications/ShotDex.app` tự cài và build Release thử trên máy). Cấu hình **`Release`** — cấu hình Archive dùng
-  lên App Store/TestFlight — **không bao giờ** có cờ; `/release-check` và một bước build fail nếu thấy cờ trong Release
-  của bất kỳ target nào. Debug muốn thử khoá: launch argument `-ShotDexEntitlement trial|expired|unlocked` (chỉ DEBUG)
-  ghi đè cờ.
+- **Cờ build chủ dự án** (row 29d): điều kiện biên dịch `SHOTDEX_OWNER_UNLOCK` → `AccessState.unlocked(.ownerBuild)`,
+  hàng Settings `Unlocked · Developer Build`. Có ở:
+  - **Debug** — mọi build Debug là bản chủ dự án (`#if DEBUG || SHOTDEX_OWNER_UNLOCK` trong
+    `Data/Purchase/OwnerBuild.swift`), không cần build setting nào;
+  - **bản Release tự cài** (`/Applications/ShotDex.app`, build Release thử trên máy): **không phải một configuration
+    trong project** mà file `Tools/ReleaseLocal.xcconfig` truyền trên dòng lệnh —
+    `xcodebuild -scheme ShotDexMac -configuration Release -xcconfig Tools/ReleaseLocal.xcconfig …` — đặt
+    `SHOTDEX_OWNER_UNLOCK SHOTDEX_RELEASE_LOCAL` (giữ `$(inherited)`). Project không nhắc tới file này, nên
+    Product › Archive (cấu hình **`Release`**, lên TestFlight/App Store) **không bao giờ** có cờ.
+  - Ba lớp chặn: (1) `#error` trong `OwnerBuild.swift` — cờ có mà không có `DEBUG` hay `SHOTDEX_RELEASE_LOCAL` thì
+    không biên dịch được, câu lỗi nói rõ; (2) `Tools/owner-flag-check` — Release của cả 13 target không có cờ
+    (`-showBuildSettings -alltargets`), `project.pbxproj` không nhắc file/cờ, xcconfig bật cờ cho `ShotDex`/`ShotDexMac`,
+    guard (1) bắn đúng câu (`swiftc -typecheck`, không build); (3) lúc chạy, `AccessRules.ownerFlagHolds` chỉ giữ cờ khi không có
+    `AppTransaction` đã xác minh (bản tự cài không có receipt) hoặc bản đó do Xcode ký (`xcode`); bản App Store ký —
+    `production` (bản bán) hay `sandbox` (TestFlight) — bỏ qua cờ, nên bản cờ lọt vào archive vẫn bán. Lớp (1)(2) không
+    chặn được ai cố tình archive với `-xcconfig Tools/ReleaseLocal.xcconfig` hay `OTHER_SWIFT_FLAGS` trên dòng lệnh —
+    lớp (3) chặn; `/release-check` nên kiểm lệnh archive không có hai thứ đó.
+  - Debug muốn thử khoá: launch argument `-ShotDexEntitlement trial|expired|unlocked` (chỉ DEBUG,
+    `EntitlementOverride`) thắng cả cờ lẫn quyền mua thật; `trial` khi tuần thật đã hết → một tuần mới từ bây giờ.
 
 ## 5. Hành vi
 
@@ -119,6 +133,37 @@ Shortcuts đều đọc cùng bảng.
   được mà không cần server — DeviceCheck cần server, bị loại); Keychain sống qua xoá app là hành vi hiện tại của iOS,
   Apple không cam kết; TestFlight/sandbox có `originalPurchaseDate` riêng mỗi lần cài thử nên không chứng minh được hành
   vi thật; universal purchase có dùng chung `originalPurchaseDate` giữa iOS và Mac hay không — kiểm ở TestFlight (row 30).
+- **Code (row 29d):** luật thuần ở `Domain/Purchase/TrialClock.swift` (`TrialClock.advance` / `.status` /
+  `.needsSave`, `TrialClockRecord` = `start` + `latestSeen`) và `Domain/Purchase/AccessState.swift`
+  (`AccessRules.state` → `AccessState`: `.trial(daysLeft:endsAt:)` · `.unlocked(.purchased | .ownerBuild |
+  .debugOverride)` · `.locked(.trialEnded | .refunded)` · `.checking`). `AccessStore` (Data/Purchase,
+  `@MainActor @Observable`, `AppDependencies.access` / `MacDependencies.access`, `start()` cạnh `purchases.start()`)
+  giữ bản ghi Keychain (`KeychainTrialClockStorage`, service `com.hoangtuan.shotdex.trial`, `AfterFirstUnlock` — theo
+  bản sao lưu mã hoá sang máy mới, không đồng bộ iCloud; Mac dùng data-protection Keychain) và đọc
+  `AppTransaction.shared` (`StoreKitAppTransactionSource`; **không bao giờ** `refresh()` — nó bắt đăng nhập). Chỗ chặn
+  gọi `await access.refresh()` rồi đọc `access.state`.
+  - Thứ tự: cờ DEBUG → cờ chủ dự án → đã mua → còn tuần → (`.unknown` → `.checking`: chỗ chặn chờ
+    `refreshEntitlement()` chứ không mở màn mua cho người có thể đã mua) → `.revoked` → `locked(.refunded)` → còn lại
+    `locked(.trialEnded)`. **Hoàn tiền trong tuần miễn phí vẫn còn tuần**; hết tuần mới khoá (`refunded`).
+  - `AppTransaction` **không xác minh được** = như không có: không đọc ngày nào của nó. Chưa có bản đã xác minh thì mỗi
+    `refresh()` hỏi lại (một lần đọc một lúc); có rồi thì thôi.
+  - Số ngày còn lại = số **ngày lịch** từ hôm nay tới ngày hết, theo múi giờ của người dùng (bắt đầu 12-01 09:00 → cả
+    ngày 12-03 là 5, 12-07 là 1 = "hết ngày mai", 12-08 trước 09:00 là 0 = "hết hôm nay"; chữ do màn hình viết). Giờ
+    hết là một thời điểm (bắt đầu + 168 giờ), giống nhau ở mọi múi giờ, không dài thêm khi đổi giờ mùa hè.
+  - Ghi Keychain khi: lần đầu, `start` đổi, vừa qua giờ hết (vặn lùi ngay sau đó không mở lại), hoặc `latestSeen` đi
+    ≥ 5 phút so với **bản đã ghi** — không ghi mỗi lần chạm chỗ chặn; ghi hỏng thì lần đọc sau ghi lại. App vào nền
+    (iOS `scenePhase` background, Mac `willResignActive`) → `flush()` ghi luôn giờ vừa thấy, nên nhiều lần mở ngắn rồi
+    vặn lùi cũng không kéo dài tuần. App ra trước (`active` / `didBecomeActive`) → `refreshClock()`, tuần hết lúc app ở
+    nền hiện là đã hết.
+  - Keychain **không đọc được** (máy chưa mở khoá từ lúc bật, thiếu entitlement) ≠ lần đầu: không ghi đè, đồng hồ chạy
+    trong bộ nhớ và đọc lại ở lần sau; đọc được thì dùng ngày bắt đầu đã lưu. Mục không giải mã được thì coi như không
+    có (ghi lại). Keychain không ghi được (bản Mac không ký) → đồng hồ chạy trong bộ nhớ cho lần mở đó.
+  - Giá phải trả của chặn vặn lùi (chấp nhận, chưa hỏi lại người dùng): giờ máy đặt **tiến** một lần — kể cả nhầm — hay
+    lần mở đầu với giờ máy **lùi** quá ngày tải app thì tuần hết luôn, không có gì kéo lại.
+  - **iOS và Mac:** iOS bản App Store/TestFlight có `AppTransaction` đã xác minh (`production`); bản Xcode có bản ký
+    bởi Xcode, thường không xác minh → Keychain chạy tuần. Mac tự cài (`ReleaseLocal.xcconfig`) hay chạy từ Xcode không
+    có receipt App Store → `.unavailable`, cờ chủ dự án mở khoá; chỉ bản Mac App Store có `AppTransaction`. Hệ quả
+    Keychain "sớm hơn": một Apple Account khác trên cùng máy mà Keychain còn giữ thì nhận luôn ngày bắt đầu cũ.
 - **Nhắc**: hàng Settings hiện số ngày còn lại; **một** banner lúc còn 1 ngày (`Your free week ends tomorrow.`); lần mở
   đầu tiên sau khi hết → màn mua `state` `offer` một lần. Không nhắc gì thêm.
 
@@ -167,7 +212,7 @@ Shortcuts đều đọc cùng bảng.
 | Lưu | không đụng DB; StoreKit giữ giao dịch và `AppTransaction` đã ký; Keychain giữ ngày thấy app lần đầu và giờ lớn nhất từng thấy; app nhớ "trạng thái xác minh gần nhất" chỉ để vẽ ngay lúc mở app, luôn kiểm lại |
 | Riêng tư | chỉ nói chuyện với App Store; không analytics; nhãn riêng tư App Store và privacy manifest không có mục thu dữ liệu mới |
 | Test | `ShotDex.storekit` trong repo (`ShotDex Unlock` $9.99, không family-shareable), gắn vào Run của scheme `ShotDex` và `ShotDexMac`; unit test dùng phiên StoreKitTest (mua, huỷ, Ask to Buy, lỗi, hoàn tiền) và đồng hồ + nguồn `AppTransaction` giả; không test nào chạm App Store thật |
-| Mac | universal purchase chỉ chạy với bản bán qua Mac App Store; bản tự cài dùng `Release-Local` (cờ build, §4) |
+| Mac | universal purchase chỉ chạy với bản bán qua Mac App Store; bản tự cài build với `-xcconfig Tools/ReleaseLocal.xcconfig` (cờ build, §4) |
 | Truy cập | màn mua theo Dynamic Type tới AX5; ký hiệu khoá có nhãn VoiceOver `Requires ShotDex Unlock` |
 
 ## 8. Rủi ro đã biết
@@ -175,7 +220,7 @@ Shortcuts đều đọc cùng bảng.
 | Rủi ro | Xử lý |
 |---|---|
 | App Review không nhận dùng thử tự chạy (Guideline 3.1.1) | Onboarding nói rõ thời hạn, cái gì khoá, giá; phương án lùi sẵn ở §3.3 câu 8 |
-| Cờ build lọt vào bản App Store | cờ chỉ ở Debug + `Release-Local`; bước build fail khi `CONFIGURATION = Release` mà có cờ; `/release-check` kiểm (AC-21) |
+| Cờ build lọt vào bản App Store | cờ chỉ ở Debug + `-xcconfig Tools/ReleaseLocal.xcconfig` (project không nhắc tới); `#error` khi cờ có mà thiếu `DEBUG`/`SHOTDEX_RELEASE_LOCAL`; `Tools/owner-flag-check` (nên thêm vào `/release-check`); lúc chạy bản `production` bỏ qua cờ (AC-21) |
 | Chặn rải rác, quên một lối vào (menu, phím tắt, Shortcuts, kéo-thả, batch) | mọi lối vào đọc cùng một bảng; test duyệt cả bảng (AC-14) |
 | Giờ máy bị vặn lùi | giờ lớn nhất từng thấy + `signedDate` (AC-12) |
 | Hết hạn giữa một việc dài (export, backup) | chặn lúc bắt đầu, không lúc kết thúc (AC-27) |

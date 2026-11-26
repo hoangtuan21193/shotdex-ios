@@ -116,6 +116,10 @@ final class MacDependencies: LibraryServices {
     /// ShotDex Unlock on this Apple Account (FS-27): the same store as iOS —
     /// a universal purchase unlocks both. Started when the window appears.
     let purchases = PurchaseStore.live()
+    /// The free week + ShotDex Unlock + the owner build flag (FS-27 §5). The
+    /// hand-installed build is unlocked by the flag; a Mac App Store copy
+    /// reads its own AppTransaction. Started when the window appears.
+    @ObservationIgnored private(set) lazy var access = AccessStore.live(purchases: purchases)
     /// Exports from the editor while they write (FS-18.03 §4: in Activity, not modal).
     let exports = MacExportActivity()
     /// Memory cards and their imports (FS-20, board `MAC_Ingest`). Declared

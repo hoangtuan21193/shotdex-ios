@@ -75,10 +75,12 @@ struct ShotDexMacApp: App {
                 .onAppear {
                     appDelegate.runs = dependencies.commonPhotos
                     appDelegate.uploads = dependencies.uploads
+                    appDelegate.access = dependencies.access
                     dependencies.startGatheringInApp()
                     // FS-27: the Transaction.updates listener, in the app only
                     // (the helper never shows this window).
                     dependencies.purchases.start()
+                    dependencies.access.start()
                     // Smart albums as albums in Photos (FS-06.12 §9).
                     dependencies.startKeepingInPhotos()
                     // Scan for People and Pets, when it is on (FS-18.04 §3).
@@ -96,6 +98,12 @@ struct ShotDexMacApp: App {
                     dependencies.backupControl.appCameForward()
                     // Show in Photos App: changes made in Photos while away (FS-06.12 §4).
                     dependencies.photosAlbumSync?.setNeedsSync()
+                    // A free week that ended while away shows as ended (FS-27 §5).
+                    dependencies.access.refreshClock()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
+                    // The free week's latest time seen, however short the visit.
+                    dependencies.access.flush()
                 }
                 // The frame's minimum, toolbar included, as the boards draw it (FS-18.01 §4, AC-1).
                 .macWindowFrameMinimum(MacWindowMetrics.minimumSize)
@@ -210,6 +218,9 @@ struct MacCommonPhotosCommands: Commands {
 final class MacAppDelegate: NSObject, NSApplicationDelegate {
     /// Uploads to stop on Stop and Quit (FS-15.02 §9).
     @MainActor weak var uploads: MacUploads?
+    /// The free week's clock, written on Quit (FS-27 §5): Cmd-Q from the
+    /// front skips resign-active.
+    @MainActor weak var access: AccessStore?
     @MainActor weak var runs: MacCommonPhotosRuns? {
         didSet { notices.runs = runs }
     }
@@ -226,6 +237,11 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
             if let runId = MacCommonPhotosNotices.takeHandedOver() { notices.received(runId: runId) }
         }
         if let runId = MacCommonPhotosNotices.takeHandedOver() { notices.received(runId: runId) }
+    }
+
+    @MainActor
+    func applicationWillTerminate(_ notification: Notification) {
+        access?.flush()
     }
 
     @MainActor

@@ -1,7 +1,7 @@
 # FS-26 — Màn hình ngoài: ảnh trên màn lớn, iPad làm bàn điều khiển
 
 `FS-26` · tier B (màn chiếu), D (bàn trình chiếu) · `ShotDex/App/ExternalDisplay/` (scene màn ngoài + `ExternalDisplayModel`), `ShotDex/Domain/ExternalDisplay/ExternalProjection.swift` (luật §4), `ShotDex/Features/ExternalDisplay/` (màn chiếu) · Viewer, Editor, Compare,
-Slideshow, Video Studio phát "đang chiếu gì" · `ShotDexTests/ExternalDisplayProjectionTests.swift` · cập nhật 2026-11-26 (row 28d)
+Slideshow, Video Studio phát "đang chiếu gì" · `ShotDexTests/ExternalDisplayProjectionTests.swift`, `ShotDexTests/ExternalViewerProjectionTests.swift` · cập nhật 2026-11-26 (row 28e)
 
 **Một câu:** cắm cáp hoặc AirPlay Screen Mirroring, màn ngoài chỉ hiện ảnh tràn khung trên nền đen, đi theo việc đang
 làm trên iPad (Viewer, Editor, Compare, Slideshow, Video Studio); iPad giữ nguyên giao diện và thành bàn điều khiển.
@@ -76,6 +76,21 @@ Nền luôn đen, ảnh **fit** khung thật của màn ngoài (16:9, 21:9, dọ
   1/250 s · f/2.8 · ISO 400`; ảnh không EXIF → chỉ tên file. Caption (nếu có) là dòng thứ hai, 15pt.
 - Chuyển ảnh: mờ chồng 0,3 giây; Reduce Motion → đổi thẳng.
 - Ảnh HDR hiện HDR khi màn ngoài báo hỗ trợ dải sáng mở rộng; không thì SDR như Viewer.
+- **Cài (row 28e):** Viewer báo phần ảnh đang thấy (`ZoomableImageView.onVisibleRegionChange` → `ExternalZoomMapping.visibleRegion`,
+  toạ độ đơn vị của ảnh, bỏ dải đen quanh ảnh; ở Fit → `nil`) qua `ExternalDisplayModel.showRegion`; màn chiếu vẽ bằng
+  `ExternalZoomMapping.placement` (vùng fit giữa màn, ngoài vùng đen). Vùng luôn được giữ trong model; tắt Match iPad
+  Zoom chỉ bỏ qua nó lúc vẽ (`drawnRegion`), nên bật lại là đúng vùng cũ (AC-3). Đang chụm/kéo: cắt từ bản giải mã cả
+  ảnh cỡ màn; vùng đứng yên 300 ms → giải mã riêng vùng đó ở cỡ màn (`sharpenTarget`, PhotoKit `normalizedCropRect`).
+  **Lướt nhanh** (review 28d): đổi trang sau một quãng nghỉ → ra ngay (AC-2); đổi trang cách trang trước < 0,6 s → chờ
+  lướt dừng 0,4 s rồi chỉ ảnh cuối ra màn (`ExternalPagingPace`, `showPage`) — khách không thấy những ảnh lướt qua.
+  Thang tải (`ExternalPhotoLoader`): giữ ảnh cũ tới khi ảnh mới sẵn; bản xem trước (iCloud, proxy Optimize Storage) chỉ
+  hiện nếu bản cuối chậm hơn 250 ms; "bản cuối" thiếu điểm ảnh (< 90 % cỡ màn) hiện như bản xem trước và xin lại một
+  lần ở 2× — không bao giờ coi là bản cuối; tải hỏng → giữ bản xem trước của ảnh này nếu có, không thì đen (không bao
+  giờ ảnh trước), thử lại ở lần đổi thư viện kế. Ảnh **không có PHAsset** (thư mục, ổ ngoài, giữ trên máy) đọc từ file
+  bằng ImageIO cùng cỡ; ảnh chỉ có trên server thì không chiếu (bản xem trước là của Viewer). HDR: `allowedDynamicRange(.high)`
+  khi `UIScreen.potentialEDRHeadroom > 1` của màn ngoài (không theo tuỳ chọn View Full HDR của iPad — màn ngoài không
+  có chrome để ảnh HDR làm xám đi). Show Info: `ExternalInfoLine` từ dòng index + caption (`PhotoInfoQueries`); khẩu
+  độ viết dấu chấm mọi ngôn ngữ (f/2.8, f/0.95).
 
 ## 5. Trên iPad
 
@@ -84,7 +99,16 @@ Nền luôn đen, ảnh **fit** khung thật của màn ngoài (16:9, 21:9, dọ
   tiêu đề `External Display · 3840 × 2160` · `Show Info` · `Match iPad Zoom` ✓ (bật sẵn) · `Start Slideshow` · `Blank Display`
   (phím `B`). Một danh sách mục cho mọi thiết bị; mục zoom **gọi theo máy đang cầm** (row 28c): `Match iPad Zoom` trên
   iPad, `Match iPhone Zoom` trên iPhone và Duo — cùng một mục, cùng một tuỳ chọn lưu, chỉ tên thiết bị trong nhãn đổi.
-- **Viên trạng thái** 32pt trên khung ảnh, dưới toolbar: `On External Display`; khi blank: `External Display Blank`.
+  **Cài (row 28e):** `ExternalDisplayMenuButton` (khung iPad: rộng → giữa ⋯ và Hide Inspector; hẹp < 1100 → sau ⋯),
+  danh sách mục `ExternalDisplayMenuItem.sections` (Domain, row 28f dựng submenu iPhone từ đây); Show Info / Match iPad
+  Zoom / Blank Display là toggle có dấu ✓; Start Slideshow mở slideshow của Viewer (row 28h chuyển nó sang màn ngoài +
+  bàn trình chiếu). Đĩa xám `pressed` suốt lúc có màn chiếu, cả khi blank (như board). Không hiện trong Viewer mở từ Hidden.
+  Phím `B`: một nút ẩn trong `frameKeys` (menu hệ thống không vẽ gợi ý cho phím trần, nên hàng Blank Display không có
+  chữ `B` như board; menu hệ thống rộng 224pt, board vẽ 300, nên tiêu đề xuống dòng có chủ ý: `External Display` /
+  `3840 × 2160`, số không dấu phân nhóm). Đổi blank → VoiceOver đọc trạng thái. Viewer dạng cover
+  (iPad không khung) → row 28f.
+- **Viên trạng thái** 32pt trên khung ảnh, dưới toolbar: `On External Display`; khi blank: `External Display Blank`
+  (`ExternalDisplayStatusPill`, chỗ nút Close của cover, đi cùng chrome).
 - **Editor** (người dùng 2026-11-26): không thêm nút vào band (band chốt theo FS-03.17); màn ngoài tự đi theo; phím `B`
   làm đen / hiện lại. Không có viên trạng thái trong Editor (tầng D, không chen chrome).
 - **Video Studio** (người dùng 2026-11-26): cùng luật với Editor — không nút mới, tự chiếu, `B` làm đen; iPad giữ preview
@@ -110,7 +134,7 @@ Nền luôn đen, ảnh **fit** khung thật của màn ngoài (16:9, 21:9, dọ
 
 | Mặt | Ràng buộc |
 |---|---|
-| Lưu | Show Info (tắt sẵn), Match iPad Zoom (bật sẵn; một khoá cho mọi thiết bị dù nhãn đổi theo máy): tuỳ chọn trong Settings (như tuỳ chọn Viewer). Blank và "thứ vừa chiếu cuối": trạng thái phiên, không lưu. Không đụng DB |
+| Lưu | Show Info (tắt sẵn), Match iPad Zoom (bật sẵn; một khoá cho mọi thiết bị dù nhãn đổi theo máy): tuỳ chọn trong Settings (như tuỳ chọn Viewer) — khoá `externalDisplay.showsInfo`, `externalDisplay.matchesZoom` (`SettingsKeys`, row 28e), đổi từ menu External Display; chưa có hàng trong màn Settings (không board). Blank và "thứ vừa chiếu cuối": trạng thái phiên, không lưu. Không đụng DB |
 | Ảnh | giải mã ở cỡ pixel màn ngoài (4K = 3840×2160), không lớn hơn ảnh gốc; cùng thang tải với Viewer; bản xem trước iCloud hiện ngay, **không** bao giờ được giữ như bản cuối |
 | Bộ nhớ | tối đa 2 ảnh cỡ màn ngoài cùng lúc (hiện tại + kế tiếp) ≈ 66 MB ở 4K; Video Studio không giải mã thêm (cùng `AVPlayer`, thêm một layer) |
 | Editor | kéo slider → màn ngoài ≥ 15 khung/giây ở 4K trên iPad M-series; thả tay → bản đủ nét ≤ 150 ms |
@@ -122,29 +146,29 @@ Nền luôn đen, ảnh **fit** khung thật của màn ngoài (16:9, 21:9, dọ
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-1 | iPad 13", màn ngoài 3840×2160 qua cáp, Stage Manager tắt, Viewer ảnh 6000×4000 | cắm cáp | màn ngoài: ảnh 3240×2160 px giữa khung, nền đen, không chrome; iPad: toolbar, inspector, filmstrip không đổi, có nút External Display + viên `On External Display` | 🟡 nửa màn ngoài (row 28d): `ExternalProjectionGeometryTests/fitsAC1Photo` (3240×2160 tại x 300), `decodeSizeIsCappedByThePhoto`; ảnh fit trên đen không chrome qua `-ShotDexExternalScreenPreview` (`build/screens/fs26-28d/`). Nút + viên iPad → row 28e. Cắm màn thật: `simctl` không gắn được màn ngoài (Xcode 27.1) → REAL_DEVICE_CHECKS §C |
-| AC-2 | AC-1, ảnh kế tiếp đã có trên máy | vuốt sang ảnh kế trên iPad | màn ngoài đổi ảnh ≤ 300 ms, bản đủ nét | ⚠️ chưa có — máy thật |
-| AC-3 | AC-1, cài đặt mặc định (Match iPad Zoom bật) | zoom 3× vào góc trên-trái trên iPad; kéo sang phải; rồi tắt Match iPad Zoom | màn ngoài hiện cùng vùng ảnh như iPad, fit, sau mỗi bước (lệch ≤ 1% bề rộng ảnh); tắt → cả ảnh dù iPad vẫn 3×; bật lại → cùng vùng 3× | ⚠️ chưa có — test hàm đổi vùng zoom sang khung màn ngoài |
-| AC-4 | AC-1, ảnh có EXIF Sony A7 IV | bật Show Info | dòng `Sony A7 IV · FE 35mm F1.4 GM · 1/250 s · f/2.8 · ISO 400` dưới-trái; ảnh không EXIF → chỉ tên file | ⚠️ chưa có — test dòng info + ảnh |
-| AC-5 | AC-1 | chọn Blank Display (hoặc phím `B`) | màn ngoài đen ở khung hình kế tiếp; viên `External Display Blank`; lần nữa → ảnh hiện tại | ⚠️ chưa có |
+| AC-1 | iPad 13", màn ngoài 3840×2160 qua cáp, Stage Manager tắt, Viewer ảnh 6000×4000 | cắm cáp | màn ngoài: ảnh 3240×2160 px giữa khung, nền đen, không chrome; iPad: toolbar, inspector, filmstrip không đổi, có nút External Display + viên `On External Display` | 🟡 màn ngoài (row 28d): `ExternalProjectionGeometryTests/fitsAC1Photo` (3240×2160 tại x 300), `decodeSizeIsCappedByThePhoto`; ảnh fit trên đen không chrome qua `-ShotDexExternalScreenPreview` (`build/screens/fs26-28e/ext-photo.png`). **iPad (row 28e):** nút External Display (đĩa pressed) giữa ⋯ và Hide Inspector + viên `On External Display` với `-ShotDexFakeExternalDisplay pip` — `build/screens/fs26-28e/{light,dark}/1-showing.png`, `final-{light,dark}/`; `Tools/design-board compare` IP_ExternalDisplay showing: nút x−3 (y+10/h−4 là lệch chung của toolbar khung iOS 26, Hide Inspector cũng vậy), viên đo trên ảnh 22.5,107 ×31.5 so với board 24,108 ×32 (≤ 2pt). Cắm màn thật → REAL_DEVICE_CHECKS §C |
+| AC-2 | AC-1, ảnh kế tiếp đã có trên máy | vuốt sang ảnh kế trên iPad | màn ngoài đổi ảnh ≤ 300 ms, bản đủ nét | 🟡 nhịp (row 28e): `ExternalPagingPaceTests` (một lần vuốt ra ngay, lướt nhanh chờ dừng 0,4 s, quãng = quiet), `ExternalDisplayPagingTests/fastPagingShowsOnlyWherePagingStops`, `swipeAfterAPauseIsImmediate`; bản đủ nét: `ExternalPhotoLoaderSharpnessTests`. ≤ 300 ms trên màn thật → REAL_DEVICE_CHECKS §C |
+| AC-3 | AC-1, cài đặt mặc định (Match iPad Zoom bật) | zoom 3× vào góc trên-trái trên iPad; kéo sang phải; rồi tắt Match iPad Zoom | màn ngoài hiện cùng vùng ảnh như iPad, fit, sau mỗi bước (lệch ≤ 1% bề rộng ảnh); tắt → cả ảnh dù iPad vẫn 3×; bật lại → cùng vùng 3× | 🟡 (row 28e): `ExternalZoomMappingTests/threeTimesTopLeftThenPanRight` (3× góc trên-trái = vùng 1/3, kéo phải = x 1/3), `externalShowsWhatTheIPadShows` (5 trường hợp iPad → màn ngoài → ngược lại, lệch ≤ 1 %), `matchZoomOffShowsWholeOnAgainSameRegion`, `letterboxIsCutAway`, `pillarboxIsCutAway`, `sharpenAThirdOnA4KScreen`; trên sim: chạm đúp vào Viewer → màn ngoài (PiP) hiện đúng phần đó, fit (`build/screens/fs26-28e/light/5-zoomed-pip.png`), vùng board 2.2× qua `-ShotDexExternalScreenPreview zoomed` (`ext-zoomed.png`, vùng cắt đúng chỗ — `normalizedCropRect` gốc trên-trái trên ảnh orientation 1). Ảnh xoay EXIF/RAW + màn thật → REAL_DEVICE_CHECKS §C |
+| AC-4 | AC-1, ảnh có EXIF Sony A7 IV | bật Show Info | dòng `Sony A7 IV · FE 35mm F1.4 GM · 1/250 s · f/2.8 · ISO 400` dưới-trái; ảnh không EXIF → chỉ tên file | 🟡 (row 28e): `ExternalInfoLineTests` (dòng đủ = đúng chuỗi AC-4, chỉ phần có, không EXIF → tên file, khẩu độ dấu chấm mọi locale); `-ShotDexExternalScreenPreview info` → dải 96pt, dòng 17pt lề 48 (`ext-info.png`, ảnh mẫu không EXIF nên chỉ tên file). Ảnh Sony thật → REAL_DEVICE_CHECKS §C |
+| AC-5 | AC-1 | chọn Blank Display (hoặc phím `B`) | màn ngoài đen ở khung hình kế tiếp; viên `External Display Blank`; lần nữa → ảnh hiện tại | 🟡 (row 28e): ui-drive `fs26-28e-external-display.json`: menu › Blank Display → viên `External Display Blank`, value nút "External display is blank", PiP đen (`light/3-blank.png`); phím `B` một lần → `On External Display` lại (dump `e04-after-key-b`, không bật hai lần); đi về đen luôn cắt ngay (lớp đen phủ, không mờ). "Khung hình kế tiếp" trên màn thật → REAL_DEVICE_CHECKS §C |
 | AC-6 | Editor, ảnh đang chiếu | kéo Exposure +1,0; rồi giữ Before/After; rồi mở Crop | màn ngoài: bản +1,0 không overlay → bản gốc khi giữ → bản crop cũ, không khung crop | ⚠️ chưa có — test "nội dung chiếu" theo trạng thái editor |
 | AC-7 | Compare A/B, 2 ảnh, B đánh dấu Delete | mở Compare | màn ngoài: A trái, B phải, nhãn `A`/`B`, không viền đỏ | ⚠️ chưa có |
 | AC-8 | slideshow 20 ảnh, 5 s | Start Slideshow | slideshow trên màn ngoài; iPad hiện bàn trình chiếu `1 of 20`, Next; bấm Next → cả hai sang ảnh 2 | ⚠️ chưa có |
 | AC-9 | AC-8 đang ở ảnh 7 | rút cáp | slideshow dừng ở 7, iPad slideshow toàn màn đang dừng, toast `External Display Disconnected`, không crash | ⚠️ chưa có |
 | AC-10 | Editor, 3 chỉnh sửa chưa lưu | rút cáp | editor không đổi, 3 chỉnh sửa còn, Undo vẫn đủ 3 bước | ⚠️ chưa có |
-| AC-11 | AC-5 đang blank, rồi rút cáp | cắm lại | màn chiếu hiện ≤ 2 s, **vẫn đen**; viên `External Display Blank` | 🟡 model (row 28d): `ExternalDisplayModelTests/blankAndContentSurviveUnplug`; ảnh đen qua `-ShotDexExternalScreenPreview blank`. Viên → row 28e; ≤ 2 s cắm thật → REAL_DEVICE_CHECKS §C |
+| AC-11 | AC-5 đang blank, rồi rút cáp | cắm lại | màn chiếu hiện ≤ 2 s, **vẫn đen**; viên `External Display Blank` | 🟡 model (row 28d): `ExternalDisplayModelTests/blankAndContentSurviveUnplug`; ảnh đen qua `-ShotDexExternalScreenPreview blank`. Viên `External Display Blank` (row 28e, `light/3-blank.png`); ≤ 2 s cắm thật → REAL_DEVICE_CHECKS §C |
 | AC-12 | iPad có Stage Manager, chọn Extend, màn 2560×1440 | kéo cửa sổ ShotDex sang màn ngoài, rộng 2000 | không màn chiếu, không nút External Display; bố cục FS-21 ≥ 1100 | 🟡 định tuyến (row 28d): `ExternalDisplayModelTests/onlyTheNonInteractiveExternalRoleProjects`, `appDelegateConfiguresOnlyTheExternalRole`; máy thật → REAL_DEVICE_CHECKS §C |
 | AC-13 | AC-1 | về Home, rồi mở lại ShotDex | màn ngoài mirror iPad lúc ở Home; mở lại → màn chiếu ảnh cũ ≤ 1 s | 🟡 model (row 28d): nội dung sống qua ngắt/nối scene (`contentSurvivesBackgroundRoundTrip`, `blankAndContentSurviveUnplug`); máy thật → REAL_DEVICE_CHECKS §C |
-| AC-14 | ảnh chỉ có trên iCloud | mở trong Viewer khi đang chiếu | màn ngoài hiện bản xem trước ngay; vòng tải trên iPad; xong → bản đủ; cache không giữ bản xem trước như bản cuối | ⚠️ chưa có |
+| AC-14 | ảnh chỉ có trên iCloud | mở trong Viewer khi đang chiếu | màn ngoài hiện bản xem trước ngay; vòng tải trên iPad; xong → bản đủ; cache không giữ bản xem trước như bản cuối | 🟡 (row 28e): thang tải `ExternalPhotoLoader` — bản xem trước sau 250 ms nếu bản cuối chậm, "bản cuối" thiếu điểm ảnh không bao giờ thành bản cuối (`ExternalPhotoLoaderSharpnessTests/proxyIsNotSharp`), tải hỏng giữ bản xem trước của ảnh này, thử lại khi thư viện đổi; không đi qua cache Viewer. Sim không có ảnh chỉ-iCloud → REAL_DEVICE_CHECKS §C |
 | AC-15 | đang chiếu ảnh X | mở album Hidden, xem một ảnh; rồi Recently Deleted | màn ngoài đen suốt lúc ở hai album đó (kể cả lúc Hidden vừa mở, chưa chọn ảnh); đóng → X hiện lại | 🟡 model (row 28d): `ExternalProjectionTests/hiddenPhotosAreDroppedNotKept`, `overlappingPrivateContexts`, `hiddenFirstStaysBlackAfter`, `withdrawDropsOnlyTheShownPhoto`, `ExternalDisplayModelTests/leaseHoldsBlackUntilEnded`, `twoLeasesHoldBlackTogether`, `releasedLeaseEndsItself`; nối vào `HiddenPhotosScreen` + Viewer (dây nối view chưa có test, kiểm trên màn thật). Recently Deleted: app không có màn đó (§4) — nửa này không chứng minh được; ảnh bị xoá thì `withdraw` (Hide/Delete qua `AssetActionsCoordinator` + Viewer, và mọi đường khác qua kiểm `libraryChangeToken` của màn chiếu). Màn ngoài thật → REAL_DEVICE_CHECKS §C |
 | AC-16 | iPhone 17 USB-C + màn 1920×1080 | mở ảnh, ⋯ › External Display | cùng nội dung như AC-1; submenu có đúng các mục của menu iPad, dựng từ một nguồn; mục zoom ghi `Match iPhone Zoom` (iPad: `Match iPad Zoom`), cùng một khoá cài đặt | ⚠️ chưa có — test duyệt danh sách mục |
 | AC-17 | slideshow 100 ảnh 24 MP, màn 4K | chạy hết | bộ nhớ app tăng ≤ 80 MB so với cùng slideshow không màn ngoài | ⚠️ chưa có — Instruments, máy thật |
-| AC-18 | Apple TV 1920×1080, AirPlay Screen Mirroring | mở ảnh trong Viewer | như AC-1 ở 1920×1080 | ⚠️ chưa có — máy thật |
+| AC-18 | Apple TV 1920×1080, AirPlay Screen Mirroring | mở ảnh trong Viewer | như AC-1 ở 1920×1080 | ⚠️ máy thật (Apple TV 1920×1080 AirPlay) — REAL_DEVICE_CHECKS §C (row 28e); đường vẽ giống AC-1 (`fit`/`placement` theo điểm ảnh màn) |
 | AC-19 | iPad, màn ngoài 1920×1080, project Video Studio 16:9 có một khối chữ, đang chọn khối chữ | mở project, phát; dừng; kéo playhead tới 0:12; đổi project sang 9:16 | màn ngoài: khung 1920×1080 có chữ, **không** khung chọn/tay nắm/timeline; phát/dừng/kéo theo iPad (lệch ≤ 1 khung); 9:16 → khung 608×1080 giữa nền đen; iPad vẫn có preview của nó | ⚠️ chưa có — test "nội dung chiếu" của Video Studio + `Tools/sim-shot` hai màn (board `IP_ExternalScreen` content `videoStudio`) |
 | AC-20 | Editor hoặc Video Studio đang chiếu, bàn phím phần cứng | bấm `B`, rồi `B` lần nữa | màn ngoài đen rồi hiện lại; band Editor và hàng lệnh Video Studio **không** thêm nút nào (tập nút như trước FS-26) | ⚠️ chưa có — test bàn phím + so dump band trước/sau |
-| AC-21 | mở app, cắm màn ngoài, chưa mở ảnh nào; rồi mở ảnh X, zoom 2×, đóng Viewer về lưới | lần lượt: ở lưới; mở X; về lưới; sang Collections, Settings; mở Hidden; rời Hidden | màn ngoài: đen → X → **vẫn X đúng vùng 2×** ở lưới, Collections, Settings → đen trong Hidden → X lại; mở lại app (đóng hẳn) → đen tới khi mở ảnh | 🟡 model (row 28d): `ExternalProjectionTests/lastShownStaysUntilSomethingElseIsShown`, `freshProjectionIsBlack`, `ExternalDisplayModelTests/newModelAfterAnotherShowedIsBlack`, `contentSurvivesBackgroundRoundTrip`. Vùng 2× do Viewer báo → row 28e (Match iPad Zoom); màn thật → REAL_DEVICE_CHECKS §C |
+| AC-21 | mở app, cắm màn ngoài, chưa mở ảnh nào; rồi mở ảnh X, zoom 2×, đóng Viewer về lưới | lần lượt: ở lưới; mở X; về lưới; sang Collections, Settings; mở Hidden; rời Hidden | màn ngoài: đen → X → **vẫn X đúng vùng 2×** ở lưới, Collections, Settings → đen trong Hidden → X lại; mở lại app (đóng hẳn) → đen tới khi mở ảnh | 🟡 model (row 28d): `ExternalProjectionTests/lastShownStaysUntilSomethingElseIsShown`, `freshProjectionIsBlack`, `ExternalDisplayModelTests/newModelAfterAnotherShowedIsBlack`, `contentSurvivesBackgroundRoundTrip`. Vùng 2× do Viewer báo (row 28e: `showRegion`, giữ trong `lastShown`; `lateRegionForTheLeftPageIsIgnored`); màn thật → REAL_DEVICE_CHECKS §C |
 
-**Chưa chứng minh được:** row 28d xong phần model của AC-1, 11, 12, 13, 15, 21 (bảng trên); còn lại chờ row 28e–28i. Máy thật: AC-2, 12, 13, 17, 18 (đưa vào row 30 khi code xong); AC-19 trên
+**Chưa chứng minh được:** row 28d xong phần model của AC-1, 11, 12, 13, 15, 21; row 28e phần sim/test của AC-1 (iPad), 2, 3, 4, 5, 11, 14, 21 (bảng trên); còn lại chờ row 28f–28i. Máy thật: AC-2, 12, 13, 17, 18 (đưa vào row 30 khi code xong); AC-19 trên
 Duo 27.1 sim không chứng minh được (sim từ chối `AVVideoComposition` trên đích phát — row 20d2).
 
 ## 9. Rủi ro đã biết

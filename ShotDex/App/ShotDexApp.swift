@@ -20,7 +20,7 @@ struct ShotDexApp: App {
         _dependencies = State(initialValue: dependencies)
         // Before any scene connects: the external scene's delegate is made
         // by UIKit from its class and reads the model from here (FS-26).
-        ExternalDisplaySceneDelegate.host = (dependencies.externalDisplay, dependencies.photoLibrary)
+        ExternalDisplaySceneDelegate.host = (dependencies.externalDisplay, dependencies.photoLibrary, dependencies.database)
         // BGTaskScheduler requires registration before launch finishes.
         dependencies.backgroundIndex.register()
         dependencies.backupBackground.register()
@@ -38,6 +38,8 @@ struct ShotDexApp: App {
         // FS-27: the Transaction.updates listener goes in at launch (an Ask to
         // Buy approval or a refund that came while the app was closed).
         dependencies.purchases.start()
+        // The free week's clock: AppTransaction + the Keychain (FS-27 §5).
+        dependencies.access.start()
         // Not for a launch into the background (a background task): the
         // check is foreground work.
         if UIApplication.shared.applicationState != .background {
@@ -48,6 +50,9 @@ struct ShotDexApp: App {
         OnServerSpike.runIfAsked()
         // FS-06.10 AC-1, on a real iPhone: `-ShotDexOriginalSpike [count]`.
         OriginalPresenceSpike.runIfAsked()
+        // FS-26 on a simulator, which cannot attach a display:
+        // `-ShotDexFakeExternalDisplay [pip]` reports a 4K one connected.
+        ExternalScreenPreview.connectFakeDisplayIfAsked(dependencies.externalDisplay)
         #endif
         // UIKit-presented controls (alerts, menus, share sheets) take the
         // window's tint; SwiftUI controls take `.tint` below.
@@ -63,6 +68,9 @@ struct ShotDexApp: App {
                 .environment(dependencies.externalDisplay)
         } else {
             RootTabView()
+                .overlay(alignment: .bottomTrailing) {
+                    if ExternalScreenPreview.showsPictureInPicture { ExternalScreenPictureInPicture() }
+                }
         }
         #else
         RootTabView()
@@ -79,6 +87,7 @@ struct ShotDexApp: App {
                 .environment(dependencies.unsupportedRAWIndex)
                 .environment(dependencies.photoMarks)
                 .environment(dependencies.fileServerCatalog)
+                .environment(dependencies.externalDisplay)
                 // Full Access granted (or taken away): Show in Photos App starts
                 // or says why it waits (FS-06.12 AC-11).
                 .onChange(of: dependencies.photoLibrary.authorizationState) {
@@ -94,8 +103,12 @@ struct ShotDexApp: App {
                         dependencies.onServerCheck.appDidEnterBackground()
                         dependencies.originalPresenceCheck.appDidEnterBackground()
                         dependencies.onServerBackground.appDidEnterBackground()
+                        // The free week's latest time seen, however short the visit (FS-27 §5).
+                        dependencies.access.flush()
                     }
                     if phase == .active {
+                        // A week that ended while away shows as ended (FS-27 §5).
+                        dependencies.access.refreshClock()
                         // Widgets ask for things while the app is away — an
                         // album picked in "Edit Widget", a day that rolled
                         // over, weather gone stale. The launch `task` runs

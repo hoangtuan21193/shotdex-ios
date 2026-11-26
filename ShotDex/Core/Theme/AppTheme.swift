@@ -116,6 +116,9 @@ enum AppTheme {
         /// closes: once the zoom has put the photo in its tile (≈ the system
         /// pop), so the grid narrows after it lands, not under it.
         static let sidebarAfterViewerDelay: Duration = .milliseconds(450)
+        /// One photo to the next on the external screen (FS-26 §4): a
+        /// dissolve, no travel, so the full 0.3 s reads well on a TV.
+        static let externalCrossfadeDuration: Double = 0.3
     }
 }
 

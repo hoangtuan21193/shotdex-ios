@@ -556,6 +556,9 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 - **Xác nhận phá hủy:** `.confirmationDialog` với `titleVisibility: .visible`, nút phá hủy `role: .destructive` ghi rõ hậu quả, nút hủy `role: .cancel`.
 - **Animation:** `EditorTheme.animation` (easeOut 0.22) cho đổi trạng thái; `EditorTheme.panelSpring` (spring 0.32/0.85) cho panel trượt. Không tự viết duration khác.
 - **Nháy để chỉ chỗ:** `AppTheme.Motion.searchFlashDuration` = **1,2 s** — thời gian một hàng giữ nền sáng sau khi một kết quả tìm kiếm đưa người đọc tới nó. Đủ lâu để mắt tìm ra hàng trong một danh sách dài, đủ ngắn để không đọc thành trạng thái "đang chọn". Bản thân cú chuyển nền vẫn dùng `Motion.standard`.
+- **Màn ngoài đổi ảnh:** `AppTheme.Motion.externalCrossfadeDuration` = **0,3 s** mờ chồng (ảnh mới hiện dần trên ảnh cũ
+  còn nguyên, không tối giữa chừng); Reduce Motion → đổi thẳng; đi **về đen** (Blank, Hidden, ảnh bị rút) luôn cắt ngay,
+  không mờ (FS-26 §4).
 - **Phủ đỏ mask tự tắt:** `AppTheme.Motion.maskOverlayFadeDelay` = **1,5 s** sau khi nhấc tay khỏi hình mask (FS-03.13c §3); kéo slider thì tắt ngay; chip **Mask Overlay** ghim thì không tắt. Mọi layout một luật.
 - **Haptic:** `.sensoryFeedback(.selection, trigger:)` khi đổi tab/preset; `.impact` khi kết thúc kéo slider; `.success` khi export xong.
 

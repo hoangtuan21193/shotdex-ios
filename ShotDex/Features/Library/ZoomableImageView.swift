@@ -15,6 +15,10 @@ struct ZoomableImageView: UIViewRepresentable {
     /// Reports the current zoom scale on every zoom change — lets a host
     /// (the detail pager) disable swipe-down-dismiss while zoomed in.
     var onZoomChange: ((CGFloat) -> Void)?
+    /// The part of the photo on screen, in unit coordinates of the photo,
+    /// on every zoom and pan; `nil` at Fit. Only called when it changes.
+    /// For Match iPad Zoom on the external screen (FS-26 §4).
+    var onVisibleRegionChange: ((CGRect?) -> Void)?
     /// Runs Live Text over the displayed image and lets the user select, copy,
     /// translate and look up what it finds — and, from the same analysis, lift
     /// the subject out of the background by pressing and holding it.
@@ -93,6 +97,7 @@ struct ZoomableImageView: UIViewRepresentable {
         context.coordinator.sync = sync
         context.coordinator.onZoomStart = onZoomStart
         context.coordinator.onZoomChange = onZoomChange
+        context.coordinator.onVisibleRegionChange = onVisibleRegionChange
         sync?.register(scrollView, at: paneIndex)
 
         if ImageAnalyzer.isSupported {
@@ -153,6 +158,7 @@ struct ZoomableImageView: UIViewRepresentable {
             showsFullHDR ? .high : .standard
         context.coordinator.onZoomStart = onZoomStart
         context.coordinator.onZoomChange = onZoomChange
+        context.coordinator.onVisibleRegionChange = onVisibleRegionChange
         context.coordinator.setLiveTextActive(isLiveTextActive, for: image)
         context.coordinator.onHoldChange = onHoldChange
         context.coordinator.onSingleTap = onSingleTap
@@ -252,6 +258,38 @@ struct ZoomableImageView: UIViewRepresentable {
         var sync: CompareScrollSynchronizer?
         var onZoomStart: (() -> Void)?
         var onZoomChange: ((CGFloat) -> Void)?
+        var onVisibleRegionChange: ((CGRect?) -> Void)?
+        /// The region last reported, so a scroll that moves nothing (or a
+        /// zoom at Fit) does not report again.
+        private var reportedRegion: CGRect?
+        private var hasReportedRegion = false
+
+        /// Reports the visible part of the photo when it changed.
+        func reportVisibleRegion(_ scrollView: UIScrollView) {
+            guard let onVisibleRegionChange, let image = imageView?.image else { return }
+            let region = ExternalZoomMapping.visibleRegion(
+                imageSize: image.size,
+                viewport: scrollView.bounds.size,
+                zoomScale: scrollView.zoomScale / max(scrollView.minimumZoomScale, 0.001),
+                contentOffset: scrollView.contentOffset
+            )
+            guard !hasReportedRegion || !Self.isSame(region, reportedRegion) else { return }
+            hasReportedRegion = true
+            reportedRegion = region
+            onVisibleRegionChange(region)
+        }
+
+        /// Equal to a hundredth of a percent: sub-pixel scroll noise is not a move.
+        private static func isSame(_ a: CGRect?, _ b: CGRect?) -> Bool {
+            switch (a, b) {
+            case (nil, nil): return true
+            case let (a?, b?):
+                let e: CGFloat = 0.0001
+                return abs(a.minX - b.minX) < e && abs(a.minY - b.minY) < e
+                    && abs(a.width - b.width) < e && abs(a.height - b.height) < e
+            default: return false
+            }
+        }
 
         /// Turns Live Text on or off, analysing lazily the first time it is
         /// asked for a given image.
@@ -304,6 +342,7 @@ struct ZoomableImageView: UIViewRepresentable {
 
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
             sync?.mirror(from: scrollView)
+            reportVisibleRegion(scrollView)
         }
 
         @objc func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
@@ -339,6 +378,7 @@ struct ZoomableImageView: UIViewRepresentable {
             scrollView.panGestureRecognizer.isEnabled = normalized > 1.01
             updateSwipeRecognizers(scrollView)
             onZoomChange?(normalized)
+            reportVisibleRegion(scrollView)
         }
     }
 }

@@ -387,6 +387,8 @@
 				Features/Editing/VideoCompressionScreen.swift,
 				Features/EventAlbums/EventAlbumsDemo.swift,
 				Features/EventAlbums/EventAlbumsScreen.swift,
+				Features/ExternalDisplay/ExternalDisplayControls.swift,
+				Features/ExternalDisplay/ExternalPhotoLoader.swift,
 				Features/ExternalDisplay/ExternalScreenPreview.swift,
 				Features/ExternalDisplay/ExternalScreenView.swift,
 				Features/FileExport/FileExportModel.swift,

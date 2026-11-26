@@ -134,6 +134,9 @@ final class AppDependencies {
     /// ShotDex Unlock on this Apple Account (FS-27): price, purchase,
     /// restore, refunds. Started at launch by `ShotDexApp`.
     let purchases: PurchaseStore
+    /// The free week + ShotDex Unlock + the owner build flag as one
+    /// `AccessState` (FS-27 §5) — what the gates read. Started at launch.
+    let access: AccessStore
     /// Rotate Counterclockwise / Clockwise from the viewer's ⋯ and the menu
     /// bar (FS-21.01b §5): one turn at a time, in order.
     let photoRotator: PhotoRotator
@@ -559,7 +562,9 @@ final class AppDependencies {
         self.lookExchange = LookExchangeModel(looks: lookPresets, luts: importedLUTs)
         let banner = AppBannerModel()
         self.banner = banner
-        self.purchases = PurchaseStore.live()
+        let purchases = PurchaseStore.live()
+        self.purchases = purchases
+        self.access = AccessStore.live(purchases: purchases)
         self.photoRotator = PhotoRotator(database: database, sidecarQueue: sidecarQueue,
                                          photoEditing: photoEditing, banner: banner)
         // A star Photos refused goes back on the tile and says so, with the

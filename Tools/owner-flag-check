@@ -1,0 +1,79 @@
+#!/bin/bash
+# Prove the owner build flag (FS-27 §4, AC-21) never reaches an archive.
+#
+#   Tools/owner-flag-check
+#
+# 1. Release, every target in the project (`-showBuildSettings -alltargets`):
+#    no SHOTDEX_OWNER_UNLOCK / SHOTDEX_RELEASE_LOCAL in any Swift condition or
+#    flag. Release is what Product › Archive builds for TestFlight/App Store.
+# 2. The project never names Tools/ReleaseLocal.xcconfig (it is passed on the
+#    command line only).
+# 3. With `-xcconfig Tools/ReleaseLocal.xcconfig`, the ShotDex and ShotDexMac
+#    targets do get both conditions (the hand-installed build is unlocked),
+#    and Debug keeps DEBUG.
+# 4. The compile guard in ShotDex/Data/Purchase/OwnerBuild.swift: the flag
+#    without DEBUG or SHOTDEX_RELEASE_LOCAL stops the compile with its
+#    sentence; with either, it compiles (swiftc -typecheck on the four pure
+#    files, no Xcode build).
+# Read-only: builds nothing, writes nothing but a temp log.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PROJ="$ROOT/ShotDex.xcodeproj"
+FLAGS='SHOTDEX_OWNER_UNLOCK|SHOTDEX_RELEASE_LOCAL'
+FAIL=0
+ok() { echo "  ✓ $*"; }
+bad() { echo "  ✗ $*"; FAIL=1; }
+
+echo "owner-flag-check: Release build settings, all targets…"
+REL="$(xcodebuild -project "$PROJ" -alltargets -configuration Release -showBuildSettings 2>/dev/null)"
+if [ -z "$REL" ]; then
+    bad "xcodebuild -showBuildSettings printed nothing"
+else
+    HITS="$(echo "$REL" | awk '/^Build settings for/ {t=$NF} /^[[:space:]]*(SWIFT_ACTIVE_COMPILATION_CONDITIONS|OTHER_SWIFT_FLAGS|GCC_PREPROCESSOR_DEFINITIONS) =/ {print t " " $0}' | grep -E "$FLAGS")"
+    if [ -n "$HITS" ]; then bad "Release carries the owner flag:"; echo "$HITS" | sed 's/^/      /'
+    else ok "no target's Release names $FLAGS"; fi
+    # Every target must have been read, or "no hit" proves nothing.
+    WANT="$(/usr/bin/grep -c 'isa = PBXNativeTarget' "$PROJ/project.pbxproj")"
+    GOT="$(echo "$REL" | grep -c '^Build settings for')"
+    if [ "$GOT" -ge "$WANT" ] && [ "$WANT" -gt 0 ]; then ok "read Release settings of $GOT/$WANT targets"
+    else bad "read Release settings of only $GOT of $WANT targets"; fi
+fi
+
+if grep -qE "ReleaseLocal\.xcconfig|$FLAGS" "$PROJ/project.pbxproj"; then
+    bad "project.pbxproj names ReleaseLocal.xcconfig or the flag"
+else
+    ok "project.pbxproj never names ReleaseLocal.xcconfig or the flag"
+fi
+
+for SCHEME in ShotDex ShotDexMac; do
+    LOCAL="$(xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release \
+        -xcconfig "$ROOT/Tools/ReleaseLocal.xcconfig" -showBuildSettings 2>/dev/null \
+        | awk -v s="$SCHEME" '/^Build settings for/ {t=$NF} t==s":" && /^[[:space:]]*SWIFT_ACTIVE_COMPILATION_CONDITIONS =/')"
+    if echo "$LOCAL" | grep -q SHOTDEX_OWNER_UNLOCK && echo "$LOCAL" | grep -q SHOTDEX_RELEASE_LOCAL; then
+        ok "$SCHEME Release + ReleaseLocal.xcconfig: owner flag on"
+    else
+        bad "$SCHEME Release + ReleaseLocal.xcconfig: flag missing (${LOCAL:-no setting})"
+    fi
+done
+DBG="$(xcodebuild -project "$PROJ" -scheme ShotDexMac -configuration Debug \
+    -xcconfig "$ROOT/Tools/ReleaseLocal.xcconfig" -showBuildSettings 2>/dev/null \
+    | awk '/^Build settings for/ {t=$NF} t=="ShotDexMac:" && /^[[:space:]]*SWIFT_ACTIVE_COMPILATION_CONDITIONS =/')"
+echo "$DBG" | grep -q DEBUG && ok "the xcconfig keeps \$(inherited) (Debug keeps DEBUG)" || bad "the xcconfig drops inherited conditions (${DBG:-none})"
+
+SRC=(ShotDex/Data/Purchase/OwnerBuild.swift ShotDex/Domain/Purchase/AccessState.swift
+     ShotDex/Domain/Purchase/TrialClock.swift ShotDex/Domain/Purchase/PurchaseEntitlement.swift)
+typecheck() { (cd "$ROOT" && xcrun swiftc -typecheck "$@" "${SRC[@]}" 2>&1); }
+OUT="$(typecheck -D SHOTDEX_OWNER_UNLOCK)"
+if echo "$OUT" | grep -q "error: SHOTDEX_OWNER_UNLOCK is set in a configuration that can be archived"; then
+    ok "flag alone (an archive config) → compile error with the guard's sentence"
+else
+    bad "flag alone compiled, or failed for another reason:"; echo "$OUT" | head -5 | sed 's/^/      /'
+fi
+for D in "-D SHOTDEX_OWNER_UNLOCK -D SHOTDEX_RELEASE_LOCAL" "-D SHOTDEX_OWNER_UNLOCK -D DEBUG" ""; do
+    # shellcheck disable=SC2086
+    OUT="$(typecheck $D)"
+    if [ -z "$OUT" ]; then ok "compiles with [${D:-no flags}]"; else bad "[${D:-no flags}] fails:"; echo "$OUT" | head -5 | sed 's/^/      /'; fi
+done
+
+if [ "$FAIL" = 0 ]; then echo "owner-flag-check: ok"; else echo "owner-flag-check: FAILED"; fi
+exit "$FAIL"

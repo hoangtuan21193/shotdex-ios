@@ -22,6 +22,9 @@ final class ExternalDisplayModel {
         var bounds: CGSize
         /// Native pixels, for decode sizes (3840×2160 on a 4K panel).
         var pixelSize: CGSize
+        /// The display reports extended dynamic range: HDR photos are drawn
+        /// in HDR on it (FS-26 §4).
+        var supportsHighDynamicRange = false
     }
 
     private(set) var projection = ExternalProjection()
@@ -71,7 +74,59 @@ final class ExternalDisplayModel {
     // MARK: What the device shows
 
     func show(_ item: ExternalProjectionItem) {
+        pendingPage?.cancel()
+        pendingPage = nil
+        pendingItem = nil
         projection.show(item)
+    }
+
+    /// The Viewer paged to `item` (FS-26 §4; 28d review): one swipe goes out
+    /// at once, but while the photographer flicks through photos fast only
+    /// the one paging stops on reaches the client's screen
+    /// (`ExternalPagingPace`). `now` is seconds on a monotonic clock.
+    func showPage(_ item: ExternalProjectionItem,
+                  now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        let delay = pagingPace.delay(forChangeAt: now)
+        guard delay > 0 else { return show(item) }
+        pendingPage?.cancel()
+        pendingItem = item
+        pendingPage = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled, let self, let item = self.pendingItem else { return }
+            self.show(item)
+        }
+    }
+
+    /// The zoom region of the photo on screen changed (Match iPad Zoom):
+    /// out at once, unless that photo is still waiting for paging to
+    /// settle — then it goes out with it, at its latest region.
+    func showRegion(_ item: ExternalProjectionItem) {
+        if pendingPage != nil {
+            // Only for the page waiting: a late report from the page being
+            // left must not replace the one paging stopped on.
+            guard item.assetIds == pendingItem?.assetIds else { return }
+            pendingItem = item
+        } else {
+            // Nor over another photo already out: a region only moves the
+            // photo on screen.
+            if let shown = projection.lastShown, shown.assetIds != item.assetIds { return }
+            show(item)
+        }
+    }
+
+    /// The page waiting for paging to settle, and its latest report.
+    @ObservationIgnored private var pendingPage: Task<Void, Never>?
+    @ObservationIgnored private var pendingItem: ExternalProjectionItem?
+    @ObservationIgnored private var pagingPace: ExternalPagingPace
+
+    init(pagingPace: ExternalPagingPace = ExternalPagingPace()) {
+        self.pagingPace = pagingPace
+    }
+
+    /// Tests: returns once the page waiting for paging to settle went out
+    /// (or was dropped).
+    func waitForPendingPage() async {
+        await pendingPage?.value
     }
 
     func toggleBlank() {
@@ -80,7 +135,15 @@ final class ExternalDisplayModel {
 
     /// Hidden or deleted photos: never left up on the external screen.
     func withdraw(_ assetIds: some Sequence<String>) {
-        projection.withdraw(Set(assetIds))
+        // A page still waiting to go out may be the photo just hidden or
+        // deleted: it never goes out.
+        let ids = Set(assetIds)
+        if let pendingItem, !ids.isDisjoint(with: pendingItem.assetIds) {
+            pendingPage?.cancel()
+            pendingPage = nil
+            self.pendingItem = nil
+        }
+        projection.withdraw(ids)
     }
 
     /// Opens a private context (Hidden) until the returned lease is ended

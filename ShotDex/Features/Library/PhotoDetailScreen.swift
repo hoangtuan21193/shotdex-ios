@@ -78,6 +78,11 @@ struct PhotoDetailScreen: View {
     private static let toolbarGlyphWidth: CGFloat = AppTheme.Size.minTouch - 14
     /// Hide Inspector's pressed disc: inside the 44pt capsule, 4pt clear of it.
     private static let pressedDiscSide: CGFloat = AppTheme.Size.minTouch - 8
+    /// The External Display pill's drop below the chrome row's top (board
+    /// `IP_ExternalDisplay`: y 108 in the window).
+    private static let externalPillTop: CGFloat = 6
+    /// …and its inset from the chrome row's leading edge (board x 24).
+    private static let externalPillLeading: CGFloat = 6
 
     /// The page's width: under the frame's pinned width (1100) the toolbar
     /// drops Zoom and Rotate, which stay in ⋯ and the menu bar (FS-21.02 §3).
@@ -291,6 +296,10 @@ struct PhotoDetailScreen: View {
                 onZoomChange: { scale in
                     withAnimation(.easeInOut(duration: 0.2)) { isZoomed = scale > 1.01 }
                 },
+                onVisibleRegionChange: { index, region in
+                    guard index == currentIndex else { return }
+                    projectRegion(region)
+                },
                 onSwipeUp: {
                     if isInFrame {
                         if !inspector.isOpen(layout: frameLayout) || isChromeHidden { runInspector(.toggle) }
@@ -326,6 +335,12 @@ struct PhotoDetailScreen: View {
                             GlassIconButton(systemImage: "xmark", accessibilityLabel: "Close") {
                                 dismiss()
                             }
+                        } else if showsExternalDisplayControls {
+                            // FS-26 §5: on the stage under the toolbar; it
+                            // goes with the chrome.
+                            ExternalDisplayStatusPill()
+                                .padding(.top, Self.externalPillTop)
+                                .padding(.leading, Self.externalPillLeading)
                         }
                         // No summary of the photo up here (user 2026-11-20):
                         // date, camera and exposure are in Info, and the row
@@ -468,6 +483,12 @@ struct PhotoDetailScreen: View {
         // into the sheet (or back) once the width has settled (R1).
         .task(id: frameLayout) { await settleInspectorLayout() }
         .onChange(of: inspector.getInfoRequest) { _, _ in scrollsToGetInfo = true }
+        // Blank Display from the menu or key B: said out loud (FS-26 §7), the
+        // pill only changes in place.
+        .onChange(of: dependencies.externalDisplay.isBlank) { _, blank in
+            guard showsExternalDisplayControls else { return }
+            AccessibilityNotification.Announcement(ExternalDisplayStatusPill.statusText(isBlank: blank)).post()
+        }
         .onChange(of: inspectorShown, initial: true) { _, shown in
             guard isInFrame, let shellViewer, shellViewer.isInspectorShown != shown else { return }
             shellViewer.isInspectorShown = shown
@@ -729,13 +750,38 @@ struct PhotoDetailScreen: View {
 
     /// The photo on screen goes to the external screen (FS-26 §4); it stays
     /// there after the viewer closes. A private viewer (Hidden) reports
-    /// nothing. Folder-source photos (no PHAsset) wait for row 28e's
-    /// decode ladder; the zoom region for Match iPad Zoom comes with it.
+    /// nothing. A page change is paced (`showPage`): flicking fast through
+    /// photos shows only the one paging stops on. A photo with no asset (a
+    /// folder or drive file, a photo kept on This iPad) goes out when its
+    /// file is here to read; a server-only photo does not (its preview is
+    /// the Viewer's alone).
     private func projectCurrentPhoto(assetId: String) {
-        guard !isExternalProjectionPrivate, let currentAsset else { return }
-        dependencies.externalDisplay.show(currentAsset.mediaType == .video
-            ? .video(assetId: assetId)
-            : .photo(assetId: assetId, region: nil))
+        guard !isExternalProjectionPrivate else { return }
+        if let currentAsset {
+            dependencies.externalDisplay.showPage(currentAsset.mediaType == .video
+                ? .video(assetId: assetId)
+                : .photo(assetId: assetId, region: nil))
+        } else if photoLibrary.keptFileURL(assetId) != nil || fileEditURL != nil {
+            dependencies.externalDisplay.showPage(.photo(assetId: assetId, region: nil))
+        }
+    }
+
+    /// Match iPad Zoom (FS-26 §4, AC-3): the part of the photo on screen,
+    /// as the page reports it on every zoom and pan. The external screen
+    /// decides whether to follow it (the setting), so turning Match iPad
+    /// Zoom back on finds the region still there.
+    private func projectRegion(_ region: CGRect?) {
+        // The page's own photo, resolved here: right after a page change
+        // `currentAsset` and `fileEditURL` may still be the previous page's.
+        guard !isExternalProjectionPrivate,
+              let assetId = model.photoId(at: currentIndex)
+        else { return }
+        if let asset = model.asset(for: assetId) {
+            guard asset.mediaType == .image else { return }
+        } else if photoLibrary.keptFileURL(assetId) == nil, photoLibrary.filePhotoURL(assetId) == nil {
+            return
+        }
+        dependencies.externalDisplay.showRegion(.photo(assetId: assetId, region: region))
     }
 
     /// Offers the photo on screen to the user's other devices.
@@ -958,6 +1004,7 @@ struct PhotoDetailScreen: View {
                 frameInfoButton
                 frameToolbarButton(.share)
                 frameMoreMenu
+                frameExternalDisplayButton
                 frameToolbarButton(.delete)
             } else {
                 if !isCurrentVideo {
@@ -967,6 +1014,9 @@ struct PhotoDetailScreen: View {
                     frameToolbarButton(command)
                 }
                 frameMoreMenu
+                // FS-26 §5: between More and Hide Inspector, only while a
+                // display shows ShotDex.
+                frameExternalDisplayButton
                 frameInspectorButton
             }
         }
@@ -976,6 +1026,24 @@ struct PhotoDetailScreen: View {
         ToolbarItem(placement: .topBarTrailing) {
             frameEditButton
         }
+    }
+
+    /// The External Display button and menu (FS-26 §5), only while a
+    /// display shows ShotDex; never in a private viewer (Hidden), whose
+    /// screen is black whatever the menu says.
+    @ViewBuilder
+    private var frameExternalDisplayButton: some View {
+        if showsExternalDisplayControls {
+            ExternalDisplayMenuButton(
+                glyphWidth: Self.toolbarGlyphWidth,
+                pressedDiscSide: Self.pressedDiscSide,
+                onStartSlideshow: startSlideshow
+            )
+        }
+    }
+
+    private var showsExternalDisplayControls: Bool {
+        isInFrame && dependencies.externalDisplay.isProjecting && !isExternalProjectionPrivate
     }
 
     @ViewBuilder
@@ -1263,6 +1331,13 @@ struct PhotoDetailScreen: View {
             // chrome, it comes back with it.
             Button("Info") { runInspector(.toggle) }
                 .keyboardShortcut("i", modifiers: [])
+            // B blanks the external screen, and shows it again (FS-26 §5, AC-5).
+            if showsExternalDisplayControls {
+                Button(ExternalDisplayMenuItem.blankDisplay.title) {
+                    dependencies.externalDisplay.toggleBlank()
+                }
+                .keyboardShortcut("b", modifiers: [])
+            }
         }
         .opacity(0)
         .frame(width: 0, height: 0)
@@ -3030,6 +3105,8 @@ struct PhotoDetailPage: View {
     /// Bubbled up by the pager so it can suppress swipe-down-dismiss while
     /// the image is zoomed in.
     var onZoomChange: ((CGFloat) -> Void)?
+    /// The part of the photo on screen as it zooms and pans (FS-26 §4).
+    var onVisibleRegionChange: ((CGRect?) -> Void)?
     /// Reports this page's iCloud download state — (index, progress 0…1,
     /// isDownloading) — so the info-panel ring reflects the visible page.
     var onDownloadStateChange: ((Int, Double, Bool) -> Void)?
@@ -3135,6 +3212,10 @@ struct PhotoDetailPage: View {
                     image: isShowingOriginal ? (originalImage ?? image) : image,
                     onZoomStart: loadFullResolution,
                     onZoomChange: handleZoom,
+                    onVisibleRegionChange: { region in
+                        guard loadState.isActive else { return }
+                        onVisibleRegionChange?(region)
+                    },
                     isLiveTextActive: loadState.isLiveTextActive,
                     showsFullHDR: showsFullHDR,
                     onHoldChange: hasEdits ? { holding in
@@ -3738,6 +3819,9 @@ private struct PhotoPager: UIViewControllerRepresentable {
     let onDragEnded: (Bool) -> Void
     /// Zoom scale of the current page — drives chrome hide-on-zoom.
     let onZoomChange: (CGFloat) -> Void
+    /// The part of a page's photo on screen (unit rect, nil at Fit), for
+    /// Match iPad Zoom on the external screen (FS-26 §4).
+    let onVisibleRegionChange: (Int, CGRect?) -> Void
     /// Upward swipe on the photo — opens the full-metadata sheet.
     let onSwipeUp: () -> Void
     let onDownloadStateChange: (Int, Double, Bool) -> Void
@@ -3811,6 +3895,9 @@ private struct PhotoPager: UIViewControllerRepresentable {
                 onZoomChange: { [weak self] scale in
                     self?.currentZoom = scale
                     self?.parent.onZoomChange(scale)
+                },
+                onVisibleRegionChange: { [weak self] region in
+                    self?.parent.onVisibleRegionChange(index, region)
                 },
                 onDownloadStateChange: { [weak self] idx, progress, downloading in
                     self?.parent.onDownloadStateChange(idx, progress, downloading)

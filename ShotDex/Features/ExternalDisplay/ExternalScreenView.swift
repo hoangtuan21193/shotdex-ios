@@ -2,40 +2,84 @@ import Photos
 import SwiftUI
 
 /// The external screen (FS-26 §4, board `IP_ExternalScreen`): black, no
-/// chrome, the projected photo fitted to the display's real frame inside
-/// the TV's safe area. Never takes touches — the scene is non-interactive.
+/// chrome, the projected photo fitted to the display's real frame. Never
+/// takes touches — the scene is non-interactive.
 ///
-/// Row 28d draws `black` and the Viewer's photo (whole photo). The zoom
-/// region (28e), video (28f), edit and A/B pair (28g), slideshow (28h) and
-/// Video Studio frame (28i) are drawn by those rows; until then they fall
-/// back to the plain photo where there is one, black where there is not.
+/// Row 28e draws the Viewer's photo: the zoom region (Match iPad Zoom), the
+/// 0.3 s crossfade between photos (cut under Reduce Motion), HDR on a display
+/// that reports extended range, and the Show Info line. Video (28f), the
+/// edit and A/B pair (28g), slideshow (28h) and Video Studio frame (28i) are
+/// drawn by those rows; until then they fall back to the plain photo where
+/// there is one, black where there is not.
 struct ExternalScreenView: View {
     /// The scene session this screen is drawn on: its own display's pixels.
     let session: String
+    /// For the Show Info line (the index row and caption).
+    let database: AppDatabase
 
     @Environment(ExternalDisplayModel.self) private var model
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Show Info (off) and Match iPad Zoom (on): one key each for every
+    /// device, set from the External Display menu (FS-26 §5, §7).
+    @AppStorage(SettingsKeys.externalDisplayShowsInfo) private var showsInfo = false
+    @AppStorage(SettingsKeys.externalDisplayMatchesZoom) private var matchesZoom = true
     /// One loader for the screen's life: the photo on screen stays up
-    /// until the next one is ready, so browsing never flashes black on the
-    /// client's TV.
+    /// until the next one is ready, so browsing never flashes black.
     @State private var loader = ExternalPhotoLoader()
+    /// The region the photo now drawn was shown at, with its photo — kept
+    /// while the next photo loads, so the held photo does not jump back to
+    /// Fit, and never applied to another photo.
+    @State private var heldRegion: (assetId: String, region: CGRect?)?
+    @State private var info: Info?
+
+    /// The Show Info text of one photo.
+    struct Info: Equatable {
+        let assetId: String
+        let line: String?
+        let caption: String?
+    }
 
     var body: some View {
         GeometryReader { proxy in
-            ZStack {
+            let bounds = CGRect(origin: .zero, size: proxy.size)
+            ZStack(alignment: .topLeading) {
                 Color.black
-                if assetId != nil, let image = loader.image {
-                    let rect = ExternalProjectionGeometry.fit(image.size,
-                                                              in: CGRect(origin: .zero, size: proxy.size))
-                    Image(uiImage: image)
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: rect.width, height: rect.height)
-                        .position(x: rect.midX, y: rect.midY)
+                if let image = loader.image, let shownId = loader.imageAssetId, assetId != nil {
+                    photo(image, assetId: shownId, in: bounds)
+                        // One layer per photo: a new photo fades in over the
+                        // old one, which stays fully up until the fade ends
+                        // (no dark dip on a TV); a sharper decode of the same
+                        // photo replaces it in place.
+                        .id(shownId)
+                        .zIndex(1)
+                        .transition(.asymmetric(
+                            insertion: .opacity,
+                            removal: .opacity.animation(.linear(duration: 0.01)
+                                .delay(AppTheme.Motion.externalCrossfadeDuration))
+                        ))
+                }
+                if showsInfo, let info, info.assetId == loader.imageAssetId, assetId != nil {
+                    infoBand(info)
+                        .zIndex(2)
+                        .transition(.opacity)
+                }
+                // Black (Blank, Hidden, a withdrawn photo) covers everything
+                // at the next frame, whatever is still leaving underneath.
+                if assetId == nil {
+                    Color.black.zIndex(3)
                 }
             }
+            // Photo to photo: the crossfade; Reduce Motion cuts (a dissolve
+            // would be allowed, a cut is the plainest). Going to black —
+            // Blank, Hidden, a withdrawn photo — always cuts: privacy does
+            // not fade (AC-5: black at the next frame).
+            .animation(reduceMotion || assetId == nil
+                       ? nil : .easeInOut(duration: AppTheme.Motion.externalCrossfadeDuration),
+                       value: loader.imageAssetId)
             .onChange(of: request(in: proxy.size), initial: true) { _, request in
+                configureFiles()
                 if let request {
                     loader.load(assetId: request.assetId, pixelSize: request.pixelSize)
                 } else {
@@ -44,6 +88,21 @@ struct ExternalScreenView: View {
                     loader.clear()
                 }
             }
+            .onChange(of: regionKey, initial: true) { _, key in
+                if key.isCurrent, let id = assetId { heldRegion = (id, key.region) }
+            }
+            // Sharpen on release (FS-26 §9): once the region has held still
+            // for 300 ms, the region alone is decoded at the display's size;
+            // back at Fit the crop goes.
+            .task(id: sharpenKey(in: proxy.size)) {
+                guard let key = sharpenKey(in: proxy.size), let region = key.region else {
+                    loader.endSharpen()
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(300))
+                guard !Task.isCancelled else { return }
+                loader.sharpen(region: region, displayPixels: key.pixels)
+            }
         }
         .background(Color.black.ignoresSafeArea())
         .allowsHitTesting(false)
@@ -51,19 +110,94 @@ struct ExternalScreenView: View {
         .onDisappear { loader.clear() }
         // On connect and after every library change (≤ 1/s): a photo on
         // screen that was deleted or hidden anywhere — the Photos app, another
-        // device, a ShotDex path with no hook — leaves the screen (FS-26 §4).
-        .task(id: photoLibrary.libraryChangeToken) { withdrawGonePhotos() }
+        // device, a ShotDex path with no hook — leaves the screen (FS-26 §4);
+        // a download that failed is tried again.
+        .task(id: photoLibrary.libraryChangeToken) {
+            configureFiles()
+            withdrawGonePhotos()
+            loader.retry()
+        }
+        .task(id: showsInfo ? assetId : nil) { await loadInfo() }
     }
 
-    private func withdrawGonePhotos() {
-        guard case .item(let item) = model.content else { return }
-        let ids = item.assetIds
-        guard !ids.isEmpty else { return }
-        let visible = Set(PhotoLibraryService.fetchAssets(ids: Array(ids))
-            .filter { !$0.isHidden }.map(\.localIdentifier))
-        let gone = ids.subtracting(visible)
-        if !gone.isEmpty { model.withdraw(gone) }
+    // MARK: Drawing
+
+    /// The photo fitted (or its zoom region fitted, extra black), HDR when
+    /// the display can show it.
+    private func photo(_ image: UIImage, assetId: String, in bounds: CGRect) -> some View {
+        let region = ExternalZoomMapping.drawnRegion(region(of: assetId), matchesZoom: matchesZoom)
+        let placement = ExternalZoomMapping.placement(photoSize: image.size, region: region, in: bounds)
+        let crop = loader.crop.flatMap { $0.assetId == assetId && $0.region == region ? $0.image : nil }
+        return ZStack(alignment: .topLeading) {
+            if let crop {
+                Image(uiImage: crop)
+                    .resizable()
+                    .interpolation(.high)
+                    .allowedDynamicRange(dynamicRange)
+                    .frame(width: placement.clip.width, height: placement.clip.height)
+                    .offset(x: placement.clip.minX, y: placement.clip.minY)
+            } else {
+                Image(uiImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .allowedDynamicRange(dynamicRange)
+                    .frame(width: placement.imageFrame.width, height: placement.imageFrame.height)
+                    .offset(x: placement.imageFrame.minX, y: placement.imageFrame.minY)
+            }
+        }
+        .frame(width: bounds.width, height: bounds.height, alignment: .topLeading)
+        // Only the visible part: outside it the screen is black.
+        .mask(alignment: .topLeading) {
+            Rectangle()
+                .frame(width: placement.clip.width, height: placement.clip.height)
+                .offset(x: placement.clip.minX, y: placement.clip.minY)
+        }
     }
+
+    /// HDR on a display that reports extended range (FS-26 §4); standard
+    /// range elsewhere, as the Viewer draws it.
+    private var dynamicRange: Image.DynamicRange {
+        model.display(for: session)?.supportsHighDynamicRange == true ? .high : .standard
+    }
+
+    /// Board `IP_ExternalScreen` content `info`: a 96pt band of black 30 %
+    /// at the bottom, the line 17pt medium white 88 % 48pt from the left
+    /// and 24pt from the bottom, the caption under it 15pt white 70 %.
+    private func infoBand(_ info: Info) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 0)
+            ZStack(alignment: .bottomLeading) {
+                LinearGradient(stops: [
+                    .init(color: .black.opacity(0), location: 0),
+                    .init(color: .black.opacity(0.3), location: 0.4),
+                    .init(color: .black.opacity(0.3), location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let line = info.line {
+                        Text(verbatim: line)
+                            .font(.system(size: 17, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(.white.opacity(0.88))
+                    }
+                    if let caption = info.caption {
+                        Text(verbatim: caption)
+                            .font(.system(size: 15))
+                            .foregroundStyle(.white.opacity(0.7))
+                    }
+                }
+                .lineLimit(1)
+                .padding(.leading, Self.infoInset)
+                .padding(.trailing, Self.infoInset)
+                .padding(.bottom, 24)
+            }
+            .frame(height: Self.infoBandHeight)
+        }
+    }
+
+    private static let infoBandHeight: CGFloat = 96
+    private static let infoInset: CGFloat = 48
+
+    // MARK: State
 
     /// The photo the screen shows now, or `nil` for black.
     private var assetId: String? {
@@ -76,133 +210,90 @@ struct ExternalScreenView: View {
         }
     }
 
+    /// The Viewer's zoom region (Match iPad Zoom), as reported.
+    private var reportedRegion: CGRect? {
+        guard case .item(.photo(_, let region)) = model.content else { return nil }
+        return region
+    }
+
+    private struct RegionKey: Equatable {
+        var region: CGRect?
+        /// The photo drawn is the one the region belongs to.
+        var isCurrent: Bool
+    }
+
+    /// The region to draw `assetId` at: the Viewer's live one when it is the
+    /// photo the iPad shows, else the one it was last shown at.
+    private func region(of id: String) -> CGRect? {
+        if id == assetId { return reportedRegion }
+        return heldRegion?.assetId == id ? heldRegion?.region : nil
+    }
+
+    /// The file of a photo with no PhotoKit asset, before the first load
+    /// (the loader has no environment of its own).
+    private func configureFiles() {
+        let kept = photoLibrary.keptFileURL
+        let file = photoLibrary.filePhotoURL
+        loader.fileURL = { id in kept(id) ?? file(id) }
+    }
+
+    private var regionKey: RegionKey {
+        RegionKey(region: reportedRegion, isCurrent: assetId != nil && loader.imageAssetId == assetId)
+    }
+
+    private struct SharpenKey: Equatable {
+        var region: CGRect?
+        var pixels: CGSize
+        var isFinal: Bool
+        var assetId: String?
+    }
+
+    private func sharpenKey(in size: CGSize) -> SharpenKey? {
+        guard matchesZoom, regionKey.isCurrent, let region = reportedRegion else { return nil }
+        return SharpenKey(region: region, pixels: pixels(for: size), isFinal: loader.isFinal,
+                          assetId: loader.imageAssetId)
+    }
+
+    private func pixels(for size: CGSize) -> CGSize {
+        model.display(for: session)?.pixelSize
+            ?? CGSize(width: size.width * displayScale, height: size.height * displayScale)
+    }
+
     private func request(in size: CGSize) -> ExternalPhotoLoader.Request? {
         guard let assetId else { return nil }
-        let pixels = model.display(for: session)?.pixelSize
-            ?? CGSize(width: size.width * displayScale, height: size.height * displayScale)
-        return .init(assetId: assetId, pixelSize: pixels)
-    }
-}
-
-/// Decodes the projected photo at the display's pixel size (never above the
-/// photo's own), with its own PhotoKit request outside the Viewer's detail
-/// cache: a 4K decode is ~28 MB and must not push the Viewer's neighbouring
-/// pages out. The previous photo stays up until the new one is ready. A
-/// degraded rendition is drawn only if the final is slow (an iCloud
-/// download), so a local photo never pops from soft to sharp; it is never
-/// kept as final (FS-26 §7). Row 28e moves this onto the Viewer's full
-/// ladder (iCloud progress, 0.3 s crossfade, HDR, a failed-download state).
-@MainActor
-@Observable
-final class ExternalPhotoLoader {
-    struct Request: Equatable {
-        let assetId: String
-        let pixelSize: CGSize
+        return .init(assetId: assetId, pixelSize: pixels(for: size))
     }
 
-    /// How long a final may take before the degraded rendition is shown.
-    static let degradedGrace: Duration = .milliseconds(250)
-
-    private(set) var image: UIImage?
-    @ObservationIgnored private var current: Request?
-    @ObservationIgnored private var hasFinal = false
-    /// `image` is the current request's photo (degraded or final), not
-    /// the previous one held over.
-    @ObservationIgnored private var showsCurrent = false
-    @ObservationIgnored private var requestId = PHInvalidImageRequestID
-    /// Bumped by every load and clear: a callback already queued behind the
-    /// main-actor hop for an older request is dropped.
-    @ObservationIgnored private var generation = 0
-
-    /// Starts decoding the photo unless it is already the one loading or
-    /// shown. The image on screen stays until the new one arrives.
-    func load(assetId: String, pixelSize: CGSize) {
-        let request = Request(assetId: assetId, pixelSize: pixelSize)
-        guard request != current else { return }
-        cancelRequest()
-        current = request
-        hasFinal = false
-        showsCurrent = false
-        guard let asset = PhotoLibraryService.fetchAssets(ids: [assetId]).first,
-              // Belt and braces for FS-26 §4: a photo hidden since it was
-              // shown is not drawn.
-              !asset.isHidden else {
-            image = nil
-            return
+    private func withdrawGonePhotos() {
+        guard case .item(let item) = model.content else { return }
+        let ids = item.assetIds
+        guard !ids.isEmpty else { return }
+        let assets = PhotoLibraryService.fetchAssets(ids: Array(ids))
+        let found = Set(assets.map(\.localIdentifier))
+        let hidden = Set(assets.filter(\.isHidden).map(\.localIdentifier))
+        // A file photo has no asset: gone only if its file is gone too.
+        let gone = ids.filter { id in
+            hidden.contains(id) || (!found.contains(id) && loader.fileURL(id) == nil)
         }
-        let target = ExternalProjectionGeometry.decodeSize(
-            for: CGSize(width: asset.pixelWidth, height: asset.pixelHeight),
-            displayPixels: pixelSize
+        if !gone.isEmpty { model.withdraw(gone) }
+    }
+
+    /// The Show Info line of the photo on screen, from the index (camera,
+    /// lens, exposure, file name) and its caption.
+    private func loadInfo() async {
+        guard showsInfo, let assetId else { info = nil; return }
+        let read = try? await PhotoInfoQueries(database: database).info(photoId: assetId)
+        guard !Task.isCancelled else { return }
+        let metadata = read?.metadata
+        let line = ExternalInfoLine.text(
+            camera: metadata.flatMap { $0.normalizedCameraModel ?? $0.cameraModel },
+            lens: metadata.flatMap { $0.normalizedLensModel ?? $0.lensModel },
+            shutter: metadata?.shutterSpeedDisplay,
+            aperture: metadata?.aperture,
+            iso: metadata?.iso,
+            filename: metadata?.originalFilename ?? read?.fileName
         )
-        guard target.width > 0 else { return }
-        let options = PHImageRequestOptions()
-        options.deliveryMode = .opportunistic
-        options.resizeMode = .exact
-        options.isNetworkAccessAllowed = true
-        requestId = PHImageManager.default().requestImage(
-            for: asset, targetSize: target, contentMode: .aspectFit, options: options,
-            resultHandler: Self.handler(for: self, generation: generation)
-        )
-    }
-
-    /// Black: the request stops and the decoded image is released.
-    func clear() {
-        cancelRequest()
-        current = nil
-        hasFinal = false
-        showsCurrent = false
-        image = nil
-    }
-
-    private func cancelRequest() {
-        generation += 1
-        guard requestId != PHInvalidImageRequestID else { return }
-        PHImageManager.default().cancelImageRequest(requestId)
-        requestId = PHInvalidImageRequestID
-    }
-
-    /// PhotoKit calls back on a queue of its own, so the handler is built
-    /// outside the main actor and hops onto it.
-    private nonisolated static func handler(
-        for loader: ExternalPhotoLoader, generation: Int
-    ) -> @Sendable (UIImage?, [AnyHashable: Any]?) -> Void {
-        return { [weak loader] image, info in
-            let isDegraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
-            // PhotoKit hands the image over once and keeps no reference.
-            let delivery = Delivery(image: image)
-            Task { @MainActor in
-                loader?.receive(delivery.image, isDegraded: isDegraded, generation: generation)
-            }
-        }
-    }
-
-    private struct Delivery: @unchecked Sendable {
-        let image: UIImage?
-    }
-
-    private func receive(_ image: UIImage?, isDegraded: Bool, generation: Int) {
-        guard generation == self.generation else { return }
-        guard isDegraded else {
-            // The request is over. A failed final (iCloud offline) keeps this
-            // photo's degraded rendition if one is up, else goes black —
-            // never the previous photo while the iPad shows this one.
-            requestId = PHInvalidImageRequestID
-            if let image {
-                self.image = image
-                hasFinal = true
-                showsCurrent = true
-            } else if !showsCurrent {
-                self.image = nil
-            }
-            return
-        }
-        guard let image, !hasFinal else { return }
-        let delivery = Delivery(image: image)
-        Task {
-            try? await Task.sleep(for: Self.degradedGrace)
-            guard generation == self.generation, !hasFinal else { return }
-            self.image = delivery.image
-            showsCurrent = true
-        }
+        let caption = read?.caption?.trimmingCharacters(in: .whitespacesAndNewlines)
+        info = Info(assetId: assetId, line: line, caption: caption?.isEmpty == false ? caption : nil)
     }
 }

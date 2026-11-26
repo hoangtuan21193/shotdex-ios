@@ -45,6 +45,21 @@ simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-
   leave Hidden → X, force-quit + relaunch → black · Mirror spike: launch with `-ShotDexExternalMirrorSpike` (external
   window created but never shown) and note whether the display **mirrors the iPad** or stays black — mirrors → FS-26
   §3 may offer "Mirror iPad"; black → the "no Mirror item" decision stands. Also: overscan on a TV (photo edge inside the picture? fit uses the scene's safe area, decode uses `nativeBounds`), and the main window still launches with the app delegate under Stage Manager.
+- **External display, Viewer (FS-26, row 28e)** — same set-up (a 4K monitor by cable, an Apple TV 1080p by AirPlay):
+  AC-2 swipe to the next local photo → the screen changes ≤ 300 ms, sharp; flick 5 photos fast → only the one paging
+  stops on reaches the screen (≈ 0.4 s after it stops) · AC-3 Match iPad Zoom: pinch 3× into the top-left, pan right,
+  turn the item off (whole photo while the iPad stays 3×) and on (same region); after ~0.3 s still the region turns
+  sharp (cropped decode) — check the crop is the **right band** on a photo with EXIF orientation 6/8 (portrait shot on a
+  phone) and on a RAW, where PhotoKit's `normalizedCropRect` origin/orientation is unproven (the sim's photos are all
+  orientation 1, where it matched) · AC-4 Show Info on a Sony/Fuji file: `camera · lens · 1/250 s · f/2.8 · ISO 400`
+  bottom-left, caption under it; a photo without EXIF → file name · AC-5 key `B` on a hardware keyboard → black at the
+  next frame, pill `External Display Blank`, `B` again → photo; press it **once** and check it does not toggle twice
+  (it is bound on the hidden key button and on the menu item) · AC-14 an iCloud-only photo: the preview shows within
+  ~250 ms, then the sharp final; airplane mode → the preview stays (not the previous photo, not black when a preview
+  came), and comes back sharp after the network returns and the library changes · AC-18 the same on an Apple TV
+  1920×1080 · HDR: an HDR (gain-map) HEIC on an HDR TV/monitor (`potentialEDRHeadroom > 1`) is brighter than SDR, and
+  SDR on an SDR panel · 0.3 s crossfade between photos, cut with Reduce Motion on · a folder/drive photo (T7 Archive)
+  and a photo kept on This iPad project like a library photo; a server-only photo does not.
 
 ## D. USB camera and SD reader (FS-20, row 24j) — Mac + iPhone/iPad
 

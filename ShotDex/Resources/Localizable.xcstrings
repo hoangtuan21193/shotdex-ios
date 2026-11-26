@@ -88,6 +88,10 @@
     "Add a server to back up to." : {
       "comment" : "Backup form footer: why Start is off — no connection"
     },
+    "Blank Display" : {
+      "comment" : "External Display menu and key B: turn the external screen black, or show the photo again",
+      "extractionState" : "manual"
+    },
     "Can't Create Collage" : {
       "comment" : "Create Collage refused: alert title",
       "extractionState" : "manual"
@@ -126,12 +130,40 @@
     "Edit Version" : {
       "comment" : "iPad editor toolbar: the file name, a menu of RAW / JPEG versions to edit"
     },
+    "External Display" : {
+      "comment" : "iPad viewer toolbar: the menu of what the external screen shows",
+      "extractionState" : "manual"
+    },
+    "External Display\n%@ × %@" : {
+      "comment" : "External Display menu header: the name, then on a second line the display's resolution in pixels, e.g. 3840 × 2160",
+      "extractionState" : "manual"
+    },
+    "External Display Blank" : {
+      "comment" : "Viewer status pill: the external screen is black (Blank Display)",
+      "extractionState" : "manual"
+    },
+    "External display is blank" : {
+      "comment" : "VoiceOver: the external screen is black",
+      "extractionState" : "manual"
+    },
     "Look Amount" : {
       "comment" : "VoiceOver: the iPad editor's look strength field, 0 to 100",
       "extractionState" : "manual"
     },
+    "Match iPad Zoom" : {
+      "comment" : "External Display menu: the external screen shows the part of the photo the iPad is zoomed into",
+      "extractionState" : "manual"
+    },
+    "Match iPhone Zoom" : {
+      "comment" : "External Display menu: the external screen shows the part of the photo the iPhone is zoomed into",
+      "extractionState" : "manual"
+    },
     "Name the album to save it." : {
       "comment" : "Smart album count bar note: Save is off until the album has a name",
+      "extractionState" : "manual"
+    },
+    "On External Display" : {
+      "comment" : "Viewer status pill: the photo is shown on the external screen",
       "extractionState" : "manual"
     },
     "Only photos and videos in Photos Library go into a video. ^[%lld item](inflect: true) from other sources will be left out." : {
@@ -146,11 +178,23 @@
       "comment" : "VoiceOver hint: the iPad editor's look picker",
       "extractionState" : "manual"
     },
+    "Show Info" : {
+      "comment" : "External Display menu: show the camera line under the photo on the external screen",
+      "extractionState" : "manual"
+    },
+    "Showing on external display" : {
+      "comment" : "VoiceOver: the photo is shown on the external screen",
+      "extractionState" : "manual"
+    },
     "Sidebar" : {
       "comment" : "iPad editor: the left sidebar's Presets / History switch\nVoiceOver: the iPad editor's Presets and History column"
     },
     "Skip %@" : {
       "comment" : "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"
+    },
+    "Start Slideshow" : {
+      "comment" : "External Display menu: start a slideshow from this photo",
+      "extractionState" : "manual"
     },
     "Tool" : {
       "comment" : "VoiceOver: the iPad editor's Adjust / Crop / Mask / Heal / Markup picker"

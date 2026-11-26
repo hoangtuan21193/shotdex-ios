@@ -1,0 +1,11 @@
+// The local Release build (FS-27 §4): the hand-installed /Applications/ShotDex.app
+// and Release builds tried on this Mac. Passed on the command line only —
+//
+//   xcodebuild -scheme ShotDexMac -configuration Release -xcconfig Tools/ReleaseLocal.xcconfig …
+//
+// — never named in the project, so Product › Archive (TestFlight, App Store)
+// never reads it. SHOTDEX_OWNER_UNLOCK unlocks ShotDex without a purchase;
+// SHOTDEX_RELEASE_LOCAL tells the compile guard in
+// ShotDex/Data/Purchase/OwnerBuild.swift that the flag is allowed here.
+// Tools/owner-flag-check proves both halves.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) SHOTDEX_OWNER_UNLOCK SHOTDEX_RELEASE_LOCAL

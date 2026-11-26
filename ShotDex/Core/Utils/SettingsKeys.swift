@@ -109,6 +109,13 @@ enum SettingsKeys {
     static let autoplayVideos = "playback.autoplayVideos"
     /// Whether the viewer renders HDR photos at their full brightness.
     static let viewFullHDR = "display.viewFullHDR"
+    /// External Display › Show Info (FS-26 §4, §7): the camera line under
+    /// the photo on the external screen. Defaults to false.
+    static let externalDisplayShowsInfo = "externalDisplay.showsInfo"
+    /// External Display › Match iPad Zoom / Match iPhone Zoom (FS-26 §4, §7;
+    /// one key, the label names the device): the external screen shows the
+    /// part of the photo the device shows. Defaults to true.
+    static let externalDisplayMatchesZoom = "externalDisplay.matchesZoom"
     /// Settings › AI (FS-08.07 §3): `AIChoice.stored`; unset = the default.
     static let aiSearch = "ai.search"
 

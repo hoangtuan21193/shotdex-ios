@@ -43,7 +43,7 @@ final class ShotDexAppDelegate: NSObject, UIApplicationDelegate {
 /// before any scene connects.
 @MainActor
 final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
-    static var host: (model: ExternalDisplayModel, photoLibrary: PhotoLibraryService)?
+    static var host: (model: ExternalDisplayModel, photoLibrary: PhotoLibraryService, database: AppDatabase)?
 
     var window: UIWindow?
     /// Auto-lock would drop the projection back to mirroring while a
@@ -62,7 +62,7 @@ final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         window.backgroundColor = .black
         window.rootViewController = UIHostingController(
-            rootView: ExternalScreenView(session: session.persistentIdentifier)
+            rootView: ExternalScreenView(session: session.persistentIdentifier, database: host.database)
                 .environment(host.model)
                 .environment(host.photoLibrary)
                 .preferredColorScheme(.dark)
@@ -107,7 +107,8 @@ final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
     private func report(_ windowScene: UIWindowScene, to model: ExternalDisplayModel) {
         let screen = windowScene.screen
         model.displayConnected(.init(bounds: windowScene.coordinateSpace.bounds.size,
-                                     pixelSize: screen.nativeBounds.size),
+                                     pixelSize: screen.nativeBounds.size,
+                                     supportsHighDynamicRange: screen.potentialEDRHeadroom > 1),
                                session: windowScene.session.persistentIdentifier)
     }
 }
