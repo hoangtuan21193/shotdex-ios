@@ -137,6 +137,8 @@ struct PhotoCompareScreen: View {
             guard let pair, pair.count == 2, !isExternalProjectionPrivate else { return }
             externalDisplay.show(.compare(a: pair[0], b: pair[1]))
         }
+        // FS-26 §6: unplugged during Compare — nothing on the device changes.
+        .externalDisplayDisconnectToast(top: 64, dark: true)
         #if DEBUG
         // `-ShotDexFakeExternalDisplay pip`: this cover hides the app-level corner.
         .overlay(alignment: .bottomTrailing) {

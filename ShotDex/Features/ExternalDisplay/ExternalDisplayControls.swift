@@ -214,3 +214,43 @@ struct ExternalDisplayStatusPill: View {
             : String(localized: "Showing on external display", comment: "VoiceOver: the photo is shown on the external screen")
     }
 }
+
+extension View {
+    /// `External Display Disconnected` (FS-26 §6; boards `IP_ExternalDisplay`,
+    /// `PH_ExternalDisplay`, `DI_ExternalDisplay` state `disconnected`): an
+    /// ActionToast centred at the top, `top` points under the safe area, for
+    /// four seconds. Every full-screen surface hosts it; only the one on top
+    /// draws it (a cover keeps the hosts under it alive). The model reads it
+    /// to VoiceOver once, whichever host draws it.
+    func externalDisplayDisconnectToast(top: CGFloat, dark: Bool = false) -> some View {
+        modifier(ExternalDisplayDisconnectToastHost(top: top, dark: dark))
+    }
+}
+
+private struct ExternalDisplayDisconnectToastHost: ViewModifier {
+    let top: CGFloat
+    let dark: Bool
+    @Environment(ExternalDisplayModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                if model.isDisconnectToastShown, model.isTopToastHost(id) {
+                    ActionToast(text: ExternalDisplayModel.disconnectedText, dark: dark,
+                                systemImage: "display.trianglebadge.exclamationmark")
+                        .fixedSize()
+                        .padding(.top, top)
+                        // Centred on the screen, not between side insets (the
+                        // Duo inner display keeps its status column trailing).
+                        .frame(maxWidth: .infinity)
+                        .ignoresSafeArea(.container, edges: .horizontal)
+                        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .animation(AppTheme.Motion.standard, value: model.isDisconnectToastShown)
+            .onAppear { model.appearToastHost(id) }
+            .onDisappear { model.disappearToastHost(id) }
+    }
+}

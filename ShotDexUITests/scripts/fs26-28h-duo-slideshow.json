@@ -1,0 +1,118 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexFakeExternalDisplay",
+    "pip",
+    "-ShotDexFakeExternalUnplugAfter",
+    "150"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Photo, file type",
+   "type": "cell",
+   "index": 2
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "tap",
+   "label": "More actions"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "External Display"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Start Slideshow"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "tap",
+   "label": "Pause"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "d01-presenter",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "d02-next",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "wait",
+   "seconds": 150
+  },
+  {
+   "action": "dump",
+   "name": "d03-unplugged",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  }
+ ]
+}

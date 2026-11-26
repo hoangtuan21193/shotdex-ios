@@ -373,6 +373,8 @@ struct RootTabView: View {
         // `\.assetActions`, which is how the screens reach it.
         .assetActionHost(assetActions ?? dependencies.assetActions)
         .appBannerHost(dependencies.banner, bottomInset: 120)
+        // FS-26 §6: the cable came out — the screen in hand does not change.
+        .externalDisplayDisconnectToast(top: 64)
         .formSheet(item: $uploadRequest) { ServerUploadHost(request: $0) }
         .cullPresenter($navigation.cullRequest)
         .keepOnIPhonePresenter($navigation.keepRequest)
@@ -489,6 +491,7 @@ struct RootTabView: View {
             .keepScreenAwakeWhileIndexing(libraryModel: libraryModel)
             .assetActionHost(assetActions ?? dependencies.assetActions)
             .appBannerHost(dependencies.banner, bottomInset: 120)
+            .externalDisplayDisconnectToast(top: 64)
             .formSheet(item: $uploadRequest) { ServerUploadHost(request: $0) }
             .cullPresenter($navigation.cullRequest)
             .keepOnIPhonePresenter($navigation.keepRequest)

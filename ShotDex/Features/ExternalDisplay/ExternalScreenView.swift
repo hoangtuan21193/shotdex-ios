@@ -12,9 +12,9 @@ import SwiftUI
 /// Viewer's video on the Viewer's own player (a second layer), over the
 /// clip's still until its first frame is up. Row 28g draws the editor's frame
 /// (`ExternalDisplayModel.editFrame`, the photo itself until the first one is
-/// up) and Compare's A/B pair (`ExternalComparePair`). Slideshow (28h) and
-/// Video Studio (28i) are drawn by those rows; until then they fall back to
-/// the plain photo where there is one, black where there is not.
+/// up) and Compare's A/B pair (`ExternalComparePair`). Row 28h draws the
+/// slideshow's photo as a Viewer photo (whole, crossfaded, Show Info) and
+/// decodes its next one ahead. Video Studio (28i) falls back to black.
 struct ExternalScreenView: View {
     /// The scene session this screen is drawn on: its own display's pixels.
     let session: String
@@ -145,6 +145,54 @@ struct ExternalScreenView: View {
             loader.retry()
         }
         .task(id: showsInfo ? assetId : nil) { await loadInfo() }
+        // Slideshow (FS-26 §7, AC-17): the next photo is decoded ahead once
+        // the photo up is final and its crossfade is over — never a third
+        // display-sized image alive.
+        .task(id: prefetchKey) { await prefetchNextSlide() }
+    }
+
+    // MARK: Slideshow decode-ahead
+
+    private struct PrefetchKey: Equatable {
+        var current: String?
+        var next: String?
+        var shown: String?
+        var shownIsFinal: Bool
+        var pixels: CGSize
+    }
+
+    private var prefetchKey: PrefetchKey {
+        let current: String? = if case .item(.slideshow(let id)) = model.content { id } else { nil }
+        return PrefetchKey(current: current, next: current.flatMap { model.slideshowNext(after: $0) },
+                           shown: loader.imageAssetId, shownIsFinal: loader.isFinal,
+                           pixels: model.display(for: session)?.pixelSize ?? .zero)
+    }
+
+    private func prefetchNextSlide() async {
+        let key = prefetchKey
+        // Right after a change the outgoing photo may still be fading out:
+        // anything that must go goes now, the decode waits for the fade.
+        apply(ExternalSlideshowPrefetch.decision(current: key.current, next: key.next, shown: key.shown,
+                                                 shownIsFinal: key.shownIsFinal, isFading: true,
+                                                 held: loader.aheadAssetId), pixels: key.pixels)
+        guard key.current != nil, key.next != nil else { return }
+        // The outgoing layer leaves 0.3 s + 0.01 s after the change; a margin
+        // for a busy main thread.
+        try? await Task.sleep(for: .seconds(AppTheme.Motion.externalCrossfadeDuration + 0.15))
+        guard !Task.isCancelled else { return }
+        apply(ExternalSlideshowPrefetch.decision(current: key.current, next: key.next, shown: key.shown,
+                                                 shownIsFinal: key.shownIsFinal, isFading: false,
+                                                 held: loader.aheadAssetId), pixels: key.pixels)
+    }
+
+    private func apply(_ decision: ExternalSlideshowPrefetch.Decision, pixels: CGSize) {
+        switch decision {
+        case .keep: break
+        case .drop: loader.dropAhead()
+        case .fetch(let id):
+            guard pixels.width > 0 else { return }
+            loader.prefetch(assetId: id, pixelSize: pixels)
+        }
     }
 
     // MARK: Drawing

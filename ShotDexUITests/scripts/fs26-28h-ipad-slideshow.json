@@ -1,0 +1,223 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar",
+    "-ShotDexFakeExternalDisplay",
+    "pip",
+    "-ShotDexFakeExternalUnplugAfter",
+    "110"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "x": 0.293,
+   "y": 0.854
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "External Display",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Start Slideshow"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "dump",
+   "name": "h01-presenter",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  },
+  {
+   "action": "key",
+   "text": "space"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "h02-paused",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "h03-next",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "b"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "h04-blank",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "b"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "h05-photo7",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 15
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-1",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-2",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-3",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-4",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-5",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-6",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-7",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-8",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "h06-unplug-9",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  }
+ ]
+}

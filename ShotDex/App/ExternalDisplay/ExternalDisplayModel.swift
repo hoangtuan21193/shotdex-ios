@@ -2,6 +2,7 @@ import AVFoundation
 import CoreGraphics
 import Foundation
 import SwiftUI
+import UIKit
 
 /// The external screen of FS-26, app-wide: whether a display is connected
 /// as a projection target, and what it shows. Built once in
@@ -72,18 +73,27 @@ final class ExternalDisplayModel {
     /// mode); `session` is the scene session's persistent identifier.
     func displayConnected(_ display: Display, session: String) {
         displays[session] = display
+        // Plugged back in: the unplug toast has nothing more to say.
+        disconnectCheck?.cancel()
+        if isDisconnectToastShown {
+            toastTask?.cancel()
+            isDisconnectToastShown = false
+        }
         if !sessions.contains(session) { sessions.append(session) }
     }
 
     /// Unplugged, or the app left the foreground. Projection state stays:
     /// Blank and the last shown item survive a re-plug (AC-11).
     func displayDisconnected(session: String) {
+        // A session this model never had is not an unplug.
+        guard displays[session] != nil else { return }
         displays[session] = nil
         sessions.removeAll { $0 == session }
         // Nothing to draw the clip on: its player is not held for a screen
         // that is gone (the Viewer hands it over again on re-plug, and the
         // still of the video stands in until then).
         if displays.isEmpty {
+            noticeDisconnectIfUnplugged()
             video = nil
             // The edit frame is display-sized: not held for a screen that is
             // gone. The editor renders it again on re-plug (it watches
@@ -91,6 +101,113 @@ final class ExternalDisplayModel {
             editFrame = nil
             heldEdit = nil
         }
+    }
+
+    /// Bumped once each time the last display goes while ShotDex stays in
+    /// front — the cable pulled, AirPlay stopped (FS-26 §6): the device shows
+    /// `External Display Disconnected` and a running slideshow pauses. Going
+    /// to the background also disconnects the scene; that is not an unplug,
+    /// so the notice waits `disconnectConfirmation` and only goes out if the
+    /// app is still active and no display came back.
+    private(set) var disconnectNotice = 0
+
+    @ObservationIgnored private var disconnectCheck: Task<Void, Never>?
+    @ObservationIgnored private let disconnectConfirmation: Duration
+    @ObservationIgnored private let toastDuration: Duration
+    @ObservationIgnored private let appIsActive: @MainActor () -> Bool
+
+    private func noticeDisconnectIfUnplugged() {
+        disconnectCheck?.cancel()
+        let delay = disconnectConfirmation
+        disconnectCheck = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled, let self, self.displays.isEmpty, self.appIsActive() else { return }
+            self.disconnectNotice += 1
+            self.showDisconnectToast()
+        }
+    }
+
+    // MARK: Disconnected toast (FS-26 §6)
+
+    /// `External Display Disconnected` is up (4 s, read by VoiceOver once).
+    private(set) var isDisconnectToastShown = false
+    /// Surfaces that can draw the toast, oldest first: only the one on top
+    /// (the newest) draws it — a cover keeps the hosts under it alive.
+    private(set) var toastHosts: [UUID] = []
+    @ObservationIgnored private var toastTask: Task<Void, Never>?
+
+    nonisolated static let disconnectToastDuration: Duration = .seconds(4)
+
+    static var disconnectedText: String {
+        String(localized: "External Display Disconnected",
+               comment: "Toast when the external screen is unplugged or AirPlay stops; the device keeps its screen")
+    }
+
+    func appearToastHost(_ id: UUID) { toastHosts.removeAll { $0 == id }; toastHosts.append(id) }
+    func disappearToastHost(_ id: UUID) { toastHosts.removeAll { $0 == id } }
+    func isTopToastHost(_ id: UUID) -> Bool { toastHosts.last == id }
+
+    /// Tests: returns once the toast's time is up.
+    func waitForToast() async {
+        await toastTask?.value
+    }
+
+    private func showDisconnectToast() {
+        isDisconnectToastShown = true
+        UIAccessibility.post(notification: .announcement, argument: Self.disconnectedText)
+        toastTask?.cancel()
+        let duration = toastDuration
+        toastTask = Task { [weak self] in
+            try? await Task.sleep(for: duration)
+            guard !Task.isCancelled else { return }
+            self?.isDisconnectToastShown = false
+        }
+    }
+
+    /// Tests: returns once the pending unplug check has run.
+    func waitForDisconnectCheck() async {
+        await disconnectCheck?.value
+    }
+
+    // MARK: Slideshow (FS-26 §5, row 28h)
+
+    /// The slideshow's next photo while its current one is on the external
+    /// screen: the screen decodes it ahead so Next and the timer change the
+    /// picture at once (`ExternalSlideshowPrefetch`, two images at most).
+    /// Kept with the slide it belongs to: a slide change can wait for
+    /// paging to settle, and the photo up meanwhile has a next of its own.
+    private(set) var slideshowAhead: (slide: String, next: String)?
+
+    var slideshowNext: String? { slideshowAhead?.next }
+
+    /// The slideshow on the device moved to `assetId`; `next` is the photo
+    /// after it. Paced like the Viewer's paging (`showPage`): one press goes
+    /// out at once, but pressing Next fast sends only the photo it stops on —
+    /// the client never sees the photos skipped, and no two crossfades
+    /// overlap on the external screen (three display-sized images, AC-17).
+    func showSlideshow(_ assetId: String, next: String?,
+                       now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        guard !projection.isInPrivateContext else { return }
+        showPage(.slideshow(assetId: assetId), now: now)
+        if let next, next != assetId {
+            slideshowAhead = (assetId, next)
+        } else {
+            slideshowAhead = nil
+        }
+    }
+
+    /// The slideshow ended: nothing is decoded ahead any more. What it showed
+    /// last stays up (Q2) until the Viewer reports its photo.
+    func endSlideshow() {
+        slideshowAhead = nil
+    }
+
+    /// The photo to decode ahead for `assetId` on screen, if it is the
+    /// slideshow's current photo.
+    func slideshowNext(after assetId: String) -> String? {
+        guard case .item(.slideshow(let id)) = content, id == assetId,
+              let ahead = slideshowAhead, ahead.slide == assetId else { return nil }
+        return ahead.next
     }
 
     // MARK: Editor frame (FS-26 §4 Editor row, row 28g)
@@ -212,6 +329,7 @@ final class ExternalDisplayModel {
         // with it nothing changes on screen: the held clip stays held.
         guard !projection.isInPrivateContext else { return }
         releaseVideo(unlessShowing: item)
+        if case .slideshow = item {} else { slideshowAhead = nil }
         if let frame = editFrame, item != .edit(assetId: frame.assetId) {
             // Back to the same photo after the edit (saved): its last full
             // frame stays up until the photo is decoded again.
@@ -266,8 +384,18 @@ final class ExternalDisplayModel {
     @ObservationIgnored private var pendingItem: ExternalProjectionItem?
     @ObservationIgnored private var pagingPace: ExternalPagingPace
 
-    init(pagingPace: ExternalPagingPace = ExternalPagingPace()) {
+    /// - Parameters:
+    ///   - disconnectConfirmation: how long after the last display goes the
+    ///     app must still be active for it to count as an unplug.
+    ///   - appIsActive: whether ShotDex is in front (tests stub it).
+    init(pagingPace: ExternalPagingPace = ExternalPagingPace(),
+         disconnectConfirmation: Duration = .milliseconds(500),
+         toastDuration: Duration = ExternalDisplayModel.disconnectToastDuration,
+         appIsActive: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState == .active }) {
         self.pagingPace = pagingPace
+        self.disconnectConfirmation = disconnectConfirmation
+        self.toastDuration = toastDuration
+        self.appIsActive = appIsActive
     }
 
     /// Tests: returns once the page waiting for paging to settle went out
@@ -294,6 +422,9 @@ final class ExternalDisplayModel {
         if let video, ids.contains(video.assetId) { self.video = nil }
         if let editFrame, ids.contains(editFrame.assetId) { self.editFrame = nil }
         if let heldEdit, ids.contains(heldEdit.assetId) { self.heldEdit = nil }
+        if let ahead = slideshowAhead, ids.contains(ahead.next) || ids.contains(ahead.slide) {
+            slideshowAhead = nil
+        }
         projection.withdraw(ids)
     }
 
@@ -314,6 +445,7 @@ final class ExternalDisplayModel {
         video = nil
         editFrame = nil
         heldEdit = nil
+        slideshowAhead = nil
     }
 
     fileprivate func leavePrivateContext(_ token: UUID) {

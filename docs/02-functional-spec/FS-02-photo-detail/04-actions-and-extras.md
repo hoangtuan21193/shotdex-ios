@@ -95,6 +95,11 @@ Mở từ menu ⋯ (mờ khi nguồn < 2 ảnh), toàn màn nền đen.
 - Đóng · chọn **2/3/5/8/12 giây mỗi ảnh** (nhớ lại lần sau) · Trước/Tạm dừng/Sau · dòng "N of M".
 - **Bỏ qua video** — slideshow dừng lại phát clip là tính năng khác, và Video Studio đã lo phần đó. Cố ý
   không có chủ đề hay nhạc: phần dựng phim thật là Video Studio, đây chỉ là bản "xem lướt".
+- **Phím** (row 28h, FS-26 §5): ← → đổi ảnh, Space dừng/chạy, Esc kết thúc — cả toàn màn lẫn bàn trình chiếu
+  (`SlideshowCommand`, Domain `ExternalDisplay/ExternalSlideshow.swift`); `B` chỉ khi có màn ngoài.
+- **Có màn ngoài** (FS-26 §5–§6, row 28h): slideshow chạy trên màn ngoài, máy thành **bàn trình chiếu** (ảnh đang chiếu,
+  ảnh kế, `3 of 20`, giây/ảnh, Show Info, Blank Display, Trước/Dừng/Sau); rút cáp → dừng ở ảnh đang chiếu, về toàn màn
+  như trên, toast `External Display Disconnected`. Slideshow mở từ Hidden không bao giờ lên màn ngoài.
 - Ảnh chỉ nhận **bản cuối cùng**, không nhận bản xem trước — cờ của hệ thống trả lời "bản này còn thô", chứ
   không phải "đây là bản cuối"; đọc nhầm một lần là vòng quay treo vĩnh viễn với ảnh đã cache.
 

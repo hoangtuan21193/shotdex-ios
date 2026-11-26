@@ -91,6 +91,22 @@ simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-
   photo with no flash of the unedited one · **AC-7** Duplicates (or a 2-photo selection) › Compare, mark B Delete →
   TV: A left, B right, each fitted to half, `A`/`B` under each, no red frame, no chips; swap a pane on the iPad → the TV
   follows; hold a pane (flip) → the TV does not flip · Hidden › select 2 › Compare → the TV stays black.
+- **External display, Slideshow + presenter view (FS-26, row 28h)** — iPad M-series + 4K TV/monitor by cable (or Apple
+  TV AirPlay), Magic Keyboard; then an iPhone 17 (USB-C → HDMI) and, when available, the iPhone Duo inner display:
+  **AC-8** an album of 20 photos, Viewer › External Display › Start Slideshow (5 s) → the TV shows photo 1 full screen on
+  black, the iPad the presenter: `1 of 20`, Now = the TV's photo, Next = photo 2; Next → both on photo 2 **at once**
+  (the decode-ahead: no soft frame, no black, no flash of the old photo) · ← → Space B Esc on the keyboard (B blanks the
+  TV at the next frame; Esc ends, the TV goes back to the Viewer's photo) · hold Next down / press it fast → the TV shows
+  only the photo the presses stop on · iCloud-only photos in the run: the TV never shows a preview it then keeps ·
+  **AC-9** at photo 7, pull the cable → the iPad turns into the full-screen slideshow **paused on 7**, toast `External
+  Display Disconnected` for ~4 s, VoiceOver reads it once, no crash; plug back in → the presenter is back, still paused,
+  Blank as it was · go Home with the slideshow running → **no toast**, the slideshow is paused on return (FS-26 §6
+  note; confirm the system disconnects the scene only after the app leaves the foreground — the toast waits 0.5 s) ·
+  **AC-17** Instruments › Allocations / the Xcode memory gauge: a 100-photo 24 MP slideshow at 2 s on 4K, run to the end
+  with and without the TV → the app grows **≤ 80 MB more** with the TV (budget: two 3840×2160 decodes ≈ 66 MB); press
+  Next as fast as possible for 10 s → still ≤ 80 MB (presses are paced, no overlapping crossfades) · the presenter on
+  iPhone (stacked) and Duo inner (side by side) reads at arm's length; Duo cover uses the iPhone layout left of the rail.
+
 
 ## D. USB camera and SD reader (FS-20, row 24j) — Mac + iPhone/iPad
 

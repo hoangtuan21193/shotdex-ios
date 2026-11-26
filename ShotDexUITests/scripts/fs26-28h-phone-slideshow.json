@@ -1,0 +1,145 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexFakeExternalDisplay",
+    "pip",
+    "-ShotDexFakeExternalUnplugAfter",
+    "150"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "x": 0.165,
+   "y": 0.764
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "More actions"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "External Display"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Start Slideshow"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "tap",
+   "label": "Pause"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "p01-presenter",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "p01-presenter"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "p02-next",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "p02-next"
+  },
+  {
+   "action": "tap",
+   "label": "Blank Display"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "p03-blank"
+  },
+  {
+   "action": "tap",
+   "label": "Blank Display"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "tap",
+   "label": "Next Photo"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "p04-photo7"
+  },
+  {
+   "action": "wait",
+   "seconds": 150
+  },
+  {
+   "action": "screenshot",
+   "name": "p05-unplugged"
+  },
+  {
+   "action": "dump",
+   "name": "p05-unplugged",
+   "text": "snapshot"
+  }
+ ]
+}

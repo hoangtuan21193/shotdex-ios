@@ -75,11 +75,124 @@ final class ExternalPhotoLoader {
     @ObservationIgnored private var graceTask: Task<Void, Never>?
 
     /// Starts decoding the photo unless it is already the one loading or
-    /// shown. The image on screen stays until the new one arrives.
+    /// shown. The image on screen stays until the new one arrives — or, when
+    /// it was decoded ahead (a slideshow's next photo), goes up at once.
     func load(assetId: String, pixelSize: CGSize) {
         let request = Request(assetId: assetId, pixelSize: pixelSize)
         guard request != current else { return }
+        if let ahead, ahead.request == request, let image = ahead.image, !Self.isHiddenNow(assetId) {
+            // Taken over, not copied: the slot empties as the photo goes up,
+            // so the old photo and this one are the only two alive.
+            self.ahead = nil
+            cancelRequests()
+            current = request
+            hasFailed = false
+            hasRetriedLarger = false
+            pendingPreview = nil
+            show(image, assetId: assetId, pixels: ahead.pixels, isFinal: true)
+            return
+        }
+        if ahead?.request == request, aheadRequestId != PHInvalidImageRequestID {
+            // Next before the decode ahead finished: that decode becomes the
+            // load (the photo up stays until it lands), not a second one.
+            cancelRequests()
+            current = request
+            hasFailed = false
+            hasRetriedLarger = false
+            pendingPreview = nil
+            ahead?.promotes = true
+            return
+        }
+        dropAhead()
         start(request)
+    }
+
+    // MARK: Decode ahead (slideshow, FS-26 §7)
+
+    /// One photo decoded ahead of time at the display's size — a slideshow's
+    /// next one — so the next change is immediate. One slot: asking for
+    /// another drops it first (`ExternalSlideshowPrefetch` decides when).
+    private struct Ahead {
+        let request: Request
+        var image: UIImage?
+        var pixels: CGSize = .zero
+        /// The photo was asked for while this decode ran: it goes up as the
+        /// load's final when it lands.
+        var promotes = false
+    }
+
+    @ObservationIgnored private var ahead: Ahead?
+    @ObservationIgnored private var aheadRequestId = PHInvalidImageRequestID
+    @ObservationIgnored private var aheadGeneration = 0
+
+    /// The photo held (or being decoded) ahead.
+    var aheadAssetId: String? { ahead?.request.assetId }
+
+    /// Decodes `assetId` ahead at the display's size, PhotoKit's final only
+    /// (a preview is never kept ahead). A file photo is not decoded ahead —
+    /// it is read when it comes up.
+    func prefetch(assetId: String, pixelSize: CGSize) {
+        let request = Request(assetId: assetId, pixelSize: pixelSize)
+        // A decode the current photo took over is not the slot's to give up.
+        guard ahead?.request != request, request != current, ahead?.promotes != true else { return }
+        dropAhead()
+        guard let asset = PhotoLibraryService.fetchAssets(ids: [assetId]).first, !asset.isHidden else { return }
+        let pixels = CGSize(width: asset.pixelWidth, height: asset.pixelHeight)
+        let target = ExternalProjectionGeometry.decodeSize(for: pixels, displayPixels: pixelSize)
+        guard target.width > 0 else { return }
+        ahead = Ahead(request: request)
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .highQualityFormat
+        options.resizeMode = .exact
+        options.isNetworkAccessAllowed = true
+        let generation = aheadGeneration
+        aheadRequestId = PHImageManager.default().requestImage(
+            for: asset, targetSize: target, contentMode: .aspectFit, options: options,
+            resultHandler: Self.handler(for: self, generation: generation, slot: .ahead) { loader, image, isDegraded, _ in
+                guard !isDegraded else { return }
+                loader.aheadRequestId = PHInvalidImageRequestID
+                // Only a sharp final is kept ahead; anything else is decoded
+                // the usual way when its turn comes.
+                guard loader.ahead?.request == request else { return }
+                let promotes = loader.ahead?.promotes == true
+                guard let image, Self.isSharp(image, target: target) else {
+                    loader.ahead = nil
+                    // Asked for meanwhile: decoded the usual way (preview,
+                    // retry, failure handling) after all.
+                    if promotes { loader.start(request) }
+                    return
+                }
+                if promotes {
+                    loader.ahead = nil
+                    // Hidden while it decoded: never drawn (FS-26 §4).
+                    guard !Self.isHiddenNow(request.assetId) else { return loader.showNothing() }
+                    loader.show(image, assetId: request.assetId, pixels: pixels, isFinal: true)
+                    return
+                }
+                loader.ahead?.image = image
+                loader.ahead?.pixels = pixels
+            }
+        )
+    }
+
+    /// Lets the photo held ahead go (and stops its decode).
+    func dropAhead() {
+        let wasPromoted = ahead?.promotes == true
+        aheadGeneration += 1
+        if aheadRequestId != PHInvalidImageRequestID {
+            PHImageManager.default().cancelImageRequest(aheadRequestId)
+            aheadRequestId = PHInvalidImageRequestID
+        }
+        ahead = nil
+        // The photo on screen was waiting for that decode: load it the
+        // usual way rather than leave it never drawn.
+        if wasPromoted, let current { start(current) }
+    }
+
+    /// The asset is hidden now (a photo decoded ahead may have been hidden
+    /// since).
+    private static func isHiddenNow(_ assetId: String) -> Bool {
+        PhotoLibraryService.fetchAssets(ids: [assetId]).first?.isHidden == true
     }
 
     /// The failed download, once more (library change, network back).
@@ -92,6 +205,7 @@ final class ExternalPhotoLoader {
     func clear() {
         cancelRequests()
         current = nil
+        dropAhead()
         image = nil
         imageAssetId = nil
         photoPixels = .zero
@@ -287,7 +401,7 @@ final class ExternalPhotoLoader {
         let generation = cropGeneration
         cropRequestId = PHImageManager.default().requestImage(
             for: asset, targetSize: target, contentMode: .aspectFit, options: options,
-            resultHandler: Self.handler(for: self, generation: generation, crop: true) { loader, image, isDegraded, _ in
+            resultHandler: Self.handler(for: self, generation: generation, slot: .crop) { loader, image, isDegraded, _ in
                 guard !isDegraded else { return }
                 loader.cropRequestId = PHInvalidImageRequestID
                 guard let image, loader.imageAssetId == assetId else { return }
@@ -355,7 +469,7 @@ final class ExternalPhotoLoader {
     private nonisolated static func handler(
         for loader: ExternalPhotoLoader,
         generation: Int,
-        crop: Bool = false,
+        slot: Slot = .photo,
         then deliver: @escaping @MainActor (ExternalPhotoLoader, UIImage?, Bool, Bool) -> Void
     ) -> @Sendable (UIImage?, [AnyHashable: Any]?) -> Void {
         return { [weak loader] image, info in
@@ -366,10 +480,21 @@ final class ExternalPhotoLoader {
             // PhotoKit hands the image over once and keeps no reference.
             let delivery = Delivery(image: image, deliver: deliver)
             Task { @MainActor in
-                guard let loader,
-                      generation == (crop ? loader.cropGeneration : loader.generation) else { return }
+                guard let loader, generation == loader.generation(of: slot) else { return }
                 delivery.deliver(loader, delivery.image, isDegraded, isFailure)
             }
+        }
+    }
+
+    /// Which request a PhotoKit callback belongs to: each has its own
+    /// generation, bumped when that request is cancelled.
+    private enum Slot: Sendable { case photo, crop, ahead }
+
+    private func generation(of slot: Slot) -> Int {
+        switch slot {
+        case .photo: generation
+        case .crop: cropGeneration
+        case .ahead: aheadGeneration
         }
     }
 

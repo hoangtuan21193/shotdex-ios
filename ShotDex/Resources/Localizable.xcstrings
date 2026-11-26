@@ -188,6 +188,14 @@
       "comment" : "Create Video: asks before leaving out items from other sources",
       "extractionState" : "manual"
     },
+    "Current photo" : {
+      "comment" : "Slideshow presenter, VoiceOver: the photo on the external screen (no file name known)",
+      "extractionState" : "manual"
+    },
+    "Current photo, %@" : {
+      "comment" : "Slideshow presenter, VoiceOver: the photo on the external screen and its file name",
+      "extractionState" : "manual"
+    },
     "Deletes the kept copies, not the photos." : {
       "comment" : "VoiceOver hint: On This iPad's Remove from iPad",
       "extractionState" : "manual"
@@ -213,6 +221,10 @@
     },
     "Edit Version" : {
       "comment" : "iPad editor toolbar: the file name, a menu of RAW / JPEG versions to edit"
+    },
+    "End Slideshow" : {
+      "comment" : "Slideshow presenter: ends the slideshow (also Esc)",
+      "extractionState" : "manual"
     },
     "Ends %@" : {
       "comment" : "Unlock sheet card: the day the free week ends, e.g. Ends Dec 8",
@@ -240,6 +252,10 @@
     },
     "External Display Blank" : {
       "comment" : "Viewer status pill: the external screen is black (Blank Display)",
+      "extractionState" : "manual"
+    },
+    "External Display Disconnected" : {
+      "comment" : "Toast when the external screen is unplugged or AirPlay stops; the device keeps its screen",
       "extractionState" : "manual"
     },
     "External display is blank" : {
@@ -290,6 +306,14 @@
       "comment" : "Smart album count bar note: Save is off until the album has a name",
       "extractionState" : "manual"
     },
+    "Next photo" : {
+      "comment" : "Slideshow presenter, VoiceOver: the photo that comes next (no file name known)",
+      "extractionState" : "manual"
+    },
+    "Next photo, %@" : {
+      "comment" : "Slideshow presenter, VoiceOver: the photo that comes next and its file name",
+      "extractionState" : "manual"
+    },
     "No purchases to restore for this Apple Account." : {
       "comment" : "Unlock sheet and Settings: Restore Purchases found nothing",
       "extractionState" : "manual"
@@ -318,6 +342,10 @@
       "comment" : "Unlock sheet card, under the sentence: Collage, Combine or Resize keeps what was made",
       "extractionState" : "manual"
     },
+    "Now Showing" : {
+      "comment" : "Slideshow presenter: over the photo the external screen shows",
+      "extractionState" : "manual"
+    },
     "On External Display" : {
       "comment" : "Viewer status pill: the photo is shown on the external screen",
       "extractionState" : "manual"
@@ -336,6 +364,10 @@
     },
     "Opens Presets in the sidebar." : {
       "comment" : "VoiceOver hint: the iPad editor's look picker",
+      "extractionState" : "manual"
+    },
+    "Paused on External Display" : {
+      "comment" : "Slideshow presenter: the slideshow on the external screen is paused",
       "extractionState" : "manual"
     },
     "Playing on External Display" : {
@@ -402,6 +434,10 @@
       "comment" : "Banner and Unlock sheet card after the purchase was refunded",
       "extractionState" : "manual"
     },
+    "Show Controls" : {
+      "comment" : "Slideshow, VoiceOver: bring back the hidden controls",
+      "extractionState" : "manual"
+    },
     "Show External Display" : {
       "comment" : "Editor keyboard shortcut (B) while the external display is blank: show the edit on it again",
       "extractionState" : "manual"
@@ -419,6 +455,10 @@
     },
     "Skip %@" : {
       "comment" : "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"
+    },
+    "Slideshow · %@" : {
+      "comment" : "Slideshow presenter title: the album the slideshow plays, e.g. Slideshow · Kyoto",
+      "extractionState" : "manual"
     },
     "Someone in your family needs to approve this purchase. ShotDex unlocks as soon as they do." : {
       "comment" : "Unlock sheet: Ask to Buy is waiting for a parent",
@@ -3495,6 +3535,10 @@
     },
     "~%@ to free" : {
       "comment" : "Detail on the Duplicates row in Collections: space keeping one per group would free"
+    },
+    "← → change photo · Space pauses · B blanks the display · Esc ends" : {
+      "comment" : "Slideshow presenter: the keyboard keys, under the play controls",
+      "extractionState" : "manual"
     },
     "−%lld" : {
 

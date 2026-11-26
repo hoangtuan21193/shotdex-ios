@@ -453,7 +453,9 @@ struct PhotoDetailScreen: View {
         .onPreferenceChange(SafeAreaBottomKey.self) { safeAreaBottom = $0 }
         .onPreferenceChange(SafeAreaTopKey.self) { safeAreaTop = $0 }
         .onPreferenceChange(ChromeHeightKey.self) { bottomChromeHeight = $0 }
-        .background { arrowKeys }
+        // Not under the slideshow's cover: its own ← → B would lose to these
+        // (a presented view's key commands reach the presenter's too).
+        .background { if slideshow == nil { arrowKeys } }
         // The inspector before the toolbar: attached after it, `.inspector`
         // took the column's toolbar items with it (as on the Library).
         .shellInspector(
@@ -552,6 +554,9 @@ struct PhotoDetailScreen: View {
         // Its own coordinator, not the root's: see `viewerAssetActions`.
         .assetActionHost(dependencies.viewerAssetActions)
         .appBannerHost(dependencies.banner, bottomInset: 120)
+        // FS-26 §6: `External Display Disconnected` where the status pill was
+        // — under Close on a cover, under the toolbar in the frame.
+        .externalDisplayDisconnectToast(top: chromeTopInset + (isInFrame ? Self.externalPillTop : 52 + Self.externalPillGap))
         // A key or a ⋯ row changed this photo's marks: nothing on the chrome
         // shows them, so a toast says what they are now (FS-01.12 §7).
         .onChange(of: currentMarkState) { old, new in
@@ -570,12 +575,20 @@ struct PhotoDetailScreen: View {
             .environment(dependencies)
             .environment(photoLibrary)
         }
-        .fullScreenCover(item: $slideshow) { presentation in
+        .fullScreenCover(item: $slideshow, onDismiss: {
+            // End Slideshow: the external screen goes back to the Viewer's
+            // photo (FS-26 §4) — the iPad is back on it.
+            if let id = model.photoId(at: currentIndex) { projectCurrentPhoto(assetId: id) }
+        }) { presentation in
             SlideshowScreen(
                 assetIds: presentation.assetIds,
-                startIndex: presentation.startIndex
+                startIndex: presentation.startIndex,
+                title: model.sourceAlbum?.localizedTitle,
+                metadata: { [model] id in model.metadata(for: id) },
+                isPrivate: isExternalProjectionPrivate
             )
             .environment(photoLibrary)
+            .environment(dependencies.externalDisplay)
         }
         .alert(
             "Couldn't Save Video",

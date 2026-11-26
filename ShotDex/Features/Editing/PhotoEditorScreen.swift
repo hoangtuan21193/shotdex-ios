@@ -1174,6 +1174,8 @@ struct PhotoEditorScreen: View {
         .animation(EditorTheme.animation, value: chrome.isFullBleed)
         .animation(EditorTheme.animation, value: chrome.undoToast?.id)
         .appBannerHost(dependencies.banner, bottomInset: undoToastBottomInset, dark: true)
+        // FS-26 §6: unplugged mid-edit — the edit and Undo stay (AC-10).
+        .externalDisplayDisconnectToast(top: 64, dark: true)
         .overlay {
             if batchSaver.isRunning {
                 EditorBatchSaveOverlay(saver: batchSaver)

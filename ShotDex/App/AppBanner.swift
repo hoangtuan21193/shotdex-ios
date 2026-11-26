@@ -57,10 +57,18 @@ struct ActionToast: View {
     let text: String
     var actionTitle: String?
     var dark = false
+    /// A leading glyph for a toast that reports a state change rather than
+    /// confirming an action (`External Display Disconnected`).
+    var systemImage: String?
     var action: () -> Void = {}
 
     var body: some View {
         HStack(spacing: AppTheme.Spacing.sm) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.subheadline.weight(.medium))
+                    .accessibilityHidden(true)
+            }
             Text(text)
                 .font(.subheadline.weight(.medium))
                 // Six: a delete's banner says what went, what it freed and
