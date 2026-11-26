@@ -1706,7 +1706,13 @@ struct MacRootWindow: View {
                 // The photo on screen in the viewer, else the selection (AC-20).
                 let chosen = viewerId.map { [$0] } ?? ids
                 guard !chosen.isEmpty else { NSSound.beep(); return }
-                photoMenu.rotator.rotate(chosen, direction, undoManager: undoManager)
+                // Rotate is saved as an edit: needs ShotDex Unlock after the free week (FS-27 §3.2).
+                // Its Undo stays free: it only turns back a turn just made.
+                Task {
+                    await dependencies.access.runPaid(.viewerRotate, present: { unlockRequest = $0 }) {
+                        photoMenu.rotator.rotate(chosen, direction, undoManager: undoManager)
+                    }
+                }
             },
             resize: {
                 // The photo on screen in the viewer, else the selection.

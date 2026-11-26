@@ -192,8 +192,20 @@
       "comment" : "VoiceOver hint: On This iPad's Remove from iPad",
       "extractionState" : "manual"
     },
+    "Discard Unsaved Edits?" : {
+      "comment" : "Mac editor: leaving with file photo edits that were not saved because saving needs ShotDex Unlock",
+      "extractionState" : "manual"
+    },
     "Downloading from servers needs ShotDex Unlock." : {
       "comment" : "Unlock sheet card: Import from Server, Keep on this device or Save to Photos for a server photo",
+      "extractionState" : "manual"
+    },
+    "Edited · Not Saved" : {
+      "comment" : "Editor toolbar, iOS and Mac: a file photo's edit is kept in the editor but not saved, because saving needs ShotDex Unlock; opens the Unlock sheet",
+      "extractionState" : "manual"
+    },
+    "Editing is free. Saving needs ShotDex Unlock." : {
+      "comment" : "Editor: short notice over the photo once per session when saving needs the purchase",
       "extractionState" : "manual"
     },
     "Editor toolbar" : {
@@ -428,6 +440,10 @@
       "comment" : "Unlock sheet: the purchase failed for another reason",
       "extractionState" : "manual"
     },
+    "The video changed, so the trim wasn't saved." : {
+      "comment" : "Banner when a video was deleted or changed while the Unlock sheet was open, before its trim could be saved",
+      "extractionState" : "manual"
+    },
     "Tool" : {
       "comment" : "VoiceOver: the iPad editor's Adjust / Crop / Mask / Heal / Markup picker"
     },
@@ -441,6 +457,10 @@
     },
     "Unlock ShotDex" : {
       "comment" : "Unlock sheet: title",
+      "extractionState" : "manual"
+    },
+    "Unlock ShotDex…" : {
+      "comment" : "Editor, iOS and Mac: in the leave-without-saving alert, opens the Unlock sheet to save the edits held for ShotDex Unlock",
       "extractionState" : "manual"
     },
     "Unlock for %@" : {
@@ -667,6 +687,10 @@
     },
     "You can still browse your servers." : {
       "comment" : "Unlock sheet card, under the sentence: servers stay browsable",
+      "extractionState" : "manual"
+    },
+    "Your edits haven't been saved, and saving needs ShotDex Unlock. Discarding them can't be undone." : {
+      "comment" : "Editor, iOS and Mac: leaving with file photo edits held because saving needs ShotDex Unlock",
       "extractionState" : "manual"
     },
     "Your edits stay open in the editor." : {

@@ -250,6 +250,30 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // A video exporting: asked first; Keep Exporting keeps the app open.
         guard MacVideoStudioController.confirmQuitDuringExport() else { return .terminateCancel }
+        // Edits held because saving needs ShotDex Unlock (FS-27 §5): asked
+        // first — Unlock in their editor, Discard Changes, or stay.
+        // Saving allowed by now (bought, or the read answered): parked edits are written, no question.
+        if access?.state.allowsPaidActions == true, !MacEditorModel.parkedHeld.isEmpty { _ = MacEditorModel.writeParkedNow() }
+        if MacEditorModel.hasHeldEditsAnywhere {
+            let alert = NSAlert()
+            alert.messageText = MacHeldEditsCopy.title
+            alert.informativeText = MacHeldEditsCopy.message
+            let editor = MacEditorModel.editorsWithHeldEdits.first
+            if editor != nil { alert.addButton(withTitle: MacHeldEditsCopy.unlock) }
+            alert.addButton(withTitle: MacHeldEditsCopy.discard)
+            alert.addButton(withTitle: String(localized: "Cancel", comment: "Mac sheet: cancel"))
+            let answer = alert.runModal()
+            let discards = answer == (editor != nil ? .alertSecondButtonReturn : .alertFirstButtonReturn)
+            guard discards else {
+                if let editor, answer == .alertFirstButtonReturn {
+                    // The editor lives in the Library window: forward, then its sheet.
+                    MacMainWindow.bringForward()
+                    editor.unlockToSave()
+                }
+                return .terminateCancel
+            }
+            MacEditorModel.discardAllHeld()
+        }
         // A Photos picture with an edit Photos lacks (FS-18.03 §2): written
         // first, as Done; a refusal keeps the app open on the editor's reason.
         let pending = MacEditorModel.quitsWithoutDone ? [] : MacEditorModel.pendingDones

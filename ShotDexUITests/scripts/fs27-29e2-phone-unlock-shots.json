@@ -1,0 +1,157 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offer"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-offer-dark"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "trial",
+    "-ShotDexUnlockSheet",
+    "trial"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-trial-dark"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateSave"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-gateSave-dark"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateBackup"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-gateBackup-dark"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateDownload"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-gateDownload-dark"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateSync"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-gateSync-dark"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "pending"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-pending-dark"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offline"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-offline-dark"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "unlocked",
+    "-ShotDexUnlockSheet",
+    "unlocked"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-unlocked-dark"
+  }
+ ]
+}

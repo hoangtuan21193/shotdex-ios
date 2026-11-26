@@ -1,0 +1,112 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "trial"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Settings"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "IP_Settings-trial",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 16
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "unlocked"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Settings"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "IP_Settings-unlocked",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 16
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Settings"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "IP_Settings-expired",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 16
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexEntitlement", "expired"]},
+  {"action": "wait", "seconds": 20},
+  {"action": "tap", "x": 0.294, "y": 0.853},
+  {"action": "wait", "seconds": 5},
+  {"action": "tap", "label": "Edit"},
+  {"action": "wait", "seconds": 2},
+  {"action": "screenshot", "name": "ip-e1-pill"},
+  {"action": "dump", "name": "IP1_Edit"},
+  {"action": "wait", "seconds": 5},
+  {"action": "screenshot", "name": "ip-e2-dot"},
+  {"action": "tap", "label": "Save"},
+  {"action": "wait", "seconds": 4},
+  {"action": "screenshot", "name": "ip-e3-gate-save"},
+  {"action": "dump", "name": "ip-e3-gate-save"},
+  {"action": "tap", "label": "Close"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "ip-e4-back"}
+ ]
+}

@@ -519,6 +519,13 @@ struct ShellSplitView: View {
 
     /// Image's rows (and File's New Video Project, Export): the grid's
     /// selection, through the same closures its ⋯ runs.
+    /// FS-27 §3.2 (row 29f): a quarter turn writes an edit — the Unlock
+    /// sheet after the free week (the root presents it), then the turn.
+    private func rotateGated(_ ids: [String], _ direction: PhotoRotationDirection) {
+        let access = dependencies.access, rotator = dependencies.photoRotator, navigation = navigation
+        Task { await access.runPaid(.viewerRotate, present: { navigation.unlockRequest = $0 }) { rotator.rotate(ids, direction) } }
+    }
+
     private func performOnSelection(_ command: AppCommand) {
         guard let bar = navigation.selectionBar, !bar.selectedIds.isEmpty else { return }
         let ids = bar.selectedIds
@@ -538,8 +545,8 @@ struct ShellSplitView: View {
         case .favorite: bar.assetActions?.toggleFavorite(ids: ids)
         case .adjustDate: bar.assetActions?.presentAdjustDate(ids: ids)
         case .adjustLocation: bar.assetActions?.presentAdjustLocation(ids: ids)
-        case .rotateCounterclockwise: dependencies.photoRotator.rotate(ids, .counterclockwise)
-        case .rotateClockwise: dependencies.photoRotator.rotate(ids, .clockwise)
+        case .rotateCounterclockwise: rotateGated(ids, .counterclockwise)
+        case .rotateClockwise: rotateGated(ids, .clockwise)
         case .print: PhotoPrinter.print(ids, photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
         case .pick: Task { await marks.apply(.flag(.pick), to: ids) }
         case .reject: Task { await marks.apply(.flag(.reject), to: ids) }

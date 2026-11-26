@@ -13,6 +13,48 @@ extension View {
 }
 
 extension View {
+    /// The small lock in the top-trailing corner of a paid button (FS-27 §5
+    /// "Nói trước khi bấm": the button is never dimmed; boards `PH01_Edit`,
+    /// `P1_Main` … `locked`): 14pt, 3pt outside the corner.
+    func unlockDot(_ isShown: Bool) -> some View {
+        overlay(alignment: .topTrailing) {
+            if isShown {
+                UnlockDot().offset(x: 3, y: -3).allowsHitTesting(false)
+            }
+        }
+        .modifier(UnlockDotValue(isShown: isShown))
+    }
+}
+
+/// VoiceOver hears `Requires ShotDex Unlock` on the button while the dot is
+/// there; otherwise the button keeps its own value.
+private struct UnlockDotValue: ViewModifier {
+    let isShown: Bool
+
+    func body(content: Content) -> some View {
+        if isShown {
+            content.accessibilityValue(Text(verbatim: UnlockCopy.requiresUnlock))
+        } else {
+            content
+        }
+    }
+}
+
+/// The 14pt lock mark of `unlockDot` — VoiceOver reads it on the button it
+/// sits on, as part of that button's value.
+struct UnlockDot: View {
+    var body: some View {
+        Image(systemName: "lock.fill")
+            .font(.system(size: 8, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 14, height: 14)
+            .background(Color(white: 0.11), in: Circle())
+            .overlay(Circle().strokeBorder(Color.black, lineWidth: 1.5))
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
     /// The banner `ShotDex Unlock was refunded.`, once per refund (FS-27 §5,
     /// AC-8) — whenever the access state turns `refunded`, at launch included.
     func refundNotice(access: AccessStore, banner: AppBannerModel) -> some View {

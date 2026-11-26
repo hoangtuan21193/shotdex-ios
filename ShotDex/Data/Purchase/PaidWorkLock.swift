@@ -23,9 +23,28 @@ extension AccessStore: PaidWorkGating {
         guard askingForTap.insert(action).inserted else { return false }
         let decision = await decide(action)
         askingForTap.remove(action)
+        // The screen went away while the purchase was read: start nothing.
+        if Task.isCancelled { return false }
         return await PaidActionGate.run(action, subject: subject, decide: { _ in decision },
                                         present: { prompt, resume in present(UnlockRequest(prompt: prompt, resume: resume)) },
                                         work: work)
+    }
+
+    /// The gate of an output of an editor session (FS-27 §5 "Chặn ở lúc bắt
+    /// đầu", AC-8, AC-27): a session that could save at some point since it
+    /// opened saves without asking; otherwise the tap gate above. The
+    /// in-flight guard covers both paths.
+    @discardableResult
+    func runPaid(_ action: PaidAction, session: GateSession?, subject: String? = nil,
+                 present: @MainActor (UnlockRequest) -> Void,
+                 work: @escaping @MainActor () async -> Void) async -> Bool {
+        if session?.startedAllowed == true {
+            guard askingForTap.insert(action).inserted else { return false }
+            defer { askingForTap.remove(action) }
+            await work()
+            return true
+        }
+        return await runPaid(action, subject: subject, present: present, work: work)
     }
 }
 

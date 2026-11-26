@@ -822,6 +822,9 @@ private struct MacCollageInspector: View {
 private struct MacCollageExportSheet: View {
     @Bindable var model: MacCollageModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(MacDependencies.self) private var dependencies
+    @State private var unlockRequest: UnlockRequest?
+    @State private var gateTask: Task<Void, Never>?
     @State private var options = CollageExportOptions()
     @State private var folder: MacResizeFolder?
     @State private var choosesFolder = false
@@ -884,12 +887,21 @@ private struct MacCollageExportSheet: View {
                     .keyboardShortcut(.cancelAction)
                     .accessibilityIdentifier("collage.export.cancel")
                 Button(String(localized: "Export", comment: "Mac Collage export: write it")) {
-                    exportTask = Task {
-                        let wrote = await model.export(options, folder: folder)
-                        exportTask = nil
-                        if wrote { dismiss() }
+                    // Needs ShotDex Unlock after the free week; the collage stays open (FS-27 §3.2).
+                    gateTask = Task {
+                        await dependencies.access.runPaid(.collageSave, present: { unlockRequest = $0 }) {
+                            // The sheet went while the purchase was read: nothing starts.
+                            guard !Task.isCancelled else { return }
+                            exportTask = Task {
+                                let wrote = await model.export(options, folder: folder)
+                                exportTask = nil
+                                if wrote { dismiss() }
+                            }
+                        }
                     }
                 }
+                .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
+                .onDisappear { gateTask?.cancel() }
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.isExporting)
                 .accessibilityIdentifier("collage.export.go")

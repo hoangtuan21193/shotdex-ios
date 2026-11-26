@@ -494,6 +494,9 @@ struct MacEditorExportSheet: View {
     @State private var editsWatermark = false
     @State private var asksReplace = false
     @State private var choosesFolder = false
+    /// Save Copy or Export after the free week (FS-27 §3.2).
+    @State private var unlockRequest: UnlockRequest?
+    @State private var gateTask: Task<Void, Never>?
     @State private var refreshTask: Task<Void, Never>?
     @State private var resolveTask: Task<Void, Never>?
     /// What Export will do with the name, read from the folder: Skip, or a
@@ -572,6 +575,8 @@ struct MacEditorExportSheet: View {
             refreshTask?.cancel()
             resolveTask?.cancel()
         }
+        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
+        .onDisappear { gateTask?.cancel() }
         .alert(String(localized: "Save Preset", comment: "Mac export: name a preset"), isPresented: $asksPresetName) {
             TextField(String(localized: "Name", comment: "Mac export: preset name field"), text: $presetName)
             Button(presetExists ? String(localized: "Replace", comment: "Mac export: overwrite the preset of that name")
@@ -1224,7 +1229,21 @@ struct MacEditorExportSheet: View {
 
     private func run(_ request: MacExportRequest) {
         refreshTask?.cancel()
-        // Closes only when the export started.
+        // FS-27 §3.2: Save as Copy and Export of the edit need ShotDex
+        // Unlock after the free week; the untouched original is free (§3.1).
+        guard request.version != .original, model.recipe != .identity else { start(request); return }
+        let paid: PaidAction = request.output == .copy ? .editorSaveAsCopy : .editorExport
+        gateTask = Task {
+            await dependencies.access.runPaid(paid, session: model.gateSession, present: { unlockRequest = $0 }) {
+                // The sheet went while the purchase was read: nothing starts.
+                guard !Task.isCancelled else { return }
+                start(request)
+            }
+        }
+    }
+
+    /// Closes only when the export started.
+    private func start(_ request: MacExportRequest) {
         if model.export(request, activity: dependencies.exports) { isPresented = false }
     }
 

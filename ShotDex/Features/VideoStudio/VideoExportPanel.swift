@@ -15,6 +15,24 @@ struct VideoExportPanel: View {
     /// The iPad's sheet closes itself; the panels close as a tool.
     var onClose: (() -> Void)?
     @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
+    /// opened; after a purchase the output starts by itself.
+    @State private var unlockRequest: UnlockRequest?
+    /// The gate's read of the purchase (up to 3 s): cancelled when the
+    /// screen goes, so nothing starts on a screen that is gone.
+    @State private var paidGate: Task<Void, Never>?
+
+    private func runPaid(_ action: PaidAction, _ work: @escaping @MainActor () async -> Void) {
+        let access = dependencies.access
+        // A second tap while the purchase is read is ignored, not a restart.
+        guard paidGate == nil else { return }
+        paidGate = Task {
+            defer { paidGate = nil }
+            // The output itself is not tied to the gate's task: leaving the
+            // screen never cancels an export that already started.
+            await access.runPaid(action, present: { unlockRequest = $0 }) { Task { await work() } }
+        }
+    }
     @Environment(\.videoMediaGrid) private var window
     /// Which window this is — the grid's metrics cannot tell the phone from
     /// the Duo's cover (both are four columns edge to edge).
@@ -52,6 +70,8 @@ struct VideoExportPanel: View {
             // A finished export takes its confirmation with it.
             if isIdle { isConfirmingCancel = false } else { exportStartedAt = Date() }
         }
+        .unlockSheet(item: $unlockRequest)
+        .onDisappear { paidGate?.cancel() }
         .confirmationDialog(
             String(localized: "Cancel Export?", comment: "Video Studio Export: title of the confirmation before stopping a running export"),
             isPresented: $isConfirmingCancel,
@@ -397,7 +417,7 @@ struct VideoExportPanel: View {
                 .lineLimit(1)
             Spacer(minLength: 0)
             Button {
-                model.export()
+                runPaid(.videoStudioExport) { model.export() }
             } label: {
                 Text(server != nil ? Self.exportTitle(isServerRun: true) : model.exportButtonTitle)
                     .font(.system(size: 17, weight: .semibold))
@@ -567,7 +587,7 @@ struct VideoExportPanel: View {
         // its bottom row or rail exports (FS-12.10b §2).
         if !isDuo {
             Button {
-                model.export()
+                runPaid(.videoStudioExport) { model.export() }
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "square.and.arrow.down")

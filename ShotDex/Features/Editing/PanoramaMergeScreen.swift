@@ -30,6 +30,24 @@ struct PanoramaMergePresentation: Identifiable {
 struct PanoramaMergeScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
+    /// opened; after a purchase the output starts by itself.
+    @State private var unlockRequest: UnlockRequest?
+    /// The gate's read of the purchase (up to 3 s): cancelled when the
+    /// screen goes, so nothing starts on a screen that is gone.
+    @State private var paidGate: Task<Void, Never>?
+
+    private func runPaid(_ action: PaidAction, _ work: @escaping @MainActor () async -> Void) {
+        let access = dependencies.access
+        // A second tap while the purchase is read is ignored, not a restart.
+        guard paidGate == nil else { return }
+        paidGate = Task {
+            defer { paidGate = nil }
+            // The output itself is not tied to the gate's task: leaving the
+            // screen never cancels an export that already started.
+            await access.runPaid(action, present: { unlockRequest = $0 }) { Task { await work() } }
+        }
+    }
     @Environment(\.isDuoInner) private var isDuoInner
     @Environment(PhotoLibraryService.self) private var photoLibrary
 
@@ -115,6 +133,8 @@ struct PanoramaMergeScreen: View {
                 dependencies: dependencies
             )
         }
+        .unlockSheet(item: $unlockRequest)
+        .onDisappear { paidGate?.cancel() }
         .sheet(item: $serverExportModel, onDismiss: { model?.composedFile = nil }) { exportModel in
             ServerExportSheet(model: exportModel) {
                 serverExportModel = nil
@@ -151,7 +171,7 @@ struct PanoramaMergeScreen: View {
             Spacer()
             Button(presentation.serverExport == nil
                    ? String(localized: "Save")
-                   : String(localized: "Export…", comment: "Panorama of server photos: choose where the result goes")) { model.save() }
+                   : String(localized: "Export…", comment: "Panorama of server photos: choose where the result goes")) { runPaid(.combineSave) { model.save() } }
                 .fontWeight(.semibold)
                 .foregroundStyle(model.canSave ? EditorTheme.accent : EditorTheme.dimText)
                 .disabled(!model.canSave)

@@ -192,20 +192,56 @@ enum PurchaseGate {
 }
 
 /// A gate checked at the start of a piece of work, not at its end (FS-27 §5,
-/// AC-8, AC-27): an editor session, an export or a backup pass that began
-/// while paid actions were allowed may finish its own output even if the
-/// week ends or the purchase is refunded meanwhile. The next session asks
-/// again.
+/// AC-8, AC-27): an editor session that began while paid actions were
+/// allowed may save its own output even if the week ends or the purchase is
+/// refunded meanwhile; the next session asks again. Only the editor keeps a
+/// session — every other output (an export, a collage, a compress) is gated
+/// when it starts, and once started it runs to the end.
 struct GateSession: Sendable, Equatable {
-    /// Paid actions were allowed when the session began.
-    let startedAllowed: Bool
+    /// Paid actions were allowed at some point since the session began —
+    /// when it opened, or later (the purchase was read, or bought).
+    private(set) var startedAllowed: Bool
 
     init(startedWith state: AccessState) {
         startedAllowed = state.allowsPaidActions
     }
 
+    /// The state changed while the session is open. An allowed state is
+    /// kept for the rest of the session (a refund or the week's end does not
+    /// take back a session that could already save); a locked one changes
+    /// nothing.
+    mutating func observe(_ state: AccessState) {
+        if state.allowsPaidActions { startedAllowed = true }
+    }
+
     /// The decision for an output of this session.
     func decide(_ action: PaidAction, now state: AccessState) -> GateDecision {
         startedAllowed ? .proceed : PurchaseGate.decide(action, state: state)
+    }
+
+    /// A write the session makes on its own (a file photo's autosave, the
+    /// Mac's Done on leaving) waits: the purchase is not known to allow it
+    /// — locked, or still being read (it is written the moment the read
+    /// allows it). No sheet, no dot: those follow `savingNeedsUnlock`.
+    func holdsWrites(now state: AccessState) -> Bool {
+        !startedAllowed && !state.allowsPaidActions
+    }
+
+    /// Saving from this session opens the Unlock sheet now: the editor puts
+    /// the lock dot on Save and holds a file photo's autosave (FS-27 §5
+    /// "Nói trước khi bấm"). Never while the purchase is still being read.
+    func savingNeedsUnlock(now state: AccessState) -> Bool {
+        !startedAllowed && state.holdsPaidWork
+    }
+}
+
+/// The editor's one-time pill (FS-27 §5, AC-22): `Editing is free. Saving
+/// needs ShotDex Unlock.` for 4 s, once per editor session, the first time
+/// saving from that session would need the purchase.
+enum EditorUnlockPill {
+    static let duration: Duration = .seconds(4)
+
+    static func shows(session: GateSession, state: AccessState, alreadyShown: Bool) -> Bool {
+        !alreadyShown && session.savingNeedsUnlock(now: state)
     }
 }

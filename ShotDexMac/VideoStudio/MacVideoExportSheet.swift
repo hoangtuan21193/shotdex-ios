@@ -28,6 +28,9 @@ struct MacVideoExportSheet: View {
     let mode: Mode
     let projectTitle: String
     @Environment(\.dismiss) private var dismiss
+    @Environment(MacDependencies.self) private var dependencies
+    @State private var unlockRequest: UnlockRequest?
+    @State private var gateTask: Task<Void, Never>?
 
     // The settings as they stand in the sheet, written on Export / Done.
     @State private var target: VideoExportTarget = .custom
@@ -56,6 +59,12 @@ struct MacVideoExportSheet: View {
     }
 
     var body: some View {
+        content
+            .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
+            .onDisappear { gateTask?.cancel() }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             switch model.exportState {
             case .exporting(let progress): working(progress: progress)
@@ -149,7 +158,15 @@ struct MacVideoExportSheet: View {
                                                            : String(localized: "Done", comment: "Mac Video Studio settings: keeps the settings"),
                                     isDefault: true) {
                     apply()
-                    if mode == .export { start() } else { dismiss() }
+                    guard mode == .export else { dismiss(); return }
+                    // Needs ShotDex Unlock after the free week; the project stays a draft (FS-27 §3.2).
+                    gateTask = Task {
+                        await dependencies.access.runPaid(.videoStudioExport, present: { unlockRequest = $0 }) {
+                            // The sheet went while the purchase was read: nothing starts.
+                            guard !Task.isCancelled else { return }
+                            start()
+                        }
+                    }
                 }
                 .keyboardShortcut(.defaultAction)
             }

@@ -37,6 +37,24 @@ struct PhotoStackPresentation: Identifiable {
 struct PhotoStackScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
+    /// opened; after a purchase the output starts by itself.
+    @State private var unlockRequest: UnlockRequest?
+    /// The gate's read of the purchase (up to 3 s): cancelled when the
+    /// screen goes, so nothing starts on a screen that is gone.
+    @State private var paidGate: Task<Void, Never>?
+
+    private func runPaid(_ action: PaidAction, _ work: @escaping @MainActor () async -> Void) {
+        let access = dependencies.access
+        // A second tap while the purchase is read is ignored, not a restart.
+        guard paidGate == nil else { return }
+        paidGate = Task {
+            defer { paidGate = nil }
+            // The output itself is not tied to the gate's task: leaving the
+            // screen never cancels an export that already started.
+            await access.runPaid(action, present: { unlockRequest = $0 }) { Task { await work() } }
+        }
+    }
     @Environment(\.isDuoInner) private var isDuoInner
 
     let presentation: PhotoStackPresentation
@@ -122,6 +140,8 @@ struct PhotoStackScreen: View {
                 dependencies: dependencies
             )
         }
+        .unlockSheet(item: $unlockRequest)
+        .onDisappear { paidGate?.cancel() }
         .sheet(item: $serverExportModel, onDismiss: { model.composedFile = nil }) { exportModel in
             ServerExportSheet(model: exportModel) {
                 serverExportModel = nil
@@ -167,7 +187,8 @@ struct PhotoStackScreen: View {
             Button(presentation.serverExport == nil
                    ? String(localized: "Save")
                    : String(localized: "Export…", comment: "Combine of server photos: choose where the result goes")) {
-                if model.hdr != nil { isChoosingFormat = true } else { model.save() }
+                // Asked before the format, so a closed Unlock sheet does not cost the choice.
+                if model.hdr != nil { runPaid(.combineSave) { isChoosingFormat = true } } else { runPaid(.combineSave) { model.save() } }
             }
                 .fontWeight(.semibold)
                 .foregroundStyle(model.canSave ? EditorTheme.accent : EditorTheme.dimText)

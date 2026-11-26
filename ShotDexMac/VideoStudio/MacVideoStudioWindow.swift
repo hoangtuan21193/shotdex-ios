@@ -493,6 +493,7 @@ struct MacVideoStudioDesk: View {
 /// Title and status on the left; Undo, Redo, the settings pill, the
 /// inspector switch and Export… on the right (§5a).
 struct MacVideoStudioTopBar: View {
+    @Environment(MacDependencies.self) private var dependencies
     @Bindable var model: VideoStudioModel
     let title: String
     /// Set while the media browser is hidden: its Show Sidebar button.
@@ -561,6 +562,11 @@ struct MacVideoStudioTopBar: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            // FS-27 §5: the lock dot after the free week; the sheet's Export asks.
+            .overlay(alignment: .topTrailing) {
+                if dependencies.access.state.holdsPaidWork { MacUnlockDot().offset(x: 3, y: -3) }
+            }
+            .accessibilityValue(dependencies.access.state.holdsPaidWork ? UnlockCopy.requiresUnlock : "")
             .disabled(model.isExportBusy || model.frameTrim != nil)
             .help(String(localized: "Export Video (⌘E)", comment: "Mac Video Studio toolbar: Export help"))
         }

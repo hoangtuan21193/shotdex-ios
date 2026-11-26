@@ -10,9 +10,12 @@ import SwiftUI
 struct MacVideoCompressPage: View {
     @Bindable var batch: VideoCompressionBatch
     let close: () -> Void
+    @Environment(MacDependencies.self) private var dependencies
     @State private var thumbnails: [String: NSImage] = [:]
     @State private var names: [String: String]
     @State private var asksStop = false
+    @State private var unlockRequest: UnlockRequest?
+    @State private var gateTask: Task<Void, Never>?
     /// Compare Videos, shown in place of the list (FS-24 §10, `mac-few-windows`).
     @State private var comparing: VideoCompareModel?
 
@@ -74,6 +77,8 @@ struct MacVideoCompressPage: View {
         .background(Color.black)
         .preferredColorScheme(.dark)
         .tint(MacTheme.Editor.label)
+        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
+        .onDisappear { gateTask?.cancel() }
         .navigationTitle(VideoCompressionCopy.title(batch.items.count))
         .navigationSubtitle(VideoCompressionCopy.bytes(batch.sourceBytes))
         .toolbar { toolbar }
@@ -124,7 +129,17 @@ struct MacVideoCompressPage: View {
             switch batch.phase {
             case .setup:
                 Button(String(localized: "Cancel", comment: "Mac Compress Videos toolbar: leave"), action: close)
-                Button(VideoCompressionCopy.compress) { batch.start() }
+                Button(VideoCompressionCopy.compress) {
+                    // The output is a new file: needs ShotDex Unlock after the free week (FS-27 §3.2).
+                    let batch = batch
+                    gateTask = Task {
+                        await dependencies.access.runPaid(.compressVideos, present: { unlockRequest = $0 }) {
+                            // The page went while the purchase was read: nothing starts.
+                            guard !Task.isCancelled else { return }
+                            batch.start()
+                        }
+                    }
+                }
                     .macKey(MacPageKey.commit)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                     .disabled(batch.items.allSatisfy { $0.source == nil })

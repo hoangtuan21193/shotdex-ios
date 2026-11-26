@@ -288,6 +288,11 @@ struct PasteEditsPresentation: Identifiable {
 /// library is not something a menu row should start on its own.
 struct PasteEditsSheet: View {
     @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): pasting writes into other photos — the Unlock
+    /// sheet after the free week, then the paste by itself.
+    @State private var unlockRequest: UnlockRequest?
+    /// The gate's read of the purchase: cancelled if the sheet goes.
+    @State private var paidGate: Task<Void, Never>?
     @Environment(\.dismiss) private var dismiss
 
     let presentation: PasteEditsPresentation
@@ -323,16 +328,25 @@ struct PasteEditsSheet: View {
 
                 Section {
                     Button {
-                        run()
+                        // The photos are read again in `run()`: they may have
+                        // changed while the Unlock sheet was up.
+                        let access = dependencies.access
+                        guard paidGate == nil else { return }
+                        paidGate = Task {
+                            defer { paidGate = nil }
+                            await access.runPaid(.pasteEdits, present: { unlockRequest = $0 }) { run() }
+                        }
                     } label: {
                         Label(
                             "Paste onto \(presentation.assets.count) Photos",
                             systemImage: "doc.on.clipboard"
                         )
                     }
-                    .disabled(saver.isRunning)
+                    .disabled(saver.isRunning || unlockRequest != nil || paidGate != nil)
                 }
             }
+            .unlockSheet(item: $unlockRequest)
+            .onDisappear { paidGate?.cancel() }
             .navigationTitle("Paste Edits")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -350,7 +364,11 @@ struct PasteEditsSheet: View {
     }
 
     private func run() {
-        let items = presentation.assets.map { asset in
+        // Fresh from PhotoKit, in the sheet's order; a photo deleted since
+        // the sheet opened is left out.
+        let fresh = Dictionary(PhotoLibraryService.fetchAssets(ids: presentation.assets.map(\.localIdentifier))
+            .map { ($0.localIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+        let items = presentation.assets.compactMap { fresh[$0.localIdentifier] }.map { asset in
             (asset: asset, recipe: presentation.recipe)
         }
         saver.run(

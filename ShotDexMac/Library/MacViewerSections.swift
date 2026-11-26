@@ -338,6 +338,7 @@ struct MacViewerEdits: View {
     @State private var reverted = false
     @State private var asksRevert = false
     @State private var copied = false
+    @State private var unlockRequest: UnlockRequest?
 
     var body: some View {
         // A VStack, not a Group: an empty Group is no view, and its .task never runs.
@@ -385,13 +386,17 @@ struct MacViewerEdits: View {
                 .overlay(alignment: .bottom) { Divider() }
             } else if loadedFor == photoId, hasFileCopy || isDemo, dependencies.editClipboard.hasContent {
                 // Copied from another photo: where the copy goes.
-                Button(String(localized: "Paste Edits", comment: "Mac viewer: lay the copied look on this photo")) { paste() }
+                Button(String(localized: "Paste Edits", comment: "Mac viewer: lay the copied look on this photo")) {
+                    // Saved straight into the photo: needs ShotDex Unlock after the free week (FS-27 §3.2).
+                    Task { await dependencies.access.runPaid(.pasteEdits, present: { unlockRequest = $0 }) { paste() } }
+                }
                     .buttonStyle(MacPushButtonStyle(isDefault: false))
                     .padding(.vertical, 12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(alignment: .bottom) { Divider() }
             }
         }
+        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
         .task(id: "\(photoId)-\(reloads)") {
             copied = false
             reverted = false

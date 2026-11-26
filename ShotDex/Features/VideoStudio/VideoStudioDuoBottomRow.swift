@@ -6,6 +6,8 @@ import SwiftUI
 /// Music add to the timeline; Look opens the whole video's look in the
 /// column.
 struct VideoStudioDuoBottomRow: View {
+    /// FS-27 §5 (row 29f): the lock dot on Export after the free week.
+    @Environment(AppDependencies.self) private var dependencies
     @Bindable var model: VideoStudioModel
     let actions: VideoInspectorActions
 
@@ -118,6 +120,7 @@ struct VideoStudioDuoBottomRow: View {
                 .frame(minWidth: Geometry.duoExportWidth, minHeight: Geometry.duoExportHeight)
                 .background(Capsule().fill(EditorTheme.accent))
                 .contentShape(Capsule())
+                .unlockDot(dependencies.access.state.holdsPaidWork)
         }
         .buttonStyle(.plain)
     }

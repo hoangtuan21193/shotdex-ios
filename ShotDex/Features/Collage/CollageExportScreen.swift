@@ -15,6 +15,24 @@ struct CollageExportScreen: View {
     var onServerExported: () -> Void = {}
 
     @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
+    /// opened; after a purchase the output starts by itself.
+    @State private var unlockRequest: UnlockRequest?
+    /// The gate's read of the purchase (up to 3 s): cancelled when the
+    /// screen goes, so nothing starts on a screen that is gone.
+    @State private var paidGate: Task<Void, Never>?
+
+    private func runPaid(_ action: PaidAction, _ work: @escaping @MainActor () async -> Void) {
+        let access = dependencies.access
+        // A second tap while the purchase is read is ignored, not a restart.
+        guard paidGate == nil else { return }
+        paidGate = Task {
+            defer { paidGate = nil }
+            // The output itself is not tied to the gate's task: leaving the
+            // screen never cancels an export that already started.
+            await access.runPaid(action, present: { unlockRequest = $0 }) { Task { await work() } }
+        }
+    }
     @State private var serverExportModel: ServerExportModel?
 
     @Environment(\.dismiss) private var dismiss
@@ -77,6 +95,8 @@ struct CollageExportScreen: View {
                 )
             }
         }
+        .unlockSheet(item: $unlockRequest)
+        .onDisappear { paidGate?.cancel() }
         .sheet(item: $serverExportModel, onDismiss: { model.composedFile = nil }) { exportModel in
             ServerExportSheet(model: exportModel) {
                 serverExportModel = nil
@@ -211,7 +231,7 @@ struct CollageExportScreen: View {
     /// greying out without a word.
     private var wideSaveButton: some View {
         Button {
-            Task { await model.export(options) }
+            runPaid(.collageSave) { await model.export(options) }
         } label: {
             HStack(spacing: AppTheme.Spacing.sm) {
                 if model.isExporting {
@@ -239,7 +259,7 @@ struct CollageExportScreen: View {
     /// Export… sheet already has Share (FS-17.06 §5b).
     private var wideShareButton: some View {
         Button {
-            Task { await model.export(options, thenShare: true) }
+            runPaid(.collageSave) { await model.export(options, thenShare: true) }
         } label: {
             Text(Self.shareTitle)
                 .font(.system(size: 17, weight: .medium))
@@ -469,7 +489,7 @@ struct CollageExportScreen: View {
 
     private var saveButton: some View {
         Button {
-            Task { await model.export(options) }
+            runPaid(.collageSave) { await model.export(options) }
         } label: {
             Group {
                 if model.isExporting {
@@ -494,7 +514,7 @@ struct CollageExportScreen: View {
     /// (FS-11b §1, H1).
     private var shareButton: some View {
         Button {
-            Task { await model.export(options, thenShare: true) }
+            runPaid(.collageSave) { await model.export(options, thenShare: true) }
         } label: {
             Text(Self.shareTitle)
                 .font(.system(size: 16, weight: .medium))
@@ -532,7 +552,7 @@ struct CollageExportScreen: View {
                         .editorGlass(cornerRadius: AppTheme.Radius.md)
                 }
                 Button {
-                    Task { await model.export(options) }
+                    runPaid(.collageSave) { await model.export(options) }
                 } label: {
                     Text("Retry")
                         .font(.system(size: 16, weight: .semibold))

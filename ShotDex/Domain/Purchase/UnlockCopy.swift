@@ -21,6 +21,10 @@ enum UnlockCopy {
     static let close = String(localized: "Close", comment: "Unlock sheet: close button")
     /// VoiceOver for the lock mark next to a paid action (FS-27 §5, AC-19).
     static let requiresUnlock = String(localized: "Requires ShotDex Unlock", comment: "VoiceOver label of the small lock next to an action that needs the purchase")
+    /// The editor's pill, once per session after the free week (FS-27 §5, AC-22).
+    static let editorPill = String(localized: "Editing is free. Saving needs ShotDex Unlock.", comment: "Editor: short notice over the photo once per session when saving needs the purchase")
+    /// A file photo's edit held in the editor because saving needs the purchase (FS-27 §5) — iOS and Mac.
+    static let editedNotSaved = String(localized: "Edited · Not Saved", comment: "Editor toolbar, iOS and Mac: a file photo's edit is kept in the editor but not saved, because saving needs ShotDex Unlock; opens the Unlock sheet")
     /// The banner after a refund (AC-8), and the sheet's card then.
     static let refunded = String(localized: "ShotDex Unlock was refunded.", comment: "Banner and Unlock sheet card after the purchase was refunded")
 

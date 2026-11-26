@@ -16,6 +16,9 @@ final class EditorChromeModel {
     /// Which 28c bottom-nav group is showing. Drives the panel content; the six
     /// adjustment groups all sit on the controller's global `.adjust` tool.
     var selectedGroup: EditorGroup = .light
+    /// `Editing is free. Saving needs ShotDex Unlock.` over the photo
+    /// (FS-27 §5, AC-22) — set for 4 s by the screen, once per session.
+    var showsUnlockPill = false
     /// Where the phone's Edit list is — the group at its top — kept for the
     /// session so leaving Edit and coming back lands in the same place
     /// (FS-03.13b §1). Never in the recipe or the history.

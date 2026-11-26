@@ -46,6 +46,14 @@ struct PhotoDetailScreen: View {
     @Environment(\.photoViewerLink) private var viewerLink
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): rotate is an edit written to the photo — the
+    /// Unlock sheet after the free week, then the turn by itself.
+    @State private var unlockRequest: UnlockRequest?
+
+    private func rotate(_ ids: [String], _ direction: PhotoRotationDirection) {
+        let access = dependencies.access, rotator = dependencies.photoRotator
+        Task { await access.runPaid(.viewerRotate, present: { unlockRequest = $0 }) { rotator.rotate(ids, direction) } }
+    }
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppNavigation.self) private var navigation
@@ -553,6 +561,7 @@ struct PhotoDetailScreen: View {
         .cullPresenter($cullRequest)
         .keepOnIPhonePresenter($keepRequest)
         .fileExportPresenter($fileExportRequest)
+        .unlockSheet(item: $unlockRequest)
         .fullScreenCover(item: $burstFrames) { request in
             BurstFramesScreen(request: request, onDeleted: { kept in
                 // Stand on the first frame kept once the source has it.
@@ -1431,8 +1440,8 @@ struct PhotoDetailScreen: View {
         case .pick: Task { await marks.apply(.flag(.pick), to: [id]) }
         case .reject: Task { await marks.apply(.flag(.reject), to: [id]) }
         case .clearFlag: Task { await marks.apply(.flag(nil), to: [id]) }
-        case .rotateCounterclockwise: dependencies.photoRotator.rotate([id], .counterclockwise)
-        case .rotateClockwise: dependencies.photoRotator.rotate([id], .clockwise)
+        case .rotateCounterclockwise: rotate([id], .counterclockwise)
+        case .rotateClockwise: rotate([id], .clockwise)
         case .print: PhotoPrinter.print([id], photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
         case .duplicate: actions.duplicate(ids: [id])
         case .adjustDate: actions.presentAdjustDate(ids: [id])
@@ -1693,7 +1702,7 @@ struct PhotoDetailScreen: View {
         case .rotateCounterclockwise, .rotateClockwise:
             if !isCurrentVideo {
                 Button {
-                    dependencies.photoRotator.rotate([id], command == .rotateClockwise ? .clockwise : .counterclockwise)
+                    rotate([id], command == .rotateClockwise ? .clockwise : .counterclockwise)
                 } label: {
                     Label(command.title, systemImage: command == .rotateClockwise ? "rotate.right" : "rotate.left")
                 }

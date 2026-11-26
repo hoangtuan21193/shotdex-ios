@@ -7,6 +7,8 @@ import SwiftUI
 /// 36pt discs, nothing over the island. Wide windows have their own bands
 /// (`VideoStudioDeskBand`, the Duo's discs and rail).
 struct VideoStudioTopBand: View {
+    /// FS-27 §5 (row 29f): the lock dot on Export after the free week.
+    @Environment(AppDependencies.self) private var dependencies
     @Bindable var model: VideoStudioModel
     let phoneActions: VideoInspectorActions
 
@@ -40,6 +42,7 @@ struct VideoStudioTopBand: View {
                         .frame(width: VideoStudioMetrics.phoneBandButton, height: VideoStudioMetrics.phoneBandButton)
                         .background(Circle().fill(isExportOpen ? Color.white.opacity(0.10) : EditorTheme.accent))
                         .contentShape(Circle())
+                        .unlockDot(dependencies.access.state.holdsPaidWork)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Export", comment: "Video Studio: renders the video and saves it"))
@@ -123,6 +126,8 @@ struct VideoCommand: Identifiable {
 /// Tier D, so the capsules are the editor's dark glass (`editorGlass`) on
 /// both sides of iOS 26 — no fourth way into glass (DESIGN §9).
 struct VideoStudioDeskToolbar: View {
+    /// FS-27 §5 (row 29f): the lock dot on Export after the free week.
+    @Environment(AppDependencies.self) private var dependencies
     @Bindable var model: VideoStudioModel
     let actions: VideoInspectorActions
     /// Nil where the pool cannot open at all; false shows the Media Pool
@@ -218,6 +223,7 @@ struct VideoStudioDeskToolbar: View {
                     .fill(isExportOpen ? Color.white.opacity(0.08) : EditorTheme.accent)
             )
             .contentShape(RoundedRectangle(cornerRadius: Geometry.exportRadius, style: .continuous))
+            .unlockDot(dependencies.access.state.holdsPaidWork)
         }
         .buttonStyle(.plain)
     }

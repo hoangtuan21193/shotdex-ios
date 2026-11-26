@@ -674,14 +674,23 @@ struct ServerBrowserScreen: View {
         perform(command, on: [photo])
     }
 
+    private func runGated(_ action: PaidAction, _ work: @escaping @MainActor () -> Void) {
+        let access = dependencies.access
+        Task { await access.runPaid(action, present: { unlockRequest = $0 }) { work() } }
+    }
+
     /// One of the album's commands on server photos (FS-17.06 §3).
     private func perform(_ command: PhotoCommand, on photos: [ServerPhoto]) {
         switch command {
         case .edit: run(.edit, on: photos)
         case .share: run(.share, on: photos)
         case .copy: run(.copy, on: Array(photos.prefix(1)))
-        case .pasteEdits: run(.pasteEdits, on: photos)
-        case .resize: run(.resize, on: photos)
+        // FS-27 §3.2 (row 29f): pasting or resizing server photos writes
+        // copies — asked before anything is fetched.
+        case .pasteEdits: runGated(.pasteEdits) { run(.pasteEdits, on: photos) }
+        // FS-27 §3.2 (row 29f): pasting or resizing server photos writes
+        // copies — asked before anything is fetched.
+        case .resize: runGated(.resizeSave) { run(.resize, on: photos) }
         case .exportEXIF: exportEXIF(photos)
         case .saveToPhotos: presentDownload(photos)
         case .collage: run(.collage, on: photos)

@@ -9,6 +9,8 @@ import SwiftUI
 /// at thumb height, Video Settings and Export — or, while an item is
 /// selected, its name, ✕ and ✓, with the tools at 30 % and inert.
 struct VideoStudioDuoCoverRail: View {
+    /// FS-27 §5 (row 29f): the lock dot on Export after the free week.
+    @Environment(AppDependencies.self) private var dependencies
     @Bindable var model: VideoStudioModel
     let actions: VideoInspectorActions
 
@@ -88,6 +90,7 @@ struct VideoStudioDuoCoverRail: View {
                             .frame(width: Geometry.coverActionDisc, height: Geometry.coverActionDisc)
                             .background(Circle().fill(EditorTheme.accent))
                             .contentShape(Circle())
+                            .unlockDot(dependencies.access.state.holdsPaidWork)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Export", comment: "Video Studio: renders the video and saves it"))

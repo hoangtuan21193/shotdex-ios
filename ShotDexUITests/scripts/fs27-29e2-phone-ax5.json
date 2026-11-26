@@ -1,0 +1,352 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offer"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offer-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offer-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offer-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-offer-bottom"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "trial",
+    "-ShotDexUnlockSheet",
+    "trial"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-trial-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-trial-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-trial-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-trial-bottom"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateDownload"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-gateDownload-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-gateDownload-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-gateDownload-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-gateDownload-bottom"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "pending"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-pending-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-pending-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-pending-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-pending-bottom"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offline"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offline-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offline-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offline-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-offline-bottom"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "unlocked",
+    "-ShotDexUnlockSheet",
+    "unlocked"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-unlocked-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-unlocked-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-unlocked-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-unlocked-bottom"
+  }
+ ]
+}

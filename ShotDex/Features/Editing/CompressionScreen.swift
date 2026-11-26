@@ -17,6 +17,24 @@ struct CompressionPresentation: Identifiable {
 struct CompressionScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
+    /// opened; after a purchase the output starts by itself.
+    @State private var unlockRequest: UnlockRequest?
+    /// The gate's read of the purchase (up to 3 s): cancelled when the
+    /// screen goes, so nothing starts on a screen that is gone.
+    @State private var paidGate: Task<Void, Never>?
+
+    private func runPaid(_ action: PaidAction, _ work: @escaping @MainActor () async -> Void) {
+        let access = dependencies.access
+        // A second tap while the purchase is read is ignored, not a restart.
+        guard paidGate == nil else { return }
+        paidGate = Task {
+            defer { paidGate = nil }
+            // The output itself is not tied to the gate's task: leaving the
+            // screen never cancels an export that already started.
+            await access.runPaid(action, present: { unlockRequest = $0 }) { Task { await work() } }
+        }
+    }
     @Environment(\.appAccent) private var accent
 
     let assets: [PHAsset]
@@ -105,7 +123,7 @@ struct CompressionScreen: View {
                             isEnabled: !controller.isLoading && !controller.isExporting,
                             isDestructive: controller.deletesOriginals
                         ) {
-                            controller.startExport()
+                            runPaid(.resizeSave) { controller.startExport() }
                         }
                     }
                 }
@@ -149,6 +167,8 @@ struct CompressionScreen: View {
         }
         .onDisappear { controller?.close() }
         .interactiveDismissDisabled(controller?.isExporting == true)
+        .unlockSheet(item: $unlockRequest)
+        .onDisappear { paidGate?.cancel() }
         .confirmationDialog(
             "Cancel this export?",
             isPresented: $isCancelConfirmationPresented,
@@ -288,7 +308,7 @@ struct CompressionScreen: View {
     private func exportButton(_ controller: CompressionController) -> some View {
         let isDisabled = controller.isLoading || controller.isExporting
         return Button {
-            controller.startExport()
+            runPaid(.resizeSave) { controller.startExport() }
         } label: {
             Label(actionTitle(controller), systemImage: "arrow.down.circle.fill")
             .font(.system(size: 16, weight: .semibold))

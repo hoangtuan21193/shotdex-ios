@@ -57,6 +57,8 @@ extension MacDependencies {
             sources.accessChanged(allowed: allowed)
             check.accessChanged(allowed: allowed)
             if allowed { gatherer.gatherAll() }
+            // Editor edits held for ShotDex Unlock whose window closed (row 29f).
+            if allowed, !inHelper { Task { await MacEditorModel.writeParked() } }
             if !inHelper { MacAgentLink.post(.init(action: .accessChanged)) }
         }
         paidWorkLock.start()

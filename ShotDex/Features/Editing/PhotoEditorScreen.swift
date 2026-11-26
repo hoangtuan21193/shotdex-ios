@@ -88,10 +88,67 @@ struct PhotoEditorScreen: View {
 
     /// Save on a library photo; Export… on a server run (FS-17.06 §5).
     private func presentSave(_ controller: PhotoEditorController) {
+        // FS-27 §3.2 (row 29f): Save opens the Unlock sheet once the free
+        // week is over and this session never could save; the edit, its
+        // Undo and the run stay as they are, and after a purchase the save
+        // sheet opens by itself (AC-2, AC-22).
+        let isServerRun = serverExport != nil && session?.isServerRun == true
+        let access = dependencies.access
+        editorGate?.cancel()
+        editorGate = Task {
+            await access.runPaid(isServerRun ? .serverEditSave : .editorSave, session: gateSession,
+                                 present: { unlockRequest = $0 }) {
+                openSaveSheet(controller)
+            }
+        }
+    }
+
+    private func openSaveSheet(_ controller: PhotoEditorController) {
         if let serverExport, session?.isServerRun == true {
             exportModel = makeExportModel(controller, context: serverExport)
         }
         isSaveSheetPresented = true
+    }
+
+    /// FS-27 §5 (row 29f): the start gate of this editor session, the Unlock
+    /// sheet its Save opened, and the one-time pill.
+    @State private var gateSession: GateSession?
+    @State private var unlockRequest: UnlockRequest?
+    @State private var hasShownUnlockPill = false
+    /// Save's read of the purchase (up to 3 s): cancelled when the editor goes.
+    @State private var editorGate: Task<Void, Never>?
+
+    /// Saving from here would open the Unlock sheet now: the lock dot on
+    /// Save, and a file photo's autosave held.
+    private var savingNeedsUnlock: Bool {
+        currentGateSession.savingNeedsUnlock(now: dependencies.access.state)
+    }
+
+    /// The session, or — before the first state change reached the view —
+    /// the one it is about to start with: never fail open.
+    private var currentGateSession: GateSession {
+        gateSession ?? GateSession(startedWith: dependencies.access.state)
+    }
+
+    /// A file photo's autosave waits: locked, or the purchase still read.
+    private var holdsFileWrites: Bool {
+        currentGateSession.holdsWrites(now: dependencies.access.state)
+    }
+
+    /// `Editing is free. Saving needs ShotDex Unlock.` — 4 s, once per
+    /// session, the first time saving would need the purchase (AC-22).
+    private func showUnlockPillIfDue() {
+        guard controller != nil, let gateSession,
+              EditorUnlockPill.shows(session: gateSession, state: dependencies.access.state,
+                                     alreadyShown: hasShownUnlockPill) else { return }
+        hasShownUnlockPill = true
+        withAnimation(EditorTheme.animation) { chrome.showsUnlockPill = true }
+        AccessibilityNotification.Announcement(UnlockCopy.editorPill).post()
+        let chrome = chrome
+        Task {
+            try? await Task.sleep(for: EditorUnlockPill.duration)
+            withAnimation(EditorTheme.animation) { chrome.showsUnlockPill = false }
+        }
     }
 
     @State private var controller: PhotoEditorController?
@@ -108,7 +165,7 @@ struct PhotoEditorScreen: View {
     /// every parked draft with it.
     private var hasUnsavedWork: Bool {
         // A file copy has nothing to lose: every change is already saved.
-        if isFileCopy { return false }
+        if isFileCopy { return hasHeldFileEdit }
         let canvasHasChanges = controller?.hasSessionChanges == true
         return session?.hasUnsavedWork(canvasHasChanges: canvasHasChanges) ?? canvasHasChanges
     }
@@ -256,8 +313,22 @@ struct PhotoEditorScreen: View {
                 session?.originalFetcher = dependencies.originalFetcher
             }
             await openCurrentPhoto()
+            showUnlockPillIfDue()
         }
         // FS-06.06 §14.3: no automatic duplicate check while editing.
+        .onChange(of: dependencies.access.state, initial: true) { _, state in
+            // The session starts with the editor (FS-27 §5 "Chặn ở lúc bắt đầu").
+            if gateSession == nil {
+                gateSession = GateSession(startedWith: state)
+            } else {
+                gateSession?.observe(state)
+            }
+            showUnlockPillIfDue()
+            // Bought (or the purchase read) while a file photo's edit was held.
+            if !holdsFileWrites { flushAutosave() }
+        }
+        .unlockSheet(item: $unlockRequest)
+        .onDisappear { editorGate?.cancel() }
         .onAppear { dependencies.duplicateAutoCheck?.toolOpened() }
         .onDisappear {
             dependencies.duplicateAutoCheck?.toolClosed()
@@ -306,10 +377,19 @@ struct PhotoEditorScreen: View {
         }
         .alert("Discard this editing session?", isPresented: $isDiscardConfirmationPresented) {
             Button("Discard Changes", role: .destructive) { dismiss() }
+            // FS-27 §3.2 (row 29f): a file photo's edit held for ShotDex
+            // Unlock can still be kept — buy, it is written, then leave.
+            if hasHeldFileEdit && savingNeedsUnlock {
+                Button(String(localized: "Unlock ShotDex…", comment: "Editor, iOS and Mac: in the leave-without-saving alert, opens the Unlock sheet to save the edits held for ShotDex Unlock")) {
+                    unlockHeldFileEdit(thenLeave: true)
+                }
+            }
             Button("Keep Editing", role: .cancel) {}
         } message: {
+            if hasHeldFileEdit && savingNeedsUnlock {
+                Text(String(localized: "Your edits haven't been saved, and saving needs ShotDex Unlock. Discarding them can't be undone.", comment: "Editor, iOS and Mac: leaving with file photo edits held because saving needs ShotDex Unlock"))
+            } else if session?.isServerRun == true {
             // A server run keeps nothing once it closes (FS-17.06 §5).
-            if session?.isServerRun == true {
                 Text("The copies downloaded from the server are deleted too. The originals on the server stay as they are.")
             }
         }
@@ -488,7 +568,11 @@ struct PhotoEditorScreen: View {
             Button(EditorShortcut.done.title) {
                 endLookAmountEditing(controller, commits: true)
                 controller.commitCropSession()
-                if isFileCopy { flushAutosave() } else { presentSave(controller) }
+                if isFileCopy {
+                    if hasHeldFileEdit { unlockHeldFileEdit() } else { flushAutosave() }
+                } else {
+                    presentSave(controller)
+                }
             }
             .keyboardShortcut(EditorShortcut.done.key)
             .disabled(controller.isLoading || controller.isSaving)
@@ -1819,6 +1903,7 @@ struct PhotoEditorScreen: View {
                     .frame(height: EditorFrameLayout.control)
                     .background(EditorTheme.accent, in: Capsule())
                     .contentShape(Capsule())
+                    .unlockDot(savingNeedsUnlock)
             }
             .buttonStyle(.plain)
             .disabled(controller.isLoading || controller.isSaving)
@@ -4147,12 +4232,14 @@ struct PhotoEditorScreen: View {
                     .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
                     .frame(maxWidth: EditorLayoutMetrics.editorPrimaryButtonMaxWidth)
                     .background(EditorTheme.accent, in: Capsule())
+                    .unlockDot(savingNeedsUnlock)
             } else {
                 let disc = Image(systemName: "checkmark")
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(width: side, height: side)
                     .background(EditorTheme.accent, in: Circle())
+                    .unlockDot(savingNeedsUnlock)
                 if growsHitTarget {
                     disc.minimumHitTarget(drawnSide: side)
                 } else {
@@ -4191,11 +4278,26 @@ struct PhotoEditorScreen: View {
     /// is nothing to commit. Its menu says why and holds Revert to Original.
     private func fileSaveStatus(_ controller: PhotoEditorController, side: CGFloat, growsHitTarget: Bool) -> some View {
         let isEdited = !controller.recipe.isIdentity
-        let status = isEdited
+        // The words and the lock only once locked; while the purchase is
+        // read the edit waits quietly (it is written the moment it allows).
+        let isHeld = hasHeldFileEdit && savingNeedsUnlock
+        let status = isHeld
+            ? UnlockCopy.editedNotSaved
+            : isEdited
             ? OpenCopy.autosavedLabel
             : String(localized: "Original", comment: "Editor toolbar: a file photo with no edits")
         return Menu {
-            Text("Saved as you edit. The file itself never changes.")
+            if isHeld {
+                // FS-27 §3.2 (row 29f): held, not written; Save asks first.
+                Text(verbatim: UnlockCopy.sentence(.savingEdits, device: UIDevice.current.userInterfaceIdiom == .pad ? .iPad : .iPhone))
+                Button {
+                    unlockHeldFileEdit()
+                } label: {
+                    Label(String(localized: "Save", comment: "Editor: the save button"), systemImage: "lock")
+                }
+            } else {
+                Text("Saved as you edit. The file itself never changes.")
+            }
             Button {
                 saveFileCopy()
             } label: {
@@ -4211,7 +4313,7 @@ struct PhotoEditorScreen: View {
             .disabled(!isEdited)
         } label: {
             if chrome.isWideLayout {
-                Label(status, systemImage: "checkmark")
+                Label(status, systemImage: isHeld ? "lock.fill" : "checkmark")
                     .font(EditorTheme.pillLabel)
                     .foregroundStyle(isEdited ? .white : EditorTheme.secondaryText)
                     .padding(.horizontal, AppTheme.Spacing.md)
@@ -4223,6 +4325,7 @@ struct PhotoEditorScreen: View {
                     .foregroundStyle(isEdited ? .white : EditorTheme.secondaryText)
                     .frame(width: side, height: side)
                     .background(EditorTheme.trackChip, in: Circle())
+                    .unlockDot(isHeld)
                 if growsHitTarget {
                     disc.minimumHitTarget(drawnSide: side)
                 } else {
@@ -4239,11 +4342,16 @@ struct PhotoEditorScreen: View {
     /// `‹name› (edited).jpg` next to the file; the banner names it.
     private func saveFileCopy() {
         guard let file = origin.fileCopy, let controller else { return }
-        flushAutosave()
+        let access = dependencies.access
+        guard !controller.isSaving else { return }
         Task {
-            guard let name = await controller.saveFileCopy(of: file.url) else { return }
-            dependencies.banner.show(String(localized: "Saved \(name) next to the original.",
-                                            comment: "Editor banner after Save as Copy on a file photo"))
+            await access.runPaid(.editorSaveAsCopy, session: gateSession, present: { unlockRequest = $0 }) {
+                gateSession?.observe(access.state)
+                flushAutosave()
+                guard let name = await controller.saveFileCopy(of: file.url) else { return }
+                dependencies.banner.show(String(localized: "Saved \(name) next to the original.",
+                                                comment: "Editor banner after Save as Copy on a file photo"))
+            }
         }
     }
 
@@ -4266,8 +4374,31 @@ struct PhotoEditorScreen: View {
         writeAutosave(controller.recipe)
     }
 
+    /// A file photo's recipe is its saved edit (FS-19.02 §8): after the free
+    /// week it is held in the editor, not written (FS-27 §3.2, row 29f).
+    private var hasHeldFileEdit: Bool {
+        guard isFileCopy, holdsFileWrites, let controller, !controller.recipe.isIdentity else { return false }
+        let last = autosavedRecipe ?? controller.recalledRecipe ?? .identity
+        return controller.recipe != last && !(controller.recipe.isIdentity && last.isIdentity)
+    }
+
+    /// `Edited · Not Saved` tapped: the Unlock sheet, and the held edit
+    /// written after a purchase.
+    private func unlockHeldFileEdit(thenLeave: Bool = false) {
+        let access = dependencies.access
+        Task {
+            await access.runPaid(.editorSave, session: gateSession, present: { unlockRequest = $0 }) {
+                gateSession?.observe(access.state)
+                flushAutosave()
+                if thenLeave { dismiss() }
+            }
+        }
+    }
+
     private func writeAutosave(_ recipe: PhotoEditRecipe) {
-        guard let file = origin.fileCopy else { return }
+        // Held after the free week — except going back to the original,
+        // which is free (FS-27 §3.1 Revert to Original).
+        guard let file = origin.fileCopy, !holdsFileWrites || recipe.isIdentity else { return }
         let last = autosavedRecipe ?? controller?.recalledRecipe ?? .identity
         // Opening the photo is not an edit: nothing to write.
         guard recipe != last, !(recipe.isIdentity && last.isIdentity) else { return }

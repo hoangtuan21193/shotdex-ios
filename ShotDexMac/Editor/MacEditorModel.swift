@@ -33,6 +33,9 @@ final class MacEditorModel {
         case saving
         case saved
         case failed
+        /// A file photo's edit not written because saving needs ShotDex
+        /// Unlock (FS-27 §5, row 29f): kept in this editor until bought.
+        case held
     }
 
     /// What the toolbar's subtitle says of the photo open.
@@ -182,12 +185,31 @@ final class MacEditorModel {
     /// Quit Anyway was chosen: ⌘Q stops writing to Photos (the drafts stay).
     static var quitsWithoutDone = false
 
+    // MARK: ShotDex Unlock (FS-27 §5, row 29f)
+
+    /// Taken when the editor opens: an editor that could save at some point
+    /// since keeps saving (the start gate, AC-8, AC-27).
+    var gateSession: GateSession
+    /// The pill went up once this session.
+    @ObservationIgnored var hasShownUnlockPill = false
+    /// `Editing is free. Saving needs ShotDex Unlock.` over the photo, 4 s.
+    var showsUnlockPill = false
+    /// The Unlock sheet a gated Done, Save Copy, Export or Sync asks for.
+    var unlockRequest: UnlockRequest?
+    /// File photos' edits not written while saving needs the purchase — by
+    /// photo, so stepping through the strip keeps them; written once bought.
+    @ObservationIgnored var heldDrafts: [String: PhotoEditRecipe] = [:]
+    /// Leaving with held edits asks first (Discard, or Unlock to save them).
+    var asksDiscardHeld = false
+    @ObservationIgnored var pendingHeldLeave: (() -> Void)?
+
     init(ids: [String], start: String, dependencies: MacDependencies) {
         // The photo the viewer showed is the one edited, wherever it is.
         let ids = ids.contains(start) ? ids : [start]
         self.ids = ids
         index = ids.firstIndex(of: start) ?? 0
         self.dependencies = dependencies
+        gateSession = GateSession(startedWith: dependencies.access.state)
         #if DEBUG
         photosEditor = MacDemoLibrary.isOn ? MacDemoPhotosEditor() : MacPhotosLibraryEditor(renderer: PhotoRenderService())
         #else
@@ -197,7 +219,7 @@ final class MacEditorModel {
     }
 
     /// Editors whose Photos picture has an edit Photos does not have yet.
-    static var pendingDones: [MacEditorModel] { live.allObjects.filter(\.needsDone) }
+    static var pendingDones: [MacEditorModel] { live.allObjects.filter(\.donesOnLeave) }
 
     /// Done put a new file under the picture: renders read it from now on.
     func replaceSource(_ info: PhotoRenderSourceInfo) {
@@ -218,7 +240,7 @@ final class MacEditorModel {
     /// a failed write keeps it open with the reason (FS-18.03 §2).
     func open(at newIndex: Int) {
         guard ids.indices.contains(newIndex) else { return }
-        guard needsDone || doneTask != nil else { openNow(at: newIndex); return }
+        guard donesOnLeave || doneTask != nil else { openNow(at: newIndex); return }
         // The latest ask wins; the Done in flight (or this one) takes the user there.
         pendingTarget = .photo(newIndex)
         if doneTask == nil { Task { await done() } }
@@ -315,6 +337,12 @@ final class MacEditorModel {
             self.recipe = recipe
             self.savedRecipe = recipe
             self.saveState = self.failedIds.contains(id) ? .failed : (recipe == .identity ? .unchanged : .saved)
+            // An edit held for ShotDex Unlock earlier in this editor comes back, still unsaved.
+            if self.heldDrafts[id] == nil, let parked = Self.parkedHeld.removeValue(forKey: id) { self.heldDrafts[id] = parked }
+            if pending == nil, let held = self.heldDrafts[id], held != recipe {
+                self.recipe = held
+                self.saveState = .held
+            }
             var opened: URL?
             if await Self.isPhotosOnly(id, database: database) {
                 // A Photos library picture: its original out of Photos, and the edit Photos holds.
@@ -373,6 +401,9 @@ final class MacEditorModel {
                 self.sourceSize = CGSize(width: info.pixelWidth, height: info.pixelHeight)
                 self.load = .ready
                 self.render(interactive: false)
+                // A held edit back on screen while saving is allowed (bought, or the
+                // read answered, while it was away): written now, not left "Saving…".
+                if !self.sessionHoldsWrites, self.heldDrafts[id] != nil { self.writeHeld() }
                 if self.showsPresets { self.loadFilterThumbnails() }
             } catch {
                 guard !Task.isCancelled, generation == self.generation else { return }
@@ -714,7 +745,8 @@ final class MacEditorModel {
             var written: [(id: String, before: PhotoEditRecipe, after: PhotoEditRecipe)] = []
             var failedIds: [String] = []
             for id in targets {
-                let pending = self?.written[id]
+                // An edit held for ShotDex Unlock is the photo's edit too: synced onto, not over.
+                let pending = self?.written[id] ?? self?.heldDrafts[id]
                 let result = await Task.detached(priority: .userInitiated) { () -> (PhotoEditRecipe, PhotoEditRecipe)? in
                     // A recipe that cannot be read is not taken as empty: that would wipe its other groups.
                     let before: PhotoEditRecipe
@@ -728,6 +760,7 @@ final class MacEditorModel {
                 }.value
                 if let result {
                     written.append((id, result.0, result.1))
+                    self?.heldDrafts[id] = nil
                     if result.0 != result.1 { self?.written[id] = result.1 }
                 } else {
                     failedIds.append(id)
@@ -1961,6 +1994,7 @@ final class MacEditorModel {
     /// File photos save on their own 400 ms after the last change.
     private func scheduleSave() {
         saveTask?.cancel()
+        if holdsWrites { hold(); return }
         saveState = recipe == savedRecipe ? (recipe == .identity ? .unchanged : .saved) : .saving
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
@@ -1974,6 +2008,7 @@ final class MacEditorModel {
     func flushSave() {
         saveTask?.cancel()
         saveTask = nil
+        if holdsWrites { hold(); return }
         guard recipe != savedRecipe else { return }
         write(recipe, id: currentId)
     }
@@ -1987,6 +2022,11 @@ final class MacEditorModel {
     func flushNow() {
         saveTask?.cancel()
         saveTask = nil
+        // Held for ShotDex Unlock: ⌘Q does not write it either (FS-27 §5) —
+        // Quit asked first (`hasHeldEditsAnywhere`). Back to the original is written.
+        if holdsWrites, recipe != .identity { hold(); return }
+        heldDrafts[currentId] = nil
+        Self.parkedHeld[currentId] = nil
         // A write still in flight may hold an older recipe than the one on screen.
         let pendingDiffers = written[currentId].map { $0 != recipe } ?? false
         guard recipe != savedRecipe || pendingDiffers else { return }
@@ -1997,17 +2037,198 @@ final class MacEditorModel {
 
     /// "Couldn't Save", clicked: the photo open is written again.
     func retrySave() {
+        if holdsWrites { hold(); return }
         write(recipe, id: currentId)
+    }
+
+    // MARK: ShotDex Unlock (FS-27 §5, row 29f)
+
+    /// Saving from this editor opens the Unlock sheet now: the lock dot on
+    /// Done, the pill, "Not Saved". Never while the purchase is read.
+    var savingNeedsUnlock: Bool { gateSession.savingNeedsUnlock(now: dependencies.access.state) }
+
+    /// Writes wait: the week is over and nothing was bought — or the
+    /// purchase is still being read, which must not write either. They go
+    /// out as soon as the state turns allowed (`accessChanged`).
+    var sessionHoldsWrites: Bool { gateSession.holdsWrites(now: dependencies.access.state) }
+
+    /// A file photo's recipe is its saved edit (row + `.xmp`): not written
+    /// while saving needs the purchase. A Photos picture's row is only the
+    /// draft Done reads back, so it is still written — nothing reaches
+    /// Photos until Done.
+    var holdsWrites: Bool { !isPhotosLibrary && sessionHoldsWrites }
+
+    /// Leaving writes into Photos first (Done) — not while Done needs the
+    /// purchase: the draft row keeps the edit, and it comes back with Done
+    /// lit the next time the picture is opened.
+    var donesOnLeave: Bool { needsDone && !sessionHoldsWrites }
+
+    /// Edits held here, or parked by an editor whose window closed.
+    var hasHeldEdits: Bool { !heldDrafts.isEmpty }
+
+    /// Held edits of editors whose window closed, by photo, for this run of
+    /// the app: an editor opened on the photo again takes them back; Quit asks.
+    @ObservationIgnored static var parkedHeld: [String: PhotoEditRecipe] = [:]
+    /// Parked photos edited on the JPEG of a RAW + JPEG pair (the mark `write` sets).
+    @ObservationIgnored static var parkedTwins: Set<String> = []
+    /// How a parked edit is written once allowed: the library and sidecars it came from.
+    @ObservationIgnored static var parkedSave: MacEditSave?
+
+    /// Saving became allowed (bought, or the purchase read) with no editor
+    /// open on them: parked edits are written by id. A failed write stays parked.
+    static func writeParked() async {
+        guard let save = parkedSave else { return }
+        for (id, recipe) in parkedHeld {
+            if parkedTwins.contains(id) {
+                if recipe.isIdentity { MacEditingDefaults.unmarkTwinEdited(id) } else { MacEditingDefaults.markTwinEdited(id) }
+            }
+            guard await save.write(recipe, photoId: id), parkedHeld[id] == recipe else { continue }
+            parkedHeld[id] = nil
+            parkedTwins.remove(id)
+        }
+    }
+
+    /// Quit, saving allowed: parked edits written before the app goes. True when none is left.
+    static func writeParkedNow() -> Bool {
+        guard let save = parkedSave else { return parkedHeld.isEmpty }
+        for (id, recipe) in parkedHeld {
+            if parkedTwins.contains(id) {
+                if recipe.isIdentity { MacEditingDefaults.unmarkTwinEdited(id) } else { MacEditingDefaults.markTwinEdited(id) }
+            }
+            if save.writeNow(recipe, photoId: id) {
+                parkedHeld[id] = nil
+                parkedTwins.remove(id)
+            }
+        }
+        return parkedHeld.isEmpty
+    }
+
+    /// Editors (and closed windows) with edits held for ShotDex Unlock: Quit asks first.
+    static var hasHeldEditsAnywhere: Bool { !parkedHeld.isEmpty || live.allObjects.contains(where: \.hasHeldEdits) }
+    static var editorsWithHeldEdits: [MacEditorModel] { live.allObjects.filter(\.hasHeldEdits) }
+
+    /// Quit's Discard Changes: every held edit goes.
+    static func discardAllHeld() {
+        parkedHeld = [:]
+        for editor in live.allObjects { editor.dropHeld() }
+    }
+
+    /// The edit on screen kept, not written. Back to the original (an
+    /// identity recipe) is free (FS-27 §3.1 Revert to Original): written.
+    private func hold() {
+        if recipe == savedRecipe {
+            heldDrafts[currentId] = nil
+            saveState = recipe == .identity ? .unchanged : .saved
+        } else if recipe == .identity {
+            heldDrafts[currentId] = nil
+            Self.parkedHeld[currentId] = nil
+            write(recipe, id: currentId)
+        } else {
+            heldDrafts[currentId] = recipe
+            saveState = .held
+        }
+    }
+
+    /// The purchase came through (or was read): every held edit is written.
+    /// Only photos held — the photo on screen only once it has loaded, with
+    /// what it shows now (an opening under way must not take another
+    /// photo's recipe under its id).
+    func writeHeld() {
+        guard !sessionHoldsWrites else { return }
+        var held = heldDrafts
+        let currentHeld = held.removeValue(forKey: currentId)
+        heldDrafts = currentHeld == nil || load == .ready ? [:] : [currentId: currentHeld!]
+        for id in held.keys { Self.parkedHeld[id] = nil }
+        for (id, recipe) in held { write(recipe, id: id, keepsHeldOnFailure: true) }
+        guard currentHeld != nil, load == .ready else { return }
+        Self.parkedHeld[currentId] = nil
+        if recipe != savedRecipe {
+            write(recipe, id: currentId, keepsHeldOnFailure: true)
+        } else {
+            saveState = recipe == .identity ? .unchanged : .saved
+        }
+    }
+
+    /// The access state changed (and once when the page appears): the
+    /// session keeps an allowed state, held edits go out, and the pill goes
+    /// up once the first time saving would need the purchase.
+    func accessChanged(_ state: AccessState) {
+        gateSession.observe(state)
+        if !sessionHoldsWrites, hasHeldEdits { writeHeld() }
+        guard EditorUnlockPill.shows(session: gateSession, state: state, alreadyShown: hasShownUnlockPill) else { return }
+        hasShownUnlockPill = true
+        showsUnlockPill = true
+        Task { [weak self] in
+            try? await Task.sleep(for: EditorUnlockPill.duration)
+            self?.showsUnlockPill = false
+        }
+    }
+
+    /// A paid output of this editor: run now, or the Unlock sheet with
+    /// `work` as what runs after the purchase.
+    func runPaid(_ action: PaidAction, work: @escaping @MainActor () async -> Void) {
+        let session = gateSession
+        Task { [weak self] in
+            guard let self else { return }
+            await self.dependencies.access.runPaid(action, session: session, present: { [weak self] in self?.unlockRequest = $0 },
+                                                   work: work)
+        }
+    }
+
+    /// "Not Saved" clicked, the leave alert's or Quit's Unlock: the Unlock
+    /// sheet, then the held edits written — and, from the leave alert, the
+    /// way out it was asked for. Closing the sheet without buying keeps
+    /// both here.
+    func unlockToSave(thenLeave: Bool = false) {
+        let leave = thenLeave ? pendingHeldLeave : nil
+        // The leave travels with the purchase; the alert's copy goes when the sheet closes.
+        pendingHeldLeave = nil
+        runPaid(.editorSave) { [weak self] in
+            guard let self else { return }
+            self.writeHeld()
+            guard let leave, !self.hasHeldEdits else { return }
+            leave()
+        }
+    }
+
+    /// Leaving with edits held: Discard Changes drops them and leaves.
+    func discardHeldAndLeave() {
+        dropHeld()
+        let leave = pendingHeldLeave
+        pendingHeldLeave = nil
+        leave?()
+    }
+
+    private func dropHeld() {
+        for id in heldDrafts.keys { Self.parkedHeld[id] = nil }
+        heldDrafts = [:]
+        guard saveState == .held else { return }
+        recipe = savedRecipe
+        saveState = savedRecipe == .identity ? .unchanged : .saved
+        render(interactive: false)
+    }
+
+    /// The window closed under held edits: kept for this run of the app.
+    func parkHeld() {
+        flushSave()
+        guard !heldDrafts.isEmpty else { return }
+        Self.parkedHeld.merge(heldDrafts) { _, new in new }
+        Self.parkedTwins.formUnion(Set(heldDrafts.keys).intersection(twinIds))
+        Self.parkedSave = MacEditSave(database: dependencies.database, sidecars: dependencies.sidecarQueue)
+        heldDrafts = [:]
     }
 
     private func save() async {
         saveTask = nil
+        if holdsWrites { hold(); return }
         guard recipe != savedRecipe else { return }
         write(recipe, id: currentId)
     }
 
     /// One write after the other, in the order asked.
-    private func write(_ recipe: PhotoEditRecipe, id: String) {
+    /// `keepsHeldOnFailure`: a held edit written after a purchase goes back
+    /// to being held when the write fails, not lost.
+    private func write(_ recipe: PhotoEditRecipe, id: String, keepsHeldOnFailure: Bool = false) {
         // An edit made on the JPEG of a pair stays on the JPEG.
         if twinIds.contains(id) {
             // Edited on the JPEG: kept on it; reverted to nothing: the setting decides again.
@@ -2015,7 +2236,8 @@ final class MacEditorModel {
         }
         let save = MacEditSave(database: dependencies.database, sidecars: dependencies.sidecarQueue, gate: quitGate)
         written[id] = recipe
-        saveState = .saving
+        // Another photo's write (a held edit going out) says nothing about the one on screen.
+        if id == currentId { saveState = .saving }
         let previous = writeTask
         writeTask = Task { [weak self] in
             await previous?.value
@@ -2023,6 +2245,7 @@ final class MacEditorModel {
             let ok = await save.write(recipe, photoId: id)
             guard let self else { return }
             if ok {
+                if self.heldDrafts[id] == recipe { self.heldDrafts[id] = nil }
                 if recipe == .identity { self.editedIds.remove(id) } else { self.editedIds.insert(id) }
                 self.failedIds.remove(id)
                 // The grid and viewer draw the turn before the edit renders (AC-20).
@@ -2030,6 +2253,7 @@ final class MacEditorModel {
             } else {
                 self.failedIds.insert(id)
                 if self.written[id] == recipe { self.written[id] = nil }
+                if keepsHeldOnFailure, self.heldDrafts[id] == nil { self.heldDrafts[id] = recipe }
             }
             guard id == self.currentId else { return }
             if ok { self.savedRecipe = recipe }

@@ -63,6 +63,19 @@ struct MacEditorPage: View {
         // nothing is undone — ⌘Z is there for that.
         .sheet(isPresented: $model.asksSync) { MacEditorSyncSheet(model: model, isPresented: $model.asksSync) }
         .sheet(isPresented: $model.asksExport) { MacEditorExportSheet(model: model, isPresented: $model.asksExport) }
+        // FS-27 §5 (row 29f): the Unlock sheet for Done, Sync and Not Saved;
+        // the session keeps an allowed state; the pill once.
+        .macUnlockSheet(item: $model.unlockRequest, access: dependencies.access)
+        // Closed without buying: the leave the alert asked for is not kept for later.
+        .onChange(of: model.unlockRequest == nil) { _, closed in if closed { model.pendingHeldLeave = nil } }
+        .onChange(of: dependencies.access.state, initial: true) { _, state in model.accessChanged(state) }
+        .alert(MacHeldEditsCopy.title, isPresented: $model.asksDiscardHeld) {
+            Button(MacHeldEditsCopy.discard, role: .destructive) { model.discardHeldAndLeave() }
+            Button(MacHeldEditsCopy.unlock) { model.unlockToSave(thenLeave: true) }
+            Button(String(localized: "Cancel", comment: "Mac sheet: cancel"), role: .cancel) { model.pendingHeldLeave = nil }
+        } message: {
+            Text(verbatim: MacHeldEditsCopy.message)
+        }
         .onExitCommand {
             if model.isPickingColor { model.isPickingColor = false } else if !model.syncTargets.isEmpty { model.syncTargets = [] }
             else if model.tool != .adjust { model.tool = .adjust } else { leave() }
@@ -241,7 +254,8 @@ struct MacEditorToolbar: ToolbarContent {
                 // Nothing is in Photos until Done (board `MAC_EditPhotos`): no "Saved".
                 MacEditorDoneFailure(model: model)
             } else {
-                MacEditorSaveStatus(state: model.saveState, retry: model.retrySave, isCompact: isCompact)
+                MacEditorSaveStatus(state: model.saveState == .held && !model.savingNeedsUnlock ? .saving : model.saveState,
+                                    retry: model.retrySave, unlock: { model.unlockToSave() }, isCompact: isCompact)
             }
             Button {
                 asksRevert = true
@@ -259,6 +273,15 @@ struct MacEditorToolbar: ToolbarContent {
             }
         }
     }
+}
+
+/// The words of edits held for ShotDex Unlock (FS-27 §5): leaving the
+/// editor and Quit ask the same question.
+enum MacHeldEditsCopy {
+    static let title = String(localized: "Discard Unsaved Edits?", comment: "Mac editor: leaving with file photo edits that were not saved because saving needs ShotDex Unlock")
+    static let message = String(localized: "Your edits haven't been saved, and saving needs ShotDex Unlock. Discarding them can't be undone.", comment: "Editor, iOS and Mac: leaving with file photo edits held because saving needs ShotDex Unlock")
+    static let discard = String(localized: "Discard Changes", comment: "Editor: confirm discarding unsaved edits")
+    static let unlock = String(localized: "Unlock ShotDex…", comment: "Editor, iOS and Mac: in the leave-without-saving alert, opens the Unlock sheet to save the edits held for ShotDex Unlock")
 }
 
 /// The editor's fixed numbers (board `MAC_Edit`, FS-18.03 §1).
@@ -429,6 +452,8 @@ private struct MacEditorExportNoteView: View {
 private struct MacEditorSaveStatus: View {
     let state: MacEditorModel.SaveState
     let retry: () -> Void
+    /// "Not Saved" (held for ShotDex Unlock): the Unlock sheet.
+    let unlock: () -> Void
     /// Under 1100pt "Edited · Saved" is its checkmark, the words in the tooltip.
     var isCompact = false
 
@@ -468,6 +493,20 @@ private struct MacEditorSaveStatus: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("editor.retrySave")
+        case .held:
+            // Not red: nothing failed. The lock says why (FS-27 §5).
+            let words = UnlockCopy.editedNotSaved
+            Button(action: unlock) {
+                Label(words, systemImage: "lock.fill")
+                    .labelStyle(.titleAndIcon)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .help(UnlockCopy.sentence(PaidAction.editorSave.reason, device: .mac))
+            .accessibilityLabel(words)
+            .accessibilityValue(UnlockCopy.requiresUnlock)
+            .accessibilityIdentifier("editor.heldForUnlock")
         }
     }
 }
@@ -549,6 +588,27 @@ private struct MacEditorCanvas: View {
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
+            // FS-27 §5, AC-22: once per editor session after the free week, 4 s.
+            .overlay(alignment: .top) {
+                if model.showsUnlockPill {
+                    Label(UnlockCopy.editorPill, systemImage: "lock.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(.black.opacity(0.6), in: Capsule())
+                        .padding(.top, 8)
+                        .transition(.opacity)
+                        .accessibilityIdentifier("editor.unlockPill")
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: model.showsUnlockPill)
+            // VoiceOver hears the pill too (FS-27 §5), as on iOS.
+            .onChange(of: model.showsUnlockPill) { _, shown in
+                guard shown else { return }
+                NSAccessibility.post(element: NSApp.mainWindow as Any, notification: .announcementRequested,
+                                     userInfo: [.announcement: UnlockCopy.editorPill,
+                                                .priority: NSAccessibilityPriorityLevel.high.rawValue])
+            }
         }
     }
 
@@ -677,7 +737,10 @@ private struct MacEditorFilmstrip: View {
                         Button(String(localized: "Clear", comment: "Mac editor filmstrip: drop the sync picks")) { model.syncTargets = [] }
                             .controlSize(.small)
                             .accessibilityIdentifier("editor.sync.clear")
-                        Button(String(localized: "Sync \(model.syncTargets.count)…", comment: "Mac editor filmstrip: open the sync sheet")) { model.asksSync = true }
+                        Button(String(localized: "Sync \(model.syncTargets.count)…", comment: "Mac editor filmstrip: open the sync sheet")) {
+                            // Sync writes into other photos: a batch edit (FS-27 §3.2).
+                            model.runPaid(.batchEdit) { model.asksSync = true }
+                        }
                             .disabled(model.isSyncing)
                             .controlSize(.small)
                             .macKey(.syncEdits)

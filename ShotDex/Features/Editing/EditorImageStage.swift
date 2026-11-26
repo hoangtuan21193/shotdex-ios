@@ -809,6 +809,16 @@ struct EditorImageStage: View {
                     )
             }
 
+            // FS-27 §5 (row 29f): once per session after the free week.
+            if chrome.showsUnlockPill {
+                EditorPillLabel(text: UnlockCopy.editorPill, systemImage: "lock")
+                    .fixedSize()
+                    .position(x: imageRect.midX, y: imageRect.minY + 24)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+                    .accessibilityAddTraits(.isStaticText)
+            }
+
             // Fix Red Eye found nothing: said on the photo for 3s, no alert.
             if let notice = controller.redEyeNotice, controller.selectedTool == .heal {
                 EditorPillLabel(text: notice.uppercased())

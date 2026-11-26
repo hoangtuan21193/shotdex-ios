@@ -14,6 +14,25 @@ struct VideoTrimPresentation: Identifiable {
 /// A tier-D tool: it works directly on frames, so it takes the whole screen on
 /// a black ground, with Cancel and Save in the top bar.
 struct VideoTrimScreen: View {
+    @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
+    /// opened; after a purchase the output starts by itself.
+    @State private var unlockRequest: UnlockRequest?
+    /// The gate's read of the purchase (up to 3 s): cancelled when the
+    /// screen goes, so nothing starts on a screen that is gone.
+    @State private var paidGate: Task<Void, Never>?
+
+    private func runPaid(_ action: PaidAction, _ work: @escaping @MainActor () async -> Void) {
+        let access = dependencies.access
+        // A second tap while the purchase is read is ignored, not a restart.
+        guard paidGate == nil else { return }
+        paidGate = Task {
+            defer { paidGate = nil }
+            // The output itself is not tied to the gate's task: leaving the
+            // screen never cancels an export that already started.
+            await access.runPaid(action, present: { unlockRequest = $0 }) { Task { await work() } }
+        }
+    }
     @Environment(\.dismiss) private var dismiss
     @Environment(PhotoLibraryService.self) private var photoLibrary
 
@@ -33,6 +52,8 @@ struct VideoTrimScreen: View {
         .preferredColorScheme(.dark)
         .task { await model.load(asset: asset, photoLibrary: photoLibrary) }
         .onDisappear { model.tearDown() }
+        .unlockSheet(item: $unlockRequest)
+        .onDisappear { paidGate?.cancel() }
         .alert(
             "Couldn’t Trim",
             isPresented: Binding(
@@ -57,8 +78,18 @@ struct VideoTrimScreen: View {
                 .foregroundStyle(.white)
             Spacer()
             Button("Save") {
-                Task {
-                    if await model.save(asset: asset) {
+                runPaid(.viewerTrim) {
+                    // Read again: the video may have changed while the
+                    // Unlock sheet was up.
+                    let current = PHAsset.fetchAssets(withLocalIdentifiers: [asset.localIdentifier], options: nil).firstObject
+                    // Gone, or a different length under the range the person
+                    // chose: write nothing, and say so.
+                    guard let current, abs(current.duration - asset.duration) < 0.01 else {
+                        dependencies.banner.show(String(localized: "The video changed, so the trim wasn't saved.", comment: "Banner when a video was deleted or changed while the Unlock sheet was open, before its trim could be saved"))
+                        dismiss()
+                        return
+                    }
+                    if await model.save(asset: current) {
                         onTrimmed()
                         dismiss()
                     }

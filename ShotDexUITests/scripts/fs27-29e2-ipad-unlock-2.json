@@ -1,0 +1,67 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateBackup"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "IP_Unlock-gateBackup"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateDownload"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "IP_Unlock-gateDownload"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateSync"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "IP_Unlock-gateSync"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  }
+ ]
+}

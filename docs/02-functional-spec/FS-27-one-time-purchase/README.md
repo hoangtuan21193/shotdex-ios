@@ -94,6 +94,28 @@ Extension upload của Photos bị tắt khi khoá. Mac: helper dựng cổng tr
 `.accessChanged`; DEBUG `-ShotDexEntitlement` của app được chép sang helper. Upload to Server: dòng phụ `Nothing was uploaded.`;
 New Backup, Common Photos: `Nothing was copied.`
 
+**Code (row 29f):** lối ra của bảng đi qua `AccessStore.runPaid` ở **nút bắt đầu** (chạm lại trong lúc đang hỏi bị bỏ qua;
+màn biến mất trong lúc đọc quyền mua → không bắt đầu gì; export đã chạy thì chạy hết). Editor giữ một `GateSession`
+(Domain): mở trong tuần/đã mua — hoặc thấy được phép lúc nào đó trong phiên — thì phiên đó lưu không hỏi
+(`runPaid(_:session:)`); chỉ Editor có phiên, công cụ khác chặn lúc bấm. iOS: Save/⌘↩ → `.editorSave` (server: `.serverEditSave`),
+mua xong tự mở bảng Save; Save as Copy của ảnh file → `.editorSaveAsCopy`; Paste Edits nhiều ảnh (nút `Paste onto N Photos`,
+đọc lại ảnh sau màn mua); xoay (Viewer, thanh menu iPad); cắt video (`Save` của Trim, đọc lại video); Video Studio
+`Export`; Collage Save/Share/Retry; Combine (Panorama, HDR, Focus Stack); Resize; Compress Videos. Mac: Done (`.editorSave`,
+chỉ chạy lại cho đúng ảnh đã bấm), sheet Save and Export (`.editorSaveAsCopy` / `.editorExport`; bản gốc, ảnh chưa sửa
+miễn phí), Paste Edits trong Viewer, Sync N (`.batchEdit`), xoay ⌘R/⌥⌘R (Undo của lần xoay vừa làm không hỏi), Video
+Studio Export, Collage, Combine, Resize, Compress. **Ảnh file** (recipe tự lưu, FS-19.02): sau tuần, bản sửa **giữ trong
+Editor**, không ghi (`GateSession.holdsWrites` — cả lúc còn đọc quyền mua, ghi ngay khi đọc xong mà được phép); thanh
+ghi `Edited · Not Saved` + khoá, menu có câu chặn và `Save`; rời Editor → `Discard Changes` / `Unlock ShotDex…` / `Keep
+Editing` với câu `Your edits haven't been saved, and saving needs ShotDex Unlock. Discarding them can't be undone.`
+Revert to Original (về recipe gốc) không bao giờ bị giữ. Ảnh Photos trên Mac: bản nháp vẫn ghi ở hàng draft (chỗ làm
+việc), chỉ Done mới ghi vào Photos. "Nói trước khi bấm": chấm khoá 14pt ở góc trên phải nút Save (Editor) và Export
+(Video Studio) khi `holdsPaidWork` (VoiceOver: giá trị `Requires ShotDex Unlock`); pill `Editing is free. Saving needs
+ShotDex Unlock.` (giữ chữ thường, câu của spec) 4 s một lần mỗi phiên, trên ảnh, giữa, tâm cách mép trên ảnh 24.
+Boards `locked`: `PH01_Edit`, `IP1_Edit`, `IPP1_Edit`, `DI1_Edit`, `DC1_Edit`, `MAC_Edit` (trạng thái `Edited · Not
+Saved`), `MAC_EditPhotos`, `P1_Main`, `IP1_Main`, `IL1_Main`, `DI1_Main`, `DC1_Main`, `MAC_VideoStudio`. Không có lối
+nào cho `editorShare`, `videoStudioShare` (không có Share trong Editor/Video Studio) và `importFromServer` (không có
+màn Import from Server — ảnh server vào máy bằng Save to Photos) — `GateCallSites.noEntryPoint`.
+
 ### 3.3 Câu còn treo — lý do của mặc định
 
 1. **Sắp xếp miễn phí**: không tạo ra file, không ra khỏi máy; khoá nó thì app chỉ còn là trình xem.

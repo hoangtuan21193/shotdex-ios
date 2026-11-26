@@ -10,6 +10,9 @@ struct MacResizePage: View {
     /// Cancel, ◀ and Done: back where it was opened.
     let close: () -> Void
     @State private var choosesFolder = false
+    @Environment(MacDependencies.self) private var dependencies
+    @State private var unlockRequest: UnlockRequest?
+    @State private var gateTask: Task<Void, Never>?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -45,6 +48,8 @@ struct MacResizePage: View {
         .background(Color.black)
         .preferredColorScheme(.dark)
         .tint(MacTheme.Editor.label)
+        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
+        .onDisappear { gateTask?.cancel() }
         .navigationTitle(String(localized: "Resize", comment: "Mac Resize: the page title"))
         .navigationSubtitle(subtitle)
         .toolbar { toolbar }
@@ -89,7 +94,17 @@ struct MacResizePage: View {
             case .editing:
                 Button(String(localized: "Cancel", comment: "Mac Resize toolbar: leave without resizing"), action: cancel)
                     .accessibilityIdentifier("resize.cancel")
-                Button(model.commandTitle, action: model.run)
+                Button(model.commandTitle) {
+                    // Needs ShotDex Unlock after the free week (FS-27 §3.2).
+                    let model = model
+                    gateTask = Task {
+                        await dependencies.access.runPaid(.resizeSave, present: { unlockRequest = $0 }) {
+                            // The page went while the purchase was read: nothing starts.
+                            guard !Task.isCancelled else { return }
+                            model.run()
+                        }
+                    }
+                }
                     .macKey(MacPageKey.commit)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                     .disabled(model.isLoading || model.reachable.isEmpty)

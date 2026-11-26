@@ -1,0 +1,67 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "pending"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "IP_Unlock-pending"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offline"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "IP_Unlock-offline"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "unlocked",
+    "-ShotDexUnlockSheet",
+    "unlocked"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "IP_Unlock-unlocked"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateSync"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-gateSync"
+  },
+  {
+   "action": "dump",
+   "name": "PH_Unlock-gateSync"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "pending"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-pending"
+  },
+  {
+   "action": "dump",
+   "name": "PH_Unlock-pending"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offline"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-offline"
+  },
+  {
+   "action": "dump",
+   "name": "PH_Unlock-offline"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "unlocked",
+    "-ShotDexUnlockSheet",
+    "unlocked"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "PH_Unlock-unlocked"
+  },
+  {
+   "action": "dump",
+   "name": "PH_Unlock-unlocked"
+  }
+ ]
+}

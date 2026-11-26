@@ -1,0 +1,124 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 20
+  },
+  {
+   "action": "tap",
+   "label": "Library",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "e0-library"
+  },
+  {
+   "action": "tap",
+   "x": 0.163,
+   "y": 0.76
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Edit"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "e1-pill"
+  },
+  {
+   "action": "dump",
+   "name": "PH01_Edit"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.78,
+   "direction": "right",
+   "distance": 0.25
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "e2-edited-dot"
+  },
+  {
+   "action": "tap",
+   "label": "Save"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "e3-gate-save"
+  },
+  {
+   "action": "dump",
+   "name": "e3-gate-save"
+  },
+  {
+   "action": "tap",
+   "label": "Close"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "e4-edits-kept"
+  },
+  {
+   "action": "dump",
+   "name": "e4-edits-kept"
+  },
+  {
+   "action": "tap",
+   "label": "Back"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "e5-discard"
+  },
+  {
+   "action": "dump",
+   "name": "e5-discard"
+  }
+ ]
+}

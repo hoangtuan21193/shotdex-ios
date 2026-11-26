@@ -24,6 +24,24 @@ struct VideoCompressionRequest: Identifiable {
 struct VideoCompressionScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
+    /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
+    /// opened; after a purchase the output starts by itself.
+    @State private var unlockRequest: UnlockRequest?
+    /// The gate's read of the purchase (up to 3 s): cancelled when the
+    /// screen goes, so nothing starts on a screen that is gone.
+    @State private var paidGate: Task<Void, Never>?
+
+    private func runPaid(_ action: PaidAction, _ work: @escaping @MainActor () async -> Void) {
+        let access = dependencies.access
+        // A second tap while the purchase is read is ignored, not a restart.
+        guard paidGate == nil else { return }
+        paidGate = Task {
+            defer { paidGate = nil }
+            // The output itself is not tied to the gate's task: leaving the
+            // screen never cancels an export that already started.
+            await access.runPaid(action, present: { unlockRequest = $0 }) { Task { await work() } }
+        }
+    }
     @Environment(\.appAccent) private var accent
 
     let request: VideoCompressionRequest
@@ -93,7 +111,7 @@ struct VideoCompressionScreen: View {
                                     title: VideoCompressionCopy.compress,
                                     isEnabled: !batch.items.allSatisfy { $0.source == nil }
                                 ) {
-                                    batch.start()
+                                    runPaid(.compressVideos) { batch.start() }
                                 }
                             }
                         case .running:
@@ -140,6 +158,8 @@ struct VideoCompressionScreen: View {
             batch = newBatch
             await newBatch.load()
         }
+        .unlockSheet(item: $unlockRequest)
+        .onDisappear { paidGate?.cancel() }
         .fullScreenCover(item: $comparing) { start in
             if let batch {
                 VideoCompareScreen(batch: batch, startID: start.id)
@@ -572,7 +592,7 @@ struct VideoCompressionScreen: View {
         case .setup:
             let isDisabled = batch.items.allSatisfy { $0.source == nil }
             Button {
-                batch.start()
+                runPaid(.compressVideos) { batch.start() }
             } label: {
                 Label(VideoCompressionCopy.compress, systemImage: "arrow.down.right.and.arrow.up.left")
                     .font(.system(size: 16, weight: .semibold))

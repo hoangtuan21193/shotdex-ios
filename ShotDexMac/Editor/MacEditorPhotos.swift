@@ -141,6 +141,23 @@ extension MacEditorModel {
     @discardableResult
     func done() async -> Bool {
         if let doneTask { return await doneTask.value }
+        // After the free week Done is the save (FS-27 §3.2): the Unlock
+        // sheet, and Done itself once bought. The edit stays on screen and
+        // in the draft row either way.
+        // Locked, or the purchase not read yet: through the gate, which reads
+        // StoreKit before it decides (the dot and the pill wait for `.locked`).
+        if needsDone, sessionHoldsWrites {
+            flushSave()
+            // Bought with another photo on screen by then: that photo is not
+            // written, and no banner says so — this one's draft row keeps the
+            // edit, and Done lights when it is opened again.
+            let id = currentId
+            runPaid(.editorSave) { [weak self] in
+                guard let self, self.currentId == id else { return }
+                _ = await self.done()
+            }
+            return false
+        }
         var wrote = true
         var wroteSomething = false
         var passes = 0
@@ -208,8 +225,15 @@ extension MacEditorModel {
     /// ◀, Esc: a Photos picture is written first (FS-18.03 §2 "leaving is
     /// Done"); `leave` runs only once that went, or there was nothing to write.
     func leaveAfterDone(_ leave: @escaping () -> Void) {
-        guard needsDone || doneTask != nil else {
+        guard donesOnLeave || doneTask != nil else {
             flushSave()
+            // A file photo's edits held for ShotDex Unlock are not saved:
+            // asked before they go (FS-27 §5 "rời Editor → hỏi Discard").
+            if !heldDrafts.isEmpty {
+                pendingHeldLeave = leave
+                asksDiscardHeld = true
+                return
+            }
             leave()
             return
         }
@@ -221,10 +245,13 @@ extension MacEditorModel {
     /// temporary originals go. A failure has no editor left to show it in;
     /// the draft stays in the database.
     func doneOnClose() {
+        // Edits held for ShotDex Unlock outlive the window for this run of the app (Quit asks).
+        parkHeld()
         // An opening still under way stores nothing after this.
         cancelOpening()
         Task {
-            await done()
+            // Done needs the purchase: nothing goes to Photos; the draft row keeps the edit.
+            if donesOnLeave { await done() }
             photosEditor.releaseAll()
         }
     }
@@ -259,8 +286,13 @@ struct MacEditorDoneButton: View {
         // ⌘↩ is Image › Editor › Done's (`MacImageCommands`, `EditorShortcut.done`).
         // The board's commit pill: black on the accent fill, a 36 capsule.
         .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
+        // FS-27 §5 "Nói trước khi bấm": a small lock at the corner, never dimmed.
+        .overlay(alignment: .topTrailing) {
+            if model.needsDone, model.savingNeedsUnlock { MacUnlockDot().offset(x: 3, y: -3) }
+        }
         .accessibilityValue(model.doneState == .writing
-                            ? String(localized: "Saving to Photos", comment: "VoiceOver: Done is writing the edit into Photos") : "")
+                            ? String(localized: "Saving to Photos", comment: "VoiceOver: Done is writing the edit into Photos")
+                            : model.needsDone && model.savingNeedsUnlock ? UnlockCopy.requiresUnlock : "")
         .disabled(!model.needsDone || model.doneState == .writing)
         .help(model.needsDone
               ? String(localized: "Save the edit to the Photos library (\(MacCommand.editorDone.keyLabel))", comment: "Mac editor toolbar: Done (its key)")
@@ -298,5 +330,20 @@ struct MacEditorDoneFailure: View {
                     .padding(12)
             }
         }
+    }
+}
+
+/// The lock dot on a paid button after the free week (FS-27 §5): 14pt,
+/// a white lock on black with a hairline ring, at the button's corner.
+struct MacUnlockDot: View {
+    var body: some View {
+        Image(systemName: "lock.fill")
+            .font(.system(size: 8, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 14, height: 14)
+            .background(Circle().fill(.black))
+            .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

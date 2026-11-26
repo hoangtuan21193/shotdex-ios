@@ -1,0 +1,67 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offer"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "DI_Unlock-offer"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "trial",
+    "-ShotDexUnlockSheet",
+    "trial"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "DI_Unlock-trial"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateSave"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "DI_Unlock-gateSave"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  }
+ ]
+}

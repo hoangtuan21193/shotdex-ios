@@ -155,6 +155,9 @@ struct MacCombinePage: View {
     let close: () -> Void
     @State private var choosesFolder = false
     @State private var loadTask: Task<Void, Never>?
+    @Environment(MacDependencies.self) private var dependencies
+    @State private var unlockRequest: UnlockRequest?
+    @State private var gateTask: Task<Void, Never>?
 
     private var model: MacPanoramaModel { session.model }
 
@@ -173,6 +176,8 @@ struct MacCombinePage: View {
         .background(Color.black)
         .preferredColorScheme(.dark)
         .tint(MacTheme.Editor.label)
+        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
+        .onDisappear { gateTask?.cancel() }
         .navigationTitle(String(localized: "Panorama", comment: "Mac Combine: the page title, the mode's name"))
         .navigationSubtitle(session.subtitle)
         .toolbar { toolbar }
@@ -263,7 +268,17 @@ struct MacCombinePage: View {
             } else {
                 Button(String(localized: "Cancel", comment: "Mac Combine toolbar: leave without saving"), action: leave)
                     .accessibilityIdentifier("combine.cancel")
-                Button(String(localized: "Save", comment: "Mac Combine toolbar: save the panorama"), action: model.save)
+                Button(String(localized: "Save", comment: "Mac Combine toolbar: save the panorama")) {
+                    // Combining and the preview are free; saving needs ShotDex Unlock after the free week (FS-27 §3.2).
+                    let model = model
+                    gateTask = Task {
+                        await dependencies.access.runPaid(.combineSave, present: { unlockRequest = $0 }) {
+                            // The page went while the purchase was read: nothing starts.
+                            guard !Task.isCancelled else { return }
+                            model.save()
+                        }
+                    }
+                }
                     .macKey(MacPageKey.save)
                     .buttonStyle(MacPushButtonStyle(isDefault: true, isToolbarCommand: true))
                     .disabled(!model.canSave)
