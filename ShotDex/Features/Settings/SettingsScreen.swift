@@ -23,6 +23,8 @@ struct SettingsScreen: View {
     @AppStorage(SettingsKeys.shareMetadataLevel) private var shareMetadataLevel = MetadataLevel.all
     /// Add a Source, from Add Folder or Drive… or Grant Access….
     @State private var isAddingSource = false
+    /// The Unlock sheet, from the `ShotDex Unlock` row (FS-27 §6).
+    @State private var unlockRequest: UnlockRequest?
     /// The source Remove Source… asks about.
     @State private var removingSource: SourcesModel.Row?
     @State private var storage: LibraryQueries.StorageTotals?
@@ -127,6 +129,7 @@ struct SettingsScreen: View {
                 AddSourceSheet()
                     .environment(dependencies)
             }
+            .unlockSheet(item: $unlockRequest)
             .removeSourceAlert($removingSource, dependencies: dependencies)
             .task(id: libraryModel?.isIndexing) {
                 await refreshIndexInfo()
@@ -205,6 +208,9 @@ struct SettingsScreen: View {
             if #unavailable(iOS 26.0) {
                 legacySubtitleRow
             }
+            Section {
+                unlockRow
+            }
             ForEach(SettingsCategory.allCases) { category in
                 Section {
                     ForEach(category.destinations) { destination in
@@ -231,6 +237,62 @@ struct SettingsScreen: View {
         }
         .listStyle(.insetGrouped)
         .onAppear { Task { await refreshSummaries() } }
+    }
+
+    // MARK: ShotDex Unlock (FS-27 §6, AC-18)
+
+    /// What the row says: the week, Unlocked, Developer Build, Not Unlocked.
+    private var unlockStatus: String {
+        UnlockCopy.status(UnlockStatusValue(dependencies.access.state))
+    }
+
+    private func openUnlock() {
+        unlockRequest = UnlockRequest(prompt: .settings)
+    }
+
+    /// The phone's first row: opens the Unlock sheet rather than pushing a
+    /// page, so it has no chevron.
+    private var unlockRow: some View {
+        Button(action: openUnlock) {
+            SettingsTileRowLabel(
+                title: UnlockCopy.settingsRow,
+                value: unlockStatus,
+                systemImage: UnlockSettingsRow.systemImage,
+                tint: UnlockSettingsRow.tint,
+                // The status is the point of the row: never cut at large sizes.
+                valueLineLimit: 2
+            )
+        }
+        .foregroundStyle(Color(.label))
+        .settingsRowInsets()
+        .accessibilityIdentifier("settings.root.unlock")
+    }
+
+    /// The sidebar's first row: the same, at sidebar size — a button, never
+    /// a selection, since the sheet is not a pane.
+    private var unlockSidebarRow: some View {
+        Button(action: openUnlock) {
+            HStack(spacing: AppTheme.Spacing.md) {
+                SettingsTileIcon(systemImage: UnlockSettingsRow.systemImage, tint: UnlockSettingsRow.tint, isCompact: true)
+                Text(UnlockCopy.settingsRow)
+                    .foregroundStyle(Color(.label))
+                    .lineLimit(1)
+                Spacer(minLength: AppTheme.Spacing.sm)
+                Text(UnlockCopy.shortStatus(UnlockStatusValue(dependencies.access.state)))
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .frame(minHeight: AppTheme.Size.minTouch)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .hoverEffect(.highlight)
+        .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.sm, bottom: 0, trailing: AppTheme.Spacing.md))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("settings.sidebar.unlock")
     }
 
     /// One row of the root, opened.
@@ -321,6 +383,9 @@ struct SettingsScreen: View {
             } else {
                 if #unavailable(iOS 26.0) {
                     legacySubtitleRow
+                }
+                Section {
+                    unlockSidebarRow
                 }
                 // The same four headings as the phone's root, drawn as gaps:
                 // a heading over two rows in a 320pt column is more label

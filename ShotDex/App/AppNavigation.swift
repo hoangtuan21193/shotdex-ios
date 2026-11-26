@@ -100,6 +100,10 @@ final class AppNavigation {
     /// root presents it.
     var cullRequest: CullRequest?
 
+    /// The Unlock sheet (FS-27 §5) for a paid action under the root's own
+    /// screens; the root presents it. Covers and Settings present their own.
+    var unlockRequest: UnlockRequest?
+
     /// The selection's *Caption & Keywords…* (FS-02.07 §5); the root presents it.
     var captionKeywordsRequest: CaptionKeywordsRequest?
 

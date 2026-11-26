@@ -34,9 +34,13 @@ final class PurchaseStore {
     /// directly: a read that started before it is older and is dropped.
     @ObservationIgnored private var directWrites = 0
     /// `entitlement` came from StoreKit this launch, not from the remembered
-    /// answer.
-    @ObservationIgnored private var isChecked = false
+    /// answer. Observed: the refund banner waits for it.
+    private var isChecked = false
     @ObservationIgnored private var isPurchaseInFlight = false
+
+    /// `entitlement` came from StoreKit this launch — not only the answer
+    /// remembered from the last one, which a gate must not decide on.
+    var hasCheckedEntitlement: Bool { isChecked }
 
     nonisolated static let lastEntitlementKey = "purchase.lastVerifiedEntitlement"
 

@@ -162,6 +162,10 @@ struct MacRootWindow: View {
     @State private var serverForm: MacServerFormRequest?
     /// File › Upload to Server… on the selection (FS-15.02).
     @State private var uploadRequest: MacUploadRequest?
+    /// The Unlock sheet (FS-27 §6, board `MAC_Unlock`). Opened by the gates
+    /// (rows 29f/29g) and Settings › General (row 29i); for now only by the
+    /// DEBUG `-ShotDexUnlockSheet <state>`.
+    @State private var unlockRequest: UnlockRequest?
     @State private var smartAlbumForm: MacSmartAlbumFormRequest?
     @State private var smartAlbums: [SmartAlbum] = []
     /// Rename… / Delete Smart Album from a smart album's menu (FS-06.08 §3c-Mac).
@@ -696,6 +700,14 @@ struct MacRootWindow: View {
             }
             .sheet(item: $uploadRequest) { request in
                 MacServerUploadSheet(request: request) { uploadRequest = nil }
+            }
+            .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
+            .onAppear {
+                #if DEBUG
+                if let demo = UnlockDemo.current, unlockRequest == nil {
+                    unlockRequest = UnlockRequest(prompt: demo.prompt)
+                }
+                #endif
             }
             .sheet(item: $serverForm) { request in
                 MacServerFormSheet(editing: request.editing) { _ in

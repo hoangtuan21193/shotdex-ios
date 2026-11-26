@@ -91,6 +91,38 @@ final class AccessStore {
                           now: record.latestSeen, calendar: calendar)
     }
 
+    /// The gate every paid action asks (FS-27 §5, AC-14): reads the clock,
+    /// and when the purchase is still unread this launch, reads it before
+    /// deciding — the sheet never opens for someone who may own ShotDex
+    /// Unlock. The gate table itself is `PaidAction` / `PurchaseGate`.
+    func decide(_ action: PaidAction) async -> GateDecision {
+        await refresh()
+        // Not read from StoreKit yet this launch: the remembered answer is
+        // not proof either way — bought on another device since, or refunded
+        // while the app was closed. Read it, waiting at most `readDeadline`.
+        if !purchases.hasCheckedEntitlement {
+            let purchases = self.purchases
+            await Self.wait(for: Task { await purchases.refreshEntitlement() }, atMost: readDeadline)
+        }
+        // Still `.checking` (the read did not answer in time): the sheet,
+        // not a gate that never answers.
+        return PurchaseGate.decideAfterCheck(action, state: state)
+    }
+
+    nonisolated static let refundNoticeShownKey = "purchase.refundNoticeShown"
+
+    /// True once per refund (AC-8): the caller shows `UnlockCopy.refunded`.
+    /// A purchase afterwards arms it again.
+    func takeRefundNotice(defaults: UserDefaults = .standard) -> Bool {
+        // A remembered `revoked` is not proof: wait for this launch's read.
+        guard purchases.hasCheckedEntitlement else { return false }
+        let shown = defaults.bool(forKey: Self.refundNoticeShownKey)
+        let current = state
+        let updated = RefundNotice.shownFlag(after: current, alreadyShown: shown)
+        if updated != shown { defaults.set(updated, forKey: Self.refundNoticeShownKey) }
+        return RefundNotice.shouldShow(current, alreadyShown: shown)
+    }
+
     /// Reads `AppTransaction` and moves the clock with it. Calling it again
     /// does nothing.
     func start() {

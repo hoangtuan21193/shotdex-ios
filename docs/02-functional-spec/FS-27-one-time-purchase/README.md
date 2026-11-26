@@ -1,7 +1,7 @@
 # FS-27 — Mua một lần (StoreKit 2)
 
 `FS-27` · tier A (màn mua, hàng Settings) · Data: `PurchaseStore`, `AccessStore` (đồng hồ dùng thử) · Domain:
-`PurchaseEntitlement`, `TrialClock`, `AccessState`; bảng hành động cần mua (chưa có, row 29e) · `ShotDex.storekit` ·
+`PurchaseEntitlement`, `TrialClock`, `AccessState`; bảng hành động cần mua `PaidAction`/`PurchaseGate` + trạng thái màn mua `UnlockSheetRules`, chữ `UnlockCopy` (row 29e) · Data `UnlockSheetModel` · màn `Features/Unlock/UnlockSheet.swift` (iOS), `ShotDexMac/Settings/MacUnlockSheet.swift` · `ShotDex.storekit` ·
 `Tools/ReleaseLocal.xcconfig`, `Tools/owner-flag-check` · `ShotDexTests/Purchase*Tests.swift`, `TrialClockTests.swift`,
 `AccessStateTests.swift` · cập nhật 2026-11-26
 
@@ -70,6 +70,15 @@ Shortcuts đều đọc cùng bảng.
 | Chép vào máy từ ổ cứng, thẻ nhớ/máy ảnh (FS-20), Files (FS-10) | như trên, chữ `Copying photos to this iPhone needs ShotDex Unlock.` | ⚠️ CẦN QUYẾT (intent câu 5), mặc định cần mua |
 | Đồng bộ nguồn: index lần đầu, quét lại, nhận file mới của nguồn thư mục/ổ/server; On-Server Check (FS-19.07) | `Syncing sources needs ShotDex Unlock.` (`gateSync`) | hàng nguồn ghi `Not Syncing`, chạm → màn mua |
 | Chia sẻ index qua iCloud (Mac index giùm thiết bị khác) | `gateSync` | ⚠️ CẦN QUYẾT (intent câu 7), mặc định cần mua |
+
+**Code (row 29e):** bảng trên là `PaidAction` (Domain/Purchase/PurchaseGate.swift) — mỗi hàng → `GateReason` (câu) →
+`GateKind` (`gateSave`/`gateBackup`/`gateDownload`/`gateSync`) + `GateFollowUp` (dòng phụ: còn nguyên gì; tên job/server/
+nguồn truyền vào khi có). Chỗ chặn gọi `await access.decide(action)` → `.proceed` · `.needsUnlock(action)` (mở màn với
+`UnlockRequest(prompt: .gate(action, subject:), resume:)`) — chưa đọc được quyền mua lần mở này (`.checking` hoặc chỉ có
+câu trả lời nhớ từ lần trước) thì đọc StoreKit trước rồi mới quyết. `GateSession(startedWith:)` là luật "chặn lúc bắt
+đầu" (AC-8, AC-27) cho 29f/29g. Dòng phụ ngoài board: Paste/batch/xoay/cắt `Your photos weren't changed.`, Video Studio
+`Your project is saved as a draft.`, Collage/Combine/Resize `Nothing you made is lost.`, Compress `Your videos weren't
+changed.`, chép từ ổ/thẻ/Files `Nothing was copied.`, On-Server Check/index chung `It starts again as soon as you unlock.`
 
 ### 3.3 Câu còn treo — lý do của mặc định
 
@@ -202,7 +211,7 @@ Shortcuts đều đọc cùng bảng.
 | `Unlock ShotDex` iPhone (board `PH_Unlock`) | page sheet; biểu tượng app 56, tiêu đề, `One purchase. No subscription.`; thẻ ngữ cảnh (tuần miễn phí còn N ngày / hết tuần / câu của lối bị chặn); nhóm `With Unlock` (5 hàng: lưu bản sửa · xuất video, collage, combine · resize và compress · backup · tải và đồng bộ) và `Always Free` (một câu); khối dưới ghim: `Unlock for $9.99` (nút accent duy nhất, 50, r-md) · `Restore Purchases` 44 · chân `Works on iPhone, iPad and Mac with the same Apple Account.` Không có nút dùng thử, không dòng Family Sharing |
 | iPad (board `IP_Unlock`), Duo trong (`DI_Unlock`) | form sheet **700×560** hai cột (vừa trần 700×640 của IPAD_STYLE và màn Duo cao 669): trái = đầu trang, thẻ ngữ cảnh, nút; phải = hai nhóm danh sách. Duo ngoài: page sheet toàn màn như iPhone, chừa rail 84 (không board riêng, dùng bố cục `PH_Unlock`) |
 | Mac (board `MAC_Unlock`) | sheet 480 trên cửa sổ Library, kiểu MAC_STYLE: hàng nút dưới phải `Close` · `Unlock for $9.99` (accentFill), `Restore Purchases` dưới trái; Settings › General có hàng trạng thái |
-| Settings › hàng `ShotDex Unlock` | giá trị bên phải: `Free Trial · 5 Days Left` · `Unlocked` · `Unlocked · Developer Build` · `Not Unlocked`; mở màn mua |
+| Settings › hàng `ShotDex Unlock` | giá trị: `Free Trial · 5 Days Left` · `Unlocked` · `Unlocked · Developer Build` · `Not Unlocked` (`Checking…` thoáng qua khi chưa đọc quyền mua); hàng đầu tiên, không tiêu đề nhóm, không chevron (mở sheet, không đẩy trang); sidebar iPad/Duo trong: hàng đầu, giá trị ngắn `5 Days Left` · `Unlocked` · `Not Unlocked` (row 29e, board `PH_Settings`/`IP_Settings`/`DI_Settings`/`DC_Settings`); mở màn mua |
 | Onboarding (FS-09) | một dòng dưới nút cuối: `Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`). Board Onboarding sửa ở row code 29c |
 
 ## 7. Dữ liệu và ràng buộc

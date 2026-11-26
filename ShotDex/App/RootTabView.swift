@@ -146,6 +146,16 @@ struct RootTabView: View {
     }()
     #endif
 
+    /// DEBUG `-ShotDexUnlockSheet <state>`: the Unlock sheet at launch, in
+    /// the board state a UI script photographs (FS-27 row 29e).
+    private func presentUnlockDemo() {
+        #if DEBUG
+        if let demo = UnlockDemo.current, navigation.unlockRequest == nil {
+            navigation.unlockRequest = UnlockRequest(prompt: demo.prompt)
+        }
+        #endif
+    }
+
     /// Rebuilds the week of "On This Day" reminders. Safe to call blindly — the
     /// scheduler bails on one `UserDefaults` read when the reminder is off.
     private func refreshOnThisDayNotifications() {
@@ -347,8 +357,11 @@ struct RootTabView: View {
         .keepOnIPhonePresenter($navigation.keepRequest)
         .captionKeywordsPresenter($navigation.captionKeywordsRequest)
         .fileExportPresenter($navigation.fileExportRequest)
+        .unlockSheet(item: $navigation.unlockRequest)
+        .refundNotice(access: dependencies.access, banner: dependencies.banner)
         .environment(\.presentServerUpload, PresentServerUploadAction { uploadRequest = ServerUploadRequest(assetIds: $0, target: $1) })
         .environment(navigation)
+        .task { presentUnlockDemo() }
         .task {
             if libraryModel == nil {
                 libraryModel = LibraryModel(dependencies: dependencies)
@@ -459,8 +472,11 @@ struct RootTabView: View {
             .keepOnIPhonePresenter($navigation.keepRequest)
             .captionKeywordsPresenter($navigation.captionKeywordsRequest)
             .fileExportPresenter($navigation.fileExportRequest)
+            .unlockSheet(item: $navigation.unlockRequest)
+            .refundNotice(access: dependencies.access, banner: dependencies.banner)
             .environment(\.presentServerUpload, PresentServerUploadAction { uploadRequest = ServerUploadRequest(assetIds: $0, target: $1) })
             .environment(navigation)
+            .task { presentUnlockDemo() }
             .task {
                 if libraryModel == nil {
                     libraryModel = LibraryModel(dependencies: dependencies)

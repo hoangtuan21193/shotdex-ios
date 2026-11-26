@@ -31,6 +31,14 @@ enum AppAccent {
             : UIColor(red: 0.639, green: 0.369, blue: 0.039, alpha: 1)
     })
 
+    /// The app icon's amber, light at the top to deep at the bottom — only
+    /// for the app's own mark (the Unlock sheet, FS-27 boards `*_Unlock`),
+    /// never for a control. The same in light and dark, like the icon.
+    static let iconGradient = LinearGradient(
+        colors: [Color(red: 0.949, green: 0.706, blue: 0.353), Color(red: 0.776, green: 0.451, blue: 0.055)],
+        startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.6, y: 1)
+    )
+
     /// Text and glyphs on `fill` (DESIGN.md §10 `onAccentFill`).
     static let onFill = Color(UIColor { traits in
         traits.userInterfaceStyle == .dark ? .black : .white

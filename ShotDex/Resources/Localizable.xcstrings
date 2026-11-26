@@ -1,8 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ was added. It syncs as soon as you unlock." : {
+      "comment" : "Unlock sheet card, under the sentence: the named source is in the list and syncs after the purchase",
+      "extractionState" : "manual"
+    },
     "%@ · ^[%lld frame](inflect: true)" : {
       "comment" : "iPad frame picker title: what is open and how many frames it has",
+      "extractionState" : "manual"
+    },
+    "%lld Days Left" : {
+      "comment" : "Settings sidebar, ShotDex Unlock row value: days left in the free week",
       "extractionState" : "manual"
     },
     "%lld adjustments" : {
@@ -57,6 +65,10 @@
       "comment" : "iPad frame picker subtitle: how many frames are kept",
       "extractionState" : "manual"
     },
+    "1 Day Left" : {
+      "comment" : "Settings sidebar, ShotDex Unlock row value: the free week ends tomorrow",
+      "extractionState" : "manual"
+    },
     "A collage needs at least 2 photos iOS can read." : {
       "comment" : "Create Collage refused: too few photos left after skipping RAWs iOS can't read",
       "extractionState" : "manual"
@@ -88,8 +100,32 @@
     "Add a server to back up to." : {
       "comment" : "Backup form footer: why Start is off — no connection"
     },
+    "Always Free" : {
+      "comment" : "Unlock sheet: heading over what stays free without the purchase",
+      "extractionState" : "manual"
+    },
+    "Back up to your NAS or server" : {
+      "comment" : "Unlock sheet, With Unlock row",
+      "extractionState" : "manual"
+    },
+    "Backing up needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Backup, Upload to Server, Common Photos",
+      "extractionState" : "manual"
+    },
+    "Backup is paused. Nothing on your server was removed." : {
+      "comment" : "Unlock sheet card, under the sentence: the job is kept",
+      "extractionState" : "manual"
+    },
+    "Backup to %@ is paused. Nothing on %@ was removed." : {
+      "comment" : "Unlock sheet card, under the sentence: the named backup server; the job is kept",
+      "extractionState" : "manual"
+    },
     "Blank Display" : {
       "comment" : "External Display menu and key B: turn the external screen black, or show the photo again",
+      "extractionState" : "manual"
+    },
+    "Browse your library, see every detail and try every editing tool." : {
+      "comment" : "Unlock sheet: the one line under Always Free",
       "extractionState" : "manual"
     },
     "Can't Create Collage" : {
@@ -98,6 +134,10 @@
     },
     "Can't Create Video" : {
       "comment" : "Create Video refused: alert title",
+      "extractionState" : "manual"
+    },
+    "Can't reach the App Store. Check your connection." : {
+      "comment" : "Unlock sheet: no connection to load the price or restore",
       "extractionState" : "manual"
     },
     "Choose a folder in %@" : {
@@ -112,6 +152,30 @@
     "Choose a folder to back up to start." : {
       "comment" : "Backup form footer: why Start is off — no folder chosen in the source"
     },
+    "Compressing videos needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Compress in Compress Videos",
+      "extractionState" : "manual"
+    },
+    "Copying photos to this Mac needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: copy from a drive, card, camera or Files, on the Mac",
+      "extractionState" : "manual"
+    },
+    "Copying photos to this iPad needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: copy from a drive, card, camera or Files, on iPad",
+      "extractionState" : "manual"
+    },
+    "Copying photos to this iPhone needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: copy from a drive, card, camera or Files, on iPhone",
+      "extractionState" : "manual"
+    },
+    "Couldn't complete the purchase. Check your connection and try again." : {
+      "comment" : "Unlock sheet: the purchase failed for the connection",
+      "extractionState" : "manual"
+    },
+    "Couldn't restore purchases. Check your connection and try Restore Purchases again." : {
+      "comment" : "Unlock sheet: Restore Purchases failed",
+      "extractionState" : "manual"
+    },
     "Create Collage with ^[%lld Photo](inflect: true)?" : {
       "comment" : "Create Collage: asks before leaving out photos from other sources",
       "extractionState" : "manual"
@@ -124,11 +188,31 @@
       "comment" : "VoiceOver hint: On This iPad's Remove from iPad",
       "extractionState" : "manual"
     },
+    "Downloading from servers needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Import from Server, Keep on this device or Save to Photos for a server photo",
+      "extractionState" : "manual"
+    },
     "Editor toolbar" : {
       "comment" : "VoiceOver: the iPad editor's toolbar"
     },
     "Edit Version" : {
       "comment" : "iPad editor toolbar: the file name, a menu of RAW / JPEG versions to edit"
+    },
+    "Ends %@" : {
+      "comment" : "Unlock sheet card: the day the free week ends, e.g. Ends Dec 8",
+      "extractionState" : "manual"
+    },
+    "Ends Today" : {
+      "comment" : "Settings sidebar, ShotDex Unlock row value: the free week ends today",
+      "extractionState" : "manual"
+    },
+    "Every tool in ShotDex is now yours, on iPhone, iPad and Mac." : {
+      "comment" : "Unlock sheet: line under Thank you!",
+      "extractionState" : "manual"
+    },
+    "Exporting video needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Export or Share in Video Studio",
+      "extractionState" : "manual"
     },
     "External Display" : {
       "comment" : "iPad viewer toolbar: the menu of what the external screen shows",
@@ -144,6 +228,26 @@
     },
     "External display is blank" : {
       "comment" : "VoiceOver: the external screen is black",
+      "extractionState" : "manual"
+    },
+    "Free Trial Ended" : {
+      "comment" : "Unlock sheet card: the free week is over",
+      "extractionState" : "manual"
+    },
+    "Free Trial · %lld Days Left" : {
+      "comment" : "Unlock sheet card and Settings value: days left in the free week",
+      "extractionState" : "manual"
+    },
+    "Free Trial · 1 Day Left" : {
+      "comment" : "Unlock sheet card and Settings value: the free week ends tomorrow",
+      "extractionState" : "manual"
+    },
+    "Free Trial · Ends Today" : {
+      "comment" : "Unlock sheet card and Settings value: the free week ends today",
+      "extractionState" : "manual"
+    },
+    "It starts again as soon as you unlock." : {
+      "comment" : "Unlock sheet card, under the sentence: On-Server Check or the shared index waits for the purchase",
       "extractionState" : "manual"
     },
     "Look Amount" : {
@@ -162,8 +266,28 @@
       "comment" : "Smart album count bar note: Save is off until the album has a name",
       "extractionState" : "manual"
     },
+    "No purchases to restore for this Apple Account." : {
+      "comment" : "Unlock sheet and Settings: Restore Purchases found nothing",
+      "extractionState" : "manual"
+    },
+    "Not Unlocked" : {
+      "comment" : "Settings, ShotDex Unlock row value: the free week is over and nothing was bought",
+      "extractionState" : "manual"
+    },
+    "Nothing was copied." : {
+      "comment" : "Unlock sheet card, under the sentence: copy to this device did not start",
+      "extractionState" : "manual"
+    },
+    "Nothing you made is lost." : {
+      "comment" : "Unlock sheet card, under the sentence: Collage, Combine or Resize keeps what was made",
+      "extractionState" : "manual"
+    },
     "On External Display" : {
       "comment" : "Viewer status pill: the photo is shown on the external screen",
+      "extractionState" : "manual"
+    },
+    "One purchase. No subscription." : {
+      "comment" : "Unlock sheet: line under the title",
       "extractionState" : "manual"
     },
     "Only photos and videos in Photos Library go into a video. ^[%lld item](inflect: true) from other sources will be left out." : {
@@ -176,6 +300,62 @@
     },
     "Opens Presets in the sidebar." : {
       "comment" : "VoiceOver hint: the iPad editor's look picker",
+      "extractionState" : "manual"
+    },
+    "Purchases are turned off on this device." : {
+      "comment" : "Unlock sheet: Screen Time turned In-App Purchases off",
+      "extractionState" : "manual"
+    },
+    "Requires ShotDex Unlock" : {
+      "comment" : "VoiceOver label of the small lock next to an action that needs the purchase",
+      "extractionState" : "manual"
+    },
+    "Resize photos and compress videos" : {
+      "comment" : "Unlock sheet, With Unlock row",
+      "extractionState" : "manual"
+    },
+    "Restore Purchases" : {
+      "comment" : "Unlock sheet and Settings: ask the App Store for purchases made on this Apple Account",
+      "extractionState" : "manual"
+    },
+    "Save edited photos" : {
+      "comment" : "Unlock sheet, With Unlock row",
+      "extractionState" : "manual"
+    },
+    "Saving collages needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Save in Collage",
+      "extractionState" : "manual"
+    },
+    "Saving combined photos needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Save in Combine (Panorama, HDR, Focus Stack)",
+      "extractionState" : "manual"
+    },
+    "Saving edits needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Save, Export or Share in the editor, Paste Edits, rotate or trim in the viewer",
+      "extractionState" : "manual"
+    },
+    "Saving resized copies needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Save in Resize",
+      "extractionState" : "manual"
+    },
+    "Server downloads and source syncing" : {
+      "comment" : "Unlock sheet, With Unlock row",
+      "extractionState" : "manual"
+    },
+    "ShotDex Is Unlocked" : {
+      "comment" : "Unlock sheet: title once ShotDex Unlock is owned",
+      "extractionState" : "manual"
+    },
+    "ShotDex Unlock" : {
+      "comment" : "Settings row: the one-time purchase; opens the Unlock sheet",
+      "extractionState" : "manual"
+    },
+    "ShotDex Unlock isn't available right now. Try again later." : {
+      "comment" : "Unlock sheet: the App Store does not list the product",
+      "extractionState" : "manual"
+    },
+    "ShotDex Unlock was refunded." : {
+      "comment" : "Banner and Unlock sheet card after the purchase was refunded",
       "extractionState" : "manual"
     },
     "Show Info" : {
@@ -192,8 +372,24 @@
     "Skip %@" : {
       "comment" : "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"
     },
+    "Someone in your family needs to approve this purchase. ShotDex unlocks as soon as they do." : {
+      "comment" : "Unlock sheet: Ask to Buy is waiting for a parent",
+      "extractionState" : "manual"
+    },
     "Start Slideshow" : {
       "comment" : "External Display menu: start a slideshow from this photo",
+      "extractionState" : "manual"
+    },
+    "Syncing sources needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: index or rescan a folder, drive or server source, On-Server Check, shared index",
+      "extractionState" : "manual"
+    },
+    "Thank you!" : {
+      "comment" : "Unlock sheet: headline after ShotDex Unlock is bought",
+      "extractionState" : "manual"
+    },
+    "The App Store couldn't complete the purchase. Try again." : {
+      "comment" : "Unlock sheet: the purchase failed for another reason",
       "extractionState" : "manual"
     },
     "Tool" : {
@@ -201,6 +397,42 @@
     },
     "Turns on after you pick a look." : {
       "comment" : "VoiceOver hint: the iPad editor's Look Amount field while the photo has no look",
+      "extractionState" : "manual"
+    },
+    "Unlock" : {
+      "comment" : "Unlock sheet: the purchase button while no price is known",
+      "extractionState" : "manual"
+    },
+    "Unlock ShotDex" : {
+      "comment" : "Unlock sheet: title",
+      "extractionState" : "manual"
+    },
+    "Unlock for %@" : {
+      "comment" : "Unlock sheet: the purchase button; the price comes from the App Store, e.g. Unlock for $9.99",
+      "extractionState" : "manual"
+    },
+    "Unlocked" : {
+      "comment" : "Settings, ShotDex Unlock row value: bought",
+      "extractionState" : "manual"
+    },
+    "Unlocked · Developer Build" : {
+      "comment" : "Settings, ShotDex Unlock row value: a build the developer installed by hand",
+      "extractionState" : "manual"
+    },
+    "Video, collage and combine exports" : {
+      "comment" : "Unlock sheet, With Unlock row",
+      "extractionState" : "manual"
+    },
+    "Waiting for Approval" : {
+      "comment" : "Unlock sheet: button while Ask to Buy waits for a parent",
+      "extractionState" : "manual"
+    },
+    "With Unlock" : {
+      "comment" : "Unlock sheet: heading over what the purchase adds",
+      "extractionState" : "manual"
+    },
+    "Works on iPhone, iPad and Mac with the same Apple Account." : {
+      "comment" : "Unlock sheet: footer, the purchase covers every device",
       "extractionState" : "manual"
     },
     "Writing to Photos · settings are locked until it finishes" : {
@@ -388,6 +620,34 @@
     },
     "Descending" : {
       "comment" : "VoiceOver: the list's sort runs highest first"
+    },
+    "You can still browse %@." : {
+      "comment" : "Unlock sheet card, under the sentence: the named server stays browsable",
+      "extractionState" : "manual"
+    },
+    "You can still browse your servers." : {
+      "comment" : "Unlock sheet card, under the sentence: servers stay browsable",
+      "extractionState" : "manual"
+    },
+    "Your edits stay open in the editor." : {
+      "comment" : "Unlock sheet card, under the sentence: closing the sheet keeps the edits",
+      "extractionState" : "manual"
+    },
+    "Your photos weren't changed." : {
+      "comment" : "Unlock sheet card, under the sentence: Paste Edits, batch edit, rotate or trim did not touch the photos",
+      "extractionState" : "manual"
+    },
+    "Your project is saved as a draft." : {
+      "comment" : "Unlock sheet card, under the sentence: Video Studio project still saved",
+      "extractionState" : "manual"
+    },
+    "Your source was added. It syncs as soon as you unlock." : {
+      "comment" : "Unlock sheet card, under the sentence: the source is in the list and syncs after the purchase",
+      "extractionState" : "manual"
+    },
+    "Your videos weren't changed." : {
+      "comment" : "Unlock sheet card, under the sentence: Compress Videos did not start",
+      "extractionState" : "manual"
     },
     "^[%lld star](inflect: true)" : {
       "comment" : "VoiceOver: a list row's rating"

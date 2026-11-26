@@ -277,3 +277,10 @@ enum SettingsGroup: String, CaseIterable, Identifiable, Hashable, Sendable {
 
     var id: String { rawValue }
 }
+
+/// The `ShotDex Unlock` row's tile (FS-27 §6): a system colour like every
+/// tile, never the app's amber (FS-08.01b §2).
+enum UnlockSettingsRow {
+    static let systemImage = "lock.open"
+    static let tint = SettingsTint.orange
+}

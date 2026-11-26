@@ -543,6 +543,7 @@
 				Features/Support/SupportComposeScreen.swift,
 				Features/Support/SupportScreen.swift,
 				Features/Support/SupportThreadScreen.swift,
+				Features/Unlock/UnlockSheet.swift,
 				Features/Utilities/StatisticsOverviewCard.swift,
 				Features/Utilities/UtilitiesScreen.swift,
 				Features/VideoStudio/VideoAudioEnvelope.swift,
