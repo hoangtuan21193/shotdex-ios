@@ -42,7 +42,7 @@ enum LockReason: Sendable, Equatable {
     case refunded
 }
 
-/// DEBUG launch argument `-ShotDexEntitlement trial|endsTomorrow|expired|unlocked`
+/// DEBUG launch argument `-ShotDexEntitlement trial|endsTomorrow|expired|unlocked|refunded`
 /// (FS-27 §4): tries the lock on a build that the owner flag unlocks. It wins
 /// over the flag and the real purchase. Parsed here, applied only under
 /// `#if DEBUG` by the composition root.
@@ -56,11 +56,14 @@ enum EntitlementOverride: String, Sendable, Equatable {
     /// Week over, not bought — locked like a real person.
     case expired
     case unlocked
+    /// Bought, then refunded after the week: locked, with the refund banner
+    /// once (row 29i screenshots of the Mac toast and the iOS banner).
+    case refunded
 
     static let launchArgument = "-ShotDexEntitlement"
 
     /// The value after `-ShotDexEntitlement`, or nil when it is missing or
-    /// not one of the four.
+    /// not one of the cases.
     static func parse(_ arguments: [String]) -> EntitlementOverride? {
         guard let index = arguments.lastIndex(of: launchArgument),
               arguments.indices.contains(index + 1) else { return nil }
@@ -93,6 +96,8 @@ enum AccessRules {
                 return .unlocked(.debugOverride)
             case .expired:
                 return .locked(.trialEnded)
+            case .refunded:
+                return .locked(.refunded)
             case .endsTomorrow:
                 let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
                 return .trial(daysLeft: 1, endsAt: tomorrow.addingTimeInterval(12 * 60 * 60))

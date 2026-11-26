@@ -204,6 +204,18 @@ final class PurchaseGateTests {
         #expect(store.takeRefundNotice(defaults: defaults))
     }
 
+    /// DEBUG `-ShotDexEntitlement refunded` (row 29i screenshots): locked
+    /// as refunded, and the notice once — after this launch's read.
+    @Test func refundedOverrideGivesTheNoticeOnce() async {
+        let (store, _) = makeStore(override: .refunded)
+        let defaults = defaults()
+        #expect(store.state == .locked(.refunded))
+        #expect(store.takeRefundNotice(defaults: defaults) == false, "not read from StoreKit yet")
+        await store.purchases.refreshEntitlement()
+        #expect(store.takeRefundNotice(defaults: defaults))
+        #expect(store.takeRefundNotice(defaults: defaults) == false)
+    }
+
     @Test func refundNoticeRules() {
         #expect(RefundNotice.shouldShow(.locked(.refunded), alreadyShown: false))
         #expect(!RefundNotice.shouldShow(.locked(.refunded), alreadyShown: true))
@@ -474,6 +486,26 @@ struct UnlockSheetMappingTests {
         #expect(UnlockCopy.status(.unlocked) == "Unlocked")
         #expect(UnlockCopy.status(.developerBuild) == "Unlocked · Developer Build")
         #expect(UnlockCopy.status(.notUnlocked) == "Not Unlocked")
+    }
+
+    /// The Mac Settings row's `Unlock…` (row 29i): offered until unlocked,
+    /// never beside `Unlocked` or `Unlocked · Developer Build`.
+    @Test func macSettingsOffersUnlockUntilUnlocked() {
+        #expect(UnlockStatusValue.trial(daysLeft: 5).offersUnlock)
+        #expect(UnlockStatusValue.trial(daysLeft: 1).offersUnlock)
+        #expect(UnlockStatusValue.trial(daysLeft: 0).offersUnlock)
+        #expect(UnlockStatusValue.notUnlocked.offersUnlock)
+        #expect(UnlockStatusValue.checking.offersUnlock)
+        #expect(!UnlockStatusValue.unlocked.offersUnlock)
+        #expect(!UnlockStatusValue.developerBuild.offersUnlock)
+        #expect(UnlockCopy.settingsUnlockButton == "Unlock…")
+        // The button goes exactly when the status reads Unlocked; a refund offers it again.
+        let states: [AccessState] = [.trial(daysLeft: 5, endsAt: Self.endsAt), .locked(.trialEnded), .locked(.refunded),
+                                     .checking, .unlocked(.purchased), .unlocked(.ownerBuild), .unlocked(.debugOverride)]
+        for state in states {
+            let value = UnlockStatusValue(state)
+            #expect(value.offersUnlock == !UnlockCopy.status(value).hasPrefix("Unlocked"), "\(state)")
+        }
     }
 }
 

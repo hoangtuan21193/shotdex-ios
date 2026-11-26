@@ -211,6 +211,16 @@ enum UnlockStatusValue: Sendable, Equatable {
         case .checking: self = .checking
         }
     }
+
+    /// The Mac Settings row's `Unlock…` button (row 29i): there until
+    /// ShotDex is unlocked — during the week too, as the iOS row always
+    /// opens the sheet. A purchase or the owner build leaves the status alone.
+    var offersUnlock: Bool {
+        switch self {
+        case .trial, .notUnlocked, .checking: true
+        case .unlocked, .developerBuild: false
+        }
+    }
 }
 
 /// The banner `ShotDex Unlock was refunded.` — once per refund (FS-27 §5,

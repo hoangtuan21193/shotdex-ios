@@ -160,8 +160,41 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
     `production` (bản bán) hay `sandbox` (TestFlight) — bỏ qua cờ, nên bản cờ lọt vào archive vẫn bán. Lớp (1)(2) không
     chặn được ai cố tình archive với `-xcconfig Tools/ReleaseLocal.xcconfig` hay `OTHER_SWIFT_FLAGS` trên dòng lệnh —
     lớp (3) chặn; `/release-check` nên kiểm lệnh archive không có hai thứ đó.
-  - Debug muốn thử khoá: launch argument `-ShotDexEntitlement trial|expired|unlocked` (chỉ DEBUG,
+  - Debug muốn thử khoá: launch argument `-ShotDexEntitlement trial|endsTomorrow|expired|unlocked|refunded` (chỉ DEBUG,
     `EntitlementOverride`) thắng cả cờ lẫn quyền mua thật; `trial` khi tuần thật đã hết → một tuần mới từ bây giờ.
+
+### 4b. Mac và universal purchase (row 29i, 2026-11-26)
+
+- **Một app record:** iOS (`ShotDex`) và Mac (`ShotDexMac`, app macOS gốc, không Catalyst) cùng bundle id
+  `com.hoangtuan.shotdex` → thêm nền tảng macOS vào **cùng** app record trên App Store Connect là universal purchase:
+  non-consumable `com.hoangtuan.shotdex.unlock` mua ở đâu cũng mở ở kia, không cần Restore. Mỗi nền tảng tải build
+  riêng (số build riêng). Khi đã có bản macOS trong record, Mac App Store bán bản Mac gốc thay cho bản iPad chạy trên
+  Mac ("Designed for iPad") — kiểm lựa chọn "iPhone and iPad Apps on Apple Silicon Macs" khi thêm nền tảng.
+- **Cấu hình StoreKit:** `ShotDex.storekit` gắn vào Run của cả scheme `ShotDex` và `ShotDexMac`
+  (`StoreKitConfigurationFileReference ../../ShotDex.storekit`, đã kiểm row 29i) — chỉ có hiệu lực khi chạy từ Xcode;
+  build mở bằng `open`/`simctl launch` không có sản phẩm (dùng `-ShotDexConfiguredProduct` cho ảnh chụp). Archive không
+  mang file này.
+- **`AppTransaction` trên Mac:** chỉ bản Mac App Store / TestFlight có (macOS 15 ≥ 13, đủ). Bản Debug và bản tự cài
+  `ReleaseLocal` → `.unavailable` hoặc không xác minh → Keychain chạy tuần, cờ chủ dự án mở khoá (§5). Có dùng chung
+  `originalPurchaseDate` giữa iOS và Mac hay không: chưa biết → REAL_DEVICE_CHECKS §G.
+- **Keychain data-protection trên Mac — không cần `keychain-access-groups`.** Item không đặt `kSecAttrAccessGroup` nên
+  vào nhóm mặc định = `com.apple.application-identifier` (`MF2ESUE9HV.com.hoangtuan.shotdex`), mà mọi bản ký bằng team
+  đều có (Xcode Automatic signing chèn nó, profile của App Store/TestFlight cũng vậy; TN3137: "macOS builds the list of
+  data protection keychain access groups available to your program from its code signing entitlements"). Chứng minh:
+  `ShotDexMacTests/MacKeychainTrialClockTests` (ghi, đọc, cập nhật trên host Mac đã ký, không có access group) pass
+  2026-11-26; `codesign -d --entitlements` của bản Debug và `/Applications/ShotDex.app` đều có application-identifier.
+  Helper `--agent` là cùng binary, cùng chữ ký → cùng nhóm; nó cũng đọc và ghi đồng hồ (`MacAgent.start` → `access.start()`, `.accessChanged` → `refreshClock()`), nên dùng chung một bản ghi Keychain với app. Chỉ cần `keychain-access-groups`
+  nếu sau này chia item với app/extension khác. Bản **không ký** (ad-hoc, `CODE_SIGNING_ALLOWED=NO`) không có nhóm →
+  `errSecMissingEntitlement` → `.unreadable`, đồng hồ chạy trong bộ nhớ (mỗi lần mở một tuần mới) — chỉ là bản thử,
+  không bao giờ phát hành. **Không đổi entitlement nào.**
+- **Màn Mac (row 29i):** Settings › General nhóm đầu (không tiêu đề) `ShotDex Unlock` + giá trị trạng thái + nút
+  `Unlock…` (khi chưa mở khoá: tuần miễn phí, `Not Unlocked`, `Checking…`) mở sheet `MAC_Unlock` trên cửa sổ Settings
+  (Restore Purchases trong sheet); chân nhóm `Works on iPhone, iPad and Mac with the same Apple Account.` — board
+  `MAC_SettingsGeneral` tweak `unlock`. Hoàn tiền: toast của cửa sổ `ShotDex Unlock was refunded.` một lần, chỉ khi cửa
+  sổ đang ở trước, không có sheet, sau lần đọc StoreKit của lần mở này (lấy sau 0,5 s để toast chắc chắn đang nghe) —
+  board `Main` tweak `refunded`. Mac không có cửa sổ Onboarding: dòng Onboarding nằm dưới dòng riêng tư của màn đầu
+  tiên (`MacEmptyLibrary`, board `MAC_EmptyLibrary` tweak `purchase`), cùng luật `OnboardingPurchaseLine`. **Chưa có
+  trên Mac:** banner `Your free week ends tomorrow.` và màn `offer` sau tuần (row 29k).
 
 ## 5. Hành vi
 
@@ -270,9 +303,9 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
 |---|---|
 | `Unlock ShotDex` iPhone (board `PH_Unlock`) | page sheet; biểu tượng app 56, tiêu đề, `One purchase. No subscription.`; thẻ ngữ cảnh (tuần miễn phí còn N ngày / hết tuần / câu của lối bị chặn); nhóm `With Unlock` (5 hàng: lưu bản sửa · xuất video, collage, combine · resize và compress · backup · tải và đồng bộ) và `Always Free` (một câu); khối dưới ghim: `Unlock for $9.99` (nút accent duy nhất, 50, r-md) · `Restore Purchases` 44 · chân `Works on iPhone, iPad and Mac with the same Apple Account.` Không có nút dùng thử, không dòng Family Sharing |
 | iPad (board `IP_Unlock`), Duo trong (`DI_Unlock`) | form sheet **700×560** hai cột (vừa trần 700×640 của IPAD_STYLE và màn Duo cao 669): trái = đầu trang, thẻ ngữ cảnh, nút; phải = hai nhóm danh sách. Duo ngoài: page sheet toàn màn như iPhone, chừa rail 84 (không board riêng, dùng bố cục `PH_Unlock`) |
-| Mac (board `MAC_Unlock`) | sheet 480 trên cửa sổ Library, kiểu MAC_STYLE: hàng nút dưới phải `Close` · `Unlock for $9.99` (accentFill), `Restore Purchases` dưới trái; Settings › General có hàng trạng thái |
+| Mac (board `MAC_Unlock`) | sheet 480 trên cửa sổ Library (từ Settings: trên cửa sổ Settings), kiểu MAC_STYLE: hàng nút dưới phải `Close` · `Unlock for $9.99` (accentFill), `Restore Purchases` dưới trái; Settings › General có hàng trạng thái + `Unlock…` (§4b, board `MAC_SettingsGeneral`) |
 | Settings › hàng `ShotDex Unlock` | giá trị: `Free Trial · 5 Days Left` · `Unlocked` · `Unlocked · Developer Build` · `Not Unlocked` (`Checking…` thoáng qua khi chưa đọc quyền mua); hàng đầu tiên, không tiêu đề nhóm, không chevron (mở sheet, không đẩy trang); sidebar iPad/Duo trong: hàng đầu, giá trị ngắn `5 Days Left` · `Unlocked` · `Not Unlocked` (row 29e, board `PH_Settings`/`IP_Settings`/`DI_Settings`/`DC_Settings`); mở màn mua |
-| Onboarding (FS-09) | một dòng dưới nút cuối: `Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`; thử lại mỗi 2 s khi Onboarding đang mở). Footnote, chữ phụ, giữa, rộng tối đa 560: iPhone ngay dưới Continue (cách 12, đáy cách vùng home 24; `Next:` ở trên Continue), iPad/Duo dưới dòng `Next:` (cách 8, đáy 20). Chỉ hiện khi đúng: tuần mới nguyên vẹn (`daysLeft` 7, quyết từ khung hình đầu — Continue không nhảy khi StoreKit trả lời), hoặc bản chủ dự án/DEBUG; đã mua, giữa tuần (cài lại, máy thứ hai), hết tuần → không dòng nào (`OnboardingPurchaseLine`). Không màn mua nào mở từ Onboarding. Board `PH_Onboarding`, `IP_Onboarding`, `DI_Onboarding`, `DC_Onboarding` (row 29h); Mac → row 29i |
+| Onboarding (FS-09) | một dòng dưới nút cuối: `Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`; thử lại mỗi 2 s khi Onboarding đang mở). Footnote, chữ phụ, giữa, rộng tối đa 560: iPhone ngay dưới Continue (cách 12, đáy cách vùng home 24; `Next:` ở trên Continue), iPad/Duo dưới dòng `Next:` (cách 8, đáy 20). Chỉ hiện khi đúng: tuần mới nguyên vẹn (`daysLeft` 7, quyết từ khung hình đầu — Continue không nhảy khi StoreKit trả lời), hoặc bản chủ dự án/DEBUG; đã mua, giữa tuần (cài lại, máy thứ hai), hết tuần → không dòng nào (`OnboardingPurchaseLine`). Không màn mua nào mở từ Onboarding. Board `PH_Onboarding`, `IP_Onboarding`, `DI_Onboarding`, `DC_Onboarding` (row 29h); Mac: dưới dòng riêng tư của màn đầu tiên, 12pt, rộng tối đa 520, cách 8 (`MAC_EmptyLibrary`, row 29i) |
 
 ## 7. Dữ liệu và ràng buộc
 

@@ -91,6 +91,8 @@ struct MacGeneralSettings: View {
     @Environment(MacDependencies.self) private var dependencies
     @State private var keepsWorking = MacAgentLink.keepsWorkingAfterQuit
     @State private var keepAwake = MacKeepAwake.current
+    /// The Unlock sheet, on this window (FS-27 §6, row 29i).
+    @State private var unlockRequest: UnlockRequest?
 
     private var control: MacBackupControl { dependencies.backupControl }
     /// The user wants the helper but macOS has it switched off in Login Items.
@@ -101,6 +103,9 @@ struct MacGeneralSettings: View {
     var body: some View {
         ScrollViewReader { proxy in
             Form {
+                MacUnlockSettingsSection(access: dependencies.access) {
+                    unlockRequest = UnlockRequest(prompt: .settings)
+                }
                 MacThumbnailSettings()
                 // The Mac has no viewer or reminder yet (FS-18.04 §3).
                 MacInsightsSetting()
@@ -148,6 +153,7 @@ struct MacGeneralSettings: View {
             .formStyle(.grouped)
             .settingsDebugScroll(proxy)
         }
+        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
         .onChange(of: keepsWorking) { _, on in control.setKeepsWorkingAfterQuit(on) }
         .onChange(of: keepAwake) { _, value in MacKeepAwake.current = value }
         // The user may have flipped the switch in System Settings meanwhile.
@@ -156,6 +162,46 @@ struct MacGeneralSettings: View {
             control.refreshAgentStatus()
         }
     }
+}
+
+/// General's first group (FS-27 §6, AC-18, board `MAC_SettingsGeneral`
+/// tweak `unlock`): `ShotDex Unlock` with its status — `Free Trial · 5 Days
+/// Left`, `Unlocked`, `Unlocked · Developer Build`, `Not Unlocked` — and
+/// `Unlock…` until it is unlocked. No group title, like the iOS row; the
+/// Unlock sheet (Restore Purchases included) opens on this window.
+struct MacUnlockSettingsSection: View {
+    let access: AccessStore
+    let openUnlock: () -> Void
+
+    var body: some View {
+        let value = UnlockStatusValue(access.state)
+        Section {
+            LabeledContent {
+                HStack(spacing: 12) {
+                    Text(UnlockCopy.status(value))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                    if value.offersUnlock {
+                        Button(UnlockCopy.settingsUnlockButton, action: openUnlock)
+                            .accessibilityIdentifier("settings.general.unlock")
+                    }
+                }
+            } label: {
+                MacSettingsTileLabel(title: UnlockCopy.settingsRow, systemImage: UnlockSettingsTile.systemImage,
+                                     tint: UnlockSettingsTile.tint)
+            }
+        } footer: {
+            Text(UnlockCopy.worksEverywhere)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// The row's tile: the iOS row's open lock, on System Settings' orange.
+private enum UnlockSettingsTile {
+    static let systemImage = "lock.open"
+    static let tint = Color(nsColor: .systemOrange)
 }
 
 /// A small coloured dot before a status word, as System Settings draws it.

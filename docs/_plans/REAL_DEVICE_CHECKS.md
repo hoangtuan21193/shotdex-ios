@@ -111,3 +111,37 @@ camera shows: try `com.apple.security.device.usb`) · 30 s stall message with a 
 - Row 20d3: amber accent and off-scale radii on Video Studio controls vs DESIGN.md (spots listed in row 30).
 - Row 28: external display — Q3/Q4/Q5 answered 2026-11-26 (row 28b); Q1 follow zoom, Q2 no photo open still open → mockups in row 30c (FS-26).
 - Row 29: one-time purchase — answered 2026-11-26 (row 29b, FS-27 rewritten); 8 small follow-ups with defaults in the FS-27 intent (organizing free? Viewer rotate/trim, originals, opening server photos, drive/card/Files copies, Upload/Common Photos, iCloud shared index, App Review fallback for the automatic free week). Device/TestFlight-only: AC-11 universal purchase on Mac, AC-13 reinstall keeps the week, whether iOS and Mac share `originalPurchaseDate`.
+
+## G. App Store, TestFlight and purchases (FS-27, rows 29c–29i)
+
+Needs: the App Store Connect record with the macOS platform added (universal purchase, same bundle id
+`com.hoangtuan.shotdex`), the `ShotDex Unlock` non-consumable ($9.99, Family Sharing off) created there, a TestFlight
+build of each platform, one or two sandbox Apple Accounts (one with Ask to Buy as a child), a real iPhone, an iPad and
+the Mac. AC numbers are FS-27 `01-acceptance-criteria.md`.
+- **StoreKitTest sessions in Xcode** (not xcodebuild — FB22237318 on the 26.5 sim): run
+  `PurchaseStoreKitSessionTests` from Xcode's test navigator once; proves the real-StoreKit half of AC-1, 3, 4, 5, 6, 7,
+  9, 17, 20.
+- **AC-11 universal purchase:** buy on the iPhone (TestFlight, sandbox account X) → open the Mac TestFlight build with X
+  → Settings › General reads `Unlocked` without Restore; then the reverse on a second account.
+- **AC-13 / §5 shared week:** fresh install day 1 on the iPhone, open the iPad and the Mac with the same account on day
+  3 → all three read `Free Trial · 5 Days Left`; delete and reinstall the iPhone app → still 5 (Keychain kept) and in
+  airplane mode on first open (Keychain fallback). Note whether the Mac's `AppTransaction.originalPurchaseDate` equals
+  the iPhone's (universal purchase sharing the date is unproven) and whether TestFlight gives a new date per install.
+- **Mac Keychain on a distribution-signed build:** first launch of the Mac TestFlight build → Settings shows a week that
+  survives quit/relaunch (proves the data-protection Keychain with the App Store profile; the Debug host already passes
+  `MacKeychainTrialClockTests`). No `keychain-access-groups` entitlement is expected to be needed. Also: day 1, quit
+  the app with Keep Working After Quit on so the helper (`--agent`, same Keychain item) runs first after a reboot → the
+  week is not reset when the app opens.
+- **AC-7 offline:** bought, airplane mode, cold launch on iPhone and Mac → a paid action runs, no sheet.
+- **AC-4 Ask to Buy:** child account → `Waiting for Approval`; approve while open → unlocks ≤ 2 s; approve while closed
+  → unlocked at next launch.
+- **AC-8 refund:** refund the sandbox purchase (App Store Connect › sandbox › or Xcode transaction manager) → next tap
+  shows the sheet; iOS banner / Mac toast `ShotDex Unlock was refunded.` once; nothing deleted or hidden.
+- **AC-16 Screen Time:** In-App Purchases off → buy button dimmed, `Purchases are turned off on this device.`, Restore
+  works.
+- **AC-21 / §4 runtime fence:** a TestFlight build (sandbox) never reads `Unlocked · Developer Build`; run
+  `Tools/owner-flag-check` before every archive and archive without `-xcconfig Tools/ReleaseLocal.xcconfig`.
+- **AC-24/25/26 on a real NAS:** 200-photo backup pass crossing the week end (row 29g2), Save to Photos from a server,
+  a source added after the week reads `Not Syncing` then indexes after purchase.
+- **App Review (§3.3 câu 8):** whether the self-starting week passes Guideline 3.1.1; fallback is a `7-Day Trial`
+  $0 product.

@@ -95,9 +95,13 @@ input{font-family:inherit}
 <div style="height:4px;border-radius:2px;background:{{t.track}}"><div style="width:{{foot.pct}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
 </div></sc-if>
 </nav>
+<!-- FS-27 §5, AC-8 (row 29i): after a refund, once — the window's toast (MacToast: centred on the window, 24 above its
+     bottom, 13px, material capsule with a separator stroke, 5 s, click to dismiss, read to VoiceOver). Only while the
+     window is in front, after this launch's StoreKit read. refunded tweak. -->
+<sc-if value="{{refunded}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:{{t.menu}};border:1px solid {{t.sep}};box-shadow:0 2px 10px rgba(0,0,0,0.12);font-size:13px;line-height:16px;color:{{t.label}};white-space:nowrap;backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6)">ShotDex Unlock was refunded.</div></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"refunded":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
 // v2 tokens (MAC_STYLE v2 rules): accentFill/onAccentFill for every filled control with text, opaque menu,
 // one sheet grey, scrim drawn above sidebar and toolbar, rowAlt zebra, field = content + 1px sep.
 const LIGHT = { content:'#FFFFFF', label:'rgba(0,0,0,0.88)', label2:'rgba(0,0,0,0.56)', label3:'rgba(0,0,0,0.28)',
@@ -221,7 +225,7 @@ class Component extends DCLogic {
       {title:'Sunday, September 27', place:'Nara · T7 RAW Archive', count:'112 photos', tiles:tiles(21,14,{})}
     ];
     const e=edges(dark);
-    return { t, groups, sections, edge:e.edge, edgeClear:e.edgeClear, foot:IDLE_FOOT };
+    return { t, groups, sections, edge:e.edge, edgeClear:e.edgeClear, foot:IDLE_FOOT, refunded: !!this.props.refunded };
   }
 }
 </script>

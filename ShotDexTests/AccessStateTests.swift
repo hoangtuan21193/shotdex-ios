@@ -94,6 +94,9 @@ struct AccessRulesTests {
         #expect(Self.state(.purchased, owner: true, override: .expired) == .locked(.trialEnded),
                 "Debug + expired locks like a real person (AC-21)")
         #expect(Self.state(override: .unlocked) == .unlocked(.debugOverride))
+        #expect(Self.state(.purchased, trial: Self.inWeek, owner: true, override: .refunded) == .locked(.refunded),
+                "the refund screenshots' state, whatever the real purchase and week (row 29i)")
+        #expect(Self.state(.notPurchased, override: .refunded) == .locked(.refunded))
         #expect(Self.state(.purchased, trial: Self.inWeek, owner: true, override: .trial)
                 == .trial(daysLeft: 5, endsAt: Self.ends))
     }
@@ -108,8 +111,9 @@ struct AccessRulesTests {
         #expect(O.parse(["app", "-ShotDexEntitlement", "expired"]) == .expired)
         #expect(O.parse(["app", "-ShotDexEntitlement", "trial"]) == .trial)
         #expect(O.parse(["app", "-ShotDexEntitlement", "unlocked"]) == .unlocked)
+        #expect(O.parse(["app", "-ShotDexEntitlement", "refunded"]) == .refunded)
         #expect(O.parse(["app", "-ShotDexEntitlement"]) == nil, "no value")
-        #expect(O.parse(["app", "-ShotDexEntitlement", "free"]) == nil, "not one of the three")
+        #expect(O.parse(["app", "-ShotDexEntitlement", "free"]) == nil, "not one of the cases")
         #expect(O.parse(["app"]) == nil)
         #expect(O.parse(["app", "-ShotDexEntitlement", "trial", "-ShotDexEntitlement", "expired"]) == .expired, "the last wins")
     }

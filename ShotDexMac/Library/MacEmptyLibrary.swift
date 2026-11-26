@@ -12,9 +12,11 @@ struct MacEmptyLibrary: View {
     /// Whatever was dropped from Finder; non-folders are refused there with a reason.
     let addFolders: ([URL]) -> Void
 
+    @Environment(MacDependencies.self) private var dependencies
     @State private var isTargeted = false
 
     var body: some View {
+        let line = OnboardingPurchaseLine.line(for: dependencies.access.state, product: product)
         VStack(spacing: 0) {
             MacEmptyLibraryTile(systemImage: "photo.on.rectangle", side: 64, glyph: 34, radius: 16)
             Text("Welcome to ShotDex", comment: "Mac first run: title")
@@ -60,7 +62,24 @@ struct MacEmptyLibrary: View {
             .font(.system(size: 12))
             .foregroundStyle(.secondary)
             .padding(.top, 24)
+            // The Mac's Onboarding line (FS-27 §6, AC-28, row 29i): the Mac
+            // has no Onboarding window, so the free week and its price sit
+            // under the first run's privacy line — words only, no purchase
+            // screen opens from here.
+            if let line {
+                Text(UnlockCopy.onboarding(line))
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 520)
+                    .padding(.top, 8)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("emptyLibrary.purchaseLine")
+            }
         }
+        // A price that arrives late cross-fades in rather than snapping.
+        .animation(.easeOut(duration: 0.2), value: line)
         .frame(width: 672)
         .padding(.top, 40)
         // Centred in the whole window, toolbar strip included, as the board.
@@ -72,6 +91,20 @@ struct MacEmptyLibrary: View {
             addFolders(urls)
             return !urls.filter(Self.isFolder).isEmpty
         } isTargeted: { isTargeted = $0 }
+        // The price comes back by itself with the connection (AC-17's rule):
+        // tried every 2 s while this screen shows the line without it.
+        .task(id: line == .noPrice) {
+            guard line == .noPrice else { return }
+            await dependencies.purchases.keepLoadingProduct()
+        }
+    }
+
+    private var product: PurchaseProductState {
+        #if DEBUG
+        return UnlockDemo.product(dependencies.purchases.product)
+        #else
+        return dependencies.purchases.product
+        #endif
     }
 
     /// A folder, drive or card — not a package such as a `.photoslibrary`,

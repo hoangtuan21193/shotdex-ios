@@ -479,6 +479,10 @@
       "comment" : "Settings, ShotDex Unlock row value: a build the developer installed by hand",
       "extractionState" : "manual"
     },
+    "Unlock…" : {
+      "comment" : "Mac Settings › General, ShotDex Unlock row: button that opens the Unlock sheet",
+      "extractionState" : "manual"
+    },
     "Video, collage and combine exports" : {
       "comment" : "Unlock sheet, With Unlock row",
       "extractionState" : "manual"

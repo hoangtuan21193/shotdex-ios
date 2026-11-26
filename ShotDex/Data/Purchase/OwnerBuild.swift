@@ -29,7 +29,7 @@ enum OwnerBuild {
         #endif
     }()
 
-    /// DEBUG `-ShotDexEntitlement trial|endsTomorrow|expired|unlocked`; always nil
+    /// DEBUG `-ShotDexEntitlement trial|endsTomorrow|expired|unlocked|refunded`; always nil
     /// outside DEBUG.
     static func entitlementOverride(arguments: [String] = ProcessInfo.processInfo.arguments) -> EntitlementOverride? {
         #if DEBUG

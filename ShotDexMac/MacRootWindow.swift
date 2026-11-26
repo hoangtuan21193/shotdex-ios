@@ -3197,10 +3197,28 @@ private struct MacUnlockHost: ViewModifier {
     @Binding var unlockRequest: UnlockRequest?
     let access: AccessStore
     let backupControl: MacBackupControl
+    @Environment(\.appearsActive) private var appearsActive
 
     func body(content: Content) -> some View {
         content
             .macUnlockSheet(item: $unlockRequest, access: access)
+            // `ShotDex Unlock was refunded.` once per refund (FS-27 §5, AC-8,
+            // row 29i): the window's toast, taken only while the window is
+            // in front with no sheet over it — the toast drops a line for a
+            // window in the back, and the notice would be used up unseen.
+            // A moment after the trigger, not at it: the toast's receiver
+            // sits on an outer view and may not be listening yet when a
+            // reopened window already meets the trigger at its first frame.
+            .task(id: MacRefundNoticeTrigger(state: access.state,
+                                             isChecked: access.purchases.hasCheckedEntitlement,
+                                             isActive: appearsActive && unlockRequest == nil)) {
+                guard appearsActive, unlockRequest == nil, access.purchases.hasCheckedEntitlement else { return }
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                // A change of the trigger restarts the task: cancelled here
+                // means the window went to the back or a sheet came up.
+                guard !Task.isCancelled, access.takeRefundNotice() else { return }
+                MacDependencies.showToast(UnlockCopy.refunded)
+            }
             .onChange(of: backupControl.unlockRequest?.id) { _, id in
                 guard id != nil, let request = backupControl.unlockRequest else { return }
                 backupControl.unlockRequest = nil
@@ -3214,4 +3232,12 @@ private struct MacUnlockHost: ViewModifier {
                 #endif
             }
     }
+}
+
+/// What the refund toast waits on: the access state, the first StoreKit
+/// read (a remembered `revoked` is not proof) and the window being in front.
+private struct MacRefundNoticeTrigger: Equatable {
+    let state: AccessState
+    let isChecked: Bool
+    let isActive: Bool
 }

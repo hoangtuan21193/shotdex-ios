@@ -160,6 +160,8 @@ enum UnlockCopy {
     // MARK: Settings (AC-18)
 
     static let settingsRow = String(localized: "ShotDex Unlock", comment: "Settings row: the one-time purchase; opens the Unlock sheet")
+    /// Mac Settings › General: the push button beside the status (row 29i).
+    static let settingsUnlockButton = String(localized: "Unlock…", comment: "Mac Settings › General, ShotDex Unlock row: button that opens the Unlock sheet")
 
     /// The sidebar's short form at regular width (FS-08.01b §2: the value
     /// trails the title in a 320pt column): `5 Days Left`, `Unlocked`.
