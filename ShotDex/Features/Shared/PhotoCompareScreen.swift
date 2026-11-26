@@ -53,6 +53,10 @@ struct PhotoCompareScreen: View {
     let startId: String
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.dismiss) private var dismiss
+    /// Compare A/B on the external screen (FS-26 §4 Compare row, AC-7).
+    @Environment(ExternalDisplayModel.self) private var externalDisplay
+    /// Opened over private photos (Hidden): nothing goes to the external screen.
+    @Environment(\.isExternalProjectionPrivate) private var isExternalProjectionPrivate
     /// The Duo's inner display, whose top corners the close button has to
     /// clear — see `CompareLayout.duoInnerTopInset`.
     @Environment(\.isDuoInner) private var isDuoInner
@@ -126,6 +130,21 @@ struct PhotoCompareScreen: View {
         // The iPad frame's menu bar steps aside while this covers it (FS-21.01 §7).
         .focusedSceneValue(\.shellIsCovered, true)
         .onChange(of: isGone) { _, gone in if gone { dismiss() } }
+        // The pair on the panes goes to the external screen, A left and B
+        // right — never a held pane's swap, never a Keep/Delete mark — and
+        // stays there after Compare closes (Q2).
+        .onChange(of: isGone ? nil : shown(source.ids), initial: true) { _, pair in
+            guard let pair, pair.count == 2, !isExternalProjectionPrivate else { return }
+            externalDisplay.show(.compare(a: pair[0], b: pair[1]))
+        }
+        #if DEBUG
+        // `-ShotDexFakeExternalDisplay pip`: this cover hides the app-level corner.
+        .overlay(alignment: .bottomTrailing) {
+            if ExternalScreenPreview.showsPictureInPicture {
+                ExternalScreenPictureInPicture().ignoresSafeArea()
+            }
+        }
+        #endif
         .task(id: source.ids) {
             guard let loader = source.factsLoader else { return }
             let loaded = await loader.load(ids: source.ids)

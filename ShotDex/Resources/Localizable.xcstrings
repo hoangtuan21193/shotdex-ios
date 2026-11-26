@@ -382,6 +382,10 @@
       "comment" : "Banner and Unlock sheet card after the purchase was refunded",
       "extractionState" : "manual"
     },
+    "Show External Display" : {
+      "comment" : "Editor keyboard shortcut (B) while the external display is blank: show the edit on it again",
+      "extractionState" : "manual"
+    },
     "Show Info" : {
       "comment" : "External Display menu: show the camera line under the photo on the external screen",
       "extractionState" : "manual"

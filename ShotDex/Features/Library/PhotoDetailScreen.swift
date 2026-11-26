@@ -512,6 +512,8 @@ struct PhotoDetailScreen: View {
         // pill only changes in place.
         .onChange(of: dependencies.externalDisplay.isBlank) { _, blank in
             guard showsExternalDisplayControls else { return }
+            // The editor over the Viewer says it itself (its `B`).
+            guard editorTarget == nil, fileEditorTarget == nil else { return }
             // Blank off with a clip held: the clip's own line below says it.
             guard blank || !currentVideoPlaysExternally else { return }
             AccessibilityNotification.Announcement(ExternalDisplayStatusPill.statusText(isBlank: blank)).post()

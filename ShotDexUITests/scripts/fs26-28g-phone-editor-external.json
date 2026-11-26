@@ -1,0 +1,18 @@
+{"steps":[
+ {"action":"launch","arguments":["-ShotDexFakeExternalDisplay","pip"]},
+ {"action":"wait","seconds":10},
+ {"action":"tap","x":0.165,"y":0.764},
+ {"action":"wait","seconds":6},
+ {"action":"tap","label":"Edit","type":"button"},
+ {"action":"wait","seconds":8},
+ {"action":"screenshot","name":"h01-editor"},
+ {"action":"dump","name":"h01-editor","text":"snapshot"},
+ {"action":"wait","seconds":3},
+ {"action":"key","text":"b"},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"h02-blank"},
+ {"action":"dump","name":"h02-blank","type":"button"},
+ {"action":"key","text":"b"},
+ {"action":"wait","seconds":3},
+ {"action":"screenshot","name":"h03-unblank"}
+]}

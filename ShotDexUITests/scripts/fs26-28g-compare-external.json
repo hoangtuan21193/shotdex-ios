@@ -1,0 +1,232 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar",
+    "-ShotDexFakeExternalDisplay",
+    "pip"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Select",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.293,
+   "y": 0.854
+  },
+  {
+   "action": "tap",
+   "x": 0.266,
+   "y": 0.7
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Compare",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "dump",
+   "name": "c01-compare",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "c01-compare"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "x": 0.293,
+   "y": 0.854
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Edit",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "g00-band-no-display",
+   "type": "button"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar",
+    "-ShotDexFakeExternalDisplay",
+    "pip",
+    "-ShotDexFakeExternalUnplugAfter",
+    "70"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "x": 0.293,
+   "y": 0.854
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Edit",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Light",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "drag",
+   "x": 0.869,
+   "y": 0.332,
+   "toX": 0.9,
+   "toY": 0.332,
+   "seconds": 0.3
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "drag",
+   "x": 0.869,
+   "y": 0.377,
+   "toX": 0.92,
+   "toY": 0.377,
+   "seconds": 0.3
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "drag",
+   "x": 0.869,
+   "y": 0.421,
+   "toX": 0.82,
+   "toY": 0.421,
+   "seconds": 0.3
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "u01-three-edits",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "u01-three-edits"
+  },
+  {
+   "action": "wait",
+   "seconds": 40
+  },
+  {
+   "action": "dump",
+   "name": "u02-unplugged",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "u02-unplugged"
+  },
+  {
+   "action": "tap",
+   "label": "Undo",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Undo",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Undo",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "u03-undone",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "u03-undone"
+  }
+ ]
+}

@@ -10,10 +10,11 @@ import SwiftUI
 /// 0.3 s crossfade between photos (cut under Reduce Motion), HDR on a display
 /// that reports extended range, and the Show Info line. Row 28f plays the
 /// Viewer's video on the Viewer's own player (a second layer), over the
-/// clip's still until its first frame is up. The
-/// edit and A/B pair (28g), slideshow (28h) and Video Studio frame (28i) are
-/// drawn by those rows; until then they fall back to the plain photo where
-/// there is one, black where there is not.
+/// clip's still until its first frame is up. Row 28g draws the editor's frame
+/// (`ExternalDisplayModel.editFrame`, the photo itself until the first one is
+/// up) and Compare's A/B pair (`ExternalComparePair`). Slideshow (28h) and
+/// Video Studio (28i) are drawn by those rows; until then they fall back to
+/// the plain photo where there is one, black where there is not.
 struct ExternalScreenView: View {
     /// The scene session this screen is drawn on: its own display's pixels.
     let session: String
@@ -49,7 +50,18 @@ struct ExternalScreenView: View {
             let bounds = CGRect(origin: .zero, size: proxy.size)
             ZStack(alignment: .topLeading) {
                 Color.black
-                if let image = loader.image, let shownId = loader.imageAssetId, assetId != nil {
+                if let pair = comparePair {
+                    // Compare A/B: a pair of its own, each half decoded at
+                    // half the screen (FS-26 §4 Compare row, AC-7).
+                    ExternalComparePair(a: pair.a, b: pair.b, pixels: pixels(for: proxy.size))
+                        .zIndex(1)
+                } else if let edit = editImage, let shownId = assetId {
+                    // The editor's frame replaces the photo in place: a
+                    // slider moves the picture, it does not dissolve it.
+                    fitted(edit, in: bounds)
+                        .id(shownId)
+                        .zIndex(1)
+                } else if let image = loader.image, let shownId = loader.imageAssetId, assetId != nil {
                     photo(image, assetId: shownId, in: bounds)
                         // One layer per photo: a new photo fades in over the
                         // old one, which stays fully up until the fade ends
@@ -77,7 +89,7 @@ struct ExternalScreenView: View {
                 }
                 // Black (Blank, Hidden, a withdrawn photo) covers everything
                 // at the next frame, whatever is still leaving underneath.
-                if assetId == nil {
+                if isBlack {
                     Color.black.zIndex(3)
                 }
             }
@@ -85,7 +97,7 @@ struct ExternalScreenView: View {
             // would be allowed, a cut is the plainest). Going to black —
             // Blank, Hidden, a withdrawn photo — always cuts: privacy does
             // not fade (AC-5: black at the next frame).
-            .animation(reduceMotion || assetId == nil
+            .animation(reduceMotion || isBlack
                        ? nil : .easeInOut(duration: AppTheme.Motion.externalCrossfadeDuration),
                        value: loader.imageAssetId)
             .onChange(of: request(in: proxy.size), initial: true) { _, request in
@@ -97,6 +109,11 @@ struct ExternalScreenView: View {
                     // goes too, it is never kept behind the black.
                     loader.clear()
                 }
+            }
+            // A saved edit held over its photo goes once the photo itself is
+            // decoded sharp again (with the edit in it), or cannot be.
+            .onChange(of: heldEditSettled) { _, settled in
+                if settled, let assetId { model.releaseHeldEdit(assetId: assetId) }
             }
             .onChange(of: regionKey, initial: true) { _, key in
                 if key.isCurrent, let id = assetId { heldRegion = (id, key.region) }
@@ -209,6 +226,43 @@ struct ExternalScreenView: View {
 
     // MARK: State
 
+    /// Nothing is shown: Blank, Hidden, a withdrawn photo, nothing yet.
+    private var isBlack: Bool { model.content == .black }
+
+    /// Compare's pair, when that is what the screen shows.
+    private var comparePair: (a: String, b: String)? {
+        guard case .item(.compare(let a, let b)) = model.content else { return nil }
+        return (a, b)
+    }
+
+    /// The editor's frame of the photo on screen, or a saved edit held while
+    /// the photo is decoded again after the editor closed.
+    private var editImage: UIImage? {
+        guard let assetId else { return nil }
+        if let frame = model.editFrame(for: assetId) { return frame.image }
+        guard !heldEditSettled else { return nil }
+        return model.heldEdit(for: assetId)?.image
+    }
+
+    /// The photo under a held edit is up sharp again, or failed for good.
+    private var heldEditSettled: Bool {
+        guard let assetId, model.heldEdit(for: assetId) != nil else { return false }
+        return (loader.imageAssetId == assetId && loader.isFinal) || loader.hasFailed
+    }
+
+    /// The editor's frame, fitted on black, no zoom region (the editor's
+    /// zoom is a working view, not the picture).
+    private func fitted(_ image: UIImage, in bounds: CGRect) -> some View {
+        let frame = ExternalProjectionGeometry.fit(image.size, in: bounds)
+        return Image(uiImage: image)
+            .resizable()
+            .interpolation(.high)
+            .allowedDynamicRange(dynamicRange)
+            .frame(width: frame.width, height: frame.height)
+            .offset(x: frame.minX, y: frame.minY)
+            .frame(width: bounds.width, height: bounds.height, alignment: .topLeading)
+    }
+
     /// The photo the screen shows now, or `nil` for black.
     private var assetId: String? {
         guard case .item(let item) = model.content else { return nil }
@@ -270,7 +324,9 @@ struct ExternalScreenView: View {
     }
 
     private func request(in size: CGSize) -> ExternalPhotoLoader.Request? {
-        guard let assetId else { return nil }
+        // The editor's frame replaces the photo: no second display-sized
+        // decode held under it (FS-26 §7, two at most).
+        guard let assetId, model.editFrame(for: assetId) == nil else { return nil }
         return .init(assetId: assetId, pixelSize: pixels(for: size))
     }
 
@@ -336,4 +392,72 @@ private struct ExternalVideoLayer: UIViewRepresentable {
         override static var layerClass: AnyClass { AVPlayerLayer.self }
         var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
     }
+}
+
+/// Compare A/B on the external screen (FS-26 §4 Compare row, AC-7; board
+/// `IP_ExternalScreen` content `compare`): A left, B right, each fitted to
+/// its half, `A` / `B` 15pt semibold white 60 % 16pt under each photo. No
+/// Keep/Delete marks, no chips, no filmstrip. Each half decodes at half the
+/// screen's pixels, so the pair costs one screen of memory.
+private struct ExternalComparePair: View {
+    let a: String
+    let b: String
+    /// The screen's pixels.
+    let pixels: CGSize
+
+    @Environment(PhotoLibraryService.self) private var photoLibrary
+    /// Made on first use: a `@State` initial value is built on every parent
+    /// pass and thrown away.
+    @State private var loaders: [ExternalPhotoLoader] = []
+
+    var body: some View {
+        GeometryReader { proxy in
+            let bounds = CGRect(origin: .zero, size: proxy.size)
+            ZStack(alignment: .topLeading) {
+                ForEach(0..<2, id: \.self) { side in
+                    // The photo up stays until the pane's next one is decoded:
+                    // stepping a pane never leaves a hole on the client's screen.
+                    let shown = loaders.indices.contains(side) ? loaders[side].image : nil
+                    let pane = ExternalCompareLayout.pane(side, photoSize: shown?.size, in: bounds)
+                    let scale = ExternalCompareLayout.scale(for: bounds)
+                    if let shown {
+                        Image(uiImage: shown)
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: pane.photo.width, height: pane.photo.height)
+                            .offset(x: pane.photo.minX, y: pane.photo.minY)
+                    }
+                    Text(verbatim: side == 0 ? "A" : "B")
+                        .font(.system(size: ExternalCompareLayout.labelSize * scale, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .fixedSize()
+                        .frame(width: 40 * scale)
+                        .offset(x: pane.labelTop.x - 20 * scale, y: pane.labelTop.y)
+                }
+            }
+            .frame(width: bounds.width, height: bounds.height, alignment: .topLeading)
+        }
+        .onChange(of: requestKey, initial: true) { _, _ in
+            if loaders.isEmpty { loaders = [ExternalPhotoLoader(), ExternalPhotoLoader()] }
+            let half = CGSize(width: pixels.width / 2, height: pixels.height)
+            // A folder, drive or kept photo reads from its file, as the
+            // single photo does.
+            let kept = photoLibrary.keptFileURL
+            let file = photoLibrary.filePhotoURL
+            for side in 0..<2 {
+                loaders[side].fileURL = { id in kept(id) ?? file(id) }
+                loaders[side].load(assetId: ids[side], pixelSize: half)
+            }
+        }
+        .onDisappear { loaders.forEach { $0.clear() } }
+    }
+
+    private var ids: [String] { [a, b] }
+
+    private struct RequestKey: Equatable {
+        var ids: [String]
+        var pixels: CGSize
+    }
+
+    private var requestKey: RequestKey { RequestKey(ids: ids, pixels: pixels) }
 }

@@ -298,6 +298,11 @@ final class PhotoEditorController {
     @ObservationIgnored private var interactiveRenderPending = false
     @ObservationIgnored private var renderGeneration = 0
     @ObservationIgnored private var isContinuousChange = false
+    /// A finger is on a slider, a handle or a layer (`isContinuousChange` or
+    /// `isOverlayGesture`), observed: flips twice per gesture (never per
+    /// frame), so the external screen sends drafts meanwhile and knows when
+    /// the finger lifts and the full frame is due (FS-26 §7 Editor).
+    private(set) var isAdjusting = false
     /// The crop and angle a turn of the photo started from (ruler, two
     /// fingers, Angle slider): each step fits the frame from there, so
     /// turning back in the same gesture gives the frame back (FS-03.17 §5).
@@ -1037,6 +1042,7 @@ final class PhotoEditorController {
         guard !isContinuousChange else { return }
         history.record(recipe)
         isContinuousChange = true
+        isAdjusting = true
         straightenBase = nil
         scheduleInteractiveRender()
     }
@@ -1044,6 +1050,7 @@ final class PhotoEditorController {
     func endContinuousChange() {
         guard isContinuousChange else { return }
         isContinuousChange = false
+        isAdjusting = false
         straightenBase = nil
         // Next gesture re-picks its resolution from what this one measured.
         frozenInteractiveEdge = nil
@@ -2809,10 +2816,12 @@ final class PhotoEditorController {
         guard !isOverlayGesture else { return }
         recordHistory()
         isOverlayGesture = true
+        isAdjusting = true
     }
 
     func endOverlayGesture() {
         isOverlayGesture = false
+        isAdjusting = isContinuousChange
     }
 
     func updateSelectedOverlay(_ update: (inout PhotoOverlay) -> Void) {
@@ -3388,6 +3397,7 @@ final class PhotoEditorController {
         defer {
             activeBrushStrokeIndex = nil
             isContinuousChange = false
+            isAdjusting = isOverlayGesture
             endMaskShaping()
         }
         guard let maskIndex = selectedMaskIndex,
@@ -4118,6 +4128,55 @@ final class PhotoEditorController {
         if recipe.lensProfile == nil, let sessionLensChoice {
             recipe.lensProfile = sessionLensChoice
         }
+    }
+
+    // MARK: External display (FS-26 §4 Editor row, row 28g)
+
+    /// What the external screen follows: the edit, the framing Crop opened
+    /// on, Before/After, a finger on a control, and whether the preview on
+    /// the stage is the plain edit (`renderPreview`'s steps aside).
+    var externalEditorState: ExternalEditorState {
+        ExternalEditorState(
+            recipe: recipe,
+            cropBeforeSession: selectedTool == .crop ? (cropSession?.crop ?? recipe.crop) : nil,
+            showsOriginal: showsOriginal,
+            isAdjusting: isAdjusting,
+            previewIsClean: ExternalEditProjection.previewIsClean(
+                isCropping: selectedTool == .crop,
+                showsMaskOverlay: showsMaskOverlay && selectedTool == .masks && editingMaskAdjustments,
+                isEditingLayer: isEditingOverlay,
+                isEditingDrawing: isEditingDrawing
+            )
+        )
+    }
+
+    /// A frame for the external screen, rendered by the editor's renderer:
+    /// every layer baked (none is drawn live there), no mask overlay. A draft
+    /// starts from the interactive base the editor already holds; the full
+    /// frame decodes at the display's size and keeps nothing — the renderer's
+    /// one kept original stays the editor's (FS-03.18 AC-5), never evicted by
+    /// a second size.
+    func renderExternalFrame(_ request: ExternalEditRequest) async throws -> CGImage {
+        guard let loadedSource else { throw PhotoEditingError.unavailable }
+        // Superseded before it reached the renderer: nothing to do.
+        try Task.checkCancellation()
+        let recipe = renderReady(request.recipe)
+        // Lens Blur's draft reuses one prebuilt set of levels keyed by frame
+        // size; the editor's draft is another size, so alternating the two
+        // would rebuild all eight levels every frame for both.
+        if request.isDraft, recipe.lensBlur.isIdentity {
+            return try await service.renderer.renderInteractivePreviewImages(
+                source: loadedSource.info,
+                recipe: recipe.interactiveDraft(editing: selectedAdjustment),
+                maximumDimension: request.maximumDimension,
+                cachesBase: false
+            ).displayImage
+        }
+        return try await service.renderer.renderPreview(
+            source: loadedSource.info,
+            recipe: request.isDraft ? recipe.interactiveDraft(editing: selectedAdjustment) : recipe,
+            maximumDimension: request.maximumDimension
+        )
     }
 
     /// The recipe as the renderer needs it: text layers carry expanded tokens

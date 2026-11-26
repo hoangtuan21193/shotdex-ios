@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn (loop row 28, cập nhật row 28b, 28c) |
 | Ngày | 2026-11-23 · trả lời của người dùng 2026-11-26 |
 | Trạng thái | **chốt 2026-11-26** — câu 3, 4, 5 trả lời trong chat; câu 1 (theo zoom) và câu 2 (không mở ảnh) chọn trên mockup canvas (INTENTS_LOOP row 30c); câu 6 Claude tự quyết lúc code |
-| Tiến độ | **spec + design xong, sẵn sàng code** (2026-11-26, row 28c) — spec [FS-26](../02-functional-spec/FS-26-external-display.md), 21 AC; board iPad `IP_ExternalDisplay` (thêm state `zoomed`), `IP_ExternalScreen` (content `zoomed`, `videoStudio`), iPhone `PH_ExternalDisplay`, Duo `DI_ExternalDisplay` (`Match iPhone Zoom`; chưa publish); code theo INTENTS_LOOP row 28d–28i |
+| Tiến độ | **spec + design xong, sẵn sàng code** (2026-11-26, row 28c) — spec [FS-26](../02-functional-spec/FS-26-external-display.md), 21 AC; board iPad `IP_ExternalDisplay` (thêm state `zoomed`), `IP_ExternalScreen` (content `zoomed`, `videoStudio`), iPhone `PH_ExternalDisplay`, Duo `DI_ExternalDisplay` (`Match iPhone Zoom`; chưa publish); code theo INTENTS_LOOP row 28d–28i; **code 28d–28g xong** (2026-11-26: Viewer, iPhone/Duo, video, Editor + Compare; chưa commit), còn 28h slideshow, 28i Video Studio |
 | Nguồn | phản hồi người dùng — mục 11 của [user-wishes-research](2026-09-30-user-wishes-research.md) (2026-09-30); người dùng đưa vào phạm vi 2026-11-22 ([INTENTS_LOOP](../_plans/INTENTS_LOOP.md)) |
 | Spec sinh ra từ đây | [FS-26 Màn hình ngoài](../02-functional-spec/FS-26-external-display.md) |
 

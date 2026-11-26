@@ -16,10 +16,15 @@ import SwiftUI
 /// status pill and menu appear (board `IP_ExternalDisplay`); `pip` also
 /// draws the external screen small in the window's bottom-trailing corner,
 /// to see Match iPad Zoom follow the Viewer in one screenshot.
+///
+/// `-ShotDexFakeExternalUnplugAfter <seconds>`: the fake display is unplugged
+/// that long after launch (FS-26 §6, AC-10: the editor keeps its unsaved
+/// edits and Undo), so a ui-drive route can pull the cable mid-edit.
 enum ExternalScreenPreview {
     static let argument = "-ShotDexExternalScreenPreview"
     static let fakeDisplayArgument = "-ShotDexFakeExternalDisplay"
     static let fakeSession = "debug-fake-display"
+    static let unplugArgument = "-ShotDexFakeExternalUnplugAfter"
 
     enum Mode: String { case photo, blank, zoomed, info }
 
@@ -46,6 +51,12 @@ enum ExternalScreenPreview {
             ? CGSize(width: 3840, height: 2160) : CGSize(width: 1920, height: 1080)
         model.displayConnected(.init(bounds: CGSize(width: 1920, height: 1080), pixelSize: pixels),
                                session: fakeSession)
+        if let seconds = value(after: unplugArgument).flatMap(Double.init) {
+            Task { [weak model] in
+                try? await Task.sleep(for: .seconds(seconds))
+                model?.displayDisconnected(session: fakeSession)
+            }
+        }
     }
 
     private static func value(after flag: String) -> String? {

@@ -74,6 +74,23 @@ simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-
   it · open Hidden while a clip was last shown → black; leave → the clip's still (not the moving clip) · unplug during
   playback → the phone plays on, re-plug → the TV picks the clip up again on the same player · a keyboard on the phone
   (or iPad cover viewer): `B` blanks/unblanks once per press.
+- **External display, Editor + Compare (FS-26, row 28g)** — iPad M-series + 4K monitor by cable, Magic Keyboard:
+  **AC-6** open a 24 MP photo in the Viewer (on the TV), Edit → the TV keeps the photo, then shows the edit; drag
+  Exposure to +1.0 → the TV follows **≥ 15 frames/s** while the finger moves (Instruments › Animation Hitches or a
+  slow-motion phone video of the TV) and the iPad's own preview does not drop frames compared with no display; lift →
+  the TV is **sharp within 150 ms** (3240 px wide on 4K; signpost around `renderExternalFrame` in Instruments) · hold
+  the photo (Before/After) → the TV shows the original, release → the edit · open Crop and drag a corner → the TV keeps
+  the crop it had before Crop opened, never the handles/grid; Done → the new crop · a red mask overlay, a text layer
+  being dragged, a drawing being made never reach the TV (layers appear baked) · Lens Blur on + a slider drag → neither
+  screen stutters · memory: Xcode memory gauge while editing on 4K stays within ~66 MB more than without the display
+  (one 4K frame + editor) and drops back when the display is unplugged · **AC-20** `B` → TV black at the next frame,
+  VoiceOver says “External display is blank”; `B` again → the edit; the band has the same buttons as with no display;
+  without a display `B` still toggles Compare (split) · **AC-10** three unsaved edits, pull the cable → the editor does
+  not change, Undo steps back all three; re-plug → the TV shows the current edit · close without saving → the TV goes
+  back to the unedited photo at once; Save → the TV keeps the edit, and after the Viewer comes back it shows the saved
+  photo with no flash of the unedited one · **AC-7** Duplicates (or a 2-photo selection) › Compare, mark B Delete →
+  TV: A left, B right, each fitted to half, `A`/`B` under each, no red frame, no chips; swap a pane on the iPad → the TV
+  follows; hold a pane (flip) → the TV does not flip · Hidden › select 2 › Compare → the TV stays black.
 
 ## D. USB camera and SD reader (FS-20, row 24j) — Mac + iPhone/iPad
 

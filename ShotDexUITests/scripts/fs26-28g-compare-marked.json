@@ -1,0 +1,71 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar",
+    "-ShotDexFakeExternalDisplay",
+    "pip"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Select",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.293,
+   "y": 0.854
+  },
+  {
+   "action": "tap",
+   "x": 0.266,
+   "y": 0.7
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Compare",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "x": 0.888,
+   "y": 0.549
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "c02-b-marked",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "c02-b-marked"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  }
+ ]
+}

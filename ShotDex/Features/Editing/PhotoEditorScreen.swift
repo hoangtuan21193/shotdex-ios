@@ -213,6 +213,9 @@ struct PhotoEditorScreen: View {
             if let controller {
                 editor(controller)
                     .onChange(of: controller.recipe) { _, recipe in scheduleAutosave(recipe) }
+                    // FS-26 §4 Editor row: the edit follows on the external
+                    // screen by itself — no button, no pill (AC-20).
+                    .projectsEditToExternalDisplay(controller)
             } else {
                 ProgressView("Opening original…")
                     .tint(.white)
@@ -222,6 +225,15 @@ struct PhotoEditorScreen: View {
             if let controller, controller.isEditingText {
                 inlineTextEditor(controller)
             }
+            #if DEBUG
+            // `-ShotDexFakeExternalDisplay pip`: the app-level corner is
+            // under this cover, so the editor draws the external screen too.
+            if ExternalScreenPreview.showsPictureInPicture {
+                ExternalScreenPictureInPicture()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .ignoresSafeArea()
+            }
+            #endif
         }
         .background {
             if let controller {
@@ -413,6 +425,16 @@ struct PhotoEditorScreen: View {
         }
     }
 
+    /// `B` blanks the external screen instead of Compare while one shows
+    /// ShotDex (FS-26 §5 Editor).
+    private var blanksExternalDisplayOnB: Bool {
+        let external = dependencies.externalDisplay
+        return ExternalEditProjection.bKeyBlanksExternalDisplay(
+            isProjecting: external.isProjecting,
+            isInPrivateContext: external.projection.isInPrivateContext
+        )
+    }
+
     /// The on-photo text field. Selecting a text layer and typing happen here rather
     /// than in a sheet; Cancel on a layer that was just created and never typed drops
     /// it so the list is not left with an empty row.
@@ -442,10 +464,27 @@ struct PhotoEditorScreen: View {
                 // A bare key is text while a text layer or the Look Amount
                 // field is typed into.
                 .disabled(isTyping(controller))
-            // B: Compare's own key (FS-21.02 §4, AC-72).
-            Button(EditorShortcut.compare.title) { toggleSplitCompare() }
+            // B: Compare's own key (FS-21.02 §4, AC-72) — and Blank Display
+            // while an external display shows ShotDex (FS-26 §5 Editor,
+            // AC-20), which adds no button to the band; Compare stays on it.
+            if blanksExternalDisplayOnB {
+                // Says what the key does next: blank, or show again.
+                Button(dependencies.externalDisplay.isBlank
+                       ? String(localized: "Show External Display",
+                                comment: "Editor keyboard shortcut (B) while the external display is blank: show the edit on it again")
+                       : ExternalDisplayMenuItem.blankDisplay.title) {
+                    dependencies.externalDisplay.toggleBlank()
+                    AccessibilityNotification.Announcement(
+                        ExternalDisplayStatusPill.statusText(isBlank: dependencies.externalDisplay.isBlank)
+                    ).post()
+                }
                 .keyboardShortcut(EditorShortcut.compare.key)
                 .disabled(isTyping(controller))
+            } else {
+                Button(EditorShortcut.compare.title) { toggleSplitCompare() }
+                    .keyboardShortcut(EditorShortcut.compare.key)
+                    .disabled(isTyping(controller))
+            }
             Button(EditorShortcut.done.title) {
                 endLookAmountEditing(controller, commits: true)
                 controller.commitCropSession()

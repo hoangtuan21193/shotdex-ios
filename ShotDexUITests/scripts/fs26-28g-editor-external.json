@@ -1,0 +1,149 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar",
+    "-ShotDexFakeExternalDisplay",
+    "pip"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "x": 0.293,
+   "y": 0.854
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Edit",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "g01-band-with-display",
+   "type": "button"
+  },
+  {
+   "action": "screenshot",
+   "name": "g01-editor-open"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Light",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "drag",
+   "x": 0.869,
+   "y": 0.332,
+   "toX": 0.93,
+   "toY": 0.332,
+   "seconds": 0.3
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "g02-exposure",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "g02-exposure"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Crop",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "dump",
+   "name": "g03-crop",
+   "text": "snapshot"
+  },
+  {
+   "action": "screenshot",
+   "name": "g03-crop"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "key",
+   "text": "b"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "g04-band-blank",
+   "type": "button"
+  },
+  {
+   "action": "screenshot",
+   "name": "g04-blank"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  },
+  {
+   "action": "key",
+   "text": "b"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "g05-unblank"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  }
+ ]
+}
