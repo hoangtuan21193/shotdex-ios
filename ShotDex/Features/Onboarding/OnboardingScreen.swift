@@ -3,15 +3,24 @@ import SwiftUI
 /// The welcome card shown once (FS-21 §3, boards `*_Onboarding`): what
 /// ShotDex does, then Continue — which does **not** ask for Photos access.
 /// It goes to the empty library, where Add Photos Library asks (AC-42).
+/// Under Continue, the free week and its price (FS-27 §6, AC-28) — words
+/// only; no purchase screen ever opens from here.
 struct OnboardingScreen: View {
     /// Set by Continue; `RootTabView` shows the app from then on.
     static let hasContinuedKey = "onboarding.hasContinued"
 
+    /// Also runs on Continue — the DEBUG `-ShotDexOnboarding` demo, whose
+    /// sims have long been past the welcome screen, closes through it.
+    var onContinue: () -> Void = {}
+
     @AppStorage(OnboardingScreen.hasContinuedKey) private var hasContinued = false
+    @Environment(AppDependencies.self) private var dependencies
     @Environment(\.appAccent) private var accent
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
+        let line = OnboardingPurchaseLine.line(for: dependencies.access.state, product: product)
+        let compact = sizeClass == .compact
         VStack(spacing: 0) {
             // Scrolls rather than squeezes: at accessibility sizes the four
             // promises did not fit the screen and SwiftUI answered by
@@ -23,9 +32,10 @@ struct OnboardingScreen: View {
             }
             .scrollBounceBehavior(.basedOnSize)
 
-            if sizeClass == .compact { nextLine.padding(.bottom, AppTheme.Spacing.lg) }
+            if compact { nextLine.padding(.bottom, AppTheme.Spacing.lg) }
             Button {
                 hasContinued = true
+                onContinue()
             } label: {
                 Text("Continue")
                     .font(.headline)
@@ -35,10 +45,49 @@ struct OnboardingScreen: View {
             .buttonStyle(.borderedProminent)
             .frame(maxWidth: continueWidth)
             .padding(.horizontal, 28)
-            .padding(.bottom, sizeClass == .compact ? 40 : AppTheme.Spacing.sm)
-            if sizeClass != .compact { nextLine.padding(.bottom, AppTheme.Spacing.xl) }
+            .padding(.bottom, compact ? (line == nil ? 40 : AppTheme.Spacing.md) : AppTheme.Spacing.sm)
+            if !compact {
+                nextLine.padding(.bottom, line == nil ? AppTheme.Spacing.xl : AppTheme.Spacing.sm)
+            }
+            if let line {
+                purchaseLine(line)
+                    .padding(.bottom, compact ? AppTheme.Spacing.xxl : AppTheme.Spacing.xl)
+                    .transition(.opacity)
+            }
         }
+        // A price that arrives late, or a purchase restored on a reinstall,
+        // changes the line: it cross-fades rather than snapping.
+        .animation(AppTheme.Motion.standard, value: line)
         .background(Color(.systemBackground))
+        // The price comes back by itself when the connection does (AC-17's
+        // rule): tried every 2 s while this screen is up and the line can
+        // show, then stops.
+        .task(id: line == .noPrice) {
+            guard line == .noPrice else { return }
+            await dependencies.purchases.keepLoadingProduct()
+        }
+    }
+
+    /// `Free for 7 days. Then $9.99 once…` (AC-28) — shown only when true
+    /// (`OnboardingPurchaseLine.line`).
+    private func purchaseLine(_ line: OnboardingPurchaseLine) -> some View {
+        Text(UnlockCopy.onboarding(line))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            // The pitch column's width: two lines on every device, not one
+            // 900pt line across the Duo or an iPad.
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 28)
+    }
+
+    private var product: PurchaseProductState {
+        #if DEBUG
+        return UnlockDemo.product(dependencies.purchases.product)
+        #else
+        return dependencies.purchases.product
+        #endif
     }
 
     /// 320 on iPad (FS-21 §3), at most 480 elsewhere (FS-09).
@@ -120,4 +169,5 @@ struct OnboardingScreen: View {
 
 #Preview {
     OnboardingScreen()
+        .environment(AppDependencies.preview())
 }

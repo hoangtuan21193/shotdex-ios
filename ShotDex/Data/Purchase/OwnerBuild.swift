@@ -29,13 +29,28 @@ enum OwnerBuild {
         #endif
     }()
 
-    /// DEBUG `-ShotDexEntitlement trial|expired|unlocked`; always nil
+    /// DEBUG `-ShotDexEntitlement trial|endsTomorrow|expired|unlocked`; always nil
     /// outside DEBUG.
     static func entitlementOverride(arguments: [String] = ProcessInfo.processInfo.arguments) -> EntitlementOverride? {
         #if DEBUG
         return EntitlementOverride.parse(arguments)
         #else
         return nil
+        #endif
+    }
+
+    static let trialRemindersArgument = "-ShotDexTrialReminders"
+
+    /// DEBUG `-ShotDexTrialReminders`: the free week's reminders (row 29h)
+    /// also run under `-ShotDexEntitlement` — they never do otherwise, so a
+    /// UI script that locks the app is not met by the offer sheet — and
+    /// their once-only marks start cleared, so every run shows them again.
+    /// Always false outside DEBUG.
+    static func remindsUnderOverride(arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {
+        #if DEBUG
+        return arguments.contains(trialRemindersArgument)
+        #else
+        return false
         #endif
     }
 }

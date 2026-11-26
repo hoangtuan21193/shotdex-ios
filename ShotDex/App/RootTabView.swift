@@ -209,6 +209,16 @@ struct RootTabView: View {
     }
 
     @AppStorage(OnboardingScreen.hasContinuedKey) private var hasContinuedOnboarding = false
+    /// DEBUG `-ShotDexOnboarding`: the welcome screen once more on a sim
+    /// that granted Photos long ago (resetting the grant on iOS 26 strands
+    /// the sim at denied); Continue closes it for this launch.
+    @State private var showsOnboardingDemo: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-ShotDexOnboarding")
+        #else
+        return false
+        #endif
+    }()
 
     /// Granting Photos access from the welcome screen is a first run, so
     /// the library opens the way the boards draw it: newest first. A sort
@@ -226,8 +236,8 @@ struct RootTabView: View {
         // Once only: Continue goes to the empty library and asks nothing
         // (FS-21 §3). A source added since keeps it away for good.
         Group {
-            if photoLibrary.authorizationState == .notDetermined, !hasContinuedOnboarding {
-                OnboardingScreen()
+            if showsOnboardingDemo || (photoLibrary.authorizationState == .notDetermined && !hasContinuedOnboarding) {
+                OnboardingScreen(onContinue: { showsOnboardingDemo = false })
             } else if shellLayout == nil {
                 // One frame, before the window is measured: neither root yet,
                 // so a wide iPad never builds the tab bar only to drop it.
@@ -370,6 +380,7 @@ struct RootTabView: View {
         .fileExportPresenter($navigation.fileExportRequest)
         .unlockSheet(item: $navigation.unlockRequest)
         .refundNotice(access: dependencies.access, banner: dependencies.banner)
+        .trialReminders(access: dependencies.access, banner: dependencies.banner, navigation: navigation)
         .environment(\.presentServerUpload, PresentServerUploadAction { presentServerUpload($0, $1) })
         .environment(navigation)
         .task { presentUnlockDemo() }
@@ -485,6 +496,7 @@ struct RootTabView: View {
             .fileExportPresenter($navigation.fileExportRequest)
             .unlockSheet(item: $navigation.unlockRequest)
             .refundNotice(access: dependencies.access, banner: dependencies.banner)
+            .trialReminders(access: dependencies.access, banner: dependencies.banner, navigation: navigation)
             .environment(\.presentServerUpload, PresentServerUploadAction { presentServerUpload($0, $1) })
             .environment(navigation)
             .task { presentUnlockDemo() }

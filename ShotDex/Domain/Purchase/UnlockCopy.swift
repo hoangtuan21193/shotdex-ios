@@ -56,6 +56,21 @@ enum UnlockCopy {
         date.formatted(.dateTime.month(.abbreviated).day())
     }
 
+    // MARK: Reminders and Onboarding (row 29h)
+
+    /// The one banner the day before the free week ends (AC-29).
+    static let endsTomorrow = String(localized: "Your free week ends tomorrow.", comment: "Banner shown once, the day before the free week ends")
+
+    /// The line under Onboarding's Continue (AC-28).
+    static func onboarding(_ line: OnboardingPurchaseLine) -> String {
+        switch line {
+        case .price(let price):
+            String(localized: "Free for 7 days. Then \(price) once to keep saving, backing up and syncing — browsing and editing stay free.", comment: "Onboarding: line under Continue; the price comes from the App Store, e.g. $9.99")
+        case .noPrice:
+            String(localized: "Free for 7 days. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free.", comment: "Onboarding: line under Continue while the App Store price is not loaded")
+        }
+    }
+
     // MARK: Gates (FS-27 §3.2)
 
     static func sentence(_ reason: GateReason, device: Device) -> String {

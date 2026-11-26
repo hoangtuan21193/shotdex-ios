@@ -1,0 +1,6 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexEntitlement", "endsTomorrow", "-ShotDexTrialReminders", "-ShotDexStickyReminder"]},
+  {"action": "wait", "seconds": 60}
+ ]
+}

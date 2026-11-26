@@ -32,6 +32,133 @@ private struct RefundNoticeTrigger: Equatable {
     let isChecked: Bool
 }
 
+extension View {
+    /// The free week's two reminders (FS-27 §5, AC-29): `Your free week ends
+    /// tomorrow.` once, and the Unlock sheet in its `offer` state once on
+    /// the first open after the week. Never while the person is in the
+    /// middle of something — a viewer, the editor, any sheet or alert,
+    /// selecting, another banner: it waits for them to come back to the
+    /// app's own screens, and is marked shown only as it shows.
+    func trialReminders(access: AccessStore, banner: AppBannerModel, navigation: AppNavigation) -> some View {
+        modifier(TrialReminderHost(access: access, banner: banner, navigation: navigation))
+    }
+}
+
+private struct TrialReminderHost: ViewModifier {
+    let access: AccessStore
+    let banner: AppBannerModel
+    let navigation: AppNavigation
+    @Environment(\.scenePhase) private var scenePhase
+    /// This window's scene: another window's sheet (Stage Manager, the
+    /// external display) neither blocks this one nor is where it shows.
+    @State private var scene = WindowSceneBox()
+
+    /// How often a due reminder looks for a quiet moment.
+    private static let idleCheck: Duration = .seconds(2)
+    /// How long it must stay quiet first: never the instant the app comes
+    /// forward, a viewer closes or a selection ends — a reminder that lands
+    /// under a finger mid-gesture is missed or swiped away.
+    private static let settle: Duration = .milliseconds(1500)
+
+    /// Four seconds, like the refund banner; DEBUG `-ShotDexStickyReminder`
+    /// holds it for a UI script's dump and screenshot.
+    private static var bannerTime: Duration {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-ShotDexStickyReminder") { return .seconds(3600) }
+        #endif
+        return .seconds(4)
+    }
+
+    func body(content: Content) -> some View {
+        let trigger = TrialReminderTrigger(state: access.state, isChecked: access.purchases.hasCheckedEntitlement,
+                                           isActive: scenePhase == .active)
+        content
+            .background(WindowSceneReader(box: scene))
+            .task(id: trigger) {
+                guard trigger.isActive else { return }
+                while access.dueReminder() != nil {
+                    do {
+                        if isIdle {
+                            try await Task.sleep(for: Self.settle)
+                            // Still quiet, still due, still this scene's turn.
+                            if isIdle, let due = access.dueReminder(), try await show(due) {
+                                return
+                            }
+                        }
+                        try await Task.sleep(for: Self.idleCheck)
+                    } catch {
+                        return
+                    }
+                }
+            }
+    }
+
+    /// Shows it and marks it shown. The banner counts once it has been up a
+    /// moment: another banner can replace it (there is no queue), and then
+    /// it is still due and the loop tries again.
+    private func show(_ reminder: TrialReminder) async throws -> Bool {
+        switch reminder {
+        case .endsTomorrow:
+            banner.show(UnlockCopy.endsTomorrow, readingTime: Self.bannerTime)
+            try await Task.sleep(for: Self.settle)
+            guard banner.current?.text == UnlockCopy.endsTomorrow else { return false }
+            access.markReminderShown(.endsTomorrow)
+            return true
+        case .weekEnded:
+            access.markReminderShown(.weekEnded)
+            navigation.unlockRequest = UnlockRequest(prompt: .reminder)
+            return true
+        }
+    }
+
+    /// Nothing is in the way: no sheet, cover or alert over this window's own
+    /// screens (a viewer and the editor are covers), not selecting, no other
+    /// banner up, no Unlock sheet already asked for, and not on the search
+    /// tab — iOS 26 drops a sheet presented over it.
+    private var isIdle: Bool {
+        guard navigation.unlockRequest == nil, navigation.selectionBar == nil, banner.current == nil,
+              navigation.selectedTab != .search,
+              let scene = scene.value, scene.activationState == .foregroundActive else { return false }
+        return !scene.windows.contains { $0.rootViewController?.presentedViewController != nil }
+    }
+}
+
+/// The window scene a view is in, read once it is in a window.
+@MainActor
+private final class WindowSceneBox {
+    weak var value: UIWindowScene?
+}
+
+private struct WindowSceneReader: UIViewRepresentable {
+    let box: WindowSceneBox
+
+    func makeUIView(context: Context) -> ReaderView {
+        let view = ReaderView()
+        view.box = box
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: ReaderView, context: Context) {
+        view.box = box
+        box.value = view.window?.windowScene
+    }
+
+    final class ReaderView: UIView {
+        var box: WindowSceneBox?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            box?.value = window?.windowScene
+        }
+    }
+}
+
+private struct TrialReminderTrigger: Equatable {
+    let state: AccessState
+    let isChecked: Bool
+    let isActive: Bool
+}
+
 /// Builds the sheet's model from the composition root and sizes the sheet.
 private struct UnlockSheetHost: View {
     let request: UnlockRequest
@@ -40,6 +167,11 @@ private struct UnlockSheetHost: View {
 
     var body: some View {
         UnlockSheet(request: request, access: dependencies.access)
+            // Any Unlock sheet after the week is the offer: a gate's sheet
+            // uses up the reminder, so it does not open again once closed.
+            .onAppear { dependencies.access.unlockSheetShown() }
+            // The week can end, or the purchase read land, while it is open.
+            .onDisappear { dependencies.access.unlockSheetShown() }
             // Only an iPad gets the 700×560 form sheet. A phone — the Duo's
             // inner display included, which reports a regular width — always
             // shows the system page sheet whatever size is asked for, so the

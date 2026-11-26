@@ -54,6 +54,7 @@ final class UnlockSheetModel {
                                      isRestoring: purchases.isRestoring, restoreOutcome: restoreOutcome)
         #if DEBUG
         demo?.apply(to: &input)
+        input.product = UnlockDemo.product(input.product)
         #endif
         return input
     }
@@ -150,6 +151,18 @@ struct UnlockDemo: Sendable, Equatable {
                                                        displayPrice: "$9.99", price: 9.99)
 
     static let current: UnlockDemo? = parse(ProcessInfo.processInfo.arguments)
+
+    /// DEBUG `-ShotDexConfiguredProduct`: a sim launched outside Xcode has
+    /// no StoreKit configuration, so Onboarding and the reminder's sheet show
+    /// `configuredProduct` — the price a customer sees — when the App Store
+    /// answered none (row 29h screenshots).
+    static let configuredProductArgument = "-ShotDexConfiguredProduct"
+
+    static func product(_ product: PurchaseProductState,
+                        arguments: [String] = ProcessInfo.processInfo.arguments) -> PurchaseProductState {
+        guard product.info == nil, arguments.contains(configuredProductArgument) else { return product }
+        return .available(configuredProduct)
+    }
 
     static func parse(_ arguments: [String]) -> UnlockDemo? {
         guard let index = arguments.lastIndex(of: launchArgument), arguments.indices.contains(index + 1),

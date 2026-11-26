@@ -37,6 +37,8 @@ final class AccessStore {
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let ownerBuild: Bool
     @ObservationIgnored private let override: EntitlementOverride?
+    /// DEBUG `-ShotDexTrialReminders`: reminders run under `override` too.
+    @ObservationIgnored private let remindsUnderOverride: Bool
     /// The read of `AppTransaction` in flight. It applies its own answer
     /// when it lands, so a refresh that stopped waiting still gets it.
     @ObservationIgnored private var readTask: Task<Void, Never>?
@@ -64,8 +66,9 @@ final class AccessStore {
 
     init(purchases: PurchaseStore, storage: any TrialClockStorage, appTransactions: any AppTransactionSource,
          now: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .autoupdatingCurrent,
-         ownerBuild: Bool, override: EntitlementOverride? = nil,
+         ownerBuild: Bool, override: EntitlementOverride? = nil, remindsUnderOverride: Bool = false,
          readDeadline: Duration = .seconds(3), wakesAtDayChanges: Bool = false) {
+        self.remindsUnderOverride = remindsUnderOverride
         self.purchases = purchases
         self.readDeadline = readDeadline
         self.wakesAtDayChanges = wakesAtDayChanges
@@ -86,10 +89,12 @@ final class AccessStore {
     /// launchd starts with no such argument, passes the app's.
     static func live(purchases: PurchaseStore,
                      override: EntitlementOverride? = OwnerBuild.entitlementOverride()) -> AccessStore {
-        AccessStore(purchases: purchases, storage: KeychainTrialClockStorage(),
-                    appTransactions: StoreKitAppTransactionSource(),
-                    ownerBuild: OwnerBuild.isOwnerBuild, override: override,
-                    wakesAtDayChanges: true)
+        let remindsUnderOverride = OwnerBuild.remindsUnderOverride()
+        if remindsUnderOverride { clearReminderLog() }
+        return AccessStore(purchases: purchases, storage: KeychainTrialClockStorage(),
+                           appTransactions: StoreKitAppTransactionSource(),
+                           ownerBuild: OwnerBuild.isOwnerBuild, override: override,
+                           remindsUnderOverride: remindsUnderOverride, wakesAtDayChanges: true)
     }
 
     var state: AccessState {
@@ -128,6 +133,45 @@ final class AccessStore {
         let updated = RefundNotice.shownFlag(after: current, alreadyShown: shown)
         if updated != shown { defaults.set(updated, forKey: Self.refundNoticeShownKey) }
         return RefundNotice.shouldShow(current, alreadyShown: shown)
+    }
+
+    // MARK: Reminders (row 29h, AC-29)
+
+    nonisolated static let reminderEndsTomorrowKey = "purchase.reminder.endsTomorrowShown"
+    nonisolated static let reminderWeekEndedKey = "purchase.reminder.weekEndedShown"
+
+    /// The reminder due now (FS-27 §5), not yet marked shown: the caller
+    /// waits until the person is not in the middle of something, then calls
+    /// `markReminderShown` as it shows it — so a reminder is never used up
+    /// unseen. Nil under the DEBUG override unless `-ShotDexTrialReminders`.
+    func dueReminder(defaults: UserDefaults = .standard) -> TrialReminder? {
+        if override != nil, !remindsUnderOverride { return nil }
+        return TrialReminderRules.due(state, isChecked: purchases.hasCheckedEntitlement,
+                                      log: Self.reminderLog(defaults))
+    }
+
+    /// Never shown again on this device.
+    func markReminderShown(_ reminder: TrialReminder, defaults: UserDefaults = .standard) {
+        let log = Self.reminderLog(defaults).marking(reminder)
+        defaults.set(log.hasShownEndsTomorrow, forKey: Self.reminderEndsTomorrowKey)
+        defaults.set(log.hasShownWeekEnded, forKey: Self.reminderWeekEndedKey)
+    }
+
+    /// An Unlock sheet is on screen: after the week it already says what the
+    /// offer sheet would, so the offer is used up (no second sheet once a
+    /// gate's sheet closes).
+    func unlockSheetShown(defaults: UserDefaults = .standard) {
+        if state == .locked(.trialEnded) { markReminderShown(.weekEnded, defaults: defaults) }
+    }
+
+    nonisolated static func reminderLog(_ defaults: UserDefaults) -> TrialReminderLog {
+        TrialReminderLog(hasShownEndsTomorrow: defaults.bool(forKey: reminderEndsTomorrowKey),
+                         hasShownWeekEnded: defaults.bool(forKey: reminderWeekEndedKey))
+    }
+
+    nonisolated static func clearReminderLog(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: reminderEndsTomorrowKey)
+        defaults.removeObject(forKey: reminderWeekEndedKey)
     }
 
     /// Reads `AppTransaction` and moves the clock with it. Calling it again

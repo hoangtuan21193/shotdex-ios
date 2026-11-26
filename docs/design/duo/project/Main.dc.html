@@ -51,9 +51,15 @@ input{font-family:inherit}
 <div style="position:absolute;left:752px;top:22px;width:98px;height:34px;border-radius:17px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);display:flex;align-items:center;justify-content:center;gap:16px;box-sizing:border-box;font-size:13px;font-weight:500;color:{{t.label}}"><button style="background:none;border:none;font-size:13px;font-weight:500;color:{{t.label}}">Edit</button><button style="background:none;border:none;font-size:13px;font-weight:500;color:{{t.label}}">Clear</button></div>
 <div role="group" aria-label="Words not understood" style="position:absolute;left:16px;top:68px;height:44px;max-width:834px;display:flex;align-items:center"><div style="height:32px;border-radius:16px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);display:flex;align-items:center;box-sizing:border-box;min-width:0"><button aria-label="“sunsett” not understood · Search filenames?" style="height:44px;padding:0 4px 0 12px;background:none;border:none;font-size:13px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“sunsett” not understood · Search filenames?</button><button aria-label="Ignore “sunsett”" style="flex:none;width:44px;height:44px;background:none;border:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center;padding-right:8px;box-sizing:border-box"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
 </sc-if>
+<sc-if value="{{trialReminder}}" hint-placeholder-val="{{false}}">
+<!-- FS-27 §5, AC-29 (row 29h): the one reminder before the free week ends — the app banner (ActionToast), once, the
+     day before, 4 s, no button, 120 above the bottom inset, centred left of the tab rail; it waits until no sheet,
+     viewer, editor, selection or other banner is up. -->
+<div role="status" style="position:absolute;left:305px;top:471px;width:258px;height:44px;box-sizing:border-box;padding:0 20px;border-radius:22px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);display:flex;align-items:center;justify-content:center;color:{{t.label}};font-size:15px;font-weight:500;line-height:20px;white-space:nowrap">Your free week ends tomorrow.</div>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"select","options":["library","invite"],"default":"library"},"$preview":{"width":951,"height":669}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"select","options":["library","invite","trialReminder"],"default":"library"},"$preview":{"width":951,"height":669}}'>
 
 const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000', label2:'#6C6C70', label3:'#8E8E93',
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
@@ -96,7 +102,7 @@ class Component extends DCLogic {
   renderVals() {
     const t = this.props.dark ? DARK : LIGHT;
     // state invite (row 9c): `ISO 200 24mm sunsett` opened in Library — two conditions, the invite on its own row, the grid of the 9 ISO 200 · 24mm photos.
-    return { t, invite: this.props.state === 'invite', edgeTop: this.props.dark ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.72)', edgeClear: this.props.dark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0)', tiles: makeTiles(63, { meta: true, t, cloud: [56,59,61] }) };
+    return { t, invite: this.props.state === 'invite', trialReminder: this.props.state === 'trialReminder', edgeTop: this.props.dark ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.72)', edgeClear: this.props.dark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0)', tiles: makeTiles(63, { meta: true, t, cloud: [56,59,61] }) };
   }
 }
 </script>

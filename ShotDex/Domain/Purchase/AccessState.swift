@@ -42,7 +42,7 @@ enum LockReason: Sendable, Equatable {
     case refunded
 }
 
-/// DEBUG launch argument `-ShotDexEntitlement trial|expired|unlocked`
+/// DEBUG launch argument `-ShotDexEntitlement trial|endsTomorrow|expired|unlocked`
 /// (FS-27 §4): tries the lock on a build that the owner flag unlocks. It wins
 /// over the flag and the real purchase. Parsed here, applied only under
 /// `#if DEBUG` by the composition root.
@@ -50,6 +50,9 @@ enum EntitlementOverride: String, Sendable, Equatable {
     /// The free week, from the real clock; if that week is over, a fresh one
     /// from now.
     case trial
+    /// The week's last day ahead: it ends tomorrow at noon (the reminder
+    /// banner's state, row 29h).
+    case endsTomorrow
     /// Week over, not bought — locked like a real person.
     case expired
     case unlocked
@@ -57,7 +60,7 @@ enum EntitlementOverride: String, Sendable, Equatable {
     static let launchArgument = "-ShotDexEntitlement"
 
     /// The value after `-ShotDexEntitlement`, or nil when it is missing or
-    /// not one of the three.
+    /// not one of the four.
     static func parse(_ arguments: [String]) -> EntitlementOverride? {
         guard let index = arguments.lastIndex(of: launchArgument),
               arguments.indices.contains(index + 1) else { return nil }
@@ -90,6 +93,9 @@ enum AccessRules {
                 return .unlocked(.debugOverride)
             case .expired:
                 return .locked(.trialEnded)
+            case .endsTomorrow:
+                let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+                return .trial(daysLeft: 1, endsAt: tomorrow.addingTimeInterval(12 * 60 * 60))
             case .trial:
                 if case .active(let endsAt, let daysLeft) = trial { return .trial(daysLeft: daysLeft, endsAt: endsAt) }
                 // A fresh week from now: always 7 days left.

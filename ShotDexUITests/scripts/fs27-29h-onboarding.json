@@ -1,0 +1,12 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexOnboarding", "-ShotDexConfiguredProduct"]},
+  {"action": "wait", "seconds": 8},
+  {"action": "screenshot", "name": "onboarding"},
+  {"action": "dump", "name": "Onboarding"},
+  {"action": "launch", "arguments": ["-ShotDexEntitlement", "endsTomorrow", "-ShotDexTrialReminders", "-ShotDexStickyReminder"]},
+  {"action": "wait", "seconds": 8},
+  {"action": "screenshot", "name": "banner"},
+  {"action": "dump", "name": "Banner"}
+ ]
+}

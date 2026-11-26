@@ -189,6 +189,30 @@ New Backup, Common Photos: `Nothing was copied.`
     Keychain "sớm hơn": một Apple Account khác trên cùng máy mà Keychain còn giữ thì nhận luôn ngày bắt đầu cũ.
 - **Nhắc**: hàng Settings hiện số ngày còn lại; **một** banner lúc còn 1 ngày (`Your free week ends tomorrow.`); lần mở
   đầu tiên sau khi hết → màn mua `state` `offer` một lần. Không nhắc gì thêm.
+- **Code nhắc (row 29h):** luật thuần `TrialReminderRules.due` (Domain/Purchase/TrialReminder.swift): banner khi
+  `.trial(daysLeft: 1)` — "ngày mai" theo **múi giờ của người dùng** (số ngày lịch của `TrialClock.status`); màn `offer`
+  khi `.locked(.trialEnded)` (hoàn tiền thì không — đã có banner riêng); cả hai chỉ sau khi lần mở này đã đọc quyền mua
+  từ StoreKit. Đã hiện thì nhớ trong `UserDefaults` (`purchase.reminder.endsTomorrowShown` / `…weekEndedShown`,
+  `AccessStore.dueReminder` / `markReminderShown`) — đánh dấu đúng lúc hiện, không lúc hỏi. Màn hình: modifier
+  `trialReminders` (Features/Unlock/UnlockSheet.swift) ở hai gốc của `RootTabView` (không ở Onboarding) — chờ lúc
+  **không bận**: cửa sổ của chính nó không có sheet/cover/alert nào (viewer và Editor là cover), không đang chọn, không
+  banner khác, không màn mua nào đang mở, không ở tab Search (iOS 26 bỏ sheet trên tab đó); yên 1,5 s rồi mới hiện; hỏi
+  lại mỗi 2 s. Banner 4 s, không nút (giống banner hoàn tiền); màn `offer` là `UnlockPrompt.reminder`. Một màn mua bất kỳ
+  (của chỗ chặn) hiện sau khi hết tuần cũng tính là đã đưa `offer`.
+  - Chấp nhận, không hỏi lại: bay về phía đông qua nửa đêm có thể nhảy từ 2 ngày xuống 0 → không banner, chỉ màn `offer`
+    sau đó; cả ngày cuối không lúc nào rảnh (hay không mở app) → không banner; dấu "đã hiện" nằm trong `UserDefaults` nên
+    xoá app cài lại thì mỗi cái hiện lại tối đa một lần cho bản cài đó.
+  - Banner chỉ tính "đã hiện" khi còn trên màn sau 1,5 s (banner khác thay nó → vẫn còn nợ, thử lại); màn `offer` tính
+    lúc đặt `unlockRequest`. Một màn mua bất kỳ đóng lại sau khi hết tuần cũng đánh dấu `offer` (tuần hết lúc màn đang mở).
+  - Giới hạn đã biết: StoreKit đọc quyền mua không báo lỗi — mất mạng mà đọc ra rỗng thì coi như "đã đọc, chưa mua", nên
+    người đã mua ở máy khác, mở app lần đầu sau tuần khi mất mạng, vẫn có thể gặp màn `offer` (một lần; mua/khôi phục
+    ngay trong đó). Board: banner ở `Main` (iPhone, Duo trong: `state` `trialReminder`; iPad: tweak `trialReminder`),
+    `offer` là `PH_Unlock`/`IP_Unlock`/`DI_Unlock` `state` `offer`.
+  - DEBUG: `-ShotDexEntitlement endsTomorrow` (tuần hết trưa mai); nhắc **không** chạy khi có `-ShotDexEntitlement` trừ
+    khi thêm `-ShotDexTrialReminders` (xoá dấu "đã hiện" lúc mở) — để script UI khoá app không gặp màn `offer`;
+    `-ShotDexStickyReminder` giữ banner cho ảnh chụp; `-ShotDexConfiguredProduct` cho Onboarding và màn mua giá của
+    `ShotDex.storekit` khi sim không có cấu hình StoreKit; `-ShotDexOnboarding` hiện lại Onboarding trên sim đã cấp
+    quyền Photos.
 
 ### Chỗ chặn
 
@@ -226,7 +250,7 @@ New Backup, Common Photos: `Nothing was copied.`
 | iPad (board `IP_Unlock`), Duo trong (`DI_Unlock`) | form sheet **700×560** hai cột (vừa trần 700×640 của IPAD_STYLE và màn Duo cao 669): trái = đầu trang, thẻ ngữ cảnh, nút; phải = hai nhóm danh sách. Duo ngoài: page sheet toàn màn như iPhone, chừa rail 84 (không board riêng, dùng bố cục `PH_Unlock`) |
 | Mac (board `MAC_Unlock`) | sheet 480 trên cửa sổ Library, kiểu MAC_STYLE: hàng nút dưới phải `Close` · `Unlock for $9.99` (accentFill), `Restore Purchases` dưới trái; Settings › General có hàng trạng thái |
 | Settings › hàng `ShotDex Unlock` | giá trị: `Free Trial · 5 Days Left` · `Unlocked` · `Unlocked · Developer Build` · `Not Unlocked` (`Checking…` thoáng qua khi chưa đọc quyền mua); hàng đầu tiên, không tiêu đề nhóm, không chevron (mở sheet, không đẩy trang); sidebar iPad/Duo trong: hàng đầu, giá trị ngắn `5 Days Left` · `Unlocked` · `Not Unlocked` (row 29e, board `PH_Settings`/`IP_Settings`/`DI_Settings`/`DC_Settings`); mở màn mua |
-| Onboarding (FS-09) | một dòng dưới nút cuối: `Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`). Board Onboarding sửa ở row code 29c |
+| Onboarding (FS-09) | một dòng dưới nút cuối: `Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`; thử lại mỗi 2 s khi Onboarding đang mở). Footnote, chữ phụ, giữa, rộng tối đa 560: iPhone ngay dưới Continue (cách 12, đáy cách vùng home 24; `Next:` ở trên Continue), iPad/Duo dưới dòng `Next:` (cách 8, đáy 20). Chỉ hiện khi đúng: tuần mới nguyên vẹn (`daysLeft` 7, quyết từ khung hình đầu — Continue không nhảy khi StoreKit trả lời), hoặc bản chủ dự án/DEBUG; đã mua, giữa tuần (cài lại, máy thứ hai), hết tuần → không dòng nào (`OnboardingPurchaseLine`). Không màn mua nào mở từ Onboarding. Board `PH_Onboarding`, `IP_Onboarding`, `DI_Onboarding`, `DC_Onboarding` (row 29h); Mac → row 29i |
 
 ## 7. Dữ liệu và ràng buộc
 

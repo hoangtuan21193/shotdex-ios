@@ -29,8 +29,12 @@ input{font-family:inherit}
 </div>
 <!-- Continue no longer opens the Photos permission prompt (FS-21.02b §3, FS-09 per FS-21.03 §4): it goes to the empty
      library (PH_EmptyLibrary) with three ways to add a source; the prompt opens from Add Photos Library there. -->
-<div style="position:absolute;left:28px;top:696px;width:346px;text-align:center;font-size:13px;line-height:18px;color:{{t.label2}}">Next: add your Photos Library, a folder or drive, or a server</div>
-<button style="position:absolute;left:28px;top:750px;width:346px;height:50px;border-radius:25px;border:none;background:{{t.tint}};color:#FFFFFF;font-size:17px;font-weight:600">Continue</button>
+<div style="position:absolute;left:28px;top:642px;width:346px;text-align:center;font-size:13px;line-height:19px;color:{{t.label2}}">Next: add your Photos Library, a folder or drive, or a server</div>
+<button style="position:absolute;left:28px;top:696px;width:346px;height:50px;border-radius:25px;border:none;background:{{t.tint}};color:#FFFFFF;font-size:17px;font-weight:600">Continue</button>
+<!-- FS-27 §6, AC-28 (row 29h): the free week and its price, under Continue — price from the App Store product
+     ($9.99 here), `… Then a one-time purchase …` while it is not loaded; no purchase screen opens from Onboarding.
+     Footnote, secondary, 12 under Continue, 24 above the home-indicator inset. -->
+<div style="position:absolute;left:28px;top:758px;width:346px;text-align:center;font-size:13px;line-height:19.2px;color:{{t.label2}}">Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":402,"height":874}}'>

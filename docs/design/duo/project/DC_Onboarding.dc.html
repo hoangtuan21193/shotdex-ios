@@ -15,7 +15,7 @@ input{font-family:inherit}
 </style>
 </helmet>
 <div style="width: 466px; height: 678px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
-<div style="position:absolute;left:0;top:20px;width:382px;height:534px;overflow:hidden">
+<div style="position:absolute;left:0;top:20px;width:382px;height:455px;overflow:hidden">
 <div style="display:flex;flex-direction:column;align-items:center;padding-top:24px">
 <div style="margin-bottom:16px"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;color:{{t.accent}}"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="3.3"></circle><path d="M7 7h.01M12 6.5h.01M17 7h.01M6.5 12h.01M17.5 12h.01M7 17h.01M12 17.5h.01M17 17h.01"></path></svg></div>
 <div style="font-size:34px;font-weight:700;line-height:41px;margin-bottom:32px">ShotDex</div>
@@ -27,8 +27,12 @@ input{font-family:inherit}
 </div>
 </div>
 </div>
-<button style="position:absolute;left:28px;top:550px;width:326px;height:50px;border-radius:25px;border:none;background:{{t.tint}};color:#FFFFFF;font-size:17px;font-weight:600">Continue</button>
-<div style="position:absolute;left:28px;top:608px;width:326px;text-align:center;font-size:13px;line-height:18px;color:{{t.label2}}">Next: add your Photos Library, a folder or drive, or a server</div>
+<button style="position:absolute;left:28px;top:485px;width:326px;height:50px;border-radius:25px;border:none;background:{{t.tint}};color:#FFFFFF;font-size:17px;font-weight:600">Continue</button>
+<div style="position:absolute;left:28px;top:543px;width:326px;text-align:center;font-size:13px;line-height:18px;color:{{t.label2}}">Next: add your Photos Library, a folder or drive, or a server</div>
+<!-- FS-27 §6, AC-28 (row 29h): the free week and its price under the Next line, 8 below, 20 above the bottom inset —
+     price from the App Store product. Not measured: simctl cannot fold the Duo, so this follows the inner layout's
+     spacing over the board's old bottom edge. -->
+<div style="position:absolute;left:28px;top:569px;width:326px;text-align:center;font-size:13px;line-height:19px;color:{{t.label2}}">Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.</div>
 <div style="position:absolute;left:382px;top:0;width:84px;height:678px;background:{{t.bg}}"></div>
 </div>
 </x-dc>
