@@ -573,7 +573,7 @@ import Testing
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: url) }
         try Data([1, 2, 3]).write(to: url.appendingPathComponent("a.JPG.shotdex-part"))
-        let described = FilesFolderClient.describe(url)
+        let described = FilesFolderClient.describe(url, device: .iPhone)
         let client = FilesFolderClient(server: FileServer(name: "Locked", transferProtocol: .files, host: described.service, username: "",
                                                           share: described.folder, bookmark: try url.bookmarkData()))
         try await client.connect()

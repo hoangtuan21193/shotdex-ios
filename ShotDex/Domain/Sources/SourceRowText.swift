@@ -70,22 +70,30 @@ struct SourceRowText: Equatable, Sendable {
         return copy
     }
 
+    /// What a folder on this device is called: the `.onDevice` badge, and
+    /// the place of a Files folder on this device (`FilesFolderClient.describe`)
+    /// — one word for one place, wherever it is shown.
+    static func onDeviceName(_ device: SourceDevice) -> String {
+        #if os(macOS)
+        // The native Mac app's word (board `MAC_SettingsSources`); the iPad
+        // app running on a Mac says `On My Mac`, as Files does there.
+        String(localized: "This Mac", comment: "Mac Sources: badge of a folder on this Mac")
+        #else
+        switch device {
+        case .iPhone: String(localized: "On My iPhone", comment: "Sources: badge of a folder on this device")
+        case .iPad: String(localized: "On My iPad", comment: "Sources: badge of a folder on this iPad")
+        case .mac: String(localized: "On My Mac", comment: "Sources: badge of a folder on this Mac, when the iPad app runs on a Mac")
+        }
+        #endif
+    }
+
     /// The grey capsule after the name.
     var badge: String {
         switch kind {
         case .photos: String(localized: "Photos", comment: "Sources: badge of the Photos library row")
+        case .onDevice: Self.onDeviceName(device)
         #if os(macOS)
-        // The native Mac app's word (board `MAC_SettingsSources`); the iPad
-        // app running on a Mac says `On My Mac`, as Files does there.
-        case .onDevice: String(localized: "This Mac", comment: "Mac Sources: badge of a folder on this Mac")
         case .drive: String(localized: "External", comment: "Mac Sources: badge of an external drive")
-        #else
-        case .onDevice:
-            switch device {
-            case .iPhone: String(localized: "On My iPhone", comment: "Sources: badge of a folder on this device")
-            case .iPad: String(localized: "On My iPad", comment: "Sources: badge of a folder on this iPad")
-            case .mac: String(localized: "On My Mac", comment: "Sources: badge of a folder on this Mac, when the iPad app runs on a Mac")
-            }
         #endif
         case .iCloudDrive: String(localized: "iCloud Drive", comment: "Sources: badge of a folder in iCloud Drive")
         #if !os(macOS)

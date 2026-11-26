@@ -183,7 +183,7 @@ struct OnCloudScreen: View {
         let isAccessing = url.startAccessingSecurityScopedResource()
         defer { if isAccessing { url.stopAccessingSecurityScopedResource() } }
         guard let bookmark = try? url.bookmarkData() else { return nil }
-        let described = FilesFolderClient.describe(url)
+        let described = FilesFolderClient.describe(url, device: SourcesModel.device)
         var draft = FileServerDraft()
         draft.server = FileServer(
             name: described.folder, transferProtocol: .files, host: described.service,

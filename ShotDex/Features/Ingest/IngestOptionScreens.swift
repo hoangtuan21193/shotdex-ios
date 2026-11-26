@@ -124,7 +124,7 @@ struct IngestBackupScreen: View {
             guard case .success(let url) = result else { return }
             let isAccessing = url.startAccessingSecurityScopedResource()
             defer { if isAccessing { url.stopAccessingSecurityScopedResource() } }
-            model.settings.backupFolder = try? ExportFolderStore.folder(for: url)
+            model.settings.backupFolder = try? ExportFolderStore.folder(for: url, device: SourcesModel.device)
         }
     }
 }

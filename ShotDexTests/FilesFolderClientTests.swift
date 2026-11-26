@@ -13,7 +13,7 @@ import Testing
         try Data([1, 2, 3]).write(to: url.appendingPathComponent("a.JPG"))
         try Data([4, 5]).write(to: url.appendingPathComponent("b.CR3"))
         try Data([6]).write(to: url.appendingPathComponent(".hidden"))
-        let described = FilesFolderClient.describe(url)
+        let described = FilesFolderClient.describe(url, device: .iPhone)
         let server = FileServer(name: "Trip", transferProtocol: .files, host: described.service, username: "",
                                 share: described.folder, bookmark: try url.bookmarkData())
         return (url, server)
@@ -92,9 +92,24 @@ import Testing
 
     @Test func describesTheService() {
         let base = "/private/var/mobile/Library/CloudStorage"
-        #expect(FilesFolderClient.describe(URL(fileURLWithPath: "\(base)/Dropbox/Photos/Trip")).service == "Dropbox")
-        #expect(FilesFolderClient.describe(URL(fileURLWithPath: "\(base)/GoogleDrive-me@example.com/My Drive/Trip")).service == "Google Drive")
-        #expect(FilesFolderClient.describe(URL(fileURLWithPath: "/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Trip")).service == "iCloud Drive")
-        #expect(FilesFolderClient.describe(URL(fileURLWithPath: "\(base)/Dropbox/Photos/Trip")).folder == "Trip")
+        #expect(FilesFolderClient.describe(URL(fileURLWithPath: "\(base)/Dropbox/Photos/Trip"), device: .iPad).service == "Dropbox")
+        #expect(FilesFolderClient.describe(URL(fileURLWithPath: "\(base)/GoogleDrive-me@example.com/My Drive/Trip"), device: .iPad).service == "Google Drive")
+        #expect(FilesFolderClient.describe(URL(fileURLWithPath: "/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Trip"), device: .iPad).service == "iCloud Drive")
+        #expect(FilesFolderClient.describe(URL(fileURLWithPath: "\(base)/Dropbox/Photos/Trip"), device: .iPad).folder == "Trip")
+    }
+
+    /// A folder in Files' `On My …` names the device the app runs on, in
+    /// the Sources badge's words — `On My iPad` on an iPad (INTENTS_LOOP 29g4).
+    @Test func folderOnThisDeviceNamesTheDevice() {
+        let provider = URL(fileURLWithPath: "/private/var/mobile/Containers/Shared/AppGroup/X/File Provider Storage/Trip")
+        let documents = URL(fileURLWithPath: "/private/var/mobile/Containers/Data/Application/X/Documents/Trip")
+        #expect(FilesFolderClient.describe(provider, device: .iPhone).service == "On My iPhone")
+        #expect(FilesFolderClient.describe(provider, device: .iPad).service == "On My iPad")
+        #expect(FilesFolderClient.describe(provider, device: .mac).service == "On My Mac")
+        for device in SourceDevice.allCases {
+            #expect(FilesFolderClient.describe(provider, device: device).service == SourceRowText(kind: .onDevice, status: .online, count: 0, device: device).badge)
+            #expect(FilesFolderClient.describe(documents, device: device).service == SourceRowText.onDeviceName(device))
+            #expect(FilesFolderClient.describe(provider, device: device).folder == "Trip")
+        }
     }
 }

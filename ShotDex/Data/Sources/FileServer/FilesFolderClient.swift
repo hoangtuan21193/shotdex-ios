@@ -334,7 +334,9 @@ final class FilesFolderClient: RemoteFileClient, @unchecked Sendable {
 extension FilesFolderClient {
     /// How a picked folder is described on its row (FS-17.05 §2): the
     /// service, from where the Files app keeps its folders, and the folder.
-    static func describe(_ url: URL) -> (service: String, folder: String) {
+    /// A folder on this device is named after `device` (`On My iPad`), in
+    /// the Sources badge's words.
+    static func describe(_ url: URL, device: SourceDevice) -> (service: String, folder: String) {
         let parts = url.standardizedFileURL.pathComponents
         let service: String
         if let index = parts.firstIndex(of: "CloudStorage"), index + 1 < parts.count {
@@ -343,7 +345,7 @@ extension FilesFolderClient {
         } else if parts.contains("com~apple~CloudDocs") || parts.contains(where: { $0.hasPrefix("iCloud~") }) {
             service = String(localized: "iCloud Drive", comment: "Cloud folder row: the service")
         } else if parts.contains("File Provider Storage") || parts.contains("Documents") {
-            service = String(localized: "On My iPhone", comment: "Cloud folder row: a folder on this device in Files")
+            service = SourceRowText.onDeviceName(device)
         } else {
             service = String(localized: "Files", comment: "Cloud folder row: a folder from the Files app, service unknown")
         }

@@ -278,10 +278,11 @@ struct MacIngestInspector: View {
             }
             Task {
                 // Volume lookups and the bookmark off the main thread: a NAS can be slow to answer.
+                let device = SourcesModel.device
                 let folder = await Task.detached(priority: .userInitiated) { () -> ExportFolder? in
                     let isAccessing = url.startAccessingSecurityScopedResource()
                     defer { if isAccessing { url.stopAccessingSecurityScopedResource() } }
-                    guard var folder = try? ExportFolderStore.folder(for: url) else { return nil }
+                    guard var folder = try? ExportFolderStore.folder(for: url, device: device) else { return nil }
                     // Security-scoped, as a folder source's: the backup is written after a relaunch too.
                     guard let bookmark = try? SourceBookmark.make(for: url) else { return nil }
                     folder.bookmark = bookmark

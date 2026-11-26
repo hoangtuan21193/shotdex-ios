@@ -67,7 +67,7 @@ extension FileExportRunnerTests {
         }
         let defaults = try #require(UserDefaults(suiteName: "FileExportSpace-\(UUID().uuidString)"))
         let folders = ExportFolderStore(defaults: defaults)
-        try folders.remember(fixture.destination)
+        try folders.remember(fixture.destination, device: .iPhone)
         let store = FileExportSettingsStore(defaults: defaults)
         var settings = FileExportSettings()
         settings.mode = .unmodifiedOriginal

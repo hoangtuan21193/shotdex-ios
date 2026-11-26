@@ -325,7 +325,7 @@ final class FileExportModel: Identifiable {
         isPickingFolder = false
         guard let url else { return }
         connection = nil
-        _ = try? folders.remember(url)
+        _ = try? folders.remember(url, device: SourcesModel.device)
         refreshFolder()
     }
 
@@ -575,7 +575,7 @@ extension FileExportModel {
         let url = documents.appendingPathComponent(name, isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         guard !folders.recents.contains(where: { $0.path == url.standardizedFileURL.path }) else { return }
-        _ = try? folders.remember(url)
+        _ = try? folders.remember(url, device: SourcesModel.device)
     }
     #endif
 

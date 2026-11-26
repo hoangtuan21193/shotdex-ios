@@ -51,11 +51,12 @@ final class ExportFolderStore {
 
     /// A folder from the system picker: bookmarked and put first. Picking
     /// one already in the list moves it up rather than adding it twice.
+    /// `device` names a folder on this device (`On My iPad`).
     @discardableResult
-    func remember(_ url: URL) throws -> ExportFolder {
+    func remember(_ url: URL, device: SourceDevice) throws -> ExportFolder {
         let isAccessing = url.startAccessingSecurityScopedResource()
         defer { if isAccessing { url.stopAccessingSecurityScopedResource() } }
-        let folder = try Self.folder(for: url)
+        let folder = try Self.folder(for: url, device: device)
         remember(folder)
         return folder
     }
@@ -142,17 +143,18 @@ final class ExportFolderStore {
     #endif
 
     /// The row's words for a picked URL: a drive by its volume name, a
-    /// provider by its service, as the cloud folders name them (FS-17.05).
-    nonisolated static func folder(for url: URL) throws -> ExportFolder {
+    /// provider by its service, as the cloud folders name them (FS-17.05);
+    /// a folder on this device after `device` (`On My iPad`).
+    nonisolated static func folder(for url: URL, device: SourceDevice) throws -> ExportFolder {
         let bookmark = try url.bookmarkData(options: bookmarkOptions)
         let keys: Set<URLResourceKey> = [.volumeNameKey, .volumeUUIDStringKey, .volumeIsInternalKey, .volumeIsRemovableKey]
         let values = try? url.resourceValues(forKeys: keys)
         let isExternal = values?.volumeIsInternal == false || values?.volumeIsRemovable == true
         #if os(macOS)
         // A Mac folder is named by its disk, inside or out: `Macintosh HD › Exports`.
-        let place = values?.volumeName ?? FilesFolderClient.describe(url).service
+        let place = values?.volumeName ?? FilesFolderClient.describe(url, device: device).service
         #else
-        let place = isExternal ? (values?.volumeName ?? FilesFolderClient.describe(url).service) : FilesFolderClient.describe(url).service
+        let place = isExternal ? (values?.volumeName ?? FilesFolderClient.describe(url, device: device).service) : FilesFolderClient.describe(url, device: device).service
         #endif
         return ExportFolder(
             bookmark: bookmark,

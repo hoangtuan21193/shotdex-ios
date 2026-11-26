@@ -598,10 +598,11 @@ struct MacEditorExportSheet: View {
             guard case .success(let url) = result else { return }
             Task {
                 // Bookmark and volume name read off the main actor: a slow drive must not hold the sheet.
+                let device = SourcesModel.device
                 let picked = await Task.detached(priority: .userInitiated) { () -> ExportFolder? in
                     let isAccessing = url.startAccessingSecurityScopedResource()
                     defer { if isAccessing { url.stopAccessingSecurityScopedResource() } }
-                    return try? ExportFolderStore.folder(for: url)
+                    return try? ExportFolderStore.folder(for: url, device: device)
                 }.value
                 if let picked {
                     folders.remember(picked)
@@ -1136,7 +1137,7 @@ struct MacEditorExportSheet: View {
                 presets = []
             }
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            _ = try? folders.remember(folder)
+            _ = try? folders.remember(folder, device: SourcesModel.device)
         }
         #endif
         // No watermark picked, or the one picked was deleted: the first there is.

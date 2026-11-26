@@ -39,7 +39,10 @@ Cả hai luôn hiện, kể cả khi chưa có gì — màn trống nói nó dù
 - **Add Cloud Folder** → trình chọn folder của hệ thống (Files). Chọn xong → hộp **Save Connection** (FS-15.04 §3 bước
   4) với Name = tên folder và công tắc Add to Collections; Save → lưu.
 - Folder cloud được lưu như một connection giao thức **Files**: bookmark security-scoped của folder, không host/mật
-  khẩu. Bookmark hết hạn/folder không còn → màn duyệt báo "ShotDex can't open this folder anymore. Add it again." + nút
+  khẩu. Dịch vụ đọc từ đường dẫn: `CloudStorage/<Dịch vụ>` → Dropbox, Google Drive, OneDrive…; iCloud Drive; folder
+  ngay trên máy (Files › On My …) → tên **theo máy đang chạy**: `On My iPhone` (cả Duo), `On My iPad`, `On My Mac`
+  (app iPad chạy trên Mac), `This Mac` (app Mac) — cùng chữ với badge ở Settings › Sources (`SourceRowText.onDeviceName`,
+  row 29g4); vị trí folder Export… (FS-03.07b §4) dùng cùng chữ. Bookmark hết hạn/folder không còn → màn duyệt báo "ShotDex can't open this folder anymore. Add it again." + nút
   **Add Again**.
 
 ## 3. Duyệt và thao tác

@@ -24,7 +24,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: root) }
         let defaults = try defaults()
         let exports = try folder("Exports")
-        try ExportFolderStore(defaults: defaults).remember(exports)
+        try ExportFolderStore(defaults: defaults).remember(exports, device: .iPhone)
 
         let relaunched = ExportFolderStore(defaults: defaults)
         let current = try #require(relaunched.current)
@@ -39,7 +39,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: root) }
         let store = ExportFolderStore(defaults: try defaults())
         let exports = try folder("Exports")
-        let saved = try store.remember(exports)
+        let saved = try store.remember(exports, device: .iPhone)
         let moved = root.appendingPathComponent("Client Exports", isDirectory: true)
         try FileManager.default.moveItem(at: exports, to: moved)
 
@@ -54,11 +54,11 @@ import Testing
     @Test func recentsKeepFive() throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let store = ExportFolderStore(defaults: try defaults())
-        for index in 1...6 { try store.remember(try folder("F\(index)")) }
+        for index in 1...6 { try store.remember(try folder("F\(index)"), device: .iPhone) }
         #expect(store.recents.map(\.name) == ["F6", "F5", "F4", "F3", "F2"])
 
         // Picking one already there moves it up, not in twice.
-        try store.remember(root.appendingPathComponent("F3", isDirectory: true))
+        try store.remember(root.appendingPathComponent("F3", isDirectory: true), device: .iPhone)
         #expect(store.recents.map(\.name) == ["F3", "F6", "F5", "F4", "F2"])
         store.use(try #require(store.recents.last))
         #expect(store.current?.name == "F2")
@@ -70,7 +70,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: root) }
         let store = ExportFolderStore(defaults: try defaults())
         let exports = try folder("Exports")
-        let saved = try store.remember(exports)
+        let saved = try store.remember(exports, device: .iPhone)
         try FileManager.default.removeItem(at: exports)
 
         #expect(store.resolve(saved) == .gone)
@@ -83,5 +83,23 @@ import Testing
         store.remember(onDrive)
         #expect(store.resolve(onDrive) == .notConnected)
         #expect(store.recents.map(\.title) == ["T7 › Exports"])
+    }
+
+    /// A folder in Files' `On My …` (under an app's `Documents`) is placed
+    /// on the device the app runs on — `On My iPad` on an iPad, not
+    /// `On My iPhone` (INTENTS_LOOP 29g4).
+    @Test(arguments: SourceDevice.allCases) func folderOnThisDeviceNamesTheDevice(_ device: SourceDevice) throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let exports = try folder("Documents/Exports")
+
+        let described = try ExportFolderStore.folder(for: exports, device: device)
+
+        let expected = switch device {
+        case .iPhone: "On My iPhone"
+        case .iPad: "On My iPad"
+        case .mac: "On My Mac"
+        }
+        #expect(described.place == expected)
+        #expect(described.title == "\(expected) › Exports")
     }
 }

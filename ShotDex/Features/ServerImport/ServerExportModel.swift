@@ -206,7 +206,7 @@ final class ServerExportModel {
     /// Folder in Files…: the picked folder joins Export…'s recents and is
     /// where Other Folder writes.
     func chooseFilesFolder(_ url: URL, in store: ExportFolderStore) {
-        guard let folder = try? store.remember(url) else { return }
+        guard let folder = try? store.remember(url, device: SourcesModel.device) else { return }
         filesFolder = folder
         otherFolder = nil
         destinations.insert(.otherFolder)
