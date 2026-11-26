@@ -1,0 +1,307 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offer"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offer-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offer-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offer-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-offer-bottom",
+   "type": "button"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "trial",
+    "-ShotDexUnlockSheet",
+    "trial"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-trial-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-trial-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-trial-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-trial-bottom",
+   "type": "button"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "gateDownload"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-gateDownload-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-gateDownload-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-gateDownload-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-gateDownload-bottom",
+   "type": "button"
+  }
+ ]
+}

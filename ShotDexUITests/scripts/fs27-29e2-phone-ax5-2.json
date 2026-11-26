@@ -1,0 +1,307 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "pending"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-pending-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-pending-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-pending-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-pending-bottom",
+   "type": "button"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "expired",
+    "-ShotDexUnlockSheet",
+    "offline"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offline-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offline-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-offline-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-offline-bottom",
+   "type": "button"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexEntitlement",
+    "unlocked",
+    "-ShotDexUnlockSheet",
+    "unlocked"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 7
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-unlocked-1top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.75,
+   "direction": "up",
+   "distance": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-unlocked-2mid"
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "AX5-unlocked-3bottom"
+  },
+  {
+   "action": "dump",
+   "name": "AX5-unlocked-bottom",
+   "type": "button"
+  }
+ ]
+}

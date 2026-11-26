@@ -274,15 +274,22 @@ struct SettingsScreen: View {
         Button(action: openUnlock) {
             HStack(spacing: AppTheme.Spacing.md) {
                 SettingsTileIcon(systemImage: UnlockSettingsRow.systemImage, tint: UnlockSettingsRow.tint, isCompact: true)
-                Text(UnlockCopy.settingsRow)
-                    .foregroundStyle(Color(.label))
-                    .lineLimit(1)
-                Spacer(minLength: AppTheme.Spacing.sm)
-                Text(UnlockCopy.shortStatus(UnlockStatusValue(dependencies.access.state)))
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                // One gap between the name and the status, not the Spacer's
+                // two stack gaps (24pt), which cut "ShotDex Unlock" or the
+                // status in the Duo's 280pt sidebar (row 29e2).
+                HStack(spacing: 0) {
+                    Text(UnlockCopy.settingsRow)
+                        .foregroundStyle(Color(.label))
+                        .lineLimit(1)
+                        .layoutPriority(1)
+                    Spacer(minLength: AppTheme.Spacing.md)
+                    Text(UnlockCopy.shortStatus(UnlockStatusValue(dependencies.access.state)))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                }
             }
             .frame(minHeight: AppTheme.Size.minTouch)
             .contentShape(Rectangle())

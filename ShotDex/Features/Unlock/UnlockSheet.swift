@@ -277,6 +277,8 @@ enum UnlockSheetMetrics {
     /// List row separators start under the text, past the 22 glyph.
     static let rowSeparatorInset: CGFloat = 50
     static let listHeaderBottom: CGFloat = 6
+    /// The fade above the phone's pinned buttons.
+    static let scrollFade: CGFloat = 16
 }
 
 /// Which of the three layouts draws.
@@ -402,9 +404,22 @@ struct UnlockSheet: View {
                 buttons(content)
                     .padding(.horizontal, AppTheme.Size.screenMargin)
                     // A strip of the sheet's own grey above the button, so a
-                    // list scrolled under it ends cleanly.
-                    .padding(.top, AppTheme.Spacing.sm)
+                    // list scrolled under it ends cleanly (4, near the board's
+                    // 2pt gap above the button).
+                    .padding(.top, AppTheme.Spacing.xs)
                     .background(Color(.systemGroupedBackground))
+                    // …and a fade above that: the gate states run a few points
+                    // past the strip at rest, and a hard edge cut the last
+                    // line of text in half (row 29e2, gateSync).
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Color(.systemGroupedBackground).opacity(0),
+                                                Color(.systemGroupedBackground)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: UnlockSheetMetrics.scrollFade)
+                            .offset(y: -UnlockSheetMetrics.scrollFade)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
             }
         }
     }
