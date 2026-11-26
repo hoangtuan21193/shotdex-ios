@@ -21,6 +21,20 @@ struct OpenCopy: Equatable, Sendable {
 struct OpenCopyQueries: Sendable {
     let database: AppDatabase
 
+    /// The source kinds (`photos` · `folder` · `drive` · `server`) of the
+    /// copies these photos open — what a keep fetches (FS-27 §3.2 gate).
+    func openSourceKinds(photoIds: [String]) throws -> Set<String> {
+        var sourceIds = Set<String>()
+        for id in photoIds {
+            if let copy = try openCopy(photoId: id) { sourceIds.insert(copy.sourceId) }
+        }
+        guard !sourceIds.isEmpty else { return [] }
+        return try database.reader.read { db in
+            Set(try String.fetchAll(db, sql: "SELECT kind FROM sources WHERE id IN (\(sourceIds.map { _ in "?" }.joined(separator: ",")))",
+                                    arguments: StatementArguments(Array(sourceIds))))
+        }
+    }
+
     func openCopy(photoId: String) throws -> OpenCopy? {
         try database.reader.read { db in
             let rows = try Row.fetchAll(db, sql: """

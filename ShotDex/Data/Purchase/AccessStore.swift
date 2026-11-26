@@ -55,6 +55,10 @@ final class AccessStore {
     /// How long `refresh()` waits for `AppTransaction` before deciding on
     /// what is known — a gate never hangs on StoreKit.
     @ObservationIgnored private let readDeadline: Duration
+    /// The actions whose tap gate is out (`runPaid`): a second tap on the
+    /// same action meanwhile does nothing, so one import, keep or upload
+    /// never starts twice; other actions are not held up (row 29g).
+    @ObservationIgnored var askingForTap: Set<PaidAction> = []
     /// Tests only: how many refreshes joined a read already out.
     @ObservationIgnored private(set) var joinedReads = 0
 
@@ -78,10 +82,13 @@ final class AccessStore {
         refreshClock()
     }
 
-    static func live(purchases: PurchaseStore) -> AccessStore {
+    /// `override`: DEBUG `-ShotDexEntitlement`; the Mac helper, which
+    /// launchd starts with no such argument, passes the app's.
+    static func live(purchases: PurchaseStore,
+                     override: EntitlementOverride? = OwnerBuild.entitlementOverride()) -> AccessStore {
         AccessStore(purchases: purchases, storage: KeychainTrialClockStorage(),
                     appTransactions: StoreKitAppTransactionSource(),
-                    ownerBuild: OwnerBuild.isOwnerBuild, override: OwnerBuild.entitlementOverride(),
+                    ownerBuild: OwnerBuild.isOwnerBuild, override: override,
                     wakesAtDayChanges: true)
     }
 

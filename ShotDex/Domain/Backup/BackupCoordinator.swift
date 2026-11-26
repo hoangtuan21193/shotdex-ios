@@ -58,6 +58,16 @@ final class BackupCoordinator {
     @ObservationIgnored private var isHoldingScreen = false
     /// The 5-minute tick for folder and server sources.
     @ObservationIgnored var tickTask: Task<Void, Never>?
+    /// Asked before each pass starts (FS-27 §5 "Backup khi hết hạn"): the
+    /// pass in flight finishes, the next one waits for ShotDex Unlock. Nil
+    /// (tests, previews) runs every pass.
+    @ObservationIgnored var paidWork: (any PaidWorkGating)?
+    /// A pass was held for ShotDex Unlock; `accessChanged(allowed:)` starts
+    /// the jobs again once it is bought.
+    private(set) var isHeldForUnlock = false
+    /// Bumped by every `accessChanged(allowed: true)`: a gate answer that
+    /// was out while the purchase landed is asked again, not trusted.
+    @ObservationIgnored private var accessGeneration = 0
 
     @ObservationIgnored private var queue: [(id: String, retriesExhausted: Bool)] = []
     @ObservationIgnored private var loop: Task<Void, Never>?
@@ -283,10 +293,41 @@ final class BackupCoordinator {
 
     private func drain() async {
         while !queue.isEmpty {
+            // Asked at each pass's start, never at its end: a pass that
+            // began before the week ended (or before a refund) finishes;
+            // the queue waits, job settings and the ledger untouched.
+            if let paidWork {
+                let asked = accessGeneration
+                let allows = await paidWork.allowsWork(.backupContinue)
+                // Bought while the gate was out: ask again rather than hold.
+                if !allows, asked != accessGeneration { continue }
+                if !allows {
+                    queue.removeAll()
+                    isHeldForUnlock = true
+                    return
+                }
+            }
+            // Pause or the demo may have emptied the queue during the await.
+            guard !queue.isEmpty else { return }
+            isHeldForUnlock = false
             let next = queue.removeFirst()
             guard let job = jobs.first(where: { $0.id == next.id }) ?? (try? store.job(id: next.id)) else { continue }
             await run(job, retriesExhausted: next.retriesExhausted)
         }
+    }
+
+    /// ShotDex Unlock was bought (or the week came back, a refund was
+    /// undone): every job compares its source again and carries on from its
+    /// ledger, where the held pass would have started (FS-27 §5). A job the
+    /// user paused stays paused. `allowed` false only clears nothing — the
+    /// next pass asks on its own.
+    func accessChanged(allowed: Bool) {
+        guard allowed else { return }
+        accessGeneration &+= 1
+        let wasHeld = isHeldForUnlock
+        isHeldForUnlock = false
+        guard wasHeld else { return }
+        enqueue(jobs.map(\.id))
     }
 
     private func run(_ job: BackupJob, retriesExhausted: Bool) async {

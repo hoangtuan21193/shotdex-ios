@@ -40,6 +40,8 @@ struct ShotDexApp: App {
         dependencies.purchases.start()
         // The free week's clock: AppTransaction + the Keychain (FS-27 §5).
         dependencies.access.start()
+        // Work held for ShotDex Unlock runs again once it is bought (FS-27 §5).
+        dependencies.startPaidWorkLock()
         // Not for a launch into the background (a background task): the
         // check is foreground work.
         if UIApplication.shared.applicationState != .background {

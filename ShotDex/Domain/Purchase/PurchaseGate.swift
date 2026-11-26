@@ -82,9 +82,12 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
         case .videoStudioExport, .videoStudioShare: .draftKept
         case .collageSave, .combineSave, .resizeSave: .workStaysOpen
         case .compressVideos: .originalsKept
-        case .backupCreateJob, .backupNow, .backupContinue, .uploadToServer, .commonPhotosTransfer: .backupPaused
+        case .backupNow, .backupContinue: .backupPaused
+        // Nothing was running yet: no backup to call paused (row 29g).
+        case .uploadToServer: .nothingUploaded
+        case .commonPhotosTransfer: .nothingTransferred
         case .importFromServer, .keepServerPhoto, .saveServerPhotoToPhotos: .canStillBrowse
-        case .copyFromDrive, .copyFromCard, .copyFromFiles: .nothingCopied
+        case .backupCreateJob, .copyFromDrive, .copyFromCard, .copyFromFiles: .nothingCopied
         case .sourceSync: .sourceAdded
         case .onServerCheck, .sharedIndex: .resumesAfterUnlock
         }
@@ -135,6 +138,10 @@ enum GateFollowUp: String, CaseIterable, Sendable, Hashable {
     case workStaysOpen
     case originalsKept
     case backupPaused
+    /// Upload to Server: nothing went up.
+    case nothingUploaded
+    /// Common Photos copy or move: no photo moved or copied.
+    case nothingTransferred
     case canStillBrowse
     case nothingCopied
     case sourceAdded

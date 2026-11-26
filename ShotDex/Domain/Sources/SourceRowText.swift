@@ -31,6 +31,24 @@ struct SourceRowText: Equatable, Sendable {
     /// grey-dotted like any source not fully there.
     var photosAccessIsFull = true
     var lastReadAt: Date? = nil
+    /// After the free week without ShotDex Unlock (FS-27 §5 "Nguồn khi hết
+    /// hạn"): the source is listed and browsable, nothing new is read.
+    var isNotSyncing = false
+
+    /// `Not Syncing` — the words a tap on opens the Unlock sheet from.
+    static let notSyncing = String(localized: "Not Syncing", comment: "Sources: the source is kept but not read until ShotDex Unlock is bought; tap opens the Unlock sheet")
+    /// What VoiceOver reads for the `Not Syncing` capsule and lock.
+    static let notSyncingSpoken = String(localized: "Not syncing. Requires ShotDex Unlock.", comment: "VoiceOver: a source held until ShotDex Unlock is bought")
+
+    /// This row while paid work is held (`AccessState.holdsPaidWork`): a
+    /// folder, drive or server source that is there says `Not Syncing`; the
+    /// Photos Library keeps indexing (FS-27 §3.1), and a source that is away
+    /// or needs the user keeps saying so — that is the more useful line.
+    func holdingSync(_ holds: Bool) -> SourceRowText {
+        var copy = self
+        copy.isNotSyncing = holds && kind != .photos && status == .online
+        return copy
+    }
 
     /// The grey capsule after the name.
     var badge: String {
@@ -53,6 +71,11 @@ struct SourceRowText: Equatable, Sendable {
     /// The line under the name.
     func detail(now: Date = Date()) -> String {
         let items = String(localized: "\(count) items", comment: "Sources: how many photos and videos a source holds")
+        if isNotSyncing {
+            // A source added after the week has read nothing yet: "0 items"
+            // would read as an empty folder.
+            return count == 0 ? Self.notSyncing : "\(Self.notSyncing) · \(items)"
+        }
         switch status {
         case .reading(let done, let total):
             return total > 0
@@ -100,7 +123,7 @@ struct SourceRowText: Equatable, Sendable {
 
     var dot: Dot {
         if needsAttention { return .attention }
-        if status == .offline || (kind == .photos && !photosAccessIsFull) { return .away }
+        if status == .offline || isNotSyncing || (kind == .photos && !photosAccessIsFull) { return .away }
         return .ok
     }
 
@@ -111,6 +134,9 @@ struct SourceRowText: Equatable, Sendable {
     /// kind, then "offline" when it is not there ("External, offline") —
     /// FS-21.01b §4, AC-30. The capsule is drawn; this is the spoken half.
     var spokenStatus: String {
+        if isNotSyncing {
+            return String(localized: "\(badge). Not syncing. Requires ShotDex Unlock.", comment: "VoiceOver value of a sidebar source row held until ShotDex Unlock is bought; the argument is its kind")
+        }
         guard isOffline else { return badge }
         return String(localized: "\(badge), offline", comment: "VoiceOver value of an iPad sidebar source row that is not connected; the argument is its kind")
     }

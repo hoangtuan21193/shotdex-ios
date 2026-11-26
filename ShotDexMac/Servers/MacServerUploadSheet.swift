@@ -130,6 +130,8 @@ struct MacServerUploadSheet: View {
     @Environment(MacDependencies.self) private var dependencies
     @Environment(\.openSettings) private var openSettings
     @State private var model: ServerUploadModel?
+    /// Upload after the free week (FS-27 §3.2, intent question 6).
+    @State private var unlockRequest: UnlockRequest?
 
     var body: some View {
         Group {
@@ -139,6 +141,7 @@ struct MacServerUploadSheet: View {
                 ProgressView().controlSize(.small).frame(width: 520, height: 240)
             }
         }
+        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
         .task {
             guard model == nil, !Task.isCancelled else { return }
             let made = ServerUploadModel.mac(request: request, dependencies: dependencies)
@@ -271,7 +274,7 @@ struct MacServerUploadSheet: View {
                 .buttonStyle(MacPushButtonStyle(isDefault: false))
                 .keyboardShortcut(.cancelAction)
             if !model.servers.isEmpty {
-                Button(String(localized: "Upload", comment: "Mac upload: start")) { upload(model) }
+                Button(String(localized: "Upload", comment: "Mac upload: start")) { gatedUpload(model) }
                     .buttonStyle(MacPushButtonStyle(isDefault: true, defaultWeight: .medium))
                     .keyboardShortcut(.defaultAction)
                     .disabled(!model.canStart || (request.isLocked && model.selectedServerId != request.serverId))
@@ -281,6 +284,13 @@ struct MacServerUploadSheet: View {
 
     /// Upload: the batch goes to Activity, which opens on it — the window
     /// stays usable while the files go up (MAC_STYLE: long work never in a sheet).
+    /// Writing files to a server needs ShotDex Unlock after the free week
+    /// (FS-27 §3.2): asked at Upload, with the choices still in the sheet;
+    /// bought, the upload starts on its own.
+    private func gatedUpload(_ model: ServerUploadModel) {
+        Task { await dependencies.access.runPaid(.uploadToServer, present: { unlockRequest = $0 }) { upload(model) } }
+    }
+
     private func upload(_ model: ServerUploadModel) {
         // Locked to a browser's connection: that one or none, never the last one used.
         if let serverId = request.serverId, model.selectedServerId != serverId { NSSound.beep(); return }

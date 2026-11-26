@@ -1,0 +1,18 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexEntitlement", "expired"]},
+  {"action": "wait", "seconds": 8},
+  {"action": "tap", "label": "Utilities"},
+  {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Backup"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "ip-b1-backup-paused"},
+  {"action": "dump", "name": "IP_Backup"},
+  {"action": "wait", "seconds": 12},
+  {"action": "tap", "label": "Settings"},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "ip-s1-settings"},
+  {"action": "dump", "name": "IP_Settings"},
+  {"action": "wait", "seconds": 12}
+ ]
+}

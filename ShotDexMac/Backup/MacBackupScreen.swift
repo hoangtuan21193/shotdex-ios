@@ -189,6 +189,7 @@ struct MacBackupScreen: View {
         case .pause: control.pause(job.id)
         case .resume: control.resume(job.id)
         case .retry: control.retry(job.id)
+        case .unlock: control.unlock(job.id)
         case .openSettings:
             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Photos") {
                 NSWorkspace.shared.open(url)
@@ -198,8 +199,13 @@ struct MacBackupScreen: View {
     }
 
     private func openForm(editing job: BackupJob?) {
-        form = BackupFormModel(database: dependencies.database, store: dependencies.backups,
-                               servers: dependencies.fileServers, editing: job)
+        let open = {
+            form = BackupFormModel(database: dependencies.database, store: dependencies.backups,
+                                   servers: dependencies.fileServers, editing: job)
+        }
+        // A new job is a backup (FS-27 §3.2), asked before the form; editing is free.
+        guard job == nil else { return open() }
+        control.gated(.backupCreateJob) { _ in open() }
     }
 }
 
@@ -325,7 +331,8 @@ struct MacBackupJobInfo {
             backedUpItems: coordinator.backedUpItems[job.id] ?? 0,
             connectionName: connectionName,
             sourceName: sourceName,
-            bytesPerSecond: coordinator.bytesPerSecond[job.id]
+            bytesPerSecond: coordinator.bytesPerSecond[job.id],
+            holdsForUnlock: dependencies.access.holdsPaidWork
         ))
     }
 }

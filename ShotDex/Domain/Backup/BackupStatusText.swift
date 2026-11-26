@@ -4,7 +4,7 @@ import Foundation
 /// wording of every state is a unit test.
 struct BackupStatusText: Equatable, Sendable {
     enum Tone: Equatable, Sendable { case ok, active, waiting, attention }
-    enum Action: Equatable, Sendable { case pause, resume, retry, openSettings, editServer }
+    enum Action: Equatable, Sendable { case pause, resume, retry, openSettings, editServer, unlock }
 
     var title: String
     var detail: String
@@ -26,6 +26,9 @@ struct BackupStatusText: Equatable, Sendable {
         /// The Mac stops a run only when it goes to sleep (FS-22.06 AC-49);
         /// iOS stops it when the background time ends.
         var stopsForSleep = Input.isMac
+        /// The week is over and ShotDex Unlock is not owned (FS-27 §5,
+        /// `AccessState.holdsPaidWork`): no pass starts, the card says so.
+        var holdsForUnlock = false
         #if os(macOS)
         static let isMac = true
         #else
@@ -36,6 +39,17 @@ struct BackupStatusText: Equatable, Sendable {
     static func make(_ input: Input) -> BackupStatusText {
         let state = input.state
         let left = max(0, (state.statusTotal ?? 0) - (state.statusDone ?? 0))
+        // Held for ShotDex Unlock (FS-27 §5 "Backup khi hết hạn"): a job that
+        // would otherwise start or carry on a pass waits for the purchase,
+        // its settings untouched; Unlock opens the sheet. The pass in flight
+        // keeps its numbers until it ends, a pause the user chose stays
+        // theirs, and a problem the purchase would not fix (sign-in, Photos
+        // access, a source away, a full server) keeps its own words and fix.
+        if input.holdsForUnlock, Self.heldStates.contains(state.status) {
+            return BackupStatusText(title: String(localized: "Paused", comment: "Backup card: paused"),
+                                    detail: UnlockCopy.sentence(.backingUp, device: .iPhone),
+                                    tone: .waiting, action: .unlock, fraction: pausedFraction(state))
+        }
         switch state.status {
         case .watching:
             let items = input.backedUpItems.formatted()
@@ -114,6 +128,11 @@ struct BackupStatusText: Equatable, Sendable {
         }
     }
 
+    /// The states a held job shows as `Paused — Backing up needs ShotDex Unlock.`
+    static let heldStates: Set<BackupJobState.Status> = [
+        .watching, .waitingForWiFi, .waitingToCharge, .waitingForStorage, .pausedBySystem, .unreachable,
+    ]
+
     private static func pausedFraction(_ state: BackupJobState) -> Double? {
         guard let total = state.statusTotal, total > 0 else { return nil }
         return Double(state.statusDone ?? 0) / Double(total)
@@ -128,6 +147,8 @@ extension BackupStatusText.Action {
         case .retry: String(localized: "Retry", comment: "Backup: try again")
         case .openSettings: String(localized: "Open Settings", comment: "Backup: open the Settings app")
         case .editServer: String(localized: "Edit Server", comment: "Backup: fix the connection")
+        // The Unlock sheet's own word for the button that opens it.
+        case .unlock: UnlockCopy.primary(.unavailable)
         }
     }
 }

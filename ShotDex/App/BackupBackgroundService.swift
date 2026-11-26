@@ -16,13 +16,30 @@ final class BackupBackgroundService {
     /// A continued-processing request was accepted for the run going now.
     private(set) var hasContinuedTask = false
 
-    init(coordinator: BackupCoordinator, servers: FileServerStore) {
+    private let access: AccessStore
+
+    init(coordinator: BackupCoordinator, servers: FileServerStore, access: AccessStore) {
         self.coordinator = coordinator
         self.servers = servers
+        self.access = access
         coordinator.onUserStart = { [weak self] jobId in self?.userStartedRun(jobId) }
         coordinator.screen = ScreenAwakeCoordinator.shared
-        coordinator.onJobsReloaded = { jobs in BackupUploadExtensionSync.apply(jobs: jobs, servers: servers) }
-        BackupUploadExtensionSync.apply(jobs: coordinator.jobs, servers: servers)
+        coordinator.onJobsReloaded = { [weak self] jobs in self?.applyUploadExtension(jobs) }
+        applyUploadExtension(coordinator.jobs)
+    }
+
+    /// The Photos upload extension backs up with no pass of the app's to
+    /// ask (FS-22.02 §3c): after the free week without ShotDex Unlock it is
+    /// handed no job — off, like a library with no WebDAV job (FS-27 §5) —
+    /// and gets them back once paid work runs again. Only a week known to
+    /// be over turns it off; `.checking` leaves it as it was.
+    private func applyUploadExtension(_ jobs: [BackupJob]) {
+        BackupUploadExtensionSync.apply(jobs: access.holdsPaidWork ? [] : jobs, servers: servers)
+    }
+
+    /// Paid work stopped or may run again (`PaidWorkLock`).
+    func accessChanged() {
+        applyUploadExtension(coordinator.jobs)
     }
 
     /// Before launch finishes (BGTaskScheduler rule) — see `ShotDexApp.init`.

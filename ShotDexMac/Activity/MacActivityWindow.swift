@@ -239,7 +239,12 @@ struct MacActivityView: View {
 
     private func perform(_ action: CommonPhotosWatchRow.Action, on row: CommonPhotosWatchRow) {
         switch action {
-        case .runNow: dependencies.gatherNow(watchId: row.id)
+        case .runNow:
+            // Copying into a Common Photos set needs ShotDex Unlock after the
+            // free week (FS-27 §3.2): the root window shows the sheet.
+            close()
+            let dependencies = dependencies, id = row.id
+            dependencies.backupControl.gated(.commonPhotosTransfer) { _ in dependencies.gatherNow(watchId: id) }
         case .stopGathering: close(); prompts.stoppingWatch = row
         case .remove:
             try? CommonPhotosWatchStore(database: dependencies.database).remove(id: row.id)

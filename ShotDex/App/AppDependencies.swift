@@ -137,6 +137,9 @@ final class AppDependencies {
     /// The free week + ShotDex Unlock + the owner build flag as one
     /// `AccessState` (FS-27 §5) — what the gates read. Started at launch.
     let access: AccessStore
+    /// Tells Backup, sources, the On-Server Check and the upload extension
+    /// when work held for ShotDex Unlock may run (FS-27 §5, row 29g).
+    let paidWorkLock: PaidWorkLock
     /// Rotate Counterclockwise / Clockwise from the viewer's ⋯ and the menu
     /// bar (FS-21.01b §5): one turn at a time, in order.
     let photoRotator: PhotoRotator
@@ -564,7 +567,13 @@ final class AppDependencies {
         self.banner = banner
         let purchases = PurchaseStore.live()
         self.purchases = purchases
-        self.access = AccessStore.live(purchases: purchases)
+        let access = AccessStore.live(purchases: purchases)
+        self.access = access
+        self.paidWorkLock = PaidWorkLock(access: access)
+        // The shared index asks before every pull and push (FS-27 §3.2).
+        if let indexShare {
+            Task { await indexShare.setPaidWorkGate { await access.allowsWork(.sharedIndex) } }
+        }
         self.photoRotator = PhotoRotator(database: database, sidecarQueue: sidecarQueue,
                                          photoEditing: photoEditing, banner: banner)
         // A star Photos refused goes back on the tile and says so, with the
@@ -613,6 +622,8 @@ final class AppDependencies {
             database: database, store: backups, servers: fileServers, roots: folderRoots, connectionLock: connectionLock
         ))
         self.backupCoordinator = backupCoordinator
+        // FS-27 §5: the pass in flight finishes, the next waits for Unlock.
+        backupCoordinator.paidWork = access
         #if DEBUG
         // `-ShotDexDemoBackupRun <job id>`: that job looks mid-run (board
         // `IP_BackupRunning`) and no job ever runs — for screenshots only.
@@ -626,7 +637,7 @@ final class AppDependencies {
             )
         }
         #endif
-        self.backupBackground = BackupBackgroundService(coordinator: backupCoordinator, servers: fileServers)
+        self.backupBackground = BackupBackgroundService(coordinator: backupCoordinator, servers: fileServers, access: access)
         self.serverUploadIndex = ServerUploadIndex(store: serverUploads)
         self.serverDownloads = ServerDownloadStore(database: database)
         let kept = KeptStore(database: database)
@@ -635,6 +646,8 @@ final class AppDependencies {
         self.keepRunner = KeepRunner(store: kept, files: keptFiles, openCopies: OpenCopyQueries(database: database),
                                      folderRoots: folderRoots,
                                      serverLoader: ServerOriginalLoader(database: database, servers: fileServers))
+        // A server or drive keep asks ShotDex Unlock per item (FS-27 §3.2).
+        keepRunner.paidWork = access
         self.serverFileHistory = ServerFileHistory(database: database)
         self.serverShortcuts = ServerShortcutCatalog(store: ServerShortcutStore(database: database))
         PreviewCacheLocation.removeRetiredServerThumbnails()
@@ -652,6 +665,7 @@ final class AppDependencies {
                                                 })
         self.serverSources = serverSources
         let sources = SourcesModel(database: database, runner: folderSources, servers: serverSources, photoLibrary: photoLibrary)
+        sources.paidWork = access
         self.sources = sources
         // A source back online writes the sidecars that waited for it (FS-19.02 §7).
         sources.writesPendingSidecars(with: sidecarQueue)
@@ -663,6 +677,7 @@ final class AppDependencies {
             gate: indexInteractionGate,
             listingChanged: { await sources.serverListingChanged() }
         ))
+        onServerCheck.paidWork = access
         let originalPresenceCheck = OriginalPresenceCheck(environment: .live(database: database, gate: indexInteractionGate))
         self.originalPresenceCheck = originalPresenceCheck
         // Show in Photos App follows every change of the set it mirrors (FS-06.12 §4):

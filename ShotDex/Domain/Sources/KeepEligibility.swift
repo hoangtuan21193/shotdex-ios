@@ -20,6 +20,20 @@ enum KeepEligibility {
         }
         return isAway
     }
+
+    /// The gate a keep passes after the free week (FS-27 §3.2): a copy
+    /// opened from a server is a download (`Keep on This iPhone` for a
+    /// server photo), one from a drive is a copy to this device; a Photos
+    /// Library or folder copy is already this device's and stays free.
+    /// `openSourceKinds` are the source kinds of the copies the keep would
+    /// fetch (the copy each photo opens). Server wins: its sentence names
+    /// the server, and the follow-up says browsing goes on.
+    static func paidAction<S: Sequence>(openSourceKinds: S) -> PaidAction? where S.Element == String {
+        let kinds = Set(openSourceKinds)
+        if kinds.contains("server") { return .keepServerPhoto }
+        if kinds.contains("drive") { return .copyFromDrive }
+        return nil
+    }
 }
 
 /// What a Keep on This Mac request holds once the selection is read: the

@@ -20,10 +20,15 @@ button{font-family:inherit;cursor:default}
      PREVIEWS: one cache for every source (thumbnails + full-size previews, NAS Home too — no separate server cache).
      Cache Size Limit 2 · 5 · 10 · 25 · 50 GB, default 5 GB on iPhone (25 GB on Mac); no Change Location… on iOS.
      Below the fold: Metadata (Read and Write .xmp Sidecars) and Drives and Indexing (When a Drive Is Disconnected,
-     Index New and Changed Files, Use Cellular Data for Indexing, Keep Screen Awake: Off · While Working · While ShotDex Is Open) — as IP_Settings. -->
+     Index New and Changed Files, Use Cellular Data for Indexing, Keep Screen Awake: Off · While Working · While ShotDex Is Open) — as IP_Settings.
+     LOCKED tweak (FS-27 §5 'Nguồn khi hết hạn', AC-26, row 29g): the free week is over, ShotDex Unlock not owned. Every
+     folder, drive or server source that is there reads 'Not Syncing · N items' in the grey status line with a 12pt lock
+     (VoiceOver 'Requires ShotDex Unlock') and a grey dot — not red. Tapping 'Not Syncing' opens Unlock (gateSync, the
+     source named). Photos Library keeps indexing; a source away (T7) or needing access keeps its own line. Bought: the
+     held sources are read, nothing to add again. -->
 <div style="position:absolute;left:0;top:118px;width:402px;padding:0 16px;box-sizing:border-box">
 <div style="background:{{t.card}};border-radius:22px;overflow:hidden">
-<sc-for list="{{sources}}" as="r" hint-placeholder-count="5"><button aria-label="{{r.label}}" style="display:flex;align-items:flex-start;gap:12px;width:100%;padding:11px 12px 11px 16px;box-sizing:border-box;text-align:left;border:0;background:transparent;color:inherit;font:inherit;border-top:{{r.border}}"><span style="width:30px;height:30px;margin-top:2px;border-radius:8px;background:{{r.bg}};flex:none;display:flex;align-items:center;justify-content:center;color:{{r.fg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="{{r.d}}"></path></svg></span><span style="flex:1;min-width:0;display:block"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:17px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><span style="flex:none;font-size:11px;font-weight:600;line-height:18px;padding:0 6px;border-radius:5px;background:{{t.fill}};color:{{t.label2}};white-space:nowrap">{{r.kind}}</span></span><span style="display:flex;align-items:flex-start;gap:6px;margin-top:2px"><span style="flex:none;width:8px;height:8px;border-radius:4px;margin-top:5px;background:{{r.dot}}"></span><span style="font-size:13px;line-height:18px;color:{{r.statusColor}};font-variant-numeric:tabular-nums">{{r.status}}</span></span><sc-if value="{{r.grant}}" hint-placeholder-val="{{false}}"><span style="display:block;margin-top:6px;font-size:15px;line-height:20px;font-weight:600;color:{{t.tint}}">Grant Access…</span></sc-if></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:{{t.label3}};flex:none;display:block;margin-top:9px" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for>
+<sc-for list="{{sources}}" as="r" hint-placeholder-count="5"><button aria-label="{{r.label}}" style="display:flex;align-items:flex-start;gap:12px;width:100%;padding:11px 12px 11px 16px;box-sizing:border-box;text-align:left;border:0;background:transparent;color:inherit;font:inherit;border-top:{{r.border}}"><span style="width:30px;height:30px;margin-top:2px;border-radius:8px;background:{{r.bg}};flex:none;display:flex;align-items:center;justify-content:center;color:{{r.fg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="{{r.d}}"></path></svg></span><span style="flex:1;min-width:0;display:block"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:17px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><span style="flex:none;font-size:11px;font-weight:600;line-height:18px;padding:0 6px;border-radius:5px;background:{{t.fill}};color:{{t.label2}};white-space:nowrap">{{r.kind}}</span></span><span style="display:flex;align-items:flex-start;gap:6px;margin-top:2px"><span style="flex:none;width:8px;height:8px;border-radius:4px;margin-top:5px;background:{{r.dot}}"></span><span style="font-size:13px;line-height:18px;color:{{r.statusColor}};font-variant-numeric:tabular-nums">{{r.status}}</span><sc-if value="{{r.lock}}" hint-placeholder-val="{{false}}"><svg aria-label="Requires ShotDex Unlock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;margin-top:3px;color:{{t.label2}}"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></sc-if></span><sc-if value="{{r.grant}}" hint-placeholder-val="{{false}}"><span style="display:block;margin-top:6px;font-size:15px;line-height:20px;font-weight:600;color:{{t.tint}}">Grant Access…</span></sc-if></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:{{t.label3}};flex:none;display:block;margin-top:9px" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for>
 <div style="height:0.5px;background:{{t.sep}};margin-left:16px"></div>
 <button style="display:flex;align-items:center;width:100%;min-height:48px;padding:0 16px;box-sizing:border-box;border:0;background:transparent;font:inherit;font-size:17px;color:{{t.tint}};text-align:left">Add Folder or Drive…</button>
 <div style="height:0.5px;background:{{t.sep}};margin-left:16px"></div>
@@ -53,7 +58,7 @@ button{font-family:inherit;cursor:default}
 <div style="position:absolute;left:101px;top:73px;width:200px;height:22px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600">Sources</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":402,"height":874}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"locked":{"editor":"boolean","default":false},"$preview":{"width":402,"height":874}}'>
 // iPhone · Settings › Sources. Tokens: PH_Settings + PH_ServerList (pushed pane, glass Back circle, centered title) and
 // PH_ServerUpload (cards r 22, rows 52, system switches). Settings uses the system tint, never amber (FS-08.01b AC-9).
 // Source set = PH_Sources (T7 unplugged) + one source that lost access, so every FS-19.01b §1 state is on screen.
@@ -88,14 +93,17 @@ class Component extends DCLogic {
     const dark = !!this.props.dark;
     const t = Object.assign({}, dark ? DARK : LIGHT, dark ? EXTRA_DARK : EXTRA_LIGHT);
     const c = tints(dark);
+    const locked = !!this.props.locked;
     const src = (o, i) => ({ name:o.name, kind:o.kind, d:o.d, bg:o.c.bg, fg:o.c.fg, status:o.status, dot:o.dot,
-      statusColor:o.warn ? t.warnText : t.label2, grant:!!o.grant, border: i ? '0.5px solid ' + t.sep : '0',
-      label:o.name + ', ' + o.kind + ', ' + o.status });
+      statusColor:o.warn ? t.warnText : t.label2, grant:!!o.grant, lock:!!o.lock, border: i ? '0.5px solid ' + t.sep : '0',
+      label:o.name + ', ' + o.kind + ', ' + o.status + (o.lock ? ', Requires ShotDex Unlock' : '') });
+    // Held for ShotDex Unlock: a source that is there says Not Syncing (grey dot, lock).
+    const held = (o, items) => locked ? Object.assign({}, o, { dot:t.label3, status:'Not Syncing · ' + items + ' items', lock:true }) : o;
     const sources = [
       { name:'Photos Library', kind:'Photos', d:I.library, c:c.blue, dot:t.green, status:'Full Access · 23,904 items' },
-      { name:'2026 Japan', kind:'On My iPhone', d:I.folder, c:c.blue, dot:t.green, status:'4,118 items · indexed 2 min ago' },
+      held({ name:'2026 Japan', kind:'On My iPhone', d:I.folder, c:c.blue, dot:t.green, status:'4,118 items · indexed 2 min ago' }, '4,118'),
       { name:'T7 RAW Archive', kind:'USB-C Drive', d:I.drive, c:c.gray, dot:t.label3, status:'Not connected · 26,107 photos kept' },
-      { name:'NAS Home', kind:'Server', d:I.server, c:c.indigo, dot:t.green, status:'SMB · 1,102 items · indexed 5 min ago' },
+      held({ name:'NAS Home', kind:'Server', d:I.server, c:c.indigo, dot:t.green, status:'SMB · 1,102 items · indexed 5 min ago' }, '1,102'),
       { name:'Client Shoots 2026', kind:'iCloud Drive', d:I.cloud, c:c.cyan, dot:t.orange, warn:true, grant:true,
         status:'Choose the folder again in Files to let ShotDex read it.' }
     ].map(src);

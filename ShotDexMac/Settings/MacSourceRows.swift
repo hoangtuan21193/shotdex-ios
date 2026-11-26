@@ -10,13 +10,16 @@ struct MacPhotoSourcesSection: View {
     @Environment(\.openWindow) private var openWindow
     @State private var removing: SourcesModel.Row?
     @State private var isDropTargeted = false
+    /// Syncing a source after the free week (FS-27 §5, AC-26).
+    @State private var unlockRequest: UnlockRequest?
 
     private var model: SourcesModel { dependencies.sourcesModel }
 
     var body: some View {
         Section {
             ForEach(model.rows) { row in
-                MacSourceRow(row: row, isReading: model.readingSourceId == row.id, isAnyReading: model.readingSourceId != nil,
+                MacSourceRow(row: row, holdsSync: dependencies.access.holdsPaidWork,
+                             isReading: model.readingSourceId == row.id, isAnyReading: model.readingSourceId != nil,
                              reindex: { reindex(row) }, grantAccess: { grantAccess(row) }, remove: { removing = row })
             }
             HStack(spacing: 8) {
@@ -78,6 +81,7 @@ struct MacPhotoSourcesSection: View {
         } message: { row in
             Text(row.text.removeMessage)
         }
+        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
         .alert(model.failure?.title ?? "",
                isPresented: Binding(get: { model.failure != nil }, set: { if !$0 { model.failure = nil } })) {
             Button(String(localized: "OK", comment: "Mac Settings › Sources: dismiss an error")) {}
@@ -128,12 +132,18 @@ struct MacPhotoSourcesSection: View {
         Task { await model.addFolder(folder, includesSubfolders: true, pairsRawAndJpeg: true) }
     }
 
+    /// Re-index, and `Not Syncing` on a row held for ShotDex Unlock: a sync
+    /// (FS-27 §3.2) — the Unlock sheet after the free week, naming the
+    /// source; bought, the read starts on its own.
     private func reindex(_ row: SourcesModel.Row) {
+        let model = model
         Task {
-            if case .server = row.text.kind {
-                await model.rescanServer(sourceId: row.id)
-            } else {
-                await model.read(sourceId: row.id)
+            await dependencies.access.runPaid(.sourceSync, subject: row.name, present: { unlockRequest = $0 }) {
+                if case .server = row.text.kind {
+                    await model.rescanServer(sourceId: row.id)
+                } else {
+                    await model.read(sourceId: row.id)
+                }
             }
         }
     }
@@ -162,12 +172,16 @@ struct MacPhotoSourcesSection: View {
 /// status dot, and its buttons.
 private struct MacSourceRow: View {
     let row: SourcesModel.Row
+    /// After the free week without ShotDex Unlock (`AccessState.holdsPaidWork`).
+    let holdsSync: Bool
     let isReading: Bool
     /// Any source reading: one read at a time, so the others wait too.
     let isAnyReading: Bool
     let reindex: () -> Void
     let grantAccess: () -> Void
     let remove: () -> Void
+
+    private var text: SourceRowText { row.text.holdingSync(holdsSync) }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -189,10 +203,15 @@ private struct MacSourceRow: View {
                 }
                 HStack(spacing: 5) {
                     Circle().fill(dotColor).frame(width: 7, height: 7).accessibilityHidden(true)
-                    Text(row.text.detail())
-                        .foregroundStyle(row.text.needsAttention ? Color.red : .secondary)
+                    Text(text.detail())
+                        .foregroundStyle(text.needsAttention ? Color.red : .secondary)
                         .lineLimit(1)
                         .monospacedDigit()
+                    if text.isNotSyncing {
+                        Image(systemName: "lock.fill")
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel(Text(verbatim: UnlockCopy.requiresUnlock))
+                    }
                 }
                 .font(.caption)
                 // Stars and keywords that could not reach the files (FS-19.02 §5, AC-32).
@@ -230,6 +249,11 @@ private struct MacSourceRow: View {
                         .buttonStyle(.borderedProminent)
                         .tint(MacTheme.accent)
                         .accessibilityLabel(String(localized: "Grant Access to \(row.name)", comment: "Mac Settings › Sources: VoiceOver"))
+                } else if text.isNotSyncing {
+                    // FS-27 §5: the one way in is the purchase; not a red error.
+                    // The Unlock sheet's own word for the button that opens it.
+                    Button(UnlockCopy.primary(.unavailable), action: reindex)
+                        .accessibilityLabel(String(localized: "Unlock syncing for \(row.name)", comment: "Mac Settings › Sources: VoiceOver of the Unlock button on a source held until ShotDex Unlock is bought"))
                 } else {
                     Button(String(localized: "Re-index", comment: "Mac Settings › Sources: read a source again"), action: reindex)
                         .disabled(isAnyReading || row.text.status == .offline)
@@ -265,7 +289,7 @@ private struct MacSourceRow: View {
     }
 
     private var dotColor: Color {
-        switch row.text.dot {
+        switch text.dot {
         case .ok: .green
         case .away: .gray
         case .attention: .red

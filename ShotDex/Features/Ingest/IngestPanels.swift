@@ -6,6 +6,16 @@ import SwiftUI
 struct IngestOptionsPanel: View {
     @Bindable var model: IngestModel
     let isWide: Bool
+    @Environment(AppDependencies.self) private var dependencies
+    /// Copying from a card or camera after the free week (FS-27 §3.2).
+    @State private var unlockRequest: UnlockRequest?
+
+    /// FS-27 §3.2: a copy to this device (`Copying photos to this iPhone
+    /// needs ShotDex Unlock.` — `Nothing was copied.`), asked when a run
+    /// starts; bought, the run starts by itself.
+    private func gated(_ action: PaidAction = .copyFromCard, _ start: @escaping @MainActor () -> Void) {
+        Task { await dependencies.access.runPaid(action, present: { unlockRequest = $0 }) { start() } }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -68,17 +78,17 @@ struct IngestOptionsPanel: View {
                     Section {
                         if !summary.remaining.isEmpty {
                             Button(String(localized: "Import Remaining", table: IngestCopy.table, comment: "Card import: copy what a stopped run left")) {
-                                model.importRemaining()
+                                gated { model.importRemaining() }
                             }
                         }
                         if !summary.failed.isEmpty {
                             Button(String(localized: "Retry Failed", table: IngestCopy.table, comment: "Card import: copy the files that failed again")) {
-                                model.retryFailed()
+                                gated { model.retryFailed() }
                             }
                         }
                         if let line = IngestCopy.backupLine(summary) {
                             Button(String(localized: "Back Up Remaining", table: IngestCopy.table, comment: "Card import: finish the backup")) {
-                                model.backUpRemaining()
+                                gated(.backupNow) { model.backUpRemaining() }
                             }
                             .accessibilityHint(Text(verbatim: line))
                         }
@@ -93,7 +103,7 @@ struct IngestOptionsPanel: View {
             .frame(height: isWide ? nil : IngestMetrics.panelFormHeight)
             .frame(maxHeight: isWide ? .infinity : nil)
             Button {
-                model.startImport()
+                gated { model.startImport() }
             } label: {
                 Text(IngestCopy.importButton(count: model.checkedCount))
                     .font(.headline)
@@ -109,6 +119,7 @@ struct IngestOptionsPanel: View {
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: isWide ? 0 : AppTheme.Radius.xl,
                                           topTrailingRadius: isWide ? 0 : AppTheme.Radius.xl))
         .shadow(color: .black.opacity(isWide ? 0 : 0.12), radius: 12, y: -2)
+        .unlockSheet(item: $unlockRequest)
     }
 
     private var backupValue: String {

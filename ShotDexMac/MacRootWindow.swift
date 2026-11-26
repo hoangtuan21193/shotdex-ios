@@ -701,14 +701,9 @@ struct MacRootWindow: View {
             .sheet(item: $uploadRequest) { request in
                 MacServerUploadSheet(request: request) { uploadRequest = nil }
             }
-            .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
-            .onAppear {
-                #if DEBUG
-                if let demo = UnlockDemo.current, unlockRequest == nil {
-                    unlockRequest = UnlockRequest(prompt: demo.prompt)
-                }
-                #endif
-            }
+            .modifier(MacUnlockHost(unlockRequest: $unlockRequest,
+                                    access: dependencies.access,
+                                    backupControl: dependencies.backupControl))
             .sheet(item: $serverForm) { request in
                 MacServerFormSheet(editing: request.editing) { _ in
                     NotificationCenter.default.post(name: .macServersChanged, object: nil)
@@ -938,7 +933,17 @@ struct MacRootWindow: View {
     /// Photos' change notice, as any new photo does. The run shows in the
     /// sidebar foot with a stop button (`MacPhotosCopy`); its end is a toast,
     /// or an alert naming the files that failed.
+    /// Files dropped and copied into Photos are photos copied to this Mac
+    /// (FS-27 §3.2, the Files row): the Unlock sheet after the free week,
+    /// nothing copied; bought, the copy starts. Adding their folder as a
+    /// source stays free.
     private func copyToPhotosLibrary(_ files: [URL]) {
+        Task {
+            await dependencies.access.runPaid(.copyFromFiles, present: { unlockRequest = $0 }) { copyToPhotosLibraryNow(files) }
+        }
+    }
+
+    private func copyToPhotosLibraryNow(_ files: [URL]) {
         #if DEBUG
         // The demo never writes to Photos (tests use it).
         if MacDemoLibrary.isOn {
@@ -3177,4 +3182,30 @@ private struct MacUploadAgainTaker: ViewModifier {
 struct MacSearchInput: Equatable {
     var text: String
     var tokens: [UUID]
+}
+
+/// The window's Unlock sheet (FS-27): Backup's and Activity's gated taps ask
+/// here, because the Activity popover closes before its own sheet could show.
+/// A modifier of its own keeps `requests(_:)` within the type checker's budget.
+private struct MacUnlockHost: ViewModifier {
+    @Binding var unlockRequest: UnlockRequest?
+    let access: AccessStore
+    let backupControl: MacBackupControl
+
+    func body(content: Content) -> some View {
+        content
+            .macUnlockSheet(item: $unlockRequest, access: access)
+            .onChange(of: backupControl.unlockRequest?.id) { _, id in
+                guard id != nil, let request = backupControl.unlockRequest else { return }
+                backupControl.unlockRequest = nil
+                unlockRequest = request
+            }
+            .onAppear {
+                #if DEBUG
+                if let demo = UnlockDemo.current, unlockRequest == nil {
+                    unlockRequest = UnlockRequest(prompt: demo.prompt)
+                }
+                #endif
+            }
+    }
 }

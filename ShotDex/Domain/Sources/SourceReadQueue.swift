@@ -71,4 +71,11 @@ struct SourceReadQueue: Equatable, Sendable {
     mutating func remove(_ sourceId: String) {
         pending.removeAll { $0.sourceId == sourceId }
     }
+
+    /// Every read waiting, in order, and none left — ShotDex Unlock is
+    /// needed, so they move to `SourceSyncHold` (FS-27 §5).
+    mutating func takeAll() -> [Entry] {
+        defer { pending.removeAll() }
+        return pending
+    }
 }

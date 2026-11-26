@@ -32,6 +32,15 @@ actor IndexShareService: SharedIndexSource {
     private let isEnabled: @Sendable () -> Bool
     private var container: CKContainer?
     private var hasZone = UserDefaults.standard.bool(forKey: SettingsKeys.sharedIndexZoneCreated)
+    /// Sharing the index through iCloud needs ShotDex Unlock after the free
+    /// week (FS-27 §3.2, intent question 7): asked before every pull, push
+    /// and publish; this device keeps its own index either way. Nil runs.
+    private var paidWork: (@Sendable () async -> Bool)?
+
+    /// Set once by the composition root.
+    func setPaidWorkGate(_ gate: @escaping @Sendable () async -> Bool) {
+        paidWork = gate
+    }
 
     init(store: SharedIndexStore, isEnabled: @escaping @Sendable () -> Bool = { IndexShareService.sharesIndex }) {
         self.store = store
@@ -66,6 +75,7 @@ actor IndexShareService: SharedIndexSource {
     /// not entitled to traps, and tests never get this far.
     private func database(evenWhenOff: Bool = false) async -> CKDatabase? {
         guard evenWhenOff || isEnabled(), Self.isEntitled else { return nil }
+        if let paidWork, !(await paidWork()) { return nil }
         let container = self.container ?? CKContainer(identifier: Self.containerIdentifier)
         self.container = container
         do {

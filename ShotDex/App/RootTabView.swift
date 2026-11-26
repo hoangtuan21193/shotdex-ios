@@ -146,6 +146,17 @@ struct RootTabView: View {
     }()
     #endif
 
+    /// Upload to Server needs ShotDex Unlock after the free week (FS-27
+    /// §3.2, intent question 6): asked at the menu row, before the sheet;
+    /// bought from the Unlock sheet, the upload sheet opens on its own.
+    private func presentServerUpload(_ assetIds: [String], _ target: ServerUploadTarget) {
+        Task {
+            await dependencies.access.runPaid(.uploadToServer, present: { navigation.unlockRequest = $0 }) {
+                uploadRequest = ServerUploadRequest(assetIds: assetIds, target: target)
+            }
+        }
+    }
+
     /// DEBUG `-ShotDexUnlockSheet <state>`: the Unlock sheet at launch, in
     /// the board state a UI script photographs (FS-27 row 29e).
     private func presentUnlockDemo() {
@@ -359,7 +370,7 @@ struct RootTabView: View {
         .fileExportPresenter($navigation.fileExportRequest)
         .unlockSheet(item: $navigation.unlockRequest)
         .refundNotice(access: dependencies.access, banner: dependencies.banner)
-        .environment(\.presentServerUpload, PresentServerUploadAction { uploadRequest = ServerUploadRequest(assetIds: $0, target: $1) })
+        .environment(\.presentServerUpload, PresentServerUploadAction { presentServerUpload($0, $1) })
         .environment(navigation)
         .task { presentUnlockDemo() }
         .task {
@@ -474,7 +485,7 @@ struct RootTabView: View {
             .fileExportPresenter($navigation.fileExportRequest)
             .unlockSheet(item: $navigation.unlockRequest)
             .refundNotice(access: dependencies.access, banner: dependencies.banner)
-            .environment(\.presentServerUpload, PresentServerUploadAction { uploadRequest = ServerUploadRequest(assetIds: $0, target: $1) })
+            .environment(\.presentServerUpload, PresentServerUploadAction { presentServerUpload($0, $1) })
             .environment(navigation)
             .task { presentUnlockDemo() }
             .task {

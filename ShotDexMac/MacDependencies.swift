@@ -119,7 +119,10 @@ final class MacDependencies: LibraryServices {
     /// The free week + ShotDex Unlock + the owner build flag (FS-27 §5). The
     /// hand-installed build is unlocked by the flag; a Mac App Store copy
     /// reads its own AppTransaction. Started when the window appears.
-    @ObservationIgnored private(set) lazy var access = AccessStore.live(purchases: purchases)
+    @ObservationIgnored private(set) lazy var access = AccessStore.live(purchases: purchases, override: MacPaidWork.entitlementOverride())
+    /// Tells Backup, sources, the On Server check and gathering when work
+    /// held for ShotDex Unlock may run (FS-27 §5, row 29g).
+    @ObservationIgnored private(set) lazy var paidWorkLock = PaidWorkLock(access: access)
     /// Exports from the editor while they write (FS-18.03 §4: in Activity, not modal).
     let exports = MacExportActivity()
     /// Memory cards and their imports (FS-20, board `MAC_Ingest`). Declared
@@ -382,6 +385,8 @@ final class MacDependencies: LibraryServices {
             LockedRemoteFileClient(RemoteFileClientFactory.make(for: server, password: fileServers.password(for: server.id) ?? ""),
                                    lock: connectionLock, connectionId: server.id, priority: .normal)
         }
+        // Before anything is queued: each pass asks ShotDex Unlock at its start.
+        gatePaidWork()
     }
 
     private var gathersInApp = false

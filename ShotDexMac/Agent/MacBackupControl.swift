@@ -18,6 +18,11 @@ final class MacBackupControl {
     private(set) var agentStatus: SMAppService.Status = .notRegistered
     @ObservationIgnored private var runsLocally = false
     @ObservationIgnored private var hasStarted = false
+    /// After the free week without ShotDex Unlock, Back Up Now, Resume and
+    /// Retry open the Unlock sheet (FS-27 §3.2) — `unlockRequest`, which the
+    /// root window presents — and run once it is bought. Nil: no gate.
+    @ObservationIgnored var access: AccessStore?
+    var unlockRequest: UnlockRequest?
 
     init(coordinator: BackupCoordinator, photoLibrary: PhotoLibraryService, onServerCheck: OnServerCheck, database: AppDatabase) {
         self.coordinator = coordinator
@@ -91,9 +96,22 @@ final class MacBackupControl {
     }
 
     func pause(_ id: String) { send(.pause, id) { $0.pause(id) } }
-    func resume(_ id: String) { send(.resume, id) { $0.resume(id) } }
-    func backUpNow(_ id: String) { send(.backUpNow, id) { $0.backUpNow(id) } }
-    func retry(_ id: String) { send(.retry, id) { $0.retry(id) } }
+    func resume(_ id: String) { gated(.backupNow) { $0.send(.resume, id) { $0.resume(id) } } }
+    func backUpNow(_ id: String) { gated(.backupNow) { $0.send(.backUpNow, id) { $0.backUpNow(id) } } }
+    func retry(_ id: String) { gated(.backupNow) { $0.send(.retry, id) { $0.retry(id) } } }
+    /// The card's Unlock on a job held for ShotDex Unlock.
+    func unlock(_ id: String) { gated(.backupContinue) { $0.send(.backUpNow, id) { $0.backUpNow(id) } } }
+
+    /// Runs `start`, or asks for the Unlock sheet with `start` as its resume.
+    func gated(_ action: PaidAction, start: @escaping @MainActor (MacBackupControl) -> Void) {
+        guard let access else { return start(self) }
+        Task { [weak self] in
+            await access.runPaid(action, present: { self?.unlockRequest = $0 }) {
+                guard let self else { return }
+                start(self)
+            }
+        }
+    }
 
     /// A job was added, edited or deleted; `start` begins a new one at once.
     func jobsChanged(start: String? = nil) {

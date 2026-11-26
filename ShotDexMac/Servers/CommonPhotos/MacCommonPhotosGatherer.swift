@@ -25,6 +25,10 @@ final class MacCommonPhotosGatherer {
     var isOn: () -> Bool = { true }
     /// A pass or its run changed what Activity shows.
     var onChange: () -> Void = {}
+    /// Copying into a Common Photos set is a backup-like transfer (FS-27
+    /// §3.2, intent question 6): each set's pass asks at its start; a run
+    /// already going finishes. Nil runs.
+    var paidWork: (any PaidWorkGating)?
 
     private var timer: Timer?
     private var queue: [String] = []
@@ -108,6 +112,7 @@ final class MacCommonPhotosGatherer {
 
     private func gather(watchId: String) async {
         guard let watch = (try? watches.watch(id: watchId)) ?? nil, watch.isOn else { return }
+        if let paidWork, !(await paidWork.allowsWork(.commonPhotosTransfer)) { return }
         // The other process has this set now.
         let claims = CommonPhotosClaims(database: database)
         guard claims.claim(.watch, id: watch.id) else { return }

@@ -145,8 +145,52 @@ final class MacKeepRunner {
         if !isPaused { runIfIdle() }
     }
 
+    /// Keeping a server or drive copy needs ShotDex Unlock after the free
+    /// week (FS-27 §3.2): asked per item at its start — a keep queued in the
+    /// week, a retry, a kept album's new photo — so nothing downloads
+    /// unbought. Photos Library copies stay free. Nil keeps everything.
+    @ObservationIgnored var paidWork: (any PaidWorkGating)?
+    /// Items that waited for ShotDex Unlock; `accessChanged` queues them again.
+    @ObservationIgnored private(set) var heldForUnlock: [String] = []
+    @ObservationIgnored private var heldSet: Set<String> = []
+    /// Bumped by every `accessChanged(allowed: true)`: an answer that was
+    /// out while the purchase landed is asked again, not held.
+    @ObservationIgnored private var accessGeneration = 0
+
+    /// ShotDex Unlock was bought: the held keeps start.
+    func accessChanged(allowed: Bool) {
+        guard allowed else { return }
+        accessGeneration &+= 1
+        guard !heldForUnlock.isEmpty else { return }
+        let queued = Set(queue)
+        queue.append(contentsOf: heldForUnlock.filter { !queued.contains($0) })
+        heldForUnlock.removeAll()
+        heldSet.removeAll()
+        runIfIdle()
+    }
+
+    /// True when `id` must wait for ShotDex Unlock — it stays queued.
+    private func isHeldForUnlock(_ id: String, openCopies: OpenCopyQueries) async -> Bool {
+        guard let paidWork else { return false }
+        let kinds = await Task.detached(priority: .utility) {
+            (try? openCopies.openSourceKinds(photoIds: [id])) ?? []
+        }.value
+        guard let action = KeepEligibility.paidAction(openSourceKinds: kinds) else { return false }
+        for _ in 0..<2 {
+            let asked = accessGeneration
+            if await paidWork.allowsWork(action) { return false }
+            if asked == accessGeneration { break }
+        }
+        if heldSet.insert(id).inserted { heldForUnlock.append(id) }
+        return true
+    }
+
     private func run(_ id: String) async {
         guard let item = try? store.item(id: id), item.state != .onDevice else { return }
+        if await isHeldForUnlock(id, openCopies: fetcher.openCopies) {
+            try? store.setState(id: id, .queued)
+            return
+        }
         current = id
         progress = nil
         try? store.setState(id: id, .downloading)

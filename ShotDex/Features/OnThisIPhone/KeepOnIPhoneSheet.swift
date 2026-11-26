@@ -40,6 +40,8 @@ struct KeepOnIPhoneSheet: View {
     @State private var keepsNewPhotos = true
     @State private var estimate = KeepEstimate()
     @State private var freeSpace: Int64?
+    /// Keeping server or drive photos after the free week (FS-27 §3.2).
+    @State private var unlockRequest: UnlockRequest?
 
     private var bytes: Int64 { estimate.bytes(for: quality) }
 
@@ -112,6 +114,7 @@ struct KeepOnIPhoneSheet: View {
         .presentationDetents(isDuoInner
             ? [.height(request.album == nil ? 430 : 500)]
             : [.height(request.album == nil ? 520 : 590), .large])
+        .unlockSheet(item: $unlockRequest)
         .modifier(KeepSheetPadSizing(hasAlbum: request.album != nil))
         .task {
             estimate = (try? dependencies.kept.estimate(ids: request.ids)) ?? KeepEstimate(photos: request.ids.count)
@@ -168,7 +171,24 @@ struct KeepOnIPhoneSheet: View {
                       comment: "Keep sheet footer: the space it takes and what a kept copy is")
     }
 
+    /// A keep of server or drive copies is a download / a copy to this
+    /// device (FS-27 §3.2, AC-25): asked at Keep, with the sheet still open
+    /// behind the Unlock sheet; bought, the keep goes on by itself. Photos
+    /// Library and folder copies are this device's already, free.
     private func keep() {
+        guard request.album == nil else { return startKeep() }
+        let ids = request.ids
+        let queries = OpenCopyQueries(database: dependencies.database)
+        Task {
+            let kinds = await Task.detached(priority: .userInitiated) {
+                (try? queries.openSourceKinds(photoIds: ids)) ?? []
+            }.value
+            guard let action = KeepEligibility.paidAction(openSourceKinds: kinds) else { return startKeep() }
+            await dependencies.access.runPaid(action, present: { unlockRequest = $0 }) { startKeep() }
+        }
+    }
+
+    private func startKeep() {
         if let album = request.album {
             dependencies.keepRunner.keepAlbum(id: album.id, title: album.title, quality: quality, keepsNewPhotos: keepsNewPhotos)
         } else {

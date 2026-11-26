@@ -86,6 +86,8 @@ enum UnlockCopy {
         case .workStaysOpen: return String(localized: "Nothing you made is lost.", comment: "Unlock sheet card, under the sentence: Collage, Combine or Resize keeps what was made")
         case .originalsKept: return String(localized: "Your videos weren't changed.", comment: "Unlock sheet card, under the sentence: Compress Videos did not start")
         case .nothingCopied: return String(localized: "Nothing was copied.", comment: "Unlock sheet card, under the sentence: copy to this device did not start")
+        case .nothingTransferred: return String(localized: "Nothing was moved or copied.", comment: "Unlock sheet card, under the sentence: a Common Photos move or copy did not start")
+        case .nothingUploaded: return String(localized: "Nothing was uploaded.", comment: "Unlock sheet card, under the sentence: Upload to Server did not start")
         case .backupPaused:
             if let subject {
                 return String(localized: "Backup to \(subject) is paused. Nothing on \(subject) was removed.", comment: "Unlock sheet card, under the sentence: the named backup server; the job is kept")

@@ -655,7 +655,13 @@ struct SettingsScreen: View {
     private var sourcesSection: some View {
         Section {
             ForEach(dependencies.sources.rows) { row in
-                SourceRowView(row: row)
+                // `Not Syncing` after the free week opens the Unlock sheet
+                // for syncing, naming the source (FS-27 §5, AC-26).
+                SourceRowView(row: row, holdsSync: dependencies.access.holdsPaidWork, onNotSyncing: {
+                    unlockRequest = UnlockRequest(prompt: .gate(.sourceSync, subject: row.name)) {
+                        dependencies.sources.accessChanged(allowed: true)
+                    }
+                })
                     .settingsRowInsets()
                     .sourceRemoval(row) { removingSource = row }
             }

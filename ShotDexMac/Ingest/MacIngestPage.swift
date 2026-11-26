@@ -46,6 +46,8 @@ private struct MacIngestContent: View {
     /// Worked out when what it reads changes, not on every frame: it asks
     /// the destination's drive for its free space.
     @State private var readiness: IngestReadiness?
+    /// Copying from a card after the free week (FS-27 §3.2).
+    @State private var unlockRequest: UnlockRequest?
     @State private var isEjecting = false
     @State private var asksStop = false
     /// The scroll view's width, measured: tiles get a fixed side from it.
@@ -57,6 +59,7 @@ private struct MacIngestContent: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(MacTheme.content)
+            .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
             .navigationTitle(String(localized: "Import from Card", comment: "Mac Import from Card: window title"))
             .navigationSubtitle(subtitle)
             .toolbar { toolbar }
@@ -228,7 +231,12 @@ private struct MacIngestContent: View {
             Button {
                 // A keyword typed but not yet added goes with this run.
                 NotificationCenter.default.post(name: .macIngestCommitFields, object: nil)
-                model.startImport()
+                // A copy to this Mac (FS-27 §3.2): the Unlock sheet after the
+                // free week, nothing copied; bought, the import starts.
+                let model = model
+                Task {
+                    await dependencies.access.runPaid(.copyFromCard, present: { unlockRequest = $0 }) { model.startImport() }
+                }
             } label: {
                 Label(IngestCopy.importButton(count: model.checkedCount), systemImage: "square.and.arrow.down")
                     .labelStyle(.titleAndIcon)

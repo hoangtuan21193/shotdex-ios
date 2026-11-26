@@ -75,6 +75,8 @@ private struct MacCommonPhotosSheetContent: View {
     @Environment(MacDependencies.self) private var dependencies
     @Environment(\.openWindow) private var openWindow
     @State private var picker: FolderChoice?
+    /// Copy or Move after the free week (FS-27 §3.2, intent question 6).
+    @State private var unlockRequest: UnlockRequest?
     /// §6d: Compare, a sheet over this one (no window of its own).
     @State private var showsCompare = false
     @State private var isNamingFolder = false
@@ -129,6 +131,7 @@ private struct MacCommonPhotosSheetContent: View {
     var body: some View {
         content
             .sheet(isPresented: $showsCompare) { MacCommonPhotosCompareWindow() }
+            .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
     }
 
     private var content: some View {
@@ -1099,7 +1102,17 @@ private struct MacCommonPhotosSheetContent: View {
                                          destination: model.destination.map { ServerUploadPath.lastComponent(of: $0) } ?? "")
     }
 
+    /// Copying or moving photos between server folders is writing files
+    /// elsewhere, like Backup (FS-27 §3.2): the Unlock sheet after the free
+    /// week, nothing started; bought, the run starts on its own.
     private func start() {
+        guard !isStarting else { return }
+        Task {
+            await dependencies.access.runPaid(.commonPhotosTransfer, present: { unlockRequest = $0 }) { startNow() }
+        }
+    }
+
+    private func startNow() {
         guard !isStarting, let made = model.makeRun() else { return }
         isStarting = true
         defer { isStarting = false }

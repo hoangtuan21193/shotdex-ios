@@ -10,6 +10,9 @@ struct ServerUploadSheet: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var model: ServerUploadModel
     @State private var isAddingServer = false
+    /// Upload after the free week (FS-27 §3.2): a sheet opened in the week
+    /// and still open after it asks again at Upload, like the Mac.
+    @State private var unlockRequest: UnlockRequest?
     @State private var isConfirmingCancel = false
     @State private var isConfirmingDelete = false
     /// Server sources the deletable photos stay in (FS-19.03 §8).
@@ -38,6 +41,7 @@ struct ServerUploadSheet: View {
                 }
         }
         .interactiveDismissDisabled(model.stage == .uploading)
+        .unlockSheet(item: $unlockRequest)
         .task {
             await model.load()
             if model.servers.isEmpty || startsAddingConnection { isAddingServer = true }
@@ -103,7 +107,12 @@ struct ServerUploadSheet: View {
             }
             .prefersVerticalBar()
             ToolbarItem(placement: .confirmationAction) {
-                ToolbarConfirmButton("Upload") { model.start() }
+                ToolbarConfirmButton("Upload") {
+                    let model = model
+                    Task {
+                        await dependencies.access.runPaid(.uploadToServer, present: { unlockRequest = $0 }) { model.start() }
+                    }
+                }
                     .disabled(!model.canStart)
             }
             .prefersVerticalBar()

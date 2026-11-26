@@ -9,6 +9,10 @@
       "comment" : "iPad frame picker title: what is open and how many frames it has",
       "extractionState" : "manual"
     },
+    "%@. Not syncing. Requires ShotDex Unlock." : {
+      "comment" : "VoiceOver value of a sidebar source row held until ShotDex Unlock is bought; the argument is its kind",
+      "extractionState" : "manual"
+    },
     "%lld Days Left" : {
       "comment" : "Settings sidebar, ShotDex Unlock row value: days left in the free week",
       "extractionState" : "manual"
@@ -270,12 +274,24 @@
       "comment" : "Unlock sheet and Settings: Restore Purchases found nothing",
       "extractionState" : "manual"
     },
+    "Not Syncing" : {
+      "comment" : "Sources: the source is kept but not read until ShotDex Unlock is bought; tap opens the Unlock sheet",
+      "extractionState" : "manual"
+    },
     "Not Unlocked" : {
       "comment" : "Settings, ShotDex Unlock row value: the free week is over and nothing was bought",
       "extractionState" : "manual"
     },
+    "Not syncing. Requires ShotDex Unlock." : {
+      "comment" : "VoiceOver: a source held until ShotDex Unlock is bought",
+      "extractionState" : "manual"
+    },
     "Nothing was copied." : {
       "comment" : "Unlock sheet card, under the sentence: copy to this device did not start",
+      "extractionState" : "manual"
+    },
+    "Nothing was moved or copied." : {
+      "comment" : "Unlock sheet card, under the sentence: a Common Photos move or copy did not start",
       "extractionState" : "manual"
     },
     "Nothing you made is lost." : {
@@ -417,6 +433,10 @@
     },
     "Unlock for %@" : {
       "comment" : "Unlock sheet: the purchase button; the price comes from the App Store, e.g. Unlock for $9.99",
+      "extractionState" : "manual"
+    },
+    "Unlock syncing for %@" : {
+      "comment" : "Mac Settings › Sources: VoiceOver of the Unlock button on a source held until ShotDex Unlock is bought",
       "extractionState" : "manual"
     },
     "Unlocked" : {

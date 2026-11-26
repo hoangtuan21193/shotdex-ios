@@ -17,6 +17,9 @@ struct BackupListScreen: View {
     @State private var deleting: BackupJob?
     @State private var selectedJobId: String?
     @State private var editingServer: FileServer?
+    /// The Unlock sheet for a backup tapped after the free week (FS-27 §5);
+    /// presented here, so it shows wherever this screen is hosted.
+    @State private var unlockRequest: UnlockRequest?
 
     private var coordinator: BackupCoordinator { dependencies.backupCoordinator }
 
@@ -77,6 +80,7 @@ struct BackupListScreen: View {
         .formSheet(item: $editingServer) { server in
             NavigationStack { FileServerFormScreen(draft: FileServerDraft(server: server)) }
         }
+        .unlockSheet(item: $unlockRequest)
         .confirmationDialog(
             String(localized: "Delete this backup?", comment: "Backup: confirm deleting a job"),
             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
@@ -206,7 +210,7 @@ struct BackupListScreen: View {
             Button { openForm(editing: job) } label: {
                 Label(String(localized: "Edit", comment: "Backup: edit a job"), systemImage: "pencil")
             }
-            Button { coordinator.backUpNow(job.id) } label: {
+            Button { backUpNow(job) } label: {
                 Label(String(localized: "Back Up Now", comment: "Backup: compare the source now"), systemImage: "arrow.clockwise")
             }
             Button(role: .destructive) { deleting = job } label: {
@@ -233,8 +237,9 @@ struct BackupListScreen: View {
     private func perform(_ action: BackupStatusText.Action, job: BackupJob) {
         switch action {
         case .pause: coordinator.pause(job.id)
-        case .resume: coordinator.resume(job.id)
-        case .retry: coordinator.retry(job.id)
+        case .resume: gated(.backupNow, job: job) { coordinator.resume(job.id) }
+        case .retry: gated(.backupNow, job: job) { coordinator.retry(job.id) }
+        case .unlock: gated(.backupContinue, job: job) { coordinator.backUpNow(job.id) }
         case .openSettings:
             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         case .editServer:
@@ -242,8 +247,28 @@ struct BackupListScreen: View {
         }
     }
 
+    private func backUpNow(_ job: BackupJob) {
+        gated(.backupNow, job: job) { coordinator.backUpNow(job.id) }
+    }
+
+    /// FS-27 §3.2 Backup row: runs `start`, or opens the Unlock sheet with
+    /// the job's server in its line (`Backup to NAS Home is paused…`) and
+    /// `start` as what runs once ShotDex is unlocked.
+    private func gated(_ action: PaidAction, job: BackupJob, start: @escaping @MainActor () -> Void) {
+        let server = dependencies.fileServerCatalog.servers.first { $0.id == job.connectionId }?.name
+        Task {
+            await dependencies.access.runPaid(action, subject: server, present: { unlockRequest = $0 }) { start() }
+        }
+    }
+
     private func openForm(editing job: BackupJob?) {
-        form = BackupFormModel(database: dependencies.database, store: dependencies.backups, servers: dependencies.fileServers, editing: job)
+        let open = { form = BackupFormModel(database: dependencies.database, store: dependencies.backups, servers: dependencies.fileServers, editing: job) }
+        // Editing a job is free (its settings are the user's); a new one is
+        // a backup (FS-27 §3.2): asked before the form, not after it is filled.
+        guard job == nil else { return open() }
+        Task {
+            await dependencies.access.runPaid(.backupCreateJob, present: { unlockRequest = $0 }) { open() }
+        }
     }
 }
 
@@ -377,7 +402,8 @@ struct BackupJobInfo {
             backedUpItems: coordinator.backedUpItems[job.id] ?? 0,
             connectionName: connectionName,
             sourceName: sourceName,
-            bytesPerSecond: coordinator.bytesPerSecond[job.id]
+            bytesPerSecond: coordinator.bytesPerSecond[job.id],
+            holdsForUnlock: dependencies.access.holdsPaidWork
         ))
     }
 }

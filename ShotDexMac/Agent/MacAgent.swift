@@ -48,6 +48,12 @@ final class MacAgent {
     private func start() {
         coordinator.reload()
         guard hasWork else { exit(0) }
+        // FS-27 §5: every pass here asks ShotDex Unlock at its start (the
+        // gates are set in `MacDependencies.init`); the purchase and the free
+        // week are read here too, and what was held starts once it is bought.
+        dependencies.purchases.start()
+        dependencies.access.start()
+        dependencies.startPaidWorkLock(inHelper: true)
         // Keep gathering (FS-19.08 §6c): every 15 minutes, and what it
         // changed reaches the app.
         dependencies.gatherer.onChange = { MacAgentLink.postCommonPhotosChanged() }
@@ -97,6 +103,13 @@ final class MacAgent {
             case .start: coordinator.jobsChanged(start: command.jobId)
             case .checkOnServer: checkOnServer()
             case .gatherNow: command.jobId.map(dependencies.gatherer.gatherNow)
+            case .accessChanged:
+                let purchases = dependencies.purchases, lock = dependencies.paidWorkLock, access = dependencies.access
+                Task {
+                    await purchases.refreshEntitlement()
+                    access.refreshClock()
+                    lock.check()
+                }
             case .watchesChanged:
                 // A set just turned on gets its first pass now (start() passes).
                 if MacCommonPhotosGatherer.hasWork(dependencies.database) { dependencies.gatherer.start() } else { dependencies.gatherer.stop() }

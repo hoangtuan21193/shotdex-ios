@@ -74,6 +74,16 @@ final class OnServerCheck {
     }
     /// Runs after each batch — the grid's glyph reads presence again.
     @ObservationIgnored var onBatch: (@MainActor () -> Void)?
+    /// Asked before each pass (FS-27 §3.2, On-Server Check needs ShotDex
+    /// Unlock after the free week): a pass going on finishes, the next one
+    /// waits. Nil (tests) runs every pass.
+    @ObservationIgnored var paidWork: (any PaidWorkGating)?
+    /// A pass was held for ShotDex Unlock; `accessChanged(allowed:)` starts
+    /// one once it is bought.
+    private(set) var isHeldForUnlock = false
+    /// Bumped by every `accessChanged(allowed: true)`: an answer that was
+    /// out while the purchase landed is asked again.
+    private var accessGeneration = 0
 
     /// Between a foreground and the next background.
     private var isInFront = false
@@ -203,8 +213,35 @@ final class OnServerCheck {
     /// background slot reports (spike S3).
     private(set) var lastPassHashed = (server: 0, photos: 0)
 
+    /// ShotDex Unlock was bought: the held pass starts now — "It starts
+    /// again as soon as you unlock." (FS-27 §3.2).
+    func accessChanged(allowed: Bool) {
+        guard allowed else { return }
+        accessGeneration &+= 1
+        guard isHeldForUnlock else { return }
+        isHeldForUnlock = false
+        start()
+    }
+
     /// One pass; also what tests call.
     func run(now: @escaping @Sendable () -> Date = { Date() }) async {
+        // Asked at the start, never mid-pass (FS-27 §5).
+        if let paidWork {
+            var allows = false
+            // Bought while the gate was out: ask again rather than hold.
+            for _ in 0..<2 {
+                let asked = accessGeneration
+                allows = await paidWork.allowsWork(.onServerCheck)
+                if allows || asked == accessGeneration { break }
+            }
+            if !allows {
+                OnServerTrace.log("══ pass held — On-Server Check needs ShotDex Unlock")
+                isHeldForUnlock = true
+                stage = nil
+                return
+            }
+        }
+        isHeldForUnlock = false
         // One start time for the whole pass: a file that fails is tried
         // again on the next pass, not in the next round of this one.
         let start = now()

@@ -73,6 +73,13 @@ final class SourcesModel {
 
     var failure: Failure?
     @ObservationIgnored private var isAdding = false
+    /// Asked before every read of a folder, drive or server source (FS-27
+    /// §3.2 "Đồng bộ nguồn"): after the free week without ShotDex Unlock the
+    /// read waits in `syncHold`, the source stays in the list. Nil (tests,
+    /// previews) reads.
+    @ObservationIgnored var paidWork: (any PaidWorkGating)?
+    /// Reads held for ShotDex Unlock, run by `accessChanged(allowed:)`.
+    @ObservationIgnored private(set) var syncHold = SourceSyncHold()
 
     @ObservationIgnored private let database: AppDatabase
     @ObservationIgnored private let runner: FolderSourceRunner
@@ -337,8 +344,52 @@ final class SourcesModel {
         defer { isDraining = false }
         var next: SourceReadQueue.Entry? = SourceReadQueue.Entry(sourceId: sourceId, isAdding: isAdding)
         while let entry = next {
+            // Each read asks at its start (FS-27 §5): one already reading
+            // finishes; this one and every one behind it wait for Unlock.
+            guard await allowsSync(entry.sourceId) else {
+                // A source just added shows its row, `Not Syncing`.
+                await reload()
+                // After the last await: a read asked meanwhile is held too.
+                syncHold.holdRead(entry)
+                for waiting in readQueue.takeAll() { syncHold.holdRead(waiting) }
+                return
+            }
             let outcome = await readOne(sourceId: entry.sourceId, isAdding: entry.isAdding)
             next = readQueue.next(after: outcome, of: entry.sourceId)
+        }
+    }
+
+    /// Bumped by every `accessChanged(allowed: true)`: an answer that was
+    /// out while the purchase landed is asked again, not held.
+    @ObservationIgnored private var accessGeneration = 0
+
+    /// The Photos Library is indexed always (FS-27 §3.1); every other
+    /// source asks.
+    private func allowsSync(_ sourceId: String? = nil) async -> Bool {
+        guard let paidWork, sourceId != PhotoLibrarySource.id else { return true }
+        for _ in 0..<2 {
+            let asked = accessGeneration
+            if await paidWork.allowsWork(.sourceSync) { return true }
+            if asked == accessGeneration { return false }
+        }
+        return false
+    }
+
+    /// ShotDex Unlock was bought: what waited is read now — sources added
+    /// after the week included, without adding them again (FS-27 §5, AC-26).
+    func accessChanged(allowed: Bool) {
+        guard allowed else { return }
+        accessGeneration &+= 1
+        guard !syncHold.isEmpty else { return }
+        let held = syncHold.release()
+        Task {
+            // Read All reads every folder and drive source; an Add still
+            // gets its own read for the banner.
+            if held.readsAll { await readAll() }
+            for entry in held.reads where !held.readsAll || entry.isAdding {
+                await read(sourceId: entry.sourceId, isAdding: entry.isAdding)
+            }
+            for id in held.serverRescans { await rescanServer(sourceId: id) }
         }
     }
 
@@ -459,12 +510,19 @@ final class SourcesModel {
         let existing = try? store.serverSourceId(connectionId: connection.id)
         if isSource, existing ?? nil == nil {
             guard let id = try? store.addServer(name: connection.name, connectionId: connection.id) else { return }
+            // Added either way; listed only with ShotDex Unlock (FS-27 §5).
+            guard await allowsSync() else {
+                syncHold.holdServerRescan(id)
+                await reload()
+                return
+            }
             readingSourceId = id
             await reload()
             _ = await servers.rescan(sourceId: id)
             readingSourceId = nil
             readCount += 1
         } else if !isSource, let id = existing ?? nil {
+            syncHold.remove(id)
             try? store.remove(sourceId: id)
             readCount += 1
         }
@@ -476,6 +534,7 @@ final class SourcesModel {
     /// the folder, on the drive or on the server is touched.
     func remove(sourceId: String) async {
         readQueue.remove(sourceId)
+        syncHold.remove(sourceId)
         disconnectedReads[sourceId] = nil
         let database = database
         do {
@@ -563,6 +622,10 @@ final class SourcesModel {
 
     /// Rescan in a server source's browser, or Try Again on its row.
     func rescanServer(sourceId: String) async {
+        guard await allowsSync() else {
+            syncHold.holdServerRescan(sourceId)
+            return
+        }
         if let summary = await servers.rescan(sourceId: sourceId), summary.photos > 0 { readCount += 1 }
         await reload()
     }
@@ -576,6 +639,10 @@ final class SourcesModel {
         // Only a read that changed something reloads the grid: a reload under
         // an open viewer would take it away.
         // A read paused by the user stays paused until Resume (FS-19.01 §4).
+        guard await allowsSync() else {
+            syncHold.holdReadAll()
+            return
+        }
         let paused = readProgress.flatMap { $0.isPaused || $0.isDisconnected ? $0.sourceId : nil }
         if await runner.readAll(skipping: paused.map { [$0] } ?? []) { readCount += 1 }
         // Servers are listed by the on-server check, within each

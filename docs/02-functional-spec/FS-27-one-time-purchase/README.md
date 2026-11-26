@@ -80,6 +80,20 @@ câu trả lời nhớ từ lần trước) thì đọc StoreKit trước rồi 
 `Your project is saved as a draft.`, Collage/Combine/Resize `Nothing you made is lost.`, Compress `Your videos weren't
 changed.`, chép từ ổ/thẻ/Files `Nothing was copied.`, On-Server Check/index chung `It starts again as soon as you unlock.`
 
+**Code (row 29g):** chạm (Back Up Now, New Backup, Resume, Retry, Unlock trên thẻ, Save to Photos từ server, Keep ảnh
+server/ổ, Upload to Server — ở hàng menu và ở nút Upload, nhập thẻ, Common Photos, Mac thả file → Copy to Photos Library,
+`Not Syncing`) đi qua `AccessStore.runPaid` → `PaidActionGate.run` (chạy, hoặc màn mua với resume là chính việc đó;
+chạm thứ hai trong lúc đang hỏi bị bỏ qua). Việc tự chạy (lượt Backup, đọc nguồn, quét lại server, On-Server Check, index
+chung, gom Common Photos, Keep xếp hàng) hỏi `PaidWorkGating.allowsWork` **ở đầu mỗi lượt**, không mở màn mua; bị giữ thì
+nằm chờ (`BackupCoordinator.isHeldForUnlock`, `SourcesModel.syncHold`, `OnServerCheck.isHeldForUnlock`,
+`KeepRunner.heldForUnlock`) và `PaidWorkLock` đánh thức khi mua. Màn hình đọc `AccessState.holdsPaidWork` (chỉ `.locked`,
+không bao giờ lúc `.checking`): thẻ Backup `Paused` / `Backing up needs ShotDex Unlock.` / `Unlock` cho job đáng lẽ chạy
+(theo dõi, chờ Wi-Fi/sạc/chỗ, iOS dừng, không tới được server) — lỗi mua không sửa được (mật khẩu, quyền Photos, nguồn vắng,
+server đầy) giữ chữ và cách sửa của nó; hàng nguồn `Not Syncing · N items` (thêm sau tuần: `Not Syncing`) với khoá 12pt.
+Extension upload của Photos bị tắt khi khoá. Mac: helper dựng cổng trong `MacDependencies.init`, đọc mua khi app gửi
+`.accessChanged`; DEBUG `-ShotDexEntitlement` của app được chép sang helper. Upload to Server: dòng phụ `Nothing was uploaded.`;
+New Backup, Common Photos: `Nothing was copied.`
+
 ### 3.3 Câu còn treo — lý do của mặc định
 
 1. **Sắp xếp miễn phí**: không tạo ra file, không ra khỏi máy; khoá nó thì app chỉ còn là trình xem.

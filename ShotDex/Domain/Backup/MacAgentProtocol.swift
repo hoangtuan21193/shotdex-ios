@@ -29,6 +29,9 @@ enum MacAgentProtocol {
     /// set was turned on or off (FS-19.08 §6c).
     enum Action: String, CaseIterable, Sendable {
         case pause, resume, backUpNow, retry, jobsChanged, start, checkOnServer, gatherNow, watchesChanged
+        /// ShotDex Unlock may have been bought or refunded (FS-27 §5): the
+        /// helper reads the purchase again and starts what it held.
+        case accessChanged
     }
 
     struct Command: Equatable, Sendable {

@@ -1052,7 +1052,7 @@ struct ShellSidebar: View {
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .accessibilityValue(shotDexAlbum(of: item) != nil
                 ? String(localized: "ShotDex album", comment: "VoiceOver value of an iPad sidebar row that is an album ShotDex keeps (not in Photos)")
-                : Self.spokenStatus(of: item, sources: sourceRows) ?? "")
+                : Self.spokenStatus(of: item, sources: sourceRows, holdsSync: dependencies.access.holdsPaidWork) ?? "")
             if item == .albums, !nestedAlbumIds.isEmpty {
                 albumsDisclosure
             }
@@ -1240,9 +1240,10 @@ struct ShellSidebar: View {
 
     /// What VoiceOver adds after the count: a source's kind and whether it is
     /// there ("Server, offline") — FS-21.01b §4, AC-30.
-    static func spokenStatus(of item: SidebarItem, sources: [SourcesModel.Row]) -> String? {
+    /// After the free week a source that is there adds "Not syncing" (FS-27 §5).
+    static func spokenStatus(of item: SidebarItem, sources: [SourcesModel.Row], holdsSync: Bool = false) -> String? {
         guard case .source(let id) = item, let row = sources.first(where: { $0.id == id }) else { return nil }
-        return row.text.spokenStatus
+        return row.text.holdingSync(holdsSync).spokenStatus
     }
 }
 

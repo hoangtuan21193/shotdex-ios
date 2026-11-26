@@ -16,6 +16,8 @@ struct BackupRunningScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.displayScale) private var displayScale
     @State private var keepsScreenOn = false
+    /// The Unlock sheet for Back Up Now, Resume or Retry after the free week.
+    @State private var unlockRequest: UnlockRequest?
 
     private var coordinator: BackupCoordinator { dependencies.backupCoordinator }
     private var job: BackupJob? { coordinator.jobs.first { $0.id == jobId } }
@@ -87,7 +89,7 @@ struct BackupRunningScreen: View {
             Section {
                 if !failed.isEmpty {
                     NavigationLink {
-                        BackupFailedFilesScreen(entries: failed) { coordinator.retry(job.id) }
+                        BackupFailedFilesScreen(entries: failed) { gated(.backupNow, job: job) { coordinator.retry(job.id) } }
                     } label: {
                         Label(String(localized: "\(failed.count) Files Not Copied", comment: "Backup detail row: files that failed"), systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.primary)
@@ -117,6 +119,16 @@ struct BackupRunningScreen: View {
             coordinator.keepScreenOnChanged(job.id, on: on)
         }
         .onAppear { keepsScreenOn = job.settings.keepsScreenOn }
+        .unlockSheet(item: $unlockRequest)
+    }
+
+    /// FS-27 §3.2 Backup row: runs `start`, or opens the Unlock sheet naming
+    /// the job's server, with `start` as what runs after the purchase.
+    private func gated(_ action: PaidAction, job: BackupJob, start: @escaping @MainActor () -> Void) {
+        let server = dependencies.fileServerCatalog.servers.first { $0.id == job.connectionId }?.name
+        Task {
+            await dependencies.access.runPaid(action, subject: server, present: { unlockRequest = $0 }) { start() }
+        }
     }
 
     /// The pane's title row above the card, Back Up Now and Edit at its end
@@ -131,7 +143,7 @@ struct BackupRunningScreen: View {
             Text(info.subtitle).font(.footnote).foregroundStyle(.secondary)
         }
         let buttons = HStack {
-            Button { coordinator.backUpNow(job.id) } label: {
+            Button { gated(.backupNow, job: job) { coordinator.backUpNow(job.id) } } label: {
                 Label(String(localized: "Back Up Now", comment: "Backup: compare the source now"), systemImage: "arrow.clockwise")
             }
             .buttonStyle(.bordered)
@@ -173,8 +185,11 @@ struct BackupRunningScreen: View {
     private func header(_ job: BackupJob, info: BackupJobInfo, state: BackupJobState, progress: BackupProgress?) -> some View {
         let status = info.status
         let percent = Int(((status.fraction ?? (state.status == .watching ? 1 : 0)) * 100).rounded())
+        // Held for ShotDex Unlock: the card's `Paused` words, not "Up to date".
+        let isHeld = status.action == .unlock
+        let watching = !isHeld && (state.status == .watching || state.status == .uploading)
         return VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            if state.status == .uploading || state.status == .watching {
+            if watching {
                 HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.sm) {
                     Text(state.status == .uploading && progress?.isFirstRun == false
                          ? String(localized: "\(progress?.total ?? 0) new", comment: "Backup detail: new files being copied")
@@ -199,7 +214,7 @@ struct BackupRunningScreen: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            if state.status == .uploading || state.status == .watching || status.fraction != nil {
+            if watching || status.fraction != nil {
                 ProgressView(value: status.fraction ?? (state.status == .watching ? 1 : 0))
             }
             if isEmbedded {
@@ -213,7 +228,6 @@ struct BackupRunningScreen: View {
                         // pushed detail keeps Pause in accent.
                         .tint(.primary)
                 }
-                let watching = state.status == .watching || state.status == .uploading
                 // The watching line goes under Pause where the row is short
                 // of room (large text).
                 ViewThatFits(in: .horizontal) {
@@ -233,7 +247,7 @@ struct BackupRunningScreen: View {
                         // capsule ran 800pt across; a phone's width is the cap.
                         .frame(maxWidth: 400)
                 }
-                if state.status == .watching || state.status == .uploading { watchingLine }
+                if watching { watchingLine }
             }
         }
         .padding(.vertical, AppTheme.Spacing.xs)
@@ -245,8 +259,9 @@ struct BackupRunningScreen: View {
         Button {
             switch action {
             case .pause: coordinator.pause(job.id)
-            case .resume: coordinator.resume(job.id)
-            case .retry: coordinator.retry(job.id)
+            case .resume: gated(.backupNow, job: job) { coordinator.resume(job.id) }
+            case .retry: gated(.backupNow, job: job) { coordinator.retry(job.id) }
+            case .unlock: gated(.backupContinue, job: job) { coordinator.backUpNow(job.id) }
             case .openSettings:
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             case .editServer: break
@@ -255,10 +270,10 @@ struct BackupRunningScreen: View {
             if isEmbedded {
                 // The pane draws it 140×44 overall (board `IP_Backup`): the
                 // bordered capsule adds its own inset around this label.
-                Label(action.title, systemImage: action == .pause ? "pause" : "play")
+                Label(action.title, systemImage: action == .pause ? "pause" : action == .unlock ? "lock" : "play")
                     .frame(width: Self.paneActionWidth, height: Self.paneLabelHeight)
             } else {
-                Label(action.title, systemImage: action == .pause ? "pause" : "play")
+                Label(action.title, systemImage: action == .pause ? "pause" : action == .unlock ? "lock" : "play")
                     .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
             }
         }

@@ -4,9 +4,16 @@ import SwiftUI
 /// with its kind badge, and a status line with a dot.
 struct SourceRowView: View {
     let row: SourcesModel.Row
+    /// After the free week without ShotDex Unlock (`AccessState.holdsPaidWork`).
+    var holdsSync = false
+    /// A tap on `Not Syncing`: the Unlock sheet for syncing (FS-27 §5).
+    var onNotSyncing: (() -> Void)?
     var onGrantAccess: (() -> Void)?
 
+    private var text: SourceRowText { row.text.holdingSync(holdsSync) }
+
     var body: some View {
+        let text = self.text
         HStack(alignment: .top, spacing: AppTheme.Spacing.md) {
             SettingsTileIcon(systemImage: Self.systemImage(row.text.kind), tint: Self.tint(row.text.kind))
             VStack(alignment: .leading, spacing: 2) {
@@ -27,10 +34,27 @@ struct SourceRowView: View {
                         .fill(dotColor)
                         .frame(width: 7, height: 7)
                         .accessibilityHidden(true)
-                    Text(row.text.detail())
-                        .font(.subheadline)
-                        .foregroundStyle(row.text.needsAttention ? Color.orange : Color(.secondaryLabel))
-                        .lineLimit(2)
+                    if text.isNotSyncing, let onNotSyncing {
+                        // Grey, not red (FS-27 §5): a lock beside the words
+                        // says a tap here is about the purchase.
+                        Button(action: onNotSyncing) {
+                            HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.xs) {
+                                Text(text.detail())
+                                Image(systemName: "lock.fill")
+                                    .font(.caption)
+                                    .accessibilityLabel(Text(verbatim: UnlockCopy.requiresUnlock))
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(Color(.secondaryLabel))
+                            .lineLimit(2)
+                        }
+                        .buttonStyle(.borderless)
+                    } else {
+                        Text(text.detail())
+                            .font(.subheadline)
+                            .foregroundStyle(text.needsAttention ? Color.orange : Color(.secondaryLabel))
+                            .lineLimit(2)
+                    }
                 }
                 // Stars and keywords that could not reach the files (AC-32).
                 if let problem = row.sidecarProblem {
@@ -52,7 +76,7 @@ struct SourceRowView: View {
     }
 
     private var dotColor: Color {
-        switch row.text.dot {
+        switch text.dot {
         case .ok: .green
         case .away: Color(.systemGray)
         case .attention: .orange

@@ -44,13 +44,21 @@ struct MacBackupInspector: View {
                             }
                         } else if let action = status.action, action == .retry {
                             Button(action.title) { control.retry(job.id) }
+                        } else if status.action == .unlock {
+                            // Held for ShotDex Unlock (FS-27 §5): opens the sheet.
+                            Button { control.unlock(job.id) } label: {
+                                Label(BackupStatusText.Action.unlock.title, systemImage: "lock.fill")
+                            }
                         }
                     }
                 }
-                Label(String(localized: "Watching · new photos back up as they appear", comment: "Backup: the job keeps watching after this run"),
-                      systemImage: "eye")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                // Held for ShotDex Unlock: nothing is watched until it is bought.
+                if status.action != .unlock {
+                    Label(String(localized: "Watching · new photos back up as they appear", comment: "Backup: the job keeps watching after this run"),
+                          systemImage: "eye")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
                 if isRunning, let progress {
                     Divider()
                     section(String(localized: "Now", comment: "Mac Backup inspector: the file in flight"))

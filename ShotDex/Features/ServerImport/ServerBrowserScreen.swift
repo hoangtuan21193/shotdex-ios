@@ -15,6 +15,8 @@ struct ServerBrowserScreen: View {
     /// Choose-folder mode: the folder picked.
     var onChoose: ((String) -> Void)?
     @State private var downloadModel: ServerDownloadModel?
+    /// Save to Photos after the free week (FS-27 §3.2 download row).
+    @State private var unlockRequest: UnlockRequest?
     /// Edit, Share, Copy… on server photos (FS-17.06).
     @State private var commandRun: ServerPhotoCommandRun?
     @State private var viewing: ServerPhoto?
@@ -69,6 +71,7 @@ struct ServerBrowserScreen: View {
                 if exported { folder.isSelecting = false }
                 Task { await folder.refresh() }
             }
+            .unlockSheet(item: $unlockRequest)
             .sheet(item: $viewing, onDismiss: runViewerCommand) { photo in
                 ServerPhotoViewer(photo: photo, model: folder) { command in
                     viewerCommand = (command, photo)
@@ -731,8 +734,21 @@ struct ServerBrowserScreen: View {
         commandRun = ServerPhotoCommandRun(command: command, server: model.server, access: model.session, fetch: fetch)
     }
 
+    /// Save to Photos copies server files into this device's library — a
+    /// download (FS-27 §3.2, AC-25): browsing and opening stay free, this
+    /// needs ShotDex Unlock after the free week; bought from the sheet, the
+    /// Save sheet opens on its own and nothing was copied before.
     private func presentDownload(_ photos: [ServerPhoto]) {
         guard !photos.isEmpty else { return }
+        Task {
+            await dependencies.access.runPaid(.saveServerPhotoToPhotos, subject: model.server.name,
+                                              present: { unlockRequest = $0 }) {
+                openDownload(photos)
+            }
+        }
+    }
+
+    private func openDownload(_ photos: [ServerPhoto]) {
         let server = model.server
         let library = dependencies.photoLibrary
         let folderModel = folder

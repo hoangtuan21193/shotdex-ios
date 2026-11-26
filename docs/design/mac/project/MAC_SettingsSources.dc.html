@@ -37,7 +37,7 @@ input{font-family:inherit}
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
 <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:13px;line-height:16px;color:{{r.labelColor}};font-weight:{{r.weight}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.label}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{false}}"><span style="flex:none;height:16px;padding:0 6px;border-radius:4px;background:{{r.tagBg}};color:{{r.tagFg}};font-size:10px;font-weight:600;line-height:16px">{{r.tag}}</span></sc-if></div>
 <sc-if value="{{r.sub}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.sub}}</span></sc-if>
-<sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}</span></sc-if>
+<sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}<sc-if value="{{r.lock}}" hint-placeholder-val="{{false}}"><svg aria-label="Requires ShotDex Unlock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></sc-if></span></sc-if>
 <sc-if value="{{r.note}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{r.noteColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.note}}</span></sc-if>
 <sc-if value="{{r.bar}}" hint-placeholder-val="{{false}}"><div style="height:4px;border-radius:2px;background:{{t.track}};margin-top:3px;width:240px"><div style="width:{{r.bar}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div></sc-if>
 </div>
@@ -66,7 +66,7 @@ input{font-family:inherit}
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
 <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:13px;line-height:16px;color:{{r.labelColor}};font-weight:{{r.weight}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.label}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{false}}"><span style="flex:none;height:16px;padding:0 6px;border-radius:4px;background:{{r.tagBg}};color:{{r.tagFg}};font-size:10px;font-weight:600;line-height:16px">{{r.tag}}</span></sc-if></div>
 <sc-if value="{{r.sub}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.sub}}</span></sc-if>
-<sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}</span></sc-if>
+<sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}<sc-if value="{{r.lock}}" hint-placeholder-val="{{false}}"><svg aria-label="Requires ShotDex Unlock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></sc-if></span></sc-if>
 <sc-if value="{{r.note}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{r.noteColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.note}}</span></sc-if>
 <sc-if value="{{r.bar}}" hint-placeholder-val="{{false}}"><div style="height:4px;border-radius:2px;background:{{t.track}};margin-top:3px;width:240px"><div style="width:{{r.bar}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div></sc-if>
 </div>
@@ -95,7 +95,7 @@ input{font-family:inherit}
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
 <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:13px;line-height:16px;color:{{r.labelColor}};font-weight:{{r.weight}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.label}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{false}}"><span style="flex:none;height:16px;padding:0 6px;border-radius:4px;background:{{r.tagBg}};color:{{r.tagFg}};font-size:10px;font-weight:600;line-height:16px">{{r.tag}}</span></sc-if></div>
 <sc-if value="{{r.sub}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.sub}}</span></sc-if>
-<sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}</span></sc-if>
+<sc-if value="{{r.status}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:5px;font-size:11px;line-height:14px;color:{{r.statusColor}};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums"><span style="flex:none;width:7px;height:7px;border-radius:4px;background:{{r.statusDot}}"></span>{{r.status}}<sc-if value="{{r.lock}}" hint-placeholder-val="{{false}}"><svg aria-label="Requires ShotDex Unlock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></sc-if></span></sc-if>
 <sc-if value="{{r.note}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;line-height:14px;color:{{r.noteColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.note}}</span></sc-if>
 <sc-if value="{{r.bar}}" hint-placeholder-val="{{false}}"><div style="height:4px;border-radius:2px;background:{{t.track}};margin-top:3px;width:240px"><div style="width:{{r.bar}};height:4px;border-radius:2px;background:{{t.accent}}"></div></div></sc-if>
 </div>
@@ -119,7 +119,7 @@ input{font-family:inherit}
 <div aria-hidden="true" style="position:absolute;right:3px;top:88px;width:7px;height:282px;border-radius:4px;background:{{S.scroller}}"></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"indexing":{"editor":"boolean","default":false},"battery":{"editor":"select","options":["charging","paused","none"],"default":"charging"},"$preview":{"width":720,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"locked":{"editor":"boolean","default":false},"indexing":{"editor":"boolean","default":false},"battery":{"editor":"select","options":["charging","paused","none"],"default":"charging"},"$preview":{"width":720,"height":640}}'>
 const LIGHT = { content:'#FFFFFF', label:'rgba(0,0,0,0.88)', label2:'rgba(0,0,0,0.56)', label3:'rgba(0,0,0,0.28)',
   sep:'rgba(0,0,0,0.10)', fill:'rgba(0,0,0,0.05)', fill2:'#F2F2F4', pressed:'rgba(0,0,0,0.09)', track:'rgba(0,0,0,0.10)',
   glass:'rgba(255,255,255,0.72)', glassStroke:'rgba(0,0,0,0.08)', glassShadow:'0 2px 10px rgba(0,0,0,0.10)',
@@ -302,7 +302,7 @@ function ui(dark){
   const status = (kind, text) => ({ status:text,
       statusColor: kind==='ok' ? S.greenText : kind==='warn' ? S.orangeText : kind==='err' ? S.redText : t.label2,
       statusDot: kind==='ok' ? t.green : kind==='warn' ? S.orangeDot : kind==='err' ? t.red : t.label3 });
-  const row = (o) => Object.assign({ label:'', sub:null, status:null, statusColor:t.label2, statusDot:t.label3, note:null, noteColor:S.orangeText, value:null,
+  const row = (o) => Object.assign({ label:'', sub:null, status:null, statusColor:t.label2, statusDot:t.label3, note:null, noteColor:S.orangeText, lock:false, value:null,
       icon:null, iconBg:TILE.blue, iconFg:'#FFFFFF', iconSize:'28px', iconRadius:'8px', glyph:'16',
       sw:false, on:false, swBg:t.track, knob:'2px', popup:null, popupW:'auto', seg:null, btns:null, checks:null,
       field:null, fieldW:'160px', bar:null, tag:null, tagBg:t.fill, tagFg:t.label2, labelColor:t.label,
@@ -329,7 +329,14 @@ class Component extends DCLogic {
     const { seg, btn, chk, sw, status, row, sections } = k;
 
     const src = (o, st) => row(Object.assign({ iconSize:'32px', iconRadius:'10px', glyph:'18', h:'56px' }, o, st));
-    const ri = (n, dis) => btn('Re-index', 'bordered', {aria:'Re-index ' + n, disabled:!!dis});
+    // LOCKED tweak (FS-27 §5 'Nguồn khi hết hạn', AC-26, row 29g): week over, ShotDex Unlock not owned. A folder,
+    // drive or server source that is there reads 'Not Syncing · N items' (grey dot, 12pt lock, not red) and its Re-index
+    // becomes 'Unlock' (MAC_Unlock, gateSync, the source named); bought, the held reads start. Photos Library
+    // keeps indexing; a folder that lost permission keeps Grant Access…. The login-item helper holds the same.
+    const locked = !!this.props.locked;
+    const ri = (n, dis) => locked ? btn('Unlock', 'bordered', {aria:'Unlock syncing for ' + n})
+                                  : btn('Re-index', 'bordered', {aria:'Re-index ' + n, disabled:!!dis});
+    const held = (kind, text, items) => locked ? Object.assign(status('', 'Not Syncing · ' + items + ' items'), { statusDot:t.label3, lock:true }) : status(kind, text);
     const rm = (n) => btn('Remove…', 'bordered', {aria:'Remove ' + n});
     const folders = sections([
       { title:'Photo Sources', aside: indexing ? 'Indexing 22%' : battery === 'paused' ? 'Paused on battery' : null, rows:[
@@ -337,15 +344,15 @@ class Component extends DCLogic {
               sub:'System Photo Library · 23,904 items', btns:[btn('Manage Access…')] }, status('ok', 'Full Access')),
         src({ label:'2026 Japan', tag:'This Mac', icon:I.folder, iconBg:TILE.blue,
               sub:'~/Pictures/2026 Japan · Macintosh HD · 4,118 items', btns:[ri('2026 Japan'), rm('2026 Japan')] },
-              status('ok', 'Watching for changes · indexed 2 min ago')),
+              held('ok', 'Watching for changes · indexed 2 min ago', '4,118')),
         src({ label:'T7 RAW Archive', tag:'External', icon:I.drive, iconBg:TILE.gray,
               sub:'/Volumes/T7/RAW · Samsung T7 · 26,107 items', btns:[ri('T7 RAW Archive'), rm('T7 RAW Archive')], h:'70px',
               // FS-19.02 §5 (AC-32): stars and keywords that could not reach a read-only volume.
               note:"Couldn't save .xmp for 3 photos · T7 RAW Archive is read-only" },
-              status('ok', 'Connected · indexed 2 min ago')),
+              held('ok', 'Connected · indexed 2 min ago', '26,107')),
         src({ label:'NAS Home', tag:'Server', icon:I.server, iconBg:TILE.indigo,
               sub:'smb://nas-home.local/photos · 1,102 items · thumbnails cached', btns:[ri('NAS Home'), rm('NAS Home')] },
-              status('ok', 'Connected over SMB · indexed 5 min ago')),
+              held('ok', 'Connected over SMB · indexed 5 min ago', '1,102')),
         src({ label:'Client Shoots 2026', tag:'This Mac', icon:I.folder, iconBg:TILE.blue,
               sub:'~/Pictures/Client Shoots 2026 · Macintosh HD · not read yet',
               btns:[btn('Grant Access…', 'default', {aria:'Grant Access to Client Shoots 2026'}), rm('Client Shoots 2026')] },

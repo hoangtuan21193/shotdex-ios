@@ -81,6 +81,8 @@ struct ShotDexMacApp: App {
                     // (the helper never shows this window).
                     dependencies.purchases.start()
                     dependencies.access.start()
+                    // Held Backup / sync / gathering starts once bought (FS-27 §5).
+                    dependencies.startPaidWorkLock(inHelper: false)
                     // Smart albums as albums in Photos (FS-06.12 §9).
                     dependencies.startKeepingInPhotos()
                     // Scan for People and Pets, when it is on (FS-18.04 §3).

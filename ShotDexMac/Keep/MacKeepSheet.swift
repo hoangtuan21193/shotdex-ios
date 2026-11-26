@@ -26,6 +26,8 @@ struct MacKeepSheet: View {
     @State private var selection: KeepSelection?
     @State private var estimate = KeepEstimate()
     @State private var freeSpace: Int64?
+    /// Keeping drive or server photos after the free week (FS-27 §3.2).
+    @State private var unlockRequest: UnlockRequest?
 
     private var bytes: Int64 { estimate.bytes(for: quality) }
 
@@ -33,6 +35,11 @@ struct MacKeepSheet: View {
     private var shortfall: Int64? { DeviceSpaceCheck.shortfall(for: bytes, free: freeSpace) }
 
     var body: some View {
+        content
+            .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Keep on This Mac", comment: "Mac Keep sheet title").font(.headline)
@@ -210,7 +217,24 @@ struct MacKeepSheet: View {
                       comment: "Mac Keep sheet footer: the space it takes and what a kept copy is")
     }
 
+    /// On a Mac every keepable photo is on a drive or a server
+    /// (`KeepEligibility.isKeepableOnMac`): a download or a copy to this Mac
+    /// (FS-27 §3.2). The Unlock sheet after the free week; bought, the keep
+    /// goes on by itself.
     private func keep() {
+        guard let selection, !selection.keepable.isEmpty, shortfall == nil else { NSSound.beep(); return }
+        let ids = selection.keepable
+        let queries = OpenCopyQueries(database: dependencies.database)
+        Task {
+            let kinds = await Task.detached(priority: .userInitiated) {
+                (try? queries.openSourceKinds(photoIds: ids)) ?? []
+            }.value
+            guard let action = KeepEligibility.paidAction(openSourceKinds: kinds) else { return keepNow() }
+            await dependencies.access.runPaid(action, subject: selection.sourceName, present: { unlockRequest = $0 }) { keepNow() }
+        }
+    }
+
+    private func keepNow() {
         guard let selection, !selection.keepable.isEmpty, shortfall == nil else { NSSound.beep(); return }
         dependencies.keepRunner.keep(ids: selection.keepable, videoIds: selection.videoIds, quality: quality)
         let count = selection.keepable.count
