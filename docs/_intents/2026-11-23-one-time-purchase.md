@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (người dùng) · Claude soạn (loop row 29, viết lại row 29b) |
 | Ngày | 2026-11-23 · trả lời của người dùng 2026-11-26 |
 | Trạng thái | **chốt 2026-11-26** — giá, Family Sharing, bản Mac tự cài, mô hình khoá ([INTENTS_LOOP](../_plans/INTENTS_LOOP.md) "User 2026-11-26 (row 30 batch)"); còn 8 câu nhỏ ở cuối, mỗi câu có mặc định |
-| Tiến độ | **spec + design xong, chưa code** (2026-11-26, row 29b) — spec [FS-27](../02-functional-spec/FS-27-one-time-purchase/README.md), 29 AC; board `PH_Unlock` (iPhone), `IP_Unlock` (iPad), `DI_Unlock` (Duo trong), `MAC_Unlock` (Mac), chưa publish; code theo các row 29c… của INTENTS_LOOP. **29c xong** (2026-11-26): `ShotDex.storekit`, `PurchaseStore` + `StoreKitPurchaseClient` (StoreKit 2), luật quyền mua ở Domain, test; còn 29d–29i (đồng hồ dùng thử, bảng chặn, màn mua, chỗ chặn, Onboarding, Mac). **29h xong** (2026-11-26): dòng Onboarding có giá từ sản phẩm, banner một lần trước ngày cuối, màn `offer` một lần sau tuần (`TrialReminderTests`). **29i xong** (2026-11-26): Mac — hàng Settings › General, toast hoàn tiền, dòng Onboarding ở màn đầu tiên, Keychain Mac không cần entitlement mới, ghi chú universal purchase, `/verify` (bảng AC + REAL_DEVICE_CHECKS §G); còn nhắc dùng thử trên Mac (row 29k), 29e2, 29g2 và các kiểm máy thật/TestFlight |
+| Tiến độ | **spec + design xong, chưa code** (2026-11-26, row 29b) — spec [FS-27](../02-functional-spec/FS-27-one-time-purchase/README.md), 29 AC; board `PH_Unlock` (iPhone), `IP_Unlock` (iPad), `DI_Unlock` (Duo trong), `MAC_Unlock` (Mac), chưa publish; code theo các row 29c… của INTENTS_LOOP. **29c xong** (2026-11-26): `ShotDex.storekit`, `PurchaseStore` + `StoreKitPurchaseClient` (StoreKit 2), luật quyền mua ở Domain, test; còn 29d–29i (đồng hồ dùng thử, bảng chặn, màn mua, chỗ chặn, Onboarding, Mac). **29h xong** (2026-11-26): dòng Onboarding có giá từ sản phẩm, banner một lần trước ngày cuối, màn `offer` một lần sau tuần (`TrialReminderTests`). **29i xong** (2026-11-26): Mac — hàng Settings › General, toast hoàn tiền, dòng Onboarding ở màn đầu tiên, Keychain Mac không cần entitlement mới, ghi chú universal purchase, `/verify` (bảng AC + REAL_DEVICE_CHECKS §G); còn nhắc dùng thử trên Mac (row 29k), 29e2, 29g2 và các kiểm máy thật/TestFlight. **29m** (2026-11-27): chữ trên màn đổi sang "Free Trial" ở mọi nơi (banner, dòng Onboarding, board). **29l** (2026-11-27): manifest quyền riêng tư iOS khai dữ liệu thu như bản Mac + UserDefaults 1C8F.1 |
 | Nguồn | phản hồi người dùng — mục 13 của [user-wishes-research](2026-09-30-user-wishes-research.md) (2026-09-30: chọn mua đứt); người dùng đưa vào phạm vi 2026-11-22, chốt 2026-11-26 ([INTENTS_LOOP](../_plans/INTENTS_LOOP.md)) |
 | Spec sinh ra từ đây | [FS-27 Mua một lần](../02-functional-spec/FS-27-one-time-purchase/README.md) |
 
@@ -41,12 +41,13 @@ Ai bị ảnh hưởng: mọi người dùng (lần đầu gặp phần trả ph
 | Giá | **$9.99** (một lần, App Store tự quy đổi theo nước) |
 | Family Sharing | **tắt** — mỗi Apple Account mua riêng; không bật trong App Store Connect (bật rồi không tắt lại được) |
 | Bản Mac tự cài (`/Applications/ShotDex.app`) | **mở khoá bằng cờ build không bao giờ ship**: chỉ có ở Debug và cấu hình `Release-Local`, không có ở cấu hình archive lên App Store |
+| Chữ trên màn (2026-11-27) | **"Free Trial" ở mọi nơi**, không "free week": `Your free trial ends tomorrow.`, `7-day free trial. Then …` (row 29m) |
 | Khoá cái gì | **mô hình riêng của người dùng** (không A/B/C): tuần đầu đủ hết; sau đó xem + sửa miễn phí, lưu/Backup/tải từ server/đồng bộ nguồn cần mua — bảng đầy đủ ở [FS-27 §3](../02-functional-spec/FS-27-one-time-purchase/README.md) |
 
 ## Affected users and systems — phạm vi ảnh hưởng
 
 - **Màn hình**: màn mua mới (`Unlock ShotDex`), một hàng trong Settings, chỗ chặn ở mỗi lối lưu/Backup/tải/đồng bộ
-  (bảng FS-27 §3), một dòng ở Onboarding báo tuần miễn phí, Settings Mac.
+  (bảng FS-27 §3), một dòng ở Onboarding báo Free Trial (7 ngày), Settings Mac.
 - **Thiết bị**: iPhone, iPad, Duo trong/ngoài, Mac (universal purchase — bản Mac dùng chung bundle id
   `com.hoangtuan.shotdex` với bản iOS, đã kiểm trong `project.pbxproj`).
 - **Tầng code**: Data (dịch vụ quyền mua bọc StoreKit 2 + đồng hồ dùng thử), Domain (bảng hành động cần mua — một nguồn
@@ -71,7 +72,7 @@ Ai bị ảnh hưởng: mọi người dùng (lần đầu gặp phần trả ph
 Chi tiết và lý do ở [FS-27 §3.3](../02-functional-spec/FS-27-one-time-purchase/README.md).
 
 1. **Sắp xếp** (sao, cờ, yêu thích, album, smart album, từ khoá, caption, sửa ngày/vị trí, Event Albums, Show in Photos
-   App) sau tuần miễn phí: **miễn phí** (mặc định) hay tính là "lưu"?
+   App) sau Free Trial (7 ngày): **miễn phí** (mặc định) hay tính là "lưu"?
 2. **Xoay ảnh và cắt video ngay trong Viewer** (không mở Editor): tính là lưu bản sửa → **cần mua** (mặc định)?
 3. **Chia sẻ/xuất ảnh gốc chưa sửa**: **miễn phí** (mặc định — không giữ dữ liệu làm con tin)?
 4. **Mở ảnh cỡ lớn từ nguồn server** (Viewer kéo bản xem trước về cache): là "duyệt" → **miễn phí** (mặc định), hay là "tải"?
@@ -80,7 +81,7 @@ Chi tiết và lý do ở [FS-27 §3.3](../02-functional-spec/FS-27-one-time-pur
 6. **Upload to Server** (FS-15) và **Common Photos** chép/chuyển (Mac, FS-19.08): tính như Backup → **cần mua** (mặc định)?
 7. **Chia sẻ index qua iCloud** (Mac index giùm iPhone/iPad): là "đồng bộ" → **cần mua** (mặc định)?
 8. **Dùng thử tự chạy từ lần đầu, không bấm gì** (mặc định) — nếu App Review đòi đúng mẫu Guideline 3.1.1 (sản phẩm
-   `7-Day Trial` giá 0), phương án lùi là một nút `Start Free Week` ở Onboarding. Đồng ý phương án lùi đó?
+   `7-Day Trial` giá 0), phương án lùi là một nút `Start Free Trial` ở Onboarding. Đồng ý phương án lùi đó?
 
 ---
 

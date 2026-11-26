@@ -152,7 +152,7 @@ struct VideoStudioExternalBlankKey: View {
             Button(ExternalDisplayBlankKey.title(isBlank: external.isBlank)) {
                 ExternalDisplayBlankKey.toggle(external, playsVideo: true)
             }
-            .keyboardShortcut("b", modifiers: [])
+            .keyboardShortcut(ExternalStudioProjection.blankKey)
             // Its host's background is not inside the layer's opacity.
             .opacity(0)
             .frame(width: 0, height: 0)

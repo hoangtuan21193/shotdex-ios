@@ -37,7 +37,7 @@ enum UnlockCopy {
         ("server.rack", String(localized: "Server downloads and source syncing", comment: "Unlock sheet, With Unlock row")),
     ]
 
-    // MARK: The week
+    // MARK: The free trial
 
     static let trialEnded = String(localized: "Free Trial Ended", comment: "Unlock sheet card: the free week is over")
 
@@ -62,16 +62,16 @@ enum UnlockCopy {
 
     // MARK: Reminders and Onboarding (row 29h)
 
-    /// The one banner the day before the free week ends (AC-29).
-    static let endsTomorrow = String(localized: "Your free week ends tomorrow.", comment: "Banner shown once, the day before the free week ends")
+    /// The one banner the day before the free trial ends (AC-29).
+    static let endsTomorrow = String(localized: "Your free trial ends tomorrow.", comment: "Banner shown once, the day before the 7-day free trial ends")
 
     /// The line under Onboarding's Continue (AC-28).
     static func onboarding(_ line: OnboardingPurchaseLine) -> String {
         switch line {
         case .price(let price):
-            String(localized: "Free for 7 days. Then \(price) once to keep saving, backing up and syncing — browsing and editing stay free.", comment: "Onboarding: line under Continue; the price comes from the App Store, e.g. $9.99")
+            String(localized: "7-day free trial. Then \(price) once to keep saving, backing up and syncing — browsing and editing stay free.", comment: "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run; the price comes from the App Store, e.g. $9.99")
         case .noPrice:
-            String(localized: "Free for 7 days. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free.", comment: "Onboarding: line under Continue while the App Store price is not loaded")
+            String(localized: "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free.", comment: "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run, while the App Store price is not loaded")
         }
     }
 

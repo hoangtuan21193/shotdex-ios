@@ -1,0 +1,83 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "x": 0.293,
+   "y": 0.854
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Edit",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "n01-editor-open"
+  },
+  {
+   "action": "dump",
+   "name": "n01-band",
+   "type": "button"
+  },
+  {
+   "action": "key",
+   "text": "b"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "n02-B-compare-on"
+  },
+  {
+   "action": "key",
+   "text": "b",
+   "direction": "shift"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "n03-shiftB-nothing"
+  },
+  {
+   "action": "key",
+   "text": "b"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "n04-B-compare-off"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  }
+ ]
+}

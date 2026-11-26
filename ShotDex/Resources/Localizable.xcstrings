@@ -73,6 +73,14 @@
       "comment" : "Settings sidebar, ShotDex Unlock row value: the free week ends tomorrow",
       "extractionState" : "manual"
     },
+    "7-day free trial. Then %@ once to keep saving, backing up and syncing — browsing and editing stay free." : {
+      "comment" : "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run; the price comes from the App Store, e.g. $9.99",
+      "extractionState" : "manual"
+    },
+    "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free." : {
+      "comment" : "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run, while the App Store price is not loaded",
+      "extractionState" : "manual"
+    },
     "A collage needs at least 2 photos iOS can read." : {
       "comment" : "Create Collage refused: too few photos left after skipping RAWs iOS can't read",
       "extractionState" : "manual"
@@ -747,6 +755,10 @@
     },
     "Your edits stay open in the editor." : {
       "comment" : "Unlock sheet card, under the sentence: closing the sheet keeps the edits",
+      "extractionState" : "manual"
+    },
+    "Your free trial ends tomorrow." : {
+      "comment" : "Banner shown once, the day before the 7-day free trial ends",
       "extractionState" : "manual"
     },
     "Your free week ends tomorrow." : {

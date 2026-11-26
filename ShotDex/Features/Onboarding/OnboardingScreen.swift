@@ -68,7 +68,7 @@ struct OnboardingScreen: View {
         }
     }
 
-    /// `Free for 7 days. Then $9.99 once…` (AC-28) — shown only when true
+    /// `7-day free trial. Then $9.99 once…` (AC-28) — shown only when true
     /// (`OnboardingPurchaseLine.line`).
     private func purchaseLine(_ line: OnboardingPurchaseLine) -> some View {
         Text(UnlockCopy.onboarding(line))

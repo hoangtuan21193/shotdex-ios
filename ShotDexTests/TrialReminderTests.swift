@@ -363,11 +363,11 @@ final class TrialReminderTests {
     }
 
     @Test func reminderWords() {
-        #expect(UnlockCopy.endsTomorrow == "Your free week ends tomorrow.")
+        #expect(UnlockCopy.endsTomorrow == "Your free trial ends tomorrow.")
         #expect(UnlockCopy.onboarding(.price("$9.99"))
-                == "Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.")
+                == "7-day free trial. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.")
         #expect(UnlockCopy.onboarding(.noPrice)
-                == "Free for 7 days. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free.")
+                == "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free.")
     }
 
     /// Only after the week, and only the offer: a sheet in the week or for
@@ -444,7 +444,7 @@ final class TrialReminderTests {
         let words = UnlockCopy.onboarding(.price("$12.99"))
         #expect(words.contains("$12.99"))
         #expect(!words.contains("$9.99"))
-        #expect(words.hasPrefix("Free for 7 days."))
+        #expect(words.hasPrefix("7-day free trial."))
     }
 
     @Test func onboardingLineWithoutAPrice() {
@@ -468,7 +468,7 @@ final class TrialReminderTests {
         #expect(OnboardingPurchaseLine.line(for: .unlocked(.debugOverride), product: .loading) == .noPrice)
     }
 
-    /// Mid-week (a reinstall, a second device) "Free for 7 days" is untrue.
+    /// Mid-week (a reinstall, a second device) "7-day free trial" is untrue.
     @Test func onboardingLineOnlyForAFreshWeek() {
         let product = PurchaseProductState.available(Self.price)
         #expect(OnboardingPurchaseLine.line(for: .trial(daysLeft: 7, endsAt: Self.ends), product: product) == .price("$12.99"))

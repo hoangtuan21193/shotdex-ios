@@ -3227,7 +3227,7 @@ private struct MacUnlockHost: ViewModifier {
                 MacDependencies.showToast(UnlockCopy.refunded)
             }
             // The free week's two reminders (FS-27 §5, AC-29, row 29k), the
-            // iOS rules and marks: `Your free week ends tomorrow.` as the
+            // iOS rules and marks: `Your free trial ends tomorrow.` as the
             // window's toast once, and the Unlock sheet's `offer` once after
             // the week — only while this window is key with nothing over it
             // and no page (editor, viewer, a tool) owns it.

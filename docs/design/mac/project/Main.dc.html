@@ -99,11 +99,11 @@ input{font-family:inherit}
      bottom, 13px, material capsule with a separator stroke, 5 s, click to dismiss, read to VoiceOver). Only while the
      window is in front, after this launch's StoreKit read. refunded tweak. -->
 <sc-if value="{{refunded}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:{{t.menu}};border:1px solid {{t.sep}};box-shadow:0 2px 10px rgba(0,0,0,0.12);font-size:13px;line-height:16px;color:{{t.label}};white-space:nowrap;backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6)">ShotDex Unlock was refunded.</div></sc-if>
-<!-- FS-27 §5, AC-29 (row 29k): the free week's day-before reminder, once ever — the same window toast as the refund
+<!-- FS-27 §5, AC-29 (row 29k): the free trial's day-before reminder, once ever — the same window toast as the refund
      (5 s, click to dismiss, no button). Only while this Library window is key with no sheet or alert over it, no other
      toast up, after this launch's StoreKit read, then quiet 1.5 s; counted once it has stayed up 1.5 s or was clicked away. The week-ended
      reminder is the Unlock sheet's offer state on this window (MAC_Unlock state offer), once. trialReminder tweak. -->
-<sc-if value="{{trialReminder}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:{{t.menu}};border:1px solid {{t.sep}};box-shadow:0 2px 10px rgba(0,0,0,0.12);font-size:13px;line-height:16px;color:{{t.label}};white-space:nowrap;backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6)">Your free week ends tomorrow.</div></sc-if>
+<sc-if value="{{trialReminder}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:{{t.menu}};border:1px solid {{t.sep}};box-shadow:0 2px 10px rgba(0,0,0,0.12);font-size:13px;line-height:16px;color:{{t.label}};white-space:nowrap;backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6)">Your free trial ends tomorrow.</div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"refunded":{"editor":"boolean","default":false},"trialReminder":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>

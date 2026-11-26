@@ -2,7 +2,7 @@
  {"action":"launch","arguments":["-ShotDexDemoLibrary","-ShotDexConfiguredProduct","-ShotDexEntitlement","endsTomorrow","-ShotDexTrialReminders","-ShotDexStickyBanner"]},
  {"action":"waitFor","label":"All Photos","type":"staticText","seconds":15},
  {"action":"resize","width":1440,"height":900},
- {"action":"waitFor","label":"Your free week ends tomorrow.","seconds":15},
+ {"action":"waitFor","label":"Your free trial ends tomorrow.","seconds":15},
  {"action":"wait","seconds":1},
  {"action":"screenshot","name":"01-banner"},{"action":"dump","name":"01-banner"},
  {"action":"quit"},

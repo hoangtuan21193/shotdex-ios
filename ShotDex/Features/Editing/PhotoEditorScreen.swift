@@ -505,11 +505,11 @@ struct PhotoEditorScreen: View {
         }
     }
 
-    /// `B` blanks the external screen instead of Compare while one shows
-    /// ShotDex (FS-26 §5 Editor).
-    private var blanksExternalDisplayOnB: Bool {
+    /// ⇧B blanks the external screen while one shows ShotDex (FS-26 §5
+    /// Editor); B stays Compare.
+    private var hasExternalBlankKey: Bool {
         let external = dependencies.externalDisplay
-        return ExternalEditProjection.bKeyBlanksExternalDisplay(
+        return ExternalEditProjection.blankKeyIsActive(
             isProjecting: external.isProjecting,
             isInPrivateContext: external.projection.isInPrivateContext
         )
@@ -544,20 +544,23 @@ struct PhotoEditorScreen: View {
                 // A bare key is text while a text layer or the Look Amount
                 // field is typed into.
                 .disabled(isTyping(controller))
-            // B: Compare's own key (FS-21.02 §4, AC-72) — and Blank Display
-            // while an external display shows ShotDex (FS-26 §5 Editor,
-            // AC-20), which adds no button to the band; Compare stays on it.
-            if blanksExternalDisplayOnB {
+            // B: Compare's own key (FS-03.18 §6, FS-21.02 AC-72), always —
+            // an external display does not change it (user 2026-11-27).
+            Button(EditorShortcut.compare.title) { toggleSplitCompare() }
+                .keyboardShortcut(EditorShortcut.compare.key)
+                .disabled(isTyping(controller))
+            // ⇧B: Blank Display while an external display shows ShotDex
+            // (FS-26 §5 Editor, AC-20) — no button on the band; without a
+            // keyboard the touch path is back in the Viewer, its External
+            // Display menu (user 2026-11-27).
+            if hasExternalBlankKey {
                 // Says what the key does next: blank, or show again.
                 Button(ExternalDisplayBlankKey.title(isBlank: dependencies.externalDisplay.isBlank)) {
                     ExternalDisplayBlankKey.toggle(dependencies.externalDisplay)
                 }
-                .keyboardShortcut(EditorShortcut.compare.key)
+                .keyboardShortcut(ExternalEditProjection.blankKey)
+                // ⇧B types a capital B into a text layer.
                 .disabled(isTyping(controller))
-            } else {
-                Button(EditorShortcut.compare.title) { toggleSplitCompare() }
-                    .keyboardShortcut(EditorShortcut.compare.key)
-                    .disabled(isTyping(controller))
             }
             Button(EditorShortcut.done.title) {
                 endLookAmountEditing(controller, commits: true)

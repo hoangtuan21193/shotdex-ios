@@ -75,7 +75,7 @@ private struct RefundNoticeTrigger: Equatable {
 }
 
 extension View {
-    /// The free week's two reminders (FS-27 §5, AC-29): `Your free week ends
+    /// The free week's two reminders (FS-27 §5, AC-29): `Your free trial ends
     /// tomorrow.` once, and the Unlock sheet in its `offer` state once on
     /// the first open after the week. Never while the person is in the
     /// middle of something — a viewer, the editor, any sheet or alert,

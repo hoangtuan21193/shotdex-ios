@@ -453,9 +453,11 @@ struct PhotoDetailScreen: View {
         .onPreferenceChange(SafeAreaBottomKey.self) { safeAreaBottom = $0 }
         .onPreferenceChange(SafeAreaTopKey.self) { safeAreaTop = $0 }
         .onPreferenceChange(ChromeHeightKey.self) { bottomChromeHeight = $0 }
-        // Not under the slideshow's cover: its own ← → B would lose to these
-        // (a presented view's key commands reach the presenter's too).
-        .background { if slideshow == nil { arrowKeys } }
+        // Not under any cover of its own: a presented view's key commands
+        // reach the presenter's too, so the slideshow's ← → B would lose to
+        // these, and the editor's B (Compare) would also blank the external
+        // screen through the Viewer's B (row 28j).
+        .background { if !hasCover { arrowKeys } }
         // The inspector before the toolbar: attached after it, `.inspector`
         // took the column's toolbar items with it (as on the Library).
         .shellInspector(
@@ -522,8 +524,9 @@ struct PhotoDetailScreen: View {
         // pill only changes in place.
         .onChange(of: dependencies.externalDisplay.isBlank) { _, blank in
             guard showsExternalDisplayControls else { return }
-            // The editor over the Viewer says it itself (its `B`).
-            guard editorTarget == nil, fileEditorTarget == nil else { return }
+            // The editor (its ⇧B) and the Video Studio (its B) over the
+            // Viewer say it themselves; the slideshow leaves it to this line.
+            guard editorTarget == nil, fileEditorTarget == nil, videoStudioTarget == nil else { return }
             // Blank off with a clip held: the clip's own line below says it.
             guard blank || !currentVideoPlaysExternally else { return }
             AccessibilityNotification.Announcement(ExternalDisplayStatusPill.statusText(isBlank: blank)).post()
@@ -1098,6 +1101,14 @@ struct PhotoDetailScreen: View {
                 onStartSlideshow: startSlideshow
             )
         }
+    }
+
+    /// A full-screen cover is up over the Viewer (editor, slideshow, Video
+    /// Studio, Cull…): the Viewer's hidden keys go quiet under it.
+    private var hasCover: Bool {
+        slideshow != nil || editorTarget != nil || fileEditorTarget != nil || burstFrames != nil
+            || compressionTarget != nil || videoStudioTarget != nil || panoramaTarget != nil || trimTarget != nil
+            || cullRequest != nil
     }
 
     /// The status pill, the announcement and key B: while a display shows

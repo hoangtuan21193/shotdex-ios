@@ -142,11 +142,16 @@ enum ExternalEditProjection {
         !isSaved && !isFileCopy
     }
 
-    /// The editor's `B` (FS-26 §5 Editor, AC-20): Blank Display while a
-    /// display shows ShotDex — the editor's band gains no button for it —
-    /// and Compare (FS-03.18, FS-21.02 AC-72) when there is none, or while
-    /// a private album keeps the screen black anyway.
-    static func bKeyBlanksExternalDisplay(isProjecting: Bool, isInPrivateContext: Bool) -> Bool {
+    /// The editor's Blank Display key (FS-26 §5 Editor, AC-20; user
+    /// 2026-11-27): **⇧B**. Bare `B` stays Compare whatever is plugged in
+    /// (FS-03.18 §6, FS-21.02 AC-72), so the key next to it does the blank —
+    /// one key, one meaning. The band gains no button for it.
+    static let blankKey = EditorShortcut.Key(input: .character("b"), modifiers: [.shift])
+
+    /// ⇧B answers only while a display shows ShotDex outside a private album
+    /// (Hidden keeps the screen black anyway); otherwise it is bound to
+    /// nothing and B is still Compare.
+    static func blankKeyIsActive(isProjecting: Bool, isInPrivateContext: Bool) -> Bool {
         isProjecting && !isInPrivateContext
     }
 }

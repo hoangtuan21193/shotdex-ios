@@ -35,7 +35,7 @@ extension của ShotDex không làm việc cần mua nào (Share chỉ ghi ảnh
 
 ## 3. Khoá cái gì (người dùng 2026-11-26)
 
-Ba giai đoạn: **tuần miễn phí** (mọi thứ mở) → **chưa mua** (bảng dưới) → **đã mua** (mọi thứ mở). Bảng hành động cần
+Ba giai đoạn: **Free Trial (7 ngày)** (mọi thứ mở) → **chưa mua** (bảng dưới) → **đã mua** (mọi thứ mở). Bảng hành động cần
 mua là **một nguồn** trong Domain cho iPhone, iPad, Duo và Mac (luật phone có mọi chức năng iPad); menu, phím tắt, kéo-thả,
 Shortcuts đều đọc cùng bảng.
 
@@ -51,7 +51,7 @@ Shortcuts đều đọc cùng bảng.
 | Nguồn | **thêm** nguồn thư mục/ổ/server (lưu cấu hình, không index); index **Photos Library** luôn chạy (không có nó thì không có metadata để xem); duyệt hàng đã index trước khi hết hạn; mở ảnh cỡ lớn từ server — ⚠️ CẦN QUYẾT (intent câu 4), mặc định là "duyệt" |
 | Mua | màn mua, Restore Purchases, Settings |
 
-### 3.2 Cần mua sau tuần miễn phí (bảng chỗ chặn)
+### 3.2 Cần mua sau Free Trial (7 ngày) (bảng chỗ chặn)
 
 | Lối vào | Câu trên màn mua (`state`) | Ghi chú |
 |---|---|---|
@@ -131,7 +131,7 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
 8. **Dùng thử tự chạy**: người dùng chốt "1 tuần đầu"; Guideline 3.1.1 mô tả dùng thử cho app không subscription bằng sản
    phẩm `XX-day Trial` giá 0 mà người dùng phải bấm mua — tức không tự chạy. ShotDex nói rõ thời hạn, cái gì khoá sau đó
    và giá ngay ở Onboarding (điều 3.1.1 đòi), và tính tuần từ `AppTransaction` do App Store ký. Nếu Review từ chối →
-   thêm sản phẩm `7-Day Trial` giá 0 và nút `Start Free Week` ở Onboarding; đồng hồ khi đó tính từ ngày mua đã ký của nó.
+   thêm sản phẩm `7-Day Trial` giá 0 và nút `Start Free Trial` ở Onboarding; đồng hồ khi đó tính từ ngày mua đã ký của nó.
 
 ## 4. Giá, sản phẩm, cờ build
 
@@ -188,13 +188,13 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
   `errSecMissingEntitlement` → `.unreadable`, đồng hồ chạy trong bộ nhớ (mỗi lần mở một tuần mới) — chỉ là bản thử,
   không bao giờ phát hành. **Không đổi entitlement nào.**
 - **Màn Mac (row 29i):** Settings › General nhóm đầu (không tiêu đề) `ShotDex Unlock` + giá trị trạng thái + nút
-  `Unlock…` (khi chưa mở khoá: tuần miễn phí, `Not Unlocked`, `Checking…`) mở sheet `MAC_Unlock` trên cửa sổ Settings
+  `Unlock…` (khi chưa mở khoá: trong Free Trial, `Not Unlocked`, `Checking…`) mở sheet `MAC_Unlock` trên cửa sổ Settings
   (Restore Purchases trong sheet); chân nhóm `Works on iPhone, iPad and Mac with the same Apple Account.` — board
   `MAC_SettingsGeneral` tweak `unlock`. Hoàn tiền: toast của cửa sổ `ShotDex Unlock was refunded.` một lần, chỉ khi cửa
   sổ đang ở trước, không có sheet, sau lần đọc StoreKit của lần mở này (lấy sau 0,5 s để toast chắc chắn đang nghe) —
   board `Main` tweak `refunded`. Mac không có cửa sổ Onboarding: dòng Onboarding nằm dưới dòng riêng tư của màn đầu
   tiên (`MacEmptyLibrary`, board `MAC_EmptyLibrary` tweak `purchase`), cùng luật `OnboardingPurchaseLine`. **Nhắc trên
-  Mac (row 29k):** banner `Your free week ends tomorrow.` là toast của cửa sổ Library (như toast hoàn tiền, 5 s, bấm để
+  Mac (row 29k):** banner `Your free trial ends tomorrow.` là toast của cửa sổ Library (như toast hoàn tiền, 5 s, bấm để
   đóng — bấm đi cũng tính đã thấy) và màn `offer` là sheet `MAC_Unlock` trên cửa sổ đó — cùng luật, cùng dấu "đã hiện"
   với iOS (§5 "Code nhắc"), cùng nhịp `TrialReminderPacing`. "Không bận" trên Mac: cửa sổ là key, app ở trước, không
   sheet/alert/popover, không trang nào chiếm cửa sổ (viewer, Editor, Resize, Compress, Burst, Collage, Combine, Cull),
@@ -204,7 +204,7 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
 
 ## 5. Hành vi
 
-### Tuần miễn phí — đồng hồ
+### Free Trial (7 ngày) — đồng hồ
 
 - **Bắt đầu**: `AppTransaction.originalPurchaseDate` — ngày Apple Account này lần đầu có ShotDex từ App Store, do App
   Store ký, đọc được không cần server. **Hết**: bắt đầu + 7 ngày (168 giờ).
@@ -228,7 +228,7 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
   gọi `await access.refresh()` rồi đọc `access.state`.
   - Thứ tự: cờ DEBUG → cờ chủ dự án → đã mua → còn tuần → (`.unknown` → `.checking`: chỗ chặn chờ
     `refreshEntitlement()` chứ không mở màn mua cho người có thể đã mua) → `.revoked` → `locked(.refunded)` → còn lại
-    `locked(.trialEnded)`. **Hoàn tiền trong tuần miễn phí vẫn còn tuần**; hết tuần mới khoá (`refunded`).
+    `locked(.trialEnded)`. **Hoàn tiền trong Free Trial (7 ngày) vẫn còn Free Trial**; hết 7 ngày mới khoá (`refunded`).
   - `AppTransaction` **không xác minh được** = như không có: không đọc ngày nào của nó. Chưa có bản đã xác minh thì mỗi
     `refresh()` hỏi lại (một lần đọc một lúc); có rồi thì thôi.
   - Số ngày còn lại = số **ngày lịch** từ hôm nay tới ngày hết, theo múi giờ của người dùng (bắt đầu 12-01 09:00 → cả
@@ -248,7 +248,7 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
     bởi Xcode, thường không xác minh → Keychain chạy tuần. Mac tự cài (`ReleaseLocal.xcconfig`) hay chạy từ Xcode không
     có receipt App Store → `.unavailable`, cờ chủ dự án mở khoá; chỉ bản Mac App Store có `AppTransaction`. Hệ quả
     Keychain "sớm hơn": một Apple Account khác trên cùng máy mà Keychain còn giữ thì nhận luôn ngày bắt đầu cũ.
-- **Nhắc**: hàng Settings hiện số ngày còn lại; **một** banner lúc còn 1 ngày (`Your free week ends tomorrow.`); lần mở
+- **Nhắc**: hàng Settings hiện số ngày còn lại; **một** banner lúc còn 1 ngày (`Your free trial ends tomorrow.`); lần mở
   đầu tiên sau khi hết → màn mua `state` `offer` một lần. Không nhắc gì thêm.
 - **Code nhắc (row 29h):** luật thuần `TrialReminderRules.due` (Domain/Purchase/TrialReminder.swift): banner khi
   `.trial(daysLeft: 1)` — "ngày mai" theo **múi giờ của người dùng** (số ngày lịch của `TrialClock.status`); màn `offer`
@@ -286,7 +286,7 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
   `Requires ShotDex Unlock`); nút Save tròn của Editor có chấm khoá nhỏ ở góc; mở Editor sau khi hết tuần → một lần mỗi
   phiên `EditorPillLabel` `Editing is free. Saving needs ShotDex Unlock.` 4 s.
 - **Chặn ở lúc bắt đầu, không ở lúc kết thúc**: export/lưu/backup đã chạy trước khi hết tuần (hay trước khi bị hoàn tiền)
-  chạy xong; phiên Editor mở trong tuần miễn phí lưu được phiên đó.
+  chạy xong; phiên Editor mở trong Free Trial (7 ngày) lưu được phiên đó.
 - **Backup khi hết hạn**: lượt backup đang chạy chạy xong, lượt kế không bắt đầu; job giữ nguyên cấu hình; màn Backup ghi
   `Paused — Backing up needs ShotDex Unlock.`; **không bao giờ xoá gì trên NAS**. Mua → job chạy tiếp từ chỗ dừng.
 - **Nguồn khi hết hạn**: thêm nguồn vẫn được, hàng nguồn ghi `Not Syncing` (chữ phụ, không đỏ); hàng đã index trước đó
@@ -307,20 +307,24 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
 
 ## 6. Màn hình
 
+**Chữ trên màn (người dùng 2026-11-27, row 29m):** luôn gọi là **Free Trial** (`free trial` giữa câu) — không bao giờ
+"free week" trên iOS hay Mac: banner `Your free trial ends tomorrow.`, dòng Onboarding `7-day free trial. Then …`,
+thẻ sheet / Settings `Free Trial · N Days Left`, `Free Trial Ended`.
+
 | Màn | Nội dung |
 |---|---|
-| `Unlock ShotDex` iPhone (board `PH_Unlock`) | page sheet; biểu tượng app 56, tiêu đề, `One purchase. No subscription.`; thẻ ngữ cảnh (tuần miễn phí còn N ngày / hết tuần / câu của lối bị chặn); nhóm `With Unlock` (5 hàng: lưu bản sửa · xuất video, collage, combine · resize và compress · backup · tải và đồng bộ) và `Always Free` (một câu); khối dưới ghim: `Unlock for $9.99` (nút accent duy nhất, 50, r-md) · `Restore Purchases` 44 · chân `Works on iPhone, iPad and Mac with the same Apple Account.` Không có nút dùng thử, không dòng Family Sharing |
+| `Unlock ShotDex` iPhone (board `PH_Unlock`) | page sheet; biểu tượng app 56, tiêu đề, `One purchase. No subscription.`; thẻ ngữ cảnh (Free Trial còn N ngày / hết Free Trial / câu của lối bị chặn); nhóm `With Unlock` (5 hàng: lưu bản sửa · xuất video, collage, combine · resize và compress · backup · tải và đồng bộ) và `Always Free` (một câu); khối dưới ghim: `Unlock for $9.99` (nút accent duy nhất, 50, r-md) · `Restore Purchases` 44 · chân `Works on iPhone, iPad and Mac with the same Apple Account.` Không có nút dùng thử, không dòng Family Sharing |
 | iPad (board `IP_Unlock`), Duo trong (`DI_Unlock`) | form sheet **700×560** hai cột (vừa trần 700×640 của IPAD_STYLE và màn Duo cao 669): trái = đầu trang, thẻ ngữ cảnh, nút; phải = hai nhóm danh sách. Duo ngoài: page sheet toàn màn như iPhone, chừa rail 84 (không board riêng, dùng bố cục `PH_Unlock`) |
 | Mac (board `MAC_Unlock`) | sheet 480 trên cửa sổ Library (từ Settings: trên cửa sổ Settings), kiểu MAC_STYLE: hàng nút dưới phải `Close` · `Unlock for $9.99` (accentFill), `Restore Purchases` dưới trái; Settings › General có hàng trạng thái + `Unlock…` (§4b, board `MAC_SettingsGeneral`) |
 | Settings › hàng `ShotDex Unlock` | giá trị: `Free Trial · 5 Days Left` · `Unlocked` · `Unlocked · Developer Build` · `Not Unlocked` (`Checking…` thoáng qua khi chưa đọc quyền mua); hàng đầu tiên, không tiêu đề nhóm, không chevron (mở sheet, không đẩy trang); sidebar iPad/Duo trong: hàng đầu, giá trị ngắn `5 Days Left` · `Unlocked` · `Not Unlocked` (row 29e, board `PH_Settings`/`IP_Settings`/`DI_Settings`/`DC_Settings`); mở màn mua |
-| Onboarding (FS-09) | một dòng dưới nút cuối: `Free for 7 days. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`; thử lại mỗi 2 s khi Onboarding đang mở). Footnote, chữ phụ, giữa, rộng tối đa 560: iPhone ngay dưới Continue (cách 12, đáy cách vùng home 24; `Next:` ở trên Continue), iPad/Duo dưới dòng `Next:` (cách 8, đáy 20). Chỉ hiện khi đúng: tuần mới nguyên vẹn (`daysLeft` 7, quyết từ khung hình đầu — Continue không nhảy khi StoreKit trả lời), hoặc bản chủ dự án/DEBUG; đã mua, giữa tuần (cài lại, máy thứ hai), hết tuần → không dòng nào (`OnboardingPurchaseLine`). Không màn mua nào mở từ Onboarding. Board `PH_Onboarding`, `IP_Onboarding`, `DI_Onboarding`, `DC_Onboarding` (row 29h); Mac: dưới dòng riêng tư của màn đầu tiên, 12pt, rộng tối đa 520, cách 8 (`MAC_EmptyLibrary`, row 29i) |
+| Onboarding (FS-09) | một dòng dưới nút cuối: `7-day free trial. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`; thử lại mỗi 2 s khi Onboarding đang mở). Footnote, chữ phụ, giữa, rộng tối đa 560: iPhone ngay dưới Continue (cách 12, đáy cách vùng home 24; `Next:` ở trên Continue), iPad/Duo dưới dòng `Next:` (cách 8, đáy 20). Chỉ hiện khi đúng: tuần mới nguyên vẹn (`daysLeft` 7, quyết từ khung hình đầu — Continue không nhảy khi StoreKit trả lời), hoặc bản chủ dự án/DEBUG; đã mua, giữa tuần (cài lại, máy thứ hai), hết tuần → không dòng nào (`OnboardingPurchaseLine`). Không màn mua nào mở từ Onboarding. Board `PH_Onboarding`, `IP_Onboarding`, `DI_Onboarding`, `DC_Onboarding` (row 29h); Mac: dưới dòng riêng tư của màn đầu tiên, 12pt, rộng tối đa 520, cách 8 (`MAC_EmptyLibrary`, row 29i) |
 
 ## 7. Dữ liệu và ràng buộc
 
 | Mặt | Ràng buộc |
 |---|---|
 | Lưu | không đụng DB; StoreKit giữ giao dịch và `AppTransaction` đã ký; Keychain giữ ngày thấy app lần đầu và giờ lớn nhất từng thấy; app nhớ "trạng thái xác minh gần nhất" chỉ để vẽ ngay lúc mở app, luôn kiểm lại |
-| Riêng tư | chỉ nói chuyện với App Store; không analytics; nhãn riêng tư App Store và privacy manifest không có mục thu dữ liệu mới |
+| Riêng tư | phần mua chỉ nói chuyện với App Store; không analytics; FS-27 không thêm mục thu dữ liệu nào. Manifest iOS và Mac khai `Customer Support` + `Other Diagnostic Data` (không gắn danh tính, không theo dõi) cho phiếu hỗ trợ FS-13, không phải cho phần mua ([NF-03 §4](../../04-non-functional-design/NF-03-privacy-and-security.md), row 29l); nhãn riêng tư App Store phải khớp |
 | Test | `ShotDex.storekit` trong repo (`ShotDex Unlock` $9.99, không family-shareable), gắn vào Run của scheme `ShotDex` và `ShotDexMac`; unit test dùng phiên StoreKitTest (mua, huỷ, Ask to Buy, lỗi, hoàn tiền) và đồng hồ + nguồn `AppTransaction` giả; không test nào chạm App Store thật |
 | Mac | universal purchase chỉ chạy với bản bán qua Mac App Store; bản tự cài build với `-xcconfig Tools/ReleaseLocal.xcconfig` (cờ build, §4) |
 | Truy cập | màn mua theo Dynamic Type tới AX5; ký hiệu khoá có nhãn VoiceOver `Requires ShotDex Unlock` |

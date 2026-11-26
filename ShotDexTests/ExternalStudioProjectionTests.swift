@@ -100,8 +100,8 @@ struct ExternalStudioProjectionTests {
     /// one thing in the studio.
     @Test func noStudioShortcutIsABareB() {
         for shortcut in VideoShortcut.allCases {
-            guard let key = shortcut.key, key.input == .character("b") || key.input == .character("B") else { continue }
-            #expect(!key.modifiers.isEmpty, "\(shortcut) takes a bare B")
+            guard let key = shortcut.key else { continue }
+            #expect(key != ExternalStudioProjection.blankKey, "\(shortcut) shares the blank key")
         }
     }
 }

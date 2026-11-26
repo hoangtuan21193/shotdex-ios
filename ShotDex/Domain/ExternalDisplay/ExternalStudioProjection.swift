@@ -39,11 +39,15 @@ enum ExternalStudioProjection {
         isProjecting && !isInPrivateContext
     }
 
-    /// Bare `B` in the studio blanks the external screen (FS-26 §5 Video
-    /// Studio, AC-20): only while one shows ShotDex, and never while text is
-    /// typed or a sheet or alert is up (FS-12.17b §3: a bare key there is
-    /// text, or nobody's). The studio binds nothing else to a bare `B` (⌘B is
-    /// Split), so no key changes meaning.
+    /// The studio's Blank Display key: bare `B` (FS-26 §5 Video Studio,
+    /// AC-20). The studio binds nothing else to a bare `B` (⌘B is Split), so
+    /// unlike the photo editor — where B is Compare and the blank is ⇧B
+    /// (`ExternalEditProjection.blankKey`) — no key changes meaning here.
+    static let blankKey = VideoShortcut.Key(input: .character("b"))
+
+    /// Bare `B` in the studio blanks the external screen: only while one
+    /// shows ShotDex, and never while text is typed or a sheet or alert is up
+    /// (FS-12.17b §3: a bare key there is text, or nobody's).
     static func bKeyBlanksExternalDisplay(isProjecting: Bool, isInPrivateContext: Bool,
                                           isTypingText: Bool, modalIsUp: Bool) -> Bool {
         isProjecting && !isInPrivateContext && !isTypingText && !modalIsUp

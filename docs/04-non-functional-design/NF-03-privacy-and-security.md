@@ -1,6 +1,6 @@
 # NF-03 — Quyền riêng tư và bảo mật
 
-`NF-03` · `ShotDex/Features/Support/` · `PrivacyInfo.xcprivacy` · cập nhật 2026-10-03
+`NF-03` · `ShotDex/Features/Support/` · `PrivacyInfo.xcprivacy` · cập nhật 2026-11-27 (§4, row 29l)
 
 **Một câu:** cam kết xử lý cục bộ, ba ngoại lệ, và luật metadata khi chia sẻ hay xuất.
 
@@ -89,18 +89,18 @@ và tự chọn nó cho AI Search.
   Mẻ có video mà mức không phải All Metadata thì app nói *"Videos keep their metadata"* trước khi share.
 - Share extension "Save to ShotDex" lưu nguyên byte: nó nhận ảnh **vào** thư viện, không gì rời máy.
 
-## 4. Bản khai quyền riêng tư — cả 5 target
+## 4. Bản khai quyền riêng tư — mọi target
 
 | Target | Khai gì |
 |---|---|
-| App | dùng **kho cài đặt** (chỉ kho mặc định, không dùng kho theo nhóm — dữ liệu chia sẻ với widget đi qua **file trong thư mục chung**, không qua kho cài đặt) và **đọc ngày của file** ở hai chỗ: nhạc người dùng nhập, và thư mục người dùng chọn khi nhập ảnh. Mỗi mục khai kèm **mã lý do** tương ứng |
-| Bốn target còn lại | không dùng API nào thuộc diện phải khai lý do — bản khai rỗng |
+| App (iOS) và ShotDexMac | dùng **kho cài đặt** — kho mặc định (`CA92.1`) và **kho theo nhóm app** (`1C8F.1`: địa chỉ server `.local` đã phân giải, `ServerAddressBook`; trên Mac thêm liên lạc với tiến trình nền `MacAgentLink`); dữ liệu widget vẫn đi qua **file trong thư mục chung**; **dung lượng đĩa** (`E174.1`, `85F4.1`) và **ngày của file** (`C617.1`, `3B52.1`). Khai **thu thập** `Customer Support` + `Other Diagnostic Data` — không gắn với danh tính, không theo dõi, mục đích App Functionality — cho phiếu hỗ trợ người dùng tự gửi (nội dung, chẩn đoán thô, log nếu chọn) tới `api.shotdex.app` (row 29j Mac, row 29l iOS, 2026-11-27) |
+| Năm extension (Widget, Share, AddLook, EditAction, BackupUpload) và ShotDexKit | không dùng API nào thuộc diện phải khai lý do — bản khai rỗng |
 
-- Mọi target đều khai **không theo dõi người dùng** và **không thu thập dữ liệu**: lời gọi mạng chỉ có ở các
+- Mọi target đều khai **không theo dõi người dùng**; ngoài phiếu hỗ trợ ở trên **không thu thập dữ liệu**: lời gọi mạng chỉ có ở các
   ngoại lệ §2–§2c và tới server/dịch vụ người dùng tự cài, không có thư viện phân tích hay báo lỗi nào, và việc nhận diện người/thú chạy **hoàn toàn trên máy**.
 - **Nhận dạng giọng nói chỉ chạy trên máy** (phụ đề Video Studio, [FS-12.14](../02-functional-spec/FS-12-video-studio/14-captions.md)):
   không có model trên máy thì không chạy, không bao giờ rơi sang máy chủ.
-- Trình build tự đưa bản khai vào phần tài nguyên — đã kiểm bản build ra: **cả 5 bản khai nằm đúng chỗ**
+- Trình build tự đưa bản khai vào phần tài nguyên — đã kiểm bản build ra: **mọi bản khai (app, 5 extension, ShotDexKit) nằm đúng chỗ**; bản iOS của row 29l trùng từng byte với `ShotDex.app/PrivacyInfo.xcprivacy` của bản Debug build 2026-11-27
   trong app, các extension và framework.
 
 ## 5. Câu xin quyền phải nói đúng việc app làm

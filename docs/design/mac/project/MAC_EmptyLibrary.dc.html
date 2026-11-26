@@ -31,7 +31,7 @@ input{font-family:inherit}
 <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:{{t.label}}">or drop a folder here</span><span style="font-size:11px;color:{{t.label2}}">A folder, a drive or a memory card from Finder · or onto Sources in the sidebar</span></div>
 </div>
 <div style="margin-top:24px;display:flex;align-items:center;gap:6px;font-size:12px;color:{{t.label2}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Photos stay on your Mac. ShotDex never edits file contents.</div>
-<!-- FS-27 §6, AC-28 (row 29i): the Mac has no Onboarding window, so the free week's line sits here — 12px, label2,
+<!-- FS-27 §6, AC-28 (row 29i): the Mac has no Onboarding window, so the free trial's line sits here — 12px, label2,
      centred, max 520, 8 under the privacy line. Only on a fresh week (or the owner/Debug build); price from the App
      Store product, `a one-time purchase` until it loads. purchase tweak: price · noPrice · none. -->
 <sc-if value="{{purchase.show}}" hint-placeholder-val="{{true}}"><p style="margin:8px 0 0;max-width:520px;text-align:center;font-size:12px;line-height:16px;color:{{t.label2}}">{{purchase.text}}</p></sc-if>
@@ -292,7 +292,7 @@ class Component extends DCLogic {
     groups[1].rows = []; groups[1].empty = true; groups[1].emptyText = 'No sources yet';
     groups[2].rows = groups[2].rows.filter(r => r.name === 'On This Day' || r.name === 'Albums');
     const p = this.props.purchase || 'price';
-    const purchase = { show: p !== 'none', text: 'Free for 7 days. Then ' + (p === 'noPrice' ? 'a one-time purchase' : '$9.99 once')
+    const purchase = { show: p !== 'none', text: '7-day free trial. Then ' + (p === 'noPrice' ? 'a one-time purchase' : '$9.99 once')
       + ' to keep saving, backing up and syncing — browsing and editing stay free.' };
     return { t, S: k.S, groups, foot: {idle:false, busy:false, label:'', pct:'0%'}, purchase };
   }

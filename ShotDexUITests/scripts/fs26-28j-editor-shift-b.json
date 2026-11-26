@@ -1,0 +1,114 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar",
+    "-ShotDexFakeExternalDisplay",
+    "pip"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "x": 0.293,
+   "y": 0.854
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Edit",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "j01-editor-open"
+  },
+  {
+   "action": "dump",
+   "name": "j01-band",
+   "type": "button"
+  },
+  {
+   "action": "key",
+   "text": "b"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "j02-B-compare-on"
+  },
+  {
+   "action": "key",
+   "text": "b"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "j03-B-compare-off"
+  },
+  {
+   "action": "key",
+   "text": "b",
+   "direction": "shift"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "j04-shiftB-blank"
+  },
+  {
+   "action": "dump",
+   "name": "j04-keys-blank",
+   "type": "button"
+  },
+  {
+   "action": "holdKeys",
+   "direction": "cmd",
+   "seconds": 3,
+   "name": "j05-cmd-held-blank"
+  },
+  {
+   "action": "key",
+   "text": "b",
+   "direction": "shift"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "j06-shiftB-unblank"
+  },
+  {
+   "action": "dump",
+   "name": "j06-keys-shown",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  }
+ ]
+}

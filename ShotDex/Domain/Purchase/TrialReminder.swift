@@ -4,7 +4,7 @@ import Foundation
 /// the day before it ends, one `offer` sheet on the first open after it
 /// ended. Each at most once, ever; nothing else nags.
 enum TrialReminder: Sendable, Equatable {
-    /// `Your free week ends tomorrow.` — the week's last full day ahead.
+    /// `Your free trial ends tomorrow.` — the week's last full day ahead.
     case endsTomorrow
     /// The Unlock sheet in its `offer` state (`UnlockPrompt.reminder`).
     case weekEnded
@@ -54,7 +54,7 @@ enum TrialReminderRules {
 /// The line under Onboarding's Continue (FS-27 §6, AC-28): what the free
 /// week is and what it costs after, with the price from the product.
 enum OnboardingPurchaseLine: Sendable, Equatable {
-    /// `Free for 7 days. Then $9.99 once to keep saving…`
+    /// `7-day free trial. Then $9.99 once to keep saving…`
     case price(String)
     /// The price is not loaded (offline, no product): `… Then a one-time
     /// purchase …`.

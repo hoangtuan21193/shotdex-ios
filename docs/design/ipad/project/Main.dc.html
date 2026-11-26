@@ -96,10 +96,10 @@ input{font-family:inherit}
 </div></sc-if>
 </nav>
 <sc-if value="{{trialReminder}}" hint-placeholder-val="{{false}}">
-<!-- FS-27 §5, AC-29 (row 29h): the one reminder before the free week ends — the app banner (ActionToast), once, the
+<!-- FS-27 §5, AC-29 (row 29h): the one reminder before the free trial ends — the app banner (ActionToast), once, the
      day before, 4 s, no button, 120 above the bottom, centred on the window like every app banner; it waits until no
      sheet, viewer, editor, selection or other banner is up. -->
-<div role="status" style="position:absolute;left:559px;top:848px;width:258px;height:44px;box-sizing:border-box;padding:0 20px;border-radius:22px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);display:flex;align-items:center;justify-content:center;color:{{t.label}};font-size:15px;font-weight:500;line-height:20px;white-space:nowrap">Your free week ends tomorrow.</div>
+<div role="status" style="position:absolute;left:564px;top:848px;width:248px;height:44px;box-sizing:border-box;padding:0 20px;border-radius:22px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);display:flex;align-items:center;justify-content:center;color:{{t.label}};font-size:15px;font-weight:500;line-height:20px;white-space:nowrap">Your free trial ends tomorrow.</div>
 </sc-if>
 </div>
 </x-dc>

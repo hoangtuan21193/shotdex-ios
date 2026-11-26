@@ -124,12 +124,25 @@ struct ExternalEditProjectionTests {
         #expect(!ExternalEditProjection.editorFrameServes(heldRequest, state: held, editorFrameEdge: 4000))
     }
 
-    /// AC-20 (Editor): B blanks while a display shows ShotDex, and stays
-    /// Compare without one, or while Hidden keeps the screen black.
+    /// AC-20 (Editor): ⇧B blanks while a display shows ShotDex, and is bound
+    /// to nothing without one, or while Hidden keeps the screen black.
     @Test(arguments: [(true, false, true), (false, false, false), (true, true, false), (false, true, false)])
-    func bKey(projecting: Bool, isPrivate: Bool, blanks: Bool) {
-        #expect(ExternalEditProjection.bKeyBlanksExternalDisplay(isProjecting: projecting,
-                                                                  isInPrivateContext: isPrivate) == blanks)
+    func blankKeyGate(projecting: Bool, isPrivate: Bool, blanks: Bool) {
+        #expect(ExternalEditProjection.blankKeyIsActive(isProjecting: projecting,
+                                                         isInPrivateContext: isPrivate) == blanks)
+    }
+
+    /// User 2026-11-27: in the editor B stays Compare always (FS-03.18 §6,
+    /// FS-21.02 AC-72); the blank is ⇧B, which no editor key already takes —
+    /// so plugging a display in never changes what a key does.
+    @Test func blankKeyIsShiftBAndLeavesCompareOnB() {
+        let shiftB = EditorShortcut.Key(input: .character("b"), modifiers: [.shift])
+        #expect(ExternalEditProjection.blankKey == shiftB)
+        #expect(EditorShortcut.compare.key == EditorShortcut.Key(input: .character("b")))
+        for shortcut in EditorShortcut.allCases {
+            #expect(shortcut.key != ExternalEditProjection.blankKey, "\(shortcut) already takes ⇧B")
+        }
+        #expect(VideoShortcut.label(ExternalEditProjection.blankKey) == "⇧B")
     }
 }
 
