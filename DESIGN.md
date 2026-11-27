@@ -56,7 +56,7 @@ EditorTheme.accent                              // static token trong editor
 
 Accent cũng là **tint của cả app** (người dùng 2026-10-12): `ShotDexApp` đặt `.tint(AppAccent.color)` ở gốc và `tintColor`
 cho mọi `UIWindow`, nên nút, link, công tắc (track bật), picker, menu hệ thống đều màu accent, không còn xanh iOS hay
-xanh lá. Hành động phá huỷ vẫn đỏ qua `role: .destructive`. Không đặt lại `.tint(.blue)`/màu xanh ở màn nào. Ngoại lệ: Video Studio đặt `.tint(.white)` ở gốc (accent chỉ cho Export, §3.3); công tắc của nó là công tắc trắng của editor trên phone/Duo, và ở cột kiểu Mac của iPad vẫn là công tắc hệ thống xanh lá như board F6_IP_PencilTrim (màu bật quen thuộc của iOS — trắng trên rãnh hệ thống 51×31 sẽ trùng màu núm).
+xanh lá. Hành động phá huỷ vẫn đỏ qua `role: .destructive`. Không đặt lại `.tint(.blue)`/màu xanh ở màn nào. Ngoại lệ: Video Studio đặt `.tint(.white)` ở gốc (accent chỉ cho Export, §3.3); công tắc của nó là công tắc trắng của editor trên phone/Duo, và ở cột kiểu Mac của iPad vẫn là công tắc hệ thống xanh lá như board F6_IP_PencilTrim (màu bật quen thuộc của iOS — trắng trên rãnh hệ thống 51×31 sẽ trùng màu núm). Settings cũng là ngoại lệ (FS-08.01b AC-9): `settingsSheet` đặt tint hệ thống (nút chữ xanh iOS, công tắc xanh lá), **trừ nút Done** — hành động chính duy nhất của màn, tô accent ngay trên nút (người dùng 2026-11-27).
 
 **Một màn, một nút accent** (người dùng 2026-10-12: "một màn hình không nên có 2 button cùng màu accent"). Nền accent
 (đặc hoặc nhạt kiểu `.bordered`) chỉ dành cho **một** hành động chính của màn: Done, Save, Start, Choose “…”. Trên iOS 26,

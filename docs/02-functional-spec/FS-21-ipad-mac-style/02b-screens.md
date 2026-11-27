@@ -21,7 +21,8 @@
 - File Servers nằm trong Sharing and Export (Back "Sharing and Export"): bảng kết nối hàng 44 có trạng thái, Thumbnail
   Cache + Clear, Cache Size Limit, Add Connection trên toolbar → form sheet 700×640.
 - **Màu**: nút viền xám chữ màu chính, nút chữ trần màu tint hệ thống, công tắc xanh hệ thống, ô biểu tượng màu hệ
-  thống theo mục; **không amber nào** (FS-08.01b AC-9). Bố cục split view giữ DESIGN §10.1f.
+  thống theo mục; **không amber nào trừ nút Done** (hành động chính, accent như DESIGN §3.1 — người dùng 2026-11-27;
+  FS-08.01b AC-9). Bố cục split view giữ DESIGN §10.1f.
 
 - Mục 1 tên **Sources ở mọi thiết bị** (iPhone, iPad, Duo; Mac là pane Sources) — một danh sách cho hai bố cục
   (DESIGN §10.1f), và iPhone cũng có nguồn thư mục, ổ, server (FS-19). Không còn mục nào tên Photo Library.
@@ -137,7 +138,7 @@ chúng là nội dung của hàng sidebar hoặc trang Utilities; hành vi giữ
 | On This iPad + Keep | [intent keep-offline](../../_intents/2026-10-19-keep-offline.md) | `IP_OnThisIPad`, `IP_KeepOnIPad` | hàng sidebar; Keep on This iPad… ở ⋯ lựa chọn và menu ≡ của album → form sheet |
 | Event Albums | [FS-25](../FS-25-event-albums/README.md) | `IP_EventAlbums`, `…Writing`, `…Done`, `…Return` | hàng sidebar; vùng nội dung 1016: cột cài đặt 420 trái + xem trước phải (FS-25.03 §6) |
 | Backup | [FS-22](../FS-22-backup/README.md) | `IP_Backup`, `IP_BackupNew`, `IP_BackupOrganize`, `IP_BackupCustomDate`, `IP_BackupRunning` | trang Utilities › Backup, Back về Utilities |
-| Hidden | FS-01 (Hidden) | `IP_Hidden` | trang Utilities › Hidden (chỉ khi có ảnh ẩn) |
+| Hidden | FS-01 (Hidden) | `IP_Hidden` | trang Utilities › Hidden (luôn có trong khung, kể cả 0 — row 22c8; iPhone/Duo chỉ khi có ảnh ẩn) |
 | Burst frames | [FS-02.05](../FS-02-photo-detail/05-burst-selection.md) | `IP_BurstFrames` | từ Viewer; giữ Single/Survey riêng của nó (không thuộc việc bỏ chế độ so sánh) |
 | Tải bản gốc iCloud | [FS-02.06](../FS-02-photo-detail/06-icloud-originals.md) | `IP_ViewerCloudDownload` | vòng tải trong toolbar Viewer, còn khi chrome ẩn |
 | Xoá theo nguồn | [FS-19](../FS-19-photo-sources/README.md) | `IP_DeleteCopies`, `IP_DeletePermanent` | hộp xác nhận từ Delete của toolbar |

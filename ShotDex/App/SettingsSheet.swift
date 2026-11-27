@@ -47,6 +47,8 @@ extension View {
                 // text buttons in the system tint, switches in system green
                 // (FS-21 AC-36, FS-08.01b AC-9). Named outright: `nil` falls
                 // back to the window's tint, which the app sets to amber.
+                // Done is the one exception — the screen's primary action in
+                // the accent (DESIGN §3.1), tinted on the button itself.
                 .tint(Color(.systemBlue))
                 .toggleStyle(SystemSwitchToggleStyle())
         }

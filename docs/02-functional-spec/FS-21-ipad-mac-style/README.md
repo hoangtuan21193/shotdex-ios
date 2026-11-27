@@ -69,7 +69,7 @@ Họ vẫn cầm máy bằng tay: mọi thứ chạm được, không gì đòi 
 | Editor: cột 280, băng đĩa nổi, dải 6 công cụ ở chân cột (FS-03.17a) | toolbar Adjust · Crop · Mask · Heal · Markup, inspector 360, Presets ở sidebar, filmstrip; Compare cuối, ngay trước Save |
 | Video Studio iPad: băng 64, pool 236, inspector 280 | khối M: toolbar capsule 44, pool nổi 320, inspector 360, hai hàng dưới khung (code M1–M12 đã có) |
 | Collage/Resize/Collage Export: cột 320/400, nút chính ghim đáy | inspector 360, nút chính trên toolbar |
-| Settings: split view, mục Photo Library | split view sidebar 320, mục **Sources** (mọi thiết bị), tint hệ thống |
+| Settings: split view, mục Photo Library | split view sidebar 320, mục **Sources** (mọi thiết bị), tint hệ thống, Done accent |
 | Lần mở đầu: onboarding → hộp quyền Photos | onboarding → thư viện trống có 3 cách thêm nguồn |
 
 ## 4. Board
@@ -100,7 +100,7 @@ cho bản tối). Board đã thay tại chỗ, cùng tên file — spec cũ trí
 | iOS 26 vs trước | cùng một tập lệnh ở hai nhánh; trước 26 dùng sidebar/toolbar hệ thống iPadOS 17/18 ([01b §3](01b-windows-and-access.md)) |
 | Phone có mọi chức năng iPad | không lệnh nào chỉ có ở iPad — không ngoại lệ ([01b §5](01b-windows-and-access.md)): luật ít cửa sổ 2026-11-23 bỏ New Window và cửa sổ Activity |
 | Tầng | Editor, Resize, Collage, Combine Photos, Video Studio luôn tối (tầng D); Viewer và Compare theo sáng/tối ở mọi thiết bị |
-| Accent | amber ở mọi màn trừ Settings (tint hệ thống, [FS-08.01b](../FS-08-settings/01b-rows-and-root.md) AC-9) |
+| Accent | amber ở mọi màn; Settings dùng tint hệ thống, chỉ nút Done amber ([FS-08.01b](../FS-08-settings/01b-rows-and-root.md) AC-9, DESIGN §3.1) |
 | Truy cập | vùng chạm ≥ 44×44 kể cả khi glyph vẽ nhỏ hơn; chữ theo Dynamic Type ([NF-06](../../04-non-functional-design/NF-06-accessibility-and-localization.md)) |
 | Dữ liệu | không đổi gì đã lưu; vị trí sidebar/inspector là trạng thái cửa sổ ([FS-01.07](../FS-01-library/07-state-restoration.md)) |
 

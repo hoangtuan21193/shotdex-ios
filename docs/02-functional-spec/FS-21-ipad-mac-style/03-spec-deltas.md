@@ -51,7 +51,7 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | §6 · §9 | thanh tab kính tự vẽ cho mọi thiết bị trước 26 | iPad không dùng; iPhone giữ |
 | §10.1c | lưới theo mật độ, 13 cột iPad ngang | giữ luật mật độ + pinch; thêm khung sidebar/inspector, mặc định 7 / 6 cột |
 | §10.1d · §10.1e | tile 192, hero 260 ở regular | khung FS-21: tile 159, hero 764×150 ở 1016pt; iPhone, Duo giữ |
-| §10.1f | split view Settings, sidebar 320 | giữ; tint hệ thống; mục 1 tên Sources |
+| §10.1f | split view Settings, sidebar 320 | giữ; tint hệ thống, Done accent; mục 1 tên Sources |
 | §10.2 | lưới phẳng, không header ngày; selection bar trượt từ đáy | ngoại lệ màn rộng (iPad ≥ 700, Mac): đầu nhóm ngày; lệnh chọn trên toolbar |
 | mới | — | "§10.1g iPad: sidebar · nội dung · inspector" — số của [01 §1](01-shell.md) và ba mốc 700 / 1100 |
 

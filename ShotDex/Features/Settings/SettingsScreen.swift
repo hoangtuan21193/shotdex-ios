@@ -9,6 +9,7 @@ struct SettingsScreen: View {
     private typealias Row = SettingsRowLabel
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appAccent) private var accent
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.isDuoInner) private var isDuoInner
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -564,10 +565,15 @@ struct SettingsScreen: View {
     /// A full screen has no swipe to dismiss at all, so Done is the only way out
     /// and has to be there. (It was already required as a sheet: the drag
     /// indicator was easy to miss on iPad.)
+    ///
+    /// Done is the screen's one accent button (DESIGN §3.1) — the rest of
+    /// Settings keeps the system tint `settingsSheet` gives it, so the accent
+    /// is named here, on the button alone.
     @ToolbarContentBuilder
     private var doneToolbarItem: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
             ToolbarConfirmButton("Done") { dismiss() }
+                .tint(accent)
         }
         .prefersVerticalBar()
     }
