@@ -179,6 +179,14 @@ Mọi con số thay đổi theo thời gian thực (%, MB, đếm tiến trình,
 
 ## 8. Icon
 
+**App icon** (người dùng chốt 2026-11-27, concept "Card"): thẻ ảnh nghiêng −6° (ảnh tối + mặt trời cam) với ba
+thanh thông số (máy, ống, thanh cam = khớp bộ lọc) trên nền cam gradient. Nguồn duy nhất là
+`ShotDex/AppIcon.icon` (Icon Composer, Liquid Glass) — dùng chung cho iOS và Mac; Xcode tự sinh PNG cho
+iOS 17–25 / macOS cũ. Layer SVG sinh từ `Tools/appicon/make_layers.py`, `icon.json` (nhóm, kính, màu
+dark/tinted) sửa tay; `Tools/appicon/make` dựng lại layer + LaunchLogo. Không thêm lại `AppIcon.appiconset`.
+Bản tối: hệ thống tô thẻ thành cam, thanh khớp lọc thành kem; tinted: thẻ xám trung tính, mặt trời + thanh
+khớp lọc trắng (sáng nhất).
+
 - Chỉ dùng **SF Symbols**. Không dùng ảnh PNG cho icon.
 - Kích thước: 18 medium (nút chrome), 17 medium (tab bar), 20 (hàng danh sách), 13/11 semibold (pill tầng D).
 - **Từ điển icon dùng chung** — không được đổi ở từng màn hình:

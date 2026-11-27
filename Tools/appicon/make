@@ -1,0 +1,19 @@
+#!/bin/zsh
+# Rebuilds the app icon from Tools/appicon/make_layers.py:
+#   ShotDex/AppIcon.icon/Assets/*.svg   the layers (icon.json — groups, glass, dark/tinted fills — is edited by hand)
+#   ShotDex/Assets.xcassets/LaunchLogo  rendered from the icon with Icon Composer's ictool
+# AppIcon.icon is the only app icon: Xcode builds the iOS 26 / macOS 26 Liquid Glass
+# icon from it and the flat PNGs for older systems. The Mac target shares ShotDex/.
+# Usage: Tools/appicon/make
+set -euo pipefail
+root=${0:A:h:h:h}
+icon=$root/ShotDex/AppIcon.icon
+ictool="/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"
+rm -rf $icon/Assets
+python3 -I $root/Tools/appicon/make_layers.py $icon
+launch=$root/ShotDex/Assets.xcassets/LaunchLogo.imageset
+for pair in logo.png:240 logo@2x.png:480 logo@3x.png:720; do
+  "$ictool" $icon --export-image --output-file $launch/${pair%%:*} --platform iOS --rendition Default \
+    --width ${pair##*:} --height ${pair##*:} --scale 1 >/dev/null
+done
+echo "app icon layers and launch logo written"
