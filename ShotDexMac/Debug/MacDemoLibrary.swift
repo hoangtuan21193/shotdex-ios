@@ -70,8 +70,9 @@ enum MacDemoLibrary {
         if section == "collages" { seedCollages(dependencies) }
         if section == "videoProjects" || section == "videoStudio" { seedVideoProjects(dependencies) }
         // `aiSettings` (board `MAC_SettingsAI`): one home server, on this
-        // Mac's loopback so Test never reaches a real machine.
-        if section == "aiSettings" {
+        // Mac's loopback so Test never reaches a real machine. `aiProviderForm`:
+        // the same server, its Edit sheet open (row 29o screenshots).
+        if section == "aiSettings" || section == "aiProviderForm" {
             try? dependencies.aiProviders.store.save(
                 AIProvider(id: "demo-ai-mac-studio", kind: .homeServer, name: "Mac Studio",
                            address: "http://127.0.0.1:11434", model: "qwen3:14b"), key: nil)

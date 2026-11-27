@@ -59,8 +59,8 @@ struct AIProviderForm: View {
                     runTest()
                 } label: {
                     HStack {
+                        // System tint: Save is the sheet's one accent control (DESIGN §3.1).
                         Text(String(localized: "Test", comment: "AI provider form: try the provider"))
-                            .foregroundStyle(accent)
                         Spacer()
                         testStatus
                     }
@@ -90,7 +90,9 @@ struct AIProviderForm: View {
                 ToolbarConfirmButton(String(localized: "Save", comment: "AI provider form: save")) {
                     if case .failed = test { confirmsUntestedSave = true } else { save() }
                 }
-                .buttonStyle(.borderedProminent)
+                // Settings keeps the system tint; its confirm buttons alone
+                // take the accent (DESIGN §3.1, FS-08.01b AC-9).
+                .tint(accent)
                 .disabled(!canSave)
             }
             .prefersVerticalBar()

@@ -2776,6 +2776,7 @@ struct MacRootWindow: View {
             smartAlbumForm = MacSmartAlbumFormRequest(query: MacDemoLibrary.editorBoardQuery)
         }
         if MacDemoLibrary.section == "settings" { openSettings() }
+        if MacDemoLibrary.section == "aiProviderForm" { MacSettingsPane.pending = .ai; openSettings() }
         // With `-ShotDexOriginalCheck`: the album on the Original rule, or its editor.
         if MacDemoLibrary.section == "originalAlbum" { selection = .smartAlbum(MacDemoLibrary.originalAlbumId) }
         if MacDemoLibrary.section == "editOriginalAlbum" {

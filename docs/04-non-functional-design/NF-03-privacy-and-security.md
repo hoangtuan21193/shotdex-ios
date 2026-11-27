@@ -1,8 +1,8 @@
 # NF-03 — Quyền riêng tư và bảo mật
 
-`NF-03` · `ShotDex/Features/Support/` · `PrivacyInfo.xcprivacy` · cập nhật 2026-11-27 (§4, row 29l)
+`NF-03` · `ShotDex/Features/Support/` · `PrivacyInfo.xcprivacy` · cập nhật 2026-11-27 (§2d, §4, §4b, row 29p)
 
-**Một câu:** cam kết xử lý cục bộ, ba ngoại lệ, và luật metadata khi chia sẻ hay xuất.
+**Một câu:** cam kết xử lý cục bộ, bốn ngoại lệ, và luật metadata khi chia sẻ hay xuất.
 
 ## 1. Quy tắc
 
@@ -23,7 +23,10 @@ Do người dùng chủ động gõ và bấm gửi ([FS-13](../02-functional-sp
 | số ảnh **đã làm tròn** | vị trí |
 | log chẩn đoán **nếu** họ tự bật và đọc trước | — |
 
-Danh tính là **khoá chứng thực của bản cài** — gỡ app là mất.
+Danh tính là **khoá chứng thực của bản cài** — gỡ app là mất. Mã của khoá (App Attest key id, header
+`X-Attest-Key-Id`, `SupportAttestation`) đi kèm mọi yêu cầu hỗ trợ, nên bản khai ghi **Device ID** (§4). Nó chỉ
+nhận ra bản cài (mọi phiếu của một bản cài nối được với nhau), không gắn với tên, email, Apple ID hay tài khoản nào —
+người dùng chốt khai **không gắn danh tính** (2026-11-27, row 29p; lý do ở §4b).
 
 ## 2b. Ngoại lệ thứ hai — upload lên file server của người dùng
 
@@ -57,6 +60,24 @@ và tự chọn nó cho AI Search.
 
 - Yêu cầu đi thẳng từ máy tới máy chủ của người dùng; ShotDex không có máy chủ ở giữa.
 - Key ở Keychain, chỉ trên máy này; không vào database, log, thông báo lỗi.
+
+## 2d. Ngoại lệ thứ tư — thời tiết cho widget
+
+Chỉ khi người dùng đặt một widget ảnh có bật Weather ([FS-08.04](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md))
+và tự cho phép vị trí (nút trong Settings của widget, app không tự xin). **App iOS** gọi (`WeatherSnapshotWriter`), không phải
+extension widget — widget chỉ đọc bản ghi app để lại trong thư mục nhóm app. Mac không có widget thời tiết.
+
+| Gửi đi | Không gửi |
+|---|---|
+| toạ độ **làm tròn 2 chữ số thập phân** (~1 km) tới `api.open-meteo.com` | toạ độ chính xác, tên chỗ, ảnh, mã nhận dạng do app tạo |
+
+- Không key, không tài khoản; tự làm mới khi bản ghi cuối đã quá 30 phút, chỉ khi có widget thời tiết — lần lấy hỏng không ghi gì, nên khi mất mạng hay
+  không có vị trí, mỗi lần mở app lại thử; nút làm mới thời tiết
+  trong Settings của widget (`PhotoWidgetSettingsScreen.refreshWeather`) bỏ qua giới hạn đó — mỗi lần bấm là một yêu cầu.
+- Open-Meteo thấy cả địa chỉ IP của yêu cầu, như mọi máy chủ web.
+- Tên chỗ (thành phố) do `CLGeocoder` của Apple trả: API hệ thống gửi toạ độ **chưa làm tròn** tới Apple — dịch vụ của
+  nền tảng, không phải ShotDex hay đối tác thu, nên không vào bản khai. Bảng "Không gửi" ở trên nói về Open-Meteo.
+- Bản khai ghi **Coarse Location**, không gắn danh tính, không theo dõi, App Functionality (§4).
 
 ## 3. Metadata khi chia sẻ và xuất
 
@@ -93,15 +114,39 @@ và tự chọn nó cho AI Search.
 
 | Target | Khai gì |
 |---|---|
-| App (iOS) và ShotDexMac | dùng **kho cài đặt** — kho mặc định (`CA92.1`) và **kho theo nhóm app** (`1C8F.1`: địa chỉ server `.local` đã phân giải, `ServerAddressBook`; trên Mac thêm liên lạc với tiến trình nền `MacAgentLink`); dữ liệu widget vẫn đi qua **file trong thư mục chung**; **dung lượng đĩa** (`E174.1`, `85F4.1`) và **ngày của file** (`C617.1`, `3B52.1`). Khai **thu thập** `Customer Support` + `Other Diagnostic Data` — không gắn với danh tính, không theo dõi, mục đích App Functionality — cho phiếu hỗ trợ người dùng tự gửi (nội dung, chẩn đoán thô, log nếu chọn) tới `api.shotdex.app` (row 29j Mac, row 29l iOS, 2026-11-27) |
+| App (iOS) và ShotDexMac | dùng **kho cài đặt** — kho mặc định (`CA92.1`) và **kho theo nhóm app** (`1C8F.1`: địa chỉ server `.local` đã phân giải, `ServerAddressBook`; trên Mac thêm liên lạc với tiến trình nền `MacAgentLink`); dữ liệu widget vẫn đi qua **file trong thư mục chung**; **dung lượng đĩa** (`E174.1`, `85F4.1`) và **ngày của file** (`C617.1`, `3B52.1`). Khai **thu thập** `Customer Support` + `Other Diagnostic Data` — không gắn với danh tính, không theo dõi, mục đích App Functionality — cho phiếu hỗ trợ người dùng tự gửi (nội dung, chẩn đoán thô, log nếu chọn) tới `api.shotdex.app` (row 29j Mac, row 29l iOS, 2026-11-27). Thêm **Device ID** — mã khoá App Attest của bản cài gửi kèm phiếu hỗ trợ (§2), cả iOS lẫn Mac vì `SupportAttestation` ở `Data/Sources` dùng chung — và, **chỉ iOS**, **Coarse Location** — toạ độ làm tròn tới Open-Meteo cho widget thời tiết (§2d); cả hai không gắn danh tính, không theo dõi, App Functionality (row 29p) |
 | Năm extension (Widget, Share, AddLook, EditAction, BackupUpload) và ShotDexKit | không dùng API nào thuộc diện phải khai lý do — bản khai rỗng |
 
-- Mọi target đều khai **không theo dõi người dùng**; ngoài phiếu hỗ trợ ở trên **không thu thập dữ liệu**: lời gọi mạng chỉ có ở các
-  ngoại lệ §2–§2c và tới server/dịch vụ người dùng tự cài, không có thư viện phân tích hay báo lỗi nào, và việc nhận diện người/thú chạy **hoàn toàn trên máy**.
+- Mọi target đều khai **không theo dõi người dùng**; ngoài phiếu hỗ trợ và thời tiết ở trên **không thu thập dữ liệu**: lời gọi mạng chỉ tới các dịch vụ nêu ở
+  ngoại lệ §2–§2d và tới server/dịch vụ người dùng tự cài, không có thư viện phân tích hay báo lỗi nào, và việc nhận diện người/thú chạy **hoàn toàn trên máy**.
 - **Nhận dạng giọng nói chỉ chạy trên máy** (phụ đề Video Studio, [FS-12.14](../02-functional-spec/FS-12-video-studio/14-captions.md)):
   không có model trên máy thì không chạy, không bao giờ rơi sang máy chủ.
-- Trình build tự đưa bản khai vào phần tài nguyên — đã kiểm bản build ra: **mọi bản khai (app, 5 extension, ShotDexKit) nằm đúng chỗ**; bản iOS của row 29l trùng từng byte với `ShotDex.app/PrivacyInfo.xcprivacy` của bản Debug build 2026-11-27
-  trong app, các extension và framework.
+- Trình build tự đưa bản khai vào phần tài nguyên — đã kiểm bản build ra: **mọi bản khai (app, 5 extension, ShotDexKit) nằm đúng chỗ**; bản khai row 29p trùng từng byte với bản trong gói build Debug 2026-11-27 — `ShotDex.app/PrivacyInfo.xcprivacy` (iOS, build/sim) và
+  `ShotDex.app/Contents/Resources/PrivacyInfo.xcprivacy` (Mac, build/mac); iOS và Mac giờ khác nhau đúng một mục (Coarse Location chỉ ở iOS).
+
+## 4b. Nhãn riêng tư App Store (App Privacy trên App Store Connect)
+
+Trả lời khớp bản khai §4 — nhãn và manifest phải nói cùng một điều. Câu đầu "Do you or your third-party partners collect data
+from this app?" → **Yes**. Mọi mục: **Linked to the user? No** · **Used for tracking? No** · **Purpose: App Functionality** (chỉ mục đó).
+
+| Nhóm trên App Store Connect | Kiểu dữ liệu | Ai gửi, đi đâu | iOS | Mac |
+|---|---|---|---|---|
+| Location | **Coarse Location** | widget thời tiết → `api.open-meteo.com` (§2d) | ✔ | — |
+| Identifiers | **Device ID** | mã khoá App Attest kèm phiếu hỗ trợ → `api.shotdex.app` (§2) | ✔ | ✔ |
+| User Content | **Customer Support** | nội dung phiếu hỗ trợ (§2) | ✔ | ✔ |
+| Diagnostics | **Other Diagnostic Data** | phiên bản app/OS, model máy, số ảnh làm tròn, log nếu người dùng bật (§2) | ✔ | ✔ |
+
+- **Không khai**: Purchases (StoreKit do Apple xử lý, FS-27 không gửi gì cho ShotDex), Photos or Videos (upload chỉ tới server
+  của chính người dùng, §2b — không phải ShotDex hay đối tác thu), Search History (AI Search chỉ tới máy trong nhà, §2c),
+  Crash Data / Performance Data (không có SDK báo lỗi), Contact Info (support không hỏi tên hay email).
+- **Linked = No cho Device ID** là quyết định của người dùng (2026-11-27): mã khoá App Attest sinh ngẫu nhiên mỗi bản cài,
+  gỡ app là mất, không nối với tài khoản, tên, email hay Apple ID nào; nó nối các phiếu của cùng một bản cài với nhau nhưng
+  không chỉ ra người dùng là ai. Nếu Apple coi mã cố định gắn với luồng hỗ trợ là "linked", đổi cả bốn chỗ: manifest iOS +
+  Mac, bảng này và FS-27 §7.
+- **Coarse Location** theo quy ước: toạ độ làm tròn 2 chữ số (~1 km) mịn hơn mức ~3 km Apple nêu cho Coarse; nếu App
+  Review coi đó là Precise, đổi mục manifest iOS sang `NSPrivacyCollectedDataTypePreciseLocation` và bảng này — hoặc làm tròn
+  1 chữ số (~10 km) trong `WeatherSnapshotWriter.requestURL`.
+- Trường "Tracking" của app: **No** — không SDK quảng cáo, không chia sẻ với data broker, `NSPrivacyTracking` = false.
 
 ## 5. Câu xin quyền phải nói đúng việc app làm
 

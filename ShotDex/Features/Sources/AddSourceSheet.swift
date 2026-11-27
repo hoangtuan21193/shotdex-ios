@@ -8,6 +8,7 @@ struct AddSourceSheet: View {
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isDuoInner) private var isDuoInner
+    @Environment(\.appAccent) private var accent
     @State private var includesSubfolders = true
     @State private var pairsRawAndJpeg = true
     /// The folder picked is a source already, or inside or around one (FS-19 AC-45).
@@ -202,6 +203,9 @@ struct AddSourceSheet: View {
             .frame(maxWidth: isDuoInner ? nil : .infinity)
         }
         .buttonStyle(.borderedProminent)
+        // Opened from Settings too, whose sheet keeps the system tint: the one
+        // primary action takes the accent wherever it is (DESIGN §3.1).
+        .tint(accent)
         .controlSize(.large)
         .buttonBorderShape(.capsule)
     }

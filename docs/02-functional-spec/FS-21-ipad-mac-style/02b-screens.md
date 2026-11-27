@@ -22,7 +22,7 @@
   Cache + Clear, Cache Size Limit, Add Connection trên toolbar → form sheet 700×640.
 - **Màu**: nút viền xám chữ màu chính, nút chữ trần màu tint hệ thống, công tắc xanh hệ thống, ô biểu tượng màu hệ
   thống theo mục; **không amber nào trừ nút Done** (hành động chính, accent như DESIGN §3.1 — người dùng 2026-11-27;
-  FS-08.01b AC-9). Bố cục split view giữ DESIGN §10.1f.
+  FS-08.01b AC-9) và hành động chính của sheet con (Save của preset Resize và AI provider, nút cuối của Add a Source — row 29o). Bố cục split view giữ DESIGN §10.1f.
 
 - Mục 1 tên **Sources ở mọi thiết bị** (iPhone, iPad, Duo; Mac là pane Sources) — một danh sách cho hai bố cục
   (DESIGN §10.1f), và iPhone cũng có nguồn thư mục, ổ, server (FS-19). Không còn mục nào tên Photo Library.

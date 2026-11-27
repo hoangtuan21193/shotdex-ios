@@ -100,7 +100,7 @@ cho bản tối). Board đã thay tại chỗ, cùng tên file — spec cũ trí
 | iOS 26 vs trước | cùng một tập lệnh ở hai nhánh; trước 26 dùng sidebar/toolbar hệ thống iPadOS 17/18 ([01b §3](01b-windows-and-access.md)) |
 | Phone có mọi chức năng iPad | không lệnh nào chỉ có ở iPad — không ngoại lệ ([01b §5](01b-windows-and-access.md)): luật ít cửa sổ 2026-11-23 bỏ New Window và cửa sổ Activity |
 | Tầng | Editor, Resize, Collage, Combine Photos, Video Studio luôn tối (tầng D); Viewer và Compare theo sáng/tối ở mọi thiết bị |
-| Accent | amber ở mọi màn; Settings dùng tint hệ thống, chỉ nút Done amber ([FS-08.01b](../FS-08-settings/01b-rows-and-root.md) AC-9, DESIGN §3.1) |
+| Accent | amber ở mọi màn; Settings dùng tint hệ thống, chỉ nút Done (và hành động chính của sheet con) amber ([FS-08.01b](../FS-08-settings/01b-rows-and-root.md) AC-9, DESIGN §3.1) |
 | Truy cập | vùng chạm ≥ 44×44 kể cả khi glyph vẽ nhỏ hơn; chữ theo Dynamic Type ([NF-06](../../04-non-functional-design/NF-06-accessibility-and-localization.md)) |
 | Dữ liệu | không đổi gì đã lưu; vị trí sidebar/inspector là trạng thái cửa sổ ([FS-01.07](../FS-01-library/07-state-restoration.md)) |
 

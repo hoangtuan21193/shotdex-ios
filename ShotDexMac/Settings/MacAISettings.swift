@@ -30,7 +30,15 @@ struct MacAISettings: View {
             providersSection
         }
         .formStyle(.grouped)
-        .task { await ai.reload() }
+        .task {
+            await ai.reload()
+            #if DEBUG
+            // `-ShotDexSection aiProviderForm`: the demo server's Edit sheet, for screenshots.
+            if MacDemoLibrary.section == "aiProviderForm", form == nil, let first = ai.providers.first(where: { $0.id == "demo-ai-mac-studio" }) {
+                form = FormRequest(editing: first)
+            }
+            #endif
+        }
         // The sheet tests on its own; a verdict under it would be about other values.
         .onChange(of: form?.id) {
             testTask?.cancel()

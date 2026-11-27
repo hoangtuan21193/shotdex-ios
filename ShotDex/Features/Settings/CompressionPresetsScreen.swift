@@ -95,6 +95,7 @@ struct CompressionPresetsScreen: View {
 
 private struct CompressionPresetEditor: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appAccent) private var accent
     @State var preset: ResizePreset
     let onSave: (ResizePreset) -> Void
 
@@ -162,6 +163,9 @@ private struct CompressionPresetEditor: View {
                         preset.isBuiltIn = false
                         onSave(preset)
                     }
+                    // Settings keeps the system tint; its confirm buttons alone
+                    // take the accent (DESIGN §3.1, FS-08.01b AC-9).
+                    .tint(accent)
                     .disabled(
                         preset.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                             || (preset.width ?? 0) <= 0
