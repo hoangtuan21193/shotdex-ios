@@ -204,6 +204,10 @@
       "comment" : "Slideshow presenter, VoiceOver: the photo on the external screen and its file name",
       "extractionState" : "manual"
     },
+    "Custom Order" : {
+      "comment" : "iPad Collections Sort By: albums in the order arranged in Photos",
+      "extractionState" : "manual"
+    },
     "Deletes the kept copies, not the photos." : {
       "comment" : "VoiceOver hint: On This iPad's Remove from iPad",
       "extractionState" : "manual"
@@ -310,8 +314,16 @@
       "comment" : "External Display menu: the external screen shows the part of the photo the iPhone is zoomed into",
       "extractionState" : "manual"
     },
+    "Most Photos" : {
+      "comment" : "iPad Collections Sort By: biggest album first",
+      "extractionState" : "manual"
+    },
     "Name the album to save it." : {
       "comment" : "Smart album count bar note: Save is off until the album has a name",
+      "extractionState" : "manual"
+    },
+    "New album, new smart album, or customize" : {
+      "comment" : "iPad Collections: VoiceOver label of the + ▾ menu (New Album, New Smart Album, Customize)",
       "extractionState" : "manual"
     },
     "Next photo" : {
@@ -478,6 +490,10 @@
     },
     "Someone in your family needs to approve this purchase. ShotDex unlocks as soon as they do." : {
       "comment" : "Unlock sheet: Ask to Buy is waiting for a parent",
+      "extractionState" : "manual"
+    },
+    "Sort My Albums" : {
+      "comment" : "iPad Collections: Sort By menu heading and pointer help — it orders My Albums only",
       "extractionState" : "manual"
     },
     "Start Slideshow" : {
@@ -779,6 +795,14 @@
     },
     "Your videos weren't changed." : {
       "comment" : "Unlock sheet card, under the sentence: Compress Videos did not start",
+      "extractionState" : "manual"
+    },
+    "^[%lld album](inflect: true)" : {
+      "comment" : "iPad Collections count line, first half: how many albums (My Albums)",
+      "extractionState" : "manual"
+    },
+    "^[%lld smart album](inflect: true)" : {
+      "comment" : "iPad Collections count line, second half: how many smart albums",
       "extractionState" : "manual"
     },
     "^[%lld star](inflect: true)" : {

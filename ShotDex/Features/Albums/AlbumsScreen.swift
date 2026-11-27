@@ -51,6 +51,12 @@ struct AlbumsScreen: View {
         self.injectedModel = model
     }
 
+    /// The iPad frame's Sort By (board `IP_Collections`): My Albums' order.
+    /// The phone has no such control and keeps Photos' order.
+    @AppStorage("albumsPageSort") private var pageSort = AlbumsPageSort.custom
+    /// The iPad frame's Search Albums field: filters the page's albums by
+    /// name. Never set on the phone, whose field is the Search tab's.
+    @State private var albumSearch = ""
     @State private var isCreatingSmartAlbum = false
     @State private var isCustomizePresented = false
     @State private var editingSmartAlbum: SmartAlbum?
@@ -137,54 +143,7 @@ struct AlbumsScreen: View {
     }
 
     var body: some View {
-        Group {
-            if photoLibrary.authorizationState.canReadLibrary
-                || dependencies.sources.rows.contains(where: { $0.text.kind != .photos }) {
-                albumGrid
-            } else {
-                ContentUnavailableView {
-                    Label("No Access to Photos", systemImage: "photo.badge.exclamationmark")
-                } description: {
-                    Text("Allow photo access in the Library tab to browse albums.")
-                }
-            }
-        }
-        .modifier(ShellPageTitle())
-        .toolbar {
-            // Not in the iPad frame: the gear is the sidebar's, and an empty
-            // leading item took the place of Show Sidebar (row 22c4).
-            if !isInShellFrame {
-                ToolbarItem(placement: .topBarLeading) {
-                    SettingsButton()
-                }
-            }
-            // Separate item so the "+" gets its own Liquid Glass circle on
-            // iOS 26 instead of sharing the settings button's capsule.
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button {
-                        namingRequest = NamingRequest(kind: .newAlbum)
-                    } label: {
-                        Label("New Album", systemImage: "plus.rectangle.on.rectangle")
-                    }
-                    Button {
-                        isCreatingSmartAlbum = true
-                    } label: {
-                        Label("New Smart Album", systemImage: "line.3.horizontal.decrease.circle")
-                    }
-                    Divider()
-                    Button {
-                        isCustomizePresented = true
-                    } label: {
-                        Label("Customize", systemImage: "slider.horizontal.3")
-                    }
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .tint(.primary)
-                .accessibilityLabel("New album or smart album, or customize this tab")
-            }
-        }
+        pageContent
         // The asset token and the collection token, not `libraryChangeToken`.
         // `libraryChangeToken` also fires on content-only notifications —
         // PhotoKit caching a rendition, a favorite toggled — about once a
@@ -355,23 +314,29 @@ struct AlbumsScreen: View {
                 pinnedSection()
             }
         case .subjects:
-            if !subjectTokens.isEmpty { subjectsSection() }
+            if !isSearching, !subjectTokens.isEmpty { subjectsSection() }
         case .smartAlbums:
-            if !(model.smartQueryAlbums.isEmpty && model.smartAlbums.isEmpty) {
-                smartAlbumsSection()
+            let query = shown(model.smartQueryAlbums, title: \.album.name)
+            let system = shown(model.smartAlbums, title: \.title)
+            if !(query.isEmpty && system.isEmpty) {
+                smartAlbumsSection(query: query, system: system)
             }
         case .mediaTypes:
-            if !model.mediaTypeAlbums.isEmpty { mediaTypesSection() }
+            let mediaTypes = shown(model.mediaTypeAlbums, title: \.title)
+            if !mediaTypes.isEmpty { mediaTypesSection(mediaTypes) }
         case .myAlbums:
-            if !model.userAlbums.isEmpty || !shotDexAlbums.isEmpty {
-                albumTokenSection(title: "My Albums", albums: model.userAlbums, shotDexAlbums: shotDexAlbums)
+            let albums = myAlbums, own = myShotDexAlbums
+            if !albums.isEmpty || !own.isEmpty {
+                albumTokenSection(title: "My Albums", albums: albums, shotDexAlbums: own)
             }
         case .sharedAlbums:
-            if !model.sharedAlbums.isEmpty {
-                albumTokenSection(title: "Shared Albums", albums: model.sharedAlbums)
+            let shared = shown(model.sharedAlbums, title: \.title)
+            if !shared.isEmpty {
+                albumTokenSection(title: "Shared Albums", albums: shared)
             }
         case .network:
-            if !dependencies.serverShortcuts.shortcuts.isEmpty { networkSection() }
+            // Server folders are not albums: out of the way of a search.
+            if !isSearching, !dependencies.serverShortcuts.shortcuts.isEmpty { networkSection() }
         }
     }
 
@@ -450,17 +415,22 @@ struct AlbumsScreen: View {
                     .padding(.top, 4)
                 }
 
-                heroRow
+                if !isSearching { heroRow }
 
                 ForEach(dependencies.collectionsLayout.visibleOrder) { section in
                     sectionView(section)
+                }
+
+                if isSearching, !hasSearchResults {
+                    ContentUnavailableView.search(text: trimmedSearch)
+                        .padding(.top, AppTheme.Spacing.xxl)
                 }
 
                 // Last, under Utilities: where the photos live is set up
                 // once and checked now and then, not browsed every visit.
                 // Only once there is more than the Photos library: a
                 // Photos-only library reads as it always has.
-                if dependencies.sources.rows.count > 1 {
+                if !isSearching, dependencies.sources.rows.count > 1 {
                     SourcesGroup()
                 }
 
@@ -482,25 +452,226 @@ struct AlbumsScreen: View {
     /// album can be deleted from Photos while a pin still names it.
     private var pinnedAlbums: [AlbumItem] {
         let all = model.albums
-        return dependencies.collectionPins.pinned.compactMap { target in
+        return shown(dependencies.collectionPins.pinned.compactMap { target in
             guard case .album(let id) = target else { return nil }
             return all.first { $0.id == id }
-        }
+        }, title: \.title)
     }
 
     private var pinnedSmartAlbums: [SmartAlbumTokenItem] {
-        dependencies.collectionPins.pinned.compactMap { target in
+        shown(dependencies.collectionPins.pinned.compactMap { target in
             guard case .smartAlbum(let id) = target else { return nil }
             return model.smartQueryAlbums.first { $0.album.id == id }
-        }
+        }, title: \.album.name)
     }
 
     private var pinnedUtilities: [CollectionPinStore.Target] {
-        dependencies.collectionPins.pinned.filter { target in
+        // A pinned tool is not an album: out of the way of a search.
+        guard !isSearching else { return [] }
+        return dependencies.collectionPins.pinned.filter { target in
             switch target {
             case .duplicates: true
             default: false
             }
+        }
+    }
+
+    // MARK: iPad frame header (row 22c8, board `IP_Collections`)
+
+    /// The page and its bar; the rest of `body` is tasks and alerts.
+    private var pageContent: some View {
+        Group {
+            if photoLibrary.authorizationState.canReadLibrary
+                || dependencies.sources.rows.contains(where: { $0.text.kind != .photos }) {
+                albumGrid
+            } else {
+                ContentUnavailableView {
+                    Label("No Access to Photos", systemImage: "photo.badge.exclamationmark")
+                } description: {
+                    Text("Allow photo access in the Library tab to browse albums.")
+                }
+            }
+        }
+        .modifier(ShellPageTitle(subtitle: frameCountLine))
+        .toolbar { pageToolbar }
+    }
+
+
+    @ToolbarContentBuilder
+    private var pageToolbar: some ToolbarContent {
+        // Not in the iPad frame: the gear is the sidebar's, and an empty
+        // leading item took the place of Show Sidebar (row 22c4).
+        if !isInShellFrame {
+            ToolbarItem(placement: .topBarLeading) {
+                SettingsButton()
+            }
+        }
+        if isInShellFrame {
+            // Board `IP_Collections` (row 22c8): Sort By, Search Albums,
+            // then `+ ▾` as the page's one accent action.
+            ToolbarItem(placement: .topBarTrailing) {
+                frameSortMenu
+            }
+            // A field of the page's own, not `.searchable`: the system puts
+            // its field last, after `+ ▾`, and widens it on focus, pushing
+            // Sort By and `+ ▾` along (row 22c8 R1, measured).
+            ToolbarItem(placement: .topBarTrailing) {
+                AlbumsSearchField(text: $albumSearch)
+            }
+            if #available(iOS 26.0, *) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    newMenu
+                }
+                .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    newMenu
+                }
+            }
+        } else {
+            // Separate item so the "+" gets its own Liquid Glass circle on
+            // iOS 26 instead of sharing the settings button's capsule.
+            ToolbarItem(placement: .topBarTrailing) {
+                newMenu
+            }
+        }
+    }
+
+
+    /// The words in Search Albums, trimmed; empty on the phone.
+    private var trimmedSearch: String {
+        isInShellFrame ? albumSearch.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+    }
+
+    private var isSearching: Bool { !trimmedSearch.isEmpty }
+
+    /// The items whose name holds every word of the search; all of them
+    /// otherwise.
+    private func shown<Item>(_ items: [Item], title: (Item) -> String) -> [Item] {
+        guard isSearching else { return items }
+        let query = trimmedSearch
+        return items.filter { AlbumsPageSearch.matches(title($0), query: query) }
+    }
+
+    /// My Albums' Photos albums: searched, and in the frame in Sort By's order.
+    private var myAlbums: [AlbumItem] {
+        let albums = shown(model.userAlbums, title: \.title)
+        return isInShellFrame ? pageSort.sorted(albums, name: \.title, count: \.count) : albums
+    }
+
+    /// My Albums' ShotDex albums, which lead the row, the same way.
+    private var myShotDexAlbums: [ShotDexAlbumStore.Album] {
+        let albums = shown(shotDexAlbums, title: \.name)
+        return isInShellFrame ? pageSort.sorted(albums, name: \.name, count: \.count) : albums
+    }
+
+    /// Whether a search left anything on the page.
+    private var hasSearchResults: Bool {
+        !pinnedAlbums.isEmpty || !pinnedSmartAlbums.isEmpty
+            || !myAlbums.isEmpty || !myShotDexAlbums.isEmpty
+            || !shown(model.smartQueryAlbums, title: \.album.name).isEmpty
+            || !shown(model.smartAlbums, title: \.title).isEmpty
+            || !shown(model.sharedAlbums, title: \.title).isEmpty
+            || !shown(model.mediaTypeAlbums, title: \.title).isEmpty
+    }
+
+    /// `38 albums · 7 smart albums` under the title: the tiles My Albums and
+    /// Smart Albums hold. Nothing until the first load lands, so the line
+    /// does not count up from zero.
+    private var frameCountLine: String {
+        guard isInShellFrame, model.hasLoadedOnce else { return "" }
+        return AlbumsPageCountLine.text(
+            // The rows under the sidebar's Albums ›, which counts the same.
+            albums: model.albums.filter(\.isSidebarRow).count + shotDexAlbums.count,
+            smartAlbums: model.smartQueryAlbums.count + model.smartAlbums.count
+        )
+    }
+
+    private var sortMyAlbums: String {
+        String(localized: "Sort My Albums", comment: "iPad Collections: Sort By menu heading and pointer help — it orders My Albums only")
+    }
+
+    /// Sort By: the current order's name in a capsule, the three orders inside.
+    private var frameSortMenu: some View {
+        Menu {
+            Picker(selection: $pageSort) {
+                ForEach(AlbumsPageSort.allCases) { order in
+                    Text(order.title).tag(order)
+                }
+            } label: {
+                // It orders My Albums only, which the menu says (R1).
+                Text(sortMyAlbums)
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: AppTheme.Spacing.sm) {
+                Image(systemName: "line.3.horizontal.decrease")
+                Text(pageSort.title)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            // 185 wide with Custom Order, as the board draws it.
+            .padding(.horizontal, AppTheme.Spacing.xs)
+        }
+        .tint(.primary)
+        .accessibilityLabel(Text("Sort By"))
+        .accessibilityValue(Text(pageSort.title))
+        // The other sections keep their own order, as on the Mac.
+        .help(sortMyAlbums)
+    }
+
+    /// New Album, New Smart Album, Customize. A plain `+` on the phone; in the
+    /// frame the page's one accent action, `+ ▾` (board `IP_Collections`).
+    @ViewBuilder
+    private var newMenu: some View {
+        let menu = Menu {
+            Button {
+                namingRequest = NamingRequest(kind: .newAlbum)
+            } label: {
+                Label("New Album", systemImage: "plus.rectangle.on.rectangle")
+            }
+            Button {
+                isCreatingSmartAlbum = true
+            } label: {
+                Label("New Smart Album", systemImage: "line.3.horizontal.decrease.circle")
+            }
+            Divider()
+            Button {
+                isCustomizePresented = true
+            } label: {
+                Label("Customize", systemImage: "slider.horizontal.3")
+            }
+        } label: {
+            if isInShellFrame {
+                HStack(spacing: AppTheme.Spacing.xs) {
+                    Image(systemName: "plus")
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.bold))
+                }
+                .fontWeight(.semibold)
+                .foregroundStyle(AppAccent.onFill)
+                // The board's 64×44 accent pill, drawn here: a prominent
+                // glass style left a menu's label blank (white on white,
+                // row 22c8 measured), so the bar's own glass is turned off
+                // for this item (`pageToolbar`).
+                .frame(width: 64, height: 44)
+                .background(AppAccent.fill, in: Capsule())
+                .contentShape(Capsule())
+                .contentShape(.hoverEffect, Capsule())
+                .hoverEffect(.highlight)
+            } else {
+                Image(systemName: "plus")
+            }
+        }
+        // No tabs in the frame: its label does not say "this tab".
+        .accessibilityLabel(isInShellFrame
+            ? String(localized: "New album, new smart album, or customize", comment: "iPad Collections: VoiceOver label of the + ▾ menu (New Album, New Smart Album, Customize)")
+            : String(localized: "New album or smart album, or customize this tab"))
+        if isInShellFrame {
+            menu.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+        } else {
+            menu.tint(.primary)
         }
     }
 
@@ -665,7 +836,7 @@ struct AlbumsScreen: View {
     /// header. User tokens push a `SmartAlbumDetailScreen` (staying in this tab)
     /// and offer Edit / Delete via context menu; system tokens push the normal
     /// `AlbumDetailScreen`.
-    private func smartAlbumsSection() -> some View {
+    private func smartAlbumsSection(query: [SmartAlbumTokenItem], system: [AlbumItem]) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
             Text("Smart Albums")
                 .font(.title2.bold())
@@ -673,7 +844,7 @@ struct AlbumsScreen: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: tileSpacing) {
-                    ForEach(model.smartQueryAlbums) { item in
+                    ForEach(query) { item in
                         PageItemLink(value: SmartAlbumDestination(id: item.album.id)) {
                             SmartAlbumToken(item: item)
                         }
@@ -719,7 +890,7 @@ struct AlbumsScreen: View {
                         }
                     }
 
-                    ForEach(model.smartAlbums) { album in
+                    ForEach(system) { album in
                         NavigationLink(value: album.id) {
                             AlbumToken(album: album)
                         }
@@ -748,9 +919,9 @@ extension AlbumsScreen {
     /// Capture formats — Videos, Selfies, Live Photos, Portrait, RAW and the
     /// rest. Above Utilities because these are still *photos*; Utilities is
     /// the tools.
-    fileprivate func mediaTypesSection() -> some View {
-        listSection("Media Types", entryCount: model.mediaTypeAlbums.count) {
-            ForEach(model.mediaTypeAlbums) { album in
+    fileprivate func mediaTypesSection(_ albums: [AlbumItem]) -> some View {
+        listSection("Media Types", entryCount: albums.count) {
+            ForEach(albums) { album in
                 NavigationLink(value: album.id) {
                     CollectionListRow(
                         title: album.title,
@@ -1395,3 +1566,110 @@ enum CollectionsHeroMetrics {
 }
 
 
+
+/// My Albums' order on the iPad frame's Collections page (Sort By, board
+/// `IP_Collections`, row 22c8) — the Mac's three orders (FS-18.04 §1).
+/// PhotoKit keeps no date an album was made, so there is no Date order.
+enum AlbumsPageSort: String, CaseIterable, Identifiable {
+    /// As arranged in Photos (ShotDex albums: in their own order).
+    case custom
+    case name
+    /// Biggest album first.
+    case size
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .custom: String(localized: "Custom Order", comment: "iPad Collections Sort By: albums in the order arranged in Photos")
+        case .name: String(localized: "Name", comment: "iPad Collections Sort By: albums by name")
+        case .size: String(localized: "Most Photos", comment: "iPad Collections Sort By: biggest album first")
+        }
+    }
+
+    /// `items` in this order; equal names or counts keep their custom order.
+    func sorted<Item>(_ items: [Item], name: (Item) -> String, count: (Item) -> Int) -> [Item] {
+        switch self {
+        case .custom:
+            return items
+        case .name:
+            return items.enumerated().sorted { lhs, rhs in
+                switch name(lhs.element).localizedStandardCompare(name(rhs.element)) {
+                case .orderedAscending: true
+                case .orderedDescending: false
+                case .orderedSame: lhs.offset < rhs.offset
+                }
+            }.map(\.element)
+        case .size:
+            return items.enumerated().sorted { lhs, rhs in
+                let left = count(lhs.element), right = count(rhs.element)
+                return left != right ? left > right : lhs.offset < rhs.offset
+            }.map(\.element)
+        }
+    }
+}
+
+/// Search Albums' match: every word of the query somewhere in the name,
+/// ignoring case and diacritics ("kyoto 2024" finds "Kyoto Trip 2024").
+enum AlbumsPageSearch {
+    static func matches(_ name: String, query: String) -> Bool {
+        let words = query.split(whereSeparator: \.isWhitespace)
+        return words.allSatisfy { name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+}
+
+/// The Collections page's count line in the iPad frame:
+/// `38 albums · 7 smart albums` (board `IP_Collections`, row 22c8).
+enum AlbumsPageCountLine {
+    static func text(albums: Int, smartAlbums: Int) -> String {
+        let albumsText = String(AttributedString(
+            localized: "^[\(albums) album](inflect: true)",
+            comment: "iPad Collections count line, first half: how many albums (My Albums)"
+        ).characters)
+        let smartText = String(AttributedString(
+            localized: "^[\(smartAlbums) smart album](inflect: true)",
+            comment: "iPad Collections count line, second half: how many smart albums"
+        ).characters)
+        return albumsText + " · " + smartText
+    }
+}
+
+/// Search Albums in the iPad frame's toolbar (board `IP_Collections`):
+/// 240 wide between Sort By and `+ ▾`. The phone keeps its Search tab.
+private struct AlbumsSearchField: View {
+    @Binding var text: String
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        HStack(spacing: AppTheme.Spacing.sm) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField(text: $text, prompt: Text("Search Albums")) {
+                Text("Search Albums")
+            }
+            .textFieldStyle(.plain)
+            .accessibilityLabel(Text("Search Albums"))
+            .focused($isFocused)
+            .autocorrectionDisabled()
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                    isFocused = false
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                // Meant to let Esc empty the field, as the system's does. Not
+                // proven: in the simulator Esc reached neither this nor an
+                // onKeyPress on the field while it was editing (row 22c8).
+                .keyboardShortcut(.cancelAction)
+                .accessibilityLabel(Text("Clear"))
+            }
+        }
+        .padding(.horizontal, AppTheme.Spacing.md)
+        .frame(width: 240, height: 44)
+        .contentShape(Rectangle())
+        .onTapGesture { isFocused = true }
+    }
+}

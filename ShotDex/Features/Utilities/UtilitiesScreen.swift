@@ -33,7 +33,9 @@ struct UtilitiesScreen: View {
     private var model: AlbumsModel { injectedModel ?? fallbackModel }
     private let isLibraryIndexing: Bool
 
-    /// Photos ShotDex has hidden; the Hidden row shows only above zero.
+    /// Photos ShotDex has hidden. The phone shows the Hidden row only above
+    /// zero; the iPad frame always, count and all (board `IP_Utilities`,
+    /// row 22c8).
     @State private var hiddenCount = 0
     @State private var contentWidth: CGFloat = 0
 
@@ -249,7 +251,7 @@ struct UtilitiesScreen: View {
             // Compress Videos, which open a picker and then the tool.
             var items: [UtilityItem] = [.tool(.backup), .tool(.onThisIPhone), .tool(.duplicates), .tool(.eventAlbums)]
                 + SpaceTool.allCases.map(UtilityItem.space)
-            if hiddenCount > 0 { items.append(.hidden) }
+            if hiddenCount > 0 || isInShellFrame { items.append(.hidden) }
             items += model.utilityAlbums.map(UtilityItem.album)
             return items
         // The Combine Photos tools, in the selection menu's order, so the

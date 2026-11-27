@@ -1086,20 +1086,6 @@
    "w": 1376,
    "x": 118520,
    "y": 560
-  },
-  "Q22c7_1_AppAsNow.dc.html": {
-   "h": 1128,
-   "title": "22c7 · option 1 — App as now (system title)",
-   "w": 4288,
-   "x": 460,
-   "y": 10408
-  },
-  "Q22c7_2_AppFollowsBoards.dc.html": {
-   "h": 1128,
-   "title": "22c7 · option 2 — App follows the boards (left title, count line, Sort By, + ▾, Hidden row)",
-   "w": 4288,
-   "x": 4908,
-   "y": 10408
   }
  },
  "order": [
@@ -1252,9 +1238,7 @@
   "IP_EventAlbumsReturn.dc.html",
   "IP_ExternalDisplay.dc.html",
   "IP_ExternalScreen.dc.html",
-  "IP_Unlock.dc.html",
-  "Q22c7_1_AppAsNow.dc.html",
-  "Q22c7_2_AppFollowsBoards.dc.html"
+  "IP_Unlock.dc.html"
  ],
  "notes": {
   "sec_app": {
@@ -1354,31 +1338,6 @@
    "w": 460,
    "x": 11160,
    "y": 8072
-  },
-  "q22c7_title": {
-   "kind": "title1",
-   "x": 0,
-   "y": 9848,
-   "text": "22c7 — Choose by eye (2026-11-27)",
-   "maxW": 16000,
-   "size": "xxl"
-  },
-  "q22c7_note": {
-   "fill": "orange",
-   "maxH": 600,
-   "size": 24,
-   "w": 380,
-   "x": 0,
-   "y": 10148,
-   "text": "Hàng câu hỏi TẠM (row 22c7, 27/11): người dùng chọn bằng mắt một trong hai phương án rồi xoá cả hàng này — các board ở đây không phải thiết kế đã chốt. Câu hỏi: đầu trang Utilities và Album (Collections) trên iPad nên giữ như app bây giờ (tiêu đề hệ thống ở giữa, một nút +) hay làm theo board (tiêu đề bên trái, dòng đếm album, Sort By, + ▾, hàng Hidden luôn hiện)? Mỗi board có 3 màn: Utilities có sidebar, Album có sidebar, Utilities ẩn sidebar. Viền nét đứt hồng và nhãn hồng là chú thích, không phải nút của app."
-  },
-  "q22c7_row": {
-   "kind": "title1",
-   "maxW": 8000,
-   "w": 240,
-   "x": 460,
-   "y": 10148,
-   "text": "Đầu trang Utilities / Album trên iPad 1376×1032 — phương án 1 (trái): app như bây giờ · phương án 2 (phải): app làm theo board"
   }
  },
  "designSystems": [],

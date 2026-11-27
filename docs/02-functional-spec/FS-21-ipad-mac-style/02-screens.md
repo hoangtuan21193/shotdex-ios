@@ -159,8 +159,15 @@
 - Không còn tab: hàng sidebar **Albums** mở trang album theo board (hero On This Day + Recently Viewed/Shared, Smart/My Albums,
   Media Types); công cụ đã sang trang Utilities (`IP_Utilities`: card Statistics trải ngang trên cùng, dưới là Library · Create ·
   Elsewhere thành cột độc lập, 2026-10-24) và nhóm Utilities của sidebar, mỗi hàng mở thẳng màn của nó; On This iPad (`IP_OnThisIPad`) và sheet Keep
-  (`IP_KeepOnIPad`) theo intent `2026-10-19-keep-offline`. Toolbar trang album: Sort By · `+` (New Album,
-  New Smart Album, Customize).
+  (`IP_KeepOnIPad`) theo intent `2026-10-19-keep-offline`. Toolbar trang album (row 22c8, phương án 2 của Q22c7 —
+  app theo board): **tiêu đề trái** (tên hàng, 20) trên **dòng đếm** `N albums · M smart albums` (số ô của My Albums và
+  Smart Albums, số ít/nhiều đúng) · **Sort By** (Custom Order · Name · Most Photos — chỉ xếp My Albums, nhớ qua lần mở,
+  như Mac FS-18.04 §1; tiêu đề menu "Sort My Albums") · ô **Search Albums** 240 của chính trang (không phải
+  `.searchable`: ô hệ thống luôn đứng cuối và nở ra khi gõ, đẩy hai nút kia) — lọc mọi album trên trang theo **mọi
+  từ** gõ vào (không phân biệt hoa thường, dấu); đang tìm thì ẩn hero, People and Pets, Network, Sources; không còn gì →
+  "No Results"; nút Clear xoá ô (Esc chưa xoá được — mở) · **`+ ▾`** viên accent 64×44 (New Album, New Smart Album, Customize). Dòng đếm và số ở hàng
+  sidebar **Albums ›** đếm cùng một thứ: các hàng dưới Albums › (album ShotDex + album người dùng tạo trong Photos). Trang Utilities: tiêu đề trái, không dòng phụ; hàng **Hidden luôn có** (kể cả 0). Sidebar ẩn thì Show
+  Sidebar của hệ thống đứng trước tiêu đề. iPhone/Duo không đổi (tiêu đề lớn, `+`, Hidden chỉ khi > 0).
 - Album, smart album: header + lưới như Library; Edit Smart Album là form sheet 700×640.
 - Places và Trips: đã gỡ khỏi app 2026-10-24 (board `IP_Places`, `IP_Trips` xoá theo).
 - Collages: lưới theo tháng, thẻ 242×224, `+` New Collage.

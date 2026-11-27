@@ -59,11 +59,16 @@ struct PageItemLink<Value: Hashable, Label: View>: View {
     }
 }
 
-/// The Utilities and Collections pages inside the frame: the row's name as
-/// an inline title. With the phone's large title (or none, on Collections)
-/// the system's Show Sidebar never came to the bar while the sidebar was
-/// hidden, so a root page had no way back to it but ⌃⌘S (row 22c4, measured).
+/// The Utilities and Collections pages inside the frame (row 22c8, boards
+/// `IP_Utilities`/`IP_Collections`): the row's name — over a count line when
+/// the page has one — on the left of the toolbar, bare as the boards draw it,
+/// and no centred title. While the sidebar is hidden the system's
+/// Show Sidebar leads the bar, before the title. The bar stays inline: with
+/// the phone's large title (or none) Show Sidebar never came to it (row
+/// 22c4, measured). The row's name stays the navigation title, which a
+/// pushed screen's Back reads; only the centred copy is taken off the bar.
 struct ShellPageTitle: ViewModifier {
+    var subtitle: String = ""
     @Environment(\.shellContext) private var shell
 
     func body(content: Content) -> some View {
@@ -71,9 +76,50 @@ struct ShellPageTitle: ViewModifier {
             content
                 .navigationTitle(Text(verbatim: shell.title))
                 .navigationBarTitleDisplayMode(.inline)
+                .modifier(LeadingPageTitle(title: shell.title, subtitle: subtitle))
         } else {
             content
         }
+    }
+}
+
+/// The leading title in place of the bar's centred one (iOS 18+, where the
+/// centred title can be removed and the navigation title kept for Back). On
+/// 17 the page keeps the system's centred title alone rather than show the
+/// name twice.
+private struct LeadingPageTitle: ViewModifier {
+    let title: String
+    let subtitle: String
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .toolbar(removing: .title)
+                .toolbar {
+                    // Bare, as the boards draw it (no glass capsule, unlike
+                    // the Library's title over its grid).
+                    ToolbarItem(placement: .topBarLeading) { label }
+                        .sharedBackgroundVisibility(.hidden)
+                }
+        } else if #available(iOS 18.0, *) {
+            content
+                .toolbar(removing: .title)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) { label }
+                }
+        } else {
+            content
+        }
+    }
+
+    private var label: some View {
+        ShellToolbarTitle(title: title, subtitle: subtitle)
+            // The bar starts a leading item 8pt inside the content's edge
+            // (title at x 354 against cards at 346, measured row 22c8); the
+            // board starts the title on that edge.
+            .padding(.leading, -AppTheme.Spacing.sm)
+            // A label, not a control: taps near its edge stay Show Sidebar's.
+            .allowsHitTesting(false)
     }
 }
 
@@ -1142,7 +1188,9 @@ struct ShellSidebar: View {
             if let counted = counts[item] { return counted.formatted() }
             return sourceRows.first { $0.id == id }.map { $0.text.count.formatted() }
         case .albums:
-            let albums = (albumsModel?.albums.count ?? 0) + shotDexAlbums.albums.count
+            // The rows under Albums ›, as the Collections page's count line
+            // counts them (row 22c8): not Media Types or system albums.
+            let albums = nestedAlbumIds.count
             return albums > 0 ? albums.formatted() : nil
         case .album(let id):
             return userAlbums.first { $0.id == id }.map { $0.count.formatted() }

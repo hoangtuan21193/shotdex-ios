@@ -65,8 +65,13 @@ dựng từ sidebar và toolbar của hệ thống.
   Utilities/Collections hay một album chờ 10–25 s hoặc không bao giờ có), ⌃⌘S một phím.
   Màn đẩy từ trang Utilities/Collections nhận cờ khung (`isInShellFrame`) qua `CollectionsDestinations` — môi trường
   đặt ngoài `NavigationStack` không tới chúng, nên Backup từng vẽ tiêu đề giữa + `+` của iPhone thay vì board
-  `IP_Backup` (row 22c5). Tiêu đề inline của trang Utilities/Collections chỉ ở chính hai trang đó; màn đẩy tự đặt
-  kiểu tiêu đề của mình.
+  `IP_Backup` (row 22c5). Trang Utilities/Collections (row 22c8): thanh inline nhưng **không tiêu đề giữa** —
+  tên hàng (+ dòng đếm ở Collections) là mục leading **trần** như board (không viên kính như tiêu đề Library — chữ bắt
+  đầu ở x 344 cùng mép nội dung), sau Show Sidebar khi sidebar ẩn; tên vẫn
+  là navigation title nên Back của màn đẩy ghi "Utilities"/"Albums". iOS 17 không gỡ được tiêu đề giữa mà vẫn giữ navigation
+  title, nên trên 17 hai trang giữ tiêu đề giữa của hệ thống (không có tiêu đề trái, không dòng đếm) thay vì hiện tên hai lần. Màn đẩy tự đặt kiểu tiêu đề của mình.
+  *Lệch board có chủ ý:* hàng toolbar của hệ thống bắt đầu ở y 32 (board 24) trên cả khung — sidebar, Library, hai
+  trang này — nên mọi mục toolbar thấp hơn board 8pt; vẽ toolbar riêng chỉ cho hai trang sẽ làm tiêu đề nhảy khi đổi hàng.
   Inspector ở 700–1099 là form sheet giữa màn (iPad regular không có sheet đáy) — board `IPP16` chờ chốt.
 
 ## 4. Inspector

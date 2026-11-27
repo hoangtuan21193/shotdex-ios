@@ -1,0 +1,140 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "IP_Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "u-hidden"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Albums"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "dump",
+   "name": "IP_Collections"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "c-hidden"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "direction": "ctrl,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Search Albums"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "typeText",
+   "text": "kyo"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "c-search-kyo",
+   "type": "staticText"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "c-after-esc"
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  }
+ ]
+}
