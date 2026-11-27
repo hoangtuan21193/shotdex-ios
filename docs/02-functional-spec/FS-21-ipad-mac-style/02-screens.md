@@ -165,7 +165,7 @@
   như Mac FS-18.04 §1; tiêu đề menu "Sort My Albums") · ô **Search Albums** 240 của chính trang (không phải
   `.searchable`: ô hệ thống luôn đứng cuối và nở ra khi gõ, đẩy hai nút kia) — lọc mọi album trên trang theo **mọi
   từ** gõ vào (không phân biệt hoa thường, dấu); đang tìm thì ẩn hero, People and Pets, Network, Sources; không còn gì →
-  "No Results"; nút Clear xoá ô (Esc chưa xoá được — mở) · **`+ ▾`** viên accent 64×44 (New Album, New Smart Album, Customize). Dòng đếm và số ở hàng
+  "No Results"; nút Clear xoá ô; **Esc** xoá ô và cất bàn phím (lúc đang gõ: key command của chính ô — `UITextField`; ô đã cất mà còn chữ: Clear `.cancelAction`; đang ghép chữ Telex/kana thì Esc là của bộ gõ); Return cất ô, giữ chữ (row 22c9; Esc chỉ kiểm được trên bàn phím thật — REAL_DEVICE_CHECKS §C) · **`+ ▾`** viên accent 64×44 (New Album, New Smart Album, Customize). Dòng đếm và số ở hàng
   sidebar **Albums ›** đếm cùng một thứ: các hàng dưới Albums › (album ShotDex + album người dùng tạo trong Photos). Trang Utilities: tiêu đề trái, không dòng phụ; hàng **Hidden luôn có** (kể cả 0). Sidebar ẩn thì Show
   Sidebar của hệ thống đứng trước tiêu đề. iPhone/Duo không đổi (tiêu đề lớn, `+`, Hidden chỉ khi > 0).
 - Album, smart album: header + lưới như Library; Edit Smart Album là form sheet 700×640.

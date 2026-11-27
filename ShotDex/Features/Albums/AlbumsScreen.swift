@@ -1638,38 +1638,169 @@ enum AlbumsPageCountLine {
 /// 240 wide between Sort By and `+ ▾`. The phone keeps its Search tab.
 private struct AlbumsSearchField: View {
     @Binding var text: String
-    @FocusState private var isFocused: Bool
+    @State private var isEditing = false
 
     var body: some View {
         HStack(spacing: AppTheme.Spacing.sm) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField(text: $text, prompt: Text("Search Albums")) {
-                Text("Search Albums")
-            }
-            .textFieldStyle(.plain)
-            .accessibilityLabel(Text("Search Albums"))
-            .focused($isFocused)
-            .autocorrectionDisabled()
+                .accessibilityHidden(true)
+            EscapableSearchTextField(text: $text, isEditing: $isEditing,
+                                     placeholder: String(localized: "Search Albums"))
             if !text.isEmpty {
                 Button {
                     text = ""
-                    isFocused = false
+                    isEditing = false
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                // Meant to let Esc empty the field, as the system's does. Not
-                // proven: in the simulator Esc reached neither this nor an
-                // onKeyPress on the field while it was editing (row 22c8).
+                // Esc with text left in the field after it was put away;
+                // while editing, the field's own key command answers.
                 .keyboardShortcut(.cancelAction)
                 .accessibilityLabel(Text("Clear"))
             }
         }
         .padding(.horizontal, AppTheme.Spacing.md)
-        .frame(width: 240, height: 44)
+        .frame(width: 240)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
-        .onTapGesture { isFocused = true }
+        .onTapGesture { isEditing = true }
+    }
+}
+
+/// The Search Albums text, a `UITextField` so Esc empties it (row 22c9).
+/// While a field is editing it is the first responder, and SwiftUI's
+/// `onKeyPress` and a `.cancelAction` shortcut both lost Esc to the text
+/// system; a key command on the field itself is first in the chain (the
+/// pattern of row 28h's slideshow keys).
+private struct EscapableSearchTextField: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var isEditing: Bool
+    let placeholder: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> Field {
+        let field = Field()
+        field.placeholder = placeholder
+        field.accessibilityLabel = placeholder
+        field.font = .preferredFont(forTextStyle: .body)
+        field.adjustsFontForContentSizeCategory = true
+        field.autocorrectionType = .no
+        field.autocapitalizationType = .none
+        field.spellCheckingType = .no
+        field.returnKeyType = .search
+        field.enablesReturnKeyAutomatically = true
+        field.borderStyle = .none
+        field.clearButtonMode = .never
+        field.delegate = context.coordinator
+        field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
+        field.onEscape = { [weak coordinator = context.coordinator] in coordinator?.escape() }
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
+    func updateUIView(_ field: Field, context: Context) {
+        context.coordinator.parent = self
+        if field.text != text { field.text = text }
+        field.wantsFocus = isEditing
+        // Out of the update pass: becoming or resigning first responder
+        // calls the delegate, which writes `isEditing` back.
+        DispatchQueue.main.async { field.applyFocus() }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: EscapableSearchTextField
+
+        init(_ parent: EscapableSearchTextField) {
+            self.parent = parent
+        }
+
+        @objc func changed(_ field: UITextField) {
+            parent.text = field.text ?? ""
+        }
+
+        /// Esc as on the system's search field: empty it and put it away.
+        func escape() {
+            parent.text = ""
+            parent.isEditing = false
+        }
+
+        // `wantsFocus` follows UIKit at once, so a focus pass queued by an
+        // earlier update cannot undo a tap on the field.
+        func textFieldDidBeginEditing(_ textField: UITextField) {
+            (textField as? Field)?.wantsFocus = true
+            if !parent.isEditing { parent.isEditing = true }
+        }
+
+        func textFieldDidEndEditing(_ textField: UITextField) {
+            (textField as? Field)?.wantsFocus = false
+            if parent.isEditing { parent.isEditing = false }
+        }
+
+        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            parent.isEditing = false
+            return false
+        }
+    }
+
+    final class Field: UITextField {
+        var onEscape: (() -> Void)?
+        /// What the binding asks for; applied once the field has a window.
+        var wantsFocus = false
+
+        func applyFocus() {
+            if wantsFocus, !isFirstResponder, window != nil {
+                becomeFirstResponder()
+            } else if !wantsFocus, isFirstResponder {
+                resignFirstResponder()
+            }
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil { applyFocus() }
+        }
+
+        private lazy var escapeCommand: UIKeyCommand = {
+            let command = UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [],
+                                       action: #selector(escapePressed))
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        }()
+
+        /// Not while a word is being composed (Telex, kana, pinyin): then
+        /// Esc is the input method's, which cancels that word only.
+        override var keyCommands: [UIKeyCommand]? {
+            markedTextRange == nil ? [escapeCommand] + (super.keyCommands ?? []) : super.keyCommands
+        }
+
+        @objc private func escapePressed() {
+            onEscape?()
+        }
+
+        /// The Esc presses of a set — none while a word is being composed.
+        private func escapes(in presses: Set<UIPress>) -> Set<UIPress> {
+            guard markedTextRange == nil else { return [] }
+            return presses.filter { $0.key?.keyCode == .keyboardEscape }
+        }
+
+        /// The key command's fallback: a press the text system saw first.
+        /// Only the Esc press is taken; any other in the set goes on.
+        override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+            let taken = escapes(in: presses)
+            if !taken.isEmpty { onEscape?() }
+            let others = presses.subtracting(taken)
+            if !others.isEmpty { super.pressesBegan(others, with: event) }
+        }
+
+        override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+            let others = presses.subtracting(escapes(in: presses))
+            if !others.isEmpty { super.pressesEnded(others, with: event) }
+        }
     }
 }

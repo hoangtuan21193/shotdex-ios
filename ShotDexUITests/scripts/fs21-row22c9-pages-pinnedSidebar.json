@@ -1,0 +1,24 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexShellLayout", "pinnedSidebar"]},
+  {"action": "wait", "seconds": 10},
+  {"action": "tap", "label": "Utilities"},
+  {"action": "wait", "seconds": 4},
+  {"action": "dump", "name": "u-1"},
+  {"action": "wait", "seconds": 14},
+  {"action": "key", "text": "s", "direction": "ctrl,cmd"},
+  {"action": "wait", "seconds": 2},
+  {"action": "dump", "name": "u-2"},
+  {"action": "wait", "seconds": 14},
+  {"action": "key", "text": "s", "direction": "ctrl,cmd"},
+  {"action": "wait", "seconds": 3},
+  {"action": "tap", "label": "Albums"},
+  {"action": "wait", "seconds": 5},
+  {"action": "dump", "name": "c-1"},
+  {"action": "wait", "seconds": 14},
+  {"action": "key", "text": "s", "direction": "ctrl,cmd"},
+  {"action": "wait", "seconds": 2},
+  {"action": "dump", "name": "c-2"},
+  {"action": "wait", "seconds": 14}
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexShellLayout",
+    "pinnedSidebar"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Albums"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "typeText",
+   "label": "Search Albums",
+   "text": "kyo"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "e1-search-kyo"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "e2-after-esc"
+  },
+  {
+   "action": "key",
+   "text": "return"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "e3-after-return"
+  },
+  {
+   "action": "tap",
+   "label": "Search Albums"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "typeText",
+   "text": "to"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "e4-retap-type"
+  },
+  {
+   "action": "tap",
+   "label": "Clear"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "dump",
+   "name": "e5-after-clear"
+  }
+ ]
+}

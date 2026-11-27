@@ -127,6 +127,15 @@ simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-
   extra `AVPlayerLayer` only — Xcode memory gauge with and without the TV during 60 s of playback ≤ 20 MB apart
   (captions at 4K draw their own plate cache) · Duo inner: the same AC-19 route on the device.
 
+- **Esc in Search Albums (FS-21 iPad Collections, row 22c9)** — iPad + Magic Keyboard (or any hardware keyboard), 13"
+  landscape and 11" portrait: Collections › type `kyo` in **Search Albums** → press **Esc** → the field empties, the
+  keyboard focus leaves it, every section is back; type `kyo`, Return (text kept, field put away), then Esc → the text
+  clears (Clear's `.cancelAction`); with a Vietnamese Telex / Japanese keyboard, Esc while a word is still underlined
+  (marked) only cancels that composition, a second Esc clears the field; Esc with a sheet open over Collections (e.g.
+  `+ ▾` › New Album) answers the sheet, not the field. **Why device-only:** in the 26.5 simulator XCUI's
+  `typeKey(.escape)` never reaches the app — measured with a press log on the field: ← (keyCode 80) and `x` (27)
+  arrive in `pressesBegan`, Esc produces no press and no key command (`build/intents-loop/row22c9/probe-log.txt`).
+
 ## D. USB camera and SD reader (FS-20, row 24j) — Mac + iPhone/iPad
 
 AC-19 camera row ≤ 2 s and gone on unplug · catalogue a 64 GB card · import 3 photos byte-identical · thumbnails ·

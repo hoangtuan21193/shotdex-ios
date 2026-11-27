@@ -1,0 +1,170 @@
+{
+ "steps": [
+  {
+   "action": "home"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "orientation",
+   "text": "landscapeRight"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "orientation",
+   "text": "portrait"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Show Sidebar"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "o-u-hidden"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "tap",
+   "label": "Show Sidebar"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "o-u-sidebar"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "tap",
+   "label": "Albums"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "dump",
+   "name": "o-c-hidden"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "tap",
+   "label": "Show Sidebar"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "o-c-sidebar"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "tap",
+   "label": "Albums"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "typeText",
+   "label": "Search Albums",
+   "text": "kyo"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "o-search-kyo"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Clear"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "dump",
+   "name": "o-after-clear"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "home"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "orientation",
+   "text": "portrait"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "orientation",
+   "text": "landscapeRight"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  }
+ ]
+}
