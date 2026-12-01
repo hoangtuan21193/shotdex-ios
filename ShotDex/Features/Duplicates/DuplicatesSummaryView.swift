@@ -155,6 +155,89 @@ struct DuplicatesCheckProgress: View {
     }
 }
 
+/// Wide screens (FS-06.06 §7.3, Duo row D2): the running check as one line
+/// in the bar, right of the filter — a small ring and "Comparing · 72 of
+/// 21,096". Stop Checking is the ✕ that takes Check Again's place. Replaces
+/// the card that sat on top of the list and pushed it down whenever a pass
+/// started (user, Duo 2026-12-01: "banner hiện progress vô duyên").
+struct DuplicatesToolbarProgress: View {
+    static let ringSide: CGFloat = 16
+    static let ringLine: CGFloat = 2.5
+
+    let step: DuplicatesCheckStep
+    /// False when the bar is short of room (Source popup on the Duo): the
+    /// ring alone, the words still read by VoiceOver.
+    var showsText = true
+
+    var body: some View {
+        // One element for VoiceOver, carried by whichever part is drawn: a
+        // toolbar item read the bare words of a combined stack (Duo dump).
+        HStack(spacing: AppTheme.Spacing.sm) {
+            if showsText {
+                ring.accessibilityHidden(true)
+                Text(Self.text(step))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+                    .modifier(SpokenProgress(step: step))
+            } else {
+                ring.modifier(SpokenProgress(step: step))
+            }
+        }
+    }
+
+    /// "Step 3 of 3 · Comparing matches", "72 of 21,096 photos · list updates when done".
+    private struct SpokenProgress: ViewModifier {
+        let step: DuplicatesCheckStep
+        func body(content: Content) -> some View {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(DuplicatesCheckProgress.title(step))
+                .accessibilityValue(DuplicatesCheckProgress.detail(step))
+                .accessibilityAddTraits(.updatesFrequently)
+        }
+    }
+
+    @ViewBuilder
+    private var ring: some View {
+        if let fraction = DuplicatesCheckProgress.fraction(step) {
+            ZStack {
+                Circle()
+                    .stroke(Color(.tertiarySystemFill), lineWidth: Self.ringLine)
+                Circle()
+                    .trim(from: 0, to: max(0.03, min(1, fraction)))
+                    .stroke(Color.accentColor, style: StrokeStyle(lineWidth: Self.ringLine, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .frame(width: Self.ringSide, height: Self.ringSide)
+            .animation(AppTheme.Motion.standard, value: fraction)
+        } else {
+            ProgressView()
+                .controlSize(.small)
+                .frame(width: Self.ringSide, height: Self.ringSide)
+        }
+    }
+
+    /// The step and its count in a few words.
+    static func text(_ step: DuplicatesCheckStep) -> String {
+        switch step {
+        case .reading(let scan):
+            guard scan.total > 0 else {
+                return String(localized: "Getting ready…", comment: "Duplicates header: before the first batch of the check")
+            }
+            return String(localized: "Reading · \(scan.processed.formatted()) of \(scan.total.formatted())",
+                          comment: "Duplicates wide bar: check step 1 of 3, photos read so far of all photos")
+        case .grouping:
+            return String(localized: "Grouping…", comment: "Duplicates wide bar: check step 2 of 3, finding photos that look alike")
+        case .comparing(let progress):
+            return String(localized: "Comparing · \(progress.processed.formatted()) of \(progress.total.formatted())",
+                          comment: "Duplicates wide bar: check step 3 of 3, photos compared so far of all photos to compare; the list updates when done")
+        }
+    }
+}
+
 /// The Quick clean preview (§7.2): each copies group with what it keeps and
 /// what it would mark, a tick per row, and one button that marks — nothing
 /// is deleted here.

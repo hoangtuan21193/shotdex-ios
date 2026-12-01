@@ -1,0 +1,73 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoDuplicates",
+    "-ShotDexDuplicatesScrollTo",
+    "1"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Similar"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  },
+  {
+   "action": "tap",
+   "label": "Keep",
+   "type": "button",
+   "index": 3
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Delete 1",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "systemTap",
+   "label": "Delete"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "dump",
+   "name": "after-delete",
+   "type": "button"
+  }
+ ]
+}

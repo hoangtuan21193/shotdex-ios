@@ -689,13 +689,18 @@ final class DuplicatesModel {
                 UTType(resource.uniformTypeIdentifier)?.conforms(to: .rawImage) == true
             }
             let albums = userAlbums(containing: asset)
+            // The original, as the index reads it: the photo resource, else
+            // the first one. Local metadata, no download.
+            let original = resources.first { $0.type == .photo } ?? resources.first
             result[asset.localIdentifier] = DuplicateMemberTraits(
                 isEdited: resources.contains { $0.type == .adjustmentData },
                 hasRAW: hasRAW,
                 isLive: asset.mediaSubtypes.contains(.photoLive),
                 isFavorite: asset.isFavorite,
                 albums: albums.map(\.title),
-                albumIds: albums.map(\.id)
+                albumIds: albums.map(\.id),
+                fileName: original?.originalFilename,
+                fileSize: (original?.value(forKey: "fileSize") as? NSNumber)?.intValue
             )
         }
         return result
@@ -726,6 +731,7 @@ final class DuplicatesModel {
         let sourceQueries = DuplicateSourceQueries(database: dependencies.database)
         #if DEBUG
         let keepsMissingAssets = Self.keepsGroupsWithoutAssets
+        let demoIds = Self.demoGroupIds
         #else
         let keepsMissingAssets = false
         #endif
@@ -754,6 +760,9 @@ final class DuplicatesModel {
                         return rest.count > 1 ? DuplicateGroup(members: rest, kind: group.kind, sourceSet: group.sourceSet) : nil
                     }
                 }
+                #if DEBUG
+                groups = Self.addingDemoGroups(demoIds, to: groups)
+                #endif
                 let assets = PhotoLibraryService.fetchAssets(ids: groups.flatMap { $0.members.map(\.assetId) })
                 var assetsById = Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
                 // Members whose PHAsset is gone (deleted outside the app) drop
@@ -844,6 +853,40 @@ final class DuplicatesModel {
     /// duplicates`): its photos are no PHAssets, so their seeded groups stay
     /// on screen to be photographed. Set once before the first load.
     nonisolated(unsafe) static var keepsGroupsWithoutAssets = false
+
+    /// `-ShotDexDemoDuplicates` (iOS, `DuplicatesDemoSeed`): generated photos
+    /// shown as Similar groups, which a simulator cannot find for real. Set
+    /// before the model is made.
+    nonisolated(unsafe) static var demoGroupIds: [[String]] = []
+    /// `-ShotDexDemoDuplicatesProgress`: a comparing step that never ends,
+    /// until Stop.
+    nonisolated(unsafe) static var isDemoProgressStopped = false
+    static var showsDemoProgress: Bool {
+        !isDemoProgressStopped && ProcessInfo.processInfo.arguments.contains("-ShotDexDemoDuplicatesProgress")
+    }
+
+    /// The demo groups as Similar, built from the assets alone — as for a
+    /// photo the index has not read yet: no file name, no file size.
+    nonisolated private static func addingDemoGroups(_ demoIds: [[String]], to groups: [DuplicateGroup]) -> [DuplicateGroup] {
+        guard !demoIds.isEmpty else { return groups }
+        let demo = Set(demoIds.flatMap { $0 })
+        var result = groups.compactMap { group -> DuplicateGroup? in
+            let rest = group.members.filter { !demo.contains($0.assetId) }
+            return rest.count > 1 ? DuplicateGroup(members: rest, kind: group.kind, sourceSet: group.sourceSet) : nil
+        }
+        let assets = PhotoLibraryService.fetchAssets(ids: Array(demo))
+        let byId = Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+        for ids in demoIds {
+            let members = ids.compactMap { byId[$0] }.map { asset in
+                HashedPhoto(assetId: asset.localIdentifier, hash: PerceptualHash(bits: 0),
+                            width: asset.pixelWidth, height: asset.pixelHeight, fileSize: nil,
+                            creationDate: asset.creationDate.map { Int($0.timeIntervalSince1970) },
+                            isFavorite: asset.isFavorite)
+            }
+            if members.count > 1 { result.append(DuplicateGroup(members: members, kind: .similar)) }
+        }
+        return result
+    }
     #endif
 
     private func apply(_ snapshot: CacheSnapshot) {
@@ -939,6 +982,9 @@ final class DuplicatesModel {
     }
 
     func cancelScan() {
+        #if DEBUG
+        Self.isDemoProgressStopped = true
+        #endif
         scanTask?.cancel()
         stopScoring()
     }
@@ -969,6 +1015,12 @@ final class DuplicatesModel {
     /// end, not one per batch.
     func startScoring() {
         guard scoringTask == nil else { return }
+        #if DEBUG
+        if Self.showsDemoProgress {
+            scoring = DuplicateScoringProgress(processed: 72, total: 21_096)
+            return
+        }
+        #endif
         let store = dependencies.perceptualHashStore
         scoringGeneration += 1
         let token = scoringGeneration

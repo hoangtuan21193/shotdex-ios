@@ -164,6 +164,10 @@
     "Choose a folder to back up to start." : {
       "comment" : "Backup form footer: why Start is off — no folder chosen in the source"
     },
+    "Comparing · %@ of %@" : {
+      "comment" : "Duplicates wide bar: check step 3 of 3, photos compared so far of all photos to compare; the list updates when done",
+      "extractionState" : "manual"
+    },
     "Compressing videos needs ShotDex Unlock." : {
       "comment" : "Unlock sheet card: Compress in Compress Videos",
       "extractionState" : "manual"
@@ -298,8 +302,20 @@
       "comment" : "Onboarding: line under Continue while the App Store price is not loaded",
       "extractionState" : "manual"
     },
+    "Grouping can't be stopped; it takes a moment." : {
+      "comment" : "VoiceOver hint: Stop Checking is unavailable while photos are being grouped",
+      "extractionState" : "manual"
+    },
+    "Grouping…" : {
+      "comment" : "Duplicates wide bar: check step 2 of 3, finding photos that look alike",
+      "extractionState" : "manual"
+    },
     "It starts again as soon as you unlock." : {
       "comment" : "Unlock sheet card, under the sentence: On-Server Check or the shared index waits for the purchase",
+      "extractionState" : "manual"
+    },
+    "Keeps what was compared so far." : {
+      "comment" : "VoiceOver hint: what Stop Checking does",
       "extractionState" : "manual"
     },
     "Look Amount" : {
@@ -408,6 +424,10 @@
     },
     "Purchases are turned off on this device." : {
       "comment" : "Unlock sheet: Screen Time turned In-App Purchases off",
+      "extractionState" : "manual"
+    },
+    "Reading · %@ of %@" : {
+      "comment" : "Duplicates wide bar: check step 1 of 3, photos read so far of all photos",
       "extractionState" : "manual"
     },
     "Requires ShotDex Unlock" : {

@@ -14,6 +14,84 @@ struct DuplicateMemberTraits: Hashable, Sendable {
     var albums: [String] = []
     /// The same albums' identifiers, for the kept photo to join them.
     var albumIds: [String] = []
+    /// The original's file name and size, read off the asset's resources.
+    /// The index fills them too, but a photo the check hashed before the
+    /// index reached it has a row without them (Duo, 2026-12-01: "File —").
+    var fileName: String? = nil
+    var fileSize: Int? = nil
+}
+
+extension DuplicateReview {
+    /// The file name a card shows: the index's, else the one read off the
+    /// asset; nil when neither knows it.
+    static func fileName(of member: HashedPhoto, traits: DuplicateMemberTraits?) -> String? {
+        [member.originalFilename, traits?.fileName].lazy
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { !$0.isEmpty }
+    }
+
+    /// The file size a card shows, by the same rule.
+    static func fileSize(of member: HashedPhoto, traits: DuplicateMemberTraits?) -> Int? {
+        member.fileSize ?? traits?.fileSize
+    }
+}
+
+/// Where the kind filter sits on a wide screen (FS-06.06 §7.3, Duo row D1).
+/// The bar centres a principal item over the whole bar, wherever the title
+/// and the buttons are: on the 951pt Duo inner it slid under the title and
+/// the Sort button. So it is centred only when the bar is wide enough for
+/// that never to happen; narrower, it follows the title in the leading
+/// group; narrower still, it takes its own band under the bar, as on a phone.
+enum DuplicatesFilterPlacement: Equatable {
+    case principal, leading, band
+
+    /// iPad full screen (1032 and up) keeps the centred filter of board IP_Duplicates.
+    static let principalMinWidth: CGFloat = 1000
+    /// Back, title, filter, progress and the two buttons need ~830pt (Duo inner 951).
+    static let leadingMinWidth: CGFloat = 840
+
+    static func placement(width: CGFloat, isRegular: Bool) -> DuplicatesFilterPlacement {
+        guard isRegular else { return .band }
+        // Not measured yet: the wide layout, as on the first frame of an iPad.
+        if width <= 0 || width >= principalMinWidth { return .principal }
+        return width >= leadingMinWidth ? .leading : .band
+    }
+}
+
+/// Which group keeps the top of the list when the groups change (Duo row
+/// D3). A group's id is its smallest member id, so a group that lost that
+/// member comes back under a new id: it is still the same group and keeps
+/// its place. A group that left takes the next one below it (else the one
+/// above) as the anchor, so nothing jumps.
+enum DuplicateScrollAnchor {
+    static func next(anchor: String?, old: [DuplicateGroup], new: [DuplicateGroup]) -> String? {
+        guard let anchor, !new.contains(where: { $0.id == anchor }) else { return anchor }
+        guard let index = old.firstIndex(where: { $0.id == anchor }) else { return anchor }
+        let members = old[index].memberIds
+        if let survivor = new.first(where: { !$0.memberIds.isDisjoint(with: members) }) { return survivor.id }
+        let present = Set(new.map(\.id))
+        return old[(index + 1)...].first(where: { present.contains($0.id) })?.id
+            ?? old[..<index].last(where: { present.contains($0.id) })?.id
+    }
+}
+
+/// A group on a wide screen is one row of photos (FS-06.06 §7.4a). Tiles
+/// shrink so the whole group fits the row, down to `minimumTile`; a bigger group
+/// keeps `minimum` and scrolls sideways behind an edge fade (Duo row D4: a
+/// third photo cut at the edge, with nothing saying more were there).
+enum DuplicateRowLayout {
+    static let gap: CGFloat = 10
+    /// The facts under a tile (File, Size, Date, Albums) still read at 150;
+    /// at 140 the date ("26/11/30, 20:47") truncated (Duo, 2026-12-01).
+    static let minimumTile: CGFloat = 150
+
+    /// The tile for a group of `count` photos in a row `rowWidth` wide,
+    /// starting from the height-based `preferred` size.
+    static func tile(preferred: CGFloat, count: Int, rowWidth: CGFloat) -> CGFloat {
+        guard count > 0, rowWidth > 0 else { return preferred }
+        let fitting = ((rowWidth - gap * CGFloat(count - 1)) / CGFloat(count)).rounded(.down)
+        return max(min(preferred, minimumTile), min(preferred, fitting))
+    }
 }
 
 /// Order of the group list (FS-06.06 §7.3).

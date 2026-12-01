@@ -446,4 +446,72 @@ struct SuggestedPicksTests {
         #expect(QuickClean.selection(items, excluding: []) == ["b", "e"])
         #expect(items.last?.removal.kept == [.album("Client")])
     }
+
+    // MARK: Duo rows D1, D4, File (2026-12-01)
+
+    /// A photo the check hashed before the index read it has no file name
+    /// in its row: the card falls back to the asset's, never shows "—"
+    /// when either knows it.
+    @Test func fileNameFallsBackToTheAssetsResource() {
+        var unread = HashedPhoto(assetId: "u", hash: PerceptualHash(bits: 0), width: 6000, height: 4000,
+                                 fileSize: nil, creationDate: nil, isFavorite: false)
+        let traits = DuplicateMemberTraits(fileName: "IMG_0042.HEIC", fileSize: 2_400_000)
+        #expect(DuplicateReview.fileName(of: unread, traits: traits) == "IMG_0042.HEIC")
+        #expect(DuplicateReview.fileSize(of: unread, traits: traits) == 2_400_000)
+        #expect(DuplicateReview.fileName(of: unread, traits: nil) == nil)
+        unread.originalFilename = "  "
+        #expect(DuplicateReview.fileName(of: unread, traits: DuplicateMemberTraits()) == nil)
+        var indexed = HashedPhoto(assetId: "i", hash: PerceptualHash(bits: 0), width: 6000, height: 4000,
+                                  fileSize: 10_000_000, creationDate: nil, isFavorite: false)
+        indexed.originalFilename = "DSC04512.ARW"
+        #expect(DuplicateReview.fileName(of: indexed, traits: traits) == "DSC04512.ARW")
+        #expect(DuplicateReview.fileSize(of: indexed, traits: traits) == 10_000_000)
+    }
+
+    /// The filter is centred only where the bar can never put it under the
+    /// title or the buttons: iPad full screen. The Duo inner (951, or 867
+    /// beside the rail) puts it after the title; a narrow window gets the band.
+    @Test func filterPlacementByWidth() {
+        #expect(DuplicatesFilterPlacement.placement(width: 1376, isRegular: true) == .principal)
+        #expect(DuplicatesFilterPlacement.placement(width: 1032, isRegular: true) == .principal)
+        #expect(DuplicatesFilterPlacement.placement(width: 951, isRegular: true) == .leading)
+        #expect(DuplicatesFilterPlacement.placement(width: 867, isRegular: true) == .leading)
+        #expect(DuplicatesFilterPlacement.placement(width: 694, isRegular: true) == .band)
+        #expect(DuplicatesFilterPlacement.placement(width: 951, isRegular: false) == .band)
+        #expect(DuplicatesFilterPlacement.placement(width: 0, isRegular: true) == .principal)
+    }
+
+    /// A group shrinks to fit its row down to 150pt; past that it keeps
+    /// 150 and scrolls (the cut third photo on the Duo).
+    @Test func wideRowTilesFitThenScroll() {
+        // Duo inner: 951 − 2×16 margins − 2×12 padding.
+        let row: CGFloat = 951 - 32 - 24
+        #expect(DuplicateRowLayout.tile(preferred: 174, count: 3, rowWidth: row) == 174)
+        let five = DuplicateRowLayout.tile(preferred: 174, count: 5, rowWidth: row)
+        #expect(five == 171)
+        let nine = DuplicateRowLayout.tile(preferred: 174, count: 9, rowWidth: row)
+        #expect(nine == DuplicateRowLayout.minimumTile)
+        // A small preferred size is never grown to the minimum.
+        #expect(DuplicateRowLayout.tile(preferred: 120, count: 9, rowWidth: row) == 120)
+    }
+
+    /// D3: the top group keeps its place when it only lost a photo (new id),
+    /// hands it to the next group when it left, to the one above at the end.
+    @Test func scrollAnchorFollowsTheGroup() {
+        func g(_ ids: String...) -> DuplicateGroup {
+            DuplicateGroup(members: ids.map { HashedPhoto(assetId: $0, hash: PerceptualHash(bits: 0), width: 1, height: 1,
+                                                          fileSize: 1, creationDate: 1, isFavorite: false) }, kind: .similar)
+        }
+        let a = g("a1", "a2", "a3"), b = g("b1", "b2"), c = g("c1", "c2")
+        #expect(a.id == "a1")
+        // a lost a1: same group, new id a2.
+        #expect(DuplicateScrollAnchor.next(anchor: "a1", old: [a, b, c], new: [g("a2", "a3"), b, c]) == "a2")
+        // b left: c takes its place.
+        #expect(DuplicateScrollAnchor.next(anchor: "b1", old: [a, b, c], new: [a, c]) == "c1")
+        // c (the last) left: b above it.
+        #expect(DuplicateScrollAnchor.next(anchor: "c1", old: [a, b, c], new: [a, b]) == "b1")
+        // Nothing changed for the anchor, or no anchor yet.
+        #expect(DuplicateScrollAnchor.next(anchor: "b1", old: [a, b, c], new: [b, c]) == "b1")
+        #expect(DuplicateScrollAnchor.next(anchor: nil, old: [a, b], new: [b]) == nil)
+    }
 }

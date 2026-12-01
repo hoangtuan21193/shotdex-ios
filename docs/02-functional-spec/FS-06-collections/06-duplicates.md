@@ -190,9 +190,15 @@ tắt chỉ thêm một bước). Màn không ghi tổng "~GB to free" (người
   Không *"~GB to free"*, không *"Reviewed x of y"* (người dùng 2026-10-22).
 - **Màn rộng (iPad, Duo trong)** — người dùng 2026-11-16 trên canvas iPad: **không có dải** dưới thanh điều hướng và
   **không có tab bar** trên màn này (iPadOS 26 đặt tab bar vào hàng trên cùng, đẩy hàng lọc xuống dòng dưới). Một hàng:
-  Back · chữ *Duplicates* · hàng lọc (rộng 340) **giữa** · ⇅ ↻. **Không chữ "Checked …"**: lúc đang kiểm chỉ một vòng
-  xoay nhỏ bên phải hàng lọc, và nút ↻ thành ✕ (*Stop Checking*). iPhone và Duo ngoài giữ dải như trên. Board
-  `IP_Duplicates`, `DI_Duplicates`.
+  Back · chữ *Duplicates* · hàng lọc (rộng 340) · ⇅ ↻. **Chỗ hàng lọc theo bề ngang** (Duo D1, 2026-12-01 — trên Duo
+  thật hàng lọc ở giữa thanh trượt đè chữ *Duplicates* và nút ⇅ cắt chữ *Burst*): ≥ 1000pt (iPad toàn màn) hàng lọc
+  **giữa** thanh; 840–1000pt (Duo trong) hàng lọc **ngay sau chữ Duplicates** trong cụm trái, không bao giờ nằm dưới chữ
+  hay nút; hẹp hơn (cửa sổ iPad hẹp) thì về **dải** dưới thanh như iPhone. **Không chữ "Checked …"**. **Lúc đang
+  kiểm** (Duo D2, 2026-12-01 — thẻ tiến độ to trên danh sách bị chê "vô duyên" và đẩy danh sách xuống mỗi lần một lượt
+  chạy): một **vòng tiến độ 16pt** (accent) + một dòng footnote phụ *"Comparing · 72 of 21,096"* (*Reading · …*,
+  *Grouping…*) ngay bên phải hàng lọc, và nút ↻ thành ✕ (*Stop Checking*, Esc). Có popup Source thì chỉ vòng (chữ cho
+  VoiceOver). Không thẻ nào chen trên danh sách; thẻ tiến độ to chỉ còn ở lượt kiểm đầu khi danh sách còn trống.
+  iPhone và Duo ngoài giữ dải như trên. Board `IP_Duplicates`, `DI_Duplicates` (tweak `checking`).
 - **Hàng lọc luôn đủ ba đoạn** Exact · Similar · Burst kể cả đoạn 0 nhóm (người dùng 2026-11-16: *"có khi hiện mỗi tab
   Burst, phải luôn hiện chứ"*) — thay luật "loại không có nhóm thì ẩn". Mở màn mà đoạn đã nhớ trống thì chuyển sang đoạn
   đầu có nhóm; chạm vào đoạn trống thì ở lại và thấy *No Duplicates*.
@@ -257,12 +263,17 @@ ngày (*"phí diện tích quá"*). Không còn lưới nhiều cột thẻ.
 - **Thanh trên thẻ** (32pt, chữ footnote; switch và nút phải cùng cao — góp ý board 2026-11-16): trái cặp nút dính *✓ All Keep* | *🗑 All Trash* (chỉ đặt dấu cho cả nhóm, nút khớp trạng
   thái được tô). Phải nút chính: có ảnh mang dấu Trash → *Delete N* đỏ (hộp xác nhận hệ thống, 06b §3); không có → *Keep
   All* accent (giữ cả nhóm, thẻ thu thành dòng *Keeping all N*).
-- **Một hàng ảnh**: ô vuông cố định **240pt** trên iPad (Duo trong theo chiều cao, ~184), khe 10; nhóm nhiều ảnh hơn bề
-  ngang thì **cuộn ngang** trong thẻ. Nhãn Keep/Trash, chip *Suggested*, viền đỏ như §7.4/§14.6; chạm ảnh mở Compare
+- **Một hàng ảnh**: ô vuông **240pt** trên iPad (Duo trong theo chiều cao, ~160–184), khe 10. Nhóm không vừa bề ngang
+  thì **ô thu nhỏ cho vừa cả nhóm**, tới tối thiểu **150pt** (140 thì dòng Date bị cắt); nhiều hơn nữa thì giữ 150 và **cuộn ngang** trong thẻ, mép
+  đang che ảnh **mờ dần 32pt** về màu thẻ (dấu hiệu còn ảnh — Duo D4, 2026-12-01: ảnh thứ ba bị cắt ở mép mà không gì
+  báo). Mọi ô đủ bảng thông tin. Nhãn Keep/Trash, chip *Suggested*, viền đỏ như §7.4/§14.6; chạm ảnh mở Compare
   (burst: Choose frames).
 - **Bảng thông tin dưới mỗi ảnh** (cùng bề ngang, cách 6, `r-sm`, nền `.tertiarySystemGroupedBackground`, đỏ 10% khi
-  Trash): 4 dòng 26pt — *File* · *Size* `12.2 MP · 2.3 MB` · *Date* `9/2/26, 10:41` (ngắn để vừa ô Duo) · *Albums* (tên / *In N albums* / *None*).
-- Không thanh xoá ở đáy, không ẩn tab bar khi có dấu (xoá từ nút của thẻ). Phím ↑/↓ chọn nhóm (vòng accent) và cuộn
+  Trash): 4 dòng 26pt — *File* (tên file gốc; ảnh lượt kiểm đã băm trước khi index đọc tới thì lấy tên và cỡ từ
+  resource của asset — Duo 2026-12-01: *File* toàn "—") · *Size* `12.2 MP · 2.3 MB` · *Date* `9/2/26, 10:41` (ngắn để vừa ô Duo) · *Albums* (tên / *In N albums* / *None*).
+- Không thanh xoá ở đáy, không ẩn tab bar khi có dấu (xoá từ nút của thẻ), nên đánh dấu hay xoá **không đổi chiều cao
+  danh sách**; nhóm đầu màn hình được giữ chỗ khi nhóm khác đến hay đi, và nhóm đầu màn bị xoá thì nhóm kế **vào đúng
+  chỗ** nó (Duo D3, 2026-12-01: xoá trong nhóm 2 ảnh làm danh sách nhảy xuống). Phím ↑/↓ chọn nhóm (vòng accent) và cuộn
   tới; K, R, Space như §14.8.
 - iPhone, Duo ngoài giữ lưới thẻ §7.4, nhưng **mỗi thẻ cũng mở đầu bằng thanh nhóm này** (All Keep | All Trash · Keep All / Delete N, 32pt, cách ảnh 10 — người dùng 2026-11-16, "đưa lên iPhone"); thanh xoá ở đáy vẫn giữ trên iPhone. **Mac** dùng đúng hàng nhóm này (người dùng 2026-11-16): ô 200pt, thanh 28pt (cỡ control Mac), Delete N trên toolbar vẫn giữ. Board `IP_Duplicates`, `DI_Duplicates`, `PH_Duplicates`, `DC_Duplicates`, `MAC_Duplicates`.
 

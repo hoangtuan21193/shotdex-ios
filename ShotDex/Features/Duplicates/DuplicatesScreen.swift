@@ -39,6 +39,16 @@ struct DuplicatesScreen: View {
 
     private var isRegular: Bool { horizontalSizeClass == .regular }
 
+    /// Where the kind filter goes at this width (Duo row D1).
+    private var filterPlacement: DuplicatesFilterPlacement {
+        .placement(width: containerWidth, isRegular: isRegular)
+    }
+
+    /// The group at the top of the list, kept in place when groups above it
+    /// come or go (Duo row D3).
+    @State private var scrollAnchor: String?
+    @State private var lastScrollAnchor: String?
+
     /// A5: say how much of the library the screen can see.
     private func permissionAccess(_ model: DuplicatesModel) -> DuplicatesPermissionBanner.Access? {
         switch photoLibrary.authorizationState {
@@ -71,9 +81,14 @@ struct DuplicatesScreen: View {
         // Only while the principal slot is empty: with the filter there the
         // bar has no title to show, and removing the title in the iPad frame
         // took the filter out with it (row 22i5, measured on iPad 26.5).
-        .modifier(WideTitleRemoval(isRegular: isRegular, removesTitle: model?.presentFilters.isEmpty ?? true))
+        .modifier(WideTitleRemoval(isRegular: isRegular,
+                                    removesTitle: filterPlacement != .principal || (model?.presentFilters.isEmpty ?? true)))
         .task {
-            if model == nil { model = DuplicatesModel(dependencies: dependencies) }
+            guard model == nil else { return }
+            #if DEBUG
+            if DuplicatesDemoSeed.isOn { DuplicatesModel.demoGroupIds = await DuplicatesDemoSeed.groups() }
+            #endif
+            model = DuplicatesModel(dependencies: dependencies)
         }
         // §14.3: the automatic check rewrote the cache while the list is open.
         .onReceive(NotificationCenter.default.publisher(for: .duplicateGroupsDidChange)) { _ in
@@ -90,13 +105,44 @@ struct DuplicatesScreen: View {
             cardList(model)
                 .padding(.horizontal, AppTheme.Size.screenMargin)
                 .padding(.top, AppTheme.Spacing.md)
-                .padding(.bottom, hasMarks ? 96 : AppTheme.Spacing.lg)
+                // Room for the floating Delete bar, which only the phone
+                // has: growing the list on a wide screen when the first mark
+                // lands, and shrinking it after a delete, moved the list
+                // under the finger (Duo row D3).
+                .padding(.bottom, hasMarks && !isRegular ? 96 : AppTheme.Spacing.lg)
             if #unavailable(iOS 26.0) {
-                Color.clear.frame(height: hasMarks ? 0 : 90)
+                Color.clear.frame(height: hasMarks && !isRegular ? 0 : 90)
             }
         }
+        .scrollPosition(id: $scrollAnchor, anchor: .top)
         .background { keyboardCommands(model, proxy: proxy) }
         }
+        // A group that leaves (deleted, kept whole and filtered out) while it
+        // is the one at the top: the next one takes its place; one that lost
+        // a photo keeps it under its new id (Duo row D3). The last anchor is
+        // kept too, in case the scroll view cleared the binding first.
+        .onChange(of: scrollAnchor) { _, anchor in
+            if let anchor { lastScrollAnchor = anchor }
+        }
+        .onChange(of: model.sortedGroups) { old, new in
+            let anchor = scrollAnchor ?? lastScrollAnchor
+            let next = DuplicateScrollAnchor.next(anchor: anchor, old: old, new: new)
+            // Only when the anchored group itself changed: never scroll back
+            // to an old anchor the binding let go of.
+            guard next != anchor else { return }
+            scrollAnchor = next
+        }
+        #if DEBUG
+        // `-ShotDexDuplicatesScrollTo <n>`: opens scrolled to the n-th group,
+        // for a driver that cannot scroll the Duo inner (its drags land in
+        // the portrait frame).
+        .onChange(of: model.sortedGroups.count) { _, count in
+            let arguments = ProcessInfo.processInfo.arguments
+            guard scrollAnchor == nil, let index = arguments.firstIndex(of: "-ShotDexDuplicatesScrollTo"),
+                  arguments.indices.contains(index + 1), let target = Int(arguments[index + 1]), target < count else { return }
+            scrollAnchor = model.sortedGroups[target].id
+        }
+        #endif
         .onGeometryChange(for: CGSize.self) { $0.size } action: { containerWidth = $0.width; containerHeight = $0.height }
         .simultaneousGesture(pinch)
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -108,9 +154,10 @@ struct DuplicatesScreen: View {
                         .frame(maxWidth: .infinity)
                         .background(.bar)
                 }
-                // Regular width: the filter and the status ride the
-                // navigation bar instead (user, 2026-11-16 on the iPad board).
-                if !isRegular {
+                // Wide enough: the filter and the progress ride the
+                // navigation bar instead (user, 2026-11-16 on the iPad board;
+                // Duo row D1 for where).
+                if filterPlacement == .band {
                     DuplicatesHeaderBand(model: model, isRegular: false)
                 }
             }
@@ -181,15 +228,20 @@ struct DuplicatesScreen: View {
         .toolbar {
             if isRegular {
                 // The principal filter hides the title on iPad: the title
-                // goes next to Back, as the board draws it.
+                // goes next to Back, as the board draws it. Narrower (the Duo
+                // inner), the filter follows the title in the same group, so
+                // it can never slide under it (row D1).
+                let leading = filterPlacement == .leading
                 if #available(iOS 26.0, *) {
-                    ToolbarItem(placement: .topBarLeading) { wideTitle }
+                    ToolbarItem(placement: .topBarLeading) { leadingGroup(model, includesFilter: leading) }
                         .sharedBackgroundVisibility(.hidden)
                 } else {
-                    ToolbarItem(placement: .topBarLeading) { wideTitle }
+                    ToolbarItem(placement: .topBarLeading) { leadingGroup(model, includesFilter: leading) }
                 }
-                ToolbarItem(placement: .principal) {
-                    DuplicatesHeaderBand(model: model, isRegular: true).toolbarRow
+                if filterPlacement == .principal {
+                    ToolbarItem(placement: .principal) {
+                        DuplicatesHeaderBand(model: model, isRegular: true).toolbarRow(showsProgressText: true, isCentred: true)
+                    }
                 }
             }
             // Sort, then Check Again — the only two controls up top (user,
@@ -219,6 +271,28 @@ struct DuplicatesScreen: View {
         .animation(AppTheme.Motion.standard, value: hasMarks)
         .animation(AppTheme.Motion.standard, value: hudVisible)
     }
+
+    /// Title, then — when the bar is too narrow to centre it — the filter
+    /// and the progress, left to right after Back.
+    @ViewBuilder
+    private func leadingGroup(_ model: DuplicatesModel, includesFilter: Bool) -> some View {
+        if includesFilter {
+            HStack(spacing: AppTheme.Spacing.md) {
+                wideTitle
+                // With the Source popup there is no room for the words too:
+                // the ring alone, its words for VoiceOver.
+                DuplicatesHeaderBand(model: model, isRegular: true)
+                    .toolbarRow(showsProgressText: !model.showsSourcePopup && containerWidth >= Self.leadingProgressTextMinWidth,
+                                isCentred: false)
+            }
+        } else {
+            wideTitle
+        }
+    }
+
+    /// Below this the leading group has no slack for the words (Back,
+    /// title, filter, words, Sort, ✕ ≈ 830pt): the ring alone.
+    static let leadingProgressTextMinWidth: CGFloat = 900
 
     /// The title beside Back on wide screens: plain text, never a glass
     /// button, never truncated.
@@ -268,8 +342,30 @@ struct DuplicatesScreen: View {
 
     @ViewBuilder
     private func rescanButton(_ model: DuplicatesModel) -> some View {
-        // Stopping a check is the labelled button on the progress (band on
-        // compact, card on wide screens), not an icon up here.
+        // Wide screens: while a check runs over a list, ↻ turns into ✕ Stop
+        // Checking beside the progress in the bar (FS-06.06 §7.3, row D2).
+        // The phone stops from the band's Cancel.
+        if filterPlacement != .band, let step = model.checkStep, !model.presentFilters.isEmpty {
+            Button(action: model.cancelScan) {
+                Image(systemName: "xmark")
+            }
+            .tint(.primary)
+            .keyboardShortcut(.cancelAction)
+            // Grouping cannot stop; the button stays so the bar keeps its shape.
+            .disabled(step == .grouping)
+            .help(step == .grouping
+                ? String(localized: "Grouping can't be stopped; it takes a moment.", comment: "VoiceOver hint: Stop Checking is unavailable while photos are being grouped")
+                : String(localized: "Stop Checking", comment: "Duplicates wide screens: stop the check in progress"))
+            .accessibilityLabel(String(localized: "Stop Checking", comment: "Duplicates wide screens: stop the check in progress"))
+            .accessibilityHint(step == .grouping
+                ? String(localized: "Grouping can't be stopped; it takes a moment.", comment: "VoiceOver hint: Stop Checking is unavailable while photos are being grouped")
+                : String(localized: "Keeps what was compared so far.", comment: "VoiceOver hint: what Stop Checking does"))
+        } else {
+            checkAgainButton(model)
+        }
+    }
+
+    private func checkAgainButton(_ model: DuplicatesModel) -> some View {
         Button {
             model.startScan()
         } label: {
@@ -285,8 +381,10 @@ struct DuplicatesScreen: View {
     @ViewBuilder
     private func cardList(_ model: DuplicatesModel) -> some View {
         if model.sortedGroups.isEmpty {
-            if isRegular, let step = model.checkStep {
-                // First check on a wide screen: the progress is the screen.
+            // First check on a wide screen: the progress is the screen. Only
+            // while the bar has no filter to sit beside — otherwise the bar
+            // shows the check (one progress, one Stop).
+            if filterPlacement != .band, model.presentFilters.isEmpty, let step = model.checkStep {
                 DuplicatesCheckProgress(step: step, cancel: model.cancelScan, isCard: true)
                     .frame(maxWidth: .infinity)
                     .padding(.top, AppTheme.Spacing.xxl * 2)
@@ -296,18 +394,11 @@ struct DuplicatesScreen: View {
                     .padding(.top, AppTheme.Spacing.xxl)
             }
         } else if isRegular {
-            VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-                // Wide screens have no band under the bar: the check's
-                // progress is a card on top of the list (UX review
-                // 2026-11-20 — a toolbar spinner was all there was).
-                if let step = model.checkStep {
-                    // Centred like the first-check card, so it does not
-                    // jump sideways when the first group lands.
-                    DuplicatesCheckProgress(step: step, cancel: model.cancelScan, isCard: true)
-                        .frame(maxWidth: .infinity)
-                }
-                groupRows(model)
-            }
+            // The running check is one line in the bar (ring, "Comparing ·
+            // 72 of 21,096", ✕), never a card over the list: the card came
+            // and went with every pass and pushed the list down under the
+            // finger (Duo rows D2, D3).
+            groupRows(model)
         } else {
             cards(model)
         }
@@ -319,13 +410,14 @@ struct DuplicatesScreen: View {
     /// screen, then "one group at a time wastes space").
     private func groupRows(_ model: DuplicatesModel) -> some View {
         let tile = DuplicateRowCard.tile(containerHeight: containerHeight)
+        let rowWidth = max(0, containerWidth - AppTheme.Size.screenMargin * 2 - DuplicateRowCard.padding * 2)
         return LazyVStack(spacing: AppTheme.Spacing.md) {
             ForEach(model.sortedGroups) { group in
                 Group {
                     if model.isCollapsed(group) {
                         DuplicateCollapsedRow(group: group, model: model)
                     } else {
-                        DuplicateRowCard(group: group, model: model, tile: tile)
+                        DuplicateRowCard(group: group, model: model, preferredTile: tile, rowWidth: rowWidth)
                     }
                 }
                 .overlay {
@@ -339,6 +431,7 @@ struct DuplicatesScreen: View {
                 .id(group.id)
             }
         }
+        .scrollTargetLayout()
     }
 
     /// The shortcuts the sort menu offers: only those with something
@@ -377,6 +470,7 @@ struct DuplicatesScreen: View {
                     .id(group.id)
             }
         }
+        .scrollTargetLayout()
     }
 
     @ViewBuilder
@@ -740,15 +834,39 @@ private struct DuplicatesHeaderBand: View {
     }
 
     /// Regular width (FS-06.06 §7.3, user 2026-11-16): the segmented filter
-    /// centered in the navigation bar — no band under the bar. A running
-    /// check shows as a card on top of the list, not a spinner here.
+    /// in the navigation bar — no band under the bar — with a running check
+    /// beside it as a ring and one line.
     @ViewBuilder
-    var toolbarRow: some View {
+    func toolbarRow(showsProgressText: Bool, isCentred: Bool) -> some View {
         if !model.presentFilters.isEmpty {
-            HStack(spacing: AppTheme.Spacing.md) {
+            let row = HStack(spacing: AppTheme.Spacing.md) {
                 filterPicker
                     .frame(width: Self.toolbarFilterWidth)
                 if model.showsSourcePopup { DuplicatesSourceMenu(model: model) }
+            }
+            // The running check: a ring and one line, Stop is the ✕ beside
+            // Sort (rows D2; §7.3 "a small spinner right of the filter").
+            if isCentred {
+                // Hung off the right edge, outside the item's size: inside
+                // it, the centred filter slid 90pt left whenever a check
+                // started and back when it ended (iPad, 2026-12-01).
+                row.overlay(alignment: .leading) {
+                    GeometryReader { proxy in
+                        if let step = model.checkStep {
+                            DuplicatesToolbarProgress(step: step, showsText: showsProgressText)
+                                .fixedSize()
+                                .frame(height: proxy.size.height)
+                                .offset(x: proxy.size.width + AppTheme.Spacing.md)
+                        }
+                    }
+                }
+            } else {
+                HStack(spacing: AppTheme.Spacing.md) {
+                    row
+                    if let step = model.checkStep {
+                        DuplicatesToolbarProgress(step: step, showsText: showsProgressText)
+                    }
+                }
             }
         } else if #unavailable(iOS 18.0) {
             // Not Checked Yet, No Duplicates: no filter, but the principal
@@ -884,7 +1002,7 @@ private struct DuplicateDecisionCard: View {
         // file name) is left out, not drawn as a dash.
         let size = facts(member)
         return VStack(alignment: .leading, spacing: 1) {
-            if let name = member.originalFilename, !name.isEmpty {
+            if let name = DuplicateReview.fileName(of: member, traits: model.traits(of: member.assetId)) {
                 Text(name)
                     .font(.footnote.weight(.semibold))
                     .truncationMode(.middle)
@@ -903,7 +1021,7 @@ private struct DuplicateDecisionCard: View {
     private func facts(_ member: HashedPhoto) -> String {
         var parts: [String] = []
         if let dimensions = DuplicateReview.dimensions(member) { parts.append(dimensions) }
-        if let size = member.fileSize {
+        if let size = DuplicateReview.fileSize(of: member, traits: model.traits(of: member.assetId)) {
             parts.append(DuplicatesScreen.byteFormatter.string(fromByteCount: Int64(size)))
         }
         return parts.isEmpty ? "—" : parts.joined(separator: " · ")
@@ -1480,12 +1598,13 @@ private struct BarSwitchLabelStyle: LabelStyle {
 // MARK: - Wide-screen group rows (FS-06.06 §7.4a)
 
 /// One group on a wide screen, one row of the list: All Keep / All Trash on
-/// the left, the resolving button on the right, the photos side by side at a
-/// fixed size — scrolling sideways when there are more than fit — and under
-/// each the facts that tell copies apart.
+/// the left, the resolving button on the right, the photos side by side —
+/// shrunk until the whole group fits, down to 150pt; a bigger group scrolls
+/// sideways with the hidden edge fading out (Duo row D4) — and under each
+/// the facts that tell copies apart.
 private struct DuplicateRowCard: View {
     static let padding: CGFloat = 12
-    static let photoGap: CGFloat = 10
+    static let photoGap: CGFloat = DuplicateRowLayout.gap
     /// 240 on an iPad, smaller on the Duo's 669pt-tall inner screen, so two
     /// groups and more fit on screen.
     static func tile(containerHeight: CGFloat) -> CGFloat {
@@ -1494,24 +1613,33 @@ private struct DuplicateRowCard: View {
 
     let group: DuplicateGroup
     let model: DuplicatesModel
-    let tile: CGFloat
+    /// The height-based size (`tile(containerHeight:)`).
+    let preferredTile: CGFloat
+    /// The card's width inside its padding.
+    let rowWidth: CGFloat
+
+    private var tile: CGFloat {
+        DuplicateRowLayout.tile(preferred: preferredTile, count: group.count, rowWidth: rowWidth)
+    }
 
     var body: some View {
         let keeper = model.keeper(of: group)
+        let tile = tile
         VStack(alignment: .leading, spacing: 10) {
             DuplicateGroupBar(group: group, model: model, title: model.sourceTitle(of: group))
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: Self.photoGap) {
+            // Not lazy: a group is a handful of photos, and every one of them
+            // is measured for the fade.
+            VideoOverflowScrollRow(fadeColor: Color(.secondarySystemGroupedBackground)) {
+                HStack(alignment: .top, spacing: Self.photoGap) {
                     ForEach(group.members) { member in
                         VStack(spacing: 6) {
-                            photo(member, keeper: keeper)
+                            photo(member, keeper: keeper, tile: tile)
                             DuplicateRowFacts(member: member, model: model, isMarked: model.isMarked(member.assetId), showsIcons: tile >= 220)
                         }
                         .frame(width: tile)
                     }
                 }
             }
-            .scrollClipDisabled(false)
         }
         .padding(Self.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1523,7 +1651,7 @@ private struct DuplicateRowCard: View {
                                       comment: "VoiceOver: a Duplicates group row on a wide screen"))
     }
 
-    private func photo(_ member: HashedPhoto, keeper: HashedPhoto?) -> some View {
+    private func photo(_ member: HashedPhoto, keeper: HashedPhoto?, tile: CGFloat) -> some View {
         let isKeeper = member.assetId == keeper?.assetId
         let isMarked = model.isMarked(member.assetId)
         return DuplicateThumbnail(
@@ -1579,7 +1707,8 @@ private struct DuplicateRowFacts: View {
     var body: some View {
         let albums = model.traits(of: member.assetId).albums
         VStack(spacing: 0) {
-            row("doc", String(localized: "File", comment: "Duplicates wide card: file name row"), member.originalFilename ?? "—")
+            row("doc", String(localized: "File", comment: "Duplicates wide card: file name row"),
+                DuplicateReview.fileName(of: member, traits: model.traits(of: member.assetId)) ?? "—")
             Divider()
             row("aspectratio", String(localized: "Size", comment: "Duplicates wide card: dimensions and file size row"), size)
             Divider()
@@ -1603,7 +1732,9 @@ private struct DuplicateRowFacts: View {
             let megapixels = (Double(width * height) / 1_000_000).formatted(.number.precision(.fractionLength(0...1)))
             parts.append(String(localized: "\(megapixels) MP", comment: "Duplicates wide card: photo resolution in megapixels"))
         }
-        if let bytes = member.fileSize { parts.append(DuplicatesScreen.byteFormatter.string(fromByteCount: Int64(bytes))) }
+        if let bytes = DuplicateReview.fileSize(of: member, traits: model.traits(of: member.assetId)) {
+            parts.append(DuplicatesScreen.byteFormatter.string(fromByteCount: Int64(bytes)))
+        }
         return parts.isEmpty ? "—" : parts.joined(separator: " · ")
     }
 

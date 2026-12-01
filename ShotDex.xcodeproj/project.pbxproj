@@ -321,6 +321,7 @@
 				Features/Creations/CreationCardCopy.swift,
 				Features/Creations/CreationsScreen.swift,
 				Features/Duplicates/DuplicateSourceSetCard.swift,
+				Features/Duplicates/DuplicatesDemoSeed.swift,
 				Features/Duplicates/DuplicatesPermissionBanner.swift,
 				Features/Duplicates/DuplicatesScreen.swift,
 				Features/Duplicates/DuplicatesSelectedSheet.swift,

@@ -86,6 +86,9 @@ enum VideoScrollOverflow {
 /// scroll further that way. The command row and Motion's tiles.
 struct VideoOverflowScrollRow<Content: View>: View {
     var fadeWidth: CGFloat = VideoStudioMetrics.itemCommandFade
+    /// The surface the row sits on: the panel here, a card elsewhere
+    /// (the Duplicates wide row).
+    var fadeColor: Color = EditorTheme.panelSolid
     @ViewBuilder let content: Content
 
     @State private var edges = VideoScrollOverflow.Edges()
@@ -138,7 +141,7 @@ struct VideoOverflowScrollRow<Content: View>: View {
 
     private func fade(toLeading: Bool) -> some View {
         LinearGradient(
-            colors: [EditorTheme.panelSolid.opacity(0), EditorTheme.panelSolid],
+            colors: [fadeColor.opacity(0), fadeColor],
             startPoint: toLeading ? .trailing : .leading,
             endPoint: toLeading ? .leading : .trailing
         )

@@ -1,0 +1,65 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoDuplicates",
+    "-ShotDexDemoDuplicatesProgress"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "scrollTo",
+   "label": "Duplicates"
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Similar"
+  },
+  {
+   "action": "wait",
+   "seconds": 12
+  },
+  {
+   "action": "screenshot",
+   "name": "01-checking"
+  },
+  {
+   "action": "dump",
+   "name": "01-checking",
+   "type": "button"
+  },
+  {
+   "action": "tap",
+   "label": "Stop Checking"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "02-stopped"
+  }
+ ]
+}
