@@ -56,7 +56,12 @@ struct MacDuplicatesScreen: View {
             model.loadIfNeeded()
             model.startScoring()
         }
-        .onDisappear { model.stopScoring() }
+        // The model lives as long as the app: leaving ends the visit, so a
+        // Stop's note and its hold on comparing do not outlast it (D30).
+        .onDisappear {
+            model.stopScoring()
+            model.endVisit()
+        }
         .onChange(of: model.filter) { keyboardGroupId = nil }
         .sheet(isPresented: $showsQuickClean) {
             MacQuickCleanSheet(model: model)

@@ -36,9 +36,13 @@ một dòng **rỗng**, chỉ thử lại ở lượt quét được phép dùng
 
 **Lượt đầu không bao giờ tự chạy** (người dùng 2026-11-10: lượt quét tự động lần đầu cho quá nhiều nhóm sai); sau lượt đầu, ảnh mới tự kiểm theo §14.3 (2026-11-15). Mở màn chỉ đọc kết
 quả đã lưu; lần đầu là *"Not Checked Yet"* + **Check Library**. Lượt kiểm tra là **ba bước**, mỗi bước một vạch tiến độ
-trong ô trạng thái dưới hàng lọc: **Step 1 of 3 · Reading photos** (N of M) → **Step 2 of 3 · Grouping** (vạch chạy) →
+trong ô trạng thái dưới hàng lọc: **Step 1 of 3 · Reading** (N of M) → **Step 2 of 3 · Grouping** (vạch chạy) →
 **Step 3 of 3 · Comparing matches** (N of M · list updates when done). Mọi việc nặng chạy ngoài main thread; tiến độ đẩy
-lên màn tối đa 4 lần/giây.
+lên màn tối đa 4 lần/giây. Màn này chỉ dùng một chữ **Reading** cho bước đọc (không *Scanning*), *Grouping…* cho bước gom
+(không *Grouping duplicates…*) — Duo D22, 2026-12-03.
+- **Lượt kiểm lỗi** (D22): alert **Couldn't Check for Duplicates** + một dòng thường *"The check stopped before it finished.
+  Photos already checked are kept."* (các lô đã đọc trước lỗi vẫn được lưu) (lỗi gốc chỉ vào log) + **Try Again** (chạy lại lượt kiểm) / Cancel. Trạng thái trống *No Photos* (index
+  chưa đọc ảnh nào) có nút **Check Library**.
 
 1. Dọn dòng của những ảnh đã biến mất.
 2. Danh sách việc = ảnh **chưa có dấu vân tay**, hoặc **ngày sửa đã lệch**.
@@ -185,7 +189,9 @@ tắt chỉ thêm một bước). Màn không ghi tổng "~GB to free" (người
   (A6): **Exact · Similar · Burst** (bracket/focus stack nằm trong Burst), mỗi đoạn kèm số nhóm; luôn đủ ba đoạn (2026-11-16). **Không có All**
   (2026-10-21): luôn đúng một đoạn được chọn — mặc định Exact; đoạn đã nhớ mà hết nhóm thì chuyển sang đoạn đầu còn nhóm.
 - Dưới hàng lọc là **ô trạng thái cao cố định 54pt** (2026-11-10): tiến độ của bước đang chạy (§3, vạch + *Cancel*) hoặc
-  hai dòng *"Checked 2 min ago"* / *"N photos not checked yet"* (*"Every photo checked"* khi không còn gì). Cao cố định để
+  hai dòng *"Checked 2 min ago"* / *"N photos not checked yet"* (*"Every photo checked"* khi không còn gì; sau khi người dùng
+  *Cancel* thì dòng dưới là *"Stopped · 72 of 21,096"* như màn rộng tới Check Again — Duo D29; dừng trước khi có lượt nào
+  xong thì dòng trên là *Check stopped*). Cao cố định để
   danh sách không xê dịch khi một lượt bắt đầu hay kết thúc — trước đó chạm vào vòng tròn lại mở Compare vì thẻ vừa trôi lên.
   Không *"~GB to free"*, không *"Reviewed x of y"* (người dùng 2026-10-22).
 - **Màn rộng (iPad, Duo trong)** — người dùng 2026-11-16 trên canvas iPad: **không có dải** dưới thanh điều hướng và
@@ -197,11 +203,18 @@ tắt chỉ thêm một bước). Màn không ghi tổng "~GB to free" (người
   kiểm** (Duo D2, 2026-12-01 — thẻ tiến độ to trên danh sách bị chê "vô duyên" và đẩy danh sách xuống mỗi lần một lượt
   chạy): một **vòng tiến độ 16pt** (accent) + một dòng footnote phụ *"Comparing · 72 of 21,096"* (*Reading · …*,
   *Grouping…*) ngay bên phải hàng lọc, và nút ↻ thành ⏹ `stop.circle` (*Stop Checking*, Esc; user 2026-12-01 — ✕ cạnh Back bị đọc là đóng màn). Có popup Source thì chỉ vòng (chữ cho
-  VoiceOver). Không thẻ nào chen trên danh sách; thẻ tiến độ to chỉ còn ở lượt kiểm đầu khi danh sách còn trống.
+  VoiceOver); chữ hiện khi nội dung ≥ **860pt** (Duo D23, 2026-12-03 — Duo trong 867pt với thanh dọc 27.1; trước là 900),
+  hẹp hơn chỉ vòng. Không thẻ nào chen trên danh sách; thẻ tiến độ to chỉ còn ở lượt kiểm đầu khi danh sách còn trống.
   **Sau Stop** (Duo D7): chỗ tiến độ giữ vòng đứng yên màu xám có hai vạch pause + *"Stopped · 72 of 21,096"* (VoiceOver
   đọc *Check stopped* khi nó hiện, giá trị nói bước: *"Stopped reading · …"* / *"Stopped comparing · …"* — ghi bước trên
-  màn thì chữ chạm nút Sort trên iPad 13) tới lượt kiểm sau, tới khi một lượt so sánh chạy
-  **hết** (xoá một nhóm cho lượt so sánh chạy lại; chạy hết thì chữ này không còn đúng), hoặc rời màn. Lượt đầu bị dừng
+  màn thì chữ chạm nút Sort trên iPad 13) tới **Check Again** hoặc rời màn (mở lại là màn mới). **Stop là dứt khoát**
+  (Duo D30, người dùng 2026-12-03): sau Stop (đang đọc hay đang so sánh) không lần nạp lại tự động nào — lượt tự kiểm §14.3
+  ghi lại cache, một lần xoá, lưu một bộ ghép, quay về từ màn đã mở chồng (Compare…) — chạy lại bước so sánh; trước đó một
+  lần xoá cho lượt so sánh chạy lại và chạy hết thì chữ biến mất. Stop đúng lúc lô đọc cuối vừa xong cũng không gom, không
+  so sánh (`DuplicatesModel.holdsScoring`). Stop lúc đang **gom** (không dừng được) không giữ gì: so sánh chạy tiếp như
+  trước. Bước so sánh báo *"0 of N"* ngay khi đếm xong ảnh còn chờ (N = cùng mẫu số với các lô sau), nên Stop trước lô đầu vẫn để lại
+  *"Stopped · 0 of N"*; không còn ảnh nào chờ thì Stop không giữ gì, không ghi gì. Mac giữ một
+  model suốt đời app nên rời màn là hết lượt (`endVisit()`: bỏ chữ, bỏ giữ). Lượt đầu bị dừng
   (danh sách trống, thanh chưa có hàng lọc) thì dòng đó nằm trên trạng thái trống. ↻ quay lại chỗ ⏹ thì **chờ 1 s** mới
   bấm được (cả *Check Again* / *Check Library* ở trạng thái trống), để cú chạm thứ hai nhắm vào ⏹ không mở lượt kiểm mới.
   Grouping không dừng được nên không để lại gì.
@@ -278,8 +291,13 @@ ngày (*"phí diện tích quá"*). Không còn lưới nhiều cột thẻ.
   (burst: Choose frames).
 - **Bảng thông tin dưới mỗi ảnh** (cùng bề ngang, cách 6, `r-sm`, nền `.tertiarySystemGroupedBackground`, đỏ 10% khi
   Trash): 4 dòng 26pt — *File* (tên file gốc; ảnh lượt kiểm đã băm trước khi index đọc tới thì lấy tên và cỡ từ
-  resource của asset — Duo 2026-12-01: *File* toàn "—") · *Size* `12.2 MP · 2.3 MB` · *Date* `9/2/26, 10:41 a` (năm 2 số, AM/PM hẹp — en-US
-  `11/30/26, 8:47 p`, de `30.11.26, 20:47` — để vừa ô 150pt ở cỡ chữ nhỏ nhất 0.75, Duo D10; `DuplicateRowLayout.factDate`) · *Albums* (tên / *In N albums* / *None*).
+  resource của asset — Duo 2026-12-01: *File* toàn "—") · *Size* `12.2 MP · 2.3 MB` · *Date*: ảnh **năm nay** bỏ năm, tháng bằng chữ, AM/PM đủ —
+  `Nov 30, 9:52 PM` (de `30. Nov., 21:52`; Duo D24, người dùng 2026-12-03 — `9:52 p` bị đọc là chữ bị cắt); **năm khác** giữ
+  ngày số, năm 2 số và AM/PM đủ — `11/30/25, 8:47 PM`, de `30.11.25, 20:47` (người dùng 2026-12-03: giữ PM, không còn chữ
+  `p` đứng một mình; vừa ô 150pt ở cỡ chữ nhỏ nhất 0.75 cạnh nhãn *Date*/*Ngày*); `DuplicateRowLayout.factDate` · *Albums* (tên / *In N albums* / *None*).
+- **Dynamic Type** (D26): vùng thẻ hàng (thanh nhóm, nhãn, bảng thông tin) dừng ở **xxLarge** — dòng 26pt trên ô 150–160pt
+  không xuống dòng được; VoiceOver vẫn đọc đủ. Ô ảnh Trash không mang trait *Selected* (nhãn đã nói *Trash*/*Keep* — D28,
+  cả thẻ iPhone).
 - Không thanh xoá ở đáy, không ẩn tab bar khi có dấu (xoá từ nút của thẻ), nên đánh dấu hay xoá **không đổi chiều cao
   danh sách**; nhóm đầu màn hình được giữ chỗ khi nhóm khác đến hay đi, và nhóm đầu màn bị xoá thì nhóm kế **vào đúng
   chỗ** nó (Duo D3, 2026-12-01: xoá trong nhóm 2 ảnh làm danh sách nhảy xuống). Phím ↑/↓ chọn nhóm (vòng accent) và cuộn

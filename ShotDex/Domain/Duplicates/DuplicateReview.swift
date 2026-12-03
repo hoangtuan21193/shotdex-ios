@@ -109,16 +109,46 @@ enum DuplicateRowLayout {
     }
 
     /// The capture date and time in the region's own order, as short as it
-    /// goes: two-digit year, a narrow AM/PM ("11/30/26, 8:47 PM" → "…8:47 p"),
-    /// which is what lets en-US and de-DE fit the 150pt tile (Duo row D10).
-    static func factDate(_ date: Date, locale: Locale = .autoupdatingCurrent,
+    /// goes while it still reads (Duo rows D10, D24):
+    /// - this year: no year, the month in words, the full AM/PM —
+    ///   "Nov 30, 9:52 PM" (de "30. Nov., 21:52");
+    /// - another year: numeric date with a two-digit year, the full AM/PM —
+    ///   "11/30/25, 9:52 PM" (de "30.11.25, 21:52"); the user keeps "PM" over
+    ///   a lone "p" that read as clipped (D24).
+    static func factDate(_ date: Date, now: Date = .now, locale: Locale = .autoupdatingCurrent,
                          timeZone: TimeZone = .autoupdatingCurrent) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
+            return thisYearFormatter(locale: locale, timeZone: timeZone).string(from: date)
+        }
         var style = Date.FormatStyle.dateTime
             .year(.twoDigits).month(.defaultDigits).day()
-            .hour(.defaultDigits(amPM: .narrow)).minute()
+            .hour(.defaultDigits(amPM: .abbreviated)).minute()
         style.locale = locale
         style.timeZone = timeZone
         return date.formatted(style)
+    }
+
+    /// Thread-safe (`NSCache`, and a `DateFormatter` only formats once
+    /// built), so the views on the main actor and the tests off it share it.
+    private static let thisYearFormatters = NSCache<NSString, DateFormatter>()
+
+    /// The region's own month-day-time pattern (template `MMMdjmm`), with
+    /// the word it puts between date and time ("Nov 30 at 8:47 PM", fr
+    /// "30 nov. à 20:47") made a comma: " at " cost the 150pt tile 11pt.
+    /// Keyed by everything that changes the pattern: the locale, its region
+    /// and its hour cycle (the 24-Hour Time switch), and the time zone.
+    private static func thisYearFormatter(locale: Locale, timeZone: TimeZone) -> DateFormatter {
+        let key = "\(locale.identifier)|\(locale.region?.identifier ?? "")|\(locale.hourCycle)|\(timeZone.identifier)" as NSString
+        if let cached = thisYearFormatters.object(forKey: key) { return cached }
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        let pattern = DateFormatter.dateFormat(fromTemplate: "MMMdjmm", options: 0, locale: locale) ?? "MMM d, h:mm a"
+        formatter.dateFormat = pattern.replacingOccurrences(of: #" '[^']+' "#, with: ", ", options: .regularExpression)
+        thisYearFormatters.setObject(formatter, forKey: key)
+        return formatter
     }
 }
 

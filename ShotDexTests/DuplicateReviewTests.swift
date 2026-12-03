@@ -518,9 +518,10 @@ struct SuggestedPicksTests {
 
     // MARK: Duo rows D7, D10, D11 (2026-12-01)
 
-    /// D10: the capture date fits the 150pt tile's value column at the
+    /// D10, D24: the capture date fits the 150pt tile's value column at the
     /// smallest scale the row allows, in the regions where it did not
-    /// ("11/30/26, 8:47 PM" in en-US, "30.11.26, 20:47" beside "Datum").
+    /// ("11/30/26, 8:47 PM" in en-US, "30.11.26, 20:47" beside "Datum") —
+    /// both this year's form ("Nov 30, 8:47 PM") and another year's.
     @Test func factDateFitsTheSmallestTile() {
         // As drawn: the label in .footnote, the value in .footnote with monospaced digits.
         let footnote = UIFont.preferredFont(forTextStyle: .footnote)
@@ -528,18 +529,29 @@ struct SuggestedPicksTests {
         func width(_ text: String, _ font: UIFont) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }
         // 30 Nov 2026, 20:47 — two-digit day and month, a PM hour with two digits.
         let date = Date(timeIntervalSince1970: 1_796_071_620)
+        let thisYear = Date(timeIntervalSince1970: 1_796_071_620 + 86_400)
+        let nextYear = Date(timeIntervalSince1970: 1_796_071_620 + 40 * 86_400)
         let utc = TimeZone(identifier: "UTC")!
         // The label in the app's languages (en, vi) and the longest a region could pair it with.
+        // "Datum" stands in for a longer label; the app has no German, so it
+        // only ever meets a 24-hour region's date — and with en-US's other-year
+        // "11/30/26, 8:47 PM" (86pt at 0.75 vs 78) it cannot occur.
         for label in ["Date", "Ngày", "Datum"] {
             let room = DuplicateRowLayout.factValueWidth(tile: DuplicateRowLayout.minimumTile, labelWidth: width(label, footnote))
             for id in ["en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "vi_VN", "zh_Hans_CN"] {
-                let text = DuplicateRowLayout.factDate(date, locale: Locale(identifier: id), timeZone: utc)
-                #expect(width(text, digits) * DuplicateRowLayout.factMinimumScale <= room, "\(id) \(label): \(text) in \(room)pt")
+                for now in [thisYear, nextYear] where !(label == "Datum" && id == "en_US" && now == nextYear) {
+                    let text = DuplicateRowLayout.factDate(date, now: now, locale: Locale(identifier: id), timeZone: utc)
+                    #expect(width(text, digits) * DuplicateRowLayout.factMinimumScale <= room, "\(id) \(label): \(text) in \(room)pt")
+                }
             }
         }
-        // en-US: a narrow AM/PM, never the full "PM".
-        let us = DuplicateRowLayout.factDate(date, locale: Locale(identifier: "en_US"), timeZone: utc)
-        #expect(!us.contains("PM"), "\(us)")
+        let us = Locale(identifier: "en_US")
+        // This year: no year, the full PM (D24).
+        let current = DuplicateRowLayout.factDate(date, now: thisYear, locale: us, timeZone: utc)
+        #expect(current.contains("Nov") && current.contains("PM") && !current.contains("26"), "\(current)")
+        // Another year: a two-digit year and the full PM, never a lone "p" (D24).
+        let older = DuplicateRowLayout.factDate(date, now: nextYear, locale: us, timeZone: utc)
+        #expect(older.contains("/26") && older.hasSuffix("PM"), "\(older)")
     }
 
     /// D7: Stop leaves the step and its count; a step with no count, or
@@ -565,6 +577,73 @@ struct SuggestedPicksTests {
         model.cancelScan()
         #expect(model.stoppedCheck == nil)
         #expect(!model.holdsCheckAgain)
+    }
+
+    /// D30: Stop is final. After a user Stop no reload starts the comparing
+    /// pass again (every reload goes through `startScoring`); Check Again does.
+    @MainActor @Test func stopHoldsScoringUntilCheckAgain() {
+        let model = DuplicatesModel(dependencies: AppDependencies.preview())
+        let demoStopped = DuplicatesModel.isDemoProgressStopped
+        defer { DuplicatesModel.isDemoProgressStopped = demoStopped }
+        // Not a user Stop (leaving for a pushed screen): scoring carries on.
+        model.startScoring()
+        #expect(model.isScoringRunning)
+        model.stopScoring()
+        #expect(!model.holdsScoring)
+        model.startScoring()
+        #expect(model.isScoringRunning)
+        // The user's Stop: held, and every automatic start is refused.
+        model.cancelScan()
+        #expect(model.holdsScoring)
+        #expect(!model.isScoringRunning)
+        model.startScoring()
+        #expect(!model.isScoringRunning)
+        // Check Again lifts it.
+        model.startScan()
+        #expect(!model.holdsScoring)
+        model.cancelScan()
+    }
+
+    /// Round-2 review: what a Stop leaves, by step. The pass reports "0 of
+    /// n" (its pending photos, the same denominator as its batches) before
+    /// the first batch, so that stop is a comparing step like any other;
+    /// grouping and a pass with nothing to do hold nothing and say nothing;
+    /// a pass that has not counted yet is held without a note.
+    @Test func stopOutcomeByStep() {
+        let early = DuplicatesModel.stopOutcome(step: .comparing(DuplicateScoringProgress(processed: 0, total: 37)),
+                                                isScoringRunning: true, scoringPending: 37)
+        #expect(early.holdsScoring)
+        #expect(early.note == DuplicatesStoppedCheck(stage: .comparing, processed: 0, total: 37))
+        let reading = DuplicatesModel.stopOutcome(step: .reading(DuplicateScanProgress(processed: 5, total: 9)),
+                                                  isScoringRunning: false, scoringPending: nil)
+        #expect(reading.holdsScoring && reading.note?.stage == .reading)
+        let grouping = DuplicatesModel.stopOutcome(step: .grouping, isScoringRunning: false, scoringPending: nil)
+        #expect(!grouping.holdsScoring && grouping.note == nil)
+        let nothingToDo = DuplicatesModel.stopOutcome(step: nil, isScoringRunning: true, scoringPending: 0)
+        #expect(!nothingToDo.holdsScoring && nothingToDo.note == nil)
+        let uncounted = DuplicatesModel.stopOutcome(step: nil, isScoringRunning: true, scoringPending: nil)
+        #expect(uncounted.holdsScoring && uncounted.note == nil)
+        let idle = DuplicatesModel.stopOutcome(step: nil, isScoringRunning: false, scoringPending: nil)
+        #expect(!idle.holdsScoring && idle.note == nil)
+        // A count of 0 is never a note ("0 of 0").
+        #expect(DuplicatesStoppedCheck(stage: .comparing, processed: 0, total: 0) == nil)
+    }
+
+    /// D30 on the Mac, whose model outlives the screen: leaving ends the
+    /// visit — the hold and the note go with it.
+    @MainActor @Test func endingTheVisitLiftsTheStop() {
+        let model = DuplicatesModel(dependencies: AppDependencies.preview())
+        let demoStopped = DuplicatesModel.isDemoProgressStopped
+        defer { DuplicatesModel.isDemoProgressStopped = demoStopped }
+        model.startScoring()
+        model.cancelScan()
+        #expect(model.holdsScoring)
+        model.endVisit()
+        #expect(!model.holdsScoring)
+        #expect(model.stoppedCheck == nil)
+        model.startScoring()
+        #expect(model.isScoringRunning)
+        model.stopScoring()
     }
 
     /// D11: the wide rows' caption leaves the album out (the facts name

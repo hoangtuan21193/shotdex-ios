@@ -176,12 +176,16 @@ struct DuplicateQualityPassTests {
         let seen = OSAllocatedUnfairLock<[String]>(initialState: [])
         let pass = DuplicateQualityPass(store: DuplicateQualityStore(database: database),
                                         reader: Stub(seen: seen, delay: .zero), shouldPause: { false })
+        // onStart gives the progress total before the first photo (D30 round 2).
+        let started = OSAllocatedUnfairLock<[Int]>(initialState: [])
         try await pass.run(groups: [group(["a", "b"], .similar), group(["s1", "s2"], .similar, screenshots: true)],
-                           allowNetwork: false) { _, _ in }
+                           allowNetwork: false, onStart: { n in started.withLock { $0.append(n) } }) { _, _ in }
         #expect(Set(seen.withLock { $0 }) == ["a", "b", "s1", "s2"])
-        // A second run has nothing left to do.
-        try await pass.run(groups: [group(["a", "b"], .similar)], allowNetwork: false) { _, _ in }
+        // A second run has nothing left to do, and says so up front.
+        try await pass.run(groups: [group(["a", "b"], .similar)], allowNetwork: false,
+                           onStart: { n in started.withLock { $0.append(n) } }) { _, _ in }
         #expect(seen.withLock { $0 }.count == 4)
+        #expect(started.withLock { $0 } == [4, 0])
     }
 
     @Test func cancelKeepsWhatWasScored() async throws {

@@ -35,7 +35,7 @@ private struct DuplicatesKindThumbnail: View {
     }
 }
 
-/// "Scanning 1,200 of 38,000 · 40 found so far" with Cancel (A4).
+/// "Step 1 of 3 · Reading" · "1,200 of 38,000 photos" with Cancel (A4).
 struct DuplicatesCheckProgress: View {
     /// The band's status slot: two lines, the 44pt Cancel row and the bar.
     static let height: CGFloat = 54
@@ -132,7 +132,7 @@ struct DuplicatesCheckProgress: View {
 
     static func title(_ step: DuplicatesCheckStep) -> String {
         switch step {
-        case .reading: String(localized: "Step 1 of 3 · Reading photos", comment: "Duplicates header: first step of the check")
+        case .reading: String(localized: "Step 1 of 3 · Reading", comment: "Duplicates header: first step of the check, reading each photo")
         case .grouping: String(localized: "Step 2 of 3 · Grouping", comment: "Duplicates header: second step of the check")
         case .comparing: String(localized: "Step 3 of 3 · Comparing matches", comment: "Duplicates header: third step, Vision confirms each group")
         }
@@ -294,7 +294,7 @@ struct DuplicatesToolbarStopped: View {
                 .trim(from: 0, to: max(0.03, min(1, fraction)))
                 .stroke(Color.secondary, style: StrokeStyle(lineWidth: DuplicatesToolbarProgress.ringLine, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            // Pause bars: with no words (under 900pt) a frozen grey ring read
+            // Pause bars: with no words (under 860pt) a frozen grey ring read
             // the same as a running one at a few percent (D5 duo-ux-review).
             HStack(spacing: 2) {
                 Capsule().frame(width: 2, height: 6)

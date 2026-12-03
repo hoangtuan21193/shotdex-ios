@@ -1,0 +1,121 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoDuplicates",
+    "-ShotDexDemoDuplicatesProgress",
+    "-AppleLocale",
+    "en_US",
+    "-AppleLanguages",
+    "(en)"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Similar"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "dump",
+   "name": "checking",
+   "text": "snapshot"
+  },
+  {
+   "action": "tap",
+   "label": "Stop Checking"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "dump",
+   "name": "stopped",
+   "text": "snapshot"
+  },
+  {
+   "action": "wait",
+   "seconds": 20
+  },
+  {
+   "action": "dump",
+   "name": "stopped-later",
+   "text": "snapshot"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoDuplicates",
+    "-AppleLocale",
+    "en_US",
+    "-AppleLanguages",
+    "(en)",
+    "-ShotDexDuplicatesScrollTo",
+    "2"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Similar"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "dump",
+   "name": "rows",
+   "text": "snapshot"
+  }
+ ]
+}

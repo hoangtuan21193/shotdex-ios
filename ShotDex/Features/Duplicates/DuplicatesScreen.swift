@@ -193,8 +193,9 @@ struct DuplicatesScreen: View {
         .onChange(of: isRegular) { navigation.hidesTabBar = hasMarks || isRegular }
         .onDisappear {
             navigation.hidesTabBar = false
+            // Not a user Stop: back from a pushed screen carries on, unless
+            // the user stopped the check (D30) — then its note stays too.
             model.stopScoring()
-            model.forgetStoppedCheck()
         }
         // VoiceOver hears that the check stopped short, not only sees it (D7).
         .onChange(of: model.stoppedCheck) { _, stopped in
@@ -301,8 +302,9 @@ struct DuplicatesScreen: View {
     }
 
     /// Below this the leading group has no slack for the words (Back,
-    /// title, filter, words, Sort, ✕ ≈ 830pt): the ring alone.
-    static let leadingProgressTextMinWidth: CGFloat = 900
+    /// title, filter, words, Sort, ✕ ≈ 830pt): the ring alone. 860 keeps the
+    /// words on the Duo inner with the 27.1 vertical bar (867pt, D23).
+    static let leadingProgressTextMinWidth: CGFloat = 860
 
     /// The title beside Back on wide screens: plain text, never a glass
     /// button, never truncated.
@@ -695,15 +697,24 @@ struct DuplicatesScreen: View {
             // under a 16pt ring: say so below instead (Duo row D12).
             EmptyView()
         } else if model.phase == .grouping, model.sourceFilter == nil {
-            ProgressView("Grouping duplicates…")
+            ProgressView(String(localized: "Grouping…", comment: "Duplicates wide bar: check step 2 of 3, finding photos that look alike"))
         } else if model.phase == .loading {
             ProgressView()
         } else if model.coverage.indexedPhotos == 0, !model.isScanning, model.phase != .grouping {
-            ContentUnavailableView(
-                "No Photos",
-                systemImage: "photo.on.rectangle.angled",
-                description: Text("Photos in your library show up here once ShotDex has read them.")
-            )
+            ContentUnavailableView {
+                Label(String(localized: "No Photos", comment: "Duplicates: the index has read no photo yet"),
+                      systemImage: "photo.on.rectangle.angled")
+            } description: {
+                Text(String(localized: "Photos in your library show up here once ShotDex has read them.",
+                            comment: "Duplicates: the index has read no photo yet"))
+            } actions: {
+                // A next step, not a wait (D22): the check reads the library itself.
+                Button(String(localized: "Check Library", comment: "Duplicates: run the first check")) {
+                    model.startScan()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(model.isBusy || model.holdsCheckAgain)
+            }
         } else if model.sourceFilter != nil, model.sortedGroups.isEmpty {
             // A source chosen in the popup with nothing of this kind: say
             // which, and offer the way out — Check Again would scan Photos.
@@ -944,9 +955,22 @@ private struct DuplicatesHeaderBand: View {
     /// "Checked 2 min ago · 148 photos only in iCloud — will check on Wi-Fi";
     /// the band shows it only when something waits (A4).
     private var statusText: (title: String, detail: String)? {
-        guard let scanState = model.scanState else { return nil }
+        // The check the user stopped (row D29): the same note as the wide
+        // bar's, until Check Again — not "Every photo checked".
+        let stopped = model.stoppedCheck.map {
+            String(localized: "Stopped · \($0.processed.formatted()) of \($0.total.formatted())",
+                   comment: "Duplicates wide bar: the check the user stopped; photos done of all photos. Stays until the next check")
+        }
+        guard let scanState = model.scanState else {
+            // Stopped before a first check ever finished: nothing was checked yet.
+            return stopped.map {
+                (String(localized: "Check stopped", comment: "VoiceOver: Duplicates wide bar, the check the user stopped before it finished"), $0)
+            }
+        }
         let detail: String
-        if !model.canUseNetwork, model.cloudOnlyCount > 0 {
+        if let stopped {
+            detail = stopped
+        } else if !model.canUseNetwork, model.cloudOnlyCount > 0 {
             detail = model.cloudOnlyCount == 1
                 ? String(localized: "1 photo only in iCloud — will check on Wi-Fi", comment: "Duplicates header: photos whose thumbnails need the network")
                 : String(localized: "\(model.cloudOnlyCount.formatted()) photos only in iCloud — will check on Wi-Fi",
@@ -1131,7 +1155,9 @@ private struct DuplicateDecisionCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel(member, keeper: keeper, isMarked: isMarked))
-        .accessibilityAddTraits(isMarked ? [.isButton, .isSelected] : .isButton)
+        // The label ends in "Trash" or "Keep": a Selected trait on top said
+        // "selected" for a photo about to go (D28).
+        .accessibilityAddTraits(.isButton)
         .accessibilityAction { open(member) }
         .accessibilityAction(named: isMarked
                              ? String(localized: "Keep", comment: "VoiceOver action on a tile marked Trash: keep it")
@@ -1470,14 +1496,19 @@ private struct DuplicatesAlerts: ViewModifier {
         } message: { notice in
             Text(notice.message)
         }
+            // D22: what happened and the next step; the raw error is in the log.
             .alert(
-            "Duplicates Error",
+            String(localized: "Couldn't Check for Duplicates", comment: "Duplicates: alert title when the check failed"),
             isPresented: Binding(
                 get: { model.errorMessage != nil },
                 set: { if !$0 { model.errorMessage = nil } }
             )
         ) {
-            Button("OK", role: .cancel) {}
+            Button(String(localized: "Try Again", comment: "Duplicates: alert button, run the failed check again")) {
+                model.errorMessage = nil
+                model.startScan()
+            }
+            Button(String(localized: "Cancel", comment: "Duplicates: alert button, dismiss the failed check"), role: .cancel) {}
         } message: {
             Text(model.errorMessage ?? "")
         }
@@ -1677,6 +1708,10 @@ private struct DuplicateRowCard: View {
                 }
             }
         }
+        // Fixed 26pt fact rows on 150–160pt tiles, the 32/28pt group bar and
+        // its pills cannot reflow: past xxLarge they clipped (D26). VoiceOver
+        // reads every value in full; the rest of the screen still scales.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(Self.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
@@ -1709,7 +1744,9 @@ private struct DuplicateRowCard: View {
         // to VoiceOver, so Compare (Choose frames) had no way in (D5 a11y).
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel(member, isKeeper: isKeeper, isMarked: isMarked, keeper: keeper))
-        .accessibilityAddTraits(isMarked ? [.isButton, .isSelected] : .isButton)
+        // The label ends in "Trash" or "Keep": a Selected trait on top said
+        // "selected" for a photo about to go (D28).
+        .accessibilityAddTraits(.isButton)
         .accessibilityAction { open(member) }
         .accessibilityAction(named: isMarked
                              ? String(localized: "Keep", comment: "VoiceOver action on a tile marked Trash: keep it")

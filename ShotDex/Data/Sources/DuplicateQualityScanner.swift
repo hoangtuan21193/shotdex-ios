@@ -275,10 +275,13 @@ actor DuplicateQualityPass {
 
     /// Scores what `groups` still lacks. Cancel by cancelling the calling
     /// task; the photo in flight finishes, its batch is written, and the run
-    /// returns. `onBatch` hands over each written batch.
+    /// returns. `onStart` says how many photos the run will read (its
+    /// progress total) before the first one; `onBatch` hands over each
+    /// written batch.
     func run(
         groups: [DuplicateGroup],
         allowNetwork: Bool,
+        onStart: @escaping @Sendable (Int) -> Void = { _ in },
         onBatch: @escaping @Sendable ([DuplicateQualityRecord], DuplicateScoringProgress) -> Void
     ) async throws {
         // Queue behind a cancelled run still finishing its photo, rather than
@@ -297,6 +300,7 @@ actor DuplicateQualityPass {
         let ids = groups.flatMap { $0.members.map(\.assetId) }
         let pending = try store.pendingAssetIds(among: ids, retryingFailed: allowNetwork,
                                                 retryingEmptyPrints: reader.readsFeaturePrints)
+        onStart(pending.count)
         var processed = 0
         for start in stride(from: 0, to: pending.count, by: Self.batchSize) {
             if Task.isCancelled { return }

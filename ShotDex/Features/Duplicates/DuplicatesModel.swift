@@ -192,12 +192,25 @@ final class DuplicatesModel {
     /// The scoring pass's progress while it runs; `nil` when idle.
     private(set) var scoring: DuplicateScoringProgress?
     /// The check the user stopped, said in the bar until the next check or
-    /// the screen closes (Duo row D7).
+    /// the screen closes (Duo row D7) — a pushed screen and back keeps it,
+    /// as nothing restarts the check behind it (D30).
     private(set) var stoppedCheck: DuplicatesStoppedCheck?
     /// Check Again waits a moment after Stop gave it back its slot (D7).
     private(set) var holdsCheckAgain = false
+    /// A user Stop is final (Duo row D30): no reload — the §14.3 check, a
+    /// delete, a stack save, coming back from a pushed screen — starts the
+    /// comparing pass again. Only Check Again or a new visit does: on iOS a
+    /// new visit is a new model; the Mac keeps one model for the app's life
+    /// and calls `endVisit()` as its screen goes. A Stop during grouping
+    /// (which cannot stop) holds nothing: comparing follows as before.
+    private(set) var holdsScoring = false
+    /// A scoring pass runs now (whether or not it has reported progress).
+    var isScoringRunning: Bool { scoringTask != nil }
     @ObservationIgnored private var checkAgainHold: Task<Void, Never>?
     @ObservationIgnored private var scoringTask: Task<Void, Never>?
+    /// The running pass's pending photos once it has counted them (0: it had
+    /// nothing to do); nil before that, or with no pass.
+    @ObservationIgnored private var scoringPending: Int?
     /// Which `startScoring` the running task belongs to: an older task that
     /// finishes late must not clear a newer one's state.
     @ObservationIgnored private var scoringGeneration = 0
@@ -226,7 +239,9 @@ final class DuplicatesModel {
     /// Delete in the Selected sheet with files marked: the sources' dialog
     /// cannot show over the sheet, so the screen runs it once it closes.
     @ObservationIgnored var deletesAfterSheetCloses = false
+    /// The failed check's alert line, in plain words (D22); the raw error is logged.
     var errorMessage: String?
+    nonisolated private static let log = Logger(subsystem: "com.hoangtuan.shotdex", category: "duplicates")
     /// Title + message of the alert raised when Merge could not write some
     /// groups, or the system refused a Delete.
     var notice: DuplicateNotice?
@@ -962,6 +977,7 @@ final class DuplicatesModel {
     func startScan() {
         guard scanTask == nil, !isDeleting else { return }
         stoppedCheck = nil
+        holdsScoring = false
         loadTask?.cancel()
         stopScoring()
         let pipeline = dependencies.duplicateScanPipeline
@@ -993,19 +1009,27 @@ final class DuplicatesModel {
                 guard let self else { return }
                 if summary.didNotStart || summary.wasCancelled {
                     self.phase = .idle
-                    if summary.wasCancelled { self.loadCache(startsScoring: false) }
+                    if summary.wasCancelled { self.loadCache(startsScoring: false, regroups: false) }
                     return
                 }
-                // A Stop that came after the last batch: the check finished,
-                // so nothing was cut short.
-                self.stoppedCheck = nil
+                // A Stop that came after the last batch: Stop is final (D30) —
+                // no grouping, no comparing; the note keeps where it stopped.
+                if Task.isCancelled {
+                    self.phase = .idle
+                    self.loadCache(startsScoring: false, regroups: false)
+                    return
+                }
                 await self.regroupAndCache()
                 self.phase = .idle
                 self.loadCache()
             } catch {
                 guard let self else { return }
                 self.phase = .idle
-                self.errorMessage = error.localizedDescription
+                // The raw error goes to the log; the alert says what happened
+                // in plain words and offers Try Again (D22).
+                Self.log.error("Duplicates check failed: \(error.localizedDescription, privacy: .private)")
+                self.errorMessage = String(localized: "The check stopped before it finished. Photos already checked are kept.",
+                                           comment: "Duplicates: alert message when the check failed")
             }
         }
     }
@@ -1014,15 +1038,15 @@ final class DuplicatesModel {
         // A second Stop while the first one winds down changes nothing:
         // the note keeps the count it stopped at (round-2 review).
         if scanTask?.isCancelled == true { return }
-        let step = checkStep
+        let outcome = Self.stopOutcome(step: checkStep, isScoringRunning: scoringTask != nil, scoringPending: scoringPending)
         #if DEBUG
         Self.isDemoProgressStopped = true
         #endif
+        // Stop is final (D30): nothing restarts on its own (`stopOutcome`).
+        if outcome.holdsScoring { holdsScoring = true }
         scanTask?.cancel()
         stopScoring()
-        // Grouping cannot stop, and with nothing running nothing was cut
-        // short: no note, no hold.
-        guard let stopped = Self.stoppedCheck(at: step) else { return }
+        guard let stopped = outcome.note else { return }
         stoppedCheck = stopped
         holdsCheckAgain = true
         checkAgainHold?.cancel()
@@ -1033,14 +1057,34 @@ final class DuplicatesModel {
         }
     }
 
-    /// Leaving the screen: the next visit starts without the note.
-    func forgetStoppedCheck() {
+    /// Leaving the Mac screen (its model lives as long as the app): the next
+    /// visit starts without the note and with comparing free to run (D30).
+    func endVisit() {
         stoppedCheck = nil
+        holdsScoring = false
         checkAgainHold?.cancel()
         holdsCheckAgain = false
     }
 
-    /// What Stop at `step` leaves in the bar; nil where nothing was cut short.
+    /// What a Stop does (D7, D30, round-2 review):
+    /// - reading or comparing on screen: the note ("Stopped · n of m") and
+    ///   the hold on comparing — the pass reports "0 of n" (its pending
+    ///   photos) as soon as it knows n, so a stop before the first batch is
+    ///   still said;
+    /// - grouping (cannot stop): nothing — comparing follows it as before;
+    /// - a comparing pass not yet reporting: the hold alone while its
+    ///   pending count is unknown; nothing when it had nothing to do (0).
+    nonisolated static func stopOutcome(step: DuplicatesCheckStep?, isScoringRunning: Bool,
+                                        scoringPending: Int?) -> (holdsScoring: Bool, note: DuplicatesStoppedCheck?) {
+        switch step {
+        case .reading, .comparing: (true, stoppedCheck(at: step))
+        case .grouping: (false, nil)
+        case nil: (isScoringRunning && scoringPending != 0, nil)
+        }
+    }
+
+    /// What Stop at `step` leaves in the bar; nil where nothing was cut short
+    /// (grouping, nothing running, a step with no count).
     nonisolated static func stoppedCheck(at step: DuplicatesCheckStep?) -> DuplicatesStoppedCheck? {
         switch step {
         case .reading(let progress): DuplicatesStoppedCheck(stage: .reading, processed: progress.processed, total: progress.total)
@@ -1074,7 +1118,7 @@ final class DuplicatesModel {
     /// groups and new exposure readings reveal brackets — one reload, at the
     /// end, not one per batch.
     func startScoring() {
-        guard scoringTask == nil else { return }
+        guard scoringTask == nil, !holdsScoring else { return }
         #if DEBUG
         if Self.showsDemoProgress {
             scoring = DuplicateScoringProgress(processed: 72, total: 21_096)
@@ -1103,12 +1147,24 @@ final class DuplicatesModel {
                 if self.scoringTask != nil, progress.total > 0 { self.scoring = progress }
             }
         }
+        // The pass's own denominator, "0 of n", before its first batch: a
+        // Stop that early is said like any other (round-2 review).
+        let start: @Sendable (Int) -> Void = { [weak self] pending in
+            Task { @MainActor in
+                guard let self, self.scoringGeneration == token, self.scoringTask != nil else { return }
+                self.scoringPending = pending
+                if pending > 0, self.scoring == nil { self.scoring = DuplicateScoringProgress(processed: 0, total: pending) }
+            }
+        }
+        scoringPending = nil
         scoringTask = Task { [weak self] in
             let nominated = await Task.detached(priority: .utility) {
                 (try? store.cachedGroups()) ?? []
             }.value
-            if !nominated.isEmpty, !Task.isCancelled {
-                try? await pass.run(groups: nominated, allowNetwork: allowNetwork, onBatch: report)
+            if nominated.isEmpty {
+                if self?.scoringGeneration == token { self?.scoringPending = 0 }
+            } else if !Task.isCancelled {
+                try? await pass.run(groups: nominated, allowNetwork: allowNetwork, onStart: start, onBatch: report)
             }
             guard let self, self.scoringGeneration == token else { return }
             let reload = meaningful.withLock { $0 } > 0 && !Task.isCancelled
@@ -1127,6 +1183,7 @@ final class DuplicatesModel {
     func stopScoring() {
         scoringTask?.cancel()
         scoringTask = nil
+        scoringPending = nil
         scoring = nil
     }
 
