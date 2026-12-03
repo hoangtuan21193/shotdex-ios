@@ -191,6 +191,12 @@ final class DuplicatesModel {
     @ObservationIgnored private var burstGroups: [DuplicateGroup]?
     /// The scoring pass's progress while it runs; `nil` when idle.
     private(set) var scoring: DuplicateScoringProgress?
+    /// The check the user stopped, said in the bar until the next check or
+    /// the screen closes (Duo row D7).
+    private(set) var stoppedCheck: DuplicatesStoppedCheck?
+    /// Check Again waits a moment after Stop gave it back its slot (D7).
+    private(set) var holdsCheckAgain = false
+    @ObservationIgnored private var checkAgainHold: Task<Void, Never>?
     @ObservationIgnored private var scoringTask: Task<Void, Never>?
     /// Which `startScoring` the running task belongs to: an older task that
     /// finishes late must not clear a newer one's state.
@@ -511,12 +517,16 @@ final class DuplicatesModel {
     /// Up to two lines inside a copy: what it lacks, where it is from, what
     /// was shot differently (§7.4). Empty for the keeper.
     /// - Parameter keeper: `keeper(of: group)` when the caller has it already.
-    func caption(of member: HashedPhoto, in group: DuplicateGroup, keeper: HashedPhoto? = nil) -> [String] {
+    /// - Parameter includesAlbum: false where the facts under the photo
+    ///   already name its albums (the wide rows, Duo row D11).
+    func caption(of member: HashedPhoto, in group: DuplicateGroup, keeper: HashedPhoto? = nil,
+                 includesAlbum: Bool = true) -> [String] {
         guard let keeper = keeper ?? self.keeper(of: group), keeper.assetId != member.assetId else { return [] }
         if group.sourceSet != nil {
             return DuplicateReview.settings(of: member, members: group.members).map { [$0] } ?? []
         }
-        return DuplicateReview.caption(of: member, keeper: keeper, members: group.members, traits: traits, scores: scores)
+        return DuplicateReview.caption(of: member, keeper: keeper, members: group.members, traits: traits, scores: scores,
+                                       includesAlbum: includesAlbum)
     }
 
     /// What sets `member` apart from `other` (Softer, Eyes closed, Smaller…),
@@ -720,7 +730,9 @@ final class DuplicatesModel {
     /// publishes once.
     /// - Parameter startsScoring: false after a cancelled check — Cancel
     ///   must not run straight into step 3.
-    func loadCache(startsScoring: Bool = true) {
+    /// - Parameter regroups: false on the reload right after a regroup, so a
+    ///   cache that still cannot be read never loops (round-1 review, D13).
+    func loadCache(startsScoring: Bool = true, regroups: Bool = true) {
         guard !isScanning else { return }
         loadTask?.cancel()
         if !hasLoadedOnce { phase = .loading }
@@ -746,6 +758,17 @@ final class DuplicatesModel {
                 guard let cached = try? store.cachedGroups() else {
                     // Never grouped (or a read failure): report the rest so
                     // the screen can decide what to show.
+                    #if DEBUG
+                    // The demo groups show on a library never checked too (row D13).
+                    if !demoIds.isEmpty {
+                        let demo = Self.addingDemoGroups(demoIds, to: [])
+                        let assets = PhotoLibraryService.fetchAssets(ids: demo.flatMap { $0.members.map(\.assetId) })
+                        return CacheSnapshot(groups: demo + side.groups,
+                                             assetsById: Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { first, _ in first }),
+                                             coverage: coverage, scanState: nil, pendingCount: pending, sourceSide: side,
+                                             isNeverGrouped: true)
+                    }
+                    #endif
                     return CacheSnapshot(groups: side.groups.isEmpty ? nil : side.groups, assetsById: [:], coverage: coverage,
                                          scanState: nil, pendingCount: pending, sourceSide: side)
                 }
@@ -790,14 +813,14 @@ final class DuplicatesModel {
             #if DEBUG
             self.showDebugBannerIfAsked()
             #endif
-            if result.groups == nil, result.coverage.hashedPhotos > 0 {
+            if regroups, result.groups == nil || result.isNeverGrouped, result.coverage.hashedPhotos > 0 {
                 // Hashes exist but were never grouped (a scan from before
                 // kinds) — grouping is cheap, do it now.
                 await self.regroupAndCache()
                 // A check started meanwhile owns the phase now.
                 guard !Task.isCancelled, !self.isScanning else { return }
                 self.phase = .idle
-                self.loadCache(startsScoring: startsScoring)
+                self.loadCache(startsScoring: startsScoring, regroups: false)
                 return
             }
             if self.phase == .loading || self.phase == .grouping { self.phase = .idle }
@@ -819,6 +842,8 @@ final class DuplicatesModel {
         var scores: [String: DuplicateQualityScore] = [:]
         var cloudOnlyCount = 0
         var sourceSide = DuplicateSourceSide.empty
+        /// No cache was ever written, whatever `groups` holds (DEBUG demo groups).
+        var isNeverGrouped = false
     }
 
 
@@ -936,6 +961,7 @@ final class DuplicatesModel {
     /// (`checkStep`). The list on screen stays as it was until the end.
     func startScan() {
         guard scanTask == nil, !isDeleting else { return }
+        stoppedCheck = nil
         loadTask?.cancel()
         stopScoring()
         let pipeline = dependencies.duplicateScanPipeline
@@ -970,6 +996,9 @@ final class DuplicatesModel {
                     if summary.wasCancelled { self.loadCache(startsScoring: false) }
                     return
                 }
+                // A Stop that came after the last batch: the check finished,
+                // so nothing was cut short.
+                self.stoppedCheck = nil
                 await self.regroupAndCache()
                 self.phase = .idle
                 self.loadCache()
@@ -982,11 +1011,42 @@ final class DuplicatesModel {
     }
 
     func cancelScan() {
+        // A second Stop while the first one winds down changes nothing:
+        // the note keeps the count it stopped at (round-2 review).
+        if scanTask?.isCancelled == true { return }
+        let step = checkStep
         #if DEBUG
         Self.isDemoProgressStopped = true
         #endif
         scanTask?.cancel()
         stopScoring()
+        // Grouping cannot stop, and with nothing running nothing was cut
+        // short: no note, no hold.
+        guard let stopped = Self.stoppedCheck(at: step) else { return }
+        stoppedCheck = stopped
+        holdsCheckAgain = true
+        checkAgainHold?.cancel()
+        checkAgainHold = Task { [weak self] in
+            try? await Task.sleep(for: DuplicatesStoppedCheck.checkAgainHold)
+            guard !Task.isCancelled else { return }
+            self?.holdsCheckAgain = false
+        }
+    }
+
+    /// Leaving the screen: the next visit starts without the note.
+    func forgetStoppedCheck() {
+        stoppedCheck = nil
+        checkAgainHold?.cancel()
+        holdsCheckAgain = false
+    }
+
+    /// What Stop at `step` leaves in the bar; nil where nothing was cut short.
+    nonisolated static func stoppedCheck(at step: DuplicatesCheckStep?) -> DuplicatesStoppedCheck? {
+        switch step {
+        case .reading(let progress): DuplicatesStoppedCheck(stage: .reading, processed: progress.processed, total: progress.total)
+        case .comparing(let progress): DuplicatesStoppedCheck(stage: .comparing, processed: progress.processed, total: progress.total)
+        case .grouping, nil: nil
+        }
     }
 
     /// Which step of a check runs now, for the band's progress bar; `nil`
@@ -1052,6 +1112,9 @@ final class DuplicatesModel {
             }
             guard let self, self.scoringGeneration == token else { return }
             let reload = meaningful.withLock { $0 } > 0 && !Task.isCancelled
+            // A pass that ran to its end compared everything: the stopped
+            // note is no longer true. One cancelled again keeps it (D7).
+            if !Task.isCancelled { self.stoppedCheck = nil }
             self.scoringTask = nil
             self.scoring = nil
             // The reload reads the new prints; the pass it starts finds

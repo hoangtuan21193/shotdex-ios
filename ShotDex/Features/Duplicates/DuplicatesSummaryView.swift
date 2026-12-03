@@ -168,12 +168,16 @@ struct DuplicatesToolbarProgress: View {
     /// False when the bar is short of room (Source popup on the Duo): the
     /// ring alone, the words still read by VoiceOver.
     var showsText = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        // Accessibility sizes: the ring alone beside the fixed 340pt filter,
+        // or the words push Sort and Stop out of the bar (D5 a11y).
+        let drawsText = showsText && !dynamicTypeSize.isAccessibilitySize
         // One element for VoiceOver, carried by whichever part is drawn: a
         // toolbar item read the bare words of a combined stack (Duo dump).
         HStack(spacing: AppTheme.Spacing.sm) {
-            if showsText {
+            if drawsText {
                 ring.accessibilityHidden(true)
                 Text(Self.text(step))
                     .font(.footnote)
@@ -235,6 +239,70 @@ struct DuplicatesToolbarProgress: View {
             return String(localized: "Comparing · \(progress.processed.formatted()) of \(progress.total.formatted())",
                           comment: "Duplicates wide bar: check step 3 of 3, photos compared so far of all photos to compare; the list updates when done")
         }
+    }
+}
+
+/// A check the user stopped, in the running check's place (Duo row D7): the
+/// ring frozen where it stopped, in grey, and "Stopped · 72 of 21,096" —
+/// until the next check or the screen closes. Before, the words vanished and
+/// nothing said the comparison was incomplete.
+struct DuplicatesToolbarStopped: View {
+    let stopped: DuplicatesStoppedCheck
+    var showsText = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        HStack(spacing: AppTheme.Spacing.sm) {
+            ring
+            if showsText, !dynamicTypeSize.isAccessibilitySize {
+                // Short on screen: with the step named it ran into Sort on the
+                // iPad 13 (ended at x1274, Sort at 1270). The step is spoken.
+                Text(String(localized: "Stopped · \(stopped.processed.formatted()) of \(stopped.total.formatted())",
+                            comment: "Duplicates wide bar: the check the user stopped; photos done of all photos. Stays until the next check"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Check stopped", comment: "VoiceOver: Duplicates wide bar, the check the user stopped before it finished"))
+        .accessibilityValue(text)
+    }
+
+    /// Spoken: "Stopped reading · 72 of 21,096" / "Stopped comparing · …" —
+    /// reading leaves photos unchecked, comparing leaves picks unconfirmed.
+    private var text: String {
+        let processed = stopped.processed.formatted(), total = stopped.total.formatted()
+        return switch stopped.stage {
+        case .reading:
+            String(localized: "Stopped reading · \(processed) of \(total)",
+                   comment: "Duplicates wide bar: the user stopped the check while it read photos; photos read of all photos. Stays until the next check")
+        case .comparing:
+            String(localized: "Stopped comparing · \(processed) of \(total)",
+                   comment: "Duplicates wide bar: the user stopped the check while it compared matches; photos compared of all photos. Stays until the next check")
+        }
+    }
+
+    private var ring: some View {
+        let fraction = Double(stopped.processed) / Double(stopped.total)
+        return ZStack {
+            Circle()
+                .stroke(Color(.tertiarySystemFill), lineWidth: DuplicatesToolbarProgress.ringLine)
+            Circle()
+                .trim(from: 0, to: max(0.03, min(1, fraction)))
+                .stroke(Color.secondary, style: StrokeStyle(lineWidth: DuplicatesToolbarProgress.ringLine, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            // Pause bars: with no words (under 900pt) a frozen grey ring read
+            // the same as a running one at a few percent (D5 duo-ux-review).
+            HStack(spacing: 2) {
+                Capsule().frame(width: 2, height: 6)
+                Capsule().frame(width: 2, height: 6)
+            }
+            .foregroundStyle(.secondary)
+        }
+        .frame(width: DuplicatesToolbarProgress.ringSide, height: DuplicatesToolbarProgress.ringSide)
     }
 }
 

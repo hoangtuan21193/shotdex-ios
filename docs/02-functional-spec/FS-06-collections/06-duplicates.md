@@ -196,8 +196,15 @@ tắt chỉ thêm một bước). Màn không ghi tổng "~GB to free" (người
   hay nút; hẹp hơn (cửa sổ iPad hẹp) thì về **dải** dưới thanh như iPhone. **Không chữ "Checked …"**. **Lúc đang
   kiểm** (Duo D2, 2026-12-01 — thẻ tiến độ to trên danh sách bị chê "vô duyên" và đẩy danh sách xuống mỗi lần một lượt
   chạy): một **vòng tiến độ 16pt** (accent) + một dòng footnote phụ *"Comparing · 72 of 21,096"* (*Reading · …*,
-  *Grouping…*) ngay bên phải hàng lọc, và nút ↻ thành ✕ (*Stop Checking*, Esc). Có popup Source thì chỉ vòng (chữ cho
+  *Grouping…*) ngay bên phải hàng lọc, và nút ↻ thành ⏹ `stop.circle` (*Stop Checking*, Esc; user 2026-12-01 — ✕ cạnh Back bị đọc là đóng màn). Có popup Source thì chỉ vòng (chữ cho
   VoiceOver). Không thẻ nào chen trên danh sách; thẻ tiến độ to chỉ còn ở lượt kiểm đầu khi danh sách còn trống.
+  **Sau Stop** (Duo D7): chỗ tiến độ giữ vòng đứng yên màu xám có hai vạch pause + *"Stopped · 72 of 21,096"* (VoiceOver
+  đọc *Check stopped* khi nó hiện, giá trị nói bước: *"Stopped reading · …"* / *"Stopped comparing · …"* — ghi bước trên
+  màn thì chữ chạm nút Sort trên iPad 13) tới lượt kiểm sau, tới khi một lượt so sánh chạy
+  **hết** (xoá một nhóm cho lượt so sánh chạy lại; chạy hết thì chữ này không còn đúng), hoặc rời màn. Lượt đầu bị dừng
+  (danh sách trống, thanh chưa có hàng lọc) thì dòng đó nằm trên trạng thái trống. ↻ quay lại chỗ ⏹ thì **chờ 1 s** mới
+  bấm được (cả *Check Again* / *Check Library* ở trạng thái trống), để cú chạm thứ hai nhắm vào ⏹ không mở lượt kiểm mới.
+  Grouping không dừng được nên không để lại gì.
   iPhone và Duo ngoài giữ dải như trên. Board `IP_Duplicates`, `DI_Duplicates` (tweak `checking`).
 - **Hàng lọc luôn đủ ba đoạn** Exact · Similar · Burst kể cả đoạn 0 nhóm (người dùng 2026-11-16: *"có khi hiện mỗi tab
   Burst, phải luôn hiện chứ"*) — thay luật "loại không có nhóm thì ẩn". Mở màn mà đoạn đã nhớ trống thì chuyển sang đoạn
@@ -232,7 +239,8 @@ Thẻ bo `r-lg`, đệm 12:
 - **Chú thích dưới mỗi bản sao** (D10): tối đa **2 dòng chữ trắng trên nền đen 55%** trong ảnh, góc dưới trái:
   - dòng 1 — điều bản này **thua** bản giữ, bằng lời, theo ưu tiên: *Eyes closed* · *Soft* · *Blown highlights* · *Smaller
     copy* · *Not edited* · *JPEG only* · *Still photo*;
-  - dòng 2 — nguồn hoặc nơi ở, nếu có: *WhatsApp* · *Export of DSC01234* · *In album: Mai & Huy* · *Favorite*;
+  - dòng 2 — nguồn hoặc nơi ở, nếu có: *WhatsApp* · *Export of DSC01234* · *In album: Mai & Huy* · *Favorite*
+    (hàng ngang trên màn rộng **bỏ** *In album* — dòng *Albums* dưới ảnh đã nói, và ở ô 150–160pt chữ này luôn bị cắt, Duo D11);
   - thông số chụp chỉ khi **khác nhau trong nhóm**: *−2 EV*, *35mm*, *1/60 s*.
   - Không có gì để nói → không có chú thích (ô sạch). Pixel và MB chỉ ở màn xem to.
   - Chữ **không đỏ** (đỏ chỉ nghĩa là "ảnh sẽ mất").
@@ -270,7 +278,8 @@ ngày (*"phí diện tích quá"*). Không còn lưới nhiều cột thẻ.
   (burst: Choose frames).
 - **Bảng thông tin dưới mỗi ảnh** (cùng bề ngang, cách 6, `r-sm`, nền `.tertiarySystemGroupedBackground`, đỏ 10% khi
   Trash): 4 dòng 26pt — *File* (tên file gốc; ảnh lượt kiểm đã băm trước khi index đọc tới thì lấy tên và cỡ từ
-  resource của asset — Duo 2026-12-01: *File* toàn "—") · *Size* `12.2 MP · 2.3 MB` · *Date* `9/2/26, 10:41` (ngắn để vừa ô Duo) · *Albums* (tên / *In N albums* / *None*).
+  resource của asset — Duo 2026-12-01: *File* toàn "—") · *Size* `12.2 MP · 2.3 MB` · *Date* `9/2/26, 10:41 a` (năm 2 số, AM/PM hẹp — en-US
+  `11/30/26, 8:47 p`, de `30.11.26, 20:47` — để vừa ô 150pt ở cỡ chữ nhỏ nhất 0.75, Duo D10; `DuplicateRowLayout.factDate`) · *Albums* (tên / *In N albums* / *None*).
 - Không thanh xoá ở đáy, không ẩn tab bar khi có dấu (xoá từ nút của thẻ), nên đánh dấu hay xoá **không đổi chiều cao
   danh sách**; nhóm đầu màn hình được giữ chỗ khi nhóm khác đến hay đi, và nhóm đầu màn bị xoá thì nhóm kế **vào đúng
   chỗ** nó (Duo D3, 2026-12-01: xoá trong nhóm 2 ảnh làm danh sách nhảy xuống). Phím ↑/↓ chọn nhóm (vòng accent) và cuộn

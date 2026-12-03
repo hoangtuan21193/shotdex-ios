@@ -1,0 +1,96 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoDuplicates",
+    "-AppleLocale",
+    "en_US",
+    "-AppleLanguages",
+    "(en)",
+    "-ShotDexDuplicatesScrollTo",
+    "1"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Similar"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "dump",
+   "name": "us-seven",
+   "text": "snapshot"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoDuplicates",
+    "-AppleLocale",
+    "de_DE",
+    "-AppleLanguages",
+    "(en)",
+    "-ShotDexDuplicatesScrollTo",
+    "1"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Similar"
+  },
+  {
+   "action": "wait",
+   "seconds": 14
+  },
+  {
+   "action": "dump",
+   "name": "de-seven",
+   "text": "snapshot"
+  }
+ ]
+}

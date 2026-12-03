@@ -92,6 +92,60 @@ enum DuplicateRowLayout {
         let fitting = ((rowWidth - gap * CGFloat(count - 1)) / CGFloat(count)).rounded(.down)
         return max(min(preferred, minimumTile), min(preferred, fitting))
     }
+
+    // MARK: Facts under a tile (Duo row D10)
+
+    /// The facts row's side padding on a tile too small for icons (AppTheme.Spacing.sm).
+    static let factPadding: CGFloat = 8
+    /// The row's HStack spacing (AppTheme.Spacing.sm): label · spacer · value
+    /// is two gaps, whatever the spacer's own length.
+    static let factSpacing: CGFloat = 8
+    /// How far a value may shrink before it truncates.
+    static let factMinimumScale: CGFloat = 0.75
+
+    /// Room for a fact's value on a `tile`-wide card beside a label `labelWidth` wide.
+    static func factValueWidth(tile: CGFloat, labelWidth: CGFloat) -> CGFloat {
+        tile - factPadding * 2 - labelWidth - factSpacing * 2
+    }
+
+    /// The capture date and time in the region's own order, as short as it
+    /// goes: two-digit year, a narrow AM/PM ("11/30/26, 8:47 PM" → "…8:47 p"),
+    /// which is what lets en-US and de-DE fit the 150pt tile (Duo row D10).
+    static func factDate(_ date: Date, locale: Locale = .autoupdatingCurrent,
+                         timeZone: TimeZone = .autoupdatingCurrent) -> String {
+        var style = Date.FormatStyle.dateTime
+            .year(.twoDigits).month(.defaultDigits).day()
+            .hour(.defaultDigits(amPM: .narrow)).minute()
+        style.locale = locale
+        style.timeZone = timeZone
+        return date.formatted(style)
+    }
+}
+
+/// What a check the user stopped leaves in the bar's progress slot (Duo row
+/// D7): "Stopped · 72 of 21,096", until the next check or the screen closes —
+/// before, the words just vanished and nothing said the comparison was
+/// incomplete. Check Again, back in Stop's slot, waits `checkAgainHold`
+/// so a second tap aimed at Stop does not start a whole new check.
+struct DuplicatesStoppedCheck: Equatable, Sendable {
+    /// Which step stopped: reading leaves photos unchecked, comparing leaves
+    /// the groups found but their picks unconfirmed — not the same promise.
+    enum Stage: Equatable, Sendable { case reading, comparing }
+
+    let stage: Stage
+    let processed: Int
+    let total: Int
+
+    static let checkAgainHold: Duration = .seconds(1)
+
+    /// Nil when nothing was counted yet ("Getting ready…"), or the step had
+    /// no count: there is nothing to say "of" about.
+    init?(stage: Stage, processed: Int, total: Int) {
+        guard total > 0 else { return nil }
+        self.stage = stage
+        self.processed = min(max(0, processed), total)
+        self.total = total
+    }
 }
 
 /// Order of the group list (FS-06.06 §7.3).
@@ -282,12 +336,13 @@ enum DuplicateReview {
         keeper: HashedPhoto,
         members: [HashedPhoto],
         traits: [String: DuplicateMemberTraits],
-        scores: [String: DuplicateQualityScore] = [:]
+        scores: [String: DuplicateQualityScore] = [:],
+        includesAlbum: Bool = true
     ) -> [String] {
         let sharpest = isScored(members, scores) ? members.compactMap { scores[$0.assetId]?.sharpness }.max() : nil
         let lines = [
             weakness(of: copy, keeper: keeper, traits: traits, scores: scores, groupSharpest: sharpest),
-            origin(of: copy, keeper: keeper, traits: traits),
+            origin(of: copy, keeper: keeper, traits: traits, includesAlbum: includesAlbum),
             settings(of: copy, members: members),
         ]
         return Array(lines.compactMap { $0 }.prefix(2))
@@ -323,13 +378,16 @@ enum DuplicateReview {
     }
 
     /// Line 2: where the copy came from or where it lives.
-    static func origin(of copy: HashedPhoto, keeper: HashedPhoto, traits: [String: DuplicateMemberTraits]) -> String? {
+    /// - Parameter includesAlbum: false on the wide rows, whose facts already
+    ///   name the albums: "In album: On NAS · Sh…" was cut on every tile (Duo row D11).
+    static func origin(of copy: HashedPhoto, keeper: HashedPhoto, traits: [String: DuplicateMemberTraits],
+                       includesAlbum: Bool = true) -> String? {
         if let messenger = messenger(of: copy) { return messenger }
         if copy.isExportOfEdit, let name = keeper.originalFilename.map(stem), !name.isEmpty {
             return String(localized: "Export of \(name)", comment: "Duplicates: caption — this copy is an export of the named original")
         }
         let mine = traits[copy.assetId] ?? DuplicateMemberTraits(isFavorite: copy.isFavorite)
-        if let album = mine.albums.first {
+        if includesAlbum, let album = mine.albums.first {
             return String(localized: "In album: \(album)", comment: "Duplicates: caption — this copy is in one of the user's albums")
         }
         if mine.isFavorite || copy.isFavorite {

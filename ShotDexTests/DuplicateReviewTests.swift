@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 @testable import ShotDex
 
 /// The decision card's rules (FS-06.06 §6–§7, FS-06.06b).
@@ -513,5 +514,71 @@ struct SuggestedPicksTests {
         // Nothing changed for the anchor, or no anchor yet.
         #expect(DuplicateScrollAnchor.next(anchor: "b1", old: [a, b, c], new: [b, c]) == "b1")
         #expect(DuplicateScrollAnchor.next(anchor: nil, old: [a, b], new: [b]) == nil)
+    }
+
+    // MARK: Duo rows D7, D10, D11 (2026-12-01)
+
+    /// D10: the capture date fits the 150pt tile's value column at the
+    /// smallest scale the row allows, in the regions where it did not
+    /// ("11/30/26, 8:47 PM" in en-US, "30.11.26, 20:47" beside "Datum").
+    @Test func factDateFitsTheSmallestTile() {
+        // As drawn: the label in .footnote, the value in .footnote with monospaced digits.
+        let footnote = UIFont.preferredFont(forTextStyle: .footnote)
+        let digits = UIFont.monospacedDigitSystemFont(ofSize: footnote.pointSize, weight: .regular)
+        func width(_ text: String, _ font: UIFont) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }
+        // 30 Nov 2026, 20:47 — two-digit day and month, a PM hour with two digits.
+        let date = Date(timeIntervalSince1970: 1_796_071_620)
+        let utc = TimeZone(identifier: "UTC")!
+        // The label in the app's languages (en, vi) and the longest a region could pair it with.
+        for label in ["Date", "Ngày", "Datum"] {
+            let room = DuplicateRowLayout.factValueWidth(tile: DuplicateRowLayout.minimumTile, labelWidth: width(label, footnote))
+            for id in ["en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "vi_VN", "zh_Hans_CN"] {
+                let text = DuplicateRowLayout.factDate(date, locale: Locale(identifier: id), timeZone: utc)
+                #expect(width(text, digits) * DuplicateRowLayout.factMinimumScale <= room, "\(id) \(label): \(text) in \(room)pt")
+            }
+        }
+        // en-US: a narrow AM/PM, never the full "PM".
+        let us = DuplicateRowLayout.factDate(date, locale: Locale(identifier: "en_US"), timeZone: utc)
+        #expect(!us.contains("PM"), "\(us)")
+    }
+
+    /// D7: Stop leaves the step and its count; a step with no count, or
+    /// grouping (which cannot stop), leaves nothing.
+    @Test func stoppedCheckKeepsItsStepAndCount() {
+        let comparing = DuplicatesModel.stoppedCheck(at: .comparing(DuplicateScoringProgress(processed: 72, total: 21_096)))
+        #expect(comparing == DuplicatesStoppedCheck(stage: .comparing, processed: 72, total: 21_096))
+        let reading = DuplicatesModel.stoppedCheck(at: .reading(DuplicateScanProgress(processed: 1_200, total: 38_000)))
+        #expect(reading?.stage == .reading)
+        #expect(reading?.processed == 1_200)
+        #expect(DuplicatesModel.stoppedCheck(at: .reading(DuplicateScanProgress(processed: 0, total: 0))) == nil)
+        #expect(DuplicatesModel.stoppedCheck(at: .grouping) == nil)
+        #expect(DuplicatesModel.stoppedCheck(at: nil) == nil)
+        #expect(DuplicatesStoppedCheck(stage: .reading, processed: 30, total: 20)?.processed == 20)
+    }
+
+    /// D7: Stop with nothing running leaves no note and holds nothing.
+    @MainActor @Test func stopWithNothingRunningHoldsNothing() {
+        let model = DuplicatesModel(dependencies: AppDependencies.preview())
+        // cancelScan also ends the DEBUG demo progress; leave the flag as found.
+        let demoStopped = DuplicatesModel.isDemoProgressStopped
+        defer { DuplicatesModel.isDemoProgressStopped = demoStopped }
+        model.cancelScan()
+        #expect(model.stoppedCheck == nil)
+        #expect(!model.holdsCheckAgain)
+    }
+
+    /// D11: the wide rows' caption leaves the album out (the facts name
+    /// it); the phone card still says it.
+    @Test func wideCaptionLeavesTheAlbumToTheFacts() {
+        func photo(_ id: String) -> HashedPhoto {
+            HashedPhoto(assetId: id, hash: PerceptualHash(bits: 0), width: 4000, height: 3000,
+                        fileSize: 2_000_000, creationDate: 1, isFavorite: false)
+        }
+        let keeper = photo("k"), copy = photo("c")
+        let traits: [String: DuplicateMemberTraits] = ["c": .init(albums: ["On NAS · Shared"], albumIds: ["a"])]
+        let phone = DuplicateReview.caption(of: copy, keeper: keeper, members: [keeper, copy], traits: traits)
+        #expect(phone.contains { $0.contains("On NAS") })
+        let wide = DuplicateReview.caption(of: copy, keeper: keeper, members: [keeper, copy], traits: traits, includesAlbum: false)
+        #expect(!wide.contains { $0.contains("On NAS") })
     }
 }

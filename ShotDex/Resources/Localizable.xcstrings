@@ -152,6 +152,10 @@
       "comment" : "Unlock sheet: no connection to load the price or restore",
       "extractionState" : "manual"
     },
+    "Check stopped" : {
+      "comment" : "VoiceOver: Duplicates wide bar, the check the user stopped before it finished",
+      "extractionState" : "manual"
+    },
     "Choose a folder in %@" : {
       "comment" : "Backup form: no source folder chosen yet; the argument names the source"
     },
@@ -314,6 +318,10 @@
       "comment" : "Unlock sheet card, under the sentence: On-Server Check or the shared index waits for the purchase",
       "extractionState" : "manual"
     },
+    "Keeps what was checked so far." : {
+      "comment" : "VoiceOver hint: what Stop Checking does, whichever step is running",
+      "extractionState" : "manual"
+    },
     "Keeps what was compared so far." : {
       "comment" : "VoiceOver hint: what Stop Checking does",
       "extractionState" : "manual"
@@ -348,6 +356,14 @@
     },
     "Next photo, %@" : {
       "comment" : "Slideshow presenter, VoiceOver: the photo that comes next and its file name",
+      "extractionState" : "manual"
+    },
+    "No %@ groups in this source so far. Still checking…" : {
+      "comment" : "Duplicates: empty list for one source and kind while a check is still running",
+      "extractionState" : "manual"
+    },
+    "No duplicates among %@ photos." : {
+      "comment" : "Duplicates: empty list",
       "extractionState" : "manual"
     },
     "No purchases to restore for this Apple Account." : {
@@ -518,6 +534,18 @@
     },
     "Start Slideshow" : {
       "comment" : "External Display menu: start a slideshow from this photo",
+      "extractionState" : "manual"
+    },
+    "Stopped comparing · %@ of %@" : {
+      "comment" : "Duplicates wide bar: the user stopped the check while it compared matches; photos compared of all photos. Stays until the next check",
+      "extractionState" : "manual"
+    },
+    "Stopped reading · %@ of %@" : {
+      "comment" : "Duplicates wide bar: the user stopped the check while it read photos; photos read of all photos. Stays until the next check",
+      "extractionState" : "manual"
+    },
+    "Stopped · %@ of %@" : {
+      "comment" : "Duplicates wide bar: the check the user stopped; photos done of all photos. Stays until the next check",
       "extractionState" : "manual"
     },
     "Syncing sources needs ShotDex Unlock." : {

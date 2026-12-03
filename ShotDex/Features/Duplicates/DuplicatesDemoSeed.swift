@@ -16,7 +16,7 @@ import UIKit
 /// 3 · 72 of 21,096"), so the progress can be photographed; Stop clears it.
 enum DuplicatesDemoSeed {
     static let argument = "-ShotDexDemoDuplicates"
-    private static let storeKey = "debug.demoDuplicateGroups.v2"
+    private static let storeKey = "debug.demoDuplicateGroups.v3"
 
     /// Simulator only: on a phone it would write into a real library.
     static var isOn: Bool {
@@ -27,7 +27,7 @@ enum DuplicatesDemoSeed {
         #endif
     }
 
-    private struct Scene {
+    private struct Scene: Sendable {
         var name: String
         var sky: (UIColor, UIColor)
         var hills: [UIColor]
@@ -47,24 +47,54 @@ enum DuplicatesDemoSeed {
     ]
 
     /// The groups' asset ids, writing the photos first when the library
-    /// does not hold them (a fresh or erased simulator).
-    static func groups() async -> [[String]] {
+    /// does not hold them (a fresh or erased simulator). Stored per scene
+    /// name: a photo deleted since (a delete test) is written again on its
+    /// own, never the whole set — that left the old ones behind in the
+    /// library on every relaunch (row D13). One seeding at a time.
+    @MainActor static func groups() async -> [[String]] {
+        if let seeding { return await seeding.value }
+        let task = Task { await seed() }
+        seeding = task
+        defer { seeding = nil }
+        return await task.value
+    }
+
+    @MainActor private static var seeding: Task<[[String]], Never>?
+
+    private static func seed() async -> [[String]] {
         guard isOn, PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized else { return [] }
-        if let stored = UserDefaults.standard.array(forKey: storeKey) as? [[String]], !stored.isEmpty {
-            let ids = stored.flatMap { $0 }
-            if PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil).count == ids.count { return stored }
-        }
-        var created: [[String]] = []
+        // Per scene name, one id per variant ("" = not written): existence is
+        // checked by id, never by a file name read back from Photos.
+        let stored = UserDefaults.standard.dictionary(forKey: storeKey) as? [String: [String]] ?? [:]
+        var byScene: [String: [String]] = [:]
+        var groups: [[String]] = []
         for (scene, count) in scenes {
-            var ids: [String] = []
-            for variant in 0..<count {
-                guard let data = render(scene, variant: variant) else { continue }
-                if let id = await save(data, name: "DEMO_\(scene.name)_\(variant + 1).JPG", minutesAgo: variant) { ids.append(id) }
+            var slots = stored[scene.name] ?? []
+            slots += Array(repeating: "", count: max(0, count - slots.count))
+            slots = Array(slots.prefix(count))
+            var present: Set<String> = []
+            PHAsset.fetchAssets(withLocalIdentifiers: slots.filter { !$0.isEmpty }, options: nil)
+                .enumerateObjects { asset, _, _ in present.insert(asset.localIdentifier) }
+            for variant in 0..<count where !present.contains(slots[variant]) {
+                // Off the main actor: five scenes of 1600×1200 JPEGs held the
+                // first open of the screen for a second (row D13).
+                guard let data = await Task.detached(priority: .userInitiated, operation: { render(scene, variant: variant) }).value,
+                      let id = await save(data, name: fileName(scene, variant: variant), minutesAgo: variant) else {
+                    slots[variant] = ""
+                    continue
+                }
+                slots[variant] = id
             }
-            if ids.count > 1 { created.append(ids) }
+            byScene[scene.name] = slots
+            let ids = slots.filter { !$0.isEmpty }
+            if ids.count > 1 { groups.append(ids) }
         }
-        UserDefaults.standard.set(created, forKey: storeKey)
-        return created
+        if byScene != stored { UserDefaults.standard.set(byScene, forKey: storeKey) }
+        return groups
+    }
+
+    private static func fileName(_ scene: Scene, variant: Int) -> String {
+        "DEMO_\(scene.name)_\(variant + 1).JPG"
     }
 
     /// One landscape, 1600×1200; each variant a little brighter and shifted,

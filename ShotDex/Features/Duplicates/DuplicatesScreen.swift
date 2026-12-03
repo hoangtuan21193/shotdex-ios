@@ -189,9 +189,19 @@ struct DuplicatesScreen: View {
         .toolbar(hasMarks || isRegular ? .hidden : .automatic, for: .tabBar)
         .onChange(of: hasMarks) { navigation.hidesTabBar = hasMarks || isRegular }
         .onAppear { if isRegular { navigation.hidesTabBar = true } }
+        // Opening or closing the Duo while the screen is up (D5 duo-ux-review).
+        .onChange(of: isRegular) { navigation.hidesTabBar = hasMarks || isRegular }
         .onDisappear {
             navigation.hidesTabBar = false
             model.stopScoring()
+            model.forgetStoppedCheck()
+        }
+        // VoiceOver hears that the check stopped short, not only sees it (D7).
+        .onChange(of: model.stoppedCheck) { _, stopped in
+            guard stopped != nil else { return }
+            AccessibilityNotification.Announcement(
+                String(localized: "Check stopped", comment: "VoiceOver: Duplicates wide bar, the check the user stopped before it finished")
+            ).post()
         }
         .sensoryFeedback(.selection, trigger: copyColumns)
         .task {
@@ -342,12 +352,13 @@ struct DuplicatesScreen: View {
 
     @ViewBuilder
     private func rescanButton(_ model: DuplicatesModel) -> some View {
-        // Wide screens: while a check runs over a list, ↻ turns into ✕ Stop
-        // Checking beside the progress in the bar (FS-06.06 §7.3, row D2).
+        // Wide screens: while a check runs over a list, ↻ turns into Stop
+        // Checking (stop.circle, user 2026-12-01, row D6 — a bare ✕ beside
+        // Back read as "close") beside the progress in the bar (FS-06.06 §7.3).
         // The phone stops from the band's Cancel.
         if filterPlacement != .band, let step = model.checkStep, !model.presentFilters.isEmpty {
             Button(action: model.cancelScan) {
-                Image(systemName: "xmark")
+                Image(systemName: "stop.circle")
             }
             .tint(.primary)
             .keyboardShortcut(.cancelAction)
@@ -359,7 +370,7 @@ struct DuplicatesScreen: View {
             .accessibilityLabel(String(localized: "Stop Checking", comment: "Duplicates wide screens: stop the check in progress"))
             .accessibilityHint(step == .grouping
                 ? String(localized: "Grouping can't be stopped; it takes a moment.", comment: "VoiceOver hint: Stop Checking is unavailable while photos are being grouped")
-                : String(localized: "Keeps what was compared so far.", comment: "VoiceOver hint: what Stop Checking does"))
+                : String(localized: "Keeps what was checked so far.", comment: "VoiceOver hint: what Stop Checking does, whichever step is running"))
         } else {
             checkAgainButton(model)
         }
@@ -372,7 +383,9 @@ struct DuplicatesScreen: View {
             Image(systemName: "arrow.clockwise")
         }
         .tint(.primary)
-        .disabled(model.isBusy || !photoLibrary.authorizationState.canReadLibrary)
+        // Wide screens: a moment after Stop, so a second tap aimed at the ✕
+        // does not start a whole new check (row D7).
+        .disabled(model.isBusy || !photoLibrary.authorizationState.canReadLibrary || model.holdsCheckAgain)
         .accessibilityLabel(String(localized: "Check Again", comment: "Duplicates toolbar: scan the library again"))
     }
 
@@ -389,9 +402,16 @@ struct DuplicatesScreen: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, AppTheme.Spacing.xxl * 2)
             } else {
-                emptyState(model)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, AppTheme.Spacing.xxl)
+                VStack(spacing: AppTheme.Spacing.lg) {
+                    // A first check stopped on a wide screen: the bar has no
+                    // filter to show the note beside, so it goes here (D7).
+                    if filterPlacement != .band, model.presentFilters.isEmpty, let stopped = model.stoppedCheck {
+                        DuplicatesToolbarStopped(stopped: stopped)
+                    }
+                    emptyState(model)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, AppTheme.Spacing.xxl)
             }
         } else if isRegular {
             // The running check is one line in the bar (ring, "Comparing ·
@@ -658,7 +678,7 @@ struct DuplicatesScreen: View {
         if scanned == 1 {
             return String(localized: "Nothing to compare with one photo.", comment: "Duplicates: empty list, one photo checked")
         }
-        return String(localized: "No duplicates among \(scanned) photos.", comment: "Duplicates: empty list")
+        return String(localized: "No duplicates among \(scanned.formatted()) photos.", comment: "Duplicates: empty list")
     }
 
     @ViewBuilder
@@ -669,13 +689,16 @@ struct DuplicatesScreen: View {
                 String(localized: "No Access to Photos", comment: "Duplicates empty state when Photos access is denied"),
                 systemImage: "eye.slash"
             )
-        } else if model.isScanning {
+        } else if model.isScanning, model.sourceFilter == nil {
+            // The progress is in the band or the bar. With a source chosen
+            // whose groups are all of another kind, the list would be blank
+            // under a 16pt ring: say so below instead (Duo row D12).
             EmptyView()
-        } else if model.phase == .grouping {
+        } else if model.phase == .grouping, model.sourceFilter == nil {
             ProgressView("Grouping duplicates…")
         } else if model.phase == .loading {
             ProgressView()
-        } else if model.coverage.indexedPhotos == 0 {
+        } else if model.coverage.indexedPhotos == 0, !model.isScanning, model.phase != .grouping {
             ContentUnavailableView(
                 "No Photos",
                 systemImage: "photo.on.rectangle.angled",
@@ -688,7 +711,11 @@ struct DuplicatesScreen: View {
                 Label(String(localized: "Nothing in \(model.sourceFilterTitle)", comment: "Duplicates: the chosen source has no group of this kind"),
                       systemImage: "externaldrive")
             } description: {
-                Text(String(localized: "No \(model.filter.title) groups in this source.", comment: "Duplicates: empty list for one source and kind"))
+                // While a check still runs this is no verdict yet (round-2 review).
+                Text(model.isBusy
+                     ? String(localized: "No \(model.filter.title) groups in this source so far. Still checking…",
+                              comment: "Duplicates: empty list for one source and kind while a check is still running")
+                     : String(localized: "No \(model.filter.title) groups in this source.", comment: "Duplicates: empty list for one source and kind"))
             } actions: {
                 ForEach(model.presentFilters.filter { $0 != model.filter && model.groupCount($0) > 0 }, id: \.self) { filter in
                     Button(String(localized: "Show \(filter.title) (\(model.groupCount(filter)))",
@@ -730,6 +757,7 @@ struct DuplicatesScreen: View {
                     model.startScan()
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(model.holdsCheckAgain)
             }
         } else {
             ContentUnavailableView {
@@ -739,7 +767,7 @@ struct DuplicatesScreen: View {
             } actions: {
                 Button(String(localized: "Check Again", comment: "Duplicates: scan the library again")) { model.startScan() }
                     .buttonStyle(.bordered)
-                    .disabled(model.isBusy)
+                    .disabled(model.isBusy || model.holdsCheckAgain)
             }
         }
     }
@@ -852,19 +880,17 @@ private struct DuplicatesHeaderBand: View {
                 // started and back when it ended (iPad, 2026-12-01).
                 row.overlay(alignment: .leading) {
                     GeometryReader { proxy in
-                        if let step = model.checkStep {
-                            DuplicatesToolbarProgress(step: step, showsText: showsProgressText)
-                                .fixedSize()
-                                .frame(height: proxy.size.height)
-                                .offset(x: proxy.size.width + AppTheme.Spacing.md)
-                        }
+                        progress(showsText: showsProgressText)
+                            .fixedSize()
+                            .frame(height: proxy.size.height)
+                            .offset(x: proxy.size.width + AppTheme.Spacing.md)
                     }
                 }
             } else {
                 HStack(spacing: AppTheme.Spacing.md) {
                     row
-                    if let step = model.checkStep {
-                        DuplicatesToolbarProgress(step: step, showsText: showsProgressText)
+                    if model.checkStep != nil || model.stoppedCheck != nil {
+                        progress(showsText: showsProgressText)
                     }
                 }
             }
@@ -881,6 +907,16 @@ private struct DuplicatesHeaderBand: View {
     }
 
     static let toolbarFilterWidth: CGFloat = 340
+
+    /// The running check, else the one the user stopped (row D7), else nothing.
+    @ViewBuilder
+    private func progress(showsText: Bool) -> some View {
+        if let step = model.checkStep {
+            DuplicatesToolbarProgress(step: step, showsText: showsText)
+        } else if let stopped = model.stoppedCheck {
+            DuplicatesToolbarStopped(stopped: stopped, showsText: showsText)
+        }
+    }
 
     /// One segment per filter that has something — Exact · Similar · Burst,
     /// no All (§7.3); a PhotoKit burst is a Burst group (§4). A segmented
@@ -1662,21 +1698,48 @@ private struct DuplicateRowCard: View {
             isMarked: isMarked,
             showsKeep: isKeeper && !isMarked,
             onToggleMark: { withAnimation(AppTheme.Motion.standard) { model.toggleMark(member.assetId, in: group) } },
-            factLines: isKeeper ? [] : model.caption(of: member, in: group, keeper: keeper),
+            // The facts under the tile name the albums (row D11).
+            factLines: isKeeper ? [] : model.caption(of: member, in: group, keeper: keeper, includesAlbum: false),
             chips: isKeeper && !isMarked ? Array(model.reasons(for: group, keeper: keeper).map(\.title).prefix(1)) : [],
             isKeeper: isKeeper
         )
         .contentShape(Rectangle())
-        .onTapGesture {
-            if model.isSourceGroup(group) {
-                // A source's files have no side by side: a tap marks.
-                withAnimation(AppTheme.Motion.standard) { model.toggleMark(member.assetId, in: group) }
-            } else if group.kind == .burst {
-                model.openFrames(group, at: member.assetId)
-            } else {
-                model.compare(group, from: member.assetId)
-            }
+        .onTapGesture { open(member) }
+        // One element, as on the phone card: a bare tap gesture is no button
+        // to VoiceOver, so Compare (Choose frames) had no way in (D5 a11y).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenLabel(member, isKeeper: isKeeper, isMarked: isMarked, keeper: keeper))
+        .accessibilityAddTraits(isMarked ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { open(member) }
+        .accessibilityAction(named: isMarked
+                             ? String(localized: "Keep", comment: "VoiceOver action on a tile marked Trash: keep it")
+                             : String(localized: "Move to Trash", comment: "VoiceOver action on a tile: mark it for deletion")) {
+            withAnimation(AppTheme.Motion.standard) { model.toggleMark(member.assetId, in: group) }
         }
+    }
+
+    private func open(_ member: HashedPhoto) {
+        if model.isSourceGroup(group) {
+            // A source's files have no side by side: a tap marks.
+            withAnimation(AppTheme.Motion.standard) { model.toggleMark(member.assetId, in: group) }
+        } else if group.kind == .burst {
+            model.openFrames(group, at: member.assetId)
+        } else {
+            model.compare(group, from: member.assetId)
+        }
+    }
+
+    /// File name, whether it is the suggestion, what it lacks, and the
+    /// pill's word; the facts under it are their own element.
+    private func spokenLabel(_ member: HashedPhoto, isKeeper: Bool, isMarked: Bool, keeper: HashedPhoto?) -> String {
+        var parts: [String] = []
+        if let name = DuplicateReview.fileName(of: member, traits: model.traits(of: member.assetId)) { parts.append(name) }
+        if isKeeper { parts.append(String(localized: "Suggested to keep", comment: "VoiceOver: the photo the Duplicates card suggests keeping")) }
+        if !isKeeper { parts += model.caption(of: member, in: group, keeper: keeper, includesAlbum: false) }
+        parts.append(isMarked
+                     ? String(localized: "Trash", comment: "VoiceOver: state of a tile marked for deletion")
+                     : String(localized: "Keep", comment: "VoiceOver: state of a tile that stays"))
+        return parts.joined(separator: ", ")
     }
 }
 
@@ -1722,6 +1785,8 @@ private struct DuplicateRowFacts: View {
         }
         .background(isMarked ? Color.red.opacity(0.1) : Color(.tertiarySystemGroupedBackground),
                     in: RoundedRectangle.app(AppTheme.Radius.sm))
+        // One stop, "File, IMG_0042.HEIC, Size, …", not eight (D5 a11y).
+        .accessibilityElement(children: .combine)
     }
 
     private var size: String {
@@ -1740,30 +1805,34 @@ private struct DuplicateRowFacts: View {
 
     private var date: String {
         guard let seconds = member.creationDate else { return "—" }
-        return Date(timeIntervalSince1970: TimeInterval(seconds)).formatted(.dateTime.year(.twoDigits).month(.defaultDigits).day().hour().minute())
+        return DuplicateRowLayout.factDate(Date(timeIntervalSince1970: TimeInterval(seconds)))
     }
 
     private func row(_ symbol: String, _ label: String, _ value: String) -> some View {
-        HStack(spacing: AppTheme.Spacing.sm) {
+        // Spacing and padding are `DuplicateRowLayout`'s, which the tests
+        // measure the date against in en-US and de-DE (row D10).
+        HStack(spacing: DuplicateRowLayout.factSpacing) {
             if showsIcons {
                 Image(systemName: symbol)
                     .foregroundStyle(.secondary)
                     .frame(width: 18)
+                    .accessibilityHidden(true)
             }
             Text(label)
                 .foregroundStyle(.secondary)
                 .fixedSize()
-            Spacer(minLength: AppTheme.Spacing.sm)
+            // The HStack's two gaps already part label and value.
+            Spacer(minLength: 0)
             Text(value)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(DuplicateRowLayout.factMinimumScale)
                 .layoutPriority(1)
                 .truncationMode(.middle)
                 .allowsTightening(true)
                 .monospacedDigit()
         }
         .font(.footnote)
-        .padding(.horizontal, showsIcons ? AppTheme.Spacing.md : AppTheme.Spacing.sm)
+        .padding(.horizontal, showsIcons ? AppTheme.Spacing.md : DuplicateRowLayout.factPadding)
         .frame(height: 26)
     }
 }
