@@ -183,6 +183,7 @@ struct CreationsScreen: View {
             // button in the app overrides it.
             Button(newLabel) { isPickerPresented = true }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
         }
     }
 

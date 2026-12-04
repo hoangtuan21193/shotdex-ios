@@ -13,15 +13,18 @@ struct FilterEmptyState: View {
         ContentUnavailableView {
             Label("No photos match these filters.", systemImage: "camera.filters")
         } actions: {
-            if let onRemoveFilenameSearch {
-                Button(String(localized: "Remove Filename Search", comment: "Search: under No Results after the invite chip was taken up"),
-                       action: onRemoveFilenameSearch)
-                    .buttonStyle(.borderedProminent)
-                Button("Clear Filters", action: onClearFilters)
-            } else {
-                Button("Clear Filters", action: onClearFilters)
-                    .buttonStyle(.borderedProminent)
+            Group {
+                if let onRemoveFilenameSearch {
+                    Button(String(localized: "Remove Filename Search", comment: "Search: under No Results after the invite chip was taken up"),
+                           action: onRemoveFilenameSearch)
+                        .buttonStyle(.borderedProminent)
+                    Button("Clear Filters", action: onClearFilters)
+                } else {
+                    Button("Clear Filters", action: onClearFilters)
+                        .buttonStyle(.borderedProminent)
+                }
             }
+            .controlSize(.large)
         }
     }
 }

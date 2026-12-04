@@ -1226,6 +1226,7 @@ struct LibraryScreen: View {
                     model.resumeIndexingOverCellular()
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
             }
         } else if model.isLoading {
             // The full-library query is async — don't flash "No Photos"
@@ -1804,6 +1805,7 @@ struct PermissionEmptyState: View {
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
                     .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
             }
         }
     }

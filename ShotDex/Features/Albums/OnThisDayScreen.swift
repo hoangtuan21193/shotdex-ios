@@ -472,6 +472,7 @@ struct OnThisDayScreen: View {
                 isDatePickerPresented = true
             }
             .buttonStyle(.borderedProminent)
+            .controlSize(.large)
         }
     }
 }

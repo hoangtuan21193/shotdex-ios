@@ -16,15 +16,25 @@ struct EventAlbumsScreen: View {
     /// already lays out the frame's way by it (row 22c5 review).
     @Environment(\.isInShellFrame) private var isInShellFrame
     @State private var model: EventAlbumsModel?
+    /// The window's width: regular width alone also covers the Duo's inner
+    /// display held upright (669pt), where the 420pt settings column left
+    /// the preview 249pt. Narrow until measured, like the other
+    /// `WideLayout` screens.
+    @State private var width: CGFloat = 0
+
+    private var isWide: Bool {
+        sizeClass == .regular && width >= WideLayout.minimumWidth
+    }
 
     var body: some View {
         Group {
             if let model {
-                EventAlbumsContent(model: model, isWide: sizeClass == .regular)
+                EventAlbumsContent(model: model, isWide: isWide)
             } else {
                 ProgressView()
             }
         }
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
         // The iPad frame titles a row's page on the left, as the Library
         // does (board `IP_EventAlbums`); as a sidebar row it has no Back,
         // pushed it sits after Back as Backup's does.
@@ -84,6 +94,24 @@ private struct EventAlbumsContent: View {
                     }
                 }
                 .navigationBarTitleDisplayMode(.inline)
+            }
+            // Here, not on the settings list: rotating the Duo across
+            // `WideLayout.minimumWidth` swaps the list between the frame
+            // column and the single column, and a presentation attached to
+            // the swapped subtree would be dropped mid-way.
+            .sheet(isPresented: $addingPlace) {
+                AddEventPlaceSheet { name, coordinate in
+                    model.addPlace(name: name, latitude: coordinate.latitude, longitude: coordinate.longitude)
+                }
+            }
+            .confirmationDialog(
+                Text("Remove \(model.madeAlbumCount) albums ShotDex made? Your photos stay in your library.",
+                     comment: "Event Albums: confirm removing every album ShotDex made"),
+                isPresented: $confirmsRemove, titleVisibility: .visible
+            ) {
+                Button(String(localized: "Remove Albums", comment: "Event Albums: confirm removal"), role: .destructive) {
+                    Task { await model.removeAll() }
+                }
             }
     }
 
@@ -284,20 +312,6 @@ private struct EventAlbumsContent: View {
             }
         }
         .listStyle(.insetGrouped)
-        .sheet(isPresented: $addingPlace) {
-            AddEventPlaceSheet { name, coordinate in
-                model.addPlace(name: name, latitude: coordinate.latitude, longitude: coordinate.longitude)
-            }
-        }
-        .confirmationDialog(
-            Text("Remove \(model.madeAlbumCount) albums ShotDex made? Your photos stay in your library.",
-                 comment: "Event Albums: confirm removing every album ShotDex made"),
-            isPresented: $confirmsRemove, titleVisibility: .visible
-        ) {
-            Button(String(localized: "Remove Albums", comment: "Event Albums: confirm removal"), role: .destructive) {
-                Task { await model.removeAll() }
-            }
-        }
     }
 
     @ViewBuilder
