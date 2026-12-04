@@ -78,6 +78,9 @@ struct AlbumsScreen: View {
     /// ShotDex's own albums (FS-19.05 §6): photos from any source, first in
     /// My Albums.
     @State private var shotDexAlbums: [ShotDexAlbumStore.Album] = []
+    /// Whether `shotDexAlbums` has been read once — until then an empty
+    /// list says nothing, and the No Albums state must not flash.
+    @State private var hasReadShotDexAlbums = false
 
     /// A pending "type a name" alert — creating an album or renaming one.
     /// One piece of state for both, because they differ only in the title and
@@ -292,7 +295,13 @@ struct AlbumsScreen: View {
     /// filled from Add to Collection on any screen shows here.
     private func followShotDexAlbums() async {
         let store = ShotDexAlbumStore(database: dependencies.database)
-        shotDexAlbums = (try? store.albums()) ?? []
+        do {
+            shotDexAlbums = try store.albums()
+            // Only a read that worked says the list is really empty.
+            hasReadShotDexAlbums = true
+        } catch {
+            shotDexAlbums = []
+        }
         for await _ in DatabaseChangeSignal.changes(in: dependencies.database,
                                                     tables: ["shotdex_albums", "shotdex_album_members", "photo_copies"]) {
             guard !Task.isCancelled else { return }
@@ -424,6 +433,18 @@ struct AlbumsScreen: View {
                 if isSearching, !hasSearchResults {
                     ContentUnavailableView.search(text: trimmedSearch)
                         .padding(.top, AppTheme.Spacing.xxl)
+                } else if !isSearching, isPageEmpty {
+                    // A library with no albums left the page blank under
+                    // On This Day, with nothing saying what goes here or
+                    // where to start.
+                    ContentUnavailableView {
+                        Label(String(localized: "No Albums", comment: "Collections: empty state title when the library has no albums"),
+                              systemImage: "rectangle.stack")
+                    } description: {
+                        Text(String(localized: "Albums and smart albums you make appear here. Tap + to make one.",
+                                    comment: "Collections: empty state description; + is the New button in the bar"))
+                    }
+                    .padding(.top, AppTheme.Spacing.xxl)
                 }
 
                 // Last, under Utilities: where the photos live is set up
@@ -567,6 +588,21 @@ struct AlbumsScreen: View {
     private var myShotDexAlbums: [ShotDexAlbumStore.Album] {
         let albums = shown(shotDexAlbums, title: \.name)
         return isInShellFrame ? pageSort.sorted(albums, name: \.name, count: \.count) : albums
+    }
+
+    /// Nothing at all under On This Day: no album of any kind, no pinned
+    /// tool, no People or Pets, no network shortcut, no Sources group, no
+    /// hidden section — and every one of those has been read at least once.
+    private var isPageEmpty: Bool {
+        model.hasLoadedOnce && hasReadShotDexAlbums
+            && !hasSearchResults && pinnedUtilities.isEmpty
+            && subjectTokens.isEmpty
+            && dependencies.serverShortcuts.shortcuts.isEmpty
+            // Rows are empty until the first read; Photos alone is one row.
+            && dependencies.sources.rows.count == 1
+            // A section the user hid may hold albums: "No Albums" would
+            // then be false. The page stays as they arranged it.
+            && dependencies.collectionsLayout.hidden.isEmpty
     }
 
     /// Whether a search left anything on the page.

@@ -67,6 +67,8 @@ struct ChartContentView: View {
                 .cornerRadius(4)
             }
             .chartYAxis(.hidden)
+            .chartXAxis { valueAxisMarks(isHorizontal: true) }
+            .countScale(countDomain, axis: .horizontal)
             .frame(height: CGFloat(known.count) * 28 + 20)
             .padding(.vertical, 4)
             .accessibilityLabel("\(spec.title) bar chart")
@@ -95,7 +97,8 @@ struct ChartContentView: View {
                 AxisValueLabel()
             }
         }
-        .chartYAxis { AxisMarks(position: .leading) }
+        .chartYAxis { valueAxisMarks(position: .leading) }
+        .countScale(countDomain, axis: .vertical)
         .frame(height: 160)
         .padding(.vertical, 4)
         .accessibilityLabel("\(spec.title) column chart")
@@ -150,6 +153,8 @@ struct ChartContentView: View {
                     : period == periods.last && periods.count > 1 ? .topTrailing : .top)
             }
         }
+        .chartYAxis { valueAxisMarks() }
+        .countScale(countDomain, axis: .vertical)
         .frame(height: 200)
         .padding(.vertical, 4)
         .accessibilityLabel("\(spec.title) line chart")
@@ -191,9 +196,67 @@ struct ChartContentView: View {
                     : period == periods.last && periods.count > 1 ? .topTrailing : .top)
             }
         }
+        .chartYAxis { valueAxisMarks() }
+        .countScale(countDomain, axis: .vertical)
         .frame(height: 200)
         .padding(.vertical, 4)
         .accessibilityLabel("\(spec.title) column chart")
+    }
+
+    /// The value axis. A count is a whole number of photos, so its ticks
+    /// are too — Charts' automatic ticks put "0.5" and "1.5" under a chart
+    /// whose largest bar is 2. Averages and sums keep the automatic ticks.
+    /// On a horizontal axis the last tick sits on the plot's trailing edge,
+    /// where a centred label is dropped; it hangs inwards instead.
+    private func valueAxisMarks(position: AxisMarkPosition = .automatic, isHorizontal: Bool = false) -> some AxisContent {
+        let ticks = countTicks
+        let values: AxisMarkValues = ticks.map { AxisMarkValues.stride(by: $0.count > 1 ? $0[1] : 1) } ?? .automatic
+        return AxisMarks(position: position, values: values) { value in
+            AxisGridLine()
+            AxisTick()
+            if isHorizontal, let ticks, let last = ticks.last, ticks.count > 1, value.as(Double.self) == last {
+                AxisValueLabel(anchor: .topTrailing)
+            } else {
+                AxisValueLabel()
+            }
+        }
+    }
+
+    /// Whole-number ticks from 0 past the largest count, or nil when the
+    /// metric is not a count.
+    private var countTicks: [Double]? {
+        guard spec.metric.aggregation == .count else { return nil }
+        return Self.countTicks(largest: largestPlotted)
+    }
+
+    /// The tallest mark the chart draws: a stacked column is the sum of
+    /// its series, every other mark one datum.
+    private var largestPlotted: Double {
+        let isStacked = spec.kind == .line && spec.cardStyle == .columns && known.contains { $0.series != nil }
+        guard isStacked else { return known.map(\.value).max() ?? 0 }
+        return Dictionary(grouping: known, by: \.label).values.map { $0.reduce(0) { $0 + $1.value } }.max() ?? 0
+    }
+
+    /// The value scale for a count: 0 to the last tick, so the ticks and
+    /// the plot end together.
+    private var countDomain: ClosedRange<Double>? {
+        countTicks.flatMap { ticks in ticks.last.map { 0...$0 } }
+    }
+
+    static func countTicks(largest: Double) -> [Double] {
+        let step = countTickStep(largest: largest)
+        let end = max(step, (largest / step).rounded(.up) * step)
+        return Array(stride(from: 0, through: end, by: step))
+    }
+
+    /// A whole-number tick step — 1, 2 or 5 times a power of ten — that
+    /// puts at most five ticks under `largest`.
+    static func countTickStep(largest: Double) -> Double {
+        guard largest > 4 else { return 1 }
+        let raw = largest / 4
+        let magnitude = pow(10, (log10(raw)).rounded(.down))
+        let nice = [1.0, 2, 5, 10].first { $0 * magnitude >= raw } ?? 10
+        return nice * magnitude
     }
 
     /// At most `maxLabels` of the distinct periods, evenly spaced, first and
@@ -330,5 +393,21 @@ struct ChartCard: View {
         }
         .pickerStyle(.segmented)
         .fixedSize()
+    }
+}
+
+private extension View {
+    /// Pins a chart's value scale to a count's whole-number domain; nil
+    /// leaves Charts' automatic scale.
+    @ViewBuilder
+    func countScale(_ domain: ClosedRange<Double>?, axis: Axis) -> some View {
+        if let domain {
+            switch axis {
+            case .horizontal: chartXScale(domain: domain)
+            case .vertical: chartYScale(domain: domain)
+            }
+        } else {
+            self
+        }
     }
 }

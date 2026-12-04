@@ -717,6 +717,8 @@ struct DuplicatesScreen: View {
                     model.startScan()
                 }
                 .buttonStyle(.borderedProminent)
+                // The same size as Backup's empty-state buttons (Duo row 41).
+                .controlSize(.large)
                 .disabled(model.isBusy || model.holdsCheckAgain)
             }
         } else if model.sourceFilter != nil, model.sortedGroups.isEmpty {
@@ -772,6 +774,7 @@ struct DuplicatesScreen: View {
                     model.startScan()
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .disabled(model.holdsCheckAgain)
             }
         } else {
