@@ -103,6 +103,11 @@ struct DuplicateComparePresentation: Identifiable, Equatable {
     let id = UUID()
     let groupId: String
     let startId: String
+    /// The group's photos when Compare opened: the group is found again by
+    /// any of them, so deleting the photo it was opened from keeps it open.
+    let memberIds: Set<String>
+    /// A photo can sit in groups of several kinds: the one found again is of this kind.
+    let kind: DuplicateKind
 }
 
 /// Drives the Duplicates screen. Opening the screen reads the **cached**
@@ -1393,7 +1398,7 @@ final class DuplicatesModel {
     func compare(_ group: DuplicateGroup, from assetId: String? = nil) {
         guard canCompare(group) else { return }
         let start = assetId ?? keeper(of: group)?.assetId ?? group.members[0].assetId
-        comparePresentation = DuplicateComparePresentation(groupId: group.id, startId: start)
+        comparePresentation = DuplicateComparePresentation(groupId: group.id, startId: start, memberIds: group.memberIds, kind: group.kind)
     }
 
     // MARK: Delete

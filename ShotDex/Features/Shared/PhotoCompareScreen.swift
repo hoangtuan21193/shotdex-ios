@@ -3,9 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// What a comparison shows and what it does with a choice. Two sources: a
-/// Duplicates group (`DuplicateCompareSource`, where Delete only marks and
-/// the list deletes) and a selection from a grid (`SelectionCompareModel`,
-/// which deletes from here).
+/// Duplicates group (`DuplicateCompareSource`) and a selection from a grid
+/// (`SelectionCompareModel`); both delete their marked photos from here.
 @MainActor
 protocol PhotoCompareSource {
     /// "Similar · 4 photos".
@@ -45,8 +44,8 @@ struct PhotoCompareDeletion {
 /// either can show any photo — swipe a pane sideways to step it, tap a
 /// filmstrip photo to put it in B, drag one onto A. Every photo has its own
 /// Keep | Delete. Chips on B say how it differs from A; holding a pane flips
-/// it to the other pane's photo; a pinch zooms both. Stacked on a compact
-/// screen, side by side on a wide one. Tier D, dark whatever the appearance.
+/// it to the other pane's photo; a pinch zooms both. Side by side or stacked,
+/// whichever draws the photos bigger (`placesSideBySide`). Tier D, dark whatever the appearance.
 struct PhotoCompareScreen: View {
     let source: any PhotoCompareSource
     /// The photo the comparison was opened from: pane B, unless it is A.
@@ -98,7 +97,7 @@ struct PhotoCompareScreen: View {
                     let ids = shown(all)
                     VStack(spacing: AppTheme.Spacing.sm) {
                         topBar(all)
-                        panes(all, ids: ids, isWide: isWide)
+                        panes(all, ids: ids)
                         filmstrip(all, ids: ids, side: isWide ? 64 : 56)
                         // Only once both photos' facts are read: "no rows"
                         // must mean "nothing differs", never "not known yet".
@@ -435,14 +434,41 @@ struct PhotoCompareScreen: View {
 
     // MARK: Panes
 
-    @ViewBuilder
-    private func panes(_ all: [String], ids: [String], isWide: Bool) -> some View {
-        let layout = isWide ? AnyLayout(HStackLayout(spacing: AppTheme.Spacing.sm)) : AnyLayout(VStackLayout(spacing: 6))
-        layout {
-            pane(all, ids: ids, slot: 0)
-            pane(all, ids: ids, slot: 1)
+    private func panes(_ all: [String], ids: [String]) -> some View {
+        GeometryReader { proxy in
+            let isSideBySide = Self.placesSideBySide(
+                in: proxy.size, aspects: all.map(displayAspect(id:)),
+                sideSpacing: AppTheme.Spacing.sm, stackSpacing: Self.stackSpacing
+            )
+            let layout = isSideBySide
+                ? AnyLayout(HStackLayout(spacing: AppTheme.Spacing.sm))
+                : AnyLayout(VStackLayout(spacing: Self.stackSpacing))
+            layout {
+                pane(all, ids: ids, slot: 0)
+                pane(all, ids: ids, slot: 1)
+            }
         }
         .padding(.horizontal, AppTheme.Spacing.sm)
+    }
+
+    private static let stackSpacing: CGFloat = 6
+
+    /// Side by side or stacked: whichever draws the group's photos bigger in
+    /// the room the panes have (FS-06 §7.6). Portrait photos sit side by side
+    /// on a Duo held upright (669pt wide) and landscape ones stack on a phone;
+    /// the whole group decides, so stepping a pane never flips the layout.
+    static func placesSideBySide(in size: CGSize, aspects: [CGFloat],
+                                 sideSpacing: CGFloat, stackSpacing: CGFloat) -> Bool {
+        guard size.width > 0, size.height > 0, !aspects.isEmpty else { return size.width > size.height }
+        let side = CGSize(width: max(0, (size.width - sideSpacing) / 2), height: size.height)
+        let stack = CGSize(width: size.width, height: max(0, (size.height - stackSpacing) / 2))
+        func area(_ slot: CGSize) -> CGFloat {
+            aspects.reduce(0) { sum, aspect in
+                let fit = fitted(slot, aspect: aspect)
+                return sum + fit.width * fit.height
+            }
+        }
+        return area(side) > area(stack)
     }
 
     private func pane(_ all: [String], ids: [String], slot: Int) -> some View {
@@ -757,14 +783,30 @@ struct PhotoCompareScreen: View {
     }
 }
 
-/// One Duplicates group as a comparison. Delete only marks here; the
-/// Duplicates list deletes (FS-06.06b).
+/// One Duplicates group as a comparison. Every pane's Keep | Delete is the
+/// list's own mark; the top bar's Delete N deletes this group's marked photos
+/// right here, through the same path as the list (FS-06 §7.6).
 struct DuplicateCompareSource: PhotoCompareSource {
     let model: DuplicatesModel
     let startId: String
+    /// The group's photos when Compare opened. The group is found again by
+    /// any of them, so deleting the photo Compare was opened from (or any
+    /// other) leaves it on the rest.
+    /// The group's id at open; it changes once its smallest member goes.
+    let groupId: String
+    let openedWith: Set<String>
+    let kind: DuplicateKind
 
+    /// The group opened, or — once a delete changed its id — the group of
+    /// `kind` that shares the most photos with it.
     private var group: DuplicateGroup? {
-        model.groups.first { $0.memberIds.contains(startId) }
+        if let same = model.groups.first(where: { $0.id == groupId }) { return same }
+        var best: (group: DuplicateGroup, overlap: Int)?
+        for group in model.groups where group.kind == kind {
+            let overlap = group.members.reduce(0) { $0 + (openedWith.contains($1.assetId) ? 1 : 0) }
+            if overlap > (best?.overlap ?? 0) { best = (group, overlap) }
+        }
+        return best?.group
     }
 
     private func member(_ id: String) -> HashedPhoto? {
@@ -798,7 +840,19 @@ struct DuplicateCompareSource: PhotoCompareSource {
         model.toggleMark(id, in: group)
     }
 
-    var deletion: PhotoCompareDeletion? { nil }
+    var deletion: PhotoCompareDeletion? {
+        guard let group else { return nil }
+        // Photos only: Compare opens on Photos groups, and a file or server
+        // copy goes through the list's own confirmation (FS-19.04 §2).
+        let marked = Set(group.memberIds.filter { model.isMarked($0) && model.assetsById[$0] != nil })
+        return PhotoCompareDeletion(
+            title: marked.isEmpty
+                ? String(localized: "Delete", comment: "Compare: delete, nothing marked yet")
+                : String(localized: "Delete \(marked.count)", comment: "Compare: delete the photos marked Delete"),
+            isEnabled: !marked.isEmpty && !model.isDeleting,
+            run: { [model] in _ = await model.delete(ids: marked) }
+        )
+    }
     var factsLoader: PhotoFactsLoader? { model.factsLoader }
 }
 

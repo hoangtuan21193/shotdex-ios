@@ -1,0 +1,97 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoDuplicates",
+    "-AppleLocale",
+    "en_US",
+    "-AppleLanguages",
+    "(en)"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Duplicates",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Similar"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "DEMO_Field_1.JPG, Keep",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "dump",
+   "name": "compare",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 25
+  },
+  {
+   "action": "tap",
+   "label": "Delete",
+   "type": "button",
+   "index": 1
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Delete 1",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "systemTap",
+   "label": "Delete"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "dump",
+   "name": "after-delete",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 20
+  }
+ ]
+}

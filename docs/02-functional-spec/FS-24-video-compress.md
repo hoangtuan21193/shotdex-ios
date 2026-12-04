@@ -70,8 +70,8 @@
 
 10. **Compare Videos** (boards `*_VideoCompare`; added 2026-11-18 at the user's request): the
     original (A) and its compressed copy (B), modelled on the photo Compare (`PhotoCompareScreen`).
-    - **Panes**: stacked on a compact screen, side by side on a wide one (≥ 700pt, as photo
-      Compare); Mac: in the same window, the list page gives way to it and `‹` comes back
+    - **Panes**: stacked on a compact screen, side by side on a wide one (≥ 700pt; photo Compare
+      now picks by photo shape, FS-06 §7.6); Mac: in the same window, the list page gives way to it and `‹` comes back
       (`mac-few-windows`). Each pane is labelled `A Original · <size> · <codec>` and
       `B Compressed · <size> · −NN%`.
     - **One clock**: a single transport drives both — play/pause, a scrubber with time and

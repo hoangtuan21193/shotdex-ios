@@ -269,9 +269,13 @@ struct DuplicatesScreen: View {
             }
         }
         .fullScreenCover(item: $model.comparePresentation) { presentation in
-            PhotoCompareScreen(source: DuplicateCompareSource(model: model, startId: presentation.startId),
+            PhotoCompareScreen(source: DuplicateCompareSource(model: model, startId: presentation.startId, groupId: presentation.groupId,
+                                                       openedWith: presentation.memberIds, kind: presentation.kind),
                                startId: presentation.startId)
                 .environment(photoLibrary)
+                // Delete N runs from Compare: its notices show over it, not
+                // under the cover where they cannot present.
+                .modifier(DuplicatesAlerts(model: model, isOnCompare: true))
         }
         .modifier(DuplicatesAlerts(model: model))
         // A Delete that reaches files or server copies (FS-19.04 §2).
@@ -1481,13 +1485,19 @@ struct DuplicateThumbnail: View {
 /// The screen's alerts, out of `content` so the type checker keeps up.
 private struct DuplicatesAlerts: ViewModifier {
     @Bindable var model: DuplicatesModel
+    /// Attached to the Compare cover too: there it shows only the notices of
+    /// a Delete N run from Compare, and the list's copy waits until Compare
+    /// is closed, so one notice never presents twice.
+    var isOnCompare = false
+
+    private var isFront: Bool { isOnCompare == (model.comparePresentation != nil) }
 
     func body(content: Content) -> some View {
         content
             .alert(
             model.notice?.title ?? "",
             isPresented: Binding(
-                get: { model.notice != nil },
+                get: { isFront && model.notice != nil },
                 set: { if !$0 { model.notice = nil } }
             ),
             presenting: model.notice
@@ -1500,7 +1510,8 @@ private struct DuplicatesAlerts: ViewModifier {
             .alert(
             String(localized: "Couldn't Check for Duplicates", comment: "Duplicates: alert title when the check failed"),
             isPresented: Binding(
-                get: { model.errorMessage != nil },
+                // A failed check belongs to the list: Try Again regroups.
+                get: { !isOnCompare && model.comparePresentation == nil && model.errorMessage != nil },
                 set: { if !$0 { model.errorMessage = nil } }
             )
         ) {

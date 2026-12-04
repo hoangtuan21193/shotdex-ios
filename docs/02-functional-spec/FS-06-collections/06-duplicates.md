@@ -315,7 +315,9 @@ Như §7.4 (chỉ ảnh, không tên, không hàng nút) nhưng: trên mỗi khu
 Chạm một ảnh trong thẻ → **màn so sánh của nhóm** (tầng D, board `PH_DuplicatesCompare` / `IP_` / `DI_`; vẽ lại 2026-10-22
 theo người dùng: màn cũ không rõ ô nào là ảnh giữ, không thấy cả nhóm, không đổi được ảnh để so).
 
-- **Hai ô ngang hàng, A và B**: iPhone xếp chồng (A trên), iPad và màn trong Duo cạnh nhau (A trái). Mở ra: A = bản giữ, B = ảnh vừa
+- **Hai ô ngang hàng, A và B**: cạnh nhau (A trái) hay chồng (A trên) — **chọn cách nào vẽ ảnh của cả nhóm to hơn** trong chỗ của hai ô
+  (người dùng 2026-12-04: Duo mở cầm dọc, ảnh dọc chồng nhau phí chỗ). Thực tế: iPhone chồng; iPad và màn trong Duo nằm ngang cạnh nhau;
+  màn trong Duo cầm dọc (669pt) ảnh dọc cạnh nhau, ảnh ngang chồng. Cả nhóm quyết, nên đổi ảnh trong ô không làm bố cục nhảy. Mở ra: A = bản giữ, B = ảnh vừa
   chạm (chạm đúng bản giữ thì B = ảnh kế). Mỗi ô có nhãn *A · 1 of 5* và mũi tên ‹ › khi nhóm có hơn 2 ảnh.
 - **Đổi ảnh trong ô**: vuốt ngang một ô để sang ảnh kế/trước (bỏ qua ảnh ô kia đang hiện); chạm ảnh ở filmstrip → vào B; kéo ảnh
   filmstrip thả lên A → vào A. Đặt vào ô ảnh đang ở ô kia thì hai ô đổi chỗ. Mức zoom giữ nguyên.
@@ -324,7 +326,9 @@ theo người dùng: màn cũ không rõ ô nào là ảnh giữ, không thấy 
 - Ô B ghi bằng chip vàng điểm **khác A** (*Softer*, *Eyes closed*, *Smaller*…), không ghi kích thước · MB.
 - **Filmstrip** ở đáy (56pt, iPad 64pt): cả nhóm, ✓ trắng = giữ, chấm đỏ = xoá (mờ đi), ảnh đang ở ô nào có khung trắng + chữ A/B.
 - **Giữ ngón tay** trên một ô: ô đó tạm hiện ảnh của ô kia, cùng mức zoom; thả ra thì về. **Pinch một ô thì cả hai zoom và pan theo.**
-- X hoặc vuốt xuống để đóng. Từ 2026-10-24 đây cũng là màn Compare của thư viện khi chọn ảnh ([FS-01.08](../FS-01-library/08-compare.md)) — cùng `PhotoCompareScreen`, nguồn chọn ảnh thêm nút Delete N; nguồn Duplicates không có. Áp dụng cho
+- X hoặc vuốt xuống để đóng. Từ 2026-10-24 đây cũng là màn Compare của thư viện khi chọn ảnh ([FS-01.08](../FS-01-library/08-compare.md)) — cùng `PhotoCompareScreen`, cả hai nguồn có nút **Delete N** trên thanh trên. Ở Duplicates (người dùng 2026-12-04: muốn xoá
+  ngay trong Compare) nút xoá các ảnh mang dấu Delete **của nhóm này**, cùng đường xoá với danh sách (hộp xác nhận hệ thống, ảnh giữ nhận
+  sao/caption của bản xoá — 06b §2); Compare ở lại với các ảnh còn lại, còn dưới 2 ảnh thì đóng. Huỷ hộp xác nhận: dấu giữ nguyên. Áp dụng cho
   **mọi** loại nhóm; màn chọn khung (§8) mở bằng cách chạm ảnh ở thẻ Burst.
 
 ## 8. Màn chọn khung dùng chung (D8)

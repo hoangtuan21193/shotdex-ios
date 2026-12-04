@@ -30,7 +30,7 @@
 
 ## 3. Bố cục
 
-- Hai ô **A** và **B** bằng nhau: chồng dọc trên màn hẹp, cạnh nhau khi rộng ≥ 700pt. Ảnh vẽ đúng tỉ lệ, chữ
+- Hai ô **A** và **B** bằng nhau: cạnh nhau hay chồng dọc, cách nào vẽ ảnh của cả nhóm to hơn (FS-06 §7.6). Ảnh vẽ đúng tỉ lệ, chữ
   và nút nằm trên ảnh chứ không trên khoảng đen.
 - **Phóng và kéo luôn đồng bộ** giữa hai ô (`CompareScrollSynchronizer`), không công tắc. Giữ một ô = xem ảnh
   của ô kia ở cùng chỗ phóng.
