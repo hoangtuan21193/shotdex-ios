@@ -195,7 +195,7 @@ struct SearchSuggestionsScreen: View {
                         RecentSearchCardView(
                             card: card,
                             photoLibrary: photoLibrary,
-                            aspectRatio: columns > SearchRecentsModel.minimumCards ? 3.0 / 2.0 : 1
+                            aspectRatio: SearchRecentsModel.cardAspectRatio(width: recentsWidth, count: columns, spacing: 12)
                         ) {
                             session.text = card.query
                         }

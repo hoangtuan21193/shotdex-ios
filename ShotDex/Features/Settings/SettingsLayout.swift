@@ -22,7 +22,26 @@ enum SettingsLayout {
     /// single column: the list is correct at every width, the split view is
     /// not, so the unknown case takes the layout that cannot be wrong.
     static func usesSplitView(horizontalSizeClass: UserInterfaceSizeClass?) -> Bool {
-        horizontalSizeClass == .regular
+        usesSplitView(horizontalSizeClass: horizontalSizeClass, width: nil)
+    }
+
+    /// The narrowest window that still gets two columns side by side.
+    ///
+    /// A regular window narrower than this — the Duo's inner display held
+    /// upright (669pt), a half Split View on a 13" iPad — cannot fit the
+    /// 280pt sidebar beside a readable pane, so the system draws the sidebar
+    /// over the pane and hides it after a pick. Done lives in the sidebar, so
+    /// the pane was left with no way out (Duo review 2026-12-05). The single
+    /// list, with Done on every page, is right at that width. 744 is the
+    /// iPad mini in portrait, the narrowest full-screen iPad.
+    static let minimumSplitWidth: CGFloat = 700
+
+    /// `usesSplitView` with the window's width when it is known; `nil` width
+    /// leaves the decision to the size class alone.
+    static func usesSplitView(horizontalSizeClass: UserInterfaceSizeClass?, width: CGFloat?) -> Bool {
+        guard horizontalSizeClass == .regular else { return false }
+        guard let width else { return true }
+        return width >= minimumSplitWidth
     }
 
     /// The sidebar item to select when a narrow window becomes wide.

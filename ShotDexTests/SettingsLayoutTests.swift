@@ -20,6 +20,19 @@ struct SettingsLayoutTests {
         #expect(SettingsLayout.usesSplitView(horizontalSizeClass: nil) == false)
     }
 
+    /// A regular window too narrow for the sidebar beside the pane — the Duo's
+    /// inner display upright, a half Split View on a 13" iPad — takes the
+    /// list, whose every page carries Done. Wide enough, or width not known
+    /// yet, keeps the split.
+    @Test func narrowRegularWindowUsesList() {
+        #expect(SettingsLayout.usesSplitView(horizontalSizeClass: .regular, width: 669) == false)
+        #expect(SettingsLayout.usesSplitView(horizontalSizeClass: .regular, width: 678) == false)
+        #expect(SettingsLayout.usesSplitView(horizontalSizeClass: .regular, width: 744))
+        #expect(SettingsLayout.usesSplitView(horizontalSizeClass: .regular, width: 951))
+        #expect(SettingsLayout.usesSplitView(horizontalSizeClass: .regular, width: nil))
+        #expect(SettingsLayout.usesSplitView(horizontalSizeClass: .compact, width: 1032) == false)
+    }
+
     // MARK: the two orders and the mapping between them
 
     /// Ten sidebar items (AI joined, FS-08.07 §1) cover all sixteen groups, and no group is shown twice.

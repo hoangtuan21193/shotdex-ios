@@ -39,6 +39,19 @@ final class SearchRecentsModel {
         return min(maximumCards, max(minimumCards, fits))
     }
 
+    /// The widest a square card gets. Past it a card is drawn 3:2: three
+    /// square cards on the Duo's inner display held upright were 195pt
+    /// each, a third of the screen above the first result (Duo review
+    /// 2026-12-05). Phones stay square — their three cards are 112–125pt.
+    nonisolated static let maximumSquareCardWidth: CGFloat = 130
+
+    /// The shape of a card when `count` of them share a row of `width`.
+    nonisolated static func cardAspectRatio(width: CGFloat, count: Int, spacing: CGFloat) -> CGFloat {
+        guard count > 0, width > 0 else { return 1 }
+        let cardWidth = (width - spacing * CGFloat(count - 1)) / CGFloat(count)
+        return cardWidth > maximumSquareCardWidth ? 3.0 / 2.0 : 1
+    }
+
     private let store: RecentSearchStore
     private let service: SearchService
     private let libraryQueries: LibraryQueries

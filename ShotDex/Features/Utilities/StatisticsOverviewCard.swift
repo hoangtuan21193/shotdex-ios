@@ -29,11 +29,11 @@ struct StatisticsOverviewCard: View {
             if isWide {
                 HStack(alignment: .bottom, spacing: AppTheme.Spacing.xxl) {
                     figures
-                    chart
+                    months
                 }
             } else {
                 figures
-                chart
+                months
             }
         }
         .padding(AppTheme.Spacing.lg)
@@ -67,6 +67,24 @@ struct StatisticsOverviewCard: View {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    /// The year's chart — or, when none of the last twelve months has a
+    /// photo, a line saying so. Twelve empty bars read as a chart that failed
+    /// to load: a blank 72pt band under three month names (Duo review
+    /// 2026-12-05, a library shot in 2009). Before the first load the chart
+    /// stays, redacted; with an empty year the card then shrinks by the
+    /// chart's height once, when the figures arrive.
+    @ViewBuilder
+    private var months: some View {
+        if overview != nil, !shown.months.contains(where: { $0.count > 0 }) {
+            Text("No photos in the last 12 months", comment: "Statistics card in Utilities: in place of the monthly chart when the last year has no photos")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: isWide ? .trailing : .leading)
+        } else {
+            chart
         }
     }
 

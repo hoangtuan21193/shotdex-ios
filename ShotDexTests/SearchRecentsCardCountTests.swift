@@ -32,4 +32,14 @@ struct SearchRecentsCardCountTests {
             #expect(card < SearchRecentsModel.preferredCardWidth * 2, "\(width)pt row")
         }
     }
+
+    /// Phones keep square cards; three on the Duo's inner display upright
+    /// (629pt row) and every wider row go 3:2.
+    @Test func wideCardsAreThreeByTwo() {
+        #expect(SearchRecentsModel.cardAspectRatio(width: 362, count: 3, spacing: 12) == 1)
+        #expect(SearchRecentsModel.cardAspectRatio(width: 400, count: 3, spacing: 12) == 1)
+        #expect(SearchRecentsModel.cardAspectRatio(width: 629, count: 3, spacing: 12) == 1.5)
+        #expect(SearchRecentsModel.cardAspectRatio(width: 827, count: 5, spacing: 12) == 1.5)
+        #expect(SearchRecentsModel.cardAspectRatio(width: 0, count: 3, spacing: 12) == 1)
+    }
 }

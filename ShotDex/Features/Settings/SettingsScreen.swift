@@ -92,11 +92,14 @@ struct SettingsScreen: View {
     /// The sidebar stays out while a detail screen is pushed — a bound value
     /// rather than a constant, which SwiftUI resolves into an update loop.
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    /// The width Settings is drawn at, for `SettingsLayout.minimumSplitWidth`.
+    @State private var windowWidth: CGFloat?
 
     var body: some View {
         // Split in three so the type-checker can keep up: the container, its
         // lifecycle modifiers, then the three destructive alerts.
         lifecycleBody
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { windowWidth = $0 }
             .destructiveAlerts(
                 clearIndex: $isClearIndexConfirmationPresented,
                 resetMappings: $isResetMappingsConfirmationPresented,
@@ -138,7 +141,10 @@ struct SettingsScreen: View {
                 // people scan has left to look at.
                 await refreshSummaries()
             }
-            .task {
+            .task(id: layoutDecision != nil) {
+                // Runs once the layout is decided, so the row opens in the
+                // container that will actually draw it.
+                guard layoutDecision != nil else { return }
                 // Opened from another tab to a row: land on it like a search result.
                 if let row = appNavigation.consumePendingSettingsRow() {
                     navigation.open(SettingsSearchIndex.entry(for: row), usesSplitView: usesSplitView)
@@ -157,8 +163,11 @@ struct SettingsScreen: View {
                     await dependencies.onThisDayNotifications.refresh()
                 }
             }
-            .onChange(of: usesSplitView) { _, isSplit in
-                navigation.layoutChanged(usesSplitView: isSplit)
+            .onChange(of: layoutDecision) { old, new in
+                // Only a real switch between two drawn layouts; the first
+                // measurement is not one.
+                guard let old, let new, old != new else { return }
+                navigation.layoutChanged(usesSplitView: new)
             }
     }
 
@@ -171,11 +180,23 @@ struct SettingsScreen: View {
     /// to remove animation from it, not to add some.
     @ViewBuilder
     private var layoutRoot: some View {
-        if usesSplitView { splitLayout } else { compactLayout }
+        // Nothing until the width is known: a regular window under 700pt
+        // would otherwise build the split view for one frame and then swap
+        // to the list, and the swap re-maps whatever a pending row had opened.
+        if let usesSplitView = layoutDecision {
+            if usesSplitView { splitLayout } else { compactLayout }
+        } else {
+            Color(.systemGroupedBackground).ignoresSafeArea()
+        }
+    }
+
+    /// `usesSplitView` once the window's width has been measured; nil before.
+    private var layoutDecision: Bool? {
+        windowWidth == nil ? nil : usesSplitView
     }
 
     private var usesSplitView: Bool {
-        SettingsLayout.usesSplitView(horizontalSizeClass: horizontalSizeClass)
+        SettingsLayout.usesSplitView(horizontalSizeClass: horizontalSizeClass, width: windowWidth)
     }
 
     // MARK: Compact — the root list of items, each pushing its page

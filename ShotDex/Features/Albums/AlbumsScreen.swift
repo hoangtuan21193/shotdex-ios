@@ -492,6 +492,10 @@ struct AlbumsScreen: View {
                 }
             }
         }
+        // The same large title as Utilities and Search. Without it the tab
+        // was the only one with an empty bar, and on the Duo's inner display
+        // its first card started at y 24, inside the ~66pt corner curve.
+        .navigationTitle(String(localized: "Collections", comment: "Title of the Collections tab"))
         .modifier(ShellPageTitle(subtitle: frameCountLine))
         .toolbar { pageToolbar }
     }
