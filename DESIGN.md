@@ -39,8 +39,8 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 
 - **Luôn tối.** Gốc app gắn `.theme(_:)`, đặt `.preferredColorScheme(theme.colorScheme)` (Darkroom = `.dark`); không còn bản sáng trên iPhone/iPad/Duo (Mac chưa đổi).
   Tầng A/B/C đọc màu từ `@Environment(\.theme)` (`Theme.darkroom`), không gọi system color trực tiếp.
-- **Token: `DarkroomTheme`** (`Core/Theme/DarkroomTheme.swift`), chỉ màu và font:
-  `background` #0B0B0C (nền trang tab duyệt), `panel` #1C1C1E (ô số liệu, hàng là hộp — trùng màu hàng `List` grouped ở chế độ tối, để màn Form và hộp tự vẽ nằm trên một mặt), `hairline` trắng 10 %,
+- **Vai trò trong `Theme.darkroom`** (§2b.1; `DarkroomTheme` tĩnh chỉ còn là cầu tạm):
+  `page` #0B0B0C (nền trang tab duyệt), `surface` #1C1C1E (ô số liệu, hàng là hộp — trùng màu hàng `List` grouped ở chế độ tối, để màn Form và hộp tự vẽ nằm trên một mặt), `hairline` trắng 10 %,
   `label(_:)` mono `.medium` theo text style, `figure(_:)` mono `.semibold`, `labelTracking` 1.2.
 - **Tiêu đề nhóm = `SectionHeader`**: tên chữ hoa mono nhỏ `.caption`, giãn 1.2, `.secondary`; số mục bên phải
   `.tertiary`; một hairline 1pt bên dưới, cách 8. Thay mọi tiêu đề `.title2.bold()` của Collections/Utilities/Sources —
@@ -50,7 +50,7 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
   (28 + 12 = 40). Hàng không có đệm ngang — đã có lề trang.
 - **Hộp `.panelBox()`** (`panel` + viền hairline, `r-sm` 8) chỉ cho thứ đúng là một ô: card Statistics, hàng một dòng
   Media Types, nhóm Sources, hàng On This Day rỗng.
-- **Số là số đo**: số đếm, số liệu, nhãn trục biểu đồ dùng `DarkroomTheme.label`/`figure` (mono). Ba số của Statistics
+- **Số là số đo**: số đếm, số liệu, nhãn trục biểu đồ dùng `theme.label(_:)`/`theme.figure(_:)` (mono). Ba số của Statistics
   cách nhau bằng hairline dọc, nhãn dưới là chữ hoa mono `.caption2`.
 - **Bo góc nhỏ**: ô bìa album và hero On This Day `r-sm` (8), không còn `r-lg` — một tấm ảnh in, không phải một nút.
 - **Hero On This Day**: kicker `ON THIS DAY` chữ hoa mono màu accent, ngày `.title` đậm trắng, dòng số ảnh chữ hoa mono
@@ -75,19 +75,89 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 
 ---
 
-## 3. Nguồn token: `AppTheme` và `EditorTheme`
+## 2b. Theme, token và thành phần (ui-refactor, 2026-12-06)
 
-Hai file, phân vai rõ:
+Đổi giao diện = sửa **một theme** và các file trong `Core/Components`, không sửa từng màn hình. Màn hình ghép từ thành phần
+và đọc vai trò từ theme; `Tools/design-lint` chặn mọi cách vẽ tay còn lại (§2b.4).
 
-- **`AppTheme`** (`App/Theme/AppTheme.swift`) giữ **hình học và chuyển động dùng chung cho cả bốn tầng**: thang radius (mục 4), thang spacing và các hằng kích thước (mục 5), animation (mục 10). Không chứa màu — tầng A/B/C đã có system color lo light/dark miễn phí.
-- **`theme.tools`** (`ToolsPalette`) giữ **bảng màu tối đặc thù** của tầng D; **`DataColors`** giữ màu dữ liệu (histogram, clipping, timeline). Màu đổi theo theme thì vào `ToolsPalette`; màu mang nghĩa thì vào `DataColors`.
-- **`EditorTheme`** chỉ còn font token, motion và vài hằng opacity cố định — không còn màu; radius/spacing đọc từ `AppTheme`.
+### 2b.1 Theme — một giá trị đọc lúc chạy
 
-Một nguồn cho hình học, hai bảng cho màu. Không nhân đôi bảng màu.
+- **`Theme`** (`Core/Theme/Theme.swift`) là một struct giá trị. `ThemeStore` (`Core/Theme/ThemeStore.swift`, trong `AppDependencies`) giữ theme hiện tại;
+  gốc app gắn `.theme(store.current)`, nên đổi `current` là mọi màn vẽ lại. View đọc
+  **`@Environment(\.theme) private var theme`**; `ButtonStyle`/`ToggleStyle` (không giữ được environment) dùng `ThemeReader`;
+  UIKit nhận `theme.uiColor(_:)` / `theme.uiLabel(_:)` từ view SwiftUI bọc nó.
+- **Hai theme**: `.darkroom` (bản ship, §2a) và `.debugLight` (chỉ DEBUG, chạy bằng `-ShotDexTheme debugLight`). Theme sáng
+  tồn tại để **chứng minh** mọi màn vẽ qua theme: chỗ nào vẫn tối dưới nó là chỗ còn hằng số. Chưa có công tắc trong Settings.
+- **Vai trò** (tên theo việc nó làm, không theo màu):
+
+| Vai trò | Dùng cho | Darkroom |
+| --- | --- | --- |
+| `page` | nền trang, nền `List` (`.themedList()`) | #0B0B0C |
+| `surface` / `raised` | ô, hộp `.panelBox()`, hàng grouped / lớp nổi trên đó | #1C1C1E / #2A2A2D |
+| `hairline` · `hairlineWidth` | mọi đường kẻ (`Hairline`) | trắng 10 % · 1pt |
+| `textPrimary` / `textSecondary` / `textTertiary` | chữ chính / phụ / số đếm, chevron | label / secondaryLabel / tertiaryLabel |
+| `fill` | nền nút phụ, badge, nút tròn nhỏ | tertiarySystemFill |
+| `overlayPill` | nền nhãn và đĩa đặt **trên ảnh** (mọi theme) | đen 55 % |
+| `accent` · `accentFill` · `onAccentFill` | chữ/glyph accent · nền nút chính · chữ trên nền đó (§3.1) | #EB9526 · #EB9526 · đen |
+| `selection` · `selectionWidth` | vòng chọn (`.selectionRing`) | accent · 2pt |
+| `readoutDesign` · `labelTracking(Tight)` · `label(_:)` / `figure(_:)` | mặt chữ số đo, giãn chữ hoa, font readout | mono · 1.2 (0.6) |
+| `tools` (`ToolsPalette`) | toàn bộ màu tầng D (§3.3) | `ToolsPalette.dark` |
+
+- **Ngoài theme, có chủ ý**: `DataColors` (histogram, clipping, timeline, beat) — màu mang nghĩa, không đổi theo theme;
+  **`AppTheme`** (`Core/Theme/AppTheme.swift`) — radius, spacing, kích thước, animation (§5, §6, §11), không chứa màu;
+  **`EditorTheme`** — font tầng D (`EditorTheme.font`, §7.2), motion, vài opacity cố định. `DarkroomTheme` tĩnh là cầu tạm,
+  code mới không đọc (`static-theme`); nó và phần màu tĩnh của `EditorTheme` bị xoá khi hết chỗ gọi (PLAN 6.3).
+- **Màu tầng D mới**: đổi theo theme thì là một trường của `ToolsPalette`, điền vào **mọi** bảng (`.dark` và bảng
+  mới nếu có); mang nghĩa, không đổi theo theme (dữ liệu, cảnh báo) thì vào `DataColors`. Không viết màu số trong view công cụ.
+
+### 2b.2 Thêm một theme
+
+1. Thêm case vào `Theme.ID` và một `static let` trong `extension Theme` — init bắt buộc **mọi** vai trò, nên không quên được cái nào.
+2. Nối case vào `Theme.named(_:)`; tầng D dùng lại `ToolsPalette.dark` hoặc một bảng mới cùng kiểu.
+3. Ghim giá trị trong `ShotDexTests/ThemeTests.swift` (như `darkroom`).
+4. Chạy DEBUG với `-ShotDexTheme <id>`, chụp mọi tab, sheet và một màn công cụ. Chỗ nào không đổi = còn hằng số: sửa ở
+   màn đó bằng vai trò hoặc thành phần, **không** thêm nhánh `if theme.id == …` trong feature.
+5. Thêm vai trò mới chỉ khi hai màn trở lên cần cùng một thứ mà chưa vai trò nào nói được; thêm vào **mọi** theme cùng lượt.
+
+### 2b.3 Thành phần — danh mục (`Core/Components/`)
+
+Màn mới ghép từ đây. Cần biến thể thì thêm tham số vào thành phần khi chỗ gọi vẫn gọn một dòng; khác hẳn thì là thành
+phần mới trong `Core/Components`, không chép ra feature. Lint không quét thư mục này: sửa một thành phần thì chụp lại
+mọi tầng có chỗ gọi, cả dưới `debugLight`.
+
+| Cần gì | Dùng | Không tự viết (luật lint) | File |
+| --- | --- | --- | --- |
+| Đường kẻ | `Hairline(_ role:, axis:)` — `.rule` (A/B), `.panelEdge` / `.panelDivider` / `.toolRule` (D); luôn 1pt | `Divider()` ngoài Menu / Picker (`divider`) | `Hairline.swift` |
+| Nhãn chữ hoa | `.themeCaps(style, tight:)` (A–C) · `.toolCaps()` (tiêu đề nhóm panel D, 11.5 đậm, giãn 1.1) | `font`+`tracking`+`textCase` ghép tay | `ThemeCaps.swift` |
+| Tiêu đề nhóm | `SectionHeader` (nhóm trên nền trang, có hairline) · `ListSectionHeader` / `TitledSection` (trong `List`/`Form`) | `Section("Tên")` (`titled-section`) | `SectionHeaders.swift` |
+| Vòng chọn | `.selectionRing(isOn, radius:, outset:)` / `in: shape` — `selection` 2pt vẽ phía trong, mọi tầng (D4) | viền accent tự vẽ (`accent-stroke`) | `SelectionRing.swift` |
+| Hàng dẫn tới đâu đó | `ThemeRow(title, icon:, iconTint:, detail:, trailing:)` — tối thiểu 52, cột glyph 28, kẻ từ 40 (`ThemeRowMetrics.titleInset`); trong `List` thêm `.themeRowListInsets()` · `DisclosureChevron` (`.tool` ở D) | `HStack` glyph + tên + chevron | `ThemeRow.swift`, `DisclosureChevron.swift` |
+| Nhãn trạng thái | `StatusBadge` — `.caption` đậm vừa, `textSecondary` trên `fill`, capsule; là chữ, không phải nút | capsule tự tô (`hand-shape`) | `StatusBadge.swift` |
+| Nhãn trên ảnh | `PhotoOverlayPill` `.tag` / `.small` / `.regular` — chữ trắng trên `overlayPill`; số đo ở `PhotoOverlayPillMetrics` | `black.opacity` + Capsule | `PhotoOverlayPill.swift` |
+| Nút tròn, đĩa glyph | `CompactIconButton` (A–C: vẽ 32, chạm 44) · `IconDisc` (đĩa có glyph, mọi tầng) · `.toolbarPressedDisc` | `Circle().fill` + glyph (`hand-shape`) | `IconButtons.swift` |
+| Nút chính, thanh đáy | `.primaryAction(.prominent\|.secondary\|.destructive)` — capsule 50 · `.themeActionBar { }` | `frame(minHeight: 50)` + `.bordered` | `ActionBar.swift` |
+| Trạng thái rỗng | `ThemeEmptyState` (init như `ContentUnavailableView`) | VStack glyph + chữ tự dựng | `ThemeEmptyState.swift` |
+| Mặt, list, số trong hàng | `.panelBox()` · `.themedList()` · `.readoutValue()` | `.background(panel)` + `overlay(stroke)` | `Surfaces.swift` |
+| Theme trong `ButtonStyle` / `ToggleStyle` | `ThemeReader { theme in … }` | màu tĩnh trong `makeBody` | `ThemeReader.swift` |
+
+Thành phần lớn hơn, theo màn (lưới ảnh, thanh chọn, kính, card biểu đồ, thẻ tiến trình…) ở §9.
+
+### 2b.4 Luật máy: `Tools/design-lint`
+
+- Quét `ShotDex/` trừ `SKIP_DIRS` của tool — `Core/Theme`, `Core/Components`, `App/Theme`, `App/Glass` (nơi được phép vẽ tay) và bản
+  thử `Features/DesignTrial` — theo 14 luật — `Tools/design-lint --rules` in danh sách kèm cách sửa (nguồn duy nhất, không chép ra đây).
+- **Ratchet**: `docs/design/lint-baseline.txt` đếm vi phạm cũ theo (luật, file); số đó chỉ được giảm. Hook Stop
+  (`build-check.py`) chặn **vi phạm mới** trong file phiên vừa sửa và tự ghi baseline nhỏ hơn khi số giảm (commit kèm).
+  Không bao giờ nâng baseline; chỉ file bị dời chỗ được ghi lại (`--update-baseline`, tổng mỗi luật không tăng).
+- **Ngoại lệ một chỗ**: `// design-lint: allow <luật>[,<luật>] — lý do` ngay dòng đó hoặc dòng chú thích phía trên; lý do
+  bắt buộc. Ngoại lệ cả file (dữ liệu demo, màu hệ thống cố ý) ở `docs/design/lint-exceptions.txt`, mỗi dòng có lý do.
+- Thấy mình sắp viết `allow`: trước hết hỏi thành phần nào ở §2b.3 làm được, hay theme thiếu vai trò (§2b.2 bước 5).
 
 ---
 
-## 4. Màu
+## 3. Màu
+
+(Số mục 4 bỏ trống: code, FS và thông báo lint trỏ tới §3.1–3.4 theo nghĩa màu.)
 
 ### 3.1 Accent
 
@@ -117,7 +187,7 @@ Không dùng `Color.accentColor`, không dùng `.orange`, không hardcode `#EB95
 **Màu chữ/nền ở tầng A–C đọc từ `@Environment(\.theme) private var theme`**; không gọi `Color(.label)`,
 `Color(.secondaryLabel)`, `.systemGroupedBackground`, `.secondarySystemBackground`, `Color.accentColor` trực tiếp —
 đổi theme là thay một giá trị ở gốc. `List`/`Form` thêm `.themedList()`. UIKit đọc `theme.uiColor(_:)` (cell lưới/list
-còn dùng màu nhãn hệ thống, cùng pixel, tới khi bỏ `DarkroomTheme`). System color chỉ còn cho màu trạng thái và fill
+còn dùng màu nhãn hệ thống, cùng pixel, tới PLAN 6.3 — §2b.1). System color chỉ còn cho màu trạng thái và fill
 chưa có vai trò (`.systemFill`, `.secondarySystemFill`).
 
 | Vai trò | Token |
@@ -290,13 +360,12 @@ Adjustment icon lấy từ `PhotoAdjustmentKind.systemImage`; mask icon từ `Ph
 
 ## 9. Component dùng chung (bắt buộc tái sử dụng)
 
+Thành phần nền theo theme (đường kẻ, nhãn, hàng, badge, nút, empty state…) ở **§2b.3**. Bảng dưới là thành phần lớn hơn.
+
 | Cần gì | Dùng cái này | File |
 | --- | --- | --- |
 | Panel kính nổi | `GlassPanel(cornerRadius:)` | `App/Glass/GlassPanel.swift` |
 | Nút tròn kính | `GlassIconButton` | `App/Glass/GlassIconButton.swift` |
-| Nút cuối sheet/panel, thanh đáy | `.buttonStyle(.primaryAction)` / `.primaryAction(.secondary\|.destructive)`, `.themeActionBar { }` | `Core/Components/ActionBar.swift` |
-| Nút tròn nhỏ (A–C), đĩa glyph, toggle đang bật | `CompactIconButton`, `IconDisc`, `.toolbarPressedDisc` | `Core/Components/IconButtons.swift` |
-| Empty state (không có gì để hiện) | `ThemeEmptyState` (init như `ContentUnavailableView`) | `Core/Components/ThemeEmptyState.swift` |
 | Tab bar | `LiquidGlassTabBar` | `App/Glass/LiquidGlassTabBar.swift` |
 | Nền kính cho shape bất kỳ | `.glassBackground(_ shape:)` | `Library/SelectionBarViews.swift` |
 | Kính trong editor tối | `.editorGlass(cornerRadius:…)` (rounded rect) hoặc `.editorGlass(_ shape:)` (circle/capsule) | `Editing/EditorTheme.swift` |
@@ -391,7 +460,7 @@ Kéo theo:
 ### 10.1e-bis Tab Utilities: mỗi nhóm một thẻ inset-grouped (2026-10-23)
 
 > **Đã thay bởi §2a Darkroom (2026-12-05)** về nền, thẻ và kiểu chữ: không còn thẻ inset-grouped, tiêu đề nhóm là
-> `SectionHeader`, card Statistics là `darkroomPanel` với số mono. Phần thứ tự, số đếm, cột trên màn rộng và
+> `SectionHeader`, card Statistics là `.panelBox()` với số mono. Phần thứ tự, số đếm, cột trên màn rộng và
 > Create bên dưới vẫn đúng.
 
 Tab Utilities (tách khỏi Collections 2026-10-20) **không** dùng thẻ một dòng của Media Types. Lưới pill xám hai thẻ
@@ -707,7 +776,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 ## 14. Checklist trước khi merge một màn hình mới
 
 - [ ] Đã khai báo tầng bề mặt (A/B/C/D) và không trộn tầng.
-- [ ] Không có màu hardcode; accent đọc từ `\.appAccent` hoặc `theme.accent`.
+- [ ] Ghép từ thành phần §2b.3, màu đọc vai trò `@Environment(\.theme)` (accent = `theme.accent`); `Tools/design-lint` không báo vi phạm mới.
 - [ ] Mọi radius nằm trong 8/12/16/22/28/Capsule, đều `.continuous`, đọc từ `AppTheme`.
 - [ ] Mọi khoảng cách nằm trong scale 4/8/12/16/20/24, đọc từ `AppTheme`.
 - [ ] Font là token ngữ nghĩa hoặc `EditorTheme.*` (tầng D: `EditorTheme.font(size:)` khi chưa có token), không có `.system(size:)` tùy hứng.

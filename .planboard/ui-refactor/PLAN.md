@@ -98,7 +98,8 @@
   _Done 6/12: canvas không đổi từ lần trước (không có sửa của user); patch 23 / 67 / 31 file từ 61f7e9e4..HEAD. Version mới ở DARKROOM_LOOP.md._
 
 ### 6. Tài liệu và dọn (A5)
-- [ ] **6.1 DESIGN.md** — mục "Theme và thành phần": vai trò theme, danh mục 9 thành phần, khi nào dùng, cấm gì, cách thêm theme.
+- [x] **6.1 DESIGN.md** — mục "Theme và thành phần": vai trò theme, danh mục 9 thành phần, khi nào dùng, cấm gì, cách thêm theme.
+  _Done 6/12: §2b (2b.1 theme + bảng vai trò, 2b.2 thêm theme 5 bước, 2b.3 danh mục 12 thành phần + luật lint chặn, 2b.4 design-lint/ratchet/allow); §2a, §9, §14 trỏ về §2b; "## 4. Màu" → "## 3. Màu" giữ 3.1–3.4 (≈70 chỗ trong code/lint trỏ §3.x). Review 2 vòng (đường dẫn, SKIP_DIRS, ThemeReader, ToolsPalette/DataColors, biến thể)._
 - [ ] **6.2 CLAUDE.md** — một dòng: UI mới ghép từ `Core/Components` + đọc `@Environment(\.theme)`; lint chặn phần còn lại. Chạy `Tools/evals`.
 - [ ] **6.3 Xoá cầu tạm** — `DarkroomTheme` / `EditorTheme` tĩnh khi không còn chỗ gọi.
 
