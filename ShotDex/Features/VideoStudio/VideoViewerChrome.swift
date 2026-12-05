@@ -137,11 +137,8 @@ struct VideoTransportButton: View {
             // White 12 %, not accent: accent is Export's alone (FS-12.03b §2).
             let disc = playDisc ?? size
             Button { model.togglePlayback() } label: {
-                Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
-                    .font(EditorTheme.font(size: disc * 0.38, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: disc, height: disc)
-                    .background(Circle().fill(Color.white.opacity(0.12)))
+                IconDisc(model.isPlaying ? "pause.fill" : "play.fill", side: disc, font: EditorTheme.font(size: disc * 0.38, weight: .semibold),
+                         glyph: Color.white, fill: Color.white.opacity(0.12))
                     .contentShape(Circle())
                     // J / L at 2× or 4× (FS-12.17b §3): the rate on a white
                     // 30×15 tag at the button's corner.
@@ -217,11 +214,8 @@ struct VideoTransportButton: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(EditorTheme.font(size: size * 0.43, weight: .regular))
-                .foregroundStyle(tint(isEnabled: isEnabled, isDestructive: isDestructive))
-                .frame(width: size, height: size)
-                .background(Circle().fill(isOn ? VideoStudioMetrics.openCellFill : .clear))
+            IconDisc(systemImage, side: size, font: EditorTheme.font(size: size * 0.43, weight: .regular),
+                     glyph: tint(isEnabled: isEnabled, isDestructive: isDestructive), fill: isOn ? VideoStudioMetrics.openCellFill : .clear)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -269,11 +263,8 @@ struct VideoBeforeAfterButton: View {
         Button {
             model.toggleBeforeAfter(sideBySide: true)
         } label: {
-            Image(systemName: "square.split.2x1")
-                .font(EditorTheme.font(size: size * 0.43, weight: .regular))
-                .foregroundStyle(.white)
-                .frame(width: size, height: size)
-                .background(Circle().fill(isOn ? VideoStudioMetrics.openCellFill : .clear))
+            IconDisc("square.split.2x1", side: size, font: EditorTheme.font(size: size * 0.43, weight: .regular),
+                     glyph: Color.white, fill: isOn ? VideoStudioMetrics.openCellFill : .clear)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -296,11 +287,8 @@ struct VideoDuoCompareDisc: View {
 
     var body: some View {
         let isOn = model.compare != nil
-        Image(systemName: "square.split.2x1")
-            .font(EditorTheme.font(size: 14, weight: .medium))
-            .foregroundStyle(isOn || model.showsOriginal ? Color.black : Color.white)
-            .frame(width: diameter, height: diameter)
-            .background(Circle().fill(isOn || model.showsOriginal ? Color.white : Color.black.opacity(0.55)))
+        IconDisc("square.split.2x1", side: diameter, font: EditorTheme.font(size: 14, weight: .medium),
+                 glyph: isOn || model.showsOriginal ? Color.black : Color.white, fill: isOn || model.showsOriginal ? Color.white : Color.black.opacity(0.55))
             .contentShape(Circle())
             .gesture(
                 DragGesture(minimumDistance: 0)

@@ -59,11 +59,8 @@ struct VideoStudioDuoCoverRail: View {
                 }
                 disc(at: parts.upperAction) {
                     Button { model.cancelSession() } label: {
-                        Image(systemName: "xmark")
-                            .font(EditorTheme.font(size: 16, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: Geometry.coverActionDisc, height: Geometry.coverActionDisc)
-                            .background(Circle().fill(Color.white.opacity(0.12)))
+                        IconDisc("xmark", side: Geometry.coverActionDisc, font: EditorTheme.font(size: 16, weight: .semibold),
+                                 glyph: Color.white, fill: Color.white.opacity(0.12))
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
@@ -71,11 +68,8 @@ struct VideoStudioDuoCoverRail: View {
                 }
                 disc(at: parts.lowerAction) {
                     Button { model.commitSession() } label: {
-                        Image(systemName: "checkmark")
-                            .font(EditorTheme.font(size: 17, weight: .semibold))
-                            .foregroundStyle(.black)
-                            .frame(width: Geometry.coverActionDisc, height: Geometry.coverActionDisc)
-                            .background(Circle().fill(Color.white))
+                        IconDisc("checkmark", side: Geometry.coverActionDisc, font: EditorTheme.font(size: 17, weight: .semibold),
+                                 glyph: Color.black, fill: Color.white)
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
@@ -85,11 +79,8 @@ struct VideoStudioDuoCoverRail: View {
                 disc(at: parts.upperAction) { videoSettingsDisc }
                 disc(at: parts.lowerAction) {
                     Button(action: actions.onExport) {
-                        Image(systemName: "square.and.arrow.down")
-                            .font(EditorTheme.font(size: 17, weight: .semibold))
-                            .foregroundStyle(.black)
-                            .frame(width: Geometry.coverActionDisc, height: Geometry.coverActionDisc)
-                            .background(Circle().fill(theme.accent))
+                        IconDisc("square.and.arrow.down", side: Geometry.coverActionDisc, font: EditorTheme.font(size: 17, weight: .semibold),
+                                 glyph: Color.black, fill: theme.accent)
                             .contentShape(Circle())
                             .unlockDot(dependencies.access.state.holdsPaidWork)
                     }

@@ -387,11 +387,8 @@ struct EditorFilmstripThumbnail: View {
     @ViewBuilder private var originalBadge: some View {
         switch original {
         case .inCloud?:
-            Image(systemName: "icloud")
-                .font(EditorTheme.font(size: 9, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 16, height: 16)
-                .background(Circle().fill(.black.opacity(0.55)))
+            IconDisc("icloud", side: 16, font: EditorTheme.font(size: 9, weight: .semibold),
+                     glyph: Color.white, fill: Color.black.opacity(0.55))
                 .padding(2)
                 .accessibilityLabel(String(localized: "Original in iCloud"))
         case .downloading(let fraction)?:

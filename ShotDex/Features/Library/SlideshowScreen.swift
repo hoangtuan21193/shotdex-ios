@@ -516,12 +516,10 @@ struct SlideshowScreen: View {
         HStack(spacing: 32) {
             transportButton("backward.end.fill", size: 52, label: "Previous Photo") { perform(.previous) }
             Button { perform(.togglePause) } label: {
-                Image(systemName: run.isPaused ? "play.fill" : "pause.fill")
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(.black)
-                    .frame(width: SlideshowPresenterLayout.transportHeight,
-                           height: SlideshowPresenterLayout.transportHeight)
-                    .background(Circle().fill(.white))
+                IconDisc(run.isPaused ? "play.fill" : "pause.fill",
+                         side: SlideshowPresenterLayout.transportHeight,
+                         font: .system(size: 24, weight: .semibold),
+                         glyph: Color.black, fill: Color.white)
             }
             .buttonStyle(.plain)
             .hoverEffect(.highlight)

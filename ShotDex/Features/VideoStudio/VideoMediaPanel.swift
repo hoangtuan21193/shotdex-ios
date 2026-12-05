@@ -390,11 +390,8 @@ struct VideoMediaPanel: View {
     private var singlePickControls: some View {
         HStack(spacing: 6) {
             Button(action: startSearch) {
-                Image(systemName: "magnifyingglass")
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: VideoMediaPanelMetrics.tabHeight, height: VideoMediaPanelMetrics.tabHeight)
-                    .background(Circle().fill(Color.white.opacity(0.06)))
+                IconDisc("magnifyingglass", side: VideoMediaPanelMetrics.tabHeight, font: EditorTheme.font(size: 13, weight: .semibold),
+                         glyph: Color.white, fill: Color.white.opacity(0.06))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(VideoStudioCopy.searchLibrary)
@@ -647,11 +644,8 @@ struct VideoMediaHeaderControls: View {
                 .disabled(picks.isEmpty)
             } else {
                 Button(action: onSearch) {
-                    Image(systemName: "magnifyingglass")
-                        .font(EditorTheme.font(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: VideoMediaPanelMetrics.tabHeight, height: VideoMediaPanelMetrics.tabHeight)
-                        .background(Circle().fill(Color.white.opacity(0.06)))
+                    IconDisc("magnifyingglass", side: VideoMediaPanelMetrics.tabHeight, font: EditorTheme.font(size: 13, weight: .semibold),
+                             glyph: Color.white, fill: Color.white.opacity(0.06))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(VideoStudioCopy.searchLibrary)

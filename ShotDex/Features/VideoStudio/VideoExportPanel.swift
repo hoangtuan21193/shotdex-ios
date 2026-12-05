@@ -125,11 +125,8 @@ struct VideoExportPanel: View {
                     Button {
                         onClose?()
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(EditorTheme.font(size: 17, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: Sheet.closeSize, height: Sheet.closeSize)
-                            .background(Circle().fill(Color.white.opacity(0.08)))
+                        IconDisc("xmark", side: Sheet.closeSize, font: EditorTheme.font(size: 17, weight: .semibold),
+                                 glyph: Color.white, fill: Color.white.opacity(0.08))
                     }
                     .buttonStyle(.plain)
                     .padding(.top, Sheet.closeTop)
@@ -498,11 +495,8 @@ struct VideoExportPanel: View {
                 Button {
                     if let onClose { onClose() } else { model.showToolPanel(nil) }
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(EditorTheme.font(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: closeSize, height: closeSize)
-                        .background(Circle().fill(Color.white.opacity(0.10)))
+                    IconDisc("xmark", side: closeSize, font: EditorTheme.font(size: 14, weight: .semibold),
+                             glyph: Color.white, fill: Color.white.opacity(0.10))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(VideoStudioCopy.close))

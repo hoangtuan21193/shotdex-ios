@@ -156,11 +156,8 @@ struct VideoStudioSheetHost: View {
                 Button {
                     model.cancelSession()
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(EditorTheme.font(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 32, height: 32)
-                        .background(Circle().fill(Color.white.opacity(0.10)))
+                    IconDisc("xmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                             glyph: Color.white, fill: Color.white.opacity(0.10))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(VideoStudioCopy.discardChanges)
@@ -204,11 +201,8 @@ struct VideoStudioSheetHost: View {
                     Button {
                         model.cancelSession()
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(EditorTheme.font(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 32, height: 32)
-                            .background(Circle().fill(Color.white.opacity(0.10)))
+                        IconDisc("xmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                                 glyph: Color.white, fill: Color.white.opacity(0.10))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(VideoStudioCopy.close)
@@ -328,22 +322,16 @@ struct VideoStudioSheetHost: View {
                 Button {
                     model.cancelSession()
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(EditorTheme.font(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 32, height: 32)
-                        .background(Circle().fill(Color.white.opacity(0.10)))
+                    IconDisc("xmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                             glyph: Color.white, fill: Color.white.opacity(0.10))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(VideoStudioCopy.discardChanges)
                 Button {
                     model.commitSession()
                 } label: {
-                    Image(systemName: "checkmark")
-                        .font(EditorTheme.font(size: 14, weight: .semibold))
-                        .foregroundStyle(.black)
-                        .frame(width: 32, height: 32)
-                        .background(Circle().fill(Color.white))
+                    IconDisc("checkmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                             glyph: Color.black, fill: Color.white)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(VideoStudioCopy.keepChanges))

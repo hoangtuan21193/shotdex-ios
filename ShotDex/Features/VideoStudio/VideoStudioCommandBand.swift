@@ -37,11 +37,8 @@ struct VideoStudioTopBand: View {
                 // accent is its "Export for …" and this goes white 10 %.
                 let isExportOpen = model.activeToolPanel == .export
                 Button(action: actions.onExport) {
-                    Image(systemName: "square.and.arrow.down")
-                        .font(EditorTheme.font(size: 16, weight: .semibold))
-                        .foregroundStyle(isExportOpen ? Color.white : Color.black)
-                        .frame(width: VideoStudioMetrics.phoneBandButton, height: VideoStudioMetrics.phoneBandButton)
-                        .background(Circle().fill(isExportOpen ? Color.white.opacity(0.10) : theme.accent))
+                    IconDisc("square.and.arrow.down", side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(size: 16, weight: .semibold),
+                             glyph: isExportOpen ? Color.white : Color.black, fill: isExportOpen ? Color.white.opacity(0.10) : theme.accent)
                         .contentShape(Circle())
                         .unlockDot(dependencies.access.state.holdsPaidWork)
                 }
@@ -57,11 +54,8 @@ struct VideoStudioTopBand: View {
     /// A 36pt disc on white 10 %, glyph white — dim when it cannot act.
     private func disc(systemName: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(EditorTheme.font(size: 15, weight: .semibold))
-                .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.28))
-                .frame(width: VideoStudioMetrics.phoneBandButton, height: VideoStudioMetrics.phoneBandButton)
-                .background(Circle().fill(Color.white.opacity(0.10)))
+            IconDisc(systemName, side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(size: 15, weight: .semibold),
+                     glyph: isEnabled ? Color.white : Color.white.opacity(0.28), fill: Color.white.opacity(0.10))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -248,11 +242,8 @@ struct VideoStudioDeskToolbar: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(EditorTheme.font(size: 18, weight: .medium))
-                .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.28))
-                .frame(width: Geometry.capsuleButton, height: Geometry.capsuleButton)
-                .background(Circle().fill(isOn ? VideoStudioMetrics.openCellFill : .clear))
+            IconDisc(systemName, side: Geometry.capsuleButton, font: EditorTheme.font(size: 18, weight: .medium),
+                     glyph: isEnabled ? Color.white : Color.white.opacity(0.28), fill: isOn ? VideoStudioMetrics.openCellFill : .clear)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

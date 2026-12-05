@@ -70,7 +70,7 @@
   - [x] 3.3c `minHeight`/`height` 44 (142) → `Size.minTouch`; 52/60 → `Size.rowMinHeight`. _Done: ~125 chỗ vùng chạm/điều khiển 44 → `minTouch`, 5 hàng danh sách 52 → `rowMinHeight`, 2 nút kính Slideshow → `glassButton`; giá trị y nguyên. Giữ số (DESIGN.md §6): thumbnail 44, tile/dải/thanh tiêu đề 52, hàng tier-D 52, cột chữ số, vạch chia, toggle vẽ tay, hàng 60 (không đổi thành 52 vì đổi pixel), hằng `*Metrics`/`Domain`._
   - [x] 3.3d `.system(size:)` (760, 600 ở tầng D) → text style (A–C) hoặc token font `EditorTheme` (D). _Done: 686 chỗ tầng D (Editing/VideoStudio/Collage/Watermark) → `EditorTheme.font(size:weight:design:)`, pixel y nguyên; trừ preview font người dùng chọn (VideoTextToolContent). Tầng A–C: không còn chữ A/B nào dùng `.system(size:)` — còn lại là glyph khớp icon (§7.1) và chữ cố định trên ảnh/chrome tối (Cull, viewer, pill Duplicates). Challenger: phễu chỉ là điểm chặn cho lint, chưa gom cỡ → 3.3f._
   - [ ] 3.3f Thang chữ tầng D: `EditorTheme.font(_ step:)` enum ~10 bậc thay số ở cỡ lặp ≥5 lần; cỡ lẻ (10.5/11.5/12.5/13.5/14.5) nắn về bậc → **đổi pixel, hỏi user trước** (kèm ảnh trước/sau). Glyph một lần giữ `font(size:)`.
-  - [ ] 3.3e ~40 đĩa glyph tầng D `Circle().fill(.white.opacity…)` → `IconDisc`.
+  - [x] 3.3e ~40 đĩa glyph tầng D `Circle().fill(.white.opacity…)` → `IconDisc`. _Done: 37 đĩa (Video Studio band/inspector/sheet/rail, editor, Compare, export, Unlock, nút Pause Slideshow) → `IconDisc`, pixel y nguyên. Giữ tay: đĩa có viền stroke đè, chữ Text (không phải glyph), padding trong fill, nền kính, nền đổi theo điều kiện._
 
 ### 4. Luật trong code (D5 warn)
 - [ ] **4.1 `Tools/design-lint`** — grep có danh sách ngoại lệ từng file; in `path:line: warning: …`; baseline `docs/design/lint-baseline.txt` chỉ được giảm.

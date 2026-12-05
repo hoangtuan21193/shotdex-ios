@@ -76,11 +76,8 @@ struct VideoStudioDuoBottomRow: View {
     private func sessionGroup(_ title: VideoItemTitle.Lines) -> some View {
         HStack(spacing: 0) {
             Button { model.cancelSession() } label: {
-                Image(systemName: "xmark")
-                    .font(EditorTheme.font(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: Geometry.footerButton, height: Geometry.footerButton)
-                    .background(Circle().fill(Color.white.opacity(0.12)))
+                IconDisc("xmark", side: Geometry.footerButton, font: EditorTheme.font(size: 15, weight: .semibold),
+                         glyph: Color.white, fill: Color.white.opacity(0.12))
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -97,11 +94,8 @@ struct VideoStudioDuoBottomRow: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             Button { model.commitSession() } label: {
-                Image(systemName: "checkmark")
-                    .font(EditorTheme.font(size: 16, weight: .semibold))
-                    .foregroundStyle(.black)
-                    .frame(width: Geometry.footerButton, height: Geometry.footerButton)
-                    .background(Circle().fill(Color.white))
+                IconDisc("checkmark", side: Geometry.footerButton, font: EditorTheme.font(size: 16, weight: .semibold),
+                         glyph: Color.black, fill: Color.white)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)

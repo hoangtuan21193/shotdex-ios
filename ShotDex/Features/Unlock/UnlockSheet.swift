@@ -44,11 +44,8 @@ private struct UnlockDotValue: ViewModifier {
 /// sits on, as part of that button's value.
 struct UnlockDot: View {
     var body: some View {
-        Image(systemName: "lock.fill")
-            .font(.system(size: 8, weight: .bold))
-            .foregroundStyle(.white)
-            .frame(width: 14, height: 14)
-            .background(Color(white: 0.11), in: Circle())
+        IconDisc("lock.fill", side: 14, font: .system(size: 8, weight: .bold),
+                 glyph: Color.white, fill: Color(white: 0.11))
             .overlay(Circle().strokeBorder(Color.black, lineWidth: 1.5))
             .accessibilityHidden(true)
     }
@@ -642,11 +639,8 @@ struct UnlockSheet: View {
 
     private var thankYou: some View {
         VStack(spacing: AppTheme.Spacing.md) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: UnlockSheetMetrics.checkCircle, height: UnlockSheetMetrics.checkCircle)
-                .background(Circle().fill(Color(.systemGreen)))
+            IconDisc("checkmark", side: UnlockSheetMetrics.checkCircle, font: .system(size: 34, weight: .bold),
+                     glyph: Color.white, fill: Color(.systemGreen))
                 .accessibilityHidden(true)
             Text(UnlockCopy.thankYou)
                 .font(.title2.weight(.semibold))

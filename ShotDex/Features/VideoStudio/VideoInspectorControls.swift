@@ -51,11 +51,8 @@ struct MutableVolumeRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: toggleMute) {
-                Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(EditorTheme.font(size: 11, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: VideoStudioMetrics.muteDisc, height: VideoStudioMetrics.muteDisc)
-                    .background(Circle().fill(Color.white.opacity(0.10)))
+                IconDisc(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", side: VideoStudioMetrics.muteDisc, font: EditorTheme.font(size: 11, weight: .semibold),
+                         glyph: Color.white, fill: Color.white.opacity(0.10))
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }

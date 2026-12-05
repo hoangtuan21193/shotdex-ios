@@ -23,11 +23,8 @@ struct VideoSessionFooter: View {
     var body: some View {
         HStack(spacing: isDesk ? 8 : 12) {
             Button(action: onCancel) {
-                Image(systemName: "xmark")
-                    .font(EditorTheme.font(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: buttonSize, height: buttonSize)
-                    .background(Circle().fill(Color(red: 24 / 255, green: 24 / 255, blue: 26 / 255).opacity(0.82)))
+                IconDisc("xmark", side: buttonSize, font: EditorTheme.font(size: 16, weight: .semibold),
+                         glyph: Color.white, fill: Color(red: 24 / 255, green: 24 / 255, blue: 26 / 255).opacity(0.82))
                     .overlay(Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                     .contentShape(Circle())
             }
@@ -49,11 +46,8 @@ struct VideoSessionFooter: View {
             .accessibilityElement(children: .combine)
 
             Button(action: onCommit) {
-                Image(systemName: "checkmark")
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
-                    .foregroundStyle(.black)
-                    .frame(width: buttonSize, height: buttonSize)
-                    .background(Circle().fill(Color.white))
+                IconDisc("checkmark", side: buttonSize, font: EditorTheme.font(size: 17, weight: .semibold),
+                         glyph: Color.black, fill: Color.white)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)

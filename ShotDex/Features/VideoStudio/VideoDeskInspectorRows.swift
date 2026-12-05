@@ -173,11 +173,8 @@ struct DeskVolumeRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: toggleMute) {
-                Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: DeskRowMetrics.muteDisc, height: DeskRowMetrics.muteDisc)
-                    .background(Circle().fill(Color.white.opacity(0.10)))
+                IconDisc(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", side: DeskRowMetrics.muteDisc, font: EditorTheme.font(size: 13, weight: .semibold),
+                         glyph: Color.white, fill: Color.white.opacity(0.10))
                     .frame(width: DeskRowMetrics.muteButton, height: DeskRowMetrics.muteButton)
                     .contentShape(Circle())
             }

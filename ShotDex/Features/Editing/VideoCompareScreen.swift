@@ -225,11 +225,8 @@ struct VideoCompareScreen: View {
             HStack(spacing: AppTheme.Spacing.xl) {
                 transportButton("backward.frame.fill", VideoCompressionCopy.previousFrame) { model.stepFrame(-1) }
                 Button(action: model.togglePlay) {
-                    Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
-                        .font(EditorTheme.font(size: 22, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 52, height: 52)
-                        .background(Circle().fill(Color.white.opacity(0.14)))
+                    IconDisc(model.isPlaying ? "pause.fill" : "play.fill", side: 52, font: EditorTheme.font(size: 22, weight: .semibold),
+                             glyph: Color.white, fill: Color.white.opacity(0.14))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)

@@ -236,11 +236,8 @@ extension VideoStudioScreen {
     /// A 36pt disc on black 55 %, floating over the Duo's frame.
     private func duoDisc(_ systemName: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(EditorTheme.font(size: 15, weight: .semibold))
-                .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.3))
-                .frame(width: VideoStudioDeskGeometry.duoDisc, height: VideoStudioDeskGeometry.duoDisc)
-                .background(Circle().fill(Color.black.opacity(0.55)))
+            IconDisc(systemName, side: VideoStudioDeskGeometry.duoDisc, font: EditorTheme.font(size: 15, weight: .semibold),
+                     glyph: isEnabled ? Color.white : Color.white.opacity(0.3), fill: Color.black.opacity(0.55))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -372,11 +369,8 @@ extension VideoStudioScreen {
     /// A 34pt disc on white 10 % — the cover's top row.
     private func coverDisc(_ systemName: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(EditorTheme.font(size: 14, weight: .semibold))
-                .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.28))
-                .frame(width: VideoStudioDeskGeometry.coverDisc, height: VideoStudioDeskGeometry.coverDisc)
-                .background(Circle().fill(Color.white.opacity(0.10)))
+            IconDisc(systemName, side: VideoStudioDeskGeometry.coverDisc, font: EditorTheme.font(size: 14, weight: .semibold),
+                     glyph: isEnabled ? Color.white : Color.white.opacity(0.28), fill: Color.white.opacity(0.10))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

@@ -246,11 +246,8 @@ struct VideoLookCompareButton: View {
         Button {
             model.toggleBeforeAfter(sideBySide: false, fromLookPanel: true)
         } label: {
-            Image(systemName: "square.split.2x1")
-                .font(EditorTheme.font(size: 14, weight: .semibold))
-                .foregroundStyle(isOn ? Color.black : Color.white)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(isOn ? Color.white : Color.white.opacity(0.10)))
+            IconDisc("square.split.2x1", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                     glyph: isOn ? Color.black : Color.white, fill: isOn ? Color.white : Color.white.opacity(0.10))
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Circle())
         }

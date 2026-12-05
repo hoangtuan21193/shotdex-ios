@@ -209,11 +209,8 @@ struct VideoTrackBadgeRow: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(EditorTheme.font(size: Lanes.badgeGlyph, weight: .medium))
-                .foregroundStyle(isOn ? onTint : Color.white.opacity(0.75))
-                .frame(width: Lanes.badgeDisc, height: Lanes.badgeDisc)
-                .background(Circle().fill(isOn ? onDisc : Color.white.opacity(0.10)))
+            IconDisc(systemImage, side: Lanes.badgeDisc, font: EditorTheme.font(size: Lanes.badgeGlyph, weight: .medium),
+                     glyph: isOn ? onTint : Color.white.opacity(0.75), fill: isOn ? onDisc : Color.white.opacity(0.10))
                 .frame(width: Lanes.badgeTouchWidth, height: height)
                 .contentShape(Rectangle())
         }

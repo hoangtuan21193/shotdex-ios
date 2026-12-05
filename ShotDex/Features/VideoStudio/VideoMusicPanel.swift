@@ -130,11 +130,8 @@ struct VideoMusicPanelContent: View {
             Button {
                 preview.toggle(id: track.url.absoluteString, url: track.url)
             } label: {
-                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(Color.white.opacity(0.14)))
+                IconDisc(isPlaying ? "pause.fill" : "play.fill", side: 34, font: EditorTheme.font(size: 13, weight: .semibold),
+                         glyph: Color.white, fill: Color.white.opacity(0.14))
                     .frame(width: isPool ? 44 : 34, height: isPool ? 44 : 34)
                     .contentShape(Rectangle())
             }

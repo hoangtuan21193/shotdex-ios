@@ -54,11 +54,8 @@ struct VideoShortcutListCard: View {
             Button {
                 model.closeShortcutList()
             } label: {
-                Image(systemName: "xmark")
-                    .font(EditorTheme.font(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 32, height: 32)
-                    .background(Circle().fill(Color.white.opacity(0.10)))
+                IconDisc("xmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                         glyph: Color.white, fill: Color.white.opacity(0.10))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(VideoStudioCopy.close)

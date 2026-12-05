@@ -245,11 +245,8 @@ struct VideoSettingsPanel: View {
             Button {
                 if let onDone { onDone() } else { model.showToolPanel(nil) }
             } label: {
-                Image(systemName: "checkmark")
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
-                    .foregroundStyle(.black)
-                    .frame(width: 30, height: 30)
-                    .background(Circle().fill(Color.white))
+                IconDisc("checkmark", side: 30, font: EditorTheme.font(size: 13, weight: .semibold),
+                         glyph: Color.black, fill: Color.white)
                     // A 30 disc, a 44 target: grow the hit frame, then give
                     // the 7 back to the layout so the disc does not move.
                     .padding(7)
