@@ -89,7 +89,11 @@
   _Done 6/12: 13 khối, tweak `dark` (Darkroom / debugLight), x=0 y=560 mỗi canvas, board cùng hàng dời phải. Review 1
   (design-reviewer) sửa 10 mục; review 2 (component-consistency) đối 13 file Core/Components + Theme: không lệch, 4 nit.
   Còn lệch code↔DESIGN.md: SelectionRing swatch khe 1.5, DESIGN.md nói 3,5 — board vẽ theo code; sửa = đổi pixel, chờ user._
-- [ ] **5.2 Sửa board màn đổi nhẹ do D3/D4** (form New Backup viền cam, hàng 52, badge) — các board liên quan.
+- [x] **5.2 Sửa board màn đổi nhẹ do D3/D4** (form New Backup viền cam, hàng 52, badge) — các board liên quan.
+  _Done 6/12: 96 viền chọn trắng → #EB9526 trên 80 board (chỉ đổi màu); Utilities ×4 hàng 46→52 (dời phần dưới);
+  ServerList/UploadedToServer hàng 62→52; StatusBadge 23 board → 12/600 cao 20; New Backup thẻ nguồn chọn cam, Add Source 1.5→2.
+  Review 2 bắt thẻ Template Collage: board trắng + code tự vẽ 1.5 → board cam 2px, code `.selectionRing` (chụp iPhone ok).
+  Để trắng có lý do: vòng cọ/heal, tay cầm curve, checkbox rỗng, ô đang kéo trong media picker (không phải lựa chọn)._
 - [ ] **5.3 Publish 3 canvas** (get_artifact trước, ghi version vào DARKROOM_LOOP.md).
 
 ### 6. Tài liệu và dọn (A5)

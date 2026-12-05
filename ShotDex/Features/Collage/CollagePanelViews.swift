@@ -434,11 +434,9 @@ struct CollageTemplateThumbnail: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                .strokeBorder(
-                    isSelected ? theme.accent : Color.white.opacity(0.2),
-                    lineWidth: isSelected ? 1.5 : 1
-                )
+                .strokeBorder(Color.white.opacity(isSelected ? 0 : 0.2), lineWidth: 1)
         )
+        .selectionRing(isSelected, radius: AppTheme.Radius.sm)
         .accessibilityLabel(String(localized: "Template \(template.id)"))
     }
 }
