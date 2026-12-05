@@ -12,7 +12,7 @@ chia sẻ look: [FS-03.14](14-lightroom-preset-exchange.md). Phiên nhiều ản
 
 - Không ✕ / ✓: chạm một ô là áp. Từ trên xuống: dải nguồn **Presets · My Looks · LUTs** (3 chip chia đều) · hàng
   **Amount** (chỉ khi có look, 0…100, mốc 100) · đường kẻ · **lưới 4 cột** cuộn dọc.
-- Ô lưới: thumbnail cao 62 bo 8 + tên 11pt trắng 60% dưới, hàng cao 90. Đang chọn = vòng trắng của swatch
+- Ô lưới: thumbnail cao 62 bo 8 + tên 11pt trắng 60% dưới, hàng cao 90. Đang chọn = `.selectionRing` amber 2pt của swatch
   ([FS-03.12 §4](12-phone-panel-grid.md#4-chip-và-dải-chọn)), còn lại mờ 80%. Thay dải thumbnail cuộn ngang của FS-03.02 §8.
 - **My Looks**: hai ô đầu **Save Current** (mờ khi recipe là identity) và **Import XMP Preset**; sau đó các look.
   Save Current giữ như hôm nay: đặt tên, không chọn nhóm; hint *"Saves tone, color, curve and film look. Crop, masks
@@ -29,7 +29,7 @@ chia sẻ look: [FS-03.14](14-lightroom-preset-exchange.md). Phiên nhiều ản
 ## 2. Sửa nhiều ảnh
 
 - **Filmstrip 56** giữa ảnh và panel; panel vẫn theo luật 344 / 264 với F = 56 ([13a §2](13a-chrome-and-toolbar.md#2-chiều-cao-panel)).
-- Ô **44** bo **6** (`r-track` của `DESIGN.md` §5), cách nhau 8, lề trái 12, fade phải 28. Ảnh đang sửa: **vòng trắng**
+- Ô **44** bo **6** (`r-track` của `DESIGN.md` §5), cách nhau 8, lề trái 12, fade phải 28. Ảnh đang sửa: **vòng `.selectionRing` amber 2pt**
   1,5pt cách 2 và độ mờ 100%; ảnh khác 75%.
 - Badge: **chấm trắng 8** góc dưới phải = có nháp chưa lưu · **✓** trong đĩa đen 65% cỡ 14 = đã lưu. Không accent.
 - Cuối filmstrip: pill **Sync** cao 32 (nền trắng 12%, icon + chữ 12,5pt đậm) và "2 / 7" mono 10pt bên dưới.
@@ -66,7 +66,7 @@ Máy: iPhone 17 iOS 26.5 và 18.6; iPhone Duo 27.1 cho AC-44, AC-45. Tiếp số
 | AC-37 | 49 look, ảnh 3:2 (panel 344) | chạm Presets | lưới 4 cột, 13 hàng, chỉ cuộn dọc; chạm Velvia → look áp, hàng Amount hiện ở 100 | ✅ `EditorPanelLayoutTests.presetGridIsFourColumnsOfThirteenRows` · `iphone-presets-grid.json` (lưới 4 cột, ô 87×80 + khe 10 = hàng 90, cuộn dọc; chạm Velvia → hàng Amount 100%) |
 | AC-38 | recipe identity, 0 look đã lưu | chạm My Looks | ô 1 Save Current mờ, ô 2 Import XMP Preset sáng, dòng "Save an edit here…" hiện; chạm nó mở bộ chọn tài liệu hệ thống | ✅ `iphone-my-looks.json` (0 look: Save Current mờ khi recipe identity, dòng "Save an edit here…" hiện) · `iphone-import-picker.json` (ô Import XMP Preset sáng; chạm mở bộ chọn tài liệu hệ thống) |
 | AC-39 | My Looks có 6 look, 1 LUT đã nhập | giữ lâu 0,6s lần lượt "Forest", Velvia (Presets), LUT đã nhập; rồi kéo Forest sang ô khác | Forest và LUT: đúng 4 mục Rename · Share · Export As · Delete, Export As đúng 3 định dạng; Velvia: 3 mục, không Delete; kéo không đổi thứ tự | ✅ `looks-menu-formats.json` (giữ lâu 0,6 s "Golden" và LUT "Teal": Rename · Share… · Export As · Delete, Export As = ShotDex Look · Export XMP Preset · LUT; kéo Golden sang ô bên cạnh, thứ tự không đổi) · `looks-context-menu.json` (Velvia: 3 mục, không Delete) |
-| AC-40 | phiên 7 ảnh, đang ở ảnh 2, 3 ảnh có nháp, 1 ảnh đã lưu | chụp màn Edit, rồi chạm Sync | filmstrip cao 56 giữa ảnh và panel, ô 44 bo 6, vòng trắng ở ô 2, 3 chấm, 1 ✓, "2 / 7"; 0 px accent ngoài Save; menu Sync đúng 4 mục (Apply Previous mờ nếu phiên chưa có ảnh trước) | ✅ `iphone-batch-filmstrip.json` (phiên 7 ảnh: dải 56 giữa ảnh và panel, ô 44 bo 6, vòng trắng ở ảnh đang sửa, chấm nháp, "2 / 7"; menu Sync đúng 4 mục, Apply Previous mờ khi chưa có ảnh trước) · `Tools/accent-check` = 0 px accent ngoài Save; badge ✓ đã lưu chưa chụp (cần lưu một ảnh trong phiên) |
+| AC-40 | phiên 7 ảnh, đang ở ảnh 2, 3 ảnh có nháp, 1 ảnh đã lưu | chụp màn Edit, rồi chạm Sync | filmstrip cao 56 giữa ảnh và panel, ô 44 bo 6, `.selectionRing` amber 2pt ở ô 2, 3 chấm, 1 ✓, "2 / 7"; 0 px accent ngoài Save và vòng chọn (vòng chọn là ngoại lệ có tên, D4 2026-12-05); menu Sync đúng 4 mục (Apply Previous mờ nếu phiên chưa có ảnh trước) | ⚠️ cần chụp lại sau D4 (vòng chọn đổi trắng → amber; `Tools/accent-check` phải bỏ qua vòng chọn) · trước đó ✅ `iphone-batch-filmstrip.json` (phiên 7 ảnh: dải 56 giữa ảnh và panel, ô 44 bo 6, vòng trắng ở ảnh đang sửa, chấm nháp, "2 / 7"; menu Sync đúng 4 mục, Apply Previous mờ khi chưa có ảnh trước) · `Tools/accent-check` = 0 px accent ngoài Save; badge ✓ đã lưu chưa chụp (cần lưu một ảnh trong phiên) |
 | AC-41 | như AC-40, ảnh 3:2 | chạm Mask | filmstrip biến mất, panel 400, khung stage không đổi (±0,5pt); ✓ → filmstrip hiện lại, panel 344 | ✅ `EditorPanelLayoutTests.batchPanelCountsTheFilmstrip` · `iphone-batch-filmstrip.json` (dump khung stage 402×412 ở y 62 trước, trong Mask và sau ✓ — panel 400 trong Mask, filmstrip ẩn rồi hiện lại) |
 | AC-42 | phiên nhiều ảnh, ảnh đang mở 3:4 | chụp màn Edit, rồi chạm ô một ảnh 3:2 | panel 264, stage cao 874 − 62 − 56 − 264 = 492, ảnh 369×492; sang ảnh 3:2 thì panel 344 | ✅ `EditorPanelLayoutTests.batchPanelCountsTheFilmstrip` (3:4 → 264, stage 492, ảnh 369×492; 3:2 → 344) |
 | AC-43 | Mask Brush, 3 nét, trong công cụ | giả lập cảnh báo thiếu bộ nhớ | không crash; vẫn trong công cụ, 3 nét còn; ✕ vẫn trả về lúc vào | `EditorHistoryAndSummaryTests.memoryWarningKeepsTheToolSession` (`handleMemoryWarning` nhả thumbnail, giữ recipe, lịch sử, phiên công cụ) |

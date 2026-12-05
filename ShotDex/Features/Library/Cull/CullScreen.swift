@@ -246,9 +246,7 @@ struct CullFilmstrip: View {
                 .frame(width: layout.filmstripCell, height: layout.filmstripCell)
                 .opacity(marks.flag == .reject ? 0.45 : 1)
                 .overlay(alignment: .topLeading) { glyphs(marks) }
-                .overlay {
-                    if isCurrent { Rectangle().strokeBorder(.white, lineWidth: 2) }
-                }
+                .selectionRing(isCurrent)
                 .clipped()
         }
         .buttonStyle(.plain)

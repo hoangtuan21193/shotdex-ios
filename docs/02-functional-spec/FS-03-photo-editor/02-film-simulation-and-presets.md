@@ -115,7 +115,7 @@ simulation" của chính hãng máy.
 - Nút chữ trên tiêu đề nhóm (Save Current, Import XMP Preset, Import .cube) có vùng bấm 44pt dù dòng chỉ cao
   14pt; trong panel hẹp "Import XMP Preset" rút còn "Import XMP" thay vì xuống dòng.
 - Trên cùng là dải chọn nguồn **Presets · My Looks · LUTs** ([FS-03.12 §4](12-phone-panel-grid.md#4-chip-và-dải-chọn)).
-- Mỗi look là **card dọc**: thumbnail 62×62 (ảnh đang sửa qua look đó) + tên dưới; chọn = vòng trắng, tên
+- Mỗi look là **card dọc**: thumbnail 62×62 (ảnh đang sửa qua look đó) + tên dưới; chọn = `.selectionRing` amber 2pt, tên
   trắng.
 - Dưới dải thumbnail là dòng **Amount** (chỉ khi có look, 0…100%, có mốc 100).
 - Thumbnail render **lần lượt từng category** (mỗi batch ≤ 24 look nên không làm tràn cache bảng), **bỏ

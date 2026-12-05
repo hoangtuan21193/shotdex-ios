@@ -477,11 +477,7 @@ struct BurstFramesScreen: View {
                                   synchronizer: synchronizer, paneIndex: offset, onSwipe: { _ in },
                                   onTap: { model.show(index) })
                         .frame(width: cell.width, height: cell.height)
-                        .overlay {
-                            if index == selection.currentIndex {
-                                Rectangle().strokeBorder(accent, lineWidth: 2).allowsHitTesting(false)
-                            }
-                        }
+                        .selectionRing(index == selection.currentIndex)
                         .onPhoto(model.asset(for: frame.id), topLeading: {
                             HStack(spacing: AppTheme.Spacing.xs) {
                                 ForEach(model.chips(for: frame.id), id: \.self) { chip($0, fill: .black.opacity(0.55), text: .white) }
@@ -539,11 +535,7 @@ struct BurstFramesScreen: View {
                                     Circle().fill(Color.red).frame(width: 6, height: 6).padding(3)
                                 }
                             }
-                            .overlay {
-                                if index == selection.currentIndex {
-                                    Rectangle().strokeBorder(accent, lineWidth: 2)
-                                }
-                            }
+                            .selectionRing(index == selection.currentIndex)
                             .clipped()
                     }
                     .buttonStyle(.plain)

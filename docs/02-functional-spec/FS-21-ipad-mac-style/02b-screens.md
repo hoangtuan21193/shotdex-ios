@@ -63,7 +63,7 @@
   W:H); "Layouts for N Photos" + lưới 4 cột ô 76 (preset trước, nhãn VO "Layout i of n") + ghi chú "59 layouts for 2–9
   photos. Saved presets come first." Style — Border/Gap/Corner hàng 44 (nhãn 80 · slider · giá trị % 48), Background 5
   ô 52×36 (White, Black, Gray, Custom Color mở bảng màu hệ thống dạng popover, Blurred Photo vẽ chính ảnh làm mờ; chọn =
-  vòng trắng 1,5 cách 2, không chọn mờ 70%), Blurred Photo thêm Blur/Darken, Polaroid là công tắc. Text — ô Title 44 gõ
+  `.selectionRing` amber 2pt cách 2, không chọn mờ 70%), Blurred Photo thêm Blur/Darken, Polaroid là công tắc. Text — ô Title 44 gõ
   tại chỗ (sửa chữ đang chọn; chưa chọn thì Return/rời ô thêm một tiêu đề), danh sách khi có chữ, Size/Opacity/Font/
   Color/Delete Title cho chữ đang chọn, ô Caption mỗi ảnh khi Polaroid bật. Mỗi lần kéo slider / đổi nền là một bước Undo
   (cả trên điện thoại). VoiceOver: khung "Collage canvas, 1:1", ô "Cell N, photo" / "Cell N, empty".

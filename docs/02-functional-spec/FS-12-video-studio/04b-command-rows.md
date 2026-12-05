@@ -92,7 +92,7 @@ Vị trí hàng: iPhone y panel + 10; Duo ngoài panel + 6; Duo trong cột ph�
     **0.5× · 1× · 2× · 4×** cao 36 (ô 32, bo 12, ô chọn nổi) bắt đầu ở cột slider (rộng 232 ngang · 216 dọc), **không**
     phải chip. **Volume**: nút loa **tròn 40** (đĩa 28 nền trắng 10 %) rồi "Volume" ở cột 84. Clip: "Fade in" / "Fade out"
     dưới tiêu đề **Fade** 15 đậm cao 28 (dock 24); **Motion** cũng vậy. Hàng màu của chữ: **7 ô 44** — White · Black ·
-    #F2C94C · #E8604C · #4FA3E0 · #7BC47F · Custom Color (bảng màu hệ thống) — đĩa 30, ô chọn có vòng trắng 2pt cách 2pt.
+    #F2C94C · #E8604C · #4FA3E0 · #7BC47F · Custom Color (bảng màu hệ thống) — đĩa 30, ô chọn có `.selectionRing` amber 2pt cách 2pt.
     Code: `VideoDeskInspectorRows.swift` (`DeskSliderRow`, `DeskVolumeRow`, `DeskSpeedPresets`, `DeskSwatchRow`).
     **iPhone và Duo giữ** dòng slider chung `EditorValueSlider` (`InspectorSlider`, nhãn hoa, cao 34) và chip Speed.
 - **iPad: khối chữ hiện mọi mục cùng lúc** (người dùng chốt 2026-10-05, board `IL3_TextOverlay`, `IP3_TextOverlay`)

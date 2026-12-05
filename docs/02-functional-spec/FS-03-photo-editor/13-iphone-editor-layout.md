@@ -90,7 +90,7 @@ Lý do và phương án đã cân nhắc: [DECISIONS.md](../../../.planboard/edi
 - **D18** Loại mực Pen ở trang con mở từ chấm màu (lưới mực + bảng màu) — 13c §5.
 - **D19** Tên lớp "Speech bubble" — 13c §5.
 - **D20** Không có Manage Looks; giữ lâu mọi ô → Rename · Share · Export As · Delete, không Delete với preset có sẵn — [13d §1](13d-presets-batch-devices.md#1-presets).
-- **D21** Filmstrip 56, ô 44, viền trắng — 13d §2.
+- **D21** Filmstrip 56, ô 44, viền `.selectionRing` amber 2pt (D4 2026-12-05, trước là trắng) — 13d §2.
 - **D22** Ô filmstrip bo 6 — 13d §2.
 - **D23** Sync chỉ ở cuối filmstrip, không ở ⋯ — 13d §2.
 - **D24–D28** iPhone khoá dọc, editor không xoay; bỏ toàn bộ bố cục iPhone ngang — §2.
@@ -117,7 +117,7 @@ Không sửa trong lượt này; `/plan` liệt kê lại theo file:line.
 
 | Tài liệu | Đoạn | Thành |
 |---|---|---|
-| `DESIGN.md` §10.3 | "264pt = 185 + 54 + 25", bánh xe + vạch, "Điện thoại (<700pt) giữ nguyên cấu trúc", filmstrip 96/124 viền accent | 344/264/315, thanh 6 công cụ, filmstrip 44/56 viền trắng, phủ đỏ mờ 1,5s |
+| `DESIGN.md` §10.3 | "264pt = 185 + 54 + 25", bánh xe + vạch, "Điện thoại (<700pt) giữ nguyên cấu trúc", filmstrip 96/124 viền accent | 344/264/315, thanh 6 công cụ, filmstrip 44/56 viền `.selectionRing`, phủ đỏ mờ 1,5s |
 | `DESIGN.md` §5 | `r-track` 6 chỉ cho Video Studio | thêm ô filmstrip của editor |
 | FS-03.01 | §1, §2, §3 (cụm nút, nút xem gốc, bảng ⋯), §5 dải nhóm, §6 | trỏ về 13a; Sync rời ⋯, gọi lại bản đã lưu cuối ⋯ |
 | FS-03.01b | §5 hàng Upright 4 chip, §6 "crop chốt khi rời nhóm" + dòng chú | 6 chip hai hàng 3 + 3; ✕ / ✓ |

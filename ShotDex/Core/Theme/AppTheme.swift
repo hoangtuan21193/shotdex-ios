@@ -33,6 +33,8 @@ enum AppTheme {
 
     /// Fixed sizes (DESIGN.md §6).
     enum Size {
+        /// Clear space between a swatch or tile and its outset `.selectionRing`.
+        static let selectionRingGap: CGFloat = 3.5
         /// Horizontal screen margin for tiers A/B and tier-D panels.
         static let screenMargin: CGFloat = 16
         /// Horizontal margin for floating tier-C chrome.

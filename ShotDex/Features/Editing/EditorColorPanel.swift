@@ -378,12 +378,8 @@ struct EditorPointColorSection: View {
                         Circle()
                             .fill(EditorColorMixerStyle.referenceColor(of: point))
                             .frame(width: 28, height: 28)
-                            .overlay {
-                                Circle().strokeBorder(
-                                    isSelected ? EditorTheme.accent : EditorTheme.hairline,
-                                    lineWidth: isSelected ? 2 : 1
-                                )
-                            }
+                            .overlay { Circle().strokeBorder(EditorTheme.hairline, lineWidth: 1) }
+                            .selectionRing(isSelected, in: Circle())
                     }
                     .buttonStyle(.plain)
                     // A swatch is a 28pt dot, and the only thing you can do to it
@@ -643,7 +639,7 @@ struct EditorColorGradingSection: View {
 /// Capsule-chip language shared with the Filters and Crop strips, each chip
 /// carrying a leading dot in the region's current tint so the readout is not lost.
 /// The phone panel's Point Color target strip: one 20pt swatch per sampled point
-/// (white ring on the selected one) and the eyedropper chip at the end, white 20%
+/// (the selection ring on the selected one) and the eyedropper chip at the end, white 20%
 /// while armed. Long-press a swatch to delete it.
 struct EditorPointColorStrip: View {
     @Bindable var controller: PhotoEditorController
@@ -662,11 +658,7 @@ struct EditorPointColorStrip: View {
                         .fill(EditorColorMixerStyle.referenceColor(of: point))
                         .frame(width: 20, height: 20)
                         .padding(2)
-                        .overlay {
-                            if isSelected {
-                                Circle().strokeBorder(.white, lineWidth: 1.5)
-                            }
-                        }
+                        .selectionRing(isSelected, in: Circle())
                         .opacity(isSelected ? 1 : EditorTheme.swatchIdle)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .contentShape(Rectangle())
@@ -914,14 +906,10 @@ struct EditorColorMixBandPicker: View {
                         .frame(width: 4, height: 4)
                         .offset(y: EditorLayoutMetrics.sidebarSwatchDiameter / 2 + 4)
                 }
-                if isSelected {
-                    Circle()
-                        .strokeBorder(.white, lineWidth: 1.5)
-                        .frame(
-                            width: EditorLayoutMetrics.sidebarSwatchDiameter + 8,
-                            height: EditorLayoutMetrics.sidebarSwatchDiameter + 8
-                        )
-                }
+                Color.clear
+                    .frame(width: EditorLayoutMetrics.sidebarSwatchDiameter,
+                           height: EditorLayoutMetrics.sidebarSwatchDiameter)
+                    .selectionRing(isSelected, in: Circle(), outset: 4)
             }
             // The row seats nine items in as little as 248pt, so each one takes
             // an equal share and the gaps close rather than the circles

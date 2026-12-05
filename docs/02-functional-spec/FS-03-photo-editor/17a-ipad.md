@@ -49,7 +49,7 @@
 - **Markup** (IP6/IPP7): khung chọn lớp ([17](17-wide-design.md) §5). Cột: LAYERS + New Layer · danh sách lớp · thuộc
   tính lớp (hàng B · I · U | căn lề là một nút xoay vòng | Size px) · ADD A LAYER lưới 3 cột.
 - **Markup chưa có lớp** (IP11/IPP11): "No layers yet." + lưới 3 cột 11 loại lớp.
-- **Nhiều ảnh** (IP7/IPP3): filmstrip 96 dưới vùng ảnh, ô 72 bo 8, ảnh đang mở vòng trắng 2pt, "2 / 7", ô Sync 72 —
+- **Nhiều ảnh** (IP7/IPP3): filmstrip 96 dưới vùng ảnh, ô 72 bo 8, ảnh đang mở `.selectionRing` amber 2pt, "2 / 7", ô Sync 72 —
   chạm mở menu Sync Look · Sync Everything · Apply Previous · Auto Sync ngay trên nút.
 - **Save** (IP12/IPP12): sheet 540 giữa màn, nền tối mờ 55% sau ([17](17-wide-design.md) §3).
 

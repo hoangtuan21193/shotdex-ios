@@ -317,7 +317,7 @@ struct DeskSwatchRow: View {
             ), supportsOpacity: false) { EmptyView() }
             .labelsHidden()
             .frame(width: 44, height: 44)
-            .overlay { if isCustom { ring } }
+            .overlay { Color.clear.frame(width: 30, height: 30).selectionRing(isCustom, in: Circle(), outset: 4) }
             .accessibilityLabel(Text(VideoStudioCopy.customColour))
             .accessibilityAddTraits(isCustom ? .isSelected : [])
             Spacer(minLength: 0)
@@ -328,15 +328,9 @@ struct DeskSwatchRow: View {
     private func disc<S: View>(_ shape: S, isOn: Bool) -> some View {
         shape
             .frame(width: 30, height: 30)
-            .overlay { if isOn { ring } }
+            // 2pt of the panel, then the ring.
+            .selectionRing(isOn, in: Circle(), outset: 4)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
-    }
-
-    /// 2pt of the panel, then 2pt of white.
-    private var ring: some View {
-        Circle()
-            .strokeBorder(Color.white, lineWidth: 2)
-            .frame(width: 38, height: 38)
     }
 }

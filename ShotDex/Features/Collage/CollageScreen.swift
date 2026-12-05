@@ -842,7 +842,7 @@ private struct CollageUnplacedTray: View {
     private var background: some View {
         let shape = RoundedRectangle.app(AppTheme.Radius.md)
         shape.fill(Color.white.opacity(0.05))
-        shape.strokeBorder(EditorTheme.accent, lineWidth: flashActive ? 2 : 0)
+            .selectionRing(flashActive, in: shape)
     }
 
     private func pulse() {

@@ -17,12 +17,7 @@ struct AlbumDropTarget: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .overlay {
-                if isTargeted {
-                    RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-                        .strokeBorder(AppAccent.color, lineWidth: 2)
-                }
-            }
+            .selectionRing(isTargeted, radius: AppTheme.Radius.lg)
             .dropDestination(for: PhotoDropPayload.self) { payloads, _ in
                 accept(payloads)
             } isTargeted: { targeted in

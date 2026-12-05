@@ -223,10 +223,7 @@ struct WatermarkFilmstrip: View {
                             thumbnail(page)
                                 .frame(width: 88, height: 60)
                                 .clipShape(RoundedRectangle.app(AppTheme.Radius.sm - 2))
-                                .overlay {
-                                    RoundedRectangle.app(AppTheme.Radius.sm - 2)
-                                        .stroke(.white, lineWidth: index == model.currentIndex ? 2 : 0)
-                                }
+                                .selectionRing(index == model.currentIndex, radius: AppTheme.Radius.sm - 2)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(WatermarkCopy.photoNumber(index + 1, current: index == model.currentIndex))

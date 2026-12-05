@@ -39,7 +39,7 @@
 ### 2. Chín thành phần (A2, D3 unify, D4 accent) — mỗi cái một commit, chuyển mọi chỗ gọi cả màn duyệt lẫn công cụ
 - [x] **2.1 `Hairline(_ role:, axis:)`** — `Core/Components/Hairline.swift`; thay hairline inline, `Divider()` ngoài menu/picker, `Rectangle().fill(…).frame(height: 0.5|1)` ở công cụ, separator UIKit của list view. Role: `.rule` (A/B), `.panelEdge` / `.panelDivider` / `.toolRule` (D); luôn 1pt; inset do chỗ gọi. Luật ghi ở DESIGN.md §panel.
 - [x] **2.2 `.themeCaps(_ style:, tight:)` + `.toolCaps()`** — nhãn chữ hoa mono ở màn duyệt (21 chỗ, header dùng lại); tiêu đề nhóm panel công cụ một kiểu `.toolCaps()` (11.5 bold, giãn 1.1, secondaryText — D3, gộp 3 kiểu Video Studio). Luật ở DESIGN.md.
-- [ ] **2.3 `.selectionRing(_ isOn:, radius:)`** — cam 2pt (D4); thay 15 accent strokeBorder + 5 ternary (BackupFormSheet trắng → cam).
+- [x] **2.3 `.selectionRing(_ isOn:, radius:, outset:)` / `in: shape`** — cam 2pt (D4) **mọi nơi, kể cả editor/Collage/Video Studio** (user 2026-12-05, ngoại lệ có tên của "accent chỉ trên Save"); ~35 chỗ (thẻ, ô, swatch, filmstrip, drop target, focus bàn phím); token `AppTheme.Size.selectionRingGap` 3,5. Ngoài phạm vi: lưới UIKit, timeline cyan, khung trên canvas, viền đứt, chip chọn bằng nền. AC-40 (FS-03.13d) cần chụp lại; `Tools/accent-check` phải bỏ qua vòng chọn.
 - [ ] **2.4 `ThemeRow(icon:title:detail:trailing:)` + `DisclosureChevron`** — hàng 52pt (D3); thay SourcesGroup row/cardRow,
   AddSourceSheet, LibraryInspector, FileServerFormScreen, UploadedToServerScreen, `UtilityRowLabel`, 26 chevron tự vẽ.
 - [ ] **2.5 `StatusBadge`** — Offline / Not Syncing / Added / secondarySystemFill chips (9 chỗ).
@@ -83,7 +83,7 @@
 ### 7. Review cuối (A6, D8)
 - [ ] **7.1** component-consistency + design-reviewer trên cả app; sửa hết.
 - [ ] **7.2** Chụp màn chính mỗi tab trên Duo trong + iPad, so board (`Tools/design-board compare`).
-- [ ] **7.3** DARKROOM_LOOP.md: bỏ dòng Paused, loop tiếp hàng 11 trên thành phần mới.
+- [ ] **7.3** DARKROOM_LOOP.md: bỏ dòng Paused, loop tiếp hàng 11 trên thành phần mới — **không dừng ở đây**: loop chạy tiếp hết hàng 11–18 (mọi màn còn lại) tới khi DARKROOM_LOOP.md không còn hàng mở (user 2026-12-05).
 
 ## Ngoài phạm vi
 - Công tắc chọn theme trong Settings / chế độ sáng cho người dùng: cơ chế có, theme sáng chỉ là bản DEBUG để kiểm. Hỏi riêng khi muốn ra mắt.

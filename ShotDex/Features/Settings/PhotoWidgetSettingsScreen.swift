@@ -672,11 +672,7 @@ struct PhotoWidgetSettingsScreen: View {
                 .overlay(
                     Circle().strokeBorder(.secondary.opacity(0.35), lineWidth: 1)
                 )
-                .overlay(
-                    Circle()
-                        .strokeBorder(Color.primary, lineWidth: isSelected ? 2 : 0)
-                        .padding(-4)
-                )
+                .selectionRing(isSelected, in: Circle(), outset: 4)
                 // Inside the label, not around the button: a plain button is
                 // only hittable where its label draws, so a 30pt disc in a
                 // 44pt slot was a 38pt target (measured).

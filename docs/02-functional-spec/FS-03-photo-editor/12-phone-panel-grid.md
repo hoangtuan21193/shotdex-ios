@@ -41,7 +41,7 @@ và chip cũ); thêm hay bớt chức năng nào (luật của intent).
 
 - **Một kiểu chip**: cao 30, bo 8, đệm ngang 8, icon 15pt hoặc chấm màu 8pt cách chữ 4, chữ 13pt trắng; chọn = nền trắng 20% chữ đậm,
   không chọn = nền trắng 6%. Không accent, không viền, không chấm "đã chỉnh".
-- **Swatch** (băng màu, điểm màu, thumbnail mask/layer) là ngoại lệ duy nhất: chọn = vòng trắng cách 2pt;
+- **Swatch** (băng màu, điểm màu, thumbnail mask/layer) là ngoại lệ duy nhất: chọn = `.selectionRing` amber 2pt cách 2pt;
   không chọn = mờ 70%.
 - Chip trong dải cách nhau 8, dải đệm ngang 12. Dải chữ **≤5 mục chia đều bề ngang, không cuộn**; >5 mục cuộn ngang, bề rộng tự nhiên. Dải swatch chia đều.
   Chip chia đều mà một nhãn không đủ chỗ cho icon + chữ thì **cả dải** bỏ icon, giữ chữ 13pt (`EditorStripLayout.showsIcons`) — một chip thiếu icon cạnh ba chip có icon đọc như một loại chip khác. Grade (4 chip, "Highlights" ~65pt) vì vậy chỉ có chữ trên cả 402 và 375.

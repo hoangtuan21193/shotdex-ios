@@ -373,7 +373,8 @@ struct VideoSettingsPanel: View {
                     Circle()
                         .fill(Color(red: swatch.red, green: swatch.green, blue: swatch.blue))
                         .frame(width: 28, height: 28)
-                        .overlay(Circle().strokeBorder(isOn ? Color.white : Color.white.opacity(0.2), lineWidth: isOn ? 2 : 1))
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
+                        .selectionRing(isOn, in: Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(VideoStudioCopy.colourSwatch(swatch)))

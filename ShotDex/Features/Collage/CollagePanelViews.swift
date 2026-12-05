@@ -529,11 +529,8 @@ struct CollageStylePanel: View {
             RoundedRectangle.app(AppTheme.Radius.sm)
                 .fill(Color(red: color.red, green: color.green, blue: color.blue))
                 .frame(width: 34, height: 28)
-                .overlay(
-                    RoundedRectangle.app(AppTheme.Radius.sm)
-                        .strokeBorder(isSelected ? EditorTheme.accent : Color.white.opacity(0.2),
-                                      lineWidth: isSelected ? 2 : 1)
-                )
+                .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
+                .selectionRing(isSelected, radius: AppTheme.Radius.sm)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -571,11 +568,8 @@ struct CollageStylePanel: View {
                 .fill(Color.white.opacity(0.08))
                 .frame(width: 34, height: 28)
                 .overlay(Image(systemName: "camera.filters").font(.system(size: 13)).foregroundStyle(.white))
-                .overlay(
-                    RoundedRectangle.app(AppTheme.Radius.sm)
-                        .strokeBorder(isSelected ? EditorTheme.accent : Color.white.opacity(0.2),
-                                      lineWidth: isSelected ? 2 : 1)
-                )
+                .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
+                .selectionRing(isSelected, radius: AppTheme.Radius.sm)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Blurred photo background"))

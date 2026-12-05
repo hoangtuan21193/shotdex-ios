@@ -289,7 +289,6 @@ struct BackupJobCard: View {
 
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.appAccent) private var accent
 
     var body: some View {
         let info = BackupJobInfo(job: job, dependencies: dependencies)
@@ -354,11 +353,7 @@ struct BackupJobCard: View {
         }
         .padding(AppTheme.Spacing.lg)
         .panelBox()
-        .overlay {
-            if isSelected {
-                RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(accent, lineWidth: 2)
-            }
-        }
+        .selectionRing(isSelected, radius: AppTheme.Radius.sm)
         .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(info.sourceName) → \(info.connectionName), \(status.title), \(status.detail)")

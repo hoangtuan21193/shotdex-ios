@@ -384,12 +384,7 @@ struct VideoExportPanel: View {
                 RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
                     .fill(Color.white.opacity(isSelected ? 0.08 : (isCard ? 0.05 : 0)))
             )
-            .overlay {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                        .strokeBorder(Color.white, lineWidth: 1.5)
-                }
-            }
+            .selectionRing(isSelected, radius: AppTheme.Radius.md)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

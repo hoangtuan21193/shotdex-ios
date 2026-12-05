@@ -334,7 +334,7 @@ struct CollageCanvasView: View {
     private func dropTargetOverlay(isDropTarget: Bool, shape: RoundedRectangle) -> some View {
         if isDropTarget {
             shape.fill(EditorTheme.accent.opacity(0.16))
-            shape.strokeBorder(EditorTheme.accent, lineWidth: 2)
+                .selectionRing(in: shape)
             Image(systemName: "arrow.left.arrow.right")
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(.white)
@@ -621,7 +621,7 @@ struct CollageCanvasView: View {
                 .scaledToFill()
                 .frame(width: side, height: side)
                 .clipShape(shape)
-                .overlay { shape.strokeBorder(EditorTheme.accent, lineWidth: 2) }
+                .selectionRing(in: shape)
                 .rotationEffect(.degrees(4))
                 .shadow(color: .black.opacity(0.5), radius: 12, y: 5)
                 .opacity(info.isOverTray ? 0.75 : 1)

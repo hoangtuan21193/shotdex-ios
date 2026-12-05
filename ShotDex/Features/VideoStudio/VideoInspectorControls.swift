@@ -181,12 +181,8 @@ struct OverlaySwatchRow: View {
                 .fill(Color(red: color.red, green: color.green, blue: color.blue))
                 .frame(width: 26, height: 26)
                 .overlay { Circle().strokeBorder(EditorTheme.hairline, lineWidth: 1) }
-                .overlay {
-                    if isSelected {
-                        // The photo editor's swatch ring: white 1.5, clear of the disc.
-                        Circle().strokeBorder(.white, lineWidth: 1.5).frame(width: 33, height: 33)
-                    }
-                }
+                // The photo editor's swatch ring, clear of the disc.
+                .selectionRing(isSelected, in: Circle(), outset: AppTheme.Size.selectionRingGap)
                 .frame(width: 34, height: 34)
                 .contentShape(Rectangle())
         }

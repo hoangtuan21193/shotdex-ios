@@ -229,11 +229,7 @@ private struct CollagePickerCell: View {
                 }
             }
             .clipped()
-            .overlay {
-                if selectionNumber != nil {
-                    Rectangle().strokeBorder(EditorTheme.accent, lineWidth: 2.5)
-                }
-            }
+            .selectionRing(selectionNumber != nil)
             .overlay(alignment: .topTrailing) { ring }
             .contentShape(Rectangle())
             .onAppear {

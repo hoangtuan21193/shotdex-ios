@@ -84,9 +84,7 @@ struct EditorOverlayColorControl: View {
                             .padding(4)
                     }
                     .padding(3)
-                    .overlay {
-                        if isCustom { Circle().strokeBorder(.white, lineWidth: 1.5) }
-                    }
+                    .selectionRing(isCustom, in: Circle())
                     .frame(width: 34, height: 40)
                     .contentShape(Rectangle())
             }
@@ -112,9 +110,7 @@ struct EditorOverlayColorControl: View {
                 .frame(width: 20, height: 20)
                 .overlay { Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1) }
                 .padding(2)
-                .overlay {
-                    if isSelected { Circle().strokeBorder(.white, lineWidth: 1.5) }
-                }
+                .selectionRing(isSelected, in: Circle())
                 .frame(width: 30, height: 40)
                 .contentShape(Rectangle())
         }
@@ -151,13 +147,7 @@ struct EditorOverlayColorControl: View {
                 .overlay {
                     Circle().strokeBorder(EditorTheme.hairline, lineWidth: 1)
                 }
-                .overlay {
-                    if isSelected {
-                        Circle()
-                            .strokeBorder(EditorTheme.accent, lineWidth: 2)
-                            .frame(width: 33, height: 33)
-                    }
-                }
+                .selectionRing(isSelected, in: Circle(), outset: AppTheme.Size.selectionRingGap)
                 .frame(width: 34, height: 34)
                 .contentShape(Rectangle())
         }

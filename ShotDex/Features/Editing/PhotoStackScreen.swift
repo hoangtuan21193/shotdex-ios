@@ -354,10 +354,7 @@ struct PhotoStackScreen: View {
                         .foregroundStyle(.white)
                         .frame(width: side, height: side)
                         .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.sm))
-                        .overlay {
-                            RoundedRectangle.app(AppTheme.Radius.sm)
-                                .strokeBorder(model.picksFrameAutomatically ? EditorTheme.accent : Color.clear, lineWidth: 2)
-                        }
+                        .selectionRing(model.picksFrameAutomatically, radius: AppTheme.Radius.sm)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Pick the sharpest frame automatically")

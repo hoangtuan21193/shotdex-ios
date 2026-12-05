@@ -31,7 +31,7 @@ thức **tự giới hạn** ở hai đầu. Một **ngưỡng độ tinh khiế
 
 ## 3. Point Color — panel
 
-- Dải chọn: swatch 20pt màu tham chiếu (vòng trắng cho điểm đang chọn) + chip ống hút ở cuối dải.
+- Dải chọn: swatch 20pt màu tham chiếu (`.selectionRing` amber 2pt cho điểm đang chọn) + chip ống hút ở cuối dải.
 - **Nút ống hút co giãn theo việc đã có màu nào chưa** — vẫn là **một** nút, chỉ nhãn và bề rộng đổi, nên cú
   thu lại đọc như nút *nhường chỗ* chứ không phải bị thay bằng nút khác:
   - chưa có điểm nào → không có dải; giữa vùng thông số là đĩa ống hút 40pt + dòng *"Tap the photo to pick a

@@ -100,17 +100,15 @@ private struct ViewerFilmstripCell: View {
             .frame(width: ViewerFilmstrip.cellSide, height: ViewerFilmstrip.cellSide)
             .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
             .overlay {
-                // Board: a 3pt amber ring inside a 2pt ring of the page's colour.
+                // A 2pt ring of the page's colour inside the selection ring,
+                // so the ring reads against any photo.
                 if isCurrent {
-                    RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                        .strokeBorder(AppAccent.color, lineWidth: 3)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: AppTheme.Radius.sm - 3, style: .continuous)
-                                .strokeBorder(ringGap, lineWidth: 2)
-                                .padding(3)
-                        }
+                    RoundedRectangle.app(AppTheme.Radius.sm - 2)
+                        .strokeBorder(ringGap, lineWidth: 2)
+                        .padding(2)
                 }
             }
+            .selectionRing(isCurrent, radius: AppTheme.Radius.sm)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

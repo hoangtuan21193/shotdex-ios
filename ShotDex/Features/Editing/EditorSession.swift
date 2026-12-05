@@ -299,13 +299,7 @@ struct EditorFilmstrip: View {
                 .frame(width: thumbnailSide, height: thumbnailSide)
                 .onAppear { session.probeOriginal(of: photo) }
                 .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
-                .overlay {
-                    RoundedRectangle.app(AppTheme.Radius.sm)
-                        .strokeBorder(
-                            isCurrent ? EditorTheme.accent : Color.clear,
-                            lineWidth: 2
-                        )
-                }
+                .selectionRing(isCurrent, radius: AppTheme.Radius.sm)
                 .overlay(alignment: .topTrailing) {
                     // Same meaning as Lightroom's badge: this frame carries
                     // develop settings that the file on disk does not.

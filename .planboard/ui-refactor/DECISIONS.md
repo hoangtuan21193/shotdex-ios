@@ -26,6 +26,7 @@
 
 ## D4 — Viền chọn
 - **Chốt:** cam 2pt. **Đã cân nhắc:** trắng — khó phân biệt với viền mảnh thẻ thường.
+- **Bổ sung (2026-12-05, bước 2.3):** áp cả công cụ (editor, Collage, Video Studio) — vòng chọn là ngoại lệ có tên của "accent chỉ trên Save". Đã cân nhắc: trắng ở tầng D để giữ luật FS-03.12.
 
 ## D5 — Luật
 - **Chốt:** `Tools/design-lint` + build-check hook, baseline chỉ giảm. **Đã cân nhắc:** lỗi build (cản thử nghiệm), chỉ tài liệu (sẽ trôi).

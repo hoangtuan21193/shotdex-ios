@@ -383,9 +383,9 @@ struct BackupFormSheet: View {
                         .background(DarkroomTheme.panel, in: RoundedRectangle.app(AppTheme.Radius.sm))
                         .overlay {
                             RoundedRectangle.app(AppTheme.Radius.sm)
-                                .strokeBorder(isChosen ? Color.primary : DarkroomTheme.hairline,
-                                              lineWidth: isChosen ? 2 : DarkroomTheme.hairlineWidth)
+                                .strokeBorder(DarkroomTheme.hairline, lineWidth: DarkroomTheme.hairlineWidth)
                         }
+                        .selectionRing(isChosen, radius: AppTheme.Radius.sm)
                         .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
                     }
                     .buttonStyle(.plain)

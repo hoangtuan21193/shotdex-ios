@@ -387,7 +387,7 @@ struct VideoLookPanel: View {
                             .padding(3)
                     }
                 }
-                .overlay { if isSelected { shape.strokeBorder(Color.white, lineWidth: 2).padding(-2) } }
+                .selectionRing(isSelected, radius: AppTheme.Radius.sm, outset: 2)
                 Text(verbatim: item.name(model.presetName))
                     .font(.system(size: style.tileLabelSize, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.55))

@@ -85,13 +85,8 @@ struct EditorPhoneFilmstrip: View {
                     }
                 }
                 .opacity(isCurrent ? 1 : 0.75)
-                .overlay {
-                    if isCurrent {
-                        RoundedRectangle(cornerRadius: EditorLayoutMetrics.filmstripCellRadius + 3.5, style: .continuous)
-                            .strokeBorder(.white, lineWidth: 1.5)
-                            .padding(-3.5)
-                    }
-                }
+                .selectionRing(isCurrent, radius: EditorLayoutMetrics.filmstripCellRadius,
+                               outset: AppTheme.Size.selectionRingGap)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

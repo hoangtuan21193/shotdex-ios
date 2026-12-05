@@ -397,10 +397,8 @@ private struct CollageFrameLayoutTile: View {
         .frame(width: side, height: side, alignment: .topLeading)
         .frame(width: CollageMetrics.frameTemplateCellSize, height: CollageMetrics.frameTemplateCellSize)
         .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.sm))
-        .overlay(
-            RoundedRectangle.app(AppTheme.Radius.sm)
-                .strokeBorder(isSelected ? EditorTheme.accent : EditorTheme.hairline, lineWidth: isSelected ? 2 : 1)
-        )
+        .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(EditorTheme.hairline, lineWidth: 1))
+        .selectionRing(isSelected, radius: AppTheme.Radius.sm)
         .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
     }
 }

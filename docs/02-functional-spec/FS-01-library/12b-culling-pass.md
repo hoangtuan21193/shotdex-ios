@@ -75,7 +75,7 @@ Chốt 2026-10-02.
     Undo 44pt phải.
   - **Ảnh** chiếm phần giữa.
   - **Hàng điều khiển 60pt:** `[Reject 44] 16 [★×5, ô chạm 44, glyph 22] 16 [Pick 44]` = 340pt, căn giữa.
-  - **Filmstrip 56pt:** ô vuông 44pt, không bo; ô hiện tại viền trắng 2pt; glyph cờ/sao nhỏ trên ô.
+  - **Filmstrip 56pt:** ô vuông 44pt, không bo; ô hiện tại viền `.selectionRing` (amber 2pt); glyph cờ/sao nhỏ trên ô.
 - **Theo máy:**
 
 | Máy | Khác iPhone 402×874 ở chỗ |

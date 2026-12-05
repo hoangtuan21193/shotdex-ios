@@ -516,13 +516,7 @@ struct PhotoCompareScreen: View {
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
             }
         }
-        .overlay {
-            if slot == 0, dropTargeted {
-                RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                    .strokeBorder(Color.white, lineWidth: 3)
-                    .allowsHitTesting(false)
-            }
-        }
+        .selectionRing(slot == 0 && dropTargeted, radius: AppTheme.Radius.md)
         .dropDestination(for: String.self) { items, _ in
             guard slot == 0, let dropped = items.first, all.contains(dropped) else { return false }
             show(dropped, in: 0, ids: ids)
@@ -700,13 +694,7 @@ struct PhotoCompareScreen: View {
                         .padding(3)
                 }
             }
-            .overlay {
-                if pane != nil {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .strokeBorder(Color.white, lineWidth: 2)
-                        .padding(-3)
-                }
-            }
+            .selectionRing(pane != nil, radius: 6, outset: 3)
             .contentShape(Rectangle())
             .onTapGesture { show(id, in: 1, ids: ids) }
             .draggable(id) {

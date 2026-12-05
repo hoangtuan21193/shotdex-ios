@@ -1145,8 +1145,9 @@ struct EditorPanelChipStrip<Item: Identifiable>: View {
     }
 }
 
-/// How a look / LUT tile shows it is chosen. On the phone panel: a white ring 2pt
-/// clear of the tile (FS-03.12 swatch rule). Elsewhere: the accent outline and tick.
+/// How a look / LUT tile shows it is chosen. On the phone panel: the selection
+/// ring, `AppTheme.Size.selectionRingGap` clear of the tile (FS-03.12 swatch
+/// rule). Elsewhere: the selection ring on the tile's edge, plus the tick.
 struct EditorTileSelection: ViewModifier {
     let isSelected: Bool
     let usesRing: Bool
@@ -1156,22 +1157,15 @@ struct EditorTileSelection: ViewModifier {
         if usesRing {
             content
                 .overlay {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: AppTheme.Radius.sm + 3, style: .continuous)
-                            .strokeBorder(.white, lineWidth: 1.5)
-                            .padding(-3.5)
-                    } else {
-                        shape.stroke(.white.opacity(0.10), lineWidth: 0.5)
-                    }
+                    if !isSelected { shape.stroke(.white.opacity(0.10), lineWidth: 0.5) }
                 }
+                .selectionRing(isSelected, radius: AppTheme.Radius.sm, outset: AppTheme.Size.selectionRingGap)
         } else {
             content
                 .overlay {
-                    shape.stroke(
-                        isSelected ? EditorTheme.accent : .white.opacity(0.10),
-                        lineWidth: isSelected ? 2 : 0.5
-                    )
+                    if !isSelected { shape.stroke(.white.opacity(0.10), lineWidth: 0.5) }
                 }
+                .selectionRing(isSelected, radius: AppTheme.Radius.sm)
                 .overlay(alignment: .topTrailing) {
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")

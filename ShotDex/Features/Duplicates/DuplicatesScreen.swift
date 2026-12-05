@@ -446,15 +446,8 @@ struct DuplicatesScreen: View {
                         DuplicateRowCard(group: group, model: model, preferredTile: tile, rowWidth: rowWidth)
                     }
                 }
-                .overlay {
-                    if keyboardGroupId == group.id {
-                        // Concentric with the 8pt card, drawn 2pt outside it.
-                        RoundedRectangle.app(AppTheme.Radius.sm + 2)
-                            .strokeBorder(Color.accentColor, lineWidth: 2)
-                            .padding(-2)
-                            .allowsHitTesting(false)
-                    }
-                }
+                // Concentric with the 8pt card, drawn 2pt outside it.
+                .selectionRing(keyboardGroupId == group.id, radius: AppTheme.Radius.sm, outset: 2)
                 .id(group.id)
             }
         }
@@ -486,15 +479,8 @@ struct DuplicatesScreen: View {
         return LazyVGrid(columns: columns, alignment: .leading, spacing: AppTheme.Spacing.md) {
             ForEach(model.sortedGroups) { group in
                 groupView(group, model: model, metrics: metrics)
-                    .overlay {
-                        if keyboardGroupId == group.id {
-                            // Concentric with the 8pt card, drawn 2pt outside it.
-                            RoundedRectangle.app(AppTheme.Radius.sm + 2)
-                                .strokeBorder(Color.accentColor, lineWidth: 2)
-                                .padding(-2)
-                                .allowsHitTesting(false)
-                        }
-                    }
+                    // Concentric with the 8pt card, drawn 2pt outside it.
+                    .selectionRing(keyboardGroupId == group.id, radius: AppTheme.Radius.sm, outset: 2)
                     .id(group.id)
             }
         }

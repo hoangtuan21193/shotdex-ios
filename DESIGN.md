@@ -135,7 +135,7 @@ Chỉ dùng token trong `EditorTheme`: `background`, `panel`, `panelSolid`, `pan
 **Panel Video Studio giống panel sửa ảnh** (người dùng 2026-11-26, row 20d5; mọi thiết bị): accent chỉ ở **một nút chính — Export** (đĩa/pill Export, nút "Export for …" trong panel Export). Mọi thứ đang chọn / đang bật khác là **trắng**, đúng như panel sửa ảnh (FS-03.12):
 - chip/ô lựa chọn (Motion, Animate In/Out, căn lề, B/I; hàng cửa sổ mask đang chọn cũng dùng `chipSelected`): chữ/glyph trắng trên `chipSelected` (trắng 20 %) khi chọn, `chipIdle` (6 %) khi không, `r-sm` (`videoChoiceTile`);
 - chip đặc (Speed, Input, dải màu Color Mixer, nút trong `EditorChipButtonStyle`, ô chuyển cảnh): nền trắng, chữ đen;
-- vòng chọn: trắng 1,5 — swatch màu chữ cách đĩa 2pt (đĩa 26 trong vòng 33), ô chuyển cảnh đã có transition cách chip 3,5pt (`VideoStudioMetrics.transitionRingGap`, như `EditorTileSelection`); ô Look: viền trắng 2;
+- vòng chọn: **`.selectionRing`** (amber 2pt, như mọi màn — D4, user 2026-12-05) — swatch màu chữ cách đĩa `AppTheme.Size.selectionRingGap` (3,5); ô chuyển cảnh đã có transition vẫn là vòng trắng chỉ báo, cách chip cùng khoảng đó (`VideoStudioMetrics.transitionRingGap`); ô Look cách 2pt;
 - slider: vệt từ điểm nghỉ tới con trỏ là `sliderFill` (trắng 50 %), không glow; số khi kéo trắng — qua `editorUsesNeutralSelection`, đặt ở gốc `VideoStudioScreen`, nên `EditorValueSlider`/`EditorChipButtonStyle` dùng chung vẫn giữ accent ở Collage và các tool tầng D khác;
 - công tắc: phone/Duo dùng `EditorSwitchToggleStyle` (bật = rãnh trắng, núm tối); cột kiểu Mac của iPad giữ công tắc hệ thống xanh lá (`VideoSwitchStyle`);
 - nút chữ (Reset, Apply to All — `VideoTextButtonStyle`, trắng 28 % khi không dùng được — Track Forward, +, Done của trình nhập chữ toàn màn), con trỏ nhập chữ, thanh tiến độ (Export, Track), khung chọn overlay trên khung hình, vạch snap, khoá rãnh (đĩa trắng, glyph đen), nhạc đang phát/đã chọn, font gần đây đang chọn: trắng. Gốc `VideoStudioScreen` đặt `.tint(.white)` để control hệ thống (spinner, nút chữ, nút alert) không lấy amber của app.
@@ -461,10 +461,10 @@ Lưới tràn viền, không padding. **Không lưới ảnh nào chèn header n
 - **264pt = 185 vùng thông số + 54 dải nhóm + 25 vùng home**, bo `r-xl` 22 hai góc trên, không nét mảnh. Vùng thông số: đệm 8, dải chọn 40 (khi nhóm có), rồi hàng.
 - **Lưới 40pt**: slider, công tắc, màu, font, hint, dải chọn đều cao 40 — hàng thứ n của mọi nhóm cùng một y. **Miễn trừ tầng D có tên** khỏi luật "hàng cao theo cỡ chữ" (NF-06) và chạm 44: chữ co tối đa 0,85, không cắt ở `.accessibility1`. Chỉ hai chỗ được lệch lưới: bảng màu custom (36 · 32 · 36×3) và hàng thumbnail Presets.
 - **Một chip**: cao 30, `r-sm` 8, đệm ngang 8 (4 khi chia đều), icon 15pt cách chữ 4, chữ 13pt trắng; chọn = trắng 20% chữ đậm, không chọn = trắng 6%. Dải ≤5 chip chia đều, >5 cuộn; dải swatch luôn chia đều. Chip chia đều không đủ chỗ cho icon + chữ ở một nhãn thì cả dải bỏ icon (không thu chữ, không bỏ icon lẻ một chip). Chip cách nhau 8, dải cách mép 12.
-- **Swatch** (băng màu, điểm màu, thumbnail mask / lớp bo `r-sm`) là ngoại lệ duy nhất của chip: chọn = vòng trắng 1,5pt cách 2pt, không chọn = mờ 70%.
+- **Swatch** (băng màu, điểm màu, thumbnail mask / lớp bo `r-sm`) là ngoại lệ duy nhất của chip: chọn = `.selectionRing` amber 2pt cách 2–3,5pt (`AppTheme.Size.selectionRingGap`), không chọn = mờ 70%.
 - **Một slider**: nhãn 78 chữ thường 12pt trắng 60%, số 44 mono trắng 60%, rãnh 3pt (4pt 80% khi có màu), khe mốc 1×7 trắng 22%, núm **tròn trắng 18pt** có bóng, vệt trắng 50% chỉ khi khác mặc định. Đang kéo không đổi màu gì. Sidebar dùng cùng kiểu vẽ, xếp dọc, cao ≥44.
 - **Công tắc bật = rãnh trắng đặc**, núm tối.
-- **Accent chỉ trên Save** trong toàn photo editor — bánh xe (chip giữa trắng + vạch 16×2), nút đang giữ trên băng (đĩa trắng), chip, slider, công tắc đều không dùng accent. Rail, header và Apply của sidebar là ngoại lệ còn lại (bố cục sidebar không đổi).
+- **Accent chỉ trên Save** trong toàn photo editor — bánh xe (chip giữa trắng + vạch 16×2), nút đang giữ trên băng (đĩa trắng), chip, slider, công tắc đều không dùng accent. Ngoại lệ có tên: **vòng chọn `.selectionRing`** (ô preset, swatch, filmstrip đang mở) là amber 2pt như mọi màn (D4, user 2026-12-05). Rail, header và Apply của sidebar là ngoại lệ còn lại (bố cục sidebar không đổi).
 - Không dấu "đã chỉnh" nhìn thấy trên panel điện thoại; VoiceOver vẫn đọc "Edited".
 - Cờ `\.editorUsesPanelStyle` bật kiểu này **chỉ** trong panel và sidebar của photo editor; Collage, Video Studio và các tool tầng D khác giữ kiểu chip/slider cũ.
 
@@ -588,7 +588,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 | đèn tắt (cửa sổ phụ) | `#D0D0D3` | `#4A4A4E` | nút thu nhỏ/phóng to vẽ tắt |
 
 - **Accent luôn là amber của ShotDex**, không theo accent hệ thống, không có hàng Accent Color trong Settings. Bản đậm (`accentFill`) cho mảng tô; accent thường cho nét và glyph. Tầng D: highlight menu `#EB9526` chữ đen.
-- **Luật chọn**: vòng amber (ô lưới) · nền `accentFill` (menu, hàng bảng đang focus) · nền xám `rowSel` (sidebar, bảng không focus) · vòng trắng (filmstrip/preset tầng D) · `#57BFD1` chỉ trên timeline Video Studio · đỏ = đánh dấu xoá.
+- **Luật chọn**: vòng amber (ô lưới) · nền `accentFill` (menu, hàng bảng đang focus) · nền xám `rowSel` (sidebar, bảng không focus) · vòng `.selectionRing` amber 2pt (thẻ, ô, swatch, filmstrip — mọi tầng, kể cả tầng D; D4 2026-12-05) · `#57BFD1` chỉ trên timeline Video Studio · đỏ = đánh dấu xoá.
 
 **Tầng D trên Mac**: cùng các công cụ của iOS — Compare (§2), Editor, Cull, Resize, Collage, Combine Photos, Video Studio. Luôn tối **kể cả chrome cửa sổ** (sidebar, toolbar kính chuyển tối), bảng màu `EditorTheme` của §3.3; accent chỉ trên lệnh chốt (Done, Export). Viewer **không** phải tầng D: vùng ảnh dùng nền cửa sổ, theo sáng/tối.
 
