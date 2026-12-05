@@ -12,7 +12,7 @@ Rules per row:
 - Tier D (editor, collage, video studio, merges, watermark) keeps `EditorTheme` — check only.
 - Never commit project.pbxproj, Localizable.xcstrings, .merge_file_*, duo-review-*.json, DesignTrial/.
 - Sims: iPhone 17 26.5 `77DA57D3…`, iPad 13 26.5 `93124CE9…`, Duo 27.1 `6E3CE306…`. sim-clean after each row.
-- Canvas versions after last publish: iPhone `1796472899-35eb`, iPad `1796472902-9f38`, Duo `1796472907-c440`
+- Canvas versions after last publish (ui-refactor 5.3, 6/12): iPhone `1796499692-4863`, iPad `1796499765-b791`, Duo `1796499803-938e`
   (unchanged on get_artifact = no user edits, repo is current). Board paths on canvas: `project/<file>`.
 
 | # | Area | Code | Boards | Status |

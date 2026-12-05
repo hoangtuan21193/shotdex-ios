@@ -94,7 +94,8 @@
   ServerList/UploadedToServer hàng 62→52; StatusBadge 23 board → 12/600 cao 20; New Backup thẻ nguồn chọn cam, Add Source 1.5→2.
   Review 2 bắt thẻ Template Collage: board trắng + code tự vẽ 1.5 → board cam 2px, code `.selectionRing` (chụp iPhone ok).
   Để trắng có lý do: vòng cọ/heal, tay cầm curve, checkbox rỗng, ô đang kéo trong media picker (không phải lựa chọn)._
-- [ ] **5.3 Publish 3 canvas** (get_artifact trước, ghi version vào DARKROOM_LOOP.md).
+- [x] **5.3 Publish 3 canvas** (get_artifact trước, ghi version vào DARKROOM_LOOP.md).
+  _Done 6/12: canvas không đổi từ lần trước (không có sửa của user); patch 23 / 67 / 31 file từ 61f7e9e4..HEAD. Version mới ở DARKROOM_LOOP.md._
 
 ### 6. Tài liệu và dọn (A5)
 - [ ] **6.1 DESIGN.md** — mục "Theme và thành phần": vai trò theme, danh mục 9 thành phần, khi nào dùng, cấm gì, cách thêm theme.
