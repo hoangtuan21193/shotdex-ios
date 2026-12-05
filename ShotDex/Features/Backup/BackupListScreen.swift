@@ -180,7 +180,7 @@ struct BackupListScreen: View {
             .padding(.horizontal, AppTheme.Size.screenMargin)
             .padding(.bottom, AppTheme.Spacing.xxl * 2)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
     }
 
     private func split(width: CGFloat) -> some View {
@@ -197,7 +197,7 @@ struct BackupListScreen: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(.systemGroupedBackground))
+            .background(DarkroomTheme.background)
         }
     }
 
@@ -353,13 +353,13 @@ struct BackupJobCard: View {
             }
         }
         .padding(AppTheme.Spacing.lg)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .darkroomPanel()
         .overlay {
             if isSelected {
-                RoundedRectangle.app(AppTheme.Radius.lg).strokeBorder(accent, lineWidth: 2)
+                RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(accent, lineWidth: 2)
             }
         }
-        .contentShape(RoundedRectangle.app(AppTheme.Radius.lg))
+        .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(info.sourceName) → \(info.connectionName), \(status.title), \(status.detail)")
     }

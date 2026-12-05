@@ -29,7 +29,7 @@ struct BackupSourceFolderScreen: View {
                 }
             }
             if !children.isEmpty {
-                Section(String(localized: "Folders", comment: "Source folder picker section")) {
+                DarkroomSection(String(localized: "Folders", comment: "Source folder picker section")) {
                     ForEach(children, id: \.self) { name in
                         Button {
                             open(folder.isEmpty ? name : "\(folder)/\(name)")
@@ -45,6 +45,7 @@ struct BackupSourceFolderScreen: View {
                 }
             }
         }
+        .darkroomList()
         .navigationTitle(folder.isEmpty ? sourceName : (folder as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

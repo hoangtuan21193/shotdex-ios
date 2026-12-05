@@ -22,7 +22,7 @@ struct BackupOrganizeScreen: View {
             Section {
                 BackupFolderPreview(root: previewRoot, organize: organize)
             } header: {
-                Text(String(localized: "Preview", comment: "Organize section: the folder tree"))
+                DarkroomListHeader(Text(String(localized: "Preview", comment: "Organize section: the folder tree")))
             }
         } trailing: {
             Section {
@@ -39,7 +39,7 @@ struct BackupOrganizeScreen: View {
                 if usesMonth { monthMenu }
                 if usesDay { dayMenu }
             } header: {
-                Text(String(localized: "Folders", comment: "Organize section"))
+                DarkroomListHeader(Text(String(localized: "Folders", comment: "Organize section")))
             } footer: {
                 Text(String(localized: "From the date each item was taken. Each menu lists its names as examples; Custom… at the end of Month and Day sets your own order and separator.", comment: "Organize footer"))
             }
@@ -56,12 +56,12 @@ struct BackupOrganizeScreen: View {
                     }
                 }
             } header: {
-                Text(String(localized: "Photos, RAW and Videos", comment: "Organize section: where videos and RAW files go"))
+                DarkroomListHeader(Text(String(localized: "Photos, RAW and Videos", comment: "Organize section: where videos and RAW files go")))
             } footer: {
                 Text(String(localized: "Apart in Each Day puts the RAW folder inside the photos' own day folder.", comment: "Organize footer: what the RAW placement means"))
             }
 
-            Section(String(localized: "File Names", comment: "Organize section")) {
+            DarkroomSection(String(localized: "File Names", comment: "Organize section")) {
                 Picker(String(localized: "File Names", comment: "Organize row"), selection: $settings.organize.fileNames) {
                     ForEach(BackupOrganize.FileNames.allCases, id: \.self) { Text(BackupOrganizeText.fileNames($0)).tag($0) }
                 }
@@ -209,11 +209,11 @@ struct BackupCustomDateScreen: View {
         // `IP_BackupCustomDate`).
         AdaptiveFormColumns(leadingWidth: BackupFolderPreview.usesSheetColumns(isDuoInner: isDuoInner) ? BackupFolderPreview.columnWidth : nil,
                             minimumWidth: BackupFolderPreview.usesSheetColumns(isDuoInner: isDuoInner) ? BackupFolderPreview.splitWidth : WideLayout.minimumWidth) {
-            Section(String(localized: "Preview", comment: "Custom date section")) {
+            DarkroomSection(String(localized: "Preview", comment: "Custom date section")) {
                 BackupFolderPreview(root: previewRoot, organize: organize)
             }
         } trailing: {
-            Section(part == .month
+            DarkroomSection(part == .month
                 ? String(localized: "Month Folder", comment: "Custom date section")
                 : String(localized: "Day Folder", comment: "Custom date section")) {
                 if part == .day {
@@ -272,7 +272,7 @@ struct BackupCustomDateScreen: View {
                         format.wrappedValue.separator = clean
                     }
             } header: {
-                Text(String(localized: "Separator", comment: "Custom date section"))
+                DarkroomListHeader(Text(String(localized: "Separator", comment: "Custom date section")))
             } footer: {
                 Text(String(localized: "Type any separator, such as \" - \" or 年. / \\ : * ? \" < > | are refused — a NAS folder can't hold them.", comment: "Custom date footer"))
             }

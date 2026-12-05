@@ -204,7 +204,7 @@ struct BackupFormSheet: View {
                                     }
                                     .padding(.horizontal, AppTheme.Spacing.md)
                                     .frame(minHeight: AppTheme.Size.minTouch)
-                                    .background(Color(.tertiarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.md))
+                                    .background(Color(.tertiarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
                                 }
                                 .buttonStyle(.plain)
                                 .hoverEffect(.highlight)
@@ -242,7 +242,7 @@ struct BackupFormSheet: View {
                 }
                 .padding(AppTheme.Spacing.xl)
             }
-            Divider()
+            DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth)
             HStack(spacing: AppTheme.Spacing.md) {
                 // Why Start is dim, where there is room to say it (R2).
                 if let reason = startBlockedReason {
@@ -275,7 +275,7 @@ struct BackupFormSheet: View {
             .padding(.horizontal, AppTheme.Spacing.xl)
             .padding(.vertical, AppTheme.Spacing.lg)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
     }
 
     /// A label right-aligned on the first line of its control; `.top` for
@@ -332,14 +332,14 @@ struct BackupFormSheet: View {
                     .truncationMode(.head)
                     .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch, alignment: .leading)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .darkroomPanel()
                 // Accent words on a grey fill: Start is the sheet's one accent
                 // button (DESIGN.md §3.1).
                 Text(String(localized: "Choose…", comment: "Backup form: nothing chosen yet"))
                     .foregroundStyle(accent)
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .frame(minHeight: AppTheme.Size.minTouch)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .background(Color(.tertiarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
             }
             .contentShape(Rectangle())
         }
@@ -374,18 +374,19 @@ struct BackupFormSheet: View {
                             Text(option.isOnline
                                  ? option.count.formatted()
                                  : String(localized: "Offline", comment: "Backup form: a source that is not connected"))
-                                .font(.caption)
+                                // The count is a readout; "Offline" is a word.
+                                .font(option.isOnline ? DarkroomTheme.label(.caption) : .caption)
                                 .foregroundStyle(.secondary)
-                                .monospacedDigit()
                         }
                         .padding(AppTheme.Spacing.md)
                         .frame(width: Self.sourceCardWidth, alignment: .leading)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.md))
+                        .background(DarkroomTheme.panel, in: RoundedRectangle.app(AppTheme.Radius.sm))
                         .overlay {
-                            RoundedRectangle.app(AppTheme.Radius.md)
-                                .strokeBorder(isChosen ? Color.primary : Color(.separator), lineWidth: isChosen ? 2 : 0.5)
+                            RoundedRectangle.app(AppTheme.Radius.sm)
+                                .strokeBorder(isChosen ? Color.primary : DarkroomTheme.hairline,
+                                              lineWidth: isChosen ? 2 : DarkroomTheme.hairlineWidth)
                         }
-                        .contentShape(RoundedRectangle.app(AppTheme.Radius.md))
+                        .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
                     }
                     .buttonStyle(.plain)
                     .hoverEffect(.lift)
@@ -404,7 +405,7 @@ struct BackupFormSheet: View {
     // MARK: Sections
 
     private var sourceSection: some View {
-        Section(String(localized: "Source", comment: "Backup form section")) {
+        DarkroomSection(String(localized: "Source", comment: "Backup form section")) {
             ForEach(model.sources) { option in
                 Button {
                     model.choose(source: option.id)
@@ -416,8 +417,8 @@ struct BackupFormSheet: View {
                         Text(option.isOnline
                             ? option.count.formatted()
                             : String(localized: "Offline", comment: "Backup form: a source that is not connected"))
+                            .font(option.isOnline ? DarkroomTheme.label(.subheadline) : .body)
                             .foregroundStyle(.secondary)
-                            .monospacedDigit()
                         Image(systemName: "checkmark")
                             .foregroundStyle(accent)
                             .opacity(model.sourceId == option.id ? 1 : 0)
@@ -487,7 +488,7 @@ struct BackupFormSheet: View {
                 .disabled(model.connection == nil)
             }
         } header: {
-            Text(String(localized: "Destination", comment: "Backup form section"))
+            DarkroomListHeader(Text(String(localized: "Destination", comment: "Backup form section")))
         } footer: {
             // FS-22.05 §1: duplicates are matched across the whole folder.
             Text(String(localized: "Photos already in this folder — from another iPhone or copied earlier — are skipped.", comment: "Backup form: footer under the destination folder"))
@@ -505,7 +506,7 @@ struct BackupFormSheet: View {
                 }
             }
         } header: {
-            Text(String(localized: "Folders on \(model.connection?.name ?? "")", comment: "Backup form section header"))
+            DarkroomListHeader(Text(String(localized: "Folders on \(model.connection?.name ?? "")", comment: "Backup form section header")))
         } footer: {
             Text(String(localized: "\(BackupOrganizeText.sampleTree(model.settings.organize)). Tap Organize to change the folders, the names and where videos and RAW files go.", comment: "Backup form footer: an example path"))
         }
@@ -530,7 +531,7 @@ struct BackupFormSheet: View {
             }
             Toggle(String(localized: "Include Edited Versions", comment: "Backup form switch: also copy the edited render"), isOn: $model.settings.includesEditedVersions)
         } header: {
-            Text(String(localized: "What to Copy", comment: "Backup form section"))
+            DarkroomListHeader(Text(String(localized: "What to Copy", comment: "Backup form section")))
         } footer: {
             Text("\(model.summary). \(String(localized: "Full-size originals, RAW included; iCloud photos download first.", comment: "Backup form footer"))")
         }
@@ -541,7 +542,7 @@ struct BackupFormSheet: View {
             Toggle(String(localized: "Only on Wi‑Fi", comment: "Backup form switch"), isOn: $model.settings.onlyOnWiFi)
             Toggle(String(localized: "Only While Charging", comment: "Backup form switch"), isOn: $model.settings.onlyWhileCharging)
         } header: {
-            Text(String(localized: "Automatic Backup", comment: "Backup form section: the job keeps running on its own"))
+            DarkroomListHeader(Text(String(localized: "Automatic Backup", comment: "Backup form section: the job keeps running on its own")))
         } footer: {
             Text(String(localized: "Not a one-time copy: after the first backup, every new photo and video is copied to the server by itself. You don't need to start it again.", comment: "Backup form footer: explains continuous backup"))
         }

@@ -14,7 +14,6 @@ struct BackupRunningScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.displayScale) private var displayScale
     @State private var keepsScreenOn = false
     /// The Unlock sheet for Back Up Now, Resume or Retry after the free week.
     @State private var unlockRequest: UnlockRequest?
@@ -46,13 +45,17 @@ struct BackupRunningScreen: View {
                 }
             }
             if let progress, let file = progress.currentFile {
-                Section(String(localized: "Now", comment: "Backup detail section: the file being copied")) {
+                DarkroomSection(String(localized: "Now", comment: "Backup detail section: the file being copied")) {
                     LabeledContent {
                         EmptyView()
                     } label: {
                         // The kind of file in flight (board `IP_BackupRunning`).
                         Label {
-                            Text(file).monospacedDigit()
+                            // A file name, not a readout: proportional, cut in the middle
+                            // so the extension stays (one line except at AX sizes).
+                            Text(file)
+                                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                                .truncationMode(.middle)
                             Text(phaseText(progress.phase)).font(.footnote).foregroundStyle(.secondary)
                         } icon: {
                             Image(systemName: Self.isVideoFile(file) ? "video" : "photo")
@@ -79,9 +82,8 @@ struct BackupRunningScreen: View {
                     NavigationLink {
                         BackupDuplicatesScreen(jobId: job.id, connectionName: info.connectionName)
                     } label: {
-                        LabeledContent(String(localized: "Already on \(info.connectionName)", comment: "Backup detail row: photos skipped because the same file is already at the destination, e.g. 'Already on NAS Home'"),
-                                       value: duplicates.formatted())
-                            .monospacedDigit()
+                        readout(String(localized: "Already on \(info.connectionName)", comment: "Backup detail row: photos skipped because the same file is already at the destination, e.g. 'Already on NAS Home'"),
+                                duplicates.formatted())
                     }
                 }
             }
@@ -107,6 +109,7 @@ struct BackupRunningScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .darkroomList()
         .safeAreaInset(edge: .top, spacing: 0) {
             if isEmbedded { embeddedHeader(job, info: info) }
         }
@@ -170,7 +173,7 @@ struct BackupRunningScreen: View {
         .controlSize(.large)
         .padding(.horizontal, AppTheme.Spacing.xl)
         .padding(.vertical, AppTheme.Spacing.sm)
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
     }
 
     /// The pane's Pause/Resume label: the board's 140 wide button
@@ -194,8 +197,7 @@ struct BackupRunningScreen: View {
                     Text(state.status == .uploading && progress?.isFirstRun == false
                          ? String(localized: "\(progress?.total ?? 0) new", comment: "Backup detail: new files being copied")
                          : "\(percent)%")
-                        .font(.largeTitle.weight(.bold))
-                        .monospacedDigit()
+                        .font(DarkroomTheme.figure(.largeTitle))
                     Text(state.status == .watching
                          ? String(localized: "Up to date in \(job.folder)", comment: "Backup detail: nothing left to copy")
                          : String(localized: "Backing up to \(job.folder)", comment: "Backup detail: where files go"))
@@ -301,18 +303,18 @@ struct BackupRunningScreen: View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
-                    if index > 0 { Divider() }
+                    if index > 0 { DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth) }
                     totalsCell(cell)
                 }
             }
         } else {
             Grid(horizontalSpacing: 0, verticalSpacing: 0) {
                 ForEach(Array(stride(from: 0, to: cells.count, by: 2)), id: \.self) { start in
-                    if start > 0 { Divider() }
+                    if start > 0 { DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth) }
                     GridRow {
                         totalsCell(cells[start])
                             .overlay(alignment: .trailing) {
-                                Rectangle().fill(Color(.separator)).frame(width: 1 / displayScale)
+                                DarkroomTheme.hairline.frame(width: DarkroomTheme.hairlineWidth)
                             }
                         if start + 1 < cells.count { totalsCell(cells[start + 1]) } else { Color.clear }
                     }
@@ -323,8 +325,12 @@ struct BackupRunningScreen: View {
 
     private func totalsCell(_ cell: (label: String, value: String)) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(cell.label).font(.caption).foregroundStyle(.secondary)
-            Text(cell.value).font(.title3.weight(.semibold)).monospacedDigit()
+            Text(cell.label)
+                .font(DarkroomTheme.label(.caption2))
+                .tracking(DarkroomTheme.labelTracking)
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+            Text(cell.value).font(DarkroomTheme.figure(.title3))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 .minimumScaleFactor(0.8)
         }
@@ -358,18 +364,28 @@ struct BackupRunningScreen: View {
         Group {
             if let progress, progress.total > 0 {
                 ForEach(runNumbers(progress), id: \.label) { cell in
-                    LabeledContent(cell.label, value: cell.value)
+                    readout(cell.label, cell.value)
                 }
             } else {
-                LabeledContent(String(localized: "Backed Up", comment: "Backup detail row"),
-                               value: String(localized: "\(backedUp.formatted()) items", comment: "Backup card: how many items are backed up"))
+                readout(String(localized: "Backed Up", comment: "Backup detail row"),
+                        String(localized: "\(backedUp.formatted()) items", comment: "Backup card: how many items are backed up"))
                 if let checked = state.lastCheckedAt {
-                    LabeledContent(String(localized: "Last Checked", comment: "Backup detail row"),
-                                   value: Date(timeIntervalSince1970: TimeInterval(checked)).formatted(date: .abbreviated, time: .shortened))
+                    readout(String(localized: "Last Checked", comment: "Backup detail row"),
+                            Date(timeIntervalSince1970: TimeInterval(checked)).formatted(date: .abbreviated, time: .shortened))
                 }
             }
         }
-        .monospacedDigit()
+    }
+
+    /// A row whose value is a readout — a count, a size, a time — in the
+    /// Darkroom mono face (DESIGN.md §2a).
+    private func readout(_ label: String, _ value: String) -> some View {
+        LabeledContent {
+            // Subheadline: a date in the mono face at body size crowds the label.
+            Text(value).darkroomValue(.subheadline).multilineTextAlignment(.trailing)
+        } label: {
+            Text(label)
+        }
     }
 
     private func phaseText(_ phase: BackupProgress.Phase?) -> String {
@@ -415,6 +431,7 @@ struct BackupFailedFilesScreen: View {
                 }
             }
         }
+        .darkroomList()
         .navigationTitle(String(localized: "Files Not Copied", comment: "Screen title"))
     }
 }
@@ -441,6 +458,7 @@ struct BackupDuplicatesScreen: View {
                 Text(String(localized: "The same file is already in this folder, so these weren't copied again.", comment: "Already on list footer"))
             }
         }
+        .darkroomList()
         .overlay {
             if entries.isEmpty {
                 ContentUnavailableView(String(localized: "Nothing Skipped", comment: "Already on list empty state"), systemImage: "doc.on.doc")
@@ -463,6 +481,7 @@ struct BackupFilesScreen: View {
                 Text(entry.remotePath ?? "").font(.footnote).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
             }
         }
+        .darkroomList()
         .overlay {
             if entries.isEmpty {
                 ContentUnavailableView(String(localized: "Nothing Backed Up Yet", comment: "Backed-Up Files empty state"), systemImage: "tray")
