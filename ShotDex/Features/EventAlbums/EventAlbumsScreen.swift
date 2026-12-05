@@ -65,6 +65,7 @@ struct EventAlbumsScreen: View {
 }
 
 private struct EventAlbumsContent: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: EventAlbumsModel
     let isWide: Bool
     @Environment(\.isDuoInner) private var isDuoInner
@@ -202,7 +203,7 @@ private struct EventAlbumsContent: View {
             Text("Writing to Photos · settings are locked until it finishes",
                  comment: "Event Albums iPad: status line beside Stop while albums are written")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(String(localized: "Stop", comment: "Event Albums: stop writing"), action: model.stop)
                 // Grey, as the board draws it: Stop is not the accent action.
@@ -214,26 +215,28 @@ private struct EventAlbumsContent: View {
     private var settingsList: some View {
         List {
             if !model.isFirstRun {
-                Section(String(localized: "In Photos Now", comment: "Event Albums section: what is already in Photos")) {
+                Section {
                     Label {
                         VStack(alignment: .leading) {
                             Text("\(model.madeAlbumCount) Albums", comment: "Event Albums: albums already made")
                             Text("\(model.madePhotoCount) photos · ShotDex Events", comment: "Event Albums: photos in made albums and the folder name")
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(.subheadline).foregroundStyle(theme.textSecondary)
                         }
-                    } icon: { Image(systemName: "mappin.and.ellipse") }
+                    } icon: { Image(systemName: "mappin.and.ellipse").foregroundStyle(theme.textSecondary) }
                     Toggle(isOn: Binding(get: { model.settings.keepsUnprocessed }, set: model.setKeepsUnprocessed)) {
                         Text("Unprocessed Album", comment: "Event Albums toggle: keep an album of every photo not in an event")
                     }
                     Button(String(localized: "Remove These Albums…", comment: "Event Albums: delete every album ShotDex made"), role: .destructive) {
                         confirmsRemove = true
                     }
+                } header: {
+                    ListSectionHeader(Text("In Photos Now", comment: "Event Albums section: what is already in Photos"))
                 }
             } else {
                 Section {
                     Text("Finds the days you took lots of photos away from home and makes an album for each one in Photos.",
                          comment: "Event Albums intro")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(theme.textSecondary)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
                 }
@@ -245,10 +248,10 @@ private struct EventAlbumsContent: View {
                             VStack(alignment: .leading) {
                                 Text(place.name)
                                 if place.kind != .custom {
-                                    Text(placeDetail(place)).font(.subheadline).foregroundStyle(.secondary)
+                                    Text(placeDetail(place)).font(.subheadline).foregroundStyle(theme.textSecondary)
                                 }
                             }
-                        } icon: { Image(systemName: icon(for: place.kind)) }
+                        } icon: { Image(systemName: icon(for: place.kind)).foregroundStyle(theme.textSecondary) }
                     }
                     // On means "left out": VoiceOver says so (board `IP_EventAlbums`).
                     .accessibilityLabel(Text("Skip \(place.name)", comment: "Event Albums: VoiceOver name of a place's switch, on = photos there are left out"))
@@ -264,8 +267,10 @@ private struct EventAlbumsContent: View {
                 } label: {
                     Label(String(localized: "Add Place…", comment: "Event Albums: add a place to skip"), systemImage: "plus")
                 }
+                // Accent is the bar's Preview action; a row action reads white.
+                .foregroundStyle(theme.textPrimary)
             } header: {
-                Text("Skip These Places", comment: "Event Albums section: home, work and other places left out")
+                ListSectionHeader(Text("Skip These Places", comment: "Event Albums section: home, work and other places left out"))
             } footer: {
                 Text("Found from where you take photos most often. Photos taken here never go into an event album.",
                      comment: "Event Albums: footer under the places")
@@ -280,11 +285,11 @@ private struct EventAlbumsContent: View {
                     VStack(alignment: .leading) {
                         Text("Join Days in a Row", comment: "Event Albums toggle: one album per trip")
                         Text("Same city, one album per trip", comment: "Event Albums: detail under Join Days in a Row")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(theme.textSecondary)
                     }
                 }
             } header: {
-                Text("An Event Is", comment: "Event Albums section: what counts as an event")
+                ListSectionHeader(Text("An Event Is", comment: "Event Albums section: what counts as an event"))
             } footer: {
                 Text(model.isFirstRun ? "A photo or two on a day is left alone."
                      : "Changes apply to new events only. Albums already in Photos stay as they are.",
@@ -296,11 +301,11 @@ private struct EventAlbumsContent: View {
                         VStack(alignment: .leading) {
                             Text("Unprocessed Album", comment: "Event Albums toggle: keep an album of every photo not in an event")
                             Text("Everything not put in an event", comment: "Event Albums: detail under Unprocessed Album")
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(.subheadline).foregroundStyle(theme.textSecondary)
                         }
                     }
                 } header: {
-                    Text("In Photos", comment: "Event Albums section: what goes into Photos")
+                    ListSectionHeader(Text("In Photos", comment: "Event Albums section: what goes into Photos"))
                 } footer: {
                     Text("In a folder named ShotDex Events, called like “2009-03-03 Dublin 024”. Rename them in Photos anytime.",
                          comment: "Event Albums: footer explaining folder and album names")
@@ -338,7 +343,7 @@ private struct EventAlbumsContent: View {
             if let message = statusLine(create: true) {
                 Text(message)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .frame(minWidth: Self.frameStatusMinWidth, idealWidth: Self.frameStatusMinWidth, maxWidth: .infinity, alignment: .leading)
                     // Wraps beside Create rather than making ViewThatFits drop
                     // to the stacked bar whenever the line is long.
@@ -360,7 +365,7 @@ private struct EventAlbumsContent: View {
     private func stackedBar(create: Bool) -> some View {
         ThemeActionBar { VStack(spacing: AppTheme.Spacing.sm) {
             if let message = statusLine(create: create) {
-                Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(message).font(.footnote).foregroundStyle(theme.textSecondary).multilineTextAlignment(.center)
             }
             Button {
                 if create { model.create() } else { showsPreview = true }
@@ -428,6 +433,7 @@ private struct EventAlbumsContent: View {
 
 /// The albums that Create would make, by year; tap to leave one out.
 struct EventAlbumsPreviewList: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: EventAlbumsModel
     /// Wide layouts: "312 Albums" over the hint, as the boards draw it.
     /// The phone's pushed preview has it as its navigation title instead.
@@ -448,15 +454,17 @@ struct EventAlbumsPreviewList: View {
                 }
                 Text("Tap a row to leave it out. Nothing is written to Photos until you tap Create.",
                      comment: "Event Albums preview: how the list works")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(theme.textSecondary)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
             }
             ForEach(model.eventsByYear, id: \.year) { group in
-                Section(group.year) {
+                Section {
                     ForEach(group.events) { event in
                         EventAlbumRow(event: event, isChosen: !model.leftOut.contains(event.key)) { model.toggle(event.key) }
                     }
+                } header: {
+                    ListSectionHeader(Text(verbatim: group.year))
                 }
             }
         }
@@ -479,7 +487,7 @@ private struct EventAlbumRow: View {
                 VStack(alignment: .leading) {
                     Text(EventAlbumNaming.title(for: event))
                         .foregroundStyle(isChosen ? theme.textPrimary : theme.textTertiary)
-                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                    Text(detail).font(.subheadline).foregroundStyle(theme.textSecondary)
                 }
                 Spacer()
                 Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
@@ -535,6 +543,7 @@ private struct EventAlbumThumbnail: View {
 }
 
 private struct EventAlbumsWritingView: View {
+    @Environment(\.theme) private var theme
     let progress: EventAlbumWriter.Progress
     let stop: () -> Void
 
@@ -555,7 +564,7 @@ private struct EventAlbumsWritingView: View {
             .scrollDisabled(true)
             Text("If you leave or ShotDex closes, it picks up where it stopped next time. Albums already made stay in Photos.",
                  comment: "Event Albums: writing can resume")
-                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(.footnote).foregroundStyle(theme.textSecondary).multilineTextAlignment(.center)
             Spacer()
             Button(String(localized: "Stop", comment: "Event Albums: stop writing"), action: stop)
                 .buttonStyle(.primaryAction(.secondary))
@@ -565,6 +574,7 @@ private struct EventAlbumsWritingView: View {
 }
 
 private struct EventAlbumsDoneView: View {
+    @Environment(\.theme) private var theme
     let model: EventAlbumsModel
     let albums: Int
     let eventPhotos: Int
@@ -580,7 +590,7 @@ private struct EventAlbumsDoneView: View {
                 VStack(spacing: AppTheme.Spacing.sm) {
                     Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green)
                     Text("\(albums) Albums in Photos", comment: "Event Albums done: how many albums were made").font(.title2.bold())
-                    Text("In the folder ShotDex Events", comment: "Event Albums done: where the albums are").foregroundStyle(.secondary)
+                    Text("In the folder ShotDex Events", comment: "Event Albums done: where the albums are").foregroundStyle(theme.textSecondary)
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
@@ -634,7 +644,11 @@ extension EventAlbumsDoneView {
     @ViewBuilder
     fileprivate func doneRowLabel(_ title: String, systemImage: String) -> some View {
         if isFrame {
-            Label(title, systemImage: systemImage)
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemName: systemImage).foregroundStyle(theme.textSecondary)
+            }
         } else {
             Text(title)
         }
@@ -644,6 +658,7 @@ extension EventAlbumsDoneView {
 /// Writing in the iPad frame (IP_EventAlbumsWriting): where it is in the
 /// preview's place, one bar per count, Unprocessed after the albums.
 private struct EventAlbumsFrameWritingPane: View {
+    @Environment(\.theme) private var theme
     let progress: EventAlbumWriter.Progress
     let keepsUnprocessed: Bool
 
@@ -659,7 +674,7 @@ private struct EventAlbumsFrameWritingPane: View {
                     Text("Adding photos… \(progress.photosDone) of \(progress.photosTotal)",
                          comment: "Event Albums iPad: photos progress under the heading")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                         .monospacedDigit()
                 }
                 .accessibilityElement(children: .combine)
@@ -676,7 +691,7 @@ private struct EventAlbumsFrameWritingPane: View {
                     LabeledContent(String(localized: "Unprocessed", comment: "Event Albums done row")) {
                         Text("Next", comment: "Event Albums iPad: the Unprocessed album is written after the event albums")
                     }
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                 }
             } footer: {
                 Text("If you leave or ShotDex closes, it picks up where it stopped next time. Albums already made stay in Photos.",
