@@ -81,6 +81,7 @@ struct OnServerScreen: View {
                 }
             }
         }
+        .themedList()
         .navigationTitle("Local Network")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

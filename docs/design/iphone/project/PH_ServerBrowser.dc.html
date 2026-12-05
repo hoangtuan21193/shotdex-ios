@@ -15,6 +15,7 @@ input{font-family:inherit}
 </style>
 </helmet>
 <div style="width: 402px; height: 874px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
+<!-- 2026-12-06 Darkroom (DESIGN §2a): always dark; page #0B0B0C (top edge fade on the page colour); tile file-type tags black 55 % mono, star pills black 55 % capsule mono, camera line mono; selected tile = 2pt accent ring inside its edge (was 3pt); folder glyph grey (was accent: accent stays for the selection); menu and bottom bar unchanged. (code: ServerBrowserScreen) -->
 <!-- SERVER SOURCE, BROWSED (FS-19.03 §4, §9): NAS Home is an indexed source, listed under Collections › Sources. Tapping it
      opens this Files-style browser (path menu on the title, ‹ ›, ⋯ with Select · Rescan · Upload… · New Folder · Icons/List
      · Sort By). Its photos ARE library photos: same cell, same meta line, same badges, same selection menu as All Photos.
@@ -23,12 +24,12 @@ input{font-family:inherit}
      action is Hide, not Delete. State drawn: 2 photos selected, selection ⋯ open. -->
 <div style="position:absolute;left:0;top:114px;width:402px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:2px">
 <sc-for list="{{tiles}}" as="p" hint-placeholder-count="18"><div style="position:relative;aspect-ratio:1/1;overflow:hidden;background:{{p.cellBg}}">
-<sc-if value="{{p.folder}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><svg viewBox="0 0 24 24" width="40" height="40" style="display:block;color:{{t.tint}}"><path d="M2.5 6.5A1.5 1.5 0 0 1 4 5h5l2 2.5h9A1.5 1.5 0 0 1 21.5 9v9.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5z" fill="currentColor"></path></svg><div style="font-size:12px;color:{{t.label}}">{{p.name}}</div></div></sc-if>
+<sc-if value="{{p.folder}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><svg viewBox="0 0 24 24" width="40" height="40" style="display:block;color:{{t.label2}}"><path d="M2.5 6.5A1.5 1.5 0 0 1 4 5h5l2 2.5h9A1.5 1.5 0 0 1 21.5 9v9.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5z" fill="currentColor"></path></svg><div style="font-size:12px;color:{{t.label}}">{{p.name}}</div></div></sc-if>
 <sc-if value="{{p.photo}}" hint-placeholder-val="{{true}}"><div style="position:absolute;inset:0;background:{{p.bg}};opacity:{{p.op}}"></div>
-<div style="position:absolute;left:4px;top:4px;height:16px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,0.58);color:#FFFFFF;font-size:9px;font-weight:700;line-height:16px">{{p.ft}}</div>
-<div style="position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 100%)"></div><div style="position:absolute;left:6px;right:28px;bottom:4px;color:#FFFFFF;font-size:10px;font-weight:500;line-height:13px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums">{{p.meta}}</div>
-<sc-if value="{{p.rated}}" hint-placeholder-val="{{false}}"><div style="position:absolute;right:5px;top:4px;height:16px;padding:0 5px;border-radius:8px;background:rgba(0,0,0,0.45);color:#FFFFFF;font-size:10px;font-weight:600;line-height:16px">★ {{p.stars}}</div></sc-if>
-<sc-if value="{{p.sel}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:0;border:3px solid {{t.accent}}"></div><svg width="22" height="22" viewBox="0 0 24 24" style="position:absolute;right:4px;bottom:4px;display:block"><circle cx="12" cy="12" r="11" fill="{{t.accent}}"></circle><path d="M7 12.4l3.3 3.3L17 9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+<div style="position:absolute;left:4px;top:4px;height:16px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,0.55);color:#FFFFFF;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:9px;font-weight:700;line-height:16px">{{p.ft}}</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 100%)"></div><div style="position:absolute;left:6px;right:28px;bottom:4px;color:#FFFFFF;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:10px;font-weight:500;line-height:13px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums">{{p.meta}}</div>
+<sc-if value="{{p.rated}}" hint-placeholder-val="{{false}}"><div style="position:absolute;right:5px;top:4px;height:16px;padding:0 5px;border-radius:8px;background:rgba(0,0,0,0.55);color:#FFFFFF;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:10px;font-weight:600;line-height:16px">★ {{p.stars}}</div></sc-if>
+<sc-if value="{{p.sel}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:0;border:2px solid {{t.accent}}"></div><svg width="22" height="22" viewBox="0 0 24 24" style="position:absolute;right:4px;bottom:4px;display:block"><circle cx="12" cy="12" r="11" fill="{{t.accent}}"></circle><path d="M7 12.4l3.3 3.3L17 9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
 <sc-if value="{{p.unsel}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" style="position:absolute;right:4px;bottom:4px;display:block"><circle cx="12" cy="12" r="10" fill="rgba(0,0,0,0.12)" stroke="#FFFFFF" stroke-width="1.8"></circle></svg></sc-if>
 </sc-if>
 </div></sc-for>
@@ -55,8 +56,8 @@ const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000'
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500',
   accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#FFFFFF', onAccent:'#FFFFFF' };
-const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
-  sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
+const DARK = { bg:'#0B0B0C', grouped:'#0B0B0C', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+  sep:'rgba(255,255,255,0.1)', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000' };
 const SKIES=[['#5B7FA6','#E8C39E'],['#2E4A6B','#9FB8C9'],['#7A5C8E','#F2A774'],['#3D6B5A','#C9D6A3'],['#8AA9C1','#F4E1C1'],
@@ -79,7 +80,7 @@ const MENU=[
 ];
 class Component extends DCLogic {
   renderVals() {
-    const dark = !!this.props.dark; const t = dark ? DARK : LIGHT;
+    const dark = true /* Darkroom: always dark (DESIGN §2a) */; const t = dark ? DARK : LIGHT;
     const sel = [4, 8];
     const tiles = [{ folder:true, photo:false, name:'Selects', cellBg:t.fill2 }];
     for (let i = 0; i < 17; i++) { const s = sel.indexOf(i + 1) >= 0;
@@ -87,7 +88,7 @@ class Component extends DCLogic {
         rated:STARS[i] > 0, stars:String(STARS[i]), sel:s, unsel:!s }); }
     const menu = MENU.map(x => x === '-' ? { sep:true, item:false } :
       { sep:false, item:true, l:x[0], d:x[1], dis:x[2] === 'd' ? 'true' : 'false', fg:x[2] === 'd' ? t.label3 : t.label });
-    return { t: Object.assign({}, t, { menu: dark ? 'rgba(44,44,46,0.94)' : 'rgba(250,250,252,0.94)' }), tiles, menu, edgeTop: dark ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.72)', edgeClear: dark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0)' };
+    return { t: Object.assign({}, t, { menu: dark ? 'rgba(44,44,46,0.94)' : 'rgba(250,250,252,0.94)' }), tiles, menu, edgeTop: dark ? 'rgba(11,11,12,0.72)' : 'rgba(255,255,255,0.72)', edgeClear: dark ? 'rgba(11,11,12,0)' : 'rgba(255,255,255,0)' };
   }
 }
 </script>

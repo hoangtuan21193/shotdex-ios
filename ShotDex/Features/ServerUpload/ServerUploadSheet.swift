@@ -5,6 +5,7 @@ import SwiftUI
 /// prepare, uploading, a conflict inside uploading, and the result with the
 /// offer to delete. Tier A — it is a form and a report, not a canvas.
 struct ServerUploadSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -152,6 +153,7 @@ struct ServerUploadSheet: View {
             Section {
                 if model.servers.isEmpty {
                     Button("Add Connection…") { isAddingServer = true }
+                        .foregroundStyle(theme.textPrimary)
                 } else {
                     if model.servers.count > 1 {
                         Picker("Connection", selection: Binding(get: { model.selectedServerId }, set: { model.select($0) })) {
@@ -167,6 +169,7 @@ struct ServerUploadSheet: View {
                         Toggle("Date Folders", isOn: $model.usesDateFolders)
                     }
                     Button("Add Connection…") { isAddingServer = true }
+                        .foregroundStyle(theme.textPrimary)
                 }
             } footer: {
                 if model.selectedServer != nil {
@@ -183,7 +186,7 @@ struct ServerUploadSheet: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } header: {
-                Text("Files")
+                ListSectionHeader(Text("Files"))
             } footer: {
                 summaryFooter
             }
@@ -286,6 +289,7 @@ struct ServerUploadSheet: View {
                 Text("Keep ShotDex open until the upload finishes. The screen stays on.")
             }
         }
+        .themedList()
     }
 
     private var byteLine: String {
@@ -355,7 +359,7 @@ struct ServerUploadSheet: View {
                             .font(.footnote)
                     }
                 } header: {
-                    Text("Not Offered for Deletion")
+                    ListSectionHeader(Text("Not Offered for Deletion"))
                 }
             }
             if !summary.failures.isEmpty || summary.notAttemptedCount > 0 {
@@ -378,10 +382,11 @@ struct ServerUploadSheet: View {
                         }
                     }
                 } header: {
-                    Text("Not Uploaded")
+                    ListSectionHeader(Text("Not Uploaded"))
                 }
             }
         }
+        .themedList()
     }
 }
 
@@ -418,6 +423,7 @@ private struct ServerUploadConflictView: View {
                      comment: "Upload to Server conflict: how Keep Both names the new file")
             }
         }
+        .themedList()
         .task(id: conflict.id) {
             localImage = Self.thumbnail(of: conflict.localURL)
             isLoadingRemote = true
@@ -436,13 +442,13 @@ private struct ServerUploadConflictView: View {
     private func side(title: String, image: CGImage?, isLoading: Bool, bytes: Int64) -> some View {
         VStack(spacing: 6) {
             ZStack {
-                RoundedRectangle(cornerRadius: AppTheme.Radius.sm)
+                RoundedRectangle.app(AppTheme.Radius.sm)
                     .fill(theme.raised)
                 if let image {
                     Image(decorative: image, scale: 1)
                         .resizable()
                         .scaledToFit()
-                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm))
+                        .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
                 } else if isLoading {
                     ProgressView()
                 } else {

@@ -5,14 +5,18 @@ code + the matching boards (PH/IP/DI/DC, always dark), build, screenshot on iPho
 two review rounds, commit (explicit paths), publish boards. This header is the loop's memory — read it
 first after a compaction; never clear the session.
 
-Rules per row:
-- Page `DarkroomTheme.background`; lists/forms through `.themedList()`; section headers through
-  `ListSectionHeader` / `SectionHeader` (renamed 2026-12-05, `.planboard/ui-refactor` 1.4); counts, EXIF, dates, sizes in `DarkroomTheme.label/figure`;
-  no new cards; radius 8 for boxes; accent only on the one primary action/selection.
+Rules per row (since ui-refactor, 2026-12-06 — the code side is composed, not drawn; CLAUDE.md, DESIGN.md §2b):
+- Colours from `@Environment(\.theme)` roles (page, surface, raised, hairline, textPrimary/Secondary/Tertiary, fill,
+  fillStrong, overlayPill, accent/accentFill/onAccentFill, label()/figure()); tier D from `theme.tools` / `DataColors`.
+- Lists/forms through `.themedList()`; rows `ThemeRow`; section headers `ListSectionHeader` / `SectionHeader` /
+  `TitledSection`; caps `.themeCaps`; badges `StatusBadge`; pills over photos `PhotoOverlayPill`; selection `.selectionRing`;
+  the one end-of-sheet action `.primaryAction` / `themeActionBar`; empty states `ThemeEmptyState`; rules `Hairline`.
+- No new cards; radius 8 for boxes; accent only on the one primary action/selection; spacing on the 4/8/12/16/20/24 scale.
+- `Tools/design-lint` must not grow (baseline only shrinks).
 - Tier D (editor, collage, video studio, merges, watermark) keeps `EditorTheme` — check only.
 - Never commit project.pbxproj, Localizable.xcstrings, .merge_file_*, duo-review-*.json, DesignTrial/.
 - Sims: iPhone 17 26.5 `77DA57D3…`, iPad 13 26.5 `93124CE9…`, Duo 27.1 `6E3CE306…`. sim-clean after each row.
-- Canvas versions after last publish (ui-refactor 5.3, 6/12): iPhone `1796499692-4863`, iPad `1796499765-b791`, Duo `1796499803-938e`
+- Canvas versions after last publish (row 11, 6/12): iPhone `1796512780-93ea`, iPad `1796512794-9423`, Duo `1796512808-1d21`
   (unchanged on get_artifact = no user edits, repo is current). Board paths on canvas: `project/<file>`.
 
 | # | Area | Code | Boards | Status |
@@ -27,7 +31,7 @@ Rules per row:
 | 8 | Duplicates · Compare · Bursts | DuplicatesScreen + sheets, PhotoCompareScreen, BurstFramesScreen | Duplicates*, Compare, BurstFrames, DeleteCopies, DeletePermanent | done (Burst/Compare/DuplicatesCompare tier D; Choose Copies sheet → row 16 sweep) |
 | 9 | Backup | Backup* screens | Backup* | done (iPad shell has no Backup entry — pre-existing, unchecked on iPad) |
 | 10 | Sources + Ingest | AddSourceSheet, IngestScreen, IngestOptionScreens | AddSource, Ingest, IngestProgress, SourceIndexing | done (Duo inner Collections has no Sources group — pre-existing, card screen unchecked on Duo inner/iPad) |
-| 11 | Servers | ServerImport/*, ServerUpload/* | ServerList, ServerForm, ServerBrowser, ServerUpload, UploadedToServer | todo |
+| 11 | Servers | ServerImport/*, ServerUpload/* | ServerList, ServerForm, ServerBrowser, ServerUpload, UploadedToServer | done 2026-12-06: every List/Form `.themedList()`, headers `ListSectionHeader` (+ `isBusy` spinner for discovery), folder glyphs grey, Add Connection white, Protocol value grey; 20 boards Darkroom. Left for row 18: ~60 `.secondary`/`.tint` sites, red/green/orange status literals (no status role yet), ServerBrowser literal paddings |
 | 12 | On This iPhone | OnThisIPhoneScreen, KeepOnIPhoneSheet | OnThisIPhone/IPad, KeepOnIPhone/IPad | todo |
 | 13 | Event Albums | EventAlbumsScreen | EventAlbums* | todo |
 | 14 | Creations · Video tools | CreationsScreen, video projects, VideoCompression, VideoCompare, VideoTrim, CompressionScreen | Creations, VideoProjects*, VideoCompress*, VideoCompare, VideoTrim, Compress | todo |
@@ -36,7 +40,6 @@ Rules per row:
 | 17 | Tier D check | editor, collage, video studio, panorama/focus/stack, watermark | — (check only) | todo |
 | 18 | Cleanup | delete DesignTrial + its rootView hook; final sweep all tabs on 3 devices; carry-overs from ui-refactor 7.1/7.2: iPad title pill overlapping the date header when scrolled, iPad sidebar status line over the last row (On Server), Duo rail buttons measured 29x36 vs board 48, Cull numbers (tier?), viewer centre transport discs 0.28 vs IconDisc, 48pt controls (SelectionBarViews, ViewerInspector), list-row ticks vs selection ring, red "marked for delete" outlines, `.orange` warnings (DataColors.warning?), VideoCompression/Compression tier-D primary buttons, scrim role (~21 dimming layers), `.trailing -10` SmartAlbumRuleRow, EmptyLibrary glyph radius | — | todo |
 
-**Paused 2026-12-05 after row 10** (user): code refactor first — shared UI components and rules in code so
-the next theme/UI change touches few files. Resume at row 11 once that lands, on top of the new components.
+**Resumed 2026-12-06** at row 11 on top of the ui-refactor components (`.planboard/ui-refactor/PLAN.md` step 7 done).
 
 Mac app: not in this loop (separate target and canvas) — ask the user after row 18.

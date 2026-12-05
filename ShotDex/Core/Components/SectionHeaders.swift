@@ -54,10 +54,14 @@ struct ListSectionHeader: View {
     @Environment(\.theme) private var theme
     let title: Text
     var count: Int?
+    /// A small spinner right after the title, for a section still filling in
+    /// (servers being discovered).
+    var isBusy: Bool
 
-    init(_ title: Text, count: Int? = nil) {
+    init(_ title: Text, count: Int? = nil, isBusy: Bool = false) {
         self.title = title
         self.count = count
+        self.isBusy = isBusy
     }
 
     var body: some View {
@@ -65,6 +69,10 @@ struct ListSectionHeader: View {
             title
                 .themeCaps()
                 .lineLimit(2)
+            if isBusy {
+                ProgressView().controlSize(.mini)
+                    .accessibilityLabel(Text("Searching", comment: "VoiceOver: spinner beside a section header while its rows are still being found"))
+            }
             Spacer(minLength: AppTheme.Spacing.sm)
             if let count {
                 Text(count, format: .number)

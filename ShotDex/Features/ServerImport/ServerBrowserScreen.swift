@@ -912,16 +912,16 @@ struct ServerListRow: View {
             theme.surface
             switch item {
             case .folder:
-                Image(systemName: "folder.fill").foregroundStyle(.tint)
+                Image(systemName: "folder.fill").foregroundStyle(theme.textSecondary)
             case .file:
-                Image(systemName: "doc").foregroundStyle(.secondary)
+                Image(systemName: "doc").foregroundStyle(theme.textSecondary)
             case .photo:
                 if let image {
                     Image(decorative: image, scale: 1)
                         .resizable()
                         .scaledToFill()
                 } else {
-                    Image(systemName: "photo").foregroundStyle(.secondary)
+                    Image(systemName: "photo").foregroundStyle(theme.textSecondary)
                 }
             }
         }

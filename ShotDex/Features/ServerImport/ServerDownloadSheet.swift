@@ -146,7 +146,7 @@ struct ServerDownloadSheet: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Save To")
+                ListSectionHeader(Text("Save To"))
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(model.destinationSentence)
@@ -187,6 +187,7 @@ struct ServerDownloadSheet: View {
                 }
             }
         }
+        .themedList()
     }
 
     // MARK: Progress
@@ -207,6 +208,7 @@ struct ServerDownloadSheet: View {
                 Text("Keep ShotDex open until the download finishes. The screen stays on.")
             }
         }
+        .themedList()
     }
 
     private var byteLine: String {
@@ -275,10 +277,11 @@ struct ServerDownloadSheet: View {
                         Button("Try Again") { model.tryAgain() }
                     }
                 } header: {
-                    Text("Not Saved")
+                    ListSectionHeader(Text("Not Saved"))
                 }
             }
         }
+        .themedList()
     }
 
     private func destinationRow(_ title: LocalizedStringKey, isChosen: Bool, action: @escaping () -> Void) -> some View {
@@ -331,6 +334,7 @@ private struct AlbumChoiceList: View {
             }
             .buttonStyle(.plain)
         }
+        .themedList()
         .navigationTitle("Choose Album")
         .navigationBarTitleDisplayMode(.inline)
     }

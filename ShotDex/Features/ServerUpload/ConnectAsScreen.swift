@@ -69,6 +69,7 @@ struct ConnectAsScreen: View {
                 }
             }
         }
+        .themedList()
         // The same full-width button as the picker's Choose at the next
         // step, where a thumb reaches it — on a phone. Regular width puts it
         // in the toolbar, as the picker's Choose goes (FS-17 D10).

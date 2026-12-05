@@ -63,6 +63,7 @@ struct ServerEditFetchSheet: View {
                     Text("The originals stay on the server. Keep ShotDex open until the download finishes.", comment: "Server photo command: fetch sheet footer")
                 }
             }
+            .themedList()
         }
     }
 

@@ -5,6 +5,7 @@ struct FileServerFormScreen: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.theme) private var theme
     @Environment(\.scenePhase) private var scenePhase
     @State private var draft: FileServerDraft
     @State private var test: TestState = .idle
@@ -162,6 +163,8 @@ struct FileServerFormScreen: View {
                         // Files folders are added from On Cloud, not typed in.
                         ForEach(FileServer.TransferProtocol.network) { Text($0.title).tag($0) }
                     }
+                    // Accent is the toolbar's Save; a picked value reads as a value.
+                    .tint(theme.textSecondary)
                     protocolOptions
                     field("Host", text: $draft.server.host, prompt: "nas.local", focus: .host)
                         .textContentType(.URL)
@@ -309,12 +312,10 @@ struct FileServerFormScreen: View {
                 }
             }
         } header: {
-            HStack(spacing: 6) {
-                Text("Servers Found on This Network")
-                if case .found = discovery.state, discovery.isSearching {
-                    ProgressView().controlSize(.mini)
-                }
-            }
+            ListSectionHeader(Text("Servers Found on This Network"), isBusy: {
+                if case .found = discovery.state { return discovery.isSearching }
+                return false
+            }())
         } footer: {
             Text("Computers and NAS drives sharing files on the same network as this device. Tap one to sign in.")
         }

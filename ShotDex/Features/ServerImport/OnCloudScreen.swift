@@ -51,7 +51,7 @@ struct OnCloudScreen: View {
                         folderRow(server)
                     }
                 } header: {
-                    Text("Cloud Folders")
+                    ListSectionHeader(Text("Cloud Folders"))
                 } footer: {
                     Text("ShotDex can open only the folders you add here.")
                 }
@@ -69,6 +69,7 @@ struct OnCloudScreen: View {
                 }
             }
         }
+        .themedList()
         .navigationTitle("Cloud")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

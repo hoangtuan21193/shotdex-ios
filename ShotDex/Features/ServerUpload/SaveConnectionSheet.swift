@@ -66,6 +66,7 @@ struct SaveConnectionSheet: View {
                     }
                 }
             }
+            .themedList()
             .navigationTitle("Save Connection")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

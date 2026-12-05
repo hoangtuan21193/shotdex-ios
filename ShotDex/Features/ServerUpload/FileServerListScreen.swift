@@ -50,6 +50,7 @@ struct FileServerListScreen: View {
                 }
             }
         }
+        .themedList()
         .navigationTitle("File Servers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

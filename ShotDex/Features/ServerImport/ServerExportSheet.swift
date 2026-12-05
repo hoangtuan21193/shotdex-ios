@@ -179,13 +179,14 @@ struct ServerExportSheet: View {
                     title: String(localized: "Share", comment: "Server export destination"),
                     detail: String(localized: "Opens after the others finish.", comment: "Server export: Share row detail"))
             } header: {
-                Text("Save To", comment: "Server export: destinations section")
+                ListSectionHeader(Text("Save To", comment: "Server export: destinations section"))
             }
 
             if !model.isComposed {
                 perPhotoSections
             }
         }
+        .themedList()
     }
 
     private var photosLibraryDetail: String {
@@ -212,7 +213,7 @@ struct ServerExportSheet: View {
                     .accessibilityHidden(true)
             }
         } header: {
-            Text("Name", comment: "Server export: name section")
+            ListSectionHeader(Text("Name", comment: "Server export: name section"))
         } footer: {
             if model.composedFilename == nil {
                 Text("Enter a name to export.", comment: "Server export: the typed name leaves nothing")
@@ -249,7 +250,7 @@ struct ServerExportSheet: View {
                     .labelsHidden()
                     .disabled(!model.canReplaceOriginals)
                 } header: {
-                    Text("In the Original Folder", comment: "Server export: placement section")
+                    ListSectionHeader(Text("In the Original Folder", comment: "Server export: placement section"))
                 } footer: {
                     if model.watermarkTemplate != nil {
                         Text(WatermarkCopy.watermarkedCopiesAreNew())
@@ -396,6 +397,7 @@ struct ServerExportSheet: View {
                 Text("Keep ShotDex open until the export finishes.", comment: "Server export: progress footer")
             }
         }
+        .themedList()
     }
 
     private var progressDetailLine: String? {
@@ -433,6 +435,7 @@ struct ServerExportSheet: View {
                 }
             }
         }
+        .themedList()
     }
 
     private func resultRow(_ destination: ServerExportDestination) -> some View {

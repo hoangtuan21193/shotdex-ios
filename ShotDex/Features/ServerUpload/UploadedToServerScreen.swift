@@ -88,7 +88,7 @@ struct UploadedToServerScreen: View {
                     .themeRowListInsets()
                 }
             } header: {
-                Text("Where They Are")
+                ListSectionHeader(Text("Where They Are"))
             } footer: {
                 Text("Each photo is listed under every server folder it was uploaded to.")
             }
@@ -105,6 +105,7 @@ struct UploadedToServerScreen: View {
                 }
             }
         }
+        .themedList()
     }
 
     /// Regular width: each folder is a card with three of its photos, three
