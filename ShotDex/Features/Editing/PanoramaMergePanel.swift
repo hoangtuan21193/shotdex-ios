@@ -10,15 +10,15 @@ struct PanoramaMergePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
             projection
-            Divider().overlay(EditorTheme.panelDivider)
+            Hairline(.panelDivider)
             boundaryWarp
-            Divider().overlay(EditorTheme.panelDivider)
+            Hairline(.panelDivider)
             EditorToggleRow(title: String(localized: "Auto Crop"), isOn: model.autoCrop) {
                 model.autoCrop = $0
             }
-            Divider().overlay(EditorTheme.panelDivider)
+            Hairline(.panelDivider)
             size
-            Divider().overlay(EditorTheme.panelDivider)
+            Hairline(.panelDivider)
             arrange
         }
         .disabled(model.isSaving)

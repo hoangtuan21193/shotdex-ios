@@ -173,7 +173,7 @@ struct FileExportSheet: View {
                     VStack(alignment: .leading, spacing: AppTheme.Spacing.xl) {
                         CardGroup(title: ExportCopy.destination) {
                             folderRow
-                            Divider()
+                            Hairline()
                             dateFoldersRow
                         }
                         CardGroup(title: ExportCopy.exportSection) {
@@ -189,7 +189,7 @@ struct FileExportSheet: View {
                     VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
                         CardGroup(title: ExportCopy.fileNames) {
                             nameRow
-                            Divider()
+                            Hairline()
                             conflictRow
                         }
                         if let example = model.exampleName {
@@ -204,7 +204,7 @@ struct FileExportSheet: View {
                 .padding(.vertical, AppTheme.Spacing.sm)
             }
 
-            Divider()
+            Hairline()
             HStack(alignment: .center, spacing: AppTheme.Spacing.md) {
                 summary
                     .font(.footnote)
@@ -387,7 +387,7 @@ struct FileExportSheet: View {
     /// A row separator in the card; the Form draws its own.
     @ViewBuilder
     private var divider: some View {
-        if layout == .card { Divider() }
+        if layout == .card { Hairline() }
     }
 
     /// Watermark: the preset's name or Off, into the Watermark screen.

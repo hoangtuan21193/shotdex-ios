@@ -27,7 +27,7 @@ struct IngestScreen: View {
                         if !isWide { panel(isWide: false) }
                     }
                     if isWide {
-                        DarkroomTheme.hairline.frame(width: DarkroomTheme.hairlineWidth)
+                        Hairline(axis: .vertical)
                         panel(isWide: true)
                             .frame(width: IngestMetrics.inspectorWidth)
                     }

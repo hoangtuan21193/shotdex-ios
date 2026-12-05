@@ -38,7 +38,7 @@ struct SectionHeader<Trailing: View>: View {
                 }
                 trailing()
             }
-            theme.hairline.frame(height: theme.hairlineWidth)
+            Hairline()
         }
     }
 }

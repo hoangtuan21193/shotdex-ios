@@ -62,7 +62,7 @@ struct EditorOverlayColorControl: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            Rectangle().fill(EditorTheme.trackBorder).frame(width: 1, height: 18)
+            Hairline(.toolRule, axis: .vertical).frame(height: 18)
             Button {
                 chrome.colorPalette = EditorColorPaletteRequest(
                     id: idPrefix,

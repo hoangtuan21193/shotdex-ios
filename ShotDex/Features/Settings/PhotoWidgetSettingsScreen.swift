@@ -44,7 +44,7 @@ struct PhotoWidgetSettingsScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             previewHeader
-            Divider()
+            Hairline()
             optionsList
         }
         .background(DarkroomTheme.background)

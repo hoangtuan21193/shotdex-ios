@@ -170,7 +170,7 @@ struct VideoStudioSheetHost: View {
             // The Duo's inner column runs into the display's top-right
             // corner: the head comes down and the ✕ in, clear of the curve.
             .padding(.top, VideoStudioMetrics.CornerPanelHead.for(windowClass).top)
-            .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+            .overlay(alignment: .bottom) { Hairline(.panelDivider) }
             VideoMusicPanelContent(model: model, importedMusic: importedMusic, onImport: actions.onImportMusic)
         }
     }
@@ -215,7 +215,7 @@ struct VideoStudioSheetHost: View {
                 .padding(.leading, 14)
                 .padding(.trailing, 10)
                 .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
-                .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+                .overlay(alignment: .bottom) { Hairline(.panelDivider) }
             }
             VideoTextToolContent(
                 model: model,
@@ -396,7 +396,7 @@ struct VideoStudioSheetHost: View {
                 VStack(spacing: 0) {
                     titleRow
                         .frame(height: VideoStudioMetrics.sheetTitleHeight)
-                        .overlay(alignment: .bottom) { Rectangle().fill(EditorTheme.panelDivider).frame(height: 1) }
+                        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
                     paramZone
                         .frame(height: VideoStudioMetrics.sheetParamHeight)
                     Spacer(minLength: 0)
@@ -415,7 +415,7 @@ struct VideoStudioSheetHost: View {
                         titleRow
                             .frame(minHeight: VideoStudioMetrics.sheetTitleHeight)
                             .padding(.top, 10)
-                            .overlay(alignment: .bottom) { Rectangle().fill(EditorTheme.panelDivider).frame(height: 1) }
+                            .overlay(alignment: .bottom) { Hairline(.panelDivider) }
                         paramZone
                             .padding(.top, 10)
                     }
@@ -467,9 +467,7 @@ struct VideoStudioSheetHost: View {
             // boards), no rule: the dock's own top rule is enough.
             Color.clear.frame(height: VideoStudioDeskGeometry.dockParamTop - VideoStudioDeskGeometry.dockCommandRowTop - VideoStudioMetrics.itemCommandCell.height)
         } else {
-            Rectangle()
-                .fill(Color.white.opacity(0.07))
-                .frame(height: 1)
+            Hairline(.panelDivider)
                 .padding(.top, 6)
                 .padding(.bottom, 4)
         }

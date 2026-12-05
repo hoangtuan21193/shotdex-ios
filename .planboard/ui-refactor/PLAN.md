@@ -37,7 +37,7 @@
   - Xong khi: build xanh, theme mặc định không đổi pixel (Utilities trước–sau); `debugLight` thì panelBox đổi theo theme.
 
 ### 2. Chín thành phần (A2, D3 unify, D4 accent) — mỗi cái một commit, chuyển mọi chỗ gọi cả màn duyệt lẫn công cụ
-- [ ] **2.1 `ThemeRule(axis:inset:)`** — thay 13 hairline inline + 29 `Divider()` màn duyệt + Divider trong tool panels.
+- [x] **2.1 `Hairline(_ role:, axis:)`** — `Core/Components/Hairline.swift`; thay hairline inline, `Divider()` ngoài menu/picker, `Rectangle().fill(…).frame(height: 0.5|1)` ở công cụ, separator UIKit của list view. Role: `.rule` (A/B), `.panelEdge` / `.panelDivider` / `.toolRule` (D); luôn 1pt; inset do chỗ gọi. Luật ghi ở DESIGN.md §panel.
 - [ ] **2.2 `.themeCaps(_ style:, tight:)`** — nhãn chữ hoa mono; thay 21 chỗ tự dựng (14 file); header dùng lại nó.
 - [ ] **2.3 `.selectionRing(_ isOn:, radius:)`** — cam 2pt (D4); thay 15 accent strokeBorder + 5 ternary (BackupFormSheet trắng → cam).
 - [ ] **2.4 `ThemeRow(icon:title:detail:trailing:)` + `DisclosureChevron`** — hàng 52pt (D3); thay SourcesGroup row/cardRow,

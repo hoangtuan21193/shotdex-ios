@@ -57,7 +57,7 @@ struct ViewerFilmstrip: View {
         }
         .frame(height: Self.height)
         .background(background)
-        .overlay(alignment: .top) { Divider() }
+        .overlay(alignment: .top) { Hairline() }
         // Whole width, then the column's room taken off inside: a scroll
         // view that touches a safe area runs its content under it.
         .ignoresSafeArea(.container, edges: .trailing)

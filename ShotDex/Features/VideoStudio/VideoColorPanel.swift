@@ -37,17 +37,17 @@ struct VideoColorPanel: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
                 scopesSection
-                Divider().overlay(EditorTheme.panelDivider)
+                Hairline(.panelDivider)
                 nodesSection
-                Divider().overlay(EditorTheme.panelDivider)
+                Hairline(.panelDivider)
                 inputTransformSection
-                Divider().overlay(EditorTheme.panelDivider)
+                Hairline(.panelDivider)
                 primariesSection
-                Divider().overlay(EditorTheme.panelDivider)
+                Hairline(.panelDivider)
                 curvesSection
-                Divider().overlay(EditorTheme.panelDivider)
+                Hairline(.panelDivider)
                 mixerSection
-                Divider().overlay(EditorTheme.panelDivider)
+                Hairline(.panelDivider)
                 windowsSection
             }
             .padding(.horizontal, AppTheme.Spacing.lg)

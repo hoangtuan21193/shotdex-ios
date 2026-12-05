@@ -143,9 +143,7 @@ struct EditorBrushPinnedRow: View {
         EditorPillRow(pills: EditorBrushPill.allCases.map(pill)) {
             modeChip(isEraser: false)
             modeChip(isEraser: true)
-            Rectangle()
-                .fill(Color.white.opacity(0.18))
-                .frame(width: 1, height: 20)
+            Hairline(.toolRule, axis: .vertical).frame(height: 20)
         }
         .onDisappear { chrome.showsBrushSizePreview = false }
     }

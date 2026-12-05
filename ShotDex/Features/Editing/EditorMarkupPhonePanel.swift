@@ -527,9 +527,7 @@ struct EditorDrawRows: View {
             EditorPillRow(pills: pills) {
                 modeChip(.draw, systemImage: "pencil.tip", label: "Draw")
                 modeChip(.erase, systemImage: "eraser", label: "Erase")
-                Rectangle()
-                    .fill(Color.white.opacity(0.18))
-                    .frame(width: 1, height: 20)
+                Hairline(.toolRule, axis: .vertical).frame(height: 20)
             } trailing: {
                 colourDot
             }

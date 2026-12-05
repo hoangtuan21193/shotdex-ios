@@ -303,18 +303,18 @@ struct BackupRunningScreen: View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
-                    if index > 0 { DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth) }
+                    if index > 0 { Hairline() }
                     totalsCell(cell)
                 }
             }
         } else {
             Grid(horizontalSpacing: 0, verticalSpacing: 0) {
                 ForEach(Array(stride(from: 0, to: cells.count, by: 2)), id: \.self) { start in
-                    if start > 0 { DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth) }
+                    if start > 0 { Hairline() }
                     GridRow {
                         totalsCell(cells[start])
                             .overlay(alignment: .trailing) {
-                                DarkroomTheme.hairline.frame(width: DarkroomTheme.hairlineWidth)
+                                Hairline(axis: .vertical)
                             }
                         if start + 1 < cells.count { totalsCell(cells[start + 1]) } else { Color.clear }
                     }

@@ -80,7 +80,7 @@ struct ActionToast: View {
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 6)
                 .fixedSize(horizontal: false, vertical: true)
             if let actionTitle {
-                Divider()
+                Hairline(dark ? .toolRule : .rule, axis: .vertical)
                     .frame(height: 18)
                 Button(actionTitle, action: action)
                     .font(.subheadline.weight(.semibold))

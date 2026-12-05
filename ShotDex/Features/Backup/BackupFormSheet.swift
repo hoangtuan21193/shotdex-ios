@@ -242,7 +242,7 @@ struct BackupFormSheet: View {
                 }
                 .padding(AppTheme.Spacing.xl)
             }
-            DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth)
+            Hairline()
             HStack(spacing: AppTheme.Spacing.md) {
                 // Why Start is dim, where there is room to say it (R2).
                 if let reason = startBlockedReason {

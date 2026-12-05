@@ -880,7 +880,7 @@ private struct DuplicatesHeaderBand: View {
         // The page colour and a hairline, not the grey bar material (DESIGN.md §2a).
         .background(DarkroomTheme.background)
         .overlay(alignment: .bottom) {
-            DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth)
+            Hairline()
         }
     }
 
@@ -1835,11 +1835,11 @@ private struct DuplicateRowFacts: View {
         VStack(spacing: 0) {
             row("doc", String(localized: "File", comment: "Duplicates wide card: file name row"),
                 DuplicateReview.fileName(of: member, traits: model.traits(of: member.assetId)) ?? "—")
-            Divider()
+            Hairline()
             row("aspectratio", String(localized: "Size", comment: "Duplicates wide card: dimensions and file size row"), size)
-            Divider()
+            Hairline()
             row("calendar", String(localized: "Date", comment: "Duplicates wide card: capture date row"), date)
-            Divider()
+            Hairline()
             row("rectangle.stack", String(localized: "Albums", comment: "Duplicates wide card: albums row"),
                 albums.isEmpty
                     ? String(localized: "None", comment: "Duplicates wide card: the photo is in no album")

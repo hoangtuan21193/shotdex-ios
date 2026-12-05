@@ -49,6 +49,10 @@ enum DarkroomTheme {
     /// `background` for UIKit surfaces (the photo grid, the list view).
     static var uiBackground: UIColor { Theme.darkroom.uiColor(Theme.darkroom.page) }
 
+    /// `hairline` for a UIKit rule — the list view's row separator, which
+    /// cannot host `Hairline`.
+    static var uiHairline: UIColor { Theme.darkroom.uiColor(Theme.darkroom.hairline) }
+
     /// `label` for a UIKit label: monospaced, scaled with Dynamic Type.
     /// The base is the style's size at the default category, so a label with
     /// `adjustsFontForContentSizeCategory` scales it once, not twice.

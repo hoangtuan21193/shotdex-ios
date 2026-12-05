@@ -222,12 +222,12 @@ struct EditorGroupHeader: View {
         )
         .overlay(alignment: .top) {
             if !isFirst {
-                Rectangle().fill(EditorTheme.hairline).frame(height: 0.5)
+                Hairline(.panelDivider)
             }
         }
         .overlay(alignment: .bottom) {
             if !isFirst {
-                Rectangle().fill(EditorTheme.hairline).frame(height: 0.5)
+                Hairline(.panelDivider)
             }
         }
         // A pinned header keeps its slot in the `LazyVStack`'s draw order, which

@@ -26,7 +26,7 @@ struct DateRangePickerSheet: View {
                         weekdayHeader
                             .padding(.horizontal, DateRangeMonthLayout.margin)
                             .padding(.vertical, 6)
-                        Divider()
+                        Hairline()
                     }
                     ScrollView {
                         LazyVGrid(

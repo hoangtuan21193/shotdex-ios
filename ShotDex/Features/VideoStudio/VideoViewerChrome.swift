@@ -373,9 +373,7 @@ struct VideoTimelineToolRow: View {
             ForEach(VideoTransportControl.controls(in: .edit), id: \.self) { control in
                 VideoTransportButton(model: model, control: control)
             }
-            Rectangle()
-                .fill(Color.white.opacity(0.14))
-                .frame(width: 1, height: 22)
+            Hairline(.toolRule, axis: .vertical).frame(height: 22)
                 .padding(.horizontal, 8)
             ForEach(VideoTransportControl.controls(in: .marker), id: \.self) { control in
                 VideoTransportButton(model: model, control: control)
@@ -423,7 +421,7 @@ struct VideoTransportBar: View {
         .frame(maxWidth: .infinity)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: .top) {
-            Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+            Hairline(.panelEdge)
         }
     }
 
@@ -655,7 +653,7 @@ struct VideoCompactTransportBar: View {
         .frame(maxWidth: .infinity)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: .top) {
-            Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+            Hairline(.panelEdge)
         }
     }
 

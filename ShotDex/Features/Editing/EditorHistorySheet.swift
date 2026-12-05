@@ -227,7 +227,7 @@ struct EditorHistoryPanel: View {
                 .accessibilityLabel(step.label)
                 .accessibilityValue(step.distance == "now" ? "Current step" : step.distance)
 
-                Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+                Hairline(.panelDivider)
             }
 
             if controller.recalledRecipe != nil {
@@ -305,7 +305,7 @@ struct EditorHistoryPanel: View {
                     }
                 }
             }
-            Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+            Hairline(.panelDivider)
         }
         .alert("New Snapshot", isPresented: $isNamingSnapshot) {
             TextField("Name", text: $snapshotName)

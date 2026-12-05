@@ -279,7 +279,7 @@ struct EditorFilmstrip: View {
             .frame(height: stripHeight)
             .background(EditorTheme.panelSolid)
             .overlay(alignment: .top) {
-                Rectangle().fill(EditorTheme.panelTopHairline).frame(height: 1)
+                Hairline(.panelEdge)
             }
             .onChange(of: session.index) { _, new in
                 withAnimation(EditorTheme.animation) {

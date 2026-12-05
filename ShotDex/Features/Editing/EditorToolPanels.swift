@@ -200,7 +200,7 @@ struct EditorFiltersPanel: View {
             } else if hasActiveLook {
                 amountRow
             }
-            Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+            Hairline(.panelDivider)
             ScrollViewReader { scroller in
                 ScrollView(.vertical) {
                     LazyVGrid(
@@ -363,9 +363,7 @@ struct EditorFiltersPanel: View {
             if hasActiveLook {
                 amountRow
                     .padding(.top, 8)
-                Rectangle()
-                    .fill(EditorTheme.hairline)
-                    .frame(height: 0.5)
+                Hairline(.panelDivider)
                     .padding(.horizontal, 14)
             }
 
@@ -451,9 +449,7 @@ struct EditorFiltersPanel: View {
                     .scrollIndicators(.hidden)
                 }
 
-                Rectangle()
-                    .fill(EditorTheme.hairline)
-                    .frame(height: 0.5)
+                Hairline(.panelDivider)
                     .padding(.horizontal, 14)
             }
         }
@@ -523,9 +519,7 @@ struct EditorFiltersPanel: View {
                     }
                 }
 
-                Rectangle()
-                    .fill(EditorTheme.hairline)
-                    .frame(height: 0.5)
+                Hairline(.panelDivider)
                     .padding(.horizontal, 14)
             }
             .fileImporter(

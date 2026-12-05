@@ -265,7 +265,7 @@ struct ServerBrowserScreen: View {
                         isSelected: item.photo.map { folder.selected.contains($0.id) } ?? false
                     )
                 }
-                Divider().padding(.leading, 72)
+                Hairline().padding(.leading, 72)
             }
         }
     }

@@ -455,7 +455,7 @@ struct CollageScreen: View {
         VStack(spacing: 0) {
             CollageInspectorHeader(model: model, onBack: { close(model) })
                 .padding(.top, duoInnerTopInset)
-            Divider().overlay(EditorTheme.panelTopHairline)
+            Hairline(.panelEdge)
             ScrollView {
                 panelContent(model)
                     .padding(.top, AppTheme.Spacing.md)
@@ -476,7 +476,7 @@ struct CollageScreen: View {
         .frame(width: CollageMetrics.inspectorWidth)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: .leading) {
-            Rectangle().fill(EditorTheme.panelTopHairline).frame(width: 1)
+            Hairline(.panelEdge, axis: .vertical)
         }
     }
 
@@ -589,7 +589,7 @@ struct CollageScreen: View {
         .frame(height: CollageMetrics.panelHeight)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: .top) {
-            Rectangle().fill(EditorTheme.panelTopHairline).frame(height: 1)
+            Hairline(.panelEdge)
         }
     }
 

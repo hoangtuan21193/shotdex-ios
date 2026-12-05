@@ -451,7 +451,7 @@ struct EditorMaskDetailPanel: View {
         .padding(.horizontal, 12)
         .frame(height: EditorLayoutMetrics.maskNavigationRowHeight)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(EditorTheme.hairline).frame(height: 0.5)
+            Hairline(.panelDivider)
         }
     }
 

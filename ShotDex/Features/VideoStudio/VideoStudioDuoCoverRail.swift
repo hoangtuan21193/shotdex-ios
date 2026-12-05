@@ -100,7 +100,7 @@ struct VideoStudioDuoCoverRail: View {
         .frame(width: Geometry.coverRailWidth, alignment: .topLeading)
         .frame(maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .leading) {
-            Rectangle().fill(EditorTheme.panelTopHairline).frame(width: 1)
+            Hairline(.panelEdge, axis: .vertical)
         }
     }
 

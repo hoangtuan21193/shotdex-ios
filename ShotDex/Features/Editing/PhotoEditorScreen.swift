@@ -1627,7 +1627,7 @@ struct PhotoEditorScreen: View {
             if showsSidebar, !sidebarOverlays {
                 frameSidebar(controller, top: toolbarHeight, safeArea: safeArea)
                     .transition(.move(edge: .leading))
-                Rectangle().fill(EditorTheme.panelTopHairline).frame(width: 1)
+                Hairline(.panelEdge, axis: .vertical)
             }
             VStack(spacing: 0) {
                 Color.clear.frame(height: toolbarHeight)
@@ -1670,7 +1670,7 @@ struct PhotoEditorScreen: View {
                 }
             }
             if showsInspector {
-                Rectangle().fill(EditorTheme.panelTopHairline).frame(width: 1)
+                Hairline(.panelEdge, axis: .vertical)
                 sidebarColumn(
                     controller,
                     safeArea: safeArea,
@@ -1843,9 +1843,8 @@ struct PhotoEditorScreen: View {
     }
 
     private var frameSeparator: some View {
-        Rectangle()
-            .fill(EditorTheme.hairline)
-            .frame(width: 1, height: EditorFrameLayout.separatorHeight)
+        Hairline(.toolRule, axis: .vertical)
+            .frame(height: EditorFrameLayout.separatorHeight)
             .padding(.horizontal, (EditorFrameLayout.separatorWidth - 1) / 2)
             .accessibilityHidden(true)
     }
@@ -2322,18 +2321,16 @@ struct PhotoEditorScreen: View {
                 session?.referenceIndex = nil
             }
         }
-        let divider = Rectangle().fill(EditorTheme.panelTopHairline)
-
         if axis == .horizontal {
             HStack(spacing: 0) {
                 pane
-                divider.frame(width: 1)
+                Hairline(.panelEdge, axis: .vertical)
                 imageStage(controller)
             }
         } else {
             VStack(spacing: 0) {
                 pane
-                divider.frame(height: 1)
+                Hairline(.panelEdge)
                 imageStage(controller)
             }
         }
@@ -2738,7 +2735,7 @@ struct PhotoEditorScreen: View {
             // the list, and Save lives in the command band with the rest of the
             // document commands.
             if Self.stageModes.contains(mode), !showsHistory {
-                Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+                Hairline(.panelDivider)
                 sidebarCommitBar(controller, safeArea: safeArea)
             } else {
                 Color.clear.frame(height: safeArea.bottom)
@@ -3154,9 +3151,7 @@ struct PhotoEditorScreen: View {
                 // rectangle, and keeping them two rail stops apart meant
                 // straightening a building was a tool change.
                 toolPanelContent(for: .cropGeometry, controller: controller)
-                Rectangle()
-                    .fill(EditorTheme.panelDivider)
-                    .frame(height: 1)
+                Hairline(.panelDivider)
                     .padding(.vertical, AppTheme.Spacing.sm)
                 toolPanelContent(for: .geo, controller: controller)
             } else {
@@ -3168,9 +3163,7 @@ struct PhotoEditorScreen: View {
                 // a picture with a grid drawn across it is not what a big screen
                 // is for.
                 if group == .light {
-                    Rectangle()
-                        .fill(EditorTheme.panelDivider)
-                        .frame(height: 1)
+                    Hairline(.panelDivider)
                         .padding(.vertical, AppTheme.Spacing.sm)
                     toolPanelContent(for: .curve, controller: controller)
                     sidebarCurveGraph(controller)
@@ -4797,7 +4790,7 @@ struct PhotoEditorScreen: View {
             Text(toast.message)
                 .font(.system(size: 13).monospacedDigit())
                 .foregroundStyle(.white)
-            Divider()
+            Hairline(.toolRule, axis: .vertical)
                 .frame(height: 18)
             Button("Undo") {
                 controller.undo()
@@ -5127,7 +5120,7 @@ private struct PhotoEditorSaveSheet: View {
                 }
                 .padding(AppTheme.Spacing.xxl)
             }
-            Divider()
+            Hairline()
             HStack(spacing: AppTheme.Spacing.md) {
                 Button("Cancel") { dismiss() }
                     .buttonStyle(.bordered)

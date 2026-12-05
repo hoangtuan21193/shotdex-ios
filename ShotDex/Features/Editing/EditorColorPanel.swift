@@ -568,9 +568,7 @@ struct EditorColorGradingSection: View {
                     controller.setGradingLuminance(region: chrome.gradingRegion, value / 100)
                 }
                 if chrome.isWideLayout {
-                    Rectangle()
-                        .fill(EditorTheme.hairline)
-                        .frame(height: 0.5)
+                    Hairline(.panelDivider)
                         .padding(.horizontal, 14)
                 }
                 gradingRow(

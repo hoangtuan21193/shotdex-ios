@@ -66,7 +66,7 @@ struct VideoShortcutListCard: View {
         .padding(.leading, 14)
         .padding(.trailing, 10)
         .frame(height: VideoStudioMetrics.ShortcutList.headerHeight)
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
     }
 
     private var connectedRow: some View {
@@ -107,7 +107,7 @@ struct VideoShortcutListCard: View {
         .frame(height: VideoStudioMetrics.ShortcutList.rowHeight)
         // The hairline under the row, not in it: 33 a row, as the board.
         .padding(.bottom, 1)
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(VideoStudioCopy.shortcutRowSpoken(row))
     }
@@ -192,7 +192,7 @@ struct VideoShortcutListOverlay: View {
                 }
                 .frame(height: VideoStudioMetrics.ShortcutList.overlayRowHeight)
                 .padding(.bottom, 1)
-                .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+                .overlay(alignment: .bottom) { Hairline(.panelDivider) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(VideoStudioCopy.shortcutRowSpoken(row))
             }

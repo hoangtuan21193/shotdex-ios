@@ -56,9 +56,9 @@ struct StatisticsOverviewCard: View {
         // plate.
         HStack(alignment: .top, spacing: AppTheme.Spacing.lg) {
             figure(shown.photos, String(localized: "Photos", comment: "Statistics card in Utilities: label under the photo count"))
-            DarkroomTheme.hairline.frame(width: DarkroomTheme.hairlineWidth)
+            Hairline(axis: .vertical)
             figure(shown.cameras, String(localized: "Cameras", comment: "Statistics card in Utilities: label under the count of camera bodies"))
-            DarkroomTheme.hairline.frame(width: DarkroomTheme.hairlineWidth)
+            Hairline(axis: .vertical)
             figure(shown.lenses, String(localized: "Lenses", comment: "Statistics card in Utilities: label under the count of lenses"))
         }
         .fixedSize()

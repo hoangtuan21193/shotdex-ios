@@ -244,7 +244,7 @@ struct VideoCompressionScreen: View {
                 .frame(width: Self.inspectorWidth)
                 .background(EditorTheme.panelSolid)
                 .overlay(alignment: .leading) {
-                    Rectangle().fill(EditorTheme.hairline).frame(width: 1)
+                    Hairline(.panelEdge, axis: .vertical)
                 }
             }
         } else {

@@ -165,7 +165,7 @@ struct AddSourceSheet: View {
             }
             .buttonStyle(.plain)
             if kind == .folder {
-                DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth)
+                Hairline()
                 Toggle(String(localized: "Include Subfolders", comment: "Add a Source: read folders inside the chosen folder"), isOn: $includesSubfolders)
                 Toggle(String(localized: "Pair RAW + JPEG as One Photo", comment: "Add a Source: a RAW and its JPEG twin are one photo"), isOn: $pairsRawAndJpeg)
             }

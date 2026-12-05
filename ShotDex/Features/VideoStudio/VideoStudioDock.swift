@@ -88,9 +88,7 @@ struct DockColumns<First: View, Second: View, Third: View>: View {
     }
 
     private var rule: some View {
-        Rectangle()
-            .fill(Color.white.opacity(0.07))
-            .frame(width: 1)
+        Hairline(.panelDivider, axis: .vertical)
             .padding(.horizontal, (gap - 1) / 2)
     }
 }

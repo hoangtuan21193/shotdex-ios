@@ -436,7 +436,7 @@ struct VideoExportPanel: View {
         .frame(height: Sheet.footHeight)
         .padding(.bottom, Sheet.footBottom)
         .overlay(alignment: .top) {
-            Rectangle().fill(EditorTheme.hairline).frame(height: 1).padding(.horizontal, -Sheet.inset)
+            Hairline(.panelEdge).padding(.horizontal, -Sheet.inset)
         }
     }
 
@@ -448,7 +448,7 @@ struct VideoExportPanel: View {
             // a tool in the rail closes it, Export in the rail exports.
             if windowClass != .duoCover || model.isExportBusy {
                 header
-                Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1)
+                Hairline(.panelDivider)
             }
             VStack(alignment: .leading, spacing: 0) {
                 switch model.exportState {

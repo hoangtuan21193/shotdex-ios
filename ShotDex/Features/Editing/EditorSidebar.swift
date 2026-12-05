@@ -144,7 +144,7 @@ struct EditorToolRail: View {
         .frame(width: EditorLayoutMetrics.sidebarRailWidth)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: edge == .trailing ? .leading : .trailing) {
-            Rectangle().fill(EditorTheme.panelDivider).frame(width: 1)
+            Hairline(.panelEdge, axis: .vertical)
         }
     }
 
@@ -311,7 +311,7 @@ struct EditorSidebarResizeHandle: View {
                     .frame(width: 3, height: 34)
             }
             .overlay(alignment: edge == .leading ? .leading : .trailing) {
-                Rectangle().fill(EditorTheme.panelTopHairline).frame(width: 1)
+                Hairline(.panelEdge, axis: .vertical)
             }
             .frame(width: EditorLayoutMetrics.sidebarResizeHandleWidth)
             // Drawn 10pt so it reads as a seam, grabbed at 24 so a finger can

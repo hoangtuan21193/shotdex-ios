@@ -42,7 +42,7 @@ struct VideoMediaPanel: View {
                 .frame(height: isPoolColumn ? VideoStudioMetrics.Pool.segmentedHeight : VideoMediaPanelMetrics.tabHeight)
             Color.clear.frame(height: isPoolColumn ? VideoStudioMetrics.Pool.contentGap : 6)
             if !isPoolColumn {
-                Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1)
+                Hairline(.panelDivider)
                 Color.clear.frame(height: 2)
             }
             content

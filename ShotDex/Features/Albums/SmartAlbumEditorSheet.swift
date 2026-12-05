@@ -273,7 +273,7 @@ struct SmartAlbumEditorSheet: View {
         .padding(.vertical, 10)
         .frame(minHeight: 48)
         .background(DarkroomTheme.background)
-        .overlay(alignment: .top) { Divider() }
+        .overlay(alignment: .top) { Hairline() }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
     }

@@ -200,7 +200,7 @@ struct VideoSettingsPanel: View {
     private var settings: some View {
         VStack(spacing: 0) {
             header
-            Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1)
+            Hairline(.panelDivider)
             ScrollView(showsIndicators: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     // Board ES_*: the look-LUT line at the panel's head

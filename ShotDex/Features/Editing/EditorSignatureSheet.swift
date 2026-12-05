@@ -107,9 +107,7 @@ struct EditorSignatureSheet: View {
                         }
                         Button("Delete", role: .destructive) { onDelete(preset.id) }
                     }
-                    Rectangle()
-                        .fill(EditorTheme.hairline)
-                        .frame(height: 0.5)
+                    Hairline(.panelDivider)
                         .padding(.leading, 52)
                 }
             }

@@ -89,7 +89,7 @@ struct InsightsCard: View {
         if columns <= 1 {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
                 ForEach(Array(sentences.enumerated()), id: \.offset) { index, insight in
-                    if index > 0 { Divider() }
+                    if index > 0 { Hairline() }
                     row(insight)
                 }
             }
@@ -99,7 +99,7 @@ struct InsightsCard: View {
             // reads as pointing at it.
             HStack(alignment: .top, spacing: AppTheme.Spacing.lg) {
                 ForEach(0..<columns, id: \.self) { column in
-                    if column > 0 { Divider() }
+                    if column > 0 { Hairline(axis: .vertical) }
                     VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
                         ForEach(Array(sentences.enumerated()).filter { $0.offset % columns == column }, id: \.offset) {
                             row($0.element)

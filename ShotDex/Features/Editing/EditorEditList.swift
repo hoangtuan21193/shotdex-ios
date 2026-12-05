@@ -226,7 +226,7 @@ struct EditorSectionList<Section: Hashable>: View {
             .frame(maxWidth: .infinity)
             .background(EditorTheme.panelSolid)
             .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1)
+                Hairline(.panelDivider)
             }
             .contentShape(Rectangle())
         }

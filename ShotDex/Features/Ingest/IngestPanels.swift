@@ -260,7 +260,7 @@ struct IngestProgressPanel: View {
         .padding()
         .frame(maxWidth: .infinity)
         .background(DarkroomTheme.background)
-        .overlay(alignment: .top) { DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth) }
+        .overlay(alignment: .top) { Hairline() }
     }
 
     /// "48.2 GB of 61.0 GB · About 4 min left" — the time only once the

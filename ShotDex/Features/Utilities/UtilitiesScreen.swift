@@ -229,8 +229,7 @@ struct UtilitiesScreen: View {
             ForEach(items) { item in
                 row(item)
                 if item.id != items.last?.id {
-                    DarkroomTheme.hairline
-                        .frame(height: DarkroomTheme.hairlineWidth)
+                    Hairline()
                         .padding(.leading, UtilityRowLabel.titleInset)
                 }
             }

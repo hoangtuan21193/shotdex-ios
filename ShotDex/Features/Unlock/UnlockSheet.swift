@@ -608,9 +608,7 @@ struct UnlockSheet: View {
                         .frame(minHeight: AppTheme.Size.minTouch)
                         .overlay(alignment: .top) {
                             if index > 0 {
-                                Rectangle()
-                                    .fill(Color(.separator))
-                                    .frame(height: 0.5)
+                                Hairline()
                                     .padding(.leading, UnlockSheetMetrics.rowSeparatorInset)
                             }
                         }

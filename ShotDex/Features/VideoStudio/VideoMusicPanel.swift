@@ -180,6 +180,6 @@ struct VideoMusicPanelContent: View {
         }
         .padding(.horizontal, isPool ? Pool.rowInset : 16)
         .frame(height: 56)
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
     }
 }

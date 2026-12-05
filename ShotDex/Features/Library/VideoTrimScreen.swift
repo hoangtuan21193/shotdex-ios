@@ -102,7 +102,7 @@ struct VideoTrimScreen: View {
         .padding(.horizontal, 16)
         .frame(height: 52)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(EditorTheme.hairline).frame(height: 0.5)
+            Hairline(.panelDivider)
         }
     }
 
@@ -172,7 +172,7 @@ struct VideoTrimScreen: View {
         .padding(.bottom, 20)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: .top) {
-            Rectangle().fill(EditorTheme.panelTopHairline).frame(height: 0.5)
+            Hairline(.panelEdge)
         }
         .disabled(model.isSaving)
     }

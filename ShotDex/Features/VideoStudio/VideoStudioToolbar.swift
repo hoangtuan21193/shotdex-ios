@@ -19,7 +19,7 @@ struct VideoStudioToolbar: View {
         .frame(height: VideoStudioMetrics.toolbarHeight)
         .frame(maxWidth: .infinity)
         .background(EditorTheme.panelSolid)
-        .overlay(alignment: .top) { Rectangle().fill(EditorTheme.panelTopHairline).frame(height: 1) }
+        .overlay(alignment: .top) { Hairline(.panelEdge) }
     }
 
     /// `true` where a media pool column stands beside the stage and can carry

@@ -38,7 +38,7 @@ struct NumericRangeField<Extra: View>: View {
                     .onChange(of: minText) { _, new in
                         range.lowerBound = kind.parse(new)
                     }
-                Divider()
+                Hairline(axis: .vertical)
                 TextField("Max", text: $maxText)
                     .keyboardType(kind == .shutter ? .default : .decimalPad)
                     .onChange(of: maxText) { _, new in

@@ -214,7 +214,7 @@ private struct CollageSetAsideStrip: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: .top) {
-            Rectangle().fill(EditorTheme.hairline).frame(height: 1)
+            Hairline(.panelEdge)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(CollageSetAsideCopy.groupLabel(count: model.unplaced.count))

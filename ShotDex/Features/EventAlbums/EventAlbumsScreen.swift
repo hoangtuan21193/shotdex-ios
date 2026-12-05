@@ -186,7 +186,7 @@ private struct EventAlbumsContent: View {
                 .opacity(locked ? 0.5 : 1)
                 // VoiceOver goes straight to the progress, not through dimmed rows.
                 .accessibilityHidden(locked)
-            Divider()
+            Hairline()
             trailing()
         }
     }

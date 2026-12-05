@@ -155,7 +155,7 @@ struct EditorInlineTextEditor: View {
     /// where the finger already is.
     private var tokenBar: some View {
         VStack(spacing: 0) {
-            Rectangle().fill(EditorTheme.hairline).frame(height: 0.5)
+            Hairline(.panelEdge)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(OverlayToken.allCases) { token in

@@ -179,7 +179,7 @@ struct LibraryListView: View {
         }
         .padding(.horizontal, AppTheme.Size.screenMargin)
         .background(.bar)
-        .overlay(alignment: .bottom) { Divider() }
+        .overlay(alignment: .bottom) { Hairline() }
     }
 
     private var sortLine: String {
@@ -241,7 +241,7 @@ private struct LibraryListHeader: View {
         }
         .frame(height: LibraryListLayout.headerHeight)
         .background(.bar)
-        .overlay(alignment: .bottom) { Divider() }
+        .overlay(alignment: .bottom) { Hairline() }
     }
 
     /// Board `IP_LibraryList`: the rows' circle, a dash while some rows are
@@ -1003,7 +1003,7 @@ private final class LibraryListCell: UICollectionViewCell {
         detailLabel.textColor = .secondaryLabel
         starsLabel.adjustsFontForContentSizeCategory = true
         for view in [titleLabel, detailLabel, starsLabel] { contentView.addSubview(view) }
-        separator.backgroundColor = .separator
+        separator.backgroundColor = DarkroomTheme.uiHairline
         contentView.addSubview(separator)
         isAccessibilityElement = true
         selectedBackgroundView = nil
@@ -1180,9 +1180,8 @@ private final class LibraryListCell: UICollectionViewCell {
         super.layoutSubviews()
         guard let layout else { return }
         let height = bounds.height
-        let scale = traitCollection.displayScale
         separator.frame = CGRect(x: layout.tickWidth + (layout.isCompact ? AppTheme.Size.screenMargin : 0),
-                                 y: height - 1 / scale, width: bounds.width, height: 1 / scale)
+                                 y: height - DarkroomTheme.hairlineWidth, width: bounds.width, height: DarkroomTheme.hairlineWidth)
         if layout.tickWidth > 0 {
             tickView.frame = CGRect(x: layout.isCompact ? AppTheme.Size.screenMargin - 4 : 0, y: 0,
                                     width: layout.tickWidth, height: height)

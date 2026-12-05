@@ -19,9 +19,9 @@ struct CollageFrameInspector: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
             CollageFrameLayoutSection(model: model, onSavePreset: onSavePreset, onRenamePreset: onRenamePreset)
-            CollageFrameDivider()
+            Hairline(.panelDivider).padding(.vertical, AppTheme.Spacing.sm)
             CollageFrameStyleSection(model: model)
-            CollageFrameDivider()
+            Hairline(.panelDivider).padding(.vertical, AppTheme.Spacing.sm)
             CollageFrameTextSection(model: model, onPickFont: onPickFont)
         }
         .padding(.horizontal, AppTheme.Size.screenMargin)
@@ -53,16 +53,6 @@ private struct CollageFrameNote: View {
             .font(.footnote)
             .foregroundStyle(EditorTheme.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-private struct CollageFrameDivider: View {
-    var body: some View {
-        Rectangle()
-            .fill(EditorTheme.panelDivider)
-            .frame(height: 1)
-            .padding(.vertical, AppTheme.Spacing.sm)
-            .accessibilityHidden(true)
     }
 }
 

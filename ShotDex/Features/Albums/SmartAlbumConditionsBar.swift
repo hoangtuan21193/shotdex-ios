@@ -242,7 +242,7 @@ struct SmartAlbumConditionsBar: View {
                     OnServerActivityView()
                 }
                 if !statusParts.isEmpty || !statusNotes.isEmpty {
-                    Divider()
+                    Hairline()
                     ForEach(statusParts) { part in
                         Label {
                             Text(part.text)
@@ -289,7 +289,7 @@ struct OnServerActivityView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             if let now = OnServerActivity.shared.current, let line = Self.title(now) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Divider()
+                    Hairline()
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(line)

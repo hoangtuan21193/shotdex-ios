@@ -115,7 +115,7 @@ struct CollageMediaPicker: View {
         .padding(.vertical, AppTheme.Spacing.md)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: .top) {
-            Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+            Hairline(.panelDivider)
         }
     }
 

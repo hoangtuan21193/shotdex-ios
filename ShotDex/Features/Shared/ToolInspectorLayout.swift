@@ -37,7 +37,7 @@ struct ToolInspectorLayout<Content: View, Inspector: View>: View {
                 // `IP_VideoCompress`): its main action reads as the column's.
                 .background(EditorTheme.panelSolid.ignoresSafeArea(edges: .vertical))
                 .overlay(alignment: .leading) {
-                    Rectangle().fill(EditorTheme.hairline).frame(width: 1).ignoresSafeArea(edges: .vertical)
+                    Hairline(.panelEdge, axis: .vertical).ignoresSafeArea(edges: .vertical)
                 }
                 .transition(.move(edge: .trailing))
             }

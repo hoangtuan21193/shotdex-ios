@@ -142,7 +142,7 @@ struct VideoTextToolContent: View {
             .padding(.horizontal, isPool ? 8 : inset)
             .frame(height: isPool ? Pool.fontRowHeight : VideoStudioMetrics.TextPanel.fontRowHeight)
             .overlay(alignment: .bottom) {
-                if !isPool { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+                if !isPool { Hairline(.panelDivider) }
             }
             .contentShape(Rectangle())
         }

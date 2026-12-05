@@ -104,7 +104,7 @@ struct KeywordSuggestionList: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(suggestions, id: \.keyword) { suggestion in
-                if suggestion != suggestions.first { Divider() }
+                if suggestion != suggestions.first { Hairline() }
                 Button {
                     onPick(suggestion)
                 } label: {

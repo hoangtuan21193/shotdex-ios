@@ -116,7 +116,7 @@ struct PhotoStackScreen: View {
                     .frame(width: Self.inspectorWidth)
                     .background(EditorTheme.panelSolid)
                     .overlay(alignment: .leading) {
-                        Rectangle().fill(EditorTheme.panelTopHairline).frame(width: 1)
+                        Hairline(.panelEdge, axis: .vertical)
                     }
                 }
             } else {
@@ -585,7 +585,7 @@ struct PhotoStackScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(EditorTheme.panelSolid)
         .overlay(alignment: .top) {
-            Rectangle().fill(EditorTheme.panelTopHairline).frame(height: 1)
+            Hairline(.panelEdge)
         }
         // On the panel, not beside the screen's alert: two presentations on
         // one view and the alert never shows. An alert, not a confirmation

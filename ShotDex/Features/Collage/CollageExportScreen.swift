@@ -338,7 +338,7 @@ struct CollageExportScreen: View {
         .frame(width: Self.inspectorWidth)
         .background(EditorTheme.panelSolid.opacity(0.92).ignoresSafeArea())
         .overlay(alignment: .leading) {
-            Rectangle().fill(EditorTheme.hairline).frame(width: 1).ignoresSafeArea()
+            Hairline(.panelEdge, axis: .vertical).ignoresSafeArea()
         }
     }
 
@@ -355,7 +355,7 @@ struct CollageExportScreen: View {
     }
 
     private var inspectorDivider: some View {
-        Rectangle().fill(EditorTheme.hairline).frame(height: 1).padding(.vertical, AppTheme.Spacing.sm)
+        Hairline(.panelDivider).padding(.vertical, AppTheme.Spacing.sm)
     }
 
     /// While the collage is drawn and saved, the progress is the thing on

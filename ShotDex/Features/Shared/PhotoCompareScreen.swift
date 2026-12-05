@@ -357,7 +357,7 @@ struct PhotoCompareScreen: View {
         }
         .font(.footnote.weight(.semibold))
         .frame(minHeight: 32)
-        .overlay(alignment: .bottom) { Rectangle().fill(EditorTheme.hairline).frame(height: 1) }
+        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
     }
 
     private func differenceRow(label: String, a: String, b: String) -> some View {
@@ -374,7 +374,7 @@ struct PhotoCompareScreen: View {
         .lineLimit(3)
         .frame(minHeight: 36)
         .padding(.vertical, AppTheme.Spacing.xs)
-        .overlay(alignment: .bottom) { Rectangle().fill(EditorTheme.panelDivider).frame(height: 1) }
+        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
         .accessibilityElement(children: .combine)
     }
 

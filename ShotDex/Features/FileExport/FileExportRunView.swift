@@ -120,7 +120,7 @@ struct FileExportSummaryView: View {
                                 .padding(.horizontal, AppTheme.Spacing.lg)
                             VStack(spacing: 0) {
                                 ForEach(Array(summary.failures.enumerated()), id: \.offset) { index, failure in
-                                    if index > 0 { Divider().padding(.leading, AppTheme.Spacing.lg) }
+                                    if index > 0 { Hairline().padding(.leading, AppTheme.Spacing.lg) }
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(verbatim: failure.name).lineLimit(1).truncationMode(.middle)
                                         Text(verbatim: failure.reason).font(.caption).foregroundStyle(.secondary)

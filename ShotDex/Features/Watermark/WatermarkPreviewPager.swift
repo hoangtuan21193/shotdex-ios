@@ -242,7 +242,7 @@ struct WatermarkFilmstrip: View {
         }
         .frame(maxHeight: .infinity)
         .background(EditorTheme.panelSolid)
-        .overlay(alignment: .top) { Rectangle().fill(EditorTheme.panelDivider).frame(height: 1) }
+        .overlay(alignment: .top) { Hairline(.panelEdge) }
     }
 
     @ViewBuilder

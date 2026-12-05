@@ -74,7 +74,7 @@ struct WatermarkScreen: View {
             HStack(spacing: 0) {
                 WatermarkPreviewPager(model: model, pill: true, showsCornerTools: true)
                     .background(Color.black)
-                Rectangle().fill(EditorTheme.panelDivider).frame(width: 1)
+                Hairline(.panelEdge, axis: .vertical)
                 ScrollView {
                     controls
                         .padding(.horizontal, 20)
@@ -115,7 +115,7 @@ struct WatermarkScreen: View {
         // shared inset.
         .padding(.top, isDuoInner ? CompareLayout.duoInnerTopInset - (52 - 40) / 2 : 0)
         .background(EditorTheme.panelSolid)
-        .overlay(alignment: .bottom) { Rectangle().fill(EditorTheme.hairline).frame(height: 0.5) }
+        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
     }
 
     private func doneButton(height: CGFloat) -> some View {
@@ -367,7 +367,7 @@ struct WatermarkScreen: View {
             HStack(spacing: 0) {
                 WatermarkBeforeAfterButton(model: model)
                 WatermarkZoomMenu(model: model)
-                Rectangle().fill(EditorTheme.hairline).frame(width: 1, height: 22).padding(.horizontal, 4)
+                Hairline(.toolRule, axis: .vertical).frame(height: 22).padding(.horizontal, 4)
                 Button {
                     withAnimation(EditorTheme.animation) { showsInspector.toggle() }
                 } label: {
@@ -443,7 +443,7 @@ private struct WatermarkInspector: View {
                             }
                             .padding(.horizontal, AppTheme.Spacing.sm)
                         }
-                        Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+                        Hairline(.panelDivider)
                         section(WatermarkCopy.placement(), isOpen: $showsPlacement) {
                             placement
                         }
@@ -455,7 +455,7 @@ private struct WatermarkInspector: View {
             }
         }
         .background(EditorTheme.panel)
-        .overlay(alignment: .leading) { Rectangle().fill(EditorTheme.panelDivider).frame(width: 1) }
+        .overlay(alignment: .leading) { Hairline(.panelEdge, axis: .vertical) }
     }
 
     private var enabledSwitch: some View {
@@ -468,7 +468,7 @@ private struct WatermarkInspector: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(EditorTheme.panelDivider).frame(height: 1)
+        Hairline(.panelDivider)
     }
 
     private var portraitSections: some View {
@@ -493,7 +493,7 @@ private struct WatermarkInspector: View {
                     HStack(spacing: 0) {
                         sizeField(width: 96)
                         chevronStep("chevron.down", label: WatermarkCopy.smaller()) { model.stepSize(by: -1) }
-                        Rectangle().fill(EditorTheme.hairline).frame(width: 1, height: 44)
+                        Hairline(.toolRule, axis: .vertical).frame(height: 44)
                         chevronStep("chevron.up", label: WatermarkCopy.larger()) { model.stepSize(by: 1) }
                     }
                     .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
@@ -649,7 +649,7 @@ private struct WatermarkInspector: View {
                     .accessibilityValue(WatermarkCopy.pixelValue(model.sizePixels))
                     HStack(spacing: 0) {
                         stepButton("minus", label: WatermarkCopy.smaller()) { model.stepSize(by: -1) }
-                        Rectangle().fill(EditorTheme.hairline).frame(width: 1, height: 20)
+                        Hairline(.toolRule, axis: .vertical).frame(height: 20)
                         stepButton("plus", label: WatermarkCopy.larger()) { model.stepSize(by: 1) }
                         Spacer(minLength: 0)
                     }
