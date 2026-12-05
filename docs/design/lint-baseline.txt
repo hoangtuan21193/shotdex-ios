@@ -44,7 +44,6 @@ hand-material	ShotDex/Features/Editing/PanoramaMergeScreen.swift	3
 hand-shape	ShotDex/Features/Editing/PanoramaMergeScreen.swift	5
 divider	ShotDex/Features/Editing/PhotoEditorScreen.swift	2
 hand-shape	ShotDex/Features/Editing/PhotoEditorScreen.swift	6
-system-color	ShotDex/Features/Editing/PhotoEditorScreen.swift	1
 accent-stroke	ShotDex/Features/Editing/PhotoStackScreen.swift	1
 hand-shape	ShotDex/Features/Editing/PhotoStackScreen.swift	1
 hand-shape	ShotDex/Features/Editing/VideoCompareScreen.swift	1

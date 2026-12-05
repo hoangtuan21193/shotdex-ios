@@ -23,7 +23,8 @@ import UIKit
 /// `SwipeSelectEvent`) matches the old `DensityPhotoGrid`, so the screens'
 /// selection/compare/delete logic is unchanged.
 struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable {
-    @Environment(\.theme) private var theme
+    /// Read by the coordinator to hand each cell its theme.
+    @Environment(\.theme) var theme
     /// Photos whose every original file is on a server source get a glyph
     /// (FS-15.02 §8, meaning per FS-19.07 §8). Read from the environment so
     /// no screen has to thread it through; absent in previews.
@@ -1304,6 +1305,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         }
 
         private func configure(_ cell: PhotoGridCell, at flatIndex: Int) {
+            cell.theme = parent.theme
             let item = parent.photos[flatIndex]
             let asset = parent.assetProvider(flatIndex, item)
             // Per-item so a 1-column cell requests a rendition at its own
@@ -2666,7 +2668,6 @@ final class PhotoGridCell: UICollectionViewCell {
 
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
-        imageView.backgroundColor = .secondarySystemBackground
         contentView.addSubview(imageView)
 
         gradient.colors = [
@@ -2681,9 +2682,8 @@ final class PhotoGridCell: UICollectionViewCell {
 
         fileTypeBadge.font = .monospacedSystemFont(ofSize: 9, weight: .bold)
         fileTypeBadge.textColor = .white
-        // The same tag `PhotoOverlayPill(.tag)` draws in SwiftUI. A cell has
-        // no environment; the overlay colour is one value in every theme.
-        fileTypeBadge.backgroundColor = UIColor(Theme.darkroom.overlayPill)
+        // The same tag `PhotoOverlayPill(.tag)` draws in SwiftUI; its colour
+        // comes with the theme (`applyTheme`).
         fileTypeBadge.layer.cornerRadius = PhotoOverlayPillMetrics.tagRadius
         fileTypeBadge.clipsToBounds = true
         fileTypeBadge.textAlignment = .center
@@ -2691,7 +2691,6 @@ final class PhotoGridCell: UICollectionViewCell {
 
         videoBadge.font = .monospacedSystemFont(ofSize: 10, weight: .semibold)
         videoBadge.textColor = .white
-        videoBadge.backgroundColor = UIColor(Theme.darkroom.overlayPill)
         videoBadge.layer.cornerRadius = 8
         videoBadge.clipsToBounds = true
         videoBadge.textAlignment = .center
@@ -2703,7 +2702,6 @@ final class PhotoGridCell: UICollectionViewCell {
         contentView.addSubview(statusBadges)
 
         selectionBorder.layer.borderWidth = 3
-        selectionBorder.layer.borderColor = AppAccent.uiColor.cgColor
         selectionBorder.isUserInteractionEnabled = false
         contentView.addSubview(selectionBorder)
 
@@ -2712,22 +2710,38 @@ final class PhotoGridCell: UICollectionViewCell {
         contentView.addSubview(selectionBadge)
 
         cloudGlyph.preferredSymbolConfiguration = .init(pointSize: 22, weight: .regular)
-        cloudGlyph.tintColor = .secondaryLabel
         cloudGlyph.contentMode = .center
         cloudGlyph.isHidden = true
         contentView.insertSubview(cloudGlyph, aboveSubview: imageView)
         cloudName.font = .preferredFont(forTextStyle: .caption2)
-        cloudName.textColor = .secondaryLabel
         cloudName.textAlignment = .center
         cloudName.lineBreakMode = .byTruncatingMiddle
         cloudName.isHidden = true
         contentView.insertSubview(cloudName, aboveSubview: cloudGlyph)
 
         contentView.clipsToBounds = true
+        applyTheme()
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    /// Set by the grid on every configure; a cell has no environment.
+    var theme: Theme = .darkroom {
+        didSet { if theme.id != oldValue.id { applyTheme() } }
+    }
+
+    /// Everything on the tile a theme decides: the placeholder behind a
+    /// loading photo, the badges over it, the selection outline, the
+    /// not-downloaded glyph.
+    private func applyTheme() {
+        imageView.backgroundColor = theme.uiColor(theme.surface)
+        fileTypeBadge.backgroundColor = theme.uiColor(theme.overlayPill)
+        videoBadge.backgroundColor = theme.uiColor(theme.overlayPill)
+        selectionBorder.layer.borderColor = theme.uiColor(theme.accent).cgColor
+        cloudGlyph.tintColor = theme.uiColor(theme.textSecondary)
+        cloudName.textColor = theme.uiColor(theme.textSecondary)
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -2904,7 +2918,7 @@ final class PhotoGridCell: UICollectionViewCell {
             selectionBadge.image = UIImage(systemName: "checkmark.circle.fill")
             selectionBadge.preferredSymbolConfiguration = base.applying(
                 UIImage.SymbolConfiguration(
-                    paletteColors: [.white, AppAccent.uiColor]
+                    paletteColors: [.white, theme.uiColor(theme.accent)]
                 )
             )
         } else {

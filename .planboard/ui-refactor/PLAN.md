@@ -106,7 +106,15 @@
   _Done 6/12: `DarkroomTheme.swift` xoá; 94 chỗ gọi / 30 file → `theme.*` + `@Environment(\.theme)` (UIViewRepresentable đọc env, `LibraryListCell` nhận `theme` từ coordinator, màu nhãn hệ thống của cell → vai trò theme, dòng ngoại lệ lint bỏ). `EditorTheme` đã hết màu tĩnh từ trước. Pixel giữ nguyên (chụp iPhone: lưới, list, list đang chọn, Utilities, Statistics). Còn tĩnh, để 7.1: hover/picked fill + fill ảnh thu nhỏ của list, `.secondarySystemBackground` + pill tĩnh của lưới._
 
 ### 7. Review cuối (A6, D8)
-- [ ] **7.1** component-consistency + design-reviewer trên cả app; sửa hết.
+- [ ] **7.1** component-consistency + design-reviewer trên cả app; sửa hết. _Review 6/12: 2 agent, ~45 mục → chia đợt, mỗi lượt loop một đợt; danh sách đầy đủ ở `.planboard/ui-refactor/REVIEW-7.1.md`._
+  - [x] 7.1a Còn đi vòng theme, pixel giữ nguyên: cell UIKit lưới/list (fill ô ảnh, chữ phụ, pill tĩnh `Theme.darkroom`), saveCard của editor (`AppAccent.color`), tint cứng VideoInspectorControls.
+    _Done 6/12: `PhotoGridCell`/`LibraryListCell` nhận `theme` từ coordinator (`applyTheme`: nền ô = surface/fill, pill = overlayPill, viền + tick = accent, glyph iCloud = textSecondary); card Save iPad = `theme.raised` (sheet nổi) + `theme.accent`. Tint xanh VideoInspectorControls là công tắc Desk cố ý: giữ. `SmartAlbumRuleRow` dùng chung Mac: giữ. Chụp iPhone (lưới chọn, list, sheet Save) + iPad (card Save). Chưa: ô hiện trên màn không đổi theme tới khi tái dùng (chỉ chọn theme lúc mở app)._
+  - [ ] 7.1b Vai trò `fillSecondary` (= secondarySystemFill, ~15 chip/ô nhập) + `Color(.separator)` / `systemFill` tay → vai trò.
+  - [ ] 7.1c `Divider()` → `Hairline` (~25 chỗ ngoài Menu), `.textCase` tay → `themeCaps`/`toolCaps`/`ListSectionHeader`, titled-section còn lại.
+  - [ ] 7.1d Pill/scrim trên ảnh: `PhotoOverlayPill`/`overlayPill`, vai trò `scrim` mới; vật liệu tay → `editorGlass`/`glassBackground`.
+  - [ ] 7.1e Nút chính `.borderedProminent` → `.primaryAction`/`themeActionBar` (trừ action của empty state); empty state tay → `ThemeEmptyState`.
+  - [ ] 7.1f Màu số tầng D (EditorTheme, VideoStudio) → `ToolsPalette`/`DataColors`; viền accent còn lại → `.selectionRing` hoặc `allow` có lý do.
+  - [ ] 7.1g Khoảng cách lệch thang (6/10/14/18) ở Library/Albums/Duplicates, radius `.app(n)` lẻ → token. Cull + nút giữa viewer + 48pt: chuyển DARKROOM_LOOP (cần biết tầng / board).
 - [ ] **7.2** Chụp màn chính mỗi tab trên Duo trong + iPad, so board (`Tools/design-board compare`).
 - [ ] **7.3** DARKROOM_LOOP.md: bỏ dòng Paused, loop tiếp hàng 11 trên thành phần mới — **không dừng ở đây**: loop chạy tiếp hết hàng 11–18 (mọi màn còn lại) tới khi DARKROOM_LOOP.md không còn hàng mở (user 2026-12-05).
 

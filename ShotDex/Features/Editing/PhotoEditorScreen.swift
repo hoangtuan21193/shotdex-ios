@@ -4970,6 +4970,7 @@ struct PhotoEditorScreen: View {
 }
 
 private struct PhotoEditorSaveSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Bindable var controller: PhotoEditorController
     /// "DSCF4127.RAF · Photos Library" under the iPad sheet's title.
@@ -5150,7 +5151,7 @@ private struct PhotoEditorSaveSheet: View {
             Label {
                 Text(title).font(.headline)
             } icon: {
-                Image(systemName: systemImage).foregroundStyle(AppAccent.color)
+                Image(systemName: systemImage).foregroundStyle(theme.accent)
             }
             .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
@@ -5161,7 +5162,7 @@ private struct PhotoEditorSaveSheet: View {
         }
         .padding(AppTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .background(theme.raised, in: RoundedRectangle.app(AppTheme.Radius.lg))
         .accessibilityElement(children: .contain)
     }
 

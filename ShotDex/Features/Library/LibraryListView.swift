@@ -986,7 +986,6 @@ private final class LibraryListCell: UICollectionViewCell {
         thumbnailView.clipsToBounds = true
         thumbnailView.layer.cornerRadius = 4
         thumbnailView.layer.cornerCurve = .continuous
-        thumbnailView.backgroundColor = .tertiarySystemFill
         contentView.addSubview(thumbnailView)
         tickView.contentMode = .center
         contentView.addSubview(tickView)
@@ -1030,6 +1029,7 @@ private final class LibraryListCell: UICollectionViewCell {
             if column.isNumeric || column == .date { labels[column]?.font = theme.uiLabel(.footnote) }
             labels[column]?.textColor = theme.uiColor(column == .name ? theme.textPrimary : theme.textSecondary)
         }
+        thumbnailView.backgroundColor = theme.uiColor(theme.fill)
         titleLabel.textColor = theme.uiColor(theme.textPrimary)
         detailLabel.font = theme.uiLabel(.footnote)
         detailLabel.textColor = theme.uiColor(theme.textSecondary)
