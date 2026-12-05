@@ -35,7 +35,7 @@ struct SelectionOverlay: View {
                 showSelected: { isSelectedItemsPresented = true }
             )
             .padding(.horizontal, 16)
-            .padding(.bottom, 10)
+            .padding(.bottom, AppTheme.Spacing.sm)
         }
         .animation(.snappy(duration: 0.2), value: model.selectionCount)
         .sheet(isPresented: $isSelectedItemsPresented) {
@@ -161,7 +161,7 @@ struct SelectionCountCaption: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .foregroundStyle(model.selectionCount > 0 ? Color.primary : Color.primary.opacity(0.3))
-                .padding(.horizontal, 18)
+                .padding(.horizontal, AppTheme.Spacing.lg)
                 // Same 48pt height and glass as the Share/Delete circles, so
                 // the three read as one bar.
                 .frame(height: 48)
@@ -659,7 +659,7 @@ private struct SelectionPillButton: View {
                 .lineLimit(1)
                 .foregroundStyle(isEnabled ? Color.primary : Color.primary.opacity(0.3))
                 .padding(.leading, 15)
-                .padding(.trailing, 18)
+                .padding(.trailing, AppTheme.Spacing.lg)
                 .frame(height: 48)
                 .contentShape(Capsule())
                 .selectionGlass(Capsule())

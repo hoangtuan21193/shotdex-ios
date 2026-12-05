@@ -131,7 +131,7 @@ struct EditorOverlayColorControl: View {
             }
             .buttonStyle(EditorTextButtonStyle())
         }
-        .padding(.leading, 14)
+        .padding(.leading, AppTheme.Spacing.md)
         .frame(height: 44)
     }
 
@@ -182,7 +182,7 @@ struct EditorOverlayColorControl: View {
             }
         )
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 6)
+        .padding(.vertical, AppTheme.Spacing.xs)
 
         EditorPlainSliderRow(
             title: "Brightness",

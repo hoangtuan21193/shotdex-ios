@@ -28,7 +28,7 @@ struct VideoDuckingPanel: View {
                     .frame(height: VideoStudioMetrics.duckingGraphHeight)
                     .padding(.horizontal, inset)
                     .padding(.top, 4)
-                if !isCover { legend.padding(.horizontal, inset).padding(.top, 6) }
+                if !isCover { legend.padding(.horizontal, inset).padding(.top, AppTheme.Spacing.xs) }
             }
             if isDesk || isColumn { volumeRow }
             underVoicesRow
@@ -79,7 +79,7 @@ struct VideoDuckingPanel: View {
             )
             .padding(.leading, inset - DeskRowMetrics.muteGap)
             .padding(.trailing, inset)
-            .padding(.top, 6)
+            .padding(.top, AppTheme.Spacing.xs)
         } else {
             phoneVolumeRow
         }

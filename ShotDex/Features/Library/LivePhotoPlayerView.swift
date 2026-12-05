@@ -70,7 +70,7 @@ struct LivePhotoBadge: View {
                     .font(.caption2.weight(.bold))
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, AppTheme.Spacing.sm)
             .frame(height: 28)
             .background(.black.opacity(0.45), in: Capsule())
         }

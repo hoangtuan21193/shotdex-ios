@@ -73,7 +73,7 @@ struct SmartAlbumConditionsBar: View {
                     }
                     .font(.footnote.weight(.medium))
                     .tint(.primary)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(minHeight: 34)
                     .glassBackground(Capsule())
                     .fixedSize(horizontal: true, vertical: false)
@@ -132,7 +132,7 @@ struct SmartAlbumConditionsBar: View {
     private func savedChip(_ text: String) -> some View {
         Text(text)
             .font(.footnote)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, AppTheme.Spacing.sm)
             .padding(.vertical, 5)
             .background(Color(.secondarySystemFill), in: Capsule())
             .foregroundStyle(theme.textPrimary)

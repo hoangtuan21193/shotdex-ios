@@ -26,7 +26,7 @@ struct DateRangePickerSheet: View {
                     if layout.columns == 1 {
                         weekdayHeader
                             .padding(.horizontal, DateRangeMonthLayout.margin)
-                            .padding(.vertical, 6)
+                            .padding(.vertical, AppTheme.Spacing.xs)
                         Hairline()
                     }
                     ScrollView {
@@ -120,7 +120,7 @@ struct DateRangePickerSheet: View {
         .lineLimit(2)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
+        .padding(.vertical, AppTheme.Spacing.sm)
         .background(.bar)
     }
 

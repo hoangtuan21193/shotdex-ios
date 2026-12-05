@@ -198,7 +198,7 @@ struct ServerBrowserScreen: View {
                                 ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
                             }
                             .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+                            .padding(.vertical, AppTheme.Spacing.sm)
                         }
                         let items = model.items
                         if items.isEmpty {
@@ -842,7 +842,7 @@ struct ServerGlyphTile: View {
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, AppTheme.Spacing.xs)
                 }
             }
             .contentShape(Rectangle())

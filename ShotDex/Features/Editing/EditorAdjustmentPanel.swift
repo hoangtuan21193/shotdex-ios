@@ -266,7 +266,7 @@ struct EditorToggleRow: View {
             )
             .font(EditorTheme.rowLabel)
             .tint(theme.accent)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .frame(height: EditorLayoutMetrics.sliderRowTotalHeight)
         }
     }
@@ -324,7 +324,7 @@ private struct EditorTextButtonBody: View {
                 (usesPanelStyle ? Color.white : theme.accent)
                     .opacity(configuration.isPressed ? 0.6 : 1)
             )
-            .padding(.horizontal, 6)
+            .padding(.horizontal, AppTheme.Spacing.xs)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
     }

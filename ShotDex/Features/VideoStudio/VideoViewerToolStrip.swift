@@ -37,7 +37,7 @@ struct VideoViewerToolStrip: View {
                 Spacer(minLength: 0)
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, AppTheme.Spacing.sm)
         .frame(height: VideoStudioMetrics.viewerToolStripHeight)
         .frame(maxWidth: .infinity)
         .background(theme.tools.background)
@@ -120,7 +120,7 @@ struct VideoViewerToolStrip: View {
                     .foregroundStyle(.white)
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, AppTheme.Spacing.sm)
             .frame(height: 30)
             .background(
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)

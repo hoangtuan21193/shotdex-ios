@@ -545,8 +545,8 @@ struct EditorCurvePanel: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+        .padding(.top, AppTheme.Spacing.md)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 

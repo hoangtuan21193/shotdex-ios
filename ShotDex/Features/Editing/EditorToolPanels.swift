@@ -28,7 +28,7 @@ struct EditorFiltersPanel: View {
     /// Space above each group header: tighter in the phone's fixed zone,
     /// where 12pt is the difference between the film strip's names showing
     /// and being cut at the baseline.
-    private var headerTopPadding: CGFloat { scrolls ? 4 : 10 }
+    private var headerTopPadding: CGFloat { scrolls ? AppTheme.Spacing.xs : AppTheme.Spacing.sm }
 
     @State private var isLUTImporterPresented = false
     @State private var lutImportError: String?
@@ -365,7 +365,7 @@ struct EditorFiltersPanel: View {
                 amountRow
                     .padding(.top, 8)
                 Hairline(.panelDivider)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             }
 
             presetStrip
@@ -417,7 +417,7 @@ struct EditorFiltersPanel: View {
                         .accessibilityLabel("Import XMP Preset")
                     }
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.top, headerTopPadding)
 
                 if lookPresets.presets.isEmpty {
@@ -430,8 +430,8 @@ struct EditorFiltersPanel: View {
                              : "Save an edit here and it can be put on any other photo.")
                             .font(EditorTheme.maskSubtitle)
                             .foregroundStyle(theme.tools.dimText)
-                            .padding(.horizontal, 14)
-                            .padding(.bottom, 10)
+                            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+                            .padding(.bottom, AppTheme.Spacing.sm)
                     } else {
                         Color.clear.frame(height: 2)
                     }
@@ -442,14 +442,14 @@ struct EditorFiltersPanel: View {
                                 lookChip(preset, store: lookPresets)
                             }
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 10)
+                        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+                        .padding(.bottom, AppTheme.Spacing.sm)
                     }
                     .scrollIndicators(.hidden)
                 }
 
                 Hairline(.panelDivider)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             }
         }
     }
@@ -474,7 +474,7 @@ struct EditorFiltersPanel: View {
                     .buttonStyle(.plain)
                     .headerActionHitArea()
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.top, headerTopPadding)
 
                 if usesDeletedLUT {
@@ -484,7 +484,7 @@ struct EditorFiltersPanel: View {
                     )
                     .font(EditorTheme.maskSubtitle)
                     .foregroundStyle(theme.tools.secondaryText)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 }
 
                 if luts.luts.isEmpty {
@@ -495,8 +495,8 @@ struct EditorFiltersPanel: View {
                         Text("Import a .cube file from Files to use it as a look.")
                             .font(EditorTheme.maskSubtitle)
                             .foregroundStyle(theme.tools.dimText)
-                            .padding(.horizontal, 14)
-                            .padding(.bottom, 10)
+                            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+                            .padding(.bottom, AppTheme.Spacing.sm)
                     } else {
                         Color.clear.frame(height: 2)
                     }
@@ -507,8 +507,8 @@ struct EditorFiltersPanel: View {
                                 lutCard(lut, store: luts)
                             }
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 10)
+                        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+                        .padding(.bottom, AppTheme.Spacing.sm)
                     }
                     .scrollIndicators(.hidden)
                     .task(id: luts.luts.map(\.id)) {
@@ -517,7 +517,7 @@ struct EditorFiltersPanel: View {
                 }
 
                 Hairline(.panelDivider)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             }
             .fileImporter(
                 isPresented: $isLUTImporterPresented,
@@ -658,7 +658,7 @@ struct EditorFiltersPanel: View {
                     filterCard(filter)
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.vertical, 12)
         } else {
             presetScroller
@@ -673,7 +673,7 @@ struct EditorFiltersPanel: View {
                         filterCard(filter).id(filter)
                     }
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.vertical, 12)
             }
             .scrollIndicators(.hidden)
@@ -809,8 +809,8 @@ struct EditorCropPanel: View {
             Text("Apply keeps the crop. Cancel puts the frame back.")
                 .font(.system(size: 11))
                 .foregroundStyle(theme.tools.secondaryText)
-                .padding(.horizontal, 18)
-                .padding(.bottom, 6)
+                .padding(.horizontal, AppTheme.Spacing.lg)
+                .padding(.bottom, AppTheme.Spacing.xs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -838,8 +838,8 @@ struct EditorCropPanel: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 6)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+        .padding(.top, AppTheme.Spacing.xs)
     }
 
     private func cropAction(
@@ -856,7 +856,7 @@ struct EditorCropPanel: View {
                     .font(.system(size: 12, weight: .medium))
             }
             .foregroundStyle(isEnabled ? .white : theme.tools.dimText)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, AppTheme.Spacing.sm)
             .frame(height: 28)
             .background(theme.tools.control, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
             .minimumHitTarget(drawnHeight: 28)
@@ -1047,7 +1047,7 @@ private struct EditorChipBody: View {
             configuration.label
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : theme.tools.secondaryText)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, AppTheme.Spacing.sm)
                 .frame(height: 28)
                 .background(
                     isSelected
@@ -1332,7 +1332,7 @@ struct EditorLookMenuPreview: View {
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                .padding(.vertical, AppTheme.Spacing.sm)
                 .background(theme.tools.background)
         }
         .frame(width: 320)

@@ -152,7 +152,7 @@ struct VideoExportPanel: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 if model.missingLUTLookCount > 0 {
                     VideoMissingLUTBanner(count: model.missingLUTLookCount)
-                        .padding(.bottom, 10)
+                        .padding(.bottom, AppTheme.Spacing.sm)
                 }
                 sheetFoot
             }
@@ -269,7 +269,7 @@ struct VideoExportPanel: View {
                 selection: Binding(get: { model.exportFraming }, set: { model.setExportFraming($0) }),
                 label: Text(VideoStudioCopy.yourProjectIsTitle(model.recipe.aspect.displayName))
             )
-            .padding(.top, 10)
+            .padding(.top, AppTheme.Spacing.sm)
         }
         Text(VideoStudioCopy.exportInfoLine(
             length: VideoStudioMetrics.shortDuration(model.totalDuration),
@@ -297,7 +297,7 @@ struct VideoExportPanel: View {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }
                 .font(.system(size: fontSize, weight: .semibold))
-                .padding(.top, 6)
+                .padding(.top, AppTheme.Spacing.xs)
             }
         }
     }
@@ -508,7 +508,7 @@ struct VideoExportPanel: View {
                 .accessibilityLabel(Text(VideoStudioCopy.close))
             }
         }
-        .padding(.leading, 14)
+        .padding(.leading, AppTheme.Size.toolPanelMargin)
         .padding(.trailing, head.trailing)
         .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
         // The Duo inner column's ✕ comes down and in, clear of the
@@ -554,8 +554,8 @@ struct VideoExportPanel: View {
                     Text(VideoStudioCopy.yourProjectIs(model.recipe.aspect.displayName))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(theme.tools.dimText)
-                        .padding(.top, 10)
-                        .padding(.bottom, 6)
+                        .padding(.top, AppTheme.Spacing.sm)
+                        .padding(.bottom, AppTheme.Spacing.xs)
                     CaptionChipRow(
                         items: [VideoFraming.fit, .fill].map { ($0, VideoStudioCopy.exportFraming($0)) },
                         selection: model.exportFraming,
@@ -577,7 +577,7 @@ struct VideoExportPanel: View {
         // rather than stopping the export (FS-12.06c §6).
         if model.missingLUTLookCount > 0 {
             VideoMissingLUTBanner(count: model.missingLUTLookCount)
-                .padding(.bottom, 10)
+                .padding(.bottom, AppTheme.Spacing.sm)
         }
         // The Duo has no second export button: a second tap on the one in
         // its bottom row or rail exports (FS-12.10b §2).

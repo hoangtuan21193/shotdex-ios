@@ -107,8 +107,8 @@ struct SmartAlbumRuleRow: View {
                 .foregroundStyle(.secondary)
         }
         .font(.subheadline)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.horizontal, AppTheme.Spacing.sm)
+        .padding(.vertical, AppTheme.Spacing.xs)
         .background(Color(.secondarySystemFill), in: Capsule())
         .foregroundStyle(Color.primary)
     }
@@ -226,7 +226,7 @@ struct SmartAlbumRuleRow: View {
                             Button { rule.text = value } label: {
                                 Text(value)
                                     .font(.footnote)
-                                    .padding(.horizontal, 10)
+                                    .padding(.horizontal, AppTheme.Spacing.sm)
                                     .padding(.vertical, 5)
                                     .background(Color(.secondarySystemFill), in: Capsule())
                                     .foregroundStyle(Color.primary)
@@ -422,7 +422,7 @@ struct SmartAlbumRuleRow: View {
                 if rule.field == .focalLength {
                     Text("mm")
                         .foregroundStyle(.secondary)
-                        .padding(.trailing, 10)
+                        .padding(.trailing, AppTheme.Spacing.sm)
                         .allowsHitTesting(false)
                 }
             }

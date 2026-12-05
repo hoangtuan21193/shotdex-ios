@@ -92,7 +92,7 @@ struct EditorTextDetailPanel: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Delete layer")
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, AppTheme.Spacing.sm)
     }
 
     // MARK: Text layer
@@ -293,7 +293,7 @@ struct EditorTextDetailPanel: View {
                 Spacer(minLength: 0)
                 DisclosureChevron(.tool)
             }
-            .padding(.horizontal, isPhone ? AppTheme.Spacing.lg : 14)
+            .padding(.horizontal, isPhone ? AppTheme.Spacing.lg : AppTheme.Size.toolPanelMargin)
             .frame(height: isPhone ? EditorLayoutMetrics.editorPanelRowHeight : 44)
             .contentShape(Rectangle())
         }
@@ -327,7 +327,7 @@ struct EditorTextDetailPanel: View {
                 Spacer(minLength: 0)
                 DisclosureChevron(.tool)
             }
-            .padding(.horizontal, isPhone ? AppTheme.Spacing.lg : 14)
+            .padding(.horizontal, isPhone ? AppTheme.Spacing.lg : AppTheme.Size.toolPanelMargin)
             .frame(height: isPhone ? EditorLayoutMetrics.editorPanelRowHeight : 44)
             .contentShape(Rectangle())
         }
@@ -355,7 +355,7 @@ struct EditorTextDetailPanel: View {
                     .font(EditorTheme.maskSubtitle)
                     .foregroundStyle(DataColors.clipping)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -365,7 +365,7 @@ struct EditorTextDetailPanel: View {
                 Spacer(minLength: 0)
             }
             .font(.system(size: 13, weight: .medium))
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.vertical, 2)
             slider(
                 overlay,
@@ -466,7 +466,7 @@ struct EditorTextDetailPanel: View {
                     .accessibilityLabel(style.displayName)
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.vertical, 4)
         }
     }
@@ -567,7 +567,7 @@ struct EditorTextDetailPanel: View {
                 Spacer(minLength: 0)
             }
             .font(.system(size: 13, weight: .medium))
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.vertical, 4)
         }
     }

@@ -63,8 +63,8 @@ struct VideoShortcutListCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel(VideoStudioCopy.close)
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 10)
+        .padding(.leading, AppTheme.Size.toolPanelMargin)
+        .padding(.trailing, AppTheme.Spacing.sm)
         .frame(height: VideoStudioMetrics.ShortcutList.headerHeight)
         .overlay(alignment: .bottom) { Hairline(.panelDivider) }
     }
@@ -154,7 +154,7 @@ struct VideoShortcutListOverlay: View {
                     column(Array(rows.prefix(half)))
                     column(Array(rows.dropFirst(half)))
                 }
-                .padding(.top, 14)
+                .padding(.top, AppTheme.Spacing.md)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 24)
@@ -209,7 +209,7 @@ struct VideoKeycap: View {
         Text(verbatim: text)
             .font(.system(size: 12, design: .monospaced))
             .foregroundStyle(.white)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, AppTheme.Spacing.xs)
             .frame(minWidth: VideoStudioMetrics.ShortcutList.keycapSide, minHeight: VideoStudioMetrics.ShortcutList.keycapSide)
             .background(
                 RoundedRectangle.app(AppTheme.Radius.sm).fill(Color.white.opacity(0.12))

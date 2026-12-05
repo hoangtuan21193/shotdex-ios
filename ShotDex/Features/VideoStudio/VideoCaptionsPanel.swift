@@ -66,7 +66,7 @@ struct VideoCaptionsPanel: View {
         card.padding(.horizontal, 16).padding(.top, 4)
         unreadableLine.padding(.horizontal, 16)
         if let lane {
-            languageRow(lane).padding(.top, 6)
+            languageRow(lane).padding(.top, AppTheme.Spacing.xs)
             Text(VideoStudioCopy.captionListTitle(model.placedCaptions.count))
                 .toolCaps()
                 .padding(.horizontal, 16)
@@ -201,7 +201,7 @@ struct VideoCaptionsPanel: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 2)
-            burnRow(lane).padding(.horizontal, 16).padding(.top, 6)
+            burnRow(lane).padding(.horizontal, 16).padding(.top, AppTheme.Spacing.xs)
             Label {
                 Text(verbatim: VideoStudioCopy.captionsSummary(count: model.placedCaptions.count, language: CaptionLanguages.name(of: lane.language)))
             } icon: {
@@ -379,7 +379,7 @@ struct VideoCaptionsPanel: View {
                     .font(.system(size: isDesk ? 15 : 13, weight: .semibold))
                     .accessibilityIdentifier("captionRetry")
             }
-            .padding(.top, 6)
+            .padding(.top, AppTheme.Spacing.xs)
         }
     }
 
@@ -593,7 +593,7 @@ struct CaptionChipRow<Value: Hashable>: View {
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, AppTheme.Spacing.sm)
                         .frame(maxWidth: fills ? .infinity : nil)
                         .frame(height: height)
                         .background(VideoMediaPanelMetrics.tabFill(isOn: isOn))

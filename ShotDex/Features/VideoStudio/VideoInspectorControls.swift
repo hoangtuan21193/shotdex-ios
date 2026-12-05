@@ -135,8 +135,8 @@ struct OverlayTextField: View {
             RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
                 .fill(Color.white.opacity(isDesk ? 0.08 : 0.06))
         )
-        .padding(.horizontal, isDesk ? 0 : 14)
-        .padding(.bottom, isDesk ? 0 : 6)
+        .padding(.horizontal, isDesk ? 0 : AppTheme.Size.toolPanelMargin)
+        .padding(.bottom, isDesk ? 0 : AppTheme.Spacing.xs)
     }
 }
 
@@ -169,7 +169,7 @@ struct OverlaySwatchRow: View {
                     swatch(pair.element)
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         }
         .frame(height: 44)
     }
@@ -208,14 +208,14 @@ struct OverlayAnimationRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .toolCaps()
-                .padding(.leading, 14)
+                .padding(.leading, AppTheme.Size.toolPanelMargin)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(OverlayAnimation.allCases) { kind in
                         chip(kind)
                     }
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             }
         }
     }
@@ -292,7 +292,7 @@ struct VideoPopUpButton<Option: Hashable>: View {
                     .foregroundStyle(.white.opacity(0.6))
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .frame(height: VideoStudioMetrics.popUpHeight)
             .frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(Color.white.opacity(0.08)))
@@ -311,7 +311,7 @@ struct ClipEffectRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Motion", tableName: VideoStudioCopy.table, comment: "Video Studio clip panel: header over the clip's motion effects — zoom, pan, shake")
                 .toolCaps()
-                .padding(.leading, 14)
+                .padding(.leading, AppTheme.Size.toolPanelMargin)
             // Seven tiles do not fit the phone or the Duo's column: the
             // edge that hides some fades (FS-12.04b §2).
             VideoOverflowScrollRow {
@@ -320,7 +320,7 @@ struct ClipEffectRow: View {
                         chip(effect)
                     }
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             }
         }
     }
@@ -366,7 +366,7 @@ struct OverlayAlignmentRow: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .frame(height: 40)
     }
 }

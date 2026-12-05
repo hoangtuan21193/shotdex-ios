@@ -275,7 +275,7 @@ struct AdvancedSearchBar: View {
                 }
                 .padding(.leading)
                 .padding(.trailing, ActiveConditionChip.scrollFadeWidth)
-                .padding(.vertical, 6)
+                .padding(.vertical, AppTheme.Spacing.xs)
             }
             .fadingTrailingEdge()
 
@@ -287,7 +287,7 @@ struct AdvancedSearchBar: View {
                     .font(.footnote.weight(.medium))
             }
             .tint(.primary)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Spacing.md)
             .frame(minHeight: 34)
             .glassBackground(Capsule())
             .padding(.trailing, AppTheme.Size.floatingChromeMargin)

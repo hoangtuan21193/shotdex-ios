@@ -244,7 +244,7 @@ struct CollageExportScreen: View {
             }
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(.black)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, AppTheme.Spacing.lg)
             .frame(height: AppTheme.Size.minTouch)
             .background(theme.accent.opacity(model.isExporting ? 0.6 : 1), in: Capsule())
         }

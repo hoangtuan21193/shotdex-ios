@@ -270,7 +270,7 @@ struct SmartAlbumEditorSheet: View {
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, AppTheme.Spacing.sm)
         .frame(minHeight: 48)
         .background(DarkroomTheme.background)
         .overlay(alignment: .top) { Hairline() }

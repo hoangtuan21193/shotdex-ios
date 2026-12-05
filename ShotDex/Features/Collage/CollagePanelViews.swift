@@ -508,7 +508,7 @@ struct CollageStylePanel: View {
                 EditorGroupHeader(title: String(localized: "Style"))
                 polaroidToggle
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.bottom, 8)
         }
     }
@@ -679,7 +679,7 @@ struct CollageTextPanel: View {
                     captionsSection
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.bottom, 8)
         }
     }

@@ -161,7 +161,7 @@ struct VideoSettingsPanel: View {
                     }
                     formNote(VideoStudioCopy.changesApplyRightAway)
                 }
-                .padding(.top, 10)
+                .padding(.top, AppTheme.Spacing.sm)
                 .padding(.bottom, 12)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -209,7 +209,7 @@ struct VideoSettingsPanel: View {
                     if model.missingLUTLookCount > 0 {
                         VideoMissingLUTBanner(count: model.missingLUTLookCount, onShowLook: showMissingLUTLook)
                             .padding(.horizontal, 16)
-                            .padding(.top, 6)
+                            .padding(.top, AppTheme.Spacing.xs)
                     }
                     ratioSection
                     framingRow
@@ -278,14 +278,14 @@ struct VideoSettingsPanel: View {
             .toolCaps()
             .frame(maxWidth: .infinity, minHeight: 22, alignment: .bottomLeading)
             .padding(.horizontal, inset)
-            .padding(.bottom, 6)
+            .padding(.bottom, AppTheme.Spacing.xs)
     }
 
     private var ratioSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             sectionLabel(VideoStudioCopy.ratioHeader)
                 // 15 under the rule, where the others are 9 under a row.
-                .padding(.top, 6)
+                .padding(.top, AppTheme.Spacing.xs)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(VideoAspect.allCases) { aspect in
                     choice(isOn: model.recipe.aspect == aspect, height: 30, fontSize: 13) {
@@ -502,7 +502,7 @@ struct VideoSettingsPanel: View {
             note(VideoStudioCopy.changesApplyRightAway)
         }
         .padding(.horizontal, inset)
-        .padding(.top, 6)
+        .padding(.top, AppTheme.Spacing.xs)
     }
 
     // MARK: Pieces

@@ -55,13 +55,13 @@ struct VideoBeforeAfterStage: View {
         return ZStack(alignment: .topLeading) {
             VideoPairHalfView(player: player, showsAfter: false)
                 .frame(width: beforeFrame.width, height: beforeFrame.height)
-                .overlay(alignment: .topLeading) { pill(isBefore: true).padding(10) }
+                .overlay(alignment: .topLeading) { pill(isBefore: true).padding(AppTheme.Spacing.sm) }
                 .position(x: beforeFrame.midX, y: beforeFrame.midY)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(VideoStudioCopy.before)
             VideoPairHalfView(player: player, showsAfter: true)
                 .frame(width: afterFrame.width, height: afterFrame.height)
-                .overlay(alignment: .topTrailing) { pill(isBefore: false).padding(10) }
+                .overlay(alignment: .topTrailing) { pill(isBefore: false).padding(AppTheme.Spacing.sm) }
                 .position(x: afterFrame.midX, y: afterFrame.midY)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(VideoStudioCopy.after)
@@ -117,9 +117,9 @@ struct VideoBeforeAfterStage: View {
                 }
                 .position(x: contentRect.midX, y: contentRect.midY)
             pill(isBefore: true)
-                .position(x: contentRect.minX + 10 + 32, y: contentRect.minY + 10 + 11)
+                .position(x: contentRect.minX + AppTheme.Spacing.sm + 32, y: contentRect.minY + AppTheme.Spacing.sm + 11)
             pill(isBefore: false)
-                .position(x: contentRect.maxX - 10 - 28, y: contentRect.minY + 10 + 11)
+                .position(x: contentRect.maxX - AppTheme.Spacing.sm - 28, y: contentRect.minY + AppTheme.Spacing.sm + 11)
             Rectangle()
                 .fill(Color.white)
                 .frame(width: 2, height: contentRect.height)

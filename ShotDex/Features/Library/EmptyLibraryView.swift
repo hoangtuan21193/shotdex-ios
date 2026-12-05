@@ -181,7 +181,7 @@ struct EmptyLibraryView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             dropZone
-                .padding(.top, 14)
+                .padding(.top, AppTheme.Spacing.md)
             memoryCardLine
                 .padding(.top, AppTheme.Spacing.md)
             promiseLine
@@ -196,7 +196,7 @@ struct EmptyLibraryView: View {
             glyph(source.systemImage, size: 40)
             Text(source.title)
                 .font(.headline)
-                .padding(.top, 10)
+                .padding(.top, AppTheme.Spacing.sm)
             Text(source.detail)
                 .font(.footnote)
                 .foregroundStyle(theme.textSecondary)
@@ -215,7 +215,7 @@ struct EmptyLibraryView: View {
             .buttonStyle(.plain)
             .minimumHitTarget(drawnHeight: 40)
         }
-        .padding(14)
+        .padding(AppTheme.Spacing.md)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .panelBox()
         .accessibilityElement(children: .contain)
@@ -306,7 +306,7 @@ struct EmptyLibraryView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
-        .padding(.vertical, 14)
+        .padding(.vertical, AppTheme.Spacing.md)
         .panelBox()
         .accessibilityElement(children: .contain)
     }
@@ -324,7 +324,7 @@ struct EmptyLibraryView: View {
                 .font(.subheadline)
                 .foregroundStyle(theme.textSecondary)
                 .padding(.top, AppTheme.Spacing.xs)
-                .padding(.bottom, 14)
+                .padding(.bottom, AppTheme.Spacing.md)
             VStack(spacing: 10) {
                 ForEach(sources(shortPhotosDetail: true)) { row($0) }
             }
@@ -352,7 +352,7 @@ struct EmptyLibraryView: View {
                 Spacer(minLength: 0)
                 DisclosureChevron()
             }
-            .padding(14)
+            .padding(AppTheme.Spacing.md)
             .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
             .background(DarkroomTheme.panel, in: RoundedRectangle.app(AppTheme.Radius.sm))
             .overlay(

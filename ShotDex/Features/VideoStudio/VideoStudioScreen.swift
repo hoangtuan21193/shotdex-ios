@@ -1513,7 +1513,7 @@ struct VideoMusicChooserSheet: View {
         Text(title)
             .toolCaps()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 6)
+            .padding(.vertical, AppTheme.Spacing.xs)
             .background(theme.tools.panelSolid)
     }
 

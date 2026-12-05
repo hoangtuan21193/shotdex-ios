@@ -251,7 +251,7 @@ struct VideoGroupPanel: View {
             text
                 .toolCaps()
                 .padding(.horizontal, inset)
-                .padding(.top, 6)
+                .padding(.top, AppTheme.Spacing.xs)
         }
     }
 

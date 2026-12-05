@@ -487,7 +487,7 @@ struct CompressionScreen: View {
                     .lineLimit(1)
                 DisclosureChevron(.tool)
             }
-            .padding(.leading, 14)
+            .padding(.leading, AppTheme.Size.toolPanelMargin)
             .padding(.trailing, 12)
             .frame(height: 44)
             .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))

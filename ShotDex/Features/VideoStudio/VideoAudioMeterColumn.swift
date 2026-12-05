@@ -368,7 +368,7 @@ struct VideoLevelMeterBar: View {
             bar(level: meter.left, peak: meter.peakLeft)
             bar(level: meter.right, peak: meter.peakRight)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Spacing.md)
         .frame(height: VideoStudioMetrics.levelMeterBarHeight)
         .onChange(of: model.currentTime) { meter.refresh(model) }
         .onChange(of: model.recipe) { meter.refresh(model) }

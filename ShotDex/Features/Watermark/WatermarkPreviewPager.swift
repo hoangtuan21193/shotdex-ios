@@ -42,7 +42,7 @@ struct WatermarkPreviewPager: View {
                     .padding(.horizontal, 12)
                     .frame(height: 26)
                     .editorGlass(Capsule())
-                    .padding(.bottom, 10)
+                    .padding(.bottom, AppTheme.Spacing.sm)
                     .accessibilityLabel(WatermarkCopy.pageCounter(model.currentIndex + 1, of: model.pages.count))
             }
         }
@@ -56,9 +56,9 @@ struct WatermarkPreviewPager: View {
                     WatermarkZoomMenu(model: model, height: 36)
                 }
                 // The disc sits 10 from the corner inside its 44pt target.
-                .padding(.top, 6)
-                .padding(.leading, 6)
-                .padding(.trailing, 10)
+                .padding(.top, AppTheme.Spacing.xs)
+                .padding(.leading, AppTheme.Spacing.xs)
+                .padding(.trailing, AppTheme.Spacing.sm)
             }
         }
     }
@@ -121,7 +121,7 @@ struct WatermarkZoomMenu: View {
             }
             .foregroundStyle(.white)
             .padding(.leading, 12)
-            .padding(.trailing, 10)
+            .padding(.trailing, AppTheme.Spacing.sm)
             .frame(height: height ?? 40)
             .background {
                 if height != nil { Color.clear.editorGlass(Capsule()) }

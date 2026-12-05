@@ -73,8 +73,8 @@ struct EditorTextPanel: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 10)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+        .padding(.top, AppTheme.Spacing.sm)
         .padding(.bottom, 2)
     }
 
@@ -332,7 +332,7 @@ struct EditorLayerRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("\(title) settings")
         }
-        .padding(.leading, 10)
+        .padding(.leading, AppTheme.Spacing.sm)
         .padding(.trailing, 2)
         .frame(height: 56)
         .background(

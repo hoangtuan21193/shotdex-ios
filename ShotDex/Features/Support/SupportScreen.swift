@@ -204,7 +204,7 @@ private struct SupportTicketRow: View {
                 Text(ticket.unread, format: .number)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, AppTheme.Spacing.xs)
                     .padding(.vertical, 2)
                     .background(accent, in: Capsule())
                     .accessibilityLabel(Text("\(ticket.unread) unread replies"))

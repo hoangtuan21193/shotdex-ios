@@ -54,12 +54,12 @@ struct VideoMusicPanelContent: View {
                             .foregroundStyle(.white)
                             .frame(height: Pool.sectionTitleHeight)
                             .padding(.top, Pool.sectionGap - 2)
-                            .padding(.bottom, 10)
+                            .padding(.bottom, AppTheme.Spacing.sm)
                     } else {
                         Text(VideoStudioCopy.myMusic)
                             .toolCaps()
                             .padding(.top, 21)
-                            .padding(.bottom, 6)
+                            .padding(.bottom, AppTheme.Spacing.xs)
                     }
                 }
                 .padding(.horizontal, textInset)
@@ -107,7 +107,7 @@ struct VideoMusicPanelContent: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: isPool ? Pool.buttonHeight : 48)
             .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(Color.white.opacity(0.08)))
             .contentShape(Rectangle())

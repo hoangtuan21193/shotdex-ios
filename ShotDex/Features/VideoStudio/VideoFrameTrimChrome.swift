@@ -155,7 +155,7 @@ struct VideoEdgeFrameLabel: View {
         .font(.system(size: fontSize, weight: .semibold))
         .foregroundStyle(.white)
         .lineLimit(1)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, AppTheme.Spacing.sm)
         .frame(height: height)
         .background(Capsule().fill(Color.black.opacity(0.6)))
         .accessibilityIdentifier("frameTrimViewerLabel")
@@ -182,7 +182,7 @@ struct VideoPrecisionBlock: View {
                     .foregroundStyle(.white.opacity(0.35))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 16)
-                    .padding(.top, 6)
+                    .padding(.top, AppTheme.Spacing.xs)
             }
         }
     }
@@ -194,7 +194,7 @@ struct VideoPrecisionBlock: View {
             Text(verbatim: title)
                 .toolCaps()
                 .padding(.horizontal, 16)
-                .padding(.top, 14)
+                .padding(.top, AppTheme.Spacing.md)
                 .padding(.bottom, 4)
         case .desk:
             Text(verbatim: title)

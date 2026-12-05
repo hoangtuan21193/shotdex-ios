@@ -2506,7 +2506,7 @@ struct GridSectionHeader: View {
             .themeCaps(.caption, tight: true)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, AppTheme.Spacing.sm)
             .padding(.vertical, 5)
             .glassBackground(Capsule())
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -4788,7 +4788,7 @@ struct PhotoEditorScreen: View {
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(.white)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Spacing.md)
         .frame(height: 44)
         .editorGlass(cornerRadius: AppTheme.Radius.xl)
     }

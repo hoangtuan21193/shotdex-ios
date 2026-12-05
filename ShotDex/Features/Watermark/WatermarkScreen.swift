@@ -64,7 +64,7 @@ struct WatermarkScreen: View {
             ScrollView {
                 controls
                     .padding(.horizontal, AppTheme.Spacing.lg)
-                    .padding(.vertical, 14)
+                    .padding(.vertical, AppTheme.Spacing.md)
             }
         }
     }
@@ -79,7 +79,7 @@ struct WatermarkScreen: View {
                 ScrollView {
                     controls
                         .padding(.horizontal, 20)
-                        .padding(.vertical, 14)
+                        .padding(.vertical, AppTheme.Spacing.md)
                 }
                 .frame(width: 320)
             }
@@ -192,7 +192,7 @@ struct WatermarkScreen: View {
                 Text(WatermarkCopy.chipDetail(preset, availability: availability))
                     .font(.system(size: 11))
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Spacing.md)
             .frame(minHeight: 48)
         }
         .buttonStyle(CompressionChoiceStyle(selected: selected))
@@ -524,7 +524,7 @@ private struct WatermarkInspector: View {
                 .font(.system(size: 15).monospacedDigit())
                 .foregroundStyle(.white)
                 .frame(width: width - 20, alignment: .trailing)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, AppTheme.Spacing.sm)
                 .frame(height: 44)
                 .background(theme.tools.panel)
         }

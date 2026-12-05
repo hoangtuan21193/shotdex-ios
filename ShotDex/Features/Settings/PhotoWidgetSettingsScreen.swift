@@ -648,7 +648,7 @@ struct PhotoWidgetSettingsScreen: View {
                     swatch(hex: hex)
                 }
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, AppTheme.Spacing.xs)
 
             Picker("Legibility", selection: legibilityBinding) {
                 ForEach(PhotoWidgetSettings.Legibility.allCases) { option in

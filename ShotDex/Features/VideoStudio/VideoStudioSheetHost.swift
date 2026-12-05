@@ -165,7 +165,7 @@ struct VideoStudioSheetHost: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(VideoStudioCopy.discardChanges)
             }
-            .padding(.leading, 14)
+            .padding(.leading, AppTheme.Size.toolPanelMargin)
             .padding(.trailing, VideoStudioMetrics.CornerPanelHead.for(windowClass).trailing)
             .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
             // The Duo's inner column runs into the display's top-right
@@ -213,8 +213,8 @@ struct VideoStudioSheetHost: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(VideoStudioCopy.close)
                 }
-                .padding(.leading, 14)
-                .padding(.trailing, 10)
+                .padding(.leading, AppTheme.Size.toolPanelMargin)
+                .padding(.trailing, AppTheme.Spacing.sm)
                 .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
                 .overlay(alignment: .bottom) { Hairline(.panelDivider) }
             }
@@ -350,7 +350,7 @@ struct VideoStudioSheetHost: View {
             }
         }
         .lineLimit(1)
-        .padding(.leading, 14)
+        .padding(.leading, AppTheme.Size.toolPanelMargin)
         .padding(.trailing, head.trailing)
         .frame(height: VideoStudioMetrics.musicPanelTitleHeight)
         // With ✕ and ✓ at the Duo inner column's top-right the head comes
@@ -415,10 +415,10 @@ struct VideoStudioSheetHost: View {
                     VStack(spacing: 0) {
                         titleRow
                             .frame(minHeight: VideoStudioMetrics.sheetTitleHeight)
-                            .padding(.top, 10)
+                            .padding(.top, AppTheme.Spacing.sm)
                             .overlay(alignment: .bottom) { Hairline(.panelDivider) }
                         paramZone
-                            .padding(.top, 10)
+                            .padding(.top, AppTheme.Spacing.sm)
                     }
                     .padding(.bottom, 16)
                 }
@@ -469,7 +469,7 @@ struct VideoStudioSheetHost: View {
             Color.clear.frame(height: VideoStudioDeskGeometry.dockParamTop - VideoStudioDeskGeometry.dockCommandRowTop - VideoStudioMetrics.itemCommandCell.height)
         } else {
             Hairline(.panelDivider)
-                .padding(.top, 6)
+                .padding(.top, AppTheme.Spacing.xs)
                 .padding(.bottom, 4)
         }
         if model.inspectorTarget == .clip || model.inspectorTarget == .clips, model.activeItemCommand == .look {
@@ -728,7 +728,7 @@ struct VideoStudioSheetHost: View {
             Spacer(minLength: 0)
             titleButtons
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
     }
 
     private var badge: some View {
@@ -917,7 +917,7 @@ struct VideoStudioSheetHost: View {
             )
             .padding(.leading, deskInset - DeskRowMetrics.muteGap)
             .padding(.trailing, deskInset)
-            .padding(.top, 6)
+            .padding(.top, AppTheme.Spacing.xs)
         case .duration:
             if model.snapGrid != nil {
                 durationSlider(clip)
@@ -1064,8 +1064,8 @@ struct VideoStudioSheetHost: View {
                 .font(.system(size: 11))
                 .foregroundStyle(.white.opacity(0.35))
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+        .padding(.vertical, AppTheme.Spacing.xs)
     }
 
     /// One chip's cut. What would be left under a clip's minimum does
@@ -1108,8 +1108,8 @@ struct VideoStudioSheetHost: View {
         } else {
             text
                 .toolCaps()
-                .padding(.horizontal, 14)
-                .padding(.top, 6)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+                .padding(.top, AppTheme.Spacing.xs)
         }
     }
 
@@ -1151,7 +1151,7 @@ struct VideoStudioSheetHost: View {
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .padding(.vertical, 4)
         // Its chips' touch reaches 2pt into the row below: drawn above it.
         .zIndex(1)
@@ -1284,8 +1284,8 @@ struct VideoStudioSheetHost: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 6)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+        .padding(.top, AppTheme.Spacing.xs)
     }
 
     private func fontToggle(

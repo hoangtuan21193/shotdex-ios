@@ -21,7 +21,7 @@ struct EditorLensBlurSection: View {
                         .font(EditorTheme.maskSubtitle)
                         .foregroundStyle(theme.tools.secondaryText)
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.top, 8)
                 .accessibilityElement(children: .combine)
             }
@@ -65,7 +65,7 @@ struct EditorLensBlurSection: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
     }
 

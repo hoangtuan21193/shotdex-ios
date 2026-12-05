@@ -43,7 +43,7 @@ struct VideoCaptionLaneRow: View {
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.white.opacity(0.6))
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, AppTheme.Spacing.xs)
             .frame(width: width, height: blockHeight, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
@@ -86,7 +86,7 @@ struct VideoCaptionLaneRow: View {
             .foregroundStyle(.white)
             .lineLimit(1)
             .padding(.leading, 8 + sticky)
-            .padding(.trailing, 6)
+            .padding(.trailing, AppTheme.Spacing.xs)
             .frame(width: width, height: blockHeight, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)

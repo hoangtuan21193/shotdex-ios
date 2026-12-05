@@ -274,7 +274,7 @@ struct EditorPointColorSection: View {
     private var stackedBody: some View {
         VStack(spacing: 0) {
             swatchRow
-                .padding(.top, 6)
+                .padding(.top, AppTheme.Spacing.xs)
             VStack(spacing: 0) {
                     if let point = controller.selectedPointColor {
                         pointSliders(point)
@@ -315,7 +315,7 @@ struct EditorPointColorSection: View {
                 swatches
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .frame(height: 44)
         .animation(EditorTheme.animation, value: controller.pointColors.isEmpty)
     }
@@ -561,7 +561,7 @@ struct EditorColorGradingSection: View {
                 }
                 if chrome.isWideLayout {
                     Hairline(.panelDivider)
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 }
                 gradingRow(
                     id: "grading.blending",

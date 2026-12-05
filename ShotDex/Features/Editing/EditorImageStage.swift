@@ -732,7 +732,7 @@ struct EditorImageStage: View {
         }
         .fixedSize()
         .foregroundStyle(theme.tools.secondaryText)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, AppTheme.Spacing.sm)
         .frame(height: 28)
         .editorGlass(cornerRadius: AppTheme.Radius.lg)
         .accessibilityElement(children: .ignore)
@@ -1401,7 +1401,7 @@ private struct EditorColorLoupe: View {
             Text(readout?.hex ?? "—")
                 .font(.system(size: 10, weight: .semibold).monospaced())
                 .foregroundStyle(.white)
-                .padding(.horizontal, 7)
+                .padding(.horizontal, AppTheme.Spacing.sm)
                 .frame(height: Self.hexHeight)
                 .background(.black.opacity(0.6), in: Capsule())
         }

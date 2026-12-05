@@ -28,13 +28,13 @@ struct CullSummaryCard: View {
                 Text(MarkCopy.endOfSet)
                     .font(.system(size: 19, weight: .bold))
                     .foregroundStyle(.white)
-                    .padding(.top, 10)
+                    .padding(.top, AppTheme.Spacing.sm)
                     .accessibilityAddTraits(.isHeader)
                 Text(MarkCopy.cullSummary(summary))
                     .font(.system(size: 14))
                     .foregroundStyle(.white.opacity(0.7))
                     .multilineTextAlignment(.center)
-                    .padding(.top, 6)
+                    .padding(.top, AppTheme.Spacing.xs)
                 VStack(spacing: 8) {
                     // A row that would act on nothing is left out rather
                     // than shown dead: no Rejected, no Delete; nothing

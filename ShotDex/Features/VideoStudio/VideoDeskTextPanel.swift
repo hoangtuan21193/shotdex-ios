@@ -62,7 +62,7 @@ struct VideoDeskTextPanel: View {
                     .id(Section.align)
                     sizeSlider.padding(.top, 4)
                     opacitySlider
-                    header(Text("Color")).padding(.top, 6).id(Section.color)
+                    header(Text("Color")).padding(.top, AppTheme.Spacing.xs).id(Section.color)
                     fillSwatches
                     header(Text("Style")).padding(.top, 8).id(Section.style)
                     styleRows
@@ -104,8 +104,8 @@ struct VideoDeskTextPanel: View {
             column {
                 dockHeader(Text("Color"))
                 fillSwatches
-                HStack(spacing: 0) { alignment; Spacer(minLength: 0) }.padding(.top, 6)
-                opacitySlider.padding(.top, 6)
+                HStack(spacing: 0) { alignment; Spacer(minLength: 0) }.padding(.top, AppTheme.Spacing.xs)
+                opacitySlider.padding(.top, AppTheme.Spacing.xs)
                 spacingRows
             }
         } third: {

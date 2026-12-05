@@ -1285,8 +1285,8 @@ struct LibraryScreen: View {
             // Pre-26 toolbar buttons are bare — give the token its own capsule
             // so it reads as a distinct control with breathing room.
             content
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
+                .padding(.horizontal, AppTheme.Spacing.md)
+                .padding(.vertical, AppTheme.Spacing.xs)
                 .glassBackground(Capsule())
         }
     }

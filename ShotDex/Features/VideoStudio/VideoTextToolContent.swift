@@ -58,13 +58,13 @@ struct VideoTextToolContent: View {
                         .font(.system(size: isPool ? 13 : 11.5))
                         .foregroundStyle(theme.tools.secondaryText)
                         .padding(.horizontal, isPool ? Pool.titleLeading : inset)
-                        .padding(.top, 6)
+                        .padding(.top, AppTheme.Spacing.xs)
                 }
                 ForEach(model.fontRecents) { font in
                     fontRow(font)
                 }
             }
-            .padding(.bottom, 10)
+            .padding(.bottom, AppTheme.Spacing.sm)
         }
         .scrollIndicators(.automatic)
     }
@@ -117,10 +117,10 @@ struct VideoTextToolContent: View {
             Text(VideoStudioCopy.fontsYouUsed)
                 .toolCaps()
                 .frame(height: 28, alignment: .bottom)
-                .padding(.bottom, 6)
+                .padding(.bottom, AppTheme.Spacing.xs)
                 .padding(.horizontal, inset)
                 // Board TX_P: the caps at 648, the first font row at 667.
-                .padding(.top, 10)
+                .padding(.top, AppTheme.Spacing.sm)
                 .accessibilityAddTraits(.isHeader)
         }
     }

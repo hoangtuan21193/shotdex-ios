@@ -69,7 +69,7 @@ struct EditorFontPickerSheet: View {
                                 .font(preview(for: choice))
                                 .lineLimit(1)
                                 .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : theme.tools.secondaryText)
-                                .padding(.horizontal, 14)
+                                .padding(.horizontal, AppTheme.Spacing.md)
                                 .frame(height: 40)
                                 .background(
                                     isSelected ? (usesNeutralSelection ? Color.white : theme.accent) : theme.tools.control,

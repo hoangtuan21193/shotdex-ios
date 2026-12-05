@@ -379,7 +379,7 @@ struct VideoTimelineView: View {
             }
             .lineLimit(1)
             .foregroundStyle(DataColors.timelineSelectionInk)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, AppTheme.Spacing.sm)
             .frame(width: pill.size.width, height: pill.size.height)
             .background(Capsule().fill(DataColors.timelineSelection))
             .shadow(color: .black.opacity(0.5), radius: 4, y: 2)

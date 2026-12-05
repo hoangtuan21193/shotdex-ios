@@ -188,8 +188,8 @@ struct ExternalDisplayStatusPill: View {
                 // rather than cut.
                 .minimumScaleFactor(0.75)
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 14)
+        .padding(.leading, AppTheme.Spacing.sm)
+        .padding(.trailing, AppTheme.Spacing.md)
         .frame(minHeight: Self.height)
         .glassBackground(Capsule())
         // Chrome over the photo: grows with the text up to the first

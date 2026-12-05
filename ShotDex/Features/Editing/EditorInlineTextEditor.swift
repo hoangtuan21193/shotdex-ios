@@ -138,10 +138,10 @@ struct EditorInlineTextEditor: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
+        .padding(AppTheme.Spacing.md)
         .background(theme.tools.control.opacity(0.9), in: RoundedRectangle.app(AppTheme.Radius.md))
         .padding(.horizontal, 24)
-        .padding(.top, 18)
+        .padding(.top, AppTheme.Spacing.lg)
     }
 
     private var resolved: String {
@@ -173,7 +173,7 @@ struct EditorInlineTextEditor: View {
                                     )
                                     .lineLimit(1)
                             }
-                            .padding(.horizontal, 12)
+                            .padding(.horizontal, AppTheme.Spacing.md)
                             .padding(.vertical, 7)
                             .background(theme.tools.control, in: Capsule())
                         }

@@ -445,7 +445,7 @@ private struct VideoTrack: View {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundStyle(DataColors.timelineSelectionInk)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, AppTheme.Spacing.xs)
             .frame(width: VideoStudioMetrics.groupDropPill.width, height: VideoStudioMetrics.groupDropPill.height)
             .background(Capsule().fill(DataColors.timelineSelection))
         return ZStack(alignment: .topLeading) {
@@ -1227,7 +1227,7 @@ private struct OverlayLaneRow: View {
             }
             .foregroundStyle(isSelected ? Color(red: 0.804, green: 0.937, blue: 0.965) : .white)
             .padding(.leading, 6 + stickyInset)
-            .padding(.trailing, 6)
+            .padding(.trailing, AppTheme.Spacing.xs)
         }
         .frame(width: width, height: VideoStudioMetrics.chipBandHeight)
     }
@@ -1315,7 +1315,7 @@ private struct MusicLaneRow: View {
                 Text(music.displayName).font(.system(size: 9.5, weight: .semibold)).lineLimit(1)
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, AppTheme.Spacing.xs)
             .padding(.vertical, 2)
             .background(.black.opacity(0.45), in: Capsule())
             .padding(.leading, 5 + max(0, stickyInset))
@@ -1398,7 +1398,7 @@ private func dashedAdd(
                     .font(.system(size: 10.5, weight: .semibold))
             }
             .foregroundStyle(theme.tools.secondaryText)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, AppTheme.Spacing.sm)
             .frame(height: VideoStudioMetrics.chipBandHeight)
             .background(
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)

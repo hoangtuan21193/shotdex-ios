@@ -162,7 +162,7 @@ struct EditorMaskRow: View {
 
             DisclosureChevron(.tool)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, AppTheme.Spacing.sm)
         .frame(height: 56)
         .background(
             isSelected ? theme.accent.opacity(0.13) : theme.tools.maskRow,
@@ -376,7 +376,7 @@ struct EditorMaskDetailPanel: View {
                         .font(.system(size: 15))
                 }
                 .foregroundStyle(theme.accent)
-                .padding(.trailing, 6)
+                .padding(.trailing, AppTheme.Spacing.xs)
                 .frame(height: 44)
                 .contentShape(Rectangle())
             }
@@ -540,7 +540,7 @@ struct EditorMaskDetailPanel: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .padding(.top, 2)
     }
 
@@ -567,7 +567,7 @@ struct EditorMaskDetailPanel: View {
                     )
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         }
         .scrollIndicators(.hidden)
         .frame(height: 52)
@@ -594,7 +594,7 @@ struct EditorMaskDetailPanel: View {
             controller.updateSelectedComponent { $0.brushStrokes = [] }
         }
         .buttonStyle(EditorTextButtonStyle())
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(component.brushStrokes.isEmpty)
     }
@@ -681,7 +681,7 @@ struct EditorMaskDetailPanel: View {
             Text(text)
                 .font(EditorTheme.maskSubtitle)
                 .foregroundStyle(theme.tools.dimText)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .frame(height: 32, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

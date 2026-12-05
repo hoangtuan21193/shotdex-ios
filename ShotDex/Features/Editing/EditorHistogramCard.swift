@@ -186,7 +186,7 @@ struct EditorHistogramCard: View {
         }
         .font(.system(size: 8))
         .foregroundStyle(Color.white.opacity(0.4))
-        .padding(.horizontal, 10)
+        .padding(.horizontal, AppTheme.Spacing.sm)
         .frame(height: 12)
     }
 
@@ -291,7 +291,7 @@ struct EditorHistogramPill: View {
         Button(action: onExpand) {
             EditorHistogramSparkline(histogram: histogram)
                 .padding(.horizontal, 8)
-                .padding(.vertical, 6)
+                .padding(.vertical, AppTheme.Spacing.xs)
                 // Fills whatever the band frames it to — a flexible width running out
                 // to the Dynamic Island, at the band buttons' full height.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

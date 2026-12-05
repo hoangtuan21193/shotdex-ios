@@ -58,7 +58,7 @@ struct EditorLensProfileSection: View {
             }
             .buttonStyle(EditorTextButtonStyle())
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .padding(.bottom, 4)
         .frame(minHeight: 40)
     }

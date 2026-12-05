@@ -415,7 +415,7 @@ struct VideoTransportBar: View {
                 group(.marker)
                 VideoTransportButton(model: model, control: .fit, size: buttonSize)
                 VideoTransportTimecode(model: model, size: 12)
-                    .padding(.leading, 10)
+                    .padding(.leading, AppTheme.Spacing.sm)
             }
         }
         .padding(.horizontal, VideoStudioDeskGeometry.duoTransportInset)

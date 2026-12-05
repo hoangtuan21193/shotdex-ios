@@ -142,7 +142,7 @@ struct SearchSuggestionsScreen: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 10)
+        .padding(.bottom, AppTheme.Spacing.sm)
     }
 
     /// iOS 26 puts the field at the bottom on a phone and draws it over the

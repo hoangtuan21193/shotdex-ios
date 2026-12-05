@@ -28,8 +28,8 @@ struct EditorHealPanel: View {
                 .font(EditorTheme.maskSubtitle)
                 .foregroundStyle(theme.tools.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 14)
-                .padding(.top, 10)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
+                .padding(.top, AppTheme.Spacing.sm)
 
             // Heal · Clone · Red Eye (FS-03.15c §1). Remove would be first and
             // is not shown while it is out (§6).
@@ -53,7 +53,7 @@ struct EditorHealPanel: View {
                 .accessibilityAddTraits(controller.isRedEyeMode ? .isSelected : [])
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
 
             if controller.isRedEyeMode {
                 redEyeRows
@@ -108,7 +108,7 @@ struct EditorHealPanel: View {
                     .buttonStyle(.plain)
                     .frame(minHeight: 44)
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             }
             if controller.spotCount > 0 {
                 HStack {
@@ -138,10 +138,10 @@ struct EditorHealPanel: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             }
         }
-        .padding(.bottom, 10)
+        .padding(.bottom, AppTheme.Spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -224,7 +224,7 @@ struct EditorHealPanel: View {
             .accessibilityHint("Finds every red pupil in the photo and fixes it")
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         if let eye = controller.selectedRedEye,
            let index = controller.recipe.redEyes.firstIndex(where: { $0.id == eye.id }) {
             HStack {
@@ -242,7 +242,7 @@ struct EditorHealPanel: View {
                 .buttonStyle(.plain)
                 .frame(minHeight: 44)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         }
     }
 

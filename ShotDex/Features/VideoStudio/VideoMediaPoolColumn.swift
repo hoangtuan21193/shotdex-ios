@@ -166,7 +166,7 @@ struct VideoMediaPoolColumn: View {
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 6)
+            .padding(.horizontal, AppTheme.Spacing.xs)
             .padding(.vertical, 4)
             .contentShape(Rectangle())
         }

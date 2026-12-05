@@ -76,7 +76,7 @@ struct VideoMediaPanel: View {
                         Text(VideoStudioCopy.albums).font(.system(size: 12.5, weight: .semibold))
                     }
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, AppTheme.Spacing.sm)
                     .frame(height: VideoMediaPanelMetrics.tabHeight)
                     .background(tabFill(isOn: false))
                 }
@@ -226,7 +226,7 @@ struct VideoMediaPanel: View {
                 Text(VideoStudioCopy.manageAccess)
                     .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, AppTheme.Spacing.sm)
                     .frame(height: VideoMediaPanelMetrics.tabHeight)
                     .background(tabFill(isOn: true))
                     .fixedSize()
@@ -238,7 +238,7 @@ struct VideoMediaPanel: View {
         .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(Color.white.opacity(0.06)))
         .padding(.horizontal, VideoMediaPanelMetrics.rowInset)
         .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.bottom, AppTheme.Spacing.sm)
     }
 
     /// NF-04's denied state, in the panel: the grid is gone, In Video stays.
@@ -257,7 +257,7 @@ struct VideoMediaPanel: View {
                 Text(VideoStudioCopy.openSettings)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(height: VideoMediaPanelMetrics.tabHeight)
                     .background(tabFill(isOn: true))
             }
@@ -369,7 +369,7 @@ struct VideoMediaPanel: View {
                     .onSubmit { runSearch(after: .zero) }
                     .onChange(of: query) { runSearch(after: .milliseconds(350)) }
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, AppTheme.Spacing.sm)
             .frame(height: VideoMediaPanelMetrics.tabHeight)
             .background(tabFill(isOn: false))
             Button {
@@ -403,7 +403,7 @@ struct VideoMediaPanel: View {
                     .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, AppTheme.Spacing.sm)
                     .frame(height: VideoMediaPanelMetrics.tabHeight)
                     .background(tabFill(isOn: false))
                     .fixedSize()
@@ -560,7 +560,7 @@ private struct VideoInVideoList: View {
             if isCurrent {
                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
                     .fill(Color.white.opacity(0.08))
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, AppTheme.Spacing.xs)
             }
         }
         .contentShape(Rectangle())

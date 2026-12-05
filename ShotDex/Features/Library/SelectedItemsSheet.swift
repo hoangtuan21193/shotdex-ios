@@ -103,7 +103,7 @@ private struct SelectedItemTile: View {
             .symbolRenderingMode(.palette)
             .foregroundStyle(.white, theme.accent)
             .font(.system(size: 22))
-            .padding(6)
+            .padding(AppTheme.Spacing.xs)
     }
 
     private func load() {

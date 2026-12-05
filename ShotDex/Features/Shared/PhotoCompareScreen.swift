@@ -251,7 +251,7 @@ struct PhotoCompareScreen: View {
                 Capsule()
                     .fill(Color.white.opacity(0.3))
                     .frame(width: 36, height: 5)
-                    .padding(.top, 6)
+                    .padding(.top, AppTheme.Spacing.xs)
                     .padding(.bottom, AppTheme.Spacing.sm)
                     .accessibilityHidden(true)
                 ScrollView {

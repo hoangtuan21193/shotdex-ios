@@ -286,7 +286,7 @@ struct VideoLookPanel: View {
                 }
             }
             .padding(.horizontal, style.inset)
-            .padding(.top, 6)
+            .padding(.top, AppTheme.Spacing.xs)
             .padding(.bottom, 4)
         }
     }
@@ -427,7 +427,7 @@ struct VideoLookPanel: View {
                 .toolCaps()
                 .padding(.horizontal, style.inset)
                 .frame(height: 26, alignment: .top)
-                .padding(.top, 6)
+                .padding(.top, AppTheme.Spacing.xs)
         }
         chipRow(
             mode == .clip ? VideoLookTarget.allCases : VideoLookTarget.wholeVideoTargets,
@@ -496,7 +496,7 @@ struct VideoLookPanel: View {
             .foregroundStyle(.white.opacity(0.35))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, style.inset)
-            .padding(.top, 6)
+            .padding(.top, AppTheme.Spacing.xs)
     }
 
     private var importRow: some View {
@@ -748,7 +748,7 @@ struct VideoMissingLUTBanner: View {
             }
         }
         .padding(.vertical, 8)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, AppTheme.Spacing.sm)
         .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(theme.tools.chipIdle))
     }
 }

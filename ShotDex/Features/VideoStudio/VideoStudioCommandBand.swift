@@ -374,7 +374,7 @@ struct VideoSettingsButton: View {
                 }
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .padding(.leading, 14)
+                .padding(.leading, AppTheme.Size.toolPanelMargin)
                 .padding(.trailing, 12)
                 .frame(
                     width: VideoStudioDeskGeometry.settingsCapsuleWidth - 4,
