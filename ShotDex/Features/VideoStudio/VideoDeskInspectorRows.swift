@@ -320,13 +320,13 @@ struct DeskSwatchRow: View {
                 }
             ), supportsOpacity: false) { EmptyView() }
             .labelsHidden()
-            .frame(width: 44, height: 44)
+            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
             .overlay { Color.clear.frame(width: 30, height: 30).selectionRing(isCustom, in: Circle(), outset: 4) }
             .accessibilityLabel(Text(VideoStudioCopy.customColour))
             .accessibilityAddTraits(isCustom ? .isSelected : [])
             Spacer(minLength: 0)
         }
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
     }
 
     private func disc<S: View>(_ shape: S, isOn: Bool) -> some View {
@@ -334,7 +334,7 @@ struct DeskSwatchRow: View {
             .frame(width: 30, height: 30)
             // 2pt of the panel, then the ring.
             .selectionRing(isOn, in: Circle(), outset: 4)
-            .frame(width: 44, height: 44)
+            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
             .contentShape(Rectangle())
     }
 }

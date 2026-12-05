@@ -373,7 +373,7 @@ struct PhotoDetailScreen: View {
                         Spacer(minLength: 0)
                         statusCluster
                     }
-                    .frame(minHeight: 52)
+                    .frame(minHeight: AppTheme.Size.rowMinHeight)
                     .padding(.horizontal)
                     .padding(.top, chromeTopInset)
                     Spacer()
@@ -2719,7 +2719,7 @@ private struct DetailVideoPlayer: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.92))
             }
-            .frame(width: 44, height: 44)
+            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -2823,7 +2823,7 @@ private struct DetailVideoPlayer: View {
 
             timeLabel(remainingLabel)
         }
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
     }
 
     /// `Spacer`s rather than fixed spacing: six 44 pt targets spread evenly
@@ -2849,7 +2849,7 @@ private struct DetailVideoPlayer: View {
             Spacer(minLength: 0)
 
             VideoRoutePicker()
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
 
             Spacer(minLength: 0)
@@ -2882,7 +2882,7 @@ private struct DetailVideoPlayer: View {
             }
         }
         .padding(.horizontal, 4)
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
     }
 
     /// Two distinct glyphs, both plain white, rather than one glyph plus a
@@ -2916,7 +2916,7 @@ private struct DetailVideoPlayer: View {
                         .rotationEffect(.degrees(45))
                     }
                 }
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -2935,7 +2935,7 @@ private struct DetailVideoPlayer: View {
             Text(Self.rateLabel(model.rate))
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("Playback speed")
@@ -3026,7 +3026,7 @@ private struct DetailVideoPlayer: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 20)
-                        .frame(height: 44)
+                        .frame(height: AppTheme.Size.minTouch)
                 }
                 .buttonStyle(.plain)
                 .background(
@@ -3153,7 +3153,7 @@ private struct DetailVideoPlayer: View {
             Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

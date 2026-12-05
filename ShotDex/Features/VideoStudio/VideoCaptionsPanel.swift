@@ -117,7 +117,7 @@ struct VideoCaptionsPanel: View {
                 Text(verbatim: VideoStudioMetrics.captionTime(placed.start))
                     .font(.system(size: 12, weight: .medium, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.55))
-                    .frame(height: 44)
+                    .frame(height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -130,7 +130,7 @@ struct VideoCaptionsPanel: View {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.55))
-                        .frame(width: 32, height: 44)
+                        .frame(width: 32, height: AppTheme.Size.minTouch)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(VideoStudioCopy.expandTextField)
@@ -143,7 +143,7 @@ struct VideoCaptionsPanel: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .frame(height: 44)
+                        .frame(height: AppTheme.Size.minTouch)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -419,12 +419,12 @@ struct VideoCaptionsPanel: View {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.55))
-                        .frame(width: 44, height: 44)
+                        .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(VideoStudioCopy.expandTextField)
             }
-            .frame(height: 44)
+            .frame(height: AppTheme.Size.minTouch)
             .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(Color.white.opacity(0.08)))
             Label {
                 Text(verbatim: "\(VideoStudioMetrics.captionTime(placed.start)) → \(VideoStudioMetrics.captionTime(placed.end))")

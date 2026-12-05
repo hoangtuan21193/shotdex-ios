@@ -211,7 +211,7 @@ struct VideoBeatsPanel: View {
                     .foregroundStyle(.white.opacity(0.45))
                 Spacer(minLength: 0)
             }
-            .frame(height: 44)
+            .frame(height: AppTheme.Size.minTouch)
             .padding(.horizontal, inset)
         }
     }

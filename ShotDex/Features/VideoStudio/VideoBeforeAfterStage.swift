@@ -160,7 +160,7 @@ struct VideoBeforeAfterStage: View {
                     .foregroundStyle(.black)
             }
             .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
-            .frame(width: 44, height: 44)
+            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
             .contentShape(Circle())
             .accessibilityElement()
             .accessibilityLabel(VideoStudioCopy.before)
@@ -251,7 +251,7 @@ struct VideoLookCompareButton: View {
                 .foregroundStyle(isOn ? Color.black : Color.white)
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(isOn ? Color.white : Color.white.opacity(0.10)))
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

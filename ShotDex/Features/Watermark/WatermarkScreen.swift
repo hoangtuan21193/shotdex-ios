@@ -144,7 +144,7 @@ struct WatermarkScreen: View {
                         .foregroundStyle(.white)
                 }
                 .tint(accent)
-                .frame(minHeight: 44)
+                .frame(minHeight: AppTheme.Size.minTouch)
 
                 VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
                     CompressionGroupLabel(text: WatermarkCopy.watermark())
@@ -251,7 +251,7 @@ struct WatermarkScreen: View {
                 Text(WatermarkCopy.pixelValue(model.sizePixels))
                     .font(.system(size: 16, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
-                    .frame(minWidth: 74, minHeight: 44)
+                    .frame(minWidth: 74, minHeight: AppTheme.Size.minTouch)
                     .background(theme.tools.panel, in: RoundedRectangle.app(AppTheme.Radius.md))
             }
             .buttonStyle(.plain)
@@ -270,7 +270,7 @@ struct WatermarkScreen: View {
             Text(glyph)
                 .font(.system(size: 22))
                 .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
         }
         .buttonStyle(.plain)
@@ -348,7 +348,7 @@ struct WatermarkScreen: View {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 20, weight: .medium))
                     .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
+                    .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .editorGlass(Capsule())
                     .contentShape(Capsule())
             }
@@ -375,21 +375,21 @@ struct WatermarkScreen: View {
                     Image(systemName: "sidebar.right")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundStyle(.white)
-                        .frame(width: 44, height: 40)
+                        .frame(width: AppTheme.Size.minTouch, height: 40)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(showsInspector ? WatermarkCopy.hideInspector() : WatermarkCopy.showInspector())
             }
             .padding(.horizontal, 2)
-            .frame(height: 44)
+            .frame(height: AppTheme.Size.minTouch)
             .editorGlass(Capsule())
             Button { dismiss() } label: {
                 Text(WatermarkCopy.done())
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.black)
                     .padding(.horizontal, 20)
-                    .frame(height: 44)
+                    .frame(height: AppTheme.Size.minTouch)
                     .background(accent, in: Capsule())
                     .contentShape(Capsule())
             }
@@ -465,7 +465,7 @@ private struct WatermarkInspector: View {
             Text(WatermarkCopy.addWatermark()).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
         }
         .tint(accent)
-        .frame(minHeight: 44)
+        .frame(minHeight: AppTheme.Size.minTouch)
         .padding(.horizontal, AppTheme.Spacing.lg)
     }
 
@@ -525,7 +525,7 @@ private struct WatermarkInspector: View {
                 .foregroundStyle(.white)
                 .frame(width: width - 20, alignment: .trailing)
                 .padding(.horizontal, AppTheme.Spacing.sm)
-                .frame(height: 44)
+                .frame(height: AppTheme.Size.minTouch)
                 .background(theme.tools.panel)
         }
         .buttonStyle(.plain)
@@ -538,7 +538,7 @@ private struct WatermarkInspector: View {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 40, height: 44)
+                .frame(width: 40, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -642,7 +642,7 @@ private struct WatermarkInspector: View {
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                             .padding(.horizontal, 12)
-                            .frame(height: 44)
+                            .frame(height: AppTheme.Size.minTouch)
                             .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
                             .overlay(RoundedRectangle.app(AppTheme.Radius.md).stroke(theme.tools.hairline, lineWidth: 1))
                     }
@@ -655,7 +655,7 @@ private struct WatermarkInspector: View {
                         stepButton("plus", label: WatermarkCopy.larger()) { model.stepSize(by: 1) }
                         Spacer(minLength: 0)
                     }
-                    .frame(height: 44)
+                    .frame(height: AppTheme.Size.minTouch)
                     .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
                 }
                 .disabled(!model.isEnabled)
@@ -695,7 +695,7 @@ private struct WatermarkInspector: View {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(.white)
-                .frame(width: 56, height: 44)
+                .frame(width: 56, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -725,7 +725,7 @@ private struct WatermarkInspector: View {
                 .frame(width: 60, alignment: .trailing)
                 .accessibilityHidden(true)
         }
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
         .padding(.horizontal, AppTheme.Spacing.lg)
     }
 }

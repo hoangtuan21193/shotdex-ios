@@ -439,7 +439,7 @@ struct SearchSuggestionRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .frame(minHeight: 52)
+            .frame(minHeight: AppTheme.Size.rowMinHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -602,7 +602,7 @@ struct SearchInviteChip: View {
                     .padding(.leading, 12)
                     .padding(.trailing, 4)
                     .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 0)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -611,7 +611,7 @@ struct SearchInviteChip: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .padding(.trailing, 8)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

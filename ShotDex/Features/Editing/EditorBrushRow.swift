@@ -116,7 +116,7 @@ struct EditorPillRow<Leading: View, Trailing: View>: View {
                     .foregroundStyle(.black)
                     .frame(width: 30, height: 30)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
-                    .frame(width: 44, height: 40)
+                    .frame(width: AppTheme.Size.minTouch, height: 40)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

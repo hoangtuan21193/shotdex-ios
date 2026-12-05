@@ -77,7 +77,7 @@ struct SmartAlbumRuleRow: View {
                     .font(.title2)
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(.white, .red)
-                    .frame(width: 44, height: 44)
+                    .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
@@ -88,7 +88,7 @@ struct SmartAlbumRuleRow: View {
                         .font(.title2)
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(.white, .green)
-                        .frame(width: 44, height: 44)
+                        .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)

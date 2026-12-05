@@ -135,7 +135,7 @@ struct EditorMaskChooser: View {
                         .foregroundStyle(.white)
                         .frame(width: 30, height: 30)
                         .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
-                        .frame(width: 44, height: Self.headerHeight, alignment: .leading)
+                        .frame(width: AppTheme.Size.minTouch, height: Self.headerHeight, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -338,7 +338,7 @@ struct EditorMaskList: View {
                 Image(systemName: mask.isVisible ? "eye" : "eye.slash")
                     .font(.system(size: 15))
                     .foregroundStyle(mask.isVisible ? Color.white : theme.tools.dimText)
-                    .frame(width: 44, height: 40)
+                    .frame(width: AppTheme.Size.minTouch, height: 40)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -450,7 +450,7 @@ struct EditorMaskTopRow: View {
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
-                    .frame(width: 38, height: 44)
+                    .frame(width: 38, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

@@ -74,14 +74,14 @@ struct EditorInlineTextEditor: View {
             Button("Cancel") { onCancel() }
                 .font(.system(size: 16))
                 .foregroundStyle(theme.tools.secondaryText)
-                .frame(minWidth: 56, minHeight: 44, alignment: .leading)
+                .frame(minWidth: 56, minHeight: AppTheme.Size.minTouch, alignment: .leading)
 
             Spacer(minLength: 0)
 
             Button("Done") { onCommit(text) }
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(usesNeutralSelection ? Color.white : theme.accent)
-                .frame(minWidth: 52, minHeight: 44, alignment: .trailing)
+                .frame(minWidth: 52, minHeight: AppTheme.Size.minTouch, alignment: .trailing)
         }
         .padding(.horizontal, 26)
         .padding(.top, EditorLayoutMetrics.dynamicIslandRowTopInset)

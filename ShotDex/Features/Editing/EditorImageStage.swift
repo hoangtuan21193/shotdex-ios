@@ -895,7 +895,7 @@ struct EditorImageStage: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.black)
                 }
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Circle())
                 .position(x: dividerX, y: imageRect.midY)
                 .gesture(

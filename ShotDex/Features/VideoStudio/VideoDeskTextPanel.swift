@@ -57,7 +57,7 @@ struct VideoDeskTextPanel: View {
                         boldItalic
                         Spacer(minLength: 0)
                     }
-                    .frame(height: 44)
+                    .frame(height: AppTheme.Size.minTouch)
                     .padding(.top, 4)
                     .id(Section.align)
                     sizeSlider.padding(.top, 4)
@@ -180,7 +180,7 @@ struct VideoDeskTextPanel: View {
                 .font(.system(size: 17, weight: glyph == "B" ? .bold : .regular))
                 .italic(glyph == "I")
                 .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .background(
                     RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
                         .fill(Color.white.opacity(isOn ? 0.20 : 0.08))

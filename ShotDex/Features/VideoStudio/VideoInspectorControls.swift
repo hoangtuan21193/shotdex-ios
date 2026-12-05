@@ -56,7 +56,7 @@ struct MutableVolumeRow: View {
                     .foregroundStyle(.white)
                     .frame(width: VideoStudioMetrics.muteDisc, height: VideoStudioMetrics.muteDisc)
                     .background(Circle().fill(Color.white.opacity(0.10)))
-                    .frame(width: 44, height: 44)
+                    .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -171,7 +171,7 @@ struct OverlaySwatchRow: View {
             }
             .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         }
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
     }
 
     private func swatch(_ color: OverlayColor) -> some View {
@@ -232,7 +232,7 @@ struct OverlayAnimationRow: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .frame(width: 54, height: 44)
+            .frame(width: 54, height: AppTheme.Size.minTouch)
             .videoChoiceTile(isSelected: isSelected)
         }
         .buttonStyle(.plain)
@@ -335,7 +335,7 @@ struct ClipEffectRow: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .frame(width: 54, height: 44)
+            .frame(width: 54, height: AppTheme.Size.minTouch)
             .videoChoiceTile(isSelected: isSelected)
         }
         .buttonStyle(.plain)

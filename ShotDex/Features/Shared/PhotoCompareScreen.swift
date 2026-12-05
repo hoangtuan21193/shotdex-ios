@@ -404,7 +404,7 @@ struct PhotoCompareScreen: View {
                 deleteButton(deletion)
             } else {
                 // Balances the close button so the title stays centred.
-                Color.clear.frame(width: 44, height: 44)
+                Color.clear.frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
             }
         }
         .padding(.horizontal, CullLayout.edgeInset)
@@ -423,7 +423,7 @@ struct PhotoCompareScreen: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.md)
-                .frame(minHeight: 44)
+                .frame(minHeight: AppTheme.Size.minTouch)
                 .background(Capsule().fill(deletion.isEnabled ? Color.red : Color.white.opacity(0.15)))
                 .contentShape(Capsule())
         }
@@ -633,7 +633,7 @@ struct PhotoCompareScreen: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .frame(minHeight: 44)
+        .frame(minHeight: AppTheme.Size.minTouch)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }

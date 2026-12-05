@@ -696,7 +696,7 @@ struct AlbumsScreen: View {
                 // glass style left a menu's label blank (white on white,
                 // row 22c8 measured), so the bar's own glass is turned off
                 // for this item (`pageToolbar`).
-                .frame(width: 64, height: 44)
+                .frame(width: 64, height: AppTheme.Size.minTouch)
                 .background(theme.accentFill, in: Capsule())
                 .contentShape(Capsule())
                 .contentShape(.hoverEffect, Capsule())
@@ -1712,7 +1712,7 @@ private struct AlbumsSearchField: View {
         }
         .padding(.horizontal, AppTheme.Spacing.md)
         .frame(width: 240)
-        .frame(minHeight: 44)
+        .frame(minHeight: AppTheme.Size.minTouch)
         .contentShape(Rectangle())
         .onTapGesture { isEditing = true }
     }

@@ -239,7 +239,7 @@ private struct SupportRoadmapRow: View {
                         .font(.caption2.monospacedDigit())
                 }
                 .foregroundStyle(isVoted ? accent : Color.secondary)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)

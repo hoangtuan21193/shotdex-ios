@@ -132,7 +132,7 @@ struct EditorOverlayColorControl: View {
             .buttonStyle(EditorTextButtonStyle())
         }
         .padding(.leading, AppTheme.Spacing.md)
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
     }
 
     private func swatch(_ candidate: OverlayColor) -> some View {
@@ -313,7 +313,7 @@ struct EditorColorPalettePanel: View {
                         Text(ink.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 44)
+                    .frame(height: AppTheme.Size.minTouch)
                 }
                 .buttonStyle(EditorInkTileStyle(isSelected: ink == current))
                 .accessibilityLabel(ink.title)

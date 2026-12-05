@@ -316,7 +316,7 @@ struct EditorPointColorSection: View {
             }
         }
         .padding(.horizontal, AppTheme.Size.toolPanelMargin)
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
         .animation(EditorTheme.animation, value: controller.pointColors.isEmpty)
     }
 

@@ -70,7 +70,7 @@ struct EditorTextDetailPanel: View {
                         .font(.system(size: 13, weight: .semibold))
                 }
                 .foregroundStyle(theme.accent)
-                .frame(height: 44)
+                .frame(height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -86,7 +86,7 @@ struct EditorTextDetailPanel: View {
                 Image(systemName: "trash")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(theme.tools.secondaryText)
-                    .frame(width: 40, height: 44)
+                    .frame(width: 40, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

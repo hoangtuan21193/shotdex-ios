@@ -303,7 +303,7 @@ struct VideoLookPanel: View {
                     Image(systemName: "square.and.arrow.down")
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
+                        .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                         .background(RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08)))
                 }
                 .buttonStyle(.plain)
@@ -458,7 +458,7 @@ struct VideoLookPanel: View {
                     Text(VideoStudioCopy.useVideoLook)
                         .font(.system(size: style.segmented ? 17 : 12.5, weight: style.segmented ? .regular : .semibold))
                         .foregroundStyle(.white)
-                        .frame(minHeight: 44)
+                        .frame(minHeight: AppTheme.Size.minTouch)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

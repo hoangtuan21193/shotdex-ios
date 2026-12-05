@@ -173,7 +173,7 @@ struct SlideshowScreen: View {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 18, weight: .medium))
-                        .frame(width: 52, height: 52)
+                        .frame(width: AppTheme.Size.glassButton, height: AppTheme.Size.glassButton)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.white)
@@ -187,7 +187,7 @@ struct SlideshowScreen: View {
                 } label: {
                     Image(systemName: "timer")
                         .font(.system(size: 18, weight: .medium))
-                        .frame(width: 52, height: 52)
+                        .frame(width: AppTheme.Size.glassButton, height: AppTheme.Size.glassButton)
                 }
                 .foregroundStyle(.white)
                 .glassBackground(Circle())
@@ -250,7 +250,7 @@ struct SlideshowScreen: View {
         let isWide = layout.style == .sideBySide
         return ZStack(alignment: .topLeading) {
             topBar
-                .frame(width: max(0, layout.size.width - Self.barInset * 2), height: 44)
+                .frame(width: max(0, layout.size.width - Self.barInset * 2), height: AppTheme.Size.minTouch)
                 .offset(x: Self.barInset, y: layout.barTop)
 
             sectionLabel(Text("Now Showing", comment: "Slideshow presenter: over the photo the external screen shows"))
@@ -370,7 +370,7 @@ struct SlideshowScreen: View {
                     }
                     .font(.body)
                     .padding(.horizontal, layout.isTall ? 18 : 16)
-                    .frame(height: 44)
+                    .frame(height: AppTheme.Size.minTouch)
                     .background(Capsule().fill(theme.tools.trackChip))
                     .overlay(Capsule().stroke(theme.tools.trackBorder, lineWidth: 1))
                 }

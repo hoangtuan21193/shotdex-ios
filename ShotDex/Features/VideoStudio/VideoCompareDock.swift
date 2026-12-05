@@ -57,7 +57,7 @@ struct VideoCompareDock: View {
                 Text(verbatim: VideoLookEditing.name(of: look, presetName: model.presetName))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
-                    .frame(height: 44, alignment: .leading)
+                    .frame(height: AppTheme.Size.minTouch, alignment: .leading)
                 if VideoLookEditing.showsAmount(look) {
                     DeskSliderRow(
                         label: VideoStudioCopy.lookAmount, value: look.amount, range: 0...1,
@@ -99,7 +99,7 @@ struct VideoCompareDock: View {
                             .foregroundStyle(.white.opacity(0.35))
                     }
                     .foregroundStyle(.white)
-                    .frame(height: 44)
+                    .frame(height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -118,7 +118,7 @@ struct VideoCompareDock: View {
                         .foregroundStyle(.white.opacity(0.55))
                 }
                 .foregroundStyle(.white)
-                .frame(height: 44)
+                .frame(height: AppTheme.Size.minTouch)
                 .accessibilityElement(children: .combine)
                 Text(model.hasNothingToCompare ? VideoStudioCopy.noEditsToCompare : VideoStudioCopy.beforeDropsNote)
                     .font(.system(size: 13))

@@ -86,7 +86,7 @@ struct WatermarkBeforeAfterButton: View {
                         Color.clear.frame(width: diameter, height: diameter).editorGlass(Circle())
                     }
                 }
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -126,7 +126,7 @@ struct WatermarkZoomMenu: View {
             .background {
                 if height != nil { Color.clear.editorGlass(Capsule()) }
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: AppTheme.Size.minTouch)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

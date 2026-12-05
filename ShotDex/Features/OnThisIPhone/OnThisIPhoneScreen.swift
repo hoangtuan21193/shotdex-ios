@@ -209,7 +209,7 @@ struct OnThisIPhoneScreen: View {
                 }
             }
             .padding(.horizontal, AppTheme.Spacing.md)
-            .frame(minHeight: 52)
+            .frame(minHeight: AppTheme.Size.rowMinHeight)
             .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.lg))
         }
         .accessibilityLabel(album.keepsNewPhotos
@@ -416,7 +416,7 @@ private struct OnThisIPhoneStatusCard: View {
                     }
                     Button(action: onPause) {
                         Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                            .frame(width: 44, height: 44)
+                            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     }
                     .tint(.primary)
                     .accessibilityLabel(isPaused
@@ -433,7 +433,7 @@ private struct OnThisIPhoneStatusCard: View {
                     Spacer()
                     Button(String(localized: "Retry", comment: "On This iPhone: try the failed downloads again"), action: onRetry)
                         .font(.subheadline.weight(.semibold))
-                        .frame(minHeight: 44)
+                        .frame(minHeight: AppTheme.Size.minTouch)
                 }
             }
         }

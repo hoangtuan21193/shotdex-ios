@@ -106,7 +106,7 @@ struct EditorHealPanel: View {
                             .foregroundStyle(DataColors.timelineDestructive)
                     }
                     .buttonStyle(.plain)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: AppTheme.Size.minTouch)
                 }
                 .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             }
@@ -124,7 +124,7 @@ struct EditorHealPanel: View {
                             .foregroundStyle(DataColors.timelineDestructive)
                     }
                     .buttonStyle(.plain)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: AppTheme.Size.minTouch)
                     .confirmationDialog(
                         "Clear all spots?",
                         isPresented: $isConfirmingClearAll,
@@ -240,7 +240,7 @@ struct EditorHealPanel: View {
                         .foregroundStyle(DataColors.timelineDestructive)
                 }
                 .buttonStyle(.plain)
-                .frame(minHeight: 44)
+                .frame(minHeight: AppTheme.Size.minTouch)
             }
             .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         }

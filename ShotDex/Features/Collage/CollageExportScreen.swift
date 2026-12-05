@@ -168,7 +168,7 @@ struct CollageExportScreen: View {
         }
         .padding(.horizontal, AppTheme.Size.floatingChromeMargin)
         .padding(.top, EditorLayoutMetrics.editorFloatingCommandRowTopInset)
-        .frame(height: 44 + EditorLayoutMetrics.editorFloatingCommandRowTopInset, alignment: .center)
+        .frame(height: AppTheme.Size.minTouch + EditorLayoutMetrics.editorFloatingCommandRowTopInset, alignment: .center)
     }
 
     // MARK: Wide layout (regular width)

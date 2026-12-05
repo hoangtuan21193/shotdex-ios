@@ -318,7 +318,7 @@ struct EditorLayerRow: View {
                 Image(systemName: isVisible ? "eye" : "eye.slash")
                     .font(.system(size: 15))
                     .foregroundStyle(isVisible ? theme.accent : theme.tools.dimText)
-                    .frame(width: 44, height: 44)
+                    .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -326,7 +326,7 @@ struct EditorLayerRow: View {
 
             Button(action: onDetail) {
                 DisclosureChevron(.tool)
-                    .frame(width: 30, height: 44)
+                    .frame(width: 30, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

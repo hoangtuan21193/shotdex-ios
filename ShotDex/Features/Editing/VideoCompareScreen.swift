@@ -97,11 +97,11 @@ struct VideoCompareScreen: View {
                 } else {
                     Image(systemName: "trash")
                         .font(.system(size: 17, weight: .semibold))
-                        .frame(width: 44)
+                        .frame(width: AppTheme.Size.minTouch)
                 }
             }
             .foregroundStyle(.white)
-            .frame(minHeight: 44)
+            .frame(minHeight: AppTheme.Size.minTouch)
             .background(Capsule().fill(Color.red))
             .contentShape(Capsule())
         }
@@ -249,7 +249,7 @@ struct VideoCompareScreen: View {
             Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -287,7 +287,7 @@ struct VideoCompareScreen: View {
     private var stepper: some View {
         HStack(spacing: AppTheme.Spacing.md) {
             Button { model.stepVideo(-1) } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle())
+                Image(systemName: "chevron.left").frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch).contentShape(Rectangle())
             }
             .disabled(!model.canStepBack)
             .accessibilityLabel(VideoCompressionCopy.previousVideo)
@@ -295,7 +295,7 @@ struct VideoCompareScreen: View {
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(theme.tools.secondaryText)
             Button { model.stepVideo(1) } label: {
-                Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle())
+                Image(systemName: "chevron.right").frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch).contentShape(Rectangle())
             }
             .disabled(!model.canStepForward)
             .accessibilityLabel(VideoCompressionCopy.nextVideo)

@@ -140,7 +140,7 @@ struct VideoTrimScreen: View {
                     Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
+                        .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 }
                 .buttonStyle(.plain)
 
@@ -155,7 +155,7 @@ struct VideoTrimScreen: View {
                 Button("Reset") { model.reset() }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(model.isTrimmed ? .white : theme.tools.dimText)
-                    .frame(width: 44, height: 44)
+                    .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .disabled(!model.isTrimmed)
             }
 

@@ -846,7 +846,7 @@ private struct DuplicatesHeaderBand: View {
                             }
                             .monospacedDigit()
                             .lineLimit(1)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch, alignment: .leading)
                             // Compact: the Source popup shares the status row
                             // (board PH_Duplicates); wide screens put it
                             // beside the filter.

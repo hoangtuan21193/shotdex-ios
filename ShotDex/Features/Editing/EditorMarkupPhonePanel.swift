@@ -110,7 +110,7 @@ struct EditorMarkupPhonePanel: View {
                                 .foregroundStyle(.white)
                                 .frame(width: 30, height: 30)
                                 .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
-                                .frame(width: 44, height: EditorMaskChooser.headerHeight, alignment: .leading)
+                                .frame(width: AppTheme.Size.minTouch, height: EditorMaskChooser.headerHeight, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -212,7 +212,7 @@ struct EditorLayerTopRow: View {
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
-                    .frame(width: 38, height: 44)
+                    .frame(width: 38, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -382,7 +382,7 @@ struct EditorLayerList: View {
                 Image(systemName: layer.isVisible ? "eye" : "eye.slash")
                     .font(.system(size: 15))
                     .foregroundStyle(layer.isVisible ? Color.white : theme.tools.dimText)
-                    .frame(width: 44, height: Self.rowHeight)
+                    .frame(width: AppTheme.Size.minTouch, height: Self.rowHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -467,7 +467,7 @@ struct EditorLayerActionsMenu: View {
             Image(systemName: "ellipsis")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(theme.tools.secondaryText)
-                .frame(width: 40, height: 44)
+                .frame(width: 40, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("Layer actions")

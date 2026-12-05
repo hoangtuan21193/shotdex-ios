@@ -97,7 +97,7 @@ struct SmartAlbumConditionsBar: View {
                     .accessibilityAddTraits(.isHeader)
                 }
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: AppTheme.Size.minTouch)
             if !filterChips.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -200,7 +200,7 @@ struct SmartAlbumConditionsBar: View {
             }
             .monospacedDigit()
             .foregroundStyle(.secondary)
-            .frame(minHeight: 44)
+            .frame(minHeight: AppTheme.Size.minTouch)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -228,7 +228,7 @@ struct SmartAlbumConditionsBar: View {
                             } label: {
                                 Text(String(localized: "Edit…", comment: "Smart album header popover: opens Edit Smart Album"))
                                     .font(.footnote.weight(.semibold))
-                                    .frame(minHeight: 44)
+                                    .frame(minHeight: AppTheme.Size.minTouch)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.borderless)

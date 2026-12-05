@@ -258,7 +258,7 @@ struct VideoDeskSwitchRow: View {
                 .modifier(VideoSwitchStyle(isDesk: true))
                 .accessibilityLabel(Text(verbatim: title))
         }
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
         .padding(.bottom, 4)
     }
 }

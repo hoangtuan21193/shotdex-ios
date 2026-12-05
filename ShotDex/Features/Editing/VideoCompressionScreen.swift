@@ -325,7 +325,7 @@ struct VideoCompressionScreen: View {
                             }
                         }
                         .padding(.horizontal, AppTheme.Spacing.md)
-                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.rowMinHeight, alignment: .leading)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(CompressionChoiceStyle(selected: batch.quality == quality))
@@ -441,7 +441,7 @@ struct VideoCompressionScreen: View {
                         Label(VideoCompressionCopy.compareBeforeAfter, systemImage: "rectangle.split.2x1")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
                     }
                     .buttonStyle(CompressionChoiceStyle(selected: false))
                 }
@@ -449,7 +449,7 @@ struct VideoCompressionScreen: View {
                     Label(VideoCompressionCopy.originalsDeleted, systemImage: "trash")
                         .font(.footnote)
                         .foregroundStyle(theme.tools.secondaryText)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
                 } else if batch.doneCount > 0 {
                     Button(role: .destructive) {
                         Task { await batch.deleteOriginals() }
@@ -457,7 +457,7 @@ struct VideoCompressionScreen: View {
                         Label(VideoCompressionCopy.deleteOriginals, systemImage: "trash")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.red)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
                     }
                     .buttonStyle(CompressionChoiceStyle(selected: false))
                 }
@@ -492,7 +492,7 @@ struct VideoCompressionScreen: View {
                     Label(VideoCompressionCopy.compareBeforeAfter, systemImage: "rectangle.split.2x1")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
                 }
                 .buttonStyle(CompressionChoiceStyle(selected: false))
             }
@@ -509,7 +509,7 @@ struct VideoCompressionScreen: View {
                     Label(VideoCompressionCopy.deleteOriginals, systemImage: "trash")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.red)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
                 }
                 .buttonStyle(CompressionChoiceStyle(selected: false))
             }

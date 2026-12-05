@@ -581,7 +581,7 @@ struct VideoStudioSheetHost: View {
             }
             .padding(.horizontal, 12)
             .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.28))
-            .frame(height: 44)
+            .frame(height: AppTheme.Size.minTouch)
             .background(RoundedRectangle.app(VideoStudioMetrics.commandCellRadius).fill(Color.white.opacity(0.08)))
             .contentShape(Rectangle())
         }

@@ -197,6 +197,7 @@ Viết `RoundedRectangle.app(AppTheme.Radius.md)`, không gõ số. Hộp chứa
 
 - **Spacing scale:** 4 / 8 / 12 / 16 / 20 / 24. Không dùng 6, 10, 14, 18 cho khoảng cách.
 - Viết `AppTheme.Spacing.*`, không gõ số; giá trị lệch thang làm tròn **xuống** (6→4, 10→8, 14→12, 18→16). Lề ngang của hàng trong panel tầng D (editor, Collage, Video Studio) là `AppTheme.Size.toolPanelMargin` — hiện 14, **chờ chốt 14 hay 16** (`screenMargin`); chốt xong chỉ sửa một số đó.
+- Vùng chạm và chiều cao điều khiển 44 viết `AppTheme.Size.minTouch`; hàng danh sách 52 viết `AppTheme.Size.rowMinHeight`; nút kính tròn 52 viết `AppTheme.Size.glassButton`. Số trùng nhưng nghĩa khác thì giữ số hoặc đặt hằng riêng: thumbnail 44, ô/tile 52, dải cuộn 52, cột chữ số, vạch chia, thanh tiêu đề 52, hàng 60 (`settingsRowMinHeight` chỉ cho Settings), hằng trong `*Metrics`/`Domain`.
 - **Lề ngang màn hình:** 16 (tầng A/B), 16 (tầng D panel), 20 (chrome nổi tầng C).
 - **Chiều cao chạm tối thiểu:** 44×44; hàng danh sách (`ThemeRow`) **52** (`AppTheme.Size.rowMinHeight`). Nút tròn kính: **52×52** (`GlassIconButton`). Nút tròn nhỏ của màn duyệt (tầng A–C: `+` đầu section, ✕ của thẻ): **vẽ 32** (`AppTheme.Size.compactButton`), chạm 44 (`CompactIconButton`). Nút icon trong action bar tối: **40×40** trong capsule padding 4.
 - **Nút hành động chính (full width):** `PrimaryActionButtonStyle`, cao **50** (`AppTheme.Size.primaryActionHeight`), **Capsule** (không `r-md`), chữ `.headline`.

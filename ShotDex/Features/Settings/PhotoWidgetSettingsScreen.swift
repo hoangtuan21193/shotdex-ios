@@ -811,7 +811,7 @@ struct PhotoWidgetSettingsScreen: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .frame(width: 44, height: 36)
+                .frame(width: AppTheme.Size.minTouch, height: 36)
                 .background(Color(.secondarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
         }
         .buttonStyle(.plain)

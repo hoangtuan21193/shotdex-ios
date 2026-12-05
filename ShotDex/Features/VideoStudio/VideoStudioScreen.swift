@@ -1584,7 +1584,7 @@ struct VideoMusicChooserSheet: View {
             }
         }
         .padding(.horizontal, 12)
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
         .background(RoundedRectangle.app(AppTheme.Radius.md).fill(selected ? theme.tools.activeRow : theme.tools.emptyLane))
     }
 }

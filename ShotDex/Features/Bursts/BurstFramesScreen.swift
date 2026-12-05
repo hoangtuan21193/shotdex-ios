@@ -398,7 +398,7 @@ struct BurstFramesScreen: View {
                 model.toggleKeepCurrent()
             } label: {
                 keepBadge(isKept: isKept, size: 30)
-                    .frame(width: 44, height: 44)
+                    .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -490,7 +490,7 @@ struct BurstFramesScreen: View {
                                 model.show(index)
                                 model.toggleKeepCurrent()
                             } label: {
-                                keepBadge(isKept: isKept, size: 30).frame(width: 44, height: 44).contentShape(Rectangle())
+                                keepBadge(isKept: isKept, size: 30).frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .padding(AppTheme.Spacing.xs)

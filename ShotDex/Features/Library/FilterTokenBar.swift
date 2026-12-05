@@ -59,7 +59,7 @@ struct ActiveConditionChip: View {
         // of its own, so a chip floats directly over the photos and a
         // translucent system fill all but disappears against a bright one.
         .glassBackground(Capsule())
-        .frame(minHeight: 44)
+        .frame(minHeight: AppTheme.Size.minTouch)
         .contentShape(Capsule())
     }
 }
@@ -202,7 +202,7 @@ struct FilterTokenBar: View {
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: 32)
             .background(Color.red, in: Capsule())
-            .frame(minHeight: 44)
+            .frame(minHeight: AppTheme.Size.minTouch)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

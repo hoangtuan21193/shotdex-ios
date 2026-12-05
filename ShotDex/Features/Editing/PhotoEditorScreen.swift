@@ -3625,7 +3625,7 @@ struct PhotoEditorScreen: View {
                 drawSession.isEmpty ? theme.tools.dimText : theme.tools.secondaryText
             )
             .disabled(drawSession.isEmpty)
-            .frame(minWidth: 56, minHeight: 44, alignment: .leading)
+            .frame(minWidth: 56, minHeight: AppTheme.Size.minTouch, alignment: .leading)
 
             Spacer(minLength: 0)
 
@@ -3637,7 +3637,7 @@ struct PhotoEditorScreen: View {
             }
             .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(theme.accent)
-            .frame(minWidth: 52, minHeight: 44, alignment: .trailing)
+            .frame(minWidth: 52, minHeight: AppTheme.Size.minTouch, alignment: .trailing)
         }
         .padding(.horizontal, 26)
         .padding(.top, EditorLayoutMetrics.dynamicIslandRowTopInset)
@@ -4789,7 +4789,7 @@ struct PhotoEditorScreen: View {
             .foregroundStyle(.white)
         }
         .padding(.horizontal, AppTheme.Spacing.md)
-        .frame(height: 44)
+        .frame(height: AppTheme.Size.minTouch)
         .editorGlass(cornerRadius: AppTheme.Radius.xl)
     }
 

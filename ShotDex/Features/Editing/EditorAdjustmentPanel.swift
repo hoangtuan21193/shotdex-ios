@@ -325,7 +325,7 @@ private struct EditorTextButtonBody: View {
                     .opacity(configuration.isPressed ? 0.6 : 1)
             )
             .padding(.horizontal, AppTheme.Spacing.xs)
-            .frame(minWidth: 44, minHeight: 44)
+            .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
             .contentShape(Rectangle())
     }
 }
@@ -382,7 +382,7 @@ struct EditorMaskTintRow: View {
                             }
                         }
                         .frame(width: 26, height: 26)
-                        .frame(width: 44, height: 44)
+                        .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

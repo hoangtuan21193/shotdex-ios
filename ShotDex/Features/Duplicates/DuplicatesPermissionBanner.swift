@@ -32,7 +32,7 @@ struct DuplicatesPermissionBanner: View {
                 UIApplication.shared.open(url)
             }
             .font(.subheadline.weight(.medium))
-            .frame(minHeight: 44)
+            .frame(minHeight: AppTheme.Size.minTouch)
         }
         .padding(.horizontal, AppTheme.Spacing.md)
         .padding(.vertical, AppTheme.Spacing.sm)

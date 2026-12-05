@@ -111,7 +111,7 @@ struct DuplicatesCheckProgress: View {
                 if step != .grouping {
                     Button(String(localized: "Cancel", comment: "Duplicates: stop the check in progress"), action: cancel)
                         .font(.footnote.weight(.semibold))
-                        .frame(minHeight: 44)
+                        .frame(minHeight: AppTheme.Size.minTouch)
                 }
             }
             if let fraction = Self.fraction(step) {
@@ -393,7 +393,7 @@ struct DuplicatesQuickCleanSheet: View {
                 }
                 Spacer(minLength: 0)
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: AppTheme.Size.minTouch)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

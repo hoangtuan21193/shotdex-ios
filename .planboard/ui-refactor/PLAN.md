@@ -66,8 +66,8 @@
   - Kiểm tra: `/build`; chụp mỗi tab + editor/collage/video studio cả `.darkroom` và `.debugLight` trên iPhone.
   Chia 5 mục con (mỗi mục một lượt, một commit; tick 3.3 khi đủ 5):
   - [x] 3.3a radius — 52 chỗ → `AppTheme.Radius` / `VideoStudioMetrics.trackRadius|commandCellRadius` qua `RoundedRectangle.app`; lệch thang nắn về thang (6→8 thumbnail/ô, 7→8 ô glyph header, 20→22 thẻ phím tắt, 5→r-track). Còn 30 chỗ ≤4pt (dấu vẽ) + ô minh hoạ mask: ngoại lệ ghi ở DESIGN.md §5.
-  - [ ] 3.3b padding 6/10/14/18 (201 chỗ, phần lớn Video Studio/Editing) → `Spacing`.
-  - [ ] 3.3c `minHeight`/`height` 44 (142) → `Size.minTouch`; 52/60 → `Size.rowMinHeight`.
+  - [x] 3.3b padding 6/10/14/18 (201 chỗ, phần lớn Video Studio/Editing) → `Spacing`. _Done c092ce2c: 14 ở hàng tier-D → `AppTheme.Size.toolPanelMargin` (50 chỗ), còn lại làm tròn xuống. Mở: user chọn 14 hay 16 cho lề tier-D; EditorMaskPanels 36/453/832 dùng 12, EditorToolPanels 199–222 + VideoCaptionsPanel dùng 16 — gom sau khi chốt._
+  - [x] 3.3c `minHeight`/`height` 44 (142) → `Size.minTouch`; 52/60 → `Size.rowMinHeight`. _Done: ~125 chỗ vùng chạm/điều khiển 44 → `minTouch`, 5 hàng danh sách 52 → `rowMinHeight`, 2 nút kính Slideshow → `glassButton`; giá trị y nguyên. Giữ số (DESIGN.md §6): thumbnail 44, tile/dải/thanh tiêu đề 52, hàng tier-D 52, cột chữ số, vạch chia, toggle vẽ tay, hàng 60 (không đổi thành 52 vì đổi pixel), hằng `*Metrics`/`Domain`._
   - [ ] 3.3d `.system(size:)` (760, 600 ở tầng D) → text style (A–C) hoặc token font `EditorTheme` (D).
   - [ ] 3.3e ~40 đĩa glyph tầng D `Circle().fill(.white.opacity…)` → `IconDisc`.
 

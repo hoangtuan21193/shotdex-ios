@@ -460,7 +460,7 @@ private struct VideoTrack: View {
                 if dropsOnTap {
                     Button { model.placeGroupAtLine() } label: {
                         // The pill answers a 44pt-tall touch, drawn 18 tall.
-                        pill.frame(height: 44).contentShape(Rectangle())
+                        pill.frame(height: AppTheme.Size.minTouch).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(Text("Scroll the timeline to move the line", tableName: VideoStudioCopy.table, comment: "Video Studio multi-select: VoiceOver hint on the Move pill — the line follows the playhead as the timeline scrolls"))
