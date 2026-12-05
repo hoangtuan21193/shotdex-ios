@@ -171,7 +171,7 @@ struct VideoLookPanel: View {
             VStack(alignment: .leading, spacing: 0) {
                 if tab == .filter {
                     Text(VideoStudioCopy.applyToTitle)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(EditorTheme.font(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, style.inset)
                         .frame(height: 24, alignment: .leading)
@@ -181,7 +181,7 @@ struct VideoLookPanel: View {
                     importRow
                     if !isClip { saveRow }
                     Text(isClip ? VideoStudioCopy.clipLookExplainer : VideoStudioCopy.wholeVideoLookExplainer)
-                        .font(.system(size: style.captionSize))
+                        .font(EditorTheme.font(size: style.captionSize))
                         .foregroundStyle(.white.opacity(0.55))
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, style.inset)
@@ -279,7 +279,7 @@ struct VideoLookPanel: View {
                     Text(model.hasNothingToCompare
                          ? VideoStudioCopy.noEditsToCompare
                          : (compare.mode == .hold ? VideoStudioCopy.holdHint : VideoStudioCopy.splitHint))
-                        .font(.system(size: style.captionSize))
+                        .font(EditorTheme.font(size: style.captionSize))
                         .foregroundStyle(.white.opacity(0.45))
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("compareCaption")
@@ -301,7 +301,7 @@ struct VideoLookPanel: View {
             if style.importsBesideShelf {
                 Button { dependencies.lookExchange.isPickingFiles = true } label: {
                     Image(systemName: "square.and.arrow.down")
-                        .font(.system(size: 17, weight: .medium))
+                        .font(EditorTheme.font(size: 17, weight: .medium))
                         .foregroundStyle(.white)
                         .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                         .background(RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08)))
@@ -380,7 +380,7 @@ struct VideoLookPanel: View {
                     .clipShape(shape)
                     if item.isImported {
                         Text(verbatim: "XMP")
-                            .font(.system(size: style.badgeSize, weight: .bold))
+                            .font(EditorTheme.font(size: style.badgeSize, weight: .bold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
@@ -390,7 +390,7 @@ struct VideoLookPanel: View {
                 }
                 .selectionRing(isSelected, radius: AppTheme.Radius.sm, outset: 2)
                 Text(verbatim: item.name(model.presetName))
-                    .font(.system(size: style.tileLabelSize, weight: isSelected ? .semibold : .regular))
+                    .font(EditorTheme.font(size: style.tileLabelSize, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.55))
                     .lineLimit(1)
                     .frame(width: style.fillsColumns ? nil : style.tile.width + 8)
@@ -445,7 +445,7 @@ struct VideoLookPanel: View {
             Group {
                 if style.segmented {
                     Text(VideoStudioCopy.lookForThisClip)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(EditorTheme.font(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
                 } else {
                     Text(VideoStudioCopy.lookForThisClip).toolCaps()
@@ -456,7 +456,7 @@ struct VideoLookPanel: View {
             if model.lookSlot != nil {
                 Button { model.useVideoLook() } label: {
                     Text(VideoStudioCopy.useVideoLook)
-                        .font(.system(size: style.segmented ? 17 : 12.5, weight: style.segmented ? .regular : .semibold))
+                        .font(EditorTheme.font(size: style.segmented ? 17 : 12.5, weight: style.segmented ? .regular : .semibold))
                         .foregroundStyle(.white)
                         .frame(minHeight: AppTheme.Size.minTouch)
                         .contentShape(Rectangle())
@@ -473,7 +473,7 @@ struct VideoLookPanel: View {
     private var clipApplyRow: some View {
         HStack(spacing: 8) {
             Text(VideoStudioCopy.applyToRow)
-                .font(.system(size: 12))
+                .font(EditorTheme.font(size: 12))
                 .foregroundStyle(.white.opacity(0.6))
                 .padding(.leading, style.inset)
             chipRow(
@@ -492,7 +492,7 @@ struct VideoLookPanel: View {
             VideoStudioCopy.lookSkippedLine(skipped)
         }
         return Text(line)
-            .font(.system(size: style.captionSize))
+            .font(EditorTheme.font(size: style.captionSize))
             .foregroundStyle(.white.opacity(0.35))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, style.inset)
@@ -524,11 +524,11 @@ struct VideoLookPanel: View {
         return Button(action: action) {
             HStack(spacing: isWide ? 12 : 10) {
                 Image(systemName: systemImage)
-                    .font(.system(size: isWide ? 17 : 14, weight: .medium))
+                    .font(EditorTheme.font(size: isWide ? 17 : 14, weight: .medium))
                     .foregroundStyle(.white.opacity(0.55))
                     .frame(width: isWide ? 20 : nil)
                 Text(title)
-                    .font(.system(size: isWide ? 17 : 12.5))
+                    .font(EditorTheme.font(size: isWide ? 17 : 12.5))
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
                 DisclosureChevron(.tool)
@@ -582,7 +582,7 @@ struct VideoLookPanel: View {
                 let isOn = item == selected
                 Button { pick(item) } label: {
                     title(item)
-                        .font(.system(size: style.chipFontSize, weight: isOn ? .semibold : .medium))
+                        .font(EditorTheme.font(size: style.chipFontSize, weight: isOn ? .semibold : .medium))
                         .foregroundStyle(.white.opacity(isEnabled(item) ? 1 : 0.3))
                         .lineLimit(1)
                         .frame(maxWidth: .infinity)
@@ -735,11 +735,11 @@ struct VideoMissingLUTBanner: View {
             // The sentence carries the meaning; the glyph would add "Warning"
             // to it under `.combine`.
             Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 11.5, weight: .medium))
+                .font(EditorTheme.font(size: 11.5, weight: .medium))
                 .foregroundStyle(.white.opacity(0.6))
                 .accessibilityHidden(true)
             Text(VideoStudioCopy.looksMissingLUT(count))
-                .font(.system(size: 11.5))
+                .font(EditorTheme.font(size: 11.5))
                 .foregroundStyle(.white.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

@@ -319,7 +319,7 @@ private struct EditorTextButtonBody: View {
 
     var body: some View {
         configuration.label
-            .font(.system(size: 13, weight: .semibold))
+            .font(EditorTheme.font(size: 13, weight: .semibold))
             .foregroundStyle(
                 (usesPanelStyle ? Color.white : theme.accent)
                     .opacity(configuration.isPressed ? 0.6 : 1)
@@ -378,7 +378,7 @@ struct EditorMaskTintRow: View {
                         .overlay(Circle().stroke(theme.tools.trackBorder, lineWidth: 1))
                         .overlay {
                             if tint == nil {
-                                Image(systemName: "circle.slash").font(.system(size: 13)).foregroundStyle(theme.tools.dimText)
+                                Image(systemName: "circle.slash").font(EditorTheme.font(size: 13)).foregroundStyle(theme.tools.dimText)
                             }
                         }
                         .frame(width: 26, height: 26)

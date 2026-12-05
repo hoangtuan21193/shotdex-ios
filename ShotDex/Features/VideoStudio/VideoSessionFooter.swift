@@ -24,7 +24,7 @@ struct VideoSessionFooter: View {
         HStack(spacing: isDesk ? 8 : 12) {
             Button(action: onCancel) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(EditorTheme.font(size: 16, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: buttonSize, height: buttonSize)
                     .background(Circle().fill(Color(red: 24 / 255, green: 24 / 255, blue: 26 / 255).opacity(0.82)))
@@ -36,11 +36,11 @@ struct VideoSessionFooter: View {
 
             VStack(spacing: 1) {
                 Text(title.name)
-                    .font(.system(size: isDesk ? 17 : 14, weight: .semibold))
+                    .font(EditorTheme.font(size: isDesk ? 17 : 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(title.detail)
-                    .font(.system(size: isDesk ? 13 : 11, design: .monospaced))
+                    .font(EditorTheme.font(size: isDesk ? 13 : 11, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.35))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -50,7 +50,7 @@ struct VideoSessionFooter: View {
 
             Button(action: onCommit) {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(size: 17, weight: .semibold))
                     .foregroundStyle(.black)
                     .frame(width: buttonSize, height: buttonSize)
                     .background(Circle().fill(Color.white))

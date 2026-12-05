@@ -29,7 +29,7 @@ struct DeskSliderRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Text(label)
-                .font(.system(size: DeskRowMetrics.labelSize))
+                .font(EditorTheme.font(size: DeskRowMetrics.labelSize))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .frame(width: labelWidth, alignment: .leading)
@@ -42,7 +42,7 @@ struct DeskSliderRow: View {
                 .accessibilityLabel(Text(label))
                 .accessibilityValue(Text(valueText))
             Text(valueText)
-                .font(.system(size: DeskRowMetrics.valueSize).monospacedDigit())
+                .font(EditorTheme.font(size: DeskRowMetrics.valueSize).monospacedDigit())
                 .foregroundStyle(theme.tools.secondaryText)
                 .lineLimit(1)
                 .frame(width: DeskRowMetrics.valueWidth, alignment: .trailing)
@@ -174,7 +174,7 @@ struct DeskVolumeRow: View {
         HStack(spacing: 0) {
             Button(action: toggleMute) {
                 Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(EditorTheme.font(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: DeskRowMetrics.muteDisc, height: DeskRowMetrics.muteDisc)
                     .background(Circle().fill(Color.white.opacity(0.10)))
@@ -209,7 +209,7 @@ struct DeskSpeedPresets: View {
                 let isOn = speed.map { abs($0 - preset) < 0.001 } ?? false
                 Button { choose(preset) } label: {
                     Text(preset.formatted(.number.precision(.significantDigits(1...2))) + "×")
-                        .font(.system(size: 15, weight: isOn ? .semibold : .medium).monospacedDigit())
+                        .font(EditorTheme.font(size: 15, weight: isOn ? .semibold : .medium).monospacedDigit())
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(

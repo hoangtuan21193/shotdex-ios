@@ -52,7 +52,7 @@ struct MutableVolumeRow: View {
         HStack(spacing: 0) {
             Button(action: toggleMute) {
                 Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(EditorTheme.font(size: 11, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: VideoStudioMetrics.muteDisc, height: VideoStudioMetrics.muteDisc)
                     .background(Circle().fill(Color.white.opacity(0.10)))
@@ -99,7 +99,7 @@ struct OverlayTextField: View {
         HStack(spacing: 8) {
             TextField("Text", text: $draft)
                 .textFieldStyle(.plain)
-                .font(.system(size: isDesk ? 17 : 13.5))
+                .font(EditorTheme.font(size: isDesk ? 17 : 13.5))
                 .foregroundStyle(.white)
                 .tint(.white)
                 .submitLabel(.done)
@@ -121,7 +121,7 @@ struct OverlayTextField: View {
 
             Button(action: onExpand) {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(EditorTheme.font(size: 12, weight: .semibold))
                     .foregroundStyle(theme.tools.dimText)
                     .frame(width: isDesk ? 44 : 28, height: isDesk ? 44 : 28)
             }
@@ -224,11 +224,11 @@ struct OverlayAnimationRow: View {
         let isSelected = kind == selected
         return Button { set(kind) } label: {
             VStack(spacing: 4) {
-                Image(systemName: kind.systemImage).font(.system(size: 16, weight: .regular))
+                Image(systemName: kind.systemImage).font(EditorTheme.font(size: 16, weight: .regular))
                 // Same reason as the command cells: a 54pt chip fits the
                 // English word and not its translation.
                 Text(kind.displayName)
-                    .font(.system(size: 9, weight: isSelected ? .semibold : .medium))
+                    .font(EditorTheme.font(size: 9, weight: isSelected ? .semibold : .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -283,12 +283,12 @@ struct VideoPopUpButton<Option: Hashable>: View {
             HStack(spacing: 8) {
                 if let glyph { glyph(selected) }
                 Text(verbatim: showsTitle ? "\(visibleTitle ?? title): \(name(selected))" : name(selected))
-                    .font(.system(size: 17))
+                    .font(EditorTheme.font(size: 17))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(EditorTheme.font(size: 13, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
             }
             .foregroundStyle(.white)
@@ -329,9 +329,9 @@ struct ClipEffectRow: View {
         let isSelected = effect == selected
         return Button { set(effect) } label: {
             VStack(spacing: 4) {
-                Image(systemName: effect.systemImage).font(.system(size: 16, weight: .regular))
+                Image(systemName: effect.systemImage).font(EditorTheme.font(size: 16, weight: .regular))
                 Text(effect.displayName)
-                    .font(.system(size: 9, weight: isSelected ? .semibold : .medium))
+                    .font(EditorTheme.font(size: 9, weight: isSelected ? .semibold : .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -357,7 +357,7 @@ struct OverlayAlignmentRow: View {
                     model.pushUndo(); model.updateSelectedOverlay { $0.alignment = alignment }
                 } label: {
                     Image(systemName: alignment.systemImage)
-                        .font(.system(size: 15, weight: .medium))
+                        .font(EditorTheme.font(size: 15, weight: .medium))
                         .frame(maxWidth: .infinity, minHeight: 34)
                         .videoChoiceTile(isSelected: isSelected)
                 }

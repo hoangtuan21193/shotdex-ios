@@ -131,7 +131,7 @@ struct EditorMaskChooser: View {
                     goBack()
                 } label: {
                     Image(systemName: "chevron.backward")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(EditorTheme.font(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 30, height: 30)
                         .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
@@ -142,7 +142,7 @@ struct EditorMaskChooser: View {
                 .accessibilityLabel(chrome.maskAreaOperation == nil ? "Back to masks" : "Back to the list")
             }
             Text(chrome.maskChooserNotice ?? title)
-                .font(.system(size: 13, weight: controller.recipe.masks.isEmpty ? .regular : .semibold))
+                .font(EditorTheme.font(size: 13, weight: controller.recipe.masks.isEmpty ? .regular : .semibold))
                 .foregroundStyle(controller.recipe.masks.isEmpty || chrome.maskChooserNotice != nil ? Color.white.opacity(0.6) : .white)
                 .lineLimit(2)
                 .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
@@ -252,7 +252,7 @@ struct EditorMaskList: View {
         ScrollView(.vertical) {
             VStack(spacing: 0) {
                 Text("Masks · \(masks.count) \(masks.count == 1 ? "mask" : "masks")")
-                    .font(.system(size: 13))
+                    .font(EditorTheme.font(size: 13))
                     .foregroundStyle(Color.white.opacity(0.6))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: 32)
@@ -316,10 +316,10 @@ struct EditorMaskList: View {
                     EditorMaskThumbnail(controller: controller, mask: mask, side: 30)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(mask.name)
-                            .font(.system(size: 14.5, weight: .semibold))
+                            .font(EditorTheme.font(size: 14.5, weight: .semibold))
                             .foregroundStyle(.white)
                         Text(MaskAreaSummary.subtitle(for: mask))
-                            .font(.system(size: 11.5))
+                            .font(EditorTheme.font(size: 11.5))
                             .foregroundStyle(theme.tools.secondaryText)
                     }
                     .lineLimit(1)
@@ -336,7 +336,7 @@ struct EditorMaskList: View {
                 controller.toggleMaskVisibility(mask.id)
             } label: {
                 Image(systemName: mask.isVisible ? "eye" : "eye.slash")
-                    .font(.system(size: 15))
+                    .font(EditorTheme.font(size: 15))
                     .foregroundStyle(mask.isVisible ? Color.white : theme.tools.dimText)
                     .frame(width: AppTheme.Size.minTouch, height: 40)
                     .contentShape(Rectangle())
@@ -360,10 +360,10 @@ struct EditorMaskList: View {
         Button(action: perform) {
             HStack(spacing: AppTheme.Spacing.sm) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 14))
+                    .font(EditorTheme.font(size: 14))
                     .frame(width: 30)
                 Text(title)
-                    .font(.system(size: 14))
+                    .font(EditorTheme.font(size: 14))
                 Spacer(minLength: 0)
             }
             .foregroundStyle(isDim ? Color.white.opacity(0.6) : .white)
@@ -408,14 +408,14 @@ struct EditorMaskTopRow: View {
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 4) {
                                 Text(mask.name)
-                                    .font(.system(size: 14.5, weight: .semibold))
+                                    .font(EditorTheme.font(size: 14.5, weight: .semibold))
                                     .lineLimit(1)
                                 Image(systemName: chrome.isMaskListOpen ? "chevron.up" : "chevron.down")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(EditorTheme.font(size: 10, weight: .bold))
                             }
                             .foregroundStyle(.white)
                             Text(subtitle(of: mask))
-                                .font(.system(size: 11.5))
+                                .font(EditorTheme.font(size: 11.5))
                                 .foregroundStyle(theme.tools.secondaryText)
                                 .lineLimit(1)
                                 .truncationMode(.tail)
@@ -446,7 +446,7 @@ struct EditorMaskTopRow: View {
                 chrome.isChoosingMaskKind = true
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(EditorTheme.font(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
@@ -496,7 +496,7 @@ struct EditorMaskThumbnail: View {
                         .clipShape(shape)
                 } else {
                     Image(systemName: mask.components.first?.kind.systemImage ?? "circle.dashed")
-                        .font(.system(size: 13))
+                        .font(EditorTheme.font(size: 13))
                         .foregroundStyle(theme.tools.dimText)
                 }
             }

@@ -465,7 +465,7 @@ struct CollageScreen: View {
             Spacer(minLength: 0)
             Button { isExportPresented = true } label: {
                 Text("Export")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(EditorTheme.font(size: 15, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)
@@ -500,7 +500,7 @@ struct CollageScreen: View {
                 HStack(spacing: AppTheme.Spacing.sm) {
                     ProgressView().controlSize(.small).tint(.white)
                     Text("Adding to your library…")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(EditorTheme.font(size: 13, weight: .medium))
                         .foregroundStyle(.white)
                 }
                 .padding(.horizontal, AppTheme.Spacing.md)
@@ -707,7 +707,7 @@ struct CollageCircleGlyph: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: usesRegularToolChrome ? 18 : 15, weight: .medium))
+            .font(EditorTheme.font(size: usesRegularToolChrome ? 18 : 15, weight: .medium))
             .hoverEffect(.lift)
             .foregroundStyle(glyphColor)
             .frame(width: side, height: side)
@@ -752,7 +752,7 @@ private struct CollageBottomBar: View {
     private var backButton: some View {
         Button(action: onBack) {
             Image(systemName: "chevron.left")
-                .font(.system(size: 17, weight: .semibold))
+                .font(EditorTheme.font(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
@@ -767,7 +767,7 @@ private struct CollageBottomBar: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: group.systemImage)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(EditorTheme.font(size: 15, weight: .medium))
                 Text(group.title)
                     .font(EditorTheme.tabLabel)
             }
@@ -786,7 +786,7 @@ private struct CollageBottomBar: View {
                     ProgressView().tint(.black)
                 } else {
                     Text("Export")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(EditorTheme.font(size: 14, weight: .bold))
                         .foregroundStyle(.black)
                 }
             }
@@ -825,10 +825,10 @@ private struct CollageUnplacedTray: View {
         HStack(spacing: AppTheme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("UNPLACED")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(EditorTheme.font(size: 9, weight: .bold))
                     .tracking(0.6)
                 Text("\(model.unplaced.count)")
-                    .font(.system(size: 9, weight: .bold).monospacedDigit())
+                    .font(EditorTheme.font(size: 9, weight: .bold).monospacedDigit())
             }
             .foregroundStyle(theme.tools.secondaryText)
 
@@ -865,7 +865,7 @@ struct CollageDropBanner: View {
     @Environment(\.theme) private var theme
     var body: some View {
         Text("Drop here to set aside")
-            .font(.system(size: 12, weight: .semibold))
+            .font(EditorTheme.font(size: 12, weight: .semibold))
             .foregroundStyle(theme.accent)
             .frame(maxWidth: .infinity)
             .frame(height: CollageMetrics.trayExpandedHeight)
@@ -885,7 +885,7 @@ struct CollageDropBanner: View {
 struct CollageSwapHUD: View {
     var body: some View {
         Text("Or drop on another photo to swap")
-            .font(.system(size: 12, weight: .medium))
+            .font(EditorTheme.font(size: 12, weight: .medium))
             .foregroundStyle(.white)
             .padding(.horizontal, AppTheme.Spacing.lg)
             .frame(height: AppTheme.Size.pillHeightDark)
@@ -904,11 +904,11 @@ struct CollageUndoToast: View {
     var body: some View {
         HStack(spacing: AppTheme.Spacing.md) {
             Text(message)
-                .font(.system(size: 13, weight: .medium))
+                .font(EditorTheme.font(size: 13, weight: .medium))
                 .foregroundStyle(.white)
             Button(action: onUndo) {
                 Text("Undo")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(EditorTheme.font(size: 13, weight: .semibold))
                     .foregroundStyle(theme.accent)
             }
             .buttonStyle(.plain)
@@ -982,7 +982,7 @@ private struct CollageInspectorHeader: View {
         HStack(spacing: AppTheme.Spacing.sm) {
             Button(action: onBack) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
@@ -998,7 +998,7 @@ private struct CollageInspectorHeader: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: group.systemImage)
-                            .font(.system(size: 16, weight: .medium))
+                            .font(EditorTheme.font(size: 16, weight: .medium))
                         Text(group.title)
                             .font(EditorTheme.tabLabel)
                     }

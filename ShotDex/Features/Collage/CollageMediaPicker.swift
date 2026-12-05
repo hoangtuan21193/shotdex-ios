@@ -50,7 +50,7 @@ struct CollageMediaPicker: View {
                         tab = item
                     } label: {
                         Text(item.title(selectedCount: model.photos.count))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(EditorTheme.font(size: 13, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, AppTheme.Spacing.md)
                             .frame(height: AppTheme.Size.pillHeightLight)
@@ -94,7 +94,7 @@ struct CollageMediaPicker: View {
     private var footer: some View {
         HStack(spacing: AppTheme.Spacing.md) {
             Text(footerText)
-                .font(.system(size: 12, weight: .medium).monospacedDigit())
+                .font(EditorTheme.font(size: 12, weight: .medium).monospacedDigit())
                 .foregroundStyle(theme.tools.secondaryText)
             Spacer()
             Button {
@@ -102,7 +102,7 @@ struct CollageMediaPicker: View {
                 dismiss()
             } label: {
                 Text("Add photo")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(EditorTheme.font(size: 14, weight: .bold))
                     .foregroundStyle(.black)
                     .padding(.horizontal, AppTheme.Spacing.xl)
                     .frame(height: AppTheme.Size.primaryActionHeight - 8)
@@ -250,7 +250,7 @@ private struct CollagePickerCell: View {
     private var ring: some View {
         if let number = selectionNumber {
             Text("\(number)")
-                .font(.system(size: 12, weight: .bold).monospacedDigit())
+                .font(EditorTheme.font(size: 12, weight: .bold).monospacedDigit())
                 .foregroundStyle(.black)
                 .frame(width: 22, height: 22)
                 .background(Circle().fill(theme.accent))

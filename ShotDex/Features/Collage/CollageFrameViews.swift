@@ -370,7 +370,7 @@ struct CollageBeforeAfterButton: View {
 
     var body: some View {
         Image(systemName: "square.split.2x1")
-            .font(.system(size: 17, weight: .medium))
+            .font(EditorTheme.font(size: 17, weight: .medium))
             // Tier D's active state is a white fill under a black glyph,
             // never the accent (DESIGN.md §9): Export… is this screen's one.
             .foregroundStyle(model.isShowingOriginal ? .black : .white)

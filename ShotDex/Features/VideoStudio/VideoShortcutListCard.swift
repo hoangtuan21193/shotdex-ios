@@ -41,12 +41,12 @@ struct VideoShortcutListCard: View {
                 .frame(width: 24, height: 24)
                 .overlay {
                     Image(systemName: "keyboard")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(EditorTheme.font(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.8))
                 }
                 .accessibilityHidden(true)
             Text(VideoStudioCopy.keyboardShortcutsTitle)
-                .font(.system(size: 14.5, weight: .semibold))
+                .font(EditorTheme.font(size: 14.5, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
@@ -55,7 +55,7 @@ struct VideoShortcutListCard: View {
                 model.closeShortcutList()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(EditorTheme.font(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(Color.white.opacity(0.10)))
@@ -72,16 +72,16 @@ struct VideoShortcutListCard: View {
     private var connectedRow: some View {
         HStack(spacing: 10) {
             Image(systemName: "keyboard")
-                .font(.system(size: 13))
+                .font(EditorTheme.font(size: 13))
                 .foregroundStyle(.white.opacity(0.55))
                 .frame(width: 17)
                 .accessibilityHidden(true)
             Text(VideoStudioCopy.keyboardConnected)
-                .font(.system(size: 12.5))
+                .font(EditorTheme.font(size: 12.5))
                 .foregroundStyle(.white)
             Spacer(minLength: 0)
             Text(VideoStudioCopy.holdCommandHint)
-                .font(.system(size: 11, design: .monospaced))
+                .font(EditorTheme.font(size: 11, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.35))
         }
         .lineLimit(1)
@@ -93,7 +93,7 @@ struct VideoShortcutListCard: View {
     private func shortcutRow(_ row: [VideoShortcut]) -> some View {
         HStack(spacing: 10) {
             Text(VideoStudioCopy.shortcutRowName(row))
-                .font(.system(size: 12.5))
+                .font(EditorTheme.font(size: 12.5))
                 .foregroundStyle(.white.opacity(0.88))
                 .lineLimit(1)
             Spacer(minLength: 0)
@@ -135,15 +135,15 @@ struct VideoShortcutListOverlay: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 10) {
                     Image(systemName: "keyboard")
-                        .font(.system(size: 15))
+                        .font(EditorTheme.font(size: 15))
                         .frame(width: 19)
                         .accessibilityHidden(true)
                     Text(VideoStudioCopy.keyboardShortcutsTitle)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(EditorTheme.font(size: 16, weight: .semibold))
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
                     Text(VideoStudioCopy.holdCommandAgainHint)
-                        .font(.system(size: 12))
+                        .font(EditorTheme.font(size: 12))
                         .foregroundStyle(.white.opacity(0.35))
                 }
                 .foregroundStyle(.white)
@@ -180,7 +180,7 @@ struct VideoShortcutListOverlay: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 10) {
                     Text(VideoStudioCopy.shortcutRowName(row))
-                        .font(.system(size: 12.5))
+                        .font(EditorTheme.font(size: 12.5))
                         .foregroundStyle(.white.opacity(0.88))
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -207,7 +207,7 @@ struct VideoKeycap: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(.system(size: 12, design: .monospaced))
+            .font(EditorTheme.font(size: 12, design: .monospaced))
             .foregroundStyle(.white)
             .padding(.horizontal, AppTheme.Spacing.xs)
             .frame(minWidth: VideoStudioMetrics.ShortcutList.keycapSide, minHeight: VideoStudioMetrics.ShortcutList.keycapSide)

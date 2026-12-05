@@ -37,12 +37,12 @@ struct VideoBeatSlider: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Text(String(localized: "Duration", table: VideoStudioCopy.table, comment: "Video Studio clip panel: how long a still stays on screen"))
-                    .font(.system(size: isDesk ? 17 : 13))
+                    .font(EditorTheme.font(size: isDesk ? 17 : 13))
                     .foregroundStyle(.white.opacity(0.8))
                     .frame(width: labelWidth, alignment: .leading)
                 track(snapped: snapped)
                 Text(String(format: "%.2fs", clip.photoDuration))
-                    .font(.system(size: isDesk ? 15 : 13, weight: .semibold).monospacedDigit())
+                    .font(EditorTheme.font(size: isDesk ? 15 : 13, weight: .semibold).monospacedDigit())
                     .foregroundStyle(snapped != nil ? DataColors.timelineBeat : .white)
                     .frame(width: 54, alignment: .trailing)
             }
@@ -50,10 +50,10 @@ struct VideoBeatSlider: View {
             if let snapped {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.right.to.line")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(size: 11, weight: .semibold))
                         .foregroundStyle(DataColors.timelineBeat)
                     Text(VideoStudioCopy.endsOnBeat(snapped.number, at: VideoStudioCopy.beatTime(snapped.time)))
-                        .font(.system(size: 11.5))
+                        .font(EditorTheme.font(size: 11.5))
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)

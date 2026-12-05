@@ -40,7 +40,7 @@ struct VideoCaptionLaneRow: View {
     private func pendingBlock(_ span: (start: Double, end: Double)) -> some View {
         let width = max(24, CGFloat(span.end - span.start) * pps - 2)
         return Text(VideoStudioCopy.transcribingBlock)
-            .font(.system(size: 11, weight: .semibold))
+            .font(EditorTheme.font(size: 11, weight: .semibold))
             .foregroundStyle(.white.opacity(0.6))
             .lineLimit(1)
             .padding(.horizontal, AppTheme.Spacing.xs)
@@ -82,7 +82,7 @@ struct VideoCaptionLaneRow: View {
         let width = max(16, CGFloat(span.end - span.start) * pps - 2)
         let sticky = min(max(0, CGFloat(visibleLeftTime - span.start) * pps), max(0, width - 30))
         Text(verbatim: placed.cue.text)
-            .font(.system(size: 12, weight: .semibold))
+            .font(EditorTheme.font(size: 12, weight: .semibold))
             .foregroundStyle(.white)
             .lineLimit(1)
             .padding(.leading, 8 + sticky)

@@ -215,7 +215,7 @@ struct EditorSectionList<Section: Hashable>: View {
                 Text(name)
                     .toolCaps()
                 Image(systemName: isIndexOpen ? "chevron.up" : "chevron.down")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(EditorTheme.font(size: 9, weight: .bold))
                 Spacer(minLength: 0)
             }
             .foregroundStyle(theme.tools.secondaryText)
@@ -249,7 +249,7 @@ struct EditorSectionList<Section: Hashable>: View {
                                 .foregroundStyle(section == current ? Color.white : theme.tools.secondaryText)
                             Spacer(minLength: 0)
                             if section == current {
-                                Image(systemName: "checkmark").font(.system(size: 12, weight: .semibold))
+                                Image(systemName: "checkmark").font(EditorTheme.font(size: 12, weight: .semibold))
                                     .foregroundStyle(theme.accent)
                             }
                         }

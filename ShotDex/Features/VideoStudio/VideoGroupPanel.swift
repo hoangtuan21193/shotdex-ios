@@ -85,7 +85,7 @@ struct VideoGroupPanel: View {
                 stills: VideoClipGroupEditing.stillsSpeedLeaves(model.selectedClipIDs, in: model.recipe)
             ) {
                 Text(note)
-                    .font(.system(size: isDesk ? 13 : 11))
+                    .font(EditorTheme.font(size: isDesk ? 13 : 11))
                     .foregroundStyle(.white.opacity(0.35))
                     .lineLimit(2)
                     .padding(.horizontal, inset)
@@ -165,13 +165,13 @@ struct VideoGroupPanel: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: VideoItemCommand.look.systemImage)
-                    .font(.system(size: isDesk ? 17 : 14, weight: .regular))
+                    .font(EditorTheme.font(size: isDesk ? 17 : 14, weight: .regular))
                     .frame(width: 26)
                 Text(VideoStudioCopy.look)
-                    .font(.system(size: isDesk ? 17 : 13.5, weight: .medium))
+                    .font(EditorTheme.font(size: isDesk ? 17 : 13.5, weight: .medium))
                 Spacer(minLength: 8)
                 Text(model.groupLookName)
-                    .font(.system(size: isDesk ? 15 : 13))
+                    .font(EditorTheme.font(size: isDesk ? 15 : 13))
                     .foregroundStyle(.white.opacity(0.55))
                     .lineLimit(1)
                 DisclosureChevron(.tool)
@@ -241,7 +241,7 @@ struct VideoGroupPanel: View {
             // Audio 8 under the note, Fade 4 under Volume, Look 6 under
             // Fade out).
             text
-                .font(.system(size: DeskRowMetrics.headerSize, weight: .semibold))
+                .font(EditorTheme.font(size: DeskRowMetrics.headerSize, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(height: DeskRowMetrics.groupHeaderHeight)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -271,7 +271,7 @@ struct VideoGroupPanel: View {
             model.chooseGroupSpeed(speed)
         } label: {
             Text(Self.speedText(speed))
-                .font(.system(size: isColumn ? 11 : 12, weight: .semibold).monospacedDigit())
+                .font(EditorTheme.font(size: isColumn ? 11 : 12, weight: .semibold).monospacedDigit())
                 .foregroundStyle(isOn ? Color.black : Color.white)
                 .padding(.horizontal, isColumn ? 10 : 12)
                 .frame(minWidth: isColumn ? 28 : 34)

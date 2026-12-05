@@ -13,22 +13,35 @@ enum EditorTheme {
     /// and not text (`dimText` happens to share the number, not the meaning).
     static let rowDisabled = 0.35
     static let swatchIdle = 0.7
-    static let chipLabel = Font.system(size: 13, weight: .medium)
-    static let chipLabelSelected = Font.system(size: 13, weight: .semibold)
+    /// Every tier-D font goes through here (ui-refactor 3.3d): the editor,
+    /// Collage, Video Studio and Watermark write `EditorTheme.font(size:…)`,
+    /// never `.system(size:)`, so there is one choke point the design lint can
+    /// hold the line at. It keeps the point sizes the call sites give — tier D
+    /// is fixed-size by design (DESIGN.md §7.2). It is static, so it cannot
+    /// read the environment theme: an app-wide design or scale can be set here,
+    /// a per-theme font cannot, and the raw sizes still want a type ramp (a
+    /// later step). Text drawn *into* a photo or video is content, not chrome,
+    /// and does not come here.
+    static func font(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+        .system(size: size, weight: weight, design: design)
+    }
+
+    static let chipLabel = EditorTheme.font(size: 13, weight: .medium)
+    static let chipLabelSelected = EditorTheme.font(size: 13, weight: .semibold)
 
     // Geometry and motion live in `AppTheme`; tier D re-exports the two motion
     // curves under their editor names so existing call sites stay unchanged.
     static let animation = AppTheme.Motion.standard
     static let panelSpring = AppTheme.Motion.panelSpring
 
-    static let panelTitle = Font.system(size: 19, weight: .semibold)
-    static let groupLabel = Font.system(size: 11.5, weight: .bold)
-    static let rowLabel = Font.system(size: 12)
-    static let rowValue = Font.system(size: 11.5).monospacedDigit()
-    static let tabLabel = Font.system(size: 10.5)
-    static let pillLabel = Font.system(size: 11, weight: .semibold)
-    static let maskTitle = Font.system(size: 14.5, weight: .semibold)
-    static let maskSubtitle = Font.system(size: 11.5)
+    static let panelTitle = EditorTheme.font(size: 19, weight: .semibold)
+    static let groupLabel = EditorTheme.font(size: 11.5, weight: .bold)
+    static let rowLabel = EditorTheme.font(size: 12)
+    static let rowValue = EditorTheme.font(size: 11.5).monospacedDigit()
+    static let tabLabel = EditorTheme.font(size: 10.5)
+    static let pillLabel = EditorTheme.font(size: 11, weight: .semibold)
+    static let maskTitle = EditorTheme.font(size: 14.5, weight: .semibold)
+    static let maskSubtitle = EditorTheme.font(size: 11.5)
 
     // MARK: Scaling type (wide sidebar)
     //
@@ -42,7 +55,7 @@ enum EditorTheme {
     static let sidebarActionLabel = Font.system(.subheadline, design: .default).weight(.semibold)
     /// The glyph in a 34pt band/sidebar disc. Matched to the icon, not to text,
     /// so it stays inside its circle (DESIGN.md §7.1 allows this exception).
-    static let commandGlyph = Font.system(size: 15, weight: .medium)
+    static let commandGlyph = EditorTheme.font(size: 15, weight: .medium)
 
     /// Whether a coloured trough is **neutral where the slider's anchor is**.
     ///
@@ -187,7 +200,7 @@ struct EditorPillLabel: View {
                 // An icon standing alone is the whole label, so it gets the extra
                 // point size a caption-height glyph next to text does not need.
                 Image(systemName: systemImage)
-                    .font(.system(size: text == nil ? 13 : 11, weight: .semibold))
+                    .font(EditorTheme.font(size: text == nil ? 13 : 11, weight: .semibold))
                     .foregroundStyle(
                         iconColor
                             ?? (isActive ? Color.white : theme.tools.secondaryText)

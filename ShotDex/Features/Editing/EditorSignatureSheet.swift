@@ -53,10 +53,10 @@ struct EditorSignatureSheet: View {
     private var empty: some View {
         VStack(spacing: 8) {
             Image(systemName: "signature")
-                .font(.system(size: 32, weight: .light))
+                .font(EditorTheme.font(size: 32, weight: .light))
                 .foregroundStyle(theme.tools.dimText)
             Text("No presets yet")
-                .font(.system(size: 15, weight: .semibold))
+                .font(EditorTheme.font(size: 15, weight: .semibold))
                 .foregroundStyle(.white)
             Text("Set up a caption or a logo on a photo, then use Save Preset "
                 + "to keep it for the next one.")
@@ -79,7 +79,7 @@ struct EditorSignatureSheet: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "signature")
-                                .font(.system(size: 14, weight: .medium))
+                                .font(EditorTheme.font(size: 14, weight: .medium))
                                 .foregroundStyle(theme.tools.secondaryText)
                                 .frame(width: 24)
                             VStack(alignment: .leading, spacing: 2) {
@@ -93,7 +93,7 @@ struct EditorSignatureSheet: View {
                             }
                             Spacer(minLength: 0)
                             Text("Apply")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(EditorTheme.font(size: 13, weight: .semibold))
                                 .foregroundStyle(theme.accent)
                         }
                         .padding(.horizontal, 16)

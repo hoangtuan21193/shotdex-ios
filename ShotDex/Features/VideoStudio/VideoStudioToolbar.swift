@@ -84,10 +84,10 @@ struct VideoToolbarCell: View {
                 // Fixed glyph box: a tall symbol (photo.badge.plus) otherwise pushes
                 // its label lower than its neighbours'.
                 Image(systemName: command.systemImage)
-                    .font(.system(size: 19, weight: .regular))
+                    .font(EditorTheme.font(size: 19, weight: .regular))
                     .frame(height: 22)
                 Text(command.title)
-                    .font(.system(size: labelSize, weight: .medium))
+                    .font(EditorTheme.font(size: labelSize, weight: .medium))
                     .lineLimit(1)
                     // Not `fixedSize()`: that turns off SwiftUI's own
                     // compression, so a label longer than the 52pt cell —

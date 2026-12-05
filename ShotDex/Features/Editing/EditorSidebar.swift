@@ -234,7 +234,7 @@ struct EditorSidebarSection<Content: View>: View {
                     // icon went with the move — the rail carries the icons now,
                     // and a glyph per header made eight rows of decoration.
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(size: 11, weight: .semibold))
                         .foregroundStyle(isActive ? theme.accent : theme.tools.dimText)
                         .frame(width: AppTheme.Spacing.md)
                         .rotationEffect(.degrees(isExpanded ? 0 : -90))
@@ -270,7 +270,7 @@ struct EditorSidebarSection<Content: View>: View {
                 if hasEdits, let reset {
                     Button(action: reset) {
                         Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(EditorTheme.font(size: 12, weight: .semibold))
                             .foregroundStyle(theme.tools.secondaryText)
                             .frame(width: 32, height: 32)
                             .contentShape(Rectangle())

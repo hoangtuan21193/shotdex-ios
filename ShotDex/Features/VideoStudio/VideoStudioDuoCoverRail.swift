@@ -45,10 +45,10 @@ struct VideoStudioDuoCoverRail: View {
                 if !model.isFrameTrimming {
                 VStack(spacing: 2) {
                     Text(title.name)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(size: 11, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(title.detail)
-                        .font(.system(size: 9.5, design: .monospaced))
+                        .font(EditorTheme.font(size: 9.5, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.35))
                 }
                 .lineLimit(1)
@@ -60,7 +60,7 @@ struct VideoStudioDuoCoverRail: View {
                 disc(at: parts.upperAction) {
                     Button { model.cancelSession() } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(EditorTheme.font(size: 16, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(width: Geometry.coverActionDisc, height: Geometry.coverActionDisc)
                             .background(Circle().fill(Color.white.opacity(0.12)))
@@ -72,7 +72,7 @@ struct VideoStudioDuoCoverRail: View {
                 disc(at: parts.lowerAction) {
                     Button { model.commitSession() } label: {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(EditorTheme.font(size: 17, weight: .semibold))
                             .foregroundStyle(.black)
                             .frame(width: Geometry.coverActionDisc, height: Geometry.coverActionDisc)
                             .background(Circle().fill(Color.white))
@@ -86,7 +86,7 @@ struct VideoStudioDuoCoverRail: View {
                 disc(at: parts.lowerAction) {
                     Button(action: actions.onExport) {
                         Image(systemName: "square.and.arrow.down")
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(EditorTheme.font(size: 17, weight: .semibold))
                             .foregroundStyle(.black)
                             .frame(width: Geometry.coverActionDisc, height: Geometry.coverActionDisc)
                             .background(Circle().fill(theme.accent))

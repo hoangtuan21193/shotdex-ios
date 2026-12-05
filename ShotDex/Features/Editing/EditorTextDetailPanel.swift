@@ -65,9 +65,9 @@ struct EditorTextDetailPanel: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(EditorTheme.font(size: 12, weight: .semibold))
                     Text("Layers")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(EditorTheme.font(size: 13, weight: .semibold))
                 }
                 .foregroundStyle(theme.accent)
                 .frame(height: AppTheme.Size.minTouch)
@@ -84,7 +84,7 @@ struct EditorTextDetailPanel: View {
                 controller.deleteSelectedOverlay()
             } label: {
                 Image(systemName: "trash")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(EditorTheme.font(size: 13, weight: .medium))
                     .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: 40, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
@@ -317,7 +317,7 @@ struct EditorTextDetailPanel: View {
                     // Never silent: the caption is being laid out in a different
                     // typeface than the one this recipe asked for.
                     Text("Unavailable")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(EditorTheme.font(size: 9, weight: .bold))
                         .tracking(0.6)
                         .foregroundStyle(DataColors.clipping)
                         .padding(.horizontal, 5)
@@ -364,7 +364,7 @@ struct EditorTextDetailPanel: View {
                     .buttonStyle(EditorChipButtonStyle(isSelected: false))
                 Spacer(minLength: 0)
             }
-            .font(.system(size: 13, weight: .medium))
+            .font(EditorTheme.font(size: 13, weight: .medium))
             .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.vertical, 2)
             slider(
@@ -459,7 +459,7 @@ struct EditorTextDetailPanel: View {
                     } label: {
                         Label(style.displayName, systemImage: style.systemImage)
                             .labelStyle(.iconOnly)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(EditorTheme.font(size: 14, weight: .medium))
                             .frame(width: 34, height: 28)
                     }
                     .buttonStyle(EditorChipButtonStyle(isSelected: overlay.shapeStyle == style))
@@ -566,7 +566,7 @@ struct EditorTextDetailPanel: View {
                     .buttonStyle(EditorChipButtonStyle(isSelected: false))
                 Spacer(minLength: 0)
             }
-            .font(.system(size: 13, weight: .medium))
+            .font(EditorTheme.font(size: 13, weight: .medium))
             .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.vertical, 4)
         }
@@ -736,7 +736,7 @@ struct EditorTextStyleRow: View {
                 Text(verbatim: "B").fontWeight(.bold)
             }
             toggle("Italic", isOn: overlay.isItalic, key: \.isItalic) {
-                Text(verbatim: "I").font(.system(size: 13, design: .serif).italic())
+                Text(verbatim: "I").font(EditorTheme.font(size: 13, design: .serif).italic())
             }
             toggle("Underline", isOn: overlay.isUnderlined, key: \.isUnderlined) {
                 Text(verbatim: "U").underline()
@@ -754,7 +754,7 @@ struct EditorTextStyleRow: View {
             update { $0[keyPath: key].toggle() }
         } label: {
             label()
-                .font(.system(size: 13))
+                .font(EditorTheme.font(size: 13))
                 .foregroundStyle(.white)
                 .frame(width: Self.chipWidth, height: EditorStripLayout.chipHeight)
                 .background(
@@ -776,7 +776,7 @@ struct EditorTextStyleRow: View {
                     update { $0.alignment = alignment }
                 } label: {
                     Image(systemName: alignment.systemImage)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(EditorTheme.font(size: 13, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: Self.chipWidth, height: EditorStripLayout.chipHeight)
                         .background(
@@ -806,7 +806,7 @@ struct EditorTextStyleRow: View {
                 beginTypingPixels()
             } label: {
                 Text(verbatim: TextOverlaySizeStep.label(for: overlay.size, shortEdge: shortEdge))
-                    .font(.system(size: 12).monospacedDigit())
+                    .font(EditorTheme.font(size: 12).monospacedDigit())
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
@@ -867,7 +867,7 @@ struct EditorTextStyleRow: View {
             step(direction)
         } label: {
             Text(verbatim: glyph)
-                .font(.system(size: 16))
+                .font(EditorTheme.font(size: 16))
                 .foregroundStyle(isEnabled ? Color.white : theme.tools.dimText)
                 .frame(width: EditorStripLayout.chipHeight, height: EditorStripLayout.chipHeight)
                 .contentShape(Rectangle())

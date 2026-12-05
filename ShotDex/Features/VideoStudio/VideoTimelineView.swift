@@ -339,7 +339,7 @@ struct VideoTimelineView: View {
                     .frame(width: 1.5, height: max(0, height - lanes.topPadding - lanes.ruler))
                     .offset(x: x - 0.75, y: lanes.topPadding + lanes.ruler)
                 Text(VideoStudioCopy.beatSnapPill(beat.number, at: beat.time, moved: beat.time - origin))
-                    .font(.system(size: 12, weight: .bold).monospacedDigit())
+                    .font(EditorTheme.font(size: 12, weight: .bold).monospacedDigit())
                     .foregroundStyle(DataColors.timelineBeatInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -369,11 +369,11 @@ struct VideoTimelineView: View {
             let pill = VideoStudioMetrics.groupPill(desk: lanes.gutterStyle == .headers)
             HStack(spacing: 6) {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 10, weight: .heavy))
+                    .font(EditorTheme.font(size: 10, weight: .heavy))
                 Text(VideoStudioCopy.selectedCount(summary.count))
-                    .font(.system(size: 11, weight: .bold))
+                    .font(EditorTheme.font(size: 11, weight: .bold))
                 Text(String(format: "%.1fs", summary.seconds))
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .font(EditorTheme.font(size: 11, weight: .semibold, design: .monospaced))
                     .opacity(0.8)
                 Spacer(minLength: 0)
             }
@@ -490,7 +490,7 @@ struct VideoTimelineView: View {
                     .frame(width: 1, height: max(0, height - top))
                     .offset(x: screenX - 0.5, y: top)
                 Text(verbatim: VideoFrameGrid.hundredths(time))
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .font(EditorTheme.font(size: 10, weight: .bold, design: .monospaced))
                     .foregroundStyle(DataColors.timelineSelectionInk)
                     .padding(.horizontal, 5)
                     .frame(height: 16)
@@ -512,7 +512,7 @@ struct VideoTimelineView: View {
                 + lanes.videoLaneTop(overlayLanes: max(1, model.overlayLaneCount))
                 - laneOffsetY
             Text(verbatim: scrubBadge)
-                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .font(EditorTheme.font(size: 10, weight: .bold, design: .monospaced))
                 .foregroundStyle(DataColors.timelineSelectionInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -560,9 +560,9 @@ struct VideoTimelineView: View {
             VStack(spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "plus.magnifyingglass")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(size: 11, weight: .semibold))
                     Text(verbatim: VideoStudioCopy.frameZoomPill)
-                        .font(.system(size: 11.5, weight: .semibold))
+                        .font(EditorTheme.font(size: 11.5, weight: .semibold))
                         .lineLimit(1)
                 }
                 .foregroundStyle(.white)
@@ -571,7 +571,7 @@ struct VideoTimelineView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("frameZoomPill")
                 Text(verbatim: VideoStudioCopy.frameZoomHint)
-                    .font(.system(size: 11.5))
+                    .font(EditorTheme.font(size: 11.5))
                     .foregroundStyle(.white.opacity(0.35))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

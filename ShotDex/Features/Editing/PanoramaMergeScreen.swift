@@ -278,7 +278,7 @@ struct PanoramaMergeScreen: View {
     private func confirmation(_ model: PanoramaMergeModel, estimate: String) -> some View {
         VStack(spacing: AppTheme.Spacing.md) {
             Image(systemName: "pano")
-                .font(.system(size: 32))
+                .font(EditorTheme.font(size: 32))
                 .foregroundStyle(theme.tools.dimText)
             Text("This will take a while")
                 .font(EditorTheme.sidebarTitle)
@@ -366,7 +366,7 @@ struct PanoramaMergeScreen: View {
     ) -> some View {
         VStack(spacing: AppTheme.Spacing.sm) {
             Image(systemName: "pano")
-                .font(.system(size: 32))
+                .font(EditorTheme.font(size: 32))
                 .foregroundStyle(theme.tools.dimText)
             Text(title)
                 .font(EditorTheme.sidebarTitle)

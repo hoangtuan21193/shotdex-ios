@@ -312,7 +312,7 @@ struct CompressionScreen: View {
             runPaid(.resizeSave) { controller.startExport() }
         } label: {
             Label(actionTitle(controller), systemImage: "arrow.down.circle.fill")
-            .font(.system(size: 16, weight: .semibold))
+            .font(EditorTheme.font(size: 16, weight: .semibold))
             // Black on the amber (8.9:1), as tier D's active glyphs (FS-03.07 §4).
             .foregroundStyle(isDisabled ? theme.tools.dimText : AppAccent.onFill)
             .lineLimit(1)
@@ -478,11 +478,11 @@ struct CompressionScreen: View {
         } label: {
             HStack(spacing: 10) {
                 Text(WatermarkCopy.watermark())
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(size: 15, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(controller.watermarkRowValue)
-                    .font(.system(size: 15))
+                    .font(EditorTheme.font(size: 15))
                     .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(1)
                 DisclosureChevron(.tool)
@@ -659,7 +659,7 @@ struct CompressionScreen: View {
     @ViewBuilder
     private func downloadFailure(_ download: OriginalPreparation, state: OriginalPreparationState) -> some View {
         Image(systemName: "exclamationmark.icloud")
-            .font(.system(size: 28, weight: .medium))
+            .font(EditorTheme.font(size: 28, weight: .medium))
             .foregroundStyle(.orange)
             .accessibilityHidden(true)
         Text(state.failureTitle)

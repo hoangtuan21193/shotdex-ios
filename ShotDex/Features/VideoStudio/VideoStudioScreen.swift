@@ -1211,7 +1211,7 @@ struct VideoStudioScreen: View {
                 // exactly three entry points and this was none of them.
                 Button { model.togglePlayback() } label: {
                     Image(systemName: "play.fill")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(EditorTheme.font(size: 22, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 56, height: 56)
                         .background { Color.clear.editorGlass(Circle()) }
@@ -1310,7 +1310,7 @@ struct VideoStudioScreen: View {
                     .frame(width: output.width, height: output.height)
                     .offset(x: output.minX, y: output.minY)
                 Text(verbatim: VideoExportFraming.pill(framing.preset, framing: framing.framing))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(EditorTheme.font(size: 11, weight: .semibold))
                     .foregroundStyle(.black)
                     .frame(width: 70, height: 20)
                     .background(Capsule().fill(Color.white))
@@ -1484,10 +1484,10 @@ struct VideoMusicChooserSheet: View {
     private var importRow: some View {
         Button { preview.stop(); dismiss(); onImport() } label: {
             HStack(spacing: 10) {
-                Image(systemName: "plus.circle.fill").font(.system(size: 22)).foregroundStyle(.white)
+                Image(systemName: "plus.circle.fill").font(EditorTheme.font(size: 22)).foregroundStyle(.white)
                 Text("Add Music from Files…").font(EditorTheme.rowLabel).foregroundStyle(.white)
                 Spacer()
-                Image(systemName: "square.and.arrow.down").font(.system(size: 14)).foregroundStyle(theme.tools.dimText)
+                Image(systemName: "square.and.arrow.down").font(EditorTheme.font(size: 14)).foregroundStyle(theme.tools.dimText)
             }
             .padding(.horizontal, 12)
             .frame(height: 48)
@@ -1499,10 +1499,10 @@ struct VideoMusicChooserSheet: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Image(systemName: "music.note.list").font(.system(size: 30)).foregroundStyle(theme.tools.dimText)
+            Image(systemName: "music.note.list").font(EditorTheme.font(size: 30)).foregroundStyle(theme.tools.dimText)
             Text("No music yet").font(EditorTheme.rowLabel).foregroundStyle(.white)
             Text("Add a track from Files — it's saved here for reuse.")
-                .font(.system(size: 12)).foregroundStyle(theme.tools.dimText)
+                .font(EditorTheme.font(size: 12)).foregroundStyle(theme.tools.dimText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -1540,14 +1540,14 @@ struct VideoMusicChooserSheet: View {
                     preview.toggle(id: previewURL.absoluteString, url: previewURL)
                 } label: {
                     Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 24))
+                        .font(EditorTheme.font(size: 24))
                         .foregroundStyle(isPlaying ? Color.white : .white.opacity(0.85))
                         .frame(width: 30, height: 30)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(isPlaying ? "Stop preview" : "Preview \(title)")
             } else {
-                Image(systemName: systemImage).font(.system(size: 14)).frame(width: 30)
+                Image(systemName: systemImage).font(EditorTheme.font(size: 14)).frame(width: 30)
             }
 
             Button(action: action) {
@@ -1575,7 +1575,7 @@ struct VideoMusicChooserSheet: View {
             if let onDelete {
                 Button(action: onDelete) {
                     Image(systemName: "trash")
-                        .font(.system(size: 14))
+                        .font(EditorTheme.font(size: 14))
                         .foregroundStyle(DataColors.timelineDestructive)
                         .frame(width: 30, height: 30)
                 }

@@ -77,7 +77,7 @@ struct VideoStudioDuoBottomRow: View {
         HStack(spacing: 0) {
             Button { model.cancelSession() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(size: 15, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: Geometry.footerButton, height: Geometry.footerButton)
                     .background(Circle().fill(Color.white.opacity(0.12)))
@@ -87,10 +87,10 @@ struct VideoStudioDuoBottomRow: View {
             .accessibilityLabel(VideoStudioCopy.discardChanges)
             VStack(spacing: 1) {
                 Text(title.name)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(EditorTheme.font(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(title.detail)
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(EditorTheme.font(size: 11, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.35))
             }
             .lineLimit(1)
@@ -98,7 +98,7 @@ struct VideoStudioDuoBottomRow: View {
             .accessibilityElement(children: .combine)
             Button { model.commitSession() } label: {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(EditorTheme.font(size: 16, weight: .semibold))
                     .foregroundStyle(.black)
                     .frame(width: Geometry.footerButton, height: Geometry.footerButton)
                     .background(Circle().fill(Color.white))
@@ -113,7 +113,7 @@ struct VideoStudioDuoBottomRow: View {
     private var exportPill: some View {
         Button(action: actions.onExport) {
             Text("Export", comment: "Video Studio: renders the video and saves it")
-                .font(.system(size: 15, weight: .semibold))
+                .font(EditorTheme.font(size: 15, weight: .semibold))
                 .foregroundStyle(.black)
                 .lineLimit(1)
                 .padding(.horizontal, 15)

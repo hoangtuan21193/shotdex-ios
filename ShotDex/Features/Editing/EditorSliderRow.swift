@@ -154,8 +154,8 @@ struct EditorValueSlider: View {
             Text(isStacked ? label : label.uppercased())
                 .font(
                     isStacked
-                        ? .system(size: 12, weight: .regular)
-                        : .system(size: 10.5, weight: .semibold)
+                        ? EditorTheme.font(size: 12, weight: .regular)
+                        : EditorTheme.font(size: 10.5, weight: .semibold)
                 )
                 .tracking(isStacked ? 0 : 0.5)
                 .foregroundStyle(isActive ? .white : theme.tools.secondaryText)
@@ -173,7 +173,7 @@ struct EditorValueSlider: View {
                 .lineLimit(1)
         } else {
             Text(valueText)
-                .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                .font(EditorTheme.font(size: 11.5, weight: .semibold).monospacedDigit())
                 .foregroundStyle(isActive ? activeValueColor : Color.white.opacity(0.85))
                 .lineLimit(1)
         }

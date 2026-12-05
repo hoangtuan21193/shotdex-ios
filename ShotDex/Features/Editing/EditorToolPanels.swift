@@ -294,7 +294,7 @@ struct EditorFiltersPanel: View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .medium))
+                    .font(EditorTheme.font(size: 18, weight: .medium))
                     .foregroundStyle(.white)
                     .frame(width: tileWidth, height: Self.tileThumbnailHeight)
                     .frame(maxWidth: isPhonePanel ? .infinity : nil)
@@ -322,7 +322,7 @@ struct EditorFiltersPanel: View {
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: "camera.filters")
-                    .font(.system(size: 18))
+                    .font(EditorTheme.font(size: 18))
                     .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: tileWidth, height: Self.tileThumbnailHeight)
                     .frame(maxWidth: isPhonePanel ? .infinity : nil)
@@ -335,7 +335,7 @@ struct EditorFiltersPanel: View {
                 // The look's source, after its name — not part of it (14a §4).
                 if preset.source == .imported {
                     Text("Imported")
-                        .font(.system(size: 9.5))
+                        .font(EditorTheme.font(size: 9.5))
                         .foregroundStyle(theme.tools.dimText)
                         .lineLimit(1)
                 }
@@ -563,7 +563,7 @@ struct EditorFiltersPanel: View {
                         ZStack {
                             theme.tools.control
                             Image(systemName: "cube")
-                                .font(.system(size: 18))
+                                .font(EditorTheme.font(size: 18))
                                 .foregroundStyle(theme.tools.dimText)
                         }
                     }
@@ -572,7 +572,7 @@ struct EditorFiltersPanel: View {
                 .modifier(EditorTileSelection(isSelected: isSelected, usesRing: isPhonePanel))
 
                 Text(lut.displayName)
-                    .font(.system(size: isPhonePanel ? 11 : 10, weight: isSelected ? .semibold : .regular))
+                    .font(EditorTheme.font(size: isPhonePanel ? 11 : 10, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? (isPhonePanel ? .white : theme.accent) : isPhonePanel ? Color.white.opacity(0.6) : theme.tools.secondaryText)
                     .lineLimit(1)
                     .frame(width: nameWidth)
@@ -700,7 +700,7 @@ struct EditorFiltersPanel: View {
                     .modifier(EditorTileSelection(isSelected: isSelected, usesRing: isPhonePanel))
 
                 Text(lookPresets?.displayName(of: filter) ?? filter.displayName)
-                    .font(.system(size: isPhonePanel ? 11 : 10, weight: isSelected ? .semibold : .regular))
+                    .font(EditorTheme.font(size: isPhonePanel ? 11 : 10, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? (isPhonePanel ? .white : theme.accent) : isPhonePanel ? Color.white.opacity(0.6) : theme.tools.secondaryText)
                     .lineLimit(1)
                     .frame(width: nameWidth)
@@ -807,7 +807,7 @@ struct EditorCropPanel: View {
             Spacer(minLength: 0)
 
             Text("Apply keeps the crop. Cancel puts the frame back.")
-                .font(.system(size: 11))
+                .font(EditorTheme.font(size: 11))
                 .foregroundStyle(theme.tools.secondaryText)
                 .padding(.horizontal, AppTheme.Spacing.lg)
                 .padding(.bottom, AppTheme.Spacing.xs)
@@ -851,9 +851,9 @@ struct EditorCropPanel: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: icon)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(EditorTheme.font(size: 13, weight: .medium))
                 Text(title)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(EditorTheme.font(size: 12, weight: .medium))
             }
             .foregroundStyle(isEnabled ? .white : theme.tools.dimText)
             .padding(.horizontal, AppTheme.Spacing.sm)
@@ -1045,7 +1045,7 @@ private struct EditorChipBody: View {
             // Selected: accent in the older tier-D tools; white with black
             // text in Video Studio, like its Speed chips (user 2026-11-26).
             configuration.label
-                .font(.system(size: 12, weight: .medium))
+                .font(EditorTheme.font(size: 12, weight: .medium))
                 .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : theme.tools.secondaryText)
                 .padding(.horizontal, AppTheme.Spacing.sm)
                 .frame(height: 28)
@@ -1073,7 +1073,7 @@ struct EditorPanelChipLabel: View {
         HStack(spacing: EditorStripLayout.chipIconSpacing) {
             if showsIcon, let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 15, weight: .regular))
+                    .font(EditorTheme.font(size: 15, weight: .regular))
             } else if showsIcon, let dot {
                 Circle().fill(dot).frame(width: 8, height: 8)
             }
@@ -1174,7 +1174,7 @@ struct EditorTileSelection: ViewModifier {
                 .overlay(alignment: .topTrailing) {
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 15))
+                            .font(EditorTheme.font(size: 15))
                             .foregroundStyle(theme.accent)
                             .background(Circle().fill(.black.opacity(0.5)))
                             .padding(4)
@@ -1328,7 +1328,7 @@ struct EditorLookMenuPreview: View {
             }
             .aspectRatio(aspect, contentMode: .fit)
             Text(name)
-                .font(.system(size: 13, weight: .semibold))
+                .font(EditorTheme.font(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)

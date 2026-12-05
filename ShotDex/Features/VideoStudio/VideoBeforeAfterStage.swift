@@ -81,7 +81,7 @@ struct VideoBeforeAfterStage: View {
             Text(model.hasNothingToCompare ? VideoStudioCopy.noEditsToCompare : VideoStudioCopy.bothSidesPlay(
                 windowClass == .duoInner, at: VideoStudioMetrics.captionTime(model.currentTime)
             ))
-            .font(.system(size: windowClass == .duoInner ? 12 : 15))
+            .font(EditorTheme.font(size: windowClass == .duoInner ? 12 : 15))
             .foregroundStyle(.white.opacity(0.55))
             .lineLimit(1)
             // On the iPad it spans the pair, its top 12 under them (F7_IL
@@ -128,7 +128,7 @@ struct VideoBeforeAfterStage: View {
             if !model.isPlaying {
                 Button { model.togglePlayback() } label: {
                     Image(systemName: "play.fill")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(EditorTheme.font(size: 22, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 56, height: 56)
                         .background { Color.clear.editorGlass(Circle()) }
@@ -156,7 +156,7 @@ struct VideoBeforeAfterStage: View {
             .frame(width: 34, height: 34)
             .overlay {
                 Image(systemName: "chevron.left.chevron.right")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(EditorTheme.font(size: 12, weight: .bold))
                     .foregroundStyle(.black)
             }
             .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
@@ -179,7 +179,7 @@ struct VideoBeforeAfterStage: View {
     /// "Before" 64×22 on black 60 %, "After" 56×22 on white (§4).
     private func pill(isBefore: Bool) -> some View {
         Text(isBefore ? VideoStudioCopy.before : VideoStudioCopy.after)
-            .font(.system(size: 11.5, weight: .bold))
+            .font(EditorTheme.font(size: 11.5, weight: .bold))
             .foregroundStyle(isBefore ? Color.white : Color.black)
             .frame(width: isBefore ? 64 : 56, height: 22)
             .background(Capsule().fill(isBefore ? Color.black.opacity(0.6) : Color.white))
@@ -247,7 +247,7 @@ struct VideoLookCompareButton: View {
             model.toggleBeforeAfter(sideBySide: false, fromLookPanel: true)
         } label: {
             Image(systemName: "square.split.2x1")
-                .font(.system(size: 14, weight: .semibold))
+                .font(EditorTheme.font(size: 14, weight: .semibold))
                 .foregroundStyle(isOn ? Color.black : Color.white)
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(isOn ? Color.white : Color.white.opacity(0.10)))

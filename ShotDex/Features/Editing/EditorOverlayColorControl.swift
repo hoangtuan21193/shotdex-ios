@@ -309,8 +309,8 @@ struct EditorColorPalettePanel: View {
                     choice.choose(ink)
                 } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: ink.systemImage).font(.system(size: 16))
-                        Text(ink.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
+                        Image(systemName: ink.systemImage).font(EditorTheme.font(size: 16))
+                        Text(ink.title).font(EditorTheme.font(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.minTouch)
@@ -357,7 +357,7 @@ struct EditorColorPalettePanel: View {
                 chrome.colorPalette = nil
             } label: {
                 Image(systemName: "chevron.backward")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
@@ -365,13 +365,13 @@ struct EditorColorPalettePanel: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Close color palette")
             Text("Color")
-                .font(.system(size: 14, weight: .semibold))
+                .font(EditorTheme.font(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
             Spacer(minLength: 0)
             HStack(spacing: AppTheme.Spacing.xs) {
                 Circle().fill(swiftUI(color)).frame(width: 10, height: 10)
                 Text(hex)
-                    .font(.system(size: 12).monospaced())
+                    .font(EditorTheme.font(size: 12).monospaced())
                     .foregroundStyle(.white)
             }
             .padding(.horizontal, AppTheme.Spacing.sm)

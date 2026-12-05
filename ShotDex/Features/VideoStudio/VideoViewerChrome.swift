@@ -15,23 +15,23 @@ struct VideoPlayheadName: View {
                 // The pointer on a library item (FS-12.17b §6): what the
                 // frame shows now is that, not the project.
                 Text(VideoStudioCopy.skimming)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(verbatim: skim.detail)
-                    .font(.system(size: 13))
+                    .font(EditorTheme.font(size: 13))
                     .foregroundStyle(theme.tools.secondaryText)
             } else if model.isSelectingClips {
                 // A group open (FS-12.11 §3, board F1_IL_MultiSelect): the
                 // head of the row says what the inspector is editing.
                 Text(verbatim: VideoStudioCopy.clipsSelected(model.selectedClipIDs.count))
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
             } else {
                 Text(verbatim: clipTitle)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(VideoStudioCopy.underPlayhead)
-                    .font(.system(size: 13))
+                    .font(EditorTheme.font(size: 13))
                     .foregroundStyle(theme.tools.secondaryText)
             }
         }
@@ -138,7 +138,7 @@ struct VideoTransportButton: View {
             let disc = playDisc ?? size
             Button { model.togglePlayback() } label: {
                 Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: disc * 0.38, weight: .semibold))
+                    .font(EditorTheme.font(size: disc * 0.38, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: disc, height: disc)
                     .background(Circle().fill(Color.white.opacity(0.12)))
@@ -148,7 +148,7 @@ struct VideoTransportButton: View {
                     .overlay(alignment: .topTrailing) {
                         if let rate = VideoShuttle.label(for: model.shuttleRate) {
                             Text(verbatim: rate)
-                                .font(.system(size: 9.5, weight: .bold).monospacedDigit())
+                                .font(EditorTheme.font(size: 9.5, weight: .bold).monospacedDigit())
                                 .foregroundStyle(.black)
                                 .frame(width: 30, height: 15)
                                 .background(Capsule().fill(Color.white))
@@ -218,7 +218,7 @@ struct VideoTransportButton: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: size * 0.43, weight: .regular))
+                .font(EditorTheme.font(size: size * 0.43, weight: .regular))
                 .foregroundStyle(tint(isEnabled: isEnabled, isDestructive: isDestructive))
                 .frame(width: size, height: size)
                 .background(Circle().fill(isOn ? VideoStudioMetrics.openCellFill : .clear))
@@ -247,7 +247,7 @@ struct VideoTransportTimecode: View {
         let text = VideoStudioMetrics.compactTransportReadout(playhead: model.currentTime, length: model.totalDuration)
         return (Text(text.playhead).foregroundStyle(.white)
             + Text(text.length).foregroundStyle(.white.opacity(0.4)))
-            .font(.system(size: size, weight: .semibold, design: .monospaced))
+            .font(EditorTheme.font(size: size, weight: .semibold, design: .monospaced))
             .fixedSize()
             .accessibilityLabel(Text(
                 "Playhead at \(text.playhead) of \(VideoStudioMetrics.compactTimecode(model.totalDuration))",
@@ -270,7 +270,7 @@ struct VideoBeforeAfterButton: View {
             model.toggleBeforeAfter(sideBySide: true)
         } label: {
             Image(systemName: "square.split.2x1")
-                .font(.system(size: size * 0.43, weight: .regular))
+                .font(EditorTheme.font(size: size * 0.43, weight: .regular))
                 .foregroundStyle(.white)
                 .frame(width: size, height: size)
                 .background(Circle().fill(isOn ? VideoStudioMetrics.openCellFill : .clear))
@@ -297,7 +297,7 @@ struct VideoDuoCompareDisc: View {
     var body: some View {
         let isOn = model.compare != nil
         Image(systemName: "square.split.2x1")
-            .font(.system(size: 14, weight: .medium))
+            .font(EditorTheme.font(size: 14, weight: .medium))
             .foregroundStyle(isOn || model.showsOriginal ? Color.black : Color.white)
             .frame(width: diameter, height: diameter)
             .background(Circle().fill(isOn || model.showsOriginal ? Color.white : Color.black.opacity(0.55)))
@@ -667,7 +667,7 @@ struct VideoCompactTransportBar: View {
         let text = VideoStudioMetrics.compactTransportReadout(playhead: model.currentTime, length: model.totalDuration)
         return (Text(text.playhead).foregroundStyle(.white)
             + Text(text.length).foregroundStyle(.white.opacity(0.4)))
-            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+            .font(EditorTheme.font(size: 12, weight: .semibold, design: .monospaced))
             .fixedSize()
             .accessibilityLabel(Text(
                 "Playhead at \(text.playhead) of \(VideoStudioMetrics.compactTimecode(model.totalDuration))",
@@ -801,7 +801,7 @@ struct VideoCompactTransportBar: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 14, weight: .medium))
+                .font(EditorTheme.font(size: 14, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: VideoStudioMetrics.compactTransportButton, height: VideoStudioMetrics.compactTransportButton)
                 .contentShape(Rectangle())
@@ -920,7 +920,7 @@ struct VideoCompactTransportBar: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .medium))
+                .font(EditorTheme.font(size: 14, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: VideoStudioMetrics.compactTransportButton, height: VideoStudioMetrics.compactTransportButton)
                 .contentShape(Rectangle())

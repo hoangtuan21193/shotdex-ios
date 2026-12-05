@@ -75,7 +75,7 @@ struct EditorPhoneFilmstrip: View {
                 .overlay(alignment: .bottomTrailing) {
                     // No accent: a dot is an unsaved draft, a check is saved.
                     if isSaved {
-                        IconDisc("checkmark", side: 14, font: .system(size: 8, weight: .bold),
+                        IconDisc("checkmark", side: 14, font: EditorTheme.font(size: 8, weight: .bold),
                                  fill: Color.black.opacity(0.65))
                             .padding(2)
                     } else if hasDraft {
@@ -117,9 +117,9 @@ struct EditorPhoneFilmstrip: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(size: 11, weight: .semibold))
                     Text("Sync")
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(EditorTheme.font(size: 12.5, weight: .semibold))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.md)
@@ -130,7 +130,7 @@ struct EditorPhoneFilmstrip: View {
             .menuOrder(.fixed)
             .accessibilityLabel("Sync")
             Text("\(session.index + 1) / \(session.photos.count)")
-                .font(.system(size: 10).monospacedDigit())
+                .font(EditorTheme.font(size: 10).monospacedDigit())
                 .foregroundStyle(theme.tools.secondaryText)
         }
     }

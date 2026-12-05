@@ -270,7 +270,7 @@ struct VideoAudioMeterColumn: View {
             ZStack(alignment: .topLeading) {
                 ForEach(Self.scaleMarks, id: \.self) { mark in
                     Text(mark == 0 ? "0" : "\u{2212}\(-mark)")
-                        .font(.system(size: 11).monospacedDigit())
+                        .font(EditorTheme.font(size: 11).monospacedDigit())
                         .foregroundStyle(theme.tools.secondaryText)
                         .frame(height: 14)
                         .offset(y: geo.size.height * (1 - fraction(of: Double(mark))) - 7)
@@ -361,7 +361,7 @@ struct VideoLevelMeterBar: View {
                     .toolCaps()
                 Spacer(minLength: 0)
                 Text(readout)
-                    .font(.system(size: 10, weight: .medium).monospacedDigit())
+                    .font(EditorTheme.font(size: 10, weight: .medium).monospacedDigit())
                     .foregroundStyle(theme.tools.dimText)
             }
 

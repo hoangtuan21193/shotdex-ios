@@ -106,7 +106,7 @@ struct EditorMarkupPhonePanel: View {
                             chrome.isChoosingLayerKind = false
                         } label: {
                             Image(systemName: "chevron.backward")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(EditorTheme.font(size: 15, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(width: 30, height: 30)
                                 .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
@@ -117,7 +117,7 @@ struct EditorMarkupPhonePanel: View {
                         .accessibilityLabel("Back to layers")
                     }
                     Text(controller.recipe.overlays.isEmpty ? "Add a layer" : "New Layer")
-                        .font(.system(size: 13, weight: controller.recipe.overlays.isEmpty ? .regular : .semibold))
+                        .font(EditorTheme.font(size: 13, weight: controller.recipe.overlays.isEmpty ? .regular : .semibold))
                         .foregroundStyle(controller.recipe.overlays.isEmpty ? Color.white.opacity(0.6) : .white)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
@@ -182,14 +182,14 @@ struct EditorLayerTopRow: View {
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 4) {
                                 Text(controller.displayName(of: layer))
-                                    .font(.system(size: 14.5, weight: .semibold))
+                                    .font(EditorTheme.font(size: 14.5, weight: .semibold))
                                     .lineLimit(1)
                                 Image(systemName: chrome.isLayerListOpen ? "chevron.up" : "chevron.down")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(EditorTheme.font(size: 10, weight: .bold))
                             }
                             .foregroundStyle(.white)
                             Text(EditorLayerTopRow.subtitle(of: layer, controller: controller))
-                                .font(.system(size: 11.5))
+                                .font(EditorTheme.font(size: 11.5))
                                 .foregroundStyle(theme.tools.secondaryText)
                                 .lineLimit(1)
                         }
@@ -208,7 +208,7 @@ struct EditorLayerTopRow: View {
                 chrome.isChoosingLayerKind = true
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(EditorTheme.font(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
@@ -264,7 +264,7 @@ struct EditorLayerThumbnail: View {
             .frame(width: side, height: side)
             .overlay {
                 Image(systemName: overlay.kind == .shape ? overlay.shapeStyle.systemImage : overlay.kind.systemImage)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(EditorTheme.font(size: 14, weight: .medium))
                     .foregroundStyle(glyphColor)
             }
             .opacity(overlay.isVisible ? 1 : EditorTheme.rowDisabled)
@@ -289,7 +289,7 @@ struct EditorLayerList: View {
         ScrollView(.vertical) {
             VStack(spacing: 0) {
                 Text("Layers · \(layers.count) \(layers.count == 1 ? "layer" : "layers") · front to back")
-                    .font(.system(size: 13))
+                    .font(EditorTheme.font(size: 13))
                     .foregroundStyle(Color.white.opacity(0.6))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: 32)
@@ -304,8 +304,8 @@ struct EditorLayerList: View {
                     chrome.isChoosingLayerKind = true
                 } label: {
                     HStack(spacing: AppTheme.Spacing.sm) {
-                        Image(systemName: "plus").font(.system(size: 14)).frame(width: 30)
-                        Text("Add Layer").font(.system(size: 14))
+                        Image(systemName: "plus").font(EditorTheme.font(size: 14)).frame(width: 30)
+                        Text("Add Layer").font(EditorTheme.font(size: 14))
                         Spacer(minLength: 0)
                     }
                     .foregroundStyle(.white)
@@ -326,7 +326,7 @@ struct EditorLayerList: View {
         let isSelected = controller.selectedOverlayID == layer.id
         return HStack(spacing: AppTheme.Spacing.sm) {
             Image(systemName: "line.3.horizontal")
-                .font(.system(size: 15))
+                .font(EditorTheme.font(size: 15))
                 .foregroundStyle(theme.tools.secondaryText)
                 .frame(width: 30, height: Self.rowHeight)
                 .contentShape(Rectangle())
@@ -366,7 +366,7 @@ struct EditorLayerList: View {
                 HStack(spacing: AppTheme.Spacing.sm) {
                     EditorLayerThumbnail(overlay: layer, side: 30)
                     Text(controller.displayName(of: layer))
-                        .font(.system(size: 14.5, weight: .semibold))
+                        .font(EditorTheme.font(size: 14.5, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -380,7 +380,7 @@ struct EditorLayerList: View {
                 controller.toggleOverlayVisibility(id: layer.id)
             } label: {
                 Image(systemName: layer.isVisible ? "eye" : "eye.slash")
-                    .font(.system(size: 15))
+                    .font(EditorTheme.font(size: 15))
                     .foregroundStyle(layer.isVisible ? Color.white : theme.tools.dimText)
                     .frame(width: AppTheme.Size.minTouch, height: Self.rowHeight)
                     .contentShape(Rectangle())
@@ -465,7 +465,7 @@ struct EditorLayerActionsMenu: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 15, weight: .semibold))
+                .font(EditorTheme.font(size: 15, weight: .semibold))
                 .foregroundStyle(theme.tools.secondaryText)
                 .frame(width: 40, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
@@ -618,7 +618,7 @@ struct EditorDrawRows: View {
             session.mode = mode
         } label: {
             Image(systemName: systemImage)
-                .font(.system(size: 15))
+                .font(EditorTheme.font(size: 15))
                 .frame(width: 40 - 2 * EditorStripLayout.chipHorizontalPadding)
         }
         .buttonStyle(EditorChipButtonStyle(isSelected: session.mode == mode))

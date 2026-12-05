@@ -59,9 +59,9 @@ struct EditorTextPanel: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "plus")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(EditorTheme.font(size: 12, weight: .bold))
                     Text("Add Layer")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(EditorTheme.font(size: 12, weight: .medium))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.md)
@@ -96,7 +96,7 @@ struct EditorTextPanel: View {
             }
         } label: {
             Image(systemName: "arrow.counterclockwise")
-                .font(.system(size: 12, weight: .semibold))
+                .font(EditorTheme.font(size: 12, weight: .semibold))
                 .foregroundStyle(hasLayers ? theme.tools.secondaryText : theme.tools.dimText)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
@@ -137,12 +137,12 @@ struct EditorTextPanel: View {
     private func addButtonLabel(_ title: String, icon: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: "plus")
-                .font(.system(size: 10, weight: .bold))
+                .font(EditorTheme.font(size: 10, weight: .bold))
                 .foregroundStyle(theme.accent)
             Image(systemName: icon)
-                .font(.system(size: 12, weight: .medium))
+                .font(EditorTheme.font(size: 12, weight: .medium))
             Text(title)
-                .font(.system(size: 12, weight: .medium))
+                .font(EditorTheme.font(size: 12, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -174,7 +174,7 @@ struct EditorTextPanel: View {
     private var emptyState: some View {
         VStack(spacing: 8) {
             Image(systemName: "textformat")
-                .font(.system(size: 26))
+                .font(EditorTheme.font(size: 26))
                 .foregroundStyle(theme.tools.dimText)
             Text("No layers yet")
                 .font(EditorTheme.rowLabel)
@@ -295,7 +295,7 @@ struct EditorLayerRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "line.3.horizontal")
-                .font(.system(size: 15, weight: .medium))
+                .font(EditorTheme.font(size: 15, weight: .medium))
                 .foregroundStyle(theme.tools.dimText)
                 .frame(width: 22)
                 .opacity(showsHandle ? 1 : 0)
@@ -316,7 +316,7 @@ struct EditorLayerRow: View {
             Spacer(minLength: 0)
             Button(action: onToggleVisibility) {
                 Image(systemName: isVisible ? "eye" : "eye.slash")
-                    .font(.system(size: 15))
+                    .font(EditorTheme.font(size: 15))
                     .foregroundStyle(isVisible ? theme.accent : theme.tools.dimText)
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
@@ -365,7 +365,7 @@ struct EditorLayerRow: View {
             .frame(width: 42, height: 42)
             .overlay {
                 Image(systemName: icon)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(EditorTheme.font(size: 16, weight: .medium))
                     .foregroundStyle(theme.tools.secondaryText)
             }
     }

@@ -159,7 +159,7 @@ struct TimelineRuler: View {
                         let atRightEdge = x > size.width - 20
                         context.draw(
                             Text("\(second)s")
-                                .font(.system(size: 9).monospacedDigit())
+                                .font(EditorTheme.font(size: 9).monospacedDigit())
                                 .foregroundStyle(.white.opacity(0.36)),
                             at: CGPoint(x: atRightEdge ? x - 3 : x + 3, y: size.height - 15),
                             anchor: atRightEdge ? .trailing : .leading
@@ -203,7 +203,7 @@ struct TimelineRuler: View {
                 if isMajor {
                     context.draw(
                         Text(verbatim: TimelineZoomMath.rulerFrameLabel(frame: frame, fps: fps))
-                            .font(.system(size: 9).monospacedDigit())
+                            .font(EditorTheme.font(size: 9).monospacedDigit())
                             .foregroundStyle(.white.opacity(0.36)),
                         at: CGPoint(x: x, y: size.height - 15),
                         anchor: .center
@@ -258,7 +258,7 @@ struct TimelineInOutFlags: View {
 
     private func flag(_ letter: String, label: String, time: Double) -> some View {
         Text(verbatim: letter)
-            .font(.system(size: 11, weight: .bold))
+            .font(EditorTheme.font(size: 11, weight: .bold))
             .foregroundStyle(.black)
             .frame(width: Self.flagSide, height: Self.flagSide)
             .background(.white, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
@@ -354,7 +354,7 @@ private struct VideoTrack: View {
         return ZStack(alignment: .topLeading) {
             ForEach(Array(voiceSpans.enumerated()), id: \.offset) { _, voice in
                 Text(VideoStudioCopy.voiceLabel)
-                    .font(.system(size: height == 16 ? 10.5 : 9.5, weight: .semibold))
+                    .font(EditorTheme.font(size: height == 16 ? 10.5 : 9.5, weight: .semibold))
                     .foregroundStyle(DataColors.timelineSpeechInk)
                     .lineLimit(1)
                     .padding(.horizontal, 5)
@@ -419,7 +419,7 @@ private struct VideoTrack: View {
             .frame(width: CGFloat(model.totalDuration) * pps + 40, height: lanes.clipCell)
             ForEach(moving, id: \.clipIndex) { cut in
                 Text(VideoStudioCopy.cutShift(cut.shift))
-                    .font(.system(size: 10, weight: .bold).monospacedDigit())
+                    .font(EditorTheme.font(size: 10, weight: .bold).monospacedDigit())
                     .foregroundStyle(DataColors.timelineBeatInk)
                     .frame(width: VideoStudioMetrics.cutToBeatPill.width, height: VideoStudioMetrics.cutToBeatPill.height)
                     .background(Capsule().fill(DataColors.timelineBeat))
@@ -441,7 +441,7 @@ private struct VideoTrack: View {
         let size = VideoStudioMetrics.groupDropLine
         let top = (lanes.clipCell - size.height) / 2
         let pill = Text(VideoStudioCopy.moveClipsHere(model.selectedClipIDs.count))
-            .font(.system(size: 10, weight: .bold))
+            .font(EditorTheme.font(size: 10, weight: .bold))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundStyle(DataColors.timelineSelectionInk)
@@ -501,7 +501,7 @@ private struct VideoTrack: View {
                     .strokeBorder(DataColors.timelineSelection, lineWidth: VideoStudioMetrics.groupRing)
             }
             Text("\(clips.count)")
-                .font(.system(size: 12, weight: .bold).monospacedDigit())
+                .font(EditorTheme.font(size: 12, weight: .bold).monospacedDigit())
                 .foregroundStyle(DataColors.timelineSelectionInk)
                 .frame(width: VideoStudioMetrics.groupCountBadge, height: VideoStudioMetrics.groupCountBadge)
                 .background(Circle().fill(DataColors.timelineSelection))
@@ -518,7 +518,7 @@ private struct VideoTrack: View {
         let end = (placements.last?.end ?? 0)
         return Button(action: onAddMedia) {
             Image(systemName: "plus")
-                .font(.system(size: 17, weight: .semibold))
+                .font(EditorTheme.font(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: VideoStudioMetrics.addMediaButtonWidth, height: lanes.clipCell)
                 .background(
@@ -537,7 +537,7 @@ private struct VideoTrack: View {
             let x = CGFloat((placements[index].end + placements[index + 1].start) / 2) * pps
             Button { onTransition(index) } label: {
                 Image(systemName: transition.kind == .none ? "bowtie" : transitionGlyph(transition.kind))
-                    .font(.system(size: 11, weight: .bold))
+                    .font(EditorTheme.font(size: 11, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(width: lanes.transitionChip, height: lanes.transitionChip)
                     .background(
@@ -691,7 +691,7 @@ private struct ClipBand: View {
                 .frame(width: VideoStudioMetrics.groupBadge, height: VideoStudioMetrics.groupBadge)
                 .overlay {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 9.5, weight: .heavy))
+                        .font(EditorTheme.font(size: 9.5, weight: .heavy))
                         .foregroundStyle(DataColors.timelineSelectionInk)
                 }
                 .padding(VideoStudioMetrics.groupBadgeInset)
@@ -701,7 +701,7 @@ private struct ClipBand: View {
 
     private var durationBadge: some View {
         Text("\(clip.effectiveDuration.formatted(.number.precision(.fractionLength(1))))s")
-            .font(.system(size: 8.5, weight: .semibold).monospacedDigit())
+            .font(EditorTheme.font(size: 8.5, weight: .semibold).monospacedDigit())
             .padding(.horizontal, 4)
             .padding(.vertical, 1.5)
             .background(.black.opacity(0.6), in: RoundedRectangle.app(PhotoOverlayPillMetrics.tagRadius))
@@ -717,9 +717,9 @@ private struct ClipBand: View {
         if let name = model.lookPillText(for: clip) {
             HStack(spacing: 4) {
                 Image(systemName: VideoItemCommand.look.systemImage)
-                    .font(.system(size: 8.5, weight: .semibold))
+                    .font(EditorTheme.font(size: 8.5, weight: .semibold))
                 Text(verbatim: name)
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .font(EditorTheme.font(size: 10.5, weight: .semibold))
                     .lineLimit(1)
             }
             .foregroundStyle(.white)
@@ -736,13 +736,13 @@ private struct ClipBand: View {
     private var corners: some View {
         HStack(spacing: 3) {
             if clip.kind == .video, clip.isMuted {
-                Image(systemName: "speaker.slash.fill").font(.system(size: 8.5))
+                Image(systemName: "speaker.slash.fill").font(EditorTheme.font(size: 8.5))
             }
             if clip.kind == .video, clip.speed != 1 {
-                Text("\(clip.speed.formatted(.number.precision(.significantDigits(2))))×").font(.system(size: 8, weight: .bold).monospacedDigit())
+                Text("\(clip.speed.formatted(.number.precision(.significantDigits(2))))×").font(EditorTheme.font(size: 8, weight: .bold).monospacedDigit())
             }
             if clip.kind == .freeze {
-                Image(systemName: "snowflake").font(.system(size: 8.5))
+                Image(systemName: "snowflake").font(EditorTheme.font(size: 8.5))
             }
         }
         .foregroundStyle(.white)
@@ -891,7 +891,7 @@ private struct ClipBand: View {
                     if let preview {
                         Text("\(preview.result.duration.formatted(.number.precision(.fractionLength(1))))s")
                             .accessibilityHidden(true)
-                            .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                            .font(EditorTheme.font(size: 10, weight: .semibold).monospacedDigit())
                             .foregroundStyle(.black)
                             .padding(.horizontal, 5)
                             .frame(height: 16)
@@ -1222,8 +1222,8 @@ private struct OverlayLaneRow: View {
                         .strokeBorder(isSelected ? DataColors.timelineSelection : Color.white.opacity(0.14), lineWidth: isSelected ? 1.5 : 1)
                 }
             HStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 12, weight: .semibold))
-                Text(title).font(.system(size: 10.5, weight: .semibold)).lineLimit(1)
+                Image(systemName: icon).font(EditorTheme.font(size: 12, weight: .semibold))
+                Text(title).font(EditorTheme.font(size: 10.5, weight: .semibold)).lineLimit(1)
             }
             .foregroundStyle(isSelected ? Color(red: 0.804, green: 0.937, blue: 0.965) : .white)
             .padding(.leading, 6 + stickyInset)
@@ -1311,8 +1311,8 @@ private struct MusicLaneRow: View {
             )
             .fill(isSelected ? DataColors.timelineSelection : Color.white.opacity(0.42))
             HStack(spacing: 4) {
-                Image(systemName: "music.note").font(.system(size: 9, weight: .bold))
-                Text(music.displayName).font(.system(size: 9.5, weight: .semibold)).lineLimit(1)
+                Image(systemName: "music.note").font(EditorTheme.font(size: 9, weight: .bold))
+                Text(music.displayName).font(EditorTheme.font(size: 9.5, weight: .semibold)).lineLimit(1)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, AppTheme.Spacing.xs)
@@ -1393,9 +1393,9 @@ private func dashedAdd(
     ThemeReader { theme in
         Button(action: action) {
             HStack(spacing: 5) {
-                Image(systemName: "plus").font(.system(size: 10, weight: .bold))
+                Image(systemName: "plus").font(EditorTheme.font(size: 10, weight: .bold))
                 Label(title, systemImage: systemImage).labelStyle(.titleOnly)
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .font(EditorTheme.font(size: 10.5, weight: .semibold))
             }
             .foregroundStyle(theme.tools.secondaryText)
             .padding(.horizontal, AppTheme.Spacing.sm)
@@ -1479,7 +1479,7 @@ struct DuckingLaneLine: View {
                         let x = CGFloat((dip.start + dip.end) / 2 - origin) * scale
                         if x >= 0, x <= width {
                             Text(VideoStudioCopy.decibels(music.ducking.amountDB))
-                                .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                                .font(EditorTheme.font(size: 10, weight: .semibold).monospacedDigit())
                                 .foregroundStyle(.white)
                                 .frame(width: VideoStudioMetrics.duckingPill.width, height: VideoStudioMetrics.duckingPill.height)
                                 .background(Capsule().fill(Color.black.opacity(0.7)))

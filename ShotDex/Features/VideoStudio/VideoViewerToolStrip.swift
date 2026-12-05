@@ -112,11 +112,11 @@ struct VideoViewerToolStrip: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: item.systemImage)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(EditorTheme.font(size: 12, weight: .medium))
                 Text(item.title)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(EditorTheme.font(size: 11, weight: .medium))
                 Text(item.readout)
-                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .font(EditorTheme.font(size: 11, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
             }
             .foregroundStyle(.white)
@@ -138,7 +138,7 @@ struct VideoViewerToolStrip: View {
         HStack(spacing: 8) {
             Button { expanded = nil } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(EditorTheme.font(size: 12, weight: .semibold))
                     .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: 30, height: 30)
                     .videoHitTarget(drawnHeight: 30)
@@ -147,7 +147,7 @@ struct VideoViewerToolStrip: View {
             .accessibilityLabel(Text("Done", comment: "Video Studio quick strip: closes the slider and shows the chips again"))
 
             Text(item.title)
-                .font(.system(size: 11, weight: .medium))
+                .font(EditorTheme.font(size: 11, weight: .medium))
                 .foregroundStyle(theme.tools.secondaryText)
                 .fixedSize()
 
@@ -159,13 +159,13 @@ struct VideoViewerToolStrip: View {
             .tint(.white)
 
             Text(item.readout)
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .font(EditorTheme.font(size: 11, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)
                 .fixedSize()
 
             Button(action: item.reset) {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(EditorTheme.font(size: 11, weight: .medium))
                     .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: 30, height: 30)
                     .videoHitTarget(drawnHeight: 30)

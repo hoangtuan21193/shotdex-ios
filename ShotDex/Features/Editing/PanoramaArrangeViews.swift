@@ -128,10 +128,10 @@ struct PanoramaNotPlacedStrip: View {
         HStack(spacing: AppTheme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("NOT PLACED")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(EditorTheme.font(size: 9, weight: .bold))
                     .tracking(0.6)
                 Text("\(model.unplaced.count)")
-                    .font(.system(size: 9, weight: .bold).monospacedDigit())
+                    .font(EditorTheme.font(size: 9, weight: .bold).monospacedDigit())
             }
             .foregroundStyle(theme.tools.secondaryText)
 

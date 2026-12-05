@@ -72,14 +72,14 @@ struct EditorInlineTextEditor: View {
     private var topBar: some View {
         HStack(spacing: 8) {
             Button("Cancel") { onCancel() }
-                .font(.system(size: 16))
+                .font(EditorTheme.font(size: 16))
                 .foregroundStyle(theme.tools.secondaryText)
                 .frame(minWidth: 56, minHeight: AppTheme.Size.minTouch, alignment: .leading)
 
             Spacer(minLength: 0)
 
             Button("Done") { onCommit(text) }
-                .font(.system(size: 16, weight: .semibold))
+                .font(EditorTheme.font(size: 16, weight: .semibold))
                 .foregroundStyle(usesNeutralSelection ? Color.white : theme.accent)
                 .frame(minWidth: 52, minHeight: AppTheme.Size.minTouch, alignment: .trailing)
         }
@@ -92,7 +92,7 @@ struct EditorInlineTextEditor: View {
     /// caption is routinely two or three lines.
     private var field: some View {
         TextEditor(text: $text)
-            .font(.system(size: 30, weight: .semibold))
+            .font(EditorTheme.font(size: 30, weight: .semibold))
             .multilineTextAlignment(textAlignment)
             .foregroundStyle(.white)
             .tint(usesNeutralSelection ? Color.white : theme.accent)
@@ -107,7 +107,7 @@ struct EditorInlineTextEditor: View {
             .overlay(alignment: .top) {
                 if text.isEmpty {
                     Text("Type a caption")
-                        .font(.system(size: 30, weight: .semibold))
+                        .font(EditorTheme.font(size: 30, weight: .semibold))
                         .foregroundStyle(theme.tools.dimText)
                         .multilineTextAlignment(textAlignment)
                         .frame(maxWidth: .infinity, alignment: placeholderAlignment)
@@ -133,7 +133,7 @@ struct EditorInlineTextEditor: View {
             Text("ON THIS PHOTO")
                 .toolCaps()
             Text(resolved.isEmpty ? "Nothing — this photo has none of these values." : resolved)
-                .font(.system(size: 15))
+                .font(EditorTheme.font(size: 15))
                 .foregroundStyle(resolved.isEmpty ? DataColors.clipping : .white)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -163,9 +163,9 @@ struct EditorInlineTextEditor: View {
                         } label: {
                             VStack(spacing: 1) {
                                 Text(token.displayName)
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(EditorTheme.font(size: 12, weight: .medium))
                                 Text(tokens.value(for: token) ?? "—")
-                                    .font(.system(size: 10))
+                                    .font(EditorTheme.font(size: 10))
                                     .foregroundStyle(
                                         tokens.value(for: token) == nil
                                             ? theme.tools.dimText

@@ -96,7 +96,7 @@ struct VideoCompareScreen: View {
                         .padding(.horizontal, AppTheme.Spacing.md)
                 } else {
                     Image(systemName: "trash")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(EditorTheme.font(size: 17, weight: .semibold))
                         .frame(width: AppTheme.Size.minTouch)
                 }
             }
@@ -226,7 +226,7 @@ struct VideoCompareScreen: View {
                 transportButton("backward.frame.fill", VideoCompressionCopy.previousFrame) { model.stepFrame(-1) }
                 Button(action: model.togglePlay) {
                     Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(EditorTheme.font(size: 22, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 52, height: 52)
                         .background(Circle().fill(Color.white.opacity(0.14)))
@@ -247,7 +247,7 @@ struct VideoCompareScreen: View {
     private func transportButton(_ systemImage: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .semibold))
+                .font(EditorTheme.font(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())

@@ -308,7 +308,7 @@ struct EditorFilmstrip: View {
                         Image(systemName: session.isSaved(photo)
                             ? "checkmark.circle.fill"
                             : "slider.horizontal.3")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(EditorTheme.font(size: 10, weight: .bold))
                             .foregroundStyle(.black)
                             .padding(3)
                             .background(theme.accent, in: Circle())
@@ -318,7 +318,7 @@ struct EditorFilmstrip: View {
                 .overlay(alignment: .topLeading) {
                     if session.referenceIndex == index {
                         Image(systemName: "rectangle.on.rectangle")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(EditorTheme.font(size: 9, weight: .bold))
                             .foregroundStyle(.black)
                             .padding(3)
                             .background(.white, in: Circle())
@@ -374,7 +374,7 @@ struct EditorFilmstripThumbnail: View {
                         .tint(theme.tools.secondaryText)
                 } else {
                     Image(systemName: "photo")
-                        .font(.system(size: 18))
+                        .font(EditorTheme.font(size: 18))
                         .foregroundStyle(theme.tools.dimText)
                 }
             }
@@ -388,7 +388,7 @@ struct EditorFilmstripThumbnail: View {
         switch original {
         case .inCloud?:
             Image(systemName: "icloud")
-                .font(.system(size: 9, weight: .semibold))
+                .font(EditorTheme.font(size: 9, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 16, height: 16)
                 .background(Circle().fill(.black.opacity(0.55)))

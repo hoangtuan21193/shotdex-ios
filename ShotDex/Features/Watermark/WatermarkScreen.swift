@@ -90,13 +90,13 @@ struct WatermarkScreen: View {
     private var header: some View {
         ZStack {
             Text(WatermarkCopy.watermark())
-                .font(.system(size: 16, weight: .semibold))
+                .font(EditorTheme.font(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
             HStack {
                 Button(action: { dismiss() }) {
                     HStack(spacing: 2) {
-                        Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold))
-                        Text(model.formTitle).font(.system(size: 16))
+                        Image(systemName: "chevron.left").font(EditorTheme.font(size: 16, weight: .semibold))
+                        Text(model.formTitle).font(EditorTheme.font(size: 16))
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, AppTheme.Spacing.md)
@@ -122,7 +122,7 @@ struct WatermarkScreen: View {
     private func doneButton(height: CGFloat) -> some View {
         Button { dismiss() } label: {
             Text(WatermarkCopy.done())
-                .font(.system(size: 15, weight: .semibold))
+                .font(EditorTheme.font(size: 15, weight: .semibold))
                 .foregroundStyle(.black)
                 .padding(.horizontal, AppTheme.Spacing.lg)
                 .frame(height: height)
@@ -140,7 +140,7 @@ struct WatermarkScreen: View {
             VStack(alignment: .leading, spacing: 14) {
                 Toggle(isOn: Binding(get: { model.isEnabled }, set: { model.setEnabled($0) })) {
                     Text(WatermarkCopy.addWatermark())
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(EditorTheme.font(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
                 }
                 .tint(accent)
@@ -165,7 +165,7 @@ struct WatermarkScreen: View {
                         CompressionGroupLabel(text: WatermarkCopy.size())
                         sizeStepper
                         Text(WatermarkCopy.percentOfShortSide(model.sizeFraction))
-                            .font(.system(size: 12))
+                            .font(EditorTheme.font(size: 12))
                             .foregroundStyle(theme.tools.dimText.opacity(1.3))
                     }
                 }
@@ -187,10 +187,10 @@ struct WatermarkScreen: View {
         } label: {
             VStack(spacing: 2) {
                 Text(preset.name)
-                    .font(.system(size: 14, weight: selected ? .semibold : .medium))
+                    .font(EditorTheme.font(size: 14, weight: selected ? .semibold : .medium))
                     .foregroundStyle(selected ? .white : .white.opacity(0.85))
                 Text(WatermarkCopy.chipDetail(preset, availability: availability))
-                    .font(.system(size: 11))
+                    .font(EditorTheme.font(size: 11))
             }
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(minHeight: 48)
@@ -249,7 +249,7 @@ struct WatermarkScreen: View {
                 isTypingSize = true
             } label: {
                 Text(WatermarkCopy.pixelValue(model.sizePixels))
-                    .font(.system(size: 16, weight: .semibold).monospacedDigit())
+                    .font(EditorTheme.font(size: 16, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .frame(minWidth: 74, minHeight: AppTheme.Size.minTouch)
                     .background(theme.tools.panel, in: RoundedRectangle.app(AppTheme.Radius.md))
@@ -268,7 +268,7 @@ struct WatermarkScreen: View {
     private func stepButton(_ glyph: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(glyph)
-                .font(.system(size: 22))
+                .font(EditorTheme.font(size: 22))
                 .foregroundStyle(.white)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
@@ -315,7 +315,7 @@ struct WatermarkScreen: View {
                                 .frame(height: 100)
                         } else {
                             Text(WatermarkCopy.pageCounter(model.currentIndex + 1, of: model.pages.count))
-                                .font(.system(size: 15).monospacedDigit())
+                                .font(EditorTheme.font(size: 15).monospacedDigit())
                                 .foregroundStyle(theme.tools.secondaryText)
                                 .padding(.vertical, AppTheme.Spacing.lg)
                         }
@@ -346,7 +346,7 @@ struct WatermarkScreen: View {
         HStack(spacing: AppTheme.Spacing.md) {
             Button(action: { dismiss() }) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 20, weight: .medium))
+                    .font(EditorTheme.font(size: 20, weight: .medium))
                     .foregroundStyle(.white)
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .editorGlass(Capsule())
@@ -356,10 +356,10 @@ struct WatermarkScreen: View {
             .accessibilityLabel(WatermarkCopy.backTo(model.formTitle))
             VStack(alignment: .leading, spacing: 2) {
                 Text(WatermarkCopy.watermark())
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(EditorTheme.font(size: 20, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(WatermarkCopy.padSubtitle(form: model.formTitle, count: model.pages.count, index: model.currentIndex + 1))
-                    .font(.system(size: 13).monospacedDigit())
+                    .font(EditorTheme.font(size: 13).monospacedDigit())
                     .foregroundStyle(theme.tools.secondaryText)
             }
             .lineLimit(1)
@@ -373,7 +373,7 @@ struct WatermarkScreen: View {
                     withAnimation(EditorTheme.animation) { showsInspector.toggle() }
                 } label: {
                     Image(systemName: "sidebar.right")
-                        .font(.system(size: 18, weight: .medium))
+                        .font(EditorTheme.font(size: 18, weight: .medium))
                         .foregroundStyle(.white)
                         .frame(width: AppTheme.Size.minTouch, height: 40)
                         .contentShape(Rectangle())
@@ -386,7 +386,7 @@ struct WatermarkScreen: View {
             .editorGlass(Capsule())
             Button { dismiss() } label: {
                 Text(WatermarkCopy.done())
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(size: 17, weight: .semibold))
                     .foregroundStyle(.black)
                     .padding(.horizontal, 20)
                     .frame(height: AppTheme.Size.minTouch)
@@ -462,7 +462,7 @@ private struct WatermarkInspector: View {
 
     private var enabledSwitch: some View {
         Toggle(isOn: Binding(get: { model.isEnabled }, set: { model.setEnabled($0) })) {
-            Text(WatermarkCopy.addWatermark()).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+            Text(WatermarkCopy.addWatermark()).font(EditorTheme.font(size: 17, weight: .semibold)).foregroundStyle(.white)
         }
         .tint(accent)
         .frame(minHeight: AppTheme.Size.minTouch)
@@ -502,7 +502,7 @@ private struct WatermarkInspector: View {
                     .clipShape(RoundedRectangle.app(AppTheme.Radius.md))
                     .disabled(!model.isEnabled)
                     Text(WatermarkCopy.percentOfShortSide(model.sizeFraction))
-                        .font(.system(size: 15))
+                        .font(EditorTheme.font(size: 15))
                         .foregroundStyle(theme.tools.secondaryText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -521,7 +521,7 @@ private struct WatermarkInspector: View {
             isTypingSize = true
         } label: {
             Text(WatermarkCopy.pixelValue(model.sizePixels))
-                .font(.system(size: 15).monospacedDigit())
+                .font(EditorTheme.font(size: 15).monospacedDigit())
                 .foregroundStyle(.white)
                 .frame(width: width - 20, alignment: .trailing)
                 .padding(.horizontal, AppTheme.Spacing.sm)
@@ -536,7 +536,7 @@ private struct WatermarkInspector: View {
     private func chevronStep(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .font(EditorTheme.font(size: 15, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 40, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
@@ -570,11 +570,11 @@ private struct WatermarkInspector: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(EditorTheme.font(size: 13, weight: .semibold))
                         .rotationEffect(.degrees(isOpen.wrappedValue ? 0 : -90))
                         .frame(width: 16, height: 48)
                         .foregroundStyle(theme.tools.secondaryText)
-                    Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                    Text(title).font(EditorTheme.font(size: 17, weight: .semibold)).foregroundStyle(.white)
                     Spacer()
                 }
                 .frame(height: 48)
@@ -597,20 +597,20 @@ private struct WatermarkInspector: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(size: 15, weight: .semibold))
                     .foregroundStyle(accent)
                     .opacity(selected ? 1 : 0)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(preset.name).font(.system(size: 17)).foregroundStyle(.white)
+                    Text(preset.name).font(EditorTheme.font(size: 17)).foregroundStyle(.white)
                     Text(WatermarkCopy.chipDetail(preset, availability: availability))
-                        .font(.system(size: 13))
+                        .font(EditorTheme.font(size: 13))
                         .foregroundStyle(theme.tools.secondaryText)
                 }
                 Spacer(minLength: 0)
                 if !availability.isSelectable {
                     Image(systemName: "exclamationmark.triangle")
-                        .font(.system(size: 15))
+                        .font(EditorTheme.font(size: 15))
                         .foregroundStyle(.yellow)
                         .accessibilityHidden(true)
                 }
@@ -632,13 +632,13 @@ private struct WatermarkInspector: View {
             HStack(alignment: .top, spacing: AppTheme.Spacing.lg) {
                 anchorGrid(cell: CGSize(width: 52, height: 44), gap: 6)
                 VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-                    Text(WatermarkCopy.size()).font(.system(size: 17)).foregroundStyle(.white)
+                    Text(WatermarkCopy.size()).font(EditorTheme.font(size: 17)).foregroundStyle(.white)
                     Button {
                         typedSize = "\(model.sizePixels)"
                         isTypingSize = true
                     } label: {
                         Text(WatermarkCopy.pixelValue(model.sizePixels))
-                            .font(.system(size: 17).monospacedDigit())
+                            .font(EditorTheme.font(size: 17).monospacedDigit())
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                             .padding(.horizontal, 12)
@@ -662,7 +662,7 @@ private struct WatermarkInspector: View {
             }
             .padding(.horizontal, AppTheme.Spacing.lg)
             Text(WatermarkCopy.percentOfShortSide(model.sizeFraction))
-                .font(.system(size: 13))
+                .font(EditorTheme.font(size: 13))
                 .foregroundStyle(theme.tools.secondaryText)
                 .padding(.horizontal, AppTheme.Spacing.lg)
             inlineSlider(WatermarkCopy.margin(), value: model.placement.margin, range: WatermarkPlacement.marginRange, set: model.setMargin)
@@ -693,7 +693,7 @@ private struct WatermarkInspector: View {
     private func stepButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .medium))
+                .font(EditorTheme.font(size: 17, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: 56, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
@@ -712,7 +712,7 @@ private struct WatermarkInspector: View {
     ) -> some View {
         HStack(spacing: 12) {
             Text(label)
-                .font(.system(size: 17))
+                .font(EditorTheme.font(size: 17))
                 .foregroundStyle(.white)
                 .frame(width: 88, alignment: .leading)
             Slider(value: Binding(get: { value }, set: set), in: range)
@@ -720,7 +720,7 @@ private struct WatermarkInspector: View {
                 .accessibilityLabel(label)
                 .accessibilityValue("\(Int((value * 100).rounded()))%")
             Text("\(Int((value * 100).rounded()))%")
-                .font(.system(size: 15).monospacedDigit())
+                .font(EditorTheme.font(size: 15).monospacedDigit())
                 .foregroundStyle(.white)
                 .frame(width: 60, alignment: .trailing)
                 .accessibilityHidden(true)
@@ -736,7 +736,7 @@ struct WatermarkEmptyState: View {
     var body: some View {
         VStack(spacing: AppTheme.Spacing.sm) {
             Image(systemName: "signature")
-                .font(.system(size: 28, weight: .medium))
+                .font(EditorTheme.font(size: 28, weight: .medium))
                 .foregroundStyle(theme.tools.secondaryText)
                 .accessibilityHidden(true)
             Text(WatermarkCopy.noWatermarksYet())

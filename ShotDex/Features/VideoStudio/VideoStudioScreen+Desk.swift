@@ -237,7 +237,7 @@ extension VideoStudioScreen {
     private func duoDisc(_ systemName: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 15, weight: .semibold))
+                .font(EditorTheme.font(size: 15, weight: .semibold))
                 .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.3))
                 .frame(width: VideoStudioDeskGeometry.duoDisc, height: VideoStudioDeskGeometry.duoDisc)
                 .background(Circle().fill(Color.black.opacity(0.55)))
@@ -314,10 +314,10 @@ extension VideoStudioScreen {
                     // floats over its foot; ✕ and ✓ stay in the rail.
                     VStack(spacing: 1) {
                         Text(verbatim: title.name)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(EditorTheme.font(size: 13, weight: .semibold))
                             .foregroundStyle(.white)
                         Text(verbatim: title.detail)
-                            .font(.system(size: 10, design: .monospaced))
+                            .font(EditorTheme.font(size: 10, design: .monospaced))
                             .foregroundStyle(.white.opacity(0.35))
                     }
                     .lineLimit(1)
@@ -373,7 +373,7 @@ extension VideoStudioScreen {
     private func coverDisc(_ systemName: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 14, weight: .semibold))
+                .font(EditorTheme.font(size: 14, weight: .semibold))
                 .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.28))
                 .frame(width: VideoStudioDeskGeometry.coverDisc, height: VideoStudioDeskGeometry.coverDisc)
                 .background(Circle().fill(Color.white.opacity(0.10)))

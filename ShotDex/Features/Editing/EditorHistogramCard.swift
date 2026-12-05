@@ -93,7 +93,7 @@ struct EditorHistogramCard: View {
                 }
             }
             Text("RGB")
-                .font(.system(size: 9, weight: .bold))
+                .font(EditorTheme.font(size: 9, weight: .bold))
                 .tracking(1.1)
                 .foregroundStyle(Color.white.opacity(0.75))
             Spacer(minLength: 0)
@@ -118,7 +118,7 @@ struct EditorHistogramCard: View {
     private func clippingTriangle(isOn: Bool, color: Color, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: isOn ? "triangle.fill" : "triangle")
-                .font(.system(size: 9, weight: .bold))
+                .font(EditorTheme.font(size: 9, weight: .bold))
                 .foregroundStyle(isOn ? color : Color.white.opacity(0.75))
                 .frame(width: 24, height: 24)
                 .contentShape(Rectangle())
@@ -133,7 +133,7 @@ struct EditorHistogramCard: View {
     /// got rid of, so it reads as permanent furniture sitting on the photo.
     private var closeButton: some View {
         Button(action: collapse) {
-            IconDisc("xmark", side: 18, font: .system(size: 8, weight: .bold),
+            IconDisc("xmark", side: 18, font: EditorTheme.font(size: 8, weight: .bold),
                      glyph: Color.white.opacity(0.85), fill: Color.white.opacity(0.14))
                 .contentShape(Circle())
         }
@@ -184,7 +184,7 @@ struct EditorHistogramCard: View {
             Spacer(minLength: 0)
             Text("255")
         }
-        .font(.system(size: 8))
+        .font(EditorTheme.font(size: 8))
         .foregroundStyle(Color.white.opacity(0.4))
         .padding(.horizontal, AppTheme.Spacing.sm)
         .frame(height: 12)

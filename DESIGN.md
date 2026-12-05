@@ -223,6 +223,8 @@ Không viết `.font(.system(size:))` ở tầng A/B/C trừ khi khớp glyph v�
 
 `panelTitle` 19 semibold · `groupLabel` 11.5 bold · `rowLabel` 12 · `rowValue` 11.5 mono · `tabLabel` 10.5 · `pillLabel` 11 semibold · `maskTitle` 14.5 semibold · `maskSubtitle` 11.5.
 
+Cỡ chữ không có token thì viết **`EditorTheme.font(size:weight:design:)`**, không viết `.system(size:)` — editor, Collage, Video Studio, Watermark đều đi qua hàm này (3.3d, 2026-12-06): một điểm chặn để lint cấm `.system(size:)` ở tầng D, và chỗ đặt design/scale chung cho cả app. Nó là hàm tĩnh, không đọc được theme trong environment, và chưa gom cỡ chữ: thang chữ có tên là bước sau. Chữ vẽ **vào** ảnh/video (overlay, watermark, preview font người dùng chọn) là nội dung, không đi qua nó. Tầng A–C chỉ còn `.system(size:)` cho glyph khớp icon (§7.1) và chữ cỡ cố định trên ảnh (§1, `PhotoOverlayPill`).
+
 Tiêu đề nhóm trong panel công cụ = **`.toolCaps()`** (11.5 bold, giãn 1.1, `secondaryText`, chữ hoa) — một kiểu cho editor, collage, Video Studio, merges, slideshow (D3, 2026-12-05; trước đó Video Studio có 11 semibold `dimText` và 11 bold trắng 70 %). Chip, badge, pill không phải tiêu đề, không dùng nó.
 
 ### 7.3 Số liệu
@@ -708,7 +710,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 - [ ] Không có màu hardcode; accent đọc từ `\.appAccent` hoặc `theme.accent`.
 - [ ] Mọi radius nằm trong 8/12/16/22/28/Capsule, đều `.continuous`, đọc từ `AppTheme`.
 - [ ] Mọi khoảng cách nằm trong scale 4/8/12/16/20/24, đọc từ `AppTheme`.
-- [ ] Font là token ngữ nghĩa hoặc `EditorTheme.*`, không có `.system(size:)` tùy hứng.
+- [ ] Font là token ngữ nghĩa hoặc `EditorTheme.*` (tầng D: `EditorTheme.font(size:)` khi chưa có token), không có `.system(size:)` tùy hứng.
 - [ ] Kính đi qua `GlassPanel` / `GlassIconButton` / `.glassBackground` / `.editorGlass`.
 - [ ] Icon lấy từ từ điển mục 7.
 - [ ] Có empty state (`ThemeEmptyState`), loading state, error alert.
