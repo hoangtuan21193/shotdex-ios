@@ -3,10 +3,12 @@ import SwiftUI
 /// Round material-blurred icon button used in the floating chrome
 /// (e.g. the search button next to the tab pill).
 struct GlassIconButton: View {
+    @Environment(\.theme) private var theme
     var systemImage: String
     var accessibilityLabel: String
     /// Glyph tint (e.g. `.red` for destructive). Dimmed when disabled.
-    var tint: Color = Color(.label)
+    /// `nil` = the theme's primary text.
+    var tint: Color?
     var isEnabled: Bool = true
     var action: () -> Void
 
@@ -23,8 +25,8 @@ struct GlassIconButton: View {
     private var glyph: some View {
         let base = Image(systemName: systemImage)
             .font(.system(size: 18, weight: .medium))
-            .foregroundStyle(isEnabled ? tint : Color(.tertiaryLabel))
-            .frame(width: 52, height: 52)
+            .foregroundStyle(isEnabled ? (tint ?? theme.textPrimary) : theme.textTertiary)
+            .frame(width: AppTheme.Size.glassButton, height: AppTheme.Size.glassButton)
             .contentShape(Circle())
 
         if #available(iOS 26.0, *) {

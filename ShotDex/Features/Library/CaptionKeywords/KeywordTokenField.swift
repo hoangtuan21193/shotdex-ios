@@ -3,6 +3,7 @@ import SwiftUI
 /// One Photos keyword as a 32pt capsule with a remove button
 /// (FS-02.07 §4). VoiceOver reads *Sunset, keyword* with the action Remove.
 struct KeywordCapsule: View {
+    @Environment(\.theme) private var theme
     let keyword: String
     var isDisabled = false
     let onRemove: () -> Void
@@ -13,11 +14,8 @@ struct KeywordCapsule: View {
                 .font(.subheadline)
                 .lineLimit(1)
             Button(action: onRemove) {
-                Image(systemName: "xmark")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 18, height: 18)
-                    .background(Circle().fill(Color(.tertiarySystemFill)))
+                IconDisc("xmark", side: 18, font: .caption2.weight(.bold),
+                         glyph: theme.textSecondary, fill: theme.fill)
                     .frame(width: 28, height: AppTheme.Size.pillHeightLight)
                     .contentShape(Rectangle())
             }

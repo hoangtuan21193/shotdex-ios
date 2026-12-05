@@ -1162,12 +1162,7 @@ struct PhotoDetailScreen: View {
                 .frame(minWidth: Self.toolbarGlyphWidth)
                 // Pressed while the column is open (board): a grey disc,
                 // not the accent — tier B chrome.
-                .background {
-                    if shown {
-                        Circle().fill(Color(.tertiarySystemFill))
-                            .frame(width: Self.pressedDiscSide, height: Self.pressedDiscSide)
-                    }
-                }
+                .toolbarPressedDisc(shown, side: Self.pressedDiscSide)
         }
         .tint(.primary)
         // The words say the state ("Hide Inspector"); no selected trait on top (R1).

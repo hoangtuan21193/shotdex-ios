@@ -43,6 +43,9 @@ enum AppTheme {
         static let minTouch: CGFloat = 44
         /// A list row with a glyph (`ThemeRow`, D3).
         static let rowMinHeight: CGFloat = 52
+        /// Small round button on a browsing screen (`CompactIconButton`),
+        /// touched at `minTouch`.
+        static let compactButton: CGFloat = 32
         /// Round glass button (`GlassIconButton`).
         static let glassButton: CGFloat = 52
         /// Icon button inside a dark action bar (capsule padding 4 around it).

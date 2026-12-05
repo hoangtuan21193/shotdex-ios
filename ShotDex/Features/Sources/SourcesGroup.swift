@@ -17,14 +17,9 @@ struct SourcesGroup: View {
                 title: Text("Sources", comment: "Collections: the group of places photos come from"),
                 count: rows.count
             ) {
-                Button { isAddingSource = true } label: {
-                    Image(systemName: "plus")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 32, height: 32)
-                        .background(Color(.tertiarySystemFill), in: Circle())
+                CompactIconButton("plus", accessibilityLabel: Text("Add a Source", comment: "Collections: + beside Sources")) {
+                    isAddingSource = true
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Add a Source", comment: "Collections: + beside Sources"))
             }
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in

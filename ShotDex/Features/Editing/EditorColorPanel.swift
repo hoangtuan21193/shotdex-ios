@@ -224,11 +224,8 @@ struct EditorPointColorSection: View {
     /// that would do nothing.
     private var offInBlackAndWhite: some View {
         VStack(spacing: AppTheme.Spacing.md) {
-            Image(systemName: "eyedropper")
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(EditorTheme.dimText)
-                .frame(width: 40, height: 40)
-                .background(EditorTheme.trackChip, in: Circle())
+            IconDisc("eyedropper", side: 40, font: .system(size: 19, weight: .medium),
+                     glyph: EditorTheme.dimText, fill: EditorTheme.trackChip)
                 .accessibilityHidden(true)
             Text(PhotoEditorController.offInBlackAndWhite)
                 .font(.system(size: 13))
@@ -247,11 +244,8 @@ struct EditorPointColorSection: View {
     private var phoneBody: some View {
         if controller.pointColors.isEmpty {
             VStack(spacing: AppTheme.Spacing.md) {
-                Image(systemName: "eyedropper")
-                    .font(.system(size: 19, weight: .medium))
-                    .foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(EditorTheme.trackChip, in: Circle())
+                IconDisc("eyedropper", side: 40, font: .system(size: 19, weight: .medium),
+                         glyph: .white, fill: EditorTheme.trackChip)
                     .accessibilityHidden(true)
                 Text("Tap the photo to pick a color, then adjust only that color")
                     .font(.system(size: 13))

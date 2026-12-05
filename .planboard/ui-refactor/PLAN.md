@@ -45,7 +45,8 @@
 - [x] **2.5 `StatusBadge`** — Offline / Not Syncing / Added / secondarySystemFill chips (9 chỗ).
 - [x] **2.6 `PhotoOverlayPill`** — gộp `EditorPillLabel` (14, tools) + 15 pill `black.opacity` trên ảnh.
   Cùng lúc: nhãn loại file cạnh tiêu đề viewer iPad (`ShellToolbarTitle.badge`, rect r5) khớp với nhãn loại file trên ô lưới.
-- [ ] **2.7 `CompactIconButton` / `GlassIconButton`** — một nút tròn cỡ theo token (`Size.compactButton`, `Size.minTouch`); thay 22 `in: Circle()` tự dựng.
+- [x] **2.7 `CompactIconButton` / `GlassIconButton`** — một nút tròn cỡ theo token (`Size.compactButton`, `Size.minTouch`); thay 22 `in: Circle()` tự dựng.
+  Còn lại cho 3.2: ~40 đĩa glyph tầng D của Video Studio, Compare, Slideshow (`Circle().fill(.white.opacity(0.1…))`) → `IconDisc` khi chuyển sang `theme.tools`.
 - [ ] **2.8 `ThemeActionBar` + `PrimaryActionButtonStyle`** — thanh dưới có rule trên; thay IngestPanels, BackupFormSheet, AddSourceSheet,
   KeepOnIPhoneSheet, SourceDeletionFlow, EventAlbums insets; `primaryActionHeight` thay 50 gõ tay.
 - [ ] **2.9 `ThemeEmptyState`** — bọc `ContentUnavailableView`; thay 5 empty state tự vẽ (CullScreen, PhotoListScreen, CloudDownloadPanel…).

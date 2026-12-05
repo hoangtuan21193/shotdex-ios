@@ -132,11 +132,8 @@ struct EditorHistogramCard: View {
     /// got rid of, so it reads as permanent furniture sitting on the photo.
     private var closeButton: some View {
         Button(action: collapse) {
-            Image(systemName: "xmark")
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(Color.white.opacity(0.85))
-                .frame(width: 18, height: 18)
-                .background(Color.white.opacity(0.14), in: Circle())
+            IconDisc("xmark", side: 18, font: .system(size: 8, weight: .bold),
+                     glyph: Color.white.opacity(0.85), fill: Color.white.opacity(0.14))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

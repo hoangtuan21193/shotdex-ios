@@ -1287,6 +1287,7 @@ struct AlbumToken: View {
 /// …): the newest-added photo it shows, from Photos or from a file's cached
 /// thumbnail, and the two-squares badge that tells it from a Photos album.
 struct ShotDexAlbumToken: View {
+    @Environment(\.theme) private var theme
     @Environment(PhotoLibraryService.self) private var photoLibrary
 
     let album: ShotDexAlbumStore.Album
@@ -1311,11 +1312,8 @@ struct ShotDexAlbumToken: View {
         ) {
             AlbumCoverWell(image: cover, systemImage: AddToCollectionSheet.shotDexAlbumSymbol)
                 .overlay(alignment: .topLeading) {
-                    Image(systemName: AddToCollectionSheet.shotDexAlbumSymbol)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: Self.badgeSide, height: Self.badgeSide)
-                        .background(.black.opacity(0.45), in: Circle())
+                    IconDisc(AddToCollectionSheet.shotDexAlbumSymbol, side: Self.badgeSide,
+                             font: .caption.weight(.semibold), fill: theme.overlayPill)
                         .padding(AppTheme.Spacing.sm)
                 }
         }

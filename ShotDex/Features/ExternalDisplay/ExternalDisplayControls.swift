@@ -27,10 +27,7 @@ struct ExternalDisplayMenuButton: View {
                 // Pressed while a display shows ShotDex, blank or not (board
                 // `IP_ExternalDisplay` states showing and blank); the pill
                 // and the value say which.
-                .background {
-                    Circle().fill(Color(.tertiarySystemFill))
-                        .frame(width: pressedDiscSide, height: pressedDiscSide)
-                }
+                .toolbarPressedDisc(true, side: pressedDiscSide)
         }
         .tint(.primary)
         .accessibilityLabel(Text("External Display", comment: "iPad viewer toolbar: the menu of what the external screen shows"))

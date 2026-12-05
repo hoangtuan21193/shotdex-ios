@@ -2895,11 +2895,9 @@ struct PhotoEditorScreen: View {
             Button {
                 resetStageMode(controller)
             } label: {
-                Image(systemName: "arrow.counterclockwise")
-                    .font(EditorTheme.commandGlyph)
-                    .foregroundStyle(stageModeHasWork(controller) ? .white : EditorTheme.dimText)
-                    .frame(width: height, height: height)
-                    .background(EditorTheme.control, in: Circle())
+                IconDisc("arrow.counterclockwise", side: height, font: EditorTheme.commandGlyph,
+                         glyph: stageModeHasWork(controller) ? .white : EditorTheme.dimText,
+                         fill: EditorTheme.control)
                     .minimumHitTarget(drawnHeight: height)
             }
             .buttonStyle(.plain)
@@ -4174,11 +4172,8 @@ struct PhotoEditorScreen: View {
                 dismiss()
             }
         } label: {
-            Image(systemName: "chevron.backward")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: side, height: side)
-                .background(EditorTheme.trackChip, in: Circle())
+            IconDisc("chevron.backward", side: side, font: .system(size: 17, weight: .semibold),
+                     fill: EditorTheme.trackChip)
                 .bandHitShape(coverHit ? .disc : nil)
         }
         .buttonStyle(.plain)
@@ -4224,11 +4219,8 @@ struct PhotoEditorScreen: View {
                     .background(EditorTheme.accent, in: Capsule())
                     .unlockDot(savingNeedsUnlock)
             } else {
-                let disc = Image(systemName: "checkmark")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.black)
-                    .frame(width: side, height: side)
-                    .background(EditorTheme.accent, in: Circle())
+                let disc = IconDisc("checkmark", side: side, font: .system(size: 18, weight: .bold),
+                                    glyph: .black, fill: EditorTheme.accent)
                     .unlockDot(savingNeedsUnlock)
                 if growsHitTarget {
                     disc.minimumHitTarget(drawnSide: side)
@@ -4310,11 +4302,9 @@ struct PhotoEditorScreen: View {
                     .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
                     .background(EditorTheme.trackChip, in: Capsule())
             } else {
-                let disc = Image(systemName: "checkmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(isEdited ? .white : EditorTheme.secondaryText)
-                    .frame(width: side, height: side)
-                    .background(EditorTheme.trackChip, in: Circle())
+                let disc = IconDisc("checkmark", side: side, font: .system(size: 17, weight: .semibold),
+                                    glyph: isEdited ? .white : EditorTheme.secondaryText,
+                                    fill: EditorTheme.trackChip)
                     .unlockDot(isHeld)
                 if growsHitTarget {
                     disc.minimumHitTarget(drawnSide: side)

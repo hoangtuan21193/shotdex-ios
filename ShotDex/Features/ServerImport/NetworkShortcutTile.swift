@@ -9,6 +9,7 @@ struct ServerShortcutRoute: Hashable {
 /// this device, and a server glyph top-right that says "folder on a
 /// server", not "album" (FS-17.04 §2).
 struct NetworkShortcutTile: View {
+    @Environment(\.theme) private var theme
     let shortcut: ServerShortcut
     let connectionName: String
 
@@ -20,12 +21,10 @@ struct NetworkShortcutTile: View {
         ) {
             AlbumCoverWell(image: shortcut.coverJPEG.flatMap(UIImage.init(data:)), systemImage: "folder")
                 .overlay(alignment: .topTrailing) {
-                    Image(systemName: "externaldrive.connected.to.line.below")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
-                        .background(.black.opacity(0.45), in: Circle())
-                        .padding(6)
+                    // The album tile's badge: same disc, same corner inset.
+                    IconDisc("externaldrive.connected.to.line.below", side: ShotDexAlbumToken.badgeSide,
+                             font: .system(size: 11, weight: .semibold), fill: theme.overlayPill)
+                        .padding(AppTheme.Spacing.sm)
                 }
         }
     }

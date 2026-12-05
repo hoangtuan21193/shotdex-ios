@@ -74,11 +74,8 @@ struct EditorPhoneFilmstrip: View {
                 .overlay(alignment: .bottomTrailing) {
                     // No accent: a dot is an unsaved draft, a check is saved.
                     if isSaved {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 8, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 14, height: 14)
-                            .background(Color.black.opacity(0.65), in: Circle())
+                        IconDisc("checkmark", side: 14, font: .system(size: 8, weight: .bold),
+                                 fill: Color.black.opacity(0.65))
                             .padding(2)
                     } else if hasDraft {
                         Circle().fill(.white).frame(width: 8, height: 8).padding(3)

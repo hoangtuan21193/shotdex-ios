@@ -117,11 +117,8 @@ struct EditorToolBar: View {
     private var sessionBar: some View {
         HStack(spacing: 0) {
             Button(action: cancel) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 38, height: 38)
-                    .background(Color.white.opacity(0.1), in: Circle())
+                IconDisc("xmark", side: 38, font: .system(size: 15, weight: .semibold),
+                         fill: Color.white.opacity(0.1))
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -258,11 +255,8 @@ struct EditorToolColumn<Save: View>: View {
             // Active in the photo editor is white with a black glyph
             // (DESIGN.md §9): accent stays on Save alone.
             Button(action: apply) {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.black)
-                    .frame(width: side, height: side)
-                    .background(Color.white, in: Circle())
+                IconDisc("checkmark", side: side, font: .system(size: 17, weight: .semibold),
+                         glyph: .black, fill: .white)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
