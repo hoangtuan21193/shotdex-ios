@@ -290,9 +290,7 @@ struct EditorTextDetailPanel: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(EditorTheme.dimText)
+                DisclosureChevron(.tool)
             }
             .padding(.horizontal, isPhone ? AppTheme.Spacing.lg : 14)
             .frame(height: isPhone ? EditorLayoutMetrics.editorPanelRowHeight : 44)
@@ -326,9 +324,7 @@ struct EditorTextDetailPanel: View {
                         .background(EditorTheme.clipping.opacity(0.18), in: Capsule())
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(EditorTheme.dimText)
+                DisclosureChevron(.tool)
             }
             .padding(.horizontal, isPhone ? AppTheme.Spacing.lg : 14)
             .frame(height: isPhone ? EditorLayoutMetrics.editorPanelRowHeight : 44)

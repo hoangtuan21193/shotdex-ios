@@ -349,9 +349,7 @@ struct EmptyLibraryView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(.tertiaryLabel))
+                DisclosureChevron()
             }
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)

@@ -41,6 +41,8 @@ enum AppTheme {
         static let floatingChromeMargin: CGFloat = 20
         /// Minimum hit target.
         static let minTouch: CGFloat = 44
+        /// A list row with a glyph (`ThemeRow`, D3).
+        static let rowMinHeight: CGFloat = 52
         /// Round glass button (`GlassIconButton`).
         static let glassButton: CGFloat = 52
         /// Icon button inside a dark action bar (capsule padding 4 around it).

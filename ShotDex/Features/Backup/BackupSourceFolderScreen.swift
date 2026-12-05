@@ -37,7 +37,7 @@ struct BackupSourceFolderScreen: View {
                             HStack {
                                 Label(name, systemImage: "folder")
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                DisclosureChevron()
                             }
                         }
                         .tint(.primary)

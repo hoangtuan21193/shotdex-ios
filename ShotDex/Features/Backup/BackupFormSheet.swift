@@ -198,9 +198,7 @@ struct BackupFormSheet: View {
                                         Text(BackupOrganizeText.summary(model.settings.organize))
                                             .foregroundStyle(.primary)
                                         Spacer(minLength: AppTheme.Spacing.sm)
-                                        Image(systemName: "chevron.right")
-                                            .font(.footnote.weight(.semibold))
-                                            .foregroundStyle(.tertiary)
+                                        DisclosureChevron()
                                     }
                                     .padding(.horizontal, AppTheme.Spacing.md)
                                     .frame(minHeight: AppTheme.Size.minTouch)
@@ -478,9 +476,7 @@ struct BackupFormSheet: View {
                     LabeledContent(String(localized: "Folder", comment: "Backup form row: folder on the server")) {
                         HStack(spacing: AppTheme.Spacing.xs) {
                             chooseValue(model.folder.map { $0.isEmpty ? "/" : $0 })
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
+                            DisclosureChevron()
                         }
                     }
                 }

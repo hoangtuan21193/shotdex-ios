@@ -32,6 +32,7 @@ struct FileServerListScreen: View {
                             FileServerRow(server: server)
                         }
                         .buttonStyle(.plain)
+                        .themeRowListInsets()
                         .swipeActions {
                             Button("Delete", role: .destructive) { pendingDelete = server }
                         }
@@ -84,25 +85,9 @@ struct FileServerRow: View {
     var showsChevron = true
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(server.name)
-                    .foregroundStyle(.primary)
-                Text(server.folderDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            Spacer()
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        ThemeRow(Text(server.name), detail: Text(server.folderDescription),
+                 detailTruncation: .middle, showsChevron: showsChevron)
+            .accessibilityElement(children: .combine)
     }
 }
 

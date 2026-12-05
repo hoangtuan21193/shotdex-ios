@@ -282,9 +282,7 @@ struct ServerExportSheet: View {
                         LabeledContent(WatermarkCopy.watermark()) {
                             HStack(spacing: 6) {
                                 Text(model.watermarkRowValue)
-                                Image(systemName: "chevron.right")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(.tertiary)
+                                DisclosureChevron()
                             }
                         }
                         .contentShape(Rectangle())

@@ -889,9 +889,7 @@ struct ServerListRow: View {
             Spacer(minLength: 8)
             switch item {
             case .folder:
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                DisclosureChevron()
             case .photo:
                 if isInLibrary {
                     Image(systemName: "checkmark.circle.fill")

@@ -96,9 +96,7 @@ struct VideoCaptionsPanel: View {
                     .font(.system(size: 14))
                     .foregroundStyle(.white.opacity(0.55))
                     .lineLimit(1)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.55))
+                DisclosureChevron(.tool)
             }
             .padding(.horizontal, 16)
             .frame(height: 42)

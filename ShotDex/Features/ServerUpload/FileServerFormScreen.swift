@@ -322,26 +322,14 @@ struct FileServerFormScreen: View {
 
     @ViewBuilder
     private func foundServerRow(_ server: DiscoveredServer) -> some View {
-        let label = HStack(spacing: 12) {
-            Image(systemName: Self.symbol(for: server.kind))
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .frame(width: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(server.name)
-                    .foregroundStyle(.primary)
-                Text(server.protocolSummary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        let label = ThemeRow(Text(server.name), icon: Self.symbol(for: server.kind),
+                             detail: Text(server.protocolSummary), showsChevron: false) {
             if isFilled(from: server) {
                 Image(systemName: "checkmark")
                     .foregroundStyle(.tint)
                     .accessibilityLabel("Selected")
             }
         }
-        .contentShape(Rectangle())
         Button { startConnectAs(server) } label: { label }
             .buttonStyle(.plain)
             .accessibilityHint("Sign in to this server")

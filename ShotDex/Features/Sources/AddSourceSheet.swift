@@ -223,11 +223,7 @@ struct AddSourceSheet: View {
             // Full height too, so two cards in a row end level.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .panelBox()
-            .overlay {
-                if selected {
-                    RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(.tint, lineWidth: 1.5)
-                }
-            }
+            .selectionRing(selected, radius: AppTheme.Radius.sm)
     }
 
     private func option(title: String, detail: String, systemImage: String, @ViewBuilder trailing: () -> some View) -> some View {

@@ -224,9 +224,7 @@ struct ServerUploadSheet: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.head)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                DisclosureChevron()
             }
             .contentShape(Rectangle())
         }

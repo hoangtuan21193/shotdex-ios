@@ -1260,8 +1260,7 @@ struct VideoStudioSheetHost: View {
                     Text(overlay.fontFamilyName.isEmpty ? String(localized: "System") : overlay.fontFamilyName)
                         .font(.system(size: 13, weight: .semibold)).lineLimit(1)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(EditorTheme.dimText)
+                    DisclosureChevron(.tool)
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)

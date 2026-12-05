@@ -484,9 +484,7 @@ struct CompressionScreen: View {
                     .font(.system(size: 15))
                     .foregroundStyle(EditorTheme.secondaryText)
                     .lineLimit(1)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(EditorTheme.dimText)
+                DisclosureChevron(.tool)
             }
             .padding(.leading, 14)
             .padding(.trailing, 12)

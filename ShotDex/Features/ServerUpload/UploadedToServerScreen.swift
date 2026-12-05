@@ -84,6 +84,7 @@ struct UploadedToServerScreen: View {
                     } label: {
                         destinationRow(destination)
                     }
+                    .themeRowListInsets()
                 }
             } header: {
                 Text("Where They Are")
@@ -211,20 +212,13 @@ struct UploadedToServerScreen: View {
 
     /// Connection name, the folder under it, how many photos.
     private func destinationRow(_ destination: UploadDestination) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "externaldrive.connected.to.line.below")
-                .foregroundStyle(.secondary)
-                .frame(width: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(destination.connectionName)
-                Text(destination.folder.isEmpty ? "/" : destination.folder)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.head)
-            }
-            Spacer()
+        // The List's NavigationLink draws the chevron.
+        ThemeRow(Text(destination.connectionName),
+                 icon: "externaldrive.connected.to.line.below",
+                 detail: Text(destination.folder.isEmpty ? "/" : destination.folder),
+                 detailTruncation: .head, showsChevron: false) {
             Text(destination.assetIds.count, format: .number)
+                .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
@@ -268,6 +262,7 @@ private struct UploadedFolderCard: View {
     let assetIds: [String]
 
     @Environment(PhotoLibraryService.self) private var photoLibrary
+    @Environment(\.theme) private var theme
     @State private var assets: [PHAsset] = []
 
     var body: some View {
@@ -284,33 +279,12 @@ private struct UploadedFolderCard: View {
                         .clipped()
                 }
             }
-            HStack(spacing: 10) {
-                Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(isFeatured ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .frame(width: 24)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                    HStack(spacing: 4) {
-                        Text(detail)
-                            .lineLimit(1)
-                            .truncationMode(.head)
-                        Text(verbatim: "· \(count.formatted())")
-                            .monospacedDigit()
-                            .fixedSize()
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
+            // The count sits at the end of the detail, so the head
+            // truncation of a long path never takes it.
+            ThemeRow(Text(title), icon: systemImage, iconTint: isFeatured ? theme.accent : nil,
+                     detail: Text(detail) + Text(verbatim: " · \(count.formatted())").monospacedDigit(),
+                     detailTruncation: .head)
             .padding(.horizontal, AppTheme.Spacing.md)
-            .padding(.vertical, 10)
         }
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle.app(AppTheme.Radius.lg))

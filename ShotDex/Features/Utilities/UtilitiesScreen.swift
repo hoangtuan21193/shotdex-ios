@@ -230,7 +230,7 @@ struct UtilitiesScreen: View {
                 row(item)
                 if item.id != items.last?.id {
                     Hairline()
-                        .padding(.leading, UtilityRowLabel.titleInset)
+                        .padding(.leading, ThemeRowMetrics.titleInset)
                 }
             }
         }
@@ -455,47 +455,24 @@ private struct UtilityRowLabel: View {
     /// what a tool with no count is for.
     var spokenDetail: String?
 
-    /// Glyph column plus the gap after it, from the page margin — where the
-    /// title starts and the hairline between rows begins.
-    static let titleInset = glyphWidth + AppTheme.Spacing.md
-    private static let glyphWidth: CGFloat = 28
-
-    @ScaledMetric(relativeTo: .body) private var scaledGlyphWidth = glyphWidth
+    @Environment(\.theme) private var theme
 
     var body: some View {
-        HStack(spacing: AppTheme.Spacing.md) {
-            Image(systemName: systemImage)
-                .font(.body)
-                // Not accent: DESIGN.md §10.6 keeps accent for active and
-                // selected state, and a row's identifying glyph is neither.
-                .foregroundStyle(.secondary)
-                .frame(width: scaledGlyphWidth)
-            Text(title)
-                .font(.body)
-                .foregroundStyle(Color(.label))
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-            Spacer(minLength: AppTheme.Spacing.sm)
+        // No side padding: the rows sit on the page under the label, not
+        // inside a card.
+        ThemeRow(Text(title), icon: systemImage) {
             // Readouts (Darkroom): monospaced, as a camera shows a count.
             if let count {
                 Text(count, format: .number)
-                    .font(DarkroomTheme.label(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .font(theme.label(.subheadline))
+                    .foregroundStyle(theme.textSecondary)
             } else if let newCount {
                 Text("\(newCount) New", comment: "Utilities row: how many new items wait for review")
-                    .font(DarkroomTheme.label(.subheadline))
+                    .font(theme.label(.subheadline))
                     .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
             }
-            Image(systemName: "chevron.forward")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
         }
-        // No side padding: the rows sit on the page under the label, not
-        // inside a card.
-        .padding(.vertical, AppTheme.Spacing.md)
-        .frame(minHeight: AppTheme.Size.minTouch)
-        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(.isButton)

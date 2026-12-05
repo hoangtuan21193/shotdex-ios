@@ -439,9 +439,7 @@ struct EditorMaskCurveRow: View {
                 Text(hasCurve ? "Edited" : "Edit Curve")
                     .font(EditorTheme.rowLabel)
                     .foregroundStyle(EditorTheme.secondaryText)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(EditorTheme.dimText)
+                DisclosureChevron(.tool)
             }
             .padding(.horizontal, AppTheme.Spacing.lg)
             .frame(minHeight: EditorLayoutMetrics.editorPanelRowHeight)

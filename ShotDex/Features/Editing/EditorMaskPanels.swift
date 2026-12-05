@@ -158,9 +158,7 @@ struct EditorMaskRow: View {
             .accessibilityLabel("Mask effect")
             .accessibilityValue(mask.isVisible ? "On" : "Off")
 
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(EditorTheme.dimText)
+            DisclosureChevron(.tool)
         }
         .padding(.horizontal, 10)
         .frame(height: 56)

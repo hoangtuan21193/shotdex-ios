@@ -95,15 +95,7 @@ struct LibraryInspector: View {
                         Button {
                             isSelectedItemsPresented = true
                         } label: {
-                            HStack {
-                                Text(String(localized: "Show Selected", comment: "Selection inspector: shows every selected photo, each tap deselecting it"))
-                                Spacer(minLength: AppTheme.Spacing.sm)
-                                Image(systemName: "chevron.forward")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(.tertiary)
-                                    .accessibilityHidden(true)
-                            }
-                            .contentShape(Rectangle())
+                            ThemeRow(Text(String(localized: "Show Selected", comment: "Selection inspector: shows every selected photo, each tap deselecting it")))
                         }
                         .hoverEffect(.highlight)
                         .accessibilityHint(String(localized: "Shows the selected photos; tap one to deselect it", comment: "VoiceOver hint on the selection inspector's Show Selected"))

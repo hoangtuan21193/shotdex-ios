@@ -263,9 +263,7 @@ struct SmartAlbumRuleRow: View {
                     .foregroundStyle(Color.primary)
                     .lineLimit(1)
                     .truncationMode(.head)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                DisclosureChevron()
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

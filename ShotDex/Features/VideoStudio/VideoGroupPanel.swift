@@ -174,9 +174,7 @@ struct VideoGroupPanel: View {
                     .font(.system(size: isDesk ? 15 : 13))
                     .foregroundStyle(.white.opacity(0.55))
                     .lineLimit(1)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.55))
+                DisclosureChevron(.tool)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, inset)

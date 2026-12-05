@@ -552,9 +552,7 @@ struct VideoCompressionScreen: View {
                     Spacer(minLength: 0)
                     Self.badge(item.state)
                     if pair != nil {
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(EditorTheme.dimText)
+                        DisclosureChevron(.tool)
                     }
                 }
                 .padding(AppTheme.Spacing.sm)

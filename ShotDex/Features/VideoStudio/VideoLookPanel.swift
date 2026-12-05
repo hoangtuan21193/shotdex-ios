@@ -530,9 +530,7 @@ struct VideoLookPanel: View {
                     .font(.system(size: isWide ? 17 : 12.5))
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: isWide ? 14 : 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.35))
+                DisclosureChevron(.tool)
             }
             .opacity(isEnabled ? 1 : 0.35)
             .padding(.horizontal, style.inset)
@@ -744,10 +742,7 @@ struct VideoMissingLUTBanner: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if onShowLook != nil {
-                Image(systemName: "chevron.right")
-                    .font(EditorTheme.pillLabel)
-                    .foregroundStyle(EditorTheme.glyphIdle)
-                    .accessibilityHidden(true)
+                DisclosureChevron(.tool)
             }
         }
         .padding(.vertical, 8)

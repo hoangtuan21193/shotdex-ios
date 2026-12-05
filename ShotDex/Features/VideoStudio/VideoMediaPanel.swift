@@ -552,9 +552,7 @@ private struct VideoInVideoList: View {
             Text(verbatim: row.span)
                 .font(.system(size: 12, weight: .medium, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.7))
-            Image(systemName: "chevron.right")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.35))
+            DisclosureChevron(.tool)
         }
         .padding(.horizontal, VideoMediaPanelMetrics.rowInset)
         .frame(height: rowHeight)
@@ -762,9 +760,7 @@ private struct VideoMediaAlbumRow: View {
             Text(verbatim: "\(album.count)")
                 .font(.system(size: 12, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.45))
-            Image(systemName: "chevron.right")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.35))
+            DisclosureChevron(.tool)
         }
         .padding(.horizontal, VideoMediaPanelMetrics.rowInset)
         .frame(height: VideoMediaPanelMetrics.albumRowHeight)

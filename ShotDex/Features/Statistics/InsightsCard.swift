@@ -126,10 +126,7 @@ struct InsightsCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if insight.filter != nil {
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
+                DisclosureChevron()
             }
         }
         .contentShape(Rectangle())
@@ -156,10 +153,7 @@ struct InsightsCard: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(text).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
+                        DisclosureChevron()
                     }
                     .font(.footnote)
                     .foregroundStyle(.secondary)

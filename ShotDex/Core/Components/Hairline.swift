@@ -8,8 +8,8 @@ import SwiftUI
 /// thickness are the system's, not the theme's — and of a hand-built
 /// `Rectangle().fill(…).frame(height: 1)`.
 ///
-/// Insets stay with the caller (`.padding(.leading, 52)` lines a rule up
-/// with a row's text), and so does a fixed length on a vertical rule
+/// Insets stay with the caller (`ThemeRowMetrics.titleInset` lines a rule
+/// up with a `ThemeRow`'s title), and so does a fixed length on a vertical rule
 /// (`.frame(height: 18)`). `Divider()` stays only inside a `Menu`, a
 /// context menu or a `Picker`, where the system draws the separator.
 struct Hairline: View {

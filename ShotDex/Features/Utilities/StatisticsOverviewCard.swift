@@ -24,9 +24,7 @@ struct StatisticsOverviewCard: View {
                     .themeCaps()
                     .foregroundStyle(.secondary)
                 Spacer(minLength: AppTheme.Spacing.sm)
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                DisclosureChevron()
             }
             if isWide {
                 HStack(alignment: .bottom, spacing: AppTheme.Spacing.xxl) {

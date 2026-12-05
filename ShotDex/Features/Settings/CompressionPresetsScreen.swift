@@ -10,6 +10,7 @@ struct CompressionPresetsScreen: View {
             TitledSection("Built-in") {
                 ForEach(ResizePreset.builtIns) { preset in
                     presetRow(preset)
+                        .themeRowListInsets()
                 }
             }
             Section {
@@ -20,6 +21,7 @@ struct CompressionPresetsScreen: View {
                         presetRow(preset)
                     }
                     .buttonStyle(.plain)
+                    .themeRowListInsets()
                 }
                 .onDelete { indexes in
                     let ids = indexes.map {
@@ -64,22 +66,9 @@ struct CompressionPresetsScreen: View {
     }
 
     private func presetRow(_ preset: ResizePreset) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(preset.name)
-                    .foregroundStyle(.primary)
-                Text(detail(for: preset))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            if !preset.isBuiltIn {
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-        }
-        .contentShape(Rectangle())
+        // Built-in presets cannot be edited, so they lead nowhere.
+        ThemeRow(Text(preset.name), detail: Text(detail(for: preset)),
+                 showsChevron: !preset.isBuiltIn)
     }
 
     private func detail(for preset: ResizePreset) -> String {

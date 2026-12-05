@@ -401,7 +401,7 @@ struct FileExportSheet: View {
                 Text(WatermarkCopy.watermark()).foregroundStyle(.primary)
                 Spacer(minLength: AppTheme.Spacing.sm)
                 Text(model.watermarkRowValue).foregroundStyle(.secondary).lineLimit(1)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                DisclosureChevron()
             }
             .modifier(RowHeight(layout: layout))
             .contentShape(Rectangle())
@@ -425,7 +425,7 @@ struct FileExportSheet: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 if layout == .card {
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    DisclosureChevron()
                 }
             }
             .modifier(RowHeight(layout: layout))

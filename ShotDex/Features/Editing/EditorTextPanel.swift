@@ -323,9 +323,7 @@ struct EditorLayerRow: View {
             .accessibilityLabel(isVisible ? "Hide \(title)" : "Show \(title)")
 
             Button(action: onDetail) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                DisclosureChevron(.tool)
                     .frame(width: 30, height: 44)
                     .contentShape(Rectangle())
             }

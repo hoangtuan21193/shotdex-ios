@@ -5,6 +5,7 @@ import SwiftUI
 /// is away, and + to add one.
 struct SourcesGroup: View {
     @Environment(AppDependencies.self) private var dependencies
+    @Environment(\.theme) private var theme
     @State private var isAddingSource = false
     /// The card whose Import from Card screen is up (FS-20 §4).
     @State private var openCard: RememberedCard?
@@ -27,13 +28,13 @@ struct SourcesGroup: View {
             }
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    if index > 0 { Hairline().padding(.leading, 52) }
+                    if index > 0 { Hairline().padding(.leading, AppTheme.Spacing.lg + ThemeRowMetrics.titleInset) }
                     rowView(row)
                 }
                 // A card plugged in shows here within 2 s and opens nothing
                 // until tapped (FS-20 AC-19).
                 ForEach(dependencies.cards.connectedCards) { card in
-                    Hairline().padding(.leading, 52)
+                    Hairline().padding(.leading, AppTheme.Spacing.lg + ThemeRowMetrics.titleInset)
                     Button { openCard = card } label: { cardRow(card) }
                         .buttonStyle(.plain)
                 }
@@ -93,28 +94,9 @@ struct SourcesGroup: View {
     private func cardRow(_ card: RememberedCard) -> some View {
         let model = dependencies.ingest.models[card.id]
         let isCamera = dependencies.cards.isCameraDevice(card.id)
-        return HStack(spacing: AppTheme.Spacing.md) {
-            Image(systemName: isCamera ? "camera" : "sdcard")
-                .frame(width: 24)
-                .foregroundStyle(Color(.secondaryLabel))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(card.name).lineLimit(1)
-                Text(cardDetail(model, isCamera: isCamera))
-                    .font(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(Color(.secondaryLabel))
-                    .lineLimit(1)
-            }
-            Spacer(minLength: AppTheme.Spacing.sm)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color(.tertiaryLabel))
-                .accessibilityHidden(true)
-        }
+        return ThemeRow(Text(card.name), icon: isCamera ? "camera" : "sdcard",
+                        detail: Text(cardDetail(model, isCamera: isCamera)).monospacedDigit())
         .padding(.horizontal, AppTheme.Spacing.lg)
-        .frame(minHeight: 60)
-        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint(Text("Import from Card", tableName: IngestCopy.table, comment: "VoiceOver hint of a card's row in Sources"))
@@ -135,15 +117,10 @@ struct SourcesGroup: View {
     }
 
     private func rowView(_ row: SourcesModel.Row) -> some View {
-        HStack(spacing: AppTheme.Spacing.md) {
-            Image(systemName: SourceRowView.systemImage(row.text.kind))
-                .frame(width: 24)
-                .foregroundStyle(Color(.secondaryLabel))
-                .accessibilityHidden(true)
-            Text(row.name)
-                .foregroundStyle(row.text.isOffline ? Color(.secondaryLabel) : Color(.label))
-                .lineLimit(1)
-            Spacer(minLength: AppTheme.Spacing.sm)
+        // No chevron: a source opens like an album, and the card row below
+        // is the one that leads to a separate step (import).
+        ThemeRow(Text(row.name).foregroundStyle(row.text.isOffline ? theme.textSecondary : theme.textPrimary),
+                 icon: SourceRowView.systemImage(row.text.kind), showsChevron: false) {
             if row.text.isOffline {
                 Label(String(localized: "Offline", comment: "Collections: a source that is unplugged or unreachable"), systemImage: "bolt.horizontal.circle")
                     .font(.caption.weight(.semibold))
@@ -163,12 +140,11 @@ struct SourcesGroup: View {
                     .accessibilityLabel(Text(verbatim: SourceRowText.notSyncingSpoken))
             } else {
                 Text(row.text.count.formatted())
-                    .font(DarkroomTheme.label(.subheadline))
-                    .foregroundStyle(Color(.secondaryLabel))
+                    .font(theme.label(.subheadline))
+                    .foregroundStyle(theme.textSecondary)
             }
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
-        .frame(minHeight: 52)
         .accessibilityElement(children: .combine)
     }
 }

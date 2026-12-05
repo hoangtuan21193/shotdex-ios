@@ -188,7 +188,7 @@ Thumbnail trong lưới ảnh: vuông, không bo (do `PhotoGridCollectionView` q
 
 - **Spacing scale:** 4 / 8 / 12 / 16 / 20 / 24. Không dùng 6, 10, 14, 18 cho khoảng cách.
 - **Lề ngang màn hình:** 16 (tầng A/B), 16 (tầng D panel), 20 (chrome nổi tầng C).
-- **Chiều cao chạm tối thiểu:** 44×44. Nút tròn kính: **52×52** (`GlassIconButton`). Nút icon trong action bar tối: **40×40** trong capsule padding 4.
+- **Chiều cao chạm tối thiểu:** 44×44; hàng danh sách (`ThemeRow`) **52** (`AppTheme.Size.rowMinHeight`). Nút tròn kính: **52×52** (`GlassIconButton`). Nút icon trong action bar tối: **40×40** trong capsule padding 4.
 - **Nút hành động chính (full width):** cao **50**, `r-md`.
 - **Pill / token:** cao **28** (tầng D, `EditorPillLabel`) hoặc **32** (tầng A/B). Đó là chiều cao **vẽ**; vùng chạm vẫn 44 — chip, pill và nút 28–32pt của tầng D giữ hình và lấy target 44 bằng `minimumHitTarget(drawnHeight:)` (`Features/Shared/HitTarget.swift`), không phóng to (DUO_LOOP 22b, 2026-11-13).
   - *Ngoại lệ đã ghi (row 20d3):* chip Speed của panel clip (phone/Duo, vẽ 30) nằm ở dòng đầu scroll view — scroll view không nhận chạm trên mép nó — nên vùng chạm nở **lệch**: lên 4, xuống 10 (dòng vẽ đè dòng dưới bằng `zIndex`), ngang 3,5 (`VideoStudioMetrics.speedChipTouchGrowth`), thay vì `minimumHitTarget` đối xứng. Inset né góc bo của màn trong Duo (đầu panel có ✕/✓ ở góc trên phải — Music, phiên Look, Export — xuống 11, vào 20 từ mép phải màn (cột sát mép); `VideoStudioMetrics.CornerPanelHead`, rows 20d3/20d4) đo theo đường cong màn, không theo thang khoảng cách.
@@ -384,9 +384,15 @@ công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay 
 
 - Nền `.systemGroupedBackground`; mỗi nhóm một thẻ `.secondarySystemGroupedBackground`, `r-lg`; tiêu đề nhóm chữ hoa
   nhỏ `.footnote` đậm vừa `.secondary`, thụt 16, cách thẻ 8; 24 giữa hai nhóm.
-- Hàng (`UtilityRowLabel`): đệm 16 ngang / 12 dọc, tối thiểu 44; glyph `.body` `.secondary` trong cột 28 (scale theo
-  `.body`), tên `.body`, **số đếm `.secondary` mono-digit bên phải** khi công cụ có việc chờ, chevron `.footnote`
-  đậm vừa `.tertiary`; `Hairline` thụt tới đầu tên (16 + 28 + 12 = 56), không có sau hàng cuối.
+- Hàng (`UtilityRowLabel` = `ThemeRow`): đệm 16 ngang (của thẻ) / 8 dọc, **tối thiểu 52** (`AppTheme.Size.rowMinHeight`,
+  D3); glyph `.body` `.secondary` trong cột 28 (scale theo `.body`), tên `.body`, **số đếm `.secondary` mono-digit bên
+  phải** khi công cụ có việc chờ, `DisclosureChevron` (`.footnote` đậm vừa `.tertiary`); `Hairline` thụt tới đầu tên
+  (16 + `ThemeRowMetrics.titleInset` = 16 + 28 + 12 = 56), không có sau hàng cuối.
+- **Mọi hàng dẫn tới đâu đó hoặc gọi tên một thứ** (công cụ, nguồn, kết nối server, thư mục đã lên server) là `ThemeRow`
+  (`Core/Components/ThemeRow.swift`) — không tự dựng `HStack` glyph + tên + chevron. Mọi chevron mở-tiếp là
+  `DisclosureChevron()` (tầng D: `DisclosureChevron(.tool)`, trắng mờ của panel) — không viết `Image(systemName:
+  "chevron.forward")` trần. Ngoại lệ: chevron xổ/thu (section, header ngày), stepper trước/sau, nút lịch sử. Thẻ chọn có
+  đoạn mô tả dưới tên (Add Source) là thẻ, không phải hàng.
 - **Ở đây có vẽ số đếm**, khác §10.1d-bis: số của một công cụ trả lời "có việc gì chờ không" (12 nhóm trùng, 6 ảnh ẩn,
   album Recently Deleted) — đó chính là lý do mở nó, giống mục Utilities của app Photos. Công cụ không có số thì không vẽ.
 - Màn rộng: **cột độc lập** như dashboard Statistics (§10.1c), thẻ rộng ≥ 300, 1…4 cột; mỗi nhóm theo thứ tự vào

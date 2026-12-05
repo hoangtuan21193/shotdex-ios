@@ -49,10 +49,7 @@ struct SettingsAIScreen: View {
                                 systemImage: provider.kind == .homeServer ? "server.rack" : "key",
                                 tint: provider.kind == .homeServer ? .blue : .teal
                             )
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                                .accessibilityHidden(true)
+                            DisclosureChevron()
                         }
                     }
                     .tint(.primary)
