@@ -84,8 +84,7 @@ struct SmartAlbumConditionsBar: View {
                             .lineLimit(1)
                         if let subtitle {
                             Text(subtitle)
-                                .font(.caption)
-                                .monospacedDigit()
+                                .font(DarkroomTheme.label(.caption))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }

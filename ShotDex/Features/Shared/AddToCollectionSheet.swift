@@ -84,7 +84,7 @@ struct AddToCollectionSheet: View {
                 }
 
                 if !shotDexAlbums.isEmpty {
-                    Section(String(localized: "ShotDex Albums", comment: "Add to Collection: albums ShotDex keeps, holding photos from any source")) {
+                    DarkroomSection(String(localized: "ShotDex Albums", comment: "Add to Collection: albums ShotDex keeps, holding photos from any source")) {
                         ForEach(shotDexAlbums) { album in
                             Button {
                                 add(toShotDexAlbum: album.id)
@@ -117,9 +117,9 @@ struct AddToCollectionSheet: View {
                             .disabled(isBusy || photosAlbumsUnavailable)
                         }
                     } header: {
-                        Text(namesKinds
+                        DarkroomListHeader(Text(namesKinds
                              ? String(localized: "Photos Albums", comment: "Add to Collection: albums of the Photos app")
-                             : String(localized: "Your Albums"))
+                             : String(localized: "Your Albums")))
                     } footer: {
                         if photosAlbumsUnavailable {
                             Text(ShotDexAlbumStore.photosAlbumLimit)
@@ -127,6 +127,7 @@ struct AddToCollectionSheet: View {
                     }
                 }
             }
+            .darkroomList()
             .navigationTitle("Add to Collection")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -185,8 +186,8 @@ struct AddToCollectionSheet: View {
             Spacer()
             if let count {
                 Text(count.formatted())
+                    .font(DarkroomTheme.label(.subheadline))
                     .foregroundStyle(Color(.secondaryLabel))
-                    .monospacedDigit()
             }
         }
         .opacity(isDimmed ? 0.38 : 1)

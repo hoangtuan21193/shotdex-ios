@@ -15,6 +15,7 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 input{font-family:inherit}
 </style>
 </helmet>
+<!-- 2026-12-05 Darkroom (DESIGN §2a): always dark (#0B0B0C page, hairline 10 %); chrome off = black; toolbar and controls unchanged. -->
 <div style="width: 1032px; height: 1376px; position: relative; overflow: hidden; border-radius: 18px; background: {{bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; font-size: 17px">
 <!-- STAGE: the photo on the window background (the Viewer is not tier D); sidebar hidden while the viewer is open -->
 <!-- Single tap toggles chrome (FS-02 §8); double tap zooms; state persists across swipe; swipe down closes (photo shrinks back to its grid cell). -->
@@ -63,7 +64,7 @@ const LIGHT = { content:'#FFFFFF', label:'rgba(0,0,0,0.88)', label2:'rgba(0,0,0,
   sheet:'#F6F6F8', sheetShadow:'0 24px 60px rgba(0,0,0,0.28)', scrim:'rgba(0,0,0,0.18)', rowAlt:'rgba(0,0,0,0.03)',
   field:'#FFFFFF', redText:'#C4001A', greenText:'#1F7A35', orangeText:'#9A5200',
   segOn:'#FFFFFF', segShadow:'0 1px 2px rgba(0,0,0,0.18)', checkboxStroke:'rgba(0,0,0,0.25)' };
-const DARK = { content:'#1C1C1E', label:'rgba(255,255,255,0.90)', label2:'rgba(255,255,255,0.58)', label3:'rgba(255,255,255,0.28)',
+const DARK = { content:'#0B0B0C', label:'rgba(255,255,255,0.90)', label2:'rgba(255,255,255,0.58)', label3:'rgba(255,255,255,0.28)',
   sep:'rgba(255,255,255,0.10)', fill:'rgba(255,255,255,0.07)', fill2:'#2C2C2E', pressed:'rgba(255,255,255,0.12)', track:'rgba(255,255,255,0.14)',
   glass:'rgba(50,50,54,0.72)', glassStroke:'rgba(255,255,255,0.10)', glassShadow:'0 2px 12px rgba(0,0,0,0.45)',
   sidebar:'rgba(38,38,42,0.86)', sidebarShadow:'0 8px 28px rgba(0,0,0,0.5)', rowSel:'rgba(255,255,255,0.10)',
@@ -170,7 +171,7 @@ function menu(t, arr, keys){
       bg:hi?t.accentFill:'transparent', fg:hi?t.onAccentFill:(dis?t.label3:(red?t.redText:t.label)), kc:hi?t.onAccentFill:(dis?t.label3:t.label2)};
   });
 }
-function edges(dark){ return { edge: dark?'rgba(28,28,30,0.85)':'rgba(255,255,255,0.85)', edgeClear: dark?'rgba(28,28,30,0)':'rgba(255,255,255,0)' }; }
+function edges(dark){ return { edge: dark?'rgba(11,11,12,0.85)':'rgba(255,255,255,0.85)', edgeClear: dark?'rgba(11,11,12,0)':'rgba(255,255,255,0)' }; }
 function strip(t, cur, o){ o=o||{}; const out=[];
   for(let i=0;i<12;i++){ const isCur=i===cur; const inSet=(o.set||[]).indexOf(i)>=0; const del=(o.del||[]).indexOf(i)>=0;
     out.push({bg:tile(i*7+2), op:del?'0.5':'1', ring:isCur||inSet||del, ringColor:del?t.red:(isCur?(o.curColor||t.accent):(o.setColor||t.accent)), edited:(i%4)===1,
@@ -178,7 +179,7 @@ function strip(t, cur, o){ o=o||{}; const out=[];
   return out; }
 class Component extends DCLogic {
   renderVals() {
-    const dark=!!this.props.dark; const t = dark ? DARK : LIGHT;
+    const dark=true /* Darkroom: always dark (DESIGN §2a) */; const t = dark ? DARK : LIGHT;
     const map = dark ? {land:'#2E3235', water:'#1F3B57', park:'#2C4433', road:'#4A4F55'} : {land:'#EEEAE0', water:'#A9CDEB', park:'#C9DFB4', road:'#FFFFFF'};
     // FS-02 §8: chrome "hidden" = one tap; toolbar, filmstrip and inspector go, the page turns black in light and dark
     // alike and the photo refits to the full screen (3:2 -> 1376 x 917). Only the download ring stays.

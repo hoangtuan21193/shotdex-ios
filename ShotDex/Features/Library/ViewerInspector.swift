@@ -62,8 +62,7 @@ struct ViewerInspector: View {
             .modifier(HardTopScrollEdge())
             // Opaque, as the board draws it: the iOS 26 inspector is glass,
             // and the photo and filmstrip under it bled through the facts.
-            .scrollContentBackground(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .darkroomList()
             // Inspector rows 44 (FS-21.01 §4), taller with the text.
             .environment(\.defaultMinListRowHeight, AppTheme.Size.minTouch)
             .onChange(of: scrollsToGetInfo, initial: true) { _, scrolls in
@@ -252,9 +251,8 @@ struct ViewerInspector: View {
             }
             if let line = exposureLine {
                 Text(line)
-                    .font(.subheadline)
+                    .font(DarkroomTheme.label(.subheadline))
                     .foregroundStyle(.secondary)
-                    .monospacedDigit()
             }
         } header: {
             sectionHeader(String(localized: "Camera and Lens", comment: "iPad viewer inspector section"))
@@ -284,8 +282,7 @@ struct ViewerInspector: View {
     private func exposureTile(_ value: String?, _ name: String) -> some View {
         VStack(spacing: 2) {
             Text(value ?? "—")
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
+                .font(DarkroomTheme.figure(.subheadline))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.8)
             Text(name)
@@ -348,9 +345,8 @@ struct ViewerInspector: View {
                         Text(title)
                     }
                     Text(coordinateText(coordinate))
-                        .font(.subheadline)
+                        .font(DarkroomTheme.label(.subheadline))
                         .foregroundStyle(.secondary)
-                        .monospacedDigit()
                         .textSelection(.enabled)
                 }
                 .accessibilityElement(children: .combine)
@@ -439,10 +435,9 @@ struct ViewerInspector: View {
                 }
                 ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                     VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-                        Text(section.title)
-                            .font(.subheadline.weight(.semibold))
+                        DarkroomListHeader(Text(section.title))
                             .accessibilityAddTraits(.isHeader)
-                        CompactMetadataGrid(rows: section.rows)
+                        CompactMetadataGrid(rows: section.rows, setsValuesAsReadouts: !section.isProse)
                     }
                     .padding(.vertical, AppTheme.Spacing.xs)
                     // ⌘I lands on the first row (a `List` scrolls to rows, not headers).
@@ -505,7 +500,7 @@ struct ViewerInspector: View {
                 .foregroundStyle(.secondary)
             if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppTheme.Spacing.sm) }
             Text(row.value)
-                .font(.caption.monospaced())
+                .font(DarkroomTheme.label(.caption))
                 .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
         }
         .textSelection(.enabled)
@@ -515,12 +510,7 @@ struct ViewerInspector: View {
     // MARK: Pieces
 
     private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.subheadline.weight(.semibold))
-            // The label colour itself: a header's hierarchical `.secondary`
-            // came out near tertiary on the grouped background (R1, ~2:1).
-            .foregroundStyle(Color(.secondaryLabel))
-            .textCase(nil)
+        DarkroomListHeader(Text(title))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -538,8 +528,7 @@ struct ViewerInspector: View {
                 .foregroundStyle(.secondary)
                 .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? nil : labelWidth, alignment: .leading)
             Text(text)
-                .font(.subheadline)
-                .monospacedDigit()
+                .font(DarkroomTheme.label(.subheadline))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
                 .truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)

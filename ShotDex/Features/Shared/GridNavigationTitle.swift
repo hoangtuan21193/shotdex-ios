@@ -17,10 +17,15 @@ struct GridNavigationTitle: View {
                 .font(.headline)
                 .lineLimit(1)
             if let subtitle {
+                // A date, so a readout: the grid's own date labels' face
+                // (DESIGN.md §2a).
                 Text(subtitle)
-                    .font(.caption)
+                    .font(DarkroomTheme.label(.caption))
+                    .tracking(DarkroomTheme.labelTrackingTight)
+                    .textCase(.uppercase)
+                    // Read as written, not as capitals.
+                    .accessibilityLabel(Text(verbatim: subtitle))
                     .foregroundStyle(.secondary)
-                    .monospacedDigit()
                     .lineLimit(1)
                     .contentTransition(.numericText())
                     .animation(.easeInOut(duration: 0.18), value: subtitle)

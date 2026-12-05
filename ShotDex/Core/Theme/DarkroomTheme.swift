@@ -118,7 +118,7 @@ struct DarkroomListHeader: View {
         HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.sm) {
             title
                 .tracking(DarkroomTheme.labelTracking)
-                .lineLimit(1)
+                .lineLimit(2)
             Spacer(minLength: AppTheme.Spacing.sm)
             if let count {
                 Text(count, format: .number)
@@ -129,6 +129,34 @@ struct DarkroomListHeader: View {
         .font(DarkroomTheme.label())
         .textCase(.uppercase)
         .foregroundStyle(.secondary)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// `Section("Title") { … }` with its header in `DarkroomListHeader`'s face:
+/// the titled-section initialiser, for a List or Form (not a Menu, whose
+/// section titles the system draws).
+struct DarkroomSection<Content: View>: View {
+    let title: Text
+    @ViewBuilder var content: () -> Content
+
+    init(_ titleKey: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) {
+        self.title = Text(titleKey)
+        self.content = content
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, @ViewBuilder content: @escaping () -> Content) {
+        self.title = Text(title)
+        self.content = content
+    }
+
+    var body: some View {
+        Section {
+            content()
+        } header: {
+            DarkroomListHeader(title)
+        }
     }
 }
 

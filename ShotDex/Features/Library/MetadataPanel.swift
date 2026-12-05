@@ -95,7 +95,7 @@ struct MetadataPanel: View {
                         trailingSections(report)
                     }
                 }
-                .background(Color(.systemGroupedBackground))
+                .background(DarkroomTheme.background)
             } else {
                 List {
                     captionAndLocation(report)
@@ -103,6 +103,7 @@ struct MetadataPanel: View {
                     trailingSections(report)
                 }
                 .listStyle(.insetGrouped)
+                .darkroomList()
             }
         }
         .measureWidth(into: $width)
@@ -128,6 +129,7 @@ struct MetadataPanel: View {
     ) -> some View {
         List { content() }
             .listStyle(.insetGrouped)
+            .darkroomList()
             .contentMargins(.leading, isFirst ? AppTheme.Spacing.xl : AppTheme.Spacing.sm, for: .scrollContent)
             .contentMargins(.trailing, isLast ? AppTheme.Spacing.xl : AppTheme.Spacing.sm, for: .scrollContent)
             .frame(maxWidth: .infinity)
@@ -158,9 +160,9 @@ struct MetadataPanel: View {
         }
         return ForEach(sections) { section in
             Section {
-                CompactMetadataGrid(rows: section.rows)
+                CompactMetadataGrid(rows: section.rows, setsValuesAsReadouts: !section.isProse)
             } header: {
-                Label(section.title, systemImage: icon(for: section.title))
+                DarkroomListHeader(Text(section.title))
             }
         }
     }
@@ -205,7 +207,7 @@ struct MetadataPanel: View {
             Section {
                 CompactMetadataGrid(rows: rows)
             } header: {
-                Label(String(localized: "Status", comment: "Photo Info: section with the rating, flag and iCloud state"), systemImage: "star")
+                DarkroomListHeader(Text(String(localized: "Status", comment: "Photo Info: section with the rating, flag and iCloud state")))
             }
         }
     }
@@ -246,8 +248,7 @@ struct MetadataPanel: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                Label(String(localized: "On Server", comment: "Photo Info: section listing the photo's identical files on server sources"),
-                      systemImage: "externaldrive.fill.badge.checkmark")
+                DarkroomListHeader(Text(String(localized: "On Server", comment: "Photo Info: section listing the photo's identical files on server sources")))
             }
         }
     }
@@ -272,7 +273,7 @@ struct MetadataPanel: View {
                     }
                 }
             } header: {
-                Label("Uploaded to Server", systemImage: "server.rack")
+                DarkroomListHeader(Text("Uploaded to Server"))
             }
         }
     }
@@ -319,7 +320,7 @@ struct MetadataPanel: View {
                 }
                 shutterNote("About shutter count", note: note)
             } header: {
-                Label("Shutter Count", systemImage: "camera.shutter.button")
+                DarkroomListHeader(Text("Shutter Count"))
             }
         case .value(let count, let note):
             Section {
@@ -330,7 +331,7 @@ struct MetadataPanel: View {
                 }
                 shutterNote("About this value", note: note)
             } header: {
-                Label("Shutter Count", systemImage: "camera.shutter.button")
+                DarkroomListHeader(Text("Shutter Count"))
             }
         case .unavailable(let message):
             Section {
@@ -338,7 +339,7 @@ struct MetadataPanel: View {
                     .foregroundStyle(.secondary)
                 shutterNote("Why unavailable?", note: message)
             } header: {
-                Label("Shutter Count", systemImage: "camera.shutter.button")
+                DarkroomListHeader(Text("Shutter Count"))
             }
         }
     }
@@ -401,22 +402,6 @@ struct MetadataPanel: View {
             }
         }
     }
-
-    private func icon(for title: String) -> String {
-        switch title {
-        case "File": "doc"
-        case "Camera & Lens": "camera"
-        case "Exposure": "dial.medium"
-        case "Capture Settings": "slider.horizontal.3"
-        case "Date": "calendar"
-        case "Location": "location"
-        case "Rights & Description": "person.text.rectangle"
-        case "Video": "video"
-        case let title where title.hasPrefix("Video Track"): "film"
-        case "Audio Track": "waveform"
-        default: "info.circle"
-        }
-    }
 }
 
 /// Two fields per row keeps the photographer summary scannable without hiding
@@ -424,6 +409,9 @@ struct MetadataPanel: View {
 /// never truncated just to preserve density.
 struct CompactMetadataGrid: View {
     let rows: [MetadataReportRow]
+    /// Values in mono, as readouts; off for a section of prose (caption,
+    /// keywords, copyright), which mono only makes harder to read.
+    var setsValuesAsReadouts = true
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -439,13 +427,23 @@ struct CompactMetadataGrid: View {
         LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
             ForEach(rows) { row in
                 VStack(alignment: .leading, spacing: 2) {
+                    // Darkroom (DESIGN.md §2a): the back of the camera —
+                    // a small caps key over a mono readout.
                     Text(row.key)
-                        .font(.caption)
+                        .font(DarkroomTheme.label(.caption2))
+                        .tracking(DarkroomTheme.labelTrackingTight)
+                        .textCase(.uppercase)
                         .foregroundStyle(.secondary)
 
+                    // One word (a file name, "1600 × 1200" aside): one line,
+                    // shrunk, then cut in the middle — monospaced, a long
+                    // name otherwise breaks mid-word ("…JP / G").
+                    let isOneWord = !row.value.contains(" ")
                     Text(row.value)
-                        .font(.subheadline)
-                        .fontWeight(.medium)
+                        .font(setsValuesAsReadouts ? DarkroomTheme.label(.subheadline) : .subheadline.weight(.medium))
+                        .lineLimit(isOneWord ? 1 : nil)
+                        .minimumScaleFactor(isOneWord ? 0.75 : 1)
+                        .truncationMode(.middle)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                 }
@@ -482,7 +480,7 @@ private struct PhotoLocationUnavailableSection: View {
                 "No location data. This item doesn't contain a saved capture location."
             )
         } header: {
-            Label("Location", systemImage: "map")
+            DarkroomListHeader(Text("Location"))
         }
     }
 }
@@ -558,7 +556,7 @@ private struct PhotoLocationSection: View {
             }
             .textSelection(.enabled)
         } header: {
-            Label("Location", systemImage: "map")
+            DarkroomListHeader(Text("Location"))
         } footer: {
             if place == nil, !isResolving {
                 Text("Place name needs a network connection. The saved coordinate remains available offline.")
@@ -590,11 +588,12 @@ private struct PhotoLocationSection: View {
     private var coordinateFact: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Coordinates")
-                .font(.caption)
+                .font(DarkroomTheme.label(.caption2))
+                .tracking(DarkroomTheme.labelTrackingTight)
+                .textCase(.uppercase)
                 .foregroundStyle(.secondary)
             Text(coordinateText)
-                .font(.subheadline)
-                .fontWeight(.medium)
+                .font(DarkroomTheme.label(.subheadline))
         }
         .accessibilityElement(children: .combine)
     }
@@ -604,14 +603,14 @@ private struct PhotoLocationSection: View {
         if let altitude = location.altitude, abs(altitude) >= 0.5 {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Altitude")
-                    .font(.caption)
+                    .font(DarkroomTheme.label(.caption2))
+                    .tracking(DarkroomTheme.labelTrackingTight)
+                    .textCase(.uppercase)
                     .foregroundStyle(.secondary)
                 Text(altitude, format: .number.precision(.fractionLength(0)))
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+                    .font(DarkroomTheme.label(.subheadline))
                 + Text(" m")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+                    .font(DarkroomTheme.label(.subheadline))
             }
             .accessibilityElement(children: .combine)
         }
@@ -629,11 +628,11 @@ private struct RawMetadataView: View {
     var body: some View {
         List {
             ForEach(sections) { section in
-                Section(section.title) {
+                Section {
                     ForEach(section.rows) { row in
                         LabeledContent {
                             Text(row.value)
-                                .font(.caption.monospaced())
+                                .font(DarkroomTheme.label(.caption))
                                 .multilineTextAlignment(.trailing)
                                 .textSelection(.enabled)
                         } label: {
@@ -642,10 +641,13 @@ private struct RawMetadataView: View {
                                 .textSelection(.enabled)
                         }
                     }
+                } header: {
+                    DarkroomListHeader(Text(section.title))
                 }
             }
         }
         .listStyle(.insetGrouped)
+        .darkroomList()
         .navigationTitle("Raw Metadata")
         .navigationBarTitleDisplayMode(.inline)
     }

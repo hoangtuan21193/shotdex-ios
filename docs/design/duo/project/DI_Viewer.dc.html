@@ -19,6 +19,7 @@ button{font-family:inherit;border:0;padding:0;margin:0;background:none;color:inh
 .e{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </helmet>
+<!-- 2026-12-05 Darkroom (DESIGN §2a): always dark; chrome on = #0B0B0C page (DarkroomTheme.background), chrome off = black; controls unchanged. -->
 <div style="width: 951px; height: 669px; position: relative; overflow: hidden; background: {{bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
 <!-- Single tap toggles chrome (FS-02 §8); double tap zooms; state persists across swipe; swipe down closes (photo shrinks back to its grid cell). -->
 <div style="position:absolute;left:0px;top:17px;width:951px;height:634px;background:linear-gradient(180deg,#4A6E96 0%,#F0C48E 56%,#2B3A2C 56%,#141C15 100%);overflow:hidden;"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;bottom:44%;width:100%;height:30%;display:block"><path d="M0 100 L0 70 L38 42 L62 58 L104 18 L128 36 L150 28 L196 66 L232 44 L268 60 L300 46 L300 100 Z" fill="#24332A" opacity="0.9"/><path d="M96 26 L104 18 L113 27 L108 25 L103 29 Z" fill="#E9EEF2" opacity="0.85"/></svg><div style="position:absolute;left:0;right:0;top:56%;height:6%;background:linear-gradient(180deg,rgba(255,220,170,0.28),rgba(255,220,170,0))"></div></div>
@@ -51,20 +52,20 @@ class Component extends DCLogic {
       accent:'#C6730E', accentSoft:'rgba(198,115,14,0.12)', accentLine:'rgba(198,115,14,0.55)', dim:'rgba(0,0,0,0.35)',
       sheet:'#FFFFFF', sheetGrouped:'#F2F2F7', onAccent:'#FFFFFF', alert:'rgba(255,255,255,0.94)', alertStroke:'rgba(0,0,0,0.06)',
       alertBtn:'rgba(120,120,128,0.16)', tintSoft:'rgba(198,115,14,0.10)', ctl:'rgba(120,120,128,0.12)', segSel:'#FFFFFF', track:'rgba(120,120,128,0.20)' };
-    const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
-      sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', cell2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
+    const DARK = { bg:'#0B0B0C', grouped:'#0B0B0C', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+      sep:'rgba(255,255,255,0.1)', fill:'#2C2C2E', fill2:'#1C1C1E', cell2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
       glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
       accent:'#EB9526', accentSoft:'rgba(235,149,38,0.20)', accentLine:'rgba(235,149,38,0.60)', dim:'rgba(0,0,0,0.55)',
       sheet:'#1C1C1E', sheetGrouped:'#000000', onAccent:'#000000', alert:'rgba(44,44,46,0.94)', alertStroke:'rgba(255,255,255,0.08)',
       alertBtn:'rgba(120,120,128,0.32)', tintSoft:'rgba(235,149,38,0.22)', ctl:'rgba(120,120,128,0.24)', segSel:'#636366', track:'rgba(120,120,128,0.36)' };
-    const t = this.props.dark ? DARK : LIGHT;
+    const t = true /* Darkroom: always dark (DESIGN §2a) */ ? DARK : LIGHT;
     // FS-02 §8: chrome "hidden" = one tap; every control goes, the page turns black in light and dark alike,
     // only the photo (and the download ring while an iCloud original loads) stays. Duo inner: trailing 16pt, centred on the X row (32-84), same spot in both states.
     const showChrome = this.props.chrome !== 'hidden';
     const ring = showChrome
       ? { left:907, top:44, bg:t.glass, stroke:t.glassStroke, shadow:t.glassShadow, fg:t.label }
       : { left:907, top:44, bg:'rgba(0,0,0,0.45)', stroke:'rgba(255,255,255,0.14)', shadow:'none', fg:'#FFFFFF' };
-    return { t, tt: settingsTileTints(!!this.props.dark), bg: showChrome ? t.bg : '#000000', showChrome, downloading: !!this.props.downloading, ring };
+    return { t, tt: settingsTileTints(true /* Darkroom: always dark (DESIGN §2a) */), bg: showChrome ? t.bg : '#000000', showChrome, downloading: !!this.props.downloading, ring };
   }
 }
 </script>

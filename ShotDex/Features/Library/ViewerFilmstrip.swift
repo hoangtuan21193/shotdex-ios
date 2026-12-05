@@ -16,7 +16,7 @@ struct ViewerFilmstrip: View {
     /// measured: the scroll view ran its cells 360pt under the column).
     var trailingInset: CGFloat = 0
     /// The page's own background: the window's colour, black under a clip.
-    var background: Color = Color(.systemBackground)
+    var background: Color = DarkroomTheme.background
     let select: (Int) -> Void
 
     static let height: CGFloat = 100

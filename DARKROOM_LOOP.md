@@ -20,9 +20,9 @@ Rules per row:
 | 1 | Shared list helper | DarkroomTheme `.darkroomList()`, `DarkroomListHeader`; DESIGN §2a | — | done |
 | 2 | Library | LibraryScreen, LibraryListView, EmptyLibraryView, grid section headers | Main, LibraryList, LibraryMore, LibrarySelect, EmptyLibrary, DC_Library (+ iPad sidebar) | done |
 | 3 | Search | SearchSuggestionsScreen, AdvancedSearchSheet, DateRangePickerSheet | Search, AdvancedSearch, DateRange | done (boards publish with row 4) |
-| 4 | Viewer + Metadata | PhotoDetailScreen info panel, Share sheet | Viewer, ViewerMore, Metadata, Share, ViewerCloudDownload | todo |
-| 5 | Album screens | AlbumDetail, SmartAlbumDetail, SmartAlbumEditor, OnThisDay, Hidden, AddToCollection, CustomizeCollections | AlbumDetail, SmartAlbum, SmartAlbumEditor, OnThisDay, Hidden, AddToAlbum | todo |
-| 6 | Settings | SettingsScreen + AI, CameraDatabase, CompressionPresets, Widget settings, Sources settings | Settings, SettingsAI, SettingsAIProvider, CameraDatabase, CompressionPresets, WidgetSettings, SettingsSources | todo |
+| 4 | Viewer + Metadata | PhotoDetailScreen info panel, Share sheet | Viewer, ViewerMore, Metadata, Share, ViewerCloudDownload | done (+ iPad inspector, InfoKeywords, ViewerRating) |
+| 5 | Album screens | AlbumDetail, SmartAlbumDetail, SmartAlbumEditor, OnThisDay, Hidden, AddToCollection, CustomizeCollections | AlbumDetail, SmartAlbum, SmartAlbumEditor, OnThisDay, Hidden, AddToAlbum | done |
+| 6 | Settings | SettingsScreen + AI, CameraDatabase, CompressionPresets, Widget settings, Sources settings | Settings, SettingsAI, SettingsAIProvider, CameraDatabase, CompressionPresets, WidgetSettings, SettingsSources | code + boards done, review r2 next |
 | 7 | Statistics | StatisticsScreen, ChartEditorSheet | Statistics, ChartEditor | todo |
 | 8 | Duplicates · Compare · Bursts | DuplicatesScreen + sheets, PhotoCompareScreen, BurstFramesScreen | Duplicates*, Compare, BurstFrames, DeleteCopies, DeletePermanent | todo |
 | 9 | Backup | Backup* screens | Backup* | todo |

@@ -59,10 +59,17 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
   (Aperture) chỉ vừa chữ đó kèm mũi tên sắp xếp; UIKit dùng `uiBackground` (nền lưới, list view) và `uiLabel(_:)` (mono, scale Dynamic Type một lần từ cỡ mặc định).
 - **Chữ trên ô ảnh** (dòng EXIF 10pt, badge loại file 9pt, thời lượng video 10pt) là mono cỡ cố định — ngoại lệ Dynamic Type
   có từ trước (ô ảnh không có chỗ lớn lên); hàm đo `fittedMetadataLine` đo bằng cùng font nên bỏ bớt mảnh chứ không cắt.
+- **Viewer và Photo Info**: trang viewer khi hiện chrome = `background` (tắt chrome, video: đen). Photo Info: key chữ hoa mono
+  `.caption2` giãn 0.6 trên giá trị mono — trừ nhóm Rights & Description (caption, keywords, copyright là chữ người viết, giữ
+  proportional). Thời gian của thanh phát video là chrome, giữ `monospacedDigit`.
 - **Banner trạng thái** (Limited Access…) cũng là một ô: `darkroomPanel()`.
 - **Màn `List`/`Form`** (đa số màn đẩy vào và sheet): `.darkroomList()` (ẩn nền grouped, nền `background`), tiêu đề
   section = `DarkroomListHeader` (cùng chữ hoa mono, số mục bên phải, không hairline — hàng grouped bên dưới là đường kẻ),
   giá trị số trong hàng (số ảnh, dung lượng, EXIF, ngày) = `.darkroomValue()`. Không bọc thêm thẻ quanh `Section`.
+  `Section("Tên") { … }` viết thành `DarkroomSection("Tên") { … }` (cùng header đó; `Section` trong `Menu` giữ
+  nguyên). Dòng chữ lẫn số ("1,234 of 5,000 photos", "Full Access · 154 items") không phải readout: giữ chữ thường
+  + `monospacedDigit`. Một giá trị một từ (tên file) trong lưới Photo Info: một dòng, co tới 0.75, cắt giữa — mono
+  không được ngắt giữa chữ.
 - **Phạm vi**: đợt 1 gốc tối + Collections + Utilities + Sources; các màn còn lại theo `DARKROOM_LOOP.md`, mỗi hàng một khu.
 
 ---

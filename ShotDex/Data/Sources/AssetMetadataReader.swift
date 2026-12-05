@@ -18,6 +18,11 @@ struct MetadataReportRow: Identifiable, Sendable {
 struct MetadataReportSection: Identifiable, Sendable {
     let title: String
     let rows: [MetadataReportRow]
+    /// The section of words a person wrote — caption, keywords, copyright —
+    /// rather than readings the camera took (DESIGN.md §2a: only readings
+    /// are set in mono). Set where the section is made, not read back from
+    /// its localized title.
+    var isProse = false
     var id: String { title }
 }
 
@@ -506,7 +511,7 @@ enum AssetMetadataReader {
             (String(localized: "Keywords", comment: "Info panel row label"), string(iptc, kCGImagePropertyIPTCKeywords)),
             (String(localized: "Credit", comment: "Info panel row label"), string(iptc, kCGImagePropertyIPTCCredit)),
         ]
-        return section(String(localized: "Rights & Description", comment: "Info panel section title"), from: rights)
+        return section(String(localized: "Rights & Description", comment: "Info panel section title"), from: rights, isProse: true)
     }
 
     // MARK: ImageIO raw tree
@@ -907,12 +912,12 @@ enum AssetMetadataReader {
         return parts.joined(separator: " · ")
     }
 
-    private static func section(_ title: String, from pairs: [(String, String?)]) -> MetadataReportSection {
+    private static func section(_ title: String, from pairs: [(String, String?)], isProse: Bool = false) -> MetadataReportSection {
         let rows = pairs.enumerated().compactMap { index, pair -> MetadataReportRow? in
             guard let value = pair.1, !value.isEmpty else { return nil }
             return MetadataReportRow(key: pair.0, value: value, id: "\(title).\(index).\(pair.0)")
         }
-        return MetadataReportSection(title: title, rows: rows)
+        return MetadataReportSection(title: title, rows: rows, isProse: isProse)
     }
 
     private static func stringify(_ value: Any) -> String? {

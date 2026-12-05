@@ -242,10 +242,10 @@ struct PhotoDetailScreen: View {
 
     var body: some View {
         ZStack {
-            // Chrome on: the page follows light / dark like the rest of the
-            // app; chrome off: only the photo, on black (FS-02 §8 D2). A clip
-            // plays on black either way — its transport is drawn for it.
-            (showsViewerChrome && !isCurrentVideo ? Color(.systemBackground) : Color.black)
+            // Chrome on: the Darkroom page (DESIGN.md §2a); chrome off:
+            // only the photo, on black (FS-02 §8 D2). A clip plays on black
+            // either way — its transport is drawn for it.
+            (showsViewerChrome && !isCurrentVideo ? DarkroomTheme.background : Color.black)
                 .ignoresSafeArea()
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: showsViewerChrome)
                 // Swipe-down: the grid shows through as the finger travels
@@ -384,7 +384,7 @@ struct PhotoDetailScreen: View {
                             currentIndex: currentIndex,
                             trailingInset: frameLayout?.inspectorIsColumn == true && inspectorShown ? ShellLayout.inspectorWidth : 0,
                             // The page's colour: a clip's page is black (R1: a white strip under it).
-                            background: isCurrentVideo ? .black : Color(.systemBackground)
+                            background: isCurrentVideo ? .black : DarkroomTheme.background
                         ) { index in
                             jump(to: index)
                         }
@@ -2959,6 +2959,8 @@ private struct DetailVideoPlayer: View {
 
     private func timeLabel(_ text: String) -> some View {
         Text(text)
+            // Transport chrome, not a readout: the fixed width below holds
+            // "-12:34" in this face, not in mono.
             .font(.caption.monospacedDigit())
             .foregroundStyle(.white)
             // Fixed width so the scrubber does not shift when the digit count

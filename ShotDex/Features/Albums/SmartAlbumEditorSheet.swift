@@ -89,6 +89,7 @@ struct SmartAlbumEditorSheet: View {
                     groupedForm
                 }
             }
+            .darkroomList()
             .safeAreaInset(edge: .bottom, spacing: 0) { countBar }
             .navigationTitle(existing == nil ? "New Smart Album" : "Edit Smart Album")
             .navigationBarTitleDisplayMode(.inline)
@@ -177,7 +178,7 @@ struct SmartAlbumEditorSheet: View {
                         if isTaken { announceTakenName() }
                     }
                 } header: {
-                    Text("Name")
+                    DarkroomListHeader(Text("Name"))
                 } footer: {
                     if isDuplicateName {
                         Text(SmartAlbumStore.NameError.takenMessage(trimmedName))
@@ -256,8 +257,8 @@ struct SmartAlbumEditorSheet: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .font(.subheadline.weight(.semibold))
-            .monospacedDigit()
+            // Darkroom (DESIGN.md §2a): the match count is a readout.
+            .font(DarkroomTheme.label(.subheadline))
             .opacity(isCounting && matchCount != nil ? 0.5 : 1)
             .contentTransition(.numericText())
             ForEach(countNotes, id: \.self) { note in
@@ -271,7 +272,7 @@ struct SmartAlbumEditorSheet: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .frame(minHeight: 48)
-        .background(.bar)
+        .background(DarkroomTheme.background)
         .overlay(alignment: .top) { Divider() }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
