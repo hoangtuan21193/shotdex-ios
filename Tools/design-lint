@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""Tools/design-lint — the design rules DESIGN.md cannot enforce by itself.
+
+Greps the app's Swift for drawing that bypasses the theme and the shared
+components (ui-refactor 4.1, decision D5): a system colour, a raw RGB or hex
+colour, a numeric corner radius, a `Divider()`, a static `DarkroomTheme.`
+read, a `.system(size:)` font outside Core, an accent stroke that is not
+`.selectionRing`, a hand-built capsule or disc fill.
+
+The ratchet: `docs/design/lint-baseline.txt` holds, per rule and file, how
+many violations existed when the rule landed. A count may only go down. A
+file over its baseline count is a *new* violation: every line of that rule
+in that file is printed (the tool cannot tell which line is the new one) and
+the exit status is 1.
+
+    Tools/design-lint                    new violations only; exit 1 if any
+    Tools/design-lint --all              every violation, Xcode warning format
+    Tools/design-lint --update-baseline  write today's counts; refuses growth
+                                         (seeds the file when there is none)
+    Tools/design-lint --rules            list the rules
+    Tools/design-lint PATH…              lint only these files (still ratchets)
+
+Exit: 1 = a file/rule pair over its baseline; 2 = no new violation, but a
+problem worth fixing (a path outside the app, an unknown rule in an allow, a
+stale exception row); 0 = clean.
+
+Moving a file moves its violations: --update-baseline accepts a file new to
+the baseline as long as each rule's total across the app does not grow. The
+count ratchet cannot see one violation swapped for another in the same file;
+review catches that, and the baseline diff in a commit must only go down.
+
+Exceptions, in order of preference:
+  - shared drawing lives in ShotDex/Core/Theme, Core/Components, App/Theme
+    and App/Glass (the three glass entry points), which are not linted;
+  - `docs/design/lint-exceptions.txt`: `<glob> <rule|*> <reason>` per line,
+    for a whole file that is allowed one rule (a photo-content renderer);
+  - `// design-lint: allow <rule>[,<rule>] — <reason>` in a comment on the
+    line itself or in the comment lines right above it, for one site. A
+    reason (three characters or more) is required.
+
+Context the tool understands itself, so no allow is needed: a Divider or a
+Section inside a Menu; a `.system(size:)` sizing an SF Symbol outside tier D
+(DESIGN.md §7.1); a dashed accent stroke (a drop zone); a `.clear` fill.
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BASELINE = ROOT / "docs/design/lint-baseline.txt"
+EXCEPTIONS = ROOT / "docs/design/lint-exceptions.txt"
+SCAN_ROOTS = ["ShotDex"]
+# Where the theme and the shared pieces are defined: drawing here is the point.
+SKIP_DIRS = ["ShotDex/Core/Theme/", "ShotDex/Core/Components/", "ShotDex/App/Theme/", "ShotDex/App/Glass/",
+             "ShotDex/Features/DesignTrial/"]
+
+# (id, pattern, message). Patterns run on one line with comments and string
+# literals blanked out, so a rule named in a doc comment does not count; code
+# inside a string interpolation is still code. A rule is one line: a call
+# split across lines (`.font(.system(\n size: 13))`) is not seen.
+# System colours DESIGN.md §3.2 still allows are left out on purpose: the
+# fills (`.systemFill`, `.secondarySystemFill`) and the status hues (red,
+# green, orange, yellow).
+SYSTEM_NAMES = (r"(?:systemGray\w*|system(?:Blue|Indigo|Teal|Pink|Purple|Cyan|Mint|Brown)"
+                r"|\w*[Ll]abel|\w*[Bb]ackground\w*|separator|opaqueSeparator|placeholderText|link|lightText|darkText)")
+LITERAL = r"[-+]?(?:0x[0-9A-Fa-f]+|\.?[0-9])"
+TIER_D = re.compile(r"^ShotDex/Features/(?:Editing|Collage|VideoStudio|Watermark|Compression)/")
+RULES = [
+    ("system-color",
+     re.compile(r"\b(?:Color|UIColor)\(\s*(?:uiColor:\s*)?(?:UIColor)?\." + SYSTEM_NAMES + r"\b"
+                r"|\bUIColor\." + SYSTEM_NAMES + r"\b"),
+     "system colour; read a role from @Environment(\\.theme) (DESIGN.md §3.2)"),
+    ("accent-color",
+     re.compile(r"\bColor\.accentColor\b|(?<![\w.)\]])\.accentColor\b|\b0x[Ee][Bb]9526\b"),
+     "accent by hand; use theme.accent / theme.accentFill (DESIGN.md §3.1)"),
+    ("raw-color",
+     re.compile(r"\b(?:Color|UIColor)\(\s*(?:red|hue|white|displayP3Red)\s*:\s*" + LITERAL +
+                r"|\bColor\(\s*\.\w+\s*,\s*(?:red|white|hue)\s*:\s*" + LITERAL + r"|#colorLiteral"),
+     "literal colour; add a theme role or a DataColors entry (colours computed from content are fine)"),
+    ("raw-radius",
+     re.compile(r"\b(?:cornerRadius|(?:top|bottom)(?:Leading|Trailing)Radius)\s*:\s*(?:[5-9]|[1-9]\d|4\.\d*[1-9])"
+                r"|\.cornerRadius\(\s*(?:[5-9]|[1-9]\d|4\.\d*[1-9])"),
+     "numeric corner radius; use AppTheme.Radius / RoundedRectangle.app (DESIGN.md §5; marks <= 4pt are exempt)"),
+    ("radius-style",
+     re.compile(r"\bRoundedRectangle\(\s*cornerRadius:(?![^()]*(?:\([^()]*\))*[^()]*\.continuous)[^\n]*"),
+     "RoundedRectangle without style: .continuous; use RoundedRectangle.app (DESIGN.md §5)"),
+    ("divider",
+     re.compile(r"\bDivider\(\)"),
+     "Divider(); use Hairline() so the rule follows the theme (a Menu separator is fine)"),
+    ("static-theme",
+     re.compile(r"\bDarkroomTheme\.(?!ui\w+|hairlineWidth\b)"),
+     "static DarkroomTheme bridge; use theme.label(_:) / theme.figure(_:) / theme.page from @Environment(\\.theme)"),
+    ("system-font",
+     re.compile(r"\.system\(\s*size\s*:"),
+     "fixed-size font; use a text style (tiers A-C; a glyph sized to an icon is fine) or EditorTheme.font (tier D, glyphs too)"),
+    ("accent-stroke",
+     re.compile(r"\.(?:strokeBorder|stroke)\((?![^\n]*\bdash:)[^\n]*\b(?:accent\w*|Color\.orange|\.orange)\b"),
+     "accent outline; selection draws with .selectionRing (a dashed drop zone is fine)"),
+    ("hand-shape",
+     re.compile(r"\.background\((?!\s*(?:Color\.)?\.?clear\b)[^\n]*\bin:\s*(?:Capsule|Circle)\(\)"),
+     "hand-built fill; Capsule: PrimaryActionButtonStyle (full width) or the pill components; Circle: IconDisc / GlassIconButton / editorGlass"),
+    ("hand-material",
+     re.compile(r"\.(?:ultraThin|thin|regular|thick|ultraThick)Material\b|\bUIBlurEffect\b|\.glassEffect\("),
+     "material or glass by hand; glass goes through App/Glass (glassBackground, editorGlass, GlassIconButton)"),
+    ("hard-tint",
+     re.compile(r"\.tint\(\s*(?:Color)?\.(?:blue|green|indigo|teal|cyan|mint|pink|purple|yellow)\s*\)"),
+     "hard-coded tint; the root tint is the theme accent, neutral buttons use .primary (DESIGN.md §3.1)"),
+    ("color-scheme",
+     re.compile(r"\.preferredColorScheme\(\s*\.dark\s*\)"),
+     "hand-written dark scheme; use .toolsColorScheme() (DESIGN.md §3.3)"),
+    ("titled-section",
+     re.compile(r"\bSection\(\s*\""),
+     "Section(\"Title\"); use TitledSection so the caps header follows the theme (DESIGN.md §2a; inside a Menu is fine)"),
+]
+RULE_IDS = {r[0] for r in RULES}
+ALLOW = re.compile(r"design-lint:\s*allow\s+([\w,-]+)\s*(?:—|--|-|:)\s*\S.{2,}")
+MENU = re.compile(r"\bMenu\s*[({]|\.contextMenu\b|\bCommandMenu\b|\bCommandGroup\b|\bControlGroup\b")
+CONTAINER = re.compile(r"\b(?:VStack|HStack|ZStack|LazyVStack|LazyHStack|List|ScrollView|Form|Grid)\s*[({]")
+BUILDER = re.compile(r"\b(?:func|var)\s+(\w+)")
+MENU_NAME = re.compile(r"(?i)menu|items|actions")
+GLYPH = re.compile(r"\bImage\(\s*systemName|\bLabel\(|systemImage:|\.symbolEffect|\.symbolRenderingMode")
+OPEN_STRING = re.compile(r'(#*)("""|")')
+
+
+def blank_code(lines):
+    """Blank comments and string contents, keeping columns. A small lexer:
+    nested block comments, raw strings (`#"…"#`), multi-line strings, and
+    `\(…)` interpolation, whose contents are code again (with its own
+    strings). A single-line string left open at the end of a line is closed
+    there, so one bad line cannot desync the rest of the file."""
+    out = []
+    block = 0
+    # Frames: ("code", depth, is_interpolation) | ("str", hashes, multiline)
+    stack = [("code", 0, False)]
+    for line in lines:
+        res = []
+        i, n = 0, len(line)
+        while i < n:
+            c = line[i]
+            if block:
+                if line.startswith("/*", i):
+                    block += 1; res.append("  "); i += 2; continue
+                if line.startswith("*/", i):
+                    block -= 1; res.append("  "); i += 2; continue
+                res.append(" "); i += 1; continue
+            top = stack[-1]
+            if top[0] == "code":
+                if line.startswith("//", i):
+                    break
+                if line.startswith("/*", i):
+                    block = 1; res.append("  "); i += 2; continue
+                m = OPEN_STRING.match(line, i)
+                if m:
+                    stack.append(("str", len(m.group(1)), m.group(2) == '"""'))
+                    res.append(m.group(0)); i = m.end(); continue
+                if c == "(":
+                    stack[-1] = ("code", top[1] + 1, top[2])
+                elif c == ")":
+                    if top[2] and top[1] == 0:
+                        stack.pop(); res.append(" "); i += 1; continue
+                    stack[-1] = ("code", max(0, top[1] - 1), top[2])
+                res.append(c); i += 1; continue
+            _, hashes, multiline = top
+            close = ('"""' if multiline else '"') + "#" * hashes
+            if line.startswith(close, i):
+                stack.pop(); res.append(close); i += len(close); continue
+            escape = "\\" + "#" * hashes
+            if line.startswith(escape, i):
+                j = i + len(escape)
+                if j < n and line[j] == "(":
+                    stack.append(("code", 0, True))
+                    res.append(" " * (j + 1 - i)); i = j + 1; continue
+                res.append(" " * min(n - i, len(escape) + 1)); i = j + 1; continue
+            res.append(" "); i += 1
+        out.append("".join(res))
+        # A single-line string (and any interpolation inside it) ends here.
+        for k, frame in enumerate(stack):
+            if frame[0] == "str" and not frame[2]:
+                del stack[k:]
+                break
+    return out
+
+
+def load_exceptions():
+    rows = []
+    if not EXCEPTIONS.exists():
+        return rows
+    for n, raw in enumerate(EXCEPTIONS.read_text().splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(None, 2)
+        if len(parts) < 3:
+            sys.exit(f"{EXCEPTIONS}:{n}: error: want '<glob> <rule|*> <reason>'")
+        glob, rule, _ = parts
+        if rule != "*" and rule not in RULE_IDS:
+            sys.exit(f"{EXCEPTIONS}:{n}: error: unknown rule '{rule}'")
+        rows.append((n, glob, rule))
+    return rows
+
+
+def matching_exception(rel, rule, exceptions):
+    """The exception row that covers this file and rule. A glob is matched
+    path-segment-wise: `*` does not cross a `/`."""
+    path = pathlib.PurePosixPath(rel)
+    for row in exceptions:
+        _, glob, r = row
+        if r in ("*", rule) and path.match(glob) and len(path.parts) == len(pathlib.PurePosixPath(glob).parts):
+            return row
+    return None
+
+
+def swift_files(paths, problems):
+    if not paths:
+        for root in SCAN_ROOTS:
+            yield from sorted((ROOT / root).rglob("*.swift"))
+        return
+    roots = [(ROOT / r).resolve() for r in SCAN_ROOTS]
+    for p in paths:
+        ap = (pathlib.Path.cwd() / p).resolve()
+        if not any(ap == r or r in ap.parents for r in roots):
+            problems.append(f"{p}: outside {', '.join(SCAN_ROOTS)} of {ROOT}; not linted")
+            continue
+        if ap.is_dir():
+            yield from sorted(ap.rglob("*.swift"))
+        elif ap.is_file() and ap.suffix == ".swift":
+            yield ap
+        # a deleted file has no violations; anything else is not Swift
+
+
+def allowed_rules(raw_line, code_line, rel, number, problems):
+    """Rule ids allowed by a `design-lint: allow` in this line's comment."""
+    comment = raw_line[len(code_line):]
+    m = ALLOW.search(comment)
+    if not m:
+        return set()
+    ids = set(m.group(1).split(","))
+    for bad in sorted(ids - RULE_IDS):
+        problems.append(f"{ROOT / rel}:{number}: unknown rule '{bad}' in design-lint: allow")
+    return ids & RULE_IDS
+
+
+def in_menu(code, idx):
+    """Whether line idx sits in a Menu: the nearest Menu-ish opener above
+    comes before any layout container, or the enclosing builder is named for
+    menu content (`func overflowMenuItems`, `var shareActions`)."""
+    for k in range(idx, max(-1, idx - 60), -1):
+        if MENU.search(code[k]):
+            return True
+        builder = BUILDER.search(code[k])
+        if builder:
+            return bool(MENU_NAME.search(builder.group(1)))
+        if k != idx and CONTAINER.search(code[k]):
+            return False
+    return False
+
+
+def is_glyph(code, idx):
+    """A `.system(size:)` sizing an SF Symbol: a symbol on this line or the
+    three above, and no Text in that window (DESIGN.md §7.1)."""
+    window = code[max(0, idx - 3):idx + 1]
+    return any(GLYPH.search(l) for l in window) and not any("Text(" in l for l in window)
+
+
+def context_allows(rule, rel, code, idx):
+    if rule in ("divider", "titled-section"):
+        return in_menu(code, idx)
+    if rule == "system-font":
+        return not TIER_D.match(rel) and is_glyph(code, idx)
+    return False
+
+
+def scan(paths, problems):
+    exceptions = load_exceptions()
+    used = set()
+    found = {}  # (rule, rel) -> [(line, col)]
+    for path in swift_files(paths, problems):
+        rel = path.relative_to(ROOT).as_posix()
+        if any(rel.startswith(d) for d in SKIP_DIRS):
+            continue
+        raw = [l.rstrip("\r") for l in path.read_text(errors="replace").split("\n")]
+        code = blank_code(raw)
+        for idx, line in enumerate(code):
+            allowed = None
+            for rule, pattern, _ in RULES:
+                for m in pattern.finditer(line):
+                    row = matching_exception(rel, rule, exceptions)
+                    if row:
+                        used.add(row)
+                        continue
+                    if context_allows(rule, rel, code, idx):
+                        continue
+                    if allowed is None:
+                        allowed = allowed_rules(raw[idx], line, rel, idx + 1, problems)
+                        above = idx - 1
+                        while above >= 0 and not code[above].strip() and raw[above].strip():
+                            allowed |= allowed_rules(raw[above], code[above], rel, above + 1, problems)
+                            above -= 1
+                    if rule in allowed:
+                        continue
+                    found.setdefault((rule, rel), []).append((idx + 1, m.start() + 1))
+    if not paths:
+        for row in exceptions:
+            if row not in used:
+                problems.append(f"{EXCEPTIONS}:{row[0]}: exception '{row[1]} {row[2]}' matches nothing; remove it")
+    return found
+
+
+def read_baseline():
+    base = {}
+    if BASELINE.exists():
+        for n, line in enumerate(BASELINE.read_text().split("\n"), 1):
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) != 3 or parts[0] not in RULE_IDS or not parts[2].strip().isdigit():
+                sys.exit(f"{BASELINE}:{n}: error: want 'rule<TAB>file<TAB>count'")
+            base[(parts[0], parts[1])] = int(parts[2])
+    return base
+
+
+def write_baseline(found):
+    lines = ["# Tools/design-lint baseline: rule<TAB>file<TAB>count. Counts only go down",
+             "# (ui-refactor D5). Regenerate with Tools/design-lint --update-baseline."]
+    for (rule, rel) in sorted(found, key=lambda k: (k[1], k[0])):
+        lines.append(f"{rule}\t{rel}\t{len(found[(rule, rel)])}")
+    BASELINE.write_text("\n".join(lines) + "\n")
+
+
+def growth(found, base):
+    """What --update-baseline refuses: a rule whose total grew, or a file
+    already in the baseline whose count grew. A file new to the baseline may
+    take violations as long as its rule's total does not grow — that is a
+    file moved or split, not new drawing."""
+    errors = []
+    for rule in sorted(RULE_IDS):
+        old = sum(c for (r, _), c in base.items() if r == rule)
+        new = sum(len(v) for (r, _), v in found.items() if r == rule)
+        if new > old:
+            errors.append(f"[{rule}] {old} → {new} across the app")
+    for (rule, rel), v in sorted(found.items(), key=lambda kv: kv[0][1]):
+        if base.get((rule, rel), 0) and len(v) > base[(rule, rel)]:
+            errors.append(f"{rel}: [{rule}] {base[(rule, rel)]} → {len(v)}")
+    return errors
+
+
+def main(argv):
+    flags = {a for a in argv if a.startswith("--")}
+    paths = [a for a in argv if not a.startswith("--")]
+    unknown = flags - {"--all", "--update-baseline", "--rules", "--quiet"}
+    if unknown:
+        sys.exit(f"design-lint: unknown flag {' '.join(sorted(unknown))}\n{__doc__}")
+    if "--rules" in flags:
+        for rule, _, msg in RULES:
+            print(f"{rule:14} {msg}")
+        return 0
+    messages = {r[0]: r[2] for r in RULES}
+    problems = []
+    found = scan(paths, problems)
+    base = read_baseline()
+    for problem in problems:
+        print(f"design-lint: {problem}", file=sys.stderr)
+
+    if "--update-baseline" in flags:
+        if paths:
+            sys.exit("design-lint: --update-baseline scans the whole app; give no paths")
+        errors = growth(found, base) if BASELINE.exists() else []
+        if errors:
+            for e in errors:
+                print(f"design-lint: error: {e}; fix it, or allow it with a reason", file=sys.stderr)
+            print("design-lint: baseline can only shrink; not written", file=sys.stderr)
+            return 1
+        before = sum(base.values())
+        write_baseline(found)
+        after = sum(len(v) for v in found.values())
+        print(f"design-lint: baseline {before} → {after}")
+        return 0
+
+    new_keys = {k for k, v in found.items() if len(v) > base.get(k, 0)}
+    shown = found.keys() if "--all" in flags else new_keys
+    for key in sorted(shown, key=lambda k: (k[1], k[0])):
+        rule, rel = key
+        over = f" ({len(found[key])} in file, baseline {base.get(key, 0)})" if key in new_keys else ""
+        for line, col in found[key]:
+            print(f"{ROOT / rel}:{line}:{col}: warning: [design-lint {rule}] {messages[rule]}{over}")
+    total = sum(len(v) for v in found.values())
+    scanned = set(found) | (set(base) if not paths else set())
+    shrink = sum(base.get(k, 0) - len(found.get(k, [])) for k in scanned if len(found.get(k, [])) < base.get(k, 0))
+    if "--quiet" not in flags:
+        extra = f"; baseline can drop by {shrink} — run --update-baseline" if shrink and not paths else ""
+        print(f"design-lint: {total} violations, {len(new_keys)} file/rule pairs over baseline{extra}",
+              file=sys.stderr)
+    if new_keys:
+        return 1
+    return 2 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

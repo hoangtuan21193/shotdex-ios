@@ -156,7 +156,7 @@ struct VideoTextToolContent: View {
     static func preview(for choice: OverlayFontChoice, size: CGFloat) -> Font {
         guard !choice.postScriptName.isEmpty,
               let font = UIFont(name: choice.postScriptName, size: size)
-        else { return .system(size: size) }
+        else { return .system(size: size) } // design-lint: allow system-font — user-picked font preview, falls back to system
         return Font(font)
     }
 }

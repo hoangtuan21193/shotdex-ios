@@ -73,9 +73,10 @@
   - [x] 3.3e ~40 đĩa glyph tầng D `Circle().fill(.white.opacity…)` → `IconDisc`. _Done: 37 đĩa (Video Studio band/inspector/sheet/rail, editor, Compare, export, Unlock, nút Pause Slideshow) → `IconDisc`, pixel y nguyên. Giữ tay: đĩa có viền stroke đè, chữ Text (không phải glyph), padding trong fill, nền kính, nền đổi theo điều kiện._
 
 ### 4. Luật trong code (D5 warn)
-- [ ] **4.1 `Tools/design-lint`** — grep có danh sách ngoại lệ từng file; in `path:line: warning: …`; baseline `docs/design/lint-baseline.txt` chỉ được giảm.
+- [x] **4.1 `Tools/design-lint`** — grep có danh sách ngoại lệ từng file; in `path:line: warning: …`; baseline `docs/design/lint-baseline.txt` chỉ được giảm.
   - Luật: không `Color(.system*/*Label)`, `Color.accentColor`, `Color(red:` / hex, `cornerRadius:` số, `Divider()`, `DarkroomTheme.`/`EditorTheme.` tĩnh,
     `.font(.system(size:` ngoài Core, `strokeBorder(` màu nhấn ngoài `.selectionRing`, `in: Capsule()`/`Circle()` tự dựng ngoài Components.
+  _Done: Python, lexer bỏ comment/chuỗi (raw, nhiều dòng, interpolation), 14 luật (thêm radius-style, hand-material, hard-tint, color-scheme, titled-section theo review DESIGN.md). Tự hiểu ngữ cảnh: Divider/Section trong Menu, glyph `.system(size:)` ngoài tầng D, viền nét đứt, fill `.clear`; fill hệ thống + màu trạng thái được phép (§3.2). `EditorTheme.` không lint (là token tầng D, không còn màu). Baseline 241 vi phạm theo (luật, file), `--update-baseline` từ chối tăng (đổi tên file được nếu tổng luật không tăng); ngoại lệ file ở `docs/design/lint-exceptions.txt`, ngoại lệ chỗ `// design-lint: allow <luật> — lý do`. Exit 1 vi phạm mới, 2 lỗi cấu hình._
 - [ ] **4.2 Gắn vào build-check** — `.claude/hooks/build-check.py` chạy lint; vi phạm mới (so baseline) chặn dừng phiên như warning.
 - [ ] **4.3 Eval** — `evals/` một ca: thêm `Color(.secondaryLabel)` vào một màn → hook chặn; chạy `Tools/evals`.
   - Kiểm tra: `Tools/design-lint` = 0 vi phạm mới; `Tools/evals`.

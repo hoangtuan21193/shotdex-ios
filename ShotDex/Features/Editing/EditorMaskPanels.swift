@@ -924,9 +924,9 @@ struct EditorMaskKindSketch: View {
                     // One thing of several: a single rounded block tinted,
                     // its neighbour left as an outline.
                     HStack(spacing: rect.width * 0.12) {
-                        RoundedRectangle(cornerRadius: 6)
+                        RoundedRectangle(cornerRadius: 6) // design-lint: allow raw-radius,radius-style — mask illustration tile (DESIGN.md §5)
                             .fill(theme.accent.opacity(0.35))
-                        RoundedRectangle(cornerRadius: 6)
+                        RoundedRectangle(cornerRadius: 6) // design-lint: allow raw-radius,radius-style — mask illustration tile (DESIGN.md §5)
                             .stroke(theme.accent.opacity(0.35), lineWidth: 1)
                     }
                     .frame(width: rect.width * 0.5, height: rect.height * 0.4)

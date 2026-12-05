@@ -23,7 +23,7 @@ enum EditorTheme {
     /// later step). Text drawn *into* a photo or video is content, not chrome,
     /// and does not come here.
     static func font(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
-        .system(size: size, weight: weight, design: design)
+        .system(size: size, weight: weight, design: design) // design-lint: allow system-font — the tier-D funnel itself
     }
 
     static let chipLabel = EditorTheme.font(size: 13, weight: .medium)
