@@ -107,6 +107,7 @@ struct ShellCommands: Commands {
     private func rows(_ menu: AppCommand.Menu) -> some View {
         let groups = CommandCatalog.builtMenuBar(menu)
         ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
+            // design-lint: allow divider — menu bar commands; the system draws the separator
             if index > 0 { Divider() }
             ForEach(group, id: \.command) { row in
                 self.row(row)

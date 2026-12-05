@@ -90,7 +90,7 @@ struct SupportScreen: View {
     // MARK: Your threads
 
     private var threadsSection: some View {
-        Section("Your Messages") {
+        TitledSection("Your Messages") {
             ForEach(model.tickets) { ticket in
                 NavigationLink {
                     SupportThreadScreen(ticket: ticket, model: model)

@@ -469,8 +469,7 @@ private struct UtilityRowLabel: View {
                     .foregroundStyle(theme.textSecondary)
             } else if let newCount {
                 Text("\(newCount) New", comment: "Utilities row: how many new items wait for review")
-                    .font(theme.label(.subheadline))
-                    .textCase(.uppercase)
+                    .themeCaps(.subheadline, tight: true)
                     .foregroundStyle(theme.textSecondary)
             }
         }

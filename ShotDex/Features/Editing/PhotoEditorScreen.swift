@@ -3872,6 +3872,7 @@ struct PhotoEditorScreen: View {
             )
         }
 
+        // design-lint: allow divider — menu items (the ⋯ menu's content builder)
         Divider()
 
         if controller.selectedTool == .crop {
@@ -3885,6 +3886,7 @@ struct PhotoEditorScreen: View {
             } label: {
                 Label("Flip Horizontal", systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right")
             }
+            // design-lint: allow divider — menu items
             Divider()
         } else if chrome.selectedGroup == .curve {
             // The phone's Curve zone is the graph and its channels; Region

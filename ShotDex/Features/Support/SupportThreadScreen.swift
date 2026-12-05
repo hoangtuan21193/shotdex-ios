@@ -27,7 +27,7 @@ struct SupportThreadScreen: View {
             }
 
             if !ticket.messages.isEmpty {
-                Section("Conversation") {
+                TitledSection("Conversation") {
                     ForEach(ticket.messages) { message in
                         SupportMessageRow(message: message, accent: accent)
                     }

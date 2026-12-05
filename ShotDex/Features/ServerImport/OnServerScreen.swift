@@ -42,7 +42,7 @@ struct OnServerScreen: View {
                     .padding(.vertical, 4)
                 }
             } else {
-                Section("Connections") {
+                TitledSection("Connections") {
                     ForEach(servers) { server in
                         NavigationLink(value: ServerBrowseRoute(connectionId: server.id)) {
                             FileServerRow(server: server, showsChevron: false)

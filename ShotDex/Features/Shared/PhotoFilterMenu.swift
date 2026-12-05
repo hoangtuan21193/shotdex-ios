@@ -66,6 +66,7 @@ struct PhotoFilterMenu<SortContent: View>: View {
     }
 
     private func filterSection(_ criteria: Binding<FilterCriteria>) -> some View {
+        // design-lint: allow titled-section — built into a Menu; the system draws its section titles
         Section("Filter:") {
             Toggle(isOn: Binding(
                 get: { isShowingAllItems },
