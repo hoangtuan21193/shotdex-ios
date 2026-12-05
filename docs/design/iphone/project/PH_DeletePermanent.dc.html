@@ -13,6 +13,7 @@ body{margin:0}
 button{font-family:inherit;padding:0;margin:0;cursor:default}
 </style>
 </helmet>
+<!-- 2026-12-05 Darkroom (DESIGN §2a): always dark; the T7 RAW Archive grid behind as PH_LibrarySelect (#0B0B0C page, hairline 10 %, mono camera line and file-type badge on tiles, camera line fitted by dropping trailing fields). The alert is a system alert: unchanged. -->
 <div style="width: 402px; height: 874px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
 <!-- DELETE FROM A PLACE WITH NO TRASH — the second, red dialog (FS-19.04 §1, §2; FS-01.08c §6; AC-58).
      A USB-C drive on iPhone has no Trash. After the ordinary confirmation (Delete 3 Photos?), this second alert comes
@@ -22,8 +23,8 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 <div style="position:absolute;left:0;top:114px;width:402px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:2px">
 <sc-for list="{{tiles}}" as="p" hint-placeholder-count="6"><div role="checkbox" aria-checked="{{p.checked}}" aria-label="{{p.label}}" style="position:relative;aspect-ratio:1/1;overflow:hidden;background:{{t.fill2}}">
 <div style="position:absolute;inset:0;background:{{p.bg}};opacity:{{p.op}}"></div>
-<div style="position:absolute;left:4px;top:4px;height:16px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,0.58);color:#FFFFFF;font-size:9px;font-weight:700;line-height:16px">{{p.ft}}</div>
-<div style="position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 100%)"></div><div style="position:absolute;left:6px;right:28px;bottom:4px;color:#FFFFFF;font-size:10px;font-weight:500;line-height:13px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums">{{p.meta}}</div>
+<div style="position:absolute;left:4px;top:4px;height:16px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,0.58);color:#FFFFFF;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:9px;font-weight:700;line-height:16px">{{p.ft}}</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 100%)"></div><div style="position:absolute;left:6px;right:28px;bottom:4px;color:#FFFFFF;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:10px;font-weight:500;line-height:13px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums">{{p.meta}}</div>
 <sc-if value="{{p.sel}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:0;border:3px solid {{t.accent}}"></div><svg width="22" height="22" viewBox="0 0 24 24" style="position:absolute;right:4px;bottom:4px;display:block"><circle cx="12" cy="12" r="11" fill="{{t.accent}}"></circle><path d="M7 12.4l3.3 3.3L17 9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
 <sc-if value="{{p.unsel}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" style="position:absolute;right:4px;bottom:4px;display:block"><circle cx="12" cy="12" r="10" fill="rgba(0,0,0,0.12)" stroke="#FFFFFF" stroke-width="1.8"></circle></svg></sc-if>
 </div></sc-for>
@@ -49,8 +50,8 @@ const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000'
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500',
   accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#FFFFFF', onAccent:'#FFFFFF' };
-const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
-  sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
+const DARK = { bg:'#0B0B0C', grouped:'#0B0B0C', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+  sep:'rgba(255,255,255,0.1)', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000' };
 const SKIES=[['#5B7FA6','#E8C39E'],['#2E4A6B','#9FB8C9'],['#7A5C8E','#F2A774'],['#3D6B5A','#C9D6A3'],['#8AA9C1','#F4E1C1'],
@@ -58,14 +59,16 @@ const SKIES=[['#5B7FA6','#E8C39E'],['#2E4A6B','#9FB8C9'],['#7A5C8E','#F2A774'],[
 const tile=(i)=>{const s=SKIES[i%SKIES.length];return 'linear-gradient(180deg,'+s[0]+' 0%,'+s[1]+' 58%,#2F3B2F 58%,#1E271E 100%)';};
 const META=['ISO 400 · 85mm · f/1.8','ISO 100 · 24mm · f/8','ISO 3200 · 35mm · f/1.4','ISO 200 · 70mm · f/2.8','ISO 800 · 50mm · f/2','ISO 125 · 16mm · f/11'];
 const FT=['RAW','RAW+JPG','RAW','RAW','RAW+JPG','RAW'];
+// The tile's camera line is mono 10 (≈6pt a character); like PhotoGridCell.fittedMetadataLine, trailing fields drop until it fits.
+function fitMeta(m, w){ const f=m.split(' · '); while(f.length>1 && f.join(' · ').length*6.02>w) f.pop(); return f.join(' · '); }
 class Component extends DCLogic {
   renderVals() {
-    const dark=!!this.props.dark; const t = Object.assign({}, dark ? DARK : LIGHT, dark ?
+    const dark=true /* Darkroom: always dark (DESIGN §2a) */; const t = Object.assign({}, dark ? DARK : LIGHT, dark ?
       { scrim:'rgba(0,0,0,0.5)', alert:'rgba(44,44,46,0.97)', alertText:'rgba(235,235,245,0.85)', alertSep:'rgba(255,255,255,0.14)', redText:'#FF6961' } :
       { scrim:'rgba(0,0,0,0.30)', alert:'rgba(242,242,247,0.97)', alertText:'#3C3C43', alertSep:'rgba(60,60,67,0.29)', redText:'#D70015' });
     const sel=[0,4,7];
     const tiles=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(i=>{ const s=sel.indexOf(i)>=0;
-      return { bg:tile(i*7+2), op:s?0.82:1, ft:FT[i%6], meta:META[i%6], sel:s, unsel:!s, checked:s?'true':'false',
+      return { bg:tile(i*7+2), op:s?0.82:1, ft:FT[i%6], meta:fitMeta(META[i%6], 98), sel:s, unsel:!s, checked:s?'true':'false',
         label:'Photo, '+FT[i%6]+', '+META[i%6]+', on T7 RAW Archive'+(s?', selected':'') }; });
     return { t, tiles, s:{ cell2: dark ? t.card : t.fill2 } };
   }

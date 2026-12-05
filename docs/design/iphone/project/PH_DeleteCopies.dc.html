@@ -15,6 +15,7 @@ body{margin:0}
 button{font-family:inherit;padding:0;margin:0;cursor:default}
 </style>
 </helmet>
+<!-- 2026-12-05 Darkroom (DESIGN §2a): always dark; the viewer behind as PH_Viewer (chrome on = #0B0B0C page). The Choose Copies sheet is not restyled: SourceDeletionFlow's sheet is still a system grouped sheet in code (#000000 / #1C1C1E rows in dark). -->
 <div style="width: 402px; height: 874px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
 <!-- DELETE A PHOTO THAT HAS SEVERAL COPIES (FS-19.04 §1, §2; AC-57). Delete from All Photos (or an album, smart album,
      Cull without a source filter) on a photo whose identical copies live in several sources. One row per copy, with
@@ -53,7 +54,7 @@ const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000'
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500',
   accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#FFFFFF', onAccent:'#FFFFFF', redText:'#C4001A', warnText:'#B35C00' };
-const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+const DARK = { bg:'#0B0B0C', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
   sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000', redText:'#FF6961', warnText:'#FF9F0A' };
@@ -65,7 +66,7 @@ const I = {
 };
 class Component extends DCLogic {
   renderVals() {
-    const t = this.props.dark ? DARK : LIGHT;
+    const t = true /* Darkroom: always dark (DESIGN §2a) */ ? DARK : LIGHT;
     const copy=(name,path,sub,d,on,i,warn)=>({ name, path, sub, d, on, off:!on, checked:on?'true':'false', border:i?'0.5px solid '+t.sep:'0',
       subColor: warn ? t.warnText : t.label2, aria: name+(path?', '+path:'')+', '+sub+(on?', will be removed':', kept') });
     const copies=[

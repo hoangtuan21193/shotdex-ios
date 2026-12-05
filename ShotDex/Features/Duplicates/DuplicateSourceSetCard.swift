@@ -22,7 +22,7 @@ struct DuplicateSourceSetCard: View {
             }
         }
         .padding(DuplicateCardMetrics.cardPadding)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .darkroomPanel()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(group.sourceSet?.title ?? "")
     }

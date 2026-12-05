@@ -20,7 +20,7 @@ struct DuplicatesSelectedSheet: View {
                 }
                 .padding(AppTheme.Size.screenMargin)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(DarkroomTheme.background)
             .safeAreaInset(edge: .bottom) { footer }
             .navigationTitle(String(localized: "\(model.markedCount) Selected", comment: "Duplicates: sheet listing the photos marked for deletion"))
             .navigationBarTitleDisplayMode(.inline)
@@ -102,6 +102,6 @@ struct DuplicatesSelectedSheet: View {
             : String(localized: "Delete \(count) photos", comment: "VoiceOver: the Delete button"))
         .padding(.horizontal, AppTheme.Size.screenMargin)
         .padding(.vertical, AppTheme.Spacing.sm)
-        .background(.bar)
+        .background(DarkroomTheme.background)
     }
 }

@@ -75,7 +75,7 @@ struct DuplicatesScreen: View {
                 ProgressView()
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
         .navigationTitle("Duplicates")
         .navigationBarTitleDisplayMode(.inline)
         // Only while the principal slot is empty: with the filter there the
@@ -152,7 +152,7 @@ struct DuplicatesScreen: View {
                         .padding(.horizontal, AppTheme.Size.screenMargin)
                         .padding(.vertical, AppTheme.Spacing.sm)
                         .frame(maxWidth: .infinity)
-                        .background(.bar)
+                        .background(DarkroomTheme.background)
                 }
                 // Wide enough: the filter and the progress ride the
                 // navigation bar instead (user, 2026-11-16 on the iPad board;
@@ -448,7 +448,8 @@ struct DuplicatesScreen: View {
                 }
                 .overlay {
                     if keyboardGroupId == group.id {
-                        RoundedRectangle.app(AppTheme.Radius.lg)
+                        // Concentric with the 8pt card, drawn 2pt outside it.
+                        RoundedRectangle.app(AppTheme.Radius.sm + 2)
                             .strokeBorder(Color.accentColor, lineWidth: 2)
                             .padding(-2)
                             .allowsHitTesting(false)
@@ -487,7 +488,8 @@ struct DuplicatesScreen: View {
                 groupView(group, model: model, metrics: metrics)
                     .overlay {
                         if keyboardGroupId == group.id {
-                            RoundedRectangle.app(AppTheme.Radius.lg)
+                            // Concentric with the 8pt card, drawn 2pt outside it.
+                            RoundedRectangle.app(AppTheme.Radius.sm + 2)
                                 .strokeBorder(Color.accentColor, lineWidth: 2)
                                 .padding(-2)
                                 .allowsHitTesting(false)
@@ -668,7 +670,7 @@ struct DuplicatesScreen: View {
         .padding(.bottom, AppTheme.Spacing.sm)
         .background {
             LinearGradient(
-                colors: [Color(.systemGroupedBackground).opacity(0), Color(.systemGroupedBackground).opacity(0.78)],
+                colors: [DarkroomTheme.background.opacity(0), DarkroomTheme.background.opacity(0.78)],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -875,8 +877,11 @@ private struct DuplicatesHeaderBand: View {
         }
         .padding(.vertical, AppTheme.Spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.bar)
-        .overlay(alignment: .bottom) { Divider() }
+        // The page colour and a hairline, not the grey bar material (DESIGN.md §2a).
+        .background(DarkroomTheme.background)
+        .overlay(alignment: .bottom) {
+            DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth)
+        }
     }
 
     /// Regular width (FS-06.06 §7.3, user 2026-11-16): the segmented filter
@@ -1041,7 +1046,7 @@ private struct DuplicateDecisionCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DuplicateCardMetrics.cardPadding)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .darkroomPanel()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }
                             ?? String(localized: "\(group.sourceSet?.title ?? group.kind.title), \(group.count) photos",
@@ -1075,10 +1080,12 @@ private struct DuplicateDecisionCard: View {
                     .truncationMode(.middle)
             }
             if size != "—" {
+                // Pixels and bytes: a readout (DESIGN.md §2a).
                 Text(size)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
+                    .darkroomValue(.caption)
+                    // Mono runs wider; a small tile shrinks it before it cuts the bytes.
+                    .lineLimit(1)
+                    .minimumScaleFactor(DuplicateRowLayout.factMinimumScale)
             }
         }
         .lineLimit(1)
@@ -1248,7 +1255,7 @@ private struct DuplicateCollapsedRow: View {
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: 56)
             .frame(maxWidth: .infinity)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+            .darkroomPanel()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1710,7 +1717,7 @@ private struct DuplicateRowCard: View {
             DuplicateGroupBar(group: group, model: model, title: model.sourceTitle(of: group))
             // Not lazy: a group is a handful of photos, and every one of them
             // is measured for the fade.
-            VideoOverflowScrollRow(fadeColor: Color(.secondarySystemGroupedBackground)) {
+            VideoOverflowScrollRow(fadeColor: DarkroomTheme.panel) {
                 HStack(alignment: .top, spacing: Self.photoGap) {
                     ForEach(group.members) { member in
                         VStack(spacing: 6) {
@@ -1728,7 +1735,7 @@ private struct DuplicateRowCard: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(Self.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .darkroomPanel()
         .onAppear { model.loadTraits(for: group) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }
@@ -1811,6 +1818,11 @@ private extension View {
 }
 
 /// The rows under a photo on the wide card: what tells two copies apart.
+///
+/// Darkroom exception (DESIGN.md §2a): the values stay proportional with
+/// monospaced digits, not the mono readout face. `DuplicateRowLayout` sizes
+/// the column from these widths and its tests measure them in en-US and
+/// de-DE; the wider mono face would push the file name into truncation.
 private struct DuplicateRowFacts: View {
     let member: HashedPhoto
     let model: DuplicatesModel
@@ -1834,7 +1846,8 @@ private struct DuplicateRowFacts: View {
                     : albums.count == 1 ? albums[0]
                     : String(localized: "In \(albums.count) albums", comment: "Duplicates wide card: number of albums the photo is in"))
         }
-        .background(isMarked ? Color.red.opacity(0.1) : Color(.tertiarySystemGroupedBackground),
+        // A well sunk into the panel: the page colour, not a lighter grey box.
+        .background(isMarked ? Color.red.opacity(0.1) : DarkroomTheme.background,
                     in: RoundedRectangle.app(AppTheme.Radius.sm))
         // One stop, "File, IMG_0042.HEIC, Size, …", not eight (D5 a11y).
         .accessibilityElement(children: .combine)

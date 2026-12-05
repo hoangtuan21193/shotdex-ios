@@ -12,7 +12,7 @@ Rules per row:
 - Tier D (editor, collage, video studio, merges, watermark) keeps `EditorTheme` — check only.
 - Never commit project.pbxproj, Localizable.xcstrings, .merge_file_*, duo-review-*.json, DesignTrial/.
 - Sims: iPhone 17 26.5 `77DA57D3…`, iPad 13 26.5 `93124CE9…`, Duo 27.1 `6E3CE306…`. sim-clean after each row.
-- Canvas versions after last publish: iPhone `1796468771-bd7e`, iPad `1796468775-60c0`, Duo `1796468783-eb33`
+- Canvas versions after last publish: iPhone `1796469908-a651`, iPad `1796469910-50c7`, Duo `1796469913-2c51`
   (unchanged on get_artifact = no user edits, repo is current). Board paths on canvas: `project/<file>`.
 
 | # | Area | Code | Boards | Status |
@@ -24,7 +24,7 @@ Rules per row:
 | 5 | Album screens | AlbumDetail, SmartAlbumDetail, SmartAlbumEditor, OnThisDay, Hidden, AddToCollection, CustomizeCollections | AlbumDetail, SmartAlbum, SmartAlbumEditor, OnThisDay, Hidden, AddToAlbum | done |
 | 6 | Settings | SettingsScreen + AI, CameraDatabase, CompressionPresets, Widget settings, Sources settings | Settings, SettingsAI, SettingsAIProvider, CameraDatabase, CompressionPresets, WidgetSettings, SettingsSources | done |
 | 7 | Statistics | StatisticsScreen, ChartEditorSheet | Statistics, ChartEditor | done (+ donut Total centre) |
-| 8 | Duplicates · Compare · Bursts | DuplicatesScreen + sheets, PhotoCompareScreen, BurstFramesScreen | Duplicates*, Compare, BurstFrames, DeleteCopies, DeletePermanent | code in progress (Burst/Compare tier D) |
+| 8 | Duplicates · Compare · Bursts | DuplicatesScreen + sheets, PhotoCompareScreen, BurstFramesScreen | Duplicates*, Compare, BurstFrames, DeleteCopies, DeletePermanent | done (Burst/Compare/DuplicatesCompare tier D; Choose Copies sheet → row 16 sweep) |
 | 9 | Backup | Backup* screens | Backup* | todo |
 | 10 | Sources + Ingest | AddSourceSheet, IngestScreen, IngestOptionScreens | AddSource, Ingest, IngestProgress, SourceIndexing | todo |
 | 11 | Servers | ServerImport/*, ServerUpload/* | ServerList, ServerForm, ServerBrowser, ServerUpload, UploadedToServer | todo |

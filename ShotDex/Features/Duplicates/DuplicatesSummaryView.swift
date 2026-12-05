@@ -88,7 +88,7 @@ struct DuplicatesCheckProgress: View {
         .padding(AppTheme.Spacing.lg)
         .frame(maxWidth: Self.cardWidth, alignment: .leading)
         .frame(minHeight: Self.cardHeight, alignment: .top)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .darkroomPanel()
         .accessibilityElement(children: .contain)
     }
 
@@ -338,6 +338,7 @@ struct DuplicatesQuickCleanSheet: View {
                         row(item)
                     }
                     .listStyle(.insetGrouped)
+                    .darkroomList()
                     .safeAreaInset(edge: .bottom) { footer }
                 } else {
                     ProgressView()
@@ -412,6 +413,6 @@ struct DuplicatesQuickCleanSheet: View {
         .disabled(selectedCount == 0)
         .padding(.horizontal, AppTheme.Size.screenMargin)
         .padding(.vertical, AppTheme.Spacing.sm)
-        .background(.bar)
+        .background(DarkroomTheme.background)
     }
 }
