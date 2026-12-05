@@ -1,0 +1,404 @@
+{
+  "title": "Refactor code giao diện: thành phần dùng chung + luật trong code",
+  "context": "Bạn muốn: tạm dừng loop Darkroom (đã xong hàng 1–10), refactor code để lần sau đổi theme hay giao diện chỉ sửa vài file. Cái gì làm chung được thì gom vào thành phần dùng chung, và có luật trong code giữ cho nó không trôi lại.\nKhảo sát code hôm nay: 246 chỗ dùng màu hệ thống trực tiếp, 87 bo góc gõ số tay, 21 nhãn chữ hoa mono tự dựng ở 14 file, 15 viền chọn viết 5 cách, 29 Divider cũ ở màn duyệt, 26 mũi tên › tự vẽ. Chưa có thư mục thành phần chung và chưa có gì chặn việc gõ màu/số tay.\nBoard chỉ hỏi những gì bạn thấy hoặc phải đánh đổi; phần kỹ thuật Claude tự chọn ở trang cuối.",
+  "pages": [
+    {
+      "id": "scope",
+      "title": "Phạm vi",
+      "intro": "Refactor đụng tới đâu, và chen vào loop thế nào.",
+      "decisions": [
+        {
+          "id": "D1",
+          "title": "Refactor cả màn duyệt ảnh lẫn công cụ sửa ảnh/video, hay chỉ màn duyệt?",
+          "importance": "critical",
+          "image": "d1.svg",
+          "why": "Công cụ (sửa ảnh, collage, Video Studio) đã có bộ giao diện riêng và cách nó rất khác màn duyệt. Gom chung thì mỗi lần đổi theme màn duyệt lại kéo theo công cụ đổi, và refactor dài gấp đôi.",
+          "proposal": "Chỉ màn duyệt (Library, Collections, Utilities và mọi màn con). Công cụ giữ bộ riêng; chỉ thay chỗ nó gõ màu/số tay bằng biến của chính bộ đó.",
+          "options": [
+            {
+              "id": "browse",
+              "label": "Chỉ màn duyệt ảnh",
+              "pros": [
+                "Nhanh hơn nhiều",
+                "Công cụ không bị đổi ngoài ý muốn"
+              ],
+              "cons": [
+                "Công cụ vẫn có bộ thành phần riêng"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "all",
+              "label": "Cả công cụ sửa ảnh/video",
+              "pros": [
+                "Một bộ duy nhất cho cả app"
+              ],
+              "cons": [
+                "Dài gấp đôi",
+                "Dễ làm hỏng cảm giác của editor đã duyệt"
+              ],
+              "effort": "L"
+            }
+          ],
+          "tech": "Tier A–C (DESIGN.md) dùng DarkroomTheme + thành phần mới. Tier D (Editing, Collage, VideoStudio, merges, watermark) giữ EditorTheme; lint chỉ yêu cầu nó không dùng Color(.systemX) và số bo góc tay, trỏ về EditorTheme.",
+          "tasks": [
+            "Liệt kê file tier A–C — DESIGN.md §tiers"
+          ]
+        },
+        {
+          "id": "D2",
+          "title": "Refactor trước rồi mới chạy tiếp loop hàng 11–18, hay làm gộp một lượt?",
+          "image": "d8.svg",
+          "why": "Gộp thì xong sớm hơn, nhưng một lỗi giao diện khó biết do refactor hay do đổi sang Darkroom. Tách thì hàng 11–18 viết luôn bằng thành phần mới, không phải sửa hai lần.",
+          "proposal": "Refactor hàng 1–10 (đã Darkroom) trước, bật luật, rồi loop chạy tiếp hàng 11–18 bằng thành phần mới.",
+          "options": [
+            {
+              "id": "first",
+              "label": "Refactor trước, loop sau",
+              "pros": [
+                "Mỗi bước dễ kiểm",
+                "Hàng 11–18 viết một lần"
+              ],
+              "cons": [
+                "Loop chờ refactor xong"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "merge",
+              "label": "Gộp: refactor luôn cả màn chưa Darkroom",
+              "pros": [
+                "Xong cả hai sớm hơn"
+              ],
+              "cons": [
+                "Lỗi khó lần ra",
+                "Commit to, khó review"
+              ],
+              "effort": "L"
+            }
+          ],
+          "tech": "Màn hàng 11–18 vẫn đi qua migration nhỏ (Divider, màu hệ thống) trong refactor để lint xanh; phần đổi nhìn (board) để loop làm.",
+          "tasks": [
+            "Chuyển màn hàng 1–10 sang thành phần — Features/Library, Search, PhotoDetail, Albums, Settings, Statistics, Duplicates, Backup, Sources, Ingest",
+            "Ghi DARKROOM_LOOP.md: loop tiếp hàng 11 trên thành phần mới"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Giao diện có đổi không",
+      "intro": "Refactor có được làm đồng nhất những chỗ hôm nay lệch nhau.",
+      "decisions": [
+        {
+          "id": "D3",
+          "title": "Những chỗ cùng một thứ mà đang vẽ nhiều kiểu (viền chọn, chiều cao hàng, nhãn Offline…) có gộp về một kiểu không?",
+          "importance": "important",
+          "image": "d2.svg",
+          "why": "Giữ nguyên từng pixel thì refactor không đổi gì bạn thấy, nhưng các thành phần mới phải có tham số cho từng kiểu lệch — đổi theme lại phải đổi nhiều chỗ, đúng cái bạn muốn tránh.",
+          "proposal": "Gộp: mỗi thứ một kiểu. Viền chọn một màu một độ dày, hàng có icon cao 52, nhãn trạng thái một kiểu viên thuốc. Board sửa theo cùng lượt.",
+          "options": [
+            {
+              "id": "unify",
+              "label": "Gộp về một kiểu",
+              "pros": [
+                "Đổi một chỗ cả app theo",
+                "Nhìn nhất quán hơn"
+              ],
+              "cons": [
+                "Vài màn đổi nhẹ 1–8pt, phải sửa board"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "pixel",
+              "label": "Giữ nguyên từng pixel",
+              "pros": [
+                "Không màn nào đổi"
+              ],
+              "cons": [
+                "Thành phần đầy tham số ngoại lệ",
+                "Lệch vẫn còn"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "Viền chọn: 5 cách viết (accent, AppAccent.color, Color.accentColor, .tint, Color.primary), dày 1.5/2/3. Hàng: minHeight 52 ×6, 60 ×2, settingsRowMinHeight 60 bị bỏ qua. Badge: tertiarySystemFill ×4, secondarySystemFill ×5.",
+          "tasks": [
+            "Gộp viền chọn, chiều cao hàng, nhãn trạng thái — Core/Components",
+            "Sửa board những màn đổi vài pt — docs/design/*/project"
+          ]
+        },
+        {
+          "id": "D4",
+          "title": "Thẻ đang được chọn viền màu cam (màu nhấn) hay viền trắng?",
+          "image": "d3-accent.svg",
+          "why": "Hôm nay Add a Source và danh sách Backup viền cam, form New Backup viền trắng. Gộp thì phải chọn một.",
+          "proposal": "Viền cam 2pt: DESIGN §2a cho phép màu nhấn ở đúng một lựa chọn đang chọn, và cam nhìn ra ngay trên nền tối.",
+          "options": [
+            {
+              "id": "accent",
+              "label": "Viền cam (màu nhấn)",
+              "image": "d3-accent.svg",
+              "pros": [
+                "Thấy ngay đang chọn gì",
+                "Khớp dấu tích cam"
+              ],
+              "cons": [
+                "Thêm một chỗ cam trên màn có nút chính cam"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "white",
+              "label": "Viền trắng",
+              "image": "d3-white.svg",
+              "pros": [
+                "Cam chỉ còn ở nút chính"
+              ],
+              "cons": [
+                "Khó phân biệt với viền mảnh của thẻ thường"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Modifier .selectionRing(isOn) với AppAccent.color, AppTheme.Size.selectionRing = 2, shape theo radius thẻ.",
+          "tasks": [
+            "Viền chọn cam 2pt — BackupFormSheet, AddSourceSheet, BackupListScreen, EmptyLibraryView, PhotoWidgetSettingsScreen…"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "title": "Luật trong code",
+      "intro": "Giữ cho thành phần dùng chung không bị bỏ qua lần sau.",
+      "decisions": [
+        {
+          "id": "D5",
+          "title": "Khi có ai (Claude hay bạn) gõ màu hay số tay thay vì dùng thành phần, chặn tới đâu?",
+          "importance": "critical",
+          "image": "d5.svg",
+          "why": "Chỉ ghi luật trong tài liệu thì vài tuần sau lại trôi (đó là lý do hôm nay có 246 màu gõ tay). Chặn cứng build thì một lần thử nhanh cũng không chạy được.",
+          "proposal": "Script kiểm tra chạy cùng build-check của Claude: chỗ vi phạm mới hiện thành warning trong Xcode, và Claude không được dừng khi còn warning. Chỗ cũ chưa chuyển được ghi vào danh sách nợ, giảm dần.",
+          "options": [
+            {
+              "id": "warn",
+              "label": "Warning + Claude không dừng được khi còn vi phạm",
+              "pros": [
+                "Không trôi lại",
+                "Bạn vẫn build thử được"
+              ],
+              "cons": [
+                "Thêm một bước kiểm mỗi lần build"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "error",
+              "label": "Lỗi build, không chạy được",
+              "pros": [
+                "Chặt nhất"
+              ],
+              "cons": [
+                "Cản cả thử nghiệm nhanh"
+              ],
+              "effort": "M"
+            },
+            {
+              "id": "doc",
+              "label": "Chỉ ghi luật trong tài liệu thiết kế",
+              "pros": [
+                "Không thêm công cụ"
+              ],
+              "cons": [
+                "Sẽ trôi lại như hôm nay"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Tools/design-lint: script grep có danh sách cho phép từng file (unit test không đọc được source khi chạy trên sim nên không dùng test). Script trong Tools, gọi từ .claude/hooks/build-check.py, in dạng file:line: warning: để Xcode/hook đọc. Baseline docs/design/lint-baseline.txt (commit), chỉ được giảm.",
+          "tasks": [
+            "Tools/design-lint + baseline — Tools/",
+            "Gọi lint trong build-check — .claude/hooks/build-check.py",
+            "Eval cho hook mới — evals/"
+          ]
+        },
+        {
+          "id": "D6",
+          "title": "Chuẩn bị tới đâu cho lần đổi theme sau?",
+          "image": "d4.svg",
+          "why": "Đổi theme lần sau (vd. mở lại chế độ sáng, đổi màu nền) chỉ rẻ nếu màn hình gọi tên vai trò (\"chữ phụ\", \"mặt thẻ\") thay vì tên màu. Làm thêm cơ chế đổi theme lúc chạy thì to hơn nhiều mà chưa ai cần.",
+          "proposal": "Một file theme gọi tên theo vai trò (nền trang, mặt thẻ, chữ phụ, đường kẻ, chữ số liệu…). Đổi theme = sửa file đó. Chưa làm công tắc chọn theme trong app.",
+          "options": [
+            {
+              "id": "roles",
+              "label": "Một file theme theo vai trò",
+              "pros": [
+                "Đổi theme sửa 1 file",
+                "Nhỏ, dễ hiểu"
+              ],
+              "cons": [
+                "Muốn 2 theme song song thì sau phải thêm bước"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "switch",
+              "label": "Thêm cả cơ chế đổi theme lúc chạy",
+              "pros": [
+                "Sẵn cho chế độ sáng/tối người dùng chọn"
+              ],
+              "cons": [
+                "To hơn, chưa có nhu cầu"
+              ],
+              "effort": "L"
+            }
+          ],
+          "tech": "DarkroomTheme giữ tên (đã có 150+ chỗ gọi) nhưng thêm vai trò: textSecondary/textTertiary (thay 41 Color(.secondaryLabel), 14 tertiaryLabel), raisedSurface, fill (badge), rule. AppTheme giữ hình học (Spacing, Radius, Size). Color.accentColor ×11 → AppAccent.",
+          "tasks": [
+            "Thêm vai trò màu vào theme — Core/Theme/DarkroomTheme.swift",
+            "Thay 41 + 14 màu chữ hệ thống, 11 Color.accentColor — Features/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Thiết kế và kiểm tra",
+      "intro": "Design canvas đi cùng code, và kiểm sau mỗi bước sâu tới đâu.",
+      "decisions": [
+        {
+          "id": "D7",
+          "title": "Có thêm một board \"Components\" trên mỗi canvas, vẽ đúng bộ thành phần trong code không?",
+          "image": "d6.svg",
+          "why": "Hiện board vẽ mỗi màn một kiểu tay, nên design và code trôi khỏi nhau cùng cách code trôi. Một board thành phần cùng tên cùng số đo với code là chỗ bạn sửa một lần, các board màn hình theo.",
+          "proposal": "Có: board Components ở đầu hàng mỗi thiết bị (iPhone, iPad, Duo), tên khớp tên trong code. Board màn hình tham chiếu tới đó.",
+          "options": [
+            {
+              "id": "yes",
+              "label": "Có board Components",
+              "pros": [
+                "Design và code cùng từ vựng",
+                "Đổi kiểu một chỗ trên canvas"
+              ],
+              "cons": [
+                "Thêm 3 board phải giữ khớp"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "no",
+              "label": "Không, chỉ sửa board màn hình",
+              "pros": [
+                "Ít việc hơn"
+              ],
+              "cons": [
+                "Board tiếp tục vẽ tay từng màn"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "docs/design/<device>/project/<X>_Components.dc.html; CSS class dùng chung cho các board (darkroom.css nếu runtime canvas cho phép include, không thì copy class có comment nguồn).",
+          "tasks": [
+            "PH_Components, IP_Components, DI_Components — docs/design/*/project/",
+            "Publish 3 canvas"
+          ]
+        },
+        {
+          "id": "D8",
+          "title": "Sau mỗi bước refactor, chụp kiểm tới đâu?",
+          "image": "d7.svg",
+          "why": "Chụp mọi màn trên cả 3 máy sau mỗi bước mất hàng giờ (ui-drive 3–6 phút một lượt). Chỉ build thì lỗi lệch vài pt lọt qua.",
+          "proposal": "Mỗi bước: build + unit test liên quan + chụp mọi màn bị đụng trên iPhone. Cuối mỗi nhóm thành phần: màn chính mỗi tab trên Duo trong và iPad, so với board.",
+          "options": [
+            {
+              "id": "phone",
+              "label": "iPhone mọi màn, Duo/iPad màn chính",
+              "pros": [
+                "Vừa thời gian",
+                "Lỗi lớn vẫn bắt được"
+              ],
+              "cons": [
+                "Màn con trên iPad có thể lọt lỗi nhỏ"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "all",
+              "label": "Cả 3 máy mọi màn mỗi bước",
+              "pros": [
+                "Chắc nhất"
+              ],
+              "cons": [
+                "Chậm gấp 3–4 lần"
+              ],
+              "effort": "L"
+            }
+          ],
+          "tasks": [
+            "Chụp iPhone mọi màn bị đụng mỗi bước; Duo trong + iPad màn chính cuối mỗi nhóm — Tools/ui-drive, Tools/sim-shot"
+          ]
+        }
+      ]
+    }
+  ],
+  "auto": [
+    {
+      "id": "A1",
+      "title": "Thư mục thành phần chung",
+      "choice": "Gom vào ShotDex/Core/Components/ (Darkroom/, Glass/ chuyển từ App/Glass, Shared/ từ Features/Shared).",
+      "why": "Chỉ là chỗ đặt file, không đổi gì bạn thấy.",
+      "tech": "Mỗi file thêm vào target app + Tools/mac-membership nếu Mac dùng. Không commit project.pbxproj — kiểm xem project có dùng folder reference (synchronized group) không; nếu phải sửa pbxproj thì dừng hỏi."
+    },
+    {
+      "id": "A2",
+      "title": "Bộ thành phần đầu tiên",
+      "choice": "Chín thành phần: đường kẻ, nhãn chữ hoa nhỏ, viền chọn, hàng có icon + mũi tên, nhãn trạng thái, nhãn trên ảnh, nút tròn nhỏ, thanh nút dưới, màn trống.",
+      "why": "Đúng 9 mẫu khảo sát thấy lặp nhiều nhất; tên theo luật đặt tên của repo.",
+      "tech": "DarkroomRule, .darkroomCaps, .selectionRing, DarkroomRow + DisclosureChevron, StatusBadge, PhotoOverlayPill, CompactIconButton, DarkroomActionBar + PrimaryActionButtonStyle, DarkroomEmptyState. Thay: 13 hairline inline + 29 Divider (20 file); 21 nhãn tự dựng (14 file); 15 viền chọn; 6 hàng icon+tiêu đề + UtilityRowLabel + 26 chevron; 4 badge + 7 pill ảnh; 3 nút tròn; 6 thanh dưới; 5 empty state tự vẽ."
+    },
+    {
+      "id": "A3",
+      "title": "Số đo gõ tay",
+      "choice": "Bo góc, khoảng cách lẻ, chiều cao hàng, cỡ chữ cố định ở màn duyệt chuyển sang bộ số đo chung; công cụ sửa ảnh dùng bộ số đo riêng của nó.",
+      "why": "Không đổi gì bạn thấy trừ chỗ D3 gộp.",
+      "tech": "AppTheme.Radius/Spacing/Size cho tier A–C, EditorTheme cho tier D. 87 cornerRadius số (22 ngoài tier D), 52 padding lệch thang, 37 minHeight 44 → Size.minTouch, 98 .system(size:) ngoài tier D (Watermark 33 là tier D)."
+    },
+    {
+      "id": "A4",
+      "title": "Thứ tự làm và commit",
+      "choice": "Mỗi thành phần một commit: tạo thành phần, chuyển mọi chỗ gọi, build, chụp, 2 vòng review, commit. Lint bật ở commit cuối với baseline.",
+      "why": "Commit nhỏ dễ lần lỗi; khớp luật một-việc-một-commit của repo.",
+      "tech": "Commit bằng --pathspec-from-file, không pbxproj/xcstrings/DesignTrial."
+    },
+    {
+      "id": "A5",
+      "title": "Ghi luật vào tài liệu dự án",
+      "choice": "Tài liệu thiết kế thêm danh mục thành phần (khi nào dùng cái nào, cấm gì); hướng dẫn cho Claude thêm một dòng: màn mới phải ghép từ thành phần chung.",
+      "why": "Phiên sau biết luật ngay khi đọc.",
+      "tech": "DESIGN.md mục Components; CLAUDE.md một dòng; sửa CLAUDE.md → chạy Tools/evals."
+    },
+    {
+      "id": "A6",
+      "title": "Review sau refactor",
+      "choice": "Chạy agent component-consistency + design-reviewer trên cả màn duyệt cuối cùng, sửa hết, rồi mới tiếp loop.",
+      "why": "Bằng chứng thành phần không còn bị bỏ qua."
+    },
+    {
+      "id": "A7",
+      "title": "Màn thử nghiệm thiết kế chưa commit",
+      "choice": "Không đụng (vẫn chờ hàng 18 xoá).",
+      "why": "Nó là thử nghiệm chưa commit của bạn.",
+      "tech": "ShotDex/Features/DesignTrial + hook rootView trong ShotDexApp.swift: không đụng, hàng 18 xoá."
+    }
+  ]
+}

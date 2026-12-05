@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260"><rect width="760" height="260" fill="#fafafa"/>
+<rect x="20" y="90" width="200" height="80" rx="10" fill="#fff3e0" stroke="#f0962b"/><text x="40" y="125" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">1 file theme</text><text x="40" y="150" font-family="-apple-system,Helvetica" font-size="16">màu · chữ · bo góc</text>
+<text x="235" y="138" font-size="28">→</text>
+<rect x="280" y="90" width="200" height="80" rx="10" fill="#e8f0fe" stroke="#47c"/><text x="300" y="125" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">~12 thành phần</text><text x="300" y="150" font-family="-apple-system,Helvetica" font-size="16">hàng, nhãn, viền…</text>
+<text x="495" y="138" font-size="28">→</text>
+<rect x="540" y="90" width="200" height="80" rx="10" fill="#eee" stroke="#999"/><text x="560" y="125" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">~150 màn hình</text><text x="560" y="150" font-family="-apple-system,Helvetica" font-size="16">chỉ ghép, không tự vẽ</text>
+<text x="20" y="50" font-family="-apple-system,Helvetica" font-size="16">Đổi theme = sửa ô bên trái. Đổi một kiểu hàng = sửa ô giữa.</text></svg>

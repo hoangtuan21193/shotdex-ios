@@ -258,6 +258,11 @@ final class AppDependencies {
     let cards = CardStore()
     /// The card import running, wherever the user is (FS-20 §7).
     let ingest = IngestCenter()
+    #if os(iOS)
+    /// Which theme the app is drawn in (`.planboard/ui-refactor` D6). The
+    /// root puts it into the environment; screens read `\.theme`.
+    let theme = ThemeStore.fromLaunchArguments()
+    #endif
     /// iOS 26's continued processing for a card import (FS-20 AC-26).
     @ObservationIgnored lazy var ingestBackground = IngestBackgroundService(center: ingest)
 

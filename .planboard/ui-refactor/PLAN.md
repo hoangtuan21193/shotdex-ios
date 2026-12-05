@@ -1,0 +1,89 @@
+# Refactor code giao diện — plan thực thi
+
+> Chốt 2026-12-05, sau 1 vòng · nguồn: .planboard/ui-refactor/plan.json
+
+## Nguyên tắc
+- Làm theo thứ tự; mỗi task xong thì tick và chạy phần "Kiểm tra".
+- Mỗi thành phần / mỗi bước = một commit (A4): build, chụp, 2 vòng review agent, commit đường dẫn tường minh
+  (`--pathspec-from-file`, không pbxproj / xcstrings / DesignTrial / duo-review-*).
+- Thư mục `ShotDex/` là synchronized group: file mới tự vào target app, không sửa pbxproj. File Mac cần → `Tools/mac-membership`.
+- Cần đi chệch một quyết định đã chốt: dừng lại, hỏi người dùng.
+- Loop Darkroom dừng ở hàng 11 tới khi xong mục 7 (D2).
+
+## Việc cần làm
+
+### 1. Nền: theme đổi được lúc chạy (D6 switch, D1 all)
+- [x] **1.1 Mô hình theme theo vai trò** — `ShotDex/Core/Theme/Theme.swift` (mới)
+  - `struct Theme`: vai trò màu (page, surface, raised, rule, ruleWidth, textPrimary/Secondary/Tertiary, fill (badge),
+    overlayPill, accent, selection), chữ (`label(style)`, `figure(style)`, tracking), và nhóm `tools` cho editor/collage/video
+    (gộp vai trò của `EditorTheme`: panel, chipIdle, secondaryText, dimText, maskSubtitle…). UIKit: `uiColor(_ role)`, `uiLabel`.
+  - Hai giá trị: `.darkroom` (giá trị hiện tại, pixel-same) và `.debugLight` (chỉ DEBUG, để chứng minh mọi màn đi qua theme).
+  - Xong khi: `Theme.darkroom` cho ra đúng mọi màu của `DarkroomTheme` + `EditorTheme` hiện tại (test so từng vai trò).
+  - Kiểm tra: `/test ThemeTests`
+- [x] **1.2 ThemeStore + Environment** — `ShotDex/Core/Theme/ThemeStore.swift`, `ShotDex/App/ShotDexApp.swift`, `AppDependencies.swift`
+  - `@Observable ThemeStore` (current), `EnvironmentValues.theme`, root đặt `.environment(\.theme, store.current)` và
+    `preferredColorScheme(store.current.colorScheme)`; UIKit (lưới ảnh, list view) nghe store và vẽ lại.
+  - DEBUG: `-ShotDexTheme debugLight`. Không có công tắc trong Settings (ngoài phạm vi — hỏi sau).
+  - Xong khi: mặc định nhìn y như trước; `-ShotDexTheme debugLight` chạy app ở giao diện sáng (phần đọc `\.theme` đổi theo; phần còn đọc hằng cũ đổi dần ở 1.4–3.2).
+  - Kiểm tra: `/build`, chụp Library cả hai theme trên iPhone.
+- [ ] **1.3 Cầu tạm** — `DarkroomTheme.swift`, `EditorTheme.swift`
+  - `DarkroomTheme.*` / `EditorTheme.*` tĩnh đánh dấu `@available(*, deprecated, message: "use @Environment(\\.theme)")`
+    và trỏ vào `Theme.darkroom`, để app build xanh trong lúc chuyển dần. Xoá ở 6.3.
+- [ ] **1.4 Thư mục thành phần** — `ShotDex/Core/Components/` (A1)
+  - Chuyển `App/Glass/*` → `Core/Components/Glass/`, `Features/Shared/*` → `Core/Components/Shared/`, header Darkroom
+    (`DarkroomSectionHeader`, `DarkroomListHeader`, `DarkroomSection`, modifiers) → `Core/Components/Darkroom/`, đọc theme từ Environment.
+  - Xong khi: build xanh, không đổi pixel (so ảnh Library/Collections trước–sau).
+
+### 2. Chín thành phần (A2, D3 unify, D4 accent) — mỗi cái một commit, chuyển mọi chỗ gọi cả màn duyệt lẫn công cụ
+- [ ] **2.1 `ThemeRule(axis:inset:)`** — thay 13 hairline inline + 29 `Divider()` màn duyệt + Divider trong tool panels.
+- [ ] **2.2 `.themeCaps(_ style:, tight:)`** — nhãn chữ hoa mono; thay 21 chỗ tự dựng (14 file); header dùng lại nó.
+- [ ] **2.3 `.selectionRing(_ isOn:, radius:)`** — cam 2pt (D4); thay 15 accent strokeBorder + 5 ternary (BackupFormSheet trắng → cam).
+- [ ] **2.4 `ThemeRow(icon:title:detail:trailing:)` + `DisclosureChevron`** — hàng 52pt (D3); thay SourcesGroup row/cardRow,
+  AddSourceSheet, LibraryInspector, FileServerFormScreen, UploadedToServerScreen, `UtilityRowLabel`, 26 chevron tự vẽ.
+- [ ] **2.5 `StatusBadge`** — Offline / Not Syncing / Added / secondarySystemFill chips (9 chỗ).
+- [ ] **2.6 `PhotoOverlayPill`** — gộp `EditorPillLabel` (14, tools) + 15 pill `black.opacity` trên ảnh.
+- [ ] **2.7 `CompactIconButton` / `GlassIconButton`** — một nút tròn cỡ theo token (`Size.compactButton`, `Size.minTouch`); thay 22 `in: Circle()` tự dựng.
+- [ ] **2.8 `ThemeActionBar` + `PrimaryActionButtonStyle`** — thanh dưới có rule trên; thay IngestPanels, BackupFormSheet, AddSourceSheet,
+  KeepOnIPhoneSheet, SourceDeletionFlow, EventAlbums insets; `primaryActionHeight` thay 50 gõ tay.
+- [ ] **2.9 `ThemeEmptyState`** — bọc `ContentUnavailableView`; thay 5 empty state tự vẽ (CullScreen, PhotoListScreen, CloudDownloadPanel…).
+  - Mỗi mục — Xong khi: grep không còn mẫu cũ ngoài thành phần; ảnh iPhone mọi màn bị đụng sạch (D8).
+  - Mỗi mục — Kiểm tra: `/build`; `Tools/ui-drive` / MCP chụp màn bị đụng; design-reviewer + component-consistency (2 vòng).
+
+### 3. Màu và số gõ tay (D1 all, A3)
+- [ ] **3.1 Màu chữ/nền hệ thống → vai trò theme** — 41 `secondaryLabel`, 14 `tertiaryLabel`, 9 `systemGroupedBackground`,
+  9 `secondarySystemBackground`, 19 `Color(red:` ngoài file theme, 11 `Color.accentColor` → `AppAccent`/`theme.accent`.
+- [ ] **3.2 `EditorTheme.*` (210 chỗ, 99 file) → `theme.tools.*`** — editor, collage, video studio, merges, watermark; giữ nguyên pixel.
+  Cùng lúc: ~30 `.preferredColorScheme(.dark)` / `ScopedDarkAppearance` ở công cụ → appearance của `theme.tools` (thêm vai trò `toolsColorScheme`), để theme DEBUG không còn lẫn sáng/tối. Màn hình ngoài (ExternalDisplaySceneDelegate) nhận `.theme(...)` từ host.
+- [ ] **3.3 Số đo** — 87 `cornerRadius:` số → `AppTheme.Radius`; padding lệch thang (6/10/14/18, 52 chỗ) → `Spacing`;
+  minHeight 44 ×37 → `Size.minTouch`, 52/60 → `Size.rowMinHeight`; `.system(size:)` ngoài chỗ vẽ ảnh → text style hoặc token.
+  - Xong khi: grep các mẫu trên chỉ còn trong `Core/Theme`, `Core/Components` và danh sách ngoại lệ có lý do.
+  - Kiểm tra: `/build`; chụp mỗi tab + editor/collage/video studio cả `.darkroom` và `.debugLight` trên iPhone.
+
+### 4. Luật trong code (D5 warn)
+- [ ] **4.1 `Tools/design-lint`** — grep có danh sách ngoại lệ từng file; in `path:line: warning: …`; baseline `docs/design/lint-baseline.txt` chỉ được giảm.
+  - Luật: không `Color(.system*/*Label)`, `Color.accentColor`, `Color(red:` / hex, `cornerRadius:` số, `Divider()`, `DarkroomTheme.`/`EditorTheme.` tĩnh,
+    `.font(.system(size:` ngoài Core, `strokeBorder(` màu nhấn ngoài `.selectionRing`, `in: Capsule()`/`Circle()` tự dựng ngoài Components.
+- [ ] **4.2 Gắn vào build-check** — `.claude/hooks/build-check.py` chạy lint; vi phạm mới (so baseline) chặn dừng phiên như warning.
+- [ ] **4.3 Eval** — `evals/` một ca: thêm `Color(.secondaryLabel)` vào một màn → hook chặn; chạy `Tools/evals`.
+  - Kiểm tra: `Tools/design-lint` = 0 vi phạm mới; `Tools/evals`.
+
+### 5. Thiết kế (D7)
+- [ ] **5.1 Board Components** — `docs/design/{iphone,ipad,duo}/project/{PH,IP,DI}_Components.dc.html`, đầu hàng mỗi thiết bị;
+  tên + số đo khớp code (rule, caps, ring, row, badge, pill, nút tròn, action bar, empty state, bảng màu vai trò).
+- [ ] **5.2 Sửa board màn đổi nhẹ do D3/D4** (form New Backup viền cam, hàng 52, badge) — các board liên quan.
+- [ ] **5.3 Publish 3 canvas** (get_artifact trước, ghi version vào DARKROOM_LOOP.md).
+
+### 6. Tài liệu và dọn (A5)
+- [ ] **6.1 DESIGN.md** — mục "Theme và thành phần": vai trò theme, danh mục 9 thành phần, khi nào dùng, cấm gì, cách thêm theme.
+- [ ] **6.2 CLAUDE.md** — một dòng: UI mới ghép từ `Core/Components` + đọc `@Environment(\.theme)`; lint chặn phần còn lại. Chạy `Tools/evals`.
+- [ ] **6.3 Xoá cầu tạm** — `DarkroomTheme` / `EditorTheme` tĩnh khi không còn chỗ gọi.
+
+### 7. Review cuối (A6, D8)
+- [ ] **7.1** component-consistency + design-reviewer trên cả app; sửa hết.
+- [ ] **7.2** Chụp màn chính mỗi tab trên Duo trong + iPad, so board (`Tools/design-board compare`).
+- [ ] **7.3** DARKROOM_LOOP.md: bỏ dòng Paused, loop tiếp hàng 11 trên thành phần mới.
+
+## Ngoài phạm vi
+- Công tắc chọn theme trong Settings / chế độ sáng cho người dùng: cơ chế có, theme sáng chỉ là bản DEBUG để kiểm. Hỏi riêng khi muốn ra mắt.
+- App Mac (target và canvas riêng).
+- Màn thử nghiệm DesignTrial (A7).

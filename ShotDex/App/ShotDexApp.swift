@@ -83,10 +83,10 @@ struct ShotDexApp: App {
         WindowGroup {
             rootView
                 .tint(AppAccent.color)
-                // Darkroom (DESIGN.md §2a, user 2026-12-05): the app is
-                // always dark, like the editor already was. Photos are judged
-                // on a dark ground, and the browsing tabs now match the tools.
-                .preferredColorScheme(.dark)
+                // The theme every screen reads (`\.theme`) and the appearance it
+                // runs in. Darkroom (DESIGN.md §2a) is always dark: photos are
+                // judged on a dark ground, and the browsing tabs match the tools.
+                .theme(dependencies.theme.current)
                 .environment(dependencies)
                 .environment(dependencies.photoLibrary)
                 .environment(dependencies.serverUploadIndex)

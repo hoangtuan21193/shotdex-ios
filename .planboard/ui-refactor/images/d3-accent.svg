@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="#0b0b0c"/>
+<rect x="30" y="30" width="340" height="90" rx="8" fill="#1c1c1e" stroke="#f0962b" stroke-width="2"/><text x="50" y="70" font-family="-apple-system,Helvetica" font-size="18" fill="#fff" font-weight="600">Folder or Drive</text><text x="50" y="98" font-family="-apple-system,Helvetica" font-size="15" fill="#999">Đang chọn</text>
+<rect x="30" y="140" width="340" height="90" rx="8" fill="#1c1c1e" stroke="#ffffff1a"/><text x="50" y="180" font-family="-apple-system,Helvetica" font-size="18" fill="#fff" font-weight="600">Server</text><text x="50" y="208" font-family="-apple-system,Helvetica" font-size="15" fill="#999">Không chọn</text></svg>

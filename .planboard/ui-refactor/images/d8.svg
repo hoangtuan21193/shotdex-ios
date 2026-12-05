@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200"><rect width="760" height="200" fill="#fafafa"/>
+<rect x="20" y="70" width="210" height="70" rx="10" fill="#e8f4ea" stroke="#3a7"/><text x="36" y="102" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">Đã làm: hàng 1–10</text><text x="36" y="126" font-family="-apple-system,Helvetica" font-size="16">chuyển sang thành phần</text>
+<text x="242" y="112" font-size="26">→</text>
+<rect x="280" y="70" width="210" height="70" rx="10" fill="#fff3e0" stroke="#f0962b"/><text x="296" y="102" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">Luật + kiểm tra</text><text x="296" y="126" font-family="-apple-system,Helvetica" font-size="16">bật lên</text>
+<text x="502" y="112" font-size="26">→</text>
+<rect x="540" y="70" width="200" height="70" rx="10" fill="#eee" stroke="#999"/><text x="556" y="102" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">Loop hàng 11–18</text><text x="556" y="126" font-family="-apple-system,Helvetica" font-size="16">dùng thành phần</text></svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220"><rect width="760" height="220" fill="#fafafa"/>
+<text x="20" y="40" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">Mỗi bước refactor: build + test + chụp so trước/sau</text>
+<rect x="20" y="70" width="220" height="110" rx="10" fill="#e8f4ea" stroke="#3a7"/><text x="40" y="105" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">iPhone</text><text x="40" y="135" font-family="-apple-system,Helvetica" font-size="16">mọi màn bị đụng</text>
+<rect x="270" y="70" width="220" height="110" rx="10" fill="#e8f4ea" stroke="#3a7"/><text x="290" y="105" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">Duo trong</text><text x="290" y="135" font-family="-apple-system,Helvetica" font-size="16">màn chính mỗi tab</text>
+<rect x="520" y="70" width="220" height="110" rx="10" fill="#f1f1f1" stroke="#999"/><text x="540" y="105" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">iPad</text><text x="540" y="135" font-family="-apple-system,Helvetica" font-size="16">màn chính mỗi tab</text></svg>

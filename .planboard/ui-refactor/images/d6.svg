@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260"><rect width="760" height="260" fill="#fafafa"/>
+<rect x="20" y="30" width="330" height="200" rx="10" fill="#fff" stroke="#999"/><text x="40" y="62" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">Canvas thiết kế: board "Components"</text>
+<rect x="40" y="80" width="130" height="30" rx="6" fill="#1c1c1e"/><text x="50" y="100" font-size="14" fill="#fff" font-family="Menlo">SECTION  12</text>
+<rect x="40" y="120" width="290" height="40" rx="6" fill="#1c1c1e"/><text x="50" y="146" font-size="15" fill="#fff" font-family="-apple-system">Photos Library          154</text>
+<rect x="40" y="172" width="80" height="26" rx="13" fill="#333"/><text x="52" y="190" font-size="14" fill="#ccc" font-family="-apple-system">Offline</text>
+<text x="370" y="135" font-size="28">⇄</text>
+<rect x="420" y="30" width="320" height="200" rx="10" fill="#e8f0fe" stroke="#47c"/><text x="440" y="62" font-family="-apple-system,Helvetica" font-size="16" font-weight="600">Code: cùng tên, cùng số đo</text><text x="440" y="100" font-family="-apple-system,Helvetica" font-size="16">DarkroomListHeader</text><text x="440" y="130" font-family="-apple-system,Helvetica" font-size="16">DarkroomRow</text><text x="440" y="160" font-family="-apple-system,Helvetica" font-size="16">StatusBadge</text></svg>
