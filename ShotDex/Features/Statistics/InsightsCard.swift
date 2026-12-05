@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The Insights card at the top of Statistics (FS-07.02 §6): up to three
 /// sentences about the user's own library, each opening the Library filtered
-/// to the photos it talks about. The chart card's look — `r-lg` corners, the
-/// grouped secondary background, 16pt padding — and no tokens of its own.
+/// to the photos it talks about. The chart card's look — the Darkroom panel
+/// (`darkroomPanel()`), 16pt padding — and no tokens of its own.
 struct InsightsCard: View {
     let state: StatisticsModel.InsightsLoad
     /// The index is still running: the sentences describe what it has read.
@@ -25,17 +25,16 @@ struct InsightsCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(.secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-        )
+        .darkroomPanel()
     }
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             Text("Insights", tableName: InsightCopy.table)
-                .font(.headline)
-                .foregroundStyle(Color(.label))
+                .font(DarkroomTheme.label())
+                .tracking(DarkroomTheme.labelTracking)
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             Menu {

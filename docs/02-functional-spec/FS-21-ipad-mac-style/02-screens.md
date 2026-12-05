@@ -184,5 +184,6 @@
 
 - 3 cột thẻ 328 ở 1016pt — đúng luật ≥ 320, 2…3 cột (FS-07.01 §6); Insights trải hết bề rộng. Biểu đồ kiểu C (DESIGN §3.4).
 - Đầu mỗi thẻ: đổi kiểu vẽ (donut/cột, cột/đường) và ⋯ 44; iPhone đổi kiểu qua ⋯ của thẻ ([01b §5](01b-windows-and-access.md)).
+- Donut đếm ảnh: giữa vòng là **Total** (nhãn mono chữ hoa) trên tổng số các phần (số mono, DESIGN.md §2a); donut trung bình không có ô giữa.
 - `+` trên toolbar: Add Chart · Reorder Charts (FS-07.03 AC-29). Chart editor form sheet 700×640 xem trước sống;
   Date Range là sheet chồng, hai tháng một hàng.

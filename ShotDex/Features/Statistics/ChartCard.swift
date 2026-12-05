@@ -37,9 +37,13 @@ struct ChartContentView: View {
             let value = ChartValueFormatter.string(datum.value, metric: spec.metric)
             drillButton(key: datum.drillKey) {
                 VStack(alignment: .leading, spacing: 2) {
+                    // A readout (DESIGN.md §2a).
                     Text(value)
-                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                        .font(DarkroomTheme.figure(.largeTitle))
                         .foregroundStyle(Color(.label))
+                        // Mono runs wider than the old rounded face.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     if spec.dimension != nil {
                         Text(datum.label)
                             .font(.subheadline)
@@ -95,6 +99,7 @@ struct ChartContentView: View {
         .chartXAxis {
             AxisMarks(values: isHours ? known.map(\.label).enumerated().filter { $0.offset % 6 == 0 }.map(\.element) : known.map(\.label)) {
                 AxisValueLabel()
+                    .font(DarkroomTheme.label(.caption2))
             }
         }
         .chartYAxis { valueAxisMarks(position: .leading) }
@@ -111,7 +116,7 @@ struct ChartContentView: View {
             Chart(known) { datum in
                 SectorMark(
                     angle: .value("Value", datum.value),
-                    innerRadius: .ratio(0.6),
+                    innerRadius: .ratio(0.68),
                     angularInset: 1.5
                 )
                 .foregroundStyle(by: .value("Category", datum.label))
@@ -119,6 +124,29 @@ struct ChartContentView: View {
             }
             .chartForegroundStyleScale(range: ChartPalette.range(count: known.count))
             .chartLegend(.hidden)
+            // The whole a count's slices add up to, in the ring's hole
+            // (board PH_Statistics). An average has no whole to show.
+            .chartBackground { proxy in
+                GeometryReader { geometry in
+                    if spec.metric.aggregation == .count, let plot = proxy.plotFrame {
+                        let frame = geometry[plot]
+                        VStack(spacing: 2) {
+                            Text("Total", comment: "Statistics: caption in the middle of a donut chart, over the count of all its slices")
+                                .font(DarkroomTheme.label(.caption2))
+                                .tracking(DarkroomTheme.labelTracking)
+                                .textCase(.uppercase)
+                                .foregroundStyle(.secondary)
+                            Text(ChartValueFormatter.string(knownTotal, metric: spec.metric))
+                                .font(DarkroomTheme.figure(.title3))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                        }
+                        .frame(maxWidth: frame.width * 0.55)
+                        .position(x: frame.midX, y: frame.midY)
+                        .accessibilityHidden(true)
+                    }
+                }
+            }
             .frame(height: 220)
             .padding(.vertical, 4)
             .accessibilityLabel("\(spec.title) donut chart")
@@ -151,6 +179,7 @@ struct ChartContentView: View {
                 AxisValueLabel(anchor: period == periods.first && periods.count > 1
                     ? .topLeading
                     : period == periods.last && periods.count > 1 ? .topTrailing : .top)
+                    .font(DarkroomTheme.label(.caption2))
             }
         }
         .chartYAxis { valueAxisMarks() }
@@ -194,6 +223,7 @@ struct ChartContentView: View {
                 AxisValueLabel(anchor: period == periods.first && periods.count > 1
                     ? .topLeading
                     : period == periods.last && periods.count > 1 ? .topTrailing : .top)
+                    .font(DarkroomTheme.label(.caption2))
             }
         }
         .chartYAxis { valueAxisMarks() }
@@ -215,9 +245,12 @@ struct ChartContentView: View {
             AxisGridLine()
             AxisTick()
             if isHorizontal, let ticks, let last = ticks.last, ticks.count > 1, value.as(Double.self) == last {
+                // Axis figures are readouts (DESIGN.md §2a).
                 AxisValueLabel(anchor: .topTrailing)
+                    .font(DarkroomTheme.label(.caption2))
             } else {
                 AxisValueLabel()
+                    .font(DarkroomTheme.label(.caption2))
             }
         }
     }
@@ -284,16 +317,20 @@ struct ChartContentView: View {
                     // over (a phone's modules); one line would cut both to the
                     // same "iPhone 13 Pro · iPhone 13 Pro…".
                     Text(datum.label)
+                        .font(.subheadline)
                         .foregroundStyle(Color(.label))
                         .lineLimit(spec.dimension == .cameraLensPair ? 2 : 1)
                     Spacer()
+                    // The count and its share are readouts (DESIGN.md §2a).
                     Text(ChartValueFormatter.string(datum.value, metric: spec.metric))
-                        .foregroundStyle(.secondary)
+                        .darkroomValue(.subheadline)
                     if spec.metric.aggregation == .count, knownTotal > 0 {
                         Text(String(format: "%.0f%%", datum.value / knownTotal * 100))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .frame(width: 44, alignment: .trailing)
+                            .darkroomValue(.footnote)
+                            .lineLimit(1)
+                            .fixedSize()
+                            // A column at the default size; grows with Dynamic Type.
+                            .frame(minWidth: 44, alignment: .trailing)
                     }
                 }
             }
@@ -344,18 +381,26 @@ struct ChartCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .darkroomPanel()
     }
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
+                // The card's name in the section-label face (DESIGN.md §2a):
+                // a caption over a readout, not a second page title.
                 Text(spec.title)
-                    .font(.headline)
-                    .foregroundStyle(Color(.label))
+                    .font(DarkroomTheme.label())
+                    .tracking(DarkroomTheme.labelTracking)
+                    .textCase(.uppercase)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    // The user's own title as typed, not spelled out in capitals.
+                    .accessibilityLabel(Text(verbatim: spec.title))
+                    .accessibilityAddTraits(.isHeader)
                 Text(spec.scope.title)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.tertiary)
             }
             Spacer()
             if let style = spec.cardStyle, let onRestyle {

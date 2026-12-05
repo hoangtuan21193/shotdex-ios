@@ -171,7 +171,7 @@ struct StatisticsScreen: View {
                 rows(model)
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
     }
 
     /// Every chart deleted: "No Charts", with the Insights card kept above it
