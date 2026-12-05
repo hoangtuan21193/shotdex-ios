@@ -1296,6 +1296,7 @@ private struct DuplicateCollapsedRow: View {
 /// 45% (red is destructive, apart from the grid's accent "selected" tick).
 /// The suggested keeper carries a "Suggested" chip.
 struct DuplicateThumbnail: View {
+    @Environment(\.theme) private var theme
     @Environment(PhotoLibraryService.self) private var photoLibrary
 
     let asset: PHAsset?
@@ -1375,14 +1376,7 @@ struct DuplicateThumbnail: View {
                     if !chips.isEmpty, side >= 100 {
                         HStack(spacing: AppTheme.Spacing.xs) {
                             ForEach(chips, id: \.self) { chip in
-                                Text(chip)
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.white)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
-                                    .padding(.horizontal, 7)
-                                    .frame(height: 20)
-                                    .background(Color.black.opacity(0.55), in: Capsule())
+                                PhotoOverlayPill(chip, size: .small)
                             }
                         }
                     }
@@ -1391,15 +1385,8 @@ struct DuplicateThumbnail: View {
                     if side >= 76 {
                     HStack(alignment: .bottom, spacing: 6) {
                         if showsKeep {
-                            Text(String(localized: "Suggested", comment: "Duplicates: chip on the photo the app suggests keeping"))
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                            PhotoOverlayPill(String(localized: "Suggested", comment: "Duplicates: chip on the photo the app suggests keeping"))
                                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                                .padding(.horizontal, AppTheme.Spacing.sm)
-                                .frame(minHeight: 24)
-                                .background(Color.black.opacity(0.55), in: Capsule())
                         }
                         if !factLines.isEmpty {
                             VStack(alignment: .leading, spacing: 0) {
@@ -1415,7 +1402,7 @@ struct DuplicateThumbnail: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
-                            .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .background(theme.overlayPill, in: RoundedRectangle.app(AppTheme.Radius.sm))
                         }
                     }
                     }

@@ -337,15 +337,7 @@ private struct VideoMediaPoolCell: View {
     @ViewBuilder
     private var badge: some View {
         if asset.mediaType == .video {
-            HStack(spacing: 2) {
-                Image(systemName: "play.fill").font(.system(size: 7))
-                Text(VideoMediaPoolFormat.duration(asset.duration))
-                    .font(.system(size: 9, weight: .medium).monospacedDigit())
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 4)
-            .padding(.vertical, 1.5)
-            .background(Capsule().fill(.black.opacity(0.6)))
+            PhotoOverlayPill(VideoMediaPoolFormat.duration(asset.duration), systemImage: "play.fill", size: .small)
             .padding(3)
         }
     }

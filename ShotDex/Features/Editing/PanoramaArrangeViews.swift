@@ -157,11 +157,7 @@ struct PanoramaNotPlacedStrip: View {
             .frame(width: 44, height: 44)
             .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
             .overlay(alignment: .bottomLeading) {
-                Text("\(frame + 1)")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(2)
-                    .background(.black.opacity(0.55), in: Capsule())
+                PhotoOverlayPill("\(frame + 1)", size: .small)
                     .padding(2)
             }
             .contentShape(Rectangle())

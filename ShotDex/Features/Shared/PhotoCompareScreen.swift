@@ -52,6 +52,7 @@ struct PhotoCompareScreen: View {
     let startId: String
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
     /// Compare A/B on the external screen (FS-26 §4 Compare row, AC-7).
     @Environment(ExternalDisplayModel.self) private var externalDisplay
     /// Opened over private photos (Hidden): nothing goes to the external screen.
@@ -550,10 +551,10 @@ struct PhotoCompareScreen: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white)
                 .monospacedDigit()
-                .padding(.leading, 4)
-                .padding(.trailing, 8)
-                .frame(height: 24)
-                .background(Color.black.opacity(0.55), in: Capsule())
+                .padding(.leading, AppTheme.Spacing.xs)
+                .padding(.trailing, AppTheme.Spacing.sm)
+                .frame(height: PhotoOverlayPillMetrics.regularHeight)
+                .background(theme.overlayPill, in: Capsule())
                 .padding(AppTheme.Spacing.sm)
                 .allowsHitTesting(false)
                 .accessibilityElement(children: .combine)

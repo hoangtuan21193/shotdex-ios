@@ -573,11 +573,7 @@ struct VideoCompressionScreen: View {
             .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
             .overlay(alignment: .bottomTrailing) {
                 if let asset = assets[item.id] {
-                    Text(Duration.seconds(asset.duration).formatted(.time(pattern: .minuteSecond)))
-                        .font(.caption2.monospacedDigit().weight(.medium))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 4)
-                        .background(.black.opacity(0.55), in: Capsule())
+                    PhotoOverlayPill(Duration.seconds(asset.duration).formatted(.time(pattern: .minuteSecond)), size: .small)
                         .padding(4)
                 }
             }

@@ -10,6 +10,7 @@ import UIKit
 struct VideoCompareScreen: View {
     @State private var model: VideoCompareModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
     @Environment(\.isDuoInner) private var isDuoInner
     @State private var synchronizer = CompareScrollSynchronizer()
     @State private var zoom: CGFloat = 1
@@ -157,12 +158,7 @@ struct VideoCompareScreen: View {
         }
         .overlay(alignment: .topTrailing) {
             if zoom > 1.01 {
-                Text("\(Double(zoom).formatted(.number.precision(.fractionLength(0...1))))×")
-                    .font(.footnote.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8)
-                    .frame(height: 24)
-                    .background(Color.black.opacity(0.55), in: Capsule())
+                PhotoOverlayPill("\(Double(zoom).formatted(.number.precision(.fractionLength(0...1))))×")
                     .padding(AppTheme.Spacing.sm)
                     .allowsHitTesting(false)
             }
@@ -191,10 +187,10 @@ struct VideoCompareScreen: View {
         .font(.footnote.weight(.semibold))
         .foregroundStyle(.white)
         .monospacedDigit()
-        .padding(.leading, 4)
-        .padding(.trailing, 8)
-        .frame(height: 24)
-        .background(Color.black.opacity(0.55), in: Capsule())
+        .padding(.leading, AppTheme.Spacing.xs)
+        .padding(.trailing, AppTheme.Spacing.sm)
+        .frame(height: PhotoOverlayPillMetrics.regularHeight)
+        .background(theme.overlayPill, in: Capsule())
     }
 
     // MARK: Transport

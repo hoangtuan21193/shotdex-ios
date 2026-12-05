@@ -991,12 +991,7 @@ struct ServerPhotoCell: View {
             }
             .clipped()
             .overlay(alignment: .topLeading) {
-                Text(photo.badge)
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4))
+                PhotoOverlayPill(photo.badge, size: .tag)
                     .padding(5)
             }
             .overlay(alignment: .bottomLeading) {

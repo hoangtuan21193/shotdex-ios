@@ -2678,15 +2678,17 @@ final class PhotoGridCell: UICollectionViewCell {
 
         fileTypeBadge.font = .monospacedSystemFont(ofSize: 9, weight: .bold)
         fileTypeBadge.textColor = .white
-        fileTypeBadge.backgroundColor = UIColor.black.withAlphaComponent(0.58)
-        fileTypeBadge.layer.cornerRadius = 4
+        // The same tag `PhotoOverlayPill(.tag)` draws in SwiftUI. A cell has
+        // no environment; the overlay colour is one value in every theme.
+        fileTypeBadge.backgroundColor = UIColor(Theme.darkroom.overlayPill)
+        fileTypeBadge.layer.cornerRadius = PhotoOverlayPillMetrics.tagRadius
         fileTypeBadge.clipsToBounds = true
         fileTypeBadge.textAlignment = .center
         contentView.addSubview(fileTypeBadge)
 
         videoBadge.font = .monospacedSystemFont(ofSize: 10, weight: .semibold)
         videoBadge.textColor = .white
-        videoBadge.backgroundColor = UIColor.black.withAlphaComponent(0.45)
+        videoBadge.backgroundColor = UIColor(Theme.darkroom.overlayPill)
         videoBadge.layer.cornerRadius = 8
         videoBadge.clipsToBounds = true
         videoBadge.textAlignment = .center

@@ -877,13 +877,8 @@ struct ShellToolbarTitle: View {
                     .font(.title3.weight(.semibold))
                     .lineLimit(1)
                 if let badge {
-                    // A file type, matched to the grid tile's tag in step 2.6.
-                    Text(verbatim: badge)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    // A file type: the grid tile's tag, so the two read as one.
+                    PhotoOverlayPill(badge, size: .tag)
                 }
             }
             if !subtitle.isEmpty {

@@ -43,7 +43,7 @@
 - [x] **2.4 `ThemeRow(icon:title:detail:trailing:)` + `DisclosureChevron`** — hàng 52pt (D3); thay SourcesGroup row/cardRow,
   AddSourceSheet, LibraryInspector, FileServerFormScreen, UploadedToServerScreen, `UtilityRowLabel`, 26 chevron tự vẽ.
 - [x] **2.5 `StatusBadge`** — Offline / Not Syncing / Added / secondarySystemFill chips (9 chỗ).
-- [ ] **2.6 `PhotoOverlayPill`** — gộp `EditorPillLabel` (14, tools) + 15 pill `black.opacity` trên ảnh.
+- [x] **2.6 `PhotoOverlayPill`** — gộp `EditorPillLabel` (14, tools) + 15 pill `black.opacity` trên ảnh.
   Cùng lúc: nhãn loại file cạnh tiêu đề viewer iPad (`ShellToolbarTitle.badge`, rect r5) khớp với nhãn loại file trên ô lưới.
 - [ ] **2.7 `CompactIconButton` / `GlassIconButton`** — một nút tròn cỡ theo token (`Size.compactButton`, `Size.minTouch`); thay 22 `in: Circle()` tự dựng.
 - [ ] **2.8 `ThemeActionBar` + `PrimaryActionButtonStyle`** — thanh dưới có rule trên; thay IngestPanels, BackupFormSheet, AddSourceSheet,

@@ -1141,12 +1141,7 @@ struct VideoStudioScreen: View {
                 // "9:16 · Fill" at the frame's top-left while Video
                 // Settings is open (FS-12.10 §4): what the frame is now.
                 if model.activeToolPanel == .videoSettings {
-                    Text(verbatim: VideoStudioCopy.frameLabel(model.recipe))
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .frame(height: 20)
-                        .background(Capsule().fill(Color.black.opacity(0.55)))
+                    PhotoOverlayPill(VideoStudioCopy.frameLabel(model.recipe), size: .small)
                         // Below the Duo inner display's floating Back · Undo · Redo,
                         // which sit over the frame's top-left corner.
                         .position(

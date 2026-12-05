@@ -253,24 +253,14 @@ struct IngestTile: View {
             }
             .overlay(alignment: .bottomTrailing) {
                 if let badge {
-                    Text(badge)
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
-                        .background(.black.opacity(0.58), in: RoundedRectangle(cornerRadius: 4))
+                    PhotoOverlayPill(badge, size: .tag)
                         .padding(EdgeInsets(top: 0, leading: 0, bottom: 22, trailing: 4))
                 }
             }
             .overlay(alignment: .topLeading) {
                 if isImported {
-                    Label(String(localized: "Imported", table: IngestCopy.table, comment: "Import from Card: tile already imported"),
-                          systemImage: "checkmark")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .background(.black.opacity(0.58), in: Capsule())
+                    PhotoOverlayPill(String(localized: "Imported", table: IngestCopy.table, comment: "Import from Card: tile already imported"),
+                                     systemImage: "checkmark", size: .small)
                         .padding(4)
                 } else {
                     Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")

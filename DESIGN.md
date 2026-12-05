@@ -58,7 +58,7 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 - Accent vẫn theo §3.1 (một nút accent một màn). Tầng D giữ `EditorTheme`.
 - **Token phụ**: `labelTrackingTight` 0.6 (nhãn trên ảnh hoặc hàng chật: capsule ngày của lưới, footer đếm). Tiêu đề cột của list view giữ chữ thường proportional — cột cố định 72pt
   (Aperture) chỉ vừa chữ đó kèm mũi tên sắp xếp; UIKit dùng `uiBackground` (nền lưới, list view) và `uiLabel(_:)` (mono, scale Dynamic Type một lần từ cỡ mặc định).
-- **Chữ trên ô ảnh** (dòng EXIF 10pt, badge loại file 9pt, thời lượng video 10pt) là mono cỡ cố định — ngoại lệ Dynamic Type
+- **Chữ trên ô ảnh** (dòng EXIF 10pt, badge loại file 9pt, thời lượng video 10pt — hai cái sau là `PhotoOverlayPill` `.tag`/`.small`) là mono cỡ cố định — ngoại lệ Dynamic Type
   có từ trước (ô ảnh không có chỗ lớn lên); hàm đo `fittedMetadataLine` đo bằng cùng font nên bỏ bớt mảnh chứ không cắt.
 - **Viewer và Photo Info**: trang viewer khi hiện chrome = `background` (tắt chrome, video: đen). Photo Info: key chữ hoa mono
   `.caption2` giãn 0.6 trên giá trị mono — trừ nhóm Rights & Description (caption, keywords, copyright là chữ người viết, giữ
@@ -397,6 +397,13 @@ công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay 
   (`Core/Components/StatusBadge.swift`), tầng A–C: `.caption` đậm vừa, `theme.textSecondary` trên `theme.fill`, capsule,
   đệm 8 ngang / 2 dọc (nửa bước `xs`, để capsule nằm trên dòng chữ), glyph tuỳ chọn. Là chữ, không phải control: không accent, không trông như bấm được. Không dùng cho số chưa đọc
   (nền accent), nhãn đặt trên ảnh (`PhotoOverlayPill`) hay chip bấm để thêm/bớt.
+- **Nhãn đặt trên ảnh** (loại file, thời lượng, số khung, % zoom, `Original`, `Suggested`, vị trí trong nhóm) là
+  `PhotoOverlayPill` (`Core/Components/PhotoOverlayPill.swift`): chữ trắng trên `theme.overlayPill` (đen 55 %, mọi theme).
+  Ba cỡ: `.tag` loại file ở góc ô (mono 9 đậm, hộp bo 4 — ô lưới UIKit vẽ y hệt từ cùng màu), `.small` số trên thumbnail
+  (mono 10 đậm vừa, capsule), `.regular` chữ trên ảnh lớn (`.footnote` đậm vừa, capsule cao 24, co tới 0.8 trước khi cắt).
+  9/10 cố định là ngoại lệ Dynamic Type của ô ảnh (dòng trên); đệm dọc 2 = nửa bước `xs` như `StatusBadge`; r4 là góc badge
+  của ô lưới. Đọc `theme` cả ở tầng D vì màu này giống nhau ở mọi theme. Chỉ để đọc — control trên ảnh
+  là nút. Pill hướng dẫn / Before–After của editor là `EditorPillLabel` (kính 28, có trạng thái), không phải nhãn.
 - **Ở đây có vẽ số đếm**, khác §10.1d-bis: số của một công cụ trả lời "có việc gì chờ không" (12 nhóm trùng, 6 ảnh ẩn,
   album Recently Deleted) — đó chính là lý do mở nó, giống mục Utilities của app Photos. Công cụ không có số thì không vẽ.
 - Màn rộng: **cột độc lập** như dashboard Statistics (§10.1c), thẻ rộng ≥ 300, 1…4 cột; mỗi nhóm theo thứ tự vào

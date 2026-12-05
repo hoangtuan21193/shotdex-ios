@@ -386,7 +386,7 @@ struct BurstFramesScreen: View {
                     if frame.isSuggested { chip(BurstSelection.suggestedTitle, fill: accent, text: .black) }
                     if frame.isPickedInPhotos { chip(BurstSelection.pickedInPhotosTitle, fill: .white.opacity(0.22), text: .white) }
                     ForEach(model.chips(for: frame.id), id: \.self) { title in
-                        chip(title, fill: .black.opacity(0.55), text: .white)
+                        PhotoOverlayPill(title)
                     }
                 }
                 .padding(AppTheme.Spacing.sm)
@@ -480,7 +480,7 @@ struct BurstFramesScreen: View {
                         .selectionRing(index == selection.currentIndex)
                         .onPhoto(model.asset(for: frame.id), topLeading: {
                             HStack(spacing: AppTheme.Spacing.xs) {
-                                ForEach(model.chips(for: frame.id), id: \.self) { chip($0, fill: .black.opacity(0.55), text: .white) }
+                                ForEach(model.chips(for: frame.id), id: \.self) { PhotoOverlayPill($0) }
                             }
                             .padding(AppTheme.Spacing.sm)
                             .allowsHitTesting(false)

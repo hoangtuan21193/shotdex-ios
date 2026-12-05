@@ -3368,12 +3368,7 @@ struct PhotoDetailPage: View {
                 // draws edge to edge, so a badge up there lands behind them.
                 .overlay(alignment: .bottom) {
                     if isShowingOriginal {
-                        Text("Original")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(.black.opacity(0.55), in: Capsule())
+                        PhotoOverlayPill(Text("Original"))
                             .padding(.bottom, loadState.videoBottomInset + 12)
                             .transition(.opacity)
                             .allowsHitTesting(false)

@@ -346,12 +346,7 @@ struct CollageCanvasView: View {
     private func zoomBadge(index: Int) -> some View {
         if contentCell == index, let cell = cellAt(index), !cell.isEmpty {
             let percent = Int((cell.contentScale * Double(draftScale) * 100).rounded())
-            Text("\(percent)%")
-                .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.white)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .background(Color.black.opacity(0.55), in: Capsule())
+            PhotoOverlayPill("\(percent)%", size: .small)
                 .padding(AppTheme.Spacing.xs)
                 .allowsHitTesting(false)
         }
