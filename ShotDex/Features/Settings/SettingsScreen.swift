@@ -187,7 +187,7 @@ struct SettingsScreen: View {
         if let usesSplitView = layoutDecision {
             if usesSplitView { splitLayout } else { compactLayout }
         } else {
-            DarkroomTheme.background.ignoresSafeArea()
+            theme.page.ignoresSafeArea()
         }
     }
 
@@ -481,7 +481,7 @@ struct SettingsScreen: View {
             if let value = shortSummary(for: item) {
                 // A readout — a percent, a count, a time (DESIGN.md §2a).
                 Text(value)
-                    .font(DarkroomTheme.label(.subheadline))
+                    .font(theme.label(.subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -564,7 +564,7 @@ struct SettingsScreen: View {
             // Settings on iPadOS holds the same content to 844pt.
             .frame(maxWidth: AppTheme.Size.settingsDetailContentMaxWidth)
             .frame(maxWidth: .infinity)
-            .background(DarkroomTheme.background)
+            .background(theme.page)
             .task(id: navigation.pendingScrollTarget) {
                 await revealPendingRow(in: groups, proxy: proxy)
             }
@@ -661,7 +661,7 @@ struct SettingsScreen: View {
             Spacer(minLength: 0)
             if let trailing {
                 Text(trailing)
-                    .font(DarkroomTheme.label(.body))
+                    .font(theme.label(.body))
                     .foregroundStyle(theme.textSecondary)
                     // Pinned: a greedy label must not push the number off the row.
                     .fixedSize()
@@ -1044,7 +1044,7 @@ struct SettingsScreen: View {
                 if let progress = scan.progress, progress.total > 0 {
                     ProgressView(value: progress.fraction)
                     Text("\(Int(progress.fraction * 100))%")
-                        .font(DarkroomTheme.label(.caption))
+                        .font(theme.label(.caption))
                         .foregroundStyle(.secondary)
                 } else {
                     ProgressView()

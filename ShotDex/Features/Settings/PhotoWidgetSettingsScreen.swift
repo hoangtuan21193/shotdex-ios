@@ -9,6 +9,7 @@ import SwiftUI
 /// widget's own background, at the medium family's proportions — the size the
 /// point values are measured against.
 struct PhotoWidgetSettingsScreen: View {
+    @Environment(\.theme) private var theme
     let designId: String
 
     @Environment(AppDependencies.self) private var dependencies
@@ -47,7 +48,7 @@ struct PhotoWidgetSettingsScreen: View {
             Hairline()
             optionsList
         }
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .navigationTitle(designName)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isPhotoPickerPresented) {
@@ -212,7 +213,7 @@ struct PhotoWidgetSettingsScreen: View {
         .padding(.top, AppTheme.Spacing.md)
         .padding(.bottom, AppTheme.Spacing.md)
         .frame(maxWidth: .infinity)
-        .background(DarkroomTheme.background)
+        .background(theme.page)
     }
 
     /// Says what the finger under it can do, and changes as the user selects

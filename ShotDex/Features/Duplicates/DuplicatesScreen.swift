@@ -12,6 +12,7 @@ struct DuplicatesDestination: Hashable {}
 /// gather in a floating bar with Delete. Pinch changes photos per row.
 /// Nothing is marked until the user taps, and nothing rescans unless asked.
 struct DuplicatesScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
@@ -75,7 +76,7 @@ struct DuplicatesScreen: View {
                 ProgressView()
             }
         }
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .navigationTitle("Duplicates")
         .navigationBarTitleDisplayMode(.inline)
         // Only while the principal slot is empty: with the filter there the
@@ -152,7 +153,7 @@ struct DuplicatesScreen: View {
                         .padding(.horizontal, AppTheme.Size.screenMargin)
                         .padding(.vertical, AppTheme.Spacing.sm)
                         .frame(maxWidth: .infinity)
-                        .background(DarkroomTheme.background)
+                        .background(theme.page)
                 }
                 // Wide enough: the filter and the progress ride the
                 // navigation bar instead (user, 2026-11-16 on the iPad board;
@@ -656,7 +657,7 @@ struct DuplicatesScreen: View {
         .padding(.bottom, AppTheme.Spacing.sm)
         .background {
             LinearGradient(
-                colors: [DarkroomTheme.background.opacity(0), DarkroomTheme.background.opacity(0.78)],
+                colors: [theme.page.opacity(0), theme.page.opacity(0.78)],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -815,6 +816,7 @@ private struct WideTitleRemoval: ViewModifier {
 /// and what is still unchecked. Sort and Check Again sit in the navigation
 /// bar. Cards scroll beneath it.
 private struct DuplicatesHeaderBand: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: DuplicatesModel
     let isRegular: Bool
 
@@ -864,7 +866,7 @@ private struct DuplicatesHeaderBand: View {
         .padding(.vertical, AppTheme.Spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
         // The page colour and a hairline, not the grey bar material (DESIGN.md §2a).
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .overlay(alignment: .bottom) {
             Hairline()
         }
@@ -1665,6 +1667,7 @@ private struct BarSwitchLabelStyle: LabelStyle {
 /// sideways with the hidden edge fading out (Duo row D4) — and under each
 /// the facts that tell copies apart.
 private struct DuplicateRowCard: View {
+    @Environment(\.theme) private var theme
     static let padding: CGFloat = 12
     static let photoGap: CGFloat = DuplicateRowLayout.gap
     /// 240 on an iPad, smaller on the Duo's 669pt-tall inner screen, so two
@@ -1691,7 +1694,7 @@ private struct DuplicateRowCard: View {
             DuplicateGroupBar(group: group, model: model, title: model.sourceTitle(of: group))
             // Not lazy: a group is a handful of photos, and every one of them
             // is measured for the fade.
-            VideoOverflowScrollRow(fadeColor: DarkroomTheme.panel) {
+            VideoOverflowScrollRow(fadeColor: theme.surface) {
                 HStack(alignment: .top, spacing: Self.photoGap) {
                     ForEach(group.members) { member in
                         VStack(spacing: 6) {
@@ -1798,6 +1801,7 @@ private extension View {
 /// the column from these widths and its tests measure them in en-US and
 /// de-DE; the wider mono face would push the file name into truncation.
 private struct DuplicateRowFacts: View {
+    @Environment(\.theme) private var theme
     let member: HashedPhoto
     let model: DuplicatesModel
     let isMarked: Bool
@@ -1821,7 +1825,7 @@ private struct DuplicateRowFacts: View {
                     : String(localized: "In \(albums.count) albums", comment: "Duplicates wide card: number of albums the photo is in"))
         }
         // A well sunk into the panel: the page colour, not a lighter grey box.
-        .background(isMarked ? Color.red.opacity(0.1) : DarkroomTheme.background,
+        .background(isMarked ? Color.red.opacity(0.1) : theme.page,
                     in: RoundedRectangle.app(AppTheme.Radius.sm))
         // One stop, "File, IMG_0042.HEIC, Size, …", not eight (D5 a11y).
         .accessibilityElement(children: .combine)

@@ -1167,7 +1167,7 @@ struct ShellSidebar: View {
             Spacer(minLength: AppTheme.Spacing.sm)
             if let count {
                 Text(count)
-                    .font(DarkroomTheme.label(.subheadline))
+                    .font(theme.label(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }

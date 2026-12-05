@@ -465,7 +465,7 @@ struct AlbumsScreen: View {
             // one was still read as touching.
             .padding(.bottom, AppTheme.Spacing.xxl * 2)
         }
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
     }
 
@@ -1450,6 +1450,7 @@ struct DuplicatesToken: View {
 /// Full-width hero card for the "On This Day" smart album: cover photo
 /// with a gradient scrim, today's date, and the match count.
 struct OnThisDayCard: View {
+    @Environment(\.theme) private var theme
     @Environment(PhotoLibraryService.self) private var photoLibrary
 
     let count: Int
@@ -1462,7 +1463,7 @@ struct OnThisDayCard: View {
         // Height comes from the row, which sets it once for the hero and the
         // recents column beside it so the two stay level. Dark while the
         // cover loads: the caption over it is always white.
-        DarkroomTheme.panel
+        theme.surface
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 if let cover {

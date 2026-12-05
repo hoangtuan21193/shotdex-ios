@@ -6,6 +6,7 @@ import SwiftUI
 /// than / …), and a value. Saving persists a `SmartAlbum` (JSON-encoded
 /// `SmartAlbumQuery`) via `SmartAlbumStore`.
 struct SmartAlbumEditorSheet: View {
+    @Environment(\.theme) private var theme
     /// Non-nil when editing an existing album (reuses its id + createdAt).
     var existing: SmartAlbum?
     let dependencies: AppDependencies
@@ -258,7 +259,7 @@ struct SmartAlbumEditorSheet: View {
                 }
             }
             // Darkroom (DESIGN.md §2a): the match count is a readout.
-            .font(DarkroomTheme.label(.subheadline))
+            .font(theme.label(.subheadline))
             .opacity(isCounting && matchCount != nil ? 0.5 : 1)
             .contentTransition(.numericText())
             ForEach(countNotes, id: \.self) { note in
@@ -272,7 +273,7 @@ struct SmartAlbumEditorSheet: View {
         .padding(.horizontal, 16)
         .padding(.vertical, AppTheme.Spacing.sm)
         .frame(minHeight: 48)
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .overlay(alignment: .top) { Hairline() }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)

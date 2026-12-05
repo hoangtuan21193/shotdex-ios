@@ -9,6 +9,7 @@ struct StatisticsDestination: Hashable {}
 /// user-defined (type + X-axis dimension + Y-axis metric + condition filter),
 /// reorderable and editable; a first-run install is seeded with defaults.
 struct StatisticsScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(AppNavigation.self) private var navigation
     @Environment(PhotoLibraryService.self) private var photoLibrary
@@ -171,7 +172,7 @@ struct StatisticsScreen: View {
                 rows(model)
             }
         }
-        .background(DarkroomTheme.background)
+        .background(theme.page)
     }
 
     /// Every chart deleted: "No Charts", with the Insights card kept above it

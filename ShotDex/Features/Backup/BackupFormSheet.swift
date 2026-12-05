@@ -271,7 +271,7 @@ struct BackupFormSheet: View {
                     .accessibilityHint(startBlockedReason ?? "")
             } }
         }
-        .background(DarkroomTheme.background)
+        .background(theme.page)
     }
 
     /// A label right-aligned on the first line of its control; `.top` for
@@ -371,15 +371,15 @@ struct BackupFormSheet: View {
                                  ? option.count.formatted()
                                  : String(localized: "Offline", comment: "Backup form: a source that is not connected"))
                                 // The count is a readout; "Offline" is a word.
-                                .font(option.isOnline ? DarkroomTheme.label(.caption) : .caption)
+                                .font(option.isOnline ? theme.label(.caption) : .caption)
                                 .foregroundStyle(.secondary)
                         }
                         .padding(AppTheme.Spacing.md)
                         .frame(width: Self.sourceCardWidth, alignment: .leading)
-                        .background(DarkroomTheme.panel, in: RoundedRectangle.app(AppTheme.Radius.sm))
+                        .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.sm))
                         .overlay {
                             RoundedRectangle.app(AppTheme.Radius.sm)
-                                .strokeBorder(DarkroomTheme.hairline, lineWidth: DarkroomTheme.hairlineWidth)
+                                .strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth)
                         }
                         .selectionRing(isChosen, radius: AppTheme.Radius.sm)
                         .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
@@ -413,7 +413,7 @@ struct BackupFormSheet: View {
                         Text(option.isOnline
                             ? option.count.formatted()
                             : String(localized: "Offline", comment: "Backup form: a source that is not connected"))
-                            .font(option.isOnline ? DarkroomTheme.label(.subheadline) : .body)
+                            .font(option.isOnline ? theme.label(.subheadline) : .body)
                             .foregroundStyle(.secondary)
                         Image(systemName: "checkmark")
                             .foregroundStyle(accent)

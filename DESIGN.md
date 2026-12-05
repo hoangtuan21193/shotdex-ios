@@ -39,7 +39,7 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 
 - **Luôn tối.** Gốc app gắn `.theme(_:)`, đặt `.preferredColorScheme(theme.colorScheme)` (Darkroom = `.dark`); không còn bản sáng trên iPhone/iPad/Duo (Mac chưa đổi).
   Tầng A/B/C đọc màu từ `@Environment(\.theme)` (`Theme.darkroom`), không gọi system color trực tiếp.
-- **Vai trò trong `Theme.darkroom`** (§2b.1; `DarkroomTheme` tĩnh chỉ còn là cầu tạm):
+- **Vai trò trong `Theme.darkroom`** (§2b.1):
   `page` #0B0B0C (nền trang tab duyệt), `surface` #1C1C1E (ô số liệu, hàng là hộp — trùng màu hàng `List` grouped ở chế độ tối, để màn Form và hộp tự vẽ nằm trên một mặt), `hairline` trắng 10 %,
   `label(_:)` mono `.medium` theo text style, `figure(_:)` mono `.semibold`, `labelTracking` 1.2.
 - **Tiêu đề nhóm = `SectionHeader`**: tên chữ hoa mono nhỏ `.caption`, giãn 1.2, `.secondary`; số mục bên phải
@@ -105,8 +105,8 @@ và đọc vai trò từ theme; `Tools/design-lint` chặn mọi cách vẽ tay 
 
 - **Ngoài theme, có chủ ý**: `DataColors` (histogram, clipping, timeline, beat) — màu mang nghĩa, không đổi theo theme;
   **`AppTheme`** (`Core/Theme/AppTheme.swift`) — radius, spacing, kích thước, animation (§5, §6, §11), không chứa màu;
-  **`EditorTheme`** — font tầng D (`EditorTheme.font`, §7.2), motion, vài opacity cố định. `DarkroomTheme` tĩnh là cầu tạm,
-  code mới không đọc (`static-theme`); nó và phần màu tĩnh của `EditorTheme` bị xoá khi hết chỗ gọi (PLAN 6.3).
+  **`EditorTheme`** — font tầng D (`EditorTheme.font`, §7.2), motion, vài opacity cố định, không màu. Cầu tĩnh `DarkroomTheme`
+  đã xoá (6/12); luật `static-theme` giữ để nó không quay lại.
 - **Màu tầng D mới**: đổi theo theme thì là một trường của `ToolsPalette`, điền vào **mọi** bảng (`.dark` và bảng
   mới nếu có); mang nghĩa, không đổi theo theme (dữ liệu, cảnh báo) thì vào `DataColors`. Không viết màu số trong view công cụ.
 
@@ -186,8 +186,8 @@ Không dùng `Color.accentColor`, không dùng `.orange`, không hardcode `#EB95
 
 **Màu chữ/nền ở tầng A–C đọc từ `@Environment(\.theme) private var theme`**; không gọi `Color(.label)`,
 `Color(.secondaryLabel)`, `.systemGroupedBackground`, `.secondarySystemBackground`, `Color.accentColor` trực tiếp —
-đổi theme là thay một giá trị ở gốc. `List`/`Form` thêm `.themedList()`. UIKit đọc `theme.uiColor(_:)` (cell lưới/list
-còn dùng màu nhãn hệ thống, cùng pixel, tới PLAN 6.3 — §2b.1). System color chỉ còn cho màu trạng thái và fill
+đổi theme là thay một giá trị ở gốc. `List`/`Form` thêm `.themedList()`. UIKit đọc `theme.uiColor(_:)` / `theme.uiLabel(_:)`:
+`UIViewRepresentable` đọc `@Environment(\.theme)`, cell nhận `theme` từ coordinator. System color chỉ còn cho màu trạng thái và fill
 chưa có vai trò (`.systemFill`, `.secondarySystemFill`).
 
 | Vai trò | Token |

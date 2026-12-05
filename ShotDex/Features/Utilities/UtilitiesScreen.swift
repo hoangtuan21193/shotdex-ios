@@ -20,6 +20,7 @@ import SwiftUI
 /// the last year by month (2026-10-24); the Explore group went with it, and
 /// Places and Trips left the app.
 struct UtilitiesScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
@@ -105,7 +106,7 @@ struct UtilitiesScreen: View {
             .padding(.bottom, AppTheme.Spacing.xxl * 2)
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { contentWidth = $0 }
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .navigationTitle(String(localized: "Utilities", comment: "Title of the Utilities tab"))
         .modifier(ShellPageTitle())
         .toolbar {

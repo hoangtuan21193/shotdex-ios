@@ -5,6 +5,7 @@ import SwiftUI
 /// the destination (FS-22.05 §5), files not copied and the backed-up files.
 /// On iPad it is the right-hand pane of the list.
 struct BackupRunningScreen: View {
+    @Environment(\.theme) private var theme
     let jobId: String
     var isEmbedded = false
     /// Edit beside Back Up Now in the iPad pane (board `IP_Backup`); the
@@ -173,7 +174,7 @@ struct BackupRunningScreen: View {
         .controlSize(.large)
         .padding(.horizontal, AppTheme.Spacing.xl)
         .padding(.vertical, AppTheme.Spacing.sm)
-        .background(DarkroomTheme.background)
+        .background(theme.page)
     }
 
     /// The pane's Pause/Resume label: the board's 140 wide button
@@ -197,7 +198,7 @@ struct BackupRunningScreen: View {
                     Text(state.status == .uploading && progress?.isFirstRun == false
                          ? String(localized: "\(progress?.total ?? 0) new", comment: "Backup detail: new files being copied")
                          : "\(percent)%")
-                        .font(DarkroomTheme.figure(.largeTitle))
+                        .font(theme.figure(.largeTitle))
                     Text(state.status == .watching
                          ? String(localized: "Up to date in \(job.folder)", comment: "Backup detail: nothing left to copy")
                          : String(localized: "Backing up to \(job.folder)", comment: "Backup detail: where files go"))
@@ -328,7 +329,7 @@ struct BackupRunningScreen: View {
             Text(cell.label)
                 .themeCaps(.caption2)
                 .foregroundStyle(.secondary)
-            Text(cell.value).font(DarkroomTheme.figure(.title3))
+            Text(cell.value).font(theme.figure(.title3))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 .minimumScaleFactor(0.8)
         }

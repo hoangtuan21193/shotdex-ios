@@ -7,6 +7,7 @@ import UIKit
 /// ones ticked; where they go below on a phone, beside on a wide screen;
 /// the run's progress in place of the options while it goes.
 struct IngestScreen: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: IngestModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -33,7 +34,7 @@ struct IngestScreen: View {
                     }
                 }
             }
-            .background(DarkroomTheme.background)
+            .background(theme.page)
             .navigationTitle(Text("Import from Card", tableName: IngestCopy.table, comment: "Import from Card: screen title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

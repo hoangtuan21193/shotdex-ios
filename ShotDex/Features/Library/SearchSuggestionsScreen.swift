@@ -10,6 +10,7 @@ import SwiftUI
 /// One screen for the iOS 26 search tab and the pre-26 sheet. The state lives
 /// in `SearchSession`, which both surfaces bind the field to.
 struct SearchSuggestionsScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -49,7 +50,7 @@ struct SearchSuggestionsScreen: View {
     var body: some View {
         content
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
             let window = VideoStudioWindowClass.windowSize(
@@ -435,7 +436,7 @@ struct SearchSuggestionRow: View {
                 Spacer(minLength: 8)
                 if let count {
                     Text(count.formatted())
-                        .font(DarkroomTheme.label(.subheadline))
+                        .font(theme.label(.subheadline))
                         .foregroundStyle(.secondary)
                 }
             }

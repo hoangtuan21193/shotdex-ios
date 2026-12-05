@@ -246,7 +246,7 @@ struct PhotoDetailScreen: View {
             // Chrome on: the Darkroom page (DESIGN.md §2a); chrome off:
             // only the photo, on black (FS-02 §8 D2). A clip plays on black
             // either way — its transport is drawn for it.
-            (showsViewerChrome && !isCurrentVideo ? DarkroomTheme.background : Color.black)
+            (showsViewerChrome && !isCurrentVideo ? theme.page : Color.black)
                 .ignoresSafeArea()
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: showsViewerChrome)
                 // Swipe-down: the grid shows through as the finger travels
@@ -385,7 +385,7 @@ struct PhotoDetailScreen: View {
                             currentIndex: currentIndex,
                             trailingInset: frameLayout?.inspectorIsColumn == true && inspectorShown ? ShellLayout.inspectorWidth : 0,
                             // The page's colour: a clip's page is black (R1: a white strip under it).
-                            background: isCurrentVideo ? .black : DarkroomTheme.background
+                            background: isCurrentVideo ? .black : theme.page
                         ) { index in
                             jump(to: index)
                         }

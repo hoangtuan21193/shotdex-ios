@@ -252,7 +252,7 @@ struct ViewerInspector: View {
             }
             if let line = exposureLine {
                 Text(line)
-                    .font(DarkroomTheme.label(.subheadline))
+                    .font(theme.label(.subheadline))
                     .foregroundStyle(.secondary)
             }
         } header: {
@@ -283,7 +283,7 @@ struct ViewerInspector: View {
     private func exposureTile(_ value: String?, _ name: String) -> some View {
         VStack(spacing: 2) {
             Text(value ?? "—")
-                .font(DarkroomTheme.figure(.subheadline))
+                .font(theme.figure(.subheadline))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.8)
             Text(name)
@@ -346,7 +346,7 @@ struct ViewerInspector: View {
                         Text(title)
                     }
                     Text(coordinateText(coordinate))
-                        .font(DarkroomTheme.label(.subheadline))
+                        .font(theme.label(.subheadline))
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
@@ -501,7 +501,7 @@ struct ViewerInspector: View {
                 .foregroundStyle(.secondary)
             if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppTheme.Spacing.sm) }
             Text(row.value)
-                .font(DarkroomTheme.label(.caption))
+                .font(theme.label(.caption))
                 .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
         }
         .textSelection(.enabled)
@@ -529,7 +529,7 @@ struct ViewerInspector: View {
                 .foregroundStyle(.secondary)
                 .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? nil : labelWidth, alignment: .leading)
             Text(text)
-                .font(DarkroomTheme.label(.subheadline))
+                .font(theme.label(.subheadline))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
                 .truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)

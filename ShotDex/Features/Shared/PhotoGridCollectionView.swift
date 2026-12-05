@@ -23,6 +23,7 @@ import UIKit
 /// `SwipeSelectEvent`) matches the old `DensityPhotoGrid`, so the screens'
 /// selection/compare/delete logic is unchanged.
 struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable {
+    @Environment(\.theme) private var theme
     /// Photos whose every original file is on a server source get a glyph
     /// (FS-15.02 §8, meaning per FS-19.07 §8). Read from the environment so
     /// no screen has to thread it through; absent in previews.
@@ -161,7 +162,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                 coordinator?.refreshScrubberAfterLayout()
             }
         }
-        collectionView.backgroundColor = DarkroomTheme.uiBackground
+        collectionView.backgroundColor = theme.uiColor(theme.page)
         // No keyboard focus on the tiles (the grid has no arrow-key
         // navigation; Tab moves between the bars). With a keyboard or
         // trackpad attached, UIKit otherwise treats every visible cell as a
@@ -214,6 +215,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
     }
 
     func updateUIView(_ collectionView: UICollectionView, context: Context) {
+        collectionView.backgroundColor = theme.uiColor(theme.page)
         // Re-apply on change: the bottom inset grows in select mode (to clear
         // the full-width selection bar) and shrinks back on exit.
         if collectionView.contentInset.bottom != bottomInset {
@@ -2520,6 +2522,7 @@ struct GridSectionHeader: View {
 /// September 28" 20 semibold, the place in secondary beside it, the count at
 /// the row's end — a plain row that scrolls with its photos, as on the Mac.
 struct FrameDayHeaderRow: View {
+    @Environment(\.theme) private var theme
     let title: String
     let detail: String?
     let count: String
@@ -2543,7 +2546,7 @@ struct FrameDayHeaderRow: View {
             }
             Spacer(minLength: AppTheme.Spacing.md)
             Text(count)
-                .font(DarkroomTheme.label(.subheadline))
+                .font(theme.label(.subheadline))
                 .foregroundStyle(.secondary)
         }
         .lineLimit(1)

@@ -327,6 +327,8 @@ private struct LibraryListOrderKey: Hashable {
 /// The rows: a collection view, so 55k rows cost what is on screen, and a
 /// long press gets the tile's own menu (`PhotoTileContextMenu`).
 private struct LibraryListTable: UIViewRepresentable {
+    /// Read by the coordinator to hand each cell its theme.
+    @Environment(\.theme) var theme
     let model: LibraryModel
     /// A local order for exactly `model.items`, or nil: the library's order.
     let order: LibraryListOrder?
@@ -358,7 +360,7 @@ private struct LibraryListTable: UIViewRepresentable {
         flow.minimumLineSpacing = 0
         flow.minimumInteritemSpacing = 0
         let view = LibraryListCollectionView(frame: .zero, collectionViewLayout: flow)
-        view.backgroundColor = DarkroomTheme.uiBackground
+        view.backgroundColor = theme.uiColor(theme.page)
         view.alwaysBounceVertical = true
         view.contentInsetAdjustmentBehavior = .always
         // As the grid: with a keyboard attached, UIKit's focus walk over the
@@ -374,6 +376,7 @@ private struct LibraryListTable: UIViewRepresentable {
     }
 
     func updateUIView(_ view: UICollectionView, context: Context) {
+        view.backgroundColor = theme.uiColor(theme.page)
         let coordinator = context.coordinator
         coordinator.parent = self
         view.contentInset.bottom = bottomInset
@@ -528,6 +531,7 @@ private struct LibraryListTable: UIViewRepresentable {
                 cell.clear()
                 return
             }
+            cell.theme = parent.theme
             let item = parent.model.items[index]
             var details = parent.details[item.assetId]
             // Stars set a moment ago are in memory before the database has them.
@@ -971,6 +975,10 @@ private final class LibraryListCell: UICollectionViewCell {
     private var isRowSelected = false
     private var isCursor = false
     private var isHovered = false
+    /// Set by the table on every configure; a cell has no environment.
+    var theme: Theme = .darkroom {
+        didSet { if theme.id != oldValue.id { applyTheme() } }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -988,24 +996,21 @@ private final class LibraryListCell: UICollectionViewCell {
             // and dates line up column to column.
             // Footnote, not subheadline: mono is wider, and "9/28/26 6:42 PM"
             // must fit Date's 134pt, "1/1000 s" Shutter's 80pt.
-            label.font = column.isNumeric || column == .date ? DarkroomTheme.uiLabel(.footnote) : .preferredFont(forTextStyle: .subheadline)
+            label.font = .preferredFont(forTextStyle: .subheadline)
             label.adjustsFontForContentSizeCategory = true
             label.lineBreakMode = .byTruncatingTail
             label.textAlignment = column.isNumeric || column == .rating ? .right : .natural
-            label.textColor = column == .name ? .label : .secondaryLabel
             contentView.addSubview(label)
             labels[column] = label
         }
         labels[.rating]?.textAlignment = .left
         titleLabel.font = .preferredFont(forTextStyle: .body)
         titleLabel.adjustsFontForContentSizeCategory = true
-        detailLabel.font = DarkroomTheme.uiLabel(.footnote)
         detailLabel.adjustsFontForContentSizeCategory = true
-        detailLabel.textColor = .secondaryLabel
         starsLabel.adjustsFontForContentSizeCategory = true
         for view in [titleLabel, detailLabel, starsLabel] { contentView.addSubview(view) }
-        separator.backgroundColor = DarkroomTheme.uiHairline
         contentView.addSubview(separator)
+        applyTheme()
         isAccessibilityElement = true
         selectedBackgroundView = nil
         // Hover with a pointer (FS-21.01 §8): the row fills flat, as the
@@ -1016,6 +1021,20 @@ private final class LibraryListCell: UICollectionViewCell {
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: LibraryListCell, _: UITraitCollection) in
             if cell.isCursor { cell.updateBackground() }
         }
+    }
+
+    /// The readout faces, text colours and the rule: everything here a
+    /// theme decides.
+    private func applyTheme() {
+        for column in LibraryListColumn.touchColumns {
+            if column.isNumeric || column == .date { labels[column]?.font = theme.uiLabel(.footnote) }
+            labels[column]?.textColor = theme.uiColor(column == .name ? theme.textPrimary : theme.textSecondary)
+        }
+        titleLabel.textColor = theme.uiColor(theme.textPrimary)
+        detailLabel.font = theme.uiLabel(.footnote)
+        detailLabel.textColor = theme.uiColor(theme.textSecondary)
+        separator.backgroundColor = theme.uiColor(theme.hairline)
+        setNeedsLayout()
     }
 
     @objc private func hover(_ recognizer: UIHoverGestureRecognizer) {
@@ -1094,7 +1113,7 @@ private final class LibraryListCell: UICollectionViewCell {
             label.isHidden = compact || !shown.contains(column)
             label.text = column.text(for: item, details: details)
         }
-        labels[.rating]?.attributedText = Self.stars(details?.rating ?? 0, font: Self.starFont)
+        labels[.rating]?.attributedText = stars(details?.rating ?? 0, font: Self.starFont)
         titleLabel.isHidden = !compact
         detailLabel.isHidden = !compact
         starsLabel.isHidden = !compact
@@ -1103,13 +1122,13 @@ private final class LibraryListCell: UICollectionViewCell {
             detailLabel.text = ([LibraryListColumn.date, .camera, .focal, .aperture, .shutter]
                 .map { $0.text(for: item, details: details) } + [item.iso.map { "ISO \($0)" } ?? ""])
                 .filter { !$0.isEmpty }.joined(separator: " · ")
-            starsLabel.attributedText = (details?.rating ?? 0) > 0 ? Self.stars(details?.rating ?? 0, font: Self.starFont) : nil
+            starsLabel.attributedText = (details?.rating ?? 0) > 0 ? stars(details?.rating ?? 0, font: Self.starFont) : nil
         }
         tickView.isHidden = !isSelecting
         // The grid tile's tick (filled accent circle), sized with the text.
         tickView.image = UIImage(systemName: isSelected ? "checkmark.circle.fill" : "circle",
                                  withConfiguration: UIImage.SymbolConfiguration(textStyle: .title3))
-        tickView.tintColor = isSelected ? AppAccent.uiColor : .secondaryLabel
+        tickView.tintColor = theme.uiColor(isSelected ? theme.accent : theme.textSecondary)
         updateBackground()
         // The name is the row; the rest is its value (VoiceOver reads it after).
         accessibilityLabel = LibraryListColumn.name.text(for: item, details: details)
@@ -1168,12 +1187,14 @@ private final class LibraryListCell: UICollectionViewCell {
     private static var starFont: UIFont { UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .systemFont(ofSize: 12)) }
 
     /// Filled stars in the label's colour, the rest faint (board: ★★★★ + ★).
-    private static func stars(_ rating: Int, font: UIFont?) -> NSAttributedString {
+    private func stars(_ rating: Int, font: UIFont?) -> NSAttributedString {
         let rating = max(0, min(5, rating))
         let text = NSMutableAttributedString(string: String(repeating: "★", count: rating),
-                                             attributes: [.foregroundColor: UIColor.label, .font: font as Any])
+                                             attributes: [.foregroundColor: theme.uiColor(theme.textPrimary), .font: font as Any])
+        // design-lint: allow system-color — an unset star is fainter than any text role
+        let faint = UIColor.quaternaryLabel
         text.append(NSAttributedString(string: String(repeating: "★", count: 5 - rating),
-                                       attributes: [.foregroundColor: UIColor.quaternaryLabel, .font: font as Any]))
+                                       attributes: [.foregroundColor: faint, .font: font as Any]))
         return text
     }
 
@@ -1182,7 +1203,7 @@ private final class LibraryListCell: UICollectionViewCell {
         guard let layout else { return }
         let height = bounds.height
         separator.frame = CGRect(x: layout.tickWidth + (layout.isCompact ? AppTheme.Size.screenMargin : 0),
-                                 y: height - DarkroomTheme.hairlineWidth, width: bounds.width, height: DarkroomTheme.hairlineWidth)
+                                 y: height - theme.hairlineWidth, width: bounds.width, height: theme.hairlineWidth)
         if layout.tickWidth > 0 {
             tickView.frame = CGRect(x: layout.isCompact ? AppTheme.Size.screenMargin - 4 : 0, y: 0,
                                     width: layout.tickWidth, height: height)

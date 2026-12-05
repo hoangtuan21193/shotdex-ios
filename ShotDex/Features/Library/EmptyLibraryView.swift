@@ -354,10 +354,10 @@ struct EmptyLibraryView: View {
             }
             .padding(AppTheme.Spacing.md)
             .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
-            .background(DarkroomTheme.panel, in: RoundedRectangle.app(AppTheme.Radius.sm))
+            .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.sm))
             .overlay(
                 RoundedRectangle.app(AppTheme.Radius.sm)
-                    .strokeBorder(source.isPrimary ? accent : DarkroomTheme.hairline, lineWidth: DarkroomTheme.hairlineWidth)
+                    .strokeBorder(source.isPrimary ? accent : theme.hairline, lineWidth: theme.hairlineWidth)
             )
             .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
         }

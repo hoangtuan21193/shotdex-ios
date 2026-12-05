@@ -64,7 +64,7 @@ struct StatisticsOverviewCard: View {
     private func figure(_ value: Int, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value, format: .number)
-                .font(DarkroomTheme.figure(.title2))
+                .font(theme.figure(.title2))
                 .foregroundStyle(theme.textPrimary)
             Text(label)
                 .themeCaps(.caption2)
@@ -113,7 +113,7 @@ struct StatisticsOverviewCard: View {
             // values is three months over.
             AxisMarks(values: labelledMonths) { _ in
                 AxisValueLabel(format: .dateTime.month(.abbreviated), anchor: .top, collisionResolution: .disabled)
-                    .font(DarkroomTheme.label(.caption2))
+                    .font(theme.label(.caption2))
             }
         }
         .chartXScale(domain: xDomain)

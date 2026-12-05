@@ -102,7 +102,8 @@
   _Done 6/12: §2b (2b.1 theme + bảng vai trò, 2b.2 thêm theme 5 bước, 2b.3 danh mục 12 thành phần + luật lint chặn, 2b.4 design-lint/ratchet/allow); §2a, §9, §14 trỏ về §2b; "## 4. Màu" → "## 3. Màu" giữ 3.1–3.4 (≈70 chỗ trong code/lint trỏ §3.x). Review 2 vòng (đường dẫn, SKIP_DIRS, ThemeReader, ToolsPalette/DataColors, biến thể)._
 - [x] **6.2 CLAUDE.md** — một dòng: UI mới ghép từ `Core/Components` + đọc `@Environment(\.theme)`; lint chặn phần còn lại. Chạy `Tools/evals`.
   _Done 6/12: dòng "UI is composed, not drawn" sau luật DESIGN.md (tầng D `theme.tools`; lint chỉ chặn vi phạm mới, hàng/badge/vòng chọn lint không thấy). Eval mới `110-compose-from-components`. Tools/evals 12/12 + 110/100/010 xanh trên bản cuối. Review 2 vòng (tuyên bố quá tay về lint, check eval lỏng)._
-- [ ] **6.3 Xoá cầu tạm** — `DarkroomTheme` / `EditorTheme` tĩnh khi không còn chỗ gọi.
+- [x] **6.3 Xoá cầu tạm** — `DarkroomTheme` / `EditorTheme` tĩnh khi không còn chỗ gọi.
+  _Done 6/12: `DarkroomTheme.swift` xoá; 94 chỗ gọi / 30 file → `theme.*` + `@Environment(\.theme)` (UIViewRepresentable đọc env, `LibraryListCell` nhận `theme` từ coordinator, màu nhãn hệ thống của cell → vai trò theme, dòng ngoại lệ lint bỏ). `EditorTheme` đã hết màu tĩnh từ trước. Pixel giữ nguyên (chụp iPhone: lưới, list, list đang chọn, Utilities, Statistics). Còn tĩnh, để 7.1: hover/picked fill + fill ảnh thu nhỏ của list, `.secondarySystemBackground` + pill tĩnh của lưới._
 
 ### 7. Review cuối (A6, D8)
 - [ ] **7.1** component-consistency + design-reviewer trên cả app; sửa hết.

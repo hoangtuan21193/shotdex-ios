@@ -4,6 +4,7 @@ import SwiftUI
 /// panel under the grid on a phone (`PH_Ingest`), the inspector beside it
 /// on a wide screen (`IP_Ingest`). Rows push their editor.
 struct IngestOptionsPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: IngestModel
     let isWide: Bool
     @Environment(AppDependencies.self) private var dependencies
@@ -112,12 +113,12 @@ struct IngestOptionsPanel: View {
             .padding(.horizontal)
             .padding(.bottom, AppTheme.Spacing.sm)
         }
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .clipShape(panelShape)
         // Over the grid on a phone: the same page colour, so a hairline
         // edge (round corners included) marks where the panel starts.
         .overlay {
-            if !isWide { panelShape.strokeBorder(DarkroomTheme.hairline, lineWidth: DarkroomTheme.hairlineWidth) }
+            if !isWide { panelShape.strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth) }
         }
         .shadow(color: .black.opacity(isWide ? 0 : 0.12), radius: 12, y: -2)
         .unlockSheet(item: $unlockRequest)
@@ -142,6 +143,7 @@ struct IngestOptionsPanel: View {
 /// The run (FS-20 §7, `PH_IngestProgress`): how far, Copy · Verify ·
 /// Backup, the file in hand, Pause and Stop Import….
 struct IngestProgressPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: IngestModel
     @Binding var isConfirmingStop: Bool
     /// Regular width under the grid (iPad portrait, Duo inner): one hero
@@ -196,7 +198,7 @@ struct IngestProgressPanel: View {
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .padding()
-        .background(DarkroomTheme.background)
+        .background(theme.page)
     }
 
     private var hero: some View {
@@ -250,7 +252,7 @@ struct IngestProgressPanel: View {
         .frame(maxWidth: Self.heroWidth, alignment: .leading)
         .padding()
         .frame(maxWidth: .infinity)
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .overlay(alignment: .top) { Hairline() }
     }
 
@@ -274,7 +276,7 @@ struct IngestProgressPanel: View {
                 Text(title)
                 Spacer(minLength: AppTheme.Spacing.xs)
                 Text(clamped.formatted(.percent.precision(.fractionLength(0))))
-                    .font(DarkroomTheme.label(.footnote)).foregroundStyle(.secondary)
+                    .font(theme.label(.footnote)).foregroundStyle(.secondary)
             }
             .font(.footnote)
             ProgressView(value: clamped)
@@ -289,7 +291,7 @@ struct IngestProgressPanel: View {
             Text(title).frame(minWidth: 64, alignment: .leading).fixedSize(horizontal: true, vertical: false)
             ProgressView(value: min(1, max(0, fraction)))
             Text(fraction.formatted(.percent.precision(.fractionLength(0))))
-                .font(DarkroomTheme.label(.subheadline)).foregroundStyle(.secondary)
+                .font(theme.label(.subheadline)).foregroundStyle(.secondary)
                 .frame(minWidth: 44, alignment: .trailing).fixedSize(horizontal: true, vertical: false)
         }
         .accessibilityElement(children: .combine)

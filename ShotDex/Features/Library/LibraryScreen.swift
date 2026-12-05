@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Library tab: permission-aware photo grid with filter, sort and search.
 struct LibraryScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppDependencies.self) private var dependencies
     /// The coordinator whose sheets are attached above this screen — the
@@ -205,7 +206,7 @@ struct LibraryScreen: View {
         framedContent
         // Darkroom page (DESIGN.md §2a): the near-black ground behind the
         // grid's empty, indexing and limited-access states.
-        .background(DarkroomTheme.background)
+        .background(theme.page)
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
             let window = VideoStudioWindowClass.windowSize(
@@ -1168,7 +1169,7 @@ struct LibraryScreen: View {
                     if let progress = model.indexProgress, progress.total > 0 {
                         Text("\(progress.processed.formatted()) of \(progress.total.formatted()) photos and videos · \(progress.percent)%",
                              comment: "Library first run: index progress counts under the bar")
-                            .font(DarkroomTheme.label(.footnote))
+                            .font(theme.label(.footnote))
                             .foregroundStyle(.secondary)
                     } else {
                         Text("Reading photo and video info…")
@@ -1177,12 +1178,12 @@ struct LibraryScreen: View {
                     }
                     if let throughput = model.indexThroughput {
                         Text(throughput.summaryLine)
-                            .font(DarkroomTheme.label(.footnote))
+                            .font(theme.label(.footnote))
                             .foregroundStyle(.secondary)
                     }
                     if let network = model.indexNetworkStatus {
                         Text(network.displayLine)
-                            .font(DarkroomTheme.label(.footnote))
+                            .font(theme.label(.footnote))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -1404,18 +1405,18 @@ struct LibraryScreen: View {
                 ProgressView(value: progress?.fraction ?? 0)
                 if let progress, progress.total > 0 {
                     Text("\(progress.processed.formatted()) of \(progress.total.formatted()) photos and videos")
-                        .font(DarkroomTheme.label(indexCardDetailStyle))
+                        .font(theme.label(indexCardDetailStyle))
                         .foregroundStyle(.secondary)
                 }
                 if let throughput = model.indexThroughput {
                     Text(throughput.summaryLine)
-                        .font(DarkroomTheme.label(indexCardDetailStyle))
+                        .font(theme.label(indexCardDetailStyle))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let network = model.indexNetworkStatus {
                     Text(network.displayLine)
-                        .font(DarkroomTheme.label(indexCardDetailStyle))
+                        .font(theme.label(indexCardDetailStyle))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1468,7 +1469,7 @@ struct LibraryScreen: View {
     }
 
     /// The text style of the expanded index card's detail lines; its
-    /// numbers set in `DarkroomTheme.label` of the same style.
+    /// numbers set in `theme.label` of the same style.
     private var indexCardDetailStyle: Font.TextStyle {
         isRegularWidth ? .footnote : .caption2
     }

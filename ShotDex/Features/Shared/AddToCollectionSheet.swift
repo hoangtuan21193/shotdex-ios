@@ -187,7 +187,7 @@ struct AddToCollectionSheet: View {
             Spacer()
             if let count {
                 Text(count.formatted())
-                    .font(DarkroomTheme.label(.subheadline))
+                    .font(theme.label(.subheadline))
                     .foregroundStyle(theme.textSecondary)
             }
         }

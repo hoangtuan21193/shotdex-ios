@@ -110,7 +110,7 @@ struct DateRangePickerSheet: View {
             if let startDay {
                 // The range is a readout; the prompt is prose (DESIGN.md §2a).
                 Text(MetadataFormatter.dateRange(startDay, endDay ?? startDay))
-                    .font(DarkroomTheme.label(.subheadline))
+                    .font(theme.label(.subheadline))
             } else {
                 Text("Select a start date")
                     .font(.subheadline.weight(.medium))
@@ -179,7 +179,7 @@ struct DateRangePickerSheet: View {
             select(day)
         } label: {
             Text("\(dayNumber)")
-                .font(DarkroomTheme.label(layout.columns == 1 ? .callout : .subheadline))
+                .font(theme.label(layout.columns == 1 ? .callout : .subheadline))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
@@ -247,7 +247,7 @@ struct DateRangePickerSheet: View {
         return HStack(spacing: 0) {
             ForEach(Array(ordered.enumerated()), id: \.offset) { _, symbol in
                 Text(symbol)
-                    .font(DarkroomTheme.label(.caption2))
+                    .font(theme.label(.caption2))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .foregroundStyle(.secondary)

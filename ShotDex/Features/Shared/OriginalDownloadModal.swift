@@ -299,7 +299,7 @@ private struct JobCardChrome: ViewModifier {
     }
 
     private var background: Color {
-        style == .editor ? theme.tools.panelSolid : DarkroomTheme.panel
+        style == .editor ? theme.tools.panelSolid : theme.surface
     }
 }
 

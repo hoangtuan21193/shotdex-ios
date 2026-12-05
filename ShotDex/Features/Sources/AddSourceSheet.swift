@@ -86,12 +86,12 @@ struct AddSourceSheet: View {
                     }
                     .padding(AppTheme.Spacing.md)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(DarkroomTheme.hairline, lineWidth: DarkroomTheme.hairlineWidth))
+                    .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth))
                     .accessibilityElement(children: .contain)
                 }
                 .padding(AppTheme.Size.screenMargin)
             }
-            .background(DarkroomTheme.background)
+            .background(theme.page)
             .themeActionBar {
                 // On the Duo the caption stands beside the button, as on the
                 // board: one row instead of two.

@@ -9,6 +9,7 @@ import SwiftUI
 /// lazy and keyed by position, so a 55,000-photo grid costs only what is on
 /// screen.
 struct ViewerFilmstrip: View {
+    @Environment(\.theme) private var theme
     let source: any PhotoBrowsingSource
     let currentIndex: Int
     /// Room the inspector column takes on the trailing side: the strip ends
@@ -16,7 +17,8 @@ struct ViewerFilmstrip: View {
     /// measured: the scroll view ran its cells 360pt under the column).
     var trailingInset: CGFloat = 0
     /// The page's own background: the window's colour, black under a clip.
-    var background: Color = DarkroomTheme.background
+    /// Nil: the theme's page.
+    var background: Color? = nil
     let select: (Int) -> Void
 
     static let height: CGFloat = 100
@@ -26,6 +28,8 @@ struct ViewerFilmstrip: View {
     /// Assets by id, so a cell scrolled back into view does not ask
     /// PhotoKit again (a fetch per cell on the main actor, R1).
     @State private var assets = ViewerFilmstripAssets()
+
+    private var pageColor: Color { background ?? theme.page }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -38,7 +42,7 @@ struct ViewerFilmstrip: View {
                             index: index,
                             count: source.photoCount,
                             isCurrent: index == currentIndex,
-                            ringGap: background,
+                            ringGap: pageColor,
                             select: select
                         )
                         .id(index)
@@ -56,7 +60,7 @@ struct ViewerFilmstrip: View {
             }
         }
         .frame(height: Self.height)
-        .background(background)
+        .background(pageColor)
         .overlay(alignment: .top) { Hairline() }
         // Whole width, then the column's room taken off inside: a scroll
         // view that touches a safe area runs its content under it.

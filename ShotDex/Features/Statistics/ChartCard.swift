@@ -40,7 +40,7 @@ struct ChartContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     // A readout (DESIGN.md §2a).
                     Text(value)
-                        .font(DarkroomTheme.figure(.largeTitle))
+                        .font(theme.figure(.largeTitle))
                         .foregroundStyle(theme.textPrimary)
                         // Mono runs wider than the old rounded face.
                         .lineLimit(1)
@@ -100,7 +100,7 @@ struct ChartContentView: View {
         .chartXAxis {
             AxisMarks(values: isHours ? known.map(\.label).enumerated().filter { $0.offset % 6 == 0 }.map(\.element) : known.map(\.label)) {
                 AxisValueLabel()
-                    .font(DarkroomTheme.label(.caption2))
+                    .font(theme.label(.caption2))
             }
         }
         .chartYAxis { valueAxisMarks(position: .leading) }
@@ -136,7 +136,7 @@ struct ChartContentView: View {
                                 .themeCaps(.caption2)
                                 .foregroundStyle(.secondary)
                             Text(ChartValueFormatter.string(knownTotal, metric: spec.metric))
-                                .font(DarkroomTheme.figure(.title3))
+                                .font(theme.figure(.title3))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.5)
                         }
@@ -178,7 +178,7 @@ struct ChartContentView: View {
                 AxisValueLabel(anchor: period == periods.first && periods.count > 1
                     ? .topLeading
                     : period == periods.last && periods.count > 1 ? .topTrailing : .top)
-                    .font(DarkroomTheme.label(.caption2))
+                    .font(theme.label(.caption2))
             }
         }
         .chartYAxis { valueAxisMarks() }
@@ -222,7 +222,7 @@ struct ChartContentView: View {
                 AxisValueLabel(anchor: period == periods.first && periods.count > 1
                     ? .topLeading
                     : period == periods.last && periods.count > 1 ? .topTrailing : .top)
-                    .font(DarkroomTheme.label(.caption2))
+                    .font(theme.label(.caption2))
             }
         }
         .chartYAxis { valueAxisMarks() }
@@ -246,10 +246,10 @@ struct ChartContentView: View {
             if isHorizontal, let ticks, let last = ticks.last, ticks.count > 1, value.as(Double.self) == last {
                 // Axis figures are readouts (DESIGN.md §2a).
                 AxisValueLabel(anchor: .topTrailing)
-                    .font(DarkroomTheme.label(.caption2))
+                    .font(theme.label(.caption2))
             } else {
                 AxisValueLabel()
-                    .font(DarkroomTheme.label(.caption2))
+                    .font(theme.label(.caption2))
             }
         }
     }

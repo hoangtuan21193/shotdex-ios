@@ -181,7 +181,7 @@ struct BackupListScreen: View {
             .padding(.horizontal, AppTheme.Size.screenMargin)
             .padding(.bottom, AppTheme.Spacing.xxl * 2)
         }
-        .background(DarkroomTheme.background)
+        .background(theme.page)
     }
 
     private func split(width: CGFloat) -> some View {
@@ -198,7 +198,7 @@ struct BackupListScreen: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(DarkroomTheme.background)
+            .background(theme.page)
         }
     }
 

@@ -7,6 +7,7 @@ import SwiftUI
 /// a short default view; the exhaustive ImageIO/PhotoKit tree lives one level
 /// deeper behind "Show All Raw Metadata".
 struct MetadataPanel: View {
+    @Environment(\.theme) private var theme
     let asset: PHAsset?
     let indexedMetadata: PhotoMetadata?
     /// Stars and flag (FS-01.12): the viewer shows them nowhere else.
@@ -95,7 +96,7 @@ struct MetadataPanel: View {
                         trailingSections(report)
                     }
                 }
-                .background(DarkroomTheme.background)
+                .background(theme.page)
             } else {
                 List {
                     captionAndLocation(report)
@@ -408,6 +409,7 @@ struct MetadataPanel: View {
 /// information. Accessibility text sizes fall back to one column so values are
 /// never truncated just to preserve density.
 struct CompactMetadataGrid: View {
+    @Environment(\.theme) private var theme
     let rows: [MetadataReportRow]
     /// Values in mono, as readouts; off for a section of prose (caption,
     /// keywords, copyright), which mono only makes harder to read.
@@ -438,7 +440,7 @@ struct CompactMetadataGrid: View {
                     // name otherwise breaks mid-word ("…JP / G").
                     let isOneWord = !row.value.contains(" ")
                     Text(row.value)
-                        .font(setsValuesAsReadouts ? DarkroomTheme.label(.subheadline) : .subheadline.weight(.medium))
+                        .font(setsValuesAsReadouts ? theme.label(.subheadline) : .subheadline.weight(.medium))
                         .lineLimit(isOneWord ? 1 : nil)
                         .minimumScaleFactor(isOneWord ? 0.75 : 1)
                         .truncationMode(.middle)
@@ -484,6 +486,7 @@ private struct PhotoLocationUnavailableSection: View {
 }
 
 private struct PhotoLocationSection: View {
+    @Environment(\.theme) private var theme
     let location: AssetLocation
     /// Used to read the address the indexing pass already stored, if any.
     let assetId: String?
@@ -589,7 +592,7 @@ private struct PhotoLocationSection: View {
                 .themeCaps(.caption2, tight: true)
                 .foregroundStyle(.secondary)
             Text(coordinateText)
-                .font(DarkroomTheme.label(.subheadline))
+                .font(theme.label(.subheadline))
         }
         .accessibilityElement(children: .combine)
     }
@@ -602,9 +605,9 @@ private struct PhotoLocationSection: View {
                     .themeCaps(.caption2, tight: true)
                     .foregroundStyle(.secondary)
                 Text(altitude, format: .number.precision(.fractionLength(0)))
-                    .font(DarkroomTheme.label(.subheadline))
+                    .font(theme.label(.subheadline))
                 + Text(" m")
-                    .font(DarkroomTheme.label(.subheadline))
+                    .font(theme.label(.subheadline))
             }
             .accessibilityElement(children: .combine)
         }
@@ -617,6 +620,7 @@ private struct PhotoLocationSection: View {
 
 
 private struct RawMetadataView: View {
+    @Environment(\.theme) private var theme
     let sections: [MetadataReportSection]
 
     var body: some View {
@@ -626,7 +630,7 @@ private struct RawMetadataView: View {
                     ForEach(section.rows) { row in
                         LabeledContent {
                             Text(row.value)
-                                .font(DarkroomTheme.label(.caption))
+                                .font(theme.label(.caption))
                                 .multilineTextAlignment(.trailing)
                                 .textSelection(.enabled)
                         } label: {

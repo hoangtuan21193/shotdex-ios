@@ -5,6 +5,7 @@ import SwiftUI
 /// back, and the same Delete at the foot — the number on the red pill, here
 /// and in the system's dialog is always the same.
 struct DuplicatesSelectedSheet: View {
+    @Environment(\.theme) private var theme
     let model: DuplicatesModel
     @Environment(\.dismiss) private var dismiss
 
@@ -20,7 +21,7 @@ struct DuplicatesSelectedSheet: View {
                 }
                 .padding(AppTheme.Size.screenMargin)
             }
-            .background(DarkroomTheme.background)
+            .background(theme.page)
             .themeActionBar { footer }
             .navigationTitle(String(localized: "\(model.markedCount) Selected", comment: "Duplicates: sheet listing the photos marked for deletion"))
             .navigationBarTitleDisplayMode(.inline)
