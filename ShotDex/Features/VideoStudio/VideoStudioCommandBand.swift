@@ -357,7 +357,7 @@ struct VideoSettingsButton: View {
                 .frame(minWidth: VideoStudioDeskGeometry.duoSettingsButtonWidth, alignment: .leading)
                 .frame(height: 40)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle.app(VideoStudioMetrics.commandCellRadius)
                         .fill(isOpen ? VideoStudioMetrics.openCellFill : Color.white.opacity(0.08))
                 )
                 .contentShape(Rectangle())

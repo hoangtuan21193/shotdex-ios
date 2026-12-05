@@ -492,7 +492,7 @@ struct SearchSuggestionRow: View {
 
     @ViewBuilder
     private var thumbnail: some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
+        RoundedRectangle.app(AppTheme.Radius.sm)
             .fill(Color(.secondarySystemFill))
             .frame(width: Self.thumbnailSide, height: Self.thumbnailSide)
             .overlay {
@@ -504,7 +504,7 @@ struct SearchSuggestionRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
     }
 
     private var symbol: String {
@@ -622,7 +622,7 @@ struct SearchInviteChip: View {
         // sizes the text wraps and the capsule grows with it.
         .background {
             if dynamicTypeSize.isAccessibilitySize {
-                Color.clear.glassBackground(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                Color.clear.glassBackground(RoundedRectangle.app(AppTheme.Radius.lg))
             } else {
                 Color.clear
                     .frame(height: Self.capsuleHeight)

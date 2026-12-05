@@ -707,7 +707,7 @@ struct CollageTextPanel: View {
                 }
                 .padding(.horizontal, 8)
                 .frame(height: EditorLayoutMetrics.editorRowHeight)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.tools.maskRow))
+                .background(RoundedRectangle.app(AppTheme.Radius.sm).fill(theme.tools.maskRow))
             }
         }
     }
@@ -746,7 +746,7 @@ struct CollageTextPanel: View {
             .padding(.horizontal, 8)
             .frame(height: EditorLayoutMetrics.editorRowHeight)
             .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle.app(AppTheme.Radius.sm)
                     .fill(isSelected ? theme.tools.activeRow : Color.clear)
             )
             .foregroundStyle(isSelected ? .white : theme.tools.secondaryText)

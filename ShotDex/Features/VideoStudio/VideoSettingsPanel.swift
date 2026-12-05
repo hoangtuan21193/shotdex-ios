@@ -408,7 +408,7 @@ struct VideoSettingsPanel: View {
             HStack(spacing: 10) {
                 VideoBackgroundThumbnail(assetID: model.recipe.background.imageAssetID, photoLibrary: model.photoLibrary)
                     .frame(width: 28, height: 28)
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
                 Button { model.beginBackgroundImagePick() } label: {
                     Text(VideoStudioCopy.chooseImage)
                         .font(.system(size: 12.5, weight: .semibold))

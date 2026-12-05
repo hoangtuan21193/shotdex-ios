@@ -135,8 +135,8 @@ struct EditorToolBar: View {
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(width: 42, height: 38)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Color.white, in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .contentShape(RoundedRectangle.app(AppTheme.Radius.md))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Apply")

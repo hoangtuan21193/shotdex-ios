@@ -568,7 +568,7 @@ struct EditorFiltersPanel: View {
                         }
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
                 .modifier(EditorTileSelection(isSelected: isSelected, usesRing: isPhonePanel))
 
                 Text(lut.displayName)
@@ -696,7 +696,7 @@ struct EditorFiltersPanel: View {
                     .frame(width: tileWidth, height: Self.tileThumbnailHeight)
                     .frame(maxWidth: isPhonePanel ? .infinity : nil)
                     .overlay { thumbnail(filter) }
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
                     .modifier(EditorTileSelection(isSelected: isSelected, usesRing: isPhonePanel))
 
                 Text(lookPresets?.displayName(of: filter) ?? filter.displayName)

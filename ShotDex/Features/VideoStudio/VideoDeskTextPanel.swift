@@ -205,7 +205,7 @@ struct VideoDeskTextPanel: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 32)
                         .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            RoundedRectangle.app(VideoStudioMetrics.commandCellRadius)
                                 .fill(isOn ? Color.white.opacity(0.20) : Color.clear)
                         )
                         .contentShape(Rectangle())
@@ -217,7 +217,7 @@ struct VideoDeskTextPanel: View {
         }
         .padding(2)
         .frame(width: 180, height: 36)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.08)))
+        .background(RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08)))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Align"))
     }

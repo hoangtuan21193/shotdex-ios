@@ -812,7 +812,7 @@ struct PhotoWidgetSettingsScreen: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .frame(width: 44, height: 36)
-                .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color(.secondarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

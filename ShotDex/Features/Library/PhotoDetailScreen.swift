@@ -2782,7 +2782,7 @@ private struct DetailVideoPlayer: View {
     /// permanent buttons instead of entries in an `ellipsis` menu, where a toggle
     /// could not show its own state.
     private var transport: some View {
-        GlassPanel(cornerRadius: 28) {
+        GlassPanel(cornerRadius: AppTheme.Radius.xxl) {
             VStack(spacing: 0) {
                 timelineRow
                 controlsRow

@@ -267,7 +267,7 @@ struct SmartAlbumRuleRow: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Color(.secondarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Folder, \(value)", comment: "VoiceOver: the smart album folder row and its value"))
@@ -300,7 +300,7 @@ struct SmartAlbumRuleRow: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Color(.secondarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
         }
     }
 

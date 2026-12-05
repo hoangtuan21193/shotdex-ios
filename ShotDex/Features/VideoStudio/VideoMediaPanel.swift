@@ -537,7 +537,7 @@ private struct VideoInVideoList: View {
         return HStack(spacing: 12) {
             VideoInVideoThumbnail(asset: asset, photoLibrary: model.photoLibrary, serverFile: model.serverFileURL(for: row.assetID))
                 .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
             VStack(alignment: .leading, spacing: 2) {
                 Text(asset.map(VideoMediaPoolFormat.name(for:)) ?? row.assetID.components(separatedBy: "/").last ?? "")
                     .font(.system(size: 14, weight: .semibold))
@@ -689,7 +689,7 @@ struct VideoDeskSegmented<Value: Hashable>: View {
                         .frame(height: 32)
                         .background {
                             if isOn {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                RoundedRectangle.app(VideoStudioMetrics.commandCellRadius)
                                     .fill(Color.white.opacity(0.20))
                                     .shadow(color: .black.opacity(0.3), radius: 1, y: 1)
                             }

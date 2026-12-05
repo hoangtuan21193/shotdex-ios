@@ -40,7 +40,7 @@ struct VideoCaptionProxyLayer: View {
             }
             .overlay {
                 if isSelected, showsSelectionOutline {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle.app(AppTheme.Radius.sm)
                         .strokeBorder(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         .padding(-4)
                 }

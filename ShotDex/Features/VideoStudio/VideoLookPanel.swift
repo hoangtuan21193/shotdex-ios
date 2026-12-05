@@ -304,7 +304,7 @@ struct VideoLookPanel: View {
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.08)))
+                        .background(RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(VideoStudioCopy.importLook)
@@ -384,7 +384,7 @@ struct VideoLookPanel: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
-                            .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.65)))
+                            .background(RoundedRectangle.app(PhotoOverlayPillMetrics.tagRadius).fill(Color.black.opacity(0.65)))
                             .padding(3)
                     }
                 }
@@ -601,7 +601,7 @@ struct VideoLookPanel: View {
         .padding(style.segmented ? 2 : 0)
         .background {
             if style.segmented {
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.08))
+                RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08))
             }
         }
         .padding(.horizontal, style.inset)

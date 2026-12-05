@@ -153,13 +153,13 @@ struct PhotoWidgetPreview: View {
     private func selectionOverlay() -> some View {
         if let selection, let rect = componentFrames[selection] {
             let isMoving = dragging == selection
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle.app(AppTheme.Radius.sm)
                 .strokeBorder(
                     Color.white.opacity(isMoving ? 0.95 : 0.85),
                     style: StrokeStyle(lineWidth: 1, dash: isMoving ? [] : [4, 3])
                 )
                 .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle.app(AppTheme.Radius.sm)
                         .fill(.white.opacity(isMoving ? 0.16 : 0.08))
                 )
                 .overlay { handles }

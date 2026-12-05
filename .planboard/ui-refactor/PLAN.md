@@ -64,6 +64,12 @@
   minHeight 44 ×37 → `Size.minTouch`, 52/60 → `Size.rowMinHeight`; `.system(size:)` ngoài chỗ vẽ ảnh → text style hoặc token.
   - Xong khi: grep các mẫu trên chỉ còn trong `Core/Theme`, `Core/Components` và danh sách ngoại lệ có lý do.
   - Kiểm tra: `/build`; chụp mỗi tab + editor/collage/video studio cả `.darkroom` và `.debugLight` trên iPhone.
+  Chia 5 mục con (mỗi mục một lượt, một commit; tick 3.3 khi đủ 5):
+  - [x] 3.3a radius — 52 chỗ → `AppTheme.Radius` / `VideoStudioMetrics.trackRadius|commandCellRadius` qua `RoundedRectangle.app`; lệch thang nắn về thang (6→8 thumbnail/ô, 7→8 ô glyph header, 20→22 thẻ phím tắt, 5→r-track). Còn 30 chỗ ≤4pt (dấu vẽ) + ô minh hoạ mask: ngoại lệ ghi ở DESIGN.md §5.
+  - [ ] 3.3b padding 6/10/14/18 (201 chỗ, phần lớn Video Studio/Editing) → `Spacing`.
+  - [ ] 3.3c `minHeight`/`height` 44 (142) → `Size.minTouch`; 52/60 → `Size.rowMinHeight`.
+  - [ ] 3.3d `.system(size:)` (760, 600 ở tầng D) → text style (A–C) hoặc token font `EditorTheme` (D).
+  - [ ] 3.3e ~40 đĩa glyph tầng D `Circle().fill(.white.opacity…)` → `IconDisc`.
 
 ### 4. Luật trong code (D5 warn)
 - [ ] **4.1 `Tools/design-lint`** — grep có danh sách ngoại lệ từng file; in `path:line: warning: …`; baseline `docs/design/lint-baseline.txt` chỉ được giảm.

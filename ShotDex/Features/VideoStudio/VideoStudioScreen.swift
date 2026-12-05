@@ -1585,7 +1585,7 @@ struct VideoMusicChooserSheet: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 44)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(selected ? theme.tools.activeRow : theme.tools.emptyLane))
+        .background(RoundedRectangle.app(AppTheme.Radius.md).fill(selected ? theme.tools.activeRow : theme.tools.emptyLane))
     }
 }
 

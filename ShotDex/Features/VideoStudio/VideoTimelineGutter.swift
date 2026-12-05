@@ -109,7 +109,7 @@ struct VideoTimelineGutter: View {
             .foregroundStyle(tint)
             .frame(width: lanes.gutterIcon, height: lanes.gutterIcon)
             .background(
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle.app(VideoStudioMetrics.trackRadius)
                     .fill(isActive ? DataColors.timelineSelection.opacity(0.14) : .clear)
             )
             .frame(width: lanes.gutter)
@@ -170,7 +170,7 @@ struct VideoTrackBadgeRow: View {
                 .foregroundStyle(isActive ? Color.black : .white)
                 .frame(width: Lanes.badgeWidth, height: 18)
                 .background(
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    RoundedRectangle.app(VideoStudioMetrics.trackRadius)
                         .fill(isActive ? DataColors.timelineSelection : theme.tools.trackChip)
                 )
                 .offset(x: Lanes.badgeColumnMargin)
@@ -258,7 +258,7 @@ struct VideoTrackHeader: View {
         .padding(.trailing, 4)
         .frame(width: Lanes.trackHeaderCardWidth, height: height)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle.app(AppTheme.Radius.sm)
                 .fill(isActive ? DataColors.timelineSelection.opacity(0.12) : theme.tools.trackChip)
         )
         .padding(.leading, Lanes.trackHeaderCardInset)
@@ -272,7 +272,7 @@ struct VideoTrackHeader: View {
                 .foregroundStyle(isActive ? Color.black : Color.white)
                 .frame(width: Lanes.trackHeaderBadge.width, height: Lanes.trackHeaderBadge.height)
                 .background(
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    RoundedRectangle.app(VideoStudioMetrics.trackRadius)
                         .fill(isActive ? DataColors.timelineSelection : Color.white.opacity(0.14))
                 )
             Text(lane.name)

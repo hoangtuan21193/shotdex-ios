@@ -295,7 +295,7 @@ struct EditorHistogramPill: View {
                 // Fills whatever the band frames it to — a flexible width running out
                 // to the Dynamic Island, at the band buttons' full height.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color.white.opacity(0.06), in: RoundedRectangle.app(AppTheme.Radius.sm))
                 .matchedGeometryEffect(id: EditorHistogramTransition.id, in: namespace)
                 .padding(hitPadding ?? EdgeInsets())
                 .contentShape(Rectangle())

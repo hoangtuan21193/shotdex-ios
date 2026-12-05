@@ -209,7 +209,7 @@ struct VideoDuckingPanel: View {
             }
             .padding(isDesk ? 2 : 0)
             .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle.app(AppTheme.Radius.md)
                     .fill(isDesk ? Color.white.opacity(0.06) : .clear)
             )
             .accessibilityElement(children: .contain)

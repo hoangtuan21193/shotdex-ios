@@ -832,7 +832,7 @@ struct EditorNewMaskSheet: View {
             .padding(.horizontal, 12)
             // The height is the row's, not the text's: every card identical.
             .frame(height: 54)
-            .background(theme.tools.maskRow, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(theme.tools.maskRow, in: RoundedRectangle.app(AppTheme.Radius.md))
             .opacity(reason == nil ? 1 : EditorTheme.rowDisabled)
         }
         .buttonStyle(.plain)

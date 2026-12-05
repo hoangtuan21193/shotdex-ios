@@ -304,7 +304,7 @@ private struct VideoMediaPoolCell: View {
     var body: some View {
         VStack(spacing: 3) {
             Button(action: onAdd) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle.app(AppTheme.Radius.sm)
                     .fill(theme.tools.control)
                     .overlay {
                         if let image {
@@ -312,10 +312,10 @@ private struct VideoMediaPoolCell: View {
                         }
                     }
                     .frame(width: width, height: height)
-                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
                     .overlay(alignment: .bottomLeading) { badge }
                     .overlay {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        RoundedRectangle.app(AppTheme.Radius.sm)
                             .stroke(theme.tools.trackBorder, lineWidth: 0.5)
                     }
                     .contentShape(Rectangle())

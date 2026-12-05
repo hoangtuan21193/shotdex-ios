@@ -54,9 +54,9 @@ struct CullSummaryCard: View {
             }
             .padding(EdgeInsets(top: 22, leading: 18, bottom: 18, trailing: 18))
             .frame(maxWidth: Self.width)
-            .background(theme.tools.panelSolid, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(theme.tools.panelSolid, in: RoundedRectangle.app(AppTheme.Radius.xl))
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle.app(AppTheme.Radius.xl)
                     .strokeBorder(theme.tools.panelTopHairline, lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
@@ -77,8 +77,8 @@ struct CullSummaryCard: View {
             .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, minHeight: Self.buttonHeight)
-            .background(background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(background, in: RoundedRectangle.app(AppTheme.Radius.md))
+            .contentShape(RoundedRectangle.app(AppTheme.Radius.md))
         }
         .buttonStyle(.plain)
     }

@@ -672,7 +672,7 @@ struct PhotoCompareScreen: View {
         return CullThumbnail(asset: source.asset(for: id), photoLibrary: photoLibrary, side: side)
             .frame(width: side, height: side)
             .opacity(isMarked ? 0.55 : 1)
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
             .overlay(alignment: .topTrailing) {
                 Group {
                     if isMarked {
@@ -701,7 +701,7 @@ struct PhotoCompareScreen: View {
             .draggable(id) {
                 CullThumbnail(asset: source.asset(for: id), photoLibrary: photoLibrary, side: side)
                     .frame(width: side, height: side)
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Self.thumbnailLabel(position: position, count: all.count, isMarked: isMarked, pane: pane))

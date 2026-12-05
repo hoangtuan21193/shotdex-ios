@@ -4790,7 +4790,7 @@ struct PhotoEditorScreen: View {
         }
         .padding(.horizontal, 14)
         .frame(height: 44)
-        .editorGlass(cornerRadius: 22)
+        .editorGlass(cornerRadius: AppTheme.Radius.xl)
     }
 
     /// Switch the panel to a nav group and put the controller in the matching tool.

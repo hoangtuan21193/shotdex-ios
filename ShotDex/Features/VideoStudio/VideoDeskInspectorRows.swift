@@ -213,7 +213,7 @@ struct DeskSpeedPresets: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            RoundedRectangle.app(VideoStudioMetrics.commandCellRadius)
                                 .fill(isOn ? Color.white.opacity(0.22) : .clear)
                                 .shadow(color: .black.opacity(isOn ? 0.3 : 0), radius: 1, y: 1)
                         )
@@ -225,7 +225,7 @@ struct DeskSpeedPresets: View {
         }
         .padding(2)
         .frame(height: DeskRowMetrics.segmentedHeight)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.08)))
+        .background(RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08)))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Speed Presets", tableName: VideoStudioCopy.table, comment: "Video Studio iPad: the 0.5× 1× 2× 4× segmented control under the Speed slider"))
     }

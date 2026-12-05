@@ -478,7 +478,7 @@ struct VideoExportPanel: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle.app(AppTheme.Radius.sm)
                 .fill(Color.white.opacity(0.08))
                 .frame(width: 24, height: 24)
                 .overlay {

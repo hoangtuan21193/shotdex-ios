@@ -179,12 +179,14 @@ Chỉ dùng 5 giá trị. `style: .continuous` là bắt buộc cho mọi `Round
 
 Thumbnail trong lưới ảnh: vuông, không bo (do `PhotoGridCollectionView` quản lý).
 
+Viết `RoundedRectangle.app(AppTheme.Radius.md)`, không gõ số. Hộp chứa ô chọn: ô bên trong bo = bo hộp − đệm (hộp `r-md` đệm 2 → ô `r-cell` 10). Nhãn nhỏ trên ảnh/timeline (giờ, tốc độ, loại file) bo `PhotoOverlayPillMetrics.tagRadius` 4. **Ngoại lệ có lý do (được gõ số):** bo ≤ 4pt là *dấu vẽ*, không phải bề mặt — vạch slider, tay cầm trim, thanh meter, playhead; và hình minh hoạ vẽ theo tỉ lệ trong một glyph (ô mask trong `EditorMaskPanels`). Mọi bề mặt (thẻ, ô, thumbnail, nút, panel, nền icon) dùng thang trên; thumbnail nhỏ 28–44pt là `r-sm`.
+
 **Ngoại lệ có tên — timeline Video Studio.** Băng timeline cao 28–32pt, thang chung quá lớn. Chỉ trong `Features/VideoStudio/`:
 
 | Token | Giá trị | Dùng cho |
 | --- | --- | --- |
 | `r-track` | **6** | băng clip/chữ/lọc/nhạc, ô chuyển cảnh, nút thêm trên rãnh |
-| `r-cell` | **10** | ô lệnh trong dải lệnh inspector |
+| `r-cell` | **10** | ô lệnh trong dải lệnh inspector, ô chọn trong hộp `r-md` đệm 2 (Motion, căn chữ, Desk) |
 | `r-export` | **19** | pill Export |
 
 Định nghĩa trong `VideoStudioMetrics` (`trackRadius`/`commandCellRadius`/`exportPillRadius`). **Không** dùng ba giá trị này ở màn khác. Ngoại lệ duy nhất: `r-track` cho ô filmstrip 44pt của editor trên iPhone (FS-03.13d §2, `EditorLayoutMetrics.filmstripCellRadius`) — cùng lý do, một dải ô nhỏ trên nền panel.

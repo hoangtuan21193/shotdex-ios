@@ -35,7 +35,7 @@ struct VideoCurvePlot: View {
             let side = min(geo.size.width, geo.size.height)
             let plot = CGRect(x: 0, y: 0, width: side, height: side)
             ZStack {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle.app(AppTheme.Radius.sm)
                     .fill(theme.tools.control)
                 grid(in: plot)
                 diagonal(in: plot)

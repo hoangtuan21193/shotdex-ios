@@ -36,7 +36,7 @@ struct VideoShortcutListCard: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle.app(AppTheme.Radius.sm)
                 .fill(Color.white.opacity(0.08))
                 .frame(width: 24, height: 24)
                 .overlay {
@@ -160,12 +160,12 @@ struct VideoShortcutListOverlay: View {
             .padding(.horizontal, 24)
             .frame(width: metrics.overlayCard.width, height: metrics.overlayCard.height, alignment: .topLeading)
             .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle.app(AppTheme.Radius.xl)
                     .fill(Color(red: 30 / 255, green: 30 / 255, blue: 32 / 255).opacity(0.97))
                     .shadow(color: .black.opacity(0.7), radius: 30, y: 20)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle.app(AppTheme.Radius.xl)
                     .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
             )
             .offset(x: metrics.overlayCardOrigin.x, y: metrics.overlayCardOrigin.y)
@@ -212,7 +212,7 @@ struct VideoKeycap: View {
             .padding(.horizontal, 6)
             .frame(minWidth: VideoStudioMetrics.ShortcutList.keycapSide, minHeight: VideoStudioMetrics.ShortcutList.keycapSide)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.opacity(0.12))
+                RoundedRectangle.app(AppTheme.Radius.sm).fill(Color.white.opacity(0.12))
             )
             .fixedSize()
     }

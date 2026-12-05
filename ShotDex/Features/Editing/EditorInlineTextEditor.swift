@@ -139,7 +139,7 @@ struct EditorInlineTextEditor: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(theme.tools.control.opacity(0.9), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(theme.tools.control.opacity(0.9), in: RoundedRectangle.app(AppTheme.Radius.md))
         .padding(.horizontal, 24)
         .padding(.top, 18)
     }

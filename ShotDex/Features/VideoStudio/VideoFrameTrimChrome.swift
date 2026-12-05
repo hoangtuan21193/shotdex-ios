@@ -59,8 +59,8 @@ struct VideoFrameTrimPill: View {
             }
             .foregroundStyle(.white)
             .frame(width: metrics.pillButton.width, height: metrics.pillButton.height)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.08)))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08)))
+            .contentShape(RoundedRectangle.app(AppTheme.Radius.md))
         }
         .buttonStyle(.plain)
         .opacity(fits ? 1 : 0.35)

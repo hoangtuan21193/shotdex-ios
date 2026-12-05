@@ -704,7 +704,7 @@ private struct ClipBand: View {
             .font(.system(size: 8.5, weight: .semibold).monospacedDigit())
             .padding(.horizontal, 4)
             .padding(.vertical, 1.5)
-            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
+            .background(.black.opacity(0.6), in: RoundedRectangle.app(PhotoOverlayPillMetrics.tagRadius))
             .foregroundStyle(.white)
             .padding(3)
     }
