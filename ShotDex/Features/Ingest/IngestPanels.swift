@@ -106,11 +106,8 @@ struct IngestOptionsPanel: View {
                 gated { model.startImport() }
             } label: {
                 Text(IngestCopy.importButton(count: model.checkedCount))
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: AppTheme.Size.primaryActionHeight)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
+            .buttonStyle(.primaryAction)
             .disabled(!model.readiness.canImport)
             .padding(.horizontal)
             .padding(.bottom, AppTheme.Spacing.sm)
@@ -185,20 +182,14 @@ struct IngestProgressPanel: View {
                     Text(model.isPaused
                          ? String(localized: "Resume", table: IngestCopy.table, comment: "Card import: carry on after Pause")
                          : String(localized: "Pause", table: IngestCopy.table, comment: "Card import: wait after the file in hand"))
-                        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.primaryActionHeight)
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .tint(.primary)
+                .buttonStyle(.primaryAction(.secondary))
                 Button(role: .destructive) {
                     isConfirmingStop = true
                 } label: {
                     Text("Stop Import…", tableName: IngestCopy.table, comment: "Card import: stop the run")
-                        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.primaryActionHeight)
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .tint(.red)
+                .buttonStyle(.primaryAction(.destructive))
             }
             Text("You can leave this screen; the \(model.card.name) row in Collections shows progress.", tableName: IngestCopy.table,
                  comment: "Card import progress footer")

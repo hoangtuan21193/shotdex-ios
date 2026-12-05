@@ -240,8 +240,7 @@ struct BackupFormSheet: View {
                 }
                 .padding(AppTheme.Spacing.xl)
             }
-            Hairline()
-            HStack(spacing: AppTheme.Spacing.md) {
+            ThemeActionBar { HStack(spacing: AppTheme.Spacing.md) {
                 // Why Start is dim, where there is room to say it (R2).
                 if let reason = startBlockedReason {
                     Text(reason)
@@ -251,15 +250,16 @@ struct BackupFormSheet: View {
                 }
                 Spacer()
                 Button(String(localized: "Cancel", comment: "Backup form: close without saving")) { dismiss() }
-                    .buttonStyle(.bordered)
-                    .tint(.primary)
+                    .buttonStyle(.primaryAction(.secondary))
+                    .fixedSize()
                     // Esc on a pushed Organize or folder page must not close
                     // the whole sheet (R2).
                     .keyboardShortcut(path.isEmpty ? .cancelAction : nil)
                 Button(model.isEditing
                        ? String(localized: "Save", comment: "Backup form: save changes")
                        : String(localized: "Start", comment: "Backup form: create the job and start it")) { save() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.primaryAction)
+                    .fixedSize()
                     .disabled(!model.canStart)
                     // Return starts only from the form itself, not from a
                     // pushed Organize or folder page.
@@ -268,10 +268,7 @@ struct BackupFormSheet: View {
                         ? String(localized: "Save Backup", comment: "VoiceOver: save the backup form")
                         : String(localized: "Start Backup", comment: "VoiceOver: start the backup"))
                     .accessibilityHint(startBlockedReason ?? "")
-            }
-            .controlSize(.large)
-            .padding(.horizontal, AppTheme.Spacing.xl)
-            .padding(.vertical, AppTheme.Spacing.lg)
+            } }
         }
         .background(DarkroomTheme.background)
     }

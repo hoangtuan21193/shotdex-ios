@@ -339,7 +339,7 @@ struct DuplicatesQuickCleanSheet: View {
                     }
                     .listStyle(.insetGrouped)
                     .themedList()
-                    .safeAreaInset(edge: .bottom) { footer }
+                    .themeActionBar { footer }
                 } else {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -404,15 +404,8 @@ struct DuplicatesQuickCleanSheet: View {
             Text(selectedCount == 1
                  ? String(localized: "Select 1 photo", comment: "Duplicates Quick clean: mark the ticked copies")
                  : String(localized: "Select \(selectedCount.formatted()) photos", comment: "Duplicates Quick clean: mark the ticked copies"))
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 34)
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.roundedRectangle(radius: AppTheme.Radius.md))
-        .controlSize(.large)
+        .buttonStyle(.primaryAction)
         .disabled(selectedCount == 0)
-        .padding(.horizontal, AppTheme.Size.screenMargin)
-        .padding(.vertical, AppTheme.Spacing.sm)
-        .background(DarkroomTheme.background)
     }
 }

@@ -87,7 +87,7 @@ private struct EventAlbumsContent: View {
                     if model.phase == .ready {
                         EventAlbumsPreviewList(model: model)
                             .navigationTitle(Text("\(model.newEvents.count) Albums", comment: "Event Albums preview title: how many albums would be made"))
-                            .safeAreaInset(edge: .bottom) { bottomBar(create: true) }
+                            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(create: true) }
                     } else {
                         content
                             .navigationTitle(Text("Event Albums", comment: "Event Albums screen title (FS-25)"))
@@ -133,7 +133,7 @@ private struct EventAlbumsContent: View {
                 // IP_EventAlbumsWriting: the settings stay, locked, beside the progress.
                 frameColumns(locked: true) {
                     EventAlbumsFrameWritingPane(progress: progress, keepsUnprocessed: model.settings.keepsUnprocessed)
-                        .safeAreaInset(edge: .bottom) { frameStopBar }
+                        .safeAreaInset(edge: .bottom, spacing: 0) { frameStopBar }
                 }
             } else {
                 // A phone-width column on wide screens, not a 1,300pt bar (wide-screen rule).
@@ -163,11 +163,11 @@ private struct EventAlbumsContent: View {
             frameColumns(locked: false) {
                 // No pushed screen to title it here, so the list heads itself (IP_/DI_EventAlbums).
                 EventAlbumsPreviewList(model: model, showsHeading: true)
-                    .safeAreaInset(edge: .bottom) { bottomBar(create: true) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(create: true) }
             }
         } else {
             settingsList
-                .safeAreaInset(edge: .bottom) { bottomBar(create: false) }
+                .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(create: false) }
         }
     }
 
@@ -198,21 +198,17 @@ private struct EventAlbumsContent: View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.Spacing.sm))
             : AnyLayout(HStackLayout(spacing: AppTheme.Spacing.md))
-        return layout {
+        return ThemeActionBar { layout {
             Text("Writing to Photos · settings are locked until it finishes",
                  comment: "Event Albums iPad: status line beside Stop while albums are written")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(String(localized: "Stop", comment: "Event Albums: stop writing"), action: model.stop)
-                .buttonStyle(.bordered)
                 // Grey, as the board draws it: Stop is not the accent action.
-                .tint(Color(.label))
-                .controlSize(.large)
+                .buttonStyle(.primaryAction(.secondary))
                 .fixedSize()
-        }
-        .padding(AppTheme.Spacing.lg)
-        .background(.bar)
+        } }
     }
 
     private var settingsList: some View {
@@ -337,7 +333,7 @@ private struct EventAlbumsContent: View {
     private static let frameStatusMinWidth: CGFloat = 200
 
     private var frameCreateBar: some View {
-        HStack(spacing: AppTheme.Spacing.md) {
+        ThemeActionBar { HStack(spacing: AppTheme.Spacing.md) {
             if let message = statusLine(create: true) {
                 Text(message)
                     .font(.footnote)
@@ -354,33 +350,25 @@ private struct EventAlbumsContent: View {
             } label: {
                 Text(buttonTitle(create: true))
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(.primaryAction)
             .fixedSize()
             .disabled(model.newEvents.isEmpty || model.chosenEvents.isEmpty)
-        }
-        .padding(.horizontal, AppTheme.Spacing.lg)
-        .padding(.vertical, AppTheme.Spacing.lg)
-        .background(.bar)
+        } }
     }
 
     private func stackedBar(create: Bool) -> some View {
-        VStack(spacing: AppTheme.Spacing.sm) {
+        ThemeActionBar { VStack(spacing: AppTheme.Spacing.sm) {
             if let message = statusLine(create: create) {
                 Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             Button {
                 if create { model.create() } else { showsPreview = true }
             } label: {
-                Text(buttonTitle(create: create)).frame(maxWidth: .infinity)
+                Text(buttonTitle(create: create))
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(.primaryAction)
             .disabled(model.newEvents.isEmpty || (create && model.chosenEvents.isEmpty))
-        }
-        .padding(.horizontal, AppTheme.Spacing.lg)
-        .padding(.vertical, AppTheme.Spacing.sm)
-        .background(.bar)
+        } }
     }
 
     /// The line above the button. Settings counts what goes where (PH_EventAlbums);
@@ -616,17 +604,15 @@ private struct EventAlbumsDoneView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .safeAreaInset(edge: .bottom) {
+        .themeActionBar {
             Button {
                 if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
             } label: {
-                Text("Open Photos", comment: "Event Albums: open the Photos app").frame(maxWidth: isFrame ? nil : .infinity)
+                Text("Open Photos", comment: "Event Albums: open the Photos app")
             }
-            .buttonStyle(.borderedProminent).controlSize(.large)
+            .buttonStyle(.primaryAction)
             .fixedSize(horizontal: isFrame, vertical: false)
             .frame(maxWidth: .infinity, alignment: isFrame ? .trailing : .center)
-            .padding(AppTheme.Spacing.lg)
-            .background(.bar)
         }
         .confirmationDialog(
             Text("Remove \(albums) albums ShotDex made? Your photos stay in your library.", comment: "Event Albums: confirm removing every album ShotDex made"),

@@ -86,34 +86,27 @@ struct KeepOnIPhoneSheet: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .themeActionBar {
                 VStack(spacing: AppTheme.Spacing.md) {
-                Text(footer)
-                    .font(.footnote)
-                    .foregroundStyle(shortfall == nil ? Color.secondary : Color(.systemRed))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, AppTheme.Spacing.lg)
-                Button(action: keep) {
-                    Text(keepTitle)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 50)
+                    Text(footer)
+                        .font(.footnote)
+                        .foregroundStyle(shortfall == nil ? Color.secondary : Color(.systemRed))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(keepTitle, action: keep)
+                        .buttonStyle(.primaryAction)
+                        .disabled(shortfall != nil || request.ids.isEmpty)
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-                .disabled(shortfall != nil || request.ids.isEmpty)
-                .padding(.horizontal)
-                }
-                .padding(.bottom, AppTheme.Spacing.sm)
             }
         }
         // Sized to the options, the footer and the button — a full-height
         // sheet left half the screen empty. The Duo's inner form sheet is
         // 652pt wide, so the footer wraps to fewer lines than on a phone and
         // the phone height left ~120pt blank; nothing scrolls, so no `.large`.
+        // Each height includes the action bar's rule and 12pt above the text.
         .presentationDetents(isDuoInner
-            ? [.height(request.album == nil ? 430 : 500)]
-            : [.height(request.album == nil ? 520 : 590), .large])
+            ? [.height(request.album == nil ? 450 : 520)]
+            : [.height(request.album == nil ? 540 : 610), .large])
         .unlockSheet(item: $unlockRequest)
         .modifier(KeepSheetPadSizing(hasAlbum: request.album != nil))
         .task {

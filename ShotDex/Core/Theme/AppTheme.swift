@@ -50,7 +50,7 @@ enum AppTheme {
         static let glassButton: CGFloat = 52
         /// Icon button inside a dark action bar (capsule padding 4 around it).
         static let darkActionIcon: CGFloat = 40
-        /// Full-width primary action button height (pairs with `Radius.md`).
+        /// Full-width action button height (`PrimaryActionButtonStyle`, a capsule).
         static let primaryActionHeight: CGFloat = 50
         /// Pill / token height in tier D (`EditorPillLabel`).
         static let pillHeightDark: CGFloat = 28

@@ -59,12 +59,12 @@ struct FileExportRunningView: View {
                 }
                 .padding(AppTheme.Spacing.lg)
             }
-            Button(String(localized: "Cancel", table: ExportCopy.table, comment: "Export: stop the run (asks first)"), role: .destructive) {
-                isConfirmingStop = true
+            ThemeActionBar {
+                Button(String(localized: "Cancel", table: ExportCopy.table, comment: "Export: stop the run (asks first)"), role: .destructive) {
+                    isConfirmingStop = true
+                }
+                .buttonStyle(.primaryAction(.destructive))
             }
-            .buttonStyle(SummaryButtonStyle(kind: .destructive))
-            .padding(.horizontal, AppTheme.Spacing.xxl)
-            .padding(.vertical, AppTheme.Spacing.lg)
         }
         .background(Color(.systemGroupedBackground))
         .confirmationDialog(ExportCopy.stopTitle, isPresented: $isConfirmingStop, titleVisibility: .visible) {
@@ -138,24 +138,22 @@ struct FileExportSummaryView: View {
                 .padding(AppTheme.Spacing.lg)
                 .padding(.top, AppTheme.Spacing.lg)
             }
-            VStack(spacing: AppTheme.Spacing.md) {
+            ThemeActionBar { VStack(spacing: AppTheme.Spacing.md) {
                 if summary.offersExportRemaining {
                     Button(ExportCopy.exportRemaining) { model.exportRemaining() }
-                        .buttonStyle(SummaryButtonStyle(kind: .secondary))
+                        .buttonStyle(.primaryAction(.secondary))
                         .disabled(model.isFolderNotConnected)
                 } else if summary.offersRetry {
                     Button(ExportCopy.retryFailed) { model.retryFailed() }
-                        .buttonStyle(SummaryButtonStyle(kind: .secondary))
+                        .buttonStyle(.primaryAction(.secondary))
                 }
                 if summary.offersAnotherFolder {
                     Button(ExportCopy.chooseAnotherFolder) { model.isPickingFolder = true }
-                        .buttonStyle(SummaryButtonStyle(kind: .secondary))
+                        .buttonStyle(.primaryAction(.secondary))
                 }
                 Button(ExportCopy.done, action: onDone)
-                    .buttonStyle(SummaryButtonStyle(kind: .prominent))
-            }
-            .padding(.horizontal, AppTheme.Spacing.xxl)
-            .padding(.vertical, AppTheme.Spacing.lg)
+                    .buttonStyle(.primaryAction)
+            } }
         }
         .background(Color(.systemGroupedBackground))
     }
@@ -168,25 +166,3 @@ struct FileExportSummaryView: View {
     }
 }
 
-/// A full-width 50pt button of the run and the summary (`PH35`, `PH36`):
-/// Done filled, the ways on neutral, Cancel red — one accent button a
-/// screen (DESIGN.md §3.1).
-private struct SummaryButtonStyle: ButtonStyle {
-    enum Kind { case prominent, secondary, destructive }
-
-    let kind: Kind
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        let tint: Color = kind == .destructive ? .red : .accentColor
-        configuration.label
-            .font(.headline)
-            .foregroundStyle(kind == .prominent ? Color.white : kind == .secondary ? Color.primary : tint)
-            .frame(maxWidth: .infinity, minHeight: AppTheme.Size.primaryActionHeight)
-            .background(
-                kind == .prominent ? tint : kind == .secondary ? Color(.secondarySystemFill) : tint.opacity(0.15),
-                in: RoundedRectangle.app(AppTheme.Radius.md)
-            )
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
-    }
-}

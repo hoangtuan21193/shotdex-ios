@@ -47,7 +47,7 @@
   Cùng lúc: nhãn loại file cạnh tiêu đề viewer iPad (`ShellToolbarTitle.badge`, rect r5) khớp với nhãn loại file trên ô lưới.
 - [x] **2.7 `CompactIconButton` / `GlassIconButton`** — một nút tròn cỡ theo token (`Size.compactButton`, `Size.minTouch`); thay 22 `in: Circle()` tự dựng.
   Còn lại cho 3.2: ~40 đĩa glyph tầng D của Video Studio, Compare, Slideshow (`Circle().fill(.white.opacity(0.1…))`) → `IconDisc` khi chuyển sang `theme.tools`.
-- [ ] **2.8 `ThemeActionBar` + `PrimaryActionButtonStyle`** — thanh dưới có rule trên; thay IngestPanels, BackupFormSheet, AddSourceSheet,
+- [x] **2.8 `ThemeActionBar` + `PrimaryActionButtonStyle`** — thanh dưới có rule trên; thay IngestPanels, BackupFormSheet, AddSourceSheet,
   KeepOnIPhoneSheet, SourceDeletionFlow, EventAlbums insets; `primaryActionHeight` thay 50 gõ tay.
 - [ ] **2.9 `ThemeEmptyState`** — bọc `ContentUnavailableView`; thay 5 empty state tự vẽ (CullScreen, PhotoListScreen, CloudDownloadPanel…).
   - Mỗi mục — Xong khi: grep không còn mẫu cũ ngoài thành phần; ảnh iPhone mọi màn bị đụng sạch (D8).

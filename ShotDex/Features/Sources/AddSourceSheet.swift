@@ -91,7 +91,7 @@ struct AddSourceSheet: View {
                 .padding(AppTheme.Size.screenMargin)
             }
             .background(DarkroomTheme.background)
-            .safeAreaInset(edge: .bottom) {
+            .themeActionBar {
                 // On the Duo the caption stands beside the button, as on the
                 // board: one row instead of two.
                 Group {
@@ -109,9 +109,6 @@ struct AddSourceSheet: View {
                         }
                     }
                 }
-                .padding(.horizontal, AppTheme.Size.screenMargin)
-                .padding(.bottom, AppTheme.Spacing.sm)
-                .background(DarkroomTheme.background)
             }
             .navigationTitle(Text("Add a Source", comment: "Add a Source: sheet title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -194,15 +191,10 @@ struct AddSourceSheet: View {
                     Text("Connect to Server…", comment: "Add a Source: opens the server list")
                 }
             }
-            .font(.headline)
-            .frame(maxWidth: isDuoInner ? nil : .infinity)
         }
-        .buttonStyle(.borderedProminent)
-        // Opened from Settings too, whose sheet keeps the system tint: the one
-        // primary action takes the accent wherever it is (DESIGN §3.1).
-        .tint(accent)
-        .controlSize(.large)
-        .buttonBorderShape(.capsule)
+        // Opened from Settings too: the style reads the theme's accent, so
+        // the one primary action takes it wherever the sheet is (DESIGN §3.1).
+        .buttonStyle(.primaryAction)
     }
 
     private func radio(_ isOn: Bool) -> some View {

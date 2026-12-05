@@ -140,22 +140,16 @@ struct DeleteCopiesSheet: View {
                     ToolbarCancelButton("Cancel") { cancel() }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .themeActionBar {
                 // Destructive, so red text on a fill — never a red fill (DESIGN.md).
                 Button(role: .destructive) {
                     guard let checklist else { return }
                     confirm(request.confirming(checklist))
                 } label: {
                     Text(hasPick ? (plan?.confirmTitle ?? "") : request.plan.confirmTitle)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.primaryActionHeight)
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .tint(.red)
+                .buttonStyle(.primaryAction(.destructive))
                 .disabled(!hasPick)
-                .padding(.horizontal, AppTheme.Size.screenMargin)
-                .padding(.vertical, AppTheme.Spacing.sm)
             }
         }
         .presentationDetents([.height(Self.height(rows: checklist?.rows.count ?? 0)), .large])
@@ -167,7 +161,7 @@ struct DeleteCopiesSheet: View {
     /// Room for the title, the lead, every row, the footnote and the button
     /// (board: 4 rows in a 574pt sheet); larger text drags it to large.
     private static func height(rows: Int) -> CGFloat {
-        CGFloat(min(rows, 6)) * (rowHeight + AppTheme.Spacing.lg) + 380
+        CGFloat(min(rows, 6)) * (rowHeight + AppTheme.Spacing.lg) + 400
     }
 
     /// The board's row (`PH_DeleteCopies`): three lines of text and a checkbox.

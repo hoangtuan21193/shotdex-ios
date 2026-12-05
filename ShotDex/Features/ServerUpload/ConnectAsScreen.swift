@@ -5,6 +5,7 @@ import SwiftUI
 /// right here. Signed in, it hands the login to the folder picker; its
 /// Choose opens Save Connection, where the name is set. Tier A.
 struct ConnectAsScreen: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: ConnectAsModel
     let onSignedIn: (ServerBrowseSession) -> Void
     @FocusState private var focus: Field?
@@ -85,22 +86,20 @@ struct ConnectAsScreen: View {
                 .prefersVerticalBar()
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if sizeClass != .regular {
-            Button {
-                connect()
-            } label: {
-                HStack(spacing: 8) {
-                    if model.signIn.isConnecting { ProgressView().tint(.white) }
-                    Text("Connect")
+                ThemeActionBar {
+                    Button {
+                        connect()
+                    } label: {
+                        HStack(spacing: AppTheme.Spacing.sm) {
+                            if model.signIn.isConnecting { ProgressView().tint(theme.onAccentFill) }
+                            Text("Connect")
+                        }
+                    }
+                    .buttonStyle(.primaryAction)
+                    .disabled(!model.canConnect)
                 }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(!model.canConnect)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
             }
         }
         // Not `.disabled` on the whole form while connecting: re-enabling

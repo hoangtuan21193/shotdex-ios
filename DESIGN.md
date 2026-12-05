@@ -164,7 +164,7 @@ Chỉ dùng 5 giá trị. `style: .continuous` là bắt buộc cho mọi `Round
 | Token | Giá trị | Dùng cho |
 | --- | --- | --- |
 | `r-sm` | **8** | Chip nhỏ, badge, thumbnail nhỏ, ô nhập trong rule row |
-| `r-md` | **12** | Card, preset chip, hàng danh sách tùy biến, nút lớn |
+| `r-md` | **12** | Card, preset chip, hàng danh sách tùy biến |
 | `r-lg` | **16** | Section/panel, khung preview, chart card |
 | `r-xl` | **22** | Thanh kính nổi (selection bar, action bar) |
 | `r-2xl` | **28** | Panel kính lớn (metadata panel, sheet kính) |
@@ -189,7 +189,7 @@ Thumbnail trong lưới ảnh: vuông, không bo (do `PhotoGridCollectionView` q
 - **Spacing scale:** 4 / 8 / 12 / 16 / 20 / 24. Không dùng 6, 10, 14, 18 cho khoảng cách.
 - **Lề ngang màn hình:** 16 (tầng A/B), 16 (tầng D panel), 20 (chrome nổi tầng C).
 - **Chiều cao chạm tối thiểu:** 44×44; hàng danh sách (`ThemeRow`) **52** (`AppTheme.Size.rowMinHeight`). Nút tròn kính: **52×52** (`GlassIconButton`). Nút tròn nhỏ của màn duyệt (tầng A–C: `+` đầu section, ✕ của thẻ): **vẽ 32** (`AppTheme.Size.compactButton`), chạm 44 (`CompactIconButton`). Nút icon trong action bar tối: **40×40** trong capsule padding 4.
-- **Nút hành động chính (full width):** cao **50**, `r-md`.
+- **Nút hành động chính (full width):** `PrimaryActionButtonStyle`, cao **50** (`AppTheme.Size.primaryActionHeight`), **Capsule** (không `r-md`), chữ `.headline`.
 - **Pill / token:** cao **28** (tầng D, `EditorPillLabel`) hoặc **32** (tầng A/B). Đó là chiều cao **vẽ**; vùng chạm vẫn 44 — chip, pill và nút 28–32pt của tầng D giữ hình và lấy target 44 bằng `minimumHitTarget(drawnHeight:)` (`Features/Shared/HitTarget.swift`), không phóng to (DUO_LOOP 22b, 2026-11-13).
   - *Ngoại lệ đã ghi (row 20d3):* chip Speed của panel clip (phone/Duo, vẽ 30) nằm ở dòng đầu scroll view — scroll view không nhận chạm trên mép nó — nên vùng chạm nở **lệch**: lên 4, xuống 10 (dòng vẽ đè dòng dưới bằng `zIndex`), ngang 3,5 (`VideoStudioMetrics.speedChipTouchGrowth`), thay vì `minimumHitTarget` đối xứng. Inset né góc bo của màn trong Duo (đầu panel có ✕/✓ ở góc trên phải — Music, phiên Look, Export — xuống 11, vào 20 từ mép phải màn (cột sát mép); `VideoStudioMetrics.CornerPanelHead`, rows 20d3/20d4) đo theo đường cong màn, không theo thang khoảng cách.
   - *Dải mờ báo cuộn ngang* (hàng lệnh, ô MOTION): 32pt về đúng màu nền panel (`panelSolid`), chỉ ở mép đang che nội dung (`VideoOverflowScrollRow`); hàng vừa chỗ thì không có.
@@ -281,6 +281,7 @@ Adjustment icon lấy từ `PhotoAdjustmentKind.systemImage`; mask icon từ `Ph
 | --- | --- | --- |
 | Panel kính nổi | `GlassPanel(cornerRadius:)` | `App/Glass/GlassPanel.swift` |
 | Nút tròn kính | `GlassIconButton` | `App/Glass/GlassIconButton.swift` |
+| Nút cuối sheet/panel, thanh đáy | `.buttonStyle(.primaryAction)` / `.primaryAction(.secondary\|.destructive)`, `.themeActionBar { }` | `Core/Components/ActionBar.swift` |
 | Nút tròn nhỏ (A–C), đĩa glyph, toggle đang bật | `CompactIconButton`, `IconDisc`, `.toolbarPressedDisc` | `Core/Components/IconButtons.swift` |
 | Tab bar | `LiquidGlassTabBar` | `App/Glass/LiquidGlassTabBar.swift` |
 | Nền kính cho shape bất kỳ | `.glassBackground(_ shape:)` | `Library/SelectionBarViews.swift` |
@@ -313,7 +314,7 @@ Mọi helper glass phải giữ nhánh `if #available(iOS 26.0, *) { glassEffect
 ## 10. Mẫu bố cục theo loại màn hình
 
 ### 10.1 Màn hình danh sách / cài đặt (tầng A)
-`NavigationStack` → `List` (`.insetGrouped`) → `Section` có header chữ hoa nhỏ. Hành động phá hủy ở section cuối, màu `.red`. Nút chính dùng `.borderedProminent`, nút phụ `.bordered`.
+`NavigationStack` → `List` (`.insetGrouped`) → `Section` có header chữ hoa nhỏ. Hành động phá hủy ở section cuối, màu `.red`. Nút cuối màn/sheet là `PrimaryActionButtonStyle` (`.primaryAction`), không dùng `.borderedProminent` trần; `.borderedProminent`/`.bordered` chỉ còn ở toolbar (`.confirmationAction`) và nút nằm giữa nội dung.
 
 ### 10.1b Safe area ngang (2026-09-19)
 
@@ -403,6 +404,14 @@ công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay 
   `EditorTheme`. Chỉ để vẽ; muốn bấm thì bọc `Button`, trên màn duyệt dùng `CompactIconButton` (vẽ `Size.compactButton`,
   chạm `minTouch` nhờ vùng chạm nở ra mà không chiếm chỗ bố cục — không dùng trong `Menu`, vì `Menu` nhận chạm theo khung).
   Toggle thanh công cụ đang bật (Hide Inspector, External Display) là `toolbarPressedDisc`: đĩa `theme.fill`, không accent.
+- **Nút cuối màn** (Import, Keep on This iPhone, Done, Delete from Sources) là `PrimaryActionButtonStyle`
+  (`Core/Components/ActionBar.swift`), tầng A–C: capsule cao `Size.primaryActionHeight` 50, `.headline` một dòng co tới
+  0.8, đệm ngang `xl`. `.prominent` = `theme.accentFill` + `onAccentFill`, **tối đa một nút mỗi màn**; `.secondary` = chữ
+  `textPrimary` trên `theme.fill`; `.destructive` = chữ đỏ trên `fill`, không bao giờ nền đỏ (§3.1). Disabled = nền `fill`
+  + chữ `textTertiary` (nút nổi bật mất màu accent), không dùng opacity. Nút tự rộng hết hàng; muốn nằm cuối hàng thì
+  `.fixedSize()`. **Thanh đáy** là `ThemeActionBar` / `.themeActionBar { }`: `Hairline`, rồi nội dung đệm `screenMargin`
+  ngang / `md` dọc trên `theme.page`, đặt trong `safeAreaInset(edge: .bottom, spacing: 0)` để danh sách cuộn dưới đường kẻ.
+  Sheet có detent cố định phải tính cả thanh (rule + 24 đệm). Không tự dựng `frame(minHeight: primaryActionHeight)` + `.bordered`.
 - **Nhãn đặt trên ảnh** (loại file, thời lượng, số khung, % zoom, `Original`, `Suggested`, vị trí trong nhóm) là
   `PhotoOverlayPill` (`Core/Components/PhotoOverlayPill.swift`): chữ trắng trên `theme.overlayPill` (đen 55 %, mọi theme).
   Ba cỡ: `.tag` loại file ở góc ô (mono 9 đậm, hộp bo 4 — ô lưới UIKit vẽ y hệt từ cùng màu), `.small` số trên thumbnail
@@ -629,7 +638,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 
 ## 11. Trạng thái, chuyển động, phản hồi
 
-- **Empty state:** icon SF Symbol 44pt `.secondaryLabel` + một câu mô tả `.subheadline` + tối đa một nút `.borderedProminent`.
+- **Empty state:** icon SF Symbol 44pt `.secondaryLabel` + một câu mô tả `.subheadline` + tối đa một nút `.primaryAction` (hoặc `.borderedProminent` nếu nằm trong toolbar).
 - **Loading:** `ProgressView` có nhãn (`"Preparing original…"`). Tiến trình xác định thì dùng `ProgressView(value:)`.
 - **Lỗi:** `.alert` với tiêu đề danh từ (`"Compression Error"`), nội dung là `error.localizedDescription`, một nút `OK`.
 - **Xác nhận phá hủy:** `.confirmationDialog` với `titleVisibility: .visible`, nút phá hủy `role: .destructive` ghi rõ hậu quả, nút hủy `role: .cancel`.

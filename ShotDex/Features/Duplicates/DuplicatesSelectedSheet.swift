@@ -21,7 +21,7 @@ struct DuplicatesSelectedSheet: View {
                 .padding(AppTheme.Size.screenMargin)
             }
             .background(DarkroomTheme.background)
-            .safeAreaInset(edge: .bottom) { footer }
+            .themeActionBar { footer }
             .navigationTitle(String(localized: "\(model.markedCount) Selected", comment: "Duplicates: sheet listing the photos marked for deletion"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -89,19 +89,12 @@ struct DuplicatesSelectedSheet: View {
             }
         } label: {
             Label(String(localized: "Delete \(count)", comment: "Duplicates Selected sheet: delete the marked photos"), systemImage: "trash")
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 34)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(.red)
-        .controlSize(.large)
-        .buttonBorderShape(.roundedRectangle(radius: AppTheme.Radius.md))
+        // Red words on the quiet fill, never a red fill (DESIGN §3.1).
+        .buttonStyle(.primaryAction(.destructive))
         .disabled(count == 0 || model.isBusy)
         .accessibilityLabel(count == 1
             ? String(localized: "Delete 1 photo", comment: "VoiceOver: the Delete button")
             : String(localized: "Delete \(count) photos", comment: "VoiceOver: the Delete button"))
-        .padding(.horizontal, AppTheme.Size.screenMargin)
-        .padding(.vertical, AppTheme.Spacing.sm)
-        .background(DarkroomTheme.background)
     }
 }
