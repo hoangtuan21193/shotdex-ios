@@ -186,7 +186,7 @@ struct SettingsScreen: View {
         if let usesSplitView = layoutDecision {
             if usesSplitView { splitLayout } else { compactLayout }
         } else {
-            Color(.systemGroupedBackground).ignoresSafeArea()
+            DarkroomTheme.background.ignoresSafeArea()
         }
     }
 
@@ -258,6 +258,7 @@ struct SettingsScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .darkroomList()
         .onAppear { Task { await refreshSummaries() } }
     }
 
@@ -477,9 +478,9 @@ struct SettingsScreen: View {
                 .lineLimit(1)
             Spacer(minLength: AppTheme.Spacing.sm)
             if let value = shortSummary(for: item) {
+                // A readout — a percent, a count, a time (DESIGN.md §2a).
                 Text(value)
-                    .font(.subheadline)
-                    .monospacedDigit()
+                    .font(DarkroomTheme.label(.subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -554,15 +555,15 @@ struct SettingsScreen: View {
                 ForEach(groups) { group($0, showsHeader: showsHeaders) }
             }
             .listStyle(.insetGrouped)
-            // Held to a readable width and centred, with the grouped grey put
+            .darkroomList()
+            // Held to a readable width and centred, with the page colour put
             // back behind the whole pane. Measured on a 13" iPad: a row left to
             // fill the pane is 1006pt across and stands "Access" 900pt from
             // "Full Access" — the phone layout stretched, which §10.1c forbids.
             // Settings on iPadOS holds the same content to 844pt.
-            .scrollContentBackground(.hidden)
             .frame(maxWidth: AppTheme.Size.settingsDetailContentMaxWidth)
             .frame(maxWidth: .infinity)
-            .background(Color(.systemGroupedBackground))
+            .background(DarkroomTheme.background)
             .task(id: navigation.pendingScrollTarget) {
                 await revealPendingRow(in: groups, proxy: proxy)
             }
@@ -659,7 +660,7 @@ struct SettingsScreen: View {
             Spacer(minLength: 0)
             if let trailing {
                 Text(trailing)
-                    .monospacedDigit()
+                    .font(DarkroomTheme.label(.body))
                     .foregroundStyle(Color(.secondaryLabel))
                     // Pinned: a greedy label must not push the number off the row.
                     .fixedSize()
@@ -1042,7 +1043,7 @@ struct SettingsScreen: View {
                 if let progress = scan.progress, progress.total > 0 {
                     ProgressView(value: progress.fraction)
                     Text("\(Int(progress.fraction * 100))%")
-                        .font(.caption.monospacedDigit())
+                        .font(DarkroomTheme.label(.caption))
                         .foregroundStyle(.secondary)
                 } else {
                     ProgressView()
@@ -1676,10 +1677,9 @@ struct SettingsSectionHeader: View {
     }
 
     var body: some View {
-        Text(title)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Color(.secondaryLabel))
-            .textCase(nil)
+        // Darkroom (DESIGN.md §2a): every Settings header in the one list
+        // header face.
+        DarkroomListHeader(Text(title))
     }
 }
 

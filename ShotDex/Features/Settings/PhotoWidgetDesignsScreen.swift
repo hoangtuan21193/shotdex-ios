@@ -62,6 +62,7 @@ struct PhotoWidgetDesignsScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .darkroomList()
         .navigationTitle("Photo Widget")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }

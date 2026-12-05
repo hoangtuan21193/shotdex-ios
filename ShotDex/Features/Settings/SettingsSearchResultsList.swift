@@ -21,6 +21,7 @@ struct SettingsSearchResultsList: View {
                 SettingsSearchResultRow(entry: entry) { onSelect(entry) }
             }
             .listStyle(.insetGrouped)
+            .darkroomList()
             .accessibilityIdentifier("settings.search.results")
         }
     }

@@ -36,6 +36,7 @@ struct CameraDatabaseScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .darkroomList()
         .navigationTitle("Unknown Cameras")
         .navigationBarTitleDisplayMode(.inline)
         .task { refresh() }
@@ -83,12 +84,13 @@ struct SensorMappingScreen: View {
                     }
                 }
             } header: {
-                Text("Sensor Format")
+                DarkroomListHeader(Text("Sensor Format"))
             } footer: {
                 Text("The typical crop factor of the chosen format is used for full-frame equivalent focal lengths.")
             }
         }
         .listStyle(.insetGrouped)
+        .darkroomList()
         .navigationTitle(cameraModel)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

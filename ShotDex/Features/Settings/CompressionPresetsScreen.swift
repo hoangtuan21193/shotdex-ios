@@ -7,7 +7,7 @@ struct CompressionPresetsScreen: View {
 
     var body: some View {
         List {
-            Section("Built-in") {
+            DarkroomSection("Built-in") {
                 ForEach(ResizePreset.builtIns) { preset in
                     presetRow(preset)
                 }
@@ -44,11 +44,12 @@ struct CompressionPresetsScreen: View {
                     Label("Add Preset", systemImage: "plus.circle.fill")
                 }
             } header: {
-                Text("Custom")
+                DarkroomListHeader(Text("Custom"))
             } footer: {
                 Text("Custom presets store a name, pixel dimensions, Fill or Fit behavior, quality and output format.")
             }
         }
+        .darkroomList()
         .navigationTitle("Resize Presets")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editorPreset) { preset in
@@ -102,7 +103,7 @@ private struct CompressionPresetEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Preset") {
+                DarkroomSection("Preset") {
                     TextField("Name", text: $preset.name)
                     LabeledContent("Width") {
                         TextField(
@@ -135,7 +136,7 @@ private struct CompressionPresetEditor: View {
                     }
                 }
 
-                Section("Output") {
+                DarkroomSection("Output") {
                     Picker("Format", selection: $preset.format) {
                         Text("JPEG").tag(PhotoOutputFormat.jpeg)
                         Text("HEIC").tag(PhotoOutputFormat.heic)
@@ -149,6 +150,7 @@ private struct CompressionPresetEditor: View {
                     }
                 }
             }
+            .darkroomList()
             .navigationTitle(preset.name.isEmpty ? "New Preset" : "Edit Preset")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

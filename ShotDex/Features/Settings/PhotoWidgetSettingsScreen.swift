@@ -47,7 +47,7 @@ struct PhotoWidgetSettingsScreen: View {
             Divider()
             optionsList
         }
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
         .navigationTitle(designName)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isPhotoPickerPresented) {
@@ -212,7 +212,7 @@ struct PhotoWidgetSettingsScreen: View {
         .padding(.top, AppTheme.Spacing.md)
         .padding(.bottom, AppTheme.Spacing.md)
         .frame(maxWidth: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
     }
 
     /// Says what the finger under it can do, and changes as the user selects
@@ -318,6 +318,7 @@ struct PhotoWidgetSettingsScreen: View {
                     .id(Self.arrangementAnchor)
             }
             .listStyle(.insetGrouped)
+            .darkroomList()
             .onChange(of: selectedComponent) { previous, current in
                 // Only on the way *into* a selection. Deselecting — which a
                 // tap on the photo does — must not yank the list anywhere.
@@ -371,7 +372,7 @@ struct PhotoWidgetSettingsScreen: View {
             }
             dimmingRow
         } header: {
-            Text("Background")
+            DarkroomListHeader(Text("Background"))
         } footer: {
             Text("ShotDex copies the photos into the widget's own storage, because a widget cannot read your library. An album is copied up to \(PhotoWidgetSnapshot.maxFrames) photos deep; use Refresh Now after adding to it.")
         }
@@ -379,8 +380,10 @@ struct PhotoWidgetSettingsScreen: View {
 
     private var dimmingRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            LabeledContent("Dim Photo", value: "\(Int(settings.photoDimming * 100))%")
-                .monospacedDigit()
+            LabeledContent("Dim Photo") {
+                Text(verbatim: "\(Int(settings.photoDimming * 100))%")
+                    .darkroomValue(.body)
+            }
             Slider(
                 value: Binding(
                     get: { settings.photoDimming },
@@ -436,7 +439,7 @@ struct PhotoWidgetSettingsScreen: View {
                 store.update(designId) { $0.dateSize = value }
             }
         } header: {
-            Text("Time and Date")
+            DarkroomListHeader(Text("Time and Date"))
         } footer: {
             Text("System follows the clock format in iOS Settings, including 24-hour time. Text Size sets every line under the headline — the month grid, the events and the weather with it. Sizes are for the medium widget; the small and large ones scale from them.")
         }
@@ -449,8 +452,10 @@ struct PhotoWidgetSettingsScreen: View {
         onChange: @escaping (Double) -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            LabeledContent(title, value: "\(Int(value)) pt")
-                .monospacedDigit()
+            LabeledContent(title) {
+                Text(verbatim: "\(Int(value)) pt")
+                    .darkroomValue(.body)
+            }
             Slider(
                 value: Binding(get: { value }, set: onChange),
                 in: range,
@@ -505,7 +510,7 @@ struct PhotoWidgetSettingsScreen: View {
             }
             }
         } header: {
-            Text("Calendar")
+            DarkroomListHeader(Text("Calendar"))
         } footer: {
             Text("The month is worked out on this iPhone and needs no permission. Listing today's events reads your calendars — only their titles, times and colours are copied for the widget, and only for today. Nothing is read until you allow it here.")
         }
@@ -561,7 +566,7 @@ struct PhotoWidgetSettingsScreen: View {
             .disabled(isRefreshingWeather || locationAccess != .granted)
             }
         } header: {
-            Text("Weather")
+            DarkroomListHeader(Text("Weather"))
         } footer: {
             Text("ShotDex asks for your location only when you allow it here, rounds it to about a kilometre, and fetches the current conditions from Open-Meteo. It does this only while a weather widget is on your Home Screen, and it sends nothing else.")
         }
@@ -617,7 +622,7 @@ struct PhotoWidgetSettingsScreen: View {
             }
             Toggle("Monospaced Digits", isOn: boolBinding(\.usesMonospacedDigits))
         } header: {
-            Text("Typeface")
+            DarkroomListHeader(Text("Typeface"))
         } footer: {
             Text("Monospaced digits keep the numbers from shifting as they change. A typeface another app installed may not be available to the widget; it falls back to the system font.")
         }
@@ -651,7 +656,7 @@ struct PhotoWidgetSettingsScreen: View {
                 }
             }
         } header: {
-            Text("Colour")
+            DarkroomListHeader(Text("Colour"))
         } footer: {
             Text("Smart measures the part of the photo under each line and paints it white or black to suit — worth having on an album, where the photo changes under the same text. Shadow suits most photos; Scrim darkens a band behind the text, for photos with a busy sky or bright detail under it.")
         }
@@ -753,8 +758,10 @@ struct PhotoWidgetSettingsScreen: View {
                 }
             }
             if !isNoneSource {
-                LabeledContent("Photo Zoom", value: "\(String(format: "%.1f", settings.photoScale))×")
-                    .monospacedDigit()
+                LabeledContent("Photo Zoom") {
+                    Text(verbatim: "\(String(format: "%.1f", settings.photoScale))×")
+                        .darkroomValue(.body)
+                }
                 Button("Reset Photo Framing", role: .destructive) {
                     store.update(designId) {
                         $0.photoScale = 1
@@ -765,7 +772,7 @@ struct PhotoWidgetSettingsScreen: View {
                 .disabled(settings.photoScale == 1 && settings.photoOffsetX == 0 && settings.photoOffsetY == 0)
             }
         } header: {
-            Text("Arrangement")
+            DarkroomListHeader(Text("Arrangement"))
         } footer: {
             Text("Drag a line on the preview to move it, and pinch it to resize. Guides appear when it lines up with the middle, an edge, or another line. The arrows below move it a step at a time, for when a finger is not precise enough. Drag the photo itself — or tap the Photo chip first — to reframe it.")
         }
@@ -818,8 +825,10 @@ struct PhotoWidgetSettingsScreen: View {
     private func sizeRow(for component: PhotoWidgetComponent) -> some View {
         let scale = settings.scale(for: component)
         return VStack(alignment: .leading, spacing: 4) {
-            LabeledContent("\(component.title) Size", value: "\(Int(scale * 100))%")
-                .monospacedDigit()
+            LabeledContent("\(component.title) Size") {
+                Text(verbatim: "\(Int(scale * 100))%")
+                    .darkroomValue(.body)
+            }
             Slider(
                 value: Binding(
                     get: { scale },

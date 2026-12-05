@@ -22,14 +22,14 @@ struct SettingsAIScreen: View {
                 }
                 .settingsRowInsets()
             } header: {
-                Text(String(localized: "Use For", comment: "Settings › AI: header over the choice"))
+                DarkroomListHeader(Text(String(localized: "Use For", comment: "Settings › AI: header over the choice")))
             } footer: {
                 Text(String(localized: "AI Search uses only this device or a computer on your home network.", comment: "Settings › AI footer under Use For"))
             }
             .pickerStyle(.navigationLink)
 
             if let status = intelligenceStatus {
-                Section(String(localized: "On This Device", comment: "Settings › AI: header over the built-in AI")) {
+                DarkroomSection(String(localized: "On This Device", comment: "Settings › AI: header over the built-in AI")) {
                     SettingsTileRowLabel(
                         title: String(localized: "Apple Intelligence", comment: "Built-in AI"),
                         value: status, systemImage: "cpu", tint: .gray
@@ -71,11 +71,12 @@ struct SettingsAIScreen: View {
                 }
                 .settingsRowInsets()
             } header: {
-                Text(String(localized: "Providers", comment: "Settings › AI: header over the added services"))
+                DarkroomListHeader(Text(String(localized: "Providers", comment: "Settings › AI: header over the added services")))
             } footer: {
                 Text(String(localized: "Ollama or LM Studio on a computer at home. Searches go straight from this device to it; ShotDex has no server in between.", comment: "Settings › AI footer under Providers"))
             }
         }
+        .darkroomList()
         .navigationTitle(String(localized: "AI", comment: "Settings › AI title"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
