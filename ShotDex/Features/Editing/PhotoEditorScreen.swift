@@ -2844,10 +2844,8 @@ struct PhotoEditorScreen: View {
     /// one-press tone pass, which lived in the ⋯ menu and so was never found.
     private func sidebarModeHeader(_ controller: PhotoEditorController) -> some View {
         HStack(spacing: AppTheme.Spacing.sm) {
-            Text((chrome.showsHistoryPanel ? "History" : railMode.title).uppercased())
-                .font(EditorTheme.groupLabel)
-                .tracking(1.1)
-                .foregroundStyle(EditorTheme.secondaryText)
+            Text((chrome.showsHistoryPanel ? "History" : railMode.title))
+                .toolCaps()
             Spacer(minLength: 8)
             if chrome.showsHistoryPanel {
                 Button {

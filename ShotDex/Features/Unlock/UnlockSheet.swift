@@ -632,8 +632,7 @@ struct UnlockSheet: View {
 
     private func listHeader(_ text: String) -> some View {
         Text(text)
-            .font(.footnote)
-            .textCase(.uppercase)
+            .themeCaps()
             .foregroundStyle(.secondary)
             .padding(.horizontal, AppTheme.Spacing.lg)
             .padding(.bottom, UnlockSheetMetrics.listHeaderBottom)

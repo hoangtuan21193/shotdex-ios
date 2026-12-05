@@ -21,9 +21,7 @@ struct SectionHeader<Trailing: View>: View {
             // no baseline, and the label would sit on its bottom edge.
             HStack(alignment: .center, spacing: AppTheme.Spacing.sm) {
                 title
-                    .font(theme.label())
-                    .tracking(theme.labelTracking)
-                    .textCase(.uppercase)
+                    .themeCaps()
                     .foregroundStyle(theme.textSecondary)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
@@ -65,17 +63,16 @@ struct ListSectionHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.sm) {
             title
-                .tracking(theme.labelTracking)
+                .themeCaps()
                 .lineLimit(2)
             Spacer(minLength: AppTheme.Spacing.sm)
             if let count {
                 Text(count, format: .number)
+                    .font(theme.label())
                     .foregroundStyle(theme.textTertiary)
                     .accessibilityHidden(true)
             }
         }
-        .font(theme.label())
-        .textCase(.uppercase)
         .foregroundStyle(theme.textSecondary)
         .accessibilityAddTraits(.isHeader)
     }

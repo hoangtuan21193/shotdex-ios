@@ -206,10 +206,8 @@ struct EditorGroupHeader: View {
 
     private var content: some View {
         HStack(spacing: 12) {
-            Text(title.uppercased())
-                .font(EditorTheme.groupLabel)
-                .tracking(1.1)
-                .foregroundStyle(EditorTheme.secondaryText)
+            Text(title)
+                .toolCaps()
             Spacer(minLength: 0)
         }
         .padding(.horizontal, isGridRow ? AppTheme.Spacing.lg : 14)

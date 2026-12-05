@@ -20,9 +20,7 @@ struct GridNavigationTitle: View {
                 // A date, so a readout: the grid's own date labels' face
                 // (DESIGN.md §2a).
                 Text(subtitle)
-                    .font(DarkroomTheme.label(.caption))
-                    .tracking(DarkroomTheme.labelTrackingTight)
-                    .textCase(.uppercase)
+                    .themeCaps(.caption, tight: true)
                     // Read as written, not as capitals.
                     .accessibilityLabel(Text(verbatim: subtitle))
                     .foregroundStyle(.secondary)

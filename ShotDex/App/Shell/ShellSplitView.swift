@@ -999,9 +999,7 @@ struct ShellSidebar: View {
                     selection = .utilities
                 } label: {
                     Text(String(localized: "Utilities", comment: "iPad sidebar group; tapping it opens the Utilities page"))
-                        .font(DarkroomTheme.label())
-                        .tracking(DarkroomTheme.labelTracking)
-                        .textCase(.uppercase)
+                        .themeCaps()
                         .foregroundStyle(selection == .utilities ? Color(.label) : Color(.secondaryLabel))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -1065,9 +1063,7 @@ struct ShellSidebar: View {
             // the Utilities title (row 22a UI review).
             // Darkroom (DESIGN.md §2a): the group names in small mono caps.
             Text(title)
-                .font(DarkroomTheme.label())
-                .tracking(DarkroomTheme.labelTracking)
-                .textCase(.uppercase)
+                .themeCaps()
                 .foregroundStyle(Color(.secondaryLabel))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: AppTheme.Spacing.sm)

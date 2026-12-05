@@ -1485,9 +1485,7 @@ struct OnThisDayCard: View {
                 // the date large, the count as a readout.
                 VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
                     Text("On This Day")
-                        .font(DarkroomTheme.label())
-                        .tracking(DarkroomTheme.labelTracking)
-                        .textCase(.uppercase)
+                        .themeCaps()
                         .foregroundStyle(accent)
                     Text(Date.now, format: .dateTime.month(.wide).day())
                         .font(.title.bold())
@@ -1499,9 +1497,7 @@ struct OnThisDayCard: View {
                     if count > 0 {
                         Text("^[\(count) photo](inflect: true) from previous years",
                              comment: "On This Day card: how many photos from earlier years match today's date, under the date")
-                            .font(DarkroomTheme.label())
-                            .tracking(DarkroomTheme.labelTrackingTight)
-                            .textCase(.uppercase)
+                            .themeCaps(tight: true)
                             .foregroundStyle(.white.opacity(0.75))
                             // Two lines before shrinking: mono capitals are wide.
                             .lineLimit(2)
@@ -1569,9 +1565,7 @@ struct OnThisDayEmptyRow: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             Text("On This Day")
-                .font(DarkroomTheme.label())
-                .tracking(DarkroomTheme.labelTracking)
-                .textCase(.uppercase)
+                .themeCaps()
                 .lineLimit(1)
                 .layoutPriority(1)
             Spacer(minLength: AppTheme.Spacing.md)

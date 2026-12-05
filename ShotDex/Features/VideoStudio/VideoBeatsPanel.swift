@@ -120,9 +120,7 @@ struct VideoBeatsPanel: View {
             VStack(alignment: .leading, spacing: 6) {
                 if !isCover {
                     Text(snapToTitle)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(EditorTheme.dimText)
-                        .textCase(.uppercase)
+                        .toolCaps()
                 }
                 HStack(spacing: isCover ? 8 : 4) {
                     ForEach(BeatGrid.Division.allCases, id: \.self) { division in
@@ -262,10 +260,13 @@ struct VideoBeatsPanel: View {
     /// chips, "4 cuts move · largest +0.8s", what reaches how, and Apply.
     private func cutToBeatPreview(_ preview: CutToBeatMath.Preview, appliesAtEnd: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(VideoStudioCopy.cutToBeat)
-                .font(.system(size: isDesk ? 17 : 11, weight: .semibold))
-                .foregroundStyle(isDesk ? .white : EditorTheme.dimText)
-                .textCase(isDesk ? nil : .uppercase)
+            if isDesk {
+                Text(VideoStudioCopy.cutToBeat)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+            } else {
+                Text(VideoStudioCopy.cutToBeat).toolCaps()
+            }
             HStack(spacing: 4) {
                 ForEach(CutToBeatMath.Spacing.allCases, id: \.self) { spacing in
                     let isOn = model.cutToBeatSpacing == spacing

@@ -1106,9 +1106,7 @@ struct VideoStudioSheetHost: View {
                 .padding(.top, 8)
         } else {
             text
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(EditorTheme.dimText)
-                .textCase(.uppercase)
+                .toolCaps()
                 .padding(.horizontal, 14)
                 .padding(.top, 6)
         }

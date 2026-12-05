@@ -147,9 +147,7 @@ struct DateRangePickerSheet: View {
         VStack(alignment: .leading, spacing: layout.columns == 1 ? 8 : 4) {
             // Darkroom (DESIGN.md §2a): the month is a section label.
             Text(MetadataFormatter.monthHeader(month))
-                .font(DarkroomTheme.label())
-                .tracking(DarkroomTheme.labelTracking)
-                .textCase(.uppercase)
+                .themeCaps()
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
 

@@ -192,9 +192,7 @@ struct VideoPrecisionBlock: View {
         switch style {
         case .column:
             Text(verbatim: title)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(EditorTheme.dimText)
-                .textCase(.uppercase)
+                .toolCaps()
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
                 .padding(.bottom, 4)

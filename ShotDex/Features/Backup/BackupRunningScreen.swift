@@ -326,9 +326,7 @@ struct BackupRunningScreen: View {
     private func totalsCell(_ cell: (label: String, value: String)) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(cell.label)
-                .font(DarkroomTheme.label(.caption2))
-                .tracking(DarkroomTheme.labelTracking)
-                .textCase(.uppercase)
+                .themeCaps(.caption2)
                 .foregroundStyle(.secondary)
             Text(cell.value).font(DarkroomTheme.figure(.title3))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)

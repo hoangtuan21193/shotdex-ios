@@ -38,7 +38,7 @@
 
 ### 2. Chín thành phần (A2, D3 unify, D4 accent) — mỗi cái một commit, chuyển mọi chỗ gọi cả màn duyệt lẫn công cụ
 - [x] **2.1 `Hairline(_ role:, axis:)`** — `Core/Components/Hairline.swift`; thay hairline inline, `Divider()` ngoài menu/picker, `Rectangle().fill(…).frame(height: 0.5|1)` ở công cụ, separator UIKit của list view. Role: `.rule` (A/B), `.panelEdge` / `.panelDivider` / `.toolRule` (D); luôn 1pt; inset do chỗ gọi. Luật ghi ở DESIGN.md §panel.
-- [ ] **2.2 `.themeCaps(_ style:, tight:)`** — nhãn chữ hoa mono; thay 21 chỗ tự dựng (14 file); header dùng lại nó.
+- [x] **2.2 `.themeCaps(_ style:, tight:)` + `.toolCaps()`** — nhãn chữ hoa mono ở màn duyệt (21 chỗ, header dùng lại); tiêu đề nhóm panel công cụ một kiểu `.toolCaps()` (11.5 bold, giãn 1.1, secondaryText — D3, gộp 3 kiểu Video Studio). Luật ở DESIGN.md.
 - [ ] **2.3 `.selectionRing(_ isOn:, radius:)`** — cam 2pt (D4); thay 15 accent strokeBorder + 5 ternary (BackupFormSheet trắng → cam).
 - [ ] **2.4 `ThemeRow(icon:title:detail:trailing:)` + `DisclosureChevron`** — hàng 52pt (D3); thay SourcesGroup row/cardRow,
   AddSourceSheet, LibraryInspector, FileServerFormScreen, UploadedToServerScreen, `UtilityRowLabel`, 26 chevron tự vẽ.

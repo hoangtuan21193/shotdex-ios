@@ -2503,9 +2503,7 @@ struct GridSectionHeader: View {
 
     var body: some View {
         Text(title)
-            .font(DarkroomTheme.label(.caption))
-            .tracking(DarkroomTheme.labelTrackingTight)
-            .textCase(.uppercase)
+            .themeCaps(.caption, tight: true)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .padding(.horizontal, 10)
@@ -2565,9 +2563,7 @@ private struct GridTrailingFooter: View {
 
     var body: some View {
         Text(text)
-            .font(DarkroomTheme.label(.caption))
-            .tracking(DarkroomTheme.labelTrackingTight)
-            .textCase(.uppercase)
+            .themeCaps(.caption, tight: true)
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)

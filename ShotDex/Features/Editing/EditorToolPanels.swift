@@ -381,9 +381,7 @@ struct EditorFiltersPanel: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("My Looks")
-                        .font(EditorTheme.groupLabel)
-                        .tracking(1.1)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .toolCaps()
                     Spacer(minLength: 8)
                     if let saveLook {
                         Button(action: saveLook) {
@@ -463,9 +461,7 @@ struct EditorFiltersPanel: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("My LUTs")
-                        .font(EditorTheme.groupLabel)
-                        .tracking(1.1)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .toolCaps()
                     Spacer(minLength: 8)
                     Button {
                         isLUTImporterPresented = true
@@ -931,9 +927,7 @@ struct EditorUprightRow: View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
             if showsLabel {
                 Text("UPRIGHT")
-                    .font(EditorTheme.groupLabel)
-                    .tracking(1.1)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .toolCaps()
             }
             // Two rows of three (FS-03.13b): Off · Auto · Level over
             // Vertical · Full · Guided — six chips in one row clip at 375pt.

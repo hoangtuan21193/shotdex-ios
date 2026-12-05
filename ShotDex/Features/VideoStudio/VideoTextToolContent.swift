@@ -113,10 +113,8 @@ struct VideoTextToolContent: View {
                 .accessibilityAddTraits(.isHeader)
         } else {
             // "FONTS YOU USED", as the phone's panels write MY MUSIC.
-            Text(VideoStudioCopy.fontsYouUsed.uppercased())
-                .font(.system(size: 11, weight: .bold))
-                .tracking(0.6)
-                .foregroundStyle(.white.opacity(0.7))
+            Text(VideoStudioCopy.fontsYouUsed)
+                .toolCaps()
                 .frame(height: 28, alignment: .bottom)
                 .padding(.bottom, 6)
                 .padding(.horizontal, inset)

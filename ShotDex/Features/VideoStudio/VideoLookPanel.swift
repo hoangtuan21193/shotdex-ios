@@ -265,8 +265,7 @@ struct VideoLookPanel: View {
             VStack(alignment: .leading, spacing: 6) {
                 if !sideBySide {
                     Text(VideoStudioCopy.compareHeader)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(EditorTheme.dimText)
+                        .toolCaps()
                         .accessibilityAddTraits(.isHeader)
                 }
                 CaptionChipRow(
@@ -424,8 +423,7 @@ struct VideoLookPanel: View {
     private var applyTo: some View {
         if style.showsApplyHeader {
             Text(VideoStudioCopy.applyTo)
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(.white.opacity(0.7))
+                .toolCaps()
                 .padding(.horizontal, style.inset)
                 .frame(height: 26, alignment: .top)
                 .padding(.top, 6)
@@ -443,10 +441,16 @@ struct VideoLookPanel: View {
     /// has a look of its own — white, not accent: accent is Export's (§3).
     private var clipHeader: some View {
         HStack(spacing: 8) {
-            Text(style.segmented ? VideoStudioCopy.lookForThisClip : VideoStudioCopy.lookForThisClip.uppercased())
-                .font(.system(size: style.segmented ? 15 : 11, weight: style.segmented ? .semibold : .bold))
-                .foregroundStyle(.white.opacity(style.segmented ? 1 : 0.7))
-                .lineLimit(1)
+            Group {
+                if style.segmented {
+                    Text(VideoStudioCopy.lookForThisClip)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                } else {
+                    Text(VideoStudioCopy.lookForThisClip).toolCaps()
+                }
+            }
+            .lineLimit(1)
             Spacer(minLength: 0)
             if model.lookSlot != nil {
                 Button { model.useVideoLook() } label: {

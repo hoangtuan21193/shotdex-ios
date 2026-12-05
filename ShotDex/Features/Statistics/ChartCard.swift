@@ -132,9 +132,7 @@ struct ChartContentView: View {
                         let frame = geometry[plot]
                         VStack(spacing: 2) {
                             Text("Total", comment: "Statistics: caption in the middle of a donut chart, over the count of all its slices")
-                                .font(DarkroomTheme.label(.caption2))
-                                .tracking(DarkroomTheme.labelTracking)
-                                .textCase(.uppercase)
+                                .themeCaps(.caption2)
                                 .foregroundStyle(.secondary)
                             Text(ChartValueFormatter.string(knownTotal, metric: spec.metric))
                                 .font(DarkroomTheme.figure(.title3))
@@ -390,9 +388,7 @@ struct ChartCard: View {
                 // The card's name in the section-label face (DESIGN.md §2a):
                 // a caption over a readout, not a second page title.
                 Text(spec.title)
-                    .font(DarkroomTheme.label())
-                    .tracking(DarkroomTheme.labelTracking)
-                    .textCase(.uppercase)
+                    .themeCaps()
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     // The user's own title as typed, not spelled out in capitals.

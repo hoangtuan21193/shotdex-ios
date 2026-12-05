@@ -163,9 +163,7 @@ struct IngestScreen: View {
             HStack {
                 Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(day.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                    .font(DarkroomTheme.label())
-                    .tracking(DarkroomTheme.labelTracking)
-                    .textCase(.uppercase)
+                    .themeCaps()
                     .lineLimit(2)
                     .foregroundStyle(.tertiary)
                 Spacer()
@@ -179,9 +177,7 @@ struct IngestScreen: View {
                 HStack(alignment: .firstTextBaseline) {
                     // The day as a Darkroom section label (DESIGN.md §2a), like the Library grid's.
                     Text(day.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                        .font(DarkroomTheme.label())
-                        .tracking(DarkroomTheme.labelTracking)
-                        .textCase(.uppercase)
+                        .themeCaps()
                         .lineLimit(2)
                         .foregroundStyle(.secondary)
                         .accessibilityAddTraits(.isHeader)

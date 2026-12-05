@@ -408,10 +408,7 @@ struct SlideshowScreen: View {
     private func sectionLabel(_ text: Text) -> some View {
         text
             .accessibilityAddTraits(.isHeader)
-            .font(.footnote.weight(.semibold))
-            .textCase(.uppercase)
-            .tracking(0.2)
-            .foregroundStyle(EditorTheme.secondaryText)
+            .toolCaps()
     }
 
     /// A photo fitted into `frame` (the presenter's slots are 3:2; another

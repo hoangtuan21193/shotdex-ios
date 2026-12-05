@@ -263,8 +263,7 @@ struct EditorHistoryPanel: View {
         VStack(spacing: 0) {
             HStack {
                 Text("SNAPSHOTS")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .toolCaps()
                 Spacer()
                 Button {
                     snapshotName = ""

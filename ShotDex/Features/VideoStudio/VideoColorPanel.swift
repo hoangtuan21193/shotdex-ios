@@ -109,8 +109,7 @@ struct VideoColorPanel: View {
     private var scopesSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Scopes", comment: "Video Studio colour: the measurement displays")
-                .font(EditorTheme.groupLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .toolCaps()
 
             Picker("", selection: $scopes.kind) {
                 ForEach(VideoScopeKind.allCases) { kind in
@@ -184,8 +183,7 @@ struct VideoColorPanel: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Nodes", comment: "Video Studio colour: the chain of corrections")
-                    .font(EditorTheme.groupLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .toolCaps()
                 Spacer(minLength: 0)
                 Button { model.addNode() } label: {
                     Image(systemName: "plus")
@@ -341,8 +339,7 @@ struct VideoColorPanel: View {
     private var inputTransformSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Input Transform", comment: "Video Studio colour: undoing the camera's encoding")
-                .font(EditorTheme.groupLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .toolCaps()
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -390,8 +387,7 @@ struct VideoColorPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Primaries", comment: "Video Studio colour: the three grading wheels")
-                    .font(EditorTheme.groupLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .toolCaps()
                 Spacer(minLength: 0)
                 Button {
                     model.resetColor()
@@ -444,8 +440,7 @@ struct VideoColorPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Curves", comment: "Video Studio colour: the point tone curve")
-                    .font(EditorTheme.groupLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .toolCaps()
                 Spacer(minLength: 0)
                 Button { model.resetCurve(curveChannel) } label: {
                     Text("Reset", comment: "Video Studio colour: straightens the shown channel's curve")
@@ -481,8 +476,7 @@ struct VideoColorPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Color Mixer", comment: "Video Studio colour: per-band HSL")
-                    .font(EditorTheme.groupLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .toolCaps()
                 Spacer(minLength: 0)
                 Button { model.resetMixerBand(band) } label: {
                     Text("Reset", comment: "Video Studio colour: clears the shown band")
@@ -546,8 +540,7 @@ struct VideoColorPanel: View {
     private var windowsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Windows & Qualifiers", comment: "Video Studio colour: masked, local grades")
-                .font(EditorTheme.groupLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .toolCaps()
 
             HStack(spacing: 6) {
                 ForEach(VideoMaskRenderer.supportedKinds) { kind in

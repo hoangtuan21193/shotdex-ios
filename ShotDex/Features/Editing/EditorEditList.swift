@@ -194,10 +194,8 @@ struct EditorSectionList<Section: Hashable>: View {
 
     private func label(_ section: Section) -> some View {
         HStack {
-            Text(title(section).uppercased())
-                .font(EditorTheme.groupLabel)
-                .tracking(1.1)
-                .foregroundStyle(Color.white.opacity(0.45))
+            Text(title(section))
+                .toolCaps()
             Spacer(minLength: 0)
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
@@ -213,14 +211,13 @@ struct EditorSectionList<Section: Hashable>: View {
             withAnimation(EditorTheme.animation) { isIndexOpen.toggle() }
         } label: {
             HStack(spacing: 4) {
-                Text(name.uppercased())
-                    .font(EditorTheme.groupLabel)
-                    .tracking(1.1)
+                Text(name)
+                    .toolCaps()
                 Image(systemName: isIndexOpen ? "chevron.up" : "chevron.down")
                     .font(.system(size: 9, weight: .bold))
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(Color.white.opacity(0.7))
+            .foregroundStyle(EditorTheme.secondaryText)
             .padding(.horizontal, AppTheme.Spacing.lg)
             .frame(height: Self.labelHeight)
             .frame(maxWidth: .infinity)

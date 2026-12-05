@@ -274,9 +274,7 @@ struct VideoSettingsPanel: View {
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 11, weight: .bold))
-            .tracking(0.6)
-            .foregroundStyle(.white.opacity(0.7))
+            .toolCaps()
             .frame(maxWidth: .infinity, minHeight: 22, alignment: .bottomLeading)
             .padding(.horizontal, inset)
             .padding(.bottom, 6)

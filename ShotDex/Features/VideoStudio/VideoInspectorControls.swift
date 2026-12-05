@@ -209,8 +209,7 @@ struct OverlayAnimationRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(EditorTheme.dimText)
+                .toolCaps()
                 .padding(.leading, 14)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -313,9 +312,7 @@ struct ClipEffectRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Motion", tableName: VideoStudioCopy.table, comment: "Video Studio clip panel: header over the clip's motion effects — zoom, pan, shake")
-                .textCase(.uppercase)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(EditorTheme.dimText)
+                .toolCaps()
                 .padding(.leading, 14)
             // Seven tiles do not fit the phone or the Duo's column: the
             // edge that hides some fades (FS-12.04b §2).

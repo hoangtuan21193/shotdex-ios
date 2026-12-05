@@ -130,9 +130,7 @@ struct EditorInlineTextEditor: View {
     private var preview: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("ON THIS PHOTO")
-                .font(EditorTheme.groupLabel)
-                .tracking(1.1)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .toolCaps()
             Text(resolved.isEmpty ? "Nothing — this photo has none of these values." : resolved)
                 .font(.system(size: 15))
                 .foregroundStyle(resolved.isEmpty ? EditorTheme.clipping : .white)

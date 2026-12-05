@@ -1512,9 +1512,8 @@ struct VideoMusicChooserSheet: View {
     }
 
     private func sectionHeader(_ title: String) -> some View {
-        Text(title.uppercased())
-            .font(.system(size: 11, weight: .semibold)).tracking(0.6)
-            .foregroundStyle(EditorTheme.dimText)
+        Text(title)
+            .toolCaps()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 6)
             .background(EditorTheme.panelSolid)

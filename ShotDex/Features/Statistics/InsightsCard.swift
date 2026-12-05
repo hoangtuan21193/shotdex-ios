@@ -31,9 +31,7 @@ struct InsightsCard: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             Text("Insights", tableName: InsightCopy.table)
-                .font(DarkroomTheme.label())
-                .tracking(DarkroomTheme.labelTracking)
-                .textCase(.uppercase)
+                .themeCaps()
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             Spacer()

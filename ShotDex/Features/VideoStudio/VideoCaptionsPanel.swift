@@ -68,8 +68,7 @@ struct VideoCaptionsPanel: View {
         if let lane {
             languageRow(lane).padding(.top, 6)
             Text(VideoStudioCopy.captionListTitle(model.placedCaptions.count))
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(EditorTheme.dimText)
+                .toolCaps()
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 4)
@@ -185,9 +184,7 @@ struct VideoCaptionsPanel: View {
                 .padding(.top, 4)
             }
             Text(VideoStudioCopy.captionStyle)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(EditorTheme.dimText)
-                .textCase(.uppercase)
+                .toolCaps()
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
                 .padding(.bottom, 5)

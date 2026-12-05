@@ -251,9 +251,7 @@ struct VideoGroupPanel: View {
                 .accessibilityAddTraits(.isHeader)
         } else {
             text
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(EditorTheme.dimText)
-                .textCase(.uppercase)
+                .toolCaps()
                 .padding(.horizontal, inset)
                 .padding(.top, 6)
         }

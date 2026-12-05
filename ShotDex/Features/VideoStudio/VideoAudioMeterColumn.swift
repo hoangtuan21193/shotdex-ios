@@ -356,8 +356,7 @@ struct VideoLevelMeterBar: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text("Levels", comment: "Video Studio Volume panel: the meter over the faders")
-                    .font(EditorTheme.groupLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .toolCaps()
                 Spacer(minLength: 0)
                 Text(readout)
                     .font(.system(size: 10, weight: .medium).monospacedDigit())

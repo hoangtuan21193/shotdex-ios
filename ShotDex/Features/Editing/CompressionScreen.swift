@@ -711,10 +711,8 @@ struct CompressionGroupLabel: View {
     let text: String
 
     var body: some View {
-        Text(text.uppercased())
-            .font(EditorTheme.groupLabel)
-            .tracking(0.6)
-            .foregroundStyle(EditorTheme.secondaryText)
+        Text(text)
+            .toolCaps()
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

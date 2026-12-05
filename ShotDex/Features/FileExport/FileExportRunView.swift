@@ -28,8 +28,8 @@ struct FileExportRunningView: View {
 
                     if let name = model.progress.currentName {
                         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-                            Text(ExportCopy.now.uppercased())
-                                .font(.footnote)
+                            Text(ExportCopy.now)
+                                .themeCaps()
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, AppTheme.Spacing.lg)
                             HStack(alignment: .center, spacing: AppTheme.Spacing.sm) {
@@ -114,8 +114,8 @@ struct FileExportSummaryView: View {
 
                     if !summary.failures.isEmpty {
                         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-                            Text(ExportCopy.notExportedHeader.uppercased())
-                                .font(.footnote)
+                            Text(ExportCopy.notExportedHeader)
+                                .themeCaps()
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, AppTheme.Spacing.lg)
                             VStack(spacing: 0) {

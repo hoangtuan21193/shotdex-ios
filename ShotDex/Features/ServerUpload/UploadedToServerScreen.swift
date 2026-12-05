@@ -111,9 +111,9 @@ struct UploadedToServerScreen: View {
     private func folderCards(assetIds: [String]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 7) {
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
                     Text("Where They Are")
-                        .textCase(.uppercase)
+                        .themeCaps()
                     Spacer()
                     Text(folderSummary)
                         .monospacedDigit()

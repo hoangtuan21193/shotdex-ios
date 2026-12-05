@@ -357,9 +357,7 @@ struct EditorHealPhoneRows: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(EditorTheme.groupLabel)
-            .tracking(1.1)
-            .foregroundStyle(Color.white.opacity(0.45))
+            .toolCaps()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, AppTheme.Spacing.lg)
             .frame(height: 26)

@@ -67,9 +67,7 @@ struct PanoramaMergePanel: View {
     private var projection: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
             Text("PROJECTION")
-                .font(EditorTheme.groupLabel)
-                .tracking(0.6)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .toolCaps()
             HStack(spacing: AppTheme.Spacing.sm) {
                 ForEach(PanoramaProjectionKind.allCases, id: \.self) { kind in
                     let availability = model.availability.first { $0.kind == kind }

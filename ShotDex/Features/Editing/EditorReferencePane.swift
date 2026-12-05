@@ -52,9 +52,7 @@ struct EditorReferencePane: View {
     private var header: some View {
         HStack(spacing: AppTheme.Spacing.sm) {
             Text("Reference")
-                .font(EditorTheme.groupLabel)
-                .tracking(1.1)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .toolCaps()
             Spacer(minLength: 0)
             Button(action: toggleLock) {
                 Image(systemName: isLocked ? "link" : "link.badge.plus")

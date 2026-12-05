@@ -51,9 +51,7 @@ struct EditorFontPickerSheet: View {
     private var recentsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("RECENT")
-                .font(EditorTheme.groupLabel)
-                .tracking(1.1)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .toolCaps()
                 .padding(.horizontal, 16)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

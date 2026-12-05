@@ -45,6 +45,7 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 - **Tiêu đề nhóm = `SectionHeader`**: tên chữ hoa mono nhỏ `.caption`, giãn 1.2, `.secondary`; số mục bên phải
   `.tertiary`; một hairline 1pt bên dưới, cách 8. Thay mọi tiêu đề `.title2.bold()` của Collections/Utilities/Sources —
   tiêu đề nhóm không được to ngang tiêu đề trang. Nút `+` của nhóm (Sources) đi vào chỗ `trailing`.
+- **Nhãn chữ hoa = `.themeCaps(style, tight:)`** (`Core/Components/ThemeCaps.swift`): mặt readout + giãn 1.2 (`tight` 0.6) + chữ hoa; màu do chỗ gọi. Tiêu đề nhóm, tên card, khoá trên số đo, ngày trên lưới đều dùng nó — không tự ghép `font`+`tracking`+`textCase`.
 - **Không thẻ khi chỉ là danh sách**: nhóm Utilities là nhãn + hàng nằm thẳng trên nền, ngăn bằng hairline thụt tới đầu tên
   (28 + 12 = 40). Hàng không có đệm ngang — đã có lề trang.
 - **Hộp `.panelBox()`** (`panel` + viền hairline, `r-sm` 8) chỉ cho thứ đúng là một ô: card Statistics, hàng một dòng
@@ -210,6 +211,8 @@ Không viết `.font(.system(size:))` ở tầng A/B/C trừ khi khớp glyph v�
 ### 7.2 Tầng D — dùng token `EditorTheme`
 
 `panelTitle` 19 semibold · `groupLabel` 11.5 bold · `rowLabel` 12 · `rowValue` 11.5 mono · `tabLabel` 10.5 · `pillLabel` 11 semibold · `maskTitle` 14.5 semibold · `maskSubtitle` 11.5.
+
+Tiêu đề nhóm trong panel công cụ = **`.toolCaps()`** (11.5 bold, giãn 1.1, `secondaryText`, chữ hoa) — một kiểu cho editor, collage, Video Studio, merges, slideshow (D3, 2026-12-05; trước đó Video Studio có 11 semibold `dimText` và 11 bold trắng 70 %). Chip, badge, pill không phải tiêu đề, không dùng nó.
 
 ### 7.3 Số liệu
 

@@ -430,9 +430,7 @@ struct CompactMetadataGrid: View {
                     // Darkroom (DESIGN.md §2a): the back of the camera —
                     // a small caps key over a mono readout.
                     Text(row.key)
-                        .font(DarkroomTheme.label(.caption2))
-                        .tracking(DarkroomTheme.labelTrackingTight)
-                        .textCase(.uppercase)
+                        .themeCaps(.caption2, tight: true)
                         .foregroundStyle(.secondary)
 
                     // One word (a file name, "1600 × 1200" aside): one line,
@@ -588,9 +586,7 @@ private struct PhotoLocationSection: View {
     private var coordinateFact: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Coordinates")
-                .font(DarkroomTheme.label(.caption2))
-                .tracking(DarkroomTheme.labelTrackingTight)
-                .textCase(.uppercase)
+                .themeCaps(.caption2, tight: true)
                 .foregroundStyle(.secondary)
             Text(coordinateText)
                 .font(DarkroomTheme.label(.subheadline))
@@ -603,9 +599,7 @@ private struct PhotoLocationSection: View {
         if let altitude = location.altitude, abs(altitude) >= 0.5 {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Altitude")
-                    .font(DarkroomTheme.label(.caption2))
-                    .tracking(DarkroomTheme.labelTrackingTight)
-                    .textCase(.uppercase)
+                    .themeCaps(.caption2, tight: true)
                     .foregroundStyle(.secondary)
                 Text(altitude, format: .number.precision(.fractionLength(0)))
                     .font(DarkroomTheme.label(.subheadline))

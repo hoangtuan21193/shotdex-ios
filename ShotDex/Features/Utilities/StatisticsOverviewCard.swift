@@ -21,9 +21,7 @@ struct StatisticsOverviewCard: View {
             // monospaced label, the figures as a camera would print them.
             HStack {
                 Text("Statistics")
-                    .font(DarkroomTheme.label())
-                    .tracking(DarkroomTheme.labelTracking)
-                    .textCase(.uppercase)
+                    .themeCaps()
                     .foregroundStyle(.secondary)
                 Spacer(minLength: AppTheme.Spacing.sm)
                 Image(systemName: "chevron.forward")
@@ -70,9 +68,7 @@ struct StatisticsOverviewCard: View {
                 .font(DarkroomTheme.figure(.title2))
                 .foregroundStyle(Color(.label))
             Text(label)
-                .font(DarkroomTheme.label(.caption2))
-                .tracking(DarkroomTheme.labelTracking)
-                .textCase(.uppercase)
+                .themeCaps(.caption2)
                 .foregroundStyle(.secondary)
         }
     }

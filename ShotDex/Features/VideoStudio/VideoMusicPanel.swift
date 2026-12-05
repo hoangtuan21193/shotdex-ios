@@ -56,8 +56,7 @@ struct VideoMusicPanelContent: View {
                             .padding(.bottom, 10)
                     } else {
                         Text(VideoStudioCopy.myMusic)
-                            .font(.system(size: 11, weight: .bold)).tracking(0.6)
-                            .foregroundStyle(.white.opacity(0.7))
+                            .toolCaps()
                             .padding(.top, 21)
                             .padding(.bottom, 6)
                     }
