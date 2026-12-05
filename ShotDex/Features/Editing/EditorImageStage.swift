@@ -1320,6 +1320,7 @@ struct EditorImageStage: View {
 /// letterbox instead of being shoved back inside — pinning it to the photo
 /// dragged the glass out from under the hand exactly where aiming is hardest.
 private struct EditorColorLoupe: View {
+    @Environment(\.theme) private var theme
     /// The fingertip, unpinned — where the glass and the crosshair go.
     let point: CGPoint
     /// The same touch pinned to the photo — which pixel is being read. The two
@@ -1403,7 +1404,7 @@ private struct EditorColorLoupe: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.sm)
                 .frame(height: Self.hexHeight)
-                .background(.black.opacity(0.6), in: Capsule())
+                .background(theme.overlayPill, in: Capsule())
         }
     }
 

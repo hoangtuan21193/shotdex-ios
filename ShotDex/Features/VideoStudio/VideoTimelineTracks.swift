@@ -1239,6 +1239,7 @@ private struct OverlayLaneRow: View {
 /// trimmed from either end; the waveform is windowed to the bed's trim so what
 /// you see is what plays.
 private struct MusicLaneRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let lane: Int
     let laneAssignment: [UUID: Int]
@@ -1317,7 +1318,7 @@ private struct MusicLaneRow: View {
             .foregroundStyle(.white)
             .padding(.horizontal, AppTheme.Spacing.xs)
             .padding(.vertical, 2)
-            .background(.black.opacity(0.45), in: Capsule())
+            .background(theme.overlayPill, in: Capsule())
             .padding(.leading, 5 + max(0, stickyInset))
         }
         .frame(width: width, height: VideoStudioMetrics.musicBandHeight)

@@ -613,7 +613,7 @@ struct PhotoCompareScreen: View {
             }
         }
         .padding(3)
-        .background(Color.black.opacity(0.6), in: Capsule())
+        .background(theme.overlayPill, in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Keep or delete this photo", comment: "VoiceOver: the compare pane's Keep | Delete choice"))
     }
@@ -768,7 +768,7 @@ struct PhotoCompareScreen: View {
             .foregroundStyle(.yellow)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(Color.black.opacity(0.55), in: Capsule())
+            .background(theme.overlayPill, in: Capsule())
     }
 }
 

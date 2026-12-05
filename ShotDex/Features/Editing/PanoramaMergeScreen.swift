@@ -309,7 +309,7 @@ struct PanoramaMergeScreen: View {
                 .controlSize(.small)
                 .tint(.white)
                 .padding(AppTheme.Spacing.sm)
-                .background(.ultraThinMaterial, in: Circle())
+                .editorGlass(Circle())
                 .padding(AppTheme.Spacing.md)
                 .accessibilityLabel("Sharpening the preview")
         }
@@ -328,7 +328,7 @@ struct PanoramaMergeScreen: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, AppTheme.Spacing.md)
                         .padding(.vertical, AppTheme.Spacing.sm)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .editorGlass(Capsule())
                         .padding(.horizontal, AppTheme.Spacing.md)
                 }
                 if !model.unplaced.isEmpty {
@@ -345,7 +345,7 @@ struct PanoramaMergeScreen: View {
             .foregroundStyle(.white)
             .padding(.horizontal, AppTheme.Spacing.md)
             .padding(.vertical, AppTheme.Spacing.sm)
-            .background(.ultraThinMaterial, in: Capsule())
+            .editorGlass(Capsule())
             .padding(.bottom, AppTheme.Spacing.md)
         }
     }

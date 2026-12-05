@@ -779,6 +779,7 @@ private struct CompressionPreview: View {
 /// for multi-select — a single photo uses `CompressionPreview` (crop drag). Pages
 /// snap natively (`.scrollTargetBehavior(.paging)`), a pill counts position.
 private struct CompressionGallery: View {
+    @Environment(\.theme) private var theme
     let assets: [PHAsset]
     let photoLibrary: PhotoLibraryService
     /// Each page's watermark, tokens filled for that photo (FS-05.04 §5).
@@ -813,7 +814,7 @@ private struct CompressionGallery: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.sm)
                 .padding(.vertical, AppTheme.Spacing.xs)
-                .background(.ultraThinMaterial, in: Capsule())
+                .background(theme.overlayPill, in: Capsule())
                 .padding(AppTheme.Spacing.sm)
         }
     }

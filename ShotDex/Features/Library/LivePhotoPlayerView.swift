@@ -57,6 +57,7 @@ struct LivePhotoPlayerView: UIViewRepresentable {
 /// The LIVE pill Photos puts in the top-left of a Live Photo, here as the
 /// control that starts playback.
 struct LivePhotoBadge: View {
+    @Environment(\.theme) private var theme
     let isPlaying: Bool
     let action: () -> Void
 
@@ -72,7 +73,7 @@ struct LivePhotoBadge: View {
             .foregroundStyle(.white)
             .padding(.horizontal, AppTheme.Spacing.sm)
             .frame(height: 28)
-            .background(.black.opacity(0.45), in: Capsule())
+            .background(theme.overlayPill, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isPlaying ? "Playing Live Photo" : "Play Live Photo")

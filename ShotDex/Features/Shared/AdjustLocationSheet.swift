@@ -118,11 +118,11 @@ struct AdjustLocationSheet: View {
                      ? "Tap the map or search to place this photo."
                      : "Tap the map to move the pin.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 16)
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, AppTheme.Spacing.lg)
                     .frame(height: 36)
-                    .background(.regularMaterial, in: Capsule())
-                    .padding(.top, 8)
+                    .glassBackground(Capsule())
+                    .padding(.top, AppTheme.Spacing.sm)
             }
         }
     }
