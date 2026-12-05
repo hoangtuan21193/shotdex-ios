@@ -138,8 +138,7 @@ struct OnThisIPhoneScreen: View {
             }
         } else {
             ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .padding(.top, 80)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -154,7 +153,7 @@ struct OnThisIPhoneScreen: View {
                 onPause: { runner.setPaused(!runner.isPaused) },
                 onRetry: { model.failed.forEach { runner.retry(id: $0.id) } }
             )
-            .padding(.horizontal)
+            .padding(.horizontal, AppTheme.Spacing.lg)
             if !model.albums.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: AppTheme.Spacing.sm) {
@@ -162,7 +161,7 @@ struct OnThisIPhoneScreen: View {
                             albumChip(album, progress: model.albumProgress[album.id])
                         }
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, AppTheme.Spacing.lg)
                 }
                 .scrollClipDisabled()
             }
@@ -197,7 +196,7 @@ struct OnThisIPhoneScreen: View {
         } label: {
             HStack(spacing: AppTheme.Spacing.sm) {
                 Image(systemName: album.keepsNewPhotos ? "arrow.down.circle" : "checkmark.circle")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(album.title)
                         .font(.subheadline.weight(.semibold))
@@ -205,12 +204,12 @@ struct OnThisIPhoneScreen: View {
                         .lineLimit(1)
                     Text(detail)
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             }
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(minHeight: AppTheme.Size.rowMinHeight)
-            .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.lg))
+            .panelBox()
         }
         .accessibilityLabel(album.keepsNewPhotos
             ? String(localized: "\(album.title), \(detail), keeps new photos", comment: "VoiceOver: a kept album chip")
@@ -384,7 +383,7 @@ private struct OnThisIPhoneStatusCard: View {
                 if let space {
                     Text(String(localized: "\(KeepOnIPhoneSheet.format(space.free)) free on \(KeepDevice.name)", comment: "On This iPhone: free space on the device"))
                         .font(.footnote.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             }
             if let space, space.total > 0 {
@@ -393,7 +392,7 @@ private struct OnThisIPhoneStatusCard: View {
                     let kept = Double(keptBytes) / Double(space.total)
                     ZStack(alignment: .leading) {
                         Capsule().fill(theme.fill)
-                        Capsule().fill(Color(.systemGray3)).frame(width: geometry.size.width * used)
+                        Capsule().fill(theme.fillStrong).frame(width: geometry.size.width * used)
                         Capsule().fill(theme.accent).frame(width: max(4, geometry.size.width * kept))
                     }
                 }
@@ -402,7 +401,7 @@ private struct OnThisIPhoneStatusCard: View {
             }
             if waiting > 0 {
                 HStack(spacing: AppTheme.Spacing.sm) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
                         Text(isPaused
                              ? String(localized: "Paused · \(waiting) waiting", comment: "On This iPhone: downloads paused")
                              : String(localized: "Downloading · \(waiting) left", comment: "On This iPhone: downloads running"))
@@ -429,16 +428,17 @@ private struct OnThisIPhoneStatusCard: View {
                     Label(String(localized: "\(failed) could not download", comment: "On This iPhone: failed keeps"),
                           systemImage: "exclamationmark.circle")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                     Spacer()
                     Button(String(localized: "Retry", comment: "On This iPhone: try the failed downloads again"), action: onRetry)
                         .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.textPrimary)
                         .frame(minHeight: AppTheme.Size.minTouch)
                 }
             }
         }
         .padding(AppTheme.Spacing.md)
-        .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .panelBox()
         .task { space = Self.readSpace() }
     }
 

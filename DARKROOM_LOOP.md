@@ -16,7 +16,7 @@ Rules per row (since ui-refactor, 2026-12-06 — the code side is composed, not 
 - Tier D (editor, collage, video studio, merges, watermark) keeps `EditorTheme` — check only.
 - Never commit project.pbxproj, Localizable.xcstrings, .merge_file_*, duo-review-*.json, DesignTrial/.
 - Sims: iPhone 17 26.5 `77DA57D3…`, iPad 13 26.5 `93124CE9…`, Duo 27.1 `6E3CE306…`. sim-clean after each row.
-- Canvas versions after last publish (row 11, 6/12): iPhone `1796512780-93ea`, iPad `1796512794-9423`, Duo `1796512808-1d21`
+- Canvas versions after last publish (row 12, 6/12): iPhone `1796514073-9c47`, iPad `1796514075-0d5a`, Duo `1796514078-0bfc`
   (unchanged on get_artifact = no user edits, repo is current). Board paths on canvas: `project/<file>`.
 
 | # | Area | Code | Boards | Status |
@@ -32,7 +32,7 @@ Rules per row (since ui-refactor, 2026-12-06 — the code side is composed, not 
 | 9 | Backup | Backup* screens | Backup* | done (iPad shell has no Backup entry — pre-existing, unchecked on iPad) |
 | 10 | Sources + Ingest | AddSourceSheet, IngestScreen, IngestOptionScreens | AddSource, Ingest, IngestProgress, SourceIndexing | done (Duo inner Collections has no Sources group — pre-existing, card screen unchecked on Duo inner/iPad) |
 | 11 | Servers | ServerImport/*, ServerUpload/* | ServerList, ServerForm, ServerBrowser, ServerUpload, UploadedToServer | done 2026-12-06: every List/Form `.themedList()`, headers `ListSectionHeader` (+ `isBusy` spinner for discovery), folder glyphs grey, Add Connection white, Protocol value grey; 20 boards Darkroom. Left for row 18: ~60 `.secondary`/`.tint` sites, red/green/orange status literals (no status role yet), ServerBrowser literal paddings |
-| 12 | On This iPhone | OnThisIPhoneScreen, KeepOnIPhoneSheet | OnThisIPhone/IPad, KeepOnIPhone/IPad | todo |
+| 12 | On This iPhone | OnThisIPhoneScreen, KeepOnIPhoneSheet | OnThisIPhone/IPad, KeepOnIPhone/IPad | done 2026-12-06: status card + album chips `.panelBox()`, Keep sheet `.themedList()` + `ListSectionHeader` + mono sizes, theme text roles, Retry white, meter used segment `fillStrong`; 8 boards Darkroom. Open: kept-meter/progress accent (beyond the one-primary rule?), shortfall red (no status role), failed row + loading not on boards |
 | 13 | Event Albums | EventAlbumsScreen | EventAlbums* | todo |
 | 14 | Creations · Video tools | CreationsScreen, video projects, VideoCompression, VideoCompare, VideoTrim, CompressionScreen | Creations, VideoProjects*, VideoCompress*, VideoCompare, VideoTrim, Compress | todo |
 | 15 | Support · Unlock · Onboarding | Support*, UnlockSheet, OnboardingScreen | Support, SupportThread, Unlock, Onboarding | todo |

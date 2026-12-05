@@ -62,7 +62,7 @@ struct KeepOnIPhoneSheet: View {
                                title: String(localized: "Originals", comment: "Keep sheet option: the full files"),
                                detail: String(localized: "Full files, RAW and 4K included", comment: "Keep sheet: what an original is"))
                 } header: {
-                    Text("Keep", comment: "Keep sheet: section header over Viewing Copies / Originals")
+                    ListSectionHeader(Text("Keep", comment: "Keep sheet: section header over Viewing Copies / Originals"))
                 }
 
                 if request.album != nil {
@@ -73,6 +73,7 @@ struct KeepOnIPhoneSheet: View {
                 }
 
             }
+            .themedList()
             .navigationTitle(String(localized: "Keep on This \(KeepDevice.name)", comment: "Keep sheet title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,7 +84,7 @@ struct KeepOnIPhoneSheet: View {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 0) {
                         Text("Keep on This \(KeepDevice.name)", comment: "Keep sheet title").font(.headline)
-                        Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                        Text(subtitle).font(.caption).foregroundStyle(theme.textSecondary)
                     }
                 }
             }
@@ -91,7 +92,7 @@ struct KeepOnIPhoneSheet: View {
                 VStack(spacing: AppTheme.Spacing.md) {
                     Text(footer)
                         .font(.footnote)
-                        .foregroundStyle(shortfall == nil ? Color.secondary : Color(.systemRed))
+                        .foregroundStyle(shortfall == nil ? theme.textSecondary : Color(.systemRed))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(keepTitle, action: keep)
@@ -121,17 +122,17 @@ struct KeepOnIPhoneSheet: View {
             quality = value
         } label: {
             HStack(spacing: AppTheme.Spacing.md) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
                     Text(title).foregroundStyle(theme.textPrimary)
-                    Text(detail).font(.footnote).foregroundStyle(.secondary)
+                    Text(detail).font(.footnote).foregroundStyle(theme.textSecondary)
                 }
                 Spacer(minLength: 0)
                 Text(Self.format(estimate.bytes(for: value)))
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .readoutValue(.subheadline)
+                    .foregroundStyle(theme.textSecondary)
                 Image(systemName: "checkmark")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(theme.accent)
                     .opacity(quality == value ? 1 : 0)
             }
             .contentShape(Rectangle())

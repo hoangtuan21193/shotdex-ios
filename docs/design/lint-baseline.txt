@@ -46,7 +46,6 @@ hand-shape	ShotDex/Features/Library/LivePhotoPlayerView.swift	1
 system-font	ShotDex/Features/Library/PhotoDetailScreen.swift	1
 system-font	ShotDex/Features/Library/SlideshowScreen.swift	3
 system-color	ShotDex/Features/Library/ViewerInspector.swift	1
-system-color	ShotDex/Features/OnThisIPhone/OnThisIPhoneScreen.swift	1
 system-font	ShotDex/Features/ServerImport/NetworkShortcutTile.swift	1
 hand-shape	ShotDex/Features/Shared/PhotoCompareScreen.swift	3
 system-font	ShotDex/Features/Shared/SourceDeletionFlow+App.swift	1
