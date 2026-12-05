@@ -8,6 +8,7 @@ import ShotDexKit
 /// changes meaning when a mask is opened cannot be used to judge the frame's
 /// exposure.
 struct EditorHistogramCard: View {
+    @Environment(\.theme) private var theme
     let histogram: PhotoHistogram
     @Bindable var chrome: EditorChromeModel
     /// Image area the card is allowed to sit in, in the stage's coordinates.
@@ -66,7 +67,7 @@ struct EditorHistogramCard: View {
         // through it.
         .editorGlass(
             cornerRadius: AppTheme.Radius.lg,
-            tint: EditorTheme.glassLight,
+            tint: theme.tools.glassLight,
             materialOpacity: 0.45
         )
         // A tap anywhere on the card also parks it — the close button is there to
@@ -82,7 +83,7 @@ struct EditorHistogramCard: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            clippingTriangle(isOn: showsShadowClipping, color: EditorTheme.shadowClipping,
+            clippingTriangle(isOn: showsShadowClipping, color: DataColors.shadowClipping,
                              label: String(localized: "Show Shadow Clipping"), action: toggleShadowClipping)
             HStack(spacing: 2) {
                 ForEach(0..<3, id: \.self) { _ in
@@ -98,12 +99,12 @@ struct EditorHistogramCard: View {
             Spacer(minLength: 0)
             if histogram.hasClippedHighlights {
                 Circle()
-                    .fill(EditorTheme.clipping)
+                    .fill(DataColors.clipping)
                     .frame(width: 6, height: 6)
-                    .shadow(color: EditorTheme.clipping, radius: 4)
+                    .shadow(color: DataColors.clipping, radius: 4)
                     .accessibilityHidden(true)
             }
-            clippingTriangle(isOn: showsHighlightClipping, color: EditorTheme.clipping,
+            clippingTriangle(isOn: showsHighlightClipping, color: DataColors.clipping,
                              label: String(localized: "Show Highlight Clipping"), action: toggleHighlightClipping)
             closeButton
         }
@@ -152,20 +153,20 @@ struct EditorHistogramCard: View {
                     .fill(Color.white.opacity(0.28))
 
                 line(histogram.red, size: proxy.size)
-                    .stroke(EditorTheme.histogramRed.opacity(0.8), lineWidth: 1.4)
+                    .stroke(DataColors.histogramRed.opacity(0.8), lineWidth: 1.4)
                     .blendMode(.screen)
                 line(histogram.green, size: proxy.size)
-                    .stroke(EditorTheme.histogramGreen.opacity(0.8), lineWidth: 1.4)
+                    .stroke(DataColors.histogramGreen.opacity(0.8), lineWidth: 1.4)
                     .blendMode(.screen)
                 line(histogram.blue, size: proxy.size)
-                    .stroke(EditorTheme.histogramBlue.opacity(0.8), lineWidth: 1.4)
+                    .stroke(DataColors.histogramBlue.opacity(0.8), lineWidth: 1.4)
                     .blendMode(.screen)
 
                 if histogram.hasClippedHighlights {
                     HStack {
                         Spacer(minLength: 0)
                         Rectangle()
-                            .fill(EditorTheme.clipping.opacity(0.18))
+                            .fill(DataColors.clipping.opacity(0.18))
                             .frame(width: proxy.size.width * 0.12)
                     }
                 }
@@ -313,13 +314,13 @@ struct EditorHistogramSparkline: View {
             EditorHistogramShape(values: histogram.luminance, isFilled: true)
                 .fill(Color.white.opacity(0.32))
             EditorHistogramShape(values: histogram.red, isFilled: false)
-                .stroke(EditorTheme.histogramRed.opacity(0.9), lineWidth: 1)
+                .stroke(DataColors.histogramRed.opacity(0.9), lineWidth: 1)
                 .blendMode(.screen)
             EditorHistogramShape(values: histogram.green, isFilled: false)
-                .stroke(EditorTheme.histogramGreen.opacity(0.9), lineWidth: 1)
+                .stroke(DataColors.histogramGreen.opacity(0.9), lineWidth: 1)
                 .blendMode(.screen)
             EditorHistogramShape(values: histogram.blue, isFilled: false)
-                .stroke(EditorTheme.histogramBlue.opacity(0.9), lineWidth: 1)
+                .stroke(DataColors.histogramBlue.opacity(0.9), lineWidth: 1)
                 .blendMode(.screen)
         }
         .drawingGroup()

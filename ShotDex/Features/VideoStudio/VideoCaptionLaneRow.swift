@@ -90,12 +90,12 @@ struct VideoCaptionLaneRow: View {
             .frame(width: width, height: blockHeight, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                    .fill(isSelected ? EditorTheme.timelineSelection.opacity(0.22) : Color.white.opacity(0.10))
+                    .fill(isSelected ? DataColors.timelineSelection.opacity(0.22) : Color.white.opacity(0.10))
             )
             .overlay {
                 if isSelected {
                     RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                        .strokeBorder(EditorTheme.timelineSelection, lineWidth: 1.5)
+                        .strokeBorder(DataColors.timelineSelection, lineWidth: 1.5)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous))

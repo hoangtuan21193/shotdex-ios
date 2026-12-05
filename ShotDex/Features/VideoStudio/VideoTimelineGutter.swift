@@ -5,6 +5,7 @@ import SwiftUI
 /// Lanes are dynamic now, so the column is built from the same lane counts the
 /// content uses and rides the content's vertical offset.
 struct VideoTimelineGutter: View {
+    @Environment(\.theme) private var theme
     let overlayLaneCount: Int
     let musicLaneCount: Int
     /// Which lane the current selection lives in — that glyph lights up.
@@ -102,14 +103,14 @@ struct VideoTimelineGutter: View {
     /// that is selected.
     private func icon(_ lane: VideoTimelineLane) -> some View {
         let isActive = lane == activeLane
-        let tint = isActive ? EditorTheme.timelineSelection : EditorTheme.secondaryText
+        let tint = isActive ? DataColors.timelineSelection : theme.tools.secondaryText
         return Image(systemName: lane.systemImage)
             .font(.system(size: lanes.gutterGlyph, weight: .medium))
             .foregroundStyle(tint)
             .frame(width: lanes.gutterIcon, height: lanes.gutterIcon)
             .background(
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(isActive ? EditorTheme.timelineSelection.opacity(0.14) : .clear)
+                    .fill(isActive ? DataColors.timelineSelection.opacity(0.14) : .clear)
             )
             .frame(width: lanes.gutter)
             .accessibilityHidden(true)
@@ -151,6 +152,7 @@ extension VideoTimelineLane {
 /// by the lane's height. No name — 100pt is all the 951pt window spares.
 /// A text lane has Lock only; Mute shows only where there is sound.
 struct VideoTrackBadgeRow: View {
+    @Environment(\.theme) private var theme
     let lane: VideoTimelineLane
     @Bindable var model: VideoStudioModel
     let isActive: Bool
@@ -161,7 +163,7 @@ struct VideoTrackBadgeRow: View {
     var body: some View {
         let isLocked = model.isLaneLocked(lane)
         let isMuted = model.isLaneMuted(lane)
-        let tint = isActive ? EditorTheme.timelineSelection : EditorTheme.secondaryText
+        let tint = isActive ? DataColors.timelineSelection : theme.tools.secondaryText
         ZStack(alignment: .leading) {
             Text(lane.badge)
                 .font(.system(size: 10, weight: .bold).monospacedDigit())
@@ -169,7 +171,7 @@ struct VideoTrackBadgeRow: View {
                 .frame(width: Lanes.badgeWidth, height: 18)
                 .background(
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(isActive ? EditorTheme.timelineSelection : EditorTheme.trackChip)
+                        .fill(isActive ? DataColors.timelineSelection : theme.tools.trackChip)
                 )
                 .offset(x: Lanes.badgeColumnMargin)
                 .accessibilityLabel(Text(verbatim: "\(lane.badge), \(lane.name)"))
@@ -185,7 +187,7 @@ struct VideoTrackBadgeRow: View {
                 switchDisc(
                     systemImage: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
                     isOn: isMuted,
-                    onTint: EditorTheme.timelineDestructive,
+                    onTint: DataColors.timelineDestructive,
                     label: lane.muteLabel,
                     action: mute
                 )
@@ -230,6 +232,7 @@ struct VideoTrackBadgeRow: View {
 /// The iPad's card (FS-12.03b §4): badge, name, then Lock and Mute on one
 /// line — every iPad lane is at least 44 tall. The text lane has Lock only.
 struct VideoTrackHeader: View {
+    @Environment(\.theme) private var theme
     let lane: VideoTimelineLane
     @Bindable var model: VideoStudioModel
     let isActive: Bool
@@ -242,7 +245,7 @@ struct VideoTrackHeader: View {
     /// iPad lane (the shortest, text, is 44).
     private var buttonHeight: CGFloat { min(Lanes.trackHeaderSwitch.height, height) }
     private var isLocked: Bool { model.isLaneLocked(lane) }
-    private var tint: Color { isActive ? EditorTheme.timelineSelection : .white }
+    private var tint: Color { isActive ? DataColors.timelineSelection : .white }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -256,7 +259,7 @@ struct VideoTrackHeader: View {
         .frame(width: Lanes.trackHeaderCardWidth, height: height)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(isActive ? EditorTheme.timelineSelection.opacity(0.12) : EditorTheme.trackChip)
+                .fill(isActive ? DataColors.timelineSelection.opacity(0.12) : theme.tools.trackChip)
         )
         .padding(.leading, Lanes.trackHeaderCardInset)
         .frame(width: Lanes.trackHeaderWidth + Lanes.trackHeaderCardInset, height: height, alignment: .leading)
@@ -270,7 +273,7 @@ struct VideoTrackHeader: View {
                 .frame(width: Lanes.trackHeaderBadge.width, height: Lanes.trackHeaderBadge.height)
                 .background(
                     RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .fill(isActive ? EditorTheme.timelineSelection : Color.white.opacity(0.14))
+                        .fill(isActive ? DataColors.timelineSelection : Color.white.opacity(0.14))
                 )
             Text(lane.name)
                 .font(.system(size: 15, weight: .medium))
@@ -287,7 +290,7 @@ struct VideoTrackHeader: View {
         Button { model.toggleLaneLock(lane) } label: {
             Image(systemName: isLocked ? "lock.fill" : "lock.open")
                 .font(.system(size: 15, weight: .regular))
-                .foregroundStyle(isLocked ? Color.white : EditorTheme.secondaryText)
+                .foregroundStyle(isLocked ? Color.white : theme.tools.secondaryText)
                 .frame(width: Lanes.trackHeaderSwitch.width, height: buttonHeight)
                 .contentShape(Rectangle())
         }
@@ -303,7 +306,7 @@ struct VideoTrackHeader: View {
         Button { muteAction?() } label: {
             Image(systemName: isMuted ? "speaker.slash" : "speaker.wave.2")
                 .font(.system(size: 15, weight: .regular))
-                .foregroundStyle(isMuted ? EditorTheme.timelineDestructive : EditorTheme.secondaryText)
+                .foregroundStyle(isMuted ? DataColors.timelineDestructive : theme.tools.secondaryText)
                 .frame(width: Lanes.trackHeaderSwitch.width, height: buttonHeight)
                 .contentShape(Rectangle())
         }

@@ -25,6 +25,8 @@ struct ServerVideoStudioLaunch {
 /// with a fixed centre playhead, and a tool row. Editing controls live in one
 /// contextual bottom sheet that reskins for whatever is selected.
 struct VideoStudioScreen: View {
+    /// Internal, not private: the `+Desk` extension draws with it too.
+    @Environment(\.theme) var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppDependencies.self) var dependencies
@@ -101,7 +103,7 @@ struct VideoStudioScreen: View {
 
     var body: some View {
         ZStack {
-            EditorTheme.background.ignoresSafeArea()
+            theme.tools.background.ignoresSafeArea()
             if let model, model.phase == .ready {
                 content(model)
             } else if let model {
@@ -162,7 +164,7 @@ struct VideoStudioScreen: View {
             }
         }
         .animation(EditorTheme.animation, value: editingOverlay == nil)
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         .statusBarHidden()
         .task {
             guard model == nil else { return }
@@ -252,7 +254,7 @@ struct VideoStudioScreen: View {
                 )
                 .environment(\.videoMediaGrid, .pool)
                 .interactiveDismissDisabled(model.isExportBusy)
-                .preferredColorScheme(.dark)
+                .toolsColorScheme()
                 .modifier(VideoExportSheetSizing(isExporting: model.isExportBusy))
             }
         }
@@ -691,7 +693,7 @@ struct VideoStudioScreen: View {
                     .frame(width: phone.overviewBar.width, height: phone.overviewBar.height)
                     .padding(.horizontal, phone.overviewBar.minX)
                     .padding(.vertical, (VideoPhoneLayout.overviewHeight - phone.overviewBar.height) / 2)
-                    .background(EditorTheme.background)
+                    .background(theme.tools.background)
                     .padding(.bottom, screen.height - phone.overviewTop - VideoPhoneLayout.overviewHeight)
                     .transition(.opacity)
             }
@@ -921,7 +923,7 @@ struct VideoStudioScreen: View {
                 },
             including: showsGrabber && grabberOverlays && pullBand ? .all : .subviews
         )
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .clipShape(UnevenRoundedRectangle(
             cornerRadii: .init(topLeading: AppTheme.Radius.lg, topTrailing: AppTheme.Radius.lg),
             style: .continuous
@@ -931,7 +933,7 @@ struct VideoStudioScreen: View {
                 cornerRadii: .init(topLeading: AppTheme.Radius.lg, topTrailing: AppTheme.Radius.lg),
                 style: .continuous
             )
-            .strokeBorder(EditorTheme.panelTopHairline, lineWidth: 1)
+            .strokeBorder(theme.tools.panelTopHairline, lineWidth: 1)
             .allowsHitTesting(false)
         }
         // Reads as a layer above the timeline rather than part of the stack.
@@ -1094,7 +1096,7 @@ struct VideoStudioScreen: View {
                 // the frame they are exporting, only the part of it the photo
                 // happens to fill.
                 Rectangle()
-                    .strokeBorder(EditorTheme.hairline, lineWidth: 1)
+                    .strokeBorder(theme.tools.hairline, lineWidth: 1)
                     .frame(width: contentRect.width, height: contentRect.height)
                     .opacity(model.compare?.mode == .sideBySide ? 0 : 1)
                     .position(x: contentRect.midX, y: contentRect.midY)
@@ -1359,7 +1361,7 @@ struct VideoStudioScreen: View {
         switch model.phase {
         case .failed(let message):
             VStack(spacing: 12) {
-                Text(message).font(EditorTheme.maskSubtitle).foregroundStyle(EditorTheme.secondaryText)
+                Text(message).font(EditorTheme.maskSubtitle).foregroundStyle(theme.tools.secondaryText)
                 Button("Close") { dismiss() }
             }
         default:
@@ -1369,7 +1371,7 @@ struct VideoStudioScreen: View {
             // is to kill the app.
             VStack(spacing: 12) {
                 ProgressView()
-                Text("Preparing clips…").font(EditorTheme.maskSubtitle).foregroundStyle(EditorTheme.secondaryText)
+                Text("Preparing clips…").font(EditorTheme.maskSubtitle).foregroundStyle(theme.tools.secondaryText)
                 Button("Cancel") { dismiss() }
                     .font(EditorTheme.maskSubtitle)
                     .padding(.top, AppTheme.Spacing.xs)
@@ -1403,6 +1405,7 @@ enum MusicChooserIntent: Identifiable {
 /// for). Music itself is multi-track, so this never "deselects" — removing a
 /// bed is the timeline's job.
 struct VideoMusicChooserSheet: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let intent: MusicChooserIntent
     @ObservedObject var importedMusic: ImportedMusicStore
@@ -1460,8 +1463,8 @@ struct VideoMusicChooserSheet: View {
         }
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(EditorTheme.panelSolid)
-        .preferredColorScheme(.dark)
+        .background(theme.tools.panelSolid)
+        .toolsColorScheme()
         .onDisappear { preview.stop() }
         .alert(
             "Delete Music in Use?",
@@ -1484,11 +1487,11 @@ struct VideoMusicChooserSheet: View {
                 Image(systemName: "plus.circle.fill").font(.system(size: 22)).foregroundStyle(.white)
                 Text("Add Music from Files…").font(EditorTheme.rowLabel).foregroundStyle(.white)
                 Spacer()
-                Image(systemName: "square.and.arrow.down").font(.system(size: 14)).foregroundStyle(EditorTheme.dimText)
+                Image(systemName: "square.and.arrow.down").font(.system(size: 14)).foregroundStyle(theme.tools.dimText)
             }
             .padding(.horizontal, 12)
             .frame(height: 48)
-            .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(EditorTheme.trackChip))
+            .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(theme.tools.trackChip))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1496,10 +1499,10 @@ struct VideoMusicChooserSheet: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Image(systemName: "music.note.list").font(.system(size: 30)).foregroundStyle(EditorTheme.dimText)
+            Image(systemName: "music.note.list").font(.system(size: 30)).foregroundStyle(theme.tools.dimText)
             Text("No music yet").font(EditorTheme.rowLabel).foregroundStyle(.white)
             Text("Add a track from Files — it's saved here for reuse.")
-                .font(.system(size: 12)).foregroundStyle(EditorTheme.dimText)
+                .font(.system(size: 12)).foregroundStyle(theme.tools.dimText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -1511,7 +1514,7 @@ struct VideoMusicChooserSheet: View {
             .toolCaps()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 6)
-            .background(EditorTheme.panelSolid)
+            .background(theme.tools.panelSolid)
     }
 
     /// Whether any bed on the timeline already plays this file — a checkmark,
@@ -1564,7 +1567,7 @@ struct VideoMusicChooserSheet: View {
                     }
                     if selected { Image(systemName: "checkmark").foregroundStyle(.white) }
                 }
-                .foregroundStyle(selected ? .white : EditorTheme.secondaryText)
+                .foregroundStyle(selected ? .white : theme.tools.secondaryText)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -1573,7 +1576,7 @@ struct VideoMusicChooserSheet: View {
                 Button(action: onDelete) {
                     Image(systemName: "trash")
                         .font(.system(size: 14))
-                        .foregroundStyle(EditorTheme.timelineDestructive)
+                        .foregroundStyle(DataColors.timelineDestructive)
                         .frame(width: 30, height: 30)
                 }
                 .buttonStyle(.plain)
@@ -1582,7 +1585,7 @@ struct VideoMusicChooserSheet: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 44)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(selected ? EditorTheme.activeRow : EditorTheme.emptyLane))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(selected ? theme.tools.activeRow : theme.tools.emptyLane))
     }
 }
 

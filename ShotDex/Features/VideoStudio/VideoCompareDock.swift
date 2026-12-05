@@ -6,6 +6,7 @@ import ShotDexKit
 /// three columns of 312 — Look (the look and its Amount), Compare (Side by
 /// Side · Split, Swap Sides, what Before shows) and Adjust.
 struct VideoCompareDock: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
 
     private var clipName: String {
@@ -21,7 +22,7 @@ struct VideoCompareDock: View {
                     .foregroundStyle(.white)
                 Text(verbatim: clipName)
                     .font(.system(size: 15))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                 Spacer(minLength: 0)
             }
             .lineLimit(1)

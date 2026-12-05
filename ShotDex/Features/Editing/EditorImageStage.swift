@@ -6,6 +6,7 @@ import ShotDexKit
 /// the panel does not use — there is no extra letterbox — and every control on
 /// top of it is glass so it reads as chrome, not as part of the picture.
 struct EditorImageStage: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     @Bindable var drawSession: EditorDrawSession
@@ -120,7 +121,7 @@ struct EditorImageStage: View {
                         path.move(to: ruler.start)
                         path.addLine(to: ruler.end)
                     }
-                    .stroke(EditorTheme.accent, lineWidth: 1.5 / scale)
+                    .stroke(theme.accent, lineWidth: 1.5 / scale)
                 }
                 .allowsHitTesting(false)
             }
@@ -360,7 +361,7 @@ struct EditorImageStage: View {
                     if healStroke.count > 1, !controller.isRedEyeMode {
                         Path { path in path.addLines(healStroke) }
                             .stroke(
-                                EditorTheme.accent.opacity(0.45),
+                                theme.accent.opacity(0.45),
                                 style: StrokeStyle(
                                     lineWidth: 2 * controller.healingRadius * min(imageRect.width, imageRect.height)
                                         / max(1, chrome.zoomScale),
@@ -697,7 +698,7 @@ struct EditorImageStage: View {
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.white)
                     ProgressView(value: min(1, max(0, fraction)))
-                        .tint(EditorTheme.accent)
+                        .tint(theme.accent)
                         .frame(width: 200)
                 }
                 .accessibilityElement(children: .ignore)
@@ -713,7 +714,7 @@ struct EditorImageStage: View {
             }
         }
         .padding(AppTheme.Spacing.lg)
-        .background(EditorTheme.glass, in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .background(theme.tools.glass, in: RoundedRectangle.app(AppTheme.Radius.lg))
     }
 
     /// The tools are still opening under a finished picture. A pill in the
@@ -723,14 +724,14 @@ struct EditorImageStage: View {
         HStack(spacing: 5) {
             ProgressView()
                 .controlSize(.mini)
-                .tint(EditorTheme.secondaryText)
+                .tint(theme.tools.secondaryText)
             Text("PREPARING")
                 .font(EditorTheme.pillLabel)
                 .tracking(0.8)
                 .lineLimit(1)
         }
         .fixedSize()
-        .foregroundStyle(EditorTheme.secondaryText)
+        .foregroundStyle(theme.tools.secondaryText)
         .padding(.horizontal, 10)
         .frame(height: 28)
         .editorGlass(cornerRadius: AppTheme.Radius.lg)
@@ -1481,6 +1482,7 @@ private struct EditorColorLoupe: View {
 /// angle the ruler sets. A corner keeps its opposite corner as a fixed anchor
 /// for the whole drag.
 struct EditorCropOverlay: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     let imageRect: CGRect
     /// The photo is turning (ruler or fingers): the 8×8 grid shows.
@@ -1512,7 +1514,7 @@ struct EditorCropOverlay: View {
                 path.addRect(imageRect)
                 path.addRect(cropRect)
             }
-            .fill(EditorTheme.cropDim, style: FillStyle(eoFill: true))
+            .fill(theme.tools.cropDim, style: FillStyle(eoFill: true))
             .allowsHitTesting(false)
 
             // Two fingers anywhere on the photo turn it, outside the frame
@@ -1747,7 +1749,7 @@ struct EditorCropOverlay: View {
                 path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * fraction))
             }
         }
-        .stroke(EditorTheme.cropGridLine, lineWidth: 1)
+        .stroke(theme.tools.cropGridLine, lineWidth: 1)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -1818,6 +1820,7 @@ enum EditorCropCorner: String, CaseIterable, Identifiable {
 /// the gesture that draws a new one or moves an end. Guides live on the
 /// photo; the controller maps them to where the correction shows them.
 private struct EditorUprightGuideLayer: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     let imageRect: CGRect
     let image: UIImage
@@ -1850,13 +1853,13 @@ private struct EditorUprightGuideLayer: View {
                     path.move(to: stagePoint(guide.start))
                     path.addLine(to: stagePoint(guide.end))
                     context.stroke(path, with: .color(.black.opacity(0.5)), lineWidth: 3 / scale)
-                    context.stroke(path, with: .color(EditorTheme.accent), lineWidth: 1.5 / scale)
+                    context.stroke(path, with: .color(theme.accent), lineWidth: 1.5 / scale)
                 }
                 if case let .new(start) = drag, let location {
                     var path = Path()
                     path.move(to: start)
                     path.addLine(to: location)
-                    context.stroke(path, with: .color(EditorTheme.accent), style: StrokeStyle(lineWidth: 1.5 / scale, dash: [6 / scale, 4 / scale]))
+                    context.stroke(path, with: .color(theme.accent), style: StrokeStyle(lineWidth: 1.5 / scale, dash: [6 / scale, 4 / scale]))
                 }
             }
             .allowsHitTesting(false)

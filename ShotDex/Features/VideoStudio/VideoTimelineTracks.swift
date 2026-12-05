@@ -110,6 +110,7 @@ struct TimelineTracksContent: View {
 /// viewport space by the parent so it stays pinned while the lanes scroll
 /// vertically; `visibleLeftTime` is the timeline time at x = 0.
 struct TimelineRuler: View {
+    @Environment(\.theme) private var theme
     let totalDuration: Double
     let pps: CGFloat
     let visibleLeftTime: Double
@@ -133,7 +134,7 @@ struct TimelineRuler: View {
                     p.move(to: CGPoint(x: 0, y: size.height - 0.5))
                     p.addLine(to: CGPoint(x: size.width, y: size.height - 0.5))
                 },
-                with: .color(EditorTheme.trackBorder),
+                with: .color(theme.tools.trackBorder),
                 lineWidth: 1
             )
             let firstHalf = (visibleLeftTime * 2).rounded(.down) / 2
@@ -178,7 +179,7 @@ struct TimelineRuler: View {
                 p.move(to: CGPoint(x: 0, y: size.height - 0.5))
                 p.addLine(to: CGPoint(x: size.width, y: size.height - 0.5))
             },
-            with: .color(EditorTheme.trackBorder),
+            with: .color(theme.tools.trackBorder),
             lineWidth: 1
         )
         let rate = Double(max(1, fps))
@@ -271,6 +272,7 @@ struct TimelineInOutFlags: View {
 // MARK: - Video track
 
 private struct VideoTrack: View {
+    @Environment(\.theme) private var theme
     @Environment(\.videoLaneMetrics) private var lanes
     @Environment(\.videoStudioWindowClass) private var windowClass
 
@@ -353,11 +355,11 @@ private struct VideoTrack: View {
             ForEach(Array(voiceSpans.enumerated()), id: \.offset) { _, voice in
                 Text(VideoStudioCopy.voiceLabel)
                     .font(.system(size: height == 16 ? 10.5 : 9.5, weight: .semibold))
-                    .foregroundStyle(EditorTheme.timelineSpeechInk)
+                    .foregroundStyle(DataColors.timelineSpeechInk)
                     .lineLimit(1)
                     .padding(.horizontal, 5)
                     .frame(width: max(1, CGFloat(voice.duration) * pps), height: height, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous).fill(EditorTheme.timelineSpeech))
+                    .background(RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous).fill(DataColors.timelineSpeech))
                     .clipped()
                     .offset(x: CGFloat(voice.start) * pps, y: lanes.video - height)
             }
@@ -400,27 +402,27 @@ private struct VideoTrack: View {
                     var shaft = Path()
                     shaft.move(to: CGPoint(x: from, y: y))
                     shaft.addLine(to: CGPoint(x: to, y: y))
-                    context.stroke(shaft, with: .color(EditorTheme.timelineBeat), lineWidth: 2)
+                    context.stroke(shaft, with: .color(DataColors.timelineBeat), lineWidth: 2)
                     let direction: CGFloat = to >= from ? 1 : -1
                     var head = Path()
                     head.move(to: CGPoint(x: to, y: y))
                     head.addLine(to: CGPoint(x: to - 6 * direction, y: y - 4))
                     head.addLine(to: CGPoint(x: to - 6 * direction, y: y + 4))
                     head.closeSubpath()
-                    context.fill(head, with: .color(EditorTheme.timelineBeat))
+                    context.fill(head, with: .color(DataColors.timelineBeat))
                     var line = Path()
                     line.move(to: CGPoint(x: to, y: top))
                     line.addLine(to: CGPoint(x: to, y: top + lineHeight))
-                    context.stroke(line, with: .color(EditorTheme.timelineBeat), style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                    context.stroke(line, with: .color(DataColors.timelineBeat), style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
                 }
             }
             .frame(width: CGFloat(model.totalDuration) * pps + 40, height: lanes.clipCell)
             ForEach(moving, id: \.clipIndex) { cut in
                 Text(VideoStudioCopy.cutShift(cut.shift))
                     .font(.system(size: 10, weight: .bold).monospacedDigit())
-                    .foregroundStyle(EditorTheme.timelineBeatInk)
+                    .foregroundStyle(DataColors.timelineBeatInk)
                     .frame(width: VideoStudioMetrics.cutToBeatPill.width, height: VideoStudioMetrics.cutToBeatPill.height)
-                    .background(Capsule().fill(EditorTheme.timelineBeat))
+                    .background(Capsule().fill(DataColors.timelineBeat))
                     .offset(
                         x: CGFloat(cut.target ?? cut.time) * pps - VideoStudioMetrics.cutToBeatPill.width / 2,
                         y: top - VideoStudioMetrics.cutToBeatPill.height - 2
@@ -442,15 +444,15 @@ private struct VideoTrack: View {
             .font(.system(size: 10, weight: .bold))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .foregroundStyle(EditorTheme.timelineSelectionInk)
+            .foregroundStyle(DataColors.timelineSelectionInk)
             .padding(.horizontal, 6)
             .frame(width: VideoStudioMetrics.groupDropPill.width, height: VideoStudioMetrics.groupDropPill.height)
-            .background(Capsule().fill(EditorTheme.timelineSelection))
+            .background(Capsule().fill(DataColors.timelineSelection))
         return ZStack(alignment: .topLeading) {
             Rectangle()
-                .fill(EditorTheme.timelineSelection)
+                .fill(DataColors.timelineSelection)
                 .frame(width: size.width, height: size.height)
-                .shadow(color: EditorTheme.timelineSelection.opacity(0.8), radius: 6)
+                .shadow(color: DataColors.timelineSelection.opacity(0.8), radius: 6)
                 .offset(x: x - size.width / 2, y: top)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -496,13 +498,13 @@ private struct VideoTrack: View {
             .clipShape(RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                    .strokeBorder(EditorTheme.timelineSelection, lineWidth: VideoStudioMetrics.groupRing)
+                    .strokeBorder(DataColors.timelineSelection, lineWidth: VideoStudioMetrics.groupRing)
             }
             Text("\(clips.count)")
                 .font(.system(size: 12, weight: .bold).monospacedDigit())
-                .foregroundStyle(EditorTheme.timelineSelectionInk)
+                .foregroundStyle(DataColors.timelineSelectionInk)
                 .frame(width: VideoStudioMetrics.groupCountBadge, height: VideoStudioMetrics.groupCountBadge)
-                .background(Circle().fill(EditorTheme.timelineSelection))
+                .background(Circle().fill(DataColors.timelineSelection))
                 .offset(x: 8, y: -8)
         }
         .shadow(color: .black.opacity(0.5), radius: 8)
@@ -521,7 +523,7 @@ private struct VideoTrack: View {
                 .frame(width: VideoStudioMetrics.addMediaButtonWidth, height: lanes.clipCell)
                 .background(
                     RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                        .fill(EditorTheme.trackBorder)
+                        .fill(theme.tools.trackBorder)
                 )
         }
         .buttonStyle(.plain)
@@ -598,6 +600,7 @@ private struct VideoTrack: View {
 /// (for the selected clip) a 2.5px timeline-blue border. Reorder rides a
 /// long-press; the draft shift comes from `reorderShift`.
 private struct ClipBand: View {
+    @Environment(\.theme) private var theme
     @Environment(\.videoLaneMetrics) private var lanes
 
     @Bindable var model: VideoStudioModel
@@ -637,7 +640,7 @@ private struct ClipBand: View {
         .overlay {
             RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
                 .strokeBorder(
-                    isSelected || isInGroup ? EditorTheme.timelineSelection : EditorTheme.trackBorder,
+                    isSelected || isInGroup ? DataColors.timelineSelection : theme.tools.trackBorder,
                     lineWidth: isSelected ? 2.5 : (isInGroup ? VideoStudioMetrics.groupRing : 1)
                 )
         }
@@ -648,7 +651,7 @@ private struct ClipBand: View {
                     .fill(Color.black.opacity(0.66))
                     .overlay {
                         RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                            .strokeBorder(EditorTheme.timelineSelection, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                            .strokeBorder(DataColors.timelineSelection, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                     }
             }
         }
@@ -684,12 +687,12 @@ private struct ClipBand: View {
     private var groupBadge: some View {
         if isInGroup {
             Circle()
-                .fill(EditorTheme.timelineSelection)
+                .fill(DataColors.timelineSelection)
                 .frame(width: VideoStudioMetrics.groupBadge, height: VideoStudioMetrics.groupBadge)
                 .overlay {
                     Image(systemName: "checkmark")
                         .font(.system(size: 9.5, weight: .heavy))
-                        .foregroundStyle(EditorTheme.timelineSelectionInk)
+                        .foregroundStyle(DataColors.timelineSelectionInk)
                 }
                 .padding(VideoStudioMetrics.groupBadgeInset)
                 .accessibilityHidden(true)
@@ -892,7 +895,7 @@ private struct ClipBand: View {
                             .foregroundStyle(.black)
                             .padding(.horizontal, 5)
                             .frame(height: 16)
-                            .background(Capsule().fill(EditorTheme.timelineSelection))
+                            .background(Capsule().fill(DataColors.timelineSelection))
                             .offset(x: preview.edge == .leading ? lead + 4 : width + trail - 40, y: -18)
                     }
                 }
@@ -924,7 +927,7 @@ private struct ClipBand: View {
                 : .init(bottomTrailing: 4, topTrailing: 4),
             style: .continuous
         )
-        .fill(EditorTheme.timelineSelection)
+        .fill(DataColors.timelineSelection)
         .frame(width: VideoStudioMetrics.edgeHandleWidth, height: lanes.clipCell)
         .overlay {
             Capsule().fill(Color.black.opacity(0.5)).frame(width: 2, height: 14)
@@ -1021,10 +1024,10 @@ private struct FrameTrimHatch: View {
 private struct FrameTrimAddedOutline: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 2, style: .continuous)
-            .fill(EditorTheme.timelineSelection.opacity(0.18))
+            .fill(DataColors.timelineSelection.opacity(0.18))
             .overlay(
                 RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .strokeBorder(EditorTheme.timelineSelection, lineWidth: 2)
+                    .strokeBorder(DataColors.timelineSelection, lineWidth: 2)
             )
     }
 }
@@ -1032,6 +1035,7 @@ private struct FrameTrimAddedOutline: View {
 /// A clip cell's filmstrip: one shared local thumbnail repeated so long clips
 /// read as a strip without extra image requests.
 struct ClipFilmstrip: View {
+    @Environment(\.theme) private var theme
     let assetID: String
     /// A server copy on disk (FS-17.06 §5b), read instead of PhotoKit.
     var fileURL: URL?
@@ -1054,7 +1058,7 @@ struct ClipFilmstrip: View {
             if let range {
                 ForEach(range, id: \.self) { index in
                     Rectangle()
-                        .fill(EditorTheme.control)
+                        .fill(theme.tools.control)
                         .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
                         .frame(width: height, height: height)
                         .clipped()
@@ -1187,7 +1191,7 @@ private struct OverlayLaneRow: View {
 
     private var handle: some View {
         RoundedRectangle(cornerRadius: 2)
-            .fill(EditorTheme.timelineSelection)
+            .fill(DataColors.timelineSelection)
             .frame(width: 4, height: VideoStudioMetrics.chipBandHeight - 6)
     }
 
@@ -1212,10 +1216,10 @@ private struct OverlayLaneRow: View {
     private func chipBody(icon: String, title: String, width: CGFloat, isSelected: Bool, stickyInset: CGFloat) -> some View {
         ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                .fill(isSelected ? EditorTheme.timelineSelection.opacity(0.22) : Color.white.opacity(0.1))
+                .fill(isSelected ? DataColors.timelineSelection.opacity(0.22) : Color.white.opacity(0.1))
                 .overlay {
                     RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                        .strokeBorder(isSelected ? EditorTheme.timelineSelection : Color.white.opacity(0.14), lineWidth: isSelected ? 1.5 : 1)
+                        .strokeBorder(isSelected ? DataColors.timelineSelection : Color.white.opacity(0.14), lineWidth: isSelected ? 1.5 : 1)
                 }
             HStack(spacing: 4) {
                 Image(systemName: icon).font(.system(size: 12, weight: .semibold))
@@ -1299,13 +1303,13 @@ private struct MusicLaneRow: View {
 
         ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                .fill(isSelected ? EditorTheme.timelineSelection.opacity(0.22) : Color.white.opacity(0.06))
+                .fill(isSelected ? DataColors.timelineSelection.opacity(0.22) : Color.white.opacity(0.06))
             WaveformShape(
                 samples: model.musicWaveforms[music.id] ?? [],
                 startFraction: sourceDuration > 0 ? win.trimStart / sourceDuration : 0,
                 endFraction: sourceDuration > 0 ? win.trimEnd / sourceDuration : 1
             )
-            .fill(isSelected ? EditorTheme.timelineSelection : Color.white.opacity(0.42))
+            .fill(isSelected ? DataColors.timelineSelection : Color.white.opacity(0.42))
             HStack(spacing: 4) {
                 Image(systemName: "music.note").font(.system(size: 9, weight: .bold))
                 Text(music.displayName).font(.system(size: 9.5, weight: .semibold)).lineLimit(1)
@@ -1341,7 +1345,7 @@ private struct MusicLaneRow: View {
         .overlay {
             if isSelected {
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                    .strokeBorder(EditorTheme.timelineSelection, lineWidth: 1.5)
+                    .strokeBorder(DataColors.timelineSelection, lineWidth: 1.5)
             }
         }
         .overlay(alignment: .leading) { if isSelected { handle } }
@@ -1355,7 +1359,7 @@ private struct MusicLaneRow: View {
 
     private var handle: some View {
         RoundedRectangle(cornerRadius: 2)
-            .fill(EditorTheme.timelineSelection)
+            .fill(DataColors.timelineSelection)
             .frame(width: 4, height: VideoStudioMetrics.musicBandHeight - 8)
     }
 
@@ -1386,21 +1390,23 @@ private func dashedAdd(
     systemImage: String,
     action: @escaping () -> Void
 ) -> some View {
-    Button(action: action) {
-        HStack(spacing: 5) {
-            Image(systemName: "plus").font(.system(size: 10, weight: .bold))
-            Label(title, systemImage: systemImage).labelStyle(.titleOnly)
-                .font(.system(size: 10.5, weight: .semibold))
+    ThemeReader { theme in
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: "plus").font(.system(size: 10, weight: .bold))
+                Label(title, systemImage: systemImage).labelStyle(.titleOnly)
+                    .font(.system(size: 10.5, weight: .semibold))
+            }
+            .foregroundStyle(theme.tools.secondaryText)
+            .padding(.horizontal, 10)
+            .frame(height: VideoStudioMetrics.chipBandHeight)
+            .background(
+                RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.26), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            )
         }
-        .foregroundStyle(EditorTheme.secondaryText)
-        .padding(.horizontal, 10)
-        .frame(height: VideoStudioMetrics.chipBandHeight)
-        .background(
-            RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.26), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-        )
+        .buttonStyle(.plain)
     }
-    .buttonStyle(.plain)
 }
 
 /// The music band's real waveform, mirrored around the band's centre line and

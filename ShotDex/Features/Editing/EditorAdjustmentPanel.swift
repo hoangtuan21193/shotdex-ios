@@ -8,6 +8,7 @@ import ShotDexKit
 /// more than one group (Detail + RAW, the mask editor); a single-group 28c tab
 /// shows no header, spending none of the panel's fixed height on chrome.
 struct EditorAdjustmentGroupsView<Footer: View>: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     let groups: [EditorAdjustmentGroup]
@@ -35,7 +36,7 @@ struct EditorAdjustmentGroupsView<Footer: View>: View {
         .scrollDisabled(chrome.activeSlider != nil)
         .overlay(alignment: .bottom) {
             LinearGradient(
-                colors: [EditorTheme.panel.opacity(0), EditorTheme.panel],
+                colors: [theme.tools.panel.opacity(0), theme.tools.panel],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -187,6 +188,7 @@ extension EditorAdjustmentGroupsView where Footer == EmptyView {
 /// when a scroll holds more than one. An empty title collapses it to zero height,
 /// which is how a single-group 28c tab shows no header at all.
 struct EditorGroupHeader: View {
+    @Environment(\.theme) private var theme
     let title: String
     var isFirst = false
     @Environment(\.editorUsesPanelStyle) private var usesPanelStyle
@@ -215,8 +217,8 @@ struct EditorGroupHeader: View {
         .frame(height: isGridRow ? EditorLayoutMetrics.editorPanelRowHeight : 36)
         .background(
             isGridRow
-                ? EditorTheme.panelSolid
-                : (isFirst ? EditorTheme.panel : EditorTheme.stickyHeader)
+                ? theme.tools.panelSolid
+                : (isFirst ? theme.tools.panel : theme.tools.stickyHeader)
         )
         .overlay(alignment: .top) {
             if !isFirst {
@@ -240,6 +242,7 @@ struct EditorGroupHeader: View {
 /// Lens Correction is on/off, not a range, so it gets a switch row rather than a
 /// track that only has two useful positions.
 struct EditorToggleRow: View {
+    @Environment(\.theme) private var theme
     let title: String
     let isOn: Bool
     let onChange: (Bool) -> Void
@@ -251,7 +254,7 @@ struct EditorToggleRow: View {
             Toggle(isOn: Binding(get: { isOn }, set: onChange)) {
                 Text(title)
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.panelText)
+                    .foregroundStyle(theme.tools.panelText)
             }
             .toggleStyle(EditorSwitchToggleStyle())
             .padding(.horizontal, AppTheme.Spacing.lg)
@@ -262,7 +265,7 @@ struct EditorToggleRow: View {
                 isOn: Binding(get: { isOn }, set: onChange)
             )
             .font(EditorTheme.rowLabel)
-            .tint(EditorTheme.accent)
+            .tint(theme.accent)
             .padding(.horizontal, 14)
             .frame(height: EditorLayoutMetrics.sliderRowTotalHeight)
         }
@@ -274,27 +277,29 @@ struct EditorToggleRow: View {
 /// whole row toggles, so the target is the row, not the 44×26 switch.
 struct EditorSwitchToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
-        Button {
-            withAnimation(EditorTheme.animation) { configuration.isOn.toggle() }
-        } label: {
-            HStack(spacing: AppTheme.Spacing.sm) {
-                configuration.label
-                Spacer(minLength: 0)
-                ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    Capsule()
-                        .fill(configuration.isOn ? Color.white : EditorTheme.sliderNeutralTrack)
-                        .frame(width: 44, height: 26)
-                    Circle()
-                        .fill(configuration.isOn ? EditorTheme.panelSolid : Color.white)
-                        .frame(width: 22, height: 22)
-                        .padding(2)
+        ThemeReader { theme in
+            Button {
+                withAnimation(EditorTheme.animation) { configuration.isOn.toggle() }
+            } label: {
+                HStack(spacing: AppTheme.Spacing.sm) {
+                    configuration.label
+                    Spacer(minLength: 0)
+                    ZStack(alignment: configuration.isOn ? .trailing : .leading) {
+                        Capsule()
+                            .fill(configuration.isOn ? Color.white : theme.tools.sliderNeutralTrack)
+                            .frame(width: 44, height: 26)
+                        Circle()
+                            .fill(configuration.isOn ? theme.tools.panelSolid : Color.white)
+                            .frame(width: 22, height: 22)
+                            .padding(2)
+                    }
                 }
+                .contentShape(Rectangle())
             }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) { configuration.label }
+            .buttonStyle(.plain)
+            .accessibilityRepresentation {
+                Toggle(isOn: configuration.$isOn) { configuration.label }
+            }
         }
     }
 }
@@ -308,6 +313,7 @@ struct EditorTextButtonStyle: ButtonStyle {
 }
 
 private struct EditorTextButtonBody: View {
+    @Environment(\.theme) private var theme
     let configuration: ButtonStyleConfiguration
     @Environment(\.editorUsesPanelStyle) private var usesPanelStyle
 
@@ -315,7 +321,7 @@ private struct EditorTextButtonBody: View {
         configuration.label
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(
-                (usesPanelStyle ? Color.white : EditorTheme.accent)
+                (usesPanelStyle ? Color.white : theme.accent)
                     .opacity(configuration.isPressed ? 0.6 : 1)
             )
             .padding(.horizontal, 6)
@@ -352,6 +358,7 @@ struct EditorVignetteStyleRow: View {
 /// A mask's Color: the current tint as a swatch; tapping it opens the
 /// grading wheel the overlay colour control uses — hue round, saturation out.
 struct EditorMaskTintRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @State private var showsWheel = false
 
@@ -361,17 +368,17 @@ struct EditorMaskTintRow: View {
             HStack(spacing: AppTheme.Spacing.sm) {
                 Text("Color")
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.panelText)
+                    .foregroundStyle(theme.tools.panelText)
                 Spacer(minLength: 0)
                 Button {
                     withAnimation(EditorTheme.animation) { showsWheel.toggle() }
                 } label: {
                     Circle()
                         .fill(tint.map { Color(hue: $0.hue, saturation: $0.saturation, brightness: 1) } ?? Color.clear)
-                        .overlay(Circle().stroke(EditorTheme.trackBorder, lineWidth: 1))
+                        .overlay(Circle().stroke(theme.tools.trackBorder, lineWidth: 1))
                         .overlay {
                             if tint == nil {
-                                Image(systemName: "circle.slash").font(.system(size: 13)).foregroundStyle(EditorTheme.dimText)
+                                Image(systemName: "circle.slash").font(.system(size: 13)).foregroundStyle(theme.tools.dimText)
                             }
                         }
                         .frame(width: 26, height: 26)
@@ -421,6 +428,7 @@ struct EditMaskCurveAction: Equatable {
 /// "Edit Curve" in a mask's list: opens the curve editor on this mask's own
 /// curve, and says whether it has one.
 struct EditorMaskCurveRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     let open: () -> Void
 
@@ -434,11 +442,11 @@ struct EditorMaskCurveRow: View {
             HStack(spacing: AppTheme.Spacing.sm) {
                 Text("Curve")
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.panelText)
+                    .foregroundStyle(theme.tools.panelText)
                 Spacer(minLength: 0)
                 Text(hasCurve ? "Edited" : "Edit Curve")
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                 DisclosureChevron(.tool)
             }
             .padding(.horizontal, AppTheme.Spacing.lg)

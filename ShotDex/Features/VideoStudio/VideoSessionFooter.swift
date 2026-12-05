@@ -5,6 +5,7 @@ import SwiftUI
 /// was when the item was selected; ✓ keeps every change. The ✓ is a white
 /// disc with a black glyph — accent belongs to Export alone.
 struct VideoSessionFooter: View {
+    @Environment(\.theme) private var theme
     let title: VideoItemTitle.Lines
     let onCancel: () -> Void
     let onCommit: () -> Void
@@ -61,7 +62,7 @@ struct VideoSessionFooter: View {
         .padding(.horizontal, isDesk ? VideoStudioDeskGeometry.footerInset : 14)
         .frame(height: height)
         .frame(maxWidth: .infinity)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) { Hairline(.panelEdge) }
     }
 }

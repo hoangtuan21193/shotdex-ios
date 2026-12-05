@@ -15,6 +15,7 @@ extension EnvironmentValues {
 /// than tall, a strip under the canvas when not. With nothing set aside there
 /// is no panel and the canvas takes the room (AC-57).
 struct CollageFrameWorkArea: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let photoLibrary: PhotoLibraryService
     let onFillRequest: (Int) -> Void
@@ -107,7 +108,7 @@ struct CollageFrameWorkArea: View {
                 }
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .padding(.vertical, AppTheme.Spacing.sm)
-                .background(Capsule().fill(EditorTheme.panelSolid))
+                .background(Capsule().fill(theme.tools.panelSolid))
             } else if let message = model.undoToastMessage {
                 CollageUndoToast(message: message) {
                     withAnimation(EditorTheme.animation) { model.undo(); model.undoToastMessage = nil }
@@ -128,6 +129,7 @@ struct CollageFrameWorkArea: View {
 /// "Set Aside" in the sidebar's place (landscape): its count, what it is,
 /// the photos one under the other, and the drop zone at the foot.
 private struct CollageSetAsidePanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let photoLibrary: PhotoLibraryService
 
@@ -137,7 +139,7 @@ private struct CollageSetAsidePanel: View {
                 CollageSetAsideTitle(count: model.unplaced.count)
                 Text(CollageSetAsideCopy.hint)
                     .font(.footnote)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             ScrollView {
@@ -160,8 +162,8 @@ private struct CollageSetAsidePanel: View {
         }
         .padding(AppTheme.Spacing.lg)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(RoundedRectangle.app(AppTheme.Radius.lg).fill(EditorTheme.panelSolid))
-        .overlay(RoundedRectangle.app(AppTheme.Radius.lg).strokeBorder(EditorTheme.hairline, lineWidth: 1))
+        .background(RoundedRectangle.app(AppTheme.Radius.lg).fill(theme.tools.panelSolid))
+        .overlay(RoundedRectangle.app(AppTheme.Radius.lg).strokeBorder(theme.tools.hairline, lineWidth: 1))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(CollageSetAsideCopy.groupLabel(count: model.unplaced.count))
     }
@@ -169,6 +171,7 @@ private struct CollageSetAsidePanel: View {
 
 /// The same in portrait: a strip under the canvas, photos side by side.
 private struct CollageSetAsideStrip: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let photoLibrary: PhotoLibraryService
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -181,7 +184,7 @@ private struct CollageSetAsideStrip: View {
                 if !dynamicTypeSize.isAccessibilitySize {
                     Text(CollageSetAsideCopy.hint)
                         .font(.footnote)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .lineLimit(1)
                 }
             }
@@ -212,7 +215,7 @@ private struct CollageSetAsideStrip: View {
         // not start a system swipe.
         .padding(.bottom, AppTheme.Spacing.xxl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) {
             Hairline(.panelEdge)
         }
@@ -222,6 +225,7 @@ private struct CollageSetAsideStrip: View {
 }
 
 private struct CollageSetAsideTitle: View {
+    @Environment(\.theme) private var theme
     let count: Int
     /// The panel puts the count at its trailing edge; the strip keeps it
     /// beside the title, its hint taking the rest of the row.
@@ -237,7 +241,7 @@ private struct CollageSetAsideTitle: View {
             }
             Text(count, format: .number)
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -283,6 +287,7 @@ private struct CollageSetAsideThumbnail: View {
 
 /// The dashed target a lifted cell is let go on; lit while one is carried.
 private struct CollageSetAsideDropZone: View {
+    @Environment(\.theme) private var theme
     let isActive: Bool
 
     var body: some View {
@@ -290,13 +295,13 @@ private struct CollageSetAsideDropZone: View {
         Text(CollageSetAsideCopy.dropHint)
             .font(.footnote)
             .multilineTextAlignment(.center)
-            .foregroundStyle(isActive ? EditorTheme.accent : EditorTheme.secondaryText)
+            .foregroundStyle(isActive ? theme.accent : theme.tools.secondaryText)
             .padding(AppTheme.Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(shape.fill(isActive ? EditorTheme.accent.opacity(0.1) : Color.clear))
+            .background(shape.fill(isActive ? theme.accent.opacity(0.1) : Color.clear))
             .overlay(
                 shape.strokeBorder(
-                    isActive ? EditorTheme.accent : EditorTheme.secondaryText.opacity(0.6),
+                    isActive ? theme.accent : theme.tools.secondaryText.opacity(0.6),
                     style: StrokeStyle(lineWidth: isActive ? 1.5 : 1, dash: [5])
                 )
             )

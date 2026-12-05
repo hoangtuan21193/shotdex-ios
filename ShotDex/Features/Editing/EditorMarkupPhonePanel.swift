@@ -6,6 +6,7 @@ import ShotDexKit
 /// With no layer (or after `+`), "Add a layer" — three rows of chips, one tap makes
 /// the layer. Otherwise the selected layer's rows, under the layer strip.
 struct EditorMarkupPhonePanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     let addText: () -> Void
@@ -108,7 +109,7 @@ struct EditorMarkupPhonePanel: View {
                                 .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(width: 30, height: 30)
-                                .background(EditorTheme.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+                                .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                                 .frame(width: 44, height: EditorMaskChooser.headerHeight, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
@@ -163,6 +164,7 @@ struct EditorMarkupPhonePanel: View {
 /// what it is, `+` and `⋯`. The name opens the list of layers. A tap on a
 /// layer on the photo selects it too.
 struct EditorLayerTopRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     let rename: () -> Void
@@ -188,7 +190,7 @@ struct EditorLayerTopRow: View {
                             .foregroundStyle(.white)
                             Text(EditorLayerTopRow.subtitle(of: layer, controller: controller))
                                 .font(.system(size: 11.5))
-                                .foregroundStyle(EditorTheme.secondaryText)
+                                .foregroundStyle(theme.tools.secondaryText)
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 0)
@@ -209,7 +211,7 @@ struct EditorLayerTopRow: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
-                    .background(EditorTheme.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+                    .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                     .frame(width: 38, height: 44)
                     .contentShape(Rectangle())
             }
@@ -248,6 +250,7 @@ struct EditorLayerTopRow: View {
 /// A layer as a tile: its kind's glyph, a text layer's in its own colour,
 /// dimmed while hidden.
 struct EditorLayerThumbnail: View {
+    @Environment(\.theme) private var theme
     let overlay: PhotoOverlay
     let side: CGFloat
 
@@ -257,7 +260,7 @@ struct EditorLayerThumbnail: View {
             ? Color(red: overlay.fill.red, green: overlay.fill.green, blue: overlay.fill.blue)
             : .white
         shape
-            .fill(EditorTheme.control)
+            .fill(theme.tools.control)
             .frame(width: side, height: side)
             .overlay {
                 Image(systemName: overlay.kind == .shape ? overlay.shapeStyle.systemImage : overlay.kind.systemImage)
@@ -272,6 +275,7 @@ struct EditorLayerThumbnail: View {
 /// 40pt rows. Drag ≡ up or down to restack — one Undo; a tap picks and
 /// closes; Add Layer last.
 struct EditorLayerList: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
 
@@ -323,7 +327,7 @@ struct EditorLayerList: View {
         return HStack(spacing: AppTheme.Spacing.sm) {
             Image(systemName: "line.3.horizontal")
                 .font(.system(size: 15))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .frame(width: 30, height: Self.rowHeight)
                 .contentShape(Rectangle())
                 .gesture(
@@ -377,7 +381,7 @@ struct EditorLayerList: View {
             } label: {
                 Image(systemName: layer.isVisible ? "eye" : "eye.slash")
                     .font(.system(size: 15))
-                    .foregroundStyle(layer.isVisible ? Color.white : EditorTheme.dimText)
+                    .foregroundStyle(layer.isVisible ? Color.white : theme.tools.dimText)
                     .frame(width: 44, height: Self.rowHeight)
                     .contentShape(Rectangle())
             }
@@ -395,6 +399,7 @@ struct EditorLayerList: View {
 /// The layer's `⋯` on the phone strip: everything the old list row, its swipe and
 /// the detail header did to a layer, in one menu.
 struct EditorLayerActionsMenu: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     let rename: () -> Void
     let replaceImage: () -> Void
@@ -461,7 +466,7 @@ struct EditorLayerActionsMenu: View {
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .frame(width: 40, height: 44)
                 .contentShape(Rectangle())
         }

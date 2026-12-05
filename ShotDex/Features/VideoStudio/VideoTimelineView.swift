@@ -6,6 +6,7 @@ import ShotDexKit
 /// vertical scrolling reveals lanes beyond the viewport; playback scrolls; pinch
 /// rescales.
 struct VideoTimelineView: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     /// Decided by `VideoStudioMetrics.stackLayout`: the preview's leftover, never
     /// under `timelineMinimumHeight`.
@@ -209,7 +210,7 @@ struct VideoTimelineView: View {
             .onDisappear { model.timelineDropGeometry = nil }
         }
         .frame(height: height)
-        .background(EditorTheme.background)
+        .background(theme.tools.background)
         .clipped()
         // Still while an export runs (FS-12.10b §4).
         .allowsHitTesting(!model.isExportBusy)
@@ -269,7 +270,7 @@ struct VideoTimelineView: View {
 
     private func rail(height: CGFloat, top: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-            .fill(EditorTheme.emptyLane)
+            .fill(theme.tools.emptyLane)
             .frame(height: height)
             .frame(maxWidth: .infinity, alignment: .leading)
             .offset(y: top)
@@ -334,16 +335,16 @@ struct VideoTimelineView: View {
             let pill = VideoStudioMetrics.beatSnapPill
             ZStack(alignment: .topLeading) {
                 Rectangle()
-                    .fill(EditorTheme.timelineBeat)
+                    .fill(DataColors.timelineBeat)
                     .frame(width: 1.5, height: max(0, height - lanes.topPadding - lanes.ruler))
                     .offset(x: x - 0.75, y: lanes.topPadding + lanes.ruler)
                 Text(VideoStudioCopy.beatSnapPill(beat.number, at: beat.time, moved: beat.time - origin))
                     .font(.system(size: 12, weight: .bold).monospacedDigit())
-                    .foregroundStyle(EditorTheme.timelineBeatInk)
+                    .foregroundStyle(DataColors.timelineBeatInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(width: pill.width, height: pill.height)
-                    .background(Capsule().fill(EditorTheme.timelineBeat))
+                    .background(Capsule().fill(DataColors.timelineBeat))
                     .offset(x: x - pill.width / 2, y: lanes.topPadding + (lanes.ruler - pill.height) / 2)
             }
             .allowsHitTesting(false)
@@ -377,10 +378,10 @@ struct VideoTimelineView: View {
                 Spacer(minLength: 0)
             }
             .lineLimit(1)
-            .foregroundStyle(EditorTheme.timelineSelectionInk)
+            .foregroundStyle(DataColors.timelineSelectionInk)
             .padding(.horizontal, 10)
             .frame(width: pill.size.width, height: pill.size.height)
-            .background(Capsule().fill(EditorTheme.timelineSelection))
+            .background(Capsule().fill(DataColors.timelineSelection))
             .shadow(color: .black.opacity(0.5), radius: 4, y: 2)
             .offset(x: lanes.gutter + pill.inset, y: pill.top)
             .allowsHitTesting(false)
@@ -485,15 +486,15 @@ struct VideoTimelineView: View {
             let top = lanes.topPadding + lanes.ruler
             ZStack(alignment: .topLeading) {
                 Rectangle()
-                    .fill(EditorTheme.timelineSelection)
+                    .fill(DataColors.timelineSelection)
                     .frame(width: 1, height: max(0, height - top))
                     .offset(x: screenX - 0.5, y: top)
                 Text(verbatim: VideoFrameGrid.hundredths(time))
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundStyle(EditorTheme.timelineSelectionInk)
+                    .foregroundStyle(DataColors.timelineSelectionInk)
                     .padding(.horizontal, 5)
                     .frame(height: 16)
-                    .background(Capsule().fill(EditorTheme.timelineSelection))
+                    .background(Capsule().fill(DataColors.timelineSelection))
                     .offset(x: screenX + 4, y: top)
             }
             .allowsHitTesting(false)
@@ -512,11 +513,11 @@ struct VideoTimelineView: View {
                 - laneOffsetY
             Text(verbatim: scrubBadge)
                 .font(.system(size: 10, weight: .bold, design: .monospaced))
-                .foregroundStyle(EditorTheme.timelineSelectionInk)
+                .foregroundStyle(DataColors.timelineSelectionInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(width: size.width, height: size.height)
-                .background(Capsule().fill(EditorTheme.timelineSelection))
+                .background(Capsule().fill(DataColors.timelineSelection))
                 .offset(
                     x: VideoStudioMetrics.playheadX(screenWidth: screenWidth, gutter: lanes.gutter) - size.width / 2,
                     y: laneTop + 4

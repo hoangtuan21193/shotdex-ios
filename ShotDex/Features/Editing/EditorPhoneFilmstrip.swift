@@ -15,6 +15,7 @@ struct EditorFilmstripSync {
 /// photo and the panel, 44pt frames 8 apart, the one being edited ringed in
 /// white, then the Sync pill with "2 / 7" under it. Sync lives only here.
 struct EditorPhoneFilmstrip: View {
+    @Environment(\.theme) private var theme
     let session: EditorSession
     let photoLibrary: PhotoLibraryService
     /// The photo open now carries the live recipe the session has not had yet.
@@ -54,7 +55,7 @@ struct EditorPhoneFilmstrip: View {
                 .padding(.trailing, AppTheme.Spacing.md)
         }
         .frame(height: Self.height)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
     }
 
     private static let fadeWidth: CGFloat = 28
@@ -130,7 +131,7 @@ struct EditorPhoneFilmstrip: View {
             .accessibilityLabel("Sync")
             Text("\(session.index + 1) / \(session.photos.count)")
                 .font(.system(size: 10).monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
         }
     }
 }

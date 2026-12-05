@@ -7,6 +7,7 @@ import ShotDexKit
 /// photo through that look plus its name. No category picker (Basic / Film / B&W);
 /// the strips are flattened into the single scroll.
 struct EditorFiltersPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     /// The user's own saved looks. Nil where the panel is shown without them
@@ -194,7 +195,7 @@ struct EditorFiltersPanel: View {
             if chrome.presetSource == .luts, usesDeletedLUT {
                 Label("LUT deleted · this photo renders without it", systemImage: "exclamationmark.triangle")
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
             } else if hasActiveLook {
@@ -215,7 +216,7 @@ struct EditorFiltersPanel: View {
                     if chrome.presetSource == .myLooks, lookPresets?.presets.isEmpty ?? true {
                         Text("Save an edit here and it can be put on any photo.")
                             .font(EditorTheme.rowLabel)
-                            .foregroundStyle(EditorTheme.panelHint)
+                            .foregroundStyle(theme.tools.panelHint)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, AppTheme.Spacing.lg)
@@ -297,10 +298,10 @@ struct EditorFiltersPanel: View {
                     .foregroundStyle(.white)
                     .frame(width: tileWidth, height: Self.tileThumbnailHeight)
                     .frame(maxWidth: isPhonePanel ? .infinity : nil)
-                    .background(EditorTheme.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+                    .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                 Text(title)
                     .font(EditorTheme.tabLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .frame(width: nameWidth)
@@ -322,20 +323,20 @@ struct EditorFiltersPanel: View {
             VStack(spacing: 5) {
                 Image(systemName: "camera.filters")
                     .font(.system(size: 18))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: tileWidth, height: Self.tileThumbnailHeight)
                     .frame(maxWidth: isPhonePanel ? .infinity : nil)
-                    .background(EditorTheme.control, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+                    .background(theme.tools.control, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                 Text(preset.name)
                     .font(EditorTheme.tabLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(1)
                     .frame(width: nameWidth)
                 // The look's source, after its name — not part of it (14a §4).
                 if preset.source == .imported {
                     Text("Imported")
                         .font(.system(size: 9.5))
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                         .lineLimit(1)
                 }
             }
@@ -389,8 +390,8 @@ struct EditorFiltersPanel: View {
                                 .font(EditorTheme.maskSubtitle)
                                 .foregroundStyle(
                                     controller.recipe.isIdentity
-                                        ? EditorTheme.dimText
-                                        : EditorTheme.accent
+                                        ? theme.tools.dimText
+                                        : theme.accent
                                 )
                         }
                         .buttonStyle(.plain)
@@ -409,7 +410,7 @@ struct EditorFiltersPanel: View {
                             }
                             .lineLimit(1)
                             .font(EditorTheme.maskSubtitle)
-                            .foregroundStyle(EditorTheme.accent)
+                            .foregroundStyle(theme.accent)
                         }
                         .buttonStyle(.plain)
                         .headerActionHitArea()
@@ -428,7 +429,7 @@ struct EditorFiltersPanel: View {
                              ? "Edit this photo first, then save the edit here to put it on any other photo."
                              : "Save an edit here and it can be put on any other photo.")
                             .font(EditorTheme.maskSubtitle)
-                            .foregroundStyle(EditorTheme.dimText)
+                            .foregroundStyle(theme.tools.dimText)
                             .padding(.horizontal, 14)
                             .padding(.bottom, 10)
                     } else {
@@ -468,7 +469,7 @@ struct EditorFiltersPanel: View {
                     } label: {
                         Label("Import .cube", systemImage: "square.and.arrow.down")
                             .font(EditorTheme.maskSubtitle)
-                            .foregroundStyle(EditorTheme.accent)
+                            .foregroundStyle(theme.accent)
                     }
                     .buttonStyle(.plain)
                     .headerActionHitArea()
@@ -482,7 +483,7 @@ struct EditorFiltersPanel: View {
                         systemImage: "exclamationmark.triangle"
                     )
                     .font(EditorTheme.maskSubtitle)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .padding(.horizontal, 14)
                 }
 
@@ -493,7 +494,7 @@ struct EditorFiltersPanel: View {
                     if !scrolls {
                         Text("Import a .cube file from Files to use it as a look.")
                             .font(EditorTheme.maskSubtitle)
-                            .foregroundStyle(EditorTheme.dimText)
+                            .foregroundStyle(theme.tools.dimText)
                             .padding(.horizontal, 14)
                             .padding(.bottom, 10)
                     } else {
@@ -560,10 +561,10 @@ struct EditorFiltersPanel: View {
                             .aspectRatio(contentMode: .fill)
                     } else {
                         ZStack {
-                            EditorTheme.control
+                            theme.tools.control
                             Image(systemName: "cube")
                                 .font(.system(size: 18))
-                                .foregroundStyle(EditorTheme.dimText)
+                                .foregroundStyle(theme.tools.dimText)
                         }
                     }
                 }
@@ -572,7 +573,7 @@ struct EditorFiltersPanel: View {
 
                 Text(lut.displayName)
                     .font(.system(size: isPhonePanel ? 11 : 10, weight: isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? (isPhonePanel ? .white : EditorTheme.accent) : isPhonePanel ? Color.white.opacity(0.6) : EditorTheme.secondaryText)
+                    .foregroundStyle(isSelected ? (isPhonePanel ? .white : theme.accent) : isPhonePanel ? Color.white.opacity(0.6) : theme.tools.secondaryText)
                     .lineLimit(1)
                     .frame(width: nameWidth)
             }
@@ -607,7 +608,7 @@ struct EditorFiltersPanel: View {
                 .lineLimit(1)
                 .padding(.horizontal, 12)
                 .frame(height: AppTheme.Size.pillHeightDark)
-                .background(EditorTheme.control, in: Capsule())
+                .background(theme.tools.control, in: Capsule())
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
@@ -700,7 +701,7 @@ struct EditorFiltersPanel: View {
 
                 Text(lookPresets?.displayName(of: filter) ?? filter.displayName)
                     .font(.system(size: isPhonePanel ? 11 : 10, weight: isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? (isPhonePanel ? .white : EditorTheme.accent) : isPhonePanel ? Color.white.opacity(0.6) : EditorTheme.secondaryText)
+                    .foregroundStyle(isSelected ? (isPhonePanel ? .white : theme.accent) : isPhonePanel ? Color.white.opacity(0.6) : theme.tools.secondaryText)
                     .lineLimit(1)
                     .frame(width: nameWidth)
             }
@@ -754,6 +755,7 @@ struct EditorFiltersPanel: View {
 /// Mask overlays stay hidden while framing, which the render path already
 /// handles.
 struct EditorCropPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
 
     var body: some View {
@@ -806,7 +808,7 @@ struct EditorCropPanel: View {
 
             Text("Apply keeps the crop. Cancel puts the frame back.")
                 .font(.system(size: 11))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .padding(.horizontal, 18)
                 .padding(.bottom, 6)
         }
@@ -853,10 +855,10 @@ struct EditorCropPanel: View {
                 Text(title)
                     .font(.system(size: 12, weight: .medium))
             }
-            .foregroundStyle(isEnabled ? .white : EditorTheme.dimText)
+            .foregroundStyle(isEnabled ? .white : theme.tools.dimText)
             .padding(.horizontal, 10)
             .frame(height: 28)
-            .background(EditorTheme.control, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+            .background(theme.tools.control, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
             .minimumHitTarget(drawnHeight: 28)
         }
         .buttonStyle(.plain)
@@ -913,6 +915,7 @@ struct EditorPlainSliderRow: View {
 /// user dials, each is a question asked of the photo ("what would level look
 /// like?") and answered in one press.
 struct EditorUprightRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     /// Off inside the Transform list, whose own label says UPRIGHT.
     var showsLabel = true
@@ -948,7 +951,7 @@ struct EditorUprightRow: View {
                 HStack(spacing: AppTheme.Spacing.sm) {
                     Text(controller.uprightGuideNotice ?? guideHint)
                         .font(EditorTheme.rowLabel)
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                     Spacer(minLength: 0)
                     Button("Clear Guides") {
                         controller.clearUprightGuides()
@@ -960,7 +963,7 @@ struct EditorUprightRow: View {
             if let note {
                 Text(note)
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
             }
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
@@ -1018,6 +1021,7 @@ struct EditorChipButtonStyle: ButtonStyle {
 }
 
 private struct EditorChipBody: View {
+    @Environment(\.theme) private var theme
     let configuration: ButtonStyleConfiguration
     let isSelected: Bool
     let horizontalPadding: CGFloat
@@ -1034,7 +1038,7 @@ private struct EditorChipBody: View {
                 .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
                 .padding(.horizontal, horizontalPadding)
                 .frame(height: EditorStripLayout.chipHeight)
-                .background(isSelected ? EditorTheme.chipSelected : EditorTheme.chipIdle, in: shape)
+                .background(isSelected ? theme.tools.chipSelected : theme.tools.chipIdle, in: shape)
                 .opacity(configuration.isPressed ? 0.7 : 1)
                 .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
         } else {
@@ -1042,13 +1046,13 @@ private struct EditorChipBody: View {
             // text in Video Studio, like its Speed chips (user 2026-11-26).
             configuration.label
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : EditorTheme.secondaryText)
+                .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : theme.tools.secondaryText)
                 .padding(.horizontal, 10)
                 .frame(height: 28)
                 .background(
                     isSelected
-                        ? (usesNeutralSelection ? Color.white : EditorTheme.accent)
-                        : EditorTheme.control.opacity(configuration.isPressed ? 0.6 : 1),
+                        ? (usesNeutralSelection ? Color.white : theme.accent)
+                        : theme.tools.control.opacity(configuration.isPressed ? 0.6 : 1),
                     in: shape
                 )
                 .minimumHitTarget(drawnHeight: 28)
@@ -1149,6 +1153,7 @@ struct EditorPanelChipStrip<Item: Identifiable>: View {
 /// ring, `AppTheme.Size.selectionRingGap` clear of the tile (FS-03.12 swatch
 /// rule). Elsewhere: the selection ring on the tile's edge, plus the tick.
 struct EditorTileSelection: ViewModifier {
+    @Environment(\.theme) private var theme
     let isSelected: Bool
     let usesRing: Bool
 
@@ -1170,7 +1175,7 @@ struct EditorTileSelection: ViewModifier {
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 15))
-                            .foregroundStyle(EditorTheme.accent)
+                            .foregroundStyle(theme.accent)
                             .background(Circle().fill(.black.opacity(0.5)))
                             .padding(4)
                     }
@@ -1298,6 +1303,7 @@ private extension View {
 /// name. Shows the current edit until the render lands so the card never
 /// opens empty.
 struct EditorLookMenuPreview: View {
+    @Environment(\.theme) private var theme
     let controller: PhotoEditorController
     let name: String
     let change: (inout PhotoEditRecipe) -> Void
@@ -1309,7 +1315,7 @@ struct EditorLookMenuPreview: View {
         let aspect = shown.map { $0.size.width / max($0.size.height, 1) } ?? 1.5
         VStack(spacing: 0) {
             ZStack {
-                EditorTheme.background
+                theme.tools.background
                 if let shown {
                     Image(uiImage: shown)
                         .resizable()
@@ -1327,7 +1333,7 @@ struct EditorLookMenuPreview: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
-                .background(EditorTheme.background)
+                .background(theme.tools.background)
         }
         .frame(width: 320)
         .accessibilityElement(children: .ignore)

@@ -5,6 +5,7 @@ import SwiftUI
 /// makes it dip, and the summary line. Every control is the audio tier: the
 /// mix changes, the frames do not (§4).
 struct VideoDuckingPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let music: MusicTrack
     var isDesk = false
@@ -53,7 +54,7 @@ struct VideoDuckingPanel: View {
     private var legend: some View {
         HStack(spacing: 12) {
             HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 2).fill(EditorTheme.timelineSpeech).frame(width: 10, height: 8)
+                RoundedRectangle(cornerRadius: 2).fill(DataColors.timelineSpeech).frame(width: 10, height: 8)
                 Text(VideoStudioCopy.duckTrigger(.voices))
             }
             HStack(spacing: 6) {
@@ -198,7 +199,7 @@ struct VideoDuckingPanel: View {
                             .frame(height: isDesk ? 32 : 28)
                             .background(
                                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                                    .fill(isOn ? EditorTheme.chipSelected : EditorTheme.chipIdle)
+                                    .fill(isOn ? theme.tools.chipSelected : theme.tools.chipIdle)
                             )
                             .contentShape(Rectangle())
                     }
@@ -227,7 +228,7 @@ struct VideoDuckingPanel: View {
             } else {
                 Image(systemName: "waveform")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(EditorTheme.timelineSpeech)
+                    .foregroundStyle(DataColors.timelineSpeech)
             }
             Text(model.duckingSummary(for: music))
                 .font(.system(size: isDesk ? 15 : 13))
@@ -292,7 +293,7 @@ struct VideoDuckingGraph: View {
                     }
                     fill.addLine(to: CGPoint(x: bedEnd, y: boxTop))
                     fill.closeSubpath()
-                    context.fill(fill, with: .color(EditorTheme.timelineSpeech.opacity(0.3)))
+                    context.fill(fill, with: .color(DataColors.timelineSpeech.opacity(0.3)))
                     context.stroke(line, with: .color(.white), lineWidth: 1.6)
                 }
                 .allowsHitTesting(false)
@@ -316,12 +317,12 @@ struct VideoDuckingGraph: View {
                 }
                 ForEach(Array(voices.enumerated()), id: \.offset) { _, voice in
                     Rectangle()
-                        .fill(EditorTheme.timelineSpeech)
+                        .fill(DataColors.timelineSpeech)
                         .frame(width: max(1, CGFloat(voice.duration) * scale), height: Self.stripHeight)
                         .offset(x: CGFloat(voice.start) * scale, y: boxTop + Self.boxHeight + 6)
                 }
                 Rectangle()
-                    .fill(EditorTheme.clipping)
+                    .fill(DataColors.clipping)
                     .frame(width: 2, height: Self.boxHeight + Self.stripHeight + 6)
                     .offset(x: CGFloat(min(model.currentTime, total)) * scale - 1, y: boxTop)
             }

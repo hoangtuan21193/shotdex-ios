@@ -7,6 +7,7 @@ import ShotDexKit
 /// secondary text in a 60pt column — 44 tall. The phone and the Duo keep
 /// the shared `EditorValueSlider` row (`InspectorSlider`).
 struct DeskSliderRow: View {
+    @Environment(\.theme) private var theme
     let label: String
     let value: Double
     let range: ClosedRange<Double>
@@ -14,7 +15,8 @@ struct DeskSliderRow: View {
     /// Where the white trail starts.
     var anchor: Double?
     /// The track under the trail: neutral, or the beat colour for Offset.
-    var trackColor: Color = EditorTheme.sliderNeutralTrack
+    /// `nil` = the theme's neutral track.
+    var trackColor: Color?
     /// A tick at the anchor, and a value the drag sticks to near it
     /// (Offset's 0, FS-12.12 §5).
     var showsAnchorNotch = false
@@ -34,14 +36,14 @@ struct DeskSliderRow: View {
                 // The slider says it: VoiceOver would read the name twice.
                 .accessibilityHidden(true)
             DeskSlider(
-                value: value, range: range, anchor: anchor ?? range.lowerBound, trackColor: trackColor,
+                value: value, range: range, anchor: anchor ?? range.lowerBound, trackColor: trackColor ?? theme.tools.sliderNeutralTrack,
                 showsAnchorNotch: showsAnchorNotch, detent: detent, adjustKey: label, model: model, set: set, reset: reset
             )
                 .accessibilityLabel(Text(label))
                 .accessibilityValue(Text(valueText))
             Text(valueText)
                 .font(.system(size: DeskRowMetrics.valueSize).monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .lineLimit(1)
                 .frame(width: DeskRowMetrics.valueWidth, alignment: .trailing)
                 .padding(.leading, DeskRowMetrics.valueGap)
@@ -53,10 +55,12 @@ struct DeskSliderRow: View {
 
 /// The track, trail and knob. A drag is one undo step; a double tap resets.
 struct DeskSlider: View {
+    @Environment(\.theme) private var theme
     let value: Double
     let range: ClosedRange<Double>
     let anchor: Double
-    var trackColor: Color = EditorTheme.sliderNeutralTrack
+    /// `nil` = the theme's neutral track.
+    var trackColor: Color?
     var showsAnchorNotch = false
     var detent: Double?
     /// Names the control for undo: a burst of VoiceOver swipes on it is one
@@ -104,7 +108,7 @@ struct DeskSlider: View {
             let anchorX = knob / 2 + fraction(anchor) * travel
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(trackColor)
+                    .fill(trackColor ?? theme.tools.sliderNeutralTrack)
                     .frame(height: DeskRowMetrics.track)
                 if showsAnchorNotch {
                     Capsule()

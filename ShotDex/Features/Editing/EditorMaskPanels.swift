@@ -5,6 +5,7 @@ import ShotDexKit
 /// with its real shape and a summary of what it changes. Everything else lives a
 /// level down, inside the mask.
 struct EditorMaskListPanel: View {
+    @Environment(\.theme) private var theme
     @Environment(\.editorPanelShowsTitle) private var panelShowsTitle
     @Environment(\.editorPanelScrolls) private var panelScrolls
     @Bindable var controller: PhotoEditorController
@@ -22,7 +23,7 @@ struct EditorMaskListPanel: View {
                     }
                     Text("Tap a mask to adjust that area on its own")
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .lineLimit(2)
                 }
                 Spacer(minLength: 0)
@@ -34,7 +35,7 @@ struct EditorMaskListPanel: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .frame(height: 28)
-                        .background(EditorTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+                        .background(theme.accent, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                         .minimumHitTarget(drawnHeight: 28)
                 }
                 .buttonStyle(.plain)
@@ -54,13 +55,13 @@ struct EditorMaskListPanel: View {
         VStack(spacing: 8) {
             Image(systemName: "circle.dashed")
                 .font(.system(size: 26))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             Text("No masks yet")
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Text("A mask limits Light, Color, Detail and Effects to one area.")
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
         }
@@ -118,6 +119,7 @@ struct EditorMaskListPanel: View {
 }
 
 struct EditorMaskRow: View {
+    @Environment(\.theme) private var theme
     let mask: PhotoMask
     let thumbnail: UIImage?
     let isSelected: Bool
@@ -134,14 +136,14 @@ struct EditorMaskRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(mask.name)
                     .font(EditorTheme.maskTitle)
-                    .foregroundStyle(isSelected ? EditorTheme.accent : .white)
+                    .foregroundStyle(isSelected ? theme.accent : .white)
                     .lineLimit(1)
                 Text(
                     EditorAdjustmentSummary.text(for: mask.adjustments)
                         ?? "No adjustments yet"
                 )
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -149,7 +151,7 @@ struct EditorMaskRow: View {
                 Image(systemName: mask.isVisible ? "eye" : "eye.slash")
                     .font(.system(size: 15))
                     .foregroundStyle(
-                        mask.isVisible ? EditorTheme.accent : EditorTheme.dimText
+                        mask.isVisible ? theme.accent : theme.tools.dimText
                     )
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -163,13 +165,13 @@ struct EditorMaskRow: View {
         .padding(.horizontal, 10)
         .frame(height: 56)
         .background(
-            isSelected ? EditorTheme.accent.opacity(0.13) : EditorTheme.maskRow,
+            isSelected ? theme.accent.opacity(0.13) : theme.tools.maskRow,
             in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
         )
         .overlay {
             if isSelected {
                 RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-                    .stroke(EditorTheme.accent.opacity(0.4), lineWidth: 1)
+                    .stroke(theme.accent.opacity(0.4), lineWidth: 1)
             }
         }
         .contentShape(Rectangle())
@@ -217,7 +219,7 @@ struct EditorMaskRow: View {
                 } else {
                     Image(systemName: mask.components.first?.kind.systemImage ?? "circle.dashed")
                         .font(.system(size: 15))
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                 }
             }
             .accessibilityHidden(true)
@@ -229,6 +231,7 @@ struct EditorMaskRow: View {
 /// one shape of a multi-shape mask. Delete-the-mask lives on the action row as a
 /// flat button, so it is not repeated here.
 struct EditorMaskActionsMenu: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     let rename: () -> Void
     /// Removes the whole mask and returns to the list. Turn 31 moved this off the
@@ -288,13 +291,13 @@ struct EditorMaskActionsMenu: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
-                    .background(EditorTheme.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+                    .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                     .frame(width: 38, height: 44)
                     .contentShape(Rectangle())
             } else {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: 40, height: 44)
                     .contentShape(Rectangle())
             }
@@ -304,6 +307,7 @@ struct EditorMaskActionsMenu: View {
 }
 
 struct EditorMaskDetailPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     let rename: () -> Void
@@ -347,7 +351,7 @@ struct EditorMaskDetailPanel: View {
         .overlay(alignment: .top) {
             if !isPhone {
                 Rectangle()
-                    .fill(EditorTheme.accent.opacity(0.6))
+                    .fill(theme.accent.opacity(0.6))
                     .frame(height: 2)
             }
         }
@@ -371,7 +375,7 @@ struct EditorMaskDetailPanel: View {
                     Text("Masks")
                         .font(.system(size: 15))
                 }
-                .foregroundStyle(EditorTheme.accent)
+                .foregroundStyle(theme.accent)
                 .padding(.trailing, 6)
                 .frame(height: 44)
                 .contentShape(Rectangle())
@@ -402,12 +406,12 @@ struct EditorMaskDetailPanel: View {
                     if controller.recipe.masks.count > 1 {
                         Text(maskIndexLabel)
                             .font(.system(size: 12))
-                            .foregroundStyle(EditorTheme.secondaryText)
+                            .foregroundStyle(theme.tools.secondaryText)
                             .fixedSize()
                     }
                     Image(systemName: "chevron.down")
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
                 .contentShape(Rectangle())
@@ -430,7 +434,7 @@ struct EditorMaskDetailPanel: View {
                 let isEnabled = controller.selectedMask?.isVisible != false
                 Image(systemName: isEnabled ? "eye" : "eye.slash")
                     .font(.system(size: 15))
-                    .foregroundStyle(isEnabled ? EditorTheme.accent : EditorTheme.dimText)
+                    .foregroundStyle(isEnabled ? theme.accent : theme.tools.dimText)
                     .frame(width: 40, height: 44)
                     .contentShape(Rectangle())
             }
@@ -667,7 +671,7 @@ struct EditorMaskDetailPanel: View {
         if isPhone {
             Text(text)
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.panelHint)
+                .foregroundStyle(theme.tools.panelHint)
                 .lineLimit(2)
                 .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
                 .padding(.horizontal, AppTheme.Spacing.lg)
@@ -676,7 +680,7 @@ struct EditorMaskDetailPanel: View {
         } else {
             Text(text)
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .padding(.horizontal, 14)
                 .frame(height: 32, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -691,6 +695,7 @@ struct EditorMaskDetailPanel: View {
 /// Sheet for creating a mask. Each kind says what it does, because `Luminance
 /// Range` means nothing to someone who has not used it before.
 struct EditorNewMaskSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     /// The photo being edited. The explainer card draws on **this** frame rather
     /// than a stock one: Lightroom illustrates its mask kinds with a stranger's
@@ -714,7 +719,7 @@ struct EditorNewMaskSheet: View {
                 chooser
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
     }
 
     /// What this kind will do, on the photo in hand, before it is made.
@@ -726,7 +731,7 @@ struct EditorNewMaskSheet: View {
                         .resizable()
                         .scaledToFill()
                 } else {
-                    EditorTheme.control
+                    theme.tools.control
                 }
                 EditorMaskKindSketch(option: option)
             }
@@ -734,12 +739,12 @@ struct EditorNewMaskSheet: View {
             .clipShape(RoundedRectangle.app(AppTheme.Radius.lg))
             .overlay {
                 RoundedRectangle.app(AppTheme.Radius.lg)
-                    .strokeBorder(EditorTheme.hairline, lineWidth: 1)
+                    .strokeBorder(theme.tools.hairline, lineWidth: 1)
             }
 
             Text(option.description)
                 .font(.system(size: 13))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
 
             Spacer(minLength: 0)
@@ -753,13 +758,13 @@ struct EditorNewMaskSheet: View {
                     .foregroundStyle(.black)
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
-                    .background(EditorTheme.accent, in: Capsule())
+                    .background(theme.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(EditorTheme.panel)
+        .background(theme.tools.panel)
         .navigationTitle(option.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -775,7 +780,7 @@ struct EditorNewMaskSheet: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Choose how to select the area. You can add and subtract several kinds inside one mask.")
                         .font(.system(size: 13))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .padding(.horizontal, 4)
 
                     // One flat column of same-height rows, icon on the left —
@@ -790,7 +795,7 @@ struct EditorNewMaskSheet: View {
                 }
                 .padding(16)
             }
-            .background(EditorTheme.panel)
+            .background(theme.tools.panel)
             .navigationTitle("New Mask")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -809,7 +814,7 @@ struct EditorNewMaskSheet: View {
             HStack(spacing: 12) {
                 Image(systemName: option.systemImage)
                     .font(.system(size: 18))
-                    .foregroundStyle(EditorTheme.accent)
+                    .foregroundStyle(theme.accent)
                     // Fixed slot so the text column lines up across rows no
                     // matter how wide the glyph is.
                     .frame(width: 30)
@@ -819,7 +824,7 @@ struct EditorNewMaskSheet: View {
                         .foregroundStyle(.white)
                     Text(reason ?? option.description)
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -827,7 +832,7 @@ struct EditorNewMaskSheet: View {
             .padding(.horizontal, 12)
             // The height is the row's, not the text's: every card identical.
             .frame(height: 54)
-            .background(EditorTheme.maskRow, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(theme.tools.maskRow, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .opacity(reason == nil ? 1 : EditorTheme.rowDisabled)
         }
         .buttonStyle(.plain)
@@ -837,6 +842,7 @@ struct EditorNewMaskSheet: View {
 
 /// Quick jump between masks from the `n/m` control in the mask editor.
 struct EditorMaskPickerSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let masks: [PhotoMask]
     let selectedID: UUID?
@@ -867,13 +873,13 @@ struct EditorMaskPickerSheet: View {
                             ) {
                                 Text(summary)
                                     .font(EditorTheme.maskSubtitle)
-                                    .foregroundStyle(EditorTheme.secondaryText)
+                                    .foregroundStyle(theme.tools.secondaryText)
                             }
                         }
                         Spacer()
                         if mask.id == selectedID {
                             Image(systemName: "checkmark")
-                                .foregroundStyle(EditorTheme.accent)
+                                .foregroundStyle(theme.accent)
                         }
                     }
                 }
@@ -882,7 +888,7 @@ struct EditorMaskPickerSheet: View {
             .navigationTitle("Masks")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
     }
 }
 
@@ -893,6 +899,7 @@ struct EditorMaskPickerSheet: View {
 /// it takes on a 48MP frame — on a picture they may be about to back out of.
 /// The sketch says *where* the kind works; pressing Create says what it finds.
 struct EditorMaskKindSketch: View {
+    @Environment(\.theme) private var theme
     let option: EditorNewMaskOption
 
     var body: some View {
@@ -905,12 +912,12 @@ struct EditorMaskKindSketch: View {
                         .frame(maxHeight: .infinity, alignment: .top)
                 case .subject:
                     Capsule()
-                        .fill(EditorTheme.accent.opacity(0.35))
+                        .fill(theme.accent.opacity(0.35))
                         .frame(width: rect.width * 0.3, height: rect.height * 0.66)
                 case .people:
                     HStack(spacing: rect.width * 0.08) {
-                        Capsule().fill(EditorTheme.accent.opacity(0.35))
-                        Capsule().fill(EditorTheme.accent.opacity(0.35))
+                        Capsule().fill(theme.accent.opacity(0.35))
+                        Capsule().fill(theme.accent.opacity(0.35))
                     }
                     .frame(width: rect.width * 0.4, height: rect.height * 0.6)
                 case .object:
@@ -918,9 +925,9 @@ struct EditorMaskKindSketch: View {
                     // its neighbour left as an outline.
                     HStack(spacing: rect.width * 0.12) {
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(EditorTheme.accent.opacity(0.35))
+                            .fill(theme.accent.opacity(0.35))
                         RoundedRectangle(cornerRadius: 6)
-                            .stroke(EditorTheme.accent.opacity(0.35), lineWidth: 1)
+                            .stroke(theme.accent.opacity(0.35), lineWidth: 1)
                     }
                     .frame(width: rect.width * 0.5, height: rect.height * 0.4)
                 case .background:
@@ -939,17 +946,17 @@ struct EditorMaskKindSketch: View {
                             cornerSize: CGSize(width: hole.width / 2, height: hole.width / 2)
                         )
                     }
-                    .fill(EditorTheme.accent.opacity(0.35), style: FillStyle(eoFill: true))
+                    .fill(theme.accent.opacity(0.35), style: FillStyle(eoFill: true))
                 case .brush:
                     Capsule()
-                        .fill(EditorTheme.accent.opacity(0.35))
+                        .fill(theme.accent.opacity(0.35))
                         .frame(width: rect.width * 0.55, height: rect.height * 0.22)
                         .rotationEffect(.degrees(-18))
                 case .radialGradient:
                     Ellipse()
                         .fill(
                             RadialGradient(
-                                colors: [EditorTheme.accent.opacity(0.5), .clear],
+                                colors: [theme.accent.opacity(0.5), .clear],
                                 center: .center,
                                 startRadius: 0,
                                 endRadius: rect.width * 0.28
@@ -958,7 +965,7 @@ struct EditorMaskKindSketch: View {
                         .frame(width: rect.width * 0.55, height: rect.height * 0.62)
                 case .linearGradient:
                     LinearGradient(
-                        colors: [EditorTheme.accent.opacity(0.5), .clear],
+                        colors: [theme.accent.opacity(0.5), .clear],
                         startPoint: .top,
                         endPoint: .center
                     )
@@ -980,18 +987,18 @@ struct EditorMaskKindSketch: View {
                     }
                 case .faceSkin:
                     Ellipse()
-                        .fill(EditorTheme.accent.opacity(0.35))
+                        .fill(theme.accent.opacity(0.35))
                         .frame(width: rect.width * 0.18, height: rect.height * 0.5)
                 case .eyes:
                     HStack(spacing: rect.width * 0.04) {
-                        Ellipse().fill(EditorTheme.accent.opacity(0.5))
-                        Ellipse().fill(EditorTheme.accent.opacity(0.5))
+                        Ellipse().fill(theme.accent.opacity(0.5))
+                        Ellipse().fill(theme.accent.opacity(0.5))
                     }
                     .frame(width: rect.width * 0.12, height: rect.height * 0.05)
                     .offset(y: -rect.height * 0.06)
                 case .lips:
                     Ellipse()
-                        .fill(EditorTheme.accent.opacity(0.5))
+                        .fill(theme.accent.opacity(0.5))
                         .frame(width: rect.width * 0.07, height: rect.height * 0.06)
                         .offset(y: rect.height * 0.12)
                 case .depthRange:
@@ -1012,6 +1019,6 @@ struct EditorMaskKindSketch: View {
     }
 
     private var tint: some View {
-        EditorTheme.accent.opacity(0.35)
+        theme.accent.opacity(0.35)
     }
 }

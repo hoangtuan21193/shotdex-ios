@@ -117,6 +117,10 @@ struct Theme: Identifiable, Equatable, Sendable {
 /// white family the editor uses instead of the accent. Every value the
 /// editor, collage and video studio draw that is not data.
 struct ToolsPalette: Equatable, Sendable {
+    /// The appearance tier D runs in — its alerts, menus, keyboard and
+    /// system controls. Apply it with `.toolsColorScheme()`, never
+    /// `.preferredColorScheme(.dark)` by hand.
+    let colorScheme: ColorScheme
     let background: Color
     let panel: Color
     /// The opaque phone panel slab — no blur; the image never shows through.
@@ -185,6 +189,7 @@ enum DataColors {
 extension ToolsPalette {
     /// The tier-D chrome as it shipped before the refactor — pixel for pixel.
     static let dark = ToolsPalette(
+        colorScheme: .dark,
         background: .black,
         panel: Color(white: 0.055),
         panelSolid: Color(red: 15 / 255, green: 16 / 255, blue: 18 / 255),
@@ -297,7 +302,7 @@ extension ToolsPalette {
     /// A copy with a different phone panel slab (the DEBUG theme's tell).
     func with(panelSolid: Color) -> ToolsPalette {
         ToolsPalette(
-            background: background, panel: panel, panelSolid: panelSolid, panelTopHairline: panelTopHairline,
+            colorScheme: colorScheme, background: background, panel: panel, panelSolid: panelSolid, panelTopHairline: panelTopHairline,
             panelDivider: panelDivider, stickyHeader: stickyHeader, control: control, sliderTrack: sliderTrack,
             hairline: hairline, trackBorder: trackBorder, trackChip: trackChip, emptyLane: emptyLane,
             overviewClip: overviewClip, overviewWindow: overviewWindow, meterPeak: meterPeak, rulerPlate: rulerPlate,

@@ -68,6 +68,7 @@ enum EditorTool: String, CaseIterable, Identifiable, Sendable {
 /// The 54pt bar under the panel: six equal cells, or — inside a tool —
 /// ✕ · the tool's name · ✓ (FS-03.13a §5).
 struct EditorToolBar: View {
+    @Environment(\.theme) private var theme
     let current: EditorTool
     /// A tool inside a tool — Curve, opened from Edit or a mask — shows its
     /// own ✕ · name · ✓.
@@ -103,7 +104,7 @@ struct EditorToolBar: View {
                             .fill(isSelected ? Color.white : .clear)
                             .frame(width: 16, height: 2)
                     }
-                    .foregroundStyle(isSelected ? Color.white : EditorTheme.glyphIdle)
+                    .foregroundStyle(isSelected ? Color.white : theme.tools.glyphIdle)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
                 }
@@ -151,6 +152,7 @@ struct EditorToolBar: View {
 /// lit, the rest dimmed and inert (D10) — and ✕ over ✓, two 44pt discs, take
 /// Save's place at the foot.
 struct EditorToolColumn<Save: View>: View {
+    @Environment(\.theme) private var theme
     let current: EditorTool
     /// Curve, from Edit or a mask: a tool inside a tool.
     var isInSubTool = false
@@ -206,7 +208,7 @@ struct EditorToolColumn<Save: View>: View {
         let isSelected = tool == current
         // Inside a tool only the open one is lit; the others are dimmed and
         // do not take a tap — leave with ✕ or ✓ first (FS-03.17c §2, D10).
-        let idle = isInTool ? EditorTheme.glyphDisabled : EditorTheme.glyphIdle
+        let idle = isInTool ? theme.tools.glyphDisabled : theme.tools.glyphIdle
         return Button {
             // Guarded here too: VoiceOver activates a button whatever its hit
             // testing says.

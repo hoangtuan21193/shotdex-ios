@@ -15,6 +15,7 @@ import ShotDexKit
 /// installed family in it, re-finding the same face for the next photo is the slow
 /// part, not choosing it the first time.
 struct EditorFontPickerSheet: View {
+    @Environment(\.theme) private var theme
     let recents: [OverlayFontChoice]
     let current: OverlayFontChoice
     let onPick: (OverlayFontChoice) -> Void
@@ -35,7 +36,7 @@ struct EditorFontPickerSheet: View {
                     dismiss()
                 }
             }
-            .background(EditorTheme.panel)
+            .background(theme.tools.panel)
             .navigationTitle("Font")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -45,7 +46,7 @@ struct EditorFontPickerSheet: View {
                 .prefersVerticalBar()
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
     }
 
     private var recentsSection: some View {
@@ -67,11 +68,11 @@ struct EditorFontPickerSheet: View {
                                 // choosing between.
                                 .font(preview(for: choice))
                                 .lineLimit(1)
-                                .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : EditorTheme.secondaryText)
+                                .foregroundStyle(isSelected ? (usesNeutralSelection ? .black : .white) : theme.tools.secondaryText)
                                 .padding(.horizontal, 14)
                                 .frame(height: 40)
                                 .background(
-                                    isSelected ? (usesNeutralSelection ? Color.white : EditorTheme.accent) : EditorTheme.control,
+                                    isSelected ? (usesNeutralSelection ? Color.white : theme.accent) : theme.tools.control,
                                     in: Capsule()
                                 )
                         }

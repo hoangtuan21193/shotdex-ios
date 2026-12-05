@@ -43,7 +43,7 @@ final class ShotDexAppDelegate: NSObject, UIApplicationDelegate {
 /// before any scene connects.
 @MainActor
 final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
-    static var host: (model: ExternalDisplayModel, photoLibrary: PhotoLibraryService, database: AppDatabase)?
+    static var host: (model: ExternalDisplayModel, photoLibrary: PhotoLibraryService, database: AppDatabase, theme: ThemeStore)?
 
     var window: UIWindow?
     /// Auto-lock would drop the projection back to mirroring while a
@@ -62,10 +62,11 @@ final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         window.backgroundColor = .black
         window.rootViewController = UIHostingController(
-            rootView: ExternalScreenView(session: session.persistentIdentifier, database: host.database)
-                .environment(host.model)
-                .environment(host.photoLibrary)
-                .preferredColorScheme(.dark)
+            rootView: ExternalThemed(store: host.theme) {
+                ExternalScreenView(session: session.persistentIdentifier, database: host.database)
+                    .environment(host.model)
+                    .environment(host.photoLibrary)
+            }
         )
         #if DEBUG
         // Mirror iPad spike (FS-26 §9): a window that is never shown, to see
@@ -110,5 +111,19 @@ final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
                                      pixelSize: screen.nativeBounds.size,
                                      supportsHighDynamicRange: screen.potentialEDRHeadroom > 1),
                                session: windowScene.session.persistentIdentifier)
+    }
+}
+
+/// The external screen is its own scene, outside the app root: it takes the
+/// app's theme from the host and runs in the tools appearance (a photo on
+/// black, like the viewer), following a theme change while it is connected.
+private struct ExternalThemed<Content: View>: View {
+    let store: ThemeStore
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .environment(\.theme, store.current)
+            .preferredColorScheme(store.current.tools.colorScheme)
     }
 }

@@ -14,6 +14,7 @@ struct VideoTrimPresentation: Identifiable {
 /// A tier-D tool: it works directly on frames, so it takes the whole screen on
 /// a black ground, with Cancel and Save in the top bar.
 struct VideoTrimScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
     /// opened; after a purchase the output starts by itself.
@@ -48,8 +49,8 @@ struct VideoTrimScreen: View {
             stage
             panel
         }
-        .background(EditorTheme.background)
-        .preferredColorScheme(.dark)
+        .background(theme.tools.background)
+        .toolsColorScheme()
         .task { await model.load(asset: asset, photoLibrary: photoLibrary) }
         .onDisappear { model.tearDown() }
         .unlockSheet(item: $unlockRequest)
@@ -96,7 +97,7 @@ struct VideoTrimScreen: View {
                 }
             }
             .fontWeight(.semibold)
-            .foregroundStyle(model.canSave ? EditorTheme.accent : EditorTheme.dimText)
+            .foregroundStyle(model.canSave ? theme.accent : theme.tools.dimText)
             .disabled(!model.canSave)
         }
         .padding(.horizontal, 16)
@@ -147,13 +148,13 @@ struct VideoTrimScreen: View {
 
                 Text(model.selectionLabel)
                     .font(.footnote.monospacedDigit())
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
 
                 Spacer()
 
                 Button("Reset") { model.reset() }
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(model.isTrimmed ? .white : EditorTheme.dimText)
+                    .foregroundStyle(model.isTrimmed ? .white : theme.tools.dimText)
                     .frame(width: 44, height: 44)
                     .disabled(!model.isTrimmed)
             }
@@ -163,14 +164,14 @@ struct VideoTrimScreen: View {
 
             Text("The original stays in your library. Revert in Photos brings the whole clip back.")
                 .font(.caption2)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 20)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) {
             Hairline(.panelEdge)
         }
@@ -181,6 +182,7 @@ struct VideoTrimScreen: View {
 /// The strip: thumbnails across the clip, a bright window over the kept range,
 /// dimmed ends, and a handle at each edge.
 private struct VideoTrimStrip: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoTrimModel
 
     /// Wide enough to grab with a thumb without swallowing the frames beside
@@ -210,7 +212,7 @@ private struct VideoTrimStrip: View {
                     .offset(x: endX)
 
                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                    .stroke(EditorTheme.accent, lineWidth: 3)
+                    .stroke(theme.accent, lineWidth: 3)
                     .frame(width: max(handleWidth * 2, endX - startX))
                     .offset(x: startX)
 
@@ -251,7 +253,7 @@ private struct VideoTrimStrip: View {
     private var filmstrip: some View {
         HStack(spacing: 0) {
             if model.thumbnails.isEmpty {
-                Rectangle().fill(EditorTheme.control)
+                Rectangle().fill(theme.tools.control)
             } else {
                 ForEach(Array(model.thumbnails.enumerated()), id: \.offset) { _, image in
                     Image(decorative: image, scale: 1)
@@ -266,7 +268,7 @@ private struct VideoTrimStrip: View {
 
     private func handle(at x: CGFloat, isStart: Bool) -> some View {
         RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(EditorTheme.accent)
+            .fill(theme.accent)
             .frame(width: handleWidth)
             .overlay {
                 Capsule()

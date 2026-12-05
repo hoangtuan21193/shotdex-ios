@@ -6,6 +6,7 @@ import ShotDexKit
 /// playhead" in 13. The frame is the one region on screen that does not say
 /// what it shows, and with the pool open there are two pictures on screen.
 struct VideoPlayheadName: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
 
     var body: some View {
@@ -18,7 +19,7 @@ struct VideoPlayheadName: View {
                     .foregroundStyle(.white)
                 Text(verbatim: skim.detail)
                     .font(.system(size: 13))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             } else if model.isSelectingClips {
                 // A group open (FS-12.11 §3, board F1_IL_MultiSelect): the
                 // head of the row says what the inspector is editing.
@@ -31,7 +32,7 @@ struct VideoPlayheadName: View {
                     .foregroundStyle(.white)
                 Text(VideoStudioCopy.underPlayhead)
                     .font(.system(size: 13))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
         }
         .lineLimit(1)
@@ -231,7 +232,7 @@ struct VideoTransportButton: View {
 
     private func tint(isEnabled: Bool, isDestructive: Bool) -> Color {
         guard isEnabled else { return Color.white.opacity(0.28) }
-        return isDestructive ? EditorTheme.timelineDestructive : .white
+        return isDestructive ? DataColors.timelineDestructive : .white
     }
 }
 
@@ -394,6 +395,7 @@ struct VideoTimelineToolRow: View {
 /// the markers, Fit and the timecode against the trailing edge — 36 in
 /// from both edges, clear of the rounded corners.
 struct VideoTransportBar: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     var height: CGFloat = VideoStudioDeskGeometry.duoTransportHeight
     /// Each control's square.
@@ -419,7 +421,7 @@ struct VideoTransportBar: View {
         .padding(.horizontal, VideoStudioDeskGeometry.duoTransportInset)
         .frame(height: height)
         .frame(maxWidth: .infinity)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) {
             Hairline(.panelEdge)
         }
@@ -441,6 +443,7 @@ struct VideoTransportBar: View {
 /// minutes. This is the map that goes with it — the same job Resolve's
 /// timeline overview and Final Cut's timeline index do — and dragging it seeks.
 struct VideoTimelineOverview: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     /// Seconds visible in the timeline viewport, for the window rectangle.
     let visibleDuration: Double
@@ -454,7 +457,7 @@ struct VideoTimelineOverview: View {
             let total = max(model.totalDuration, 0.001)
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(EditorTheme.emptyLane)
+                    .fill(theme.tools.emptyLane)
 
                 ForEach(Array(model.clipPlacements.enumerated()), id: \.offset) { index, placement in
                     block(index: index, placement: placement, total: total, width: width)
@@ -465,7 +468,7 @@ struct VideoTimelineOverview: View {
                     let windowWidth = max(6, CGFloat(visibleDuration / total) * width)
                     let centre = CGFloat(model.currentTime / total) * width
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .stroke(EditorTheme.overviewWindow, lineWidth: 1)
+                        .stroke(theme.tools.overviewWindow, lineWidth: 1)
                         .frame(width: windowWidth)
                         .offset(x: min(max(0, centre - windowWidth / 2), width - windowWidth))
                 }
@@ -476,7 +479,7 @@ struct VideoTimelineOverview: View {
                 ForEach(model.placedCaptions, id: \.cue.id) { placed in
                     let isSelected = placed.cue.id == model.selectedCaptionID
                     Rectangle()
-                        .fill(isSelected ? EditorTheme.timelineSelection : EditorTheme.timelineSpeech)
+                        .fill(isSelected ? DataColors.timelineSelection : DataColors.timelineSpeech)
                         .frame(width: max(2, CGFloat(placed.duration / total) * width - 1), height: 3)
                         .offset(
                             x: CGFloat(placed.start / total) * width,
@@ -506,7 +509,7 @@ struct VideoTimelineOverview: View {
                 if let preview = model.cutToBeatPreview {
                     ForEach(preview.cuts.filter(\.moves), id: \.clipIndex) { cut in
                         Rectangle()
-                            .fill(EditorTheme.timelineBeat)
+                            .fill(DataColors.timelineBeat)
                             .frame(width: 2, height: VideoStudioMetrics.timelineOverviewHeight)
                             .offset(x: CGFloat((cut.target ?? cut.time) / total) * width - 1)
                     }
@@ -521,7 +524,7 @@ struct VideoTimelineOverview: View {
                 }
 
                 Rectangle()
-                    .fill(EditorTheme.clipping)
+                    .fill(DataColors.clipping)
                     .frame(width: 1.5)
                     .offset(x: CGFloat(model.currentTime / total) * width)
             }
@@ -546,7 +549,7 @@ struct VideoTimelineOverview: View {
         .frame(height: VideoStudioMetrics.timelineOverviewHeight)
         .padding(.horizontal, barPadding.width)
         .padding(.vertical, barPadding.height)
-        .background(EditorTheme.background)
+        .background(theme.tools.background)
         .accessibilityElement()
         .accessibilityLabel(Text("Project Overview", comment: "Video Studio: the whole-project strip above the timeline"))
         .accessibilityValue(Text(VideoStudioMetrics.timecode(model.currentTime, fps: model.recipe.frameRate.rawValue)))
@@ -574,13 +577,13 @@ struct VideoTimelineOverview: View {
     ) -> some View {
         let isSelected = index < model.recipe.clips.count
             && model.recipe.clips[index].id == model.selectedClipID
-        let fill: Color = isSelected ? EditorTheme.timelineSelection : EditorTheme.overviewClip
+        let fill: Color = isSelected ? DataColors.timelineSelection : theme.tools.overviewClip
         let blockWidth = max(1, CGFloat(placement.duration / total) * width - 1)
         return RoundedRectangle(cornerRadius: 2, style: .continuous)
             .fill(fill)
             .overlay(
                 RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .stroke(EditorTheme.trackBorder, lineWidth: 0.5)
+                    .stroke(theme.tools.trackBorder, lineWidth: 0.5)
             )
             .frame(width: blockWidth)
             .offset(x: CGFloat(placement.start / total) * width)
@@ -598,11 +601,11 @@ struct VideoTimelineOverview: View {
 enum VideoMarkerPalette {
     static func color(_ index: Int) -> Color {
         switch TimedMarker.palette[min(max(0, index), TimedMarker.palette.count - 1)] {
-        case "green": EditorTheme.histogramGreen
+        case "green": DataColors.histogramGreen
         case "yellow": .yellow
-        case "red": EditorTheme.clipping
+        case "red": DataColors.clipping
         case "purple": .purple
-        default: EditorTheme.histogramBlue
+        default: DataColors.histogramBlue
         }
     }
 }
@@ -620,6 +623,7 @@ enum VideoMarkerPalette {
 /// No play pill: the frame already carries a 56pt play button while paused,
 /// and a tap on the stage pauses. Two play buttons in 320pt is one too many.
 struct VideoCompactTransportBar: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
 
     private var markerHere: TimedMarker? { model.marker(near: model.currentTime) }
@@ -651,7 +655,7 @@ struct VideoCompactTransportBar: View {
         .padding(.horizontal, VideoStudioMetrics.compactTransportInset)
         .frame(height: VideoStudioMetrics.compactTransportHeight)
         .frame(maxWidth: .infinity)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) {
             Hairline(.panelEdge)
         }

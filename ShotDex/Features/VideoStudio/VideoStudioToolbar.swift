@@ -5,6 +5,7 @@ import SwiftUI
 /// width, no scrolling — five is all there is. The cell whose panel is open
 /// sits on white 14 %; tapping it again closes the panel and keeps it.
 struct VideoStudioToolbar: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let actions: VideoInspectorActions
 
@@ -18,7 +19,7 @@ struct VideoStudioToolbar: View {
         .padding(.horizontal, VideoStudioMetrics.toolRowInset)
         .frame(height: VideoStudioMetrics.toolbarHeight)
         .frame(maxWidth: .infinity)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) { Hairline(.panelEdge) }
     }
 
@@ -109,7 +110,7 @@ struct VideoToolbarCell: View {
 
     private var tintColor: Color {
         switch command.tint {
-        case .destructive: EditorTheme.timelineDestructive
+        case .destructive: DataColors.timelineDestructive
         case .normal: .white
         }
     }

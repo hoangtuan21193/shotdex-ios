@@ -13,6 +13,7 @@ import ShotDexKit
 /// photo still falls through — placing the gradient the first time, moving it
 /// whole every time after.
 struct EditorMaskGuideOverlay: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     /// The fitted photo rect, in the stage's coordinates.
     let imageRect: CGRect
@@ -216,7 +217,7 @@ struct EditorMaskGuideOverlay: View {
     private func subjectPin(_ component: PhotoMaskComponent) -> some View {
         let point = EditorLayoutMetrics.maskViewPoint(component.objectPoint ?? component.subjectPoint, in: imageRect)
         return Circle()
-            .fill(EditorTheme.accent)
+            .fill(theme.accent)
             .frame(width: 10 / zoomScale, height: 10 / zoomScale)
             .overlay { Circle().stroke(.white, lineWidth: 1.5 / zoomScale) }
             .shadow(color: .black.opacity(0.5), radius: 2 / zoomScale)

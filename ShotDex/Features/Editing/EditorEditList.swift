@@ -75,6 +75,7 @@ struct EditorTransformList: View {
 /// top. Where the list was is written to `remembered`, and the exact offset
 /// to `rememberedOffset` when the list goes away.
 struct EditorSectionList<Section: Hashable>: View {
+    @Environment(\.theme) private var theme
     let sections: [Section]
     let title: (Section) -> String
     /// What VoiceOver calls the index: "Light, Adjust groups".
@@ -217,11 +218,11 @@ struct EditorSectionList<Section: Hashable>: View {
                     .font(.system(size: 9, weight: .bold))
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .padding(.horizontal, AppTheme.Spacing.lg)
             .frame(height: Self.labelHeight)
             .frame(maxWidth: .infinity)
-            .background(EditorTheme.panelSolid)
+            .background(theme.tools.panelSolid)
             .overlay(alignment: .bottom) {
                 Hairline(.panelDivider)
             }
@@ -245,11 +246,11 @@ struct EditorSectionList<Section: Hashable>: View {
                         HStack {
                             Text(title(section))
                                 .font(EditorTheme.rowLabel)
-                                .foregroundStyle(section == current ? Color.white : EditorTheme.secondaryText)
+                                .foregroundStyle(section == current ? Color.white : theme.tools.secondaryText)
                             Spacer(minLength: 0)
                             if section == current {
                                 Image(systemName: "checkmark").font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(EditorTheme.accent)
+                                    .foregroundStyle(theme.accent)
                             }
                         }
                         .padding(.horizontal, AppTheme.Spacing.lg)
@@ -261,7 +262,7 @@ struct EditorSectionList<Section: Hashable>: View {
                 }
             }
         }
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .padding(.top, Self.labelHeight)
         .transition(.opacity)
     }

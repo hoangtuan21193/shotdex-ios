@@ -20,7 +20,7 @@ struct ShotDexApp: App {
         _dependencies = State(initialValue: dependencies)
         // Before any scene connects: the external scene's delegate is made
         // by UIKit from its class and reads the model from here (FS-26).
-        ExternalDisplaySceneDelegate.host = (dependencies.externalDisplay, dependencies.photoLibrary, dependencies.database)
+        ExternalDisplaySceneDelegate.host = (dependencies.externalDisplay, dependencies.photoLibrary, dependencies.database, dependencies.theme)
         // BGTaskScheduler requires registration before launch finishes.
         dependencies.backgroundIndex.register()
         dependencies.backupBackground.register()

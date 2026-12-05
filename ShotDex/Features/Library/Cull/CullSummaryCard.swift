@@ -4,6 +4,7 @@ import SwiftUI
 /// pass decided, and the three ways on — Move / Delete / Hide N Rejected…
 /// (red, named after where they go), Review Unflagged, Done.
 struct CullSummaryCard: View {
+    @Environment(\.theme) private var theme
     let summary: CullSummary
     var deleteTitle: String? = nil
     /// Nil where the pass cannot delete (nothing hosts the deletion).
@@ -22,7 +23,7 @@ struct CullSummaryCard: View {
             VStack(spacing: 0) {
                 Image(systemName: PhotoCommand.cull.systemImage)
                     .font(.system(size: 30, weight: .medium))
-                    .foregroundStyle(EditorTheme.accent)
+                    .foregroundStyle(theme.accent)
                     .accessibilityHidden(true)
                 Text(MarkCopy.endOfSet)
                     .font(.system(size: 19, weight: .bold))
@@ -40,23 +41,23 @@ struct CullSummaryCard: View {
                     // unflagged, no Review.
                     if summary.rejected > 0, let onDeleteRejected {
                         cardButton(deleteTitle ?? MarkCopy.deleteRejected(summary.rejected), systemImage: "trash",
-                                   foreground: EditorTheme.timelineDestructive,
+                                   foreground: DataColors.timelineDestructive,
                                    background: Color.red.opacity(0.16), action: onDeleteRejected)
                     }
                     if summary.unflagged > 0 {
                         cardButton(MarkCopy.reviewUnflagged, foreground: .white,
-                                   background: EditorTheme.control, action: onReviewUnflagged)
+                                   background: theme.tools.control, action: onReviewUnflagged)
                     }
-                    cardButton(MarkCopy.done, foreground: .black, background: EditorTheme.accent, action: onDone)
+                    cardButton(MarkCopy.done, foreground: .black, background: theme.accent, action: onDone)
                 }
                 .padding(.top, 22)
             }
             .padding(EdgeInsets(top: 22, leading: 18, bottom: 18, trailing: 18))
             .frame(maxWidth: Self.width)
-            .background(EditorTheme.panelSolid, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(theme.tools.panelSolid, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(EditorTheme.panelTopHairline, lineWidth: 1)
+                    .strokeBorder(theme.tools.panelTopHairline, lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
             .padding(.horizontal, CullLayout.edgeInset)

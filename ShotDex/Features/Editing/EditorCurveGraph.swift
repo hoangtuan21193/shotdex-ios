@@ -101,9 +101,9 @@ struct EditorCurveGraph: View {
     private var channelColor: Color {
         switch channel {
         case .rgb: .white
-        case .red: EditorTheme.histogramRed
-        case .green: EditorTheme.histogramGreen
-        case .blue: EditorTheme.histogramBlue
+        case .red: DataColors.histogramRed
+        case .green: DataColors.histogramGreen
+        case .blue: DataColors.histogramBlue
         }
     }
 
@@ -144,11 +144,11 @@ struct EditorCurveGraph: View {
         case .rgb:
             return (histogram.luminance, Color.white.opacity(0.22))
         case .red:
-            return (histogram.red, EditorTheme.histogramRed.opacity(0.3))
+            return (histogram.red, DataColors.histogramRed.opacity(0.3))
         case .green:
-            return (histogram.green, EditorTheme.histogramGreen.opacity(0.3))
+            return (histogram.green, DataColors.histogramGreen.opacity(0.3))
         case .blue:
-            return (histogram.blue, EditorTheme.histogramBlue.opacity(0.3))
+            return (histogram.blue, DataColors.histogramBlue.opacity(0.3))
         }
     }
 
@@ -342,6 +342,7 @@ struct EditorCurveGraph: View {
 /// room for them. The sidebar keeps its stacked layout, with the same graph
 /// drawn under it by the screen.
 struct EditorCurvePanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     @Environment(\.editorUsesPanelStyle) private var usesPanelStyle
@@ -435,7 +436,7 @@ struct EditorCurvePanel: View {
             .opacity(isLinear ? EditorTheme.rowDisabled : 1)
             Text("Tap the line to add a point. Drag to move it, double-tap to remove it.")
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.panelHint)
+                .foregroundStyle(theme.tools.panelHint)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -475,7 +476,7 @@ struct EditorCurvePanel: View {
                 // Reset in ~210pt cut "RGB" to "R…".
                 Button("Reset") { controller.resetCurve(channel) }
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(isLinear ? EditorTheme.dimText : EditorTheme.accent)
+                    .foregroundStyle(isLinear ? theme.tools.dimText : theme.accent)
                     .disabled(isLinear)
             }
         }
@@ -564,7 +565,7 @@ struct EditorCurvePanel: View {
                             if channel != option,
                                controller.editedCurve[option] != ToneCurveAdjustments.linear {
                                 Circle()
-                                    .fill(EditorTheme.accent)
+                                    .fill(theme.accent)
                                     .frame(width: 5, height: 5)
                             }
                         }
@@ -576,7 +577,7 @@ struct EditorCurvePanel: View {
 
             Text("Tap the line to add a point. Drag to move it, double-tap to remove it.")
                 .font(.system(size: 11))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .fixedSize(horizontal: false, vertical: true)
 
             presetRow
@@ -611,9 +612,9 @@ extension ToneCurveChannel {
     var stripDot: Color {
         switch self {
         case .rgb: Color(white: 0.91)
-        case .red: EditorTheme.histogramRed
-        case .green: EditorTheme.histogramGreen
-        case .blue: EditorTheme.histogramBlue
+        case .red: DataColors.histogramRed
+        case .green: DataColors.histogramGreen
+        case .blue: DataColors.histogramBlue
         }
     }
 }

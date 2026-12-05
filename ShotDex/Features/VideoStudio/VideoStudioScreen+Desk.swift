@@ -24,7 +24,7 @@ extension VideoStudioScreen {
             timelineExtra: CGFloat(timelineExtraHeight) + timelineDragOffset
         ))
         return ZStack(alignment: .topLeading) {
-            EditorTheme.background
+            theme.tools.background
             deskStage(model, frames: frames)
             if let inspector = frames.inspector {
                 inspectorColumn(model)
@@ -61,7 +61,7 @@ extension VideoStudioScreen {
             timelineExtra: CGFloat(timelineExtraHeight) + timelineDragOffset
         ))
         return ZStack(alignment: .topLeading) {
-            EditorTheme.background
+            theme.tools.background
             deskStage(model, frames: frames)
             // Shut, the dock opens again on the next selection (FS-12.03 §5)
             // — there is no second, sliding panel for the same job.
@@ -182,7 +182,7 @@ extension VideoStudioScreen {
         ))
         let discs = VideoStudioDeskGeometry.duoDiscFrames()
         return ZStack(alignment: .topLeading) {
-            EditorTheme.background
+            theme.tools.background
             preview(model)
                 .placed(frames.stage)
             duoDisc("chevron.left", isEnabled: true, action: { leave(model) })
@@ -208,7 +208,7 @@ extension VideoStudioScreen {
                     server: server,
                     onServerExported: serverExported
                 )
-                .background(EditorTheme.panelSolid)
+                .background(theme.tools.panelSolid)
                 .placed(column)
             }
             VideoTransportBar(model: model, height: frames.transport.height)
@@ -263,7 +263,7 @@ extension VideoStudioScreen {
         ))
         let discs = VideoStudioDeskGeometry.coverDiscFrames()
         return ZStack(alignment: .topLeading) {
-            EditorTheme.background
+            theme.tools.background
             coverDisc("chevron.left", isEnabled: true, action: { leave(model) })
                 .accessibilityLabel(Text("Back", comment: "Video Studio: leaves the editor"))
                 .placed(discs[0])
@@ -460,7 +460,7 @@ extension VideoStudioScreen {
                 .padding(.leading, 1)
             }
         }
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .leading) {
             Hairline(.panelEdge, axis: .vertical)
         }

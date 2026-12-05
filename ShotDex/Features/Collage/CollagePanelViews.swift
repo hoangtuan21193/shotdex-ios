@@ -93,6 +93,7 @@ struct CollageLayoutPanel: View {
 /// A saved preset in the template strip (§8): a neutral tile with a star badge,
 /// never the accent — the accent means "template currently applied", not "saved".
 struct CollagePresetChip: View {
+    @Environment(\.theme) private var theme
     let preset: CollagePreset
 
     @Environment(\.usesRegularToolChrome) private var usesRegularToolChrome
@@ -108,18 +109,18 @@ struct CollagePresetChip: View {
             .overlay {
                 Text(preset.name)
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .padding(4)
             }
             .overlay(
-                RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(EditorTheme.glassStroke, lineWidth: 1)
+                RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(theme.tools.glassStroke, lineWidth: 1)
             )
             .overlay(alignment: .topTrailing) {
                 Image(systemName: "star.fill")
                     .font(.system(size: 9))
-                    .foregroundStyle(EditorTheme.accent)
+                    .foregroundStyle(theme.accent)
                     .padding(3)
             }
             .accessibilityLabel(String(localized: "Preset \(preset.name)"))
@@ -131,6 +132,7 @@ struct CollagePresetChip: View {
 /// the last photo aside rather than deleting it (the model does the move; the
 /// fly-into-tray animation lands in a later phase).
 private struct CollageCounterRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let onSavePreset: () -> Void
 
@@ -167,7 +169,7 @@ private struct CollageCounterRow: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(enabled ? .white : EditorTheme.dimText)
+                .foregroundStyle(enabled ? .white : theme.tools.dimText)
                 .frame(width: AppTheme.Size.minTouch, height: rowHeight)
                 // 32pt tall on a phone, so the shape reaches past the row to
                 // make the target square.
@@ -184,11 +186,11 @@ private struct CollageCounterRow: View {
         Button(action: onSavePreset) {
             Label(String(localized: "Save preset"), systemImage: "star")
                 .font(EditorTheme.pillLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(height: rowHeight)
                 .overlay(
-                    Capsule().strokeBorder(EditorTheme.glassStroke, lineWidth: 1)
+                    Capsule().strokeBorder(theme.tools.glassStroke, lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)
@@ -199,6 +201,7 @@ private struct CollageCounterRow: View {
 /// Horizontal aspect chips (§5). `Custom` leads the row — an outlined chip with
 /// a frame glyph, always visible without scrolling — then the named ratios.
 private struct CollageAspectRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     @State private var isCustomPresented = false
     @State private var customWidth = "3"
@@ -228,7 +231,7 @@ private struct CollageAspectRow: View {
             }
             .font(.system(size: 10.5, weight: .semibold))
             .textCase(.uppercase)
-            .foregroundStyle(model.recipe.aspectPreset == nil ? EditorTheme.accent : .white)
+            .foregroundStyle(model.recipe.aspectPreset == nil ? theme.accent : .white)
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: CollageMetrics.aspectChipHeight)
             // The chip stays 28pt — that is the band's look — and the target
@@ -241,7 +244,7 @@ private struct CollageAspectRow: View {
             .frame(minWidth: CollageMetrics.aspectChipMinWidth)
             .overlay(
                 RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(
-                    model.recipe.aspectPreset == nil ? EditorTheme.accent : EditorTheme.glassStroke,
+                    model.recipe.aspectPreset == nil ? theme.accent : theme.tools.glassStroke,
                     lineWidth: 1
                 )
             )
@@ -294,6 +297,7 @@ struct CollageAspectChipStyle: ButtonStyle {
 /// yellow Apply. The frame previews on every keystroke; Apply is the one
 /// undoable commit and inserts the ratio for next time via the preset match.
 struct CollageCustomAspectPopover: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     @Binding var width: String
     @Binding var height: String
@@ -340,7 +344,7 @@ struct CollageCustomAspectPopover: View {
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.pillHeightLight)
-                    .background(EditorTheme.accent, in: RoundedRectangle.app(AppTheme.Radius.sm))
+                    .background(theme.accent, in: RoundedRectangle.app(AppTheme.Radius.sm))
             }
             .buttonStyle(.plain)
             .disabled(ratio == nil)
@@ -348,7 +352,7 @@ struct CollageCustomAspectPopover: View {
         }
         .padding(AppTheme.Spacing.lg)
         .frame(width: 240)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .onChange(of: width) { _, _ in previewCurrent() }
         .onChange(of: height) { _, _ in previewCurrent() }
     }
@@ -357,7 +361,7 @@ struct CollageCustomAspectPopover: View {
         HStack(spacing: AppTheme.Spacing.xs) {
             Text(label)
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             TextField("", text: text)
                 .keyboardType(.decimalPad)
                 .font(.system(size: 15, weight: .semibold).monospacedDigit())
@@ -391,6 +395,7 @@ struct CollageCustomAspectPopover: View {
 /// A wireframe of the template's cells — drawn straight from the same
 /// `cellRects` the canvas uses, so the thumbnail is the layout.
 struct CollageTemplateThumbnail: View {
+    @Environment(\.theme) private var theme
     let template: CollageTemplate
     var isSelected: Bool
 
@@ -416,7 +421,7 @@ struct CollageTemplateThumbnail: View {
             ForEach(Array(template.cells.enumerated()), id: \.offset) { _, cell in
                 let frame = wireFrame(for: cell)
                 RoundedRectangle(cornerRadius: 1.5)
-                    .fill(isSelected ? EditorTheme.accent.opacity(0.75) : Color.white.opacity(0.35))
+                    .fill(isSelected ? theme.accent.opacity(0.75) : Color.white.opacity(0.35))
                     .frame(width: frame.width, height: frame.height)
                     .offset(x: frame.minX, y: frame.minY)
             }
@@ -425,12 +430,12 @@ struct CollageTemplateThumbnail: View {
         .padding(5)
         .background(
             RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                .fill(isSelected ? EditorTheme.accent.opacity(0.12) : Color.clear)
+                .fill(isSelected ? theme.accent.opacity(0.12) : Color.clear)
         )
         .overlay(
             RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
                 .strokeBorder(
-                    isSelected ? EditorTheme.accent : Color.white.opacity(0.2),
+                    isSelected ? theme.accent : Color.white.opacity(0.2),
                     lineWidth: isSelected ? 1.5 : 1
                 )
         )
@@ -441,6 +446,7 @@ struct CollageTemplateThumbnail: View {
 // MARK: - Style
 
 struct CollageStylePanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
 
     var body: some View {
@@ -625,7 +631,7 @@ struct CollageStylePanel: View {
                 Spacer()
                 Image(systemName: model.recipe.isPolaroid ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 18))
-                    .foregroundStyle(model.recipe.isPolaroid ? EditorTheme.accent : EditorTheme.dimText)
+                    .foregroundStyle(model.recipe.isPolaroid ? theme.accent : theme.tools.dimText)
             }
             .padding(.horizontal, 8)
             .frame(height: EditorLayoutMetrics.editorRowHeight)
@@ -639,6 +645,7 @@ struct CollageStylePanel: View {
 // MARK: - Text
 
 struct CollageTextPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let onAddText: () -> Void
     let onEditText: (PhotoOverlay) -> Void
@@ -685,7 +692,7 @@ struct CollageTextPanel: View {
                 HStack(spacing: 8) {
                     Text("\(index + 1)")
                         .font(EditorTheme.rowValue)
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                         .frame(width: 18)
                     TextField(
                         String(localized: "Add caption"),
@@ -700,7 +707,7 @@ struct CollageTextPanel: View {
                 }
                 .padding(.horizontal, 8)
                 .frame(height: EditorLayoutMetrics.editorRowHeight)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(EditorTheme.maskRow))
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.tools.maskRow))
             }
         }
     }
@@ -740,9 +747,9 @@ struct CollageTextPanel: View {
             .frame(height: EditorLayoutMetrics.editorRowHeight)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isSelected ? EditorTheme.activeRow : Color.clear)
+                    .fill(isSelected ? theme.tools.activeRow : Color.clear)
             )
-            .foregroundStyle(isSelected ? .white : EditorTheme.secondaryText)
+            .foregroundStyle(isSelected ? .white : theme.tools.secondaryText)
         }
         .buttonStyle(.plain)
     }
@@ -814,7 +821,7 @@ struct CollageTextPanel: View {
                 supportsOpacity: false
             )
             .font(EditorTheme.rowLabel)
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
         }
         .padding(.top, 2)
     }

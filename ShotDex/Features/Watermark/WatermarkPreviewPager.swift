@@ -99,6 +99,7 @@ struct WatermarkBeforeAfterButton: View {
 
 /// Zoom: Fit · 200% · 400%, the level written on the control.
 struct WatermarkZoomMenu: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: WatermarkModel
     /// The glass capsule's height on the phone layouts; nil inside the
     /// iPad's capsule.
@@ -116,7 +117,7 @@ struct WatermarkZoomMenu: View {
                     .font(.system(size: height == nil ? 17 : 14, weight: height == nil ? .regular : .semibold).monospacedDigit())
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.system(size: height == nil ? 12 : 10, weight: .semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
             .foregroundStyle(.white)
             .padding(.leading, 12)
@@ -210,6 +211,7 @@ private struct WatermarkPreviewPageView: View {
 /// The landscape iPad's strip of the batch under the preview (board
 /// `IP22_Watermark`): tap a photo to preview the stamp on it.
 struct WatermarkFilmstrip: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: WatermarkModel
 
     var body: some View {
@@ -234,11 +236,11 @@ struct WatermarkFilmstrip: View {
             }
             Text(WatermarkCopy.pageCounter(model.currentIndex + 1, of: model.pages.count))
                 .font(.system(size: 15).monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .padding(.trailing, AppTheme.Spacing.lg)
         }
         .frame(maxHeight: .infinity)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) { Hairline(.panelEdge) }
     }
 
@@ -247,7 +249,7 @@ struct WatermarkFilmstrip: View {
         if let image = model.bases[page.id] {
             Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: .fill)
         } else {
-            EditorTheme.control
+            theme.tools.control
         }
     }
 }

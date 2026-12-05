@@ -8,6 +8,7 @@ import SwiftUI
 /// is capped at the number of empty slots, so Add photo can only ever fill what
 /// there is room for.
 struct CollageMediaPicker: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let photoLibrary: PhotoLibraryService
     /// How many photos may be picked — the empty slots left to fill.
@@ -34,8 +35,8 @@ struct CollageMediaPicker: View {
             grid
             footer
         }
-        .background(EditorTheme.panelSolid)
-        .preferredColorScheme(.dark)
+        .background(theme.tools.panelSolid)
+        .toolsColorScheme()
         .task(id: tab) { await loadAssets() }
     }
 
@@ -94,7 +95,7 @@ struct CollageMediaPicker: View {
         HStack(spacing: AppTheme.Spacing.md) {
             Text(footerText)
                 .font(.system(size: 12, weight: .medium).monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Spacer()
             Button {
                 onAdd(selection)
@@ -105,7 +106,7 @@ struct CollageMediaPicker: View {
                     .foregroundStyle(.black)
                     .padding(.horizontal, AppTheme.Spacing.xl)
                     .frame(height: AppTheme.Size.primaryActionHeight - 8)
-                    .background(EditorTheme.accent, in: Capsule())
+                    .background(theme.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(selection.isEmpty)
@@ -113,7 +114,7 @@ struct CollageMediaPicker: View {
         }
         .padding(.horizontal, AppTheme.Size.screenMargin)
         .padding(.vertical, AppTheme.Spacing.md)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) {
             Hairline(.panelDivider)
         }
@@ -212,6 +213,7 @@ enum CollagePickerFetch {
 /// The 3pt gutter squares are below the 44pt minimum, but the whole cell is the
 /// tap target, so the effective area is a full grid third — well over 44.
 private struct CollagePickerCell: View {
+    @Environment(\.theme) private var theme
     let photo: PhotoEditOrigin
     /// The collage's own preview, when it has one — a server photo's.
     let preview: UIImage?
@@ -221,7 +223,7 @@ private struct CollagePickerCell: View {
     @State private var image: UIImage?
 
     var body: some View {
-        EditorTheme.control
+        theme.tools.control
             .aspectRatio(1, contentMode: .fill)
             .overlay {
                 if let image = image ?? preview {
@@ -251,7 +253,7 @@ private struct CollagePickerCell: View {
                 .font(.system(size: 12, weight: .bold).monospacedDigit())
                 .foregroundStyle(.black)
                 .frame(width: 22, height: 22)
-                .background(Circle().fill(EditorTheme.accent))
+                .background(Circle().fill(theme.accent))
                 .overlay(Circle().strokeBorder(.white, lineWidth: 1.5))
                 .padding(AppTheme.Spacing.xs)
         }

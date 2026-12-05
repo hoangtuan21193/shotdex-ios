@@ -16,14 +16,19 @@ final class OriginalDownloadModel {
     @ObservationIgnored var watermark: ShareWatermarkContext?
     private(set) var activeShare: LazyShareBatch?
     @ObservationIgnored private var window: UIWindow?
+    /// The app's theme: the modal's window is not under the app root, so it
+    /// gets the theme here. Nil (previews, tests) draws Darkroom.
+    @ObservationIgnored private let theme: ThemeStore?
 
     init(
         fetcher: any OriginalFetching,
         gate: IndexInteractionGate?,
+        theme: ThemeStore? = nil,
         availableBytes: @escaping @Sendable () -> Int64? = { DiskSpace.availableBytes() }
     ) {
         self.fetcher = fetcher
         self.gate = gate
+        self.theme = theme
         self.availableBytes = availableBytes
     }
 
@@ -71,7 +76,7 @@ final class OriginalDownloadModel {
             .first(where: { $0.activationState == .foregroundActive }) else { return }
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert + 1
-        let host = UIHostingController(rootView: OriginalDownloadModal(batch: batch))
+        let host = UIHostingController(rootView: OriginalDownloadModal(batch: batch).theme(theme?.current ?? .darkroom))
         host.view.backgroundColor = .clear
         window.rootViewController = host
         window.backgroundColor = .clear

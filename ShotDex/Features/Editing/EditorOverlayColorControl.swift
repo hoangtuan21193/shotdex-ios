@@ -9,6 +9,7 @@ import ShotDexKit
 /// accent row in Settings says so in as many words — and the system picker's sheet
 /// would cover the photo the colour is being judged against.
 struct EditorOverlayColorControl: View {
+    @Environment(\.theme) private var theme
     @Bindable var chrome: EditorChromeModel
     /// Distinguishes this control's sliders from the other colour control in the
     /// same panel, so dragging the outline's brightness does not highlight the
@@ -54,7 +55,7 @@ struct EditorOverlayColorControl: View {
         HStack(spacing: AppTheme.Spacing.sm) {
             Text("Color")
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.panelText)
+                .foregroundStyle(theme.tools.panelText)
                 .frame(width: EditorLayoutMetrics.editorPanelRowLabelWidth, alignment: .leading)
             HStack(spacing: 0) {
                 ForEach(Array(Self.swatches.enumerated()), id: \.offset) { pair in
@@ -80,7 +81,7 @@ struct EditorOverlayColorControl: View {
                     .frame(width: 22, height: 22)
                     .overlay {
                         Circle()
-                            .fill(isCustom ? swiftUIColor(color) : EditorTheme.panelSolid)
+                            .fill(isCustom ? swiftUIColor(color) : theme.tools.panelSolid)
                             .padding(4)
                     }
                     .padding(3)
@@ -145,7 +146,7 @@ struct EditorOverlayColorControl: View {
                 .fill(swiftUIColor(candidate))
                 .frame(width: 26, height: 26)
                 .overlay {
-                    Circle().strokeBorder(EditorTheme.hairline, lineWidth: 1)
+                    Circle().strokeBorder(theme.tools.hairline, lineWidth: 1)
                 }
                 .selectionRing(isSelected, in: Circle(), outset: AppTheme.Size.selectionRingGap)
                 .frame(width: 34, height: 34)
@@ -259,6 +260,7 @@ struct EditorOverlayColorControl: View {
 /// the session's Recent colours (32pt), then Hue / Saturation / Brightness (36pt
 /// each). The eyedropper arms a tap on the photo; the colour under it is taken.
 struct EditorColorPalettePanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var chrome: EditorChromeModel
     let request: EditorColorPaletteRequest
     /// What the palette shows. The request's getter is only the colour at the
@@ -400,12 +402,12 @@ struct EditorColorPalettePanel: View {
         HStack(spacing: 10) {
             Text("Recent")
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.panelText)
+                .foregroundStyle(theme.tools.panelText)
                 .frame(width: EditorLayoutMetrics.editorPanelRowLabelWidth, alignment: .leading)
             if chrome.recentColors.isEmpty {
                 Text("None yet")
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.panelHint)
+                    .foregroundStyle(theme.tools.panelHint)
             }
             ForEach(Array(chrome.recentColors.enumerated()), id: \.offset) { pair in
                 Button {
@@ -472,11 +474,13 @@ private struct EditorInkTileStyle: ButtonStyle {
     let isSelected: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-        configuration.label
-            .foregroundStyle(.white)
-            .background(isSelected ? EditorTheme.chipSelected : EditorTheme.chipIdle, in: shape)
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .contentShape(shape)
+        ThemeReader { theme in
+            let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+            configuration.label
+                .foregroundStyle(.white)
+                .background(isSelected ? theme.tools.chipSelected : theme.tools.chipIdle, in: shape)
+                .opacity(configuration.isPressed ? 0.7 : 1)
+                .contentShape(shape)
+        }
     }
 }

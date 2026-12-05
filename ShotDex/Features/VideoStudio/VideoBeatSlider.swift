@@ -43,7 +43,7 @@ struct VideoBeatSlider: View {
                 track(snapped: snapped)
                 Text(String(format: "%.2fs", clip.photoDuration))
                     .font(.system(size: isDesk ? 15 : 13, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(snapped != nil ? EditorTheme.timelineBeat : .white)
+                    .foregroundStyle(snapped != nil ? DataColors.timelineBeat : .white)
                     .frame(width: 54, alignment: .trailing)
             }
             .frame(height: 46)
@@ -51,7 +51,7 @@ struct VideoBeatSlider: View {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.right.to.line")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(EditorTheme.timelineBeat)
+                        .foregroundStyle(DataColors.timelineBeat)
                     Text(VideoStudioCopy.endsOnBeat(snapped.number, at: VideoStudioCopy.beatTime(snapped.time)))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.white.opacity(0.55))
@@ -97,17 +97,17 @@ struct VideoBeatSlider: View {
                         let isOn = tick.number == snapped?.number
                         context.fill(
                             Path(CGRect(x: tickX - 0.5, y: (size.height - 18) / 2, width: 1, height: 18)),
-                            with: .color(EditorTheme.timelineBeat.opacity(isOn ? 0.95 : 0.45))
+                            with: .color(DataColors.timelineBeat.opacity(isOn ? 0.95 : 0.45))
                         )
                     }
                 }
                 .allowsHitTesting(false)
                 Circle()
-                    .fill(snapped != nil ? EditorTheme.timelineBeat : .white)
+                    .fill(snapped != nil ? DataColors.timelineBeat : .white)
                     .frame(width: 18, height: 18)
                     .overlay {
                         if snapped != nil {
-                            Circle().stroke(EditorTheme.timelineBeat.opacity(0.35), lineWidth: 3).frame(width: 24, height: 24)
+                            Circle().stroke(DataColors.timelineBeat.opacity(0.35), lineWidth: 3).frame(width: 24, height: 24)
                         }
                     }
                     .offset(x: x - 9)

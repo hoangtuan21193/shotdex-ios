@@ -11,6 +11,7 @@ import ShotDexKit
 /// on the phone, 60 on the Duo's cover, a 3-column grid of 66 in the Duo's
 /// 264 column and of 103×50 in the iPad's 360 inspector.
 struct VideoLookPanel: View {
+    @Environment(\.theme) private var theme
     /// The whole video's Look tool, or a selected clip's Look block
     /// (LOOK FOR THIS CLIP, §3), reached from the clip's command row.
     enum Mode {
@@ -588,7 +589,7 @@ struct VideoLookPanel: View {
                         .frame(height: style.segmented ? height - 4 : height)
                         .background(
                             RoundedRectangle(cornerRadius: style.segmented ? 10 : 8, style: .continuous)
-                                .fill(isOn ? EditorTheme.chipSelected : (style.segmented ? Color.clear : EditorTheme.chipIdle))
+                                .fill(isOn ? theme.tools.chipSelected : (style.segmented ? Color.clear : theme.tools.chipIdle))
                         )
                         .contentShape(Rectangle())
                 }
@@ -705,6 +706,7 @@ extension VideoLookTarget {
 /// the boards ES_* draw it: a 10-rounded band of white 6 % with the
 /// warning glyph. Export is never blocked by it.
 struct VideoMissingLUTBanner: View {
+    @Environment(\.theme) private var theme
     let count: Int
     /// Video Settings' line is a button: it opens the Look that lost its
     /// LUT on its LUTs shelf, where it is picked again. Export's is not —
@@ -747,6 +749,6 @@ struct VideoMissingLUTBanner: View {
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
-        .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(EditorTheme.chipIdle))
+        .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(theme.tools.chipIdle))
     }
 }

@@ -16,6 +16,7 @@ import ShotDexKit
 /// pool wants what PhotoKit has *right now* in one fetch, unfiltered by the
 /// index, and the studio already owns `PHAsset`s everywhere else.
 struct VideoMediaPoolColumn: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let photoLibrary: PhotoLibraryService
     let width: CGFloat
@@ -65,7 +66,7 @@ struct VideoMediaPoolColumn: View {
         // The pool floats: the editor's dark glass, its stroke and a soft
         // shadow, radius 22 (FS-12.03 §2, board IL1_Main).
         .clipShape(RoundedRectangle(cornerRadius: VideoStudioDeskGeometry.poolCornerRadius, style: .continuous))
-        .editorGlass(cornerRadius: VideoStudioDeskGeometry.poolCornerRadius, tint: EditorTheme.sidebarGlass)
+        .editorGlass(cornerRadius: VideoStudioDeskGeometry.poolCornerRadius, tint: theme.tools.sidebarGlass)
         .shadow(color: .black.opacity(0.6), radius: 14, y: 8)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Media Pool", comment: "Video Studio: shows or hides the library column"))
@@ -178,13 +179,13 @@ struct VideoMediaPoolColumn: View {
             VStack(spacing: 6) {
                 Image(systemName: "photo.on.rectangle.angled")
                     .font(.system(size: 22))
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
                 Text("Nothing to add", comment: "Video Studio media pool: empty state title")
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                 Text("Photos and videos in your library appear here.", comment: "Video Studio media pool: empty state body")
                     .font(.system(size: 11))
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 16)
@@ -289,6 +290,7 @@ struct VideoMediaPoolColumn: View {
 /// dragging carries the same payload the library grid does, so it can be
 /// dropped on the timeline — or out of ShotDex entirely.
 private struct VideoMediaPoolCell: View {
+    @Environment(\.theme) private var theme
     let asset: PHAsset
     let photoLibrary: PhotoLibraryService
     let width: CGFloat
@@ -303,7 +305,7 @@ private struct VideoMediaPoolCell: View {
         VStack(spacing: 3) {
             Button(action: onAdd) {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(EditorTheme.control)
+                    .fill(theme.tools.control)
                     .overlay {
                         if let image {
                             Image(uiImage: image).resizable().scaledToFill()
@@ -314,7 +316,7 @@ private struct VideoMediaPoolCell: View {
                     .overlay(alignment: .bottomLeading) { badge }
                     .overlay {
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .stroke(EditorTheme.trackBorder, lineWidth: 0.5)
+                            .stroke(theme.tools.trackBorder, lineWidth: 0.5)
                     }
                     .contentShape(Rectangle())
             }
@@ -322,7 +324,7 @@ private struct VideoMediaPoolCell: View {
 
             Text(VideoMediaPoolFormat.name(for: asset))
                 .font(.system(size: 9.5))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(width: width, alignment: .leading)

@@ -9,6 +9,7 @@ import SwiftUI
 /// at thumb height, Video Settings and Export — or, while an item is
 /// selected, its name, ✕ and ✓, with the tools at 30 % and inert.
 struct VideoStudioDuoCoverRail: View {
+    @Environment(\.theme) private var theme
     /// FS-27 §5 (row 29f): the lock dot on Export after the free week.
     @Environment(AppDependencies.self) private var dependencies
     @Bindable var model: VideoStudioModel
@@ -29,7 +30,7 @@ struct VideoStudioDuoCoverRail: View {
     var body: some View {
         let toolsInert = VideoAddTool.toolsAreInert(in: .duoCover, isSelecting: isSelecting)
         ZStack(alignment: .topLeading) {
-            EditorTheme.panelSolid
+            theme.tools.panelSolid
             cap
                 .frame(width: parts.cap.width, height: parts.cap.height)
             ForEach(Array(VideoAddTool.bottomRow.enumerated()), id: \.element) { index, tool in
@@ -88,7 +89,7 @@ struct VideoStudioDuoCoverRail: View {
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(.black)
                             .frame(width: Geometry.coverActionDisc, height: Geometry.coverActionDisc)
-                            .background(Circle().fill(EditorTheme.accent))
+                            .background(Circle().fill(theme.accent))
                             .contentShape(Circle())
                             .unlockDot(dependencies.access.state.holdsPaidWork)
                     }

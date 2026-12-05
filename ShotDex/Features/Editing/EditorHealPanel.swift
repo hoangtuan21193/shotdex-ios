@@ -5,6 +5,7 @@ import ShotDexKit
 /// spot (or of the picked one), and a way to delete it. The spots themselves
 /// are made and moved on the photo (`EditorHealGuideOverlay`).
 struct EditorHealPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     /// Off in the wide sidebar, which scrolls every panel at once.
     @Environment(\.editorPanelScrolls) private var panelScrolls
@@ -25,7 +26,7 @@ struct EditorHealPanel: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(hintText)
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14)
                 .padding(.top, 10)
@@ -87,7 +88,7 @@ struct EditorHealPanel: View {
                 HStack {
                     Text("Spot \(index + 1) of \(controller.recipe.healing.count)")
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                     Spacer(minLength: 8)
                     Button {
                         controller.findNewSource()
@@ -102,7 +103,7 @@ struct EditorHealPanel: View {
                     } label: {
                         Label("Delete Spot", systemImage: "trash")
                             .font(EditorTheme.maskSubtitle)
-                            .foregroundStyle(EditorTheme.timelineDestructive)
+                            .foregroundStyle(DataColors.timelineDestructive)
                     }
                     .buttonStyle(.plain)
                     .frame(minHeight: 44)
@@ -120,7 +121,7 @@ struct EditorHealPanel: View {
                     } label: {
                         Label("Clear All", systemImage: "trash")
                             .font(EditorTheme.maskSubtitle)
-                            .foregroundStyle(EditorTheme.timelineDestructive)
+                            .foregroundStyle(DataColors.timelineDestructive)
                     }
                     .buttonStyle(.plain)
                     .frame(minHeight: 44)
@@ -229,14 +230,14 @@ struct EditorHealPanel: View {
             HStack {
                 Text("Eye \(index + 1) of \(controller.recipe.redEyes.count)")
                     .font(EditorTheme.maskSubtitle)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                 Spacer(minLength: 8)
                 Button(role: .destructive) {
                     controller.deleteSelectedRedEye()
                 } label: {
                     Label("Delete Spot", systemImage: "trash")
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(EditorTheme.timelineDestructive)
+                        .foregroundStyle(DataColors.timelineDestructive)
                 }
                 .buttonStyle(.plain)
                 .frame(minHeight: 44)
@@ -373,7 +374,7 @@ struct EditorHealPhoneRows: View {
     ) -> some View {
         Button(action: action) {
             EditorPanelChipLabel(title: title, systemImage: systemImage)
-                .foregroundStyle(isDestructive ? EditorTheme.timelineDestructive : .white)
+                .foregroundStyle(isDestructive ? DataColors.timelineDestructive : .white)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(EditorChipButtonStyle(isSelected: isSelected))
@@ -462,6 +463,7 @@ struct EditorHealPhoneRows: View {
 /// where it is filled from, a line between. Lives inside the zoomed stack like
 /// the mask guides, so strokes and hit targets divide by the zoom.
 struct EditorHealGuideOverlay: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     let imageRect: CGRect
     var zoomScale: CGFloat = 1
@@ -506,7 +508,7 @@ struct EditorHealGuideOverlay: View {
         let radius = spot.radius * min(imageRect.width, imageRect.height)
         let center = point(spot.center)
         let source = point(spot.source)
-        let color: Color = isSelected ? EditorTheme.accent : .white
+        let color: Color = isSelected ? theme.accent : .white
         let line = (isSelected ? 2 : 1.25) / zoomScale
 
         // A stroke spot draws its stroke — the repair — and, when picked, the
@@ -561,7 +563,7 @@ struct EditorHealGuideOverlay: View {
         let isSelected = eye.id == controller.selectedRedEyeID
         let radius = eye.radius * min(imageRect.width, imageRect.height)
         let hit = max(radius * 2, EditorLayoutMetrics.maskGuideHitTarget / zoomScale)
-        let color: Color = isSelected ? EditorTheme.accent : .white
+        let color: Color = isSelected ? theme.accent : .white
         return Circle()
             .stroke(color, style: StrokeStyle(lineWidth: (isSelected ? 2 : 1.25) / zoomScale, dash: [3 / zoomScale, 2 / zoomScale]))
             .frame(width: radius * 2, height: radius * 2)

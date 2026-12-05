@@ -93,12 +93,13 @@ struct PhotoMarkRow: View {
 
     /// Dark glass behind an off disc in tier D only.
     private struct TierDDisc: ViewModifier {
+        @Environment(\.theme) private var theme
         let isActive: Bool
         let isOn: Bool
 
         func body(content: Content) -> some View {
             if isActive {
-                content.editorGlass(Circle(), tint: isOn ? .clear : EditorTheme.glass)
+                content.editorGlass(Circle(), tint: isOn ? .clear : theme.tools.glass)
             } else {
                 content
             }

@@ -3,7 +3,7 @@
 1. **iOS-native trước, tùy biến sau.** Dùng control và font ngữ nghĩa của SwiftUI. Chỉ vẽ tay khi hệ thống không có sẵn (jog dial, histogram, mask overlay, grid ảnh).
 2. **Ảnh là nội dung chính.** Chrome không bao giờ tranh chấp với ảnh: nền tối, kính mờ, không đổ màu lên ảnh.
 3. **Một hành động — một chỗ.** Cùng một hành động (Delete, Share, Compare, Compress) phải nằm cùng vị trí, cùng icon, cùng nhãn ở mọi màn hình.
-4. **Accent là biến, không phải hằng.** Không hardcode màu accent. Đọc từ `\.appAccent` (environment) hoặc `EditorTheme.accent`. Xem `AppAccentTheme.swift`.
+4. **Accent là biến, không phải hằng.** Không hardcode màu accent. Đọc từ `\.appAccent` (environment) hoặc `theme.accent`. Xem `AppAccentTheme.swift`.
 5. **Không tạo hệ thống thứ hai.** Nếu cần một bề mặt/kính/nút mới, mở rộng component chung, không copy style vào file feature.
 
 ---
@@ -17,7 +17,7 @@ Mỗi màn hình phải khai báo rõ mình thuộc tầng nào. Không trộn h
 | **A. System** | Danh sách, form, cài đặt, thống kê, rule builder | `theme.page` + `List`/`Form` `.themedList()` | SwiftUI chuẩn |
 | **B. Content** | Lưới ảnh, album, kết quả tìm kiếm | `theme.page`, ảnh tràn viền | `PhotoGridCollectionView` |
 | **C. Glass chrome** | Thanh nổi trên ảnh: tab bar, selection bar, nút tròn, panel trạng thái | Kính mờ trong suốt | `GlassPanel`, `GlassIconButton`, `LiquidGlassTabBar`, `.glassBackground(_:)` |
-| **D. Tool (dark)** | Toàn màn hình chỉnh sửa: Photo Editor, Compress, Collage, Video Studio | `EditorTheme.background` (đen) / `panelSolid` `#0F1012` | `EditorTheme`, `.editorGlass()`, `EditorPillLabel` |
+| **D. Tool (dark)** | Toàn màn hình chỉnh sửa: Photo Editor, Compress, Collage, Video Studio | `theme.tools.background` (đen) / `theme.tools.panelSolid` `#0F1012` | `theme.tools`, `EditorTheme` (font/motion), `.editorGlass()`, `EditorPillLabel` |
 
 **Compare là màn A/B của Duplicates, tầng D** (người dùng chốt 2026-10-24, mọi thiết bị — thay quyết định 2026-10-04): Viewer **không** có Single · 2-Up · Survey. Chọn ≥ 2 ảnh → Compare mở `PhotoCompareScreen`, cùng màn với so sánh trong Duplicates: hai ô A/B, Keep | Delete từng ảnh, dải ảnh, và **Delete N** đỏ trên thanh trên cùng (chỉ khi mở từ chế độ chọn). Board: `PH_Compare`, `IP_Compare`, `DI_Compare`, `DC_Compare` (cùng bố cục `*_DuplicatesCompare`); FS-01.08.
 
@@ -37,7 +37,7 @@ Mỗi màn hình phải khai báo rõ mình thuộc tầng nào. Không trộn h
 Sau ba vòng mockup (pastel, tile màu, Editorial), người dùng chọn kiểu **A · Darkroom**: giống màn hình sau máy ảnh, không
 giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trước khi chốt.
 
-- **Luôn tối.** `ShotDexApp` đặt `.preferredColorScheme(.dark)` ở gốc; không còn bản sáng trên iPhone/iPad/Duo (Mac chưa đổi).
+- **Luôn tối.** Gốc app gắn `.theme(_:)`, đặt `.preferredColorScheme(theme.colorScheme)` (Darkroom = `.dark`); không còn bản sáng trên iPhone/iPad/Duo (Mac chưa đổi).
   Tầng A/B/C đọc màu từ `@Environment(\.theme)` (`Theme.darkroom`), không gọi system color trực tiếp.
 - **Token: `DarkroomTheme`** (`Core/Theme/DarkroomTheme.swift`), chỉ màu và font:
   `background` #0B0B0C (nền trang tab duyệt), `panel` #1C1C1E (ô số liệu, hàng là hộp — trùng màu hàng `List` grouped ở chế độ tối, để màn Form và hộp tự vẽ nằm trên một mặt), `hairline` trắng 10 %,
@@ -55,7 +55,7 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 - **Bo góc nhỏ**: ô bìa album và hero On This Day `r-sm` (8), không còn `r-lg` — một tấm ảnh in, không phải một nút.
 - **Hero On This Day**: kicker `ON THIS DAY` chữ hoa mono màu accent, ngày `.title` đậm trắng, dòng số ảnh chữ hoa mono
   trắng 75 % (chỉ khi số ảnh > 0); khi đã có ảnh bìa, scrim đen 70 % từ 30 % chiều cao xuống (chưa có ảnh: 25 %, trên nền `panel`). Đây là chỗ accent duy nhất của trang ngoài nút `+`.
-- Accent vẫn theo §3.1 (một nút accent một màn). Tầng D giữ `EditorTheme`.
+- Accent vẫn theo §3.1 (một nút accent một màn). Tầng D đọc `theme.tools`.
 - **Token phụ**: `labelTrackingTight` 0.6 (nhãn trên ảnh hoặc hàng chật: capsule ngày của lưới, footer đếm). Tiêu đề cột của list view giữ chữ thường proportional — cột cố định 72pt
   (Aperture) chỉ vừa chữ đó kèm mũi tên sắp xếp; UIKit dùng `uiBackground` (nền lưới, list view) và `uiLabel(_:)` (mono, scale Dynamic Type một lần từ cỡ mặc định).
 - **Chữ trên ô ảnh** (dòng EXIF 10pt, badge loại file 9pt, thời lượng video 10pt — hai cái sau là `PhotoOverlayPill` `.tag`/`.small`) là mono cỡ cố định — ngoại lệ Dynamic Type
@@ -80,7 +80,8 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 Hai file, phân vai rõ:
 
 - **`AppTheme`** (`App/Theme/AppTheme.swift`) giữ **hình học và chuyển động dùng chung cho cả bốn tầng**: thang radius (mục 4), thang spacing và các hằng kích thước (mục 5), animation (mục 10). Không chứa màu — tầng A/B/C đã có system color lo light/dark miễn phí.
-- **`EditorTheme`** giữ **bảng màu tối đặc thù** của tầng D và các font token của editor, nhưng đọc radius/spacing/animation từ `AppTheme` thay vì tự định nghĩa.
+- **`theme.tools`** (`ToolsPalette`) giữ **bảng màu tối đặc thù** của tầng D; **`DataColors`** giữ màu dữ liệu (histogram, clipping, timeline). Màu đổi theo theme thì vào `ToolsPalette`; màu mang nghĩa thì vào `DataColors`.
+- **`EditorTheme`** chỉ còn font token, motion và vài hằng opacity cố định — không còn màu; radius/spacing đọc từ `AppTheme`.
 
 Một nguồn cho hình học, hai bảng cho màu. Không nhân đôi bảng màu.
 
@@ -92,7 +93,7 @@ Một nguồn cho hình học, hai bảng cho màu. Không nhân đôi bảng m�
 
 ```swift
 @Environment(\.appAccent) private var accent   // view thường
-EditorTheme.accent                              // static token trong editor
+theme.accent                                    // @Environment(\.theme), không còn static
 ```
 
 Accent cũng là **tint của cả app** (người dùng 2026-10-12): `ShotDexApp` đặt `.tint(AppAccent.color)` ở gốc và `tintColor`
@@ -134,7 +135,7 @@ chưa có vai trò (`.systemFill`, `.secondarySystemFill`).
 
 ### 3.3 Bảng màu tầng D
 
-Chỉ dùng token trong `EditorTheme`: `background`, `panel`, `panelSolid`, `panelTopHairline`, `panelDivider`, `stickyHeader`, `control`, `sliderTrack`, `hairline`, `secondaryText`, `dimText`, `glyphIdle` (ô công cụ chưa mở, trắng 38%), `glyphDisabled` (glyph không dùng được lúc này, trắng 28%), `chipSelected`/`chipIdle` (chip panel chọn/không, trắng 20/6 %), `sliderFill` (vệt slider, trắng 50 %), `trackChip` (chip trung tính, trắng 8 %), `clipping`, `maskRow`, `activeRow`, `glass`, `glassLight`, `glassStroke`, `timelineSelection`, `timelineSelectionInk`, `timelineDestructive`, `timelineBeat`, `timelineBeatInk`, `timelineSpeech`, `timelineSpeechInk`.
+Chỉ dùng token `theme.tools.*` (chrome): `background`, `panel`, `panelSolid`, `panelTopHairline`, `panelDivider`, `stickyHeader`, `control`, `sliderTrack`, `hairline`, `secondaryText`, `dimText`, `glyphIdle` (ô công cụ chưa mở, trắng 38%), `glyphDisabled` (glyph không dùng được lúc này, trắng 28%), `chipSelected`/`chipIdle` (chip panel chọn/không, trắng 20/6 %), `sliderFill` (vệt slider, trắng 50 %), `trackChip` (chip trung tính, trắng 8 %), `maskRow`, `activeRow`, `glass`, `glassLight`, `glassStroke`. Màu dữ liệu: `DataColors.*` (`histogram*`, `clipping`, `shadowClipping`, `timelineSelection`, `timelineSelectionInk`, `timelineDestructive`, `timelineBeat`, `timelineBeatInk`, `timelineSpeech`, `timelineSpeechInk`). `ButtonStyle`/`ToggleStyle` không giữ được `@Environment`: đọc theme qua `ThemeReader { theme in … }`. Màn công cụ gắn `.toolsColorScheme()`, không viết tay `.preferredColorScheme(.dark)`.
 
 `timelineSelection` (`#57BFD1`) chỉ dùng cho **trạng thái chọn trong Video Studio timeline** (clip/băng/overlay đang chọn trên timeline) — cố ý khác accent và khác trắng của panel. `timelineDestructive` (`#FF6B5E`) là glyph phá hủy trong panel ngữ cảnh Video Studio.
 
@@ -151,7 +152,7 @@ Còn lại không phải nút: nhịp nhạc/tiếng người/chọn timeline gi
 
 **Ba màu riêng của Video Studio timeline, mỗi màu một nghĩa** (FS-12.11–12.14, chốt 2026-10-03): `timelineSelection` #57BFD1 = *đang chọn* (chữ trên nó `timelineSelectionInk` #0B2A30 — pill "3 selected", huy hiệu ✓ của nhóm); `timelineBeat` #FFD60A = *nhịp nhạc* — vạch nhịp, pill dính nhịp, núm slider đang dính, mũi tên Cut to Beat (chữ trên nó `timelineBeatInk` #1A1500); `timelineSpeech` #5E9CFF = *tiếng người* — đoạn có giọng của ducking, nhãn Voice, phụ đề (chữ trên nó `timelineSpeechInk` #06142E). Chỉ trong Video Studio; không dùng cho nghĩa khác, và accent #EB9526 vẫn chỉ ở Export.
 
-Thiếu token thì **thêm vào `EditorTheme`**, không viết `Color(white: 0.13)` trong file feature.
+Thiếu token thì **thêm vào `ToolsPalette` (chrome) hoặc `DataColors` (dữ liệu)**, không viết `Color(white: 0.13)` trong file feature.
 
 ### 3.4 Biểu đồ
 
@@ -268,7 +269,7 @@ khớp lọc trắng (sáng nhất).
 | Rescan / làm lại | `arrow.clockwise` |
 | Bản gốc chỉ có trên iCloud (panel info của viewer, ô filmstrip editor) | `icloud` — viewer: 14 semibold `.secondary` ở mép phải hàng tiêu đề panel info; filmstrip: 9 semibold trắng trong đĩa 16pt đen 55% góc trên-phải ô |
 | iCloud không phản hồi / tải thất bại | `exclamationmark.icloud` `.orange` (viewer 14 semibold; thẻ `OriginalDownloadModal` 28 medium) |
-| Đang tải bản gốc từ iCloud | `ICloudDownloadRing` (vòng quanh `icloud` 9 semibold) — viewer **22pt** (đứng riêng góc trên-phải khi zoom), filmstrip **16pt** tint `EditorTheme.accent`; không ghi số, VoiceOver đọc % |
+| Đang tải bản gốc từ iCloud | `ICloudDownloadRing` (vòng quanh `icloud` 9 semibold) — viewer **22pt** (đứng riêng góc trên-phải khi zoom), filmstrip **16pt** tint `theme.accent`; không ghi số, VoiceOver đọc % |
 | RAW mà iOS không đọc được | `exclamationmark.triangle.fill` — ô lưới: trắng 10 semibold, **đứng đầu** hàng glyph trạng thái; viewer: 14 semibold `.secondary` trong hàng tiêu đề panel info, bên trái glyph iCloud, nút 44pt mở card |
 | Mục lọc Unsupported RAW | `exclamationmark.triangle` |
 | Sao rating | `star` / `star.fill` |
@@ -331,7 +332,7 @@ Lý do đo được trên **iPhone Duo** (iOS 27.1): màn ngoài rộng 466pt nh
 
 Viewer là ngoại lệ có lý: **chỉ pager ảnh** tràn viền, còn chrome (nút đóng, action bar) nằm ngoài lớp đó và vẫn tôn trọng safe area.
 
-**Ngoại lệ có tên — dải 84 của Video Studio trên màn ngoài Duo** (2026-10-04, FS-12.07b): Video Studio ẩn status bar suốt màn, nên dải 84pt bên phải (x 382–466) không còn gì của hệ thống và **chỉ lớp dải công cụ** (`VideoStudioDuoCoverRail`) được đặt vào đó — 5 công cụ 64×56, Video Settings/Export hoặc ✕/✓. Nội dung (khung, transport, timeline, panel) vẫn nằm trong 382pt của safe area. Hai vùng trong dải vẫn cấm control: nắp y 0–72 (lỗ camera, góc bo trên — vẽ sọc chéo) và mọi thứ dưới y 600 (góc bo dưới, vạch home). Status bar hiện lại (alert hệ thống) là dải hết nhận chạm — rủi ro ghi ở FS-12.07b §8. Editor ảnh đặt cột công cụ **cạnh** dải chứ không trong dải (FS-03.17c §2, row 19b 2026-11-24: băng rộng hết 382 ở trên, cột 56 bên phải ảnh/panel 326, Save ở chân cột; trong công cụ 6 ô vẫn hiện — ô đang mở sáng, ô khác `EditorTheme.glyphDisabled` và trơ cả với VoiceOver — ✕ kính 44 trên ✓ trắng 44 cách 12 thay chỗ Save); hai ngưỡng nhận diện màn ngoài (60 vs 84) đang chờ gộp (`REVIEW_QUEUE.md`).
+**Ngoại lệ có tên — dải 84 của Video Studio trên màn ngoài Duo** (2026-10-04, FS-12.07b): Video Studio ẩn status bar suốt màn, nên dải 84pt bên phải (x 382–466) không còn gì của hệ thống và **chỉ lớp dải công cụ** (`VideoStudioDuoCoverRail`) được đặt vào đó — 5 công cụ 64×56, Video Settings/Export hoặc ✕/✓. Nội dung (khung, transport, timeline, panel) vẫn nằm trong 382pt của safe area. Hai vùng trong dải vẫn cấm control: nắp y 0–72 (lỗ camera, góc bo trên — vẽ sọc chéo) và mọi thứ dưới y 600 (góc bo dưới, vạch home). Status bar hiện lại (alert hệ thống) là dải hết nhận chạm — rủi ro ghi ở FS-12.07b §8. Editor ảnh đặt cột công cụ **cạnh** dải chứ không trong dải (FS-03.17c §2, row 19b 2026-11-24: băng rộng hết 382 ở trên, cột 56 bên phải ảnh/panel 326, Save ở chân cột; trong công cụ 6 ô vẫn hiện — ô đang mở sáng, ô khác `theme.tools.glyphDisabled` và trơ cả với VoiceOver — ✕ kính 44 trên ✓ trắng 44 cách 12 thay chỗ Save); hai ngưỡng nhận diện màn ngoài (60 vs 84) đang chờ gộp (`REVIEW_QUEUE.md`).
 
 **Thanh dọc của màn ngoài Duo — làm theo API của Apple** (2026-11-21, comment canvas Duo). Dải 84pt bên phải (x 382–466) là **vertical bar** của iOS 27.1 (`UITraitCollection.verticalBarEdge`): status bar dọc, nút Back, tab rail và nút toolbar. iOS không nhường dải này cho nội dung — `additionalSafeAreaInsets` âm bị bỏ qua, `List`/`Form` vẫn rộng 382 (đo trên sim) — nên **không** cố kéo nội dung vào đó và **không** tự vẽ cột nút. Mọi `ToolbarItem` Cancel/Done/Save… của sheet, full-screen cover và màn push bên trong chúng mang `.prefersVerticalBar()` (bọc `axisBehavior(.verticalPreferred)`, iOS 27.1): iOS tự xếp chúng dọc dưới status bar và Back (đo: ô đầu y 175, mỗi ô +60). Màn dưới tab view giữ mặc định — dải đã có tab rail. **Màn trong Duo cũng có thanh dọc** (đo 2026-11-23, FS-06.08 row 7b): status bar nằm dọc ở mép phải và ✕ / ✓ của sheet xếp dọc dưới nó (x 879, ô 48pt, y 120 / 180 — cùng chỗ Back và nút của màn push trên board `DI_*`), không ở thanh trên; board sheet của màn trong vẽ theo đó (mẫu: `DI_SmartAlbumEditor`). Không thanh dọc (iPhone, iPad, iOS < 27.1) thì modifier không làm gì.
 
@@ -408,7 +409,7 @@ công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay 
   (nền accent), nhãn đặt trên ảnh (`PhotoOverlayPill`) hay chip bấm để thêm/bớt.
 - **Đĩa tròn có glyph** (nút tròn nhỏ, badge tròn, nút tròn của editor) là `IconDisc` (`Core/Components/IconButtons.swift`):
   glyph trên đĩa đặc, người gọi đặt cỡ, font, màu glyph và màu nền — màn duyệt truyền vai trò `theme`, tầng D truyền
-  `EditorTheme`. Chỉ để vẽ; muốn bấm thì bọc `Button`, trên màn duyệt dùng `CompactIconButton` (vẽ `Size.compactButton`,
+  `theme.tools`. Chỉ để vẽ; muốn bấm thì bọc `Button`, trên màn duyệt dùng `CompactIconButton` (vẽ `Size.compactButton`,
   chạm `minTouch` nhờ vùng chạm nở ra mà không chiếm chỗ bố cục — không dùng trong `Menu`, vì `Menu` nhận chạm theo khung).
   Toggle thanh công cụ đang bật (Hide Inspector, External Display) là `toolbarPressedDisc`: đĩa `theme.fill`, không accent.
 - **Nút cuối màn** (Import, Keep on This iPhone, Done, Delete from Sources) là `PrimaryActionButtonStyle`
@@ -579,7 +580,7 @@ Một mẫu duy nhất cho Library, Album Detail, Smart Album Detail, On This Da
 - Nút **Filter** đứng đầu nhóm trailing (vẫn hiện khi đang chọn, kiểu Photos); `Select` (lúc duyệt) và `×` (lúc chọn) **tách sang capsule kính riêng** bằng `ToolbarSpacer(.fixed)`. Không có nút Sort riêng — sort nằm trong menu filter.
 - Icon chrome ở mọi tab dùng `.tint(.primary)`, kể cả tab Collections (Settings, `+`, calendar) — accent chỉ cho trạng thái active/selected.
 - Hành động không khả dụng thì **làm mờ** (dòng menu `.disabled`, nút tròn opacity 0.3), không ẩn. Compare yêu cầu ≥ 2 ảnh (không có trần trên).
-- **Accent cố định là amber, KHÔNG còn setting và KHÔNG còn là tint toàn app (2026-09-19)**: `AppAccent.color` / `.uiColor` là hằng số (amber của icon, hai biến thể light/dark), phát qua `\.appAccent`; `ShotDexApp` **không** `.tint(...)`. Mọi control chuẩn của hệ (nav bar, menu, sheet, toggle, tab bar đang chọn) giữ **mặc định iOS**; accent chỉ dùng cho phần ShotDex tự vẽ: badge chọn ảnh trong lưới, trạng thái active của editor (`EditorTheme.accent`), chart. Chrome kính nổi (gear, filter, Select, ×, +, calendar, ⋯) luôn `.tint(.primary)` monochrome; `UIButton` tự dựng (icon Advanced Search trong search field) phải set `tintColor = .label`.
+- **Accent cố định là amber, KHÔNG còn setting và KHÔNG còn là tint toàn app (2026-09-19)**: `AppAccent.color` / `.uiColor` là hằng số (amber của icon, hai biến thể light/dark), phát qua `\.appAccent`; `ShotDexApp` **không** `.tint(...)`. Mọi control chuẩn của hệ (nav bar, menu, sheet, toggle, tab bar đang chọn) giữ **mặc định iOS**; accent chỉ dùng cho phần ShotDex tự vẽ: badge chọn ảnh trong lưới, trạng thái active của editor (`theme.accent`), chart. Chrome kính nổi (gear, filter, Select, ×, +, calendar, ⋯) luôn `.tint(.primary)` monochrome; `UIButton` tự dựng (icon Advanced Search trong search field) phải set `tintColor = .label`.
 - **Glass của selection bar là Liquid Glass sáng gốc** (`glassBackground` / `glassEffect`), giống thanh nổi của app Photos — trong suốt, có vibrancy, **không** đè tint tối. Glyph **monochrome** `.primary` (đen/trắng theo hệ, vibrancy lo độ đọc), **không** accent. Accent chỉ dành cho trạng thái active/selected. Icon chrome ở toolbar (Select/Settings/Sort) cũng `.tint(.primary)` monochrome, không ăn theo accent vàng toàn app. **Badge chọn ảnh trong lưới dùng accent, kiểu app Photos** (2026-08-12): ô đã chọn = check trắng trên đĩa **accent** (`checkmark.circle.fill`, palette `[.white, accent]`) + viền accent 3pt + thumbnail mờ nhẹ (`alpha 0.82`); ô chưa chọn = `circle` viền trắng. Đây là ngoại lệ có tên của "accent chỉ cho active" — badge lưới là chỉ báo chọn/chưa chọn nên ăn theo accent như app Photos. Accent lấy qua `UIColor(AppAccentTheme.stored.color)` vì cell là UIKit.
 
 ---
@@ -634,7 +635,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 - **Accent luôn là amber của ShotDex**, không theo accent hệ thống, không có hàng Accent Color trong Settings. Bản đậm (`accentFill`) cho mảng tô; accent thường cho nét và glyph. Tầng D: highlight menu `#EB9526` chữ đen.
 - **Luật chọn**: vòng amber (ô lưới) · nền `accentFill` (menu, hàng bảng đang focus) · nền xám `rowSel` (sidebar, bảng không focus) · vòng `.selectionRing` amber 2pt (thẻ, ô, swatch, filmstrip — mọi tầng, kể cả tầng D; D4 2026-12-05) · `#57BFD1` chỉ trên timeline Video Studio · đỏ = đánh dấu xoá.
 
-**Tầng D trên Mac**: cùng các công cụ của iOS — Compare (§2), Editor, Cull, Resize, Collage, Combine Photos, Video Studio. Luôn tối **kể cả chrome cửa sổ** (sidebar, toolbar kính chuyển tối), bảng màu `EditorTheme` của §3.3; accent chỉ trên lệnh chốt (Done, Export). Viewer **không** phải tầng D: vùng ảnh dùng nền cửa sổ, theo sáng/tối.
+**Tầng D trên Mac**: cùng các công cụ của iOS — Compare (§2), Editor, Cull, Resize, Collage, Combine Photos, Video Studio. Luôn tối **kể cả chrome cửa sổ** (sidebar, toolbar kính chuyển tối), bảng màu `theme.tools` của §3.3; accent chỉ trên lệnh chốt (Done, Export). Viewer **không** phải tầng D: vùng ảnh dùng nền cửa sổ, theo sáng/tối.
 
 **Chữ**: thân 13, phụ 11–12, tiêu đề mục 15 đậm vừa, tiêu đề lớn tối đa 22 đậm; **sàn 10** ở mọi chỗ (badge, trục biểu đồ, số khung hình). Monospace chỉ cho timecode; số thay đổi dùng chữ số đều bề rộng.
 
@@ -684,7 +685,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 - **Màn trước-khi-xin-quyền phải cuộn được**: `OnboardingScreen` xếp bốn lời hứa trong một `VStack` cố định, nên ở cỡ accessibility SwiftUI cắt mỗi dòng thành một dòng kết thúc bằng "…" — một màn xin quyền không nói nổi nó xin để làm gì. Bọc `ScrollView` + `.scrollBounceBehavior(.basedOnSize)` (ở cỡ thường vẫn là màn tĩnh), nút Continue ghim ngoài scroll.
 - **Danh sách điểm-đến là hàng một dòng, và màn rộng thì chia cột** (2026-09-20): với một nhóm **điểm đến chọn từ danh sách biết trước** (Media Types, Utilities, Creations) thì mỗi mục là **một thẻ full-width cao đúng một dòng text** — glyph nhỏ ở đầu, tên, số, chevron — chứ không phải token có cover cuộn ngang: token tiêu một thẻ 60×190 và một ô ảnh cho mỗi mục, giấu một nửa sang bên phải, mà tên dài vẫn cắt. Nhưng **một hàng trải hết 1032pt là layout điện thoại bị phóng to** (§10.1c): số đứng cách tên nó 800pt. Nên hàng nằm trong `LazyVGrid` `.adaptive(minimum:)` với ngưỡng bằng bề rộng nội dung của một chiếc điện thoại (**320**): điện thoại ra đúng 1 cột, iPad 13" ra 3 cột. Màn rộng = **nhiều mục thấy cùng lúc**, không phải mục to hơn.
 - **Chrome tầng D phải nở ở regular width** (2026-09-19): luật "màn rộng = nhiều nội dung hơn" áp cho **nội dung**; nút và nhãn của công cụ thì không. Nút lệnh tròn 34 (compact) → **44** (regular); nhãn toolbar 9.5 → 11; tile template 52 → 68. Chip 28pt được giữ nguyên về hình nhưng **bắt buộc có target 44** (pad → `contentShape` → pad âm, `minimumHitTarget(drawnHeight:)`) chứ không phóng to chip.
-- **Trắng mờ của tầng D có tên, không viết literal** (2026-09-20): ngoài `hairline` 0.09 / `panelDivider` 0.07 / `panelTopHairline` 0.10 đã có, thêm ba tên cho timeline — **`trackBorder` 0.12** (viền clip chưa chọn, đường nền dưới ruler), **`trackChip` 0.08** (nền chip trung tính: pill timecode, pill inspector chưa chọn), **`emptyLane` 0.04** (rail của lane chưa có gì — khẽ hơn divider vì nó là *một chỗ*, không phải một cạnh). Ba giá trị này trước đó bị gõ lại rải rác 9 chỗ. **Bổ sung 2026-09-20** cùng bố cục bàn dựng: **`overviewClip` 0.22** (một clip trong dải project-overview — sáng hơn `trackChip` vì dải chỉ cao 22pt và đọc lướt, fill hợp cho ô clip 88pt thì biến mất ở đây), **`overviewWindow` 0.50** (khung đánh dấu cửa sổ mà timeline đang phóng to), **`meterPeak` 0.75** (tick peak-hold của level meter khi còn dưới ngưỡng đỏ). `DESIGN.md` không có thang opacity dạng nấc: thiếu thì **đặt tên trong `EditorTheme`**, không chọn bừa một số trong file feature.
+- **Trắng mờ của tầng D có tên, không viết literal** (2026-09-20): ngoài `hairline` 0.09 / `panelDivider` 0.07 / `panelTopHairline` 0.10 đã có, thêm ba tên cho timeline — **`trackBorder` 0.12** (viền clip chưa chọn, đường nền dưới ruler), **`trackChip` 0.08** (nền chip trung tính: pill timecode, pill inspector chưa chọn), **`emptyLane` 0.04** (rail của lane chưa có gì — khẽ hơn divider vì nó là *một chỗ*, không phải một cạnh). Ba giá trị này trước đó bị gõ lại rải rác 9 chỗ. **Bổ sung 2026-09-20** cùng bố cục bàn dựng: **`overviewClip` 0.22** (một clip trong dải project-overview — sáng hơn `trackChip` vì dải chỉ cao 22pt và đọc lướt, fill hợp cho ô clip 88pt thì biến mất ở đây), **`overviewWindow` 0.50** (khung đánh dấu cửa sổ mà timeline đang phóng to), **`meterPeak` 0.75** (tick peak-hold của level meter khi còn dưới ngưỡng đỏ). `DESIGN.md` không có thang opacity dạng nấc: thiếu thì **đặt tên trong `ToolsPalette`**, không chọn bừa một số trong file feature. Mọi tên trên giờ là `theme.tools.*`.
 - **Một control, một chất liệu — kể cả khi layout đổi chỗ của nó** (2026-09-20): nút Back của Video Studio nằm ở bottom bar khi hẹp và ở top band khi ≥700pt. Hai chỗ vẽ hai kiểu (đĩa phẳng `0.08` vs `.editorGlass`) nên kéo rộng cửa sổ iPad là thấy nó **đổi chất liệu giữa chừng**. Nguyên tắc "một hành động — một chỗ" mở rộng: cùng một hành động ở hai layout mode thì cùng glyph, cùng nhãn **và cùng chất liệu**.
 - **Panel phụ trợ tiêu chiều mà stage đang dư** (2026-09-20): cùng một inspector, hai hình dạng. Cửa sổ **ngang** (rộng > cao) thì khung bị giới hạn chiều cao, nên inspector là **cột dọc** và tiêu chiều rộng; cửa sổ **dọc** thì ngược lại, inspector **neo ngang** dưới nội dung và tiêu chiều cao. Chọn sai chiều là cắt đúng vào chiều đang thiếu — đo bằng diện tích khung còn lại, không bằng cảm giác. Kèm một sàn: stage còn lại không được hẹp hơn màn một chiếc điện thoại. **Luật này áp cho MỌI chrome thường trực, không riêng inspector** (2026-09-20): rail công cụ dọc của Video Studio cũng vậy — chỉ dựng khi cửa sổ **ngang** (`usesToolRail`), còn tablet **dọc** thì tool về hàng ngang dưới timeline. Ở màn dọc khung hình bị bề rộng giới hạn và đã thừa chiều cao, nên một rail 92pt là 92pt cắt thẳng khỏi khung để tiết kiệm 62pt của thứ đang dư. Câu hỏi luôn là *chiều nào đang thiếu*, không phải *màn này có to không*.
 - **Chiều cao thừa của màn cao thì tiêu vào nội dung, không tiêu vào đen** (2026-09-20): một khung 16:9 không kéo cao được, nên màn dọc luôn dư. Luật: phần dư **trả về quanh khung đang xem** (đen cân trên–dưới, như mọi NLE) và **các track/lane thì nở theo bề rộng cửa sổ**; không bao giờ đổ hết phần dư cho một băng rồi để nội dung dính lên đỉnh một vùng trống — đó là thứ đọc ra là "màn hình hỏng", không phải "màn hình rộng rãi". Ảnh xem trước trong track phải xin đúng cỡ pixel của ô sau khi nở, nếu không lane cao hơn chỉ đổi mờ nhỏ lấy mờ to.
@@ -700,7 +701,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 ## 14. Checklist trước khi merge một màn hình mới
 
 - [ ] Đã khai báo tầng bề mặt (A/B/C/D) và không trộn tầng.
-- [ ] Không có màu hardcode; accent đọc từ environment hoặc `EditorTheme`.
+- [ ] Không có màu hardcode; accent đọc từ `\.appAccent` hoặc `theme.accent`.
 - [ ] Mọi radius nằm trong 8/12/16/22/28/Capsule, đều `.continuous`, đọc từ `AppTheme`.
 - [ ] Mọi khoảng cách nằm trong scale 4/8/12/16/20/24, đọc từ `AppTheme`.
 - [ ] Font là token ngữ nghĩa hoặc `EditorTheme.*`, không có `.system(size:)` tùy hứng.

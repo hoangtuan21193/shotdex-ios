@@ -12,6 +12,7 @@ import ShotDexKit
 /// the plot is removed rather than clamped to the wall — dragging a point
 /// away is how every curve editor deletes one.
 struct VideoCurvePlot: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let channel: ToneCurveChannel
 
@@ -23,9 +24,9 @@ struct VideoCurvePlot: View {
     private var stroke: Color {
         switch channel {
         case .rgb: .white
-        case .red: EditorTheme.histogramRed
-        case .green: EditorTheme.histogramGreen
-        case .blue: EditorTheme.histogramBlue
+        case .red: DataColors.histogramRed
+        case .green: DataColors.histogramGreen
+        case .blue: DataColors.histogramBlue
         }
     }
 
@@ -35,7 +36,7 @@ struct VideoCurvePlot: View {
             let plot = CGRect(x: 0, y: 0, width: side, height: side)
             ZStack {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(EditorTheme.control)
+                    .fill(theme.tools.control)
                 grid(in: plot)
                 diagonal(in: plot)
                 curvePath(in: plot)
@@ -70,7 +71,7 @@ struct VideoCurvePlot: View {
                 path.addLine(to: CGPoint(x: plot.width, y: plot.height * t))
             }
         }
-        .stroke(EditorTheme.hairline, lineWidth: 0.5)
+        .stroke(theme.tools.hairline, lineWidth: 0.5)
     }
 
     private func diagonal(in plot: CGRect) -> some View {
@@ -78,7 +79,7 @@ struct VideoCurvePlot: View {
             path.move(to: CGPoint(x: 0, y: plot.height))
             path.addLine(to: CGPoint(x: plot.width, y: 0))
         }
-        .stroke(EditorTheme.dimText, style: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
+        .stroke(theme.tools.dimText, style: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
     }
 
     /// Drawn from the same 256-sample table the renderer uses, so the line on

@@ -100,6 +100,7 @@ enum EditorRailMode: String, CaseIterable, Identifiable {
 /// bottom. It never collapses — with the panel away it is the only thing left
 /// that can bring a tool back, which is exactly the job Lightroom's rail does.
 struct EditorToolRail: View {
+    @Environment(\.theme) private var theme
     let selected: EditorRailMode
     /// Marks the modes holding an edit on this photo, the way the section
     /// headers mark theirs.
@@ -142,7 +143,7 @@ struct EditorToolRail: View {
         }
         .padding(.vertical, AppTheme.Spacing.sm)
         .frame(width: EditorLayoutMetrics.sidebarRailWidth)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: edge == .trailing ? .leading : .trailing) {
             Hairline(.panelEdge, axis: .vertical)
         }
@@ -159,7 +160,7 @@ struct EditorToolRail: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(EditorTheme.commandGlyph)
-                .foregroundStyle(isActive ? EditorTheme.accent : EditorTheme.secondaryText)
+                .foregroundStyle(isActive ? theme.accent : theme.tools.secondaryText)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .background {
                     if isActive {
@@ -172,7 +173,7 @@ struct EditorToolRail: View {
                 .overlay(alignment: .topTrailing) {
                     if hasEdits {
                         Circle()
-                            .fill(EditorTheme.accent)
+                            .fill(theme.accent)
                             .frame(width: 5, height: 5)
                             .padding(AppTheme.Spacing.sm)
                     }
@@ -198,6 +199,7 @@ struct EditorToolRail: View {
 /// instead of two taps through a picker. The phone keeps the wheel — there the
 /// screen only has room for one group anyway.
 struct EditorSidebarSection<Content: View>: View {
+    @Environment(\.theme) private var theme
     @ScaledMetric(relativeTo: .subheadline)
     private var headerHeight = EditorLayoutMetrics.sidebarSectionHeaderHeight
     let group: EditorGroup
@@ -233,15 +235,15 @@ struct EditorSidebarSection<Content: View>: View {
                     // and a glyph per header made eight rows of decoration.
                     Image(systemName: "chevron.down")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(isActive ? EditorTheme.accent : EditorTheme.dimText)
+                        .foregroundStyle(isActive ? theme.accent : theme.tools.dimText)
                         .frame(width: AppTheme.Spacing.md)
                         .rotationEffect(.degrees(isExpanded ? 0 : -90))
                     Text(group.title)
                         .font(EditorTheme.sidebarGroupLabel)
-                        .foregroundStyle(isActive || isExpanded ? Color.white : EditorTheme.secondaryText)
+                        .foregroundStyle(isActive || isExpanded ? Color.white : theme.tools.secondaryText)
                     if hasEdits {
                         Circle()
-                            .fill(EditorTheme.accent)
+                            .fill(theme.accent)
                             .frame(width: 5, height: 5)
                     }
                     Spacer(minLength: 8)
@@ -269,7 +271,7 @@ struct EditorSidebarSection<Content: View>: View {
                     Button(action: reset) {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(EditorTheme.secondaryText)
+                            .foregroundStyle(theme.tools.secondaryText)
                             .frame(width: 32, height: 32)
                             .contentShape(Rectangle())
                     }
@@ -289,7 +291,7 @@ struct EditorSidebarSection<Content: View>: View {
         // block the way the histogram above them already does. The hairline
         // between sections went with it — a divider inside a card separates
         // rows that belong together, and between cards the gap does the job.
-        .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.lg))
         .padding(.horizontal, spacing)
         .padding(.top, spacing)
     }
@@ -297,6 +299,7 @@ struct EditorSidebarSection<Content: View>: View {
 
 /// The grab strip on the sidebar's inner edge.
 struct EditorSidebarResizeHandle: View {
+    @Environment(\.theme) private var theme
     let edge: EditorSidebarEdge
     /// Points the sidebar should grow by (negative shrinks), as the finger moves.
     var onDrag: (CGFloat) -> Void
@@ -304,7 +307,7 @@ struct EditorSidebarResizeHandle: View {
 
     var body: some View {
         Rectangle()
-            .fill(EditorTheme.panelSolid)
+            .fill(theme.tools.panelSolid)
             .overlay {
                 Capsule()
                     .fill(Color.white.opacity(0.18))

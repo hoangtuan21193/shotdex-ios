@@ -25,6 +25,7 @@ import ShotDexKit
 ///   `trackGradient` makes the track carry its own colour and suppresses the
 ///   accent fill — the colour is the meaning.
 struct EditorValueSlider: View {
+    @Environment(\.theme) private var theme
     let label: String
     let value: Double
     let range: ClosedRange<Double>
@@ -146,7 +147,7 @@ struct EditorValueSlider: View {
         if usesPanelStyle {
             Text(label)
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.panelText)
+                .foregroundStyle(theme.tools.panelText)
                 .lineLimit(1)
                 .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
         } else {
@@ -157,7 +158,7 @@ struct EditorValueSlider: View {
                         : .system(size: 10.5, weight: .semibold)
                 )
                 .tracking(isStacked ? 0 : 0.5)
-                .foregroundStyle(isActive ? .white : EditorTheme.secondaryText)
+                .foregroundStyle(isActive ? .white : theme.tools.secondaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
@@ -168,7 +169,7 @@ struct EditorValueSlider: View {
         if usesPanelStyle {
             Text(valueText)
                 .font(EditorTheme.rowValue)
-                .foregroundStyle(EditorTheme.panelText)
+                .foregroundStyle(theme.tools.panelText)
                 .lineLimit(1)
         } else {
             Text(valueText)
@@ -181,7 +182,7 @@ struct EditorValueSlider: View {
     /// The number of a row being dragged: accent in the older tier-D tools,
     /// white in Video Studio (`editorUsesNeutralSelection`).
     private var activeValueColor: Color {
-        usesNeutralSelection ? .white : EditorTheme.accent
+        usesNeutralSelection ? .white : theme.accent
     }
 
     @ViewBuilder
@@ -209,14 +210,14 @@ struct EditorValueSlider: View {
                     let start = min(frac, anchorFrac)
                     let end = max(frac, anchorFrac)
                     Capsule()
-                        .fill(EditorTheme.sliderFill)
+                        .fill(theme.tools.sliderFill)
                         .frame(width: max(0, (end - start) * width), height: 3)
                         .offset(x: start * width)
                 }
 
                 if showsAnchorNotch {
                     Rectangle()
-                        .fill(EditorTheme.sliderNotch)
+                        .fill(theme.tools.sliderNotch)
                         .frame(width: 1, height: 7)
                         .offset(x: anchorFrac * width - 0.5)
                 }
@@ -236,7 +237,7 @@ struct EditorValueSlider: View {
 
     private var neutralPanelTrack: LinearGradient {
         LinearGradient(
-            colors: [EditorTheme.sliderNeutralTrack, EditorTheme.sliderNeutralTrack],
+            colors: [theme.tools.sliderNeutralTrack, theme.tools.sliderNeutralTrack],
             startPoint: .leading,
             endPoint: .trailing
         )
@@ -399,12 +400,12 @@ struct EditorValueSlider: View {
 
     /// The trail from the anchor to the cursor. Accent with a glow in the older
     /// tier-D tools; in Video Studio the photo editor's fill — white 50 %, no
-    /// glow (`EditorTheme.sliderFill`, user 2026-11-26).
+    /// glow (`theme.tools.sliderFill`, user 2026-11-26).
     @ViewBuilder
     private func accentFill(width: CGFloat, fraction: CGFloat, anchor: CGFloat) -> some View {
         let start = min(fraction, anchor)
         let end = max(fraction, anchor)
-        let color = usesNeutralSelection ? EditorTheme.sliderFill : EditorTheme.accent
+        let color = usesNeutralSelection ? theme.tools.sliderFill : theme.accent
         Capsule()
             .fill(color)
             .frame(width: max(0, (end - start) * width), height: 4)

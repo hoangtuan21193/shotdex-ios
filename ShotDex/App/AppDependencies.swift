@@ -423,7 +423,7 @@ final class AppDependencies {
         }
         #endif
         let originalDownloads = OriginalDownloadModel(
-            fetcher: originalFetcher, gate: indexInteractionGate, availableBytes: availableBytes
+            fetcher: originalFetcher, gate: indexInteractionGate, theme: theme, availableBytes: availableBytes
         )
         self.originalDownloads = originalDownloads
         // Shares and drags stamp Watermark When Sharing (FS-05.04 §4).

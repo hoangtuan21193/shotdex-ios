@@ -35,6 +35,7 @@ struct PhotoStackPresentation: Identifiable {
 /// new photo out of several — so it saves a new asset and gets out of the way.
 /// The work lives in `PhotoStackModel`; this view only draws it.
 struct PhotoStackScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
     /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
@@ -78,12 +79,12 @@ struct PhotoStackScreen: View {
 
     var body: some View {
         ZStack {
-            EditorTheme.background.ignoresSafeArea()
+            theme.tools.background.ignoresSafeArea()
             if let model {
                 content(model)
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         .task {
             let model = PhotoStackModel(
                 purpose: presentation.purpose,
@@ -114,7 +115,7 @@ struct PhotoStackScreen: View {
                         panel(model)
                     }
                     .frame(width: Self.inspectorWidth)
-                    .background(EditorTheme.panelSolid)
+                    .background(theme.tools.panelSolid)
                     .overlay(alignment: .leading) {
                         Hairline(.panelEdge, axis: .vertical)
                     }
@@ -191,7 +192,7 @@ struct PhotoStackScreen: View {
                 if model.hdr != nil { runPaid(.combineSave) { isChoosingFormat = true } } else { runPaid(.combineSave) { model.save() } }
             }
                 .fontWeight(.semibold)
-                .foregroundStyle(model.canSave ? EditorTheme.accent : EditorTheme.dimText)
+                .foregroundStyle(model.canSave ? theme.accent : theme.tools.dimText)
                 .disabled(!model.canSave)
                 .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
@@ -273,7 +274,7 @@ struct PhotoStackScreen: View {
                 for point in points.dropFirst() { path.addLine(to: point) }
                 if points.count == 1 { path.addLine(to: first) }
             }
-            .stroke(EditorTheme.accent.opacity(0.45), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            .stroke(theme.accent.opacity(0.45), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -307,7 +308,7 @@ struct PhotoStackScreen: View {
              ? "Paint where the stack went wrong. Each stroke takes that area from the frame sharpest where it starts."
              : "Paint where the stack went wrong. Strokes take that area from the frame picked below.")
             .font(EditorTheme.maskSubtitle)
-            .foregroundStyle(EditorTheme.dimText)
+            .foregroundStyle(theme.tools.dimText)
             .fixedSize(horizontal: false, vertical: true)
 
         EditorValueSlider(
@@ -330,11 +331,11 @@ struct PhotoStackScreen: View {
                 Label("Undo", systemImage: "arrow.uturn.backward")
             }
             .disabled(!model.canUndoRetouch)
-            .foregroundStyle(model.canUndoRetouch ? .white : EditorTheme.dimText)
+            .foregroundStyle(model.canUndoRetouch ? .white : theme.tools.dimText)
             Spacer()
             Button("Done") { model.endRetouch() }
                 .fontWeight(.semibold)
-                .foregroundStyle(EditorTheme.accent)
+                .foregroundStyle(theme.accent)
         }
         .font(EditorTheme.rowLabel)
         .frame(minHeight: AppTheme.Size.minTouch)
@@ -353,7 +354,7 @@ struct PhotoStackScreen: View {
                         .font(EditorTheme.rowLabel.weight(.semibold))
                         .foregroundStyle(.white)
                         .frame(width: side, height: side)
-                        .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.sm))
+                        .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.sm))
                         .selectionRing(model.picksFrameAutomatically, radius: AppTheme.Radius.sm)
                 }
                 .buttonStyle(.plain)
@@ -374,7 +375,7 @@ struct PhotoStackScreen: View {
                                 // like the same choice.
                                 RoundedRectangle.app(AppTheme.Radius.sm)
                                     .strokeBorder(
-                                        isCurrent ? (model.picksFrameAutomatically ? EditorTheme.secondaryText : EditorTheme.accent) : Color.clear,
+                                        isCurrent ? (model.picksFrameAutomatically ? theme.tools.secondaryText : theme.accent) : Color.clear,
                                         lineWidth: 2
                                     )
                             }
@@ -404,7 +405,7 @@ struct PhotoStackScreen: View {
 
         Text(model.focusOptions.method.purposeDescription)
             .font(EditorTheme.maskSubtitle)
-            .foregroundStyle(EditorTheme.dimText)
+            .foregroundStyle(theme.tools.dimText)
             .fixedSize(horizontal: false, vertical: true)
 
         let options = model.focusOptions
@@ -452,7 +453,7 @@ struct PhotoStackScreen: View {
                   systemImage: "paintbrush.pointed")
                 .font(EditorTheme.rowLabel.weight(.semibold))
         }
-        .foregroundStyle(model.canRetouch ? EditorTheme.accent : EditorTheme.dimText)
+        .foregroundStyle(model.canRetouch ? theme.accent : theme.tools.dimText)
         .disabled(!model.canRetouch)
         .frame(minHeight: AppTheme.Size.minTouch)
     }
@@ -478,7 +479,7 @@ struct PhotoStackScreen: View {
 
         Text(model.hdrOptions.deghost.purposeDescription)
             .font(EditorTheme.maskSubtitle)
-            .foregroundStyle(EditorTheme.dimText)
+            .foregroundStyle(theme.tools.dimText)
             .fixedSize(horizontal: false, vertical: true)
 
         let strength = Int((model.hdrOptions.strength * 100).rounded())
@@ -506,13 +507,13 @@ struct PhotoStackScreen: View {
                 systemImage: "info.circle"
             )
             .font(EditorTheme.maskSubtitle)
-            .foregroundStyle(EditorTheme.dimText)
+            .foregroundStyle(theme.tools.dimText)
             .fixedSize(horizontal: false, vertical: true)
         } else {
             ForEach(model.hdrNotes, id: \.self) { note in
                 Label(note, systemImage: "exclamationmark.triangle")
                     .font(EditorTheme.maskSubtitle)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -533,7 +534,7 @@ struct PhotoStackScreen: View {
 
             Text(presentation.purpose == .hdr ? Self.hdrDescription : model.mode.purposeDescription)
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
             if presentation.purpose == .hdr {
@@ -550,12 +551,12 @@ struct PhotoStackScreen: View {
                 HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.md) {
                     Label(message, systemImage: "icloud.slash")
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Button("Retry") { model.retryMissingFrames() }
                         .font(EditorTheme.rowLabel.weight(.semibold))
-                        .foregroundStyle(EditorTheme.accent)
+                        .foregroundStyle(theme.accent)
                         .disabled(model.isWorking)
                         .frame(minHeight: AppTheme.Size.minTouch)
                 }
@@ -566,7 +567,7 @@ struct PhotoStackScreen: View {
             } else if let message = model.excludedFramesMessage {
                 Label(message, systemImage: "exclamationmark.triangle")
                     .font(EditorTheme.maskSubtitle)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             } else if model.mode.needsAlignment {
                 Label(
@@ -574,13 +575,13 @@ struct PhotoStackScreen: View {
                     systemImage: "info.circle"
                 )
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(AppTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) {
             Hairline(.panelEdge)
         }

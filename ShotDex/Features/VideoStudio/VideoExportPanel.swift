@@ -6,6 +6,7 @@ import SwiftUI
 /// Video Settings; a tap opens them) and one Export button; then it shows
 /// the export running, saving, or what went wrong.
 struct VideoExportPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     /// A project of server photos (FS-17.06 §5b): the file goes to the
     /// export sheet, not to Photos.
@@ -114,7 +115,7 @@ struct VideoExportPanel: View {
                         length: VideoStudioMetrics.shortDuration(model.totalDuration)
                     ))
                     .font(.system(size: 15))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(height: 20)
                 }
                 .lineLimit(1)
@@ -158,7 +159,7 @@ struct VideoExportPanel: View {
         }
         .padding(.horizontal, Sheet.inset)
         .frame(width: Sheet.width, height: model.isExportBusy ? Sheet.exportingHeight : Sheet.readyHeight)
-        .background(EditorTheme.sheet)
+        .background(theme.tools.sheet)
     }
 
     /// The export's fraction while it renders; nil in every other state.
@@ -204,7 +205,7 @@ struct VideoExportPanel: View {
                 .accessibilityLabel(Text(isSaving ? headline : VideoStudioCopy.exportingAccessibility(percent)))
             Text(verbatim: detail)
                 .font(.footnote.monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             if !isSaving {
                 sheetCancelButton
             }
@@ -219,10 +220,10 @@ struct VideoExportPanel: View {
         } label: {
             Text(VideoStudioCopy.cancelExport)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(EditorTheme.timelineDestructive)
+                .foregroundStyle(DataColors.timelineDestructive)
                 .frame(width: Self.sheetCancelWidth, height: AppTheme.Size.minTouch)
                 .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                    .fill(EditorTheme.timelineDestructive.opacity(0.18)))
+                    .fill(DataColors.timelineDestructive.opacity(0.18)))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -276,7 +277,7 @@ struct VideoExportPanel: View {
             isServerRun: server != nil
         ))
             .font(.system(size: 13))
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .padding(.top, 12)
             .accessibilityIdentifier("exportDestination")
         failureLines(fontSize: 15)
@@ -287,7 +288,7 @@ struct VideoExportPanel: View {
         if case .failed(let message) = model.exportState {
             Text(message)
                 .font(.system(size: fontSize, weight: .medium))
-                .foregroundStyle(EditorTheme.timelineDestructive)
+                .foregroundStyle(DataColors.timelineDestructive)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
                 .accessibilityIdentifier("exportError")
@@ -408,7 +409,7 @@ struct VideoExportPanel: View {
         HStack(alignment: .center, spacing: 16) {
             Text(verbatim: exportFootSummary)
                 .font(.system(size: 15, design: .monospaced))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .lineLimit(1)
             Spacer(minLength: 0)
             Button {
@@ -421,7 +422,7 @@ struct VideoExportPanel: View {
                     .minimumScaleFactor(0.8)
                     .padding(.horizontal, 8)
                     .frame(width: Sheet.exportSize.width, height: Sheet.exportSize.height)
-                    .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(EditorTheme.accent))
+                    .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(theme.accent))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -460,7 +461,7 @@ struct VideoExportPanel: View {
             .padding(.top, windowClass == .duoInner ? 1 : (windowClass == .duoCover ? 8 : 14))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
     }
 
     /// Where the video goes: Photos, or — for server photos — the export
@@ -552,7 +553,7 @@ struct VideoExportPanel: View {
                 if model.exportNeedsFraming {
                     Text(VideoStudioCopy.yourProjectIs(model.recipe.aspect.displayName))
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                         .padding(.top, 10)
                         .padding(.bottom, 6)
                     CaptionChipRow(
@@ -597,7 +598,7 @@ struct VideoExportPanel: View {
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.startButtonHeight)
-                .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(EditorTheme.accent))
+                .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(theme.accent))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -637,11 +638,11 @@ struct VideoExportPanel: View {
             } label: {
                 Text(VideoStudioCopy.cancelExport)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(EditorTheme.timelineDestructive)
+                    .foregroundStyle(DataColors.timelineDestructive)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
                     .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                        .fill(EditorTheme.timelineDestructive.opacity(0.18)))
+                        .fill(DataColors.timelineDestructive.opacity(0.18)))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

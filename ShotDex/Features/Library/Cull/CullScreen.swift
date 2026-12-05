@@ -7,6 +7,7 @@ import SwiftUI
 /// `[Reject] [★★★★★] [Pick]`, and the filmstrip. Marks are written as they
 /// are set; closing ends the pass and its undo.
 struct CullScreen: View {
+    @Environment(\.theme) private var theme
     @State var model: CullModel
     let photoLibrary: PhotoLibraryService
     @Environment(\.dismiss) private var dismiss
@@ -54,9 +55,9 @@ struct CullScreen: View {
                 model.loadCurrent()
             }
         }
-        .background(EditorTheme.background.ignoresSafeArea())
+        .background(theme.tools.background.ignoresSafeArea())
         .background { keyButtons }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         .statusBarHidden(false)
         // The iPad frame's menu bar steps aside while this covers it (FS-21.01 §7).
         .focusedSceneValue(\.shellIsCovered, true)
@@ -103,7 +104,7 @@ struct CullScreen: View {
                 let summary = model.summary
                 Text(MarkCopy.cullProgress(picks: summary.picks, rejected: summary.rejected))
                     .font(.system(size: 12))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(1)
             }
             // One element at least 44pt square, as every control of the
@@ -132,7 +133,7 @@ struct CullScreen: View {
     private var exifLine: some View {
         Text(model.exifLine)
             .font(.system(size: 12))
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .lineLimit(1)
             .frame(height: CullLayout.exifLineHeight)
             .frame(maxWidth: .infinity)
@@ -150,7 +151,7 @@ struct CullScreen: View {
                 )
                 .id(model.currentId)
             } else {
-                ProgressView().tint(EditorTheme.secondaryText)
+                ProgressView().tint(theme.tools.secondaryText)
             }
             if model.isCurrentVideo, let asset = model.currentAsset {
                 CullVideoPlayer(asset: asset, photoLibrary: photoLibrary)
@@ -163,7 +164,7 @@ struct CullScreen: View {
                 // and is never fetched here (FS-01.12b AC-8).
                 Image(systemName: "icloud")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .padding(CullLayout.edgeInset)
                     .accessibilityLabel(String(localized: "Original in iCloud", comment: "VoiceOver: the photo's original is only in iCloud"))
             }
@@ -206,6 +207,7 @@ struct CullScreen: View {
 /// The pass's strip: square cells, the current one ringed in white, each
 /// with its flag and stars (FS-01.12b §5). Tapping a cell goes there.
 struct CullFilmstrip: View {
+    @Environment(\.theme) private var theme
     let model: CullModel
     let photoLibrary: PhotoLibraryService
     let layout: CullLayout
@@ -232,7 +234,7 @@ struct CullFilmstrip: View {
         .frame(height: layout.filmstripHeight)
         // Stops at the strip: below it is the home indicator's black, as on
         // the board, not a slab running to the screen's edge.
-        .background(EditorTheme.panelSolid, ignoresSafeAreaEdges: [])
+        .background(theme.tools.panelSolid, ignoresSafeAreaEdges: [])
         .accessibilityLabel(MarkCopy.filmstrip)
     }
 
@@ -276,6 +278,7 @@ struct CullFilmstrip: View {
 
 /// One filmstrip cell's thumbnail.
 struct CullThumbnail: View {
+    @Environment(\.theme) private var theme
     let asset: PHAsset?
     let photoLibrary: PhotoLibraryService
     let side: CGFloat
@@ -284,7 +287,7 @@ struct CullThumbnail: View {
 
     var body: some View {
         Rectangle()
-            .fill(EditorTheme.control)
+            .fill(theme.tools.control)
             .overlay {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFill()
@@ -324,6 +327,7 @@ struct CullThumbnail: View {
 /// Builds the pass once its photos are fetched — a whole library's worth
 /// for Cull From Here, so off the main actor.
 struct CullHost: View {
+    @Environment(\.theme) private var theme
     let request: CullRequest
     @Environment(AppDependencies.self) private var dependencies
     @State private var model: CullModel?
@@ -359,7 +363,7 @@ struct CullHost: View {
                     }
                 )
             } else {
-                EditorTheme.background.ignoresSafeArea()
+                theme.tools.background.ignoresSafeArea()
             }
         }
         .sourceDeletion($sourceDeletion) { removed, _ in

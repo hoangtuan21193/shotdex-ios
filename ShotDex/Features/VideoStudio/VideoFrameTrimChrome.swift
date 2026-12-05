@@ -104,9 +104,9 @@ struct VideoFrameTrimLoupe: View {
             .frame(width: stripWidth, height: metrics.loupeDiameterPhone, alignment: .topLeading)
             .offset(x: (metrics.loupeDiameterPhone - stripWidth) / 2 + metrics.loupeStep / 2 - metrics.loupeSlice / 2 - 0.5)
             Rectangle()
-                .fill(EditorTheme.timelineSelection)
+                .fill(DataColors.timelineSelection)
                 .frame(width: 3, height: metrics.loupeDiameterPhone)
-                .shadow(color: EditorTheme.timelineSelection.opacity(0.9), radius: 4)
+                .shadow(color: DataColors.timelineSelection.opacity(0.9), radius: 4)
                 .offset(x: metrics.loupeDiameterPhone / 2 - 1.5)
             Text(verbatim: isOffline ? VideoStudioCopy.offline : label)
                 .font(.system(size: 10.5, design: .monospaced))
@@ -233,6 +233,7 @@ struct VideoPrecisionBlock: View {
 /// glyph, the name in 15pt over two lines at most (146 wide, 32 in), the
 /// 51×31 switch at the column's end — 44 tall, 48 apart.
 struct VideoDeskSwitchRow: View {
+    @Environment(\.theme) private var theme
     let title: String
     let systemImage: String
     let isOn: Binding<Bool>
@@ -241,7 +242,7 @@ struct VideoDeskSwitchRow: View {
         HStack(spacing: 0) {
             Image(systemName: systemImage)
                 .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .frame(width: 20, alignment: .leading)
                 .padding(.trailing, 12)
                 .accessibilityHidden(true)

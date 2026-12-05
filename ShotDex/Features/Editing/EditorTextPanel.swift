@@ -9,6 +9,7 @@ import ShotDexKit
 /// by touch-and-hold drag (`.onMove`), the drag-handle glyph on the left saying so;
 /// the drawing is fixed at the back and has no handle.
 struct EditorTextPanel: View {
+    @Environment(\.theme) private var theme
     @Environment(\.editorPanelScrolls) private var panelScrolls
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
@@ -65,7 +66,7 @@ struct EditorTextPanel: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(height: AppTheme.Size.minTouch)
-                .background(EditorTheme.control, in: Capsule())
+                .background(theme.tools.control, in: Capsule())
                 .contentShape(Capsule())
             }
             .accessibilityLabel("Add layer")
@@ -96,7 +97,7 @@ struct EditorTextPanel: View {
         } label: {
             Image(systemName: "arrow.counterclockwise")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(hasLayers ? EditorTheme.secondaryText : EditorTheme.dimText)
+                .foregroundStyle(hasLayers ? theme.tools.secondaryText : theme.tools.dimText)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
@@ -137,7 +138,7 @@ struct EditorTextPanel: View {
         HStack(spacing: 4) {
             Image(systemName: "plus")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(EditorTheme.accent)
+                .foregroundStyle(theme.accent)
             Image(systemName: icon)
                 .font(.system(size: 12, weight: .medium))
             Text(title)
@@ -148,7 +149,7 @@ struct EditorTextPanel: View {
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
         .frame(height: 28)
-        .background(EditorTheme.control, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+        .background(theme.tools.control, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
         .minimumHitTarget(drawnHeight: 28)
     }
 
@@ -174,14 +175,14 @@ struct EditorTextPanel: View {
         VStack(spacing: 8) {
             Image(systemName: "textformat")
                 .font(.system(size: 26))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             Text("No layers yet")
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Text("Add a caption, draw on the photo, or stamp a saved preset. "
                 + "Text can carry the photo's own camera and exposure.")
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
         }
@@ -279,6 +280,7 @@ struct EditorTextPanel: View {
 /// swipe deletes it; a touch-and-hold drags it to reorder (when the enclosing list
 /// enables `.onMove`), which the left-hand handle glyph advertises.
 struct EditorLayerRow: View {
+    @Environment(\.theme) private var theme
     let icon: String
     let title: String
     let subtitle: String
@@ -294,7 +296,7 @@ struct EditorLayerRow: View {
         HStack(spacing: 8) {
             Image(systemName: "line.3.horizontal")
                 .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .frame(width: 22)
                 .opacity(showsHandle ? 1 : 0)
                 .accessibilityHidden(true)
@@ -308,14 +310,14 @@ struct EditorLayerRow: View {
                     .truncationMode(.tail)
                 Text(subtitle)
                     .font(EditorTheme.maskSubtitle)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             Button(action: onToggleVisibility) {
                 Image(systemName: isVisible ? "eye" : "eye.slash")
                     .font(.system(size: 15))
-                    .foregroundStyle(isVisible ? EditorTheme.accent : EditorTheme.dimText)
+                    .foregroundStyle(isVisible ? theme.accent : theme.tools.dimText)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -334,13 +336,13 @@ struct EditorLayerRow: View {
         .padding(.trailing, 2)
         .frame(height: 56)
         .background(
-            isSelected ? EditorTheme.accent.opacity(0.13) : EditorTheme.maskRow,
+            isSelected ? theme.accent.opacity(0.13) : theme.tools.maskRow,
             in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
         )
         .overlay {
             if isSelected {
                 RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-                    .stroke(EditorTheme.accent.opacity(0.4), lineWidth: 1)
+                    .stroke(theme.accent.opacity(0.4), lineWidth: 1)
             }
         }
         .contentShape(Rectangle())
@@ -353,8 +355,8 @@ struct EditorLayerRow: View {
     }
 
     private var rowTint: Color {
-        if isSelected { return EditorTheme.accent }
-        return isVisible ? .white : EditorTheme.dimText
+        if isSelected { return theme.accent }
+        return isVisible ? .white : theme.tools.dimText
     }
 
     private var iconTile: some View {
@@ -364,7 +366,7 @@ struct EditorLayerRow: View {
             .overlay {
                 Image(systemName: icon)
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
     }
 }

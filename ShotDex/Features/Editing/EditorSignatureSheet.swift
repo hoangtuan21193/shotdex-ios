@@ -3,6 +3,7 @@ import ShotDexKit
 
 /// The saved signature library: stamp one onto this photo, or manage the list.
 struct EditorSignatureSheet: View {
+    @Environment(\.theme) private var theme
     let presets: [SignaturePreset]
     let onApply: (SignaturePreset) -> Void
     let onRename: (UUID, String) -> Void
@@ -21,7 +22,7 @@ struct EditorSignatureSheet: View {
                     list
                 }
             }
-            .background(EditorTheme.panel)
+            .background(theme.tools.panel)
             .navigationTitle("Presets")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -39,7 +40,7 @@ struct EditorSignatureSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
     }
 
     private var isRenaming: Binding<Bool> {
@@ -53,14 +54,14 @@ struct EditorSignatureSheet: View {
         VStack(spacing: 8) {
             Image(systemName: "signature")
                 .font(.system(size: 32, weight: .light))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             Text("No presets yet")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.white)
             Text("Set up a caption or a logo on a photo, then use Save Preset "
                 + "to keep it for the next one.")
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -79,7 +80,7 @@ struct EditorSignatureSheet: View {
                         HStack(spacing: 12) {
                             Image(systemName: "signature")
                                 .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(EditorTheme.secondaryText)
+                                .foregroundStyle(theme.tools.secondaryText)
                                 .frame(width: 24)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(preset.name)
@@ -87,13 +88,13 @@ struct EditorSignatureSheet: View {
                                     .foregroundStyle(.white)
                                 Text(summary(preset))
                                     .font(EditorTheme.maskSubtitle)
-                                    .foregroundStyle(EditorTheme.dimText)
+                                    .foregroundStyle(theme.tools.dimText)
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 0)
                             Text("Apply")
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(EditorTheme.accent)
+                                .foregroundStyle(theme.accent)
                         }
                         .padding(.horizontal, 16)
                         .frame(height: 56)

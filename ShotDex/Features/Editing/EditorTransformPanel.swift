@@ -4,6 +4,7 @@ import ShotDexKit
 /// One section of the phone's Transform list (FS-03.13b §3). Geometry's
 /// sliders come from the adjustment catalog and are drawn by the screen.
 struct EditorTransformSectionView: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     let section: EditorTransformSection
@@ -133,7 +134,7 @@ struct EditorTransformSectionView: View {
             if let autoNote {
                 Text(autoNote)
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.panelHint)
+                    .foregroundStyle(theme.tools.panelHint)
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
@@ -141,7 +142,7 @@ struct EditorTransformSectionView: View {
             if chrome.isStraightenToolOn {
                 Text("Drag a line along something that should be level, like the horizon or a table edge.")
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.panelHint)
+                    .foregroundStyle(theme.tools.panelHint)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .padding(.vertical, AppTheme.Spacing.xs)

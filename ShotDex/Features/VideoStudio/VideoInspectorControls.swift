@@ -79,6 +79,7 @@ struct MutableVolumeRow: View {
 /// editing covers most captions; the expand button hands off to the full-screen
 /// editor for multi-line ones.
 struct OverlayTextField: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let overlay: PhotoOverlay
     let onExpand: () -> Void
@@ -121,7 +122,7 @@ struct OverlayTextField: View {
             Button(action: onExpand) {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
                     .frame(width: isDesk ? 44 : 28, height: isDesk ? 44 : 28)
             }
             .buttonStyle(.plain)
@@ -144,6 +145,7 @@ struct OverlayTextField: View {
 /// the row never overflows the sheet. No system `ColorPicker`, matching the rest
 /// of the app.
 struct OverlaySwatchRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let selected: OverlayColor
     let set: (OverlayColor) -> Void
@@ -180,7 +182,7 @@ struct OverlaySwatchRow: View {
             Circle()
                 .fill(Color(red: color.red, green: color.green, blue: color.blue))
                 .frame(width: 26, height: 26)
-                .overlay { Circle().strokeBorder(EditorTheme.hairline, lineWidth: 1) }
+                .overlay { Circle().strokeBorder(theme.tools.hairline, lineWidth: 1) }
                 // The photo editor's swatch ring, clear of the disc.
                 .selectionRing(isSelected, in: Circle(), outset: AppTheme.Size.selectionRingGap)
                 .frame(width: 34, height: 34)
@@ -374,13 +376,23 @@ extension View {
     /// A choice tile in a Video Studio panel — Motion, Animate In/Out, the
     /// caption's alignment and B / I: white glyph and text on white 20 % when
     /// chosen, 6 % otherwise, `r-sm`. The photo editor panel's chip
-    /// (`EditorTheme.chipSelected` / `chipIdle`, FS-03.12); never accent,
+    /// (`theme.tools.chipSelected` / `chipIdle`, FS-03.12); never accent,
     /// which is Export's alone (user 2026-11-26, DESIGN.md §3.3).
     func videoChoiceTile(isSelected: Bool) -> some View {
-        foregroundStyle(.white)
+        modifier(VideoChoiceTile(isSelected: isSelected))
+    }
+}
+
+private struct VideoChoiceTile: ViewModifier {
+    @Environment(\.theme) private var theme
+    let isSelected: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(.white)
             .background(
                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                    .fill(isSelected ? EditorTheme.chipSelected : EditorTheme.chipIdle)
+                    .fill(isSelected ? theme.tools.chipSelected : theme.tools.chipIdle)
             )
     }
 }
@@ -410,9 +422,11 @@ struct VideoTextButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(EditorTheme.pillLabel)
-            .foregroundStyle(isEnabled ? Color.white : EditorTheme.glyphDisabled)
-            .opacity(configuration.isPressed ? 0.6 : 1)
+        ThemeReader { theme in
+            configuration.label
+                .font(EditorTheme.pillLabel)
+                .foregroundStyle(isEnabled ? Color.white : theme.tools.glyphDisabled)
+                .opacity(configuration.isPressed ? 0.6 : 1)
+        }
     }
 }

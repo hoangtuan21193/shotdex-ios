@@ -25,7 +25,7 @@ struct VideoCompareScreen: View {
 
     var body: some View {
         ZStack {
-            EditorTheme.background.ignoresSafeArea()
+            theme.tools.background.ignoresSafeArea()
             GeometryReader { proxy in
                 let isWide = proxy.size.width >= WideLayout.minimumWidth
                 VStack(spacing: AppTheme.Spacing.md) {
@@ -46,7 +46,7 @@ struct VideoCompareScreen: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         .background { keys }
         .task {
             synchronizer.onZoomChange = { scale in zoom = scale }
@@ -73,7 +73,7 @@ struct VideoCompareScreen: View {
                 if let pair = model.currentPair {
                     Text(VideoCompressionCopy.saved(pair.savedBytes))
                         .font(.footnote.monospacedDigit())
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
             }
             .lineLimit(1)
@@ -221,7 +221,7 @@ struct VideoCompareScreen: View {
                 Text(VideoCompressionCopy.time(model.duration))
             }
             .font(.caption.monospacedDigit())
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             HStack(spacing: AppTheme.Spacing.xl) {
                 transportButton("backward.frame.fill", VideoCompressionCopy.previousFrame) { model.stepFrame(-1) }
                 Button(action: model.togglePlay) {
@@ -266,11 +266,11 @@ struct VideoCompareScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 stepper
                 Text(VideoCompressionCopy.compareKeys)
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .font(.caption)
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
         } else {
@@ -278,7 +278,7 @@ struct VideoCompareScreen: View {
                 stepper
                 Text(VideoCompressionCopy.compareHint)
                     .font(.caption)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .multilineTextAlignment(.center)
             }
         }
@@ -293,7 +293,7 @@ struct VideoCompareScreen: View {
             .accessibilityLabel(VideoCompressionCopy.previousVideo)
             Text(model.currentIndex.map { VideoCompressionCopy.position($0, of: model.pairs.count) } ?? "")
                 .font(.footnote.monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Button { model.stepVideo(1) } label: {
                 Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle())
             }

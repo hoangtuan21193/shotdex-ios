@@ -9,6 +9,7 @@ import SwiftUI
 /// slider; on iOS 26 it also draws as a popover that hides the `.cancel`
 /// button, which is why the rest of tier D stopped using it (spec §10.5).
 struct VideoTransitionSheet: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let index: Int
     let onClose: () -> Void
@@ -79,15 +80,15 @@ struct VideoTransitionSheet: View {
                 // lies.
                 Text(allowanceNote)
                     .font(.system(size: 11))
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
                     .padding(.horizontal, AppTheme.Spacing.lg)
             }
 
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(EditorTheme.panelSolid)
-        .preferredColorScheme(.dark)
+        .background(theme.tools.panelSolid)
+        .toolsColorScheme()
     }
 
     /// Split out of the row: the whole `ScrollView` with this inline is past
@@ -106,7 +107,7 @@ struct VideoTransitionSheet: View {
             .frame(width: 74, height: 56)
             .background(
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.commandCellRadius, style: .continuous)
-                    .fill(isOn ? Color.white : EditorTheme.trackChip)
+                    .fill(isOn ? Color.white : theme.tools.trackChip)
             )
             .contentShape(Rectangle())
         }

@@ -5,6 +5,7 @@ import UIKit
 /// — what the analysis found, or that it is finding — then Snap, SNAP TO,
 /// Offset and Cut Clips to Beat.
 struct VideoBeatsPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let music: MusicTrack
     var isDesk = false
@@ -133,7 +134,7 @@ struct VideoBeatsPanel: View {
                                 .frame(height: isCover ? 28 : 30)
                                 .background(
                                     RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                                        .fill(isOn ? EditorTheme.chipSelected : EditorTheme.chipIdle)
+                                        .fill(isOn ? theme.tools.chipSelected : theme.tools.chipIdle)
                                 )
                                 .contentShape(Rectangle())
                         }
@@ -161,7 +162,7 @@ struct VideoBeatsPanel: View {
         let range = Double(MusicBeatSnap.offsetRange.lowerBound)...Double(MusicBeatSnap.offsetRange.upperBound)
         // The track is the beat colour, with a white trail from 0 rather
         // than the plain fill the other studio sliders draw (AC-16).
-        let beatColor = EditorTheme.timelineBeat.opacity(0.35)
+        let beatColor = DataColors.timelineBeat.opacity(0.35)
         Group {
             if isDesk {
                 // The iPad's Mac-style row, 44 tall (F2_IL_BeatSnap).
@@ -200,7 +201,7 @@ struct VideoBeatsPanel: View {
             HStack(spacing: 10) {
                 Image(systemName: VideoItemCommand.beats.systemImage)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(EditorTheme.timelineBeat)
+                    .foregroundStyle(DataColors.timelineBeat)
                     .frame(width: 22)
                 Text(VideoStudioCopy.bpmLine(analysis.bpm))
                     .font(.system(size: 17))
@@ -278,7 +279,7 @@ struct VideoBeatsPanel: View {
                             .frame(height: isDesk ? 32 : 28)
                             .background(
                                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                                    .fill(isOn ? EditorTheme.chipSelected : EditorTheme.chipIdle)
+                                    .fill(isOn ? theme.tools.chipSelected : theme.tools.chipIdle)
                             )
                             .contentShape(Rectangle())
                     }
@@ -292,7 +293,7 @@ struct VideoBeatsPanel: View {
                     .foregroundStyle(.white)
             } icon: {
                 Image(systemName: VideoItemCommand.beats.systemImage)
-                    .foregroundStyle(EditorTheme.timelineBeat)
+                    .foregroundStyle(DataColors.timelineBeat)
             }
             Label {
                 Text(VideoStudioCopy.photosStretchVideosTrim)
@@ -331,15 +332,15 @@ struct VideoBeatsPanel: View {
         let state = model.beatState(for: music)
         return HStack(spacing: 12) {
             ZStack {
-                Circle().fill(EditorTheme.timelineBeat.opacity(0.16))
+                Circle().fill(DataColors.timelineBeat.opacity(0.16))
                 if state == .finding || state == nil {
                     ProgressView()
                         .controlSize(.small)
-                        .tint(EditorTheme.timelineBeat)
+                        .tint(DataColors.timelineBeat)
                 } else {
                     Image(systemName: VideoItemCommand.beats.systemImage)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(EditorTheme.timelineBeat)
+                        .foregroundStyle(DataColors.timelineBeat)
                 }
             }
             .frame(width: VideoStudioMetrics.beatCardDisc, height: VideoStudioMetrics.beatCardDisc)
@@ -409,17 +410,17 @@ struct BeatTickMarks: View {
                     if tick.isBar {
                         let line = VideoStudioMetrics.barTick
                         let square = VideoStudioMetrics.barTickSquare
-                        context.fill(Path(CGRect(x: x - square / 2, y: 0, width: square, height: square)), with: .color(EditorTheme.timelineBeat))
-                        context.fill(Path(CGRect(x: x - line.width / 2, y: 0, width: line.width, height: line.height)), with: .color(EditorTheme.timelineBeat))
+                        context.fill(Path(CGRect(x: x - square / 2, y: 0, width: square, height: square)), with: .color(DataColors.timelineBeat))
+                        context.fill(Path(CGRect(x: x - line.width / 2, y: 0, width: line.width, height: line.height)), with: .color(DataColors.timelineBeat))
                     } else {
                         let line = VideoStudioMetrics.beatTick
-                        context.fill(Path(CGRect(x: x - line.width / 2, y: 0, width: line.width, height: line.height)), with: .color(EditorTheme.timelineBeat.opacity(0.7)))
+                        context.fill(Path(CGRect(x: x - line.width / 2, y: 0, width: line.width, height: line.height)), with: .color(DataColors.timelineBeat.opacity(0.7)))
                     }
                 case .overview:
                     let line = tick.isBar ? VideoStudioMetrics.overviewBarTick : VideoStudioMetrics.overviewBeatTick
                     context.fill(
                         Path(CGRect(x: x - line.width / 2, y: 0, width: line.width, height: line.height)),
-                        with: .color(EditorTheme.timelineBeat.opacity(tick.isBar ? 1 : 0.55))
+                        with: .color(DataColors.timelineBeat.opacity(tick.isBar ? 1 : 0.55))
                     )
                 }
             }

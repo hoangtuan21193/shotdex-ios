@@ -6,6 +6,7 @@ import ShotDexKit
 /// Lens. The three strengths follow under LENS PROFILE in the generic rows.
 /// No "Lensfun" anywhere on screen — the credit lives in Settings.
 struct EditorLensProfileSection: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @State private var isPickerPresented = false
 
@@ -43,11 +44,11 @@ struct EditorLensProfileSection: View {
             VStack(alignment: .leading, spacing: 2) {
                 statusText(panel)
                     .font(EditorTheme.maskSubtitle)
-                    .foregroundStyle(isOn ? EditorTheme.secondaryText : EditorTheme.dimText)
+                    .foregroundStyle(isOn ? theme.tools.secondaryText : theme.tools.dimText)
                 if panel == .builtIn {
                     Text("Strength controls need a lens profile")
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -104,6 +105,7 @@ struct EditorLensProfileSection: View {
 /// mount first. The data's credit is in Settings › Acknowledgements
 /// (FS-03.16b §3), not here.
 struct EditorLensPickerSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let selectedID: String?
     let cameraMount: String?
@@ -164,7 +166,7 @@ struct EditorLensPickerSheet: View {
                 .prefersVerticalBar()
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
     }
 
     private func row(_ lens: LensfunLens) -> some View {
@@ -183,7 +185,7 @@ struct EditorLensPickerSheet: View {
                 Spacer()
                 if lens.id == selectedID {
                     Image(systemName: "checkmark")
-                        .foregroundStyle(EditorTheme.accent)
+                        .foregroundStyle(theme.accent)
                 }
             }
             .contentShape(Rectangle())

@@ -34,24 +34,26 @@ struct CollageFrameInspector: View {
 /// A section title: 15 semibold, secondary, on a 28pt line with the words at
 /// its foot (board).
 private struct CollageFrameHeading: View {
+    @Environment(\.theme) private var theme
     let title: String
 
     var body: some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .frame(maxWidth: .infinity, minHeight: CollageFrameMetrics.headingHeight, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
 private struct CollageFrameNote: View {
+    @Environment(\.theme) private var theme
     let text: String
 
     var body: some View {
         Text(text)
             .font(.footnote)
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -84,6 +86,7 @@ private func percentText(_ value: Double) -> String {
 /// Label 80 · slider · value 48 on one 44pt row; from xxLarge type up the
 /// label and value sit over a full-width slider, where neither truncates.
 private struct CollageFrameSliderRow: View {
+    @Environment(\.theme) private var theme
     let title: String
     let value: Double
     let range: ClosedRange<Double>
@@ -118,7 +121,7 @@ private struct CollageFrameSliderRow: View {
     private var label: some View {
         Text(title)
             .font(.body)
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .lineLimit(1)
             .accessibilityHidden(true)
     }
@@ -126,7 +129,7 @@ private struct CollageFrameSliderRow: View {
     private var valueText: some View {
         Text(percentText(value))
             .font(.subheadline.monospacedDigit())
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .lineLimit(1)
             .accessibilityHidden(true)
     }
@@ -143,7 +146,7 @@ private struct CollageFrameSliderRow: View {
                 }
             }
         )
-        .tint(EditorTheme.sliderFill)
+        .tint(theme.tools.sliderFill)
         .accessibilityLabel(title)
         .accessibilityValue(percentText(value))
     }
@@ -152,6 +155,7 @@ private struct CollageFrameSliderRow: View {
 // MARK: - Layout
 
 private struct CollageFrameLayoutSection: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let onSavePreset: () -> Void
     let onRenamePreset: (CollagePreset) -> Void
@@ -177,7 +181,7 @@ private struct CollageFrameLayoutSection: View {
             aspectRow
             Text("Layouts for \(model.slotCount) Photos", comment: "Collage, iPad inspector: over the layout tiles for this many photos")
                 .font(.footnote)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             layoutGrid
             CollageFrameNote(text: String(
                 localized: "\(CollageTemplateCatalog.all.count) layouts for \(CollageTemplateCatalog.supportedCounts.lowerBound)–\(CollageTemplateCatalog.supportedCounts.upperBound) photos. Saved presets come first.",
@@ -205,7 +209,7 @@ private struct CollageFrameLayoutSection: View {
                 isEnabled: model.canAddSlot
             ) { model.addSlot() }
         }
-        .background(EditorTheme.trackChip, in: RoundedRectangle.app(AppTheme.Radius.md))
+        .background(theme.tools.trackChip, in: RoundedRectangle.app(AppTheme.Radius.md))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Number of Photos", comment: "Collage, iPad inspector: the − N + stepper"))
     }
@@ -216,7 +220,7 @@ private struct CollageFrameLayoutSection: View {
         } label: {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
-                .foregroundStyle(isEnabled ? .white : EditorTheme.dimText)
+                .foregroundStyle(isEnabled ? .white : theme.tools.dimText)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
         }
@@ -233,7 +237,7 @@ private struct CollageFrameLayoutSection: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.lg)
                 .frame(minHeight: AppTheme.Size.minTouch)
-                .background(EditorTheme.trackChip, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .background(theme.tools.trackChip, in: RoundedRectangle.app(AppTheme.Radius.md))
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
@@ -294,13 +298,13 @@ private struct CollageFrameLayoutSection: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
             .padding(.leading, AppTheme.Spacing.md)
             .padding(.trailing, AppTheme.Spacing.sm)
             .frame(width: CollageFrameMetrics.aspectPopupWidth)
             .frame(minHeight: AppTheme.Size.minTouch)
-            .background(EditorTheme.trackChip, in: RoundedRectangle.app(AppTheme.Radius.md))
+            .background(theme.tools.trackChip, in: RoundedRectangle.app(AppTheme.Radius.md))
             .contentShape(RoundedRectangle.app(AppTheme.Radius.md))
         }
         .buttonStyle(.plain)
@@ -370,6 +374,7 @@ private struct CollageFrameLayoutSection: View {
 /// A 76pt layout tile: the template's cells as a 52pt wireframe on the
 /// control fill; amber cells and a 2pt amber edge when it is the one in use.
 private struct CollageFrameLayoutTile: View {
+    @Environment(\.theme) private var theme
     let template: CollageTemplate
     let isSelected: Bool
 
@@ -389,15 +394,15 @@ private struct CollageFrameLayoutTile: View {
             ForEach(Array(template.cells.enumerated()), id: \.offset) { _, cell in
                 let frame = Self.wireframe(cell, side: side)
                 RoundedRectangle(cornerRadius: CollageFrameMetrics.wireframeCellRadius)
-                    .fill(isSelected ? EditorTheme.accent : EditorTheme.glyphIdle)
+                    .fill(isSelected ? theme.accent : theme.tools.glyphIdle)
                     .frame(width: frame.width, height: frame.height)
                     .offset(x: frame.minX, y: frame.minY)
             }
         }
         .frame(width: side, height: side, alignment: .topLeading)
         .frame(width: CollageMetrics.frameTemplateCellSize, height: CollageMetrics.frameTemplateCellSize)
-        .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.sm))
-        .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(EditorTheme.hairline, lineWidth: 1))
+        .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.sm))
+        .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(theme.tools.hairline, lineWidth: 1))
         .selectionRing(isSelected, radius: AppTheme.Radius.sm)
         .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
     }
@@ -406,6 +411,7 @@ private struct CollageFrameLayoutTile: View {
 // MARK: - Style
 
 private struct CollageFrameStyleSection: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
 
     @State private var isColorPickerPresented = false
@@ -474,7 +480,7 @@ private struct CollageFrameStyleSection: View {
                     isOn: Binding(get: { model.recipe.isPolaroid }, set: { model.setPolaroid($0) })
                 )
                 .labelsHidden()
-                .tint(EditorTheme.accent)
+                .tint(theme.accent)
             }
             .frame(minHeight: AppTheme.Size.minTouch)
         }
@@ -507,7 +513,7 @@ private struct CollageFrameStyleSection: View {
             fill()
                 .frame(width: CollageFrameMetrics.swatchSize.width, height: CollageFrameMetrics.swatchSize.height)
                 .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
-                .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(EditorTheme.glassStroke, lineWidth: 1))
+                .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(theme.tools.glassStroke, lineWidth: 1))
                 .opacity(isSelected ? 1 : EditorTheme.swatchIdle)
                 .overlay {
                     if isSelected {
@@ -598,7 +604,7 @@ private struct CollageFrameStyleSection: View {
                     .blur(radius: CollageFrameMetrics.swatchBlurRadius)
             } else {
                 ZStack {
-                    EditorTheme.trackChip
+                    theme.tools.trackChip
                     Image(systemName: "camera.filters")
                         .font(.subheadline)
                         .foregroundStyle(.white)
@@ -696,6 +702,7 @@ private struct CollageColorPickerPresenter: UIViewRepresentable {
 /// live on the canvas. A title left empty goes away. Each focus is one undo
 /// step. More than one title is listed under the field to pick from.
 private struct CollageFrameTextSection: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let onPickFont: () -> Void
 
@@ -761,7 +768,7 @@ private struct CollageFrameTextSection: View {
             String(localized: "Title", comment: "Collage, iPad inspector: the title field's name for VoiceOver"),
             text: titleText,
             prompt: Text("Add a Title", comment: "Collage, iPad inspector: placeholder in the title field")
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
         )
         .font(.body)
         .foregroundStyle(.white)
@@ -781,8 +788,8 @@ private struct CollageFrameTextSection: View {
         }
         .padding(.horizontal, AppTheme.Spacing.md)
         .frame(minHeight: AppTheme.Size.minTouch)
-        .background(EditorTheme.chipIdle, in: RoundedRectangle.app(AppTheme.Radius.md))
-        .overlay(RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(EditorTheme.hairline, lineWidth: 1))
+        .background(theme.tools.chipIdle, in: RoundedRectangle.app(AppTheme.Radius.md))
+        .overlay(RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(theme.tools.hairline, lineWidth: 1))
     }
 
     private var overlayList: some View {
@@ -796,7 +803,7 @@ private struct CollageFrameTextSection: View {
                     HStack(spacing: AppTheme.Spacing.sm) {
                         Image(systemName: "textformat")
                             .font(.subheadline)
-                            .foregroundStyle(EditorTheme.secondaryText)
+                            .foregroundStyle(theme.tools.secondaryText)
                         Text(overlay.text.isEmpty ? String(localized: "Text") : overlay.text)
                             .font(.body)
                             .foregroundStyle(.white)
@@ -810,7 +817,7 @@ private struct CollageFrameTextSection: View {
                     }
                     .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(minHeight: AppTheme.Size.minTouch)
-                    .background(isSelected ? EditorTheme.chipSelected : Color.clear, in: RoundedRectangle.app(AppTheme.Radius.sm))
+                    .background(isSelected ? theme.tools.chipSelected : Color.clear, in: RoundedRectangle.app(AppTheme.Radius.sm))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -851,7 +858,7 @@ private struct CollageFrameTextSection: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(minHeight: AppTheme.Size.minTouch)
-                    .background(EditorTheme.trackChip, in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .background(theme.tools.trackChip, in: RoundedRectangle.app(AppTheme.Radius.md))
             }
             .buttonStyle(.plain)
             .hoverEffect(.highlight)
@@ -881,7 +888,7 @@ private struct CollageFrameTextSection: View {
                 .frame(minHeight: AppTheme.Size.minTouch)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(EditorTheme.timelineDestructive)
+        .foregroundStyle(DataColors.timelineDestructive)
         .hoverEffect(.highlight)
     }
 
@@ -899,7 +906,7 @@ private struct CollageFrameTextSection: View {
                         }
                     ),
                     prompt: Text("Caption for Photo \(index + 1)", comment: "Collage, iPad inspector: a Polaroid caption field, read by VoiceOver")
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                 )
                 .font(.body)
                 .foregroundStyle(.white)
@@ -911,8 +918,8 @@ private struct CollageFrameTextSection: View {
                 }
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(minHeight: AppTheme.Size.minTouch)
-                .background(EditorTheme.chipIdle, in: RoundedRectangle.app(AppTheme.Radius.md))
-                .overlay(RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(EditorTheme.hairline, lineWidth: 1))
+                .background(theme.tools.chipIdle, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .overlay(RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(theme.tools.hairline, lineWidth: 1))
             }
         }
     }

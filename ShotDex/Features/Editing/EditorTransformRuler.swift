@@ -7,6 +7,7 @@ import UIKit
 /// tapped. It replaces the panel's Angle slider. The arithmetic lives in
 /// `TransformAngleMath`; this view only draws and forwards.
 struct EditorTransformRuler: View {
+    @Environment(\.theme) private var theme
     let degrees: Double
     /// A drag began / moved / ended: one history step for the whole swipe.
     let onBegin: () -> Void
@@ -26,7 +27,7 @@ struct EditorTransformRuler: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: Metrics.rulerCornerRadius, style: .continuous)
-                .fill(EditorTheme.rulerPlate)
+                .fill(theme.tools.rulerPlate)
             Canvas { context, size in
                 let middle = size.width / 2
                 for tick in Metrics.ticks(current: degrees, halfWidth: middle) {
@@ -36,7 +37,7 @@ struct EditorTransformRuler: View {
                     path.addLine(to: CGPoint(x: x, y: Metrics.tickBottom))
                     context.stroke(
                         path,
-                        with: .color(tick.isMajor ? EditorTheme.rulerMajorTick : EditorTheme.rulerMinorTick),
+                        with: .color(tick.isMajor ? theme.tools.rulerMajorTick : theme.tools.rulerMinorTick),
                         lineWidth: Metrics.tickWidth
                     )
                 }
@@ -75,7 +76,7 @@ struct EditorTransformRuler: View {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundStyle(.white)
-            .shadow(color: EditorTheme.rulerValueShadow, radius: 1, y: 1)
+            .shadow(color: theme.tools.rulerValueShadow, radius: 1, y: 1)
             .frame(width: Metrics.valueSize.width, height: Metrics.valueSize.height)
             .padding(.bottom, Metrics.valueTouchGrowth)
             .contentShape(Rectangle())

@@ -7,6 +7,7 @@ import SwiftUI
 /// 36pt discs, nothing over the island. Wide windows have their own bands
 /// (`VideoStudioDeskBand`, the Duo's discs and rail).
 struct VideoStudioTopBand: View {
+    @Environment(\.theme) private var theme
     /// FS-27 §5 (row 29f): the lock dot on Export after the free week.
     @Environment(AppDependencies.self) private var dependencies
     @Bindable var model: VideoStudioModel
@@ -40,7 +41,7 @@ struct VideoStudioTopBand: View {
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(isExportOpen ? Color.white : Color.black)
                         .frame(width: VideoStudioMetrics.phoneBandButton, height: VideoStudioMetrics.phoneBandButton)
-                        .background(Circle().fill(isExportOpen ? Color.white.opacity(0.10) : EditorTheme.accent))
+                        .background(Circle().fill(isExportOpen ? Color.white.opacity(0.10) : theme.accent))
                         .contentShape(Circle())
                         .unlockDot(dependencies.access.state.holdsPaidWork)
                 }
@@ -126,6 +127,7 @@ struct VideoCommand: Identifiable {
 /// Tier D, so the capsules are the editor's dark glass (`editorGlass`) on
 /// both sides of iOS 26 — no fourth way into glass (DESIGN §9).
 struct VideoStudioDeskToolbar: View {
+    @Environment(\.theme) private var theme
     /// FS-27 §5 (row 29f): the lock dot on Export after the free week.
     @Environment(AppDependencies.self) private var dependencies
     @Bindable var model: VideoStudioModel
@@ -202,7 +204,7 @@ struct VideoStudioDeskToolbar: View {
             .foregroundStyle(.white)
             Text(verbatim: VideoStudioMetrics.lengthAndSize(duration: model.totalDuration, bytes: model.estimatedExportBytes))
                 .font(.system(size: 13).monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)
@@ -220,7 +222,7 @@ struct VideoStudioDeskToolbar: View {
             .frame(width: Geometry.exportSize.width, height: Geometry.exportSize.height)
             .background(
                 RoundedRectangle(cornerRadius: Geometry.exportRadius, style: .continuous)
-                    .fill(isExportOpen ? Color.white.opacity(0.08) : EditorTheme.accent)
+                    .fill(isExportOpen ? Color.white.opacity(0.08) : theme.accent)
             )
             .contentShape(RoundedRectangle(cornerRadius: Geometry.exportRadius, style: .continuous))
             .unlockDot(dependencies.access.state.holdsPaidWork)
@@ -389,7 +391,7 @@ struct VideoSettingsButton: View {
                 .frame(width: VideoStudioMetrics.videoSettingsPopoverSize.width,
                        height: VideoStudioMetrics.videoSettingsPopoverSize.height)
                 .presentationCompactAdaptation(.popover)
-                .preferredColorScheme(.dark)
+                .toolsColorScheme()
         }
         .accessibilityLabel(Text(verbatim: VideoStudioCopy.videoSettingsAccessibility(model.recipe)))
         .accessibilityAddTraits(isOpen ? .isSelected : [])

@@ -5,6 +5,7 @@ import ShotDexKit
 /// band kept sharp, and Visualize Depth. A tap on the photo while the group
 /// is open re-focuses the band on the depth under the finger.
 struct EditorLensBlurSection: View {
+    @Environment(\.theme) private var theme
     @Environment(\.editorPanelScrolls) private var panelScrolls
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
@@ -18,7 +19,7 @@ struct EditorLensBlurSection: View {
                     }
                     Text(status)
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
                 .padding(.horizontal, 14)
                 .padding(.top, 8)

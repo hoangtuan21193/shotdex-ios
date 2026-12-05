@@ -26,6 +26,7 @@ struct VideoInspectorActions {
 /// re-presenting. With nothing selected the sheet carries a project-wide tool
 /// instead (ratio, filter, adjustments, master volume, background).
 struct VideoStudioSheetHost: View {
+    @Environment(\.theme) private var theme
     /// The same contents in the two shapes the window can give them.
     enum Layout {
         /// Full width, fixed tiers: the phone's band, and the panel docked
@@ -125,7 +126,7 @@ struct VideoStudioSheetHost: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .animation(EditorTheme.animation, value: model.inspectorTarget)
         .animation(EditorTheme.animation, value: model.activeToolPanel)
     }
@@ -254,7 +255,7 @@ struct VideoStudioSheetHost: View {
                 .foregroundStyle(.white)
             Text(model.lookSubtitle)
                 .font(.system(size: 15))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Spacer(minLength: 0)
         }
         .lineLimit(1)
@@ -272,7 +273,7 @@ struct VideoStudioSheetHost: View {
                 .foregroundStyle(.white)
             Text(model.lookSubtitle)
                 .font(.system(size: 15))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Spacer(minLength: 0)
             HStack(spacing: VideoStudioDeskGeometry.dockButtonGap) {
                 ForEach(idleTools) { tool in
@@ -721,7 +722,7 @@ struct VideoStudioSheetHost: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(titleText).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
                 if let subtitle = subtitleText {
-                    Text(subtitle).font(.system(size: 11)).foregroundStyle(EditorTheme.dimText).lineLimit(1)
+                    Text(subtitle).font(.system(size: 11)).foregroundStyle(theme.tools.dimText).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
@@ -733,12 +734,12 @@ struct VideoStudioSheetHost: View {
     private var badge: some View {
         let (symbol, active) = badgeSymbol
         return RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-            .fill(active ? EditorTheme.timelineSelection.opacity(0.18) : Color.white.opacity(0.06))
+            .fill(active ? DataColors.timelineSelection.opacity(0.18) : Color.white.opacity(0.06))
             .frame(width: 22, height: 22)
             .overlay {
                 Image(systemName: symbol)
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(active ? EditorTheme.timelineSelection : EditorTheme.dimText)
+                    .foregroundStyle(active ? DataColors.timelineSelection : theme.tools.dimText)
             }
     }
 
@@ -1121,7 +1122,7 @@ struct VideoStudioSheetHost: View {
         HStack(spacing: 6) {
             Text("Speed", tableName: VideoStudioCopy.table, comment: "Video Studio clip panel: label of the playback-rate chips")
                 .font(.system(size: 12))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .frame(width: 64, alignment: .leading)
                 // Each chip says "… speed" itself.
                 .accessibilityHidden(true)

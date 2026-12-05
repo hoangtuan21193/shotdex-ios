@@ -162,7 +162,8 @@ struct VideoTimelineScroller<Content: View>: UIViewRepresentable {
         // (FS-12.17 plan task 13 — the phone's tree is not walkable).
         scrollView.accessibilityIdentifier = "VideoTimeline"
 
-        let host = UIHostingController(rootView: AnyView(content()))
+        // A hosted tree does not inherit the environment: hand it the theme.
+        let host = UIHostingController(rootView: AnyView(content().environment(\.theme, context.environment.theme)))
         host.view.backgroundColor = .clear
         host.view.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(host.view)
@@ -276,7 +277,7 @@ struct VideoTimelineScroller<Content: View>: UIViewRepresentable {
     func updateUIView(_ scrollView: TimelineScrollView, context: Context) {
         let coordinator = context.coordinator
         coordinator.parent = self
-        coordinator.host?.rootView = AnyView(content())
+        coordinator.host?.rootView = AnyView(content().environment(\.theme, context.environment.theme))
         if let constraint = coordinator.widthConstraint,
            abs(constraint.constant - max(contentWidth, 1)) > 0.5 {
             constraint.constant = max(contentWidth, 1)

@@ -4,18 +4,28 @@ import UIKit
 /// Dark for one pushed screen and nothing else (FS-05.04 §4): the screen's
 /// own views, and what UIKit presents from it — alerts, menus, the keyboard.
 ///
-/// `.preferredColorScheme(.dark)` is a preference: it travels up to the
+/// `.toolsColorScheme()` is a preference: it travels up to the
 /// presentation that holds the screen, and on iPad the form-sheet card the
 /// Watermark screen was pushed in kept the dark style after Back. This sets
 /// the style on the hosting controller of the pushed page only, and gives
 /// back what was there when the page leaves.
 private struct ScopedDarkAppearance: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> Controller { Controller() }
+    let style: UIUserInterfaceStyle
+
+    func makeUIViewController(context: Context) -> Controller { Controller(style: style) }
     func updateUIViewController(_ controller: Controller, context: Context) {}
 
     final class Controller: UIViewController {
+        private let style: UIUserInterfaceStyle
         private weak var styled: UIViewController?
         private var previous: UIUserInterfaceStyle = .unspecified
+
+        init(style: UIUserInterfaceStyle) {
+            self.style = style
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        required init?(coder: NSCoder) { nil }
 
         override func didMove(toParent parent: UIViewController?) {
             super.didMove(toParent: parent)
@@ -51,7 +61,7 @@ private struct ScopedDarkAppearance: UIViewControllerRepresentable {
         private func apply() {
             guard styled == nil, let page else { return }
             previous = page.overrideUserInterfaceStyle
-            page.overrideUserInterfaceStyle = .dark
+            page.overrideUserInterfaceStyle = style
             styled = page
         }
 
@@ -64,10 +74,20 @@ private struct ScopedDarkAppearance: UIViewControllerRepresentable {
 }
 
 extension View {
-    /// Dark for this pushed page only, alerts and menus included; the sheet
-    /// or window it was pushed in keeps its own appearance after Back.
+    /// The theme's tools appearance for this pushed page only, alerts and
+    /// menus included; the sheet or window it was pushed in keeps its own
+    /// appearance after Back.
     func scopedDarkAppearance() -> some View {
-        environment(\.colorScheme, .dark)
-            .background(ScopedDarkAppearance())
+        modifier(ScopedToolsAppearance())
+    }
+}
+
+private struct ScopedToolsAppearance: ViewModifier {
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.colorScheme, theme.tools.colorScheme)
+            .background(ScopedDarkAppearance(style: theme.tools.colorScheme == .dark ? .dark : .light))
     }
 }

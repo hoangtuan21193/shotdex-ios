@@ -58,6 +58,7 @@ struct EditorMaskPhonePanel: View {
 /// title was for 3s instead of making an empty mask. Long-press a tile for
 /// what the kind does.
 struct EditorMaskChooser: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     @State private var noticeTask: Task<Void, Never>?
@@ -133,7 +134,7 @@ struct EditorMaskChooser: View {
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 30, height: 30)
-                        .background(EditorTheme.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+                        .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                         .frame(width: 44, height: Self.headerHeight, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -242,6 +243,7 @@ struct EditorMaskChooser: View {
 /// row each; under the selected one its areas and Add / Subtract / Intersect
 /// area; New Mask last. A tap picks and closes; 👁 hides or shows that mask.
 struct EditorMaskList: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
 
@@ -318,7 +320,7 @@ struct EditorMaskList: View {
                             .foregroundStyle(.white)
                         Text(MaskAreaSummary.subtitle(for: mask))
                             .font(.system(size: 11.5))
-                            .foregroundStyle(EditorTheme.secondaryText)
+                            .foregroundStyle(theme.tools.secondaryText)
                     }
                     .lineLimit(1)
                     Spacer(minLength: 0)
@@ -335,7 +337,7 @@ struct EditorMaskList: View {
             } label: {
                 Image(systemName: mask.isVisible ? "eye" : "eye.slash")
                     .font(.system(size: 15))
-                    .foregroundStyle(mask.isVisible ? Color.white : EditorTheme.dimText)
+                    .foregroundStyle(mask.isVisible ? Color.white : theme.tools.dimText)
                     .frame(width: 44, height: 40)
                     .contentShape(Rectangle())
             }
@@ -384,6 +386,7 @@ struct EditorMaskList: View {
 /// its name ▼ over the areas it holds, Mask Overlay, `+` (the one way to a new
 /// mask) and `⋯`. The name opens the list of masks (`chrome.isMaskListOpen`).
 struct EditorMaskTopRow: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
     let rename: () -> Void
@@ -413,7 +416,7 @@ struct EditorMaskTopRow: View {
                             .foregroundStyle(.white)
                             Text(subtitle(of: mask))
                                 .font(.system(size: 11.5))
-                                .foregroundStyle(EditorTheme.secondaryText)
+                                .foregroundStyle(theme.tools.secondaryText)
                                 .lineLimit(1)
                                 .truncationMode(.tail)
                         }
@@ -446,7 +449,7 @@ struct EditorMaskTopRow: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
-                    .background(EditorTheme.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+                    .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                     .frame(width: 38, height: 44)
                     .contentShape(Rectangle())
             }
@@ -474,6 +477,7 @@ struct EditorMaskTopRow: View {
 /// A mask's matte as a thumbnail (its kind's glyph until the matte exists),
 /// dimmed while its effect is off, a spinner while detection runs.
 struct EditorMaskThumbnail: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     let mask: PhotoMask
     let side: CGFloat
@@ -481,7 +485,7 @@ struct EditorMaskThumbnail: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
         shape
-            .fill(EditorTheme.chipIdle)
+            .fill(theme.tools.chipIdle)
             .frame(width: side, height: side)
             .overlay {
                 if let image = controller.maskThumbnails[mask.id] {
@@ -493,7 +497,7 @@ struct EditorMaskThumbnail: View {
                 } else {
                     Image(systemName: mask.components.first?.kind.systemImage ?? "circle.dashed")
                         .font(.system(size: 13))
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                 }
             }
             .opacity(mask.isVisible ? 1 : EditorTheme.rowDisabled)

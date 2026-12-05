@@ -257,6 +257,7 @@ struct EditorOverlayMoveTarget: View {
 /// photo. A separate view from the move target because a target is only as big as
 /// its layer, and these lines span the picture.
 struct EditorOverlaySnapGuides: View {
+    @Environment(\.theme) private var theme
     let snappedAxes: Set<String>
     let imageRect: CGRect
     let zoomScale: CGFloat
@@ -267,13 +268,13 @@ struct EditorOverlaySnapGuides: View {
         ZStack {
             if snappedAxes.contains("x") {
                 Rectangle()
-                    .fill(EditorTheme.accent.opacity(0.7))
+                    .fill(theme.accent.opacity(0.7))
                     .frame(width: lineWidth, height: imageRect.height)
                     .position(x: imageRect.midX, y: imageRect.midY)
             }
             if snappedAxes.contains("y") {
                 Rectangle()
-                    .fill(EditorTheme.accent.opacity(0.7))
+                    .fill(theme.accent.opacity(0.7))
                     .frame(width: imageRect.width, height: lineWidth)
                     .position(x: imageRect.midX, y: imageRect.midY)
             }
@@ -377,6 +378,7 @@ struct EditorOverlayPinchLayer: View {
 /// Sizes are in screen points: the stage is zoomed, so every length is divided
 /// by `zoomScale`. The maths is `OverlayHandleMath`.
 struct EditorOverlaySelectionHandles: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
     let overlay: PhotoOverlay
     let frame: EditorOverlayFrame
@@ -452,7 +454,7 @@ struct EditorOverlaySelectionHandles: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, AppTheme.Spacing.sm)
                     .frame(height: OverlayHandleMath.chipHeight)
-                    .editorGlass(Capsule(), tint: EditorTheme.sidebarGlass)
+                    .editorGlass(Capsule(), tint: theme.tools.sidebarGlass)
                     .scaleEffect(unit)
                     .position(
                         x: handle.x,
@@ -513,7 +515,7 @@ struct EditorOverlaySelectionHandles: View {
                 width: OverlayHandleMath.rotateHandleDiameter,
                 height: OverlayHandleMath.rotateHandleDiameter
             )
-            .editorGlass(Circle(), tint: EditorTheme.sidebarGlass)
+            .editorGlass(Circle(), tint: theme.tools.sidebarGlass)
             .overlay(Circle().stroke(Color.white.opacity(OverlayHandleMath.ringOpacity), lineWidth: 1))
             .scaleEffect(unit)
             .frame(width: touch, height: touch)

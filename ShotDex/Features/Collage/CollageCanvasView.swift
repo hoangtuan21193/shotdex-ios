@@ -16,6 +16,7 @@ import ShotDexKit
 /// The lifted-cell shadow/tilt is the *only* signal separating "carrying the
 /// whole cell" from "sliding the photo inside it".
 struct CollageCanvasView: View {
+    @Environment(\.theme) private var theme
     @Environment(\.usesRegularToolChrome) private var usesRegularToolChrome
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Bindable var model: CollageEditorModel
@@ -255,7 +256,7 @@ struct CollageCanvasView: View {
             } else if let cell, cell.isEmpty {
                 emptySlot(shape: shape)
             } else {
-                EditorTheme.control
+                theme.tools.control
                 ProgressView()
             }
         }
@@ -304,7 +305,7 @@ struct CollageCanvasView: View {
             } else if let cell, cell.isEmpty {
                 emptySlot(shape: RoundedRectangle(cornerRadius: 0, style: .continuous))
             } else {
-                EditorTheme.control
+                theme.tools.control
                 ProgressView()
             }
         }
@@ -333,7 +334,7 @@ struct CollageCanvasView: View {
     @ViewBuilder
     private func dropTargetOverlay(isDropTarget: Bool, shape: RoundedRectangle) -> some View {
         if isDropTarget {
-            shape.fill(EditorTheme.accent.opacity(0.16))
+            shape.fill(theme.accent.opacity(0.16))
                 .selectionRing(in: shape)
             Image(systemName: "arrow.left.arrow.right")
                 .font(.system(size: 20, weight: .semibold))
@@ -569,12 +570,12 @@ struct CollageCanvasView: View {
 
             if isActive {
                 RoundedRectangle.app(2)
-                    .fill(EditorTheme.accent)
+                    .fill(theme.accent)
                     .frame(width: isVertical ? 3 : length, height: isVertical ? length : 3)
                     .position(center)
                     .allowsHitTesting(false)
                 RoundedRectangle.app(7)
-                    .fill(EditorTheme.accent)
+                    .fill(theme.accent)
                     .frame(width: isVertical ? 14 : 46, height: isVertical ? 46 : 14)
                     .shadow(color: .black.opacity(0.4), radius: 4, y: 2)
                     .position(gripCenter)
@@ -662,7 +663,7 @@ struct CollageCanvasView: View {
         let side = max(44, CGFloat(overlay.size) * min(canvasSize.width, canvasSize.height) * 1.4)
         return RoundedRectangle.app(AppTheme.Radius.sm)
             .strokeBorder(
-                isSelected ? EditorTheme.accent.opacity(0.9) : .clear,
+                isSelected ? theme.accent.opacity(0.9) : .clear,
                 style: StrokeStyle(lineWidth: 1.5, dash: [5])
             )
             .frame(width: side * 2.2, height: side)

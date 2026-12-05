@@ -22,6 +22,7 @@ struct VideoCompressionRequest: Identifiable {
 /// stage, drawn choice chips, one accent button. Choices → running list →
 /// summary, on one screen, so the user never loses the list of their files.
 struct VideoCompressionScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
     /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
@@ -68,7 +69,7 @@ struct VideoCompressionScreen: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                EditorTheme.background.ignoresSafeArea()
+                theme.tools.background.ignoresSafeArea()
                 if let batch {
                     content(batch)
                         .measureWidth(into: $width)
@@ -130,10 +131,10 @@ struct VideoCompressionScreen: View {
                 }
                 .prefersVerticalBar()
             }
-            .toolbarBackground(EditorTheme.panelSolid, for: .navigationBar)
+            .toolbarBackground(theme.tools.panelSolid, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         // Over the iPad frame: the menu bar steps aside (FS-21.01 §7).
         .focusedSceneValue(\.shellIsCovered, true)
         .interactiveDismissDisabled(batch?.phase == .running)
@@ -198,7 +199,7 @@ struct VideoCompressionScreen: View {
                     }
                     .padding(AppTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.lg))
+                    .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.lg))
                     .padding(.bottom, AppTheme.Spacing.md)
                     rows(batch)
                 }
@@ -242,7 +243,7 @@ struct VideoCompressionScreen: View {
                         .padding(AppTheme.Spacing.lg)
                 }
                 .frame(width: Self.inspectorWidth)
-                .background(EditorTheme.panelSolid)
+                .background(theme.tools.panelSolid)
                 .overlay(alignment: .leading) {
                     Hairline(.panelEdge, axis: .vertical)
                 }
@@ -268,7 +269,7 @@ struct VideoCompressionScreen: View {
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .padding(.vertical, AppTheme.Spacing.md)
                     .frame(maxWidth: Self.maximumFormWidth)
-                    .background(EditorTheme.background)
+                    .background(theme.tools.background)
             }
         }
     }
@@ -284,7 +285,7 @@ struct VideoCompressionScreen: View {
         if batch.leftOutPhotoCount > 0, batch.phase == .setup {
             Label(VideoCompressionCopy.leftOut(batch.leftOutPhotoCount), systemImage: "photo")
                 .font(.footnote)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -315,7 +316,7 @@ struct VideoCompressionScreen: View {
                                     .font(.subheadline.weight(batch.quality == quality ? .semibold : .medium))
                                 Text(VideoCompressionCopy.detail(quality))
                                     .font(.caption)
-                                    .foregroundStyle(EditorTheme.secondaryText)
+                                    .foregroundStyle(theme.tools.secondaryText)
                             }
                             Spacer(minLength: 0)
                             if batch.quality == quality {
@@ -351,10 +352,10 @@ struct VideoCompressionScreen: View {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
                 Text(VideoCompressionCopy.estimate(before: batch.sourceBytes, after: batch.estimatedBytes))
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                 Text(VideoCompressionCopy.note)
                     .font(.caption)
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
             }
         }
     }
@@ -378,10 +379,10 @@ struct VideoCompressionScreen: View {
                 .tint(accent)
             Text(VideoCompressionCopy.progress(batch.completedCount, of: batch.items.count))
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Text(VideoCompressionCopy.note)
                 .font(.caption)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
         }
     }
 
@@ -396,7 +397,7 @@ struct VideoCompressionScreen: View {
                 Spacer(minLength: AppTheme.Spacing.md)
                 Text(VideoCompressionCopy.percent(batch.overallProgress))
                     .font(.title3.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
             ProgressView(value: batch.overallProgress)
                 .tint(accent)
@@ -408,11 +409,11 @@ struct VideoCompressionScreen: View {
             if !detail.isEmpty {
                 Text(detail.joined(separator: " · "))
                     .font(.footnote.monospacedDigit())
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
             Text(VideoCompressionCopy.note)
                 .font(.caption)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
         }
         .accessibilityElement(children: .combine)
     }
@@ -425,7 +426,7 @@ struct VideoCompressionScreen: View {
                     .foregroundStyle(.white)
                 Text(VideoCompressionCopy.doneDetail(done: batch.doneCount, skipped: batch.skippedCount))
                     .font(.footnote)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
             if let reason = batch.stopReason {
                 Label(reason, systemImage: "exclamationmark.triangle")
@@ -447,7 +448,7 @@ struct VideoCompressionScreen: View {
                 if batch.hasDeletedOriginals {
                     Label(VideoCompressionCopy.originalsDeleted, systemImage: "trash")
                         .font(.footnote)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 } else if batch.doneCount > 0 {
                     Button(role: .destructive) {
@@ -469,7 +470,7 @@ struct VideoCompressionScreen: View {
             if !batch.comparePairs.isEmpty {
                 Text(VideoCompressionCopy.summaryHint)
                     .font(.caption)
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
             }
         }
     }
@@ -498,7 +499,7 @@ struct VideoCompressionScreen: View {
             if batch.hasDeletedOriginals {
                 Label(VideoCompressionCopy.originalsDeleted, systemImage: "trash")
                     .font(.footnote)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             } else if batch.doneCount > 0 {
                 Button(role: .destructive) {
                     Task { await batch.deleteOriginals() }
@@ -520,7 +521,7 @@ struct VideoCompressionScreen: View {
             if !batch.comparePairs.isEmpty {
                 Text(VideoCompressionCopy.summaryHint)
                     .font(.caption)
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
             }
         }
     }
@@ -543,7 +544,7 @@ struct VideoCompressionScreen: View {
                             .lineLimit(1)
                         Text(VideoCompressionCopy.rowResult(item, pair: pair) ?? Self.detail(item))
                             .font(.caption.monospacedDigit())
-                            .foregroundStyle(Self.isProblem(item.state) ? .orange : EditorTheme.secondaryText)
+                            .foregroundStyle(Self.isProblem(item.state) ? .orange : theme.tools.secondaryText)
                             .lineLimit(2)
                         if let fraction = Self.fraction(item.state) {
                             ProgressView(value: fraction).tint(accent)
@@ -556,7 +557,7 @@ struct VideoCompressionScreen: View {
                     }
                 }
                 .padding(AppTheme.Spacing.sm)
-                .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
                 .contentShape(RoundedRectangle.app(AppTheme.Radius.md))
                 }
                 .buttonStyle(.plain)
@@ -590,10 +591,10 @@ struct VideoCompressionScreen: View {
             } label: {
                 Label(VideoCompressionCopy.compress, systemImage: "arrow.down.right.and.arrow.up.left")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(isDisabled ? EditorTheme.dimText : .white)
+                    .foregroundStyle(isDisabled ? theme.tools.dimText : .white)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)
-                    .background(isDisabled ? EditorTheme.control : accent, in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .background(isDisabled ? theme.tools.control : accent, in: RoundedRectangle.app(AppTheme.Radius.md))
             }
             .buttonStyle(.plain)
             .disabled(isDisabled)
@@ -606,7 +607,7 @@ struct VideoCompressionScreen: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)
-                    .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
             }
             .buttonStyle(.plain)
         case .finished:
@@ -664,7 +665,9 @@ struct VideoCompressionScreen: View {
         case .failed:
             Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
         case .skipped:
-            Image(systemName: "minus.circle.fill").foregroundStyle(EditorTheme.secondaryText)
+            ThemeReader { theme in
+                Image(systemName: "minus.circle.fill").foregroundStyle(theme.tools.secondaryText)
+            }
         case .saving:
             ProgressView().controlSize(.small).tint(.white)
         case .waiting, .stopped, .encoding, .downloading:

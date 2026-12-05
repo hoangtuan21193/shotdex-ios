@@ -57,7 +57,7 @@ struct VideoItemCommandRow: View {
 
     private func tint(_ command: VideoItemCommand, enabled: Bool) -> Color {
         guard enabled else { return .white.opacity(0.28) }
-        return command.isDestructive ? EditorTheme.timelineDestructive : .white
+        return command.isDestructive ? DataColors.timelineDestructive : .white
     }
 }
 
@@ -85,10 +85,12 @@ enum VideoScrollOverflow {
 /// cells are hidden — the cue that the row scrolls, gone once it cannot
 /// scroll further that way. The command row and Motion's tiles.
 struct VideoOverflowScrollRow<Content: View>: View {
+    @Environment(\.theme) private var theme
     var fadeWidth: CGFloat = VideoStudioMetrics.itemCommandFade
     /// The surface the row sits on: the panel here, a card elsewhere
     /// (the Duplicates wide row).
-    var fadeColor: Color = EditorTheme.panelSolid
+    /// `nil` = the tools panel slab.
+    var fadeColor: Color?
     @ViewBuilder let content: Content
 
     @State private var edges = VideoScrollOverflow.Edges()
@@ -141,7 +143,7 @@ struct VideoOverflowScrollRow<Content: View>: View {
 
     private func fade(toLeading: Bool) -> some View {
         LinearGradient(
-            colors: [fadeColor.opacity(0), fadeColor],
+            colors: [(fadeColor ?? theme.tools.panelSolid).opacity(0), fadeColor ?? theme.tools.panelSolid],
             startPoint: toLeading ? .trailing : .leading,
             endPoint: toLeading ? .leading : .trailing
         )

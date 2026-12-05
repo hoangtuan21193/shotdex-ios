@@ -8,6 +8,7 @@ import SwiftUI
 /// Only the contents: the phone hosts it in its panel under a 46pt title,
 /// and the iPad's media pool can host the same view in its Music tab.
 struct VideoMusicPanelContent: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     @ObservedObject var importedMusic: ImportedMusicStore
     let onImport: () -> Void
@@ -66,7 +67,7 @@ struct VideoMusicPanelContent: View {
                 if importedMusic.tracks.isEmpty {
                     Text("Add a track from Files — it's saved here for reuse.")
                         .font(.system(size: 12))
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                 } else {
@@ -170,7 +171,7 @@ struct VideoMusicPanelContent: View {
             } label: {
                 Image(systemName: "trash")
                     .font(.system(size: 14))
-                    .foregroundStyle(EditorTheme.timelineDestructive)
+                    .foregroundStyle(DataColors.timelineDestructive)
                     .frame(width: isPool ? 44 : 30, height: isPool ? 44 : 30)
                     .contentShape(Rectangle())
             }

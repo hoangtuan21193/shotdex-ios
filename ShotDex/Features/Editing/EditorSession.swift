@@ -236,6 +236,7 @@ final class EditorSession {
 
 /// The strip of the session's photos under the canvas.
 struct EditorFilmstrip: View {
+    @Environment(\.theme) private var theme
     let session: EditorSession
     let photoLibrary: PhotoLibraryService
     /// The photo being edited right now carries the live recipe, which the
@@ -277,7 +278,7 @@ struct EditorFilmstrip: View {
                 .padding(.horizontal, AppTheme.Spacing.md)
             }
             .frame(height: stripHeight)
-            .background(EditorTheme.panelSolid)
+            .background(theme.tools.panelSolid)
             .overlay(alignment: .top) {
                 Hairline(.panelEdge)
             }
@@ -310,7 +311,7 @@ struct EditorFilmstrip: View {
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.black)
                             .padding(3)
-                            .background(EditorTheme.accent, in: Circle())
+                            .background(theme.accent, in: Circle())
                             .padding(3)
                     }
                 }
@@ -349,6 +350,7 @@ struct EditorFilmstrip: View {
 /// cell scrolls away, rather than every photo in a long selection being fetched
 /// the moment the editor opens.
 struct EditorFilmstripThumbnail: View {
+    @Environment(\.theme) private var theme
     let photo: PhotoEditOrigin
     let photoLibrary: PhotoLibraryService
     /// Where the original is (FS-02.06 AC-13): a glyph while it is only in
@@ -361,7 +363,7 @@ struct EditorFilmstripThumbnail: View {
 
     var body: some View {
         Rectangle()
-            .fill(EditorTheme.control)
+            .fill(theme.tools.control)
             .overlay {
                 if let image {
                     Image(uiImage: image)
@@ -369,11 +371,11 @@ struct EditorFilmstripThumbnail: View {
                         .scaledToFill()
                 } else if isFetchingFromCloud {
                     ProgressView()
-                        .tint(EditorTheme.secondaryText)
+                        .tint(theme.tools.secondaryText)
                 } else {
                     Image(systemName: "photo")
                         .font(.system(size: 18))
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                 }
             }
             .clipped()
@@ -394,7 +396,7 @@ struct EditorFilmstripThumbnail: View {
                 .accessibilityLabel(String(localized: "Original in iCloud"))
         case .downloading(let fraction)?:
             ICloudDownloadRing(progress: fraction)
-                .tint(EditorTheme.accent)
+                .tint(theme.accent)
                 .scaleEffect(0.73)
                 .frame(width: 16, height: 16)
                 .background(Circle().fill(.black.opacity(0.55)))

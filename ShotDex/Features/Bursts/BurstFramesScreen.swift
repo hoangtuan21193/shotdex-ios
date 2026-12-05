@@ -9,6 +9,7 @@ import SwiftUI
 /// dot. The keep button sits at the frame's bottom right, Done and the red
 /// "Keep 3, remove 21" in the thumb zone; swipe down closes — there is no X.
 struct BurstFramesScreen: View {
+    @Environment(\.theme) private var theme
     let request: BurstFramesRequest
     /// Told what was kept after a delete, so the caller can stand on it.
     var onDeleted: (([String]) -> Void)?
@@ -54,14 +55,14 @@ struct BurstFramesScreen: View {
 
     var body: some View {
         ZStack {
-            EditorTheme.background.ignoresSafeArea()
+            theme.tools.background.ignoresSafeArea()
             if let model {
                 content(model)
             } else {
                 ProgressView().tint(.white)
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         // The iPad frame's menu bar steps aside while this covers it (FS-21.01 §7).
         .focusedSceneValue(\.shellIsCovered, true)
         .statusBarHidden()
@@ -106,7 +107,7 @@ struct BurstFramesScreen: View {
                 if let note = model.limitedNote {
                     Text(note)
                         .font(.footnote)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, CullLayout.edgeInset)
                         .padding(.bottom, AppTheme.Spacing.sm)
@@ -120,7 +121,7 @@ struct BurstFramesScreen: View {
                     Spacer()
                     Text("This burst has no other frames ShotDex can see.", comment: "Burst frame picker: fewer than two frames visible")
                         .font(.subheadline)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .multilineTextAlignment(.center)
                         .padding()
                     Button {
@@ -192,7 +193,7 @@ struct BurstFramesScreen: View {
                 ))
                 .font(.caption)
                 .monospacedDigit()
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             }
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -261,7 +262,7 @@ struct BurstFramesScreen: View {
                     .frame(minWidth: BurstZoomLabel.labelMinWidth)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white)
@@ -627,7 +628,7 @@ struct BurstFramesScreen: View {
             // The reason the red button is off, read once, after it.
             Text(selection.deleteFootnote)
                 .font(.caption)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
         }
         .padding(.horizontal, CullLayout.edgeInset)
         .padding(.top, AppTheme.Spacing.sm)
@@ -673,7 +674,7 @@ struct BurstFramesScreen: View {
             .frame(maxWidth: CullLayout.controlRowWidth + 120)
             Text(selection.deleteFootnote)
                 .font(.caption)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }

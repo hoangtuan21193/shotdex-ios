@@ -13,6 +13,7 @@ import SwiftUI
 /// - Every other layout has Before and After and Zoom on the preview's top
 ///   corners (FS-05.04 §4a).
 struct WatermarkScreen: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: WatermarkModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appAccent) private var accent
@@ -37,7 +38,7 @@ struct WatermarkScreen: View {
             }
             .frame(width: size.width, height: size.height)
         }
-        .background(EditorTheme.panelSolid.ignoresSafeArea())
+        .background(theme.tools.panelSolid.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         // Dark here only: a preferred scheme travelled up to the Export
         // card on iPad and stayed after Back (FS-05.04 AC-21).
@@ -114,7 +115,7 @@ struct WatermarkScreen: View {
         // curves; Back and Done sat at y 6. Their 40pt row now starts at the
         // shared inset.
         .padding(.top, isDuoInner ? CompareLayout.duoInnerTopInset - (52 - 40) / 2 : 0)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .bottom) { Hairline(.panelDivider) }
     }
 
@@ -165,7 +166,7 @@ struct WatermarkScreen: View {
                         sizeStepper
                         Text(WatermarkCopy.percentOfShortSide(model.sizeFraction))
                             .font(.system(size: 12))
-                            .foregroundStyle(EditorTheme.dimText.opacity(1.3))
+                            .foregroundStyle(theme.tools.dimText.opacity(1.3))
                     }
                 }
 
@@ -221,9 +222,9 @@ struct WatermarkScreen: View {
                         } label: {
                             ZStack {
                                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                                    .fill(selected ? Color.white.opacity(0.18) : EditorTheme.control)
+                                    .fill(selected ? Color.white.opacity(0.18) : theme.tools.control)
                                 RoundedRectangle(cornerRadius: selected ? 3 : 3, style: .continuous)
-                                    .fill(selected ? Color.white : EditorTheme.dimText)
+                                    .fill(selected ? Color.white : theme.tools.dimText)
                                     .frame(width: selected ? 12 : 6, height: selected ? 12 : 6)
                             }
                             .frame(width: cell.width, height: cell.height)
@@ -251,7 +252,7 @@ struct WatermarkScreen: View {
                     .font(.system(size: 16, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .frame(minWidth: 74, minHeight: 44)
-                    .background(EditorTheme.panel, in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .background(theme.tools.panel, in: RoundedRectangle.app(AppTheme.Radius.md))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(WatermarkCopy.size())
@@ -270,7 +271,7 @@ struct WatermarkScreen: View {
                 .font(.system(size: 22))
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
-                .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -315,7 +316,7 @@ struct WatermarkScreen: View {
                         } else {
                             Text(WatermarkCopy.pageCounter(model.currentIndex + 1, of: model.pages.count))
                                 .font(.system(size: 15).monospacedDigit())
-                                .foregroundStyle(EditorTheme.secondaryText)
+                                .foregroundStyle(theme.tools.secondaryText)
                                 .padding(.vertical, AppTheme.Spacing.lg)
                         }
                     }
@@ -359,7 +360,7 @@ struct WatermarkScreen: View {
                     .foregroundStyle(.white)
                 Text(WatermarkCopy.padSubtitle(form: model.formTitle, count: model.pages.count, index: model.currentIndex + 1))
                     .font(.system(size: 13).monospacedDigit())
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
             .lineLimit(1)
             .accessibilityElement(children: .combine)
@@ -414,6 +415,7 @@ enum WatermarkPadMetrics {
 /// Watermark section — Add Watermark and the presets as rows — and the
 /// Placement section — Position, Size, Margin, Opacity.
 private struct WatermarkInspector: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: WatermarkModel
     let accent: Color
     /// Board `IPP18_Watermark`: the switch above the sections, and Position
@@ -454,7 +456,7 @@ private struct WatermarkInspector: View {
                 }
             }
         }
-        .background(EditorTheme.panel)
+        .background(theme.tools.panel)
         .overlay(alignment: .leading) { Hairline(.panelEdge, axis: .vertical) }
     }
 
@@ -496,12 +498,12 @@ private struct WatermarkInspector: View {
                         Hairline(.toolRule, axis: .vertical).frame(height: 44)
                         chevronStep("chevron.up", label: WatermarkCopy.larger()) { model.stepSize(by: 1) }
                     }
-                    .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
                     .clipShape(RoundedRectangle.app(AppTheme.Radius.md))
                     .disabled(!model.isEnabled)
                     Text(WatermarkCopy.percentOfShortSide(model.sizeFraction))
                         .font(.system(size: 15))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -524,7 +526,7 @@ private struct WatermarkInspector: View {
                 .frame(width: width - 20, alignment: .trailing)
                 .padding(.horizontal, 10)
                 .frame(height: 44)
-                .background(EditorTheme.panel)
+                .background(theme.tools.panel)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(WatermarkCopy.size())
@@ -571,7 +573,7 @@ private struct WatermarkInspector: View {
                         .font(.system(size: 13, weight: .semibold))
                         .rotationEffect(.degrees(isOpen.wrappedValue ? 0 : -90))
                         .frame(width: 16, height: 48)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                     Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
                     Spacer()
                 }
@@ -603,7 +605,7 @@ private struct WatermarkInspector: View {
                     Text(preset.name).font(.system(size: 17)).foregroundStyle(.white)
                     Text(WatermarkCopy.chipDetail(preset, availability: availability))
                         .font(.system(size: 13))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
                 Spacer(minLength: 0)
                 if !availability.isSelectable {
@@ -615,7 +617,7 @@ private struct WatermarkInspector: View {
             }
             .padding(.horizontal, AppTheme.Spacing.sm)
             .frame(height: 52)
-            .background(selected ? EditorTheme.chipSelected.opacity(0.6) : .clear, in: RoundedRectangle.app(AppTheme.Radius.md))
+            .background(selected ? theme.tools.chipSelected.opacity(0.6) : .clear, in: RoundedRectangle.app(AppTheme.Radius.md))
             .contentShape(Rectangle())
             .opacity(availability.isSelectable ? 1 : 0.45)
         }
@@ -641,8 +643,8 @@ private struct WatermarkInspector: View {
                             .frame(maxWidth: .infinity, alignment: .trailing)
                             .padding(.horizontal, 12)
                             .frame(height: 44)
-                            .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
-                            .overlay(RoundedRectangle.app(AppTheme.Radius.md).stroke(EditorTheme.hairline, lineWidth: 1))
+                            .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+                            .overlay(RoundedRectangle.app(AppTheme.Radius.md).stroke(theme.tools.hairline, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(WatermarkCopy.size())
@@ -654,14 +656,14 @@ private struct WatermarkInspector: View {
                         Spacer(minLength: 0)
                     }
                     .frame(height: 44)
-                    .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
                 }
                 .disabled(!model.isEnabled)
             }
             .padding(.horizontal, AppTheme.Spacing.lg)
             Text(WatermarkCopy.percentOfShortSide(model.sizeFraction))
                 .font(.system(size: 13))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .padding(.horizontal, AppTheme.Spacing.lg)
             inlineSlider(WatermarkCopy.margin(), value: model.placement.margin, range: WatermarkPlacement.marginRange, set: model.setMargin)
             inlineSlider(WatermarkCopy.opacity(), value: model.placement.opacity, range: WatermarkPlacement.opacityRange, set: model.setOpacity)
@@ -675,9 +677,9 @@ private struct WatermarkInspector: View {
         } label: {
             ZStack {
                 RoundedRectangle.app(AppTheme.Radius.md)
-                    .fill(selected ? Color.white.opacity(0.18) : EditorTheme.control)
+                    .fill(selected ? Color.white.opacity(0.18) : theme.tools.control)
                 RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(selected ? Color.white : EditorTheme.dimText)
+                    .fill(selected ? Color.white : theme.tools.dimText)
                     .frame(width: selected ? 14 : 6, height: selected ? 14 : 6)
             }
             .frame(width: size.width, height: size.height)
@@ -730,18 +732,19 @@ private struct WatermarkInspector: View {
 
 /// "No watermarks yet", and where to make one (FS-05.04 §5).
 struct WatermarkEmptyState: View {
+    @Environment(\.theme) private var theme
     var body: some View {
         VStack(spacing: AppTheme.Spacing.sm) {
             Image(systemName: "signature")
                 .font(.system(size: 28, weight: .medium))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .accessibilityHidden(true)
             Text(WatermarkCopy.noWatermarksYet())
                 .font(.headline)
                 .foregroundStyle(.white)
             Text(WatermarkCopy.howToMakeOne())
                 .font(.subheadline)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

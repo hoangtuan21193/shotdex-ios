@@ -251,8 +251,8 @@ struct JobProgressCard<Accessory: View>: View {
     }
 
     private var primaryText: Color { style == .editor ? .white : .primary }
-    private var secondaryText: Color { style == .editor ? EditorTheme.secondaryText : .secondary }
-    private var tint: Color { style == .editor ? EditorTheme.accent : theme.accent }
+    private var secondaryText: Color { style == .editor ? theme.tools.secondaryText : .secondary }
+    private var tint: Color { style == .editor ? theme.accent : theme.accent }
 }
 
 extension JobProgressCard where Accessory == EmptyView {
@@ -278,6 +278,7 @@ extension JobProgressCard where Accessory == EmptyView {
 /// outcomes that replace it in the same place (a failure, "not enough space"),
 /// so the card does not jump size when the job ends.
 private struct JobCardChrome: ViewModifier {
+    @Environment(\.theme) private var theme
     @Environment(\.horizontalSizeClass) private var sizeClass
     let style: JobCardStyle
 
@@ -288,7 +289,7 @@ private struct JobCardChrome: ViewModifier {
             .background(background, in: RoundedRectangle.app(AppTheme.Radius.lg))
             .overlay(
                 RoundedRectangle.app(AppTheme.Radius.lg)
-                    .stroke(style == .editor ? EditorTheme.panelTopHairline : Color(.separator),
+                    .stroke(style == .editor ? theme.tools.panelTopHairline : Color(.separator),
                             lineWidth: style == .editor ? 1 : 0.5)
             )
             .shadow(color: .black.opacity(style == .editor ? 0.5 : 0.3), radius: 30, y: 12)
@@ -298,7 +299,7 @@ private struct JobCardChrome: ViewModifier {
     }
 
     private var background: Color {
-        style == .editor ? EditorTheme.panelSolid : DarkroomTheme.panel
+        style == .editor ? theme.tools.panelSolid : DarkroomTheme.panel
     }
 }
 

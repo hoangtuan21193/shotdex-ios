@@ -90,7 +90,7 @@ struct PhotoCompareScreen: View {
 
     var body: some View {
         ZStack {
-            EditorTheme.background.ignoresSafeArea()
+            theme.tools.background.ignoresSafeArea()
             if !isGone {
                 GeometryReader { proxy in
                     let isWide = proxy.size.width >= 700
@@ -118,7 +118,7 @@ struct PhotoCompareScreen: View {
                         Text(String(localized: "Tap a photo for B, drag it onto A · swipe a photo to step",
                                     comment: "Duplicates compare: how to put photos into the two panes"))
                             .font(.caption)
-                            .foregroundStyle(EditorTheme.secondaryText)
+                            .foregroundStyle(theme.tools.secondaryText)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, AppTheme.Spacing.lg)
                             .padding(.bottom, AppTheme.Spacing.xs)
@@ -126,7 +126,7 @@ struct PhotoCompareScreen: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         // The iPad frame's menu bar steps aside while this covers it (FS-21.01 §7).
         .focusedSceneValue(\.shellIsCovered, true)
         .onChange(of: isGone) { _, gone in if gone { dismiss() } }
@@ -265,7 +265,7 @@ struct PhotoCompareScreen: View {
             .frame(height: isDuoInner ? 300 : 404)
             .background(
                 UnevenRoundedRectangle(topLeadingRadius: AppTheme.Radius.lg, topTrailingRadius: AppTheme.Radius.lg, style: .continuous)
-                    .fill(EditorTheme.panelSolid)
+                    .fill(theme.tools.panelSolid)
                     .ignoresSafeArea(edges: .bottom)
             )
             // Simultaneous: the rows scroll, and a pull down still closes.
@@ -293,7 +293,7 @@ struct PhotoCompareScreen: View {
                  : String(localized: "\(rows.count) of \(PhotoDifference.Field.allCases.count) fields differ",
                           comment: "Compare: how many of the listed fields differ between A and B"))
                 .font(.footnote)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .padding(.bottom, AppTheme.Spacing.md)
             if !rows.isEmpty {
                 HStack(alignment: .top, spacing: AppTheme.Spacing.xl) {
@@ -317,7 +317,7 @@ struct PhotoCompareScreen: View {
                             systemImage: differencesExpanded ? "chevron.up" : "chevron.down"
                         )
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(EditorTheme.accent)
+                        .foregroundStyle(theme.accent)
                     }
                     .buttonStyle(.plain)
                     .frame(minHeight: AppTheme.Size.minTouch)
@@ -328,7 +328,7 @@ struct PhotoCompareScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             if columns > 1 {
-                RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous).fill(EditorTheme.panelSolid)
+                RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous).fill(theme.tools.panelSolid)
             }
         }
     }
@@ -365,7 +365,7 @@ struct PhotoCompareScreen: View {
         HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.sm) {
             Text(label)
                 .font(.footnote)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .frame(width: labelColumn, alignment: .leading)
             Text(a).frame(maxWidth: .infinity, alignment: .leading)
             Text(b).frame(maxWidth: .infinity, alignment: .leading)
@@ -390,10 +390,10 @@ struct PhotoCompareScreen: View {
                     .font(.headline)
                     .foregroundStyle(.white)
                 (Text(String(localized: "Keeping \(all.count - deleting)", comment: "Duplicates compare: photos of the group that stay"))
-                    .foregroundStyle(EditorTheme.secondaryText)
-                 + Text(" · ").foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
+                 + Text(" · ").foregroundStyle(theme.tools.secondaryText)
                  + Text(String(localized: "deleting \(deleting)", comment: "Duplicates compare: photos of the group marked for deletion"))
-                    .foregroundStyle(deleting > 0 ? Color.red : EditorTheme.secondaryText))
+                    .foregroundStyle(deleting > 0 ? Color.red : theme.tools.secondaryText))
                     .font(.footnote)
             }
             .monospacedDigit()

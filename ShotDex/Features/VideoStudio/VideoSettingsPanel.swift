@@ -10,6 +10,7 @@ import ShotDexKit
 /// popover, the Duo's column and cover panel — inset 16 (14 on the Duo
 /// cover), and the Duo drops the length from the second line.
 struct VideoSettingsPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     @Environment(\.videoMediaGrid) private var window
     /// 16 at the edges; 14 on the Duo cover.
@@ -58,7 +59,7 @@ struct VideoSettingsPanel: View {
                         .frame(height: 24)
                     Text(verbatim: model.outputSummary(includesLength: false))
                         .font(.system(size: 13, design: .monospaced))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .frame(height: 18)
                 }
                 .lineLimit(1)
@@ -167,7 +168,7 @@ struct VideoSettingsPanel: View {
         }
         .padding(.horizontal, Form.inset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(EditorTheme.sheet)
+        .background(theme.tools.sheet)
         .task(id: model.recipe.background.imageAssetID) { checkBackgroundImage() }
     }
 
@@ -193,7 +194,7 @@ struct VideoSettingsPanel: View {
     private func formNote(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 13))
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -223,7 +224,7 @@ struct VideoSettingsPanel: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .task(id: model.recipe.background.imageAssetID) { checkBackgroundImage() }
     }
 

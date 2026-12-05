@@ -17,6 +17,7 @@ import ShotDexKit
 /// a fixed one; the tracker needs Vision and a per-frame mask transform,
 /// which is a feature, not a panel.
 struct VideoColorPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     /// The inspector column gets a taller scope. The phone's band gets the
     /// same four, drawn shorter — a 140pt scope there is most of the panel,
@@ -127,7 +128,7 @@ struct VideoColorPanel: View {
                 } else {
                     Text("Move the playhead over a clip", comment: "Video Studio scopes: nothing to measure yet")
                         .font(EditorTheme.maskSubtitle)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
             }
             .frame(
@@ -139,7 +140,7 @@ struct VideoColorPanel: View {
 
             Text(scopeCaption)
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
         }
     }
 
@@ -206,7 +207,7 @@ struct VideoColorPanel: View {
 
             Text(nodeHint)
                 .font(.system(size: 10.5))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
         }
     }
 
@@ -351,7 +352,7 @@ struct VideoColorPanel: View {
 
             Text(model.recipe.inputTransform.subtitle)
                 .font(.system(size: 11))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
 
             if !model.recipe.inputTransform.isIdentity {
                 Text(
@@ -359,7 +360,7 @@ struct VideoColorPanel: View {
                     comment: "Video Studio colour: what the input transform does not do"
                 )
                 .font(.system(size: 10.5))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             }
         }
         .padding(.top, AppTheme.Spacing.md)
@@ -374,7 +375,7 @@ struct VideoColorPanel: View {
                 .padding(.horizontal, 12)
                 .frame(height: 28)
                 .background(
-                    Capsule().fill(isOn ? Color.white : EditorTheme.trackChip)
+                    Capsule().fill(isOn ? Color.white : theme.tools.trackChip)
                 )
         }
         .buttonStyle(.plain)
@@ -463,7 +464,7 @@ struct VideoColorPanel: View {
                 comment: "Video Studio colour: how the curve plot is edited"
             )
             .font(.system(size: 10.5))
-            .foregroundStyle(EditorTheme.dimText)
+            .foregroundStyle(theme.tools.dimText)
         }
     }
 
@@ -516,7 +517,7 @@ struct VideoColorPanel: View {
                 .foregroundStyle(isOn ? Color.black : Color.white)
                 .padding(.horizontal, 9)
                 .frame(height: 26)
-                .background(Capsule().fill(isOn ? Color.white : EditorTheme.trackChip))
+                .background(Capsule().fill(isOn ? Color.white : theme.tools.trackChip))
                 .overlay(alignment: .topTrailing) {
                     // A dot on a band that has been dialled: without it the
                     // only way to find your own edits is to tap all eight.
@@ -559,7 +560,7 @@ struct VideoColorPanel: View {
                         .frame(height: 52)
                         .background(
                             RoundedRectangle(cornerRadius: VideoStudioMetrics.commandCellRadius, style: .continuous)
-                                .fill(EditorTheme.trackChip)
+                                .fill(theme.tools.trackChip)
                         )
                         .contentShape(Rectangle())
                     }
@@ -574,7 +575,7 @@ struct VideoColorPanel: View {
                     comment: "Video Studio colour: empty state for windows, and which kinds are absent"
                 )
                 .font(.system(size: 11))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             }
 
             ForEach(model.activeNode.masks) { mask in
@@ -609,7 +610,7 @@ struct VideoColorPanel: View {
                     Button { model.cancelTracking() } label: {
                         Text("Stop", comment: "Video Studio colour: abandons a window track in progress")
                             .font(EditorTheme.pillLabel)
-                            .foregroundStyle(EditorTheme.timelineDestructive)
+                            .foregroundStyle(DataColors.timelineDestructive)
                     }
                     .buttonStyle(.plain)
                 }
@@ -633,7 +634,7 @@ struct VideoColorPanel: View {
                         Button { model.clearTrack(mask.id) } label: {
                             Text("Clear Track", comment: "Video Studio colour: puts the window back where it was drawn")
                                 .font(EditorTheme.pillLabel)
-                                .foregroundStyle(EditorTheme.secondaryText)
+                                .foregroundStyle(theme.tools.secondaryText)
                         }
                         .buttonStyle(.plain)
                     }
@@ -642,7 +643,7 @@ struct VideoColorPanel: View {
 
             Text(trackerNote(mask, track: track))
                 .font(.system(size: 10.5))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
         }
         .padding(.vertical, 2)
     }
@@ -693,21 +694,21 @@ struct VideoColorPanel: View {
 
             Button { model.toggleMaskInverted(mask.id) } label: {
                 Image(systemName: mask.isInverted ? "circle.righthalf.filled" : "circle.lefthalf.filled")
-                    .foregroundStyle(mask.isInverted ? Color.white : EditorTheme.dimText)
+                    .foregroundStyle(mask.isInverted ? Color.white : theme.tools.dimText)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Invert window", comment: "Video Studio colour: grades outside the window instead of inside"))
 
             Button { model.toggleMaskVisible(mask.id) } label: {
                 Image(systemName: mask.isVisible ? "eye" : "eye.slash")
-                    .foregroundStyle(mask.isVisible ? EditorTheme.dimText : EditorTheme.timelineDestructive)
+                    .foregroundStyle(mask.isVisible ? theme.tools.dimText : DataColors.timelineDestructive)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Show window", comment: "Video Studio colour: turns one window off without deleting it"))
 
             Button { model.removeMask(mask.id) } label: {
                 Image(systemName: "trash")
-                    .foregroundStyle(EditorTheme.timelineDestructive)
+                    .foregroundStyle(DataColors.timelineDestructive)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Delete window", comment: "Video Studio colour"))
@@ -719,7 +720,7 @@ struct VideoColorPanel: View {
         .background {
             if isOn {
                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                    .fill(EditorTheme.chipSelected)
+                    .fill(theme.tools.chipSelected)
                     .padding(.horizontal, -AppTheme.Spacing.xs)
             }
         }

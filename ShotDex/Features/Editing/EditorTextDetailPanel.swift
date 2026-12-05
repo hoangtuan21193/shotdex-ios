@@ -8,6 +8,7 @@ import ShotDexKit
 /// the photo. Outline and shadow share a section because they exist for the same
 /// reason — a white caption over a bright sky is unreadable without one of them.
 struct EditorTextDetailPanel: View {
+    @Environment(\.theme) private var theme
     @Environment(\.editorPanelScrolls) private var panelScrolls
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
@@ -68,7 +69,7 @@ struct EditorTextDetailPanel: View {
                     Text("Layers")
                         .font(.system(size: 13, weight: .semibold))
                 }
-                .foregroundStyle(EditorTheme.accent)
+                .foregroundStyle(theme.accent)
                 .frame(height: 44)
                 .contentShape(Rectangle())
             }
@@ -84,7 +85,7 @@ struct EditorTextDetailPanel: View {
             } label: {
                 Image(systemName: "trash")
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: 40, height: 44)
                     .contentShape(Rectangle())
             }
@@ -282,11 +283,11 @@ struct EditorTextDetailPanel: View {
             HStack(spacing: 8) {
                 Text("Content")
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: EditorLayoutMetrics.sliderLabelWidth, alignment: .leading)
                 Text(preview(of: overlay))
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(overlay.text.isEmpty ? EditorTheme.dimText : .white)
+                    .foregroundStyle(overlay.text.isEmpty ? theme.tools.dimText : .white)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
@@ -305,7 +306,7 @@ struct EditorTextDetailPanel: View {
             HStack(spacing: 8) {
                 Text("Font")
                     .font(EditorTheme.rowLabel)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: EditorLayoutMetrics.sliderLabelWidth, alignment: .leading)
                 // Phone: the name is set in the face it names (FS-05.02).
                 Text(fontName(overlay))
@@ -318,10 +319,10 @@ struct EditorTextDetailPanel: View {
                     Text("Unavailable")
                         .font(.system(size: 9, weight: .bold))
                         .tracking(0.6)
-                        .foregroundStyle(EditorTheme.clipping)
+                        .foregroundStyle(DataColors.clipping)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
-                        .background(EditorTheme.clipping.opacity(0.18), in: Capsule())
+                        .background(DataColors.clipping.opacity(0.18), in: Capsule())
                 }
                 Spacer(minLength: 0)
                 DisclosureChevron(.tool)
@@ -352,7 +353,7 @@ struct EditorTextDetailPanel: View {
                 Text("This signature's image is no longer stored on this device. "
                     + "Pick it again to bring the layer back.")
                     .font(EditorTheme.maskSubtitle)
-                    .foregroundStyle(EditorTheme.clipping)
+                    .foregroundStyle(DataColors.clipping)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -689,6 +690,7 @@ extension OverlayTextAlignment {
 /// One line on the phone (`PH15_MarkupText`); where a column is too narrow for
 /// that, the stepper drops to a second line rather than squeezing the chips.
 struct EditorTextStyleRow: View {
+    @Environment(\.theme) private var theme
     let overlay: PhotoOverlay
     /// Cropped short edge in pixels; zero when unknown (the stepper shows %).
     let shortEdge: Double
@@ -756,7 +758,7 @@ struct EditorTextStyleRow: View {
                 .foregroundStyle(.white)
                 .frame(width: Self.chipWidth, height: EditorStripLayout.chipHeight)
                 .background(
-                    isOn ? EditorTheme.chipSelected : EditorTheme.chipIdle,
+                    isOn ? theme.tools.chipSelected : theme.tools.chipIdle,
                     in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
                 )
                 .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
@@ -778,7 +780,7 @@ struct EditorTextStyleRow: View {
                         .foregroundStyle(.white)
                         .frame(width: Self.chipWidth, height: EditorStripLayout.chipHeight)
                         .background(
-                            isSelected ? EditorTheme.chipSelected : .clear,
+                            isSelected ? theme.tools.chipSelected : .clear,
                             in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
                         )
                         .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)
@@ -789,7 +791,7 @@ struct EditorTextStyleRow: View {
             }
         }
         .background(
-            EditorTheme.chipIdle,
+            theme.tools.chipIdle,
             in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
         )
         // One control of three, exactly one lit (FS-03.13c §5).
@@ -819,7 +821,7 @@ struct EditorTextStyleRow: View {
         }
         .frame(width: EditorStripLayout.sizeStepperWidth)
         .background(
-            EditorTheme.chipIdle,
+            theme.tools.chipIdle,
             in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
         )
         // One adjustable element for VoiceOver: swipe up / down steps the size,
@@ -866,7 +868,7 @@ struct EditorTextStyleRow: View {
         } label: {
             Text(verbatim: glyph)
                 .font(.system(size: 16))
-                .foregroundStyle(isEnabled ? Color.white : EditorTheme.dimText)
+                .foregroundStyle(isEnabled ? Color.white : theme.tools.dimText)
                 .frame(width: EditorStripLayout.chipHeight, height: EditorStripLayout.chipHeight)
                 .contentShape(Rectangle())
                 .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)

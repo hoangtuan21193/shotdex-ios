@@ -18,6 +18,7 @@ struct CollagePresentation: Identifiable {
 /// Export) stays put. The screen is a thin shell — state lives in
 /// `CollageEditorModel`, panel content in `CollagePanelViews`.
 struct CollageScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.isDuoInner) private var isDuoInner
@@ -74,7 +75,7 @@ struct CollageScreen: View {
     // "unable to type-check in reasonable time".
     private var rootContent: some View {
         ZStack {
-            EditorTheme.background.ignoresSafeArea()
+            theme.tools.background.ignoresSafeArea()
             if let model, width > 0 {
                 if usesFrame {
                     frameEditor(model)
@@ -88,7 +89,7 @@ struct CollageScreen: View {
         .measureWidth(into: $width)
         // Into or out of the frame mid-hold: the canvas never stays bare.
         .onChange(of: usesFrame) { model?.isShowingOriginal = false }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         // Hide the system clock/battery and let the command band ride up level
         // with the Dynamic Island, like the photo editor. The frame keeps the
         // iPad's status bar, as every tool there does.
@@ -174,7 +175,7 @@ struct CollageScreen: View {
                 }
                 .presentationDetents([.large])
                 .presentationCornerRadius(AppTheme.Radius.xxl)
-                .presentationBackground(EditorTheme.panelSolid)
+                .presentationBackground(theme.tools.panelSolid)
             }
         }
         .alert("Save Preset", isPresented: $isSavingPreset) {
@@ -249,7 +250,7 @@ struct CollageScreen: View {
             } inspector: {
                 frameInspector(model)
             }
-            .background(EditorTheme.background.ignoresSafeArea())
+            .background(theme.tools.background.ignoresSafeArea())
             .background { keyboardShortcuts(model) }
             .environment(\.usesRegularToolChrome, true)
             .environment(\.collageInspectorTileSize, CollageMetrics.frameTemplateCellSize)
@@ -257,7 +258,7 @@ struct CollageScreen: View {
             .toolbar { frameToolbar(model) }
             // iOS 26 floats the items over the work area (board `IP_Collage`:
             // the inspector runs up behind Export…); before it, a solid bar.
-            .toolbarBackground(EditorTheme.panelSolid, for: .navigationBar)
+            .toolbarBackground(theme.tools.panelSolid, for: .navigationBar)
             .toolbarBackground(usesClearBar ? .hidden : .visible, for: .navigationBar)
         }
     }
@@ -344,7 +345,7 @@ struct CollageScreen: View {
                 isSaved: restoring != nil && !model.hasEdits
             ))
             .font(.caption.monospacedDigit())
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .lineLimit(1)
         }
         .fixedSize()
@@ -468,13 +469,13 @@ struct CollageScreen: View {
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)
-                    .background(Capsule().fill(EditorTheme.accent))
+                    .background(Capsule().fill(theme.accent))
             }
             .buttonStyle(.plain)
             .padding(AppTheme.Spacing.md)
         }
         .frame(width: CollageMetrics.inspectorWidth)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .leading) {
             Hairline(.panelEdge, axis: .vertical)
         }
@@ -504,7 +505,7 @@ struct CollageScreen: View {
                 }
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .padding(.vertical, AppTheme.Spacing.sm)
-                .background(Capsule().fill(EditorTheme.panelSolid))
+                .background(Capsule().fill(theme.tools.panelSolid))
                 .padding(.bottom, CollageMetrics.panelHeight + AppTheme.Spacing.md)
                 .transition(.opacity)
             } else if model.isLiftingCell {
@@ -587,7 +588,7 @@ struct CollageScreen: View {
             Color.clear.frame(height: CollageMetrics.panelSafeAreaInset)
         }
         .frame(height: CollageMetrics.panelHeight)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .overlay(alignment: .top) {
             Hairline(.panelEdge)
         }
@@ -694,6 +695,7 @@ struct CollageCircleButton: View {
 
 /// The glass disc + glyph shared by the round buttons and the ⋯ menu label.
 struct CollageCircleGlyph: View {
+    @Environment(\.theme) private var theme
     let systemImage: String
     var isActive: Bool = false
     var isEnabled: Bool = true
@@ -709,7 +711,7 @@ struct CollageCircleGlyph: View {
             .hoverEffect(.lift)
             .foregroundStyle(glyphColor)
             .frame(width: side, height: side)
-            .background(isActive ? EditorTheme.accent : Color.clear, in: Circle())
+            .background(isActive ? theme.accent : Color.clear, in: Circle())
             .editorGlass(Circle())
     }
 
@@ -725,6 +727,7 @@ struct CollageCircleGlyph: View {
 /// (§12) — Export is a labelled pill, not a round confirm, because it opens its
 /// own screen rather than dismissing.
 private struct CollageBottomBar: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let onBack: () -> Void
     let onExport: () -> Void
@@ -768,7 +771,7 @@ private struct CollageBottomBar: View {
                 Text(group.title)
                     .font(EditorTheme.tabLabel)
             }
-            .foregroundStyle(model.panelGroup == group ? EditorTheme.accent : EditorTheme.dimText)
+            .foregroundStyle(model.panelGroup == group ? theme.accent : theme.tools.dimText)
             .frame(minWidth: 52)
             .frame(maxHeight: .infinity)
         }
@@ -789,7 +792,7 @@ private struct CollageBottomBar: View {
             }
             .frame(height: CollageMetrics.exportPillHeight(isRegularWidth: usesRegularToolChrome))
             .padding(.horizontal, AppTheme.Spacing.xl)
-            .background(EditorTheme.accent, in: Capsule())
+            .background(theme.accent, in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(model.isExporting || model.template == nil || model.placedCount == 0)
@@ -804,6 +807,7 @@ private struct CollageBottomBar: View {
 /// yellow on a faint accent wash, its own photos dimmed, its label swapped for a
 /// centred prompt (§7). It pulses once whenever a photo lands.
 private struct CollageUnplacedTray: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let photoLibrary: PhotoLibraryService
 
@@ -826,7 +830,7 @@ private struct CollageUnplacedTray: View {
                 Text("\(model.unplaced.count)")
                     .font(.system(size: 9, weight: .bold).monospacedDigit())
             }
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: CollageMetrics.trayThumbnailSpacing) {
@@ -858,18 +862,19 @@ private struct CollageUnplacedTray: View {
 /// overlay, not part of the layout flow, so appearing it never disturbs the live
 /// canvas gesture underneath.
 struct CollageDropBanner: View {
+    @Environment(\.theme) private var theme
     var body: some View {
         Text("Drop here to set aside")
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(EditorTheme.accent)
+            .foregroundStyle(theme.accent)
             .frame(maxWidth: .infinity)
             .frame(height: CollageMetrics.trayExpandedHeight)
             .background(
-                RoundedRectangle.app(AppTheme.Radius.md).fill(EditorTheme.accent.opacity(0.1))
+                RoundedRectangle.app(AppTheme.Radius.md).fill(theme.accent.opacity(0.1))
             )
             .overlay(
                 RoundedRectangle.app(AppTheme.Radius.md)
-                    .strokeBorder(EditorTheme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [5]))
+                    .strokeBorder(theme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [5]))
             )
             .allowsHitTesting(false)
     }
@@ -892,6 +897,7 @@ struct CollageSwapHUD: View {
 /// Toast confirming a set-aside, with a one-tap Undo (§4). Auto-dismissed by the
 /// screen after a few seconds.
 struct CollageUndoToast: View {
+    @Environment(\.theme) private var theme
     let message: String
     let onUndo: () -> Void
 
@@ -903,7 +909,7 @@ struct CollageUndoToast: View {
             Button(action: onUndo) {
                 Text("Undo")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(EditorTheme.accent)
+                    .foregroundStyle(theme.accent)
             }
             .buttonStyle(.plain)
         }
@@ -914,6 +920,7 @@ struct CollageUndoToast: View {
 }
 
 struct CollageTrayThumbnail: View {
+    @Environment(\.theme) private var theme
     let assetID: String
     @Bindable var model: CollageEditorModel
     let photoLibrary: PhotoLibraryService
@@ -925,7 +932,7 @@ struct CollageTrayThumbnail: View {
 
     var body: some View {
         RoundedRectangle.app(AppTheme.Radius.sm)
-            .fill(EditorTheme.control)
+            .fill(theme.tools.control)
             .overlay {
                 if let image = image ?? model.image(forAsset: assetID) {
                     Image(uiImage: image).resizable().scaledToFill()
@@ -967,6 +974,7 @@ struct CollageTrayThumbnail: View {
 /// side inspector a bottom tab strip would put the tabs furthest from the
 /// panel they switch.
 private struct CollageInspectorHeader: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     let onBack: () -> Void
 
@@ -994,7 +1002,7 @@ private struct CollageInspectorHeader: View {
                         Text(group.title)
                             .font(EditorTheme.tabLabel)
                     }
-                    .foregroundStyle(model.panelGroup == group ? EditorTheme.accent : EditorTheme.dimText)
+                    .foregroundStyle(model.panelGroup == group ? theme.accent : theme.tools.dimText)
                     .frame(width: 60, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
                 }

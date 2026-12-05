@@ -28,6 +28,7 @@ struct PanoramaMergePresentation: Identifiable {
 /// combine modes stack frames that sit on top of each other, and this joins
 /// frames that sit beside each other.
 struct PanoramaMergeScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
     /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
@@ -68,7 +69,7 @@ struct PanoramaMergeScreen: View {
                 && proxy.size.width > proxy.size.height
 
             ZStack {
-                EditorTheme.background.ignoresSafeArea()
+                theme.tools.background.ignoresSafeArea()
                 if let model {
                     if wide {
                         VStack(spacing: 0) {
@@ -96,7 +97,7 @@ struct PanoramaMergeScreen: View {
             }
             .overlay { if let model, model.isSaving { savingOverlay(model) } }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         .interactiveDismissDisabled(model?.isSaving == true)
         .task {
             guard model == nil else { return }
@@ -173,7 +174,7 @@ struct PanoramaMergeScreen: View {
                    ? String(localized: "Save")
                    : String(localized: "Export…", comment: "Panorama of server photos: choose where the result goes")) { runPaid(.combineSave) { model.save() } }
                 .fontWeight(.semibold)
-                .foregroundStyle(model.canSave ? EditorTheme.accent : EditorTheme.dimText)
+                .foregroundStyle(model.canSave ? theme.accent : theme.tools.dimText)
                 .disabled(!model.canSave)
                 .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
@@ -259,7 +260,7 @@ struct PanoramaMergeScreen: View {
                         .foregroundStyle(.black)
                         .padding(.horizontal, AppTheme.Spacing.lg)
                         .frame(height: AppTheme.Size.minTouch)
-                        .background(EditorTheme.accent, in: Capsule())
+                        .background(theme.accent, in: Capsule())
                 }
             case .failed(let text):
                 message("Couldn't build the panorama", detail: text)
@@ -278,13 +279,13 @@ struct PanoramaMergeScreen: View {
         VStack(spacing: AppTheme.Spacing.md) {
             Image(systemName: "pano")
                 .font(.system(size: 32))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             Text("This will take a while")
                 .font(EditorTheme.sidebarTitle)
                 .foregroundStyle(.white)
             Text("About \(estimate) for ^[\(model.photos.count) photo](inflect: true).")
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
             HStack(spacing: AppTheme.Spacing.md) {
                 Button("Cancel") { dismiss() }
@@ -294,7 +295,7 @@ struct PanoramaMergeScreen: View {
                     .foregroundStyle(.black)
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .frame(height: AppTheme.Size.minTouch)
-                    .background(EditorTheme.accent, in: Capsule())
+                    .background(theme.accent, in: Capsule())
             }
             .padding(.top, AppTheme.Spacing.sm)
         }
@@ -354,7 +355,7 @@ struct PanoramaMergeScreen: View {
             ProgressView().tint(.white)
             Text(text)
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
         }
     }
 
@@ -366,13 +367,13 @@ struct PanoramaMergeScreen: View {
         VStack(spacing: AppTheme.Spacing.sm) {
             Image(systemName: "pano")
                 .font(.system(size: 32))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             Text(title)
                 .font(EditorTheme.sidebarTitle)
                 .foregroundStyle(.white)
             Text(detail)
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
             action()
                 .padding(.top, AppTheme.Spacing.sm)
@@ -390,7 +391,7 @@ struct PanoramaMergeScreen: View {
         PanoramaMergePanel(model: model)
             .padding(AppTheme.Spacing.lg)
             .padding(.bottom, bottomInset)
-            .background(EditorTheme.panelSolid)
+            .background(theme.tools.panelSolid)
             .overlay(alignment: .top) {
                 Hairline(.panelEdge)
             }
@@ -403,7 +404,7 @@ struct PanoramaMergeScreen: View {
                 .padding(.bottom, bottomInset)
         }
         .frame(width: EditorLayoutMetrics.sidebarDefaultWidth)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
     }
 
     // MARK: Saving

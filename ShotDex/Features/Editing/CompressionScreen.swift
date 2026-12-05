@@ -15,6 +15,7 @@ struct CompressionPresentation: Identifiable {
 /// drawn controls. It shares the editor's palette and the `EditorValueSlider` so
 /// it reads as the same surface as the Photo Editor rather than a system form.
 struct CompressionScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
     /// FS-27 §3.2 (row 29f): the Unlock sheet an output of this screen
@@ -66,7 +67,7 @@ struct CompressionScreen: View {
 
     private var stage: some View {
         ZStack {
-            EditorTheme.background.ignoresSafeArea()
+            theme.tools.background.ignoresSafeArea()
             Group {
                 if let controller {
                     content(controller)
@@ -130,7 +131,7 @@ struct CompressionScreen: View {
             }
             // The frame's tool: the stage runs up under a clear bar and the
             // inspector column behind its trailing items (board `IP_Compress`).
-            .toolbarBackground(EditorTheme.panelSolid, for: .navigationBar)
+            .toolbarBackground(theme.tools.panelSolid, for: .navigationBar)
             .toolbarBackground(usesClearBar ? .hidden : .visible, for: .navigationBar)
             .navigationDestination(item: $watermarkModel) { model in
                 WatermarkScreen(model: model)
@@ -141,7 +142,7 @@ struct CompressionScreen: View {
         .onChange(of: dependencies.watermarkSettings.settings) {
             controller?.schedulePreviewUpdate()
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         // Over the iPad frame: the menu bar steps aside (FS-21.01 §7), so
         // ⌘⌫ or ⌥⌘1 cannot act on the grid behind the tool.
         .focusedSceneValue(\.shellIsCovered, true)
@@ -234,7 +235,7 @@ struct CompressionScreen: View {
                         .padding(AppTheme.Spacing.lg)
                 }
                 .frame(width: Self.inspectorWidth)
-                .background(EditorTheme.panelSolid)
+                .background(theme.tools.panelSolid)
                 .overlay(alignment: .leading) {
                     Hairline(.panelEdge, axis: .vertical)
                 }
@@ -299,7 +300,7 @@ struct CompressionScreen: View {
                     systemImage: "crop"
                 )
                 .font(.footnote)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -313,13 +314,13 @@ struct CompressionScreen: View {
             Label(actionTitle(controller), systemImage: "arrow.down.circle.fill")
             .font(.system(size: 16, weight: .semibold))
             // Black on the amber (8.9:1), as tier D's active glyphs (FS-03.07 §4).
-            .foregroundStyle(isDisabled ? EditorTheme.dimText : AppAccent.onFill)
+            .foregroundStyle(isDisabled ? theme.tools.dimText : AppAccent.onFill)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
             .frame(height: AppTheme.Size.primaryActionHeight)
             .background(
-                isDisabled ? EditorTheme.control : accent,
+                isDisabled ? theme.tools.control : accent,
                 in: RoundedRectangle.app(AppTheme.Radius.md)
             )
         }
@@ -362,7 +363,7 @@ struct CompressionScreen: View {
                         .font(.subheadline.weight(controller.selectedPresetID == preset.id ? .semibold : .medium))
                     Text(presetDetail(preset))
                         .font(.caption2)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 48)
@@ -399,18 +400,18 @@ struct CompressionScreen: View {
                     ProgressView().controlSize(.small)
                     Text("Estimating size…")
                         .font(.caption)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 } else if let text = controller.estimatedSizeText {
                     // The text carries its own "~".
                     Text(text)
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
                 Spacer(minLength: 0)
             }
             Text("The size is a fast estimate and may change slightly when the full-resolution file is encoded.")
                 .font(.caption)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
         }
     }
 
@@ -482,14 +483,14 @@ struct CompressionScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(controller.watermarkRowValue)
                     .font(.system(size: 15))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(1)
                 DisclosureChevron(.tool)
             }
             .padding(.leading, 14)
             .padding(.trailing, 12)
             .frame(height: 44)
-            .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+            .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
             .contentShape(RoundedRectangle.app(AppTheme.Radius.md))
         }
         .buttonStyle(.plain)
@@ -558,7 +559,7 @@ struct CompressionScreen: View {
                     .foregroundStyle(.white)
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
         }
         .tint(accent)
@@ -667,7 +668,7 @@ struct CompressionScreen: View {
             .multilineTextAlignment(.center)
         Text(state.failureNamesText)
             .font(.subheadline)
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .multilineTextAlignment(.center)
         VStack(spacing: AppTheme.Spacing.sm) {
             if state.continueCount > 0 {
@@ -716,6 +717,7 @@ struct CompressionGroupLabel: View {
 }
 
 private struct CompressionPreview: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: CompressionController
     @State private var dragStartAnchor: NormalizedPoint?
 
@@ -723,7 +725,7 @@ private struct CompressionPreview: View {
         GeometryReader { proxy in
             ZStack {
                 RoundedRectangle.app(AppTheme.Radius.lg)
-                    .fill(EditorTheme.panel)
+                    .fill(theme.tools.panel)
                 if let image = controller.previewImage {
                     Image(uiImage: image)
                         .resizable()
@@ -818,6 +820,7 @@ private struct CompressionGallery: View {
 }
 
 private struct CompressionGalleryPage: View {
+    @Environment(\.theme) private var theme
     let asset: PHAsset
     let photoLibrary: PhotoLibraryService
     let stamp: WatermarkStamp?
@@ -831,7 +834,7 @@ private struct CompressionGalleryPage: View {
     var body: some View {
         ZStack {
             RoundedRectangle.app(AppTheme.Radius.lg)
-                .fill(EditorTheme.panel)
+                .fill(theme.tools.panel)
             if let stamped, stamp != nil {
                 Image(decorative: stamped, scale: 1)
                     .resizable()
@@ -882,6 +885,7 @@ private struct CompressionGalleryPage: View {
 }
 
 private struct CompressionSummary: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: CompressionController
     let done: () -> Void
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -962,7 +966,7 @@ private struct CompressionSummary: View {
         .scrollContentBackground(.hidden)
         .frame(maxWidth: isRegular ? Self.regularContentWidth : .infinity)
         .frame(maxWidth: .infinity)
-        .background(EditorTheme.background)
+        .background(theme.tools.background)
     }
 
     // MARK: Hero (regular width)
@@ -1003,7 +1007,7 @@ private struct CompressionSummary: View {
     /// not be deleted or photos that failed.
     private var heroSymbol: (name: String, color: Color) {
         if controller.rollbackErrorMessage != nil { return ("exclamationmark.octagon.fill", .red) }
-        if controller.wasCancelled { return ("xmark.circle", EditorTheme.secondaryText) }
+        if controller.wasCancelled { return ("xmark.circle", theme.tools.secondaryText) }
         if controller.deleteOriginalsErrorMessage != nil || !controller.failures.isEmpty {
             return ("exclamationmark.triangle.fill", .orange)
         }
@@ -1022,7 +1026,7 @@ private struct CompressionSummary: View {
             if let heroDetail {
                 Text(heroDetail)
                     .font(.body)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
             Button(action: done) {
                 Text("Done")
@@ -1031,7 +1035,7 @@ private struct CompressionSummary: View {
                     .frame(minHeight: AppTheme.Size.minTouch)
             }
             .buttonStyle(.borderedProminent)
-            .tint(EditorTheme.accent)
+            .tint(theme.accent)
             .padding(.top, AppTheme.Spacing.sm)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1121,20 +1125,22 @@ struct CompressionChoiceStyle: ButtonStyle {
     let selected: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(selected ? Color.white : EditorTheme.secondaryText)
-            .background(
-                selected
-                    ? Color.white.opacity(configuration.isPressed ? 0.12 : 0.18)
-                    : EditorTheme.control,
-                in: RoundedRectangle.app(AppTheme.Radius.md)
-            )
-            .overlay {
-                RoundedRectangle.app(AppTheme.Radius.md)
-                    .stroke(
-                        selected ? Color.white : EditorTheme.hairline,
-                        lineWidth: 1
-                    )
-            }
+        ThemeReader { theme in
+            configuration.label
+                .foregroundStyle(selected ? Color.white : theme.tools.secondaryText)
+                .background(
+                    selected
+                        ? Color.white.opacity(configuration.isPressed ? 0.12 : 0.18)
+                        : theme.tools.control,
+                    in: RoundedRectangle.app(AppTheme.Radius.md)
+                )
+                .overlay {
+                    RoundedRectangle.app(AppTheme.Radius.md)
+                        .stroke(
+                            selected ? Color.white : theme.tools.hairline,
+                            lineWidth: 1
+                        )
+                }
+        }
     }
 }

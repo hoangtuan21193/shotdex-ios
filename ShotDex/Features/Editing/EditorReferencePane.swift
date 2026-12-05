@@ -8,6 +8,7 @@ import SwiftUI
 /// is finished. Rendering it through a second `PhotoEditorController` would
 /// double the editor's memory for a picture nobody is changing.
 struct EditorReferencePane: View {
+    @Environment(\.theme) private var theme
     let photo: PhotoEditOrigin
     let photoLibrary: PhotoLibraryService
     /// The canvas's zoom and pan, mirrored here while the two are linked. Both
@@ -36,7 +37,7 @@ struct EditorReferencePane: View {
                     // divider into the photo being edited.
                     .clipped()
             } else {
-                ProgressView().tint(EditorTheme.secondaryText)
+                ProgressView().tint(theme.tools.secondaryText)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -57,7 +58,7 @@ struct EditorReferencePane: View {
             Button(action: toggleLock) {
                 Image(systemName: isLocked ? "link" : "link.badge.plus")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(isLocked ? EditorTheme.accent : EditorTheme.secondaryText)
+                    .foregroundStyle(isLocked ? theme.accent : theme.tools.secondaryText)
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }
@@ -69,7 +70,7 @@ struct EditorReferencePane: View {
             Button(action: clear) {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
             }

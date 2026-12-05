@@ -11,6 +11,7 @@ import ShotDexKit
 // MARK: - Mixer
 
 struct EditorColorMixerSection: View {
+    @Environment(\.theme) private var theme
     @Environment(\.editorPanelScrolls) private var panelScrolls
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
@@ -56,7 +57,7 @@ struct EditorColorMixerSection: View {
             }
             Text("HSL Mixer · \(PhotoEditorController.offInBlackAndWhite)")
                 .font(.system(size: 12))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, AppTheme.Spacing.lg)
                 .padding(.top, AppTheme.Spacing.sm)
@@ -137,7 +138,7 @@ struct EditorColorMixerSection: View {
             .overlay(alignment: .bottom) {
                 if panelScrolls {
                     LinearGradient(
-                        colors: [EditorTheme.panel.opacity(0), EditorTheme.panel],
+                        colors: [theme.tools.panel.opacity(0), theme.tools.panel],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -205,6 +206,7 @@ struct EditorColorMixerSection: View {
 // MARK: - Point Color
 
 struct EditorPointColorSection: View {
+    @Environment(\.theme) private var theme
     @Environment(\.editorPanelScrolls) private var panelScrolls
     @Bindable var controller: PhotoEditorController
     @Bindable var chrome: EditorChromeModel
@@ -225,11 +227,11 @@ struct EditorPointColorSection: View {
     private var offInBlackAndWhite: some View {
         VStack(spacing: AppTheme.Spacing.md) {
             IconDisc("eyedropper", side: 40, font: .system(size: 19, weight: .medium),
-                     glyph: EditorTheme.dimText, fill: EditorTheme.trackChip)
+                     glyph: theme.tools.dimText, fill: theme.tools.trackChip)
                 .accessibilityHidden(true)
             Text(PhotoEditorController.offInBlackAndWhite)
                 .font(.system(size: 13))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -245,11 +247,11 @@ struct EditorPointColorSection: View {
         if controller.pointColors.isEmpty {
             VStack(spacing: AppTheme.Spacing.md) {
                 IconDisc("eyedropper", side: 40, font: .system(size: 19, weight: .medium),
-                         glyph: .white, fill: EditorTheme.trackChip)
+                         glyph: .white, fill: theme.tools.trackChip)
                     .accessibilityHidden(true)
                 Text("Tap the photo to pick a color, then adjust only that color")
                     .font(.system(size: 13))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36)
             }
@@ -288,7 +290,7 @@ struct EditorPointColorSection: View {
                                 : "Tap Pick a Color, then drag on the photo to choose one."
                         )
                             .font(EditorTheme.rowLabel)
-                            .foregroundStyle(EditorTheme.secondaryText)
+                            .foregroundStyle(theme.tools.secondaryText)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
                             .padding(.top, 40)
@@ -357,8 +359,8 @@ struct EditorPointColorSection: View {
     /// button is the section's only call to action.
     private var fill: Color {
         chrome.isEyedropperActive || !isEyedropperCollapsed
-            ? EditorTheme.accent
-            : EditorTheme.control
+            ? theme.accent
+            : theme.tools.control
     }
 
     private var swatches: some View {
@@ -372,7 +374,7 @@ struct EditorPointColorSection: View {
                         Circle()
                             .fill(EditorColorMixerStyle.referenceColor(of: point))
                             .frame(width: 28, height: 28)
-                            .overlay { Circle().strokeBorder(EditorTheme.hairline, lineWidth: 1) }
+                            .overlay { Circle().strokeBorder(theme.tools.hairline, lineWidth: 1) }
                             .selectionRing(isSelected, in: Circle())
                     }
                     .buttonStyle(.plain)
@@ -837,6 +839,7 @@ enum EditorColorMixerStyle {
 /// moves, and a band that already holds a shift keeps a small dot — otherwise
 /// the only way to find an edit made earlier is to tap all eight.
 struct EditorColorMixBandPicker: View {
+    @Environment(\.theme) private var theme
     let selection: ColorMixerBand?
     let editedBands: Set<ColorMixerBand>
     /// The phone panel draws no visible "edited" dot (FS-03.12 §6); VoiceOver still
@@ -861,7 +864,7 @@ struct EditorColorMixBandPicker: View {
             }
 
             swatch(
-                fill: AnyShapeStyle(EditorTheme.control),
+                fill: AnyShapeStyle(theme.tools.control),
                 isSelected: selection == nil,
                 hasEdits: false,
                 label: "All Colors",
@@ -892,7 +895,7 @@ struct EditorColorMixBandPicker: View {
                 if let glyph {
                     Image(systemName: glyph)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
                 if hasEdits, !isSelected, showsEditedMarks {
                     Circle()

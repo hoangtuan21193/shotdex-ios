@@ -14,6 +14,7 @@ import ShotDexKit
 /// timeline, and it is not a second home for the panel's full set: anything
 /// that needs more than one number still belongs in the inspector.
 struct VideoViewerToolStrip: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
 
     /// Which control is expanded, if any. One at a time — the row is 44pt
@@ -39,7 +40,7 @@ struct VideoViewerToolStrip: View {
         .padding(.horizontal, 10)
         .frame(height: VideoStudioMetrics.viewerToolStripHeight)
         .frame(maxWidth: .infinity)
-        .background(EditorTheme.background)
+        .background(theme.tools.background)
         .animation(EditorTheme.animation, value: expanded)
         .onChange(of: model.inspectorTarget) { expanded = nil }
     }
@@ -123,7 +124,7 @@ struct VideoViewerToolStrip: View {
             .frame(height: 30)
             .background(
                 RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                    .fill(EditorTheme.trackChip)
+                    .fill(theme.tools.trackChip)
             )
             .videoHitTarget(drawnHeight: 30)
         }
@@ -138,7 +139,7 @@ struct VideoViewerToolStrip: View {
             Button { expanded = nil } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: 30, height: 30)
                     .videoHitTarget(drawnHeight: 30)
             }
@@ -147,7 +148,7 @@ struct VideoViewerToolStrip: View {
 
             Text(item.title)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .fixedSize()
 
             Slider(
@@ -165,7 +166,7 @@ struct VideoViewerToolStrip: View {
             Button(action: item.reset) {
                 Image(systemName: "arrow.uturn.backward")
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: 30, height: 30)
                     .videoHitTarget(drawnHeight: 30)
             }

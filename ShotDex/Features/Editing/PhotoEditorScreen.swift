@@ -16,6 +16,7 @@ import ShotDexKit
 /// above only the 10pt inset, which the system's vertical edge swipe leaves alone.
 /// Only full-bleed takes the panel away. Every session opens on the Adjust tab.
 struct PhotoEditorScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -266,7 +267,7 @@ struct PhotoEditorScreen: View {
 
     var body: some View {
         ZStack {
-            EditorTheme.background.ignoresSafeArea()
+            theme.tools.background.ignoresSafeArea()
             if let controller {
                 editor(controller)
                     .onChange(of: controller.recipe) { _, recipe in scheduleAutosave(recipe) }
@@ -302,7 +303,7 @@ struct PhotoEditorScreen: View {
         .focusedSceneValue(\.shellIsCovered, true)
         // …and its own rows answer for this photo (row 23b).
         .focusedSceneValue(\.editorCommands, editorCommandState)
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         .statusBarHidden()
         .task {
             guard controller == nil else { return }
@@ -1336,11 +1337,11 @@ struct PhotoEditorScreen: View {
                         saveButton(controller, side: EditorToolColumn<EmptyView>.saveDiscSide, growsHitTarget: true)
                     }
                     .padding(.bottom, bottomInset)
-                    .background(EditorTheme.background)
+                    .background(theme.tools.background)
                 }
             }
         }
-        .background(EditorTheme.background)
+        .background(theme.tools.background)
         .environment(\.editorUsesPanelStyle, true)
         .onAppear { chrome.phonePanelHeight = EditorLayoutMetrics.duoCoverListHeight }
     }
@@ -1391,7 +1392,7 @@ struct PhotoEditorScreen: View {
         .padding(.trailing, EditorLayoutMetrics.duoCoverBandTrailingInset)
         .padding(.top, EditorLayoutMetrics.duoCoverDeadBandHeight)
         .frame(height: EditorLayoutMetrics.duoCoverBandHeight, alignment: .top)
-        .background(EditorTheme.background)
+        .background(theme.tools.background)
     }
 
     /// The panel's zone without its tool bar: fixed at 300 on the cover.
@@ -1408,7 +1409,7 @@ struct PhotoEditorScreen: View {
                 .frame(maxHeight: .infinity)
         }
         .frame(height: EditorLayoutMetrics.duoCoverListHeight)
-        .background(EditorTheme.panelSolid, in: slab)
+        .background(theme.tools.panelSolid, in: slab)
         .clipShape(slab)
     }
 
@@ -1653,7 +1654,7 @@ struct PhotoEditorScreen: View {
                     ZStack(alignment: .leading) {
                     // A tap on the dimmed photo puts the floating sidebar
                     // away, as a popover's outside tap does.
-                    EditorTheme.sidebarScrim
+                    theme.tools.sidebarScrim
                         .padding(.top, toolbarHeight)
                         .contentShape(Rectangle())
                         .onTapGesture { toggleFrameSidebar(controller) }
@@ -1865,10 +1866,10 @@ struct PhotoEditorScreen: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(isEnabled ? Color.white : EditorTheme.glyphDisabled)
+                .foregroundStyle(isEnabled ? Color.white : theme.tools.glyphDisabled)
                 .frame(width: EditorFrameLayout.control, height: EditorFrameLayout.toolSegmentHeight)
                 .background {
-                    if isActive { Capsule().fill(EditorTheme.chipSelected) }
+                    if isActive { Capsule().fill(theme.tools.chipSelected) }
                 }
                 .frame(height: EditorFrameLayout.control)
                 .contentShape(Rectangle())
@@ -1899,7 +1900,7 @@ struct PhotoEditorScreen: View {
                     .lineLimit(1)
                     .padding(.horizontal, AppTheme.Spacing.xl)
                     .frame(height: EditorFrameLayout.control)
-                    .background(EditorTheme.accent, in: Capsule())
+                    .background(theme.accent, in: Capsule())
                     .contentShape(Capsule())
                     .unlockDot(savingNeedsUnlock)
             }
@@ -1928,14 +1929,14 @@ struct PhotoEditorScreen: View {
                 if controller.sourceOptions.count > 1 {
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
             }
             if !subtitle.isEmpty {
                 Text(subtitle)
                     .font(.caption)
                     .monospacedDigit()
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
         }
         .lineLimit(1)
@@ -1982,12 +1983,12 @@ struct PhotoEditorScreen: View {
                 } label: {
                     Text(Self.frameToolTitle(mode))
                         .font(.system(size: 15, weight: isSelected ? .semibold : .medium))
-                        .foregroundStyle(isSelected ? Color.white : EditorTheme.secondaryText)
+                        .foregroundStyle(isSelected ? Color.white : theme.tools.secondaryText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(width: EditorFrameLayout.toolSegmentWidth, height: EditorFrameLayout.toolSegmentHeight)
                         .background {
-                            if isSelected { Capsule().fill(EditorTheme.chipSelected) }
+                            if isSelected { Capsule().fill(theme.tools.chipSelected) }
                         }
                         // Drawn 40, touched 44 (DESIGN.md §6, tier D).
                         .frame(height: EditorFrameLayout.control)
@@ -2057,7 +2058,7 @@ struct PhotoEditorScreen: View {
         .environment(\.editorUsesPanelStyle, true)
         .environment(\.editorPanelShowsTitle, false)
         .frame(width: EditorFrameLayout.sidebarWidth)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Sidebar", comment: "VoiceOver: the iPad editor's Presets and History column"))
     }
@@ -2069,14 +2070,14 @@ struct PhotoEditorScreen: View {
         HStack {
             clippingToggle(
                 isOn: controller.showsShadowClipping,
-                tint: EditorTheme.shadowClipping,
+                tint: DataColors.shadowClipping,
                 corner: "arrowtriangle.down.fill",
                 label: String(localized: "Show Shadow Clipping", comment: "iPad editor inspector: mark pure-black pixels on the photo")
             ) { controller.showsShadowClipping.toggle() }
             Spacer()
             clippingToggle(
                 isOn: controller.showsHighlightClipping,
-                tint: EditorTheme.clipping,
+                tint: DataColors.clipping,
                 corner: "arrowtriangle.up.fill",
                 label: String(localized: "Show Highlight Clipping", comment: "iPad editor inspector: mark pure-white pixels on the photo")
             ) { controller.showsHighlightClipping.toggle() }
@@ -2096,7 +2097,7 @@ struct PhotoEditorScreen: View {
         }
         .font(.footnote)
         .monospacedDigit()
-        .foregroundStyle(EditorTheme.secondaryText)
+        .foregroundStyle(theme.tools.secondaryText)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         // Fixed chrome in tier D: the line stops growing at xxLarge rather
@@ -2134,7 +2135,7 @@ struct PhotoEditorScreen: View {
         return HStack(spacing: AppTheme.Spacing.sm) {
             Text("Look")
                 .font(.body)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .fixedSize()
                 .accessibilityHidden(true)
             Button {
@@ -2150,14 +2151,14 @@ struct PhotoEditorScreen: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
                 .font(.subheadline)
                 .foregroundStyle(.white)
                 .padding(.leading, AppTheme.Spacing.md)
                 .padding(.trailing, AppTheme.Spacing.sm)
                 .frame(height: EditorFrameLayout.inspectorControlHeight)
-                .background(EditorTheme.chipIdle, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .background(theme.tools.chipIdle, in: RoundedRectangle.app(AppTheme.Radius.md))
                 .frame(height: EditorFrameLayout.control)
                 .contentShape(Rectangle())
             }
@@ -2168,7 +2169,7 @@ struct PhotoEditorScreen: View {
             .accessibilityHint(String(localized: "Opens Presets in the sidebar.", comment: "VoiceOver hint: the iPad editor's look picker"))
             Text("Amount", comment: "iPad editor inspector: how much of the look is mixed in")
                 .font(.subheadline)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .fixedSize()
                 .accessibilityHidden(true)
             TextField(
@@ -2186,12 +2187,12 @@ struct PhotoEditorScreen: View {
                 .submitLabel(.done)
                 .multilineTextAlignment(.trailing)
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(hasLook ? Color.white : EditorTheme.dimText)
+                .foregroundStyle(hasLook ? Color.white : theme.tools.dimText)
                 .padding(.horizontal, AppTheme.Spacing.sm)
                 .frame(width: EditorFrameLayout.lookAmountWidth, height: EditorFrameLayout.inspectorControlHeight)
-                .background(EditorTheme.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
                 .overlay {
-                    RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(EditorTheme.hairline, lineWidth: 1)
+                    RoundedRectangle.app(AppTheme.Radius.md).strokeBorder(theme.tools.hairline, lineWidth: 1)
                 }
                 .minimumHitTarget(drawnHeight: EditorFrameLayout.inspectorControlHeight)
                 .hoverEffect(.highlight)
@@ -2242,10 +2243,10 @@ struct PhotoEditorScreen: View {
         Button(action: action) {
             Image(systemName: corner)
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(isOn ? tint : EditorTheme.secondaryText)
+                .foregroundStyle(isOn ? tint : theme.tools.secondaryText)
                 .frame(width: EditorFrameLayout.clippingButton, height: EditorFrameLayout.clippingButton)
                 .background {
-                    if isOn { RoundedRectangle.app(AppTheme.Radius.sm).fill(EditorTheme.chipSelected) }
+                    if isOn { RoundedRectangle.app(AppTheme.Radius.sm).fill(theme.tools.chipSelected) }
                 }
                 .frame(width: EditorFrameLayout.control, height: EditorFrameLayout.control)
                 .contentShape(Rectangle())
@@ -2622,7 +2623,7 @@ struct PhotoEditorScreen: View {
                 }
             }
                 .background(
-                    EditorTheme.control,
+                    theme.tools.control,
                     in: RoundedRectangle.app(AppTheme.Radius.lg)
                 )
                 // Inside the card's top corners (board `IP1_Edit`).
@@ -2751,7 +2752,7 @@ struct PhotoEditorScreen: View {
         // was the same name twice.
         .environment(\.editorPanelShowsTitle, false)
         .frame(width: isInFrame ? EditorFrameLayout.inspectorWidth : sidebarWidth(in: canvasWidth))
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
     }
 
     /// History goes to the panel on a window that has one and to a sheet on one
@@ -2856,8 +2857,8 @@ struct PhotoEditorScreen: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, AppTheme.Spacing.md)
                         .frame(height: AppTheme.Size.pillHeightDark)
-                        .background(EditorTheme.control, in: Capsule())
-                        .overlay { Capsule().strokeBorder(EditorTheme.hairline, lineWidth: 1) }
+                        .background(theme.tools.control, in: Capsule())
+                        .overlay { Capsule().strokeBorder(theme.tools.hairline, lineWidth: 1) }
                 }
                 .buttonStyle(.plain)
                 .hoverEffect(.highlight)
@@ -2896,8 +2897,8 @@ struct PhotoEditorScreen: View {
                 resetStageMode(controller)
             } label: {
                 IconDisc("arrow.counterclockwise", side: height, font: EditorTheme.commandGlyph,
-                         glyph: stageModeHasWork(controller) ? .white : EditorTheme.dimText,
-                         fill: EditorTheme.control)
+                         glyph: stageModeHasWork(controller) ? .white : theme.tools.dimText,
+                         fill: theme.tools.control)
                     .minimumHitTarget(drawnHeight: height)
             }
             .buttonStyle(.plain)
@@ -2934,7 +2935,7 @@ struct PhotoEditorScreen: View {
                     .padding(.horizontal, isFrame ? AppTheme.Spacing.lg : AppTheme.Spacing.md)
                     .frame(height: height)
                     .frame(maxWidth: isFrame ? nil : EditorLayoutMetrics.editorPrimaryButtonMaxWidth)
-                    .background(EditorTheme.accent, in: Capsule())
+                    .background(theme.accent, in: Capsule())
                     .minimumHitTarget(drawnHeight: height)
             }
             .buttonStyle(.plain)
@@ -2945,7 +2946,7 @@ struct PhotoEditorScreen: View {
         // The frame's fixed 36pt pills stop growing at xxLarge (tier D).
         .dynamicTypeSize(isFrame ? ...DynamicTypeSize.xxLarge : ...DynamicTypeSize.accessibility5)
         .padding(.bottom, safeArea.bottom)
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
     }
 
     /// Whether the mode on screen has anything to put back.
@@ -3418,7 +3419,7 @@ struct PhotoEditorScreen: View {
             .frame(height: bandHeight, alignment: .top)
         }
         .frame(height: bandHeight)
-        .background(EditorTheme.background)
+        .background(theme.tools.background)
     }
 
     /// Compare (FS-03.18 §6): turns the split view on and off — original left,
@@ -3587,7 +3588,7 @@ struct PhotoEditorScreen: View {
                 Button("Clear") { drawSession.clear() }
                     .font(EditorTheme.pillLabel)
                     .foregroundStyle(
-                        drawSession.isEmpty ? EditorTheme.dimText : Color.white.opacity(0.9)
+                        drawSession.isEmpty ? theme.tools.dimText : Color.white.opacity(0.9)
                     )
                     .disabled(drawSession.isEmpty)
                     .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
@@ -3605,7 +3606,7 @@ struct PhotoEditorScreen: View {
                         .foregroundStyle(.black)
                         .padding(.horizontal, AppTheme.Spacing.md)
                         .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
-                        .background(EditorTheme.accent, in: Capsule())
+                        .background(theme.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -3621,7 +3622,7 @@ struct PhotoEditorScreen: View {
             }
             .font(.system(size: 16))
             .foregroundStyle(
-                drawSession.isEmpty ? EditorTheme.dimText : EditorTheme.secondaryText
+                drawSession.isEmpty ? theme.tools.dimText : theme.tools.secondaryText
             )
             .disabled(drawSession.isEmpty)
             .frame(minWidth: 56, minHeight: 44, alignment: .leading)
@@ -3635,12 +3636,12 @@ struct PhotoEditorScreen: View {
                 )
             }
             .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(EditorTheme.accent)
+            .foregroundStyle(theme.accent)
             .frame(minWidth: 52, minHeight: 44, alignment: .trailing)
         }
         .padding(.horizontal, 26)
         .padding(.top, EditorLayoutMetrics.dynamicIslandRowTopInset)
-        .background(EditorTheme.background)
+        .background(theme.tools.background)
     }
 
 
@@ -4071,7 +4072,7 @@ struct PhotoEditorScreen: View {
                 // graph and would only lose its bottom corner to it.
                 if chrome.selectedGroup != .curve || chrome.curveMode == .region {
                     LinearGradient(
-                        colors: [EditorTheme.panelSolid.opacity(0), EditorTheme.panelSolid],
+                        colors: [theme.tools.panelSolid.opacity(0), theme.tools.panelSolid],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -4088,7 +4089,7 @@ struct PhotoEditorScreen: View {
             Color.clear.frame(height: EditorLayoutMetrics.editorPanelSafeAreaInset)
         }
         .frame(height: height)
-        .background(EditorTheme.panelSolid, in: slab)
+        .background(theme.tools.panelSolid, in: slab)
         .environment(\.editorUsesPanelStyle, true)
     }
 
@@ -4173,7 +4174,7 @@ struct PhotoEditorScreen: View {
             }
         } label: {
             IconDisc("chevron.backward", side: side, font: .system(size: 17, weight: .semibold),
-                     fill: EditorTheme.trackChip)
+                     fill: theme.tools.trackChip)
                 .bandHitShape(coverHit ? .disc : nil)
         }
         .buttonStyle(.plain)
@@ -4216,11 +4217,11 @@ struct PhotoEditorScreen: View {
                     .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
                     .frame(maxWidth: EditorLayoutMetrics.editorPrimaryButtonMaxWidth)
-                    .background(EditorTheme.accent, in: Capsule())
+                    .background(theme.accent, in: Capsule())
                     .unlockDot(savingNeedsUnlock)
             } else {
                 let disc = IconDisc("checkmark", side: side, font: .system(size: 18, weight: .bold),
-                                    glyph: .black, fill: EditorTheme.accent)
+                                    glyph: .black, fill: theme.accent)
                     .unlockDot(savingNeedsUnlock)
                 if growsHitTarget {
                     disc.minimumHitTarget(drawnSide: side)
@@ -4297,14 +4298,14 @@ struct PhotoEditorScreen: View {
             if chrome.isWideLayout {
                 Label(status, systemImage: isHeld ? "lock.fill" : "checkmark")
                     .font(EditorTheme.pillLabel)
-                    .foregroundStyle(isEdited ? .white : EditorTheme.secondaryText)
+                    .foregroundStyle(isEdited ? .white : theme.tools.secondaryText)
                     .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
-                    .background(EditorTheme.trackChip, in: Capsule())
+                    .background(theme.tools.trackChip, in: Capsule())
             } else {
                 let disc = IconDisc("checkmark", side: side, font: .system(size: 17, weight: .semibold),
-                                    glyph: isEdited ? .white : EditorTheme.secondaryText,
-                                    fill: EditorTheme.trackChip)
+                                    glyph: isEdited ? .white : theme.tools.secondaryText,
+                                    fill: theme.tools.trackChip)
                     .unlockDot(isHeld)
                 if growsHitTarget {
                     disc.minimumHitTarget(drawnSide: side)
@@ -4458,7 +4459,7 @@ struct PhotoEditorScreen: View {
         HStack(spacing: 10) {
             Text("Curve")
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             HStack(spacing: 4) {
                 ForEach([Color.white, .red, .green, .blue], id: \.self) { color in
                     Circle().fill(color).frame(width: 8, height: 8)
@@ -4682,10 +4683,10 @@ struct PhotoEditorScreen: View {
         VStack(spacing: 8) {
             Image(systemName: group == .optics ? "camera.aperture" : "grid")
                 .font(.system(size: 24))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
             Text("\(group.title) — coming soon")
                 .font(EditorTheme.rowLabel)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

@@ -195,6 +195,7 @@ struct EditorBrushPinnedRow: View {
 /// One pill: its name and a mono number. A tap opens its slider; hold for a
 /// quarter second and slide sideways to change it where it is.
 struct EditorBrushPillButton: View {
+    @Environment(\.theme) private var theme
     let title: String
     let valueText: String
     /// Value per point of horizontal travel — the slider's own rate.
@@ -228,7 +229,7 @@ struct EditorBrushPillButton: View {
         .frame(maxWidth: .infinity)
         .frame(height: EditorStripLayout.chipHeight)
         .background(
-            isHolding ? EditorTheme.chipSelected : EditorTheme.chipIdle,
+            isHolding ? theme.tools.chipSelected : theme.tools.chipIdle,
             in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
         )
         .minimumHitTarget(drawnHeight: EditorStripLayout.chipHeight)

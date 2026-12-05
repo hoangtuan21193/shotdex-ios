@@ -9,6 +9,7 @@ import ShotDexKit
 /// `TX_P_TextPanel`, `TX_DC_TextPanel`, `TX_DI_TextPanel`), so the two
 /// cannot drift apart.
 struct VideoTextToolContent: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     /// The phone's and the Duo's panel, or the iPad pool's tab — the
     /// Mac-style canvas's sizes there: 44pt buttons, 17pt labels, Title Case.
@@ -46,7 +47,7 @@ struct VideoTextToolContent: View {
                 .opacity(model.canAutoCaption || model.hasCaptionLane ? 1 : 0.35)
                 Text(model.canAutoCaption || model.hasCaptionLane ? VideoStudioCopy.autoCaptionsNote : VideoStudioCopy.captionsUnavailable)
                     .font(.system(size: isPool ? 13 : 11))
-                    .foregroundStyle(isPool ? EditorTheme.secondaryText : .white.opacity(0.35))
+                    .foregroundStyle(isPool ? theme.tools.secondaryText : .white.opacity(0.35))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, isPool ? inset + 4 : inset)
                     // Board TX_P: the note 4 under Auto Captions.
@@ -55,7 +56,7 @@ struct VideoTextToolContent: View {
                 if model.fontRecents.isEmpty {
                     Text("Fonts you use appear here, ready to reuse.", comment: "Video Studio media pool: empty state for the text tab")
                         .font(.system(size: isPool ? 13 : 11.5))
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .padding(.horizontal, isPool ? Pool.titleLeading : inset)
                         .padding(.top, 6)
                 }

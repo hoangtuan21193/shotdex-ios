@@ -6,6 +6,7 @@ import SwiftUI
 /// decisions plus Save to Photos. Saving files the photo into the `Collages`
 /// album and hands the new asset id back so the editor can open its detail.
 struct CollageExportScreen: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
     /// Set for a collage of server photos: the button opens the export
     /// sheet instead of saving to Photos (FS-17.06 §5b).
@@ -65,7 +66,7 @@ struct CollageExportScreen: View {
             }
         }
         .measureWidth(into: $width)
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         // Over the iPad frame the menu bar steps aside (FS-21.01 §7).
         .focusedSceneValue(\.shellIsCovered, true)
         .task { preview = await model.renderPreview() }
@@ -109,7 +110,7 @@ struct CollageExportScreen: View {
 
     @ViewBuilder
     private var background: some View {
-        EditorTheme.background.ignoresSafeArea()
+        theme.tools.background.ignoresSafeArea()
         if let preview {
             // Filled inside a view that takes the screen's size, so the
             // fill never widens the ZStack: a square collage on a portrait
@@ -163,7 +164,7 @@ struct CollageExportScreen: View {
 
             Text(dimensionsText)
                 .font(EditorTheme.rowValue)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
         }
         .padding(.horizontal, AppTheme.Size.floatingChromeMargin)
         .padding(.top, EditorLayoutMetrics.editorFloatingCommandRowTopInset)
@@ -212,7 +213,7 @@ struct CollageExportScreen: View {
                     .foregroundStyle(.white)
                 Text(dimensionsText)
                     .font(.footnote.monospacedDigit())
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
 
             Spacer()
@@ -245,7 +246,7 @@ struct CollageExportScreen: View {
             .foregroundStyle(.black)
             .padding(.horizontal, 18)
             .frame(height: AppTheme.Size.minTouch)
-            .background(EditorTheme.accent.opacity(model.isExporting ? 0.6 : 1), in: Capsule())
+            .background(theme.accent.opacity(model.isExporting ? 0.6 : 1), in: Capsule())
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
@@ -310,7 +311,7 @@ struct CollageExportScreen: View {
                         .font(rowLabelFont)
                         .foregroundStyle(.white)
                 }
-                .tint(EditorTheme.accent)
+                .tint(theme.accent)
                 .frame(minHeight: AppTheme.Size.minTouch)
                 inspectorDivider
                 estimateRow.frame(minHeight: AppTheme.Size.minTouch)
@@ -324,7 +325,7 @@ struct CollageExportScreen: View {
                      ? String(localized: "Opens the new photo when done")
                      : String(localized: "Choose the folder, Photos or Share next.", comment: "Collage of server photos: what Export… opens"))
                     .font(.footnote)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                 if let preparation = model.exportPreparation, preparation.state.phase == .failed {
                     exportFailure(preparation.state)
                         .padding(.top, AppTheme.Spacing.lg)
@@ -336,7 +337,7 @@ struct CollageExportScreen: View {
         }
         .disabled(model.isExporting)
         .frame(width: Self.inspectorWidth)
-        .background(EditorTheme.panelSolid.opacity(0.92).ignoresSafeArea())
+        .background(theme.tools.panelSolid.opacity(0.92).ignoresSafeArea())
         .overlay(alignment: .leading) {
             Hairline(.panelEdge, axis: .vertical).ignoresSafeArea()
         }
@@ -350,7 +351,7 @@ struct CollageExportScreen: View {
     private func inspectorHeader(_ title: String) -> some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
             .padding(.top, AppTheme.Spacing.sm)
     }
 
@@ -398,7 +399,7 @@ struct CollageExportScreen: View {
                     .font(EditorTheme.rowLabel)
                     .foregroundStyle(.white)
             }
-            .tint(EditorTheme.accent)
+            .tint(theme.accent)
             estimateRow
         }
         .padding(AppTheme.Spacing.lg)
@@ -422,10 +423,10 @@ struct CollageExportScreen: View {
                 .font(rowLabelFont)
                 .foregroundStyle(.white)
             Slider(value: $options.quality, in: 0...100)
-                .tint(EditorTheme.accent)
+                .tint(theme.accent)
             Text("\(Int(options.quality))")
                 .font(rowValueFont)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .frame(width: 30, alignment: .trailing)
         }
     }
@@ -434,7 +435,7 @@ struct CollageExportScreen: View {
         HStack {
             Text("Estimated size")
                 .font(rowLabelFont)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Spacer()
             Text(estimateText)
                 .font(rowValueFont)
@@ -457,7 +458,7 @@ struct CollageExportScreen: View {
             if serverExport == nil {
                 Label("Added to your ShotDex Collages album", systemImage: "rectangle.stack.badge.plus")
                     .font(.footnote)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
             }
 
             if let preparation = model.exportPreparation, preparation.state.phase == .failed {
@@ -467,8 +468,8 @@ struct CollageExportScreen: View {
                    preparation.state.downloadCount > 0 {
                     // The cells' originals come down before the collage is
                     // drawn (FS-02.06 §9): the line and its bar, here.
-                    OriginalDownloadLine(state: preparation.state, textColor: EditorTheme.secondaryText)
-                        .tint(EditorTheme.accent)
+                    OriginalDownloadLine(state: preparation.state, textColor: theme.tools.secondaryText)
+                        .tint(theme.accent)
                 }
                 saveButton
                 if serverExport == nil {
@@ -480,7 +481,7 @@ struct CollageExportScreen: View {
                  ? String(localized: "Opens the new photo when done")
                  : String(localized: "Choose the folder, Photos or Share next.", comment: "Collage of server photos: what Export… opens"))
                 .font(.caption)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
         }
         .padding(.horizontal, AppTheme.Size.screenMargin)
         .padding(.top, AppTheme.Spacing.md)
@@ -504,7 +505,7 @@ struct CollageExportScreen: View {
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity)
             .frame(height: AppTheme.Size.primaryActionHeight)
-            .background(EditorTheme.accent, in: RoundedRectangle.app(AppTheme.Radius.md))
+            .background(theme.accent, in: RoundedRectangle.app(AppTheme.Radius.md))
         }
         .buttonStyle(.plain)
         .disabled(isBusy)
@@ -538,7 +539,7 @@ struct CollageExportScreen: View {
                 .multilineTextAlignment(.center)
             Text(state.failureNamesText)
                 .font(.footnote)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
             HStack(spacing: AppTheme.Spacing.sm) {
                 Button {
@@ -559,7 +560,7 @@ struct CollageExportScreen: View {
                         .foregroundStyle(.black)
                         .frame(maxWidth: .infinity)
                         .frame(height: AppTheme.Size.primaryActionHeight)
-                        .background(EditorTheme.accent, in: RoundedRectangle.app(AppTheme.Radius.md))
+                        .background(theme.accent, in: RoundedRectangle.app(AppTheme.Radius.md))
                 }
                 .disabled(model.isExporting)
             }

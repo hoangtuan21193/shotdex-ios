@@ -5,6 +5,7 @@ import SwiftUI
 /// projection first, then what is cropped away, then how big it is saved
 /// (FS-14.01 §3).
 struct PanoramaMergePanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: PanoramaMergeModel
 
     var body: some View {
@@ -49,7 +50,7 @@ struct PanoramaMergePanel: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(model.isArranging ? EditorTheme.accent : .white)
+            .foregroundStyle(model.isArranging ? theme.accent : .white)
             .disabled(!model.canArrange)
             Text(
                 model.isArranging
@@ -57,7 +58,7 @@ struct PanoramaMergePanel: View {
                     : "Move a photo the automatic placement got wrong."
             )
             .font(EditorTheme.maskSubtitle)
-            .foregroundStyle(EditorTheme.dimText)
+            .foregroundStyle(theme.tools.dimText)
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -90,7 +91,7 @@ struct PanoramaMergePanel: View {
             // visible in the picture (DESIGN.md §10.3b).
             Text(projectionExplanation)
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -120,7 +121,7 @@ struct PanoramaMergePanel: View {
             )
             Text("Stretches the curved edges out to the frame instead of cropping them off.")
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -146,7 +147,7 @@ struct PanoramaMergePanel: View {
             // exact, file and wait are measured off the preview (FS-14.01 §4b).
             Text(model.estimateText ?? String(localized: "Full size keeps every pixel the frames had."))
                 .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(model.spaceShortfall == nil ? AnyShapeStyle(EditorTheme.dimText) : AnyShapeStyle(Color.red))
+                .foregroundStyle(model.spaceShortfall == nil ? AnyShapeStyle(theme.tools.dimText) : AnyShapeStyle(Color.red))
                 .fixedSize(horizontal: false, vertical: true)
                 .animation(nil, value: model.sizeScale)
         }
@@ -160,21 +161,23 @@ private struct PanoramaChoiceStyle: ButtonStyle {
     let isSelected: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(.white)
-            .padding(.vertical, AppTheme.Spacing.sm)
-            // Neutral when chosen, as Resize's chips: no accent fill beside
-            // the screen's Save (DESIGN.md §3.1).
-            .background(
-                isSelected ? Color.white.opacity(0.18) : EditorTheme.control,
-                in: RoundedRectangle.app(AppTheme.Radius.md)
-            )
-            .overlay {
-                RoundedRectangle.app(AppTheme.Radius.md)
-                    .stroke(isSelected ? Color.white : EditorTheme.hairline, lineWidth: 1)
-            }
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .hoverEffect(.highlight)
+        ThemeReader { theme in
+            configuration.label
+                .foregroundStyle(.white)
+                .padding(.vertical, AppTheme.Spacing.sm)
+                // Neutral when chosen, as Resize's chips: no accent fill beside
+                // the screen's Save (DESIGN.md §3.1).
+                .background(
+                    isSelected ? Color.white.opacity(0.18) : theme.tools.control,
+                    in: RoundedRectangle.app(AppTheme.Radius.md)
+                )
+                .overlay {
+                    RoundedRectangle.app(AppTheme.Radius.md)
+                        .stroke(isSelected ? Color.white : theme.tools.hairline, lineWidth: 1)
+                }
+                .opacity(configuration.isPressed ? 0.7 : 1)
+                .hoverEffect(.highlight)
+        }
     }
 }
 

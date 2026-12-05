@@ -233,6 +233,7 @@ final class VideoLevelMeterModel {
 /// mute at the top — the one audio control that belongs beside the level
 /// rather than three taps into an inspector.
 struct VideoAudioMeterColumn: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let meter: VideoLevelMeterModel
     let width: CGFloat
@@ -270,7 +271,7 @@ struct VideoAudioMeterColumn: View {
                 ForEach(Self.scaleMarks, id: \.self) { mark in
                     Text(mark == 0 ? "0" : "\u{2212}\(-mark)")
                         .font(.system(size: 11).monospacedDigit())
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .frame(height: 14)
                         .offset(y: geo.size.height * (1 - fraction(of: Double(mark))) - 7)
                 }
@@ -289,7 +290,7 @@ struct VideoAudioMeterColumn: View {
             let height = geo.size.height
             ZStack(alignment: .bottom) {
                 RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                    .fill(EditorTheme.control)
+                    .fill(theme.tools.control)
                 RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                     .fill(Self.gradient)
                     .frame(height: height)
@@ -301,7 +302,7 @@ struct VideoAudioMeterColumn: View {
                     }
                 if peak > VideoLevelMeterModel.floorDB {
                     Rectangle()
-                        .fill(peak >= VideoLevelMeterModel.hotDB ? EditorTheme.clipping : EditorTheme.meterPeak)
+                        .fill(peak >= VideoLevelMeterModel.hotDB ? DataColors.clipping : theme.tools.meterPeak)
                         .frame(height: 1.5)
                         .offset(y: -(height * fraction(of: peak)) + 1.5)
                 }
@@ -313,12 +314,12 @@ struct VideoAudioMeterColumn: View {
 
     private static let gradient = LinearGradient(
         stops: [
-            .init(color: EditorTheme.histogramGreen, location: 0),
-            .init(color: EditorTheme.histogramGreen, location: fractionOf(VideoLevelMeterModel.cautionDB)),
+            .init(color: DataColors.histogramGreen, location: 0),
+            .init(color: DataColors.histogramGreen, location: fractionOf(VideoLevelMeterModel.cautionDB)),
             .init(color: .yellow, location: fractionOf(VideoLevelMeterModel.cautionDB)),
             .init(color: .yellow, location: fractionOf(VideoLevelMeterModel.hotDB)),
-            .init(color: EditorTheme.clipping, location: fractionOf(VideoLevelMeterModel.hotDB)),
-            .init(color: EditorTheme.clipping, location: 1),
+            .init(color: DataColors.clipping, location: fractionOf(VideoLevelMeterModel.hotDB)),
+            .init(color: DataColors.clipping, location: 1),
         ],
         startPoint: .bottom,
         endPoint: .top
@@ -348,6 +349,7 @@ struct VideoAudioMeterColumn: View {
 /// through two call sites to be used by one of them is worse than a second
 /// one that costs nothing when the panel is shut.
 struct VideoLevelMeterBar: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
 
     @State private var meter = VideoLevelMeterModel()
@@ -360,7 +362,7 @@ struct VideoLevelMeterBar: View {
                 Spacer(minLength: 0)
                 Text(readout)
                     .font(.system(size: 10, weight: .medium).monospacedDigit())
-                    .foregroundStyle(EditorTheme.dimText)
+                    .foregroundStyle(theme.tools.dimText)
             }
 
             bar(level: meter.left, peak: meter.peakLeft)
@@ -389,7 +391,7 @@ struct VideoLevelMeterBar: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .leading) {
-                Capsule().fill(EditorTheme.trackChip)
+                Capsule().fill(theme.tools.trackChip)
                 Capsule()
                     .fill(gradient)
                     .frame(width: max(0, width * fractionOf(level)))
@@ -401,7 +403,7 @@ struct VideoLevelMeterBar: View {
                 // even though the bar has already fallen back.
                 if peak > VideoLevelMeterModel.floorDB {
                     Rectangle()
-                        .fill(EditorTheme.meterPeak)
+                        .fill(theme.tools.meterPeak)
                         .frame(width: 2)
                         .offset(x: max(0, width * fractionOf(peak) - 1))
                 }
@@ -422,12 +424,12 @@ struct VideoLevelMeterBar: View {
     private var gradient: LinearGradient {
         LinearGradient(
             stops: [
-                .init(color: EditorTheme.histogramGreen, location: 0),
-                .init(color: EditorTheme.histogramGreen, location: fractionOf(VideoLevelMeterModel.cautionDB)),
+                .init(color: DataColors.histogramGreen, location: 0),
+                .init(color: DataColors.histogramGreen, location: fractionOf(VideoLevelMeterModel.cautionDB)),
                 .init(color: .yellow, location: fractionOf(VideoLevelMeterModel.cautionDB)),
                 .init(color: .yellow, location: fractionOf(VideoLevelMeterModel.hotDB)),
-                .init(color: EditorTheme.clipping, location: fractionOf(VideoLevelMeterModel.hotDB)),
-                .init(color: EditorTheme.clipping, location: 1),
+                .init(color: DataColors.clipping, location: fractionOf(VideoLevelMeterModel.hotDB)),
+                .init(color: DataColors.clipping, location: 1),
             ],
             startPoint: .leading,
             endPoint: .trailing

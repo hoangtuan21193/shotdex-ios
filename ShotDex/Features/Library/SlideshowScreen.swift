@@ -19,6 +19,7 @@ import UIKit
 /// The rules live in Domain (`SlideshowRun`, `SlideshowStage`,
 /// `SlideshowCommand`).
 struct SlideshowScreen: View {
+    @Environment(\.theme) private var theme
     /// Where to start — normally the photo the viewer was showing.
     let startIndex: Int
     /// The album the run comes from, for the presenter's title.
@@ -98,7 +99,7 @@ struct SlideshowScreen: View {
             }
         }
         .statusBarHidden()
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
         // The device's pictures for the stage, then the next beat. Re-armed
         // after every load rather than run on a timer, so a slow photo never
         // causes two advances to pile up.
@@ -287,7 +288,7 @@ struct SlideshowScreen: View {
                     Text(verbatim: filename(run.next))
                         .accessibilityHidden(true) // read with the Next photo
                         .font(.footnote)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .lineLimit(2)
                         .frame(width: max(0, layout.size.width - layout.counter.x - layout.margin), alignment: .leading)
                         .offset(x: layout.counter.x, y: nextCaptionTop)
@@ -312,7 +313,7 @@ struct SlideshowScreen: View {
                 Text("← → change photo · Space pauses · B blanks the display · Esc ends",
                      comment: "Slideshow presenter: the keyboard keys, under the play controls")
                     .font(.footnote)
-                    .foregroundStyle(EditorTheme.secondaryText)
+                    .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(width: hintWidth)
@@ -356,7 +357,7 @@ struct SlideshowScreen: View {
                         .minimumScaleFactor(0.7)
                 }
                 .font(.footnote)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             }
             .padding(.horizontal, endReserve)
             .accessibilityElement(children: .combine)
@@ -370,8 +371,8 @@ struct SlideshowScreen: View {
                     .font(.body)
                     .padding(.horizontal, layout.isTall ? 18 : 16)
                     .frame(height: 44)
-                    .background(Capsule().fill(Self.controlFill))
-                    .overlay(Capsule().stroke(EditorTheme.trackBorder, lineWidth: 1))
+                    .background(Capsule().fill(theme.tools.trackChip))
+                    .overlay(Capsule().stroke(theme.tools.trackBorder, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .hoverEffect(.highlight)
@@ -424,7 +425,7 @@ struct SlideshowScreen: View {
                     .transition(.opacity)
             } else {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(EditorTheme.panelSolid)
+                    .fill(theme.tools.panelSolid)
             }
         }
         .frame(width: frame.width, height: frame.height)
@@ -452,7 +453,7 @@ struct SlideshowScreen: View {
             if let line { Text(verbatim: line).lineLimit(1).monospacedDigit() }
         }
         .font(layout.isTall ? .subheadline : .footnote)
-        .foregroundStyle(EditorTheme.secondaryText)
+        .foregroundStyle(theme.tools.secondaryText)
     }
 
     private func filename(_ id: String?) -> String {
@@ -466,7 +467,7 @@ struct SlideshowScreen: View {
             Text("Seconds per photo")
                 .accessibilityHidden(true) // the picker's own label
                 .font(.subheadline)
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
             Picker("Seconds per photo", selection: $secondsPerPhoto) {
                 ForEach(Self.intervals, id: \.self) { value in
                     Text(verbatim: "\(Int(value))")
@@ -495,15 +496,15 @@ struct SlideshowScreen: View {
                 if showsKey {
                     Text(verbatim: "B")
                         .font(.subheadline)
-                        .foregroundStyle(EditorTheme.secondaryText)
+                        .foregroundStyle(theme.tools.secondaryText)
                         .accessibilityHidden(true)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: SlideshowPresenterLayout.rowHeight)
             .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                .fill(isBlank ? EditorTheme.chipSelected : Self.controlFill))
+                .fill(isBlank ? theme.tools.chipSelected : theme.tools.trackChip))
             .overlay(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                .stroke(EditorTheme.trackBorder, lineWidth: 1))
+                .stroke(theme.tools.trackBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
@@ -535,8 +536,8 @@ struct SlideshowScreen: View {
             Image(systemName: systemImage)
                 .font(.system(size: 20, weight: .medium))
                 .frame(width: size, height: size)
-                .background(Circle().fill(Self.controlFill))
-                .overlay(Circle().stroke(EditorTheme.trackBorder, lineWidth: 1))
+                .background(Circle().fill(theme.tools.trackChip))
+                .overlay(Circle().stroke(theme.tools.trackBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
@@ -549,8 +550,6 @@ struct SlideshowScreen: View {
     /// The top bar's inset from the screen's sides (all three boards).
     private static let barInset: CGFloat = 16
 
-    /// The presenter's control fill (board: white 10 %), the tier-D chip.
-    private static let controlFill = EditorTheme.trackChip
 
     // MARK: Keys (FS-26 §5)
 

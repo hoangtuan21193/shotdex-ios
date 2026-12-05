@@ -11,6 +11,7 @@ import UIKit
 /// The phone layout (every iPhone, the Duo) keeps its own: see
 /// `ShellLayout.toolInspectorIsColumn`.
 struct ToolInspectorLayout<Content: View, Inspector: View>: View {
+    @Environment(\.theme) private var theme
     var isInspectorShown = true
     /// Around the inspector's content. Collage's panels carry their own
     /// 16pt margins (they are the phone's panels too), so it passes 0.
@@ -35,7 +36,7 @@ struct ToolInspectorLayout<Content: View, Inspector: View>: View {
                 .accessibilityLabel(String(localized: "Inspector", comment: "VoiceOver: the settings column at the right of a tool or window"))
                 // The column runs up behind the toolbar (boards `IP_Compress`,
                 // `IP_VideoCompress`): its main action reads as the column's.
-                .background(EditorTheme.panelSolid.ignoresSafeArea(edges: .vertical))
+                .background(theme.tools.panelSolid.ignoresSafeArea(edges: .vertical))
                 .overlay(alignment: .leading) {
                     Hairline(.panelEdge, axis: .vertical).ignoresSafeArea(edges: .vertical)
                 }
@@ -98,7 +99,7 @@ struct ToolPrimaryToolbarButton: View {
                 // Two lines at accessibility sizes when no short title can
                 // say the whole job ("…and Delete Originals" must show).
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                .foregroundStyle(isEnabled ? theme.onAccentFill : EditorTheme.dimText)
+                .foregroundStyle(isEnabled ? theme.onAccentFill : theme.tools.dimText)
         }
         .tint(theme.accentFill)
         .disabled(!isEnabled)

@@ -10,6 +10,7 @@ import ShotDexKit
 /// ride above the keyboard, which is the one reason ShotDex's text entry earns more
 /// than a bare field: they are how a caption becomes reusable across photos.
 struct EditorInlineTextEditor: View {
+    @Environment(\.theme) private var theme
     /// Video Studio: Done and the caret are white — its accent is Export's.
     @Environment(\.editorUsesNeutralSelection) private var usesNeutralSelection
     let initialText: String
@@ -72,14 +73,14 @@ struct EditorInlineTextEditor: View {
         HStack(spacing: 8) {
             Button("Cancel") { onCancel() }
                 .font(.system(size: 16))
-                .foregroundStyle(EditorTheme.secondaryText)
+                .foregroundStyle(theme.tools.secondaryText)
                 .frame(minWidth: 56, minHeight: 44, alignment: .leading)
 
             Spacer(minLength: 0)
 
             Button("Done") { onCommit(text) }
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(usesNeutralSelection ? Color.white : EditorTheme.accent)
+                .foregroundStyle(usesNeutralSelection ? Color.white : theme.accent)
                 .frame(minWidth: 52, minHeight: 44, alignment: .trailing)
         }
         .padding(.horizontal, 26)
@@ -94,7 +95,7 @@ struct EditorInlineTextEditor: View {
             .font(.system(size: 30, weight: .semibold))
             .multilineTextAlignment(textAlignment)
             .foregroundStyle(.white)
-            .tint(usesNeutralSelection ? Color.white : EditorTheme.accent)
+            .tint(usesNeutralSelection ? Color.white : theme.accent)
             .scrollContentBackground(.hidden)
             .background(.clear)
             .focused($isFocused)
@@ -107,7 +108,7 @@ struct EditorInlineTextEditor: View {
                 if text.isEmpty {
                     Text("Type a caption")
                         .font(.system(size: 30, weight: .semibold))
-                        .foregroundStyle(EditorTheme.dimText)
+                        .foregroundStyle(theme.tools.dimText)
                         .multilineTextAlignment(textAlignment)
                         .frame(maxWidth: .infinity, alignment: placeholderAlignment)
                         .padding(.horizontal, 29)
@@ -133,12 +134,12 @@ struct EditorInlineTextEditor: View {
                 .toolCaps()
             Text(resolved.isEmpty ? "Nothing — this photo has none of these values." : resolved)
                 .font(.system(size: 15))
-                .foregroundStyle(resolved.isEmpty ? EditorTheme.clipping : .white)
+                .foregroundStyle(resolved.isEmpty ? DataColors.clipping : .white)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(EditorTheme.control.opacity(0.9), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(theme.tools.control.opacity(0.9), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .padding(.horizontal, 24)
         .padding(.top, 18)
     }
@@ -167,14 +168,14 @@ struct EditorInlineTextEditor: View {
                                     .font(.system(size: 10))
                                     .foregroundStyle(
                                         tokens.value(for: token) == nil
-                                            ? EditorTheme.dimText
-                                            : EditorTheme.secondaryText
+                                            ? theme.tools.dimText
+                                            : theme.tools.secondaryText
                                     )
                                     .lineLimit(1)
                             }
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(EditorTheme.control, in: Capsule())
+                            .background(theme.tools.control, in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.white)
@@ -184,7 +185,7 @@ struct EditorInlineTextEditor: View {
                 .padding(.vertical, 8)
             }
         }
-        .background(EditorTheme.panel)
+        .background(theme.tools.panel)
     }
 
     private var textAlignment: TextAlignment {

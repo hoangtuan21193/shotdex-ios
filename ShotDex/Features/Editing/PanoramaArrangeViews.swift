@@ -16,6 +16,7 @@ enum PanoramaArrangeSpace {
 /// one was meant. A disc per frame cannot be ambiguous, and it doubles as the
 /// element VoiceOver reads and acts on.
 struct PanoramaArrangeOverlay: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: PanoramaMergeModel
     /// Where the preview is actually drawn inside the stage — `scaledToFit`
     /// letterboxes it, and a unit point means nothing without this rectangle.
@@ -44,7 +45,7 @@ struct PanoramaArrangeOverlay: View {
             path.closeSubpath()
         }
         .stroke(
-            dragging == frame.id ? EditorTheme.accent : Color.white.opacity(0.55),
+            dragging == frame.id ? theme.accent : Color.white.opacity(0.55),
             style: StrokeStyle(lineWidth: dragging == frame.id ? 2 : 1, dash: [6, 4])
         )
         .offset(dragging == frame.id ? translation : .zero)
@@ -57,7 +58,7 @@ struct PanoramaArrangeOverlay: View {
             .font(EditorTheme.rowLabel.weight(.semibold))
             .foregroundStyle(.black)
             .frame(width: 28, height: 28)
-            .background(EditorTheme.accent, in: Circle())
+            .background(theme.accent, in: Circle())
             .overlay(Circle().stroke(.black.opacity(0.35), lineWidth: 1))
             // The touch target is the full 44pt even though the disc reads at
             // 28: a drag handle you have to be accurate to hit is a handle
@@ -119,6 +120,7 @@ struct PanoramaArrangeOverlay: View {
 /// Shown only while arranging: outside Arrange the count is what matters and a
 /// strip of photos the user cannot act on is furniture.
 struct PanoramaNotPlacedStrip: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: PanoramaMergeModel
     let imageRect: CGRect
 
@@ -131,7 +133,7 @@ struct PanoramaNotPlacedStrip: View {
                 Text("\(model.unplaced.count)")
                     .font(.system(size: 9, weight: .bold).monospacedDigit())
             }
-            .foregroundStyle(EditorTheme.secondaryText)
+            .foregroundStyle(theme.tools.secondaryText)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: AppTheme.Spacing.sm) {
@@ -148,7 +150,7 @@ struct PanoramaNotPlacedStrip: View {
 
     private func chip(_ frame: Int) -> some View {
         RoundedRectangle.app(AppTheme.Radius.sm)
-            .fill(EditorTheme.control)
+            .fill(theme.tools.control)
             .overlay {
                 if let image = model.thumbnail(for: frame) {
                     Image(decorative: image, scale: 1).resizable().scaledToFill()

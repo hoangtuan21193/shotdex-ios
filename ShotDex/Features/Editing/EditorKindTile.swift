@@ -26,10 +26,12 @@ struct EditorKindTileLabel: View {
 /// The tile's idle fill (white 6%, `r-md`) and pressed dim.
 struct EditorKindTileStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-        configuration.label
-            .background(EditorTheme.chipIdle, in: shape)
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .contentShape(shape)
+        ThemeReader { theme in
+            let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
+            configuration.label
+                .background(theme.tools.chipIdle, in: shape)
+                .opacity(configuration.isPressed ? 0.7 : 1)
+                .contentShape(shape)
+        }
     }
 }

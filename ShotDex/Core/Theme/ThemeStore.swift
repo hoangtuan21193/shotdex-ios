@@ -55,5 +55,20 @@ extension View {
         environment(\.theme, theme)
             .preferredColorScheme(theme.colorScheme)
     }
+
+    /// Runs a tier-D screen (editor, collage, video studio, viewers) in the
+    /// theme's tools appearance, so its alerts, menus and keyboard match
+    /// its chrome.
+    func toolsColorScheme() -> some View {
+        modifier(ToolsColorScheme())
+    }
+}
+
+private struct ToolsColorScheme: ViewModifier {
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content.preferredColorScheme(theme.tools.colorScheme)
+    }
 }
 #endif

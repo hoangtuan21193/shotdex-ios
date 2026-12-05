@@ -5,6 +5,7 @@ import UIKit
 /// center, center = no tint. Absolute positioning — the knob jumps to the
 /// finger — because a wheel dragged by relative translation feels detached.
 struct EditorColorWheel: View {
+    @Environment(\.theme) private var theme
     /// 0…1.
     let hue: Double
     /// 0…1; 0 parks the knob at the center.
@@ -39,7 +40,7 @@ struct EditorColorWheel: View {
                     endRadius: radius
                 ))
             Circle()
-                .strokeBorder(EditorTheme.hairline, lineWidth: 1)
+                .strokeBorder(theme.tools.hairline, lineWidth: 1)
             Circle()
                 .fill(Color.white.opacity(0.5))
                 .frame(width: 3, height: 3)

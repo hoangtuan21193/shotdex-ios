@@ -6,6 +6,7 @@ import SwiftUI
 /// Nothing selected: "Look · Whole video" with Media · Text · Sticker ·
 /// Music beside the title. A tool open or an item selected: its panel.
 struct VideoStudioDock: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let actions: VideoInspectorActions
     let importedMusic: ImportedMusicStore
@@ -34,7 +35,7 @@ struct VideoStudioDock: View {
                 )
             }
         }
-        .background(EditorTheme.panelSolid)
+        .background(theme.tools.panelSolid)
         .clipShape(UnevenRoundedRectangle(
             cornerRadii: .init(
                 topLeading: VideoStudioDeskGeometry.dockCornerRadius,

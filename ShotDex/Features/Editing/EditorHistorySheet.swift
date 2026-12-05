@@ -38,6 +38,7 @@ struct EditorHistoryStep: Identifiable {
 /// Every recorded step of the session, as a sheet. The phone's route: there is
 /// no panel to put a list in, so it takes the screen.
 struct EditorHistorySheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Bindable var controller: PhotoEditorController
 
@@ -64,8 +65,8 @@ struct EditorHistorySheet: View {
                                     .font(.system(size: 12).monospacedDigit())
                                     .foregroundStyle(
                                         step.distance == "now"
-                                            ? EditorTheme.accent
-                                            : EditorTheme.secondaryText
+                                            ? theme.accent
+                                            : theme.tools.secondaryText
                                     )
                             }
                         }
@@ -94,7 +95,7 @@ struct EditorHistorySheet: View {
                 .prefersVerticalBar()
             }
         }
-        .preferredColorScheme(.dark)
+        .toolsColorScheme()
     }
 
     @State private var isNamingSnapshot = false
@@ -115,7 +116,7 @@ struct EditorHistorySheet: View {
                             .foregroundStyle(.white)
                         Text(snapshot.createdAt.formatted(date: .abbreviated, time: .shortened))
                             .font(.system(size: 12))
-                            .foregroundStyle(EditorTheme.secondaryText)
+                            .foregroundStyle(theme.tools.secondaryText)
                     }
                 }
                 .swipeActions {
@@ -135,7 +136,7 @@ struct EditorHistorySheet: View {
                     Label("Snapshot", systemImage: "plus")
                         .font(.system(size: 13, weight: .semibold))
                 }
-                .tint(EditorTheme.accent)
+                .tint(theme.accent)
                 .accessibilityLabel("Add Snapshot")
             }
         } footer: {
@@ -184,6 +185,7 @@ struct EditorHistorySheet: View {
 /// `NavigationStack` — DESIGN.md §2 does not allow a tier-A container inside a
 /// tier-D surface, which the sheet version gets away with only by being a sheet.
 struct EditorHistoryPanel: View {
+    @Environment(\.theme) private var theme
     @Bindable var controller: PhotoEditorController
 
     private var steps: [EditorHistoryStep] { EditorHistoryStep.steps(of: controller) }
@@ -212,14 +214,14 @@ struct EditorHistoryPanel: View {
                             .font(.system(size: 11).monospacedDigit())
                             .foregroundStyle(
                                 step.distance == "now"
-                                    ? EditorTheme.accent
-                                    : EditorTheme.secondaryText
+                                    ? theme.accent
+                                    : theme.tools.secondaryText
                             )
                     }
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .padding(.vertical, AppTheme.Spacing.sm)
                     .frame(minHeight: AppTheme.Size.minTouch)
-                    .background(step.distance == "now" ? EditorTheme.activeRow : .clear)
+                    .background(step.distance == "now" ? theme.tools.activeRow : .clear)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -237,7 +239,7 @@ struct EditorHistoryPanel: View {
                     Text("Recall last ShotDex edit")
                         .font(EditorTheme.rowLabel)
                         .foregroundStyle(
-                            controller.canRecall ? EditorTheme.accent : EditorTheme.dimText
+                            controller.canRecall ? theme.accent : theme.tools.dimText
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, AppTheme.Spacing.lg)
@@ -251,7 +253,7 @@ struct EditorHistoryPanel: View {
 
             Text("History covers this editing session. Recall last ShotDex edit restores the recipe stored in Photos instead.")
                 .font(.system(size: 11))
-                .foregroundStyle(EditorTheme.dimText)
+                .foregroundStyle(theme.tools.dimText)
                 .padding(.horizontal, AppTheme.Spacing.lg)
                 .padding(.top, AppTheme.Spacing.md)
         }
@@ -271,7 +273,7 @@ struct EditorHistoryPanel: View {
                 } label: {
                     Label("Snapshot", systemImage: "plus")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(EditorTheme.accent)
+                        .foregroundStyle(theme.accent)
                         .frame(minHeight: AppTheme.Size.minTouch)
                         .contentShape(Rectangle())
                 }
@@ -289,7 +291,7 @@ struct EditorHistoryPanel: View {
                             .foregroundStyle(.white)
                         Text(snapshot.createdAt.formatted(date: .abbreviated, time: .shortened))
                             .font(.system(size: 11))
-                            .foregroundStyle(EditorTheme.secondaryText)
+                            .foregroundStyle(theme.tools.secondaryText)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, AppTheme.Spacing.lg)
