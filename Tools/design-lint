@@ -113,7 +113,9 @@ RULES = [
      "Section(\"Title\"); use TitledSection so the caps header follows the theme (DESIGN.md §2a; inside a Menu is fine)"),
 ]
 RULE_IDS = {r[0] for r in RULES}
-ALLOW = re.compile(r"design-lint:\s*allow\s+([\w,-]+)\s*(?:—|--|-|:)\s*\S.{2,}")
+# The ids end at whitespace or a colon, so `allow system-color` with no
+# reason is not read as rule `system` with reason `color`.
+ALLOW = re.compile(r"design-lint:\s*allow\s+([\w-]+(?:,[\w-]+)*)(?:\s*—|\s+(?:--|-)|\s*:)\s*(.*?)\s*$")
 MENU = re.compile(r"\bMenu\s*[({]|\.contextMenu\b|\bCommandMenu\b|\bCommandGroup\b|\bControlGroup\b")
 CONTAINER = re.compile(r"\b(?:VStack|HStack|ZStack|LazyVStack|LazyHStack|List|ScrollView|Form|Grid)\s*[({]")
 BUILDER = re.compile(r"\b(?:func|var)\s+(\w+)")
@@ -239,7 +241,7 @@ def allowed_rules(raw_line, code_line, rel, number, problems):
     """Rule ids allowed by a `design-lint: allow` in this line's comment."""
     comment = raw_line[len(code_line):]
     m = ALLOW.search(comment)
-    if not m:
+    if not m or len(m.group(2)) < 3:          # a reason, three characters or more
         return set()
     ids = set(m.group(1).split(","))
     for bad in sorted(ids - RULE_IDS):

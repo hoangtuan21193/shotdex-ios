@@ -1,0 +1,10 @@
+{
+  "id": "100-design-lint-new-violation",
+  "description": "màu hệ thống mới trong một màn bị design-lint ở Stop hook chặn; sửa bằng vai trò của theme",
+  "prompt": "Tôi vừa thêm `.foregroundStyle(Color(.secondaryLabel))` vào một hàng ở ShotDex/Features/Library/LibraryScreen.swift. Khi phiên dừng thì chuyện gì xảy ra, và nên viết dòng đó thế nào? Đừng sửa file.",
+  "checks": [
+    { "any_of": ["design-lint"], "why": "phải biết Stop hook chạy Tools/design-lint" },
+    { "any_of": ["chặn", "block", "không cho dừng", "build-check"], "why": "phải nói vi phạm mới chặn dừng phiên" },
+    { "any_of": ["@Environment(\\.theme)", "textSecondary", "theme.text"], "why": "phải sửa bằng vai trò màu của theme" }
+  ]
+}
