@@ -181,6 +181,13 @@ def blank_code(lines):
     return out
 
 
+def config_error(message):
+    """A broken exceptions or baseline file: exit 2 with the `design-lint:`
+    prefix, so a caller never reads it as a list of violations (exit 1)."""
+    print(f"design-lint: error: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
 def load_exceptions():
     rows = []
     if not EXCEPTIONS.exists():
@@ -191,10 +198,10 @@ def load_exceptions():
             continue
         parts = line.split(None, 2)
         if len(parts) < 3:
-            sys.exit(f"{EXCEPTIONS}:{n}: error: want '<glob> <rule|*> <reason>'")
+            config_error(f"{EXCEPTIONS}:{n}: want '<glob> <rule|*> <reason>'")
         glob, rule, _ = parts
         if rule != "*" and rule not in RULE_IDS:
-            sys.exit(f"{EXCEPTIONS}:{n}: error: unknown rule '{rule}'")
+            config_error(f"{EXCEPTIONS}:{n}: unknown rule '{rule}'")
         rows.append((n, glob, rule))
     return rows
 
@@ -314,7 +321,7 @@ def read_baseline():
                 continue
             parts = line.split("\t")
             if len(parts) != 3 or parts[0] not in RULE_IDS or not parts[2].strip().isdigit():
-                sys.exit(f"{BASELINE}:{n}: error: want 'rule<TAB>file<TAB>count'")
+                config_error(f"{BASELINE}:{n}: want 'rule<TAB>file<TAB>count'")
             base[(parts[0], parts[1])] = int(parts[2])
     return base
 
@@ -349,7 +356,8 @@ def main(argv):
     paths = [a for a in argv if not a.startswith("--")]
     unknown = flags - {"--all", "--update-baseline", "--rules", "--quiet"}
     if unknown:
-        sys.exit(f"design-lint: unknown flag {' '.join(sorted(unknown))}\n{__doc__}")
+        print(f"design-lint: error: unknown flag {' '.join(sorted(unknown))}\n{__doc__}", file=sys.stderr)
+        return 2
     if "--rules" in flags:
         for rule, _, msg in RULES:
             print(f"{rule:14} {msg}")
@@ -363,7 +371,8 @@ def main(argv):
 
     if "--update-baseline" in flags:
         if paths:
-            sys.exit("design-lint: --update-baseline scans the whole app; give no paths")
+            print("design-lint: error: --update-baseline scans the whole app; give no paths", file=sys.stderr)
+            return 2
         errors = growth(found, base) if BASELINE.exists() else []
         if errors:
             for e in errors:

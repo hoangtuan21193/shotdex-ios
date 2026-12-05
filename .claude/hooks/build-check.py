@@ -13,6 +13,7 @@ phase) lấy từ log và được nhớ trong build/hook/other-issues.json cho 
 task sinh ra nó chạy lại mà không báo nữa.
 
     SHOTDEX_BUILD_HOOK=0          tắt hook
+    SHOTDEX_DESIGN_LINT=0         tắt riêng bước Tools/design-lint (vi phạm mới so baseline)
     SHOTDEX_BUILD_HOOK_DEVICE=... tên hoặc UDID simulator (mặc định iPhone 17)
 """
 import ctypes
@@ -27,7 +28,7 @@ import sys
 import time
 
 ROOT = pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR")
-                    or pathlib.Path(__file__).resolve().parents[2])
+                    or pathlib.Path(__file__).resolve().parents[2]).resolve()
 STATE = ROOT / "build" / "hook"
 DERIVED = ROOT / "build" / "sim"          # chung với /build, /sim, /screens
 INTERMEDIATES = DERIVED / "Build" / "Intermediates.noindex" / "ShotDex.build" / "Debug-iphonesimulator"
@@ -210,6 +211,77 @@ def fmt(item) -> str:
     return f"{loc}: {severity}: {msg}"
 
 
+# ---------------------------------------------------------------- design-lint
+
+LINT_LINE = re.compile(r"^(/.*?):(\d+):(\d+): warning: (.*)$")
+
+
+def design_lint_issues(touched: list) -> tuple[set, list]:
+    """Tools/design-lint (ui-refactor 4.2): (issues, notes).
+
+    Chặn dừng chỉ với vi phạm mới (file vượt baseline) ở file phiên này đã
+    sửa — checkout dùng chung, vi phạm của agent khác chỉ là ghi chú. Phiên
+    sửa file qua Bash (`<bash>` trong dirty) không biết file nào, nên mọi vi
+    phạm mới đều chặn. Lint chết, quá giờ, cấu hình hỏng: ghi chú. Baseline
+    thu nhỏ được mà lint sạch: hook tự ghi (chỉ giảm, `--update-baseline` từ
+    chối tăng), agent commit file đó.
+
+        SHOTDEX_DESIGN_LINT=0   tắt riêng phần lint
+    """
+    if os.environ.get("SHOTDEX_DESIGN_LINT") == "0":
+        return set(), []
+    tool = ROOT / "Tools" / "design-lint"
+    if not tool.exists():
+        return set(), []
+
+    def lint(*args):
+        return subprocess.run([sys.executable, str(tool), *args], cwd=ROOT, capture_output=True,
+                              text=True, timeout=120)
+
+    try:
+        run = lint()
+    except subprocess.TimeoutExpired:
+        return set(), ["design-lint quá 120s, lần này không kiểm"]
+    mine_only = "<bash>" not in touched
+    mine = {str((ROOT / p).resolve()) for p in touched if p != "<bash>"}
+    issues, others = set(), set()
+    for line in run.stdout.splitlines():
+        m = LINT_LINE.match(line)
+        if not m:
+            continue
+        item = (m.group(1), int(m.group(2)), int(m.group(3)), "warning", m.group(4))
+        if mine_only and m.group(1) not in mine:
+            others.add(str(pathlib.Path(m.group(1)).relative_to(ROOT)) if in_project(m.group(1)) else m.group(1))
+        else:
+            issues.add(item)
+    notes = []
+    if others:
+        names = sorted(others)
+        notes.append(f"design-lint: vi phạm mới ở file phiên này không sửa (agent khác?): "
+                     f"{', '.join(names[:5])}{' …' if len(names) > 5 else ''}")
+    shrink = False
+    for line in run.stderr.splitlines():
+        if not line.startswith("design-lint: "):
+            continue
+        if "pairs over baseline" in line:        # dòng tổng kết
+            shrink = "baseline can drop" in line
+            continue
+        notes.append(line)
+    if run.returncode not in (0, 1, 2) or (run.returncode == 1 and not issues and not others):
+        tail = "\n".join((run.stderr or run.stdout).splitlines()[-5:])
+        notes.append(f"design-lint chết (exit {run.returncode}), lần này không kiểm:\n{tail}")
+    elif run.returncode == 0 and shrink:
+        try:
+            update = lint("--update-baseline")
+        except subprocess.TimeoutExpired:
+            update = None
+        if update is not None and update.returncode == 0:
+            notes.append(f"{update.stdout.strip()} — đã ghi docs/design/lint-baseline.txt, commit nó cùng thay đổi")
+        else:
+            notes.append("design-lint: baseline giảm được nhưng ghi không được — chạy Tools/design-lint --update-baseline")
+    return issues, notes
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
@@ -241,9 +313,10 @@ def main() -> int:
         errors, other = log_issues(log, STATE / "other-issues.json")
         lib = load_libclang()
         swift = dia_issues(lib, with_tests) if lib else set()
+    lint, lint_notes = design_lint_issues(touched)
     elapsed = time.time() - started
 
-    issues = sorted(errors | other | swift, key=lambda i: (i[3] != "error", i[0], i[1], i[2]))
+    issues = sorted(errors | other | swift | lint, key=lambda i: (i[3] != "error", i[0], i[1], i[2]))
     if status != 0 and not any(i[3] == "error" for i in issues):
         tail = "\n".join(log.splitlines()[-15:])
         issues.insert(0, ("", 0, 0, "error", f"BUILD FAILED, không đọc được lỗi — đuôi log:\n{tail}"))
@@ -253,17 +326,19 @@ def main() -> int:
     if not issues:
         dirty.unlink(missing_ok=True)
         blocks.unlink(missing_ok=True)
-        print(json.dumps({"systemMessage": f"build-check: {action} sạch, 0 issue ({elapsed:.0f}s)"}))
+        print(json.dumps({"systemMessage": "\n".join(
+            [f"build-check: {action} sạch, 0 issue ({elapsed:.0f}s)"] + lint_notes)}))
         return 0
 
     n_err = sum(i[3] == "error" for i in issues)
-    n_warn = len(issues) - n_err
+    n_lint = len(lint)
+    n_warn = len(issues) - n_err - n_lint
     count = int(blocks.read_text() or 0) + 1 if blocks.exists() else 1
     if count > MAX_BLOCKS:
         blocks.unlink(missing_ok=True)
         dirty.unlink(missing_ok=True)        # lượt sau chỉ kiểm lại khi lại có sửa code
         print(json.dumps({"systemMessage":
-                          f"build-check: còn {n_err} error, {n_warn} warning sau {MAX_BLOCKS} lượt sửa — "
+                          f"build-check: còn {n_err} error, {n_warn} warning, {n_lint} design-lint sau {MAX_BLOCKS} lượt sửa — "
                           f"nhả cho dừng. Log: build/hook/last-build.log"}))
         return 0
     blocks.write_text(str(count))
@@ -274,8 +349,11 @@ def main() -> int:
         shown.append(f"... và {len(lines) - MAX_LINES} issue nữa (build/hook/last-build.log)")
     print(f"build-check ({action}, {elapsed:.0f}s, lượt {count}/{MAX_BLOCKS}): "
           f"{'BUILD FAILED' if status else 'build ok'} — {n_err} error, {n_warn} warning trong Issue "
-          "navigator của Xcode. Sửa hết (warning cũng vậy, kể cả file không do bạn sửa), build lại, rồi mới dừng. "
-          "Warning nào không nên sửa thì nói rõ lý do với người dùng.\n" + "\n".join(shown), file=sys.stderr)
+          f"navigator của Xcode, {n_lint} design-lint (vi phạm mới so baseline, DESIGN.md: sửa, hoặc "
+          "`// design-lint: allow <luật> — lý do`; file vừa đổi tên/di chuyển thì "
+          "Tools/design-lint --update-baseline). Sửa hết (warning cũng vậy, kể cả file không do bạn sửa), build lại, rồi mới dừng. "
+          "Warning nào không nên sửa thì nói rõ lý do với người dùng.\n" + "\n".join(shown + lint_notes),
+          file=sys.stderr)
     return 2
 
 

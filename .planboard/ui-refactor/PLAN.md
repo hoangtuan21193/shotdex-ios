@@ -77,7 +77,8 @@
   - Luật: không `Color(.system*/*Label)`, `Color.accentColor`, `Color(red:` / hex, `cornerRadius:` số, `Divider()`, `DarkroomTheme.`/`EditorTheme.` tĩnh,
     `.font(.system(size:` ngoài Core, `strokeBorder(` màu nhấn ngoài `.selectionRing`, `in: Capsule()`/`Circle()` tự dựng ngoài Components.
   _Done: Python, lexer bỏ comment/chuỗi (raw, nhiều dòng, interpolation), 14 luật (thêm radius-style, hand-material, hard-tint, color-scheme, titled-section theo review DESIGN.md). Tự hiểu ngữ cảnh: Divider/Section trong Menu, glyph `.system(size:)` ngoài tầng D, viền nét đứt, fill `.clear`; fill hệ thống + màu trạng thái được phép (§3.2). `EditorTheme.` không lint (là token tầng D, không còn màu). Baseline 241 vi phạm theo (luật, file), `--update-baseline` từ chối tăng (đổi tên file được nếu tổng luật không tăng); ngoại lệ file ở `docs/design/lint-exceptions.txt`, ngoại lệ chỗ `// design-lint: allow <luật> — lý do`. Exit 1 vi phạm mới, 2 lỗi cấu hình._
-- [ ] **4.2 Gắn vào build-check** — `.claude/hooks/build-check.py` chạy lint; vi phạm mới (so baseline) chặn dừng phiên như warning.
+- [x] **4.2 Gắn vào build-check** — `.claude/hooks/build-check.py` chạy lint; vi phạm mới (so baseline) chặn dừng phiên như warning.
+  _Done: chặn chỉ vi phạm mới ở file phiên đã sửa (dirty; `<bash>` thì mọi file), vi phạm file khác là ghi chú (checkout chung). Lint chết/quá giờ/cấu hình hỏng: ghi chú, không chặn. Lint sạch mà baseline giảm được: hook tự `--update-baseline` (chỉ giảm), ghi chú bảo commit. `SHOTDEX_DESIGN_LINT=0` tắt riêng. Sửa kèm: `--update-baseline` luôn trả 2 (thụt lề), lỗi cấu hình lint giờ exit 2 có tiền tố. Thử: probe vi phạm → hook exit 2; file khác → ghi chú; baseline +1 → tự ghi về 241. `Tools/evals` chạy ở 4.3._
 - [ ] **4.3 Eval** — `evals/` một ca: thêm `Color(.secondaryLabel)` vào một màn → hook chặn; chạy `Tools/evals`.
   - Kiểm tra: `Tools/design-lint` = 0 vi phạm mới; `Tools/evals`.
 
