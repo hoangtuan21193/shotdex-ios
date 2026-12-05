@@ -91,7 +91,7 @@ struct AdaptiveFormColumns<Leading: View, Trailing: View, Closing: View>: View {
             }
         }
         // Darkroom (DESIGN.md §2a): every form on the near-black page.
-        .darkroomList()
+        .themedList()
         .measureWidth(into: $width)
     }
 }

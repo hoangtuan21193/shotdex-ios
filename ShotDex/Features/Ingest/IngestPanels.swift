@@ -177,7 +177,7 @@ struct IngestProgressPanel: View {
                 }
             }
             .padding()
-            .darkroomPanel()
+            .panelBox()
             HStack(spacing: AppTheme.Spacing.md) {
                 Button {
                     model.isPaused ? model.resume() : model.pause()

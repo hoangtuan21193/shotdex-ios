@@ -36,7 +36,7 @@ struct DuplicatesPermissionBanner: View {
         }
         .padding(.horizontal, AppTheme.Spacing.md)
         .padding(.vertical, AppTheme.Spacing.sm)
-        .darkroomPanel()
+        .panelBox()
         // `.contain`: the Settings button must stay its own element — it is
         // the only way out of the denied state.
         .accessibilityElement(children: .contain)

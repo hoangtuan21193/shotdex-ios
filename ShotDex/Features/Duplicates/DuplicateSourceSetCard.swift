@@ -22,7 +22,7 @@ struct DuplicateSourceSetCard: View {
             }
         }
         .padding(DuplicateCardMetrics.cardPadding)
-        .darkroomPanel()
+        .panelBox()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(group.sourceSet?.title ?? "")
     }

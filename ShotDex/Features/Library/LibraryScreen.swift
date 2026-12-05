@@ -1838,7 +1838,7 @@ struct LimitedAccessBanner: View {
                 .font(.subheadline.weight(.medium))
         }
         .padding(12)
-        .darkroomPanel()
+        .panelBox()
         .padding(.horizontal)
         .accessibilityElement(children: .combine)
     }

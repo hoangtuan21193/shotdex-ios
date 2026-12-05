@@ -45,7 +45,7 @@ struct BackupRunningScreen: View {
                 }
             }
             if let progress, let file = progress.currentFile {
-                DarkroomSection(String(localized: "Now", comment: "Backup detail section: the file being copied")) {
+                TitledSection(String(localized: "Now", comment: "Backup detail section: the file being copied")) {
                     LabeledContent {
                         EmptyView()
                     } label: {
@@ -109,7 +109,7 @@ struct BackupRunningScreen: View {
             }
         }
         .listStyle(.insetGrouped)
-        .darkroomList()
+        .themedList()
         .safeAreaInset(edge: .top, spacing: 0) {
             if isEmbedded { embeddedHeader(job, info: info) }
         }
@@ -382,7 +382,7 @@ struct BackupRunningScreen: View {
     private func readout(_ label: String, _ value: String) -> some View {
         LabeledContent {
             // Subheadline: a date in the mono face at body size crowds the label.
-            Text(value).darkroomValue(.subheadline).multilineTextAlignment(.trailing)
+            Text(value).readoutValue(.subheadline).multilineTextAlignment(.trailing)
         } label: {
             Text(label)
         }
@@ -431,7 +431,7 @@ struct BackupFailedFilesScreen: View {
                 }
             }
         }
-        .darkroomList()
+        .themedList()
         .navigationTitle(String(localized: "Files Not Copied", comment: "Screen title"))
     }
 }
@@ -458,7 +458,7 @@ struct BackupDuplicatesScreen: View {
                 Text(String(localized: "The same file is already in this folder, so these weren't copied again.", comment: "Already on list footer"))
             }
         }
-        .darkroomList()
+        .themedList()
         .overlay {
             if entries.isEmpty {
                 ContentUnavailableView(String(localized: "Nothing Skipped", comment: "Already on list empty state"), systemImage: "doc.on.doc")
@@ -481,7 +481,7 @@ struct BackupFilesScreen: View {
                 Text(entry.remotePath ?? "").font(.footnote).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
             }
         }
-        .darkroomList()
+        .themedList()
         .overlay {
             if entries.isEmpty {
                 ContentUnavailableView(String(localized: "Nothing Backed Up Yet", comment: "Backed-Up Files empty state"), systemImage: "tray")

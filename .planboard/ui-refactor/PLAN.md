@@ -26,13 +26,15 @@
   - DEBUG: `-ShotDexTheme debugLight`. Không có công tắc trong Settings (ngoài phạm vi — hỏi sau).
   - Xong khi: mặc định nhìn y như trước; `-ShotDexTheme debugLight` chạy app ở giao diện sáng (phần đọc `\.theme` đổi theo; phần còn đọc hằng cũ đổi dần ở 1.4–3.2).
   - Kiểm tra: `/build`, chụp Library cả hai theme trên iPhone.
-- [ ] **1.3 Cầu tạm** — `DarkroomTheme.swift`, `EditorTheme.swift`
-  - `DarkroomTheme.*` / `EditorTheme.*` tĩnh đánh dấu `@available(*, deprecated, message: "use @Environment(\\.theme)")`
-    và trỏ vào `Theme.darkroom`, để app build xanh trong lúc chuyển dần. Xoá ở 6.3.
-- [ ] **1.4 Thư mục thành phần** — `ShotDex/Core/Components/` (A1)
-  - Chuyển `App/Glass/*` → `Core/Components/Glass/`, `Features/Shared/*` → `Core/Components/Shared/`, header Darkroom
-    (`DarkroomSectionHeader`, `DarkroomListHeader`, `DarkroomSection`, modifiers) → `Core/Components/Darkroom/`, đọc theme từ Environment.
-  - Xong khi: build xanh, không đổi pixel (so ảnh Library/Collections trước–sau).
+- [x] **1.3 Cầu tạm** — `DarkroomTheme.swift`, `EditorTheme.swift`
+  - `DarkroomTheme.*` / `EditorTheme.*` tĩnh trỏ vào `Theme.darkroom` / `DataColors` (một nguồn màu), app build xanh trong lúc
+    chuyển dần. Không đánh `deprecated`: hook build-check chặn mọi warning, vài trăm chỗ gọi sẽ khoá phiên. Lint (4.1) bắt chỗ dùng mới. Xoá ở 6.3.
+- [x] **1.4 Thư mục thành phần** — `ShotDex/Core/Components/` (A1)
+  - Header + modifier chung → `Core/Components/` (SectionHeaders.swift, Surfaces.swift), đọc `\.theme`; đổi tên không gắn theme:
+    `SectionHeader`, `ListSectionHeader`, `TitledSection`, `.themedList()`, `.readoutValue()`, `.panelBox()` (132 chỗ gọi).
+  - A1 chỉnh: không dời `App/Glass` / `Features/Shared` (Features/Shared phần lớn là màn hình, không phải thành phần; dời file làm lệch
+    danh sách loại trừ Mac trong pbxproj mà phiên này không commit được). File mới trong `Core/Components` bọc `#if os(iOS)`.
+  - Xong khi: build xanh, theme mặc định không đổi pixel (Utilities trước–sau); `debugLight` thì panelBox đổi theo theme.
 
 ### 2. Chín thành phần (A2, D3 unify, D4 accent) — mỗi cái một commit, chuyển mọi chỗ gọi cả màn duyệt lẫn công cụ
 - [ ] **2.1 `ThemeRule(axis:inset:)`** — thay 13 hairline inline + 29 `Divider()` màn duyệt + Divider trong tool panels.

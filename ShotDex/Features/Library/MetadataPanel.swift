@@ -103,7 +103,7 @@ struct MetadataPanel: View {
                     trailingSections(report)
                 }
                 .listStyle(.insetGrouped)
-                .darkroomList()
+                .themedList()
             }
         }
         .measureWidth(into: $width)
@@ -129,7 +129,7 @@ struct MetadataPanel: View {
     ) -> some View {
         List { content() }
             .listStyle(.insetGrouped)
-            .darkroomList()
+            .themedList()
             .contentMargins(.leading, isFirst ? AppTheme.Spacing.xl : AppTheme.Spacing.sm, for: .scrollContent)
             .contentMargins(.trailing, isLast ? AppTheme.Spacing.xl : AppTheme.Spacing.sm, for: .scrollContent)
             .frame(maxWidth: .infinity)
@@ -162,7 +162,7 @@ struct MetadataPanel: View {
             Section {
                 CompactMetadataGrid(rows: section.rows, setsValuesAsReadouts: !section.isProse)
             } header: {
-                DarkroomListHeader(Text(section.title))
+                ListSectionHeader(Text(section.title))
             }
         }
     }
@@ -207,7 +207,7 @@ struct MetadataPanel: View {
             Section {
                 CompactMetadataGrid(rows: rows)
             } header: {
-                DarkroomListHeader(Text(String(localized: "Status", comment: "Photo Info: section with the rating, flag and iCloud state")))
+                ListSectionHeader(Text(String(localized: "Status", comment: "Photo Info: section with the rating, flag and iCloud state")))
             }
         }
     }
@@ -248,7 +248,7 @@ struct MetadataPanel: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                DarkroomListHeader(Text(String(localized: "On Server", comment: "Photo Info: section listing the photo's identical files on server sources")))
+                ListSectionHeader(Text(String(localized: "On Server", comment: "Photo Info: section listing the photo's identical files on server sources")))
             }
         }
     }
@@ -273,7 +273,7 @@ struct MetadataPanel: View {
                     }
                 }
             } header: {
-                DarkroomListHeader(Text("Uploaded to Server"))
+                ListSectionHeader(Text("Uploaded to Server"))
             }
         }
     }
@@ -320,7 +320,7 @@ struct MetadataPanel: View {
                 }
                 shutterNote("About shutter count", note: note)
             } header: {
-                DarkroomListHeader(Text("Shutter Count"))
+                ListSectionHeader(Text("Shutter Count"))
             }
         case .value(let count, let note):
             Section {
@@ -331,7 +331,7 @@ struct MetadataPanel: View {
                 }
                 shutterNote("About this value", note: note)
             } header: {
-                DarkroomListHeader(Text("Shutter Count"))
+                ListSectionHeader(Text("Shutter Count"))
             }
         case .unavailable(let message):
             Section {
@@ -339,7 +339,7 @@ struct MetadataPanel: View {
                     .foregroundStyle(.secondary)
                 shutterNote("Why unavailable?", note: message)
             } header: {
-                DarkroomListHeader(Text("Shutter Count"))
+                ListSectionHeader(Text("Shutter Count"))
             }
         }
     }
@@ -480,7 +480,7 @@ private struct PhotoLocationUnavailableSection: View {
                 "No location data. This item doesn't contain a saved capture location."
             )
         } header: {
-            DarkroomListHeader(Text("Location"))
+            ListSectionHeader(Text("Location"))
         }
     }
 }
@@ -556,7 +556,7 @@ private struct PhotoLocationSection: View {
             }
             .textSelection(.enabled)
         } header: {
-            DarkroomListHeader(Text("Location"))
+            ListSectionHeader(Text("Location"))
         } footer: {
             if place == nil, !isResolving {
                 Text("Place name needs a network connection. The saved coordinate remains available offline.")
@@ -642,12 +642,12 @@ private struct RawMetadataView: View {
                         }
                     }
                 } header: {
-                    DarkroomListHeader(Text(section.title))
+                    ListSectionHeader(Text(section.title))
                 }
             }
         }
         .listStyle(.insetGrouped)
-        .darkroomList()
+        .themedList()
         .navigationTitle("Raw Metadata")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -32,7 +32,7 @@ struct CustomizeCollectionsSheet: View {
                     }
                 }
             }
-            .darkroomList()
+            .themedList()
             .navigationTitle("Customize")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

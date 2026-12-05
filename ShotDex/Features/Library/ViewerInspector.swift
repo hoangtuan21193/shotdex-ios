@@ -62,7 +62,7 @@ struct ViewerInspector: View {
             .modifier(HardTopScrollEdge())
             // Opaque, as the board draws it: the iOS 26 inspector is glass,
             // and the photo and filmstrip under it bled through the facts.
-            .darkroomList()
+            .themedList()
             // Inspector rows 44 (FS-21.01 §4), taller with the text.
             .environment(\.defaultMinListRowHeight, AppTheme.Size.minTouch)
             .onChange(of: scrollsToGetInfo, initial: true) { _, scrolls in
@@ -435,7 +435,7 @@ struct ViewerInspector: View {
                 }
                 ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                     VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-                        DarkroomListHeader(Text(section.title))
+                        ListSectionHeader(Text(section.title))
                             .accessibilityAddTraits(.isHeader)
                         CompactMetadataGrid(rows: section.rows, setsValuesAsReadouts: !section.isProse)
                     }
@@ -510,7 +510,7 @@ struct ViewerInspector: View {
     // MARK: Pieces
 
     private func sectionHeader(_ title: String) -> some View {
-        DarkroomListHeader(Text(title))
+        ListSectionHeader(Text(title))
             .accessibilityAddTraits(.isHeader)
     }
 

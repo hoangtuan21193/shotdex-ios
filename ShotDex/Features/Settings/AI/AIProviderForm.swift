@@ -79,7 +79,7 @@ struct AIProviderForm: View {
                 }
             }
         }
-        .darkroomList()
+        .themedList()
         .navigationTitle(name.isEmpty ? AIChoiceTitle.kindName(kind) : name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

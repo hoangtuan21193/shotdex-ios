@@ -169,7 +169,7 @@ struct ChartEditorSheet: View {
             }
             .onChange(of: kind) { _, new in applyKind(new) }
         } header: {
-            DarkroomListHeader(Text("Chart"))
+            ListSectionHeader(Text("Chart"))
         }
     }
 
@@ -184,7 +184,7 @@ struct ChartEditorSheet: View {
                 }
             }
         } header: {
-            DarkroomListHeader(Text(kind == .line ? "X-Axis (time)" : "X-Axis"))
+            ListSectionHeader(Text(kind == .line ? "X-Axis (time)" : "X-Axis"))
         } footer: {
             if kind == .kpi {
                 Text(dimension == nil
@@ -209,7 +209,7 @@ struct ChartEditorSheet: View {
                 }
             }
         } header: {
-            DarkroomListHeader(Text("Y-Axis"))
+            ListSectionHeader(Text("Y-Axis"))
         }
     }
 
@@ -225,7 +225,7 @@ struct ChartEditorSheet: View {
                 Stepper("Top \(topN) series", value: $topN, in: 2...6)
             }
         } header: {
-            DarkroomListHeader(Text("Series"))
+            ListSectionHeader(Text("Series"))
         }
     }
 
@@ -233,7 +233,7 @@ struct ChartEditorSheet: View {
         Section {
             Stepper("Show top \(topN)", value: $topN, in: 3...20)
         } header: {
-            DarkroomListHeader(Text("Buckets"))
+            ListSectionHeader(Text("Buckets"))
         } footer: {
             Text("Limits how many bars/slices appear.")
         }
@@ -266,7 +266,7 @@ struct ChartEditorSheet: View {
                 }
             }
         } header: {
-            DarkroomListHeader(Text("Date Range"))
+            ListSectionHeader(Text("Date Range"))
         }
     }
 
@@ -293,7 +293,7 @@ struct ChartEditorSheet: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            DarkroomListHeader(Text("Preview"))
+            ListSectionHeader(Text("Preview"))
         }
     }
 

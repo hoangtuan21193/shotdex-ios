@@ -42,12 +42,12 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 - **Token: `DarkroomTheme`** (`Core/Theme/DarkroomTheme.swift`), chỉ màu và font:
   `background` #0B0B0C (nền trang tab duyệt), `panel` #1C1C1E (ô số liệu, hàng là hộp — trùng màu hàng `List` grouped ở chế độ tối, để màn Form và hộp tự vẽ nằm trên một mặt), `hairline` trắng 10 %,
   `label(_:)` mono `.medium` theo text style, `figure(_:)` mono `.semibold`, `labelTracking` 1.2.
-- **Tiêu đề nhóm = `DarkroomSectionHeader`**: tên chữ hoa mono nhỏ `.caption`, giãn 1.2, `.secondary`; số mục bên phải
+- **Tiêu đề nhóm = `SectionHeader`**: tên chữ hoa mono nhỏ `.caption`, giãn 1.2, `.secondary`; số mục bên phải
   `.tertiary`; một hairline 1pt bên dưới, cách 8. Thay mọi tiêu đề `.title2.bold()` của Collections/Utilities/Sources —
   tiêu đề nhóm không được to ngang tiêu đề trang. Nút `+` của nhóm (Sources) đi vào chỗ `trailing`.
 - **Không thẻ khi chỉ là danh sách**: nhóm Utilities là nhãn + hàng nằm thẳng trên nền, ngăn bằng hairline thụt tới đầu tên
   (28 + 12 = 40). Hàng không có đệm ngang — đã có lề trang.
-- **Hộp `darkroomPanel()`** (`panel` + viền hairline, `r-sm` 8) chỉ cho thứ đúng là một ô: card Statistics, hàng một dòng
+- **Hộp `.panelBox()`** (`panel` + viền hairline, `r-sm` 8) chỉ cho thứ đúng là một ô: card Statistics, hàng một dòng
   Media Types, nhóm Sources, hàng On This Day rỗng.
 - **Số là số đo**: số đếm, số liệu, nhãn trục biểu đồ dùng `DarkroomTheme.label`/`figure` (mono). Ba số của Statistics
   cách nhau bằng hairline dọc, nhãn dưới là chữ hoa mono `.caption2`.
@@ -62,11 +62,11 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 - **Viewer và Photo Info**: trang viewer khi hiện chrome = `background` (tắt chrome, video: đen). Photo Info: key chữ hoa mono
   `.caption2` giãn 0.6 trên giá trị mono — trừ nhóm Rights & Description (caption, keywords, copyright là chữ người viết, giữ
   proportional). Thời gian của thanh phát video là chrome, giữ `monospacedDigit`.
-- **Banner trạng thái** (Limited Access…) cũng là một ô: `darkroomPanel()`.
-- **Màn `List`/`Form`** (đa số màn đẩy vào và sheet): `.darkroomList()` (ẩn nền grouped, nền `background`), tiêu đề
-  section = `DarkroomListHeader` (cùng chữ hoa mono, số mục bên phải, không hairline — hàng grouped bên dưới là đường kẻ),
-  giá trị số trong hàng (số ảnh, dung lượng, EXIF, ngày) = `.darkroomValue()`. Không bọc thêm thẻ quanh `Section`.
-  `Section("Tên") { … }` viết thành `DarkroomSection("Tên") { … }` (cùng header đó; `Section` trong `Menu` giữ
+- **Banner trạng thái** (Limited Access…) cũng là một ô: `.panelBox()`.
+- **Màn `List`/`Form`** (đa số màn đẩy vào và sheet): `.themedList()` (ẩn nền grouped, nền `background`), tiêu đề
+  section = `ListSectionHeader` (cùng chữ hoa mono, số mục bên phải, không hairline — hàng grouped bên dưới là đường kẻ),
+  giá trị số trong hàng (số ảnh, dung lượng, EXIF, ngày) = `.readoutValue()`. Không bọc thêm thẻ quanh `Section`.
+  `Section("Tên") { … }` viết thành `TitledSection("Tên") { … }` (cùng header đó; `Section` trong `Menu` giữ
   nguyên). Dòng chữ lẫn số ("1,234 of 5,000 photos", "Full Access · 154 items") không phải readout: giữ chữ thường
   + `monospacedDigit`. Một giá trị một từ (tên file) trong lưới Photo Info: một dòng, co tới 0.75, cắt giữa — mono
   không được ngắt giữa chữ.
@@ -372,7 +372,7 @@ Kéo theo:
 ### 10.1e-bis Tab Utilities: mỗi nhóm một thẻ inset-grouped (2026-10-23)
 
 > **Đã thay bởi §2a Darkroom (2026-12-05)** về nền, thẻ và kiểu chữ: không còn thẻ inset-grouped, tiêu đề nhóm là
-> `DarkroomSectionHeader`, card Statistics là `darkroomPanel` với số mono. Phần thứ tự, số đếm, cột trên màn rộng và
+> `SectionHeader`, card Statistics là `darkroomPanel` với số mono. Phần thứ tự, số đếm, cột trên màn rộng và
 > Create bên dưới vẫn đúng.
 
 Tab Utilities (tách khỏi Collections 2026-10-20) **không** dùng thẻ một dòng của Media Types. Lưới pill xám hai thẻ

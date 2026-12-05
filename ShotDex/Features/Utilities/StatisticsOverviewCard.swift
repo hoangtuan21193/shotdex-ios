@@ -42,7 +42,7 @@ struct StatisticsOverviewCard: View {
         }
         .padding(AppTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .darkroomPanel()
+        .panelBox()
         .contentShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
         .redacted(reason: overview == nil ? .placeholder : [])
         .accessibilityElement(children: .ignore)

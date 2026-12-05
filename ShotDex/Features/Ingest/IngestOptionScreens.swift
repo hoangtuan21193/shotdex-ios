@@ -36,7 +36,7 @@ struct IngestDestinationScreen: View {
                      comment: "Import destination footer")
             }
         }
-        .darkroomList()
+        .themedList()
         .navigationTitle(Text("Destination", tableName: IngestCopy.table, comment: "Import option screen title"))
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in
@@ -76,7 +76,7 @@ struct IngestFoldersScreen: View {
                 }
             }
         }
-        .darkroomList()
+        .themedList()
         .navigationTitle(Text("Folders", tableName: IngestCopy.table, comment: "Import option screen title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -120,7 +120,7 @@ struct IngestBackupScreen: View {
                 Text("Copied and verified the same way. Not added to the library.", tableName: IngestCopy.table, comment: "Import backup footer")
             }
         }
-        .darkroomList()
+        .themedList()
         .navigationTitle(Text("Backup", tableName: IngestCopy.table, comment: "Import option screen title"))
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in
@@ -177,10 +177,10 @@ struct IngestFileNamesScreen: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                DarkroomListHeader(Text(ExportCopy.custom))
+                ListSectionHeader(Text(ExportCopy.custom))
             }
         }
-        .darkroomList()
+        .themedList()
         .navigationTitle(Text("File Names", tableName: IngestCopy.table, comment: "Import option screen title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -213,13 +213,13 @@ struct IngestMetadataScreen: View {
                         keyword = ""
                     }
             } header: {
-                DarkroomListHeader(Text("Keywords", tableName: IngestCopy.table, comment: "Import metadata section"))
+                ListSectionHeader(Text("Keywords", tableName: IngestCopy.table, comment: "Import metadata section"))
             } footer: {
                 Text("Written to a .xmp sidecar next to each copy; the photos themselves are copied byte for byte.", tableName: IngestCopy.table,
                      comment: "Import metadata footer")
             }
         }
-        .darkroomList()
+        .themedList()
         .navigationTitle(Text("Metadata", tableName: IngestCopy.table, comment: "Import option screen title"))
         .navigationBarTitleDisplayMode(.inline)
     }

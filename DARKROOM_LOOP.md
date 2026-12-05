@@ -6,8 +6,8 @@ two review rounds, commit (explicit paths), publish boards. This header is the l
 first after a compaction; never clear the session.
 
 Rules per row:
-- Page `DarkroomTheme.background`; lists/forms through `.darkroomList()`; section headers through
-  `DarkroomListHeader` / `DarkroomSectionHeader`; counts, EXIF, dates, sizes in `DarkroomTheme.label/figure`;
+- Page `DarkroomTheme.background`; lists/forms through `.themedList()`; section headers through
+  `ListSectionHeader` / `SectionHeader` (renamed 2026-12-05, `.planboard/ui-refactor` 1.4); counts, EXIF, dates, sizes in `DarkroomTheme.label/figure`;
   no new cards; radius 8 for boxes; accent only on the one primary action/selection.
 - Tier D (editor, collage, video studio, merges, watermark) keeps `EditorTheme` — check only.
 - Never commit project.pbxproj, Localizable.xcstrings, .merge_file_*, duo-review-*.json, DesignTrial/.
@@ -17,7 +17,7 @@ Rules per row:
 
 | # | Area | Code | Boards | Status |
 |---|------|------|--------|--------|
-| 1 | Shared list helper | DarkroomTheme `.darkroomList()`, `DarkroomListHeader`; DESIGN §2a | — | done |
+| 1 | Shared list helper | DarkroomTheme `.themedList()`, `ListSectionHeader`; DESIGN §2a | — | done |
 | 2 | Library | LibraryScreen, LibraryListView, EmptyLibraryView, grid section headers | Main, LibraryList, LibraryMore, LibrarySelect, EmptyLibrary, DC_Library (+ iPad sidebar) | done |
 | 3 | Search | SearchSuggestionsScreen, AdvancedSearchSheet, DateRangePickerSheet | Search, AdvancedSearch, DateRange | done (boards publish with row 4) |
 | 4 | Viewer + Metadata | PhotoDetailScreen info panel, Share sheet | Viewer, ViewerMore, Metadata, Share, ViewerCloudDownload | done (+ iPad inspector, InfoKeywords, ViewerRating) |

@@ -179,7 +179,7 @@ struct RuleBuilderSections: View {
             }
             .pickerStyle(.segmented)
         } header: {
-            DarkroomListHeader(Text("Media Type"))
+            ListSectionHeader(Text("Media Type"))
         } footer: {
             if query.matchMode == .any, mediaKind.wrappedValue != nil {
                 Text("Counts as one of the conditions, so it widens the match rather than narrowing it.")
@@ -257,7 +257,7 @@ struct RuleBuilderSections: View {
                 Label("Add Condition", systemImage: "plus.circle.fill")
             }
         } header: {
-            DarkroomListHeader(Text("Conditions"))
+            ListSectionHeader(Text("Conditions"))
         } footer: {
             if showsMatchCountFooter, let matchCount {
                 // Unchecked photos match neither value (FS-06.10 §3): the

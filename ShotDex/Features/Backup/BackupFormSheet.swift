@@ -332,7 +332,7 @@ struct BackupFormSheet: View {
                     .truncationMode(.head)
                     .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch, alignment: .leading)
-                    .darkroomPanel()
+                    .panelBox()
                 // Accent words on a grey fill: Start is the sheet's one accent
                 // button (DESIGN.md §3.1).
                 Text(String(localized: "Choose…", comment: "Backup form: nothing chosen yet"))
@@ -405,7 +405,7 @@ struct BackupFormSheet: View {
     // MARK: Sections
 
     private var sourceSection: some View {
-        DarkroomSection(String(localized: "Source", comment: "Backup form section")) {
+        TitledSection(String(localized: "Source", comment: "Backup form section")) {
             ForEach(model.sources) { option in
                 Button {
                     model.choose(source: option.id)
@@ -488,7 +488,7 @@ struct BackupFormSheet: View {
                 .disabled(model.connection == nil)
             }
         } header: {
-            DarkroomListHeader(Text(String(localized: "Destination", comment: "Backup form section")))
+            ListSectionHeader(Text(String(localized: "Destination", comment: "Backup form section")))
         } footer: {
             // FS-22.05 §1: duplicates are matched across the whole folder.
             Text(String(localized: "Photos already in this folder — from another iPhone or copied earlier — are skipped.", comment: "Backup form: footer under the destination folder"))
@@ -506,7 +506,7 @@ struct BackupFormSheet: View {
                 }
             }
         } header: {
-            DarkroomListHeader(Text(String(localized: "Folders on \(model.connection?.name ?? "")", comment: "Backup form section header")))
+            ListSectionHeader(Text(String(localized: "Folders on \(model.connection?.name ?? "")", comment: "Backup form section header")))
         } footer: {
             Text(String(localized: "\(BackupOrganizeText.sampleTree(model.settings.organize)). Tap Organize to change the folders, the names and where videos and RAW files go.", comment: "Backup form footer: an example path"))
         }
@@ -531,7 +531,7 @@ struct BackupFormSheet: View {
             }
             Toggle(String(localized: "Include Edited Versions", comment: "Backup form switch: also copy the edited render"), isOn: $model.settings.includesEditedVersions)
         } header: {
-            DarkroomListHeader(Text(String(localized: "What to Copy", comment: "Backup form section")))
+            ListSectionHeader(Text(String(localized: "What to Copy", comment: "Backup form section")))
         } footer: {
             Text("\(model.summary). \(String(localized: "Full-size originals, RAW included; iCloud photos download first.", comment: "Backup form footer"))")
         }
@@ -542,7 +542,7 @@ struct BackupFormSheet: View {
             Toggle(String(localized: "Only on Wi‑Fi", comment: "Backup form switch"), isOn: $model.settings.onlyOnWiFi)
             Toggle(String(localized: "Only While Charging", comment: "Backup form switch"), isOn: $model.settings.onlyWhileCharging)
         } header: {
-            DarkroomListHeader(Text(String(localized: "Automatic Backup", comment: "Backup form section: the job keeps running on its own")))
+            ListSectionHeader(Text(String(localized: "Automatic Backup", comment: "Backup form section: the job keeps running on its own")))
         } footer: {
             Text(String(localized: "Not a one-time copy: after the first backup, every new photo and video is copied to the server by itself. You don't need to start it again.", comment: "Backup form footer: explains continuous backup"))
         }

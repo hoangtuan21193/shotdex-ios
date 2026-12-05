@@ -225,7 +225,7 @@ struct UtilitiesScreen: View {
         // hairline, then the rows straight on the page, ruled off by
         // hairlines inset to the title.
         return VStack(alignment: .leading, spacing: 0) {
-            DarkroomSectionHeader(Text(group.title), count: items.count)
+            SectionHeader(Text(group.title), count: items.count)
             ForEach(items) { item in
                 row(item)
                 if item.id != items.last?.id {

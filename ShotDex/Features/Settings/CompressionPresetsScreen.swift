@@ -7,7 +7,7 @@ struct CompressionPresetsScreen: View {
 
     var body: some View {
         List {
-            DarkroomSection("Built-in") {
+            TitledSection("Built-in") {
                 ForEach(ResizePreset.builtIns) { preset in
                     presetRow(preset)
                 }
@@ -44,12 +44,12 @@ struct CompressionPresetsScreen: View {
                     Label("Add Preset", systemImage: "plus.circle.fill")
                 }
             } header: {
-                DarkroomListHeader(Text("Custom"))
+                ListSectionHeader(Text("Custom"))
             } footer: {
                 Text("Custom presets store a name, pixel dimensions, Fill or Fit behavior, quality and output format.")
             }
         }
-        .darkroomList()
+        .themedList()
         .navigationTitle("Resize Presets")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editorPreset) { preset in
@@ -103,7 +103,7 @@ private struct CompressionPresetEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                DarkroomSection("Preset") {
+                TitledSection("Preset") {
                     TextField("Name", text: $preset.name)
                     LabeledContent("Width") {
                         TextField(
@@ -136,7 +136,7 @@ private struct CompressionPresetEditor: View {
                     }
                 }
 
-                DarkroomSection("Output") {
+                TitledSection("Output") {
                     Picker("Format", selection: $preset.format) {
                         Text("JPEG").tag(PhotoOutputFormat.jpeg)
                         Text("HEIC").tag(PhotoOutputFormat.heic)
@@ -150,7 +150,7 @@ private struct CompressionPresetEditor: View {
                     }
                 }
             }
-            .darkroomList()
+            .themedList()
             .navigationTitle(preset.name.isEmpty ? "New Preset" : "Edit Preset")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

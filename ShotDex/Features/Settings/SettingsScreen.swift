@@ -258,7 +258,7 @@ struct SettingsScreen: View {
             }
         }
         .listStyle(.insetGrouped)
-        .darkroomList()
+        .themedList()
         .onAppear { Task { await refreshSummaries() } }
     }
 
@@ -555,7 +555,7 @@ struct SettingsScreen: View {
                 ForEach(groups) { group($0, showsHeader: showsHeaders) }
             }
             .listStyle(.insetGrouped)
-            .darkroomList()
+            .themedList()
             // Held to a readable width and centred, with the page colour put
             // back behind the whole pane. Measured on a 13" iPad: a row left to
             // fill the pane is 1006pt across and stands "Access" 900pt from
@@ -1679,7 +1679,7 @@ struct SettingsSectionHeader: View {
     var body: some View {
         // Darkroom (DESIGN.md §2a): every Settings header in the one list
         // header face.
-        DarkroomListHeader(Text(title))
+        ListSectionHeader(Text(title))
     }
 }
 

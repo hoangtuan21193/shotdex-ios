@@ -323,10 +323,10 @@ struct ChartContentView: View {
                     Spacer()
                     // The count and its share are readouts (DESIGN.md §2a).
                     Text(ChartValueFormatter.string(datum.value, metric: spec.metric))
-                        .darkroomValue(.subheadline)
+                        .readoutValue(.subheadline)
                     if spec.metric.aggregation == .count, knownTotal > 0 {
                         Text(String(format: "%.0f%%", datum.value / knownTotal * 100))
-                            .darkroomValue(.footnote)
+                            .readoutValue(.footnote)
                             .lineLimit(1)
                             .fixedSize()
                             // A column at the default size; grows with Dynamic Type.
@@ -381,7 +381,7 @@ struct ChartCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .darkroomPanel()
+        .panelBox()
     }
 
     private var header: some View {

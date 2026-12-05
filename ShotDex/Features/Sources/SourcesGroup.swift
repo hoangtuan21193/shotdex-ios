@@ -12,7 +12,7 @@ struct SourcesGroup: View {
     var body: some View {
         let rows = dependencies.sources.rows
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-            DarkroomSectionHeader(
+            SectionHeader(
                 title: Text("Sources", comment: "Collections: the group of places photos come from"),
                 count: rows.count
             ) {
@@ -38,7 +38,7 @@ struct SourcesGroup: View {
                         .buttonStyle(.plain)
                 }
             }
-            .darkroomPanel()
+            .panelBox()
             Text("Photos stay where they are. Nothing is copied or moved. Rename, re-index or remove a source in Settings › Sources.",
                  comment: "Collections: footer under the Sources group")
                 .font(.footnote)

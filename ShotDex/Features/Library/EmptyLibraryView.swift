@@ -216,7 +216,7 @@ struct EmptyLibraryView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .darkroomPanel()
+        .panelBox()
         .accessibilityElement(children: .contain)
     }
 
@@ -306,7 +306,7 @@ struct EmptyLibraryView: View {
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
         .padding(.vertical, 14)
-        .darkroomPanel()
+        .panelBox()
         .accessibilityElement(children: .contain)
     }
 

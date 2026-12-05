@@ -222,7 +222,7 @@ struct AddSourceSheet: View {
             .padding(AppTheme.Spacing.md)
             // Full height too, so two cards in a row end level.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .darkroomPanel()
+            .panelBox()
             .overlay {
                 if selected {
                     RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(.tint, lineWidth: 1.5)

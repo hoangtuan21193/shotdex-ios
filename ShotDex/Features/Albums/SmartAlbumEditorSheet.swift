@@ -89,7 +89,7 @@ struct SmartAlbumEditorSheet: View {
                     groupedForm
                 }
             }
-            .darkroomList()
+            .themedList()
             .safeAreaInset(edge: .bottom, spacing: 0) { countBar }
             .navigationTitle(existing == nil ? "New Smart Album" : "Edit Smart Album")
             .navigationBarTitleDisplayMode(.inline)
@@ -178,7 +178,7 @@ struct SmartAlbumEditorSheet: View {
                         if isTaken { announceTakenName() }
                     }
                 } header: {
-                    DarkroomListHeader(Text("Name"))
+                    ListSectionHeader(Text("Name"))
                 } footer: {
                     if isDuplicateName {
                         Text(SmartAlbumStore.NameError.takenMessage(trimmedName))

@@ -355,7 +355,7 @@ struct AlbumsScreen: View {
     /// is the Files one — never album Edit or Compress on server files.
     private func networkSection() -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            DarkroomSectionHeader(Text("Network"), count: dependencies.serverShortcuts.shortcuts.count)
+            SectionHeader(Text("Network"), count: dependencies.serverShortcuts.shortcuts.count)
                 .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: tileSpacing) {
@@ -809,7 +809,7 @@ struct AlbumsScreen: View {
                                    shotDexAlbums: [ShotDexAlbumStore.Album] = []) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
             if let title {
-                DarkroomSectionHeader(Text(title), count: albums.count + shotDexAlbums.count)
+                SectionHeader(Text(title), count: albums.count + shotDexAlbums.count)
                     .padding(.horizontal)
             }
 
@@ -877,7 +877,7 @@ struct AlbumsScreen: View {
     /// `AlbumDetailScreen`.
     private func smartAlbumsSection(query: [SmartAlbumTokenItem], system: [AlbumItem]) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            DarkroomSectionHeader(Text("Smart Albums"), count: query.count + system.count)
+            SectionHeader(Text("Smart Albums"), count: query.count + system.count)
                 .padding(.horizontal)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -990,7 +990,7 @@ extension AlbumsScreen {
     ) -> some View {
         let rowCount = listRowCount(entryCount)
         return VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            DarkroomSectionHeader(Text(title), count: entryCount)
+            SectionHeader(Text(title), count: entryCount)
                 .padding(.horizontal)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1076,7 +1076,7 @@ struct CollectionListRow: View {
         }
         .padding(.horizontal, AppTheme.Spacing.md)
         .frame(width: width, height: rowHeight, alignment: .leading)
-        .darkroomPanel()
+        .panelBox()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenDetail.map { "\(title), \($0)" } ?? title)
         .accessibilityAddTraits(.isButton)
@@ -1112,7 +1112,7 @@ extension AlbumsScreen {
 
     fileprivate func subjectsSection() -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            DarkroomSectionHeader(Text("People and Pets"), count: subjectTokens.count)
+            SectionHeader(Text("People and Pets"), count: subjectTokens.count)
                 .padding(.horizontal)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1144,7 +1144,7 @@ extension AlbumsScreen {
     /// the app decided to show.
     fileprivate func pinnedSection() -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            DarkroomSectionHeader(
+            SectionHeader(
                 Text("Pinned"),
                 count: pinnedAlbums.count + pinnedSmartAlbums.count + pinnedUtilities.count
             )
@@ -1583,7 +1583,7 @@ struct OnThisDayEmptyRow: View {
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
         .frame(maxWidth: .infinity, minHeight: height)
-        .darkroomPanel()
+        .panelBox()
         .accessibilityElement(children: .combine)
     }
 

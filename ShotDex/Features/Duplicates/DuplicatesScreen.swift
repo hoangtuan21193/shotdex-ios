@@ -1046,7 +1046,7 @@ private struct DuplicateDecisionCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DuplicateCardMetrics.cardPadding)
-        .darkroomPanel()
+        .panelBox()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }
                             ?? String(localized: "\(group.sourceSet?.title ?? group.kind.title), \(group.count) photos",
@@ -1082,7 +1082,7 @@ private struct DuplicateDecisionCard: View {
             if size != "—" {
                 // Pixels and bytes: a readout (DESIGN.md §2a).
                 Text(size)
-                    .darkroomValue(.caption)
+                    .readoutValue(.caption)
                     // Mono runs wider; a small tile shrinks it before it cuts the bytes.
                     .lineLimit(1)
                     .minimumScaleFactor(DuplicateRowLayout.factMinimumScale)
@@ -1255,7 +1255,7 @@ private struct DuplicateCollapsedRow: View {
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: 56)
             .frame(maxWidth: .infinity)
-            .darkroomPanel()
+            .panelBox()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1735,7 +1735,7 @@ private struct DuplicateRowCard: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(Self.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .darkroomPanel()
+        .panelBox()
         .onAppear { model.loadTraits(for: group) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }

@@ -353,7 +353,7 @@ struct BackupJobCard: View {
             }
         }
         .padding(AppTheme.Spacing.lg)
-        .darkroomPanel()
+        .panelBox()
         .overlay {
             if isSelected {
                 RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(accent, lineWidth: 2)

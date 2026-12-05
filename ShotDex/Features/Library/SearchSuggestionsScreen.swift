@@ -178,7 +178,7 @@ struct SearchSuggestionsScreen: View {
         if let recentsModel, !recentsModel.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 // Darkroom (DESIGN.md §2a): section labels in mono caps.
-                DarkroomSectionHeader(title: Text("Recents")) {
+                SectionHeader(title: Text("Recents")) {
                     Button("Clear") { recentsModel.clear() }
                         .font(.subheadline)
                         .minimumHitTarget(drawnHeight: 20)
@@ -222,7 +222,7 @@ struct SearchSuggestionsScreen: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                DarkroomSectionHeader(Text("In Your Library"))
+                SectionHeader(Text("In Your Library"))
                     .padding(.horizontal, 20)
                     .padding(.bottom, AppTheme.Spacing.xs)
                 let columns = isWide ? 2 : 1
@@ -307,7 +307,7 @@ struct SearchSuggestionsScreen: View {
     private var resultsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             if session.hasResults, session.resultCount > 0 {
-                DarkroomSectionHeader(title: Text("Photos"), count: session.resultCount, speaksCount: true) {
+                SectionHeader(title: Text("Photos"), count: session.resultCount, speaksCount: true) {
                     Button("Open in Library") { openInLibrary() }
                         .font(.subheadline)
                         .minimumHitTarget(drawnHeight: 20)
