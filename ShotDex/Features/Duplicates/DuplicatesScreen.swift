@@ -169,7 +169,7 @@ struct DuplicatesScreen: View {
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .padding(.horizontal, AppTheme.Spacing.lg)
-                    .frame(height: 36)
+                    .frame(height: AppTheme.Size.hudHeight)
                     .glassBackground(Capsule())
                     .padding(.top, AppTheme.Spacing.lg)
                     .transition(.opacity)
@@ -1385,7 +1385,7 @@ struct DuplicateThumbnail: View {
                     // A cell under 76pt is all photo: the pill says Keep or
                     // Trash and VoiceOver reads the rest from the tile.
                     if side >= 76 {
-                    HStack(alignment: .bottom, spacing: 6) {
+                    HStack(alignment: .bottom, spacing: AppTheme.Spacing.xs) {
                         if showsKeep {
                             PhotoOverlayPill(String(localized: "Suggested", comment: "Duplicates: chip on the photo the app suggests keeping"))
                                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -1690,14 +1690,14 @@ private struct DuplicateRowCard: View {
     var body: some View {
         let keeper = model.keeper(of: group)
         let tile = tile
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
             DuplicateGroupBar(group: group, model: model, title: model.sourceTitle(of: group))
             // Not lazy: a group is a handful of photos, and every one of them
             // is measured for the fade.
             VideoOverflowScrollRow(fadeColor: theme.surface) {
                 HStack(alignment: .top, spacing: Self.photoGap) {
                     ForEach(group.members) { member in
-                        VStack(spacing: 6) {
+                        VStack(spacing: AppTheme.Spacing.xs) {
                             photo(member, keeper: keeper, tile: tile)
                             DuplicateRowFacts(member: member, model: model, isMarked: model.isMarked(member.assetId), showsIcons: tile >= 220)
                         }

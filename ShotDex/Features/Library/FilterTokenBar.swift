@@ -191,7 +191,7 @@ struct FilterTokenBar: View {
                 Task { _ = await RejectedDeleter.live(photoLibrary: dependencies.photoLibrary, banner: dependencies.banner).delete(ids) }
             }
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: AppTheme.Spacing.xs) {
                 Image(systemName: "trash")
                     .font(.system(size: 12, weight: .semibold))
                 Text(MarkCopy.deletePill(count, verb: plan?.verb ?? .delete))

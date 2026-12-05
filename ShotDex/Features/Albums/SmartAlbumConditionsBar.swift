@@ -100,7 +100,7 @@ struct SmartAlbumConditionsBar: View {
             .frame(minHeight: AppTheme.Size.minTouch)
             if !filterChips.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppTheme.Spacing.xs) {
                         ForEach(filterChips) { chip in
                             ActiveConditionChip(
                                 label: chip.label,
@@ -209,7 +209,7 @@ struct SmartAlbumConditionsBar: View {
         .accessibilityAddTraits(.updatesFrequently)
         .popover(isPresented: $isShowingStatus, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
                     HStack {
                         Text("Conditions", comment: "Smart album header popover: the saved rules")
                             .font(.footnote.weight(.semibold))

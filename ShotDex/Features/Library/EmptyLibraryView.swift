@@ -176,7 +176,7 @@ struct EmptyLibraryView: View {
                 .frame(maxWidth: 620)
                 .padding(.top, AppTheme.Spacing.xs)
                 .padding(.bottom, AppTheme.Spacing.md)
-            HStack(alignment: .top, spacing: 14) {
+            HStack(alignment: .top, spacing: AppTheme.Spacing.md) {
                 ForEach(sources(shortPhotosDetail: true)) { wideCard($0) }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -325,7 +325,7 @@ struct EmptyLibraryView: View {
                 .foregroundStyle(theme.textSecondary)
                 .padding(.top, AppTheme.Spacing.xs)
                 .padding(.bottom, AppTheme.Spacing.md)
-            VStack(spacing: 10) {
+            VStack(spacing: AppTheme.Spacing.sm) {
                 ForEach(sources(shortPhotosDetail: true)) { row($0) }
             }
             memoryCardLine
@@ -337,7 +337,7 @@ struct EmptyLibraryView: View {
 
     private func row(_ source: Source) -> some View {
         Button { perform(source) } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: AppTheme.Spacing.md) {
                 glyph(source.systemImage, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(source.action)

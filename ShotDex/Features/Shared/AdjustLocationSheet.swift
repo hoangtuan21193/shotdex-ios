@@ -120,7 +120,7 @@ struct AdjustLocationSheet: View {
                     .font(.footnote)
                     .foregroundStyle(.primary)
                     .padding(.horizontal, AppTheme.Spacing.lg)
-                    .frame(height: 36)
+                    .frame(height: AppTheme.Size.hudHeight)
                     .glassBackground(Capsule())
                     .padding(.top, AppTheme.Spacing.sm)
             }

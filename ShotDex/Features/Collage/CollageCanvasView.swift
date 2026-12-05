@@ -569,12 +569,12 @@ struct CollageCanvasView: View {
                 .accessibilityLabel(String(localized: "Divider, drag to resize, double tap to reset"))
 
             if isActive {
-                RoundedRectangle.app(2)
+                Capsule()
                     .fill(theme.accent)
                     .frame(width: isVertical ? 3 : length, height: isVertical ? length : 3)
                     .position(center)
                     .allowsHitTesting(false)
-                RoundedRectangle.app(7)
+                Capsule()
                     .fill(theme.accent)
                     .frame(width: isVertical ? 14 : 46, height: isVertical ? 46 : 14)
                     .shadow(color: .black.opacity(0.4), radius: 4, y: 2)

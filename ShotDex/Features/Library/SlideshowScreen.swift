@@ -350,7 +350,7 @@ struct SlideshowScreen: View {
                     .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                HStack(spacing: 6) {
+                HStack(spacing: AppTheme.Spacing.xs) {
                     Image(systemName: "display").font(.caption).accessibilityHidden(true)
                     Text(statusText)
                         .lineLimit(1)
@@ -462,8 +462,8 @@ struct SlideshowScreen: View {
     }
 
     private var intervalSection: some View {
-        // 6 under a 20pt line: the board's 8 under its 18pt one.
-        VStack(alignment: .leading, spacing: 6) {
+        // The board's 8 under its title line.
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
             Text("Seconds per photo")
                 .accessibilityHidden(true) // the picker's own label
                 .font(.subheadline)

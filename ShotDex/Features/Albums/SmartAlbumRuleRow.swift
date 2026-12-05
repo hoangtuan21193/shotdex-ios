@@ -255,7 +255,7 @@ struct SmartAlbumRuleRow: View {
             ? String(localized: "All Folders", comment: "Smart album Source condition: no folder chosen, the whole source")
             : folder
         return Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: AppTheme.Spacing.xs) {
                 Text(String(localized: "Folder", comment: "Smart album Source condition: the folder row"))
                     .foregroundStyle(.secondary)
                 Spacer()

@@ -59,6 +59,8 @@ enum AppTheme {
         static let primaryActionHeight: CGFloat = 50
         /// Pill / token height in tier D (`EditorPillLabel`).
         static let pillHeightDark: CGFloat = 28
+        /// A glass hint or HUD pill floating over content (pinch HUD, map hint).
+        static let hudHeight: CGFloat = 36
         /// Pill / token height in tiers A/B.
         static let pillHeightLight: CGFloat = 32
         /// Segmented control height (container radius `Radius.sm` + 2).

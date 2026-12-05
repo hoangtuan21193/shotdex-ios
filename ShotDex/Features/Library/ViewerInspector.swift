@@ -268,10 +268,10 @@ struct ViewerInspector: View {
     /// accessibility sizes, where four would not fit 360pt (AC-32).
     private var exposureTiles: some View {
         let columns = Array(
-            repeating: GridItem(.flexible(), spacing: 6),
+            repeating: GridItem(.flexible(), spacing: AppTheme.Spacing.xs),
             count: dynamicTypeSize.isAccessibilitySize ? 2 : 4
         )
-        return LazyVGrid(columns: columns, spacing: 6) {
+        return LazyVGrid(columns: columns, spacing: AppTheme.Spacing.xs) {
             exposureTile(metadata?.iso.map(String.init), String(localized: "ISO"))
             exposureTile(metadata?.focalLength.map { "\(Int($0.rounded())) mm" }, String(localized: "Focal"))
             exposureTile(metadata?.aperture.map { "f/" + $0.formatted(.number.precision(.fractionLength(0...1))) }, String(localized: "Aperture"))
