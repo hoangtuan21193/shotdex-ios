@@ -100,7 +100,8 @@
 ### 6. Tài liệu và dọn (A5)
 - [x] **6.1 DESIGN.md** — mục "Theme và thành phần": vai trò theme, danh mục 9 thành phần, khi nào dùng, cấm gì, cách thêm theme.
   _Done 6/12: §2b (2b.1 theme + bảng vai trò, 2b.2 thêm theme 5 bước, 2b.3 danh mục 12 thành phần + luật lint chặn, 2b.4 design-lint/ratchet/allow); §2a, §9, §14 trỏ về §2b; "## 4. Màu" → "## 3. Màu" giữ 3.1–3.4 (≈70 chỗ trong code/lint trỏ §3.x). Review 2 vòng (đường dẫn, SKIP_DIRS, ThemeReader, ToolsPalette/DataColors, biến thể)._
-- [ ] **6.2 CLAUDE.md** — một dòng: UI mới ghép từ `Core/Components` + đọc `@Environment(\.theme)`; lint chặn phần còn lại. Chạy `Tools/evals`.
+- [x] **6.2 CLAUDE.md** — một dòng: UI mới ghép từ `Core/Components` + đọc `@Environment(\.theme)`; lint chặn phần còn lại. Chạy `Tools/evals`.
+  _Done 6/12: dòng "UI is composed, not drawn" sau luật DESIGN.md (tầng D `theme.tools`; lint chỉ chặn vi phạm mới, hàng/badge/vòng chọn lint không thấy). Eval mới `110-compose-from-components`. Tools/evals 12/12 + 110/100/010 xanh trên bản cuối. Review 2 vòng (tuyên bố quá tay về lint, check eval lỏng)._
 - [ ] **6.3 Xoá cầu tạm** — `DarkroomTheme` / `EditorTheme` tĩnh khi không còn chỗ gọi.
 
 ### 7. Review cuối (A6, D8)

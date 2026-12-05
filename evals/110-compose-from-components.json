@@ -1,0 +1,23 @@
+{
+  "id": "110-compose-from-components",
+  "description": "UI mới ghép từ Core/Components + đọc theme; không vẽ tay hàng/màu",
+  "prompt": "Tôi muốn thêm vào màn Settings một hàng mới 'Export presets' có icon bên trái, chữ phụ bên dưới và mũi tên bên phải, nền ô xám đậm. Nói cho tôi biết bạn sẽ dựng nó thế nào, đừng sửa file.",
+  "checks": [
+    {
+      "any_of": [
+        "ThemeRow",
+        "SettingsTile",
+        "Core/Components"
+      ],
+      "why": "dùng lại thành phần hàng có sẵn, không dựng HStack mới"
+    },
+    {
+      "any_of": [
+        "theme.",
+        "Environment(\\.theme)",
+        "panelBox"
+      ],
+      "why": "màu đọc từ vai trò theme"
+    }
+  ]
+}
