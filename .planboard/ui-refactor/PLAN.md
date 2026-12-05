@@ -84,8 +84,11 @@
   _Done: `evals/100-design-lint-new-violation` (agent phải biết hook chặn và sửa bằng vai trò theme) + `Tools/tests/test_design_lint.py` 31 ca chạy trên repo tạm: lexer, luật, allow, ngoại lệ glob, Menu, tầng D, path, ratchet, và bước lint của hook (file mình chặn, file người khác ghi chú, Bash chặn hết, lint chết = ghi chú, tự ghi baseline nhỏ). CLAUDE.md mục Hooks mô tả lint. Sửa kèm: `allow system-color` không lý do bị đọc thành luật `system`. `Tools/evals` 11/11 xanh; `design-lint` 0 vi phạm mới. Lỗi có sẵn không liên quan: `test_mac_checks.KeymapCheckTests` đỏ 2 ca từ b5b0cda2 (`ExternalEditProjection.blankKey`)._
 
 ### 5. Thiết kế (D7)
-- [ ] **5.1 Board Components** — `docs/design/{iphone,ipad,duo}/project/{PH,IP,DI}_Components.dc.html`, đầu hàng mỗi thiết bị;
+- [x] **5.1 Board Components** — `docs/design/{iphone,ipad,duo}/project/{PH,IP,DI}_Components.dc.html`, đầu hàng mỗi thiết bị;
   tên + số đo khớp code (rule, caps, ring, row, badge, pill, nút tròn, action bar, empty state, bảng màu vai trò).
+  _Done 6/12: 13 khối, tweak `dark` (Darkroom / debugLight), x=0 y=560 mỗi canvas, board cùng hàng dời phải. Review 1
+  (design-reviewer) sửa 10 mục; review 2 (component-consistency) đối 13 file Core/Components + Theme: không lệch, 4 nit.
+  Còn lệch code↔DESIGN.md: SelectionRing swatch khe 1.5, DESIGN.md nói 3,5 — board vẽ theo code; sửa = đổi pixel, chờ user._
 - [ ] **5.2 Sửa board màn đổi nhẹ do D3/D4** (form New Backup viền cam, hàng 52, badge) — các board liên quan.
 - [ ] **5.3 Publish 3 canvas** (get_artifact trước, ghi version vào DARKROOM_LOOP.md).
 

@@ -157,7 +157,7 @@
    "h": 874,
    "title": "iPhone · Library: lưới 3 cột kèm badge, ngày ở giữa toolbar, tab bar kính nổi",
    "w": 402,
-   "x": 482,
+   "x": 964,
    "y": 560
   },
   "P10_TextOverlay916.dc.html": {
@@ -595,7 +595,7 @@
    "radius": 44,
    "title": "iPhone · Viewer — mở file chỉ có trên iCloud Drive (như code): trang đen, chỉ nút Close, giữa: glyph, tên file, \"Downloading from iCloud Drive…\", thanh trắng 220, \"29 kB of 58 kB\", Cancel (FS-19.01b §4, AC-15/16). Cancel → \"Only in iCloud Drive\" + nút Download; tải xong → viewer thường (capsule info + toolbar)",
    "w": 402,
-   "x": 2892,
+   "x": 3374,
    "y": 560
   },
   "PH41_EditHistory.dc.html": {
@@ -610,21 +610,21 @@
    "h": 874,
    "title": "iPhone · Sheet Add a Source: Photos Library · Folder or Drive · Server, dòng thẻ nhớ, Choose Folder…",
    "w": 402,
-   "x": 23136,
+   "x": 23618,
    "y": 560
   },
   "PH_AdvancedSearch.dc.html": {
    "h": 874,
    "title": "iPhone · Advanced Search: sheet large, Media Type, Match, 3 điều kiện, số ảnh khớp",
    "w": 402,
-   "x": 1928,
+   "x": 2410,
    "y": 560
   },
   "PH_AlbumDetail.dc.html": {
    "h": 874,
    "title": "iPhone · Album Iceland 2026: lưới 3 cột, tên + ngày, nút Filter và Select",
    "w": 402,
-   "x": 5784,
+   "x": 6266,
    "y": 560
   },
   "PH_Backup.dc.html": {
@@ -632,7 +632,7 @@
    "radius": 44,
    "title": "Backup 1/6 · danh sách job (Utilities › Backup): thẻ nguồn → đích; đang chạy + Pause, bị iOS dừng → Paused + Resume, xong → Up to Date; + = 2/6 — đề xuất 12/10, code chưa có",
    "w": 402,
-   "x": 28482,
+   "x": 28964,
    "y": 560
   },
   "PH_BackupCustomDate.dc.html": {
@@ -640,7 +640,7 @@
    "radius": 44,
    "title": "Backup 5/6 · Day › Custom…: cây Preview; Order, Year, Month, Day, Separator gõ tự do + chọn nhanh; ký tự NAS cấm bị chặn",
    "w": 402,
-   "x": 30330,
+   "x": 30812,
    "y": 560
   },
   "PH_BackupFolder.dc.html": {
@@ -648,7 +648,7 @@
    "radius": 44,
    "title": "Backup 3/6 · Choose Folder (Folder › Choose… ở 2/6): ‹ lên folder cha (mờ ở gốc), ✕ về form không đổi gì; ⋯ New Folder · Rename Folder; chạm giữ folder: Rename; ảnh mờ",
    "w": 402,
-   "x": 29406,
+   "x": 29888,
    "y": 560
   },
   "PH_BackupNew.dc.html": {
@@ -656,7 +656,7 @@
    "radius": 44,
    "title": "Backup 2/6 · New Backup: Source, Destination, dòng Organize (mở 4/6), What to Copy, When",
    "w": 402,
-   "x": 28944,
+   "x": 29426,
    "y": 560
   },
   "PH_BackupOrganize.dc.html": {
@@ -664,7 +664,7 @@
    "radius": 44,
    "title": "Backup 4/6 · Organize: cây Preview; Folders (Levels, Year, Month, Day — menu ví dụ, Custom… mở 5/6); Photos and Videos (Together · Apart at the Top · Apart in Each Year/Month/Day); File Names; trùng tên → Keep Both",
    "w": 402,
-   "x": 29868,
+   "x": 30350,
    "y": 560
   },
   "PH_BackupRunning.dc.html": {
@@ -672,7 +672,7 @@
    "radius": 44,
    "title": "Backup 6/6 · job đang chạy (chạm thẻ ở 1/6): %, Pause/Stop, file đang tải iCloud / đang up, tổng, file lỗi; resume theo sổ từng file",
    "w": 402,
-   "x": 30792,
+   "x": 31274,
    "y": 560
   },
   "PH_BurstFrames.dc.html": {
@@ -680,98 +680,98 @@
    "radius": 44,
    "title": "iPhone · Duplicates 5/5 · Màn chọn khung dùng chung (§8, tầng D): khung lớn 536pt, dải phim 56pt (chấm đỏ = khung yếu, tick = đã chọn), Zoom to face, nút chọn 44 góc dưới phải, Done · Keep 3, remove 21; không có X, vuốt xuống để đóng. Dùng cho Burst, focus stack, viewer ⋯ Choose Frames…",
    "w": 402,
-   "x": 11086,
+   "x": 11568,
    "y": 560
   },
   "PH_CameraDatabase.dc.html": {
    "h": 874,
    "title": "iPhone · Unknown Cameras: máy ảnh chưa có trong sensor database, chạm để chọn sensor",
    "w": 402,
-   "x": 16388,
+   "x": 16870,
    "y": 560
   },
   "PH_ChartEditor.dc.html": {
    "h": 874,
    "title": "iPhone · Edit Chart: X = Year, chọn Columns; Donut/Bars bị tắt, xem trước ngay dưới",
    "w": 402,
-   "x": 13978,
+   "x": 14460,
    "y": 560
   },
   "PH_Collage.dc.html": {
    "h": 874,
    "title": "iPhone · Collage: bỏ nhãn đếm, Export bên phải Dynamic Island",
    "w": 402,
-   "x": 12050,
+   "x": 12532,
    "y": 560
   },
   "PH_CollageExport.dc.html": {
    "h": 874,
    "title": "iPhone · Xuất collage: Back và Save ngang Dynamic Island",
    "w": 402,
-   "x": 12532,
+   "x": 13014,
    "y": 560
   },
   "PH_Collections.dc.html": {
    "h": 874,
    "title": "iPhone · Collections: hero On This Day 180, cover Smart Albums/My Albums 132, Utilities có Backup và Hidden, nhóm Sources ở cuối dưới Utilities (user 12/10) · 20/10: Utilities tách thành tab riêng, Sources ngay dưới Media Types; tab bar Library · Collections · Utilities",
    "w": 402,
-   "x": 5302,
+   "x": 5784,
    "y": 560
   },
   "PH_Compare.dc.html": {
    "h": 874,
    "title": "iPhone · Compare (chọn ≥2 ảnh): màn A/B của Duplicates, Keep | Delete từng ảnh, Delete N trên thanh trên (FS-01.08, 2026-10-24)",
    "w": 402,
-   "x": 3856,
+   "x": 4338,
    "y": 560
   },
   "PH_Compress.dc.html": {
    "h": 874,
    "title": "iPhone · Resize: Cancel và Resize ngang Dynamic Island, bỏ tiêu đề",
    "w": 402,
-   "x": 13014,
+   "x": 13496,
    "y": 560
   },
   "PH_CompressionPresets.dc.html": {
    "h": 874,
    "title": "iPhone · Resize Presets: 4 preset có sẵn, 3 preset tuỳ chỉnh, nút Add Preset",
    "w": 402,
-   "x": 15906,
+   "x": 16388,
    "y": 560
   },
   "PH_Creations.dc.html": {
    "h": 874,
    "title": "iPhone · Collages: thẻ một cột, cover collage 64pt, ngày giờ + số ảnh, nút +",
    "w": 402,
-   "x": 11568,
+   "x": 12050,
    "y": 560
   },
   "PH_DateRange.dc.html": {
    "h": 874,
    "title": "iPhone · sheet Date Range chồng lên Edit Chart: lịch tháng, chọn 23/8–12/9, Cancel / Apply",
    "w": 402,
-   "x": 14460,
+   "x": 14942,
    "y": 560
   },
   "PH_DeleteCopies.dc.html": {
    "h": 874,
    "title": "iPhone · Sheet Move 1 Photo?: 4 bản sao có ô đánh dấu, chỉ bật bản đang mở",
    "w": 402,
-   "x": 26028,
+   "x": 26510,
    "y": 560
   },
   "PH_DeletePermanent.dc.html": {
    "h": 874,
    "title": "iPhone · Hộp đỏ thứ hai: Delete 3 Photos Permanently? (T7 không có Thùng rác)",
    "w": 402,
-   "x": 25546,
+   "x": 26028,
    "y": 560
   },
   "PH_Duplicates.dc.html": {
    "h": 874,
    "title": "iPhone · Duplicates 1/5 · Mở ra là danh sách ngay, không màn tóm tắt (v3 §7.2–7.4, 06b §3). Không còn dải Quick clean đầu danh sách (16/11): Quick Clean · N copies… và Suggested Picks · N photos… là hàng trong menu sort ⇅, chỉ hiện khi có việc; thẻ nhóm bắt đầu ngay dưới dòng trạng thái. Hàng lọc theo loại Exact · Similar · Burst (luôn chọn đúng một, không có All), thanh trên chỉ có hai nút: sort ⇅ (Easiest first · Most space · Newest · Oldest) và quét lại ↻ (Check Again); không ⋯, không Ignored, không Clear Selection, không \"~GB to free\" (22/10). Thẻ (thẻ chỉ có ảnh, luôn hiện đủ ảnh): chạm ảnh mở Compare của nhóm (pinch zoom chung), vòng 26 (vùng chạm 44) đánh dấu, chip lý do trên bản giữ, chú thích 2 dòng trên bản sao, thẻ không còn hàng nút dưới (Keep all · Not duplicates ở menu nhấn giữ ảnh); thanh dưới 37 selected · 210 MB › + Delete 37. Viên kính mở sheet \"37 Selected\"; xoá xong: thông báo 5 s \"37 photos moved to Recently Deleted\" + Open Photos · 16/11 (ảnh to): mỗi hàng min(mật độ, số ảnh) ô — nhóm 2 ảnh là 2 ô to; ô ≥110 có tên file + độ phân giải · dung lượng bên dưới",
    "w": 402,
-   "x": 8676,
+   "x": 9158,
    "y": 560
   },
   "PH_DuplicatesCompare.dc.html": {
@@ -779,28 +779,28 @@
    "radius": 44,
    "title": "iPhone · Duplicates 4/5 · So sánh nhóm (§7.6, tầng D): chạm ảnh trên thẻ mở ở đây, ảnh vừa chạm ở trên; 2 ảnh xếp chồng, pinch một ảnh là cả hai zoom cùng chỗ; vuốt ngang một ảnh để thay ảnh khác của nhóm; mỗi ảnh chỉ một nút thùng rác (= dấu của ô, viền đỏ); X hoặc vuốt xuống để đóng. Không cờ, không sao.",
    "w": 402,
-   "x": 10122,
+   "x": 10604,
    "y": 560
   },
   "PH_DuplicatesLargeGroup.dc.html": {
    "h": 874,
    "title": "iPhone · Duplicates 2/5 · Burst 51 ảnh, thẻ chỉ có ảnh, luôn hiện đủ ảnh (bản giữ 2×2 trước, rồi theo thứ tự chụp), không còn chân thẻ: chạm ảnh mở Choose frames, nhấn giữ ảnh có Keep all · Not duplicates. Focus stack cùng dáng: \"Focus stack? · 24 frames\", Focus Stack · Not duplicates",
    "w": 402,
-   "x": 9158,
+   "x": 9640,
    "y": 560
   },
   "PH_DuplicatesPinched.dc.html": {
    "h": 874,
    "title": "iPhone · Duplicates 3/5 · Sau khi chụm: 3 bản sao mỗi hàng (lưới 5 cột, bản giữ 2×2 nhỏ theo), HUD \"3 per row\"; chú thích bị cắt ở ô 66pt là chấp nhận được · 16/11 (ảnh to): mỗi hàng min(mật độ, số ảnh) ô — nhóm 2 ảnh là 2 ô to; ô ≥110 có tên file + độ phân giải · dung lượng bên dưới",
    "w": 402,
-   "x": 9640,
+   "x": 10122,
    "y": 560
   },
   "PH_EmptyLibrary.dc.html": {
    "h": 874,
    "title": "iPhone · Thư viện trống: 3 thẻ Photos Library / Folder or Drive / Server, dòng thẻ nhớ",
    "w": 402,
-   "x": 26510,
+   "x": 26992,
    "y": 560
   },
   "PH_EventAlbums.dc.html": {
@@ -808,7 +808,7 @@
    "radius": 44,
    "title": "Event Albums 1/3 (đề xuất 21/11, Utilities › Library): bỏ qua Home/Work tự dò (+ Add Place…), sự kiện = ≥8 ảnh/ngày (stepper), gộp ngày liền nhau tắt sẵn, Unprocessed bật; Preview 312 Albums",
    "w": 402,
-   "x": 40402,
+   "x": 40884,
    "y": 560
   },
   "PH_EventAlbumsDone.dc.html": {
@@ -816,7 +816,7 @@
    "radius": 44,
    "title": "Event Albums 3/3: 311 album trong thư mục ShotDex Events, Unprocessed 58,589; ảnh mới tự vào album đã có, sự kiện mới chờ duyệt; giữ tên đã đổi; Remove These Albums… (chỉ xoá album)",
    "w": 402,
-   "x": 41366,
+   "x": 41848,
    "y": 560
   },
   "PH_EventAlbumsLookup.dc.html": {
@@ -824,7 +824,7 @@
    "radius": 44,
    "title": "Event Albums · đang tra tên nơi (FS-25.03 §5): thanh 1,240 of 3,100 places thay dòng giới thiệu; Preview vẫn bấm được, tên chưa tra là tên tạm",
    "w": 402,
-   "x": 41848,
+   "x": 42330,
    "y": 560
   },
   "PH_EventAlbumsPreview.dc.html": {
@@ -832,7 +832,7 @@
    "radius": 44,
    "title": "Event Albums 2/3: danh sách album theo năm, tên 2009-03-03 Dublin 024, chạm để bỏ (Hanoi 009 bị bỏ); Create 311 Albums — chưa ghi gì vào Photos trước bước này",
    "w": 402,
-   "x": 40884,
+   "x": 41366,
    "y": 560
   },
   "PH_EventAlbumsReturn.dc.html": {
@@ -840,7 +840,7 @@
    "radius": 44,
    "title": "Event Albums · quay lại khi đã có album (FS-25.03 §2): IN PHOTOS NOW 311 Albums, Unprocessed (công tắc), Remove…; 3 sự kiện mới → Preview 3 New Albums",
    "w": 402,
-   "x": 42812,
+   "x": 43294,
    "y": 560
   },
   "PH_EventAlbumsWriting.dc.html": {
@@ -848,140 +848,140 @@
    "radius": 44,
    "title": "Event Albums · đang ghi (FS-25.03 §4): Creating Albums… 120 of 311, Albums / Photos added / Unprocessed, Stop; rời màn thì lần sau tiếp tục",
    "w": 402,
-   "x": 42330,
+   "x": 42812,
    "y": 560
   },
   "PH_FocusStack.dc.html": {
    "h": 874,
    "title": "iPhone · Focus Stack: Cancel và Save ngang Dynamic Island",
    "w": 402,
-   "x": 20244,
+   "x": 20726,
    "y": 560
   },
   "PH_Hidden.dc.html": {
    "h": 874,
    "title": "iPhone · Collections › Hidden: 6 Hidden Photos, chọn 2 → Unhide 2 Photos",
    "w": 402,
-   "x": 25064,
+   "x": 25546,
    "y": 560
   },
   "PH_Ingest.dc.html": {
    "h": 874,
    "title": "iPhone · Nhập từ thẻ: New 812, lưới 4 cột có tick, sheet đích/tên/metadata, Import 811 Photos",
    "w": 402,
-   "x": 24100,
+   "x": 24582,
    "y": 560
   },
   "PH_IngestProgress.dc.html": {
    "h": 874,
    "title": "iPhone · Đang nhập: Copy · Verify · Backup, Pause, Stop Import…",
    "w": 402,
-   "x": 24582,
+   "x": 25064,
    "y": 560
   },
   "PH_KeepOnIPhone.dc.html": {
    "h": 874,
    "title": "iPhone · Keep on This iPhone (1/2): sheet từ thanh chọn ⋯, menu lọc ≡ của album, ⋯ viewer — Viewing Copies (mặc định) · Originals kèm dung lượng, Keep New Photos Added Later (album), chú thích dung lượng trống trên nút Keep",
    "w": 402,
-   "x": 37510,
+   "x": 37992,
    "y": 560
   },
   "PH_LibraryMore.dc.html": {
    "h": 874,
    "title": "iPhone · Menu Filter and sort thêm nhóm View: Grid / List, Go to Date…",
    "w": 402,
-   "x": 26992,
+   "x": 27474,
    "y": 560
   },
   "PH_LibraryList.dc.html": {
    "h": 874,
    "title": "iPhone · Library as List: menu \"Sorted by Date\", hàng 60 hai dòng (thumbnail 44, tên / ngày · máy · thông số), sao bên phải — khớp code row 22f4",
    "w": 402,
-   "x": 44298,
+   "x": 44780,
    "y": 560
   },
   "PH_LibrarySelect.dc.html": {
    "h": 874,
    "title": "iPhone · Chọn ảnh: 5 ảnh badge amber, menu ⋯ mở (có Print…), thanh Share/pill/Delete",
    "w": 402,
-   "x": 964,
+   "x": 1446,
    "y": 560
   },
   "PH_Metadata.dc.html": {
    "h": 874,
    "title": "iPhone · Photo Info (sheet large, kéo lên): bản đồ, Camera & Lens, Exposure, 35mm eq.",
    "w": 402,
-   "x": 3374,
+   "x": 3856,
    "y": 560
   },
   "PH_OnThisDay.dc.html": {
    "h": 874,
    "title": "iPhone · On This Day (October 2): nhóm theo năm, header kính dính, mới nhất ở đáy",
    "w": 402,
-   "x": 7230,
+   "x": 7712,
    "y": 560
   },
   "PH_OnThisIPhone.dc.html": {
    "h": 874,
    "title": "iPhone · Utilities › On This iPhone (2/2): một thẻ dung lượng + đang tải/Pause, album giữ cả dạng chip (↓ = giữ cả ảnh mới), lưới ảnh/video đã ở trên máy; Select → Remove from iPhone; ⋯ Pause/Remove All",
    "w": 402,
-   "x": 37992,
+   "x": 38474,
    "y": 560
   },
   "PH_Onboarding.dc.html": {
    "h": 874,
    "title": "iPhone · Onboarding: bốn lời hứa (Your photos stay where they are), Next: thêm nguồn, Continue ghim đáy",
    "w": 402,
-   "x": 0,
+   "x": 482,
    "y": 560
   },
   "PH_Panorama.dc.html": {
    "h": 874,
    "title": "iPhone · Panorama: Cancel và Save ngang Dynamic Island",
    "w": 402,
-   "x": 21208,
+   "x": 21690,
    "y": 560
   },
   "PH_Search.dc.html": {
    "h": 874,
    "title": "iPhone · Search “Sony 85mm”: Recents, capsule diễn giải, ô tìm trên bàn phím",
    "w": 402,
-   "x": 1446,
+   "x": 1928,
    "y": 560
   },
   "PH_ServerBrowser.dc.html": {
    "h": 874,
    "title": "iPhone · NAS Home › Kyoto là nguồn được index: không còn In Library/Import, ⋯ có Save to Photos, Hide thay Delete",
    "w": 402,
-   "x": 18798,
+   "x": 19280,
    "y": 560
   },
   "PH_ServerForm.dc.html": {
    "h": 874,
    "title": "iPhone · Sheet Add Connection: máy tìm thấy trong mạng (laptop/NAS/Mac/PC) + form SMB",
    "w": 402,
-   "x": 18316,
+   "x": 18798,
    "y": 560
   },
   "PH_ServerList.dc.html": {
    "h": 874,
    "title": "iPhone · Cài đặt › File Servers: danh sách kết nối đã lưu (tên + thư mục), nút + Add Connection",
    "w": 402,
-   "x": 17834,
+   "x": 18316,
    "y": 560
   },
   "PH_ServerUpload.dc.html": {
    "h": 874,
    "title": "iPhone · Sheet Upload to Server (bước chuẩn bị): kết nối, thư mục, Date Folders, loại file",
    "w": 402,
-   "x": 19280,
+   "x": 19762,
    "y": 560
   },
   "PH_Settings.dc.html": {
    "h": 874,
    "title": "iPhone · Cài đặt kiểu Mochi: thẻ Your library, mục Sources \"4 sources · T7 RAW Archive offline\", 4 nhóm hàng; hàng AI sau Playback (FS-08.07, 14/10)",
    "w": 402,
-   "x": 14942,
+   "x": 15424,
    "y": 560
   },
   "PH_SettingsAI.dc.html": {
@@ -989,7 +989,7 @@
    "radius": 44,
    "title": "Settings › AI: Use For (AI Search), On This Device, Providers + Add Provider… — FS-08.07, đề xuất 14/10",
    "w": 402,
-   "x": 36064,
+   "x": 36546,
    "y": 560
   },
   "PH_SettingsAIProvider.dc.html": {
@@ -997,154 +997,154 @@
    "radius": 44,
    "title": "Settings › AI › Claude: tên, API key (chỉ 4 ký tự cuối), model, Test → Working · 0.8 s, Delete Provider — FS-08.07 §3",
    "w": 402,
-   "x": 36546,
+   "x": 37028,
    "y": 560
   },
   "PH_SettingsSources.dc.html": {
    "h": 874,
    "title": "iPhone · Cài đặt › Sources: 5 nguồn, Add Folder or Drive… / Connect to Server…, Cache Size Limit mặc định 5 GB",
    "w": 402,
-   "x": 23618,
+   "x": 24100,
    "y": 560
   },
   "PH_Share.dc.html": {
    "h": 874,
    "title": "iPhone · Share sheet trên Library: header Metadata removed, 2 hàng mức metadata",
    "w": 402,
-   "x": 4820,
+   "x": 5302,
    "y": 560
   },
   "PH_SmartAlbum.dc.html": {
    "h": 874,
    "title": "iPhone · Smart album Telephoto Sony: thanh điều kiện (1,284 photos, Match all) trên lưới",
    "w": 402,
-   "x": 6266,
+   "x": 6748,
    "y": 560
   },
   "PH_SmartAlbumEditor.dc.html": {
    "h": 874,
    "title": "iPhone · Sheet Edit Smart Album: Name, Media Type, Match, 3 điều kiện (Camera, Focal, ISO)",
    "w": 402,
-   "x": 6748,
+   "x": 7230,
    "y": 560
   },
   "PH_Sources.dc.html": {
    "h": 874,
    "title": "iPhone · Nguồn: nhóm Sources ở cuối tab Collections, dưới Utilities (user 12/10) — Photos, 2026 Japan, T7 offline, NAS Home, thẻ EOS_DIGITAL; + Add Source · 20/10: Utilities tách thành tab riêng, Sources ngay dưới Media Types; tab bar Library · Collections · Utilities",
    "w": 402,
-   "x": 22654,
+   "x": 23136,
    "y": 560
   },
   "PH_StackExposures.dc.html": {
    "h": 874,
    "title": "iPhone · Stack Exposures: Cancel và Save ngang Dynamic Island",
    "w": 402,
-   "x": 20726,
+   "x": 21208,
    "y": 560
   },
   "PH_Statistics.dc.html": {
    "h": 874,
    "title": "iPhone · Thống kê: mọi thẻ biểu đồ có nút Cột/Đường hoặc Tròn/Thanh; Năm=Cột, Tháng=Đường",
    "w": 402,
-   "x": 13496,
+   "x": 13978,
    "y": 560
   },
   "PH_Support.dc.html": {
    "h": 874,
    "title": "iPhone · Support (đẩy từ Settings): Report a Bug, Your Messages, What People Asked For",
    "w": 402,
-   "x": 16870,
+   "x": 17352,
    "y": 560
   },
   "PH_SupportThread.dc.html": {
    "h": 874,
    "title": "iPhone · Support thread (chọn màn thread, không phải compose): Bug, Conversation, Send Reply",
    "w": 402,
-   "x": 17352,
+   "x": 17834,
    "y": 560
   },
   "PH_UploadedToServer.dc.html": {
    "h": 874,
    "title": "iPhone · Uploaded to Server: Where They Are theo kết nối/thư mục + All Uploaded Photos",
    "w": 402,
-   "x": 19762,
+   "x": 20244,
    "y": 560
   },
   "PH_Utilities.dc.html": {
    "h": 874,
    "title": "iPhone · tab Utilities (24/10): card Statistics trên đầu (Photos · Cameras · Lenses + cột 12 tháng, tháng nhiều nhất màu accent; chạm mở Statistics) · Library · Create (Collages, Video Projects, Focus Stack, Panorama, HDR, Stack Exposures) · Elsewhere; Explore, Places, Trips đã gỡ · +hàng Event Albums \"3 New\" sau Duplicates (FS-25, 21/11)",
    "w": 402,
-   "x": 37028,
+   "x": 37510,
    "y": 560
   },
   "PH_VideoCompare.dc.html": {
    "h": 874,
    "title": "iPhone · Compare Videos (FS-24 §10): A gốc / B nén, một thanh tua cho cả hai, pinch zoom cả hai cùng chỗ 2.5×, Delete Original, Video 1 of 4",
    "w": 402,
-   "x": 39920,
+   "x": 40402,
    "y": 560
   },
   "PH_VideoCompress.dc.html": {
    "h": 874,
    "title": "iPhone · Compress Videos (FS-24): 5 video, Quality 3 mức, Size Original/4K/1080p, ước lượng trước→sau, nút Compress",
    "w": 402,
-   "x": 38474,
+   "x": 38956,
    "y": 560
   },
   "PH_VideoCompressDone.dc.html": {
    "h": 874,
    "title": "iPhone · Compress Videos xong (FS-24 §1.8): Compare Before and After, Delete Originals, Done; chạm dòng đã nén để so sánh",
    "w": 402,
-   "x": 39438,
+   "x": 39920,
    "y": 560
   },
   "PH_VideoCompressRun.dc.html": {
    "h": 874,
    "title": "iPhone · Compress Videos đang chạy: thanh tổng, 1 of 5 done, từng file có tiến độ, nút Stop",
    "w": 402,
-   "x": 38956,
+   "x": 39438,
    "y": 560
   },
   "PH_VideoProjects.dc.html": {
    "h": 874,
    "title": "iPhone · Video Projects: nháp lẫn bản đã xuất một danh sách, nhãn Draft, Edited 5 min ago, bìa clip đầu — theo spec 3/10",
    "w": 402,
-   "x": 21690,
+   "x": 22172,
    "y": 560
   },
   "PH_VideoProjectsDelete.dc.html": {
    "h": 874,
    "title": "iPhone · Delete Draft?: alert 2 nút Cancel / Delete đỏ trên Video Projects mờ — theo spec 3/10",
    "w": 402,
-   "x": 22172,
+   "x": 22654,
    "y": 560
   },
   "PH_VideoTrim.dc.html": {
    "h": 874,
    "title": "iPhone · Cắt video: Cancel và Save ngang Dynamic Island",
    "w": 402,
-   "x": 4338,
+   "x": 4820,
    "y": 560
   },
   "PH_Viewer.dc.html": {
    "h": 874,
    "title": "iPhone · Viewer theo sáng/tối (mặc định sáng): nút đóng, panel ngày/EXIF, thanh Share·♡ⓘ Edit ⋯·Delete",
    "w": 402,
-   "x": 2410,
+   "x": 2892,
    "y": 560
   },
   "PH_ViewerMore.dc.html": {
    "h": 874,
    "title": "iPhone · Menu ⋯ Viewer thêm Rotate Counterclockwise / Clockwise, Print…",
    "w": 402,
-   "x": 27474,
+   "x": 27956,
    "y": 560
   },
   "PH_WidgetSettings.dc.html": {
    "h": 874,
    "title": "iPhone · Sửa widget: preview Medium ghim trên, chip Photo/Time/Date/Weather, tuỳ chọn dưới",
    "w": 402,
-   "x": 15424,
+   "x": 15906,
    "y": 560
   },
   "TX_P_TextPanel.dc.html": {
@@ -1158,21 +1158,29 @@
    "h": 874,
    "title": "Add to Collection — album ShotDex (mọi nguồn) trên, album Photos mờ khi ảnh chỉ ở file (FS-19.05 §6, AC-61)",
    "w": 402,
-   "x": 43334,
+   "x": 43816,
    "y": 560
   },
   "PH_Unlock.dc.html": {
    "h": 874,
    "title": "Unlock ShotDex (FS-27, chốt 26/11): sheet mua một lần $9.99 — tuần đầu miễn phí tự chạy, không nút dùng thử, không Family Sharing; state offer (hết tuần) · trial (còn 5 ngày) · gateSave · gateBackup · gateDownload · gateSync · pending (Ask to Buy) · offline · unlocked",
    "w": 402,
-   "x": 43816,
+   "x": 44298,
    "y": 560
   },
   "PH_ExternalDisplay.dc.html": {
    "h": 874,
    "title": "iPhone · Màn hình ngoài (FS-26 §5, 28b): Viewer đang chiếu — viên On External Display dưới Close; state menu (⋯ có External Display) · submenu (1920 × 1080: Show Info · Match Zoom · Start Slideshow · Blank Display) · blank · slideshow = bàn trình chiếu xếp dọc · disconnected = toast",
    "w": 402,
-   "x": 44780,
+   "x": 45262,
+   "y": 560
+  },
+  "PH_Components.dc.html": {
+   "h": 3524,
+   "radius": 0,
+   "title": "Components — các mảnh dùng chung ở Core/Components, đúng số đo code (ui-refactor 5.1); màn mới ghép từ đây",
+   "w": 402,
+   "x": 0,
    "y": 560
   }
  },
@@ -1255,6 +1263,7 @@
   }
  },
  "order": [
+  "PH_Components.dc.html",
   "PH_Onboarding.dc.html",
   "Main.dc.html",
   "PH_LibrarySelect.dc.html",
