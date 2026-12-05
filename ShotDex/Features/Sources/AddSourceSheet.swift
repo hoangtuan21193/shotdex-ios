@@ -48,12 +48,7 @@ struct AddSourceSheet: View {
                                 .buttonBorderShape(.capsule)
                                 .controlSize(.small)
                             } else {
-                                Text("Added", comment: "Add a Source: the Photos library is already a source")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Color(.secondaryLabel))
-                                    .padding(.horizontal, AppTheme.Spacing.sm)
-                                    .padding(.vertical, 3)
-                                    .background(Color(.tertiarySystemFill), in: Capsule())
+                                StatusBadge(Text("Added", comment: "Add a Source: the Photos library is already a source"))
                             }
                         }
                     }

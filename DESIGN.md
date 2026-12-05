@@ -393,6 +393,10 @@ công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay 
   `DisclosureChevron()` (tầng D: `DisclosureChevron(.tool)`, trắng mờ của panel) — không viết `Image(systemName:
   "chevron.forward")` trần. Ngoại lệ: chevron xổ/thu (section, header ngày), stepper trước/sau, nút lịch sử. Thẻ chọn có
   đoạn mô tả dưới tên (Add Source) là thẻ, không phải hàng.
+- **Nhãn trạng thái** (Offline, Not Syncing, Added, Draft, loại nguồn) là `StatusBadge`
+  (`Core/Components/StatusBadge.swift`), tầng A–C: `.caption` đậm vừa, `theme.textSecondary` trên `theme.fill`, capsule,
+  đệm 8 ngang / 2 dọc (nửa bước `xs`, để capsule nằm trên dòng chữ), glyph tuỳ chọn. Là chữ, không phải control: không accent, không trông như bấm được. Không dùng cho số chưa đọc
+  (nền accent), nhãn đặt trên ảnh (`PhotoOverlayPill`) hay chip bấm để thêm/bớt.
 - **Ở đây có vẽ số đếm**, khác §10.1d-bis: số của một công cụ trả lời "có việc gì chờ không" (12 nhóm trùng, 6 ảnh ẩn,
   album Recently Deleted) — đó chính là lý do mở nó, giống mục Utilities của app Photos. Công cụ không có số thì không vẽ.
 - Màn rộng: **cột độc lập** như dashboard Statistics (§10.1c), thẻ rộng ≥ 300, 1…4 cột; mỗi nhóm theo thứ tự vào

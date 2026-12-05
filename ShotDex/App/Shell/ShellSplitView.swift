@@ -877,6 +877,7 @@ struct ShellToolbarTitle: View {
                     .font(.title3.weight(.semibold))
                     .lineLimit(1)
                 if let badge {
+                    // A file type, matched to the grid tile's tag in step 2.6.
                     Text(verbatim: badge)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)

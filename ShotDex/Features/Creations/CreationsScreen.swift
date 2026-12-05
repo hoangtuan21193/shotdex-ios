@@ -310,7 +310,6 @@ private struct CreationCard: View {
     let creation: Creation
 
     @Environment(PhotoLibraryService.self) private var photoLibrary
-    @Environment(\.colorScheme) private var colorScheme
 
     @State private var thumbnail: UIImage?
 
@@ -391,18 +390,9 @@ private struct CreationCard: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    /// "Draft", on a quiet capsule in the label colour — white 14 % in
-    /// dark, black 8 % in light, as the Video Projects boards draw it.
+    /// "Draft": a state, so the shared status badge (D3).
     private var draftPill: some View {
-        Text(CreationCardMetrics.draftLabel)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(Color(.label))
-            .padding(.horizontal, 7)
-            .frame(height: CreationCardMetrics.draftPillHeight)
-            .background(
-                Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.14) : Color.black.opacity(0.08))
-            )
-            .fixedSize()
+        StatusBadge(CreationCardMetrics.draftLabel)
     }
 
     private var cover: some View {
@@ -459,7 +449,5 @@ enum CreationCardMetrics {
     /// gets its own column" (`DESIGN.md` §10.1c). One number for one
     /// question, rather than a second one that reads like a typo later.
     static let minimumWidth: CGFloat = 320
-    /// The Draft label's capsule (FS-12.18 §4).
-    static let draftPillHeight: CGFloat = 18
     static var draftLabel: String { CreationCardCopy.draftLabel() }
 }

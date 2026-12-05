@@ -122,21 +122,12 @@ struct SourcesGroup: View {
         ThemeRow(Text(row.name).foregroundStyle(row.text.isOffline ? theme.textSecondary : theme.textPrimary),
                  icon: SourceRowView.systemImage(row.text.kind), showsChevron: false) {
             if row.text.isOffline {
-                Label(String(localized: "Offline", comment: "Collections: a source that is unplugged or unreachable"), systemImage: "bolt.horizontal.circle")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color(.secondaryLabel))
-                    .padding(.horizontal, AppTheme.Spacing.sm)
-                    .padding(.vertical, 3)
-                    .background(Color(.tertiarySystemFill), in: Capsule())
+                StatusBadge(String(localized: "Offline", comment: "Collections: a source that is unplugged or unreachable"),
+                            systemImage: "bolt.horizontal.circle")
             } else if row.text.holdingSync(dependencies.access.holdsPaidWork).isNotSyncing {
                 // FS-27 §5: browsable as ever, nothing new comes in. The row
                 // still opens the source; Settings › Sources opens Unlock.
-                Label(SourceRowText.notSyncing, systemImage: "lock.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color(.secondaryLabel))
-                    .padding(.horizontal, AppTheme.Spacing.sm)
-                    .padding(.vertical, 3)
-                    .background(Color(.tertiarySystemFill), in: Capsule())
+                StatusBadge(SourceRowText.notSyncing, systemImage: "lock.fill")
                     .accessibilityLabel(Text(verbatim: SourceRowText.notSyncingSpoken))
             } else {
                 Text(row.text.count.formatted())

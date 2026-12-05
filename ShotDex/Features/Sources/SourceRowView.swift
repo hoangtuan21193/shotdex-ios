@@ -21,13 +21,7 @@ struct SourceRowView: View {
                     Text(row.name)
                         .font(.body)
                         .lineLimit(1)
-                    Text(row.text.badge)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color(.secondaryLabel))
-                        .padding(.horizontal, AppTheme.Spacing.xs)
-                        .padding(.vertical, 2)
-                        .background(Color(.tertiarySystemFill), in: Capsule())
-                        .fixedSize()
+                    StatusBadge(row.text.badge)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.xs) {
                     Circle()

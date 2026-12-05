@@ -42,8 +42,9 @@
 - [x] **2.3 `.selectionRing(_ isOn:, radius:, outset:)` / `in: shape`** — cam 2pt (D4) **mọi nơi, kể cả editor/Collage/Video Studio** (user 2026-12-05, ngoại lệ có tên của "accent chỉ trên Save"); ~35 chỗ (thẻ, ô, swatch, filmstrip, drop target, focus bàn phím); token `AppTheme.Size.selectionRingGap` 3,5. Ngoài phạm vi: lưới UIKit, timeline cyan, khung trên canvas, viền đứt, chip chọn bằng nền. AC-40 (FS-03.13d) cần chụp lại; `Tools/accent-check` phải bỏ qua vòng chọn.
 - [x] **2.4 `ThemeRow(icon:title:detail:trailing:)` + `DisclosureChevron`** — hàng 52pt (D3); thay SourcesGroup row/cardRow,
   AddSourceSheet, LibraryInspector, FileServerFormScreen, UploadedToServerScreen, `UtilityRowLabel`, 26 chevron tự vẽ.
-- [ ] **2.5 `StatusBadge`** — Offline / Not Syncing / Added / secondarySystemFill chips (9 chỗ).
+- [x] **2.5 `StatusBadge`** — Offline / Not Syncing / Added / secondarySystemFill chips (9 chỗ).
 - [ ] **2.6 `PhotoOverlayPill`** — gộp `EditorPillLabel` (14, tools) + 15 pill `black.opacity` trên ảnh.
+  Cùng lúc: nhãn loại file cạnh tiêu đề viewer iPad (`ShellToolbarTitle.badge`, rect r5) khớp với nhãn loại file trên ô lưới.
 - [ ] **2.7 `CompactIconButton` / `GlassIconButton`** — một nút tròn cỡ theo token (`Size.compactButton`, `Size.minTouch`); thay 22 `in: Circle()` tự dựng.
 - [ ] **2.8 `ThemeActionBar` + `PrimaryActionButtonStyle`** — thanh dưới có rule trên; thay IngestPanels, BackupFormSheet, AddSourceSheet,
   KeepOnIPhoneSheet, SourceDeletionFlow, EventAlbums insets; `primaryActionHeight` thay 50 gõ tay.
