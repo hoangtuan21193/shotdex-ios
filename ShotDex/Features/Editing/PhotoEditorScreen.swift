@@ -4973,6 +4973,15 @@ struct PhotoEditorScreen: View {
 
 private struct PhotoEditorSaveSheet: View {
     @Environment(\.theme) private var theme
+    /// Accessibility sizes stack the footer: capsules in a row overflow.
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The footer row, or a column at accessibility sizes.
+    private var footerLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: AppTheme.Spacing.md))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: AppTheme.Spacing.md))
+    }
     @Environment(\.dismiss) private var dismiss
     @Bindable var controller: PhotoEditorController
     /// "DSCF4127.RAF · Photos Library" under the iPad sheet's title.
@@ -5113,21 +5122,22 @@ private struct PhotoEditorSaveSheet: View {
                 .padding(AppTheme.Spacing.xxl)
             }
             Hairline()
-            HStack(spacing: AppTheme.Spacing.md) {
+            footerLayout {
                 Button("Cancel") { dismiss() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.primaryAction(.secondary))
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     .keyboardShortcut(.cancelAction)
                 Spacer(minLength: AppTheme.Spacing.md)
                 Button("Save as Copy") { saveCopy() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.primaryAction(.secondary))
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     .disabled(format == nil)
                 Button("Save Changes") { saveChanges() }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(.black)
+                    .buttonStyle(.primaryAction)
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSaveChanges)
             }
-            .controlSize(.large)
             .padding(.horizontal, AppTheme.Spacing.xxl)
             .padding(.vertical, AppTheme.Spacing.lg)
         }

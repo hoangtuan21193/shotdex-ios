@@ -230,22 +230,14 @@ struct IngestProgressPanel: View {
                     Text(model.isPaused
                          ? String(localized: "Resume", table: IngestCopy.table, comment: "Card import: carry on after Pause")
                          : String(localized: "Pause", table: IngestCopy.table, comment: "Card import: wait after the file in hand"))
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
-                .tint(.primary)
+                .buttonStyle(.primaryAction(.secondary))
                 Button(role: .destructive) {
                     isConfirmingStop = true
                 } label: {
                     Text("Stop Import…", tableName: IngestCopy.table, comment: "Card import: stop the run")
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
-                .tint(.red)
+                .buttonStyle(.primaryAction(.destructive))
             }
             .padding(.top, AppTheme.Spacing.sm)
         }

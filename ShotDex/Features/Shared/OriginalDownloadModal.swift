@@ -33,7 +33,7 @@ struct OriginalDownloadModal: View {
                     .font(.headline)
                     .multilineTextAlignment(.center)
                 Button("OK") { batch.cancel() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.primaryAction)
             }
             .jobCardChrome(.system)
         case (.preparing, _):
@@ -92,18 +92,17 @@ struct OriginalDownloadModal: View {
                     Button {
                         batch.preparation?.choose(.continueWithout)
                     } label: {
-                        Text("Share \(state.continueCount)").frame(maxWidth: .infinity)
+                        Text("Share \(state.continueCount)")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.primaryAction)
                 }
                 Button {
                     batch.preparation?.choose(.retry)
                 } label: {
-                    Text("Retry").frame(maxWidth: .infinity)
+                    Text("Retry")
                 }
-                .buttonStyle(.bordered)
                 // Neutral beside Share N, the one accent button (DESIGN.md §3.1).
-                .tint(state.continueCount > 0 ? Color.primary : nil)
+                .buttonStyle(.primaryAction(state.continueCount > 0 ? .secondary : .prominent))
                 Button("Cancel", role: .cancel) { batch.cancel() }
             }
             .padding(.top, AppTheme.Spacing.xs)
@@ -122,13 +121,13 @@ struct OriginalDownloadModal: View {
                 Button {
                     batch.shareRest()
                 } label: {
-                    Text("Share \(sharing)").frame(maxWidth: .infinity)
+                    Text("Share \(sharing)")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.primaryAction)
                 Button("Cancel", role: .cancel) { batch.cancel() }
             } else {
                 Button("OK") { batch.cancel() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.primaryAction)
             }
         }
     }

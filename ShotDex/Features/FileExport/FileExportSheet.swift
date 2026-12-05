@@ -7,6 +7,15 @@ import SwiftUI
 /// Tier A.
 struct FileExportSheet: View {
     @Environment(\.theme) private var theme
+    /// Accessibility sizes stack the footer: capsules in a row overflow.
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The footer row, or a column at accessibility sizes.
+    private var footerLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: AppTheme.Spacing.md))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: AppTheme.Spacing.md))
+    }
     enum Layout { case form, card }
 
     @State var model: FileExportModel
@@ -206,18 +215,17 @@ struct FileExportSheet: View {
             }
 
             Hairline()
-            HStack(alignment: .center, spacing: AppTheme.Spacing.md) {
+            footerLayout {
                 summary
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button(String(localized: "Cancel", table: ExportCopy.table, comment: "Export sheet: close without exporting")) { dismiss() }
-                    .buttonStyle(.bordered)
-                    .tint(.secondary)
-                    .controlSize(.large)
+                    .buttonStyle(.primaryAction(.secondary))
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                 Button(ExportCopy.title, action: export)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(.primaryAction)
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                     .disabled(!model.canExport || model.stage != .choosing)
             }
             .padding(.horizontal, FileExportMetrics.cardPadding)

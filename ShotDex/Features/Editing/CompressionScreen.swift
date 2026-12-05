@@ -595,7 +595,7 @@ struct CompressionScreen: View {
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                     Button("OK") { download?.choose(.cancel) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.primaryAction)
                 }
                 .jobCardChrome(.editor)
             default:
@@ -675,18 +675,17 @@ struct CompressionScreen: View {
                 Button {
                     download.choose(.continueWithout)
                 } label: {
-                    Text("Continue with \(state.continueCount)").frame(maxWidth: .infinity)
+                    Text("Continue with \(state.continueCount)")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.primaryAction)
             }
             Button {
                 download.choose(.retry)
             } label: {
-                Text("Retry").frame(maxWidth: .infinity)
+                Text("Retry")
             }
-            .buttonStyle(.bordered)
             // Neutral beside Continue, the one accent button (DESIGN.md §3.1).
-            .tint(state.continueCount > 0 ? Color.white : nil)
+            .buttonStyle(.primaryAction(state.continueCount > 0 ? .secondary : .prominent))
             Button("Cancel", role: .cancel) { download.choose(.cancel) }
         }
         .tint(accent)
@@ -1029,14 +1028,9 @@ private struct CompressionSummary: View {
                     .font(.body)
                     .foregroundStyle(theme.tools.secondaryText)
             }
-            Button(action: done) {
-                Text("Done")
-                    .font(.body.weight(.semibold))
-                    .padding(.horizontal, AppTheme.Spacing.xl)
-                    .frame(minHeight: AppTheme.Size.minTouch)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            Button("Done", action: done)
+                .buttonStyle(.primaryAction)
+                .fixedSize()
             .padding(.top, AppTheme.Spacing.sm)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

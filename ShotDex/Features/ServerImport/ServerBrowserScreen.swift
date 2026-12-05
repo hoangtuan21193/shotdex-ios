@@ -649,11 +649,8 @@ struct ServerBrowserScreen: View {
                     onChoose?(model.path)
                 } label: {
                     Text(chooseTitle)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.primaryAction)
                 .disabled(!model.canChoose)
             }
             .padding(.horizontal, 16)

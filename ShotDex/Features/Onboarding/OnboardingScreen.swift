@@ -38,12 +38,9 @@ struct OnboardingScreen: View {
                 hasContinued = true
                 onContinue()
             } label: {
-                Text("Continue")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 7) // 50pt tall (FS-21 AC-60)
+                Text("Continue") // 50pt tall (FS-21 AC-60): primaryActionHeight
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.primaryAction)
             .frame(maxWidth: continueWidth)
             .padding(.horizontal, 28)
             .padding(.bottom, compact ? (line == nil ? 40 : AppTheme.Spacing.md) : AppTheme.Spacing.sm)

@@ -558,7 +558,7 @@ private struct EventAlbumsWritingView: View {
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Spacer()
             Button(String(localized: "Stop", comment: "Event Albums: stop writing"), action: stop)
-                .buttonStyle(.bordered).controlSize(.large)
+                .buttonStyle(.primaryAction(.secondary))
         }
         .padding(AppTheme.Spacing.lg)
     }
