@@ -21,6 +21,7 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
      Eject is dimmed while importing; the card ejects itself only when every copy is verified and nothing failed.
      iOS 26: switching apps keeps it running as a user-started task (system progress UI); before 26 it stops like Stop and
      offers Import Remaining on return. -->
+<!-- 2026-12-05 Darkroom (DESIGN §2a): always dark; page and progress panel #0B0B0C (no hairline: the stacked panel has none in code); day headings mono caps 12 / 500 / 1.2 secondary (place tertiary), counts proportional; the Copy · Verify · Backup box = panel #1C1C1E, radius 8 (was 22), 1pt hairline edge, hairline rules between rows; the percent values mono 15 / 500 secondary. Title, the 412 of 811 line, the file line and the footer stay proportional. (code: IngestProgressPanel.stacked) -->
 <div style="position:absolute;left:16px;top:116px;width:370px;height:32px;border-radius:9px;background:{{t.fill}};display:flex;padding:2px;box-sizing:border-box" role="radiogroup" aria-label="Show">
 <button role="radio" aria-checked="false" aria-disabled="true" style="flex:1;border:0;border-radius:7px;background:transparent;color:{{t.label3}};font-size:13px;font-weight:500;font-variant-numeric:tabular-nums">All 1,046</button>
 <button role="radio" aria-checked="true" aria-disabled="true" style="flex:1;border:0;border-radius:7px;background:{{s.segOn}};box-shadow:0 1px 3px rgba(0,0,0,0.12);color:{{t.label2}};font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">New 812</button>
@@ -29,7 +30,7 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 <button aria-disabled="true" style="border:0;background:none;font-size:15px;color:{{t.label3}}">Check All</button><button aria-disabled="true" style="border:0;background:none;font-size:15px;color:{{t.label3}}">Uncheck All</button><div style="flex:1"></div><span style="font-size:13px;color:{{t.label2}};font-variant-numeric:tabular-nums">412 of 811 imported</span>
 </div>
 <sc-for list="{{sections}}" as="g" hint-placeholder-count="2">
-<div style="position:absolute;left:16px;top:{{g.top}};width:370px;height:32px;display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600;white-space:nowrap">{{g.title}}</span><span style="font-size:15px;color:{{t.label2}}">{{g.place}}</span><div style="flex:1"></div><span style="font-size:13px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{g.count}}</span></div>
+<div style="position:absolute;left:16px;top:{{g.top}};width:370px;height:32px;display:flex;align-items:center;gap:6px"><span role="heading" aria-level="2" style="font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:12px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:{{t.label2}};white-space:nowrap">{{g.title}}</span><span style="font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:12px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:{{t.label3}};white-space:nowrap">{{g.place}}</span><div style="flex:1"></div><span style="font-size:13px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{g.count}}</span></div>
 <sc-for list="{{g.tiles}}" as="p" hint-placeholder-count="6"><button role="checkbox" aria-checked="{{p.checked}}" aria-label="{{p.label}}" style="position:absolute;left:{{p.x}};top:{{p.y}};width:99px;height:99px;border:0;overflow:hidden;background:{{p.bg}}"><div style="position:absolute;inset:0;background:{{t.bg}};opacity:{{p.veil}}"></div>
 <div style="position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 100%)"></div>
 <div style="position:absolute;left:5px;right:5px;bottom:4px;color:#FFFFFF;font-size:10px;font-weight:500;line-height:13px;text-align:left;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums">{{p.name}}</div>
@@ -50,8 +51,8 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 <div style="position:absolute;left:183px;top:6px;width:36px;height:5px;border-radius:3px;background:{{t.label3}}"></div>
 <div style="position:absolute;left:0;top:18px;width:402px;text-align:center;font-size:17px;font-weight:600;line-height:22px">Importing from EOS_DIGITAL</div>
 <div style="position:absolute;left:0;top:41px;width:402px;text-align:center;font-size:13px;line-height:18px;color:{{t.label2}};font-variant-numeric:tabular-nums">412 of 811 · 12.3 of 24.6 GB · About 2 min left</div>
-<div style="position:absolute;left:16px;top:70px;width:370px;background:{{t.card}};border-radius:22px;overflow:hidden">
-<sc-for list="{{bars}}" as="b" hint-placeholder-count="3"><sc-if value="{{b.sep}}" hint-placeholder-val="{{false}}"><div style="height:0.5px;background:{{t.sep}};margin-left:16px"></div></sc-if><div role="progressbar" aria-label="{{b.l}}" aria-valuenow="{{b.n}}" aria-valuemin="0" aria-valuemax="100" style="height:44px;display:flex;align-items:center;gap:12px;padding:0 16px;box-sizing:border-box"><span style="width:56px;font-size:15px">{{b.l}}</span><div style="flex:1;height:4px;border-radius:2px;background:{{t.fill}};overflow:hidden"><div style="width:{{b.w}};height:4px;background:{{t.accent}}"></div></div><span style="width:40px;text-align:right;font-size:13px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{b.v}}</span></div></sc-for>
+<div style="position:absolute;left:16px;top:70px;width:370px;background:{{t.card}};border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);overflow:hidden">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="3"><sc-if value="{{b.sep}}" hint-placeholder-val="{{false}}"><div style="height:1px;background:rgba(255,255,255,0.1);margin-left:16px"></div></sc-if><div role="progressbar" aria-label="{{b.l}}" aria-valuenow="{{b.n}}" aria-valuemin="0" aria-valuemax="100" style="height:44px;display:flex;align-items:center;gap:12px;padding:0 16px;box-sizing:border-box"><span style="width:56px;font-size:15px">{{b.l}}</span><div style="flex:1;height:4px;border-radius:2px;background:{{t.fill}};overflow:hidden"><div style="width:{{b.w}};height:4px;background:{{t.accent}}"></div></div><span style="width:40px;text-align:right;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:15px;font-weight:500;color:{{t.label2}};font-variant-numeric:tabular-nums">{{b.v}}</span></div></sc-for>
 </div>
 <div style="position:absolute;left:20px;top:210px;width:362px;font-size:13px;line-height:18px;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">Verifying IMG_5892.CR3 → 2026-10-02_Kyoto_5892.CR3</div>
 <button style="position:absolute;left:16px;top:238px;width:181px;height:50px;border-radius:25px;border:none;background:{{t.fill}};color:{{t.label}};font-size:17px;font-weight:600">Pause</button>
@@ -69,7 +70,7 @@ const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000'
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500',
   accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#FFFFFF', onAccent:'#FFFFFF' };
-const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+const DARK = { bg:'#0B0B0C', grouped:'#0B0B0C', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
   sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000' };
@@ -87,7 +88,7 @@ function card(n, start, seed, top, o){
   return out; }
 class Component extends DCLogic {
   renderVals() {
-    const dark=!!this.props.dark; const t = Object.assign({}, dark ? DARK : LIGHT, { redText: dark ? '#FF6961' : '#C4001A' });
+    const dark=true /* Darkroom: always dark (DESIGN §2a) */; const t = Object.assign({}, dark ? DARK : LIGHT, { redText: dark ? '#FF6961' : '#C4001A' });
     const s = { segOn: dark ? '#636366' : '#FFFFFF' };
     const sections=[
       { title:'Monday, September 28', place:'· Kyoto', count:'6 new', top:'190px', tiles:card(6,5884,6,224,{off:[3],pairs:[1],done:[0,1,2,4,5]}) },

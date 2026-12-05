@@ -90,12 +90,12 @@ struct AddSourceSheet: View {
                     }
                     .padding(AppTheme.Spacing.md)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(RoundedRectangle.app(AppTheme.Radius.xl).strokeBorder(Color(.separator), lineWidth: 1))
+                    .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(DarkroomTheme.hairline, lineWidth: DarkroomTheme.hairlineWidth))
                     .accessibilityElement(children: .contain)
                 }
                 .padding(AppTheme.Size.screenMargin)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(DarkroomTheme.background)
             .safeAreaInset(edge: .bottom) {
                 // On the Duo the caption stands beside the button, as on the
                 // board: one row instead of two.
@@ -116,7 +116,7 @@ struct AddSourceSheet: View {
                 }
                 .padding(.horizontal, AppTheme.Size.screenMargin)
                 .padding(.bottom, AppTheme.Spacing.sm)
-                .background(Color(.systemGroupedBackground))
+                .background(DarkroomTheme.background)
             }
             .navigationTitle(Text("Add a Source", comment: "Add a Source: sheet title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -165,7 +165,7 @@ struct AddSourceSheet: View {
             }
             .buttonStyle(.plain)
             if kind == .folder {
-                Divider()
+                DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth)
                 Toggle(String(localized: "Include Subfolders", comment: "Add a Source: read folders inside the chosen folder"), isOn: $includesSubfolders)
                 Toggle(String(localized: "Pair RAW + JPEG as One Photo", comment: "Add a Source: a RAW and its JPEG twin are one photo"), isOn: $pairsRawAndJpeg)
             }
@@ -222,10 +222,10 @@ struct AddSourceSheet: View {
             .padding(AppTheme.Spacing.md)
             // Full height too, so two cards in a row end level.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.xl))
+            .darkroomPanel()
             .overlay {
                 if selected {
-                    RoundedRectangle.app(AppTheme.Radius.xl).strokeBorder(.tint, lineWidth: 1.5)
+                    RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(.tint, lineWidth: 1.5)
                 }
             }
     }

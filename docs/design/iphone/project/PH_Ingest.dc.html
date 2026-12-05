@@ -21,6 +21,7 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
      one row per inspector section (Destination, Folders, Backup, File Names, Metadata, After Import); each row pushes its
      editor inside the sheet. Import 811 Photos is pinned at the sheet foot, dimmed when 0 ticked / no destination / backup
      drive missing / not enough space (footer says which). -->
+<!-- 2026-12-05 Darkroom (DESIGN §2a): always dark; page and options panel #0B0B0C, the panel's top edge a 1pt hairline rgba(255,255,255,0.1) (same colour as the grid under it); day headings mono caps 12 / 500 / 1.2 secondary (the place beside it tertiary), the N new count stays proportional; option rows stay grouped #1C1C1E. (code: IngestScreen.daySection, IngestOptionsPanel) -->
 <div style="position:absolute;left:16px;top:116px;width:370px;height:32px;border-radius:9px;background:{{t.fill}};display:flex;padding:2px;box-sizing:border-box" role="radiogroup" aria-label="Show">
 <button role="radio" aria-checked="false" style="flex:1;border:0;border-radius:7px;background:transparent;color:{{t.label}};font-size:13px;font-weight:500;font-variant-numeric:tabular-nums">All 1,046</button>
 <button role="radio" aria-checked="true" style="flex:1;border:0;border-radius:7px;background:{{s.segOn}};box-shadow:0 1px 3px rgba(0,0,0,0.12);color:{{t.label}};font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">New 812</button>
@@ -29,7 +30,7 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 <button style="border:0;background:none;font-size:15px;color:{{t.tint}}">Check All</button><button style="border:0;background:none;font-size:15px;color:{{t.tint}}">Uncheck All</button><div style="flex:1"></div><span style="font-size:13px;color:{{t.label2}};font-variant-numeric:tabular-nums">811 checked · 24.6 GB</span>
 </div>
 <sc-for list="{{sections}}" as="g" hint-placeholder-count="2">
-<div style="position:absolute;left:16px;top:{{g.top}};width:370px;height:32px;display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600;white-space:nowrap">{{g.title}}</span><span style="font-size:15px;color:{{t.label2}}">{{g.place}}</span><div style="flex:1"></div><span style="font-size:13px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{g.count}}</span></div>
+<div style="position:absolute;left:16px;top:{{g.top}};width:370px;height:32px;display:flex;align-items:center;gap:6px"><span role="heading" aria-level="2" style="font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:12px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:{{t.label2}};white-space:nowrap">{{g.title}}</span><span style="font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:12px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:{{t.label3}};white-space:nowrap">{{g.place}}</span><div style="flex:1"></div><span style="font-size:13px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{g.count}}</span></div>
 <sc-for list="{{g.tiles}}" as="p" hint-placeholder-count="6"><button role="checkbox" aria-checked="{{p.checked}}" aria-label="{{p.label}}" style="position:absolute;left:{{p.x}};top:{{p.y}};width:99px;height:99px;border:0;overflow:hidden;background:{{p.bg}}">
 <div style="position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 100%)"></div>
 <div style="position:absolute;left:5px;right:5px;bottom:4px;color:#FFFFFF;font-size:10px;font-weight:500;line-height:13px;text-align:left;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums">{{p.name}}</div>
@@ -44,7 +45,7 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 <div style="position:absolute;left:72px;top:62px;width:220px;height:44px;display:flex;flex-direction:column;justify-content:center"><span style="font-size:17px;font-weight:600;line-height:22px;white-space:nowrap">Import from Card</span><span style="font-size:12px;line-height:16px;color:{{t.label2}};white-space:nowrap;font-variant-numeric:tabular-nums">EOS_DIGITAL · 41.2 of 64 GB used</span></div>
 <button aria-label="Eject EOS_DIGITAL" style="position:absolute;right:16px;top:62px;height:44px;padding:0 16px 0 13px;border-radius:22px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-sizing:border-box;display:flex;align-items:center;gap:6px;color:{{t.label}};font-size:17px;font-weight:500"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:block"><path d="M12 5.5l6.5 7.5h-13z M5.5 16h13v2.5h-13z"></path></svg>Eject</button>
 <!-- IMPORT OPTIONS SHEET, medium detent -->
-<div style="position:absolute;left:0;top:{{sheetTop}};width:402px;height:520px;background:{{t.grouped}};border-radius:28px 28px 0 0;box-shadow:0 -2px 20px rgba(0,0,0,0.16);overflow:hidden">
+<div style="position:absolute;left:0;top:{{sheetTop}};width:402px;height:520px;background:{{t.grouped}};border-radius:28px 28px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.1), 0 -2px 20px rgba(0,0,0,0.16);overflow:hidden">
 <div style="position:absolute;left:183px;top:6px;width:36px;height:5px;border-radius:3px;background:{{t.label3}}"></div>
 <div style="position:absolute;left:0;top:16px;width:402px;text-align:center;font-size:17px;font-weight:600;line-height:22px">Import Options</div>
 <div style="position:absolute;left:16px;top:50px;width:370px;background:{{t.card}};border-radius:22px;overflow:hidden">
@@ -66,7 +67,7 @@ const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000'
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500',
   accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#FFFFFF', onAccent:'#FFFFFF' };
-const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+const DARK = { bg:'#0B0B0C', grouped:'#0B0B0C', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
   sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000' };
@@ -84,7 +85,7 @@ function card(n, start, seed, top, o){
   return out; }
 class Component extends DCLogic {
   renderVals() {
-    const dark=!!this.props.dark; const t = dark ? DARK : LIGHT;
+    const dark=true /* Darkroom: always dark (DESIGN §2a) */; const t = dark ? DARK : LIGHT;
     const s = { segOn: dark ? '#636366' : '#FFFFFF' };
     const sections=[
       { title:'Monday, September 28', place:'· Kyoto', count:'6 new', top:'190px', tiles:card(6,5884,6,224,{off:[3],pairs:[1]}) },

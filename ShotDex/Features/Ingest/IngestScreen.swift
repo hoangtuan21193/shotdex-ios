@@ -27,13 +27,13 @@ struct IngestScreen: View {
                         if !isWide { panel(isWide: false) }
                     }
                     if isWide {
-                        Divider()
+                        DarkroomTheme.hairline.frame(width: DarkroomTheme.hairlineWidth)
                         panel(isWide: true)
                             .frame(width: IngestMetrics.inspectorWidth)
                     }
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(DarkroomTheme.background)
             .navigationTitle(Text("Import from Card", tableName: IngestCopy.table, comment: "Import from Card: screen title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -163,16 +163,28 @@ struct IngestScreen: View {
             HStack {
                 Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(day.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                    .font(.headline).foregroundStyle(.secondary)
+                    .font(DarkroomTheme.label())
+                    .tracking(DarkroomTheme.labelTracking)
+                    .textCase(.uppercase)
+                    .lineLimit(2)
+                    .foregroundStyle(.tertiary)
                 Spacer()
                 Text(IngestCopy.collapsedDay(day.importedCount)).font(.subheadline).foregroundStyle(.secondary)
             }
             .padding(.horizontal)
             .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
         } else {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(day.date.formatted(.dateTime.weekday(.wide).month(.wide).day())).font(.headline)
+                    // The day as a Darkroom section label (DESIGN.md §2a), like the Library grid's.
+                    Text(day.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                        .font(DarkroomTheme.label())
+                        .tracking(DarkroomTheme.labelTracking)
+                        .textCase(.uppercase)
+                        .lineLimit(2)
+                        .foregroundStyle(.secondary)
+                        .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Text(IngestCopy.newOnDay(day.newCount)).font(.subheadline).foregroundStyle(.secondary)
                 }

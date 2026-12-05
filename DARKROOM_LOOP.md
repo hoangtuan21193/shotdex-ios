@@ -12,7 +12,7 @@ Rules per row:
 - Tier D (editor, collage, video studio, merges, watermark) keeps `EditorTheme` — check only.
 - Never commit project.pbxproj, Localizable.xcstrings, .merge_file_*, duo-review-*.json, DesignTrial/.
 - Sims: iPhone 17 26.5 `77DA57D3…`, iPad 13 26.5 `93124CE9…`, Duo 27.1 `6E3CE306…`. sim-clean after each row.
-- Canvas versions after last publish: iPhone `1796470766-1223`, iPad `1796470769-ad27`, Duo `1796470773-66fc`
+- Canvas versions after last publish: iPhone `1796471809-b043`, iPad `1796471813-c2c9`, Duo `1796471819-e1da`
   (unchanged on get_artifact = no user edits, repo is current). Board paths on canvas: `project/<file>`.
 
 | # | Area | Code | Boards | Status |
@@ -26,7 +26,7 @@ Rules per row:
 | 7 | Statistics | StatisticsScreen, ChartEditorSheet | Statistics, ChartEditor | done (+ donut Total centre) |
 | 8 | Duplicates · Compare · Bursts | DuplicatesScreen + sheets, PhotoCompareScreen, BurstFramesScreen | Duplicates*, Compare, BurstFrames, DeleteCopies, DeletePermanent | done (Burst/Compare/DuplicatesCompare tier D; Choose Copies sheet → row 16 sweep) |
 | 9 | Backup | Backup* screens | Backup* | done (iPad shell has no Backup entry — pre-existing, unchecked on iPad) |
-| 10 | Sources + Ingest | AddSourceSheet, IngestScreen, IngestOptionScreens | AddSource, Ingest, IngestProgress, SourceIndexing | todo |
+| 10 | Sources + Ingest | AddSourceSheet, IngestScreen, IngestOptionScreens | AddSource, Ingest, IngestProgress, SourceIndexing | done (Duo inner Collections has no Sources group — pre-existing, card screen unchecked on Duo inner/iPad) |
 | 11 | Servers | ServerImport/*, ServerUpload/* | ServerList, ServerForm, ServerBrowser, ServerUpload, UploadedToServer | todo |
 | 12 | On This iPhone | OnThisIPhoneScreen, KeepOnIPhoneSheet | OnThisIPhone/IPad, KeepOnIPhone/IPad | todo |
 | 13 | Event Albums | EventAlbumsScreen | EventAlbums* | todo |
@@ -35,5 +35,8 @@ Rules per row:
 | 16 | Export · External display | FileExport/*, ExternalDisplay | Export, ExternalDisplay, ExternalScreen, MenuBar | todo |
 | 17 | Tier D check | editor, collage, video studio, panorama/focus/stack, watermark | — (check only) | todo |
 | 18 | Cleanup | delete DesignTrial + its rootView hook; final sweep all tabs on 3 devices | — | todo |
+
+**Paused 2026-12-05 after row 10** (user): code refactor first — shared UI components and rules in code so
+the next theme/UI change touches few files. Resume at row 11 once that lands, on top of the new components.
 
 Mac app: not in this loop (separate target and canvas) — ask the user after row 18.

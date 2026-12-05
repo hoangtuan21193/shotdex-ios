@@ -20,7 +20,7 @@ struct IngestOptionsPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             if !isWide {
-                Capsule().fill(Color(.tertiaryLabel)).frame(width: 36, height: 5).padding(.top, AppTheme.Spacing.sm)
+                Capsule().fill(.tertiary).frame(width: 36, height: 5).padding(.top, AppTheme.Spacing.sm)
                 Text("Import Options", tableName: IngestCopy.table, comment: "Import from Card: the options panel title")
                     .font(.headline)
                     .padding(.vertical, AppTheme.Spacing.sm)
@@ -115,11 +115,21 @@ struct IngestOptionsPanel: View {
             .padding(.horizontal)
             .padding(.bottom, AppTheme.Spacing.sm)
         }
-        .background(Color(.systemGroupedBackground))
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: isWide ? 0 : AppTheme.Radius.xl,
-                                          topTrailingRadius: isWide ? 0 : AppTheme.Radius.xl))
+        .background(DarkroomTheme.background)
+        .clipShape(panelShape)
+        // Over the grid on a phone: the same page colour, so a hairline
+        // edge (round corners included) marks where the panel starts.
+        .overlay {
+            if !isWide { panelShape.strokeBorder(DarkroomTheme.hairline, lineWidth: DarkroomTheme.hairlineWidth) }
+        }
         .shadow(color: .black.opacity(isWide ? 0 : 0.12), radius: 12, y: -2)
         .unlockSheet(item: $unlockRequest)
+    }
+
+    /// The phone panel's outline: round top corners over the grid, square when it is a column.
+    private var panelShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: isWide ? 0 : AppTheme.Radius.xl,
+                               topTrailingRadius: isWide ? 0 : AppTheme.Radius.xl)
     }
 
     private var backupValue: String {
@@ -167,7 +177,7 @@ struct IngestProgressPanel: View {
                 }
             }
             .padding()
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+            .darkroomPanel()
             HStack(spacing: AppTheme.Spacing.md) {
                 Button {
                     model.isPaused ? model.resume() : model.pause()
@@ -195,7 +205,7 @@ struct IngestProgressPanel: View {
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .padding()
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
     }
 
     private var hero: some View {
@@ -249,8 +259,8 @@ struct IngestProgressPanel: View {
         .frame(maxWidth: Self.heroWidth, alignment: .leading)
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color(.systemGroupedBackground))
-        .overlay(alignment: .top) { Divider() }
+        .background(DarkroomTheme.background)
+        .overlay(alignment: .top) { DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth) }
     }
 
     /// "48.2 GB of 61.0 GB · About 4 min left" — the time only once the
@@ -273,7 +283,7 @@ struct IngestProgressPanel: View {
                 Text(title)
                 Spacer(minLength: AppTheme.Spacing.xs)
                 Text(clamped.formatted(.percent.precision(.fractionLength(0))))
-                    .monospacedDigit().foregroundStyle(.secondary)
+                    .font(DarkroomTheme.label(.footnote)).foregroundStyle(.secondary)
             }
             .font(.footnote)
             ProgressView(value: clamped)
@@ -285,10 +295,11 @@ struct IngestProgressPanel: View {
 
     private func bar(_ title: String, _ fraction: Double) -> some View {
         HStack {
-            Text(title).frame(width: 64, alignment: .leading)
+            Text(title).frame(minWidth: 64, alignment: .leading).fixedSize(horizontal: true, vertical: false)
             ProgressView(value: min(1, max(0, fraction)))
             Text(fraction.formatted(.percent.precision(.fractionLength(0))))
-                .monospacedDigit().foregroundStyle(.secondary).frame(width: 44, alignment: .trailing)
+                .font(DarkroomTheme.label(.subheadline)).foregroundStyle(.secondary)
+                .frame(minWidth: 44, alignment: .trailing).fixedSize(horizontal: true, vertical: false)
         }
         .accessibilityElement(children: .combine)
     }

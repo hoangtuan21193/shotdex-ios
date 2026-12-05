@@ -27,13 +27,13 @@ struct SourcesGroup: View {
             }
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    if index > 0 { Divider().padding(.leading, 52) }
+                    if index > 0 { DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth).padding(.leading, 52) }
                     rowView(row)
                 }
                 // A card plugged in shows here within 2 s and opens nothing
                 // until tapped (FS-20 AC-19).
                 ForEach(dependencies.cards.connectedCards) { card in
-                    Divider().padding(.leading, 52)
+                    DarkroomTheme.hairline.frame(height: DarkroomTheme.hairlineWidth).padding(.leading, 52)
                     Button { openCard = card } label: { cardRow(card) }
                         .buttonStyle(.plain)
                 }
