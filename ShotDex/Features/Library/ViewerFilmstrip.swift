@@ -69,6 +69,7 @@ struct ViewerFilmstrip: View {
 /// One thumbnail: the grid's fast local rendition (never a download), a
 /// grey tile until it comes or when the photo is a file without one.
 private struct ViewerFilmstripCell: View {
+    @Environment(\.theme) private var theme
     let source: any PhotoBrowsingSource
     let assets: ViewerFilmstripAssets
     let index: Int
@@ -90,7 +91,7 @@ private struct ViewerFilmstripCell: View {
             select(index)
         } label: {
             ZStack {
-                Color(.tertiarySystemFill)
+                theme.fill
                 if let image {
                     Image(uiImage: image)
                         .resizable()

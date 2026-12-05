@@ -1544,6 +1544,7 @@ struct KeepTrashPill: View {
 /// §7.4a — user 2026-11-16): All Keep / All Trash on the left, Keep All or
 /// Delete N on the right, the switch and the pill the same height.
 struct DuplicateGroupBar: View {
+    @Environment(\.theme) private var theme
     static let height: CGFloat = 32
 
     let group: DuplicateGroup
@@ -1584,7 +1585,7 @@ struct DuplicateGroupBar: View {
                     // Says how many it keeps (FS-21 Q6, AC-56): "Keep All 3 Photos".
                     Label(String(localized: "Keep All \(group.count) Photos", comment: "Duplicates card: keep every photo of this group; the number is the group's size (always 2 or more)"),
                           systemImage: "checkmark")
-                        .barPill(fill: .accentColor)
+                        .barPill(fill: theme.accentFill, foreground: theme.onAccentFill)
                 }
                 .buttonStyle(.plain)
             } else {
@@ -1615,7 +1616,7 @@ struct DuplicateGroupBar: View {
             }
         }
         .padding(2)
-        .background(Color(.tertiarySystemFill), in: Capsule())
+        .background(theme.fill, in: Capsule())
         .fixedSize()
     }
 
@@ -1776,9 +1777,9 @@ private struct DuplicateRowCard: View {
 
 private extension View {
     /// The group bar's action pill, as tall as the switch beside it.
-    func barPill(fill: Color) -> some View {
+    func barPill(fill: Color, foreground: Color = .white) -> some View {
         font(.footnote.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(foreground)
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: DuplicateGroupBar.height)
             .background(fill, in: Capsule())
@@ -1878,6 +1879,7 @@ private struct DuplicateRowFacts: View {
 /// Sources shows each source's groups side by side; groups never mix
 /// sources. The note under the choices says why.
 struct DuplicatesSourceMenu: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: DuplicatesModel
 
     var body: some View {
@@ -1904,7 +1906,7 @@ struct DuplicatesSourceMenu: View {
             }
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: Self.height)
-            .background(Color(.tertiarySystemFill), in: Capsule())
+            .background(theme.fill, in: Capsule())
             .minimumHitTarget(drawnHeight: Self.height)
         }
         .tint(.primary)

@@ -161,6 +161,7 @@ extension ExternalDisplayHandset {
 /// board `IP_ExternalDisplay`): `On External Display`, or `External Display
 /// Blank`. 32pt, glass like the toolbar's capsules; it goes with the chrome.
 struct ExternalDisplayStatusPill: View {
+    @Environment(\.theme) private var theme
     /// The Viewer's clip plays on the external screen (FS-26 §4 video row):
     /// the phone shows only its still, so the pill says where it plays.
     var playsVideo = false
@@ -173,7 +174,7 @@ struct ExternalDisplayStatusPill: View {
             Image(systemName: "display")
                 .font(.subheadline.weight(.medium))
                 .accessibilityHidden(true)
-                .foregroundStyle(blank ? AnyShapeStyle(.secondary) : AnyShapeStyle(AppAccent.color))
+                .foregroundStyle(blank ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.accent))
             Text(blank
                  ? String(localized: "External Display Blank", comment: "Viewer status pill: the external screen is black (Blank Display)")
                  : playsVideo

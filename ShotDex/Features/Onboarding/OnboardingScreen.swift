@@ -6,6 +6,7 @@ import SwiftUI
 /// Under Continue, the free week and its price (FS-27 §6, AC-28) — words
 /// only; no purchase screen ever opens from here.
 struct OnboardingScreen: View {
+    @Environment(\.theme) private var theme
     /// Set by Continue; `RootTabView` shows the app from then on.
     static let hasContinuedKey = "onboarding.hasContinued"
 
@@ -58,7 +59,7 @@ struct OnboardingScreen: View {
         // A price that arrives late, or a purchase restored on a reinstall,
         // changes the line: it cross-fades rather than snapping.
         .animation(AppTheme.Motion.standard, value: line)
-        .background(Color(.systemBackground))
+        .background(theme.page)
         // The price comes back by itself when the connection does (AC-17's
         // rule): tried every 2 s while this screen is up and the line can
         // show, then stops.

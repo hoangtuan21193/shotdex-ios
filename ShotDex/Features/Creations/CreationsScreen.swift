@@ -304,6 +304,7 @@ struct CreationsScreen: View {
 /// One creation: the exported picture, what it is, and when it was last
 /// changed.
 private struct CreationCard: View {
+    @Environment(\.theme) private var theme
     let creation: Creation
 
     @Environment(PhotoLibraryService.self) private var photoLibrary
@@ -362,7 +363,7 @@ private struct CreationCard: View {
                     if isDraft { draftPill }
                     Text(dateLabel)
                         .font(.headline)
-                        .foregroundStyle(Color(.label))
+                        .foregroundStyle(theme.textPrimary)
                         .lineLimit(1)
                 }
                 Text(subtitle)
@@ -377,7 +378,7 @@ private struct CreationCard: View {
         }
         .padding(AppTheme.Spacing.md)
         .background(
-            Color(.secondarySystemBackground),
+            theme.surface,
             in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
         )
         .task(id: coverAssetId) { await loadThumbnail() }

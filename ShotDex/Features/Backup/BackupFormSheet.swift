@@ -2,6 +2,7 @@ import SwiftUI
 
 /// New Backup / Edit (FS-22.01 §2, board `PH_BackupNew` 2/5).
 struct BackupFormSheet: View {
+    @Environment(\.theme) private var theme
     @State var model: BackupFormModel
     /// Called with the saved job; the list starts it.
     var onSaved: (BackupJob) -> Void
@@ -202,7 +203,7 @@ struct BackupFormSheet: View {
                                     }
                                     .padding(.horizontal, AppTheme.Spacing.md)
                                     .frame(minHeight: AppTheme.Size.minTouch)
-                                    .background(Color(.tertiarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
+                                    .background(theme.fill, in: RoundedRectangle.app(AppTheme.Radius.sm))
                                 }
                                 .buttonStyle(.plain)
                                 .hoverEffect(.highlight)
@@ -334,7 +335,7 @@ struct BackupFormSheet: View {
                     .foregroundStyle(accent)
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .frame(minHeight: AppTheme.Size.minTouch)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
+                    .background(theme.fill, in: RoundedRectangle.app(AppTheme.Radius.sm))
             }
             .contentShape(Rectangle())
         }

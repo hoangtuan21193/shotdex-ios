@@ -5,6 +5,7 @@ import SwiftUI
 /// lenses, and photos per month over the last year. The whole card opens the
 /// Statistics dashboard, where the charts are listed and added.
 struct StatisticsOverviewCard: View {
+    @Environment(\.theme) private var theme
     /// nil while the first load runs; the card keeps its size meanwhile.
     let overview: StatsOverview?
     /// Regular width: figures on the left, the chart beside them, so a card
@@ -64,7 +65,7 @@ struct StatisticsOverviewCard: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value, format: .number)
                 .font(DarkroomTheme.figure(.title2))
-                .foregroundStyle(Color(.label))
+                .foregroundStyle(theme.textPrimary)
             Text(label)
                 .themeCaps(.caption2)
                 .foregroundStyle(.secondary)

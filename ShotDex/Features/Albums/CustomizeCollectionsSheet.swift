@@ -9,6 +9,7 @@ import SwiftUI
 /// stop responding — pressed on the simulator, measured, no toggle moved.
 /// Edit reorders; the rest of the time the switches work.
 struct CustomizeCollectionsSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Bindable var store: CollectionsLayoutStore
 
@@ -72,10 +73,10 @@ struct CustomizeCollectionsSheet: View {
             } label: {
                 HStack {
                     Label(section.displayName, systemImage: section.systemImage)
-                        .foregroundStyle(isShown ? Color(.label) : Color(.secondaryLabel))
+                        .foregroundStyle(isShown ? theme.textPrimary : theme.textSecondary)
                     Spacer()
                     Image(systemName: isShown ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(isShown ? AppAccent.color : Color(.tertiaryLabel))
+                        .foregroundStyle(isShown ? theme.accent : theme.textTertiary)
                 }
             }
             .buttonStyle(.plain)

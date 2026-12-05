@@ -398,6 +398,7 @@ struct StatisticsScreen: View {
 /// photo once; a source counts the photos with a copy there. The Duplicates
 /// popup's pill on phones, a bar item on iPad.
 struct StatisticsSourceMenu: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: StatisticsModel
 
     enum Style { case pill, toolbar }
@@ -425,7 +426,7 @@ struct StatisticsSourceMenu: View {
                 }
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(height: DuplicatesSourceMenu.height)
-                .background(Color(.tertiarySystemFill), in: Capsule())
+                .background(theme.fill, in: Capsule())
                 .minimumHitTarget(drawnHeight: DuplicatesSourceMenu.height)
             case .toolbar:
                 // An HStack, not a Label: a bar item drops a Label's title,

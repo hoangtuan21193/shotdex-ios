@@ -5,6 +5,7 @@ import SwiftUI
 /// to the photos it talks about. The chart card's look — the Darkroom panel
 /// (`panelBox()`), 16pt padding — and no tokens of its own.
 struct InsightsCard: View {
+    @Environment(\.theme) private var theme
     let state: StatisticsModel.InsightsLoad
     /// The index is still running: the sentences describe what it has read.
     var isIndexing = false
@@ -122,7 +123,7 @@ struct InsightsCard: View {
                 .frame(width: 22)
                 .accessibilityHidden(true)
             Text(sentence)
-                .foregroundStyle(Color(.label))
+                .foregroundStyle(theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if insight.filter != nil {

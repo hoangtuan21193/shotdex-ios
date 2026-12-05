@@ -4,6 +4,7 @@ import SwiftUI
 /// floating glass chrome. Tabs stay alive (and keep their navigation state)
 /// when switching, like the system TabView.
 struct RootTabView: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
 
     @State private var navigation = AppNavigation()
@@ -241,7 +242,7 @@ struct RootTabView: View {
             } else if shellLayout == nil {
                 // One frame, before the window is measured: neither root yet,
                 // so a wide iPad never builds the tab bar only to drop it.
-                Color(.systemBackground)
+                theme.page
             } else if let shellLayout, shellLayout.usesFrame {
                 // The iPad frame (FS-21): sidebar · content · inspector, on
                 // iOS 26 and on 17/18 alike — the system draws each its own way.

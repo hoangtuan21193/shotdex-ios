@@ -388,6 +388,7 @@ struct ServerUploadSheet: View {
 /// Same name on the server (FS-15.02 §5): the two files side by side, and
 /// the three answers.
 private struct ServerUploadConflictView: View {
+    @Environment(\.theme) private var theme
     let conflict: ServerUploadConflict
     let model: ServerUploadModel
     @State private var appliesToRemaining = false
@@ -436,7 +437,7 @@ private struct ServerUploadConflictView: View {
         VStack(spacing: 6) {
             ZStack {
                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm)
-                    .fill(Color(.secondarySystemBackground))
+                    .fill(theme.raised)
                 if let image {
                     Image(decorative: image, scale: 1)
                         .resizable()

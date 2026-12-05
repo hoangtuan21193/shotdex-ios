@@ -77,6 +77,7 @@ struct ToolInspectorToggle: View {
 /// icon amber under black). Its words say the whole job ("Resize 8 Photos
 /// and Delete Originals").
 struct ToolPrimaryToolbarButton: View {
+    @Environment(\.theme) private var theme
     let title: String
     /// What the toolbar shows at accessibility text sizes, where the whole
     /// sentence would lose its end ("…and Delete Originals") to the tail;
@@ -97,9 +98,9 @@ struct ToolPrimaryToolbarButton: View {
                 // Two lines at accessibility sizes when no short title can
                 // say the whole job ("…and Delete Originals" must show).
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                .foregroundStyle(isEnabled ? AppAccent.onFill : EditorTheme.dimText)
+                .foregroundStyle(isEnabled ? theme.onAccentFill : EditorTheme.dimText)
         }
-        .tint(AppAccent.fill)
+        .tint(theme.accentFill)
         .disabled(!isEnabled)
         .keyboardShortcut(isDestructive ? nil : .defaultAction)
         .accessibilityLabel(title)

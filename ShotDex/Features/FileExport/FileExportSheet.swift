@@ -6,6 +6,7 @@ import SwiftUI
 /// two-column card of the Mac-style canvas (`IP23_Export`, `IPP19_Export`).
 /// Tier A.
 struct FileExportSheet: View {
+    @Environment(\.theme) private var theme
     enum Layout { case form, card }
 
     @State var model: FileExportModel
@@ -222,7 +223,7 @@ struct FileExportSheet: View {
             .padding(.horizontal, FileExportMetrics.cardPadding)
             .padding(.vertical, AppTheme.Spacing.lg)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(theme.page)
         .toolbar(.hidden, for: .navigationBar)
     }
 
@@ -516,6 +517,7 @@ private struct RowHeight: ViewModifier {
 /// The card's grouped rows: a title over a rounded group, as the Form draws
 /// its sections.
 private struct CardGroup<Content: View>: View {
+    @Environment(\.theme) private var theme
     let title: String
     @ViewBuilder var content: Content
 
@@ -525,7 +527,7 @@ private struct CardGroup<Content: View>: View {
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) { content }
                 .padding(.horizontal, AppTheme.Spacing.lg)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.md))
+                .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.md))
         }
     }
 }

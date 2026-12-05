@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A 32pt thumbnail of a kind's first keeper, or a Quick clean row's keeper.
 private struct DuplicatesKindThumbnail: View {
+    @Environment(\.theme) private var theme
     @Environment(PhotoLibraryService.self) private var photoLibrary
     let asset: PHAsset?
     @State private var image: UIImage?
@@ -10,7 +11,7 @@ private struct DuplicatesKindThumbnail: View {
 
     var body: some View {
         RoundedRectangle.app(AppTheme.Radius.sm)
-            .fill(Color(.tertiarySystemFill))
+            .fill(theme.fill)
             .overlay {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFill()
@@ -169,6 +170,7 @@ struct DuplicatesToolbarProgress: View {
     /// ring alone, the words still read by VoiceOver.
     var showsText = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.theme) private var theme
 
     var body: some View {
         // Accessibility sizes: the ring alone beside the fixed 340pt filter,
@@ -209,10 +211,10 @@ struct DuplicatesToolbarProgress: View {
         if let fraction = DuplicatesCheckProgress.fraction(step) {
             ZStack {
                 Circle()
-                    .stroke(Color(.tertiarySystemFill), lineWidth: Self.ringLine)
+                    .stroke(theme.fill, lineWidth: Self.ringLine)
                 Circle()
                     .trim(from: 0, to: max(0.03, min(1, fraction)))
-                    .stroke(Color.accentColor, style: StrokeStyle(lineWidth: Self.ringLine, lineCap: .round))
+                    .stroke(theme.accent, style: StrokeStyle(lineWidth: Self.ringLine, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
             .frame(width: Self.ringSide, height: Self.ringSide)
@@ -247,6 +249,7 @@ struct DuplicatesToolbarProgress: View {
 /// until the next check or the screen closes. Before, the words vanished and
 /// nothing said the comparison was incomplete.
 struct DuplicatesToolbarStopped: View {
+    @Environment(\.theme) private var theme
     let stopped: DuplicatesStoppedCheck
     var showsText = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -289,7 +292,7 @@ struct DuplicatesToolbarStopped: View {
         let fraction = Double(stopped.processed) / Double(stopped.total)
         return ZStack {
             Circle()
-                .stroke(Color(.tertiarySystemFill), lineWidth: DuplicatesToolbarProgress.ringLine)
+                .stroke(theme.fill, lineWidth: DuplicatesToolbarProgress.ringLine)
             Circle()
                 .trim(from: 0, to: max(0.03, min(1, fraction)))
                 .stroke(Color.secondary, style: StrokeStyle(lineWidth: DuplicatesToolbarProgress.ringLine, lineCap: .round))
@@ -310,6 +313,7 @@ struct DuplicatesToolbarStopped: View {
 /// what it would mark, a tick per row, and one button that marks — nothing
 /// is deleted here.
 struct DuplicatesQuickCleanSheet: View {
+    @Environment(\.theme) private var theme
     let model: DuplicatesModel
     var cleanup: DuplicatesCleanup = .quickClean
     @Environment(\.dismiss) private var dismiss
@@ -367,7 +371,7 @@ struct DuplicatesQuickCleanSheet: View {
             HStack(spacing: AppTheme.Spacing.md) {
                 Image(systemName: isTicked ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isTicked ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(isTicked ? theme.accent : Color.secondary)
                 DuplicatesKindThumbnail(asset: model.assetsById[item.keeperId])
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Remove \(item.removal.remove.count) · \(DuplicatesScreen.byteFormatter.string(fromByteCount: Int64(item.removal.removeBytes)))",

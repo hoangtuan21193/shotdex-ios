@@ -5,6 +5,7 @@ import SwiftUI
 /// index controls, display options, camera database, statistics options,
 /// privacy.
 struct SettingsScreen: View {
+    @Environment(\.theme) private var theme
     /// Shorthand for the row labels, which every section reads from.
     private typealias Row = SettingsRowLabel
 
@@ -286,7 +287,7 @@ struct SettingsScreen: View {
                 valueLineLimit: 2
             )
         }
-        .foregroundStyle(Color(.label))
+        .foregroundStyle(theme.textPrimary)
         .settingsRowInsets()
         .accessibilityIdentifier("settings.root.unlock")
     }
@@ -302,7 +303,7 @@ struct SettingsScreen: View {
                 // status in the Duo's 280pt sidebar (row 29e2).
                 HStack(spacing: 0) {
                     Text(UnlockCopy.settingsRow)
-                        .foregroundStyle(Color(.label))
+                        .foregroundStyle(theme.textPrimary)
                         .lineLimit(1)
                         .layoutPriority(1)
                     Spacer(minLength: AppTheme.Spacing.md)
@@ -661,7 +662,7 @@ struct SettingsScreen: View {
             if let trailing {
                 Text(trailing)
                     .font(DarkroomTheme.label(.body))
-                    .foregroundStyle(Color(.secondaryLabel))
+                    .foregroundStyle(theme.textSecondary)
                     // Pinned: a greedy label must not push the number off the row.
                     .fixedSize()
             }

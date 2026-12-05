@@ -272,6 +272,7 @@ struct CaptionKeywordSheet: View {
 /// write longer than a second runs, no Cancel: the write is one block
 /// (FS-02.07 §5). The shape of `OriginalDownloadModal`'s card.
 private struct UpdatingPhotosModal: View {
+    @Environment(\.theme) private var theme
     let count: Int
 
     var body: some View {
@@ -288,7 +289,7 @@ private struct UpdatingPhotosModal: View {
             .frame(maxWidth: 320)
             .background(
                 RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-                    .fill(Color(.secondarySystemBackground))
+                    .fill(theme.raised)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)

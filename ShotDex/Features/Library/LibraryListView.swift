@@ -191,6 +191,7 @@ struct LibraryListView: View {
 /// The column header (board `IP_LibraryList`: 36pt, 13 semibold secondary,
 /// the sorted column in primary with a chevron). Every title is a button.
 private struct LibraryListHeader: View {
+    @Environment(\.theme) private var theme
     let layout: LibraryListLayout
     let sort: LibraryListSort?
     let isEnabled: (LibraryListColumn) -> Bool
@@ -252,7 +253,7 @@ private struct LibraryListHeader: View {
         } label: {
             Image(systemName: Self.symbol(tick))
             .font(.title3)
-            .foregroundStyle(tick == .none ? AnyShapeStyle(.secondary) : AnyShapeStyle(AppAccent.color))
+            .foregroundStyle(tick == .none ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.accent))
             .frame(width: LibraryListLayout.tickColumnWidth, height: LibraryListLayout.headerHeight)
             .contentShape(Rectangle())
         }

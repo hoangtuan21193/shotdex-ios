@@ -3,6 +3,7 @@ import SwiftUI
 /// One source in Settings › Sources (board `PH_SettingsSources`): tile, name
 /// with its kind badge, and a status line with a dot.
 struct SourceRowView: View {
+    @Environment(\.theme) private var theme
     let row: SourcesModel.Row
     /// After the free week without ShotDex Unlock (`AccessState.holdsPaidWork`).
     var holdsSync = false
@@ -39,14 +40,14 @@ struct SourceRowView: View {
                                     .accessibilityLabel(Text(verbatim: UnlockCopy.requiresUnlock))
                             }
                             .font(.subheadline)
-                            .foregroundStyle(Color(.secondaryLabel))
+                            .foregroundStyle(theme.textSecondary)
                             .lineLimit(2)
                         }
                         .buttonStyle(.borderless)
                     } else {
                         Text(text.detail())
                             .font(.subheadline)
-                            .foregroundStyle(text.needsAttention ? Color.orange : Color(.secondaryLabel))
+                            .foregroundStyle(text.needsAttention ? Color.orange : theme.textSecondary)
                             .lineLimit(2)
                     }
                 }

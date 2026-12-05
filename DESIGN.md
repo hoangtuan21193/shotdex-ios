@@ -14,8 +14,8 @@ Mỗi màn hình phải khai báo rõ mình thuộc tầng nào. Không trộn h
 
 | Tầng | Dùng khi | Nền | Component gốc |
 | --- | --- | --- | --- |
-| **A. System** | Danh sách, form, cài đặt, thống kê, rule builder | `Color(.systemGroupedBackground)` + `List`/`Form` | SwiftUI chuẩn |
-| **B. Content** | Lưới ảnh, album, kết quả tìm kiếm | `Color(.systemBackground)`, ảnh tràn viền | `PhotoGridCollectionView` |
+| **A. System** | Danh sách, form, cài đặt, thống kê, rule builder | `theme.page` + `List`/`Form` `.themedList()` | SwiftUI chuẩn |
+| **B. Content** | Lưới ảnh, album, kết quả tìm kiếm | `theme.page`, ảnh tràn viền | `PhotoGridCollectionView` |
 | **C. Glass chrome** | Thanh nổi trên ảnh: tab bar, selection bar, nút tròn, panel trạng thái | Kính mờ trong suốt | `GlassPanel`, `GlassIconButton`, `LiquidGlassTabBar`, `.glassBackground(_:)` |
 | **D. Tool (dark)** | Toàn màn hình chỉnh sửa: Photo Editor, Compress, Collage, Video Studio | `EditorTheme.background` (đen) / `panelSolid` `#0F1012` | `EditorTheme`, `.editorGlass()`, `EditorPillLabel` |
 
@@ -38,7 +38,7 @@ Sau ba vòng mockup (pastel, tile màu, Editorial), người dùng chọn kiểu
 giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trước khi chốt.
 
 - **Luôn tối.** `ShotDexApp` đặt `.preferredColorScheme(.dark)` ở gốc; không còn bản sáng trên iPhone/iPad/Duo (Mac chưa đổi).
-  Tầng A/B/C vẫn dùng system color — ở chế độ tối chúng ra đúng bảng tối.
+  Tầng A/B/C đọc màu từ `@Environment(\.theme)` (`Theme.darkroom`), không gọi system color trực tiếp.
 - **Token: `DarkroomTheme`** (`Core/Theme/DarkroomTheme.swift`), chỉ màu và font:
   `background` #0B0B0C (nền trang tab duyệt), `panel` #1C1C1E (ô số liệu, hàng là hộp — trùng màu hàng `List` grouped ở chế độ tối, để màn Form và hộp tự vẽ nằm trên một mặt), `hairline` trắng 10 %,
   `label(_:)` mono `.medium` theo text style, `figure(_:)` mono `.semibold`, `labelTracking` 1.2.
@@ -109,19 +109,25 @@ tính là nút: công tắc bật, badge chọn ảnh trong lưới, chart, vòn
 (MAC_STYLE), và nền amber nhạt chỉ để trang trí, không bấm được (ô icon Empty Library/Onboarding/Ingest, bong bóng chat của
 người dùng và pill trạng thái ở Support, vùng thả Set Aside của Collage).
 
-Không dùng `Color.accentColor`, không dùng `.orange`, không hardcode `#EB9526`. Trong `ButtonStyle` cần accent thì truyền vào qua init, vì `@Environment` không resolve trong `makeBody`.
+Không dùng `Color.accentColor`, không dùng `.orange`, không hardcode `#EB9526`. Đọc `theme.accent` (chữ, glyph), `theme.accentFill` + `theme.onAccentFill` (nút có chữ), `theme.selection` + `selectionWidth` (viền chọn); `AppAccent` chỉ còn ở nơi không đọc được environment (UIKit, gốc app). Trong `ButtonStyle` cần accent thì truyền vào qua init, vì `@Environment` không resolve trong `makeBody`.
 
 ### 3.2 Bảng màu tầng A/B/C
 
-Chỉ dùng system color để tự có light/dark:
+**Màu chữ/nền ở tầng A–C đọc từ `@Environment(\.theme) private var theme`**; không gọi `Color(.label)`,
+`Color(.secondaryLabel)`, `.systemGroupedBackground`, `.secondarySystemBackground`, `Color.accentColor` trực tiếp —
+đổi theme là thay một giá trị ở gốc. `List`/`Form` thêm `.themedList()`. UIKit đọc `theme.uiColor(_:)` (cell lưới/list
+còn dùng màu nhãn hệ thống, cùng pixel, tới khi bỏ `DarkroomTheme`). System color chỉ còn cho màu trạng thái và fill
+chưa có vai trò (`.systemFill`, `.secondarySystemFill`).
 
 | Vai trò | Token |
 | --- | --- |
-| Nền màn hình | `.systemGroupedBackground` |
-| Nền card/section | `.secondarySystemGroupedBackground` |
+| Nền màn hình, nền sheet | `theme.page` |
+| Nền card/section, hộp | `theme.surface` (`.panelBox()`) |
+| Ô nổi trong sheet, popover | `theme.raised` |
+| Nền badge, nút tròn nhỏ | `theme.fill` |
 | Nền control phụ | `.secondarySystemFill` |
-| Chữ chính / phụ / mờ | `.label` / `.secondaryLabel` / `.tertiaryLabel` |
-| Đường kẻ | `.separator` |
+| Chữ chính / phụ / mờ | `theme.textPrimary` / `textSecondary` / `textTertiary` |
+| Đường kẻ | `theme.hairline` (`Hairline()`) |
 | Phá hủy | `.red` (system) |
 | Thành công | `.green` (system) |
 | Cảnh báo | `.orange` (system) |
@@ -296,7 +302,7 @@ Adjustment icon lấy từ `PhotoAdjustmentKind.systemImage`; mask icon từ `Ph
 | Ô nhập khoảng số | `NumericRangeField` | `Shared/NumericRangeField.swift` |
 | Ô nhập token gợi ý | `AutocompleteTokenField` | `Shared/AutocompleteTokenField.swift` |
 | Section rule builder | `RuleBuilderSections`, `SmartAlbumRuleRow` | `Shared/`, `Albums/` |
-| Thẻ tiến trình dạng modal (mọi tác vụ dài khoá màn: Resize, lưu hàng loạt, Panorama, Collage, Share tải gốc, stack) | `JobProgressCard` — rộng **380** màn rộng / 320 compact, đệm 20, `r-lg`; tiêu đề `.title3` semibold ("Resizing 2 of 5"), **chỉ một** thanh `ProgressView(value:)` rộng cả thẻ (chưa có tỉ lệ thì spinner lớn thay chỗ thanh — không bao giờ spinner cạnh thanh), một dòng `.footnote` phụ ("42% · About 2 min left"), Cancel hàng cao ≥ 44; kiểu `.editor` (`panelSolid`) hoặc `.system` (`.secondarySystemBackground`); `.jobProgressScrim` nuốt chạm | `Shared/OriginalDownloadModal.swift` |
+| Thẻ tiến trình dạng modal (mọi tác vụ dài khoá màn: Resize, lưu hàng loạt, Panorama, Collage, Share tải gốc, stack) | `JobProgressCard` — rộng **380** màn rộng / 320 compact, đệm 20, `r-lg`; tiêu đề `.title3` semibold ("Resizing 2 of 5"), **chỉ một** thanh `ProgressView(value:)` rộng cả thẻ (chưa có tỉ lệ thì spinner lớn thay chỗ thanh — không bao giờ spinner cạnh thanh), một dòng `.footnote` phụ ("42% · About 2 min left"), Cancel hàng cao ≥ 44; kiểu `.editor` (`panelSolid`) hoặc `.system` (`theme.surface`); `.jobProgressScrim` nuốt chạm | `Shared/OriginalDownloadModal.swift` |
 | Modal tải bản gốc iCloud trước khi Share | `OriginalDownloadModal` — dùng `JobProgressCard` kiểu `.system`, giữa safe area của scene (cover Duo không nằm dưới rail 84pt), scrim đen 35%; tiêu đề "Downloading 3 of 12 from iCloud", dòng phụ "42% · 24 MB"; kết cục (Share N · Retry · Cancel; hết chỗ + OK; danh sách bị bỏ) hiện **trong cùng thẻ**. Không kính, hai nhánh iOS như nhau | `Shared/OriginalDownloadModal.swift` |
 | Dòng tải bản gốc trong màn xử lý của tác vụ (Resize, Collage) | `OriginalDownloadLine` — `ProgressView(value:)` + dòng `.subheadline` mono-digit "Downloading from iCloud · k of n · N%", đặt **trong** màn/modal xử lý sẵn có; không bao giờ mở modal mới | `Shared/OriginalDownloadModal.swift` |
 | Card Insights đầu Statistics (tầng A) | `InsightsCard` — dáng `ChartCard`, không token riêng: `.secondarySystemGroupedBackground`, `r-lg`, đệm 16; header `Insights` `.headline` + menu `ellipsis.circle` (Hide Insights); tối đa 3 câu, mỗi câu = symbol `.secondary` + câu + chevron `.tertiary` khi mở Library đã lọc, **cả hàng** là vùng chạm; màn rộng chia 2–3 cột như dashboard, `Hairline` giữa câu (ngang) và giữa cột (dọc) | `Statistics/InsightsCard.swift` |
@@ -385,7 +391,7 @@ Tab Utilities (tách khỏi Collections 2026-10-20) **không** dùng thẻ một
 một hàng bị người dùng chê "xấu quá": mười nút giống hệt nhau đọc ra một bức tường, tiêu đề nhóm `.title2` to hơn chính
 công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay (để chia cột được trên màn rộng):
 
-- Nền `.systemGroupedBackground`; mỗi nhóm một thẻ `.secondarySystemGroupedBackground`, `r-lg`; tiêu đề nhóm chữ hoa
+- Nền `theme.page` (`.themedList()`); mỗi nhóm một thẻ `theme.surface`, `r-lg`; tiêu đề nhóm chữ hoa
   nhỏ `.footnote` đậm vừa `.secondary`, thụt 16, cách thẻ 8; 24 giữa hai nhóm.
 - Hàng (`UtilityRowLabel` = `ThemeRow`): đệm 16 ngang (của thẻ) / 8 dọc, **tối thiểu 52** (`AppTheme.Size.rowMinHeight`,
   D3); glyph `.body` `.secondary` trong cột 28 (scale theo `.body`), tên `.body`, **số đếm `.secondary` mono-digit bên

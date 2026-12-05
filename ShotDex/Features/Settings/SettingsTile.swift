@@ -73,6 +73,7 @@ struct SettingsTileIcon: View {
 /// (FS-08.01b §2). The control that changes the row — a switch, a picker, a
 /// chevron — is the container's to add.
 struct SettingsTileRowLabel: View {
+    @Environment(\.theme) private var theme
     let title: String
     let value: String?
     let systemImage: String
@@ -102,7 +103,7 @@ struct SettingsTileRowLabel: View {
                         .monospacedDigit()
                         // A fixed colour, not `.secondary`: inside a
                         // destructive button that resolves to a pale red.
-                        .foregroundStyle(Color(.secondaryLabel))
+                        .foregroundStyle(theme.textSecondary)
                         .lineLimit(valueLineLimit)
                         // "4 built-in · 3 custom" is read with a pause, not as
                         // "dot".
@@ -117,7 +118,7 @@ struct SettingsTileRowLabel: View {
 
     private var titleColor: AnyShapeStyle {
         switch titleStyle {
-        case .standard: AnyShapeStyle(Color(.label))
+        case .standard: AnyShapeStyle(theme.textPrimary)
         case .action: AnyShapeStyle(.tint)
         case .destructive: AnyShapeStyle(.red)
         }

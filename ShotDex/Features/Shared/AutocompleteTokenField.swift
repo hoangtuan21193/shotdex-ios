@@ -6,6 +6,7 @@ import SwiftUI
 /// from `suggestions` (indexed values) appear as tappable rows while typing.
 /// Any text is allowed — suggestions only assist; they don't constrain.
 struct AutocompleteTokenField: View {
+    @Environment(\.theme) private var theme
     @Environment(\.appAccent) private var accent
     let title: String
     @Binding var tokens: [String]
@@ -50,7 +51,7 @@ struct AutocompleteTokenField: View {
             ForEach(tokens, id: \.self) { token in
                 HStack {
                     Text(token)
-                        .foregroundStyle(Color(.label))
+                        .foregroundStyle(theme.textPrimary)
                     Spacer()
                     Button {
                         tokens.removeAll { $0 == token }
@@ -81,7 +82,7 @@ struct AutocompleteTokenField: View {
                         Image(systemName: "plus.circle")
                             .foregroundStyle(accent)
                         Text(suggestion)
-                            .foregroundStyle(Color(.label))
+                            .foregroundStyle(theme.textPrimary)
                         Spacer()
                     }
                 }

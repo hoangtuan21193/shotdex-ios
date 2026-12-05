@@ -7,6 +7,7 @@ struct UploadedToServerDestination: Hashable {}
 /// copies are — one row per connection and folder, each opening its photos —
 /// and the "free up space later" half of the delete offer.
 struct UploadedToServerScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @State private var assetIds: [String]?
     @State private var destinations: [UploadDestination] = []
@@ -162,7 +163,7 @@ struct UploadedToServerScreen: View {
             .padding(.horizontal, AppTheme.Spacing.xl)
             .padding(.vertical, AppTheme.Spacing.sm)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(theme.page)
     }
 
     /// "4 folders on 2 servers".
@@ -269,7 +270,7 @@ private struct UploadedFolderCard: View {
         VStack(spacing: 0) {
             HStack(spacing: 2) {
                 ForEach(0..<3, id: \.self) { index in
-                    Color(.tertiarySystemFill)
+                    theme.fill
                         .aspectRatio(1, contentMode: .fit)
                         .overlay {
                             if index < assets.count {
@@ -286,7 +287,7 @@ private struct UploadedFolderCard: View {
                      detailTruncation: .head)
             .padding(.horizontal, AppTheme.Spacing.md)
         }
-        .background(Color(.secondarySystemGroupedBackground))
+        .background(theme.surface)
         .clipShape(RoundedRectangle.app(AppTheme.Radius.lg))
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)

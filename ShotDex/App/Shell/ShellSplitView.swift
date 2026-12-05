@@ -905,6 +905,7 @@ struct ShellToolbarTitle: View {
 /// 17pt label, an accent glyph and a secondary count; Settings at the top,
 /// the index's state at the foot.
 struct ShellSidebar: View {
+    @Environment(\.theme) private var theme
     @Binding var selection: SidebarItem?
     let libraryModel: LibraryModel?
     let albumsModel: AlbumsModel?
@@ -996,7 +997,7 @@ struct ShellSidebar: View {
                 } label: {
                     Text(String(localized: "Utilities", comment: "iPad sidebar group; tapping it opens the Utilities page"))
                         .themeCaps()
-                        .foregroundStyle(selection == .utilities ? Color(.label) : Color(.secondaryLabel))
+                        .foregroundStyle(selection == .utilities ? theme.textPrimary : theme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -1046,7 +1047,7 @@ struct ShellSidebar: View {
     private var addGlyph: some View {
         Image(systemName: "plus")
             .font(.body.weight(.medium))
-            .foregroundStyle(Color(.secondaryLabel))
+            .foregroundStyle(theme.textSecondary)
             .padding(AppTheme.Spacing.sm)
             .contentShape(Rectangle().inset(by: -AppTheme.Spacing.sm))
             .hoverEffect(.highlight)
@@ -1060,7 +1061,7 @@ struct ShellSidebar: View {
             // Darkroom (DESIGN.md §2a): the group names in small mono caps.
             Text(title)
                 .themeCaps()
-                .foregroundStyle(Color(.secondaryLabel))
+                .foregroundStyle(theme.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: AppTheme.Spacing.sm)
             trailing()
@@ -1117,7 +1118,7 @@ struct ShellSidebar: View {
             RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
                 // The Mac board's `accentSoft` (14 % accent): a drop lights the
                 // row in the accent, unlike the grey of the chosen row.
-                .fill(isDropTarget ? AppAccent.color.opacity(0.14) : isSelected ? Color(.systemFill) : .clear)
+                .fill(isDropTarget ? theme.accent.opacity(0.14) : isSelected ? Color(.systemFill) : .clear)
                 .padding(.horizontal, AppTheme.Spacing.sm)
         )
     }
@@ -1131,7 +1132,7 @@ struct ShellSidebar: View {
         } label: {
             Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color(.secondaryLabel))
+                .foregroundStyle(theme.textSecondary)
                 .rotationEffect(.degrees(isAlbumsExpanded ? 90 : 0))
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
@@ -1152,7 +1153,7 @@ struct ShellSidebar: View {
                 .font(.system(size: Self.iconSize))
                 // Darkroom: accent only on the row that is open, not on
                 // every glyph of the list.
-                .foregroundStyle(selection == item ? AnyShapeStyle(AppAccent.color) : AnyShapeStyle(Color(.secondaryLabel)))
+                .foregroundStyle(selection == item ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.textSecondary))
                 .frame(width: Self.iconSlot)
                 .accessibilityHidden(true)
             Text(title)

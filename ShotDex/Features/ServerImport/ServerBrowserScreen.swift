@@ -824,12 +824,13 @@ private extension ServerBrowserItem {
 /// A folder or a non-photo file in the Icons grid: the same square as a
 /// photo tile without a preview, glyph over name (FS-17.01 §2b).
 struct ServerGlyphTile: View {
+    @Environment(\.theme) private var theme
     let name: String
     let symbol: String
     let isFolder: Bool
 
     var body: some View {
-        Color(.secondarySystemBackground)
+        theme.surface
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 VStack(spacing: 6) {
@@ -856,6 +857,7 @@ struct ServerGlyphTile: View {
 /// One item in the List view (FS-17.01 §2b): 44pt square, name, a second
 /// line, and In Library or a chevron.
 struct ServerListRow: View {
+    @Environment(\.theme) private var theme
     let item: ServerBrowserItem
     let image: CGImage?
     let modified: Date?
@@ -910,7 +912,7 @@ struct ServerListRow: View {
     @ViewBuilder
     private var thumbnail: some View {
         ZStack {
-            Color(.secondarySystemBackground)
+            theme.surface
             switch item {
             case .folder:
                 Image(systemName: "folder.fill").foregroundStyle(.tint)
@@ -961,6 +963,7 @@ private struct DownloadSheetItem: Identifiable {
 /// top-left, In Library bottom-left, selection bottom-right — where the
 /// Library tile keeps them.
 struct ServerPhotoCell: View {
+    @Environment(\.theme) private var theme
     let photo: ServerPhoto
     let image: CGImage?
     let hasNoPreview: Bool
@@ -969,7 +972,7 @@ struct ServerPhotoCell: View {
     let isSelected: Bool
 
     var body: some View {
-        Color(.secondarySystemBackground)
+        theme.surface
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 if let image {
@@ -1008,14 +1011,14 @@ struct ServerPhotoCell: View {
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 20, weight: .semibold))
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, isSelected ? Color.accentColor : .clear)
+                        .foregroundStyle(.white, isSelected ? theme.accent : .clear)
                         .shadow(radius: 1)
                         .padding(5)
                 }
             }
             .overlay {
                 if isSelected {
-                    Rectangle().strokeBorder(Color.accentColor, lineWidth: 3)
+                    Rectangle().strokeBorder(theme.selection, lineWidth: theme.selectionWidth)
                 }
             }
             .contentShape(Rectangle())
@@ -1034,6 +1037,7 @@ struct ServerPhotoCell: View {
 /// Tapping a tile outside Select (FS-17.01 §4): a larger preview, what the
 /// file is, and Download for just this photo.
 struct ServerPhotoViewer: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let photo: ServerPhoto
     let model: ServerFolderModel
@@ -1047,7 +1051,7 @@ struct ServerPhotoViewer: View {
         NavigationStack {
             VStack(spacing: 16) {
                 ZStack {
-                    Color(.secondarySystemBackground)
+                    theme.surface
                     if let image = image ?? model.thumbnails[photo.id] {
                         Image(decorative: image, scale: 1)
                             .resizable()

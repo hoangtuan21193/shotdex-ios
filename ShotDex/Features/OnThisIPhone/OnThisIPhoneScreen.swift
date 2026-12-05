@@ -9,6 +9,7 @@ struct OnThisIPhoneDestination: Hashable {}
 /// Named "On This iPhone", not "Offline": "Offline" already means a source
 /// that is not connected.
 struct OnThisIPhoneScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.assetActions) private var assetActions
     @Environment(PhotoLibraryService.self) private var photoLibrary
@@ -200,7 +201,7 @@ struct OnThisIPhoneScreen: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(album.title)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color(.label))
+                        .foregroundStyle(theme.textPrimary)
                         .lineLimit(1)
                     Text(detail)
                         .font(.caption.monospacedDigit())
@@ -209,7 +210,7 @@ struct OnThisIPhoneScreen: View {
             }
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(minHeight: 52)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+            .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.lg))
         }
         .accessibilityLabel(album.keepsNewPhotos
             ? String(localized: "\(album.title), \(detail), keeps new photos", comment: "VoiceOver: a kept album chip")
@@ -363,6 +364,7 @@ struct OnThisIPhoneScreen: View {
 /// The card at the top: room the kept copies take next to what is free, and
 /// — while anything is coming down — how much is left, with Pause.
 private struct OnThisIPhoneStatusCard: View {
+    @Environment(\.theme) private var theme
     let keptBytes: Int64
     let waiting: Int
     let failed: Int
@@ -390,9 +392,9 @@ private struct OnThisIPhoneStatusCard: View {
                     let used = Double(space.total - space.free) / Double(space.total)
                     let kept = Double(keptBytes) / Double(space.total)
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color(.tertiarySystemFill))
+                        Capsule().fill(theme.fill)
                         Capsule().fill(Color(.systemGray3)).frame(width: geometry.size.width * used)
-                        Capsule().fill(Color.accentColor).frame(width: max(4, geometry.size.width * kept))
+                        Capsule().fill(theme.accent).frame(width: max(4, geometry.size.width * kept))
                     }
                 }
                 .frame(height: 8)
@@ -436,7 +438,7 @@ private struct OnThisIPhoneStatusCard: View {
             }
         }
         .padding(AppTheme.Spacing.md)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+        .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.lg))
         .task { space = Self.readSpace() }
     }
 

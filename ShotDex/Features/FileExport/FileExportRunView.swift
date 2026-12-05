@@ -4,6 +4,7 @@ import SwiftUI
 /// a bar, bytes and time left, the file being made and its step; Cancel
 /// asks first (FS-03.07c §2).
 struct FileExportRunningView: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: FileExportModel
     @State private var isConfirmingStop = false
 
@@ -23,7 +24,7 @@ struct FileExportRunningView: View {
                             .monospacedDigit()
                     }
                     .padding(AppTheme.Spacing.lg)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.md))
                     .accessibilityElement(children: .combine)
 
                     if let name = model.progress.currentName {
@@ -47,7 +48,7 @@ struct FileExportRunningView: View {
                             .padding(.horizontal, AppTheme.Spacing.lg)
                             .frame(minHeight: AppTheme.Size.minTouch)
                             .padding(.vertical, AppTheme.Spacing.xs)
-                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.md))
+                            .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.md))
                             .accessibilityElement(children: .combine)
                         }
                     }
@@ -66,7 +67,7 @@ struct FileExportRunningView: View {
                 .buttonStyle(.primaryAction(.destructive))
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(theme.page)
         .confirmationDialog(ExportCopy.stopTitle, isPresented: $isConfirmingStop, titleVisibility: .visible) {
             Button(ExportCopy.stop, role: .destructive) { model.cancel() }
             Button(ExportCopy.keepExporting, role: .cancel) {}
@@ -86,6 +87,7 @@ struct FileExportRunningView: View {
 /// The summary (`PH36_ExportSummary`): what arrived, what did not and why,
 /// and the way on — Export Remaining, Retry Failed, or another folder.
 struct FileExportSummaryView: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: FileExportModel
     var onDone: () -> Void
 
@@ -131,7 +133,7 @@ struct FileExportSummaryView: View {
                                     .accessibilityElement(children: .combine)
                                 }
                             }
-                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.md))
+                            .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.md))
                         }
                     }
                 }
@@ -155,7 +157,7 @@ struct FileExportSummaryView: View {
                     .buttonStyle(.primaryAction)
             } }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(theme.page)
     }
 
     private var summary: FileExportSummary {

@@ -5,6 +5,7 @@ import SwiftUI
 /// dashboard card and the editor's live preview. Tapping a categorical/binned
 /// row drills into a filtered Library via `onDrill` (nil disables drilling).
 struct ChartContentView: View {
+    @Environment(\.theme) private var theme
     let spec: ChartSpec
     let data: [ChartDatum]
     var isLoading: Bool = false
@@ -40,7 +41,7 @@ struct ChartContentView: View {
                     // A readout (DESIGN.md §2a).
                     Text(value)
                         .font(DarkroomTheme.figure(.largeTitle))
-                        .foregroundStyle(Color(.label))
+                        .foregroundStyle(theme.textPrimary)
                         // Mono runs wider than the old rounded face.
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -316,7 +317,7 @@ struct ChartContentView: View {
                     // same "iPhone 13 Pro · iPhone 13 Pro…".
                     Text(datum.label)
                         .font(.subheadline)
-                        .foregroundStyle(Color(.label))
+                        .foregroundStyle(theme.textPrimary)
                         .lineLimit(spec.dimension == .cameraLensPair ? 2 : 1)
                     Spacer()
                     // The count and its share are readouts (DESIGN.md §2a).

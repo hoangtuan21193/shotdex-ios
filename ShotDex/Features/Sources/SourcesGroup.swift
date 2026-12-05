@@ -38,7 +38,7 @@ struct SourcesGroup: View {
             Text("Photos stay where they are. Nothing is copied or moved. Rename, re-index or remove a source in Settings › Sources.",
                  comment: "Collections: footer under the Sources group")
                 .font(.footnote)
-                .foregroundStyle(Color(.secondaryLabel))
+                .foregroundStyle(theme.textSecondary)
         }
         .padding(.horizontal)
         .onAppear {

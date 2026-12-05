@@ -168,6 +168,7 @@ struct OriginalDownloadLine: View {
 /// where the bar goes. The detail line adds "About N min left" itself once
 /// the bar has moved for a few seconds.
 struct JobProgressCard<Accessory: View>: View {
+    @Environment(\.theme) private var theme
     let title: String
     let fraction: Double?
     var detail: String?
@@ -251,7 +252,7 @@ struct JobProgressCard<Accessory: View>: View {
 
     private var primaryText: Color { style == .editor ? .white : .primary }
     private var secondaryText: Color { style == .editor ? EditorTheme.secondaryText : .secondary }
-    private var tint: Color { style == .editor ? EditorTheme.accent : .accentColor }
+    private var tint: Color { style == .editor ? EditorTheme.accent : theme.accent }
 }
 
 extension JobProgressCard where Accessory == EmptyView {

@@ -6,6 +6,7 @@ import SwiftUI
 /// A live preview renders the chart as configured. Saving hands a fully-formed
 /// `ChartSpec` back to the caller (which persists via `StatisticsModel`).
 struct ChartEditorSheet: View {
+    @Environment(\.theme) private var theme
     /// Non-nil when editing (reuses the spec's id).
     var existing: ChartSpec?
     let dependencies: AppDependencies
@@ -257,7 +258,7 @@ struct ChartEditorSheet: View {
             } label: {
                 let isCustom = if case .custom = scope { true } else { false }
                 HStack {
-                    Text("Custom Range…").foregroundStyle(Color(.label))
+                    Text("Custom Range…").foregroundStyle(theme.textPrimary)
                     Spacer()
                     if isCustom {
                         Text(scope.title).foregroundStyle(.secondary)
@@ -275,7 +276,7 @@ struct ChartEditorSheet: View {
             scope = newScope
         } label: {
             HStack {
-                Text(title).foregroundStyle(Color(.label))
+                Text(title).foregroundStyle(theme.textPrimary)
                 Spacer()
                 if scope == newScope {
                     Image(systemName: "checkmark").foregroundStyle(.tint)

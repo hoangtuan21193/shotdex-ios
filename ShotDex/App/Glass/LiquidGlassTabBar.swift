@@ -44,6 +44,7 @@ enum AppTab: String, CaseIterable, Identifiable {
 /// a material-blurred pill holding the tabs, with a separate round
 /// search button beside it.
 struct LiquidGlassTabBar: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The bar draws its own chrome, so the two sizes it hardcodes have to
     /// scale by hand. Capped: past these the pill is taller than the gap it
@@ -109,7 +110,7 @@ struct LiquidGlassTabBar: View {
                         .lineLimit(1)
                 }
             }
-            .foregroundStyle(isSelected ? accent : Color(.secondaryLabel))
+            .foregroundStyle(isSelected ? accent : theme.textSecondary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .background {

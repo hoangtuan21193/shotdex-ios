@@ -29,6 +29,7 @@ struct AddToCollectionPresentation: Identifiable {
 /// any chosen photo has no Photos copy — adding would quietly leave those
 /// out. Adding a photo already in an album is a harmless no-op on both kinds.
 struct AddToCollectionSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDependencies.self) private var dependencies
 
@@ -179,7 +180,7 @@ struct AddToCollectionSheet: View {
     private func row(title: String, count: Int?, systemImage: String, isDimmed: Bool = false) -> some View {
         HStack {
             Label {
-                Text(title).foregroundStyle(Color(.label))
+                Text(title).foregroundStyle(theme.textPrimary)
             } icon: {
                 Image(systemName: systemImage).foregroundStyle(.tint)
             }
@@ -187,7 +188,7 @@ struct AddToCollectionSheet: View {
             if let count {
                 Text(count.formatted())
                     .font(DarkroomTheme.label(.subheadline))
-                    .foregroundStyle(Color(.secondaryLabel))
+                    .foregroundStyle(theme.textSecondary)
             }
         }
         .opacity(isDimmed ? 0.38 : 1)

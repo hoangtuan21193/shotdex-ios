@@ -34,6 +34,7 @@ private struct PhotoDetailActionTarget: Identifiable {
 /// Fullscreen photo viewer: horizontal paging between photos, pinch/double-tap
 /// zoom, swipe-down to dismiss, share, favorite, and the metadata panel.
 struct PhotoDetailScreen: View {
+    @Environment(\.theme) private var theme
     /// The environment's dismiss, read by a zero-size child instead of
     /// this body: with accessibility on (VoiceOver, Voice Control, a UI
     /// test) the frame's navigation stack hands down a new `DismissAction`
@@ -1325,12 +1326,12 @@ struct PhotoDetailScreen: View {
                 Text("Edit")
             }
             .fontWeight(.semibold)
-            .foregroundStyle(AppAccent.onFill)
+            .foregroundStyle(theme.onAccentFill)
         }
         // DESIGN.md §10: a filled control with words is `accentFill` under
         // `onAccentFill`, readable in both modes (R1: white on the stroke
         // accent was ~3:1).
-        .tint(AppAccent.fill)
+        .tint(theme.accentFill)
         .disabled(!menuBarRows.contains(.edit))
         .accessibilityLabel(Text("Edit"))
         if #available(iOS 26.0, *) {

@@ -8,6 +8,7 @@ struct BackupScreenDestination: Hashable {}
 /// and more shows the selected job beside the list (`IP_Backup`); the Duo's
 /// inner screen lays the cards two to a row (`DI_Backup`).
 struct BackupListScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.openURL) private var openURL
@@ -118,9 +119,9 @@ struct BackupListScreen: View {
                 Text(String(localized: "New Backup", comment: "Backup: add a job"))
             }
             .fontWeight(.semibold)
-            .foregroundStyle(AppAccent.onFill)
+            .foregroundStyle(theme.onAccentFill)
         }
-        .tint(AppAccent.fill)
+        .tint(theme.accentFill)
         .disabled(dependencies.fileServerCatalog.servers.isEmpty && coordinator.jobs.isEmpty)
         .accessibilityLabel(String(localized: "New Backup", comment: "Backup: add a job"))
         if #available(iOS 26.0, *) {

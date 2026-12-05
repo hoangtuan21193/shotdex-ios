@@ -36,6 +36,7 @@ final class PhotoGridScrubberModel {
 /// long enough to scroll: at 8pt wide it never competes with a photo, and a
 /// handle that fades away is one the user has to go hunting for.
 struct PhotoGridScrubber: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: PhotoGridScrubberModel
     /// Space to leave free at the top and bottom of the track, so the handle
     /// clears the nav bar and the floating chrome.
@@ -91,7 +92,7 @@ struct PhotoGridScrubber: View {
                             .fill(Color.primary.opacity(model.isScrubbing ? 0.85 : 0.45))
                             .overlay(
                                 Capsule()
-                                    .strokeBorder(Color(.systemBackground).opacity(0.6), lineWidth: 1)
+                                    .strokeBorder(theme.page.opacity(0.6), lineWidth: 1)
                             )
                             .frame(width: handleWidth, height: handleHeight)
                             .scaleEffect(x: model.isScrubbing ? 1.6 : 1, anchor: .center)

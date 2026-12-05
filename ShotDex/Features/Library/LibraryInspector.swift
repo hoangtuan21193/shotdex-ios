@@ -62,6 +62,7 @@ final class LibrarySelectionSummary {
 /// favorites — the last three set for the whole selection from here. The
 /// words are the Mac inspector's (`SelectionSummaryText`).
 struct LibraryInspector: View {
+    @Environment(\.theme) private var theme
     /// The selected photos, in pick order; empty when nothing is selected.
     let selectedIds: [String]
     let summaryModel: LibrarySelectionSummary
@@ -264,7 +265,7 @@ struct LibraryInspector: View {
         .padding(.vertical, AppTheme.Spacing.xs)
         .background {
             if isShared {
-                Capsule().fill(Color(.tertiarySystemFill))
+                Capsule().fill(theme.fill)
             } else {
                 Capsule().strokeBorder(Color(.separator), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
             }
@@ -373,7 +374,7 @@ struct LibraryInspector: View {
                     } label: {
                         Image(systemName: (common ?? 0) >= stars ? "star.fill" : "star")
                             .font(.body)
-                            .foregroundStyle((common ?? 0) >= stars ? AnyShapeStyle(AppAccent.color) : AnyShapeStyle(.secondary))
+                            .foregroundStyle((common ?? 0) >= stars ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
                             .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                             .contentShape(Rectangle())
                     }
@@ -451,6 +452,7 @@ struct LibraryInspector: View {
 /// Up to three of the selected photos stacked, the first on top (board
 /// `IP_LibrarySelect`, the Mac inspector's header).
 private struct SelectionStackThumbnails: View {
+    @Environment(\.theme) private var theme
     let ids: [String]
     let photoLibrary: PhotoLibraryService
 
@@ -462,7 +464,7 @@ private struct SelectionStackThumbnails: View {
         ZStack {
             ForEach(Array(ids.enumerated().reversed()), id: \.element) { index, id in
                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                    .fill(Color(.tertiarySystemFill))
+                    .fill(theme.fill)
                     .overlay {
                         if let image = images[id] {
                             Image(uiImage: image).resizable().scaledToFill()
@@ -471,7 +473,7 @@ private struct SelectionStackThumbnails: View {
                     .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-                            .strokeBorder(Color(.systemBackground), lineWidth: 1.5)
+                            .strokeBorder(theme.page, lineWidth: 1.5)
                     }
                     .frame(width: Self.side, height: Self.side)
                     .rotationEffect(.degrees(Double(index) * 6))

@@ -6,6 +6,7 @@ struct HiddenPhotosDestination: Hashable {}
 /// photos ShotDex has hidden, with Unhide on the selection bar where the
 /// other grids have Delete.
 struct HiddenPhotosScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.assetActions) private var assetActions
     @Environment(PhotoLibraryService.self) private var photoLibrary
@@ -149,9 +150,9 @@ struct HiddenPhotosScreen: View {
                 }
             }
             .fontWeight(.semibold)
-            .foregroundStyle(AppAccent.onFill)
+            .foregroundStyle(theme.onAccentFill)
         }
-        .tint(AppAccent.fill)
+        .tint(theme.accentFill)
         .disabled(selectedIds.isEmpty)
         if #available(iOS 26.0, *) {
             button.buttonStyle(.glassProminent)

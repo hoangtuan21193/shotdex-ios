@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 /// Add a Source (board `PH_AddSource`): pick what kind, then Files opens on
 /// Choose Folder…. Photos stay where they are; nothing is copied or moved.
 struct AddSourceSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.dismiss) private var dismiss
@@ -27,7 +28,7 @@ struct AddSourceSheet: View {
                     Text("Photos stay where they are. Nothing is copied or moved, and ShotDex never edits file contents.",
                          comment: "Add a Source: the promise at the top")
                         .font(.subheadline)
-                        .foregroundStyle(Color(.secondaryLabel))
+                        .foregroundStyle(theme.textSecondary)
                         .padding(.horizontal, AppTheme.Spacing.xs)
                     card {
                         option(title: String(localized: "Photos Library", comment: "Add a Source: the Photos library"),
@@ -66,14 +67,14 @@ struct AddSourceSheet: View {
                         Image(systemName: "sdcard")
                             .font(.title3)
                             .frame(width: 28)
-                            .foregroundStyle(Color(.secondaryLabel))
+                            .foregroundStyle(theme.textSecondary)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Have a memory card?", comment: "Add a Source: memory card hint title")
                                 .font(.subheadline.weight(.semibold))
                             Text("Connect a card reader or the camera over USB-C; the card shows under Sources.", comment: "Add a Source: memory card hint")
                                 .font(.footnote)
-                                .foregroundStyle(Color(.secondaryLabel))
+                                .foregroundStyle(theme.textSecondary)
                             // A card in Files is chosen once; plugged in again
                             // it is known by its volume (FS-20 AC-20).
                             Button(String(localized: "Choose Card…", comment: "Add a Source: pick a memory card in Files once")) {
@@ -177,7 +178,7 @@ struct AddSourceSheet: View {
              ? String(localized: "Files opens next; a USB-C drive shows under Locations.", comment: "Add a Source: above Choose Folder")
              : String(localized: "Turn on Add as Source in the connection’s form.", comment: "Add a Source: above Connect to Server"))
             .font(.footnote)
-            .foregroundStyle(Color(.secondaryLabel))
+            .foregroundStyle(theme.textSecondary)
     }
 
     private var footerButton: some View {
@@ -200,7 +201,7 @@ struct AddSourceSheet: View {
     private func radio(_ isOn: Bool) -> some View {
         Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
             .font(.title2)
-            .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.tertiaryLabel)))
+            .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(theme.textTertiary))
             .accessibilityHidden(true)
     }
 
@@ -218,13 +219,13 @@ struct AddSourceSheet: View {
             Image(systemName: systemImage)
                 .font(.title3)
                 .frame(width: 28)
-                .foregroundStyle(Color(.label))
+                .foregroundStyle(theme.textPrimary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
                 Text(detail)
                     .font(.subheadline)
-                    .foregroundStyle(Color(.secondaryLabel))
+                    .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

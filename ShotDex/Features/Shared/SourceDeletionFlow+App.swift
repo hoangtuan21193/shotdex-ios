@@ -93,6 +93,7 @@ extension View {
 /// the one the photo opens from checked. One photo lists each copy; several
 /// list one row per source. Tier A.
 struct DeleteCopiesSheet: View {
+    @Environment(\.theme) private var theme
     let request: DeletionTargetQueries.Request
     let cancel: () -> Void
     let confirm: (DeletionTargetQueries.Request) -> Void
@@ -120,13 +121,13 @@ struct DeleteCopiesSheet: View {
                     Text(lead)
                         .font(.subheadline)
                         // Explicit: `.secondary` inside a header style is a step lighter (board label2).
-                        .foregroundStyle(Color(.secondaryLabel))
+                        .foregroundStyle(theme.textSecondary)
                         .textCase(nil)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.bottom, AppTheme.Spacing.xs)
                 } footer: {
                     Text(MixedDeletionPlan.footnote)
-                        .foregroundStyle(Color(.secondaryLabel))
+                        .foregroundStyle(theme.textSecondary)
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                         .padding(.top, AppTheme.Spacing.xs)
@@ -155,7 +156,7 @@ struct DeleteCopiesSheet: View {
         .presentationDetents([.height(Self.height(rows: checklist?.rows.count ?? 0)), .large])
         .presentationDragIndicator(.visible)
         // Solid like the board: the lead and the rows stay legible over a busy grid.
-        .presentationBackground(Color(.systemGroupedBackground))
+        .presentationBackground(theme.page)
     }
 
     /// Room for the title, the lead, every row, the footnote and the button
@@ -223,7 +224,7 @@ struct DeleteCopiesSheet: View {
                     .foregroundStyle(.white, .tint)
             case .off:
                 Image(systemName: "circle")
-                    .foregroundStyle(Color(.tertiaryLabel))
+                    .foregroundStyle(theme.textTertiary)
             }
         }
         .font(.system(size: 22))

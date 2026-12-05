@@ -18,6 +18,7 @@ extension View {
 }
 
 private struct SettingsRowMarker: ViewModifier {
+    @Environment(\.theme) private var theme
     @Environment(SettingsNavigation.self) private var navigation
 
     let label: SettingsRowLabel
@@ -31,7 +32,7 @@ private struct SettingsRowMarker: ViewModifier {
             .settingsRowInsets()
             // `nil`, not `.clear`: a clear row background replaces the grouped
             // list's own fill and leaves the row floating on the grey.
-            .listRowBackground(isFlashing ? Color.accentColor.opacity(0.18) : nil)
+            .listRowBackground(isFlashing ? theme.accent.opacity(0.18) : nil)
             .animation(AppTheme.Motion.standard, value: isFlashing)
             .accessibilityIdentifier(
                 isFlashing

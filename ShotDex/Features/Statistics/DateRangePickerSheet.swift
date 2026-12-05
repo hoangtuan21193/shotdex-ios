@@ -5,6 +5,7 @@ import SwiftUI
 /// span between them is highlighted. Months run oldest → newest with the
 /// current month at the bottom, matching the Library grid orientation.
 struct DateRangePickerSheet: View {
+    @Environment(\.theme) private var theme
     /// Earliest month to offer (first indexed photo); defaults to 10 years back.
     var earliestDate: Date?
     var initialRange: ClosedRange<Date>?
@@ -192,10 +193,10 @@ struct DateRangePickerSheet: View {
     }
 
     private func foreground(for state: DayState, isFuture: Bool) -> Color {
-        if isFuture { return Color(.tertiaryLabel) }
+        if isFuture { return theme.textTertiary }
         switch state {
         case .single, .start, .end: return .white
-        case .inRange, .none: return Color(.label)
+        case .inRange, .none: return theme.textPrimary
         }
     }
 

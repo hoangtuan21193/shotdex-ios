@@ -15,6 +15,7 @@ import UniformTypeIdentifiers
 /// - short and narrow (the Duo's cover, 678pt behind its rail): one row per
 ///   source, the whole row the action, so all three fit above the fold.
 struct EmptyLibraryView: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(\.appAccent) private var accent
@@ -138,7 +139,7 @@ struct EmptyLibraryView: View {
             Image(systemName: "sdcard")
         }
         .font(.footnote)
-        .foregroundStyle(Color(.secondaryLabel))
+        .foregroundStyle(theme.textSecondary)
     }
 
     private var promiseLine: some View {
@@ -148,7 +149,7 @@ struct EmptyLibraryView: View {
             Image(systemName: "lock")
         }
         .font(.caption)
-        .foregroundStyle(Color(.secondaryLabel))
+        .foregroundStyle(theme.textSecondary)
     }
 
     private func glyph(_ systemImage: String, size: CGFloat) -> some View {
@@ -170,7 +171,7 @@ struct EmptyLibraryView: View {
             welcome
             Text(pitch)
                 .font(.subheadline)
-                .foregroundStyle(Color(.secondaryLabel))
+                .foregroundStyle(theme.textSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 620)
                 .padding(.top, AppTheme.Spacing.xs)
@@ -198,7 +199,7 @@ struct EmptyLibraryView: View {
                 .padding(.top, 10)
             Text(source.detail)
                 .font(.footnote)
-                .foregroundStyle(Color(.secondaryLabel))
+                .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
             Spacer(minLength: 18)
@@ -206,8 +207,8 @@ struct EmptyLibraryView: View {
                 Text(source.action)
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 40)
-                    .foregroundStyle(source.isPrimary ? Color.white : Color(.label))
-                    .background(source.isPrimary ? AnyShapeStyle(accent) : AnyShapeStyle(Color(.tertiarySystemFill)),
+                    .foregroundStyle(source.isPrimary ? Color.white : theme.textPrimary)
+                    .background(source.isPrimary ? AnyShapeStyle(accent) : AnyShapeStyle(theme.fill),
                                 in: Capsule())
                     .contentShape(Capsule())
             }
@@ -230,17 +231,17 @@ struct EmptyLibraryView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("or drag a folder here", comment: "Empty library: drop zone")
                     .font(.subheadline)
-                    .foregroundStyle(Color(.label))
+                    .foregroundStyle(theme.textPrimary)
                 Text("From Files open beside ShotDex", comment: "Empty library: drop zone detail")
                     .font(.caption)
             }
         }
-        .foregroundStyle(Color(.secondaryLabel))
+        .foregroundStyle(theme.textSecondary)
         .frame(maxWidth: .infinity, minHeight: 62)
         .background(isDropTargeted ? accent.opacity(0.1) : .clear, in: RoundedRectangle.app(AppTheme.Radius.sm))
         .overlay(
             RoundedRectangle.app(AppTheme.Radius.sm)
-                .strokeBorder(isDropTargeted ? accent : Color(.tertiaryLabel), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                .strokeBorder(isDropTargeted ? accent : theme.textTertiary, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
         )
         .onDrop(of: [.folder], isTargeted: $isDropTargeted) { providers in
             guard let provider = providers.first else { return false }
@@ -265,7 +266,7 @@ struct EmptyLibraryView: View {
                 .padding(.top, AppTheme.Spacing.md)
             Text(pitch)
                 .font(.subheadline)
-                .foregroundStyle(Color(.secondaryLabel))
+                .foregroundStyle(theme.textSecondary)
                 .padding(.top, AppTheme.Spacing.xs)
                 .padding(.bottom, AppTheme.Spacing.lg)
             VStack(spacing: 12) {
@@ -294,7 +295,7 @@ struct EmptyLibraryView: View {
                     .font(.headline)
                 Text(source.detail)
                     .font(.footnote)
-                    .foregroundStyle(Color(.secondaryLabel))
+                    .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(source.action) { perform(source) }
                     .font(.subheadline.weight(.semibold))
@@ -321,7 +322,7 @@ struct EmptyLibraryView: View {
             Text("Index the photos you already have, in Photos, in folders and drives, and on your NAS.",
                  comment: "Empty library: what ShotDex does, short")
                 .font(.subheadline)
-                .foregroundStyle(Color(.secondaryLabel))
+                .foregroundStyle(theme.textSecondary)
                 .padding(.top, AppTheme.Spacing.xs)
                 .padding(.bottom, 14)
             VStack(spacing: 10) {
@@ -341,10 +342,10 @@ struct EmptyLibraryView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(source.action)
                         .font(.headline)
-                        .foregroundStyle(Color(.label))
+                        .foregroundStyle(theme.textPrimary)
                     Text(source.detail)
                         .font(.footnote)
-                        .foregroundStyle(Color(.secondaryLabel))
+                        .foregroundStyle(theme.textSecondary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }

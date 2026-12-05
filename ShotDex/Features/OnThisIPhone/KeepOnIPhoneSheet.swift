@@ -31,6 +31,7 @@ enum KeepDevice {
 /// Viewing Copies (the default) or Originals, with what each costs and what
 /// is free — and, for an album, whether photos added later come too.
 struct KeepOnIPhoneSheet: View {
+    @Environment(\.theme) private var theme
     let request: KeepRequest
 
     @Environment(AppDependencies.self) private var dependencies
@@ -121,7 +122,7 @@ struct KeepOnIPhoneSheet: View {
         } label: {
             HStack(spacing: AppTheme.Spacing.md) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(Color(.label))
+                    Text(title).foregroundStyle(theme.textPrimary)
                     Text(detail).font(.footnote).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)

@@ -7,6 +7,7 @@ import SwiftUI
 /// the destructive "on". Tapping the flag a photo already has clears it,
 /// and tapping its current star clears the stars.
 struct PhotoMarkRow: View {
+    @Environment(\.theme) private var theme
     /// Where the row is drawn, which decides only the off-state discs.
     enum Surface {
         /// Tier D (the culling pass): dark glass.
@@ -74,7 +75,7 @@ struct PhotoMarkRow: View {
                     if isOn {
                         Circle().fill(flag == .pick ? accent : Color.red)
                     } else if surface == .viewer {
-                        Circle().fill(Color(.tertiarySystemFill))
+                        Circle().fill(theme.fill)
                     }
                 }
                 .modifier(TierDDisc(isActive: surface == .tierD, isOn: isOn))

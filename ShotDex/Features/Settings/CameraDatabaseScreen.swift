@@ -49,6 +49,7 @@ struct CameraDatabaseScreen: View {
 
 /// Sensor format picker for one unresolved camera model.
 struct SensorMappingScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appAccent) private var accent
@@ -68,7 +69,7 @@ struct SensorMappingScreen: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(format.displayName)
-                                    .foregroundStyle(Color(.label))
+                                    .foregroundStyle(theme.textPrimary)
                                 if let crop = format.typicalCropFactor {
                                     Text(String(format: "%.2f× crop", crop))
                                         .font(.footnote)

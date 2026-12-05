@@ -64,6 +64,7 @@ struct SelectedItemsSheet: View {
 /// One square tile with the same accent check badge the grid uses, so a pick
 /// reads identically in both places. Tapping anywhere on it deselects.
 private struct SelectedItemTile: View {
+    @Environment(\.theme) private var theme
     let assetId: String
     let photoLibrary: PhotoLibraryService
     let onTap: () -> Void
@@ -100,7 +101,7 @@ private struct SelectedItemTile: View {
     private var badge: some View {
         Image(systemName: "checkmark.circle.fill")
             .symbolRenderingMode(.palette)
-            .foregroundStyle(.white, AppAccent.color)
+            .foregroundStyle(.white, theme.accent)
             .font(.system(size: 22))
             .padding(6)
     }

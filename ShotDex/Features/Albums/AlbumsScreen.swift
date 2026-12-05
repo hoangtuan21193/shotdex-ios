@@ -4,6 +4,7 @@ import SwiftUI
 /// Collections tab: On This Day hero, then one row of cover tiles per
 /// collection group, then the Media Types and Utilities lists.
 struct AlbumsScreen: View {
+    @Environment(\.theme) private var theme
     /// Inside the iPad frame the gear is the sidebar's (`SettingsButton`).
     @Environment(\.isInShellFrame) private var isInShellFrame
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -690,13 +691,13 @@ struct AlbumsScreen: View {
                         .font(.caption.weight(.bold))
                 }
                 .fontWeight(.semibold)
-                .foregroundStyle(AppAccent.onFill)
+                .foregroundStyle(theme.onAccentFill)
                 // The board's 64×44 accent pill, drawn here: a prominent
                 // glass style left a menu's label blank (white on white,
                 // row 22c8 measured), so the bar's own glass is turned off
                 // for this item (`pageToolbar`).
                 .frame(width: 64, height: 44)
-                .background(AppAccent.fill, in: Capsule())
+                .background(theme.accentFill, in: Capsule())
                 .contentShape(Capsule())
                 .contentShape(.hoverEffect, Capsule())
                 .hoverEffect(.highlight)
@@ -1032,6 +1033,7 @@ extension AlbumsScreen {
 /// glyph is an identifier, not a picture, and a 44pt tinted square beside a
 /// single line of text reads as a thumbnail that failed to load.
 struct CollectionListRow: View {
+    @Environment(\.theme) private var theme
     let title: String
     let systemImage: String
     /// Said out loud but never drawn. Counts left this tab: a number beside
@@ -1064,7 +1066,7 @@ struct CollectionListRow: View {
 
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color(.label))
+                .foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
                 // A width chosen from the longest *English* name cannot hold
                 // every translation of it — German's "Bildschirmaufnahmen"

@@ -299,6 +299,7 @@ private enum UnlockLayout {
 }
 
 struct UnlockSheet: View {
+    @Environment(\.theme) private var theme
     @State private var model: UnlockSheetModel
     /// The sheet's own width: two columns need the whole 700.
     @State private var width: CGFloat = 0
@@ -336,12 +337,12 @@ struct UnlockSheet: View {
                 phone(content)
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(theme.page)
         .overlay(alignment: .topLeading) { closeButton }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Settings tints its own controls the system blue; the sheet is the
         // app's, amber.
-        .tint(AppAccent.color)
+        .tint(theme.accent)
         // Not swiped away while a purchase or a restore is out: the action
         // it unlocks would be lost.
         .interactiveDismissDisabled(model.isBusy)
@@ -407,13 +408,13 @@ struct UnlockSheet: View {
                     // list scrolled under it ends cleanly (4, near the board's
                     // 2pt gap above the button).
                     .padding(.top, AppTheme.Spacing.xs)
-                    .background(Color(.systemGroupedBackground))
+                    .background(theme.page)
                     // …and a fade above that: the gate states run a few points
                     // past the strip at rest, and a hard edge cut the last
                     // line of text in half (row 29e2, gateSync).
                     .overlay(alignment: .top) {
-                        LinearGradient(colors: [Color(.systemGroupedBackground).opacity(0),
-                                                Color(.systemGroupedBackground)],
+                        LinearGradient(colors: [theme.page.opacity(0),
+                                                theme.page],
                                        startPoint: .top, endPoint: .bottom)
                             .frame(height: UnlockSheetMetrics.scrollFade)
                             .offset(y: -UnlockSheetMetrics.scrollFade)
@@ -474,7 +475,7 @@ struct UnlockSheet: View {
         } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Color(.label))
+                .foregroundStyle(theme.textPrimary)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Circle())
                 .glassBackground(Circle())
@@ -579,7 +580,7 @@ struct UnlockSheet: View {
     private var cardBackground: some View {
         let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
         return shape
-            .fill(Color(.secondarySystemGroupedBackground))
+            .fill(theme.surface)
             .overlay {
                 if layout.cardsHaveBorder {
                     shape.strokeBorder(Color(.separator), lineWidth: 1)
@@ -596,7 +597,7 @@ struct UnlockSheet: View {
                         HStack(spacing: AppTheme.Spacing.md) {
                             Image(systemName: row.systemImage)
                                 .font(.system(size: 18))
-                                .foregroundStyle(AppAccent.color)
+                                .foregroundStyle(theme.accent)
                                 .frame(width: 22, height: 22)
                                 .accessibilityHidden(true)
                             Text(row.text)
@@ -667,13 +668,13 @@ struct UnlockSheet: View {
                 HStack(spacing: AppTheme.Spacing.sm) {
                     if content.primary == .waitingForApproval || isPurchasing(content.primary) {
                         ProgressView()
-                            .tint(content.isPrimaryEnabled ? AppAccent.onFill : Color(.tertiaryLabel))
+                            .tint(content.isPrimaryEnabled ? theme.onAccentFill : theme.textTertiary)
                     }
                     Text(UnlockCopy.primary(content.primary))
                         .font(.headline)
                         .multilineTextAlignment(.center)
                 }
-                .foregroundStyle(content.isPrimaryEnabled ? AppAccent.onFill : Color(.tertiaryLabel))
+                .foregroundStyle(content.isPrimaryEnabled ? theme.onAccentFill : theme.textTertiary)
                 .frame(maxWidth: .infinity, minHeight: layout.primaryHeight)
                 .background(
                     RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
@@ -718,7 +719,7 @@ struct UnlockSheet: View {
     /// The phone's button is the accent itself; the iPad's the deeper
     /// `accentFill` of the Mac-style boards (`IP_Unlock`).
     private var primaryFill: Color {
-        layout == .pad ? AppAccent.fill : AppAccent.color
+        layout == .pad ? theme.accentFill : theme.accent
     }
 
     private func isPurchasing(_ primary: UnlockSheetContent.Primary) -> Bool {
@@ -749,13 +750,14 @@ struct UnlockAppMark: View {
 
 /// The week's bar: the days used, 4pt, grey on grey (board `trial`).
 private struct UnlockWeekBar: View {
+    @Environment(\.theme) private var theme
     let fraction: Double
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule().fill(Color(.systemFill))
-                Capsule().fill(Color(.secondaryLabel))
+                Capsule().fill(theme.textSecondary)
                     .frame(width: proxy.size.width * fraction)
             }
         }

@@ -54,8 +54,9 @@
   - Mỗi mục — Kiểm tra: `/build`; `Tools/ui-drive` / MCP chụp màn bị đụng; design-reviewer + component-consistency (2 vòng).
 
 ### 3. Màu và số gõ tay (D1 all, A3)
-- [ ] **3.1 Màu chữ/nền hệ thống → vai trò theme** — 41 `secondaryLabel`, 14 `tertiaryLabel`, 9 `systemGroupedBackground`,
+- [x] **3.1 Màu chữ/nền hệ thống → vai trò theme** — 41 `secondaryLabel`, 14 `tertiaryLabel`, 9 `systemGroupedBackground`,
   9 `secondarySystemBackground`, 19 `Color(red:` ngoài file theme, 11 `Color.accentColor` → `AppAccent`/`theme.accent`.
+  _Done: label/secondary/tertiary, systemBackground, (secondary)SystemGroupedBackground, secondarySystemBackground, tertiarySystemFill, accentColor, AppAccent.* → theme ở ~55 file A–C; Event Albums `.themedList()`. Còn lại có lý do: UIKit cell (màu nhãn hệ thống, cùng pixel; bỏ ở 6.3), `.systemFill`/`.secondarySystemFill` (theme chưa có vai trò), file Mac dùng chung (SmartAlbumRuleRow), `Color(red:` ở tầng D/màu dữ liệu (3.2). Màn List chưa `.themedList()` (Support, Ingest, FileExport, Server*, KeepOnIPhone, On This iPhone nền đen) → hàng Darkroom 11–18._
 - [ ] **3.2 `EditorTheme.*` (210 chỗ, 99 file) → `theme.tools.*`** — editor, collage, video studio, merges, watermark; giữ nguyên pixel.
   Cùng lúc: ~30 `.preferredColorScheme(.dark)` / `ScopedDarkAppearance` ở công cụ → appearance của `theme.tools` (thêm vai trò `toolsColorScheme`), để theme DEBUG không còn lẫn sáng/tối. Màn hình ngoài (ExternalDisplaySceneDelegate) nhận `.theme(...)` từ host.
 - [ ] **3.3 Số đo** — 87 `cornerRadius:` số → `AppTheme.Radius`; padding lệch thang (6/10/14/18, 52 chỗ) → `Spacing`;

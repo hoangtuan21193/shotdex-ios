@@ -406,6 +406,7 @@ struct SearchSuggestionsScreen: View {
 /// One suggestion: the value's newest photo (or a symbol), its name with the
 /// typed part bold, its kind, and how many photos (FS-01.03c §2, board PH_Search).
 struct SearchSuggestionRow: View {
+    @Environment(\.theme) private var theme
     let suggestion: SearchSuggestion
     let typed: String
     let photoLibrary: PhotoLibraryService
@@ -425,7 +426,7 @@ struct SearchSuggestionRow: View {
                     Text(title)
                         .font(.body)
                         .lineLimit(1)
-                        .foregroundStyle(Color(.label))
+                        .foregroundStyle(theme.textPrimary)
                     Text(subtitle)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -563,6 +564,7 @@ struct SearchSuggestionRow: View {
 /// capsule that narrows nothing. Tapping it searches filenames for the
 /// words; its x drops them.
 struct SearchInviteChip: View {
+    @Environment(\.theme) private var theme
     let invite: SearchInvite
     var onAccept: () -> Void
     var onDismiss: () -> Void
@@ -591,7 +593,7 @@ struct SearchInviteChip: View {
                 Text(String(localized: "\u{201C}\(invite.quoted)\u{201D} not understood · Search filenames?",
                             comment: "Search: invite chip for words the search did not understand"))
                     .font(.footnote)
-                    .foregroundStyle(Color(.secondaryLabel))
+                    .foregroundStyle(theme.textSecondary)
                     // The action is the end of the line: a long quote gives
                     // way at its start, never "Search filenames?".
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)

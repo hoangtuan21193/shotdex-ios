@@ -14,6 +14,7 @@ import SwiftUI
 /// Raw Metadata. No "Photo Info" title and no Done in the column — the
 /// toolbar's Hide Inspector closes it.
 struct ViewerInspector: View {
+    @Environment(\.theme) private var theme
     let asset: PHAsset?
     let metadata: PhotoMetadata?
     let marks: PhotoMarkSummary?
@@ -291,7 +292,7 @@ struct ViewerInspector: View {
         }
         .frame(maxWidth: .infinity, minHeight: 52)
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? AppTheme.Spacing.xs : 0)
-        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+        .background(theme.fill, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
         .accessibilityValue(value ?? String(localized: "Unknown", comment: "VoiceOver: an exposure value the photo does not have"))
@@ -389,7 +390,7 @@ struct ViewerInspector: View {
                     Text("Get Info")
                         .font(.subheadline.weight(.medium))
                         // The board's accentText: `accentFill`'s values, readable on both backgrounds.
-                        .foregroundStyle(AppAccent.fill)
+                        .foregroundStyle(theme.accentFill)
                 }
                 .buttonStyle(.plain)
                 .textCase(nil)
@@ -615,6 +616,7 @@ private struct HardTopScrollEdge: ViewModifier {
 /// The histogram's three channels as soft overlapping areas and the
 /// luminance as a line (board `IP_Viewer`, as the Mac's `MacViewerHistogram`).
 private struct HistogramShape: View {
+    @Environment(\.theme) private var theme
     let bins: HistogramBins?
 
     var body: some View {
@@ -626,7 +628,7 @@ private struct HistogramShape: View {
             let luma = zip(zip(bins.red, bins.green), bins.blue).map { ($0.0 + $0.1 + $1) / 3 }
             context.stroke(Self.area(luma, peak: bins.peak, in: size), with: .style(.secondary), lineWidth: 1)
         }
-        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+        .background(theme.fill, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
         .accessibilityElement()
         .accessibilityLabel(Text("Histogram"))

@@ -4,6 +4,7 @@ import SwiftUI
 /// count, the match mode when there is more than one rule, and each condition
 /// rendered as a token. The editable counterpart is `SmartAlbumRuleRow`.
 struct SmartAlbumConditionsBar: View {
+    @Environment(\.theme) private var theme
     /// A condition the Filter menu added on top of the saved query (FS-06.09).
     struct FilterChip: Identifiable {
         var id: String
@@ -134,7 +135,7 @@ struct SmartAlbumConditionsBar: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(Color(.secondarySystemFill), in: Capsule())
-            .foregroundStyle(Color(.label))
+            .foregroundStyle(theme.textPrimary)
     }
 
     /// One status and the glyph that tells it from the others.
@@ -173,7 +174,7 @@ struct SmartAlbumConditionsBar: View {
             HStack(spacing: 8) {
                 countLabel
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color(.label))
+                    .foregroundStyle(theme.textPrimary)
                     .lineLimit(1)
                     .fixedSize()
                 if let checkingFraction {
@@ -194,7 +195,7 @@ struct SmartAlbumConditionsBar: View {
                 Image(systemName: statusNotes.isEmpty && statusParts.count < 2 ? "chevron.down" : "info.circle")
                     .imageScale(.small)
                     .font(.caption)
-                    .foregroundStyle(statusNotes.isEmpty && statusParts.count < 2 ? Color(.tertiaryLabel) : Color.accentColor)
+                    .foregroundStyle(statusNotes.isEmpty && statusParts.count < 2 ? theme.textTertiary : theme.accent)
                     .accessibilityHidden(true)
             }
             .monospacedDigit()

@@ -308,6 +308,7 @@ private struct EventAlbumsContent: View {
             }
         }
         .listStyle(.insetGrouped)
+        .themedList()
     }
 
     @ViewBuilder
@@ -460,10 +461,12 @@ struct EventAlbumsPreviewList: View {
             }
         }
         .listStyle(.insetGrouped)
+        .themedList()
     }
 }
 
 private struct EventAlbumRow: View {
+    @Environment(\.theme) private var theme
     let event: EventCandidate
     let isChosen: Bool
     let toggle: () -> Void
@@ -475,13 +478,13 @@ private struct EventAlbumRow: View {
                     .opacity(isChosen ? 1 : 0.4)
                 VStack(alignment: .leading) {
                     Text(EventAlbumNaming.title(for: event))
-                        .foregroundStyle(isChosen ? Color(.label) : Color(.tertiaryLabel))
+                        .foregroundStyle(isChosen ? theme.textPrimary : theme.textTertiary)
                     Text(detail).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isChosen ? Color.accentColor : Color(.tertiaryLabel))
+                    .foregroundStyle(isChosen ? theme.accent : theme.textTertiary)
             }
             .contentShape(Rectangle())
         }
@@ -501,6 +504,7 @@ private struct EventAlbumRow: View {
 /// First photo of the event, small. Local only: no iCloud download for a
 /// 44pt cell.
 private struct EventAlbumThumbnail: View {
+    @Environment(\.theme) private var theme
     @Environment(PhotoLibraryService.self) private var photoLibrary
     let assetId: String?
     @State private var image: UIImage?
@@ -508,7 +512,7 @@ private struct EventAlbumThumbnail: View {
 
     var body: some View {
         RoundedRectangle.app(AppTheme.Radius.sm)
-            .fill(Color(.tertiarySystemFill))
+            .fill(theme.fill)
             .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
             .frame(width: 44, height: 44)
             .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
@@ -546,6 +550,7 @@ private struct EventAlbumsWritingView: View {
                                value: String(localized: "\(progress.photosDone) of \(progress.photosTotal)", comment: "Event Albums progress: n of total"))
             }
             .listStyle(.insetGrouped)
+            .themedList()
             .frame(maxHeight: 140)
             .scrollDisabled(true)
             Text("If you leave or ShotDex closes, it picks up where it stopped next time. Albums already made stay in Photos.",
@@ -604,6 +609,7 @@ private struct EventAlbumsDoneView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .themedList()
         .themeActionBar {
             Button {
                 if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
@@ -678,6 +684,7 @@ private struct EventAlbumsFrameWritingPane: View {
             }
         }
         .listStyle(.insetGrouped)
+        .themedList()
     }
 
     private func progressRow(_ title: String, done: Int, total: Int) -> some View {

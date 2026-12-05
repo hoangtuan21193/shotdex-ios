@@ -3,6 +3,7 @@ import SwiftUI
 /// Capsule used by active search/filter bars. The visible xmark stays compact
 /// while the native button keeps a 44pt touch target.
 struct ActiveConditionChip: View {
+    @Environment(\.theme) private var theme
     let label: String
     var removalAccessibilityLabel: String?
     var onRemove: (() -> Void)?
@@ -42,7 +43,7 @@ struct ActiveConditionChip: View {
             Text(label)
                 .font(.footnote)
                 .lineLimit(1)
-                .foregroundStyle(isEmphasised ? Color(.label) : Color(.secondaryLabel))
+                .foregroundStyle(isEmphasised ? theme.textPrimary : theme.textSecondary)
 
             if showsRemove {
                 Image(systemName: "xmark")
