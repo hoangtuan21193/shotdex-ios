@@ -12,12 +12,14 @@ Rules per row:
 - Tier D (editor, collage, video studio, merges, watermark) keeps `EditorTheme` — check only.
 - Never commit project.pbxproj, Localizable.xcstrings, .merge_file_*, duo-review-*.json, DesignTrial/.
 - Sims: iPhone 17 26.5 `77DA57D3…`, iPad 13 26.5 `93124CE9…`, Duo 27.1 `6E3CE306…`. sim-clean after each row.
+- Canvas versions after last publish: iPhone `1796466482-4240`, iPad `1796466497-0049`, Duo `1796466511-569e`
+  (unchanged on get_artifact = no user edits, repo is current). Board paths on canvas: `project/<file>`.
 
 | # | Area | Code | Boards | Status |
 |---|------|------|--------|--------|
 | 1 | Shared list helper | DarkroomTheme `.darkroomList()`, `DarkroomListHeader`; DESIGN §2a | — | done |
 | 2 | Library | LibraryScreen, LibraryListView, EmptyLibraryView, grid section headers | Main, LibraryList, LibraryMore, LibrarySelect, EmptyLibrary, DC_Library (+ iPad sidebar) | done |
-| 3 | Search | SearchSuggestionsScreen, AdvancedSearchSheet, DateRangePickerSheet | Search, AdvancedSearch, DateRange | code done, boards next |
+| 3 | Search | SearchSuggestionsScreen, AdvancedSearchSheet, DateRangePickerSheet | Search, AdvancedSearch, DateRange | done (boards publish with row 4) |
 | 4 | Viewer + Metadata | PhotoDetailScreen info panel, Share sheet | Viewer, ViewerMore, Metadata, Share, ViewerCloudDownload | todo |
 | 5 | Album screens | AlbumDetail, SmartAlbumDetail, SmartAlbumEditor, OnThisDay, Hidden, AddToCollection, CustomizeCollections | AlbumDetail, SmartAlbum, SmartAlbumEditor, OnThisDay, Hidden, AddToAlbum | todo |
 | 6 | Settings | SettingsScreen + AI, CameraDatabase, CompressionPresets, Widget settings, Sources settings | Settings, SettingsAI, SettingsAIProvider, CameraDatabase, CompressionPresets, WidgetSettings, SettingsSources | todo |
