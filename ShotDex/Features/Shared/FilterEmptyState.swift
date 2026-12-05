@@ -10,7 +10,7 @@ struct FilterEmptyState: View {
     var onClearFilters: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
+        ThemeEmptyState {
             Label("No photos match these filters.", systemImage: "camera.filters")
         } actions: {
             Group {

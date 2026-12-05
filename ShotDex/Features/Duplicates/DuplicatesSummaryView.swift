@@ -324,7 +324,7 @@ struct DuplicatesQuickCleanSheet: View {
         NavigationStack {
             Group {
                 if let items, items.isEmpty {
-                    ContentUnavailableView(
+                    ThemeEmptyState(
                         cleanup == .suggestedPicks
                             ? String(localized: "No Clear Picks", comment: "Duplicates Suggested picks sheet: no group has a clearly better photo")
                             : String(localized: "Nothing to Clean", comment: "Duplicates Quick clean sheet: no copies left to mark"),

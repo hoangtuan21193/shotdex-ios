@@ -25,7 +25,7 @@ struct BackupRunningScreen: View {
         if let job {
             content(job)
         } else {
-            ContentUnavailableView(String(localized: "Backup Deleted", comment: "Backup detail: the job is gone"), systemImage: "clock.arrow.circlepath")
+            ThemeEmptyState(String(localized: "Backup Deleted", comment: "Backup detail: the job is gone"), systemImage: "clock.arrow.circlepath")
         }
     }
 
@@ -459,7 +459,7 @@ struct BackupDuplicatesScreen: View {
         .themedList()
         .overlay {
             if entries.isEmpty {
-                ContentUnavailableView(String(localized: "Nothing Skipped", comment: "Already on list empty state"), systemImage: "doc.on.doc")
+                ThemeEmptyState(String(localized: "Nothing Skipped", comment: "Already on list empty state"), systemImage: "doc.on.doc")
             }
         }
         .navigationTitle(String(localized: "Already on \(connectionName)", comment: "Screen title: photos already at the destination, e.g. 'Already on NAS Home'"))
@@ -482,7 +482,7 @@ struct BackupFilesScreen: View {
         .themedList()
         .overlay {
             if entries.isEmpty {
-                ContentUnavailableView(String(localized: "Nothing Backed Up Yet", comment: "Backed-Up Files empty state"), systemImage: "tray")
+                ThemeEmptyState(String(localized: "Nothing Backed Up Yet", comment: "Backed-Up Files empty state"), systemImage: "tray")
             }
         }
         .navigationTitle(String(localized: "Backed-Up Files", comment: "Screen title"))

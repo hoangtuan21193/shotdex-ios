@@ -71,7 +71,7 @@ struct PhotoWidgetAlbumPicker: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppTheme.Spacing.xl) {
                 if isEmpty {
-                    ContentUnavailableView(
+                    ThemeEmptyState(
                         search.isEmpty ? "No Albums" : "No Matches",
                         systemImage: "rectangle.stack",
                         description: Text(

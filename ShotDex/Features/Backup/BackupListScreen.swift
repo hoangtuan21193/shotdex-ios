@@ -142,7 +142,7 @@ struct BackupListScreen: View {
     // MARK: Layouts
 
     private var emptyState: some View {
-        ContentUnavailableView {
+        ThemeEmptyState {
             Label(String(localized: "No Backups", comment: "Backup: empty state title"), systemImage: "clock.arrow.circlepath")
         } description: {
             Text(String(localized: "Back up a whole library to your NAS.", comment: "Backup: empty state line"))

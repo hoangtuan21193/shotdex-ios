@@ -1123,26 +1123,21 @@ struct LibraryScreen: View {
     @ViewBuilder
     private func emptyState(_ model: LibraryModel) -> some View {
         if let retryAt = model.indexICloudRetryDate {
-            VStack(spacing: 12) {
-                Image(systemName: "icloud.slash")
-                    .font(.largeTitle)
-                    .foregroundStyle(.secondary)
-                Text("iCloud isn't responding")
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                HStack(spacing: 4) {
-                    Text("Retrying automatically in")
-                    Text(timerInterval: Date.now...max(Date.now, retryAt), countsDown: true)
-                        .monospacedDigit()
+            ThemeEmptyState {
+                Label("iCloud isn't responding", systemImage: "icloud.slash")
+            } description: {
+                VStack(spacing: AppTheme.Spacing.sm) {
+                    HStack(spacing: AppTheme.Spacing.xs) {
+                        Text("Retrying automatically in")
+                        Text(timerInterval: Date.now...max(Date.now, retryAt), countsDown: true)
+                            .monospacedDigit()
+                    }
+                    Text("\(model.pendingICloudCount) items are waiting. Indexing keeps retrying on its own — cellular or a different network usually helps too.")
+                        .font(.footnote)
+                        .foregroundStyle(.tertiary)
                 }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                Text("\(model.pendingICloudCount) items are waiting. Indexing keeps retrying on its own — cellular or a different network usually helps too.")
-                    .font(.footnote)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-                HStack(spacing: 12) {
+            } actions: {
+                HStack(spacing: AppTheme.Spacing.md) {
                     Button("Retry Now") {
                         model.retryIncompleteAssets()
                     }
@@ -1214,22 +1209,15 @@ struct LibraryScreen: View {
             }
             .padding(.horizontal, 32)
         } else if model.isIndexStreamingPaused {
-            VStack(spacing: 12) {
-                Image(systemName: "wifi.slash")
-                    .font(.largeTitle)
-                    .foregroundStyle(.secondary)
-                Text("Indexing paused — waiting for Wi-Fi")
-                    .foregroundStyle(.secondary)
+            ThemeEmptyState {
+                Label("Indexing paused — waiting for Wi-Fi", systemImage: "wifi.slash")
+            } description: {
                 Text("\(model.pendingICloudCount) items in iCloud will finish indexing once you're on Wi-Fi. Local metadata was read without using cellular data.")
-                    .font(.footnote)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+            } actions: {
                 Button("Use Cellular") {
                     model.resumeIndexingOverCellular()
                 }
                 .buttonStyle(.borderedProminent)
-                .controlSize(.large)
             }
         } else if model.isLoading {
             // The full-library query is async — don't flash "No Photos"
@@ -1244,7 +1232,7 @@ struct LibraryScreen: View {
                 model.advancedQuery = nil
             }
         } else {
-            ContentUnavailableView(
+            ThemeEmptyState(
                 "No Photos",
                 systemImage: "photo.on.rectangle",
                 description: Text("Your photo library appears to be empty.")
@@ -1806,7 +1794,7 @@ struct PermissionEmptyState: View {
     var action: (() -> Void)?
 
     var body: some View {
-        ContentUnavailableView {
+        ThemeEmptyState {
             Label(title, systemImage: "photo.badge.exclamationmark")
         } description: {
             Text(message)
@@ -2061,7 +2049,7 @@ private struct GoToDateSheet: View {
                         .datePickerStyle(.graphical)
                         .padding(.horizontal)
                 } else {
-                    ContentUnavailableView(String(localized: "No Dated Photos", comment: "Go to Date… with no photo that has a date"),
+                    ThemeEmptyState(String(localized: "No Dated Photos", comment: "Go to Date… with no photo that has a date"),
                                            systemImage: "calendar.badge.exclamationmark")
                 }
             }

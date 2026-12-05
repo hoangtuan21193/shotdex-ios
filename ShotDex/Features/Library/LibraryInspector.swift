@@ -81,7 +81,7 @@ struct LibraryInspector: View {
 
     var body: some View {
         if selectedIds.isEmpty {
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "No Selection", comment: "iPad Library inspector with no photo selected"), systemImage: "sidebar.right")
             } description: {
                 Text("Select photos to see when they were taken and how much space they take.", comment: "iPad Library inspector with no photo selected")

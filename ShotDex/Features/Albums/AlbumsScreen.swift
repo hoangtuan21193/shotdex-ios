@@ -436,7 +436,7 @@ struct AlbumsScreen: View {
                     // A library with no albums left the page blank under
                     // On This Day, with nothing saying what goes here or
                     // where to start.
-                    ContentUnavailableView {
+                    ThemeEmptyState {
                         Label(String(localized: "No Albums", comment: "Collections: empty state title when the library has no albums"),
                               systemImage: "rectangle.stack")
                     } description: {
@@ -506,7 +506,7 @@ struct AlbumsScreen: View {
                 || dependencies.sources.rows.contains(where: { $0.text.kind != .photos }) {
                 albumGrid
             } else {
-                ContentUnavailableView {
+                ThemeEmptyState {
                     Label("No Access to Photos", systemImage: "photo.badge.exclamationmark")
                 } description: {
                     Text("Allow photo access in the Library tab to browse albums.")

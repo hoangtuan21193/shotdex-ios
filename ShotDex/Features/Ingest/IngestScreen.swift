@@ -110,7 +110,7 @@ struct IngestScreen: View {
         case .loading:
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failedToRead:
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "Couldn't read \(model.card.name).", table: IngestCopy.table,
                              comment: "Import from Card: the card's file list could not be read"),
                       systemImage: model.isCamera ? "camera" : "sdcard")
@@ -138,7 +138,7 @@ struct IngestScreen: View {
         default:
             if model.days.isEmpty {
                 VStack(spacing: AppTheme.Spacing.md) {
-                    ContentUnavailableView(IngestCopy.everythingImported(card: model.card.name), systemImage: "checkmark.circle")
+                    ThemeEmptyState(IngestCopy.everythingImported(card: model.card.name), systemImage: "checkmark.circle")
                     Button(String(localized: "Show All", table: IngestCopy.table, comment: "Import from Card: switch to All")) {
                         model.segment = .all
                     }

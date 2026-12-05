@@ -45,7 +45,7 @@ struct MetadataPanel: View {
                 } else if let report {
                     usefulMetadataList(report)
                 } else {
-                    ContentUnavailableView(
+                    ThemeEmptyState(
                         "No Metadata",
                         systemImage: "doc.text.magnifyingglass",
                         description: Text("Couldn't read metadata for this item.")

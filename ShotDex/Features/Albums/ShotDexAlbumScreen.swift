@@ -308,7 +308,7 @@ struct ShotDexAlbumScreen: View {
     private var content: some View {
         if let model {
             if model.isLoaded && model.items.isEmpty {
-                ContentUnavailableView {
+                ThemeEmptyState {
                     Label(String(localized: "No Photos", comment: "Empty ShotDex album: title"), systemImage: AddToCollectionSheet.shotDexAlbumSymbol)
                 } description: {
                     Text("Select photos in the library and choose Add to Collection.",

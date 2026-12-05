@@ -49,7 +49,7 @@
   Còn lại cho 3.2: ~40 đĩa glyph tầng D của Video Studio, Compare, Slideshow (`Circle().fill(.white.opacity(0.1…))`) → `IconDisc` khi chuyển sang `theme.tools`.
 - [x] **2.8 `ThemeActionBar` + `PrimaryActionButtonStyle`** — thanh dưới có rule trên; thay IngestPanels, BackupFormSheet, AddSourceSheet,
   KeepOnIPhoneSheet, SourceDeletionFlow, EventAlbums insets; `primaryActionHeight` thay 50 gõ tay.
-- [ ] **2.9 `ThemeEmptyState`** — bọc `ContentUnavailableView`; thay 5 empty state tự vẽ (CullScreen, PhotoListScreen, CloudDownloadPanel…).
+- [x] **2.9 `ThemeEmptyState`** — bọc `ContentUnavailableView`; thay 5 empty state tự vẽ (CullScreen, PhotoListScreen, CloudDownloadPanel…). _Done: 27 file + PhotoList + Library (iCloud/Wi-Fi). Không tint riêng (root đã accent). CullScreen không có empty state; CloudDownloadPanel tầng D, giữ._
   - Mỗi mục — Xong khi: grep không còn mẫu cũ ngoài thành phần; ảnh iPhone mọi màn bị đụng sạch (D8).
   - Mỗi mục — Kiểm tra: `/build`; `Tools/ui-drive` / MCP chụp màn bị đụng; design-reviewer + component-consistency (2 vòng).
 

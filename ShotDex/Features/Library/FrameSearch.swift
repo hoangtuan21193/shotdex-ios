@@ -333,7 +333,7 @@ struct FrameSearchResults: View {
                     header(session)
                     grid(results, session: session)
                 } else if session.hasResults {
-                    ContentUnavailableView {
+                    ThemeEmptyState {
                         Label(String(localized: "No Results", comment: "Search: nothing matches"), systemImage: "magnifyingglass")
                     } description: {
                         Text(String(localized: "Try a different search.", comment: "Search: under No Results"))

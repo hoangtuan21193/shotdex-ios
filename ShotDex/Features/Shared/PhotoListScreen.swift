@@ -145,17 +145,8 @@ struct PhotoListScreen: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "photo.on.rectangle.angled")
-                .font(.system(size: 44))
-                .foregroundStyle(.secondary)
-            Text("These photos are no longer in your library.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.horizontal, 32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ThemeEmptyState("No Photos", systemImage: "photo.on.rectangle.angled",
+                        description: Text("These photos are no longer in your library."))
     }
 
     private func tileMenu(_ model: PhotoListModel, assetId: String) -> PhotoTileContextMenu {

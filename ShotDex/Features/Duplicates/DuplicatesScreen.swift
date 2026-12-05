@@ -679,7 +679,7 @@ struct DuplicatesScreen: View {
     private func emptyState(_ model: DuplicatesModel) -> some View {
         if !photoLibrary.authorizationState.canReadLibrary {
             // The banner above says why and links to Settings; no scan runs.
-            ContentUnavailableView(
+            ThemeEmptyState(
                 String(localized: "No Access to Photos", comment: "Duplicates empty state when Photos access is denied"),
                 systemImage: "eye.slash"
             )
@@ -693,7 +693,7 @@ struct DuplicatesScreen: View {
         } else if model.phase == .loading {
             ProgressView()
         } else if model.coverage.indexedPhotos == 0, !model.isScanning, model.phase != .grouping {
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "No Photos", comment: "Duplicates: the index has read no photo yet"),
                       systemImage: "photo.on.rectangle.angled")
             } description: {
@@ -712,7 +712,7 @@ struct DuplicatesScreen: View {
         } else if model.sourceFilter != nil, model.sortedGroups.isEmpty {
             // A source chosen in the popup with nothing of this kind: say
             // which, and offer the way out — Check Again would scan Photos.
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "Nothing in \(model.sourceFilterTitle)", comment: "Duplicates: the chosen source has no group of this kind"),
                       systemImage: "externaldrive")
             } description: {
@@ -738,7 +738,7 @@ struct DuplicatesScreen: View {
             }
         } else if model.freedToday > 0, model.sortedGroups.isEmpty {
             // AC-D8: the list ran out because the user cleared it.
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "All reviewed", comment: "Duplicates: nothing left to decide"), systemImage: "checkmark.seal")
             } description: {
                 Text(String(localized: "\(DuplicatesScreen.byteFormatter.string(fromByteCount: Int64(model.freedToday))) freed today",
@@ -753,7 +753,7 @@ struct DuplicatesScreen: View {
                 }
             }
         } else if model.hasNeverScanned {
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "Not Checked Yet", comment: "Duplicates: the library was never checked"), systemImage: "square.on.square")
             } description: {
                 Text(String(localized: "Check your library once. The results are saved, and you can check again any time.", comment: "Duplicates: before the first check"))
@@ -766,7 +766,7 @@ struct DuplicatesScreen: View {
                 .disabled(model.holdsCheckAgain)
             }
         } else {
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "No Duplicates", comment: "Duplicates: nothing found"), systemImage: "checkmark.circle")
             } description: {
                 Text(emptyDescription(model))

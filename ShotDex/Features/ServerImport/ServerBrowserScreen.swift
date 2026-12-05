@@ -179,7 +179,7 @@ struct ServerBrowserScreen: View {
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label("Couldn't Open Folder", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(error.localizedDescription)

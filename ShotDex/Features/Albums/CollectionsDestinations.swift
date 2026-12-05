@@ -83,7 +83,7 @@ struct CollectionsDestinations: ViewModifier {
                        let server = dependencies.fileServerCatalog.servers.first(where: { $0.id == shortcut.serverId }) {
                         ServerBrowserHost(server: server, start: shortcut.path)
                     } else {
-                        ContentUnavailableView("Folder Removed", systemImage: "folder")
+                        ThemeEmptyState("Folder Removed", systemImage: "folder")
                     }
                 }
             }

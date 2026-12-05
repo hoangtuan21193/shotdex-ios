@@ -463,7 +463,7 @@ struct OnThisDayScreen: View {
     // MARK: Empty state
 
     private var emptyState: some View {
-        ContentUnavailableView {
+        ThemeEmptyState {
             Label("No Photos on This Day", systemImage: "calendar.badge.clock")
         } description: {
             Text("No photos were taken on \(dateTitle) in previous years.")

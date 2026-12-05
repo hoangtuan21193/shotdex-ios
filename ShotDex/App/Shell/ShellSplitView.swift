@@ -764,7 +764,7 @@ struct ShellSplitView: View {
             } else if shotDexAlbums.albums.contains(where: { $0.id == id }) {
                 ShotDexAlbumScreen(albumId: id)
             } else {
-                ContentUnavailableView(
+                ThemeEmptyState(
                     String(localized: "Album Not Found", comment: "iPad sidebar: the chosen album was deleted"),
                     systemImage: "rectangle.stack.badge.minus"
                 )
@@ -773,7 +773,7 @@ struct ShellSplitView: View {
             if let album = albumsModel?.smartQueryAlbums.first(where: { $0.album.id == id })?.album {
                 SmartAlbumDetailScreen(album: album)
             } else {
-                ContentUnavailableView(
+                ThemeEmptyState(
                     String(localized: "Smart Album Not Found", comment: "iPad sidebar: the chosen smart album was deleted"),
                     systemImage: "rectangle.stack.badge.minus"
                 )

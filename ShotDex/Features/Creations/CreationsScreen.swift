@@ -173,14 +173,11 @@ struct CreationsScreen: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
+        ThemeEmptyState {
             Label(emptyTitle, systemImage: kind == .collage ? "square.grid.2x2" : "film")
         } description: {
             Text(emptyDescription)
         } actions: {
-            // System tint, not the app accent: `DESIGN.md` §10.6 leaves
-            // standard controls at their iOS default, and no other primary
-            // button in the app overrides it.
             Button(newLabel) { isPickerPresented = true }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)

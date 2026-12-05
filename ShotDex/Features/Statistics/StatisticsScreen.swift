@@ -158,7 +158,7 @@ struct StatisticsScreen: View {
     private func content(_ model: StatisticsModel) -> some View {
         Group {
             if model.hasLoaded && model.totalPhotos == 0 {
-                ContentUnavailableView(
+                ThemeEmptyState(
                     "No Indexed Photos",
                     systemImage: "chart.bar.xaxis",
                     description: Text("Statistics appear after your library has been indexed.")
@@ -188,7 +188,7 @@ struct StatisticsScreen: View {
                             .padding(.horizontal, Self.cardSpacing)
                             .padding(.top, 8)
                     }
-                    ContentUnavailableView(
+                    ThemeEmptyState(
                         "No Charts",
                         systemImage: "chart.bar.doc.horizontal",
                         description: Text("Tap + to add a chart to your dashboard.")

@@ -121,7 +121,7 @@ private struct EventAlbumsContent: View {
         case .loading:
             ProgressView()
         case .needsFullAccess:
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "Event Albums needs Full Photos Access.", comment: "Event Albums: limited or denied access"), systemImage: "photo.on.rectangle.angled")
             } actions: {
                 Button(String(localized: "Open Settings")) {

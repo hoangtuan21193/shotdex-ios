@@ -101,7 +101,7 @@ struct OnServerScreen: View {
             if let server = servers.first(where: { $0.id == route.connectionId }) {
                 ServerBrowserHost(server: server, session: session(for: server))
             } else {
-                ContentUnavailableView("Connection Removed", systemImage: "server.rack")
+                ThemeEmptyState("Connection Removed", systemImage: "server.rack")
             }
         }
     }

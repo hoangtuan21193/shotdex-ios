@@ -283,6 +283,7 @@ Adjustment icon lấy từ `PhotoAdjustmentKind.systemImage`; mask icon từ `Ph
 | Nút tròn kính | `GlassIconButton` | `App/Glass/GlassIconButton.swift` |
 | Nút cuối sheet/panel, thanh đáy | `.buttonStyle(.primaryAction)` / `.primaryAction(.secondary\|.destructive)`, `.themeActionBar { }` | `Core/Components/ActionBar.swift` |
 | Nút tròn nhỏ (A–C), đĩa glyph, toggle đang bật | `CompactIconButton`, `IconDisc`, `.toolbarPressedDisc` | `Core/Components/IconButtons.swift` |
+| Empty state (không có gì để hiện) | `ThemeEmptyState` (init như `ContentUnavailableView`) | `Core/Components/ThemeEmptyState.swift` |
 | Tab bar | `LiquidGlassTabBar` | `App/Glass/LiquidGlassTabBar.swift` |
 | Nền kính cho shape bất kỳ | `.glassBackground(_ shape:)` | `Library/SelectionBarViews.swift` |
 | Kính trong editor tối | `.editorGlass(cornerRadius:…)` (rounded rect) hoặc `.editorGlass(_ shape:)` (circle/capsule) | `Editing/EditorTheme.swift` |
@@ -314,7 +315,7 @@ Mọi helper glass phải giữ nhánh `if #available(iOS 26.0, *) { glassEffect
 ## 10. Mẫu bố cục theo loại màn hình
 
 ### 10.1 Màn hình danh sách / cài đặt (tầng A)
-`NavigationStack` → `List` (`.insetGrouped`) → `Section` có header chữ hoa nhỏ. Hành động phá hủy ở section cuối, màu `.red`. Nút cuối màn/sheet là `PrimaryActionButtonStyle` (`.primaryAction`), không dùng `.borderedProminent` trần; `.borderedProminent`/`.bordered` chỉ còn ở toolbar (`.confirmationAction`) và nút nằm giữa nội dung.
+`NavigationStack` → `List` (`.insetGrouped`) → `Section` có header chữ hoa nhỏ. Hành động phá hủy ở section cuối, màu `.red`. Nút cuối màn/sheet là `PrimaryActionButtonStyle` (`.primaryAction`), không dùng `.borderedProminent` trần; `.borderedProminent`/`.bordered` chỉ còn ở toolbar (`.confirmationAction`), nút nằm giữa nội dung và nút trong empty state.
 
 ### 10.1b Safe area ngang (2026-09-19)
 
@@ -419,6 +420,11 @@ công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay 
   9/10 cố định là ngoại lệ Dynamic Type của ô ảnh (dòng trên); đệm dọc 2 = nửa bước `xs` như `StatusBadge`; r4 là góc badge
   của ô lưới. Đọc `theme` cả ở tầng D vì màu này giống nhau ở mọi theme. Chỉ để đọc — control trên ảnh
   là nút. Pill hướng dẫn / Before–After của editor là `EditorPillLabel` (kính 28, có trạng thái), không phải nhãn.
+- **Empty state** là `ThemeEmptyState` (`Core/Components/ThemeEmptyState.swift`), tầng A–C: `ContentUnavailableView` của
+  hệ thống (bố cục, cỡ chữ, nhóm VoiceOver) sau một cái tên app sở hữu, nên đổi thiết kế chỉ sửa một chỗ. Không gọi
+  `ContentUnavailableView` trực tiếp, trừ `.search` cho ô tìm kiếm không có kết quả. Tối đa **một** nút nổi bật
+  (`.borderedProminent`, `.controlSize(.large)`); nút phụ là `.bordered` trung tính. Không tự đặt tint: nút lấy tint của
+  màn nó nằm (accent từ root, tint hệ thống trong Settings). Tầng D (watermark, panel editor) giữ empty state riêng.
 - **Ở đây có vẽ số đếm**, khác §10.1d-bis: số của một công cụ trả lời "có việc gì chờ không" (12 nhóm trùng, 6 ảnh ẩn,
   album Recently Deleted) — đó chính là lý do mở nó, giống mục Utilities của app Photos. Công cụ không có số thì không vẽ.
 - Màn rộng: **cột độc lập** như dashboard Statistics (§10.1c), thẻ rộng ≥ 300, 1…4 cột; mỗi nhóm theo thứ tự vào
@@ -638,7 +644,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 
 ## 11. Trạng thái, chuyển động, phản hồi
 
-- **Empty state:** icon SF Symbol 44pt `.secondaryLabel` + một câu mô tả `.subheadline` + tối đa một nút `.primaryAction` (hoặc `.borderedProminent` nếu nằm trong toolbar).
+- **Empty state:** `ThemeEmptyState` (xem §10) — glyph, tiêu đề, một dòng mô tả, tối đa một nút `.borderedProminent` (`.large`), thêm được một nút `.bordered` trung tính. Cỡ glyph/chữ do hệ thống quyết định, không đặt tay.
 - **Loading:** `ProgressView` có nhãn (`"Preparing original…"`). Tiến trình xác định thì dùng `ProgressView(value:)`.
 - **Lỗi:** `.alert` với tiêu đề danh từ (`"Compression Error"`), nội dung là `error.localizedDescription`, một nút `OK`.
 - **Xác nhận phá hủy:** `.confirmationDialog` với `titleVisibility: .visible`, nút phá hủy `role: .destructive` ghi rõ hậu quả, nút hủy `role: .cancel`.
@@ -694,6 +700,6 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 - [ ] Font là token ngữ nghĩa hoặc `EditorTheme.*`, không có `.system(size:)` tùy hứng.
 - [ ] Kính đi qua `GlassPanel` / `GlassIconButton` / `.glassBackground` / `.editorGlass`.
 - [ ] Icon lấy từ từ điển mục 7.
-- [ ] Có empty state, loading state, error alert.
+- [ ] Có empty state (`ThemeEmptyState`), loading state, error alert.
 - [ ] Nút icon-only có `accessibilityLabel`.
 - [ ] Hành động trùng tên với màn hình khác thì nằm cùng vị trí, cùng icon.

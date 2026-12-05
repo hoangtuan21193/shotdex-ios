@@ -13,7 +13,7 @@ struct CameraDatabaseScreen: View {
         List {
             if unknownModels.isEmpty {
                 Section {
-                    ContentUnavailableView(
+                    ThemeEmptyState(
                         "No Unknown Cameras",
                         systemImage: "checkmark.circle",
                         description: Text("Every camera in your library has a known sensor format.")

@@ -87,7 +87,7 @@ struct OnCloudScreen: View {
                 // Its own login each visit: a bookmark is cheap to open.
                 ServerBrowserHost(server: server, start: "")
             } else {
-                ContentUnavailableView("Folder Removed", systemImage: "folder")
+                ThemeEmptyState("Folder Removed", systemImage: "folder")
             }
         }
         .sheet(isPresented: $isPicking) {

@@ -58,7 +58,7 @@ struct SourcesGroup: View {
             } else {
                 // Pulled out mid-run, and the run has now ended: what it did, and a way out.
                 NavigationStack {
-                    ContentUnavailableView(String(localized: "\(card.name) isn't connected.", table: IngestCopy.table,
+                    ThemeEmptyState(String(localized: "\(card.name) isn't connected.", table: IngestCopy.table,
                                                   comment: "Import from Card: the card or camera was pulled out"),
                                            systemImage: "sdcard",
                                            description: Text(verbatim: dependencies.ingest.models[card.id]?.endingMessage ?? ""))

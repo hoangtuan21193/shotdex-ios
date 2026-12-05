@@ -125,7 +125,7 @@ struct OnThisIPhoneScreen: View {
     private var content: some View {
         if let model, model.isLoaded {
             if model.items.isEmpty && model.waitingCount == 0 && model.failed.isEmpty && model.albums.isEmpty {
-                ContentUnavailableView {
+                ThemeEmptyState {
                     Label(String(localized: "Nothing Kept Yet", comment: "On This iPhone empty state title"), systemImage: "arrow.down.circle")
                 } description: {
                     Text("Select photos or open an album, then choose Keep on This \(KeepDevice.name) in the ⋯ menu. They open here without a connection.",

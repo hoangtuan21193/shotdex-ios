@@ -40,7 +40,7 @@ struct ServerEditFetchSheet: View {
     private var content: some View {
         switch model.stage {
         case .failed(let message):
-            ContentUnavailableView {
+            ThemeEmptyState {
                 Label(String(localized: "Couldn't Download", comment: "Server photo command: fetch failed, title"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)

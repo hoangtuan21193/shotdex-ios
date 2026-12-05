@@ -329,7 +329,7 @@ struct SearchSuggestionsScreen: View {
             } else if session.hasResults {
                 // The spec's words, not the system's "Check the spelling or try a
                 // new search." (FS-01.03c §4).
-                ContentUnavailableView {
+                ThemeEmptyState {
                     Label(String(localized: "No Results", comment: "Search: nothing matches"), systemImage: "magnifyingglass")
                 } description: {
                     Text(String(localized: "Try a different search.", comment: "Search: under No Results"))
