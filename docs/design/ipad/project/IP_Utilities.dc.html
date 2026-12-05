@@ -17,6 +17,7 @@ button.a{background:none;border:0;padding:0}
 .tnum{font-variant-numeric:tabular-nums}
 </style>
 </helmet>
+<!-- 2026-12-05 Darkroom (DESIGN §2a): panel token #161618 → #1C1C1E (DarkroomTheme.panel); sidebar group titles mono caps, counts mono, icons grey except the open row's (accent). -->
 <div style="width: 1376px; height: 1032px; position: relative; overflow: hidden; border-radius: 18px; background: {{t.content}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; font-size: 17px">
 <!-- CONTENT: Utilities (redrawn 2026-10-23) — each group one inset-grouped card of rows (code: UtilitiesScreen, isRegular):
      small uppercase header, card radius 16, rows 46 (glyph 20 in a 28 column, title 17, trailing count for Duplicates /
@@ -78,7 +79,7 @@ button.a{background:none;border:0;padding:0}
 <div aria-hidden="true" style="flex:none;height:0;margin-top:{{sideScroll}}"></div>
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
 <div style="display:flex;flex-direction:column">
-<sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{true}}"><div aria-selected="{{g.headSelA}}" style="height:32px;border-radius:10px;background:{{g.headBg}};display:flex;align-items:center;justify-content:space-between;padding:0 0 0 12px;font-size:15px;font-weight:600;color:{{t.label2}}"><span>{{g.title}}</span><sc-if value="{{g.addable}}" hint-placeholder-val="{{false}}"><button aria-label="{{g.addLabel}}" style="width:44px;height:32px;border:none;background:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14 M5 12h14"></path></svg></button></sc-if></div></sc-if>
+<sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{true}}"><div aria-selected="{{g.headSelA}}" style="height:32px;border-radius:10px;background:{{g.headBg}};display:flex;align-items:center;justify-content:space-between;padding:0 0 0 12px;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:12px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:{{t.label2}}"><span>{{g.title}}</span><sc-if value="{{g.addable}}" hint-placeholder-val="{{false}}"><button aria-label="{{g.addLabel}}" style="width:44px;height:32px;border:none;background:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14 M5 12h14"></path></svg></button></sc-if></div></sc-if>
 <sc-if value="{{g.note}}" hint-placeholder-val="{{false}}"><div style="height:44px;display:flex;align-items:center;padding:0 12px;font-size:15px;color:{{t.label2}}">{{g.note}}</div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
 <div role="treeitem" aria-selected="{{r.selA}}" style="height:44px;border-radius:12px;background:{{r.bg}};display:flex;align-items:center;gap:12px;padding:0 12px;box-sizing:border-box">
@@ -89,7 +90,7 @@ button.a{background:none;border:0;padding:0}
 <sc-if value="{{r.progress}}" hint-placeholder-val="{{false}}"><svg role="img" aria-label="{{r.progLabel}}" width="18" height="18" viewBox="0 0 24 24" style="flex:none"><circle cx="12" cy="12" r="9" fill="none" stroke="{{t.track}}" stroke-width="3"></circle><circle cx="12" cy="12" r="9" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{r.dash}}" stroke-linecap="round" transform="rotate(-90 12 12)"></circle></svg></sc-if>
 <sc-if value="{{r.access}}" hint-placeholder-val="{{false}}"><svg role="img" aria-label="Needs access" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.orange}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg></sc-if>
 <sc-if value="{{r.eject}}" hint-placeholder-val="{{false}}"><button aria-label="{{r.ejectLabel}}" style="width:44px;height:44px;margin:0 -8px;flex:none;border:none;background:none;color:{{t.label2}};display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l6 7H6z M6 17h12"></path></svg></button></sc-if>
-<span style="font-size:15px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{r.count}}</span>
+<span style="font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:15px;font-weight:500;color:{{t.label2}};font-variant-numeric:tabular-nums">{{r.count}}</span>
 </div>
 </sc-for>
 </div>
@@ -121,7 +122,7 @@ const LIGHT = { content:'#FFFFFF', label:'rgba(0,0,0,0.88)', label2:'rgba(0,0,0,
 const DARK = { content:'#0B0B0C', label:'rgba(255,255,255,0.90)', label2:'rgba(255,255,255,0.58)', label3:'rgba(255,255,255,0.28)',
   sep:'rgba(255,255,255,0.1)', fill:'rgba(255,255,255,0.07)', fill2:'#2C2C2E', pressed:'rgba(255,255,255,0.12)', track:'rgba(255,255,255,0.14)',
   glass:'rgba(50,50,54,0.72)', glassStroke:'rgba(255,255,255,0.10)', glassShadow:'0 2px 12px rgba(0,0,0,0.45)',
-  sidebar:'rgba(38,38,42,0.86)', sidebarShadow:'0 8px 28px rgba(0,0,0,0.5)', rowSel:'rgba(255,255,255,0.10)', card:'#161618', box:'#2A2A2D',
+  sidebar:'rgba(38,38,42,0.86)', sidebarShadow:'0 8px 28px rgba(0,0,0,0.5)', rowSel:'rgba(255,255,255,0.10)', card:'#1C1C1E', box:'#2A2A2D',
   accent:'#EB9526', onAccent:'#000000', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accentFill:'#EB9526', onAccentFill:'#000000', accentText:'#EB9526', accentSoft:'rgba(235,149,38,0.18)', focusRing:'rgba(235,149,38,0.50)',
   menu:'rgba(40,40,44,0.97)', menuShadow:'0 10px 30px rgba(0,0,0,0.22)',
@@ -195,7 +196,7 @@ function sidebar(t, o){
   o=o||{};
   const row=(name,d,count,x)=>{x=x||{};const s=(o.sel===name);const dim=!!(x.off||x.access);
     return {name,d,count:(x.off||x.prog||x.access||o.empty)?'':(count||''),eject:!!x.eject,ejectLabel:'Eject '+name,chev:!!x.chev,selA:s?'true':'false',
-      bg:s?t.rowSel:'transparent', iconColor:dim?t.label2:t.accent, textColor:dim?t.label2:t.label,
+      bg:s?t.rowSel:'transparent', iconColor:(s&&!dim)?t.accent:t.label2, textColor:dim?t.label2:t.label,
       offline:!!x.off, progress:!!x.prog, progLabel:x.progLabel||'', dash:x.dash||'0 100', access:!!x.access};};
   if(o.empty) return [
     {hasTitle:false, note:'', rows:[row('All Photos',I.all),row('Favorites',I.fav),row('Videos',I.video),row('RAW',I.raw),row('Recently Added',I.recent)]},

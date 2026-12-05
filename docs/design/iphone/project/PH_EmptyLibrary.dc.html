@@ -13,6 +13,7 @@ body{margin:0}
 button{font-family:inherit;padding:0;margin:0;cursor:default}
 </style>
 </helmet>
+<!-- 2026-12-05 Darkroom (DESIGN §2a): always dark (#0B0B0C page); source cards are Darkroom panels (#1C1C1E, hairline edge, radius 8, was 16). -->
 <div style="width: 402px; height: 874px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
 <!-- FIRST RUN, AFTER ONBOARDING (FS-09 per FS-21.03 §4, FS-21.02b §3, FS-19.01 §1): Continue lands here, in the real
      Library tab with no sources yet — not on the Photos permission prompt. Three ways to add a source; the Photos prompt
@@ -23,7 +24,7 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 <div style="position:absolute;left:16px;top:124px;font-size:28px;font-weight:700;line-height:34px">Welcome to ShotDex</div>
 <div style="position:absolute;left:16px;top:164px;width:370px;font-size:15px;line-height:20px;color:{{t.label2}}">ShotDex indexes the photos you already have, in Photos, in folders and drives, and on your NAS, so you can find any shot by camera, lens and exposure.</div>
 <div style="position:absolute;left:16px;top:240px;width:370px;display:flex;flex-direction:column;gap:10px">
-<sc-for list="{{cards}}" as="c" hint-placeholder-count="3"><div style="border-radius:16px;background:{{s.cell2}};padding:14px 16px 12px;box-sizing:border-box;display:flex;gap:12px"><span style="width:28px;flex:none;color:{{t.accent}};padding-top:1px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="{{c.d}}"></path></svg></span><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:600;line-height:22px">{{c.title}}</div><div style="font-size:13px;line-height:18px;color:{{t.label2}};margin-top:2px">{{c.desc}}</div><button style="height:36px;border:0;background:none;color:{{t.tint}};font-size:15px;font-weight:600;margin-top:2px">{{c.action}}</button></div></div></sc-for>
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3"><div style="border-radius:8px;background:{{t.card}};border:1px solid rgba(255,255,255,0.1);padding:14px 16px 12px;box-sizing:border-box;display:flex;gap:12px"><span style="width:28px;flex:none;color:{{t.accent}};padding-top:1px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="{{c.d}}"></path></svg></span><div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:600;line-height:22px">{{c.title}}</div><div style="font-size:13px;line-height:18px;color:{{t.label2}};margin-top:2px">{{c.desc}}</div><button style="height:36px;border:0;background:none;color:{{t.tint}};font-size:15px;font-weight:600;margin-top:2px">{{c.action}}</button></div></div></sc-for>
 </div>
 <div style="position:absolute;left:16px;top:{{cardLineTop}};width:370px;display:flex;gap:12px;padding:0 16px;box-sizing:border-box;font-size:13px;line-height:18px;color:{{t.label2}}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex:none;margin-left:3px;margin-right:5px"><path d="M8 3h7l4 4v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M10.5 3v4 M13.5 3v4 M16.5 5v2"></path></svg><span>Have a memory card? Connect a card reader or the camera over USB-C to import from it.</span></div>
 <div style="position:absolute;left:16px;top:{{footTop}};width:370px;text-align:center;font-size:13px;line-height:18px;color:{{t.label3}}">Photos stay where they are. ShotDex never edits file contents.</div>
@@ -46,13 +47,13 @@ const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000'
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500',
   accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#FFFFFF', onAccent:'#FFFFFF' };
-const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
-  sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
+const DARK = { bg:'#0B0B0C', grouped:'#0B0B0C', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+  sep:'rgba(255,255,255,0.1)', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000' };
 class Component extends DCLogic {
   renderVals() {
-    const dark=!!this.props.dark; const t = dark ? DARK : LIGHT;
+    const dark = true; /* Darkroom: always dark (DESIGN §2a) */ const t = dark ? DARK : LIGHT;
     const cards=[
       { title:'Photos Library', action:'Add Photos Library…', d:'M7.5 6.5h13v11h-13z M4 9.5v11h13 M9.5 15l3-3 2.5 2.5 1.5-1.5 2.5 2.5',
         desc:'Your Photos library, iCloud Photos included. iOS asks for access next — choose Allow Full Access.' },
@@ -61,7 +62,7 @@ class Component extends DCLogic {
       { title:'Server', action:'Connect to Server…', d:'M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01',
         desc:'An SMB, SFTP or WebDAV share on a NAS, indexed like a folder.' }
     ];
-    return { t, cards, s:{ cell2: dark ? t.card : t.fill2 }, cardLineTop:'658px', footTop:'712px' };
+    return { t, cards, s:{ cell2: dark ? t.card : t.fill2 }, cardLineTop:'664px', footTop:'718px' };
   }
 }
 </script>

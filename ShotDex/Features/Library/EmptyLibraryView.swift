@@ -216,8 +216,7 @@ struct EmptyLibraryView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle.app(AppTheme.Radius.xl))
-        .overlay(RoundedRectangle.app(AppTheme.Radius.xl).strokeBorder(Color(.separator), lineWidth: 1))
+        .darkroomPanel()
         .accessibilityElement(children: .contain)
     }
 
@@ -238,9 +237,9 @@ struct EmptyLibraryView: View {
         }
         .foregroundStyle(Color(.secondaryLabel))
         .frame(maxWidth: .infinity, minHeight: 62)
-        .background(isDropTargeted ? accent.opacity(0.1) : .clear, in: RoundedRectangle.app(AppTheme.Radius.xl))
+        .background(isDropTargeted ? accent.opacity(0.1) : .clear, in: RoundedRectangle.app(AppTheme.Radius.sm))
         .overlay(
-            RoundedRectangle.app(AppTheme.Radius.xl)
+            RoundedRectangle.app(AppTheme.Radius.sm)
                 .strokeBorder(isDropTargeted ? accent : Color(.tertiaryLabel), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
         )
         .onDrop(of: [.folder], isTargeted: $isDropTargeted) { providers in
@@ -307,7 +306,7 @@ struct EmptyLibraryView: View {
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
         .padding(.vertical, 14)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle.app(AppTheme.Radius.xl))
+        .darkroomPanel()
         .accessibilityElement(children: .contain)
     }
 
@@ -356,12 +355,12 @@ struct EmptyLibraryView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
-            .background(Color(.systemBackground), in: RoundedRectangle.app(AppTheme.Radius.xl))
+            .background(DarkroomTheme.panel, in: RoundedRectangle.app(AppTheme.Radius.sm))
             .overlay(
-                RoundedRectangle.app(AppTheme.Radius.xl)
-                    .strokeBorder(source.isPrimary ? accent : Color(.separator), lineWidth: 1)
+                RoundedRectangle.app(AppTheme.Radius.sm)
+                    .strokeBorder(source.isPrimary ? accent : DarkroomTheme.hairline, lineWidth: DarkroomTheme.hairlineWidth)
             )
-            .contentShape(RoundedRectangle.app(AppTheme.Radius.xl))
+            .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
         }
         .buttonStyle(.plain)
     }

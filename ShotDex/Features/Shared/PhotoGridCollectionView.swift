@@ -161,7 +161,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                 coordinator?.refreshScrubberAfterLayout()
             }
         }
-        collectionView.backgroundColor = .systemBackground
+        collectionView.backgroundColor = DarkroomTheme.uiBackground
         // No keyboard focus on the tiles (the grid has no arrow-key
         // navigation; Tab moves between the bars). With a keyboard or
         // trackpad attached, UIKit otherwise treats every visible cell as a
@@ -2503,8 +2503,11 @@ struct GridSectionHeader: View {
 
     var body: some View {
         Text(title)
-            .font(.footnote.weight(.semibold))
+            .font(DarkroomTheme.label(.caption))
+            .tracking(DarkroomTheme.labelTrackingTight)
+            .textCase(.uppercase)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .glassBackground(Capsule())
@@ -2542,9 +2545,8 @@ struct FrameDayHeaderRow: View {
             }
             Spacer(minLength: AppTheme.Spacing.md)
             Text(count)
-                .font(.subheadline)
+                .font(DarkroomTheme.label(.subheadline))
                 .foregroundStyle(.secondary)
-                .monospacedDigit()
         }
         .lineLimit(1)
         .padding(.horizontal, AppTheme.Spacing.sm)
@@ -2563,7 +2565,9 @@ private struct GridTrailingFooter: View {
 
     var body: some View {
         Text(text)
-            .font(.caption)
+            .font(DarkroomTheme.label(.caption))
+            .tracking(DarkroomTheme.labelTrackingTight)
+            .textCase(.uppercase)
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
@@ -2582,8 +2586,9 @@ final class PhotoGridCell: UICollectionViewCell {
     /// Cells narrower than this hide the metadata line.
     private static var metadataMinCellWidth: CGFloat { 90 }
     /// The metadata line's font, shared with the fit measurement in
-    /// `fittedMetadataLine(_:width:)`.
-    private static let metadataFont = UIFont.systemFont(ofSize: 10, weight: .medium)
+    /// `fittedMetadataLine(_:width:)`. Monospaced: the camera's readout
+    /// (DESIGN.md §2a), and `f/1.8` and `f/11` line up tile to tile.
+    private static let metadataFont = UIFont.monospacedSystemFont(ofSize: 10, weight: .medium)
     /// Horizontal inset of the metadata line on each side of the cell.
     private static var metadataInset: CGFloat { 6 }
     /// What the metadata line gives up on its trailing side while selecting:
@@ -2675,7 +2680,7 @@ final class PhotoGridCell: UICollectionViewCell {
         metadataLabel.textColor = .white
         contentView.addSubview(metadataLabel)
 
-        fileTypeBadge.font = .systemFont(ofSize: 9, weight: .bold)
+        fileTypeBadge.font = .monospacedSystemFont(ofSize: 9, weight: .bold)
         fileTypeBadge.textColor = .white
         fileTypeBadge.backgroundColor = UIColor.black.withAlphaComponent(0.58)
         fileTypeBadge.layer.cornerRadius = 4
@@ -2683,7 +2688,7 @@ final class PhotoGridCell: UICollectionViewCell {
         fileTypeBadge.textAlignment = .center
         contentView.addSubview(fileTypeBadge)
 
-        videoBadge.font = .monospacedDigitSystemFont(ofSize: 10, weight: .semibold)
+        videoBadge.font = .monospacedSystemFont(ofSize: 10, weight: .semibold)
         videoBadge.textColor = .white
         videoBadge.backgroundColor = UIColor.black.withAlphaComponent(0.45)
         videoBadge.layer.cornerRadius = 8

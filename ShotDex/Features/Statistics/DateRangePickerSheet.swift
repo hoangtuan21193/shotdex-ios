@@ -107,13 +107,17 @@ struct DateRangePickerSheet: View {
     private var selectionSummary: some View {
         Group {
             if let startDay {
+                // The range is a readout; the prompt is prose (DESIGN.md §2a).
                 Text(MetadataFormatter.dateRange(startDay, endDay ?? startDay))
+                    .font(DarkroomTheme.label(.subheadline))
             } else {
                 Text("Select a start date")
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             }
         }
-        .font(.subheadline.weight(.medium))
+        .lineLimit(2)
+        .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .background(.bar)
@@ -141,8 +145,13 @@ struct DateRangePickerSheet: View {
     @ViewBuilder
     private func monthView(_ month: Date, layout: DateRangeMonthLayout) -> some View {
         VStack(alignment: .leading, spacing: layout.columns == 1 ? 8 : 4) {
+            // Darkroom (DESIGN.md §2a): the month is a section label.
             Text(MetadataFormatter.monthHeader(month))
-                .font(.headline)
+                .font(DarkroomTheme.label())
+                .tracking(DarkroomTheme.labelTracking)
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
 
             // Side-by-side months each carry their weekdays: one header row
             // cannot line up over several grids.
@@ -171,8 +180,9 @@ struct DateRangePickerSheet: View {
             select(day)
         } label: {
             Text("\(dayNumber)")
-                .font(layout.columns == 1 ? .callout : .subheadline)
-                .monospacedDigit()
+                .font(DarkroomTheme.label(layout.columns == 1 ? .callout : .subheadline))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
                 .frame(height: layout.dayHeight)
                 .foregroundStyle(foreground(for: state, isFuture: isFuture))
@@ -238,7 +248,9 @@ struct DateRangePickerSheet: View {
         return HStack(spacing: 0) {
             ForEach(Array(ordered.enumerated()), id: \.offset) { _, symbol in
                 Text(symbol)
-                    .font(.caption2.weight(.semibold))
+                    .font(DarkroomTheme.label(.caption2))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
             }

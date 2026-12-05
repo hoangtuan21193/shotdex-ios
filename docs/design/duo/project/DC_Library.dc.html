@@ -14,14 +14,15 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 input{font-family:inherit}
 </style>
 </helmet>
+<!-- 2026-12-05 Darkroom (DESIGN §2a): always dark (#0B0B0C page), mono camera line / file-type and duration badges on tiles, mono uppercase grid footer. -->
 <div style="width: 466px; height: 678px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
 <div style="position:absolute;left:0;width:382px;bottom:90px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:2px">
 <sc-for list="{{tiles}}" as="p" hint-placeholder-count="12"><div style="position:relative;aspect-ratio:1/1;overflow:hidden;background:{{t.fill2}}">
 <sc-if value="{{p.photo}}" hint-placeholder-val="{{true}}"><div style="position:absolute;inset:0;background:{{p.bg}};opacity:{{p.op}}"></div>
-<div style="position:absolute;left:4px;top:4px;height:16px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,0.58);color:#FFFFFF;font-size:9px;font-weight:700;line-height:16px">{{p.ft}}</div></sc-if>
+<div style="position:absolute;left:4px;top:4px;height:16px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,0.58);color:#FFFFFF;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:9px;font-weight:700;line-height:16px">{{p.ft}}</div></sc-if>
 <sc-if value="{{p.cloud}}" hint-placeholder-val="{{false}}"><div role="img" aria-label="{{p.ax}}" style="position:absolute;inset:0;background:{{t.fill}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:50%;top:50%;margin:-15px 0 0 -11px;display:block;color:{{t.label2}}"><path d="M7.5 18.5h9.8a3.7 3.7 0 0 0 .4-7.4 5.3 5.3 0 0 0-10.2-1.2A4.3 4.3 0 0 0 7.5 18.5z"/><path d="M12 10.6v5.4M9.8 13.9l2.2 2.2 2.2-2.2"/></svg><div aria-hidden="true" style="position:absolute;left:4px;right:4px;bottom:4px;font-size:11px;line-height:13px;text-align:center;color:{{t.label2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.name}}</div></div></sc-if>
-<sc-if value="{{p.isVideo}}" hint-placeholder-val="{{false}}"><div style="position:absolute;right:4px;top:4px;height:16px;padding:0 5px;border-radius:8px;background:rgba(0,0,0,0.45);color:#FFFFFF;font-size:10px;font-weight:600;line-height:16px;font-variant-numeric:tabular-nums">{{p.dur}}</div></sc-if>
-<sc-if value="{{p.hasMeta}}" hint-placeholder-val="{{true}}"><div style="position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 100%)"></div><div style="position:absolute;left:6px;right:6px;bottom:4px;color:#FFFFFF;font-size:10px;font-weight:500;line-height:13px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums">{{p.meta}}</div></sc-if>
+<sc-if value="{{p.isVideo}}" hint-placeholder-val="{{false}}"><div style="position:absolute;right:4px;top:4px;height:16px;padding:0 5px;border-radius:8px;background:rgba(0,0,0,0.45);color:#FFFFFF;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:10px;font-weight:600;line-height:16px;font-variant-numeric:tabular-nums">{{p.dur}}</div></sc-if>
+<sc-if value="{{p.hasMeta}}" hint-placeholder-val="{{true}}"><div style="position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 100%)"></div><div style="position:absolute;left:6px;right:6px;bottom:4px;color:#FFFFFF;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:10px;font-weight:500;line-height:13px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums">{{p.meta}}</div></sc-if>
 <sc-if value="{{p.hasStatus}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:5px;bottom:{{p.statusBottom}};display:flex;gap:3px;color:#FFFFFF">
 <sc-if value="{{p.fav}}" hint-placeholder-val="{{false}}"><svg width="11" height="11" viewBox="0 0 24 24" style="display:block"><path d="M12 21s-8.5-5.1-8.5-11.4A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.5 3.2C20.5 15.9 12 21 12 21z" fill="#FFFFFF"></path></svg></sc-if>
 <sc-if value="{{p.live}}" hint-placeholder-val="{{false}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" style="display:block"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="6.5" stroke-dasharray="2 2"></circle><circle cx="12" cy="12" r="10"></circle></svg></sc-if>
@@ -40,7 +41,7 @@ input{font-family:inherit}
 <button style="height:34px;padding:0 14px;border:none;background:none;color:{{t.tint}};font-size:15px">Clear Filters</button>
 </div>
 </sc-if>
-<div style="position:absolute;left:0;width:382px;top:588px;height:48px;display:flex;align-items:center;justify-content:center;font-size:12px;color:{{t.label3}};font-variant-numeric: tabular-nums;">54,027 Photos, 1,204 Videos · 3 in the cloud</div>
+<div style="position:absolute;left:0;width:382px;top:588px;height:48px;display:flex;align-items:center;justify-content:center;font-family:ui-monospace, 'SF Mono', Menlo, monospace;font-size:12px;font-weight:500;letter-spacing:0.6px;text-transform:uppercase;color:{{t.label3}};font-variant-numeric: tabular-nums;">54,027 Photos, 1,204 Videos · 3 in the cloud</div>
 <div style="position:absolute;left:0;top:0px;width:382px;height:80px;background:linear-gradient(180deg,{{edgeTop}} 0%,{{edgeClear}} 100%);pointer-events:none"></div>
 <div style="position:absolute;left:382px;top:0;width:84px;height:678px;background:{{t.fill2}}"></div>
 <button aria-label="Library" style="position:absolute;left:390px;top:196px;width:68px;height:60px;border-radius:16px;border:none;background:{{t.fill}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:{{t.tint}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;color:{{t.tint}}"><rect x="6" y="7" width="15" height="12" rx="2"></rect><path d="M3 15V6a2 2 0 0 1 2-2h12"></path><path d="M8.5 16.5l3-3.5 2.2 2.4 1.8-1.8 2.5 2.9"></path></svg><span style="font-size:10px;font-weight:500">Library</span></button>
@@ -77,8 +78,8 @@ const LIGHT = { bg:'#FFFFFF', grouped:'#F2F2F7', card:'#FFFFFF', label:'#000000'
   sep:'#C6C6C8', fill:'#E9E9EB', fill2:'#F2F2F7', glass:'rgba(255,255,255,0.78)', glassStroke:'rgba(0,0,0,0.08)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.12)', tint:'#C6730E', red:'#FF3B30', green:'#34C759', orange:'#FF9500',
   accent:'#C6730E', dim:'rgba(0,0,0,0.35)', sheet:'#FFFFFF', onAccent:'#FFFFFF' };
-const DARK = { bg:'#000000', grouped:'#000000', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
-  sep:'#38383A', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
+const DARK = { bg:'#0B0B0C', grouped:'#0B0B0C', card:'#1C1C1E', label:'#FFFFFF', label2:'#98989F', label3:'#6C6C70',
+  sep:'rgba(255,255,255,0.1)', fill:'#2C2C2E', fill2:'#1C1C1E', glass:'rgba(44,44,46,0.78)', glassStroke:'rgba(255,255,255,0.10)',
   glassShadow:'0 4px 18px rgba(0,0,0,0.5)', tint:'#EB9526', red:'#FF453A', green:'#30D158', orange:'#FF9F0A',
   accent:'#EB9526', dim:'rgba(0,0,0,0.55)', sheet:'#1C1C1E', onAccent:'#000000' };
 const SKIES=[['#5B7FA6','#E8C39E'],['#2E4A6B','#9FB8C9'],['#7A5C8E','#F2A774'],['#3D6B5A','#C9D6A3'],['#8AA9C1','#F4E1C1'],
@@ -88,6 +89,8 @@ const META=['ISO 400 · 85mm · f/1.8','ISO 100 · 24mm · f/8','ISO 3200 · 35m
  'ISO 800 · 50mm · f/2','ISO 125 · 16mm · f/11','ISO 640 · 135mm · f/1.8','ISO 1600 · 23mm · f/2','ISO 250 · 56mm · f/1.2'];
 const FT=['HEIC','RAW','JPG','RAW','HEIC','RAW','JPG','HEIC','RAW'];
 const DUR=['0:42','1:08','0:17','2:31'];
+// The tile's camera line is mono 10 (≈6pt a character); like PhotoGridCell.fittedMetadataLine, trailing fields drop until it fits.
+function fitMeta(m, w){ const f=m.split(' · '); while(f.length>1 && f.join(' · ').length*6.02>w) f.pop(); return f.join(' · '); }
 const CLOUD_NAMES=['IMG_4120.JPG','IMG_4121.JPG','IMG_4123.JPG'];
 function makeTiles(n, o){
   const out=[]; const sel=o.selected||[];
@@ -102,7 +105,7 @@ function makeTiles(n, o){
     const name = CLOUD_NAMES[Math.max(ci,0)%CLOUD_NAMES.length];
     out.push({ bg: tile(i*5+3), op: s?0.82:1, ft: isVideo?'MOV':FT[i%FT.length], isVideo, dur: '▶ '+DUR[i%DUR.length],
       photo: !cloud, cloud, name, ax: name+', in iCloud, not downloaded',
-      hasMeta, meta: META[i%META.length], fav, live, hasStatus: fav||live,
+      hasMeta, meta: fitMeta(META[i%META.length], 114), fav, live, hasStatus: fav||live,
       statusBottom: hasMeta?'20px':'4px', selecting: !!o.selecting, sel: s, unsel: !!o.selecting && !s, acc: o.t.accent });
   }
   return out;
@@ -111,9 +114,9 @@ const KEYROWS=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h
 const keyRows=()=>KEYROWS.map(r=>({keys:r.map(k=>({k}))}));
 class Component extends DCLogic {
   renderVals() {
-    const t = this.props.dark ? DARK : LIGHT;
+    const t = DARK; // Darkroom: always dark (DESIGN §2a)
     // state invite (row 9c): `ISO 200 24mm sunsett` opened in Library — two conditions, the invite on its own row, the grid of the 9 ISO 200 · 24mm photos.
-    return { t, invite: this.props.state === 'invite', inviteEmpty: this.props.state === 'inviteEmpty', edgeTop: this.props.dark ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.72)', edgeClear: this.props.dark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0)', tiles: makeTiles(18, { meta: true, t, cloud: [13,15,16] }) };
+    return { t, invite: this.props.state === 'invite', inviteEmpty: this.props.state === 'inviteEmpty', edgeTop: true ? 'rgba(11,11,12,0.72)' : 'rgba(255,255,255,0.72)', edgeClear: true ? 'rgba(11,11,12,0)' : 'rgba(255,255,255,0)', tiles: makeTiles(18, { meta: true, t, cloud: [13,15,16] }) };
   }
 }
 </script>

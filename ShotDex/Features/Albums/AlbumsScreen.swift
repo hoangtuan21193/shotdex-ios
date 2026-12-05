@@ -1500,7 +1500,7 @@ struct OnThisDayCard: View {
                         Text("^[\(count) photo](inflect: true) from previous years",
                              comment: "On This Day card: how many photos from earlier years match today's date, under the date")
                             .font(DarkroomTheme.label())
-                            .tracking(DarkroomTheme.labelTracking / 2)
+                            .tracking(DarkroomTheme.labelTrackingTight)
                             .textCase(.uppercase)
                             .foregroundStyle(.white.opacity(0.75))
                             // Two lines before shrinking: mono capitals are wide.

@@ -222,6 +222,8 @@ private struct LibraryListHeader: View {
                         }
                         if !cell.column.isNumeric { Spacer(minLength: 0) }
                     }
+                    // Proportional, not mono: the fixed columns (Aperture
+                    // in 72pt) were sized for these words with a sort chevron.
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(isSorted ? .primary : .secondary)
                     .padding(.horizontal, AppTheme.Spacing.xs)
@@ -355,7 +357,7 @@ private struct LibraryListTable: UIViewRepresentable {
         flow.minimumLineSpacing = 0
         flow.minimumInteritemSpacing = 0
         let view = LibraryListCollectionView(frame: .zero, collectionViewLayout: flow)
-        view.backgroundColor = .clear
+        view.backgroundColor = DarkroomTheme.uiBackground
         view.alwaysBounceVertical = true
         view.contentInsetAdjustmentBehavior = .always
         // As the grid: with a keyboard attached, UIKit's focus walk over the
@@ -981,7 +983,11 @@ private final class LibraryListCell: UICollectionViewCell {
         contentView.addSubview(tickView)
         for column in LibraryListColumn.touchColumns {
             let label = UILabel()
-            label.font = .preferredFont(forTextStyle: .subheadline)
+            // Numbers are readouts (DESIGN.md §2a): ISO, aperture, sizes
+            // and dates line up column to column.
+            // Footnote, not subheadline: mono is wider, and "9/28/26 6:42 PM"
+            // must fit Date's 134pt, "1/1000 s" Shutter's 80pt.
+            label.font = column.isNumeric || column == .date ? DarkroomTheme.uiLabel(.footnote) : .preferredFont(forTextStyle: .subheadline)
             label.adjustsFontForContentSizeCategory = true
             label.lineBreakMode = .byTruncatingTail
             label.textAlignment = column.isNumeric || column == .rating ? .right : .natural
@@ -992,7 +998,7 @@ private final class LibraryListCell: UICollectionViewCell {
         labels[.rating]?.textAlignment = .left
         titleLabel.font = .preferredFont(forTextStyle: .body)
         titleLabel.adjustsFontForContentSizeCategory = true
-        detailLabel.font = .preferredFont(forTextStyle: .footnote)
+        detailLabel.font = DarkroomTheme.uiLabel(.footnote)
         detailLabel.adjustsFontForContentSizeCategory = true
         detailLabel.textColor = .secondaryLabel
         starsLabel.adjustsFontForContentSizeCategory = true

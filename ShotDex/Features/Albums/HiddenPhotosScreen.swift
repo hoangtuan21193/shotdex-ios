@@ -192,7 +192,7 @@ struct HiddenPhotosScreen: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(AppTheme.Spacing.md)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle.app(AppTheme.Radius.md))
+        .darkroomPanel()
         .padding(.horizontal)
         .padding(.bottom, AppTheme.Spacing.sm)
     }

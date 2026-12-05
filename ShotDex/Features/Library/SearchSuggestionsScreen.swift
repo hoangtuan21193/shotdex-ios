@@ -48,6 +48,8 @@ struct SearchSuggestionsScreen: View {
 
     var body: some View {
         content
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(DarkroomTheme.background)
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
             let window = VideoStudioWindowClass.windowSize(
@@ -175,12 +177,11 @@ struct SearchSuggestionsScreen: View {
     private var recents: some View {
         if let recentsModel, !recentsModel.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Recents")
-                        .font(.title3.weight(.semibold))
-                    Spacer(minLength: 12)
+                // Darkroom (DESIGN.md §2a): section labels in mono caps.
+                DarkroomSectionHeader(title: Text("Recents")) {
                     Button("Clear") { recentsModel.clear() }
                         .font(.subheadline)
+                        .minimumHitTarget(drawnHeight: 20)
                 }
 
                 // A fixed-column grid rather than an `HStack`: with one or two
@@ -221,9 +222,9 @@ struct SearchSuggestionsScreen: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Text("In Your Library")
-                    .font(.title3.weight(.semibold))
+                DarkroomSectionHeader(Text("In Your Library"))
                     .padding(.horizontal, 20)
+                    .padding(.bottom, AppTheme.Spacing.xs)
                 let columns = isWide ? 2 : 1
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .leading), count: columns),
@@ -306,15 +307,10 @@ struct SearchSuggestionsScreen: View {
     private var resultsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             if session.hasResults, session.resultCount > 0 {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Photos")
-                        .font(.title3.weight(.semibold))
-                    + Text(" · \(session.resultCount.formatted())")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                    Spacer(minLength: 12)
+                DarkroomSectionHeader(title: Text("Photos"), count: session.resultCount, speaksCount: true) {
                     Button("Open in Library") { openInLibrary() }
                         .font(.subheadline)
+                        .minimumHitTarget(drawnHeight: 20)
                 }
                 .padding(.horizontal, isWide ? 0 : 20)
                 .padding(.top, 8)
@@ -438,9 +434,8 @@ struct SearchSuggestionRow: View {
                 Spacer(minLength: 8)
                 if let count {
                     Text(count.formatted())
-                        .font(.subheadline)
+                        .font(DarkroomTheme.label(.subheadline))
                         .foregroundStyle(.secondary)
-                        .monospacedDigit()
                 }
             }
             .frame(minHeight: 52)
@@ -647,9 +642,8 @@ struct RecentSearchCardView: View {
     var aspectRatio: CGFloat = 1
     var onTap: () -> Void
 
-    /// Square, and as wide as a third of the row allows — a fixed side would have
-    /// overflowed the narrowest phones once margins and gaps were counted.
-    private static let corner: CGFloat = 12
+    /// The card's corner — Darkroom (DESIGN.md §2a): a print, not a button.
+    private static let corner: CGFloat = AppTheme.Radius.sm
     /// Requested rendition, in pixels: a third of the widest phone at 2×, which is
     /// sharp everywhere and one cache entry rather than one per screen width.
     private static let thumbnailPixels: CGFloat = 320

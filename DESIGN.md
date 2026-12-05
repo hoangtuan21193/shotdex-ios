@@ -40,7 +40,7 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 - **Luôn tối.** `ShotDexApp` đặt `.preferredColorScheme(.dark)` ở gốc; không còn bản sáng trên iPhone/iPad/Duo (Mac chưa đổi).
   Tầng A/B/C vẫn dùng system color — ở chế độ tối chúng ra đúng bảng tối.
 - **Token: `DarkroomTheme`** (`Core/Theme/DarkroomTheme.swift`), chỉ màu và font:
-  `background` #0B0B0C (nền trang tab duyệt), `panel` #161618 (ô số liệu, hàng là hộp), `hairline` trắng 10 %,
+  `background` #0B0B0C (nền trang tab duyệt), `panel` #1C1C1E (ô số liệu, hàng là hộp — trùng màu hàng `List` grouped ở chế độ tối, để màn Form và hộp tự vẽ nằm trên một mặt), `hairline` trắng 10 %,
   `label(_:)` mono `.medium` theo text style, `figure(_:)` mono `.semibold`, `labelTracking` 1.2.
 - **Tiêu đề nhóm = `DarkroomSectionHeader`**: tên chữ hoa mono nhỏ `.caption`, giãn 1.2, `.secondary`; số mục bên phải
   `.tertiary`; một hairline 1pt bên dưới, cách 8. Thay mọi tiêu đề `.title2.bold()` của Collections/Utilities/Sources —
@@ -55,8 +55,15 @@ giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trư
 - **Hero On This Day**: kicker `ON THIS DAY` chữ hoa mono màu accent, ngày `.title` đậm trắng, dòng số ảnh chữ hoa mono
   trắng 75 % (chỉ khi số ảnh > 0); khi đã có ảnh bìa, scrim đen 70 % từ 30 % chiều cao xuống (chưa có ảnh: 25 %, trên nền `panel`). Đây là chỗ accent duy nhất của trang ngoài nút `+`.
 - Accent vẫn theo §3.1 (một nút accent một màn). Tầng D giữ `EditorTheme`.
-- **Phạm vi đợt 1** (nhánh `design/darkroom`): gốc tối + Collections + Utilities + Sources. Library, Search, Settings và các
-  màn đẩy vào chỉ nhận nền tối hệ thống, chưa có nhãn mono — làm ở đợt sau.
+- **Token phụ**: `labelTrackingTight` 0.6 (nhãn trên ảnh hoặc hàng chật: capsule ngày của lưới, footer đếm). Tiêu đề cột của list view giữ chữ thường proportional — cột cố định 72pt
+  (Aperture) chỉ vừa chữ đó kèm mũi tên sắp xếp; UIKit dùng `uiBackground` (nền lưới, list view) và `uiLabel(_:)` (mono, scale Dynamic Type một lần từ cỡ mặc định).
+- **Chữ trên ô ảnh** (dòng EXIF 10pt, badge loại file 9pt, thời lượng video 10pt) là mono cỡ cố định — ngoại lệ Dynamic Type
+  có từ trước (ô ảnh không có chỗ lớn lên); hàm đo `fittedMetadataLine` đo bằng cùng font nên bỏ bớt mảnh chứ không cắt.
+- **Banner trạng thái** (Limited Access…) cũng là một ô: `darkroomPanel()`.
+- **Màn `List`/`Form`** (đa số màn đẩy vào và sheet): `.darkroomList()` (ẩn nền grouped, nền `background`), tiêu đề
+  section = `DarkroomListHeader` (cùng chữ hoa mono, số mục bên phải, không hairline — hàng grouped bên dưới là đường kẻ),
+  giá trị số trong hàng (số ảnh, dung lượng, EXIF, ngày) = `.darkroomValue()`. Không bọc thêm thẻ quanh `Section`.
+- **Phạm vi**: đợt 1 gốc tối + Collections + Utilities + Sources; các màn còn lại theo `DARKROOM_LOOP.md`, mỗi hàng một khu.
 
 ---
 

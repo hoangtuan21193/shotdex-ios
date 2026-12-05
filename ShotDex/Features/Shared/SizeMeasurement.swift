@@ -82,7 +82,6 @@ struct AdaptiveFormColumns<Leading: View, Trailing: View, Closing: View>: View {
                         .contentMargins(.trailing, AppTheme.Spacing.xl, for: .scrollContent)
                         .frame(maxWidth: .infinity)
                 }
-                .background(Color(.systemGroupedBackground))
             } else {
                 Form {
                     leading()
@@ -91,6 +90,8 @@ struct AdaptiveFormColumns<Leading: View, Trailing: View, Closing: View>: View {
                 }
             }
         }
+        // Darkroom (DESIGN.md §2a): every form on the near-black page.
+        .darkroomList()
         .measureWidth(into: $width)
     }
 }

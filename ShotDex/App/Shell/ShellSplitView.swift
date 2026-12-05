@@ -999,7 +999,9 @@ struct ShellSidebar: View {
                     selection = .utilities
                 } label: {
                     Text(String(localized: "Utilities", comment: "iPad sidebar group; tapping it opens the Utilities page"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(DarkroomTheme.label())
+                        .tracking(DarkroomTheme.labelTracking)
+                        .textCase(.uppercase)
                         .foregroundStyle(selection == .utilities ? Color(.label) : Color(.secondaryLabel))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -1061,8 +1063,11 @@ struct ShellSidebar: View {
             // A concrete colour, not `.secondary`: inside a sidebar header the
             // hierarchical style is dimmed again and read as disabled beside
             // the Utilities title (row 22a UI review).
+            // Darkroom (DESIGN.md §2a): the group names in small mono caps.
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(DarkroomTheme.label())
+                .tracking(DarkroomTheme.labelTracking)
+                .textCase(.uppercase)
                 .foregroundStyle(Color(.secondaryLabel))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: AppTheme.Spacing.sm)
@@ -1153,7 +1158,9 @@ struct ShellSidebar: View {
         HStack(spacing: AppTheme.Spacing.md) {
             Image(systemName: shotDexAlbum(of: item) != nil ? "square.on.square" : Self.symbol(of: item, sources: sourceRows))
                 .font(.system(size: Self.iconSize))
-                .foregroundStyle(AppAccent.color)
+                // Darkroom: accent only on the row that is open, not on
+                // every glyph of the list.
+                .foregroundStyle(selection == item ? AnyShapeStyle(AppAccent.color) : AnyShapeStyle(Color(.secondaryLabel)))
                 .frame(width: Self.iconSlot)
                 .accessibilityHidden(true)
             Text(title)
@@ -1167,7 +1174,7 @@ struct ShellSidebar: View {
             Spacer(minLength: AppTheme.Spacing.sm)
             if let count {
                 Text(count)
-                    .font(.subheadline.monospacedDigit())
+                    .font(DarkroomTheme.label(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }

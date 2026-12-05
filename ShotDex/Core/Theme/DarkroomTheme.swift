@@ -11,8 +11,10 @@ enum DarkroomTheme {
     /// own blacks still read as the darkest thing on screen.
     static let background = Color(red: 11 / 255, green: 11 / 255, blue: 12 / 255)
     /// A readout panel or a row that is a box (the Statistics card, the
-    /// Collections list rows): one step up from the page.
-    static let panel = Color(red: 22 / 255, green: 22 / 255, blue: 24 / 255)
+    /// Collections list rows): one step up from the page. The same grey a
+    /// grouped `List` row draws in dark, so a Form screen and a hand-built
+    /// box sit on one surface.
+    static let panel = Color(red: 28 / 255, green: 28 / 255, blue: 30 / 255)
     /// The rule under a section label, between rows, and around a panel.
     static let hairline = Color.white.opacity(0.1)
     /// How thick a hairline is drawn: one point, not one pixel — a pixel
@@ -32,6 +34,26 @@ enum DarkroomTheme {
 
     /// Letter spacing of `label`.
     static let labelTracking: CGFloat = 1.2
+    /// Letter spacing of a label set over photos or in a tight row — the
+    /// grid's date capsule and count footer, the list view's column titles —
+    /// where full tracking runs the line past its room.
+    static let labelTrackingTight: CGFloat = 0.6
+
+    #if canImport(UIKit)
+    /// `background` for UIKit surfaces (the photo grid, the list view).
+    static let uiBackground = UIColor(red: 11 / 255, green: 11 / 255, blue: 12 / 255, alpha: 1)
+
+    /// `label` for a UIKit label: monospaced, scaled with Dynamic Type.
+    /// The base is the style's size at the default category, so a label with
+    /// `adjustsFontForContentSizeCategory` scales it once, not twice.
+    static func uiLabel(_ style: UIFont.TextStyle, weight: UIFont.Weight = .regular) -> UIFont {
+        let base = UIFont.preferredFont(
+            forTextStyle: style,
+            compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)
+        ).pointSize
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: .monospacedSystemFont(ofSize: base, weight: weight))
+    }
+    #endif
 }
 
 /// A section's heading on a Darkroom page: the name in small monospaced
@@ -41,6 +63,9 @@ enum DarkroomTheme {
 struct DarkroomSectionHeader<Trailing: View>: View {
     let title: Text
     var count: Int?
+    /// VoiceOver reads the count — for a count no tile below repeats, such
+    /// as how many photos a search found.
+    var speaksCount = false
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
@@ -62,7 +87,7 @@ struct DarkroomSectionHeader<Trailing: View>: View {
                         .foregroundStyle(.tertiary)
                         // The heading already says what it is; the count is
                         // on every tile's own label.
-                        .accessibilityHidden(true)
+                        .accessibilityHidden(!speaksCount)
                 }
                 trailing()
             }
@@ -77,7 +102,50 @@ extension DarkroomSectionHeader where Trailing == EmptyView {
     }
 }
 
+/// A section header inside a Darkroom `List` or `Form`: the same small
+/// monospaced capitals as `DarkroomSectionHeader`, without the hairline —
+/// the grouped row below is the rule.
+struct DarkroomListHeader: View {
+    let title: Text
+    var count: Int?
+
+    init(_ title: Text, count: Int? = nil) {
+        self.title = title
+        self.count = count
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.sm) {
+            title
+                .tracking(DarkroomTheme.labelTracking)
+                .lineLimit(1)
+            Spacer(minLength: AppTheme.Spacing.sm)
+            if let count {
+                Text(count, format: .number)
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(DarkroomTheme.label())
+        .textCase(.uppercase)
+        .foregroundStyle(.secondary)
+    }
+}
+
 extension View {
+    /// A `List` or `Form` on the Darkroom page: the near-black ground
+    /// instead of the system's grouped black, rows keep the system's dark
+    /// grouped grey (= `DarkroomTheme.panel`).
+    func darkroomList() -> some View {
+        scrollContentBackground(.hidden)
+            .background(DarkroomTheme.background)
+    }
+
+    /// A readout value in a row — a count, a size, an EXIF field.
+    func darkroomValue(_ style: Font.TextStyle = .body) -> some View {
+        font(DarkroomTheme.label(style)).foregroundStyle(.secondary)
+    }
+
     /// The Darkroom box: `panel` fill, a hairline edge, small corners.
     func darkroomPanel(cornerRadius: CGFloat = AppTheme.Radius.sm) -> some View {
         background(DarkroomTheme.panel, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

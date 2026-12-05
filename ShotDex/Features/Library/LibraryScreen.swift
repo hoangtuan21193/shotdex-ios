@@ -203,6 +203,9 @@ struct LibraryScreen: View {
 
     var body: some View {
         framedContent
+        // Darkroom page (DESIGN.md §2a): the near-black ground behind the
+        // grid's empty, indexing and limited-access states.
+        .background(DarkroomTheme.background)
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
             let window = VideoStudioWindowClass.windowSize(
@@ -1170,7 +1173,7 @@ struct LibraryScreen: View {
                     if let progress = model.indexProgress, progress.total > 0 {
                         Text("\(progress.processed.formatted()) of \(progress.total.formatted()) photos and videos · \(progress.percent)%",
                              comment: "Library first run: index progress counts under the bar")
-                            .font(.footnote.monospacedDigit())
+                            .font(DarkroomTheme.label(.footnote))
                             .foregroundStyle(.secondary)
                     } else {
                         Text("Reading photo and video info…")
@@ -1179,12 +1182,12 @@ struct LibraryScreen: View {
                     }
                     if let throughput = model.indexThroughput {
                         Text(throughput.summaryLine)
-                            .font(.footnote.monospacedDigit())
+                            .font(DarkroomTheme.label(.footnote))
                             .foregroundStyle(.secondary)
                     }
                     if let network = model.indexNetworkStatus {
                         Text(network.displayLine)
-                            .font(.footnote.monospacedDigit())
+                            .font(DarkroomTheme.label(.footnote))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -1413,18 +1416,18 @@ struct LibraryScreen: View {
                 ProgressView(value: progress?.fraction ?? 0)
                 if let progress, progress.total > 0 {
                     Text("\(progress.processed.formatted()) of \(progress.total.formatted()) photos and videos")
-                        .font(indexCardDetailFont.monospacedDigit())
+                        .font(DarkroomTheme.label(indexCardDetailStyle))
                         .foregroundStyle(.secondary)
                 }
                 if let throughput = model.indexThroughput {
                     Text(throughput.summaryLine)
-                        .font(indexCardDetailFont.monospacedDigit())
+                        .font(DarkroomTheme.label(indexCardDetailStyle))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let network = model.indexNetworkStatus {
                     Text(network.displayLine)
-                        .font(indexCardDetailFont.monospacedDigit())
+                        .font(DarkroomTheme.label(indexCardDetailStyle))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1473,6 +1476,12 @@ struct LibraryScreen: View {
     }
 
     private var indexCardDetailFont: Font {
+        .system(indexCardDetailStyle)
+    }
+
+    /// The text style of the expanded index card's detail lines; its
+    /// numbers set in `DarkroomTheme.label` of the same style.
+    private var indexCardDetailStyle: Font.TextStyle {
         isRegularWidth ? .footnote : .caption2
     }
 
@@ -1829,7 +1838,7 @@ struct LimitedAccessBanner: View {
                 .font(.subheadline.weight(.medium))
         }
         .padding(12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .darkroomPanel()
         .padding(.horizontal)
         .accessibilityElement(children: .combine)
     }
