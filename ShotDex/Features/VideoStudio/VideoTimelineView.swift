@@ -567,7 +567,7 @@ struct VideoTimelineView: View {
                 }
                 .foregroundStyle(.white)
                 .frame(width: size.width, height: size.height)
-                .background(Capsule().fill(Color(red: 28 / 255, green: 28 / 255, blue: 30 / 255).opacity(0.95)))
+                .background(Capsule().fill(theme.tools.floatingPlate))
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("frameZoomPill")
                 Text(verbatim: VideoStudioCopy.frameZoomHint)

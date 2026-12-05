@@ -83,25 +83,19 @@ enum EditorTheme {
         switch kind {
         case .saturation, .vibrance:
             LinearGradient(
-                colors: [
-                    Color(white: 0.45),
-                    Color(red: 0.95, green: 0.45, blue: 0.35),
-                    Color(red: 0.98, green: 0.82, blue: 0.25),
-                    Color(red: 0.3, green: 0.78, blue: 0.5),
-                    Color(red: 0.25, green: 0.55, blue: 0.98),
-                ],
+                colors: DataColors.saturationTrough,
                 startPoint: .leading,
                 endPoint: .trailing
             )
         case .warmth, .rawTemperature:
             LinearGradient(
-                colors: [Color(red: 0.24, green: 0.55, blue: 1), Color(red: 1, green: 0.6, blue: 0.2)],
+                colors: DataColors.temperatureTrough,
                 startPoint: .leading,
                 endPoint: .trailing
             )
         case .tint, .rawTint:
             LinearGradient(
-                colors: [Color(red: 0.2, green: 0.8, blue: 0.4), Color(red: 0.72, green: 0.36, blue: 1)],
+                colors: DataColors.tintTrough,
                 startPoint: .leading,
                 endPoint: .trailing
             )

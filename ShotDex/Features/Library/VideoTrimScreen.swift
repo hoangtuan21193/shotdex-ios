@@ -212,6 +212,7 @@ private struct VideoTrimStrip: View {
                     .offset(x: endX)
 
                 RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                    // design-lint: allow accent-stroke — trim window frame, a tool not a selection
                     .stroke(theme.accent, lineWidth: 3)
                     .frame(width: max(handleWidth * 2, endX - startX))
                     .offset(x: startX)

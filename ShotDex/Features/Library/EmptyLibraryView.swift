@@ -357,6 +357,7 @@ struct EmptyLibraryView: View {
             .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.sm))
             .overlay(
                 RoundedRectangle.app(AppTheme.Radius.sm)
+                    // design-lint: allow accent-stroke — marks the recommended source, not a choice the user made
                     .strokeBorder(source.isPrimary ? accent : theme.hairline, lineWidth: theme.hairlineWidth)
             )
             .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))

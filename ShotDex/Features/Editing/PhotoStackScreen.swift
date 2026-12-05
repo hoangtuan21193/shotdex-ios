@@ -274,6 +274,7 @@ struct PhotoStackScreen: View {
                 for point in points.dropFirst() { path.addLine(to: point) }
                 if points.count == 1 { path.addLine(to: first) }
             }
+            // design-lint: allow accent-stroke — brush stroke the user paints
             .stroke(theme.accent.opacity(0.45), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             .contentShape(Rectangle())
             .gesture(

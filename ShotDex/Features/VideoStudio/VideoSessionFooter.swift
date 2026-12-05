@@ -24,7 +24,7 @@ struct VideoSessionFooter: View {
         HStack(spacing: isDesk ? 8 : 12) {
             Button(action: onCancel) {
                 IconDisc("xmark", side: buttonSize, font: EditorTheme.font(size: 16, weight: .semibold),
-                         glyph: Color.white, fill: Color(red: 24 / 255, green: 24 / 255, blue: 26 / 255).opacity(0.82))
+                         glyph: Color.white, fill: theme.tools.floatingPlate)
                     .overlay(Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                     .contentShape(Circle())
             }

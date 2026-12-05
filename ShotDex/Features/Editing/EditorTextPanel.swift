@@ -336,15 +336,10 @@ struct EditorLayerRow: View {
         .padding(.trailing, 2)
         .frame(height: 56)
         .background(
-            isSelected ? theme.accent.opacity(0.13) : theme.tools.maskRow,
+            isSelected ? theme.tools.activeRow : theme.tools.maskRow,
             in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
         )
-        .overlay {
-            if isSelected {
-                RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-                    .stroke(theme.accent.opacity(0.4), lineWidth: 1)
-            }
-        }
+        .selectionRing(isSelected, radius: AppTheme.Radius.lg)
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
         .swipeActions(edge: .trailing) {

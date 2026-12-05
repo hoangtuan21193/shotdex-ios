@@ -34,7 +34,7 @@ struct EditorColorWheel: View {
             // panel's brightness instead of glowing.
             Circle()
                 .fill(RadialGradient(
-                    colors: [Color(white: 0.5), Color(white: 0.5).opacity(0)],
+                    colors: [DataColors.wheelCentre, DataColors.wheelCentre.opacity(0)],
                     center: .center,
                     startRadius: 0,
                     endRadius: radius

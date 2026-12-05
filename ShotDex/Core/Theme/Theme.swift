@@ -166,6 +166,11 @@ struct ToolsPalette: Equatable, Sendable {
     let sheet: Color
     let glassLight: Color
     let glassStroke: Color
+    /// A dark plate floating over the video or the timeline: the play
+    /// button's disc, the trim readout, the shortcut card.
+    let floatingPlate: Color
+    /// The empty cell under a thumbnail still loading.
+    let thumbnailWell: Color
 }
 
 /// Colours that carry meaning in the picture or the timeline, so they stay
@@ -187,6 +192,31 @@ enum DataColors {
     static let timelineSpeech = Color(red: 0x5E / 255, green: 0x9C / 255, blue: 0xFF / 255)
     static let timelineSpeechInk = Color(red: 0x06 / 255, green: 0x14 / 255, blue: 0x2E / 255)
     static let timelineDestructive = Color(red: 1, green: 0.42, blue: 0.369)
+    /// A selected clip's title: a pale tint of `timelineSelection`.
+    static let timelineSelectionText = Color(red: 0.804, green: 0.937, blue: 0.965)
+    /// The colour sliders' troughs (FS-03): grey running to full colour for
+    /// Saturation and Vibrance, the two directions of a white-balance move.
+    static let saturationTrough: [Color] = [
+        Color(white: 0.45),
+        Color(red: 0.95, green: 0.45, blue: 0.35),
+        Color(red: 0.98, green: 0.82, blue: 0.25),
+        Color(red: 0.3, green: 0.78, blue: 0.5),
+        Color(red: 0.25, green: 0.55, blue: 0.98),
+    ]
+    static let temperatureTrough: [Color] = [Color(red: 0.24, green: 0.55, blue: 1), Color(red: 1, green: 0.6, blue: 0.2)]
+    static let tintTrough: [Color] = [Color(red: 0.2, green: 0.8, blue: 0.4), Color(red: 0.72, green: 0.36, blue: 1)]
+    /// Color grading: the Luminance trough (dark to light) and the Balance
+    /// trough (toward shadows / toward highlights).
+    static let luminanceTrough: [Color] = [Color(white: 0.1), Color(white: 0.95)]
+    static let balanceTrough: [Color] = [Color(white: 0.25), Color(white: 0.9)]
+    /// A grading wheel's tint while it sits at the centre: neutral grey.
+    static let neutralWheel = Color(white: 0.4)
+    /// The soft grey glow at a colour wheel's centre.
+    static let wheelCentre = Color(white: 0.5)
+    /// The RGB curve's strip dot: the composite channel, near white.
+    static let compositeChannel = Color(white: 0.91)
+    /// The colour picker loupe's ring before it has read a pixel.
+    static let unreadSample = Color(white: 0.2)
 }
 
 extension ToolsPalette {
@@ -232,7 +262,9 @@ extension ToolsPalette {
         sidebarGlass: Color(red: 22 / 255, green: 22 / 255, blue: 24 / 255).opacity(0.92),
         sheet: Color(red: 42 / 255, green: 42 / 255, blue: 45 / 255),
         glassLight: Color(white: 0.05).opacity(0.12),
-        glassStroke: .white.opacity(0.16)
+        glassStroke: .white.opacity(0.16),
+        floatingPlate: Color(red: 24 / 255, green: 24 / 255, blue: 26 / 255).opacity(0.92),
+        thumbnailWell: .white.opacity(0.06)
     )
 }
 
@@ -316,7 +348,8 @@ extension ToolsPalette {
             glyphDisabled: glyphDisabled, glyphIdle: glyphIdle, panelText: panelText, panelHint: panelHint,
             sliderFill: sliderFill, sliderNotch: sliderNotch, sliderNeutralTrack: sliderNeutralTrack,
             chipSelected: chipSelected, chipIdle: chipIdle, sidebarScrim: sidebarScrim, maskRow: maskRow, activeRow: activeRow,
-            glass: glass, sidebarGlass: sidebarGlass, sheet: sheet, glassLight: glassLight, glassStroke: glassStroke
+            glass: glass, sidebarGlass: sidebarGlass, sheet: sheet, glassLight: glassLight, glassStroke: glassStroke,
+            floatingPlate: floatingPlate, thumbnailWell: thumbnailWell
         )
     }
 }

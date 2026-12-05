@@ -1225,7 +1225,7 @@ private struct OverlayLaneRow: View {
                 Image(systemName: icon).font(EditorTheme.font(size: 12, weight: .semibold))
                 Text(title).font(EditorTheme.font(size: 10.5, weight: .semibold)).lineLimit(1)
             }
-            .foregroundStyle(isSelected ? Color(red: 0.804, green: 0.937, blue: 0.965) : .white)
+            .foregroundStyle(isSelected ? DataColors.timelineSelectionText : .white)
             .padding(.leading, 6 + stickyInset)
             .padding(.trailing, AppTheme.Spacing.xs)
         }

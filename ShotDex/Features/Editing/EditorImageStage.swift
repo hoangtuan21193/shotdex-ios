@@ -121,6 +121,7 @@ struct EditorImageStage: View {
                         path.move(to: ruler.start)
                         path.addLine(to: ruler.end)
                     }
+                    // design-lint: allow accent-stroke — straighten ruler drawn on the photo
                     .stroke(theme.accent, lineWidth: 1.5 / scale)
                 }
                 .allowsHitTesting(false)
@@ -1392,7 +1393,7 @@ private struct EditorColorLoupe: View {
             // The rim carries the sampled color, so the answer is readable
             // without looking away from the pixels.
             .overlay {
-                Circle().strokeBorder(readout?.color ?? Color(white: 0.2), lineWidth: 3)
+                Circle().strokeBorder(readout?.color ?? DataColors.unreadSample, lineWidth: 3)
             }
             .overlay {
                 Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1)
@@ -1854,6 +1855,7 @@ private struct EditorUprightGuideLayer: View {
                     path.move(to: stagePoint(guide.start))
                     path.addLine(to: stagePoint(guide.end))
                     context.stroke(path, with: .color(.black.opacity(0.5)), lineWidth: 3 / scale)
+                    // design-lint: allow accent-stroke — upright guides drawn on the photo
                     context.stroke(path, with: .color(theme.accent), lineWidth: 1.5 / scale)
                 }
                 if case let .new(start) = drag, let location {

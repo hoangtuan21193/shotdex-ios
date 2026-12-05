@@ -117,6 +117,7 @@ struct VideoShortcutListCard: View {
 /// it goes when ⌘ is let go; shown on its own the first time, a tap
 /// outside or Esc closes it.
 struct VideoShortcutListOverlay: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
 
     var body: some View {
@@ -158,7 +159,7 @@ struct VideoShortcutListOverlay: View {
             .frame(width: metrics.overlayCard.width, height: metrics.overlayCard.height, alignment: .topLeading)
             .background(
                 RoundedRectangle.app(AppTheme.Radius.xl)
-                    .fill(Color(red: 30 / 255, green: 30 / 255, blue: 32 / 255).opacity(0.97))
+                    .fill(theme.tools.floatingPlate)
                     .shadow(color: .black.opacity(0.7), radius: 30, y: 20)
             )
             .overlay(

@@ -787,7 +787,7 @@ enum EditorColorMixerStyle {
     }
 
     static let neutralLuminanceGradient = LinearGradient(
-        colors: [Color(white: 0.1), Color(white: 0.95)],
+        colors: DataColors.luminanceTrough,
         startPoint: .leading,
         endPoint: .trailing
     )
@@ -803,7 +803,7 @@ enum EditorColorMixerStyle {
 
     /// Reads as "toward shadows / toward highlights".
     static let balanceGradient = LinearGradient(
-        colors: [Color(white: 0.25), Color(white: 0.9)],
+        colors: DataColors.balanceTrough,
         startPoint: .leading,
         endPoint: .trailing
     )
@@ -820,7 +820,7 @@ enum EditorColorMixerStyle {
     /// The region dot doubles as its state readout: the current tint, or a
     /// neutral gray while the wheel sits at the center.
     static func regionTint(_ wheel: ColorGradingAdjustments.Wheel) -> Color {
-        guard wheel.saturation > 0.01 else { return Color(white: 0.4) }
+        guard wheel.saturation > 0.01 else { return DataColors.neutralWheel }
         return hueColor(
             wheel.hue,
             saturation: wheel.saturation * 0.9 + 0.1,

@@ -10,6 +10,7 @@ import SwiftUI
 /// end, a clip's 0.1 s, a still's 0.5–10 s) dims its button to 35 % and it
 /// takes no touch.
 struct VideoFrameTrimPill: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
 
     var body: some View {
@@ -34,7 +35,7 @@ struct VideoFrameTrimPill: View {
             .padding(.horizontal, 4)
             .frame(width: metrics.pill.width, height: metrics.pill.height)
             .background(
-                Capsule().fill(Color(red: 24 / 255, green: 24 / 255, blue: 26 / 255).opacity(0.92))
+                Capsule().fill(theme.tools.floatingPlate)
             )
             .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
             .shadow(color: .black.opacity(0.5), radius: 9, y: 6)

@@ -214,6 +214,7 @@ struct DuplicatesToolbarProgress: View {
                     .stroke(theme.fill, lineWidth: Self.ringLine)
                 Circle()
                     .trim(from: 0, to: max(0.03, min(1, fraction)))
+                    // design-lint: allow accent-stroke — progress ring, not a selection
                     .stroke(theme.accent, style: StrokeStyle(lineWidth: Self.ringLine, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }

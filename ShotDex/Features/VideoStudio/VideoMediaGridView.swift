@@ -13,6 +13,7 @@ import UIKit
 /// app: the cell's own size times the screen scale, the fast local rendition
 /// while scrolling, and a prefetch window of a screen either side.
 struct VideoMediaGridView: UIViewRepresentable {
+    @Environment(\.theme) var theme
     let library: VideoMediaLibrary
     /// Changes whenever the fetch does, so the grid reloads.
     let revision: Int
@@ -142,6 +143,7 @@ struct VideoMediaGridView: UIViewRepresentable {
                 withReuseIdentifier: VideoMediaGridCell.reuseIdentifier,
                 for: indexPath
             ) as! VideoMediaGridCell
+            cell.theme = parent.theme
             guard let asset = library.asset(at: indexPath.item) else {
                 cell.clear()
                 return cell
@@ -257,9 +259,9 @@ struct VideoMediaGridView: UIViewRepresentable {
             let label = UILabel()
             label.text = VideoStudioCopy.skimHint
             label.font = .systemFont(ofSize: 13)
-            label.textColor = UIColor(white: 1, alpha: 0.75)
+            label.textColor = .white
             label.textAlignment = .center
-            label.backgroundColor = UIColor(white: 0, alpha: 0.78)
+            label.backgroundColor = parent.theme.uiColor(parent.theme.overlayPill)
             label.layer.cornerRadius = VideoMediaGridCell.skimHintSize.height / 2
             label.layer.masksToBounds = true
             label.isAccessibilityElement = false
@@ -425,6 +427,10 @@ final class VideoMediaGridCell: UICollectionViewCell {
     private let pickNumber = UILabel()
     var assetID: String?
     var requestID: PHImageRequestID?
+    /// Set by the coordinator on dequeue; the cell's fills follow it.
+    var theme: Theme = .darkroom {
+        didSet { if theme.id != oldValue.id { applyTheme() } }
+    }
     /// The cell a drag lifted from: a dashed outline where it was.
     var isLiftedSource = false {
         didSet {
@@ -436,8 +442,8 @@ final class VideoMediaGridCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        contentView.backgroundColor = UIColor(white: 1, alpha: 0.06)
         contentView.clipsToBounds = true
+        applyTheme()
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
         imageView.translatesAutoresizingMaskIntoConstraints = false
@@ -523,12 +529,16 @@ final class VideoMediaGridCell: UICollectionViewCell {
         return line
     }()
 
+    private func applyTheme() {
+        contentView.backgroundColor = theme.uiColor(theme.tools.thumbnailWell)
+        skimTime.backgroundColor = theme.uiColor(theme.overlayPill)
+    }
+
     private lazy var skimTime: UILabel = {
         let label = UILabel()
         label.font = .monospacedSystemFont(ofSize: 12, weight: .semibold)
         label.textColor = .white
         label.textAlignment = .center
-        label.backgroundColor = UIColor(white: 0, alpha: 0.75)
         label.layer.cornerRadius = Self.skimTimeSize.height / 2
         label.layer.masksToBounds = true
         label.isHidden = true

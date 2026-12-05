@@ -64,7 +64,7 @@ struct KeywordTokenField: View {
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(minWidth: 120)
             .frame(height: AppTheme.Size.pillHeightLight)
-            .overlay(Capsule().stroke(accent, lineWidth: 1.5))
+            .selectionRing(in: Capsule())
             .accessibilityIdentifier("keyword.field")
             .onAppear { if isEditing { isFocused = true } }
             .onChange(of: isFocused) { _, focused in
@@ -84,6 +84,7 @@ struct KeywordTokenField: View {
                 .foregroundStyle(accent)
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(height: AppTheme.Size.pillHeightLight)
+                // design-lint: allow accent-stroke — dashed "add" outline, not a selection (SelectionRing excludes dashes)
                 .overlay(Capsule().strokeBorder(accent.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
                 .contentShape(Capsule())
             }

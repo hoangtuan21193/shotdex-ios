@@ -611,7 +611,7 @@ extension ToneCurveChannel {
     /// The channel's own colour: light grey for the RGB master, then red, green, blue.
     var stripDot: Color {
         switch self {
-        case .rgb: Color(white: 0.91)
+        case .rgb: DataColors.compositeChannel
         case .red: DataColors.histogramRed
         case .green: DataColors.histogramGreen
         case .blue: DataColors.histogramBlue
