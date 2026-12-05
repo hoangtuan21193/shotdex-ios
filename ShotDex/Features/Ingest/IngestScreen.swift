@@ -225,6 +225,7 @@ enum IngestMetrics {
 /// One photo of the card (FS-20 §5): its embedded preview, its name, a tick
 /// top-left when new, *Imported* when not.
 struct IngestTile: View {
+    @Environment(\.theme) private var theme
     let item: CardItem
     let source: IngestCardSource
     let isImported: Bool
@@ -232,7 +233,7 @@ struct IngestTile: View {
     @State private var image: UIImage?
 
     var body: some View {
-        Color(.secondarySystemFill)
+        theme.fill
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 if let image {

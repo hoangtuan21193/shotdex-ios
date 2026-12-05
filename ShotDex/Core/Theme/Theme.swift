@@ -54,6 +54,9 @@ struct Theme: Identifiable, Equatable, Sendable {
     let textTertiary: Color
     /// The quiet fill behind a status badge or a small round button.
     let fill: Color
+    /// One step stronger than `fill`: a text field, a token chip, a picker
+    /// well — something the user types into or taps, not a label.
+    let fillStrong: Color
     /// A label set straight on a photo (a duration, a file type): dark
     /// enough to read on a bright sky.
     let overlayPill: Color
@@ -250,6 +253,7 @@ extension Theme {
         textSecondary: Color(.secondaryLabel),
         textTertiary: Color(.tertiaryLabel),
         fill: Color(.tertiarySystemFill),
+        fillStrong: Color(.secondarySystemFill),
         overlayPill: .black.opacity(0.55),
         accent: AppAccent.color,
         accentFill: AppAccent.fill,
@@ -278,6 +282,7 @@ extension Theme {
         textSecondary: Color(.secondaryLabel),
         textTertiary: Color(.tertiaryLabel),
         fill: Color(.tertiarySystemFill),
+        fillStrong: Color(.secondarySystemFill),
         overlayPill: .black.opacity(0.55),
         accent: AppAccent.color,
         accentFill: AppAccent.fill,

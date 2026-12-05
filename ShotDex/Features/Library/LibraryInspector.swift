@@ -267,7 +267,7 @@ struct LibraryInspector: View {
             if isShared {
                 Capsule().fill(theme.fill)
             } else {
-                Capsule().strokeBorder(Color(.separator), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                Capsule().strokeBorder(theme.hairline, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
             }
         }
         // Its own stop for × (a combined chip swallowed Remove, R1 a11y).

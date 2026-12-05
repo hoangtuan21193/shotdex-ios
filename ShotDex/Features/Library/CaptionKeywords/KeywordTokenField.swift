@@ -25,7 +25,7 @@ struct KeywordCapsule: View {
         }
         .padding(.leading, AppTheme.Spacing.md)
         .frame(height: AppTheme.Size.pillHeightLight)
-        .background(Capsule().fill(Color(.secondarySystemFill)))
+        .background(Capsule().fill(theme.fillStrong))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("\(keyword), keyword", tableName: KeywordCopy.table, comment: "VoiceOver: a Photos keyword capsule"))
         .accessibilityAction(named: Text("Remove", tableName: KeywordCopy.table, comment: "VoiceOver action: remove this keyword from the photo")) {

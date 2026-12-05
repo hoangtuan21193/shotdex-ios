@@ -52,13 +52,11 @@ system-font	ShotDex/Features/ExternalDisplay/ExternalScreenView.swift	3
 system-color	ShotDex/Features/FileExport/FileExportSheet.swift	1
 hand-shape	ShotDex/Features/FileExport/FileNameTokenGrid.swift	1
 hand-shape	ShotDex/Features/Ingest/IngestOptionScreens.swift	1
-system-color	ShotDex/Features/Library/CaptionKeywords/CaptionKeywordSheet.swift	1
 accent-stroke	ShotDex/Features/Library/CaptionKeywords/KeywordTokenField.swift	1
 system-font	ShotDex/Features/Library/Cull/CullScreen.swift	4
 system-font	ShotDex/Features/Library/Cull/CullSummaryCard.swift	3
 accent-stroke	ShotDex/Features/Library/EmptyLibraryView.swift	1
 hand-shape	ShotDex/Features/Library/FilterTokenBar.swift	1
-system-color	ShotDex/Features/Library/LibraryInspector.swift	1
 raw-color	ShotDex/Features/Library/LibraryListView.swift	2
 hand-shape	ShotDex/Features/Library/LivePhotoPlayerView.swift	1
 system-font	ShotDex/Features/Library/PhotoDetailScreen.swift	1
@@ -71,7 +69,6 @@ titled-section	ShotDex/Features/ServerImport/OnServerScreen.swift	1
 radius-style	ShotDex/Features/ServerUpload/ServerUploadSheet.swift	2
 hand-material	ShotDex/Features/Shared/AdjustLocationSheet.swift	1
 hand-shape	ShotDex/Features/Shared/AdjustLocationSheet.swift	1
-system-color	ShotDex/Features/Shared/OriginalDownloadModal.swift	1
 hand-shape	ShotDex/Features/Shared/PhotoCompareScreen.swift	3
 titled-section	ShotDex/Features/Shared/PhotoFilterMenu.swift	1
 system-font	ShotDex/Features/Shared/SourceDeletionFlow+App.swift	1
@@ -82,7 +79,6 @@ titled-section	ShotDex/Features/Support/SupportScreen.swift	1
 titled-section	ShotDex/Features/Support/SupportThreadScreen.swift	1
 radius-style	ShotDex/Features/Unlock/UnlockSheet.swift	1
 raw-color	ShotDex/Features/Unlock/UnlockSheet.swift	1
-system-color	ShotDex/Features/Unlock/UnlockSheet.swift	1
 system-font	ShotDex/Features/Unlock/UnlockSheet.swift	2
 radius-style	ShotDex/Features/VideoStudio/VideoDuckingPanel.swift	1
 raw-color	ShotDex/Features/VideoStudio/VideoFrameTrimChrome.swift	1

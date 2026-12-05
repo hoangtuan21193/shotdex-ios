@@ -275,7 +275,7 @@ struct PhotoWidgetSettingsScreen: View {
                 .frame(height: AppTheme.Size.pillHeightLight)
                 // Neutral when chosen (DESIGN.md §3.1: one accent button a screen).
                 .background(
-                    isSelected ? Color(.systemFill) : Color(.secondarySystemFill),
+                    isSelected ? Color(.systemFill) : theme.fillStrong,
                     in: Capsule()
                 )
                 .overlay(
@@ -813,7 +813,7 @@ struct PhotoWidgetSettingsScreen: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .frame(width: AppTheme.Size.minTouch, height: 36)
-                .background(Color(.secondarySystemFill), in: RoundedRectangle.app(AppTheme.Radius.sm))
+                .background(theme.fillStrong, in: RoundedRectangle.app(AppTheme.Radius.sm))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

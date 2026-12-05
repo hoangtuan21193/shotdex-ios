@@ -4,6 +4,7 @@ import SwiftUI
 /// (board `PH34_FileName`). Export's File Name screen and the card import
 /// inspector both show this grid, from `FileNameChip.all` (FS-20 AC-25).
 struct FileNameTokenGrid: View {
+    @Environment(\.theme) private var theme
     let onInsert: (FileNameChip) -> Void
 
     var body: some View {
@@ -20,7 +21,7 @@ struct FileNameTokenGrid: View {
                         // without its 12pt side padding (three to a row
                         // wraps "Original Name" otherwise): the sheet's one
                         // accent button is its action (DESIGN.md §3.1).
-                        .background(Color(.secondarySystemFill), in: Capsule())
+                        .background(theme.fillStrong, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)

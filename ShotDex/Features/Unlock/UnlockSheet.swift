@@ -580,7 +580,7 @@ struct UnlockSheet: View {
             .fill(theme.surface)
             .overlay {
                 if layout.cardsHaveBorder {
-                    shape.strokeBorder(Color(.separator), lineWidth: 1)
+                    shape.strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth)
                 }
             }
     }
@@ -672,7 +672,7 @@ struct UnlockSheet: View {
                 .frame(maxWidth: .infinity, minHeight: layout.primaryHeight)
                 .background(
                     RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                        .fill(content.isPrimaryEnabled ? primaryFill : Color(.secondarySystemFill))
+                        .fill(content.isPrimaryEnabled ? primaryFill : theme.fill)
                 )
                 .contentShape(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous))
             }

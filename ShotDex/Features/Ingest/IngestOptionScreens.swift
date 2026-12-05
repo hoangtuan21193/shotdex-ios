@@ -55,6 +55,7 @@ struct IngestDestinationScreen: View {
 /// Folders (FS-20 §6): the folders under the destination, `Year` / `Date`
 /// from the day the photo was taken.
 struct IngestFoldersScreen: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: IngestModel
 
     var body: some View {
@@ -89,7 +90,7 @@ struct IngestFoldersScreen: View {
                 .font(.subheadline)
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(minHeight: AppTheme.Size.pillHeightLight)
-                .background(Color(.secondarySystemFill), in: Capsule())
+                .background(theme.fillStrong, in: Capsule())
         }
         .buttonStyle(.plain)
         .foregroundStyle(.secondary)

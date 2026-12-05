@@ -494,7 +494,7 @@ struct SearchSuggestionRow: View {
     @ViewBuilder
     private var thumbnail: some View {
         RoundedRectangle.app(AppTheme.Radius.sm)
-            .fill(Color(.secondarySystemFill))
+            .fill(theme.fillStrong)
             .frame(width: Self.thumbnailSide, height: Self.thumbnailSide)
             .overlay {
                 if let image {
@@ -637,6 +637,7 @@ struct SearchInviteChip: View {
 /// One recent query as a picture card: the newest photo it finds, with the query
 /// written over it.
 struct RecentSearchCardView: View {
+    @Environment(\.theme) private var theme
     let card: RecentSearchCard
     let photoLibrary: PhotoLibraryService
     /// Width over height. Square on a phone; 3:2 once the row holds more
@@ -657,7 +658,7 @@ struct RecentSearchCardView: View {
     var body: some View {
         Button(action: onTap) {
             RoundedRectangle(cornerRadius: Self.corner, style: .continuous)
-                .fill(Color(.secondarySystemFill))
+                .fill(theme.fillStrong)
                 .overlay {
                     if let image {
                         Image(uiImage: image)

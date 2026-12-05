@@ -293,7 +293,7 @@ private struct UpdatingPhotosModal: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-                    .strokeBorder(Color(.separator), lineWidth: 0.5)
+                    .strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth)
             )
             .padding(AppTheme.Spacing.xl)
             .accessibilityElement(children: .combine)

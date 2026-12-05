@@ -134,7 +134,7 @@ struct SmartAlbumConditionsBar: View {
             .font(.footnote)
             .padding(.horizontal, AppTheme.Spacing.sm)
             .padding(.vertical, 5)
-            .background(Color(.secondarySystemFill), in: Capsule())
+            .background(theme.fillStrong, in: Capsule())
             .foregroundStyle(theme.textPrimary)
     }
 

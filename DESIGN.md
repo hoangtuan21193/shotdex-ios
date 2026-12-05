@@ -97,6 +97,7 @@ và đọc vai trò từ theme; `Tools/design-lint` chặn mọi cách vẽ tay 
 | `hairline` · `hairlineWidth` | mọi đường kẻ (`Hairline`) | trắng 10 % · 1pt |
 | `textPrimary` / `textSecondary` / `textTertiary` | chữ chính / phụ / số đếm, chevron | label / secondaryLabel / tertiaryLabel |
 | `fill` | nền nút phụ, badge, nút tròn nhỏ | tertiarySystemFill |
+| `fillStrong` | nền ô nhập, chip token, giếng picker — thứ người dùng gõ vào hoặc chạm (nhãn dùng `fill`/`StatusBadge`) | secondarySystemFill |
 | `overlayPill` | nền nhãn và đĩa đặt **trên ảnh** (mọi theme) | đen 55 % |
 | `accent` · `accentFill` · `onAccentFill` | chữ/glyph accent · nền nút chính · chữ trên nền đó (§3.1) | #EB9526 · #EB9526 · đen |
 | `selection` · `selectionWidth` | vòng chọn (`.selectionRing`) | accent · 2pt |
