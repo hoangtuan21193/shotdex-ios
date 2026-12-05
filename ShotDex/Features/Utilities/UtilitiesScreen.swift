@@ -105,7 +105,7 @@ struct UtilitiesScreen: View {
             .padding(.bottom, AppTheme.Spacing.xxl * 2)
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { contentWidth = $0 }
-        .background(Color(.systemGroupedBackground))
+        .background(DarkroomTheme.background)
         .navigationTitle(String(localized: "Utilities", comment: "Title of the Utilities tab"))
         .modifier(ShellPageTitle())
         .toolbar {
@@ -221,26 +221,19 @@ struct UtilitiesScreen: View {
 
     private func card(_ group: UtilityGroup) -> some View {
         let items = items(in: group)
-        return VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-            Text(group.title)
-                .font(.footnote.weight(.semibold))
-                .textCase(.uppercase)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, AppTheme.Spacing.lg)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(items) { item in
-                    row(item)
-                    if item.id != items.last?.id {
-                        // Inset to the title, as a grouped list draws it.
-                        Divider().padding(.leading, UtilityRowLabel.titleInset)
-                    }
+        // Darkroom (DESIGN.md §2a): no card. The group's label over a
+        // hairline, then the rows straight on the page, ruled off by
+        // hairlines inset to the title.
+        return VStack(alignment: .leading, spacing: 0) {
+            DarkroomSectionHeader(Text(group.title), count: items.count)
+            ForEach(items) { item in
+                row(item)
+                if item.id != items.last?.id {
+                    DarkroomTheme.hairline
+                        .frame(height: DarkroomTheme.hairlineWidth)
+                        .padding(.leading, UtilityRowLabel.titleInset)
                 }
             }
-            .background(
-                Color(.secondarySystemGroupedBackground),
-                in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-            )
         }
     }
 
@@ -463,9 +456,9 @@ private struct UtilityRowLabel: View {
     /// what a tool with no count is for.
     var spokenDetail: String?
 
-    /// Glyph column plus the gap after it, from the card's leading edge —
-    /// where the title starts and the hairline between rows begins.
-    static let titleInset = AppTheme.Spacing.lg + glyphWidth + AppTheme.Spacing.md
+    /// Glyph column plus the gap after it, from the page margin — where the
+    /// title starts and the hairline between rows begins.
+    static let titleInset = glyphWidth + AppTheme.Spacing.md
     private static let glyphWidth: CGFloat = 28
 
     @ScaledMetric(relativeTo: .body) private var scaledGlyphWidth = glyphWidth
@@ -484,20 +477,23 @@ private struct UtilityRowLabel: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
             Spacer(minLength: AppTheme.Spacing.sm)
+            // Readouts (Darkroom): monospaced, as a camera shows a count.
             if let count {
                 Text(count, format: .number)
-                    .font(.body.monospacedDigit())
+                    .font(DarkroomTheme.label(.subheadline))
                     .foregroundStyle(.secondary)
             } else if let newCount {
                 Text("\(newCount) New", comment: "Utilities row: how many new items wait for review")
-                    .font(.body.monospacedDigit())
+                    .font(DarkroomTheme.label(.subheadline))
+                    .textCase(.uppercase)
                     .foregroundStyle(.secondary)
             }
             Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
-        .padding(.horizontal, AppTheme.Spacing.lg)
+        // No side padding: the rows sit on the page under the label, not
+        // inside a card.
         .padding(.vertical, AppTheme.Spacing.md)
         .frame(minHeight: AppTheme.Size.minTouch)
         .contentShape(Rectangle())

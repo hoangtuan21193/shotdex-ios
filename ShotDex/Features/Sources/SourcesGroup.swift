@@ -12,10 +12,10 @@ struct SourcesGroup: View {
     var body: some View {
         let rows = dependencies.sources.rows
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-            HStack {
-                Text("Sources", comment: "Collections: the group of places photos come from")
-                    .font(.title2.bold())
-                Spacer()
+            DarkroomSectionHeader(
+                title: Text("Sources", comment: "Collections: the group of places photos come from"),
+                count: rows.count
+            ) {
                 Button { isAddingSource = true } label: {
                     Image(systemName: "plus")
                         .font(.body.weight(.semibold))
@@ -38,7 +38,7 @@ struct SourcesGroup: View {
                         .buttonStyle(.plain)
                 }
             }
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle.app(AppTheme.Radius.lg))
+            .darkroomPanel()
             Text("Photos stay where they are. Nothing is copied or moved. Rename, re-index or remove a source in Settings › Sources.",
                  comment: "Collections: footer under the Sources group")
                 .font(.footnote)
@@ -163,7 +163,7 @@ struct SourcesGroup: View {
                     .accessibilityLabel(Text(verbatim: SourceRowText.notSyncingSpoken))
             } else {
                 Text(row.text.count.formatted())
-                    .monospacedDigit()
+                    .font(DarkroomTheme.label(.subheadline))
                     .foregroundStyle(Color(.secondaryLabel))
             }
         }

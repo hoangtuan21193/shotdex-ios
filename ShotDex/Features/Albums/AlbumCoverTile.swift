@@ -122,7 +122,8 @@ struct AlbumCoverTile<Cover: View>: View {
             .frame(width: side, height: side)
             .overlay(alignment: .bottom) { scrim }
             .overlay(alignment: .bottomLeading) { name }
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous))
+            // Small corners (Darkroom, DESIGN.md §2a): a print, not a button.
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)
             .accessibilityAddTraits(.isButton)

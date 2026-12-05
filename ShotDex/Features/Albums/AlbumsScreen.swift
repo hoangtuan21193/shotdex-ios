@@ -355,8 +355,7 @@ struct AlbumsScreen: View {
     /// is the Files one — never album Edit or Compress on server files.
     private func networkSection() -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            Text("Network")
-                .font(.title2.bold())
+            DarkroomSectionHeader(Text("Network"), count: dependencies.serverShortcuts.shortcuts.count)
                 .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: tileSpacing) {
@@ -465,6 +464,7 @@ struct AlbumsScreen: View {
             // one was still read as touching.
             .padding(.bottom, AppTheme.Spacing.xxl * 2)
         }
+        .background(DarkroomTheme.background)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
     }
 
@@ -809,8 +809,7 @@ struct AlbumsScreen: View {
                                    shotDexAlbums: [ShotDexAlbumStore.Album] = []) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
             if let title {
-                Text(title)
-                    .font(.title2.bold())
+                DarkroomSectionHeader(Text(title), count: albums.count + shotDexAlbums.count)
                     .padding(.horizontal)
             }
 
@@ -878,8 +877,7 @@ struct AlbumsScreen: View {
     /// `AlbumDetailScreen`.
     private func smartAlbumsSection(query: [SmartAlbumTokenItem], system: [AlbumItem]) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            Text("Smart Albums")
-                .font(.title2.bold())
+            DarkroomSectionHeader(Text("Smart Albums"), count: query.count + system.count)
                 .padding(.horizontal)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -992,8 +990,7 @@ extension AlbumsScreen {
     ) -> some View {
         let rowCount = listRowCount(entryCount)
         return VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            Text(title)
-                .font(.title2.bold())
+            DarkroomSectionHeader(Text(title), count: entryCount)
                 .padding(.horizontal)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1079,10 +1076,7 @@ struct CollectionListRow: View {
         }
         .padding(.horizontal, AppTheme.Spacing.md)
         .frame(width: width, height: rowHeight, alignment: .leading)
-        .background(
-            Color(.secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-        )
+        .darkroomPanel()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenDetail.map { "\(title), \($0)" } ?? title)
         .accessibilityAddTraits(.isButton)
@@ -1118,8 +1112,7 @@ extension AlbumsScreen {
 
     fileprivate func subjectsSection() -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            Text("People and Pets")
-                .font(.title2.bold())
+            DarkroomSectionHeader(Text("People and Pets"), count: subjectTokens.count)
                 .padding(.horizontal)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1151,9 +1144,11 @@ extension AlbumsScreen {
     /// the app decided to show.
     fileprivate func pinnedSection() -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
-            Text("Pinned")
-                .font(.title2.bold())
-                .padding(.horizontal)
+            DarkroomSectionHeader(
+                Text("Pinned"),
+                count: pinnedAlbums.count + pinnedSmartAlbums.count + pinnedUtilities.count
+            )
+            .padding(.horizontal)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: tileSpacing) {
@@ -1461,11 +1456,13 @@ struct OnThisDayCard: View {
     let coverAsset: PHAsset?
 
     @State private var cover: UIImage?
+    @Environment(\.appAccent) private var accent
 
     var body: some View {
         // Height comes from the row, which sets it once for the hero and the
-        // recents column beside it so the two stay level.
-        Color(.secondarySystemBackground)
+        // recents column beside it so the two stay level. Dark while the
+        // cover loads: the caption over it is always white.
+        DarkroomTheme.panel
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 if let cover {
@@ -1475,30 +1472,45 @@ struct OnThisDayCard: View {
                 }
             }
             .overlay {
+                // Darker and from higher up than before: the caption is three
+                // lines now, and the date is set large.
                 LinearGradient(
-                    colors: [.clear, .black.opacity(cover == nil ? 0.25 : 0.55)],
-                    startPoint: .center,
+                    colors: [.clear, .black.opacity(cover == nil ? 0.25 : 0.7)],
+                    startPoint: UnitPoint(x: 0.5, y: 0.3),
                     endPoint: .bottom
                 )
             }
             .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 2) {
+                // Darkroom (DESIGN.md §2a): the kicker in accent capitals,
+                // the date large, the count as a readout.
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
                     Text("On This Day")
-                        .font(.headline)
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .opacity(0.85)
+                        .font(DarkroomTheme.label())
+                        .tracking(DarkroomTheme.labelTracking)
+                        .textCase(.uppercase)
+                        .foregroundStyle(accent)
+                    Text(Date.now, format: .dateTime.month(.wide).day())
+                        .font(.title.bold())
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    // Not before the first load lands: "0 photos" would say
+                    // something the row below it will contradict.
+                    if count > 0 {
+                        Text("^[\(count) photo](inflect: true) from previous years",
+                             comment: "On This Day card: how many photos from earlier years match today's date, under the date")
+                            .font(DarkroomTheme.label())
+                            .tracking(DarkroomTheme.labelTracking / 2)
+                            .textCase(.uppercase)
+                            .foregroundStyle(.white.opacity(0.75))
+                            // Two lines before shrinking: mono capitals are wide.
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                    }
                 }
-                .foregroundStyle(cover == nil ? Color(.label) : .white)
                 .padding(AppTheme.Spacing.lg)
             }
-            .overlay(alignment: .topTrailing) {
-                Image(systemName: "calendar.badge.clock")
-                    .font(.title3)
-                    .foregroundStyle(cover == nil ? Color(.secondaryLabel) : .white)
-                    .padding(AppTheme.Spacing.lg)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
             // `coverAsset` is filled asynchronously by AlbumsModel, so
             // onAppear alone can miss it when this card appears first.
             .task(id: coverAsset?.localIdentifier) {
@@ -1557,19 +1569,21 @@ struct OnThisDayEmptyRow: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             Text("On This Day")
-                .font(.headline)
+                .font(DarkroomTheme.label())
+                .tracking(DarkroomTheme.labelTracking)
+                .textCase(.uppercase)
+                .lineLimit(1)
+                .layoutPriority(1)
             Spacer(minLength: AppTheme.Spacing.md)
             Text(Self.detail)
-                .font(.subheadline)
+                .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
         .frame(maxWidth: .infinity, minHeight: height)
-        .background(
-            Color(.secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-        )
+        .darkroomPanel()
         .accessibilityElement(children: .combine)
     }
 

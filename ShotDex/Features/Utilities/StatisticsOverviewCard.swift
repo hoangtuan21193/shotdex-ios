@@ -17,10 +17,14 @@ struct StatisticsOverviewCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.md) {
+            // Darkroom (DESIGN.md §2a): a readout panel. The name as a
+            // monospaced label, the figures as a camera would print them.
             HStack {
                 Text("Statistics")
-                    .font(.headline)
-                    .foregroundStyle(Color(.label))
+                    .font(DarkroomTheme.label())
+                    .tracking(DarkroomTheme.labelTracking)
+                    .textCase(.uppercase)
+                    .foregroundStyle(.secondary)
                 Spacer(minLength: AppTheme.Spacing.sm)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
@@ -38,11 +42,8 @@ struct StatisticsOverviewCard: View {
         }
         .padding(AppTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(.secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous))
+        .darkroomPanel()
+        .contentShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
         .redacted(reason: overview == nil ? .placeholder : [])
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Statistics", comment: "VoiceOver label of the Statistics card in Utilities"))
@@ -51,9 +52,13 @@ struct StatisticsOverviewCard: View {
     }
 
     private var figures: some View {
-        HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.xxl) {
+        // Cells ruled apart by hairlines, like the panel on a camera's top
+        // plate.
+        HStack(alignment: .top, spacing: AppTheme.Spacing.lg) {
             figure(shown.photos, String(localized: "Photos", comment: "Statistics card in Utilities: label under the photo count"))
+            DarkroomTheme.hairline.frame(width: DarkroomTheme.hairlineWidth)
             figure(shown.cameras, String(localized: "Cameras", comment: "Statistics card in Utilities: label under the count of camera bodies"))
+            DarkroomTheme.hairline.frame(width: DarkroomTheme.hairlineWidth)
             figure(shown.lenses, String(localized: "Lenses", comment: "Statistics card in Utilities: label under the count of lenses"))
         }
         .fixedSize()
@@ -62,10 +67,12 @@ struct StatisticsOverviewCard: View {
     private func figure(_ value: Int, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value, format: .number)
-                .font(.title2.weight(.bold).monospacedDigit())
+                .font(DarkroomTheme.figure(.title2))
                 .foregroundStyle(Color(.label))
             Text(label)
-                .font(.caption)
+                .font(DarkroomTheme.label(.caption2))
+                .tracking(DarkroomTheme.labelTracking)
+                .textCase(.uppercase)
                 .foregroundStyle(.secondary)
         }
     }
@@ -111,6 +118,7 @@ struct StatisticsOverviewCard: View {
             // values is three months over.
             AxisMarks(values: labelledMonths) { _ in
                 AxisValueLabel(format: .dateTime.month(.abbreviated), anchor: .top, collisionResolution: .disabled)
+                    .font(DarkroomTheme.label(.caption2))
             }
         }
         .chartXScale(domain: xDomain)

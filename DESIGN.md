@@ -32,6 +32,32 @@ Mỗi màn hình phải khai báo rõ mình thuộc tầng nào. Không trộn h
 - Người dùng đang nhập điều kiện, tùy chọn, cài đặt → **A**.
 - Không bao giờ dùng **A** bên trong **D** (không nhét `Form` vào editor tối) và ngược lại.
 
+### 2a. Darkroom — app luôn tối (người dùng chốt 2026-12-05)
+
+Sau ba vòng mockup (pastel, tile màu, Editorial), người dùng chọn kiểu **A · Darkroom**: giống màn hình sau máy ảnh, không
+giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trước khi chốt.
+
+- **Luôn tối.** `ShotDexApp` đặt `.preferredColorScheme(.dark)` ở gốc; không còn bản sáng trên iPhone/iPad/Duo (Mac chưa đổi).
+  Tầng A/B/C vẫn dùng system color — ở chế độ tối chúng ra đúng bảng tối.
+- **Token: `DarkroomTheme`** (`Core/Theme/DarkroomTheme.swift`), chỉ màu và font:
+  `background` #0B0B0C (nền trang tab duyệt), `panel` #161618 (ô số liệu, hàng là hộp), `hairline` trắng 10 %,
+  `label(_:)` mono `.medium` theo text style, `figure(_:)` mono `.semibold`, `labelTracking` 1.2.
+- **Tiêu đề nhóm = `DarkroomSectionHeader`**: tên chữ hoa mono nhỏ `.caption`, giãn 1.2, `.secondary`; số mục bên phải
+  `.tertiary`; một hairline 1pt bên dưới, cách 8. Thay mọi tiêu đề `.title2.bold()` của Collections/Utilities/Sources —
+  tiêu đề nhóm không được to ngang tiêu đề trang. Nút `+` của nhóm (Sources) đi vào chỗ `trailing`.
+- **Không thẻ khi chỉ là danh sách**: nhóm Utilities là nhãn + hàng nằm thẳng trên nền, ngăn bằng hairline thụt tới đầu tên
+  (28 + 12 = 40). Hàng không có đệm ngang — đã có lề trang.
+- **Hộp `darkroomPanel()`** (`panel` + viền hairline, `r-sm` 8) chỉ cho thứ đúng là một ô: card Statistics, hàng một dòng
+  Media Types, nhóm Sources, hàng On This Day rỗng.
+- **Số là số đo**: số đếm, số liệu, nhãn trục biểu đồ dùng `DarkroomTheme.label`/`figure` (mono). Ba số của Statistics
+  cách nhau bằng hairline dọc, nhãn dưới là chữ hoa mono `.caption2`.
+- **Bo góc nhỏ**: ô bìa album và hero On This Day `r-sm` (8), không còn `r-lg` — một tấm ảnh in, không phải một nút.
+- **Hero On This Day**: kicker `ON THIS DAY` chữ hoa mono màu accent, ngày `.title` đậm trắng, dòng số ảnh chữ hoa mono
+  trắng 75 % (chỉ khi số ảnh > 0); khi đã có ảnh bìa, scrim đen 70 % từ 30 % chiều cao xuống (chưa có ảnh: 25 %, trên nền `panel`). Đây là chỗ accent duy nhất của trang ngoài nút `+`.
+- Accent vẫn theo §3.1 (một nút accent một màn). Tầng D giữ `EditorTheme`.
+- **Phạm vi đợt 1** (nhánh `design/darkroom`): gốc tối + Collections + Utilities + Sources. Library, Search, Settings và các
+  màn đẩy vào chỉ nhận nền tối hệ thống, chưa có nhãn mono — làm ở đợt sau.
+
 ---
 
 ## 3. Nguồn token: `AppTheme` và `EditorTheme`
@@ -330,6 +356,10 @@ Kéo theo:
 - **Không đặt tên trùng với album hệ thống**: Media Types có album `Videos` do PhotoKit đặt tên, nghĩa là *cảnh người dùng quay*. Thứ app làm ra phải mang tên khác (`Video Projects`), vì hai hàng cùng chữ "Videos" trong một tab là hai thứ khác hẳn nhau đội cùng một cái tên.
 
 ### 10.1e-bis Tab Utilities: mỗi nhóm một thẻ inset-grouped (2026-10-23)
+
+> **Đã thay bởi §2a Darkroom (2026-12-05)** về nền, thẻ và kiểu chữ: không còn thẻ inset-grouped, tiêu đề nhóm là
+> `DarkroomSectionHeader`, card Statistics là `darkroomPanel` với số mono. Phần thứ tự, số đếm, cột trên màn rộng và
+> Create bên dưới vẫn đúng.
 
 Tab Utilities (tách khỏi Collections 2026-10-20) **không** dùng thẻ một dòng của Media Types. Lưới pill xám hai thẻ
 một hàng bị người dùng chê "xấu quá": mười nút giống hệt nhau đọc ra một bức tường, tiêu đề nhóm `.title2` to hơn chính
