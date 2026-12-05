@@ -34,7 +34,7 @@ Rules per row:
 | 15 | Support · Unlock · Onboarding | Support*, UnlockSheet, OnboardingScreen | Support, SupportThread, Unlock, Onboarding | todo |
 | 16 | Export · External display | FileExport/*, ExternalDisplay | Export, ExternalDisplay, ExternalScreen, MenuBar | todo |
 | 17 | Tier D check | editor, collage, video studio, panorama/focus/stack, watermark | — (check only) | todo |
-| 18 | Cleanup | delete DesignTrial + its rootView hook; final sweep all tabs on 3 devices | — | todo |
+| 18 | Cleanup | delete DesignTrial + its rootView hook; final sweep all tabs on 3 devices; carry-overs from ui-refactor 7.1/7.2: iPad title pill overlapping the date header when scrolled, iPad sidebar status line over the last row (On Server), Duo rail buttons measured 29x36 vs board 48, Cull numbers (tier?), viewer centre transport discs 0.28 vs IconDisc, 48pt controls (SelectionBarViews, ViewerInspector), list-row ticks vs selection ring, red "marked for delete" outlines, `.orange` warnings (DataColors.warning?), VideoCompression/Compression tier-D primary buttons, scrim role (~21 dimming layers), `.trailing -10` SmartAlbumRuleRow, EmptyLibrary glyph radius | — | todo |
 
 **Paused 2026-12-05 after row 10** (user): code refactor first — shared UI components and rules in code so
 the next theme/UI change touches few files. Resume at row 11 once that lands, on top of the new components.
