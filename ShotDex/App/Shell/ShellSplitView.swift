@@ -1468,7 +1468,11 @@ private struct SidebarFootBar<Foot: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.safeAreaBar(edge: .bottom, spacing: 0) { foot }
+            // Hard edge: the soft fade left the last row's words legible
+            // under the foot's (row 7.2 shot, "On Server" behind "Up to date").
+            content
+                .safeAreaBar(edge: .bottom, spacing: 0) { foot }
+                .scrollEdgeEffectStyle(.hard, for: .bottom)
         } else {
             content.safeAreaInset(edge: .bottom, spacing: 0) {
                 foot.background(.bar)

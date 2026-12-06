@@ -23,6 +23,7 @@ import UIKit
 /// `SwipeSelectEvent`) matches the old `DensityPhotoGrid`, so the screens'
 /// selection/compare/delete logic is unchanged.
 struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable {
+    @Environment(\.isInShellFrame) private var isInShellFrame
     /// Read by the coordinator to hand each cell its theme.
     @Environment(\.theme) var theme
     /// Photos whose every original file is on a server source get a glyph
@@ -217,6 +218,15 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
 
     func updateUIView(_ collectionView: UICollectionView, context: Context) {
         collectionView.backgroundColor = theme.uiColor(theme.page)
+        // In the iPad frame the toolbar is solid and carries the page title:
+        // under the soft fade a day row's words read through that title
+        // (Darkroom 18e shot), so every frame grid takes the hard edge.
+        if #available(iOS 26.0, *) {
+            let edge: UIScrollEdgeEffect.Style = isInShellFrame ? .hard : .automatic
+            if collectionView.topEdgeEffect.style != edge {
+                collectionView.topEdgeEffect.style = edge
+            }
+        }
         // Re-apply on change: the bottom inset grows in select mode (to clear
         // the full-width selection bar) and shrinks back on exit.
         if collectionView.contentInset.bottom != bottomInset {
