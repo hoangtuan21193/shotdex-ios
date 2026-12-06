@@ -119,31 +119,32 @@ struct FileExportSheet: View {
                 folderRow
                 dateFoldersRow
             } header: {
-                Text(ExportCopy.destination)
+                ListSectionHeader(Text(ExportCopy.destination))
             }
             Section {
                 modeRow
                 exportRows
             } header: {
-                Text(ExportCopy.exportSection)
+                ListSectionHeader(Text(ExportCopy.exportSection))
             }
             if model.showsWatermark {
                 // A section of its own right under Format (FS-05.04 §4).
                 Section {
                     watermarkRow
                 } header: {
-                    Text(WatermarkCopy.watermark())
+                    ListSectionHeader(Text(WatermarkCopy.watermark()))
                 }
             }
             Section {
                 nameRow
                 conflictRow
             } header: {
-                Text(ExportCopy.fileNames)
+                ListSectionHeader(Text(ExportCopy.fileNames))
             } footer: {
                 summary
             }
         }
+        .themedList()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -153,7 +154,7 @@ struct FileExportSheet: View {
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
                     Text(ExportCopy.title).font(.headline)
-                    Text(model.subtitle).font(.caption).foregroundStyle(.secondary)
+                    Text(model.subtitle).font(.caption).foregroundStyle(theme.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -169,9 +170,9 @@ struct FileExportSheet: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.xs / 2) {
                 Text(ExportCopy.title).font(.title3.weight(.semibold))
-                Text(model.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                Text(model.subtitle).font(.subheadline).foregroundStyle(theme.textSecondary)
             }
             .accessibilityElement(children: .combine)
             .padding(.horizontal, FileExportMetrics.cardPadding)
@@ -205,7 +206,7 @@ struct FileExportSheet: View {
                         if let example = model.exampleName {
                             Text(ExportCopy.example(example))
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                                 .padding(.horizontal, AppTheme.Spacing.xs)
                         }
                     }
@@ -218,7 +219,7 @@ struct FileExportSheet: View {
             footerLayout {
                 summary
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button(String(localized: "Cancel", table: ExportCopy.table, comment: "Export sheet: close without exporting")) { dismiss() }
                     .buttonStyle(.primaryAction(.secondary))
@@ -270,17 +271,17 @@ struct FileExportSheet: View {
             Button(ExportCopy.chooseFolder) { model.isPickingFolder = true }
         } label: {
             HStack(spacing: AppTheme.Spacing.md) {
-                Image(systemName: "folder").foregroundStyle(Color(.systemBlue))
-                Text(ExportCopy.folder).foregroundStyle(.primary)
+                Image(systemName: "folder").foregroundStyle(theme.textSecondary)
+                Text(ExportCopy.folder).foregroundStyle(theme.textPrimary)
                 Spacer(minLength: AppTheme.Spacing.sm)
-                Text(folderValue).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+                Text(folderValue).foregroundStyle(theme.textSecondary).lineLimit(1).truncationMode(.head)
                     .opacity(model.isFolderNotConnected ? 0.5 : 1)
-                Image(systemName: "chevron.up.chevron.down").font(.footnote).foregroundStyle(.secondary)
+                Image(systemName: "chevron.up.chevron.down").font(.footnote).foregroundStyle(theme.textSecondary)
             }
             .modifier(RowHeight(layout: layout))
             .contentShape(Rectangle())
         }
-        .tint(.primary)
+        .tint(theme.textPrimary)
         .accessibilityLabel(ExportCopy.folder)
         .accessibilityValue(folderValue)
     }
@@ -309,10 +310,10 @@ struct FileExportSheet: View {
 
     private var dateFoldersRow: some View {
         Toggle(isOn: $model.settings.dateFolders) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.xs / 2) {
                 Text(ExportCopy.dateFolders)
                 if let example = model.dateFolderExample {
-                    Text(verbatim: example).font(.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: example).font(.footnote).foregroundStyle(theme.textSecondary)
                 }
             }
         }
@@ -373,7 +374,7 @@ struct FileExportSheet: View {
     /// shows with the other render rows.
     private var qualityRow: some View {
         HStack(spacing: AppTheme.Spacing.md) {
-            Text(ExportCopy.quality).foregroundStyle(.primary)
+            Text(ExportCopy.quality).foregroundStyle(theme.textPrimary)
             Slider(
                 value: Binding(
                     get: { model.settings.quality },
@@ -386,7 +387,7 @@ struct FileExportSheet: View {
             .accessibilityValue(ExportCopy.qualityText(model.settings.quality))
             Text(ExportCopy.qualityText(model.settings.quality))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
                 .frame(minWidth: 44, alignment: .trailing)
                 .accessibilityHidden(true)
         }
@@ -407,9 +408,9 @@ struct FileExportSheet: View {
             }
         } label: {
             HStack(spacing: AppTheme.Spacing.sm) {
-                Text(WatermarkCopy.watermark()).foregroundStyle(.primary)
+                Text(WatermarkCopy.watermark()).foregroundStyle(theme.textPrimary)
                 Spacer(minLength: AppTheme.Spacing.sm)
-                Text(model.watermarkRowValue).foregroundStyle(.secondary).lineLimit(1)
+                Text(model.watermarkRowValue).foregroundStyle(theme.textSecondary).lineLimit(1)
                 DisclosureChevron()
             }
             .modifier(RowHeight(layout: layout))
@@ -423,15 +424,15 @@ struct FileExportSheet: View {
     private var nameRow: some View {
         NavigationLink(value: Route.fileName) {
             HStack(spacing: AppTheme.Spacing.sm) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(ExportCopy.name).foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.xs / 2) {
+                    Text(ExportCopy.name).foregroundStyle(theme.textPrimary)
                     if layout == .form, let example = model.exampleName {
-                        Text(verbatim: example).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        Text(verbatim: example).font(.caption).foregroundStyle(theme.textSecondary).lineLimit(1).truncationMode(.middle)
                     }
                 }
                 Spacer(minLength: AppTheme.Spacing.sm)
                 Text(ExportCopy.templateTitle(model.template))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .lineLimit(1)
                 if layout == .card {
                     DisclosureChevron()
@@ -465,21 +466,21 @@ struct FileExportSheet: View {
                 .labelsHidden()
         } label: {
             HStack(spacing: AppTheme.Spacing.sm) {
-                Text(title).foregroundStyle(.primary)
+                Text(title).foregroundStyle(theme.textPrimary)
                 Spacer(minLength: AppTheme.Spacing.sm)
-                Text(value).foregroundStyle(.secondary).lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down").font(.footnote).foregroundStyle(.secondary)
+                Text(value).foregroundStyle(theme.textSecondary).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.footnote).foregroundStyle(theme.textSecondary)
             }
             .modifier(RowHeight(layout: layout))
             .contentShape(Rectangle())
         }
-        .tint(.primary)
+        .tint(theme.textPrimary)
         .accessibilityLabel(title)
         .accessibilityValue(value)
     }
 
     private var summary: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.xs / 2) {
             if model.isFolderNotConnected, let drive = model.folders.current?.place {
                 Text(ExportCopy.connectDrive(drive))
             }
@@ -492,6 +493,7 @@ struct FileExportSheet: View {
 
 /// The run's and the summary's bar: Export, the folder under it.
 private struct RunTitle: ViewModifier {
+    @Environment(\.theme) private var theme
     let model: FileExportModel
 
     func body(content: Content) -> some View {
@@ -502,7 +504,7 @@ private struct RunTitle: ViewModifier {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 0) {
                         Text(ExportCopy.title).font(.headline)
-                        Text(verbatim: model.folderTitle).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: model.folderTitle).font(.caption).foregroundStyle(theme.textSecondary)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -525,17 +527,16 @@ private struct RowHeight: ViewModifier {
 /// The card's grouped rows: a title over a rounded group, as the Form draws
 /// its sections.
 private struct CardGroup<Content: View>: View {
-    @Environment(\.theme) private var theme
     let title: String
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-            Text(title).font(.subheadline.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
+            ListSectionHeader(Text(verbatim: title))
+                .padding(.horizontal, AppTheme.Spacing.lg)
             VStack(spacing: 0) { content }
                 .padding(.horizontal, AppTheme.Spacing.lg)
-                .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.md))
+                .panelBox()
         }
     }
 }

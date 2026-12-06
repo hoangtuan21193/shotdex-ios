@@ -20,42 +20,40 @@ struct FileExportRunningView: View {
                             .accessibilityValue(Text("\(Int((model.progress.fraction * 100).rounded()))%"))
                         Text(model.progress.detail)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                             .monospacedDigit()
                     }
                     .padding(AppTheme.Spacing.lg)
-                    .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.md))
+                    .panelBox()
                     .accessibilityElement(children: .combine)
 
                     if let name = model.progress.currentName {
                         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-                            Text(ExportCopy.now)
-                                .themeCaps()
-                                .foregroundStyle(.secondary)
+                            ListSectionHeader(Text(ExportCopy.now))
                                 .padding(.horizontal, AppTheme.Spacing.lg)
                             HStack(alignment: .center, spacing: AppTheme.Spacing.sm) {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: AppTheme.Spacing.xs / 2) {
                                     Text(verbatim: name).lineLimit(1).truncationMode(.middle)
                                     if let detail = stepDetail {
-                                        Text(verbatim: detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                        Text(verbatim: detail).font(.caption).foregroundStyle(theme.textSecondary).lineLimit(1).truncationMode(.middle)
                                     }
                                 }
                                 Spacer(minLength: AppTheme.Spacing.sm)
                                 if let step = model.progress.step {
-                                    Text(ExportCopy.step(step)).foregroundStyle(.secondary)
+                                    Text(ExportCopy.step(step)).foregroundStyle(theme.textSecondary)
                                 }
                             }
                             .padding(.horizontal, AppTheme.Spacing.lg)
                             .frame(minHeight: AppTheme.Size.minTouch)
                             .padding(.vertical, AppTheme.Spacing.xs)
-                            .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.md))
+                            .panelBox()
                             .accessibilityElement(children: .combine)
                         }
                     }
 
                     Text(ExportCopy.keepOpen(model.folderName))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                         .padding(.horizontal, AppTheme.Spacing.lg)
                 }
                 .padding(AppTheme.Spacing.lg)
@@ -105,7 +103,7 @@ struct FileExportSummaryView: View {
                         if !summary.detail.isEmpty {
                             Text(verbatim: summary.detail)
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                                 .multilineTextAlignment(.center)
                         }
                     }
@@ -113,16 +111,14 @@ struct FileExportSummaryView: View {
 
                     if !summary.failures.isEmpty {
                         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-                            Text(ExportCopy.notExportedHeader)
-                                .themeCaps()
-                                .foregroundStyle(.secondary)
+                            ListSectionHeader(Text(ExportCopy.notExportedHeader))
                                 .padding(.horizontal, AppTheme.Spacing.lg)
                             VStack(spacing: 0) {
                                 ForEach(Array(summary.failures.enumerated()), id: \.offset) { index, failure in
                                     if index > 0 { Hairline().padding(.leading, AppTheme.Spacing.lg) }
-                                    VStack(alignment: .leading, spacing: 2) {
+                                    VStack(alignment: .leading, spacing: AppTheme.Spacing.xs / 2) {
                                         Text(verbatim: failure.name).lineLimit(1).truncationMode(.middle)
-                                        Text(verbatim: failure.reason).font(.caption).foregroundStyle(.secondary)
+                                        Text(verbatim: failure.reason).font(.caption).foregroundStyle(theme.textSecondary)
                                     }
                                     .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch, alignment: .leading)
                                     .padding(.horizontal, AppTheme.Spacing.lg)
@@ -130,7 +126,7 @@ struct FileExportSummaryView: View {
                                     .accessibilityElement(children: .combine)
                                 }
                             }
-                            .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.md))
+                            .panelBox()
                         }
                     }
                 }

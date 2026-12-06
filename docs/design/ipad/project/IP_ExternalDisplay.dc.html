@@ -76,6 +76,7 @@ input{font-family:inherit}
      (under the toolbar, left of the inspector), hidden = 16pt inside the top-trailing corner of the refitted photo -->
 <sc-if value="{{downloading}}" hint-placeholder-val="{{false}}"><div role="progressbar" aria-label="Downloading from iCloud, 40%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" style="position:absolute;left:{{ring.left}}px;top:{{ring.top}}px;width:28px;height:28px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:{{ring.bg}};border:1px solid {{ring.stroke}};box-shadow:{{ring.shadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);color:{{ring.fg}}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="display:block"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="2.4"></circle><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="18.85 47.12" transform="rotate(-90 10 10)"></circle></svg></div></sc-if>
 
+<!-- 2026-12-06 Darkroom (DESIGN §2a): always dark; status pill glyph white while a display shows ShotDex (was accent), grey when blank; pill text white; glass pill, menu, presenter and toast unchanged. (code: ExternalDisplayStatusPill) -->
 <!-- FS-26 §5: status pill on the stage, under the toolbar, while a display shows ShotDex (32 high, pill tier A/B); it goes with the chrome -->
 <sc-if value="{{showPill}}" hint-placeholder-val="{{true}}">
 <div role="status" aria-label="{{pill.label}}" style="position:absolute;left:24px;top:108px;height:32px;padding:0 14px 0 10px;border-radius:16px;background:{{t.glass}};border:1px solid {{t.glassStroke}};box-shadow:{{t.glassShadow}};backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-sizing:border-box;display:flex;align-items:center;gap:8px;font-size:15px;color:{{t.label}};white-space:nowrap">
@@ -281,7 +282,7 @@ function strip(t, cur, o){ o=o||{}; const out=[];
   return out; }
 class Component extends DCLogic {
   renderVals() {
-    const dark=!!this.props.dark; const t = dark ? DARK : LIGHT;
+    const dark=true /* Darkroom: always dark (DESIGN §2a) */; const t = dark ? DARK : LIGHT;
     const map = dark ? {land:'#2E3235', water:'#1F3B57', park:'#2C4433', road:'#4A4F55'} : {land:'#EEEAE0', water:'#A9CDEB', park:'#C9DFB4', road:'#FFFFFF'};
     // FS-02 §8: chrome "hidden" = one tap; toolbar, filmstrip and inspector go, the page turns black in light and dark
     // alike and the photo refits to the full screen (3:2 -> 1376 x 917). Only the download ring stays.
@@ -295,7 +296,7 @@ class Component extends DCLogic {
     const hasDisplay = st !== 'disconnected';
     const blank = st === 'blank';
     const pill = blank ? { text:'External Display Blank', label:'External display is blank', icon:t.label2 }
-                       : { text:'On External Display', label:'Showing on external display', icon:t.accent };
+                       : { text:'On External Display', label:'Showing on external display', icon:t.label };
     const menuRows = menu(t, [{h:'External Display · 3840 × 2160'}, ['Show Info',''], ['Match iPad Zoom','','c'], '-', ['Start Slideshow',''], ['Blank Display','B']]);
     return { t, map, strip:strip(t,5), bg: showChrome ? t.content : '#000000', showChrome, downloading: false, ph, ring,
       hasDisplay, showPill: hasDisplay && showChrome, pill, showMenu: st === 'menu', menuRows, menuLeft: 1376 - 16 - 300 - 160,

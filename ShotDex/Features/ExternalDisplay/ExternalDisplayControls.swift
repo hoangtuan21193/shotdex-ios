@@ -6,6 +6,7 @@ import UIKit
 /// display shows ShotDex. Pressed (the grey disc of Hide Inspector) the
 /// whole time, blank included (board).
 struct ExternalDisplayMenuButton: View {
+    @Environment(\.theme) private var theme
     /// The capsule's glyph width and its pressed disc (the Viewer's).
     let glyphWidth: CGFloat
     let pressedDiscSide: CGFloat
@@ -29,7 +30,7 @@ struct ExternalDisplayMenuButton: View {
                 // and the value say which.
                 .toolbarPressedDisc(true, side: pressedDiscSide)
         }
-        .tint(.primary)
+        .tint(theme.textPrimary)
         .accessibilityLabel(Text("External Display", comment: "iPad viewer toolbar: the menu of what the external screen shows"))
         .accessibilityValue(ExternalDisplayStatusPill.statusText(isBlank: model.isBlank))
         .help(Text("External Display", comment: "iPad viewer toolbar: the menu of what the external screen shows"))
@@ -174,14 +175,14 @@ struct ExternalDisplayStatusPill: View {
             Image(systemName: "display")
                 .font(.subheadline.weight(.medium))
                 .accessibilityHidden(true)
-                .foregroundStyle(blank ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.accent))
+                .foregroundStyle(blank ? theme.textSecondary : theme.textPrimary)
             Text(blank
                  ? String(localized: "External Display Blank", comment: "Viewer status pill: the external screen is black (Blank Display)")
                  : playsVideo
                     ? String(localized: "Playing on External Display", comment: "Viewer status pill: the video plays on the external screen; the phone shows its still")
                     : String(localized: "On External Display", comment: "Viewer status pill: the photo is shown on the external screen"))
                 .font(.subheadline)
-                .foregroundStyle(.primary)
+                .foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
                 // The longest line ("Playing on External Display") at the
                 // first accessibility size on a 402pt phone shrinks a little

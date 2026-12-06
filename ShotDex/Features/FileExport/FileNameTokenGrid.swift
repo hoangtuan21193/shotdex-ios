@@ -24,7 +24,7 @@ struct FileNameTokenGrid: View {
                         .background(theme.fillStrong, in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
                 .accessibilityLabel(ExportCopy.insertChip(chip))
             }
         }

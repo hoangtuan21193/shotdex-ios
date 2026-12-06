@@ -4,6 +4,7 @@ import SwiftUI
 /// built-in templates with a checkmark, then Custom — a 44pt field, two rows
 /// of token chips, and the first photo's name, which changes as you type.
 struct FileNameScreen: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: FileExportModel
     @FocusState private var isCustomFocused: Bool
 
@@ -20,14 +21,14 @@ struct FileNameScreen: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(ExportCopy.templateTitle(template)).foregroundStyle(.primary)
+                                Text(ExportCopy.templateTitle(template)).foregroundStyle(theme.textPrimary)
                                 Text(verbatim: template.pattern)
                                     .font(.caption.monospaced())
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(theme.textSecondary)
                             }
                             Spacer()
                             if model.template == template {
-                                Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(.tint)
+                                Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(theme.accent)
                             }
                         }
                         // Tight two-line rows, as the boards draw them (~48pt,
@@ -46,7 +47,7 @@ struct FileNameScreen: View {
                     CustomTemplateField(text: $model.customTemplate, wordToSelect: $wordToSelect)
                         .focused($isCustomFocused)
                     if model.usesCustomTemplate {
-                        Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(.tint)
+                        Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(theme.accent)
                             .accessibilityHidden(true)
                     }
                 }
@@ -62,7 +63,7 @@ struct FileNameScreen: View {
 
                 if let example = model.exampleName {
                     HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.md) {
-                        Text(ExportCopy.exampleLabel).foregroundStyle(.secondary)
+                        Text(ExportCopy.exampleLabel).foregroundStyle(theme.textSecondary)
                         Text(verbatim: example)
                             .font(.subheadline.monospaced())
                             .fixedSize(horizontal: false, vertical: true)
@@ -71,11 +72,12 @@ struct FileNameScreen: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                Text(ExportCopy.custom)
+                ListSectionHeader(Text(ExportCopy.custom))
             } footer: {
                 Text(ExportCopy.missingTokenFooter(model.missingTokenExample))
             }
         }
+        .themedList()
         .navigationTitle(ExportCopy.fileNameTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
