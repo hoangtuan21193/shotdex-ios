@@ -13,7 +13,7 @@
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [x] **18i3 Scrim role** — D3: `theme.scrim` (50%) for popup/menu/sheet dimming layers; text-over-photo gradients keep. Board: boards that draw a dimmed backdrop.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
-- [ ] **18i4 Marked-for-delete** — D5: red outline → dim overlay (`theme.scrim`) + small red trash badge (`theme.danger`) in Duplicates, Cull, Bursts; D4 list ticks unchanged. Board: Duplicates/Cull/Bursts boards.
+- [x] **18i4 Marked-for-delete** — D5: red outline → dim overlay (`theme.scrim`) + small red trash badge (`theme.danger`) in Duplicates, Cull, Bursts; D4 list ticks unchanged. Board: Duplicates/Cull/Bursts boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [ ] **18i5 Control sizes + transport** — D6: 48pt → `AppTheme.Size.minTouch` (SelectionBarViews, ViewerInspector:179, BurstFrames); D7: viewer transport discs → `IconDisc`. Board: viewer + selection bar boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.

@@ -246,7 +246,8 @@ struct CullFilmstrip: View {
         } label: {
             CullThumbnail(asset: model.asset(for: id), photoLibrary: photoLibrary, side: layout.filmstripCell)
                 .frame(width: layout.filmstripCell, height: layout.filmstripCell)
-                .opacity(marks.flag == .reject ? 0.45 : 1)
+                .clipped()
+                .deleteMark(marks.flag == .reject, badgeSize: 16)
                 .overlay(alignment: .topLeading) { glyphs(marks) }
                 .selectionRing(isCurrent)
                 .clipped()
@@ -260,8 +261,9 @@ struct CullFilmstrip: View {
     private func glyphs(_ marks: PhotoMarkSummary) -> some View {
         if !marks.isEmpty {
             HStack(spacing: 2) {
-                if let flag = marks.flag {
-                    Image(systemName: flag == .pick ? "flag.fill" : "xmark")
+                // A reject shows as the bin badge (`deleteMark`), top right.
+                if marks.flag == .pick {
+                    Image(systemName: "flag.fill")
                         .font(.system(size: 9, weight: .bold))
                 }
                 if marks.rating > 0 {

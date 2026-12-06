@@ -350,7 +350,7 @@ struct PhotoCompareScreen: View {
                     Text(marked
                          ? String(localized: "\(position) of \(all.count) · delete", comment: "Compare: What differs column header, the photo's place in the group and that it is marked for deletion")
                          : String(localized: "\(position) of \(all.count) · keep", comment: "Compare: What differs column header, the photo's place in the group and that it is kept"))
-                        .foregroundStyle(marked ? Color.red : .white)
+                        .foregroundStyle(marked ? theme.danger : .white)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
@@ -393,7 +393,7 @@ struct PhotoCompareScreen: View {
                     .foregroundStyle(theme.tools.secondaryText)
                  + Text(" · ").foregroundStyle(theme.tools.secondaryText)
                  + Text(String(localized: "deleting \(deleting)", comment: "Duplicates compare: photos of the group marked for deletion"))
-                    .foregroundStyle(deleting > 0 ? Color.red : theme.tools.secondaryText))
+                    .foregroundStyle(deleting > 0 ? theme.danger : theme.tools.secondaryText))
                     .font(.footnote)
             }
             .monospacedDigit()
@@ -424,7 +424,7 @@ struct PhotoCompareScreen: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(minHeight: AppTheme.Size.minTouch)
-                .background(Capsule().fill(deletion.isEnabled ? Color.red : Color.white.opacity(0.15)))
+                .background(Capsule().fill(deletion.isEnabled ? theme.danger : Color.white.opacity(0.15)))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -532,10 +532,12 @@ struct PhotoCompareScreen: View {
         let position = (all.firstIndex(of: id) ?? 0) + 1
         let differences = slot == 1 ? source.differences(of: id, comparedWith: otherId) : []
         return Color.clear
-            .overlay {
+            .overlay(alignment: .topTrailing) {
+                // The bin without the scrim: a pane is for judging the photo,
+                // so it stays bright (Darkroom 18i, D5).
                 if isMarked {
-                    RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                        .strokeBorder(Color.red, lineWidth: 3)
+                    TrashBadge(size: 28)
+                        .padding(AppTheme.Spacing.sm)
                         .allowsHitTesting(false)
                 }
             }
@@ -608,7 +610,7 @@ struct PhotoCompareScreen: View {
                 if isMarked { setMarked(false, id) }
             }
             option(String(localized: "Delete", comment: "Duplicates compare: delete this photo"),
-                   systemImage: "trash", isOn: isMarked, onColor: .red, showsTitle: showsTitles) {
+                   systemImage: "trash", isOn: isMarked, onColor: theme.danger, showsTitle: showsTitles) {
                 if !isMarked { setMarked(true, id) }
             }
         }
@@ -671,19 +673,15 @@ struct PhotoCompareScreen: View {
         let position = (all.firstIndex(of: id) ?? 0) + 1
         return CullThumbnail(asset: source.asset(for: id), photoLibrary: photoLibrary, side: side)
             .frame(width: side, height: side)
-            .opacity(isMarked ? 0.55 : 1)
             .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
+            .deleteMark(isMarked, radius: AppTheme.Radius.sm)
             .overlay(alignment: .topTrailing) {
-                Group {
-                    if isMarked {
-                        Circle().fill(Color.red)
-                    } else {
-                        Circle().fill(.white)
-                            .overlay(Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.black))
-                    }
+                if !isMarked {
+                    Circle().fill(.white)
+                        .overlay(Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.black))
+                        .frame(width: 18, height: 18)
+                        .padding(3)
                 }
-                .frame(width: 18, height: 18)
-                .padding(3)
             }
             .overlay(alignment: .bottomLeading) {
                 if let pane {

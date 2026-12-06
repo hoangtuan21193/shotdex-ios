@@ -644,7 +644,7 @@ struct DuplicatesScreen: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.xl)
                 .frame(height: 48)
-                .background(Color.red, in: Capsule())
+                .background(theme.danger, in: Capsule())
                 .shadow(color: .black.opacity(0.18), radius: 7, y: 4)
             }
             .buttonStyle(.plain)
@@ -1201,8 +1201,9 @@ private struct DuplicateDecisionCard: View {
 // MARK: - Folded row
 
 /// A decided group folded to one line: up to three thumbnails (marked ones
-/// dimmed with a red edge), what is kept and deleted, and a chevron to open it.
+/// dimmed and binned, `deleteMark`), what is kept and deleted, and a chevron to open it.
 private struct DuplicateCollapsedRow: View {
+    @Environment(\.theme) private var theme
     let group: DuplicateGroup
     let model: DuplicatesModel
 
@@ -1259,7 +1260,7 @@ private struct DuplicateCollapsedRow: View {
         }
         let keeping = Text("Keeping \(group.count - marked)", comment: "Duplicates folded row: photos kept")
         let deleting = Text(" · deleting \(marked)", comment: "Duplicates folded row: photos marked, follows 'Keeping N'")
-            .foregroundStyle(.red)
+            .foregroundStyle(theme.danger)
         return keeping + deleting
     }
 
@@ -1294,8 +1295,9 @@ private struct DuplicateCollapsedRow: View {
 // MARK: - Thumbnail
 
 /// Square thumbnail. Top right, a Keep / Trash pill that flips on a tap
-/// (FS-06.06 §14.6); a marked tile also has a 3pt red edge and its image at
-/// 45% (red is destructive, apart from the grid's accent "selected" tick).
+/// (FS-06.06 §14.6); a marked tile is dimmed under the theme's scrim
+/// (`deleteMark`, Darkroom 18i D5) — the pill already says Trash, so the
+/// bin badge shows only where the pill is off.
 /// The suggested keeper carries a "Suggested" chip.
 struct DuplicateThumbnail: View {
     @Environment(\.theme) private var theme
@@ -1332,7 +1334,6 @@ struct DuplicateThumbnail: View {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
-                        .opacity(isMarked ? 0.45 : 1)
                 } else {
                     Image(systemName: "photo")
                         .font(.body)
@@ -1340,12 +1341,7 @@ struct DuplicateThumbnail: View {
                 }
             }
             .clipShape(RoundedRectangle.app(radius))
-            .overlay {
-                if isMarked {
-                    RoundedRectangle.app(radius)
-                        .strokeBorder(.red, lineWidth: showsMarkBadge ? 3 : 2)
-                }
-            }
+            .deleteMark(isMarked, radius: radius, showsBadge: !showsMarkBadge, badgeSize: side < 76 ? 16 : 18)
             .overlay(alignment: .topTrailing) {
                 if showsMarkBadge {
                     // FS-06.06 §14.6 (after Immich): the tile says in words
@@ -1515,6 +1511,7 @@ private struct DuplicatesAlerts: ViewModifier {
 /// a check while it stays, red with a bin once it is marked. A cell under
 /// 76pt keeps only the symbol.
 struct KeepTrashPill: View {
+    @Environment(\.theme) private var theme
     let isTrash: Bool
     var compact = false
     var small = false
@@ -1536,7 +1533,7 @@ struct KeepTrashPill: View {
         .foregroundStyle(.white)
         .padding(.horizontal, compact ? 0 : 8)
         .frame(minWidth: height, minHeight: height, maxHeight: height)
-        .background(isTrash ? AnyShapeStyle(Color.red) : AnyShapeStyle(Color.black.opacity(0.55)), in: Capsule())
+        .background(isTrash ? theme.danger : theme.overlayPill, in: Capsule())
         .shadow(color: .black.opacity(0.35), radius: 2)
     }
 }
@@ -1597,7 +1594,7 @@ struct DuplicateGroupBar: View {
                 } label: {
                     Label(String(localized: "Delete \(marked.count)", comment: "Duplicates card: delete this group's photos marked Trash"),
                           systemImage: "trash")
-                        .barPill(fill: .red)
+                        .barPill(fill: theme.danger)
                 }
                 .buttonStyle(.plain)
                 .disabled(model.isDeleting)
@@ -1825,7 +1822,7 @@ private struct DuplicateRowFacts: View {
                     : String(localized: "In \(albums.count) albums", comment: "Duplicates wide card: number of albums the photo is in"))
         }
         // A well sunk into the panel: the page colour, not a lighter grey box.
-        .background(isMarked ? Color.red.opacity(0.1) : theme.page,
+        .background(isMarked ? theme.danger.opacity(0.12) : theme.page,
                     in: RoundedRectangle.app(AppTheme.Radius.sm))
         // One stop, "File, IMG_0042.HEIC, Size, …", not eight (D5 a11y).
         .accessibilityElement(children: .combine)

@@ -3,7 +3,7 @@ import SwiftUI
 /// The Cull row, `[Reject 44] [★×5] [Pick 44]` — 340pt at the default sizes
 /// (FS-01.12b §5).
 ///
-/// Pick on = accent disc + black glyph; Reject on = red disc + white glyph,
+/// Pick on = accent disc + black glyph; Reject on = `theme.danger` disc + white glyph,
 /// the destructive "on". Tapping the flag a photo already has clears it,
 /// and tapping its current star clears the stars.
 struct PhotoMarkRow: View {
@@ -73,7 +73,7 @@ struct PhotoMarkRow: View {
                 .frame(width: CullLayout.control, height: CullLayout.control)
                 .background {
                     if isOn {
-                        Circle().fill(flag == .pick ? accent : Color.red)
+                        Circle().fill(flag == .pick ? accent : theme.danger)
                     } else if surface == .viewer {
                         Circle().fill(theme.fill)
                     }

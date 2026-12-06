@@ -518,6 +518,11 @@ struct BurstFramesScreen: View {
                     } label: {
                         CullThumbnail(asset: model.asset(for: frame.id), photoLibrary: photoLibrary, side: cell)
                             .frame(width: cell, height: cell)
+                            .clipped()
+                            // A frame not kept goes with the delete bar's
+                            // "remove M": dimmed and binned (Darkroom 18i, D5) —
+                            // once a keep exists; before that nothing goes.
+                            .deleteMark(selection.canDelete && !selection.isKept(frame.id), badgeSize: 16)
                             .overlay(alignment: .bottomTrailing) {
                                 if selection.isKept(frame.id) {
                                     keepBadge(isKept: true, size: 16).padding(2)
@@ -528,10 +533,11 @@ struct BurstFramesScreen: View {
                                     Circle().fill(accent).frame(width: 6, height: 6).padding(3)
                                 }
                             }
-                            .overlay(alignment: .topTrailing) {
-                                // A weak frame (Eyes closed, Soft) — not "will go".
+                            .overlay(alignment: .bottomLeading) {
+                                // A weak frame (Eyes closed, Soft) — a warning,
+                                // not "will go": the bin owns the top right.
                                 if model.isWeak(frame.id) {
-                                    Circle().fill(Color.red).frame(width: 6, height: 6).padding(3)
+                                    Circle().fill(theme.warning).frame(width: 6, height: 6).padding(3)
                                 }
                             }
                             .selectionRing(index == selection.currentIndex)
@@ -600,7 +606,7 @@ struct BurstFramesScreen: View {
                         .lineLimit(1)
                         .padding(.horizontal, AppTheme.Spacing.xl)
                         .frame(height: 48)
-                        .background(Capsule().fill(Color.red))
+                        .background(Capsule().fill(theme.danger))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -661,7 +667,7 @@ struct BurstFramesScreen: View {
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .background(Capsule().fill(Color.red))
+                        .background(Capsule().fill(theme.danger))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

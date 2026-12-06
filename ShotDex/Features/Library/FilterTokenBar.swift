@@ -91,6 +91,7 @@ extension View {
 /// Horizontal chips describing active search and filter conditions, with a
 /// trailing Clear button that stays outside the scroll view.
 struct FilterTokenBar: View {
+    @Environment(\.theme) private var theme
     @Binding var criteria: FilterCriteria
     /// Read-only header (smart-album detail): show conditions but hide Clear
     /// and disable removal.
@@ -201,7 +202,7 @@ struct FilterTokenBar: View {
             .foregroundStyle(.white)
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: 32)
-            .background(Color.red, in: Capsule())
+            .background(theme.danger, in: Capsule())
             .frame(minHeight: AppTheme.Size.minTouch)
             .contentShape(Rectangle())
         }
