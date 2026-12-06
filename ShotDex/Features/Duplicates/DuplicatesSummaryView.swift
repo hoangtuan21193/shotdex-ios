@@ -370,9 +370,7 @@ struct DuplicatesQuickCleanSheet: View {
             if isTicked { unticked.insert(item.groupId) } else { unticked.remove(item.groupId) }
         } label: {
             HStack(spacing: AppTheme.Spacing.md) {
-                Image(systemName: isTicked ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isTicked ? theme.accent : Color.secondary)
+                SelectionCheck(isTicked)
                 DuplicatesKindThumbnail(asset: model.assetsById[item.keeperId])
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Remove \(item.removal.remove.count) · \(DuplicatesScreen.byteFormatter.string(fromByteCount: Int64(item.removal.removeBytes)))",

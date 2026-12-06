@@ -75,8 +75,7 @@ struct CustomizeCollectionsSheet: View {
                     Label(section.displayName, systemImage: section.systemImage)
                         .foregroundStyle(isShown ? theme.textPrimary : theme.textSecondary)
                     Spacer()
-                    Image(systemName: isShown ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(isShown ? theme.accent : theme.textTertiary)
+                    SelectionCheck(isShown, font: .body)
                 }
             }
             .buttonStyle(.plain)

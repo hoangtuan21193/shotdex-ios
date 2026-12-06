@@ -99,10 +99,7 @@ private struct SelectedItemTile: View {
     }
 
     private var badge: some View {
-        Image(systemName: "checkmark.circle.fill")
-            .symbolRenderingMode(.palette)
-            .foregroundStyle(.white, theme.accent)
-            .font(.system(size: 22))
+        SelectionCheck(true, style: .overlay)
             .padding(AppTheme.Spacing.xs)
     }
 

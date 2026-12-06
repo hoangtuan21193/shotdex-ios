@@ -157,6 +157,7 @@ struct AddSourceSheet: View {
                        systemImage: "folder") { radio(kind == .folder) }
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(kind == .folder ? .isSelected : [])
             if kind == .folder {
                 Hairline()
                 Toggle(String(localized: "Include Subfolders", comment: "Add a Source: read folders inside the chosen folder"), isOn: $includesSubfolders)
@@ -170,6 +171,7 @@ struct AddSourceSheet: View {
                        systemImage: "server.rack") { radio(kind == .server) }
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(kind == .server ? .isSelected : [])
         }
     }
 
@@ -199,10 +201,7 @@ struct AddSourceSheet: View {
     }
 
     private func radio(_ isOn: Bool) -> some View {
-        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-            .font(.title2)
-            .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(theme.textTertiary))
-            .accessibilityHidden(true)
+        SelectionCheck(isOn, font: .title2)
     }
 
     private func card(selected: Bool = false, @ViewBuilder _ content: () -> some View) -> some View {

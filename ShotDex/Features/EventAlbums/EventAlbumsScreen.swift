@@ -490,9 +490,7 @@ private struct EventAlbumRow: View {
                     Text(detail).font(.subheadline).foregroundStyle(theme.textSecondary)
                 }
                 Spacer()
-                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isChosen ? theme.accent : theme.textTertiary)
+                SelectionCheck(isChosen)
             }
             .contentShape(Rectangle())
         }

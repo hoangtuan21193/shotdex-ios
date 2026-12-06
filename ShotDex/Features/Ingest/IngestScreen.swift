@@ -265,10 +265,7 @@ struct IngestTile: View {
                                      systemImage: "checkmark", size: .small)
                         .padding(4)
                 } else {
-                    Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                        .font(.title3)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, isChecked ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.black.opacity(0.2)))
+                    SelectionCheck(isChecked, style: .overlay)
                         .padding(5)
                 }
             }

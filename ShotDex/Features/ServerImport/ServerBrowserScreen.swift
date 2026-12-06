@@ -865,9 +865,7 @@ struct ServerListRow: View {
     var body: some View {
         HStack(spacing: 12) {
             if isSelecting {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                SelectionCheck(isSelected)
                     .opacity(item.isPhoto ? 1 : 0)
             }
             thumbnail
@@ -1005,11 +1003,7 @@ struct ServerPhotoCell: View {
             }
             .overlay(alignment: .bottomTrailing) {
                 if isSelecting {
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 20, weight: .semibold))
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, isSelected ? theme.accent : .clear)
-                        .shadow(radius: 1)
+                    SelectionCheck(isSelected, style: .overlay)
                         .padding(5)
                 }
             }

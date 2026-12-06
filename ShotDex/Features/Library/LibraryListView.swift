@@ -1128,7 +1128,7 @@ private final class LibraryListCell: UICollectionViewCell {
         // The grid tile's tick (filled accent circle), sized with the text.
         tickView.image = UIImage(systemName: isSelected ? "checkmark.circle.fill" : "circle",
                                  withConfiguration: UIImage.SymbolConfiguration(textStyle: .title3))
-        tickView.tintColor = theme.uiColor(isSelected ? theme.accent : theme.textSecondary)
+        tickView.tintColor = theme.uiColor(isSelected ? theme.accent : theme.textTertiary)
         updateBackground()
         // The name is the row; the rest is its value (VoiceOver reads it after).
         accessibilityLabel = LibraryListColumn.name.text(for: item, details: details)
