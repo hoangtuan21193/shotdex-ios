@@ -620,12 +620,9 @@ struct UnlockSheet: View {
     }
 
     private func listHeader(_ text: String) -> some View {
-        Text(text)
-            .themeCaps()
-            .foregroundStyle(theme.textSecondary)
+        ListSectionHeader(Text(text))
             .padding(.horizontal, AppTheme.Spacing.lg)
             .padding(.bottom, UnlockSheetMetrics.listHeaderBottom)
-            .accessibilityAddTraits(.isHeader)
     }
 
     private var thankYou: some View {
@@ -656,18 +653,14 @@ struct UnlockSheet: View {
                             .tint(content.isPrimaryEnabled ? theme.onAccentFill : theme.textTertiary)
                     }
                     Text(UnlockCopy.primary(content.primary))
-                        .font(.headline)
+                        // Two lines before it shrinks: German and the
+                        // accessibility sizes outgrow the style's one line.
+                        .lineLimit(2)
                         .multilineTextAlignment(.center)
                 }
-                .foregroundStyle(content.isPrimaryEnabled ? theme.onAccentFill : theme.textTertiary)
-                .frame(maxWidth: .infinity, minHeight: layout.primaryHeight)
-                .background(
-                    RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-                        .fill(content.isPrimaryEnabled ? primaryFill : theme.fill)
-                )
-                .contentShape(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous))
             }
-            .buttonStyle(.plain)
+            // The app's one primary-action capsule (Darkroom 18i, A2).
+            .buttonStyle(.primaryAction(.prominent, height: layout.primaryHeight))
             .hoverEffect(.highlight)
             .keyboardShortcut(.defaultAction)
             .disabled(!content.isPrimaryEnabled)
@@ -701,12 +694,6 @@ struct UnlockSheet: View {
                     .accessibilityIdentifier("unlock.footer")
             }
         }
-    }
-
-    /// The phone's button is the accent itself; the iPad's the deeper
-    /// `accentFill` of the Mac-style boards (`IP_Unlock`).
-    private var primaryFill: Color {
-        layout == .pad ? theme.accentFill : theme.accent
     }
 
     private func isPurchasing(_ primary: UnlockSheetContent.Primary) -> Bool {

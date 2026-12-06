@@ -36,7 +36,7 @@ raw-color	ShotDex/Features/ExternalDisplay/ExternalScreenPreview.swift	1
 system-font	ShotDex/Features/ExternalDisplay/ExternalScreenView.swift	3
 hand-shape	ShotDex/Features/FileExport/FileNameTokenGrid.swift	1
 hand-shape	ShotDex/Features/Ingest/IngestOptionScreens.swift	1
-system-font	ShotDex/Features/Library/Cull/CullScreen.swift	4
+system-font	ShotDex/Features/Library/Cull/CullScreen.swift	3
 system-font	ShotDex/Features/Library/Cull/CullSummaryCard.swift	3
 hand-shape	ShotDex/Features/Library/FilterTokenBar.swift	1
 raw-color	ShotDex/Features/Library/LibraryListView.swift	2

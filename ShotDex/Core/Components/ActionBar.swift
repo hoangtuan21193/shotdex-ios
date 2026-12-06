@@ -22,15 +22,19 @@ struct PrimaryActionButtonStyle: ButtonStyle {
     }
 
     var kind: Kind = .prominent
+    /// `Size.primaryActionHeight`; the iPad's Mac-style sheets pass
+    /// `Size.minTouch` (the Unlock sheet's two-column layout).
+    var height: CGFloat = AppTheme.Size.primaryActionHeight
 
     func makeBody(configuration: Configuration) -> some View {
-        PrimaryActionLabel(configuration: configuration, kind: kind)
+        PrimaryActionLabel(configuration: configuration, kind: kind, height: height)
     }
 }
 
 private struct PrimaryActionLabel: View {
     let configuration: ButtonStyleConfiguration
     let kind: PrimaryActionButtonStyle.Kind
+    let height: CGFloat
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var isEnabled
 
@@ -41,7 +45,7 @@ private struct PrimaryActionLabel: View {
             .minimumScaleFactor(0.8)
             .foregroundStyle(foreground)
             .padding(.horizontal, AppTheme.Spacing.xl)
-            .frame(maxWidth: .infinity, minHeight: AppTheme.Size.primaryActionHeight)
+            .frame(maxWidth: .infinity, minHeight: height)
             .background(background, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
@@ -65,8 +69,11 @@ extension ButtonStyle where Self == PrimaryActionButtonStyle {
     /// The screen's one primary action.
     static var primaryAction: PrimaryActionButtonStyle { PrimaryActionButtonStyle() }
     /// A full-width button of another kind (`.secondary`, `.destructive`).
-    static func primaryAction(_ kind: PrimaryActionButtonStyle.Kind) -> PrimaryActionButtonStyle {
-        PrimaryActionButtonStyle(kind: kind)
+    static func primaryAction(
+        _ kind: PrimaryActionButtonStyle.Kind,
+        height: CGFloat = AppTheme.Size.primaryActionHeight
+    ) -> PrimaryActionButtonStyle {
+        PrimaryActionButtonStyle(kind: kind, height: height)
     }
 }
 

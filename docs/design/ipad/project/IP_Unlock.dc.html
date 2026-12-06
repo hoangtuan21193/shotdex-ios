@@ -16,7 +16,7 @@ button{font-family:inherit;padding:0;margin:0}
 <div style="width: 1376px; height: 1032px; position: relative; overflow: hidden; background: {{t.backdrop}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
 <!-- 2026-12-06 Darkroom (DESIGN §2a): always dark; sheet page #0B0B0C; the trial/gate card and both lists (With Unlock, Always Free) are panel boxes — #1C1C1E, 1pt hairline edge, radius 8 (were radius 12); list headers mono caps 12 / 500 / 1.2 secondary (themeCaps); paid-row glyphs secondary grey (were accent); Restore Purchases white (was accent); week bar track the fill grey, used part secondary; Unlock stays the one accent button; thank-you check stays green. (code: UnlockSheet) -->
 <!-- FS-27 §6 — Unlock ShotDex on iPad: form sheet 700x560 centred over a dimming scrim (IPAD_STYLE sheets <= 700x640),
-     two columns so nothing scrolls: left = header, context card, Unlock 44 (accentFill, the one accent button) · Restore ·
+     two columns so nothing scrolls: left = header, context card, Unlock 44 (capsule accentFill — shared primary action at 44, 18i9; the one accent button) · Restore ·
      footer; right = With Unlock / Always Free. Same content block and states as PH_Unlock (one source, FS-27 §3).
      Mac v2 tokens (IPAD_STYLE). Row 29b, 2026-11-26. -->
 <div style="position:absolute;inset:0;background:{{t.scrim}}"></div>
@@ -36,7 +36,7 @@ button{font-family:inherit;padding:0;margin:0}
 </sc-if>
 </div>
 <div style="position:absolute;left:24px;width:280px;bottom:24px;display:flex;flex-direction:column;gap:8px">
-<button aria-disabled="{{primary.dis}}" style="height:44px;border-radius:12px;border:none;background:{{primary.bg}};color:{{primary.fg}};font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px">
+<button aria-disabled="{{primary.dis}}" style="height:44px;border-radius:22px;border:none;background:{{primary.bg}};color:{{primary.fg}};font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px">
 <sc-if value="{{primary.spin}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" opacity="0.9"></path></svg></sc-if>{{primary.text}}</button>
 <sc-if value="{{showRestore}}" hint-placeholder-val="{{true}}"><button style="height:44px;border:none;background:none;color:{{t.label}};font-size:17px">Restore Purchases</button></sc-if>
 <sc-if value="{{hasFooter}}" hint-placeholder-val="{{true}}"><div style="text-align:center;font-size:13px;line-height:18px;color:{{t.label2}}">{{footer}}</div></sc-if>

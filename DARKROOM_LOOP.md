@@ -16,7 +16,7 @@ Rules per row (since ui-refactor, 2026-12-06 — the code side is composed, not 
 - Tier D (editor, collage, video studio, merges, watermark) keeps `EditorTheme` — check only.
 - Never commit project.pbxproj, Localizable.xcstrings, .merge_file_*, duo-review-*.json, DesignTrial/.
 - Sims: iPhone 17 26.5 `77DA57D3…`, iPad 13 26.5 `93124CE9…`, Duo 27.1 `6E3CE306…`. sim-clean after each row.
-- Canvas versions after last publish (18i8, 6/12): iPhone `1796543980-e26d`, iPad `1796544054-f12e`, Duo `1796544130-0dc7`
+- Canvas versions after last publish (18i9, 6/12): iPhone `1796545061-4ef8`, iPad `1796545062-78af`, Duo `1796545065-2bda`
   (unchanged on get_artifact = no user edits, repo is current). Board paths on canvas: `project/<file>`.
 
 | # | Area | Code | Boards | Status |
@@ -56,7 +56,7 @@ Rules per row (since ui-refactor, 2026-12-06 — the code side is composed, not 
 | 18i6 | Tier-D primaries + Save sheet | D8: one accent primary per tool screen (Compression, VideoCompression, PhotoStack 339/560, Panorama 263/298); D9: editor Save sheet + LookImportReportSheet on `.toolsColorScheme()` | tool screen + editor Save boards | done (6/12; toggles + selection rings keep accent — state, not buttons; Save boards were already dark; no board draws Panorama Retry/Continue) |
 | 18i7 | Ring gap + tier-D margin | D12: swatch SelectionRing gap 1.5 → `selectionRingGap` 3.5 (widen swatch row if rings touch); D10 keep 14: fold EditorMaskPanels 12 and EditorToolPanels 199–222/VideoCaptionsPanel 16 into `toolPanelMargin` | swatch + panel boards | done (6/12; outset = ring OUTER edge, 3.5 = 1.5 gap + 2 ring, boards `0 0 0 1.5px bg, 0 0 0 3.5px accent`; left: Look tile/Duplicates outset 2, padded discs Point Color/overlay text/video bg; desk inset 16) |
 | 18i8 | Tier-D type ramp | D11 (ui-refactor PLAN 3.3f): `EditorTheme.font(_ step:)` ~10 steps, odd sizes 10.5/11.5/12.5/13.5/14.5 snapped; before/after shots | editor/collage/video boards font sizes | done 6/12 — `EditorTheme.Step` (11 steps 9…22), `font(size:)` snaps 9–22 down, `glyph(size:)` for disc-sized glyphs; 565 literal sites + ternaries moved to steps; 201 tier-D boards snapped (1651 font-size). After shots editor Adjust/Presets/Crop clean; no true before shots (ui-drive rebuilds from source). 2 review rounds |
-| 18i9 | Cull figures + Unlock | A1: Cull numbers → `theme.figure()`; A2: UnlockSheet → `.primaryAction` + `ListSectionHeader` | Cull/Unlock boards | todo |
+| 18i9 | Cull figures + Unlock | A1: Cull numbers → `theme.figure()`; A2: UnlockSheet → `.primaryAction` + `ListSectionHeader` | Cull/Unlock boards | done 6/12 — Cull counter `theme.figure(.headline)` (capped xxLarge, min scale 0.7); Unlock primary `.primaryAction(.prominent, height:)` capsule (new `height` param, iPad 44), 2-line label; headers `ListSectionHeader`. Boards: Unlock capsule PH/IP/DI, Cull counter tracking dropped PH23/PH24/DC15/DI14/DIP14. iPhone shots Cull + Unlock offer/trial clean. Note: IP15/IPP15 Cull boards still draw an older header ("Photo 37 of 240") — not touched here. 2 review rounds |
 | 18j | DesignTrial | delete `ShotDex/Features/DesignTrial/` + its rootView hook in ShotDexApp.swift — conflicts with the standing rule "never edit DesignTrial / never stage ShotDexApp.swift" (another agent's work, untracked): ask the user first | — | todo (ask) |
 | 18k | Close | ask about the Mac app, stop the loop | — | todo |
 

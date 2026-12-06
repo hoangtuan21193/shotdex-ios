@@ -23,7 +23,7 @@
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [x] **18i8 Tier-D type ramp** — D11 (ui-refactor PLAN 3.3f): `EditorTheme.font(_ step:)` ~10 steps, odd sizes 10.5/11.5/12.5/13.5/14.5 snapped; before/after shots. Board: editor/collage/video boards font sizes.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
-- [ ] **18i9 Cull figures + Unlock** — A1: Cull numbers → `theme.figure()`; A2: UnlockSheet → `.primaryAction` + `ListSectionHeader`. Board: Cull/Unlock boards.
+- [x] **18i9 Cull figures + Unlock** — A1: Cull numbers → `theme.figure()`; A2: UnlockSheet → `.primaryAction` + `ListSectionHeader`. Board: Cull/Unlock boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 
 ## Ngoài phạm vi

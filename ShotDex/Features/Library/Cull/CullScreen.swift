@@ -99,7 +99,14 @@ struct CullScreen: View {
         ZStack {
             VStack(spacing: 1) {
                 Text(model.session.counter)
-                    .font(.system(size: 17, weight: .semibold, design: .monospaced))
+                    // The app's readout figure (Darkroom 18i, A1), at the
+                    // bar's headline size.
+                    .font(theme.figure(.headline))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    // The bar is a fixed 52pt; past xxLarge the figure
+                    // would outgrow it.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .foregroundStyle(.white)
                 let summary = model.summary
                 Text(MarkCopy.cullProgress(picks: summary.picks, rejected: summary.rejected))
