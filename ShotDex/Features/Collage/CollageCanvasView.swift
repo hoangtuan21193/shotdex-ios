@@ -319,7 +319,7 @@ struct CollageCanvasView: View {
         let text = cell?.caption ?? ""
         if text.isEmpty {
             Text("Add caption")
-                .font(EditorTheme.font(size: 10.5).italic())
+                .font(EditorTheme.font(.tiny).italic())
                 .foregroundStyle(CollageTheme.captionPlaceholder)
                 .lineLimit(1)
         } else {
@@ -337,7 +337,7 @@ struct CollageCanvasView: View {
             shape.fill(theme.accent.opacity(0.16))
                 .selectionRing(in: shape)
             Image(systemName: "arrow.left.arrow.right")
-                .font(EditorTheme.font(size: 20, weight: .semibold))
+                .font(EditorTheme.font(.title, weight: .semibold))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.4), radius: 3)
         }
@@ -363,9 +363,9 @@ struct CollageCanvasView: View {
                 .strokeBorder(CollageTheme.slotBorder, lineWidth: 1.5)
             VStack(spacing: AppTheme.Spacing.xs) {
                 Image(systemName: "plus")
-                    .font(EditorTheme.font(size: 20, weight: .regular))
+                    .font(EditorTheme.font(.title, weight: .regular))
                 Text("Add photo")
-                    .font(EditorTheme.font(size: 11, weight: .medium))
+                    .font(EditorTheme.font(.caption, weight: .medium))
             }
             .foregroundStyle(CollageTheme.slotInk)
         }

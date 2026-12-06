@@ -590,7 +590,7 @@ struct VideoCompressionScreen: View {
                 runPaid(.compressVideos) { batch.start() }
             } label: {
                 Label(VideoCompressionCopy.compress, systemImage: "arrow.down.right.and.arrow.up.left")
-                    .font(EditorTheme.font(size: 16, weight: .semibold))
+                    .font(EditorTheme.font(.button, weight: .semibold))
                     .foregroundStyle(isDisabled ? theme.tools.dimText : AppAccent.onFill)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)
@@ -603,7 +603,7 @@ struct VideoCompressionScreen: View {
                 isStopConfirmationPresented = true
             } label: {
                 Text(VideoCompressionCopy.stop)
-                    .font(EditorTheme.font(size: 16, weight: .semibold))
+                    .font(EditorTheme.font(.button, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)
@@ -615,7 +615,7 @@ struct VideoCompressionScreen: View {
                 dismiss()
             } label: {
                 Text(VideoCompressionCopy.done)
-                    .font(EditorTheme.font(size: 16, weight: .semibold))
+                    .font(EditorTheme.font(.button, weight: .semibold))
                     // Black on the amber, as Compression (FS-03.07 §4).
                     .foregroundStyle(AppAccent.onFill)
                     .frame(maxWidth: .infinity)

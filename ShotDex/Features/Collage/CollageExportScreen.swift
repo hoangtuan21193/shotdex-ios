@@ -149,7 +149,7 @@ struct CollageExportScreen: View {
         HStack(spacing: AppTheme.Spacing.md) {
             Button(action: onClose) {
                 Image(systemName: "chevron.left")
-                    .font(EditorTheme.font(size: 16, weight: .semibold))
+                    .font(EditorTheme.font(.button, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 34, height: 34)
                     .editorGlass(Circle())
@@ -194,7 +194,7 @@ struct CollageExportScreen: View {
         HStack(spacing: AppTheme.Spacing.md) {
             Button(action: onClose) {
                 Image(systemName: "chevron.left")
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .editorGlass(Circle())
@@ -242,7 +242,7 @@ struct CollageExportScreen: View {
                     Text(primaryActionTitle)
                 }
             }
-            .font(EditorTheme.font(size: 17, weight: .semibold))
+            .font(EditorTheme.font(.headline, weight: .semibold))
             .foregroundStyle(.black)
             .padding(.horizontal, AppTheme.Spacing.lg)
             .frame(height: AppTheme.Size.minTouch)
@@ -263,7 +263,7 @@ struct CollageExportScreen: View {
             runPaid(.collageSave) { await model.export(options, thenShare: true) }
         } label: {
             Text(Self.shareTitle)
-                .font(EditorTheme.font(size: 17, weight: .medium))
+                .font(EditorTheme.font(.headline, weight: .medium))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 16)
                 .frame(height: AppTheme.Size.minTouch)
@@ -498,7 +498,7 @@ struct CollageExportScreen: View {
                     Text(serverExport == nil
                          ? String(localized: "Save to Photos")
                          : String(localized: "Export…", comment: "Collage of server photos: choose where the collage goes"))
-                        .font(EditorTheme.font(size: 16, weight: .semibold))
+                        .font(EditorTheme.font(.button, weight: .semibold))
                 }
             }
             .foregroundStyle(.black)
@@ -517,7 +517,7 @@ struct CollageExportScreen: View {
             runPaid(.collageSave) { await model.export(options, thenShare: true) }
         } label: {
             Text(Self.shareTitle)
-                .font(EditorTheme.font(size: 16, weight: .medium))
+                .font(EditorTheme.font(.button, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: AppTheme.Size.minTouch)
@@ -545,7 +545,7 @@ struct CollageExportScreen: View {
                     model.dismissExportFailure()
                 } label: {
                     Text("Cancel")
-                        .font(EditorTheme.font(size: 16, weight: .semibold))
+                        .font(EditorTheme.font(.button, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: AppTheme.Size.primaryActionHeight)
@@ -555,7 +555,7 @@ struct CollageExportScreen: View {
                     runPaid(.collageSave) { await model.export(options) }
                 } label: {
                     Text("Retry")
-                        .font(EditorTheme.font(size: 16, weight: .semibold))
+                        .font(EditorTheme.font(.button, weight: .semibold))
                         .foregroundStyle(.black)
                         .frame(maxWidth: .infinity)
                         .frame(height: AppTheme.Size.primaryActionHeight)
@@ -583,7 +583,7 @@ struct CollageSegmentPicker<Item: Hashable>: View {
                     selection = item
                 } label: {
                     Text(label(item))
-                        .font(EditorTheme.font(size: 12, weight: .semibold))
+                        .font(EditorTheme.font(.footnote, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, AppTheme.Spacing.md)
                         .frame(maxWidth: fillsWidth ? .infinity : nil)

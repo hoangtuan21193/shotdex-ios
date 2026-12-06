@@ -131,7 +131,7 @@ mọi tầng có chỗ gọi, cả dưới `debugLight`.
 | Cần gì | Dùng | Không tự viết (luật lint) | File |
 | --- | --- | --- | --- |
 | Đường kẻ | `Hairline(_ role:, axis:)` — `.rule` (A/B), `.panelEdge` / `.panelDivider` / `.toolRule` (D); luôn 1pt | `Divider()` ngoài Menu / Picker (`divider`) | `Hairline.swift` |
-| Nhãn chữ hoa | `.themeCaps(style, tight:)` (A–C) · `.toolCaps()` (tiêu đề nhóm panel D, 11.5 đậm, giãn 1.1) | `font`+`tracking`+`textCase` ghép tay | `ThemeCaps.swift` |
+| Nhãn chữ hoa | `.themeCaps(style, tight:)` (A–C) · `.toolCaps()` (tiêu đề nhóm panel D, 11 đậm — bậc `caption`, giãn 1.1) | `font`+`tracking`+`textCase` ghép tay | `ThemeCaps.swift` |
 | Tiêu đề nhóm | `SectionHeader` (nhóm trên nền trang, có hairline) · `ListSectionHeader` / `TitledSection` (trong `List`/`Form`) | `Section("Tên")` (`titled-section`) | `SectionHeaders.swift` |
 | Vòng chọn | `.selectionRing(isOn, radius:, outset:)` / `in: shape` — `selection` 2pt vẽ phía trong, mọi tầng (D4) | viền accent tự vẽ (`accent-stroke`) | `SelectionRing.swift` |
 | Màu tiến độ | `.progressTint()` trên mọi `ProgressView` (thanh/spinner) và vòng tự vẽ bằng `.tint` (`ICloudDownloadRing`); vòng tô thẳng thì `theme.textPrimary` — `.list` = `textPrimary`, `.tool` = trắng trong panel tầng D; không bao giờ accent (tint accent toàn app đi xuống thanh nếu quên) | `ProgressView` để trần, `.tint(accent)` | `ProgressTint.swift` |
@@ -308,11 +308,13 @@ Không viết `.font(.system(size:))` ở tầng A/B/C trừ khi khớp glyph v�
 
 ### 7.2 Tầng D — dùng token `EditorTheme`
 
-`panelTitle` 19 semibold · `groupLabel` 11.5 bold · `rowLabel` 12 · `rowValue` 11.5 mono · `tabLabel` 10.5 · `pillLabel` 11 semibold · `maskTitle` 14.5 semibold · `maskSubtitle` 11.5.
+**Thang chữ `EditorTheme.Step`** (Darkroom 18i, D11, 2026-12-06) — mười một cỡ cố định: `micro` 9 · `tiny` 10 · `caption` 11 · `footnote` 12 · `body` 13 · `callout` 14 · `subhead` 15 · `button` 16 · `headline` 17 · `title` 19 · `display` 22. Viết `EditorTheme.font(.body, weight:)`. `EditorTheme.font(size:)` vẫn nhận số (biểu thức, biến) nhưng **nắn xuống** bậc gần nhất trong khoảng 9–22 (11,5 → 11, 18 → 17, 20 → 19); ngoài khoảng đó (glyph 24–32, chữ số badge 8–8,5) vẽ đúng số. **Glyph tính theo đĩa/hộp chứa nó** (`disc * 0.38`, glyph trong đĩa 28) và chữ xem trước nội dung (caption gõ thẳng lên ảnh) viết `EditorTheme.glyph(size:)`: vẽ đúng số, không nắn, để giữ tỉ lệ với đĩa. Đổi một bậc = đổi một số trong `Step`. Board tầng D (editor, Video Studio, Collage — board `PH01…`, `P*`, `IP*`/`IPP*`/`IL*`, `DI*`/`DIP*`/`DC1…`) vẽ theo cùng thang; board màn thường (tầng A–C) giữ cỡ chữ hệ thống.
 
-Cỡ chữ không có token thì viết **`EditorTheme.font(size:weight:design:)`**, không viết `.system(size:)` — editor, Collage, Video Studio, Watermark đều đi qua hàm này (3.3d, 2026-12-06): một điểm chặn để lint cấm `.system(size:)` ở tầng D, và chỗ đặt design/scale chung cho cả app. Nó là hàm tĩnh, không đọc được theme trong environment, và chưa gom cỡ chữ: thang chữ có tên là bước sau. Chữ vẽ **vào** ảnh/video (overlay, watermark, preview font người dùng chọn) là nội dung, không đi qua nó. Tầng A–C chỉ còn `.system(size:)` cho glyph khớp icon (§7.1) và chữ cỡ cố định trên ảnh (§1, `PhotoOverlayPill`).
+Token: `panelTitle` title semibold · `groupLabel` caption bold · `rowLabel` footnote · `rowValue` caption mono · `tabLabel` tiny · `pillLabel` caption semibold · `maskTitle` callout semibold · `maskSubtitle` caption.
 
-Tiêu đề nhóm trong panel công cụ = **`.toolCaps()`** (11.5 bold, giãn 1.1, `secondaryText`, chữ hoa) — một kiểu cho editor, collage, Video Studio, merges, slideshow (D3, 2026-12-05; trước đó Video Studio có 11 semibold `dimText` và 11 bold trắng 70 %). Chip, badge, pill không phải tiêu đề, không dùng nó.
+Cỡ chữ không có token thì viết **`EditorTheme.font(size:weight:design:)`**, không viết `.system(size:)` — editor, Collage, Video Studio, Watermark đều đi qua hàm này (3.3d, 2026-12-06): một điểm chặn để lint cấm `.system(size:)` ở tầng D, và chỗ đặt design/scale chung cho cả app. Nó là hàm tĩnh, không đọc được theme trong environment, và nắn mọi cỡ trong khoảng 9–22 về thang `Step` ở trên. Chữ vẽ **vào** ảnh/video (overlay, watermark, preview font người dùng chọn) là nội dung, không đi qua nó. Tầng A–C chỉ còn `.system(size:)` cho glyph khớp icon (§7.1) và chữ cỡ cố định trên ảnh (§1, `PhotoOverlayPill`).
+
+Tiêu đề nhóm trong panel công cụ = **`.toolCaps()`** (11 bold — bậc `caption`, giãn 1.1, `secondaryText`, chữ hoa) — một kiểu cho editor, collage, Video Studio, merges, slideshow (D3, 2026-12-05; trước đó Video Studio có 11 semibold `dimText` và 11 bold trắng 70 %). Chip, badge, pill không phải tiêu đề, không dùng nó.
 
 ### 7.3 Số liệu
 

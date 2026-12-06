@@ -18,10 +18,10 @@ struct VideoCompareDock: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(VideoStudioCopy.beforeAndAfter)
-                    .font(EditorTheme.font(size: 20, weight: .semibold))
+                    .font(EditorTheme.font(.title, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(verbatim: clipName)
-                    .font(EditorTheme.font(size: 15))
+                    .font(EditorTheme.font(.subhead))
                     .foregroundStyle(theme.tools.secondaryText)
                 Spacer(minLength: 0)
             }
@@ -44,7 +44,7 @@ struct VideoCompareDock: View {
 
     private func title(_ text: String) -> some View {
         Text(verbatim: text)
-            .font(EditorTheme.font(size: 17, weight: .semibold))
+            .font(EditorTheme.font(.headline, weight: .semibold))
             .foregroundStyle(.white)
             .frame(height: 24, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -55,7 +55,7 @@ struct VideoCompareDock: View {
             title(VideoStudioCopy.look)
             if let look = model.lookSlot {
                 Text(verbatim: VideoLookEditing.name(of: look, presetName: model.presetName))
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(height: AppTheme.Size.minTouch, alignment: .leading)
                 if VideoLookEditing.showsAmount(look) {
@@ -68,7 +68,7 @@ struct VideoCompareDock: View {
                 }
             } else {
                 Text(VideoStudioCopy.noEditsToCompare)
-                    .font(EditorTheme.font(size: 13))
+                    .font(EditorTheme.font(.body))
                     .foregroundStyle(.white.opacity(0.55))
             }
             Spacer(minLength: 0)
@@ -90,12 +90,12 @@ struct VideoCompareDock: View {
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "arrow.left.arrow.right")
-                            .font(EditorTheme.font(size: 15, weight: .medium))
+                            .font(EditorTheme.font(.subhead, weight: .medium))
                         Text(VideoStudioCopy.swapSides)
-                            .font(EditorTheme.font(size: 17))
+                            .font(EditorTheme.font(.headline))
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
-                            .font(EditorTheme.font(size: 13, weight: .semibold))
+                            .font(EditorTheme.font(.body, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.35))
                     }
                     .foregroundStyle(.white)
@@ -109,19 +109,19 @@ struct VideoCompareDock: View {
                 .accessibilityIdentifier("compareSwapSides")
                 HStack(spacing: 10) {
                     Image(systemName: "eye")
-                        .font(EditorTheme.font(size: 15, weight: .medium))
+                        .font(EditorTheme.font(.subhead, weight: .medium))
                     Text(VideoStudioCopy.beforeShows)
-                        .font(EditorTheme.font(size: 17))
+                        .font(EditorTheme.font(.headline))
                     Spacer(minLength: 0)
                     Text(VideoStudioCopy.originalClip)
-                        .font(EditorTheme.font(size: 15))
+                        .font(EditorTheme.font(.subhead))
                         .foregroundStyle(.white.opacity(0.55))
                 }
                 .foregroundStyle(.white)
                 .frame(height: AppTheme.Size.minTouch)
                 .accessibilityElement(children: .combine)
                 Text(model.hasNothingToCompare ? VideoStudioCopy.noEditsToCompare : VideoStudioCopy.beforeDropsNote)
-                    .font(EditorTheme.font(size: 13))
+                    .font(EditorTheme.font(.body))
                     .foregroundStyle(.white.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)

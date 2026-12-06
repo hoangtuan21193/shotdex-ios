@@ -45,10 +45,10 @@ struct VideoStudioDuoCoverRail: View {
                 if !model.isFrameTrimming {
                 VStack(spacing: 2) {
                     Text(title.name)
-                        .font(EditorTheme.font(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(.caption, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(title.detail)
-                        .font(EditorTheme.font(size: 9.5, design: .monospaced))
+                        .font(EditorTheme.font(.micro, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.35))
                 }
                 .lineLimit(1)
@@ -59,7 +59,7 @@ struct VideoStudioDuoCoverRail: View {
                 }
                 disc(at: parts.upperAction) {
                     Button { model.cancelSession() } label: {
-                        IconDisc("xmark", side: Geometry.coverActionDisc, font: EditorTheme.font(size: 16, weight: .semibold),
+                        IconDisc("xmark", side: Geometry.coverActionDisc, font: EditorTheme.font(.button, weight: .semibold),
                                  glyph: Color.white, fill: Color.white.opacity(0.12))
                             .contentShape(Circle())
                     }
@@ -68,7 +68,7 @@ struct VideoStudioDuoCoverRail: View {
                 }
                 disc(at: parts.lowerAction) {
                     Button { model.commitSession() } label: {
-                        IconDisc("checkmark", side: Geometry.coverActionDisc, font: EditorTheme.font(size: 17, weight: .semibold),
+                        IconDisc("checkmark", side: Geometry.coverActionDisc, font: EditorTheme.font(.headline, weight: .semibold),
                                  glyph: Color.black, fill: Color.white)
                             .contentShape(Circle())
                     }
@@ -79,7 +79,7 @@ struct VideoStudioDuoCoverRail: View {
                 disc(at: parts.upperAction) { videoSettingsDisc }
                 disc(at: parts.lowerAction) {
                     Button(action: actions.onExport) {
-                        IconDisc("square.and.arrow.down", side: Geometry.coverActionDisc, font: EditorTheme.font(size: 17, weight: .semibold),
+                        IconDisc("square.and.arrow.down", side: Geometry.coverActionDisc, font: EditorTheme.font(.headline, weight: .semibold),
                                  glyph: Color.black, fill: theme.accent)
                             .contentShape(Circle())
                             .unlockDot(dependencies.access.state.holdsPaidWork)

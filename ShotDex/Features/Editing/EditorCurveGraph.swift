@@ -475,7 +475,7 @@ struct EditorCurvePanel: View {
                 // The sidebar's channel row has no room for it: four chips and
                 // Reset in ~210pt cut "RGB" to "R…".
                 Button("Reset") { controller.resetCurve(channel) }
-                    .font(EditorTheme.font(size: 12, weight: .medium))
+                    .font(EditorTheme.font(.footnote, weight: .medium))
                     .foregroundStyle(isLinear ? theme.tools.dimText : theme.accent)
                     .disabled(isLinear)
             }
@@ -576,7 +576,7 @@ struct EditorCurvePanel: View {
             }
 
             Text("Tap the line to add a point. Drag to move it, double-tap to remove it.")
-                .font(EditorTheme.font(size: 11))
+                .font(EditorTheme.font(.caption))
                 .foregroundStyle(theme.tools.dimText)
                 .fixedSize(horizontal: false, vertical: true)
 

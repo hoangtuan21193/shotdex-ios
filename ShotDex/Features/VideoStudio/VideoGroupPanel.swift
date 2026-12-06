@@ -85,7 +85,7 @@ struct VideoGroupPanel: View {
                 stills: VideoClipGroupEditing.stillsSpeedLeaves(model.selectedClipIDs, in: model.recipe)
             ) {
                 Text(note)
-                    .font(EditorTheme.font(size: isDesk ? 13 : 11))
+                    .font(EditorTheme.font(isDesk ? .body : .caption))
                     .foregroundStyle(.white.opacity(0.35))
                     .lineLimit(2)
                     .padding(.horizontal, inset)
@@ -165,13 +165,13 @@ struct VideoGroupPanel: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: VideoItemCommand.look.systemImage)
-                    .font(EditorTheme.font(size: isDesk ? 17 : 14, weight: .regular))
+                    .font(EditorTheme.font(isDesk ? .headline : .callout, weight: .regular))
                     .frame(width: 26)
                 Text(VideoStudioCopy.look)
-                    .font(EditorTheme.font(size: isDesk ? 17 : 13.5, weight: .medium))
+                    .font(EditorTheme.font(isDesk ? .headline : .body, weight: .medium))
                 Spacer(minLength: 8)
                 Text(model.groupLookName)
-                    .font(EditorTheme.font(size: isDesk ? 15 : 13))
+                    .font(EditorTheme.font(isDesk ? .subhead : .body))
                     .foregroundStyle(.white.opacity(0.55))
                     .lineLimit(1)
                 DisclosureChevron(.tool)
@@ -271,7 +271,7 @@ struct VideoGroupPanel: View {
             model.chooseGroupSpeed(speed)
         } label: {
             Text(Self.speedText(speed))
-                .font(EditorTheme.font(size: isColumn ? 11 : 12, weight: .semibold).monospacedDigit())
+                .font(EditorTheme.font(isColumn ? .caption : .footnote, weight: .semibold).monospacedDigit())
                 .foregroundStyle(isOn ? Color.black : Color.white)
                 .padding(.horizontal, isColumn ? 10 : 12)
                 .frame(minWidth: isColumn ? 28 : 34)

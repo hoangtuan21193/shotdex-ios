@@ -21,7 +21,7 @@ struct VideoMediaDragOverlay: View {
                             .shadow(color: .black.opacity(0.5), radius: 3)
                             .position(x: line.midX, y: line.midY)
                         Text(verbatim: "+ " + VideoStudioMetrics.compactTimecode(target.boundary.time))
-                            .font(EditorTheme.font(size: 11, weight: .bold, design: .monospaced))
+                            .font(EditorTheme.font(.caption, weight: .bold, design: .monospaced))
                             .foregroundStyle(.black)
                             .frame(width: 68, height: 20)
                             .background(Capsule().fill(Color.white))
@@ -55,7 +55,7 @@ struct VideoMediaDragOverlay: View {
             .overlay(alignment: .topLeading) {
                 if drag.picks.count > 1 {
                     Text(verbatim: "\(drag.picks.count)")
-                        .font(EditorTheme.font(size: 12, weight: .bold))
+                        .font(EditorTheme.font(.footnote, weight: .bold))
                         .foregroundStyle(.black)
                         .frame(width: 21, height: 21)
                         .background(Circle().fill(Color.white))

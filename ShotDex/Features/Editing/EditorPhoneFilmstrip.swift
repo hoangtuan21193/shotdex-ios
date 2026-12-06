@@ -117,9 +117,9 @@ struct EditorPhoneFilmstrip: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(EditorTheme.font(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(.caption, weight: .semibold))
                     Text("Sync")
-                        .font(EditorTheme.font(size: 12.5, weight: .semibold))
+                        .font(EditorTheme.font(.footnote, weight: .semibold))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.md)
@@ -130,7 +130,7 @@ struct EditorPhoneFilmstrip: View {
             .menuOrder(.fixed)
             .accessibilityLabel("Sync")
             Text("\(session.index + 1) / \(session.photos.count)")
-                .font(EditorTheme.font(size: 10).monospacedDigit())
+                .font(EditorTheme.font(.tiny).monospacedDigit())
                 .foregroundStyle(theme.tools.secondaryText)
         }
     }

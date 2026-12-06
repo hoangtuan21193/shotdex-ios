@@ -31,7 +31,7 @@ struct EditorMaskListPanel: View {
                     chrome.isNewMaskSheetPresented = true
                 } label: {
                     Label("New Mask", systemImage: "plus")
-                        .font(EditorTheme.font(size: 12, weight: .semibold))
+                        .font(EditorTheme.font(.footnote, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .frame(height: 28)
@@ -149,7 +149,7 @@ struct EditorMaskRow: View {
             Spacer(minLength: 0)
             Button(action: onToggleVisibility) {
                 Image(systemName: mask.isVisible ? "eye" : "eye.slash")
-                    .font(EditorTheme.font(size: 15))
+                    .font(EditorTheme.font(.subhead))
                     .foregroundStyle(
                         mask.isVisible ? theme.accent : theme.tools.dimText
                     )
@@ -213,7 +213,7 @@ struct EditorMaskRow: View {
                         .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                 } else {
                     Image(systemName: mask.components.first?.kind.systemImage ?? "circle.dashed")
-                        .font(EditorTheme.font(size: 15))
+                        .font(EditorTheme.font(.subhead))
                         .foregroundStyle(theme.tools.dimText)
                 }
             }
@@ -283,7 +283,7 @@ struct EditorMaskActionsMenu: View {
         } label: {
             if isChip {
                 Image(systemName: "ellipsis")
-                    .font(EditorTheme.font(size: 14, weight: .semibold))
+                    .font(EditorTheme.font(.callout, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(theme.tools.chipIdle, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
@@ -291,7 +291,7 @@ struct EditorMaskActionsMenu: View {
                     .contentShape(Rectangle())
             } else {
                 Image(systemName: "ellipsis")
-                    .font(EditorTheme.font(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(.subhead, weight: .semibold))
                     .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: 40, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
@@ -366,9 +366,9 @@ struct EditorMaskDetailPanel: View {
             } label: {
                 HStack(spacing: 2) {
                     Image(systemName: "chevron.left")
-                        .font(EditorTheme.font(size: 14, weight: .semibold))
+                        .font(EditorTheme.font(.callout, weight: .semibold))
                     Text("Masks")
-                        .font(EditorTheme.font(size: 15))
+                        .font(EditorTheme.font(.subhead))
                 }
                 .foregroundStyle(theme.accent)
                 .padding(.trailing, AppTheme.Spacing.xs)
@@ -392,7 +392,7 @@ struct EditorMaskDetailPanel: View {
                             .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
                     }
                     Text(controller.selectedMask?.name ?? "Mask")
-                        .font(EditorTheme.font(size: 15, weight: .semibold))
+                        .font(EditorTheme.font(.subhead, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
@@ -400,12 +400,12 @@ struct EditorMaskDetailPanel: View {
                     // there is something to count.
                     if controller.recipe.masks.count > 1 {
                         Text(maskIndexLabel)
-                            .font(EditorTheme.font(size: 12))
+                            .font(EditorTheme.font(.footnote))
                             .foregroundStyle(theme.tools.secondaryText)
                             .fixedSize()
                     }
                     Image(systemName: "chevron.down")
-                        .font(EditorTheme.font(size: 9, weight: .semibold))
+                        .font(EditorTheme.font(.micro, weight: .semibold))
                         .foregroundStyle(theme.tools.secondaryText)
                 }
                 .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch, maxHeight: AppTheme.Size.minTouch)
@@ -428,7 +428,7 @@ struct EditorMaskDetailPanel: View {
             } label: {
                 let isEnabled = controller.selectedMask?.isVisible != false
                 Image(systemName: isEnabled ? "eye" : "eye.slash")
-                    .font(EditorTheme.font(size: 15))
+                    .font(EditorTheme.font(.subhead))
                     .foregroundStyle(isEnabled ? theme.accent : theme.tools.dimText)
                     .frame(width: 40, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
@@ -738,7 +738,7 @@ struct EditorNewMaskSheet: View {
             }
 
             Text(option.description)
-                .font(EditorTheme.font(size: 13))
+                .font(EditorTheme.font(.body))
                 .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
 
@@ -774,7 +774,7 @@ struct EditorNewMaskSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Choose how to select the area. You can add and subtract several kinds inside one mask.")
-                        .font(EditorTheme.font(size: 13))
+                        .font(EditorTheme.font(.body))
                         .foregroundStyle(theme.tools.secondaryText)
                         .padding(.horizontal, 4)
 
@@ -808,14 +808,14 @@ struct EditorNewMaskSheet: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: option.systemImage)
-                    .font(EditorTheme.font(size: 18))
+                    .font(EditorTheme.font(.headline))
                     .foregroundStyle(theme.accent)
                     // Fixed slot so the text column lines up across rows no
                     // matter how wide the glyph is.
                     .frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(option.title)
-                        .font(EditorTheme.font(size: 14.5, weight: .semibold))
+                        .font(EditorTheme.font(.callout, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(reason ?? option.description)
                         .font(EditorTheme.maskSubtitle)

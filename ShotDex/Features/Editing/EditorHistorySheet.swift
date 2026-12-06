@@ -57,12 +57,12 @@ struct EditorHistorySheet: View {
                             HStack(spacing: 8) {
                                 thumbnail
                                 Text(step.label)
-                                    .font(EditorTheme.font(size: 14))
+                                    .font(EditorTheme.font(.callout))
                                     .foregroundStyle(.white)
                                     .lineLimit(2)
                                 Spacer(minLength: 8)
                                 Text(step.distance)
-                                    .font(EditorTheme.font(size: 12).monospacedDigit())
+                                    .font(EditorTheme.font(.footnote).monospacedDigit())
                                     .foregroundStyle(
                                         step.distance == "now"
                                             ? theme.accent
@@ -112,10 +112,10 @@ struct EditorHistorySheet: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(snapshot.name)
-                            .font(EditorTheme.font(size: 14))
+                            .font(EditorTheme.font(.callout))
                             .foregroundStyle(.white)
                         Text(snapshot.createdAt.formatted(date: .abbreviated, time: .shortened))
-                            .font(EditorTheme.font(size: 12))
+                            .font(EditorTheme.font(.footnote))
                             .foregroundStyle(theme.tools.secondaryText)
                     }
                 }
@@ -134,7 +134,7 @@ struct EditorHistorySheet: View {
                     isNamingSnapshot = true
                 } label: {
                     Label("Snapshot", systemImage: "plus")
-                        .font(EditorTheme.font(size: 13, weight: .semibold))
+                        .font(EditorTheme.font(.body, weight: .semibold))
                 }
                 .tint(theme.accent)
                 .accessibilityLabel("Add Snapshot")
@@ -203,7 +203,7 @@ struct EditorHistoryPanel: View {
                     HStack(spacing: AppTheme.Spacing.sm) {
                         thumbnail
                         Text(step.label)
-                            .font(EditorTheme.font(size: 13))
+                            .font(EditorTheme.font(.body))
                             .foregroundStyle(
                                 step.distance == "now" ? .white : Color.white.opacity(0.75)
                             )
@@ -211,7 +211,7 @@ struct EditorHistoryPanel: View {
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: AppTheme.Spacing.sm)
                         Text(step.distance)
-                            .font(EditorTheme.font(size: 11).monospacedDigit())
+                            .font(EditorTheme.font(.caption).monospacedDigit())
                             .foregroundStyle(
                                 step.distance == "now"
                                     ? theme.accent
@@ -252,7 +252,7 @@ struct EditorHistoryPanel: View {
             }
 
             Text("History covers this editing session. Recall last ShotDex edit restores the recipe stored in Photos instead.")
-                .font(EditorTheme.font(size: 11))
+                .font(EditorTheme.font(.caption))
                 .foregroundStyle(theme.tools.dimText)
                 .padding(.horizontal, AppTheme.Spacing.lg)
                 .padding(.top, AppTheme.Spacing.md)
@@ -272,7 +272,7 @@ struct EditorHistoryPanel: View {
                     isNamingSnapshot = true
                 } label: {
                     Label("Snapshot", systemImage: "plus")
-                        .font(EditorTheme.font(size: 12, weight: .semibold))
+                        .font(EditorTheme.font(.footnote, weight: .semibold))
                         .foregroundStyle(theme.accent)
                         .frame(minHeight: AppTheme.Size.minTouch)
                         .contentShape(Rectangle())
@@ -287,10 +287,10 @@ struct EditorHistoryPanel: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(snapshot.name)
-                            .font(EditorTheme.font(size: 13))
+                            .font(EditorTheme.font(.body))
                             .foregroundStyle(.white)
                         Text(snapshot.createdAt.formatted(date: .abbreviated, time: .shortened))
-                            .font(EditorTheme.font(size: 11))
+                            .font(EditorTheme.font(.caption))
                             .foregroundStyle(theme.tools.secondaryText)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -79,7 +79,7 @@ struct VideoTransitionSheet: View {
                 // slider that promises 2s on a 0.6s clip is a slider that
                 // lies.
                 Text(allowanceNote)
-                    .font(EditorTheme.font(size: 11))
+                    .font(EditorTheme.font(.caption))
                     .foregroundStyle(theme.tools.dimText)
                     .padding(.horizontal, AppTheme.Spacing.lg)
             }
@@ -98,7 +98,7 @@ struct VideoTransitionSheet: View {
         return Button { apply(kind: kind) } label: {
             VStack(spacing: 4) {
                 Text(kind.displayName)
-                    .font(EditorTheme.font(size: 10.5, weight: .medium))
+                    .font(EditorTheme.font(.tiny, weight: .medium))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.8)

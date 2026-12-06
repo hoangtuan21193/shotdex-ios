@@ -56,7 +56,7 @@ struct EditorColorMixerSection: View {
                 grayMixRow(band)
             }
             Text("HSL Mixer · \(PhotoEditorController.offInBlackAndWhite)")
-                .font(EditorTheme.font(size: 12))
+                .font(EditorTheme.font(.footnote))
                 .foregroundStyle(theme.tools.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, AppTheme.Size.toolPanelMargin)
@@ -226,11 +226,11 @@ struct EditorPointColorSection: View {
     /// that would do nothing.
     private var offInBlackAndWhite: some View {
         VStack(spacing: AppTheme.Spacing.md) {
-            IconDisc("eyedropper", side: 40, font: EditorTheme.font(size: 19, weight: .medium),
+            IconDisc("eyedropper", side: 40, font: EditorTheme.font(.title, weight: .medium),
                      glyph: theme.tools.dimText, fill: theme.tools.trackChip)
                 .accessibilityHidden(true)
             Text(PhotoEditorController.offInBlackAndWhite)
-                .font(EditorTheme.font(size: 13))
+                .font(EditorTheme.font(.body))
                 .foregroundStyle(theme.tools.secondaryText)
                 .multilineTextAlignment(.center)
         }
@@ -246,11 +246,11 @@ struct EditorPointColorSection: View {
     private var phoneBody: some View {
         if controller.pointColors.isEmpty {
             VStack(spacing: AppTheme.Spacing.md) {
-                IconDisc("eyedropper", side: 40, font: EditorTheme.font(size: 19, weight: .medium),
+                IconDisc("eyedropper", side: 40, font: EditorTheme.font(.title, weight: .medium),
                          glyph: .white, fill: theme.tools.trackChip)
                     .accessibilityHidden(true)
                 Text("Tap the photo to pick a color, then adjust only that color")
-                    .font(EditorTheme.font(size: 13))
+                    .font(EditorTheme.font(.body))
                     .foregroundStyle(theme.tools.secondaryText)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36)
@@ -333,10 +333,10 @@ struct EditorPointColorSection: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "eyedropper")
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
+                    .font(EditorTheme.font(.body, weight: .semibold))
                 if !isEyedropperCollapsed {
                     Text("Pick a Color from the Photo")
-                        .font(EditorTheme.font(size: 13.5, weight: .semibold))
+                        .font(EditorTheme.font(.body, weight: .semibold))
                         .lineLimit(1)
                         .fixedSize()
                 }
@@ -894,7 +894,7 @@ struct EditorColorMixBandPicker: View {
                     )
                 if let glyph {
                     Image(systemName: glyph)
-                        .font(EditorTheme.font(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(.caption, weight: .semibold))
                         .foregroundStyle(theme.tools.secondaryText)
                 }
                 if hasEdits, !isSelected, showsEditedMarks {

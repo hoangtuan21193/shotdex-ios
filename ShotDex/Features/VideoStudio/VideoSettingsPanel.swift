@@ -54,11 +54,11 @@ struct VideoSettingsPanel: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(VideoStudioCopy.videoSettings)
-                        .font(EditorTheme.font(size: 20, weight: .semibold))
+                        .font(EditorTheme.font(.title, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(height: 24)
                     Text(verbatim: model.outputSummary(includesLength: false))
-                        .font(EditorTheme.font(size: 13, design: .monospaced))
+                        .font(EditorTheme.font(.body, design: .monospaced))
                         .foregroundStyle(theme.tools.secondaryText)
                         .frame(height: 18)
                 }
@@ -69,7 +69,7 @@ struct VideoSettingsPanel: View {
                     onDone?()
                 } label: {
                     Text(VideoStudioCopy.done)
-                        .font(EditorTheme.font(size: 17, weight: .semibold))
+                        .font(EditorTheme.font(.headline, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: Form.doneSize.width, height: Form.doneSize.height)
                         .background(Capsule().fill(Color.white.opacity(0.08)))
@@ -155,7 +155,7 @@ struct VideoSettingsPanel: View {
                     }
                     formRow(VideoStudioCopy.output, height: VideoStudioMetrics.popUpHeight) {
                         Text(verbatim: model.outputSummary(includesLength: true))
-                            .font(EditorTheme.font(size: 15, design: .monospaced))
+                            .font(EditorTheme.font(.subhead, design: .monospaced))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -180,7 +180,7 @@ struct VideoSettingsPanel: View {
     ) -> some View {
         HStack(spacing: Form.labelGap) {
             Text(label)
-                .font(EditorTheme.font(size: 17))
+                .font(EditorTheme.font(.headline))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -193,7 +193,7 @@ struct VideoSettingsPanel: View {
 
     private func formNote(_ text: String) -> some View {
         Text(text)
-            .font(EditorTheme.font(size: 13))
+            .font(EditorTheme.font(.body))
             .foregroundStyle(theme.tools.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -234,10 +234,10 @@ struct VideoSettingsPanel: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(VideoStudioCopy.videoSettings)
-                    .font(EditorTheme.font(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(.subhead, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(verbatim: model.outputSummary(includesLength: showsLength))
-                    .font(EditorTheme.font(size: 10.5, design: .monospaced))
+                    .font(EditorTheme.font(.tiny, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.4))
             }
             .lineLimit(1)
@@ -245,7 +245,7 @@ struct VideoSettingsPanel: View {
             Button {
                 if let onDone { onDone() } else { model.showToolPanel(nil) }
             } label: {
-                IconDisc("checkmark", side: 30, font: EditorTheme.font(size: 13, weight: .semibold),
+                IconDisc("checkmark", side: 30, font: EditorTheme.font(.body, weight: .semibold),
                          glyph: Color.black, fill: Color.white)
                     // A 30 disc, a 44 target: grow the hit frame, then give
                     // the 7 back to the layout so the disc does not move.
@@ -339,7 +339,7 @@ struct VideoSettingsPanel: View {
     private var blurRow: some View {
         HStack(spacing: 10) {
             Text(VideoStudioCopy.blur)
-                .font(EditorTheme.font(size: 12.5))
+                .font(EditorTheme.font(.footnote))
                 .foregroundStyle(.white.opacity(0.8))
             Slider(
                 value: Binding(
@@ -353,7 +353,7 @@ struct VideoSettingsPanel: View {
             )
             .tint(.white)
             Text(verbatim: "\(Int(model.recipe.background.blurAmount.rounded()))")
-                .font(EditorTheme.font(size: 12, design: .monospaced))
+                .font(EditorTheme.font(.footnote, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.6))
                 .frame(width: 30, alignment: .trailing)
         }
@@ -408,7 +408,7 @@ struct VideoSettingsPanel: View {
                     .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
                 Button { model.beginBackgroundImagePick() } label: {
                     Text(VideoStudioCopy.chooseImage)
-                        .font(EditorTheme.font(size: 12.5, weight: .semibold))
+                        .font(EditorTheme.font(.footnote, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .frame(height: 28)
@@ -434,7 +434,7 @@ struct VideoSettingsPanel: View {
                         model.setResolution(resolution)
                     } label: {
                         HStack(spacing: 4) {
-                            if isLocked { Image(systemName: "lock.fill").font(EditorTheme.font(size: 10, weight: .semibold)) }
+                            if isLocked { Image(systemName: "lock.fill").font(EditorTheme.font(.tiny, weight: .semibold)) }
                             Text(verbatim: resolution.displayName)
                         }
                     }
@@ -485,14 +485,14 @@ struct VideoSettingsPanel: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 10) {
                 Image(systemName: "film")
-                    .font(EditorTheme.font(size: 12, weight: .medium))
+                    .font(EditorTheme.font(.footnote, weight: .medium))
                     .foregroundStyle(.white.opacity(0.55))
                 Text(VideoStudioCopy.output)
-                    .font(EditorTheme.font(size: 12.5))
+                    .font(EditorTheme.font(.footnote))
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
                 Text(verbatim: model.outputSummary(includesLength: showsLength))
-                    .font(EditorTheme.font(size: 11.5, design: .monospaced))
+                    .font(EditorTheme.font(.caption, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.85))
             }
             .frame(height: 38)
@@ -529,7 +529,7 @@ struct VideoSettingsPanel: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(EditorTheme.font(size: 11.5))
+            .font(EditorTheme.font(.caption))
             .foregroundStyle(.white.opacity(0.35))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 5)

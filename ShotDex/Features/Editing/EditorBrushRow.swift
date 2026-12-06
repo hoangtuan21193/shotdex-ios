@@ -112,7 +112,7 @@ struct EditorPillRow<Leading: View, Trailing: View>: View {
                 withAnimation(EditorTheme.animation) { editing = nil }
             } label: {
                 Image(systemName: "checkmark")
-                    .font(EditorTheme.font(size: 13, weight: .bold))
+                    .font(EditorTheme.font(.body, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(width: 30, height: 30)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
@@ -183,7 +183,7 @@ struct EditorBrushPinnedRow: View {
             controller.maskOperation = isEraser ? .subtract : .add
         } label: {
             Image(systemName: isEraser ? "eraser" : "paintbrush.pointed")
-                .font(EditorTheme.font(size: 15))
+                .font(EditorTheme.font(.subhead))
                 .frame(width: 40 - 2 * EditorStripLayout.chipHorizontalPadding)
         }
         .buttonStyle(EditorChipButtonStyle(isSelected: isOn))

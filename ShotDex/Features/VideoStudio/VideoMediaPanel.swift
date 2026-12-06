@@ -72,8 +72,8 @@ struct VideoMediaPanel: View {
                     library?.show(.recents)
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "chevron.left").font(EditorTheme.font(size: 12, weight: .semibold))
-                        Text(VideoStudioCopy.albums).font(EditorTheme.font(size: 12.5, weight: .semibold))
+                        Image(systemName: "chevron.left").font(EditorTheme.font(.footnote, weight: .semibold))
+                        Text(VideoStudioCopy.albums).font(EditorTheme.font(.footnote, weight: .semibold))
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, AppTheme.Spacing.sm)
@@ -83,7 +83,7 @@ struct VideoMediaPanel: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(VideoStudioCopy.albums)
                 Text(openAlbum.title)
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
+                    .font(EditorTheme.font(.body, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Spacer(minLength: 0)
@@ -154,7 +154,7 @@ struct VideoMediaPanel: View {
             select(value)
         } label: {
             Text(title)
-                .font(EditorTheme.font(size: 12.5, weight: isOn ? .semibold : .medium))
+                .font(EditorTheme.font(.footnote, weight: isOn ? .semibold : .medium))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -212,10 +212,10 @@ struct VideoMediaPanel: View {
     private func limitedRow(count: Int) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "lock")
-                .font(EditorTheme.font(size: 13, weight: .medium))
+                .font(EditorTheme.font(.body, weight: .medium))
                 .foregroundStyle(.white.opacity(0.6))
             Text(VideoStudioCopy.limitedAccess(count))
-                .font(EditorTheme.font(size: 12.5))
+                .font(EditorTheme.font(.footnote))
                 .foregroundStyle(.white.opacity(0.85))
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -224,7 +224,7 @@ struct VideoMediaPanel: View {
                 model.photoLibrary.presentLimitedLibraryPicker()
             } label: {
                 Text(VideoStudioCopy.manageAccess)
-                    .font(EditorTheme.font(size: 12.5, weight: .semibold))
+                    .font(EditorTheme.font(.footnote, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, AppTheme.Spacing.sm)
                     .frame(height: VideoMediaPanelMetrics.tabHeight)
@@ -245,17 +245,17 @@ struct VideoMediaPanel: View {
     private var noAccess: some View {
         VStack(spacing: 8) {
             Text(VideoStudioCopy.noAccessToPhotos)
-                .font(EditorTheme.font(size: 14, weight: .semibold))
+                .font(EditorTheme.font(.callout, weight: .semibold))
                 .foregroundStyle(.white)
             Text(VideoStudioCopy.noAccessMessage)
-                .font(EditorTheme.font(size: 12))
+                .font(EditorTheme.font(.footnote))
                 .foregroundStyle(.white.opacity(0.5))
                 .multilineTextAlignment(.center)
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             } label: {
                 Text(VideoStudioCopy.openSettings)
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
+                    .font(EditorTheme.font(.body, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, AppTheme.Spacing.md)
                     .frame(height: VideoMediaPanelMetrics.tabHeight)
@@ -270,7 +270,7 @@ struct VideoMediaPanel: View {
 
     private func message(_ text: String) -> some View {
         Text(text)
-            .font(EditorTheme.font(size: 12.5))
+            .font(EditorTheme.font(.footnote))
             .foregroundStyle(.white.opacity(0.45))
             .multilineTextAlignment(.center)
             .padding(.horizontal, 24)
@@ -326,7 +326,7 @@ struct VideoMediaPanel: View {
     private var albumList: some View {
         if albums.isEmpty {
             Text(VideoStudioCopy.noAlbums)
-                .font(EditorTheme.font(size: 12.5))
+                .font(EditorTheme.font(.footnote))
                 .foregroundStyle(.white.opacity(0.45))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
@@ -357,10 +357,10 @@ struct VideoMediaPanel: View {
         HStack(spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
-                    .font(EditorTheme.font(size: 12, weight: .semibold))
+                    .font(EditorTheme.font(.footnote, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.5))
                 TextField(VideoStudioCopy.searchPrompt, text: $query)
-                    .font(EditorTheme.font(size: 13))
+                    .font(EditorTheme.font(.body))
                     .foregroundStyle(.white)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -376,7 +376,7 @@ struct VideoMediaPanel: View {
                 endSearch()
             } label: {
                 Text(VideoStudioCopy.cancel)
-                    .font(EditorTheme.font(size: 13, weight: .medium))
+                    .font(EditorTheme.font(.body, weight: .medium))
                     .foregroundStyle(.white)
                     .fixedSize()
             }
@@ -390,14 +390,14 @@ struct VideoMediaPanel: View {
     private var singlePickControls: some View {
         HStack(spacing: 6) {
             Button(action: startSearch) {
-                IconDisc("magnifyingglass", side: VideoMediaPanelMetrics.tabHeight, font: EditorTheme.font(size: 13, weight: .semibold),
+                IconDisc("magnifyingglass", side: VideoMediaPanelMetrics.tabHeight, font: EditorTheme.font(.body, weight: .semibold),
                          glyph: Color.white, fill: Color.white.opacity(0.06))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(VideoStudioCopy.searchLibrary)
             Button { model.cancelMediaPick() } label: {
                 Text(VideoStudioCopy.cancel)
-                    .font(EditorTheme.font(size: 12.5, weight: .semibold))
+                    .font(EditorTheme.font(.footnote, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .padding(.horizontal, AppTheme.Spacing.sm)
@@ -502,7 +502,7 @@ private struct VideoInVideoList: View {
         Group {
             if rows.isEmpty {
                 Text(VideoStudioCopy.nothingInVideo)
-                    .font(EditorTheme.font(size: 12.5))
+                    .font(EditorTheme.font(.footnote))
                     .foregroundStyle(.white.opacity(0.45))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
@@ -537,17 +537,17 @@ private struct VideoInVideoList: View {
                 .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
             VStack(alignment: .leading, spacing: 2) {
                 Text(asset.map(VideoMediaPoolFormat.name(for:)) ?? row.assetID.components(separatedBy: "/").last ?? "")
-                    .font(EditorTheme.font(size: 14, weight: .semibold))
+                    .font(EditorTheme.font(.callout, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(VideoStudioCopy.inVideoKind(row.kind))
-                    .font(EditorTheme.font(size: 11))
+                    .font(EditorTheme.font(.caption))
                     .foregroundStyle(.white.opacity(0.4))
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             Text(verbatim: row.span)
-                .font(EditorTheme.font(size: 12, weight: .medium, design: .monospaced))
+                .font(EditorTheme.font(.footnote, weight: .medium, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.7))
             DisclosureChevron(.tool)
         }
@@ -617,7 +617,7 @@ struct VideoMediaHeaderControls: View {
                 model.toggleMediaSelecting()
             } label: {
                 Text(VideoStudioCopy.select)
-                    .font(EditorTheme.font(size: 12.5, weight: model.isSelectingMedia ? .semibold : .medium))
+                    .font(EditorTheme.font(.footnote, weight: model.isSelectingMedia ? .semibold : .medium))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -632,7 +632,7 @@ struct VideoMediaHeaderControls: View {
                     model.addSelectedMedia()
                 } label: {
                     Text(VideoStudioCopy.addCount(picks.count))
-                        .font(EditorTheme.font(size: 13, weight: .bold))
+                        .font(EditorTheme.font(.body, weight: .bold))
                         .foregroundStyle(.black)
                         .padding(.horizontal, 12)
                         .frame(height: VideoMediaPanelMetrics.tabHeight)
@@ -644,7 +644,7 @@ struct VideoMediaHeaderControls: View {
                 .disabled(picks.isEmpty)
             } else {
                 Button(action: onSearch) {
-                    IconDisc("magnifyingglass", side: VideoMediaPanelMetrics.tabHeight, font: EditorTheme.font(size: 13, weight: .semibold),
+                    IconDisc("magnifyingglass", side: VideoMediaPanelMetrics.tabHeight, font: EditorTheme.font(.body, weight: .semibold),
                              glyph: Color.white, fill: Color.white.opacity(0.06))
                 }
                 .buttonStyle(.plain)
@@ -675,7 +675,7 @@ struct VideoDeskSegmented<Value: Hashable>: View {
                     selection = value
                 } label: {
                     Text(title)
-                        .font(EditorTheme.font(size: 15, weight: isOn ? .semibold : .medium))
+                        .font(EditorTheme.font(.subhead, weight: isOn ? .semibold : .medium))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -747,12 +747,12 @@ private struct VideoMediaAlbumRow: View {
                 .frame(width: 44, height: 44)
                 .clipped()
             Text(album.title)
-                .font(EditorTheme.font(size: 14, weight: .semibold))
+                .font(EditorTheme.font(.callout, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
             Spacer(minLength: 0)
             Text(verbatim: "\(album.count)")
-                .font(EditorTheme.font(size: 12, design: .monospaced))
+                .font(EditorTheme.font(.footnote, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.45))
             DisclosureChevron(.tool)
         }

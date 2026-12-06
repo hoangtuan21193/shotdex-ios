@@ -46,7 +46,7 @@ struct VideoTextToolContent: View {
                 .disabled(!model.canAutoCaption && !model.hasCaptionLane)
                 .opacity(model.canAutoCaption || model.hasCaptionLane ? 1 : 0.35)
                 Text(model.canAutoCaption || model.hasCaptionLane ? VideoStudioCopy.autoCaptionsNote : VideoStudioCopy.captionsUnavailable)
-                    .font(EditorTheme.font(size: isPool ? 13 : 11))
+                    .font(EditorTheme.font(isPool ? .body : .caption))
                     .foregroundStyle(isPool ? theme.tools.secondaryText : .white.opacity(0.35))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, isPool ? inset + 4 : inset)
@@ -55,7 +55,7 @@ struct VideoTextToolContent: View {
                 sectionTitle
                 if model.fontRecents.isEmpty {
                     Text("Fonts you use appear here, ready to reuse.", comment: "Video Studio media pool: empty state for the text tab")
-                        .font(EditorTheme.font(size: isPool ? 13 : 11.5))
+                        .font(EditorTheme.font(isPool ? .body : .caption))
                         .foregroundStyle(theme.tools.secondaryText)
                         .padding(.horizontal, isPool ? Pool.titleLeading : inset)
                         .padding(.top, AppTheme.Spacing.xs)
@@ -79,10 +79,10 @@ struct VideoTextToolContent: View {
                 // (FS-12.03b §1); every other button reads from the left.
                 if isPool, identifier == "addTextButton" { Spacer(minLength: 0) }
                 Image(systemName: systemImage)
-                    .font(EditorTheme.font(size: isPool ? 17 : 16, weight: .semibold))
+                    .font(EditorTheme.font(isPool ? .headline : .button, weight: .semibold))
                     .frame(width: 20)
                 Text(title)
-                    .font(EditorTheme.font(size: isPool ? 17 : 14, weight: .semibold))
+                    .font(EditorTheme.font(isPool ? .headline : .callout, weight: .semibold))
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -105,7 +105,7 @@ struct VideoTextToolContent: View {
     private var sectionTitle: some View {
         if isPool {
             Text(VideoStudioCopy.fontsYouUsed)
-                .font(EditorTheme.font(size: 15, weight: .semibold))
+                .font(EditorTheme.font(.subhead, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(height: Pool.sectionTitleHeight)
                 .padding(.horizontal, Pool.titleLeading)
@@ -133,7 +133,7 @@ struct VideoTextToolContent: View {
                     .foregroundStyle(.white)
                     .frame(width: 40)
                 Text(font.displayName)
-                    .font(EditorTheme.font(size: isPool ? 17 : 13.5, weight: isPool ? .regular : .medium))
+                    .font(EditorTheme.font(isPool ? .headline : .body, weight: isPool ? .regular : .medium))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Spacer(minLength: 0)

@@ -37,7 +37,7 @@ struct WatermarkPreviewPager: View {
         .overlay(alignment: .bottom) {
             if pill, model.pages.count > 1 {
                 Text(WatermarkCopy.pagePill(model.currentIndex + 1, of: model.pages.count))
-                    .font(EditorTheme.font(size: 12.5, weight: .semibold).monospacedDigit())
+                    .font(EditorTheme.font(.footnote, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
                     .frame(height: 26)
@@ -76,7 +76,7 @@ struct WatermarkBeforeAfterButton: View {
             model.showsBefore.toggle()
         } label: {
             Image(systemName: "rectangle.split.2x1")
-                .font(EditorTheme.font(size: diameter == nil ? 18 : 15, weight: .medium))
+                .font(EditorTheme.glyph(size: diameter == nil ? 18 : 15, weight: .medium))
                 .foregroundStyle(model.showsBefore ? Color.black : Color.white.opacity(0.9))
                 .frame(width: diameter ?? 44, height: diameter ?? 40)
                 .background {
@@ -114,7 +114,7 @@ struct WatermarkZoomMenu: View {
         } label: {
             HStack(spacing: 4) {
                 Text(model.zoom.title)
-                    .font(EditorTheme.font(size: height == nil ? 17 : 14, weight: height == nil ? .regular : .semibold).monospacedDigit())
+                    .font(EditorTheme.font(height == nil ? .headline : .callout, weight: height == nil ? .regular : .semibold).monospacedDigit())
                 MenuChevron(.tool, compact: height != nil)
             }
             .foregroundStyle(.white)
@@ -233,7 +233,7 @@ struct WatermarkFilmstrip: View {
                 .padding(.horizontal, AppTheme.Spacing.lg)
             }
             Text(WatermarkCopy.pageCounter(model.currentIndex + 1, of: model.pages.count))
-                .font(EditorTheme.font(size: 15).monospacedDigit())
+                .font(EditorTheme.font(.subhead).monospacedDigit())
                 .foregroundStyle(theme.tools.secondaryText)
                 .padding(.trailing, AppTheme.Spacing.lg)
         }

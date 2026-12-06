@@ -57,7 +57,7 @@ struct EditorReferencePane: View {
             Spacer(minLength: 0)
             Button(action: toggleLock) {
                 Image(systemName: isLocked ? "link" : "link.badge.plus")
-                    .font(EditorTheme.font(size: 11, weight: .semibold))
+                    .font(EditorTheme.font(.caption, weight: .semibold))
                     .foregroundStyle(isLocked ? theme.accent : theme.tools.secondaryText)
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
@@ -69,7 +69,7 @@ struct EditorReferencePane: View {
 
             Button(action: clear) {
                 Image(systemName: "xmark")
-                    .font(EditorTheme.font(size: 11, weight: .semibold))
+                    .font(EditorTheme.font(.caption, weight: .semibold))
                     .foregroundStyle(theme.tools.secondaryText)
                     .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())

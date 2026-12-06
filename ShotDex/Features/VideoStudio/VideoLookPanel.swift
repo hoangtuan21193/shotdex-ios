@@ -172,7 +172,7 @@ struct VideoLookPanel: View {
             VStack(alignment: .leading, spacing: 0) {
                 if tab == .filter {
                     Text(VideoStudioCopy.applyToTitle)
-                        .font(EditorTheme.font(size: 17, weight: .semibold))
+                        .font(EditorTheme.font(.headline, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, style.inset)
                         .frame(height: 24, alignment: .leading)
@@ -302,7 +302,7 @@ struct VideoLookPanel: View {
             if style.importsBesideShelf {
                 Button { dependencies.lookExchange.isPickingFiles = true } label: {
                     Image(systemName: "square.and.arrow.down")
-                        .font(EditorTheme.font(size: 17, weight: .medium))
+                        .font(EditorTheme.font(.headline, weight: .medium))
                         .foregroundStyle(.white)
                         .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                         .background(RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08)))
@@ -446,7 +446,7 @@ struct VideoLookPanel: View {
             Group {
                 if style.segmented {
                     Text(VideoStudioCopy.lookForThisClip)
-                        .font(EditorTheme.font(size: 15, weight: .semibold))
+                        .font(EditorTheme.font(.subhead, weight: .semibold))
                         .foregroundStyle(.white)
                 } else {
                     Text(VideoStudioCopy.lookForThisClip).toolCaps()
@@ -457,7 +457,7 @@ struct VideoLookPanel: View {
             if model.lookSlot != nil {
                 Button { model.useVideoLook() } label: {
                     Text(VideoStudioCopy.useVideoLook)
-                        .font(EditorTheme.font(size: style.segmented ? 17 : 12.5, weight: style.segmented ? .regular : .semibold))
+                        .font(EditorTheme.font(style.segmented ? .headline : .footnote, weight: style.segmented ? .regular : .semibold))
                         .foregroundStyle(.white)
                         .frame(minHeight: AppTheme.Size.minTouch)
                         .contentShape(Rectangle())
@@ -474,7 +474,7 @@ struct VideoLookPanel: View {
     private var clipApplyRow: some View {
         HStack(spacing: 8) {
             Text(VideoStudioCopy.applyToRow)
-                .font(EditorTheme.font(size: 12))
+                .font(EditorTheme.font(.footnote))
                 .foregroundStyle(.white.opacity(0.6))
                 .padding(.leading, style.inset)
             chipRow(
@@ -525,11 +525,11 @@ struct VideoLookPanel: View {
         return Button(action: action) {
             HStack(spacing: isWide ? 12 : 10) {
                 Image(systemName: systemImage)
-                    .font(EditorTheme.font(size: isWide ? 17 : 14, weight: .medium))
+                    .font(EditorTheme.font(isWide ? .headline : .callout, weight: .medium))
                     .foregroundStyle(.white.opacity(0.55))
                     .frame(width: isWide ? 20 : nil)
                 Text(title)
-                    .font(EditorTheme.font(size: isWide ? 17 : 12.5))
+                    .font(EditorTheme.font(isWide ? .headline : .footnote))
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
                 DisclosureChevron(.tool)
@@ -736,11 +736,11 @@ struct VideoMissingLUTBanner: View {
             // The sentence carries the meaning; the glyph would add "Warning"
             // to it under `.combine`.
             Image(systemName: "exclamationmark.triangle")
-                .font(EditorTheme.font(size: 11.5, weight: .medium))
+                .font(EditorTheme.font(.caption, weight: .medium))
                 .foregroundStyle(.white.opacity(0.6))
                 .accessibilityHidden(true)
             Text(VideoStudioCopy.looksMissingLUT(count))
-                .font(EditorTheme.font(size: 11.5))
+                .font(EditorTheme.font(.caption))
                 .foregroundStyle(.white.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

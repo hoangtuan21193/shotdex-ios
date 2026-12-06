@@ -308,7 +308,7 @@ struct EditorFilmstrip: View {
                         Image(systemName: session.isSaved(photo)
                             ? "checkmark.circle.fill"
                             : "slider.horizontal.3")
-                            .font(EditorTheme.font(size: 10, weight: .bold))
+                            .font(EditorTheme.font(.tiny, weight: .bold))
                             .foregroundStyle(.black)
                             .padding(3)
                             .background(theme.accent, in: Circle())
@@ -318,7 +318,7 @@ struct EditorFilmstrip: View {
                 .overlay(alignment: .topLeading) {
                     if session.referenceIndex == index {
                         Image(systemName: "rectangle.on.rectangle")
-                            .font(EditorTheme.font(size: 9, weight: .bold))
+                            .font(EditorTheme.font(.micro, weight: .bold))
                             .foregroundStyle(.black)
                             .padding(3)
                             .background(.white, in: Circle())
@@ -374,7 +374,7 @@ struct EditorFilmstripThumbnail: View {
                         .tint(theme.tools.secondaryText)
                 } else {
                     Image(systemName: "photo")
-                        .font(EditorTheme.font(size: 18))
+                        .font(EditorTheme.font(.headline))
                         .foregroundStyle(theme.tools.dimText)
                 }
             }
@@ -387,7 +387,7 @@ struct EditorFilmstripThumbnail: View {
     @ViewBuilder private var originalBadge: some View {
         switch original {
         case .inCloud?:
-            IconDisc("icloud", side: 16, font: EditorTheme.font(size: 9, weight: .semibold),
+            IconDisc("icloud", side: 16, font: EditorTheme.font(.micro, weight: .semibold),
                      glyph: Color.white, fill: Color.black.opacity(0.55))
                 .padding(2)
                 .accessibilityLabel(String(localized: "Original in iCloud"))

@@ -29,7 +29,7 @@ private struct ToolCaps: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .font(.system(size: 11.5, weight: .bold))
+            .font(EditorTheme.font(.caption, weight: .bold))
             .tracking(1.1)
             .foregroundStyle(theme.tools.secondaryText)
             .textCase(.uppercase)

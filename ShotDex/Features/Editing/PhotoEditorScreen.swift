@@ -1869,7 +1869,7 @@ struct PhotoEditorScreen: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(EditorTheme.font(size: 17, weight: .medium))
+                .font(EditorTheme.font(.headline, weight: .medium))
                 .foregroundStyle(isEnabled ? Color.white : theme.tools.glyphDisabled)
                 .frame(width: EditorFrameLayout.control, height: EditorFrameLayout.toolSegmentHeight)
                 .background {
@@ -1899,7 +1899,7 @@ struct PhotoEditorScreen: View {
                 presentSave(controller)
             } label: {
                 Text(saveTitle)
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                     .foregroundStyle(.black)
                     .lineLimit(1)
                     .padding(.horizontal, AppTheme.Spacing.xl)
@@ -1984,7 +1984,7 @@ struct PhotoEditorScreen: View {
                     }
                 } label: {
                     Text(Self.frameToolTitle(mode))
-                        .font(EditorTheme.font(size: 15, weight: isSelected ? .semibold : .medium))
+                        .font(EditorTheme.font(.subhead, weight: isSelected ? .semibold : .medium))
                         .foregroundStyle(isSelected ? Color.white : theme.tools.secondaryText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -2242,7 +2242,7 @@ struct PhotoEditorScreen: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: corner)
-                .font(EditorTheme.font(size: 11, weight: .bold))
+                .font(EditorTheme.font(.caption, weight: .bold))
                 .foregroundStyle(isOn ? tint : theme.tools.secondaryText)
                 .frame(width: EditorFrameLayout.clippingButton, height: EditorFrameLayout.clippingButton)
                 .background {
@@ -3458,7 +3458,7 @@ struct PhotoEditorScreen: View {
             duoUndoMenuItems(controller)
         } label: {
             Image(systemName: "arrow.uturn.backward")
-                .font(EditorTheme.font(size: 15, weight: .medium))
+                .font(EditorTheme.font(.subhead, weight: .medium))
                 .foregroundStyle(controller.canUndo ? Color.white.opacity(0.9) : Color.white.opacity(0.28))
                 .frame(width: size, height: size)
                 .background { floatingCircleFill }
@@ -3528,7 +3528,7 @@ struct PhotoEditorScreen: View {
             : EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: horizontalSizeClass == .regular)
         return Button(action: action) {
             Image(systemName: systemName)
-                .font(EditorTheme.font(size: 15, weight: .medium))
+                .font(EditorTheme.font(.subhead, weight: .medium))
                 .foregroundStyle(
                     isActive
                         ? Color.black
@@ -3620,7 +3620,7 @@ struct PhotoEditorScreen: View {
             Button("Clear") {
                 drawSession.clear()
             }
-            .font(EditorTheme.font(size: 16))
+            .font(EditorTheme.font(.button))
             .foregroundStyle(
                 drawSession.isEmpty ? theme.tools.dimText : theme.tools.secondaryText
             )
@@ -3635,7 +3635,7 @@ struct PhotoEditorScreen: View {
                     canvasSize: drawSession.canvasSize
                 )
             }
-            .font(EditorTheme.font(size: 16, weight: .semibold))
+            .font(EditorTheme.font(.button, weight: .semibold))
             .foregroundStyle(theme.accent)
             .frame(minWidth: 52, minHeight: AppTheme.Size.minTouch, alignment: .trailing)
         }
@@ -3656,7 +3656,7 @@ struct PhotoEditorScreen: View {
             wideOverflowItems(controller)
         } label: {
             Image(systemName: "ellipsis")
-                .font(EditorTheme.font(size: 15, weight: .medium))
+                .font(EditorTheme.font(.subhead, weight: .medium))
                 .foregroundStyle(Color.white.opacity(0.9))
                 .frame(width: size, height: size)
                 .background { floatingCircleFill }
@@ -4175,7 +4175,7 @@ struct PhotoEditorScreen: View {
                 dismiss()
             }
         } label: {
-            IconDisc("chevron.backward", side: side, font: EditorTheme.font(size: 17, weight: .semibold),
+            IconDisc("chevron.backward", side: side, font: EditorTheme.font(.headline, weight: .semibold),
                      fill: theme.tools.trackChip)
                 .bandHitShape(coverHit ? .disc : nil)
         }
@@ -4222,7 +4222,7 @@ struct PhotoEditorScreen: View {
                     .background(theme.accent, in: Capsule())
                     .unlockDot(savingNeedsUnlock)
             } else {
-                let disc = IconDisc("checkmark", side: side, font: EditorTheme.font(size: 18, weight: .bold),
+                let disc = IconDisc("checkmark", side: side, font: EditorTheme.font(.headline, weight: .bold),
                                     glyph: .black, fill: theme.accent)
                     .unlockDot(savingNeedsUnlock)
                 if growsHitTarget {
@@ -4305,7 +4305,7 @@ struct PhotoEditorScreen: View {
                     .frame(height: EditorLayoutMetrics.editorPrimaryButtonHeight)
                     .background(theme.tools.trackChip, in: Capsule())
             } else {
-                let disc = IconDisc("checkmark", side: side, font: EditorTheme.font(size: 17, weight: .semibold),
+                let disc = IconDisc("checkmark", side: side, font: EditorTheme.font(.headline, weight: .semibold),
                                     glyph: isEdited ? .white : theme.tools.secondaryText,
                                     fill: theme.tools.trackChip)
                     .unlockDot(isHeld)
@@ -4779,7 +4779,7 @@ struct PhotoEditorScreen: View {
     ) -> some View {
         HStack(spacing: 8) {
             Text(toast.message)
-                .font(EditorTheme.font(size: 13).monospacedDigit())
+                .font(EditorTheme.font(.body).monospacedDigit())
                 .foregroundStyle(.white)
             Hairline(.toolRule, axis: .vertical)
                 .frame(height: 18)
@@ -4787,7 +4787,7 @@ struct PhotoEditorScreen: View {
                 controller.undo()
                 chrome.dismissUndoToast()
             }
-            .font(EditorTheme.font(size: 13, weight: .semibold))
+            .font(EditorTheme.font(.body, weight: .semibold))
             .foregroundStyle(.white)
         }
         .padding(.horizontal, AppTheme.Spacing.md)

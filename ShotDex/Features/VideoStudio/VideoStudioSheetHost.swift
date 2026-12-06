@@ -142,11 +142,11 @@ struct VideoStudioSheetHost: View {
                     .frame(width: 24, height: 24)
                     .overlay {
                         Image(systemName: "music.note")
-                            .font(EditorTheme.font(size: 12, weight: .medium))
+                            .font(EditorTheme.font(.footnote, weight: .medium))
                             .foregroundStyle(.white.opacity(0.8))
                     }
                 Text(VideoStudioCopy.addMusic)
-                    .font(EditorTheme.font(size: 14.5, weight: .semibold))
+                    .font(EditorTheme.font(.callout, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Spacer(minLength: 0)
@@ -156,7 +156,7 @@ struct VideoStudioSheetHost: View {
                 Button {
                     model.cancelSession()
                 } label: {
-                    IconDisc("xmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                    IconDisc("xmark", side: 32, font: EditorTheme.font(.callout, weight: .semibold),
                              glyph: Color.white, fill: Color.white.opacity(0.10))
                 }
                 .buttonStyle(.plain)
@@ -188,12 +188,12 @@ struct VideoStudioSheetHost: View {
                         .frame(width: 24, height: 24)
                         .overlay {
                             Image(systemName: VideoToolPanel.text.systemImage)
-                                .font(EditorTheme.font(size: 12, weight: .medium))
+                                .font(EditorTheme.font(.footnote, weight: .medium))
                                 .foregroundStyle(.white.opacity(0.8))
                         }
                         .accessibilityHidden(true)
                     Text(VideoStudioCopy.textPanelTitle)
-                        .font(EditorTheme.font(size: 14.5, weight: .semibold))
+                        .font(EditorTheme.font(.callout, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
@@ -201,7 +201,7 @@ struct VideoStudioSheetHost: View {
                     Button {
                         model.cancelSession()
                     } label: {
-                        IconDisc("xmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                        IconDisc("xmark", side: 32, font: EditorTheme.font(.callout, weight: .semibold),
                                  glyph: Color.white, fill: Color.white.opacity(0.10))
                     }
                     .buttonStyle(.plain)
@@ -245,10 +245,10 @@ struct VideoStudioSheetHost: View {
     private var inspectorLookTitle: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(VideoStudioCopy.look)
-                .font(EditorTheme.font(size: 20, weight: .semibold))
+                .font(EditorTheme.font(.title, weight: .semibold))
                 .foregroundStyle(.white)
             Text(model.lookSubtitle)
-                .font(EditorTheme.font(size: 15))
+                .font(EditorTheme.font(.subhead))
                 .foregroundStyle(theme.tools.secondaryText)
             Spacer(minLength: 0)
         }
@@ -263,10 +263,10 @@ struct VideoStudioSheetHost: View {
     private var dockLookTitle: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(VideoStudioCopy.look)
-                .font(EditorTheme.font(size: 20, weight: .semibold))
+                .font(EditorTheme.font(.title, weight: .semibold))
                 .foregroundStyle(.white)
             Text(model.lookSubtitle)
-                .font(EditorTheme.font(size: 15))
+                .font(EditorTheme.font(.subhead))
                 .foregroundStyle(theme.tools.secondaryText)
             Spacer(minLength: 0)
             HStack(spacing: VideoStudioDeskGeometry.dockButtonGap) {
@@ -302,14 +302,14 @@ struct VideoStudioSheetHost: View {
                 .frame(width: 24, height: 24)
                 .overlay {
                     Image(systemName: VideoToolPanel.look.systemImage)
-                        .font(EditorTheme.font(size: 12, weight: .medium))
+                        .font(EditorTheme.font(.footnote, weight: .medium))
                         .foregroundStyle(.white)
                 }
             Text(VideoStudioCopy.look)
-                .font(EditorTheme.font(size: 14.5, weight: .semibold))
+                .font(EditorTheme.font(.callout, weight: .semibold))
                 .foregroundStyle(.white)
             Text(model.lookSubtitle)
-                .font(EditorTheme.font(size: 11.5))
+                .font(EditorTheme.font(.caption))
                 .foregroundStyle(.white.opacity(0.35))
             Spacer(minLength: 0)
             ForEach(idleTools) { tool in
@@ -322,7 +322,7 @@ struct VideoStudioSheetHost: View {
                 Button {
                     model.cancelSession()
                 } label: {
-                    IconDisc("xmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                    IconDisc("xmark", side: 32, font: EditorTheme.font(.callout, weight: .semibold),
                              glyph: Color.white, fill: Color.white.opacity(0.10))
                 }
                 .buttonStyle(.plain)
@@ -330,7 +330,7 @@ struct VideoStudioSheetHost: View {
                 Button {
                     model.commitSession()
                 } label: {
-                    IconDisc("checkmark", side: 32, font: EditorTheme.font(size: 14, weight: .semibold),
+                    IconDisc("checkmark", side: 32, font: EditorTheme.font(.callout, weight: .semibold),
                              glyph: Color.black, fill: Color.white)
                 }
                 .buttonStyle(.plain)
@@ -360,9 +360,9 @@ struct VideoStudioSheetHost: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: tool.systemImage)
-                    .font(EditorTheme.font(size: 17, weight: .medium))
+                    .font(EditorTheme.font(.headline, weight: .medium))
                 Text(tool.title)
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -445,7 +445,7 @@ struct VideoStudioSheetHost: View {
     private var itemControls: some View {
         if let note = model.itemCommandNote {
             Text(note)
-                .font(EditorTheme.font(size: 11))
+                .font(EditorTheme.font(.caption))
                 .foregroundStyle(.white.opacity(0.35))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, VideoStudioMetrics.itemCommandRowInset)
@@ -553,7 +553,7 @@ struct VideoStudioSheetHost: View {
             }
             .padding(.top, 2)
             Text(isAvailable ? VideoStudioCopy.dragEdgesHint : VideoStudioCopy.movePlayheadIntoClip)
-                .font(EditorTheme.font(size: 13))
+                .font(EditorTheme.font(.body))
                 .foregroundStyle(.white.opacity(0.35))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
@@ -563,8 +563,8 @@ struct VideoStudioSheetHost: View {
     private func deskTrimButton(_ title: String, systemImage: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: systemImage).font(EditorTheme.font(size: 15, weight: .medium))
-                Text(title).font(EditorTheme.font(size: 15, weight: .medium)).lineLimit(1)
+                Image(systemName: systemImage).font(EditorTheme.font(.subhead, weight: .medium))
+                Text(title).font(EditorTheme.font(.subhead, weight: .medium)).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12)
@@ -708,9 +708,9 @@ struct VideoStudioSheetHost: View {
         HStack(spacing: 10) {
             badge
             VStack(alignment: .leading, spacing: 1) {
-                Text(titleText).font(EditorTheme.font(size: 13.5, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
+                Text(titleText).font(EditorTheme.font(.body, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
                 if let subtitle = subtitleText {
-                    Text(subtitle).font(EditorTheme.font(size: 11)).foregroundStyle(theme.tools.dimText).lineLimit(1)
+                    Text(subtitle).font(EditorTheme.font(.caption)).foregroundStyle(theme.tools.dimText).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
@@ -726,7 +726,7 @@ struct VideoStudioSheetHost: View {
             .frame(width: 22, height: 22)
             .overlay {
                 Image(systemName: symbol)
-                    .font(EditorTheme.font(size: 12, weight: .medium))
+                    .font(EditorTheme.font(.footnote, weight: .medium))
                     .foregroundStyle(active ? DataColors.timelineSelection : theme.tools.dimText)
             }
     }
@@ -1049,7 +1049,7 @@ struct VideoStudioSheetHost: View {
                 }
             }
             Text(isAvailable ? VideoStudioCopy.dragEdgesHint : VideoStudioCopy.movePlayheadIntoClip)
-                .font(EditorTheme.font(size: 11))
+                .font(EditorTheme.font(.caption))
                 .foregroundStyle(.white.opacity(0.35))
         }
         .padding(.horizontal, AppTheme.Size.toolPanelMargin)
@@ -1067,8 +1067,8 @@ struct VideoStudioSheetHost: View {
     private func trimChip(_ title: String, systemImage: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: systemImage).font(EditorTheme.font(size: 12, weight: .semibold))
-                Text(title).font(EditorTheme.font(size: 12, weight: .semibold)).lineLimit(1)
+                Image(systemName: systemImage).font(EditorTheme.font(.footnote, weight: .semibold))
+                Text(title).font(EditorTheme.font(.footnote, weight: .semibold)).lineLimit(1)
             }
             .foregroundStyle(isEnabled ? Color.white : Color.white.opacity(0.28))
             .frame(maxWidth: .infinity)
@@ -1087,7 +1087,7 @@ struct VideoStudioSheetHost: View {
         if isDesk {
             // Title Case, as the iPad's inspector writes its sections.
             text
-                .font(EditorTheme.font(size: 17, weight: .semibold))
+                .font(EditorTheme.font(.headline, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(height: VideoStudioMetrics.deskSectionTitleHeight)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1109,7 +1109,7 @@ struct VideoStudioSheetHost: View {
     private func speedChips(_ clip: VideoClip) -> some View {
         HStack(spacing: 6) {
             Text("Speed", tableName: VideoStudioCopy.table, comment: "Video Studio clip panel: label of the playback-rate chips")
-                .font(EditorTheme.font(size: 12))
+                .font(EditorTheme.font(.footnote))
                 .foregroundStyle(theme.tools.dimText)
                 .frame(width: 64, alignment: .leading)
                 // Each chip says "… speed" itself.
@@ -1122,7 +1122,7 @@ struct VideoStudioSheetHost: View {
                     model.setSpeed(speed, for: clip.id)
                 } label: {
                     Text(speed.formatted(.number.precision(.significantDigits(1...2))) + "×")
-                        .font(EditorTheme.font(size: 12, weight: .semibold).monospacedDigit())
+                        .font(EditorTheme.font(.footnote, weight: .semibold).monospacedDigit())
                         .foregroundStyle(isOn ? Color.black : Color.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: VideoStudioMetrics.speedChipHeight)
@@ -1245,9 +1245,9 @@ struct VideoStudioSheetHost: View {
         VStack(spacing: 10) {
             Button(action: actions.onPickFont) {
                 HStack(spacing: 8) {
-                    Image(systemName: "textformat.alt").font(EditorTheme.font(size: 14, weight: .medium))
+                    Image(systemName: "textformat.alt").font(EditorTheme.font(.callout, weight: .medium))
                     Text(overlay.fontFamilyName.isEmpty ? String(localized: "System") : overlay.fontFamilyName)
-                        .font(EditorTheme.font(size: 13, weight: .semibold)).lineLimit(1)
+                        .font(EditorTheme.font(.body, weight: .semibold)).lineLimit(1)
                     Spacer(minLength: 0)
                     DisclosureChevron(.tool)
                 }
@@ -1284,8 +1284,8 @@ struct VideoStudioSheetHost: View {
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: systemImage).font(EditorTheme.font(size: 14, weight: .medium))
-                Text(title).font(EditorTheme.font(size: 12.5, weight: .semibold))
+                Image(systemName: systemImage).font(EditorTheme.font(.callout, weight: .medium))
+                Text(title).font(EditorTheme.font(.footnote, weight: .semibold))
             }
             .frame(maxWidth: .infinity)
             .frame(height: 36)

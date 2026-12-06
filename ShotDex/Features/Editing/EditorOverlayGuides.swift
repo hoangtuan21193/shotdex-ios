@@ -450,7 +450,7 @@ struct EditorOverlaySelectionHandles: View {
 
             if startRotation != nil {
                 Text(verbatim: OverlayHandleMath.chipText(overlay.rotationDegrees))
-                    .font(EditorTheme.font(size: 12, weight: .semibold).monospacedDigit())
+                    .font(EditorTheme.font(.footnote, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .padding(.horizontal, AppTheme.Spacing.sm)
                     .frame(height: OverlayHandleMath.chipHeight)
@@ -509,7 +509,7 @@ struct EditorOverlaySelectionHandles: View {
 
     private func rotateHandle(at point: CGPoint, touch: CGFloat, isBelow: Bool) -> some View {
         Image(systemName: "arrow.clockwise")
-            .font(EditorTheme.font(size: 11, weight: .semibold))
+            .font(EditorTheme.font(.caption, weight: .semibold))
             .foregroundStyle(.white)
             .frame(
                 width: OverlayHandleMath.rotateHandleDiameter,

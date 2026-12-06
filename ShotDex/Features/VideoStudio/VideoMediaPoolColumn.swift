@@ -82,7 +82,7 @@ struct VideoMediaPoolColumn: View {
     private var header: some View {
         HStack(spacing: 0) {
             Text(VideoStudioCopy.library)
-                .font(EditorTheme.font(size: 20, weight: .semibold))
+                .font(EditorTheme.font(.title, weight: .semibold))
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
@@ -91,7 +91,7 @@ struct VideoMediaPoolColumn: View {
                 model.toggleMediaSelecting()
             } label: {
                 Text(VideoStudioCopy.select)
-                    .font(EditorTheme.font(size: 17, weight: model.isSelectingMedia ? .semibold : .regular))
+                    .font(EditorTheme.font(.headline, weight: model.isSelectingMedia ? .semibold : .regular))
                     .foregroundStyle(.white)
                     .frame(width: Pool.selectWidth, height: Pool.headerHeight)
                     .background(Capsule().fill(model.isSelectingMedia ? VideoStudioMetrics.openCellFill : .clear))
@@ -117,7 +117,7 @@ struct VideoMediaPoolColumn: View {
     private func headerButton(_ systemName: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(EditorTheme.font(size: 18, weight: .medium))
+                .font(EditorTheme.font(.headline, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: Pool.headerHeight, height: Pool.headerHeight)
                 .contentShape(Rectangle())
@@ -156,11 +156,11 @@ struct VideoMediaPoolColumn: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: systemImage)
-                    .font(EditorTheme.font(size: 13, weight: .medium))
+                    .font(EditorTheme.font(.body, weight: .medium))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                 Text(title)
-                    .font(EditorTheme.font(size: 11, weight: .medium))
+                    .font(EditorTheme.font(.caption, weight: .medium))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -178,13 +178,13 @@ struct VideoMediaPoolColumn: View {
         if assets.isEmpty {
             VStack(spacing: 6) {
                 Image(systemName: "photo.on.rectangle.angled")
-                    .font(EditorTheme.font(size: 22))
+                    .font(EditorTheme.font(.display))
                     .foregroundStyle(theme.tools.dimText)
                 Text("Nothing to add", comment: "Video Studio media pool: empty state title")
-                    .font(EditorTheme.font(size: 12, weight: .medium))
+                    .font(EditorTheme.font(.footnote, weight: .medium))
                     .foregroundStyle(theme.tools.secondaryText)
                 Text("Photos and videos in your library appear here.", comment: "Video Studio media pool: empty state body")
-                    .font(EditorTheme.font(size: 11))
+                    .font(EditorTheme.font(.caption))
                     .foregroundStyle(theme.tools.dimText)
                     .multilineTextAlignment(.center)
             }
@@ -323,7 +323,7 @@ private struct VideoMediaPoolCell: View {
             .buttonStyle(.plain)
 
             Text(VideoMediaPoolFormat.name(for: asset))
-                .font(EditorTheme.font(size: 9.5))
+                .font(EditorTheme.font(.micro))
                 .foregroundStyle(theme.tools.secondaryText)
                 .lineLimit(1)
                 .truncationMode(.middle)

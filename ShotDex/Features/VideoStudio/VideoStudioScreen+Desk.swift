@@ -236,7 +236,7 @@ extension VideoStudioScreen {
     /// A 36pt disc on black 55 %, floating over the Duo's frame.
     private func duoDisc(_ systemName: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            IconDisc(systemName, side: VideoStudioDeskGeometry.duoDisc, font: EditorTheme.font(size: 15, weight: .semibold),
+            IconDisc(systemName, side: VideoStudioDeskGeometry.duoDisc, font: EditorTheme.font(.subhead, weight: .semibold),
                      glyph: isEnabled ? Color.white : Color.white.opacity(0.3), fill: Color.black.opacity(0.55))
                 .contentShape(Circle())
         }
@@ -311,10 +311,10 @@ extension VideoStudioScreen {
                     // floats over its foot; ✕ and ✓ stay in the rail.
                     VStack(spacing: 1) {
                         Text(verbatim: title.name)
-                            .font(EditorTheme.font(size: 13, weight: .semibold))
+                            .font(EditorTheme.font(.body, weight: .semibold))
                             .foregroundStyle(.white)
                         Text(verbatim: title.detail)
-                            .font(EditorTheme.font(size: 10, design: .monospaced))
+                            .font(EditorTheme.font(.tiny, design: .monospaced))
                             .foregroundStyle(.white.opacity(0.35))
                     }
                     .lineLimit(1)
@@ -369,7 +369,7 @@ extension VideoStudioScreen {
     /// A 34pt disc on white 10 % — the cover's top row.
     private func coverDisc(_ systemName: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            IconDisc(systemName, side: VideoStudioDeskGeometry.coverDisc, font: EditorTheme.font(size: 14, weight: .semibold),
+            IconDisc(systemName, side: VideoStudioDeskGeometry.coverDisc, font: EditorTheme.font(.callout, weight: .semibold),
                      glyph: isEnabled ? Color.white : Color.white.opacity(0.28), fill: Color.white.opacity(0.10))
                 .contentShape(Circle())
         }

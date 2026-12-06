@@ -93,7 +93,7 @@ struct EditorHistogramCard: View {
                 }
             }
             Text("RGB")
-                .font(EditorTheme.font(size: 9, weight: .bold))
+                .font(EditorTheme.font(.micro, weight: .bold))
                 .tracking(1.1)
                 .foregroundStyle(Color.white.opacity(0.75))
             Spacer(minLength: 0)
@@ -118,7 +118,7 @@ struct EditorHistogramCard: View {
     private func clippingTriangle(isOn: Bool, color: Color, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: isOn ? "triangle.fill" : "triangle")
-                .font(EditorTheme.font(size: 9, weight: .bold))
+                .font(EditorTheme.font(.micro, weight: .bold))
                 .foregroundStyle(isOn ? color : Color.white.opacity(0.75))
                 .frame(width: 24, height: 24)
                 .contentShape(Rectangle())

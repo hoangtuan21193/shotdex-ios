@@ -86,14 +86,14 @@ struct VideoCaptionsPanel: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "globe")
-                    .font(EditorTheme.font(size: 14, weight: .medium))
+                    .font(EditorTheme.font(.callout, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
                 Text(VideoStudioCopy.language)
-                    .font(EditorTheme.font(size: 14))
+                    .font(EditorTheme.font(.callout))
                     .foregroundStyle(.white)
                 Spacer(minLength: 8)
                 Text(verbatim: CaptionLanguages.name(of: lane.language))
-                    .font(EditorTheme.font(size: 14))
+                    .font(EditorTheme.font(.callout))
                     .foregroundStyle(.white.opacity(0.55))
                     .lineLimit(1)
                 DisclosureChevron(.tool)
@@ -115,7 +115,7 @@ struct VideoCaptionsPanel: View {
                 model.selectCaption(placed.cue.id, seeks: true)
             } label: {
                 Text(verbatim: VideoStudioMetrics.captionTime(placed.start))
-                    .font(EditorTheme.font(size: 12, weight: .medium, design: .monospaced))
+                    .font(EditorTheme.font(.footnote, weight: .medium, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.55))
                     .frame(height: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
@@ -128,7 +128,7 @@ struct VideoCaptionsPanel: View {
                     actions.onEditCaption(placed.cue.id)
                 } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(EditorTheme.font(size: 12, weight: .semibold))
+                        .font(EditorTheme.font(.footnote, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.55))
                         .frame(width: 32, height: AppTheme.Size.minTouch)
                 }
@@ -139,7 +139,7 @@ struct VideoCaptionsPanel: View {
                     model.selectCaption(placed.cue.id)
                 } label: {
                     Text(verbatim: placed.cue.text)
-                        .font(EditorTheme.font(size: 14))
+                        .font(EditorTheme.font(.callout))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -168,7 +168,7 @@ struct VideoCaptionsPanel: View {
                         actions.onEditCaption(cue.id)
                     } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(EditorTheme.font(size: 12, weight: .semibold))
+                            .font(EditorTheme.font(.footnote, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.55))
                             .frame(width: 32, height: 40)
                     }
@@ -207,7 +207,7 @@ struct VideoCaptionsPanel: View {
             } icon: {
                 Image(systemName: "checkmark")
             }
-            .font(EditorTheme.font(size: 12))
+            .font(EditorTheme.font(.footnote))
             .foregroundStyle(.white.opacity(0.5))
             .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.top, 8)
@@ -219,9 +219,9 @@ struct VideoCaptionsPanel: View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: Binding(get: { lane.burnsIn }, set: { model.setCaptionBurnsIn($0) })) {
                 Label {
-                    Text(VideoStudioCopy.burnIntoVideo).font(EditorTheme.font(size: isDesk ? 17 : 13.5))
+                    Text(VideoStudioCopy.burnIntoVideo).font(EditorTheme.font(isDesk ? .headline : .body))
                 } icon: {
-                    Image(systemName: "square.and.arrow.down").font(EditorTheme.font(size: isDesk ? 15 : 12))
+                    Image(systemName: "square.and.arrow.down").font(EditorTheme.font(isDesk ? .subhead : .footnote))
                 }
                 .foregroundStyle(.white)
             }
@@ -229,7 +229,7 @@ struct VideoCaptionsPanel: View {
             .frame(height: isDesk ? 44 : 32)
             if !lane.burnsIn {
                 Text(VideoStudioCopy.subtitleTrackNote)
-                    .font(EditorTheme.font(size: isDesk ? 13 : 11.5))
+                    .font(EditorTheme.font(isDesk ? .body : .caption))
                     .foregroundStyle(.white.opacity(0.5))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("captionSubtitleTrackNote")
@@ -254,18 +254,18 @@ struct VideoCaptionsPanel: View {
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: option.name)
-                                .font(EditorTheme.font(size: isDesk ? 17 : 14))
+                                .font(EditorTheme.font(isDesk ? .headline : .callout))
                                 .foregroundStyle(.white)
                             if !option.isAvailable {
                                 Text(VideoStudioCopy.notOnThisDevice)
-                                    .font(EditorTheme.font(size: isDesk ? 13 : 11.5))
+                                    .font(EditorTheme.font(isDesk ? .body : .caption))
                                     .foregroundStyle(.white.opacity(0.6))
                             }
                         }
                         Spacer(minLength: 0)
                         if option.id == lane.language {
                             Image(systemName: "checkmark")
-                                .font(EditorTheme.font(size: 13, weight: .semibold))
+                                .font(EditorTheme.font(.body, weight: .semibold))
                                 .foregroundStyle(.white)
                         }
                     }
@@ -290,10 +290,10 @@ struct VideoCaptionsPanel: View {
             VStack(alignment: .leading, spacing: isDesk ? 4 : 7) {
                 HStack {
                     Text(VideoStudioCopy.transcribing)
-                        .font(EditorTheme.font(size: isDesk ? 15 : 13.5, weight: .semibold))
+                        .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                     Spacer(minLength: 8)
                     Text(verbatim: "\(percent)%")
-                        .font(EditorTheme.font(size: isDesk ? 15 : 13.5, weight: .semibold, design: .monospaced))
+                        .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold, design: .monospaced))
                 }
                 .foregroundStyle(.white)
                 GeometryReader { geo in
@@ -304,7 +304,7 @@ struct VideoCaptionsPanel: View {
                 }
                 .frame(height: 5)
                 Text(VideoStudioCopy.transcribingDetail(done: done, total: total))
-                    .font(EditorTheme.font(size: isDesk ? 13 : 11.5))
+                    .font(EditorTheme.font(isDesk ? .body : .caption))
                     .foregroundStyle(.white.opacity(0.5))
                     .lineLimit(1)
             }
@@ -316,11 +316,11 @@ struct VideoCaptionsPanel: View {
         case .stopped(let percent):
             HStack(spacing: 10) {
                 Text(VideoStudioCopy.captionsStopped(at: percent))
-                    .font(EditorTheme.font(size: isDesk ? 15 : 13.5, weight: .semibold))
+                    .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                     .foregroundStyle(.white)
                 Spacer(minLength: 8)
                 Button(VideoStudioCopy.continueCaptions) { model.continueCaptions() }
-                    .font(EditorTheme.font(size: isDesk ? 15 : 13.5, weight: .semibold))
+                    .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                     .buttonStyle(.plain)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
@@ -333,13 +333,13 @@ struct VideoCaptionsPanel: View {
         case .denied, .restricted:
             VStack(alignment: .leading, spacing: 8) {
                 Text(VideoStudioCopy.speechRecognitionOff)
-                    .font(EditorTheme.font(size: isDesk ? 15 : 13.5, weight: .semibold))
+                    .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                     .foregroundStyle(.white)
                 if model.captionCard == .denied {
                     Button(VideoStudioCopy.openSettings) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     }
-                    .font(EditorTheme.font(size: isDesk ? 15 : 13.5, weight: .semibold))
+                    .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                     .accessibilityIdentifier("captionOpenSettings")
                 }
             }
@@ -349,7 +349,7 @@ struct VideoCaptionsPanel: View {
             .accessibilityIdentifier("captionPermissionCard")
         case .noSpeech:
             Text(VideoStudioCopy.noSpeechFound)
-                .font(EditorTheme.font(size: isDesk ? 15 : 13.5, weight: .semibold))
+                .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
@@ -371,12 +371,12 @@ struct VideoCaptionsPanel: View {
         if count > 0, !model.captions.isRunning {
             HStack(spacing: 8) {
                 Text(VideoStudioCopy.clipsUnreadable(count))
-                    .font(EditorTheme.font(size: isDesk ? 13 : 11.5))
+                    .font(EditorTheme.font(isDesk ? .body : .caption))
                     .foregroundStyle(.white.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 Button(VideoStudioCopy.retry) { Task { await model.retryUnreadableCaptions() } }
-                    .font(EditorTheme.font(size: isDesk ? 15 : 13, weight: .semibold))
+                    .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                     .accessibilityIdentifier("captionRetry")
             }
             .padding(.top, AppTheme.Spacing.xs)
@@ -417,7 +417,7 @@ struct VideoCaptionsPanel: View {
                     actions.onEditCaption(cue.id)
                 } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(EditorTheme.font(size: 14, weight: .semibold))
+                        .font(EditorTheme.font(.callout, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.55))
                         .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 }
@@ -428,7 +428,7 @@ struct VideoCaptionsPanel: View {
             .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(Color.white.opacity(0.08)))
             Label {
                 Text(verbatim: "\(VideoStudioMetrics.captionTime(placed.start)) → \(VideoStudioMetrics.captionTime(placed.end))")
-                    .font(EditorTheme.font(size: 15, design: .monospaced))
+                    .font(EditorTheme.font(.subhead, design: .monospaced))
             } icon: {
                 Image(systemName: "clock")
             }
@@ -460,7 +460,7 @@ struct VideoCaptionsPanel: View {
             .padding(.top, 2)
             HStack(spacing: 12) {
                 Text(VideoStudioCopy.captionPosition)
-                    .font(EditorTheme.font(size: 17))
+                    .font(EditorTheme.font(.headline))
                     .foregroundStyle(.white)
                     .frame(width: 84, alignment: .leading)
                 VideoDeskSegmented(
@@ -476,7 +476,7 @@ struct VideoCaptionsPanel: View {
 
     private func deskTitle(_ text: String, top: CGFloat = 8, height: CGFloat = 28) -> some View {
         Text(verbatim: text)
-            .font(EditorTheme.font(size: 17, weight: .semibold))
+            .font(EditorTheme.font(.headline, weight: .semibold))
             .foregroundStyle(.white)
             .frame(height: height)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -545,7 +545,7 @@ struct CaptionTextField: View {
     var body: some View {
         TextField(VideoStudioCopy.captions, text: $draft)
             .textFieldStyle(.plain)
-            .font(EditorTheme.font(size: isDesk ? 17 : 14))
+            .font(EditorTheme.font(isDesk ? .headline : .callout))
             .foregroundStyle(.white)
             .tint(.white)
             .submitLabel(.done)
@@ -590,7 +590,7 @@ struct CaptionChipRow<Value: Hashable>: View {
                     choose(value)
                 } label: {
                     Text(verbatim: title)
-                        .font(EditorTheme.font(size: 12.5, weight: .semibold))
+                        .font(EditorTheme.font(.footnote, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .padding(.horizontal, AppTheme.Spacing.sm)

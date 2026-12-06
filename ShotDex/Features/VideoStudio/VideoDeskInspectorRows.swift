@@ -173,7 +173,7 @@ struct DeskVolumeRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: toggleMute) {
-                IconDisc(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", side: DeskRowMetrics.muteDisc, font: EditorTheme.font(size: 13, weight: .semibold),
+                IconDisc(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", side: DeskRowMetrics.muteDisc, font: EditorTheme.font(.body, weight: .semibold),
                          glyph: Color.white, fill: Color.white.opacity(0.10))
                     .frame(width: DeskRowMetrics.muteButton, height: DeskRowMetrics.muteButton)
                     .contentShape(Circle())
@@ -206,7 +206,7 @@ struct DeskSpeedPresets: View {
                 let isOn = speed.map { abs($0 - preset) < 0.001 } ?? false
                 Button { choose(preset) } label: {
                     Text(preset.formatted(.number.precision(.significantDigits(1...2))) + "×")
-                        .font(EditorTheme.font(size: 15, weight: isOn ? .semibold : .medium).monospacedDigit())
+                        .font(EditorTheme.font(.subhead, weight: isOn ? .semibold : .medium).monospacedDigit())
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(

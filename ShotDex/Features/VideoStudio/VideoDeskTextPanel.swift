@@ -177,7 +177,7 @@ struct VideoDeskTextPanel: View {
     private func toggle(_ glyph: String, isOn: Bool, label: Text, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(verbatim: glyph)
-                .font(EditorTheme.font(size: 17, weight: glyph == "B" ? .bold : .regular))
+                .font(EditorTheme.font(.headline, weight: glyph == "B" ? .bold : .regular))
                 .italic(glyph == "I")
                 .foregroundStyle(.white)
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
@@ -200,7 +200,7 @@ struct VideoDeskTextPanel: View {
                     model.pushUndo(); model.updateSelectedOverlay { $0.alignment = value }
                 } label: {
                     Image(systemName: value.systemImage)
-                        .font(EditorTheme.font(size: 15, weight: .medium))
+                        .font(EditorTheme.font(.subhead, weight: .medium))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 32)
@@ -391,7 +391,7 @@ struct VideoDeskTextPanel: View {
     /// The dock's column titles, 24 tall at the column's top (IP3).
     private func dockHeader(_ title: Text) -> some View {
         title
-            .font(EditorTheme.font(size: 15, weight: .semibold))
+            .font(EditorTheme.font(.subhead, weight: .semibold))
             .foregroundStyle(.white)
             .frame(height: 24)
             .frame(maxWidth: .infinity, alignment: .leading)

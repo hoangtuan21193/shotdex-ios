@@ -94,10 +94,10 @@ struct EditorToolBar: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tool.systemImage)
-                            .font(EditorTheme.font(size: 20, weight: isSelected ? .semibold : .regular))
+                            .font(EditorTheme.font(.title, weight: isSelected ? .semibold : .regular))
                             .frame(height: 22)
                         Text(tool.title)
-                            .font(EditorTheme.font(size: 10.5, weight: isSelected ? .semibold : .regular))
+                            .font(EditorTheme.font(.tiny, weight: isSelected ? .semibold : .regular))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                         Capsule()
@@ -118,7 +118,7 @@ struct EditorToolBar: View {
     private var sessionBar: some View {
         HStack(spacing: 0) {
             Button(action: cancel) {
-                IconDisc("xmark", side: 38, font: EditorTheme.font(size: 15, weight: .semibold),
+                IconDisc("xmark", side: 38, font: EditorTheme.font(.subhead, weight: .semibold),
                          fill: Color.white.opacity(0.1))
                     .contentShape(Circle())
             }
@@ -126,13 +126,13 @@ struct EditorToolBar: View {
             .accessibilityLabel("Cancel")
             Spacer(minLength: 8)
             Text(sessionTitle ?? current.title)
-                .font(EditorTheme.font(size: 14, weight: .semibold))
+                .font(EditorTheme.font(.callout, weight: .semibold))
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             Button(action: apply) {
                 Image(systemName: "checkmark")
-                    .font(EditorTheme.font(size: 16, weight: .bold))
+                    .font(EditorTheme.font(.button, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(width: 42, height: 38)
                     .background(Color.white, in: RoundedRectangle.app(AppTheme.Radius.md))
@@ -216,10 +216,10 @@ struct EditorToolColumn<Save: View>: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: tool.systemImage)
-                    .font(EditorTheme.font(size: 19, weight: isSelected ? .semibold : .regular))
+                    .font(EditorTheme.font(.title, weight: isSelected ? .semibold : .regular))
                     .frame(height: 22)
                 Text(tool.title)
-                    .font(EditorTheme.font(size: 10.5, weight: isSelected ? .semibold : .regular))
+                    .font(EditorTheme.font(.tiny, weight: isSelected ? .semibold : .regular))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Capsule()
@@ -246,7 +246,7 @@ struct EditorToolColumn<Save: View>: View {
         return VStack(spacing: Self.sessionSpacing) {
             Button(action: cancel) {
                 Image(systemName: "xmark")
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: side, height: side)
                     .background { Color.clear.editorGlass(Circle()) }
@@ -257,7 +257,7 @@ struct EditorToolColumn<Save: View>: View {
             // Active in the photo editor is white with a black glyph
             // (DESIGN.md §9): accent stays on Save alone.
             Button(action: apply) {
-                IconDisc("checkmark", side: side, font: EditorTheme.font(size: 17, weight: .semibold),
+                IconDisc("checkmark", side: side, font: EditorTheme.font(.headline, weight: .semibold),
                          glyph: .black, fill: .white)
                     .contentShape(Circle())
             }

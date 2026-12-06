@@ -84,7 +84,7 @@ struct VideoToolbarCell: View {
                 // Fixed glyph box: a tall symbol (photo.badge.plus) otherwise pushes
                 // its label lower than its neighbours'.
                 Image(systemName: command.systemImage)
-                    .font(EditorTheme.font(size: 19, weight: .regular))
+                    .font(EditorTheme.font(.title, weight: .regular))
                     .frame(height: 22)
                 Text(command.title)
                     .font(EditorTheme.font(size: labelSize, weight: .medium))

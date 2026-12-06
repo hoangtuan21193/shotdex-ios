@@ -893,7 +893,7 @@ struct EditorImageStage: View {
                 .frame(width: 30, height: 30)
                 .overlay {
                     Image(systemName: "arrow.left.and.right")
-                        .font(EditorTheme.font(size: 12, weight: .bold))
+                        .font(EditorTheme.font(.footnote, weight: .bold))
                         .foregroundStyle(.black)
                 }
                 .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
@@ -1401,7 +1401,7 @@ private struct EditorColorLoupe: View {
             .shadow(color: .black.opacity(0.45), radius: 5, y: 2)
 
             Text(readout?.hex ?? "—")
-                .font(EditorTheme.font(size: 10, weight: .semibold).monospaced())
+                .font(EditorTheme.font(.tiny, weight: .semibold).monospaced())
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.sm)
                 .frame(height: Self.hexHeight)

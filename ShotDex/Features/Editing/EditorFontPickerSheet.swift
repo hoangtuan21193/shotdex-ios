@@ -89,7 +89,7 @@ struct EditorFontPickerSheet: View {
     private func preview(for choice: OverlayFontChoice) -> Font {
         guard !choice.postScriptName.isEmpty,
               let font = UIFont(name: choice.postScriptName, size: 15)
-        else { return EditorTheme.font(size: 15) }
+        else { return EditorTheme.font(.subhead) }
         return Font(font)
     }
 }

@@ -108,7 +108,7 @@ struct CollagePresetChip: View {
             .frame(width: side, height: side)
             .overlay {
                 Text(preset.name)
-                    .font(EditorTheme.font(size: 9, weight: .semibold))
+                    .font(EditorTheme.font(.micro, weight: .semibold))
                     .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -119,7 +119,7 @@ struct CollagePresetChip: View {
             )
             .overlay(alignment: .topTrailing) {
                 Image(systemName: "star.fill")
-                    .font(EditorTheme.font(size: 9))
+                    .font(EditorTheme.font(.micro))
                     .foregroundStyle(theme.accent)
                     .padding(3)
             }
@@ -148,7 +148,7 @@ private struct CollageCounterRow: View {
                     withAnimation(EditorTheme.animation) { model.removeSlot() }
                 }
                 Text("\(model.slotCount)")
-                    .font(EditorTheme.font(size: 16, weight: .semibold).monospacedDigit())
+                    .font(EditorTheme.font(.button, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .frame(minWidth: 20)
                 stepButton("plus", enabled: model.canAddSlot) {
@@ -168,7 +168,7 @@ private struct CollageCounterRow: View {
     private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(EditorTheme.font(size: 13, weight: .semibold))
+                .font(EditorTheme.font(.body, weight: .semibold))
                 .foregroundStyle(enabled ? .white : theme.tools.dimText)
                 .frame(width: AppTheme.Size.minTouch, height: rowHeight)
                 // 32pt tall on a phone, so the shape reaches past the row to
@@ -229,7 +229,7 @@ private struct CollageAspectRow: View {
                 Image(systemName: "aspectratio")
                 Text("Custom")
             }
-            .font(EditorTheme.font(size: 10.5, weight: .semibold))
+            .font(EditorTheme.font(.tiny, weight: .semibold))
             .textCase(.uppercase)
             .foregroundStyle(model.recipe.aspectPreset == nil ? theme.accent : .white)
             .padding(.horizontal, AppTheme.Spacing.md)
@@ -269,7 +269,7 @@ struct CollageAspectChipStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(EditorTheme.font(size: 10.5, weight: .semibold))
+            .font(EditorTheme.font(.tiny, weight: .semibold))
             .textCase(.uppercase)
             .multilineTextAlignment(.center)
             .foregroundStyle(.white)
@@ -317,7 +317,7 @@ struct CollageCustomAspectPopover: View {
                     previewCurrent()
                 } label: {
                     Image(systemName: "arrow.left.arrow.right")
-                        .font(EditorTheme.font(size: 13, weight: .semibold))
+                        .font(EditorTheme.font(.body, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 32, height: 32)
                         .background(RoundedRectangle.app(AppTheme.Radius.sm).fill(Color.white.opacity(0.08)))
@@ -340,7 +340,7 @@ struct CollageCustomAspectPopover: View {
                 dismiss()
             } label: {
                 Text("Apply")
-                    .font(EditorTheme.font(size: 14, weight: .bold))
+                    .font(EditorTheme.font(.callout, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.pillHeightLight)
@@ -364,7 +364,7 @@ struct CollageCustomAspectPopover: View {
                 .foregroundStyle(theme.tools.dimText)
             TextField("", text: text)
                 .keyboardType(.decimalPad)
-                .font(EditorTheme.font(size: 15, weight: .semibold).monospacedDigit())
+                .font(EditorTheme.font(.subhead, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
         }
@@ -571,7 +571,7 @@ struct CollageStylePanel: View {
             RoundedRectangle.app(AppTheme.Radius.sm)
                 .fill(Color.white.opacity(0.08))
                 .frame(width: 34, height: 28)
-                .overlay(Image(systemName: "camera.filters").font(EditorTheme.font(size: 13)).foregroundStyle(.white))
+                .overlay(Image(systemName: "camera.filters").font(EditorTheme.font(.body)).foregroundStyle(.white))
                 .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
                 .selectionRing(isSelected, radius: AppTheme.Radius.sm)
         }
@@ -628,7 +628,7 @@ struct CollageStylePanel: View {
                     .foregroundStyle(.white)
                 Spacer()
                 Image(systemName: model.recipe.isPolaroid ? "checkmark.circle.fill" : "circle")
-                    .font(EditorTheme.font(size: 18))
+                    .font(EditorTheme.font(.headline))
                     .foregroundStyle(model.recipe.isPolaroid ? theme.accent : theme.tools.dimText)
             }
             .padding(.horizontal, 8)
@@ -718,7 +718,7 @@ struct CollageTextPanel: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "textformat")
-                    .font(EditorTheme.font(size: 12))
+                    .font(EditorTheme.font(.footnote))
                 Text(overlay.text.isEmpty ? String(localized: "Text") : overlay.text)
                     .font(EditorTheme.rowLabel)
                     .lineLimit(1)
@@ -728,14 +728,14 @@ struct CollageTextPanel: View {
                         onEditText(overlay)
                     } label: {
                         Image(systemName: "pencil")
-                            .font(EditorTheme.font(size: 12, weight: .semibold))
+                            .font(EditorTheme.font(.footnote, weight: .semibold))
                     }
                     .buttonStyle(.plain)
                     Button {
                         model.deleteSelectedOverlay()
                     } label: {
                         Image(systemName: "trash")
-                            .font(EditorTheme.font(size: 12, weight: .semibold))
+                            .font(EditorTheme.font(.footnote, weight: .semibold))
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)

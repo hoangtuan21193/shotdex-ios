@@ -23,7 +23,7 @@ struct VideoSessionFooter: View {
     var body: some View {
         HStack(spacing: isDesk ? 8 : 12) {
             Button(action: onCancel) {
-                IconDisc("xmark", side: buttonSize, font: EditorTheme.font(size: 16, weight: .semibold),
+                IconDisc("xmark", side: buttonSize, font: EditorTheme.font(.button, weight: .semibold),
                          glyph: Color.white, fill: theme.tools.floatingPlate)
                     .overlay(Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                     .contentShape(Circle())
@@ -33,11 +33,11 @@ struct VideoSessionFooter: View {
 
             VStack(spacing: 1) {
                 Text(title.name)
-                    .font(EditorTheme.font(size: isDesk ? 17 : 14, weight: .semibold))
+                    .font(EditorTheme.font(isDesk ? .headline : .callout, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(title.detail)
-                    .font(EditorTheme.font(size: isDesk ? 13 : 11, design: .monospaced))
+                    .font(EditorTheme.font(isDesk ? .body : .caption, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.35))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -46,7 +46,7 @@ struct VideoSessionFooter: View {
             .accessibilityElement(children: .combine)
 
             Button(action: onCommit) {
-                IconDisc("checkmark", side: buttonSize, font: EditorTheme.font(size: 17, weight: .semibold),
+                IconDisc("checkmark", side: buttonSize, font: EditorTheme.font(.headline, weight: .semibold),
                          glyph: Color.black, fill: Color.white)
                     .contentShape(Circle())
             }

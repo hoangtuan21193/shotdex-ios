@@ -31,7 +31,7 @@ struct VideoBeatsPanel: View {
         VStack(alignment: .leading, spacing: isCover ? 0 : 8) {
             if isClipSection {
                 Text(verbatim: VideoStudioCopy.beats + " · " + model.laneName(for: music) + " " + music.displayName)
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .frame(height: 28)
@@ -83,10 +83,10 @@ struct VideoBeatsPanel: View {
         )) {
             HStack(spacing: 10) {
                 Image(systemName: "arrow.right.to.line")
-                    .font(EditorTheme.font(size: 13, weight: .medium))
+                    .font(EditorTheme.font(.body, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
                 Text(isDesk || previewsInline ? VideoStudioCopy.snapToBeats : VideoStudioCopy.snapClipsToBeats)
-                    .font(EditorTheme.font(size: isDesk ? 17 : 14))
+                    .font(EditorTheme.font(isDesk ? .headline : .callout))
                     .foregroundStyle(.white)
             }
         }
@@ -128,7 +128,7 @@ struct VideoBeatsPanel: View {
                         let isOn = music.beatSnap.division == division
                         Button { model.setBeatDivision(division, for: music.id) } label: {
                             Text(division == .beat ? VideoStudioCopy.everyBeat : VideoStudioCopy.everyBar)
-                                .font(EditorTheme.font(size: 13, weight: .semibold))
+                                .font(EditorTheme.font(.body, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: isCover ? 28 : 30)
@@ -200,14 +200,14 @@ struct VideoBeatsPanel: View {
         if case .found(let analysis) = model.beatState(for: music) {
             HStack(spacing: 10) {
                 Image(systemName: VideoItemCommand.beats.systemImage)
-                    .font(EditorTheme.font(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(.subhead, weight: .semibold))
                     .foregroundStyle(DataColors.timelineBeat)
                     .frame(width: 22)
                 Text(VideoStudioCopy.bpmLine(analysis.bpm))
-                    .font(EditorTheme.font(size: 17))
+                    .font(EditorTheme.font(.headline))
                     .foregroundStyle(.white)
                 Text(VideoStudioCopy.detected)
-                    .font(EditorTheme.font(size: 15))
+                    .font(EditorTheme.font(.subhead))
                     .foregroundStyle(.white.opacity(0.45))
                 Spacer(minLength: 0)
             }
@@ -232,9 +232,9 @@ struct VideoBeatsPanel: View {
                     Button { model.beginCutToBeatPreview() } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "scissors")
-                                .font(EditorTheme.font(size: 15, weight: .semibold))
+                                .font(EditorTheme.font(.subhead, weight: .semibold))
                             Text(VideoStudioCopy.cutClipsToBeat)
-                                .font(EditorTheme.font(size: 15, weight: .semibold))
+                                .font(EditorTheme.font(.subhead, weight: .semibold))
                         }
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -247,7 +247,7 @@ struct VideoBeatsPanel: View {
                     }
                     .buttonStyle(.plain)
                     Text(isCover ? VideoStudioCopy.cutToBeatExplainerShort : VideoStudioCopy.cutToBeatExplainer)
-                        .font(EditorTheme.font(size: 11.5))
+                        .font(EditorTheme.font(.caption))
                         .foregroundStyle(.white.opacity(0.4))
                 }
                 .padding(.horizontal, inset)
@@ -263,7 +263,7 @@ struct VideoBeatsPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             if isDesk {
                 Text(VideoStudioCopy.cutToBeat)
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                     .foregroundStyle(.white)
             } else {
                 Text(VideoStudioCopy.cutToBeat).toolCaps()
@@ -273,7 +273,7 @@ struct VideoBeatsPanel: View {
                     let isOn = model.cutToBeatSpacing == spacing
                     Button { model.cutToBeatSpacing = spacing } label: {
                         Text(VideoStudioCopy.spacingTitle(spacing))
-                            .font(EditorTheme.font(size: isDesk ? 15 : 12.5, weight: .semibold))
+                            .font(EditorTheme.font(isDesk ? .subhead : .footnote, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: isDesk ? 32 : 28)
@@ -289,7 +289,7 @@ struct VideoBeatsPanel: View {
             }
             Label {
                 Text(VideoStudioCopy.cutsMove(preview.movingCount, largest: preview.largestShift, cannotMove: preview.cannotMoveCount))
-                    .font(EditorTheme.font(size: isDesk ? 15 : 13, weight: .semibold))
+                    .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                     .foregroundStyle(.white)
             } icon: {
                 Image(systemName: VideoItemCommand.beats.systemImage)
@@ -297,7 +297,7 @@ struct VideoBeatsPanel: View {
             }
             Label {
                 Text(VideoStudioCopy.photosStretchVideosTrim)
-                    .font(EditorTheme.font(size: isDesk ? 13 : 11.5))
+                    .font(EditorTheme.font(isDesk ? .body : .caption))
                     .foregroundStyle(.white.opacity(0.45))
             } icon: {
                 Image(systemName: "film")
@@ -311,9 +311,9 @@ struct VideoBeatsPanel: View {
     private func applyButton(_ preview: CutToBeatMath.Preview) -> some View {
         Button { model.applyCutToBeat() } label: {
             HStack(spacing: 8) {
-                Image(systemName: "checkmark").font(EditorTheme.font(size: 14, weight: .bold))
+                Image(systemName: "checkmark").font(EditorTheme.font(.callout, weight: .bold))
                 Text(VideoStudioCopy.applyToClips(preview.clipCount))
-                    .font(EditorTheme.font(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(.subhead, weight: .semibold))
             }
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity)
@@ -339,18 +339,18 @@ struct VideoBeatsPanel: View {
                         .tint(DataColors.timelineBeat)
                 } else {
                     Image(systemName: VideoItemCommand.beats.systemImage)
-                        .font(EditorTheme.font(size: 15, weight: .semibold))
+                        .font(EditorTheme.font(.subhead, weight: .semibold))
                         .foregroundStyle(DataColors.timelineBeat)
                 }
             }
             .frame(width: VideoStudioMetrics.beatCardDisc, height: VideoStudioMetrics.beatCardDisc)
             VStack(alignment: .leading, spacing: 2) {
                 Text(cardTitle(state))
-                    .font(EditorTheme.font(size: isDesk ? 17 : 15, weight: .semibold))
+                    .font(EditorTheme.font(isDesk ? .headline : .subhead, weight: .semibold))
                     .foregroundStyle(.white)
                 if let detail = cardDetail(state) {
                     Text(detail)
-                        .font(EditorTheme.font(size: isDesk ? 13 : 11.5))
+                        .font(EditorTheme.font(isDesk ? .body : .caption))
                         .foregroundStyle(.white.opacity(0.45))
                         .lineLimit(2)
                 }

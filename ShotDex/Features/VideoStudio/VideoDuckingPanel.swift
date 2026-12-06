@@ -39,7 +39,7 @@ struct VideoDuckingPanel: View {
             summaryRow
             if isDesk {
                 Text(VideoStudioCopy.onlyTheMusicMoves)
-                    .font(EditorTheme.font(size: 13))
+                    .font(EditorTheme.font(.body))
                     .foregroundStyle(.white.opacity(0.45))
                     .padding(.horizontal, inset)
                     .padding(.top, 4)
@@ -63,7 +63,7 @@ struct VideoDuckingPanel: View {
             }
             Spacer(minLength: 0)
         }
-        .font(EditorTheme.font(size: 11))
+        .font(EditorTheme.font(.caption))
         .foregroundStyle(.white.opacity(0.55))
         .accessibilityHidden(true)
     }
@@ -127,7 +127,7 @@ struct VideoDuckingPanel: View {
             set: { model.setDucking($0, for: music.id) }
         )) {
             Text(isDesk ? VideoStudioCopy.underVoices : VideoStudioCopy.underVoices.uppercased())
-                .font(EditorTheme.font(size: isDesk ? 15 : 12, weight: .semibold))
+                .font(EditorTheme.font(isDesk ? .subhead : .footnote, weight: .semibold))
                 .foregroundStyle(isDesk ? .white : .white.opacity(0.75))
         }
         .modifier(VideoSwitchStyle(isDesk: isDesk))
@@ -193,7 +193,7 @@ struct VideoDuckingPanel: View {
                     let isOn = ducking.trigger == trigger
                     Button { model.setDuckingTrigger(trigger, for: music.id) } label: {
                         Text(VideoStudioCopy.duckTrigger(trigger))
-                            .font(EditorTheme.font(size: isDesk ? 15 : 13, weight: .semibold))
+                            .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: isDesk ? 32 : 28)
@@ -227,11 +227,11 @@ struct VideoDuckingPanel: View {
                 ProgressView().controlSize(.small).tint(.white)
             } else {
                 Image(systemName: "waveform")
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
+                    .font(EditorTheme.font(.body, weight: .semibold))
                     .foregroundStyle(DataColors.timelineSpeech)
             }
             Text(model.duckingSummary(for: music))
-                .font(EditorTheme.font(size: isDesk ? 15 : 13))
+                .font(EditorTheme.font(isDesk ? .subhead : .body))
                 .foregroundStyle(.white.opacity(0.75))
                 .lineLimit(2)
             Spacer(minLength: 0)
@@ -265,7 +265,7 @@ struct VideoDuckingGraph: View {
             let voices = model.voiceSpansOnTimeline
             ZStack(alignment: .topLeading) {
                 Text(VideoStudioCopy.graphLane(model.laneName(for: music)))
-                    .font(EditorTheme.font(size: 9.5))
+                    .font(EditorTheme.font(.micro))
                     .foregroundStyle(.white.opacity(0.45))
                 Rectangle()
                     .fill(Color.white.opacity(0.05))
@@ -301,7 +301,7 @@ struct VideoDuckingGraph: View {
                     let mid = CGFloat((dip.start + dip.end) / 2) * scale
                     if mid >= bedStart, mid <= bedEnd {
                         Text(VideoStudioCopy.decibels(music.ducking.amountDB))
-                            .font(EditorTheme.font(size: 9.5, weight: .semibold).monospacedDigit())
+                            .font(EditorTheme.font(.micro, weight: .semibold).monospacedDigit())
                             .foregroundStyle(.white.opacity(0.85))
                             .fixedSize()
                             .position(x: mid, y: boxTop + CGFloat(DuckingMath.dipDepth(amountDB: music.ducking.amountDB)) + 8)

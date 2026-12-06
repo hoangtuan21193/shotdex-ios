@@ -20,10 +20,10 @@ struct VideoFrameTrimPill: View {
                 stepButton(-1, trim: trim)
                 VStack(spacing: 2) {
                     Text(verbatim: VideoFrameGrid.hundredths(trim.edgeTime))
-                        .font(EditorTheme.font(size: 15, weight: .semibold, design: .monospaced))
+                        .font(EditorTheme.font(.subhead, weight: .semibold, design: .monospaced))
                         .foregroundStyle(.white)
                     Text(verbatim: VideoStudioCopy.frameCount(trim.frames))
-                        .font(EditorTheme.font(size: 10.5, design: .monospaced))
+                        .font(EditorTheme.font(.tiny, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.7))
                 }
                 .lineLimit(1)
@@ -53,9 +53,9 @@ struct VideoFrameTrimPill: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: count < 0 ? "chevron.left" : "chevron.right")
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
+                    .font(EditorTheme.font(.body, weight: .semibold))
                 Text(verbatim: count < 0 ? VideoStudioCopy.minusOneFrame : VideoStudioCopy.plusOneFrame)
-                    .font(EditorTheme.font(size: 9.5, weight: .medium))
+                    .font(EditorTheme.font(.micro, weight: .medium))
                     .lineLimit(1)
             }
             .foregroundStyle(.white)
@@ -110,7 +110,7 @@ struct VideoFrameTrimLoupe: View {
                 .shadow(color: DataColors.timelineSelection.opacity(0.9), radius: 4)
                 .offset(x: metrics.loupeDiameterPhone / 2 - 1.5)
             Text(verbatim: isOffline ? VideoStudioCopy.offline : label)
-                .font(EditorTheme.font(size: 10.5, design: .monospaced))
+                .font(EditorTheme.font(.tiny, design: .monospaced))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .frame(width: 116, height: 20)
@@ -179,7 +179,7 @@ struct VideoPrecisionBlock: View {
             row(VideoStudioCopy.frameZoomOnPinch, systemImage: "plus.magnifyingglass", isOn: $preferences.frameZoomOnPinch)
             if style == .column {
                 Text(verbatim: VideoStudioCopy.frameTrimHint)
-                    .font(EditorTheme.font(size: 11))
+                    .font(EditorTheme.font(.caption))
                     .foregroundStyle(.white.opacity(0.35))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 16)
@@ -199,7 +199,7 @@ struct VideoPrecisionBlock: View {
                 .padding(.bottom, 4)
         case .desk:
             Text(verbatim: title)
-                .font(EditorTheme.font(size: 15, weight: .semibold))
+                .font(EditorTheme.font(.subhead, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(height: 24, alignment: .leading)
                 .padding(.bottom, 2)
@@ -213,12 +213,12 @@ struct VideoPrecisionBlock: View {
         } else {
             HStack(spacing: 10) {
                 Image(systemName: systemImage)
-                    .font(EditorTheme.font(size: 13, weight: .medium))
+                    .font(EditorTheme.font(.body, weight: .medium))
                     .foregroundStyle(.white.opacity(0.55))
                     .frame(width: 17)
                 Toggle(isOn: isOn) {
                     Text(verbatim: title)
-                        .font(EditorTheme.font(size: 12.5))
+                        .font(EditorTheme.font(.footnote))
                         .foregroundStyle(.white)
                         .lineLimit(2)
                 }
@@ -242,13 +242,13 @@ struct VideoDeskSwitchRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Image(systemName: systemImage)
-                .font(EditorTheme.font(size: 15, weight: .medium))
+                .font(EditorTheme.font(.subhead, weight: .medium))
                 .foregroundStyle(theme.tools.secondaryText)
                 .frame(width: 20, alignment: .leading)
                 .padding(.trailing, 12)
                 .accessibilityHidden(true)
             Text(verbatim: title)
-                .font(EditorTheme.font(size: 15))
+                .font(EditorTheme.font(.subhead))
                 .foregroundStyle(.white)
                 .lineLimit(2)
                 .frame(width: 146, alignment: .leading)
@@ -273,7 +273,7 @@ struct VideoPencilBlock: View {
         @Bindable var preferences = VideoInputPreferences.shared
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: VideoStudioCopy.pencil)
-                .font(EditorTheme.font(size: 15, weight: .semibold))
+                .font(EditorTheme.font(.subhead, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(height: 24, alignment: .leading)
             VideoDeskSwitchRow(title: VideoStudioCopy.frameStepsWhenHeldStill, systemImage: "pencil.tip", isOn: $preferences.pencilStillSteps)
@@ -282,7 +282,7 @@ struct VideoPencilBlock: View {
                 VideoDeskSwitchRow(title: VideoStudioCopy.hoverShowsTrimPoint, systemImage: "hand.point.up", isOn: $preferences.pencilHover)
             }
             Text(verbatim: VideoStudioCopy.pencilDoubleTapHint)
-                .font(EditorTheme.font(size: 13))
+                .font(EditorTheme.font(.body))
                 .foregroundStyle(.white.opacity(0.35))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)

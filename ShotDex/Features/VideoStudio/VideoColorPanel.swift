@@ -188,7 +188,7 @@ struct VideoColorPanel: View {
                 Spacer(minLength: 0)
                 Button { model.addNode() } label: {
                     Image(systemName: "plus")
-                        .font(EditorTheme.font(size: 12, weight: .semibold))
+                        .font(EditorTheme.font(.footnote, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 28, height: 24)
                         .contentShape(Rectangle())
@@ -206,7 +206,7 @@ struct VideoColorPanel: View {
             }
 
             Text(nodeHint)
-                .font(EditorTheme.font(size: 10.5))
+                .font(EditorTheme.font(.tiny))
                 .foregroundStyle(theme.tools.dimText)
         }
     }
@@ -234,7 +234,7 @@ struct VideoColorPanel: View {
             HStack(spacing: 4) {
                 if !node.isEnabled {
                     Image(systemName: "eye.slash")
-                        .font(EditorTheme.font(size: 9, weight: .semibold))
+                        .font(EditorTheme.font(.micro, weight: .semibold))
                 }
                 Text(node.displayName(at: index))
                     .lineLimit(1)
@@ -351,7 +351,7 @@ struct VideoColorPanel: View {
             }
 
             Text(model.recipe.inputTransform.subtitle)
-                .font(EditorTheme.font(size: 11))
+                .font(EditorTheme.font(.caption))
                 .foregroundStyle(theme.tools.dimText)
 
             if !model.recipe.inputTransform.isIdentity {
@@ -359,7 +359,7 @@ struct VideoColorPanel: View {
                     "Transfer function only — a wide-gamut capture keeps its primaries.",
                     comment: "Video Studio colour: what the input transform does not do"
                 )
-                .font(EditorTheme.font(size: 10.5))
+                .font(EditorTheme.font(.tiny))
                 .foregroundStyle(theme.tools.dimText)
             }
         }
@@ -463,7 +463,7 @@ struct VideoColorPanel: View {
                 "Tap to add a point, drag it off the plot to remove it.",
                 comment: "Video Studio colour: how the curve plot is edited"
             )
-            .font(EditorTheme.font(size: 10.5))
+            .font(EditorTheme.font(.tiny))
             .foregroundStyle(theme.tools.dimText)
         }
     }
@@ -513,7 +513,7 @@ struct VideoColorPanel: View {
         let touched = !model.activeNode.color.mixer[candidate].isIdentity
         return Button { band = candidate } label: {
             Text(candidate.displayName)
-                .font(EditorTheme.font(size: 10.5, weight: .medium))
+                .font(EditorTheme.font(.tiny, weight: .medium))
                 .foregroundStyle(isOn ? Color.black : Color.white)
                 .padding(.horizontal, 9)
                 .frame(height: 26)
@@ -548,9 +548,9 @@ struct VideoColorPanel: View {
                     Button { model.addMask(kind) } label: {
                         VStack(spacing: 3) {
                             Image(systemName: kind.videoSystemImage)
-                                .font(EditorTheme.font(size: 14, weight: .medium))
+                                .font(EditorTheme.font(.callout, weight: .medium))
                             Text(kind.displayName)
-                                .font(EditorTheme.font(size: 9.5, weight: .medium))
+                                .font(EditorTheme.font(.micro, weight: .medium))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.center)
                                 .minimumScaleFactor(0.7)
@@ -574,7 +574,7 @@ struct VideoColorPanel: View {
                     "A window grades part of the frame. Brush, subject and sky are photo-only — they need a pass per frame.",
                     comment: "Video Studio colour: empty state for windows, and which kinds are absent"
                 )
-                .font(EditorTheme.font(size: 11))
+                .font(EditorTheme.font(.caption))
                 .foregroundStyle(theme.tools.dimText)
             }
 
@@ -642,7 +642,7 @@ struct VideoColorPanel: View {
             }
 
             Text(trackerNote(mask, track: track))
-                .font(EditorTheme.font(size: 10.5))
+                .font(EditorTheme.font(.tiny))
                 .foregroundStyle(theme.tools.dimText)
         }
         .padding(.vertical, 2)
@@ -685,7 +685,7 @@ struct VideoColorPanel: View {
         return HStack(spacing: 8) {
             Button { model.selectedMaskID = isOn ? nil : mask.id } label: {
                 Text(mask.name)
-                    .font(EditorTheme.font(size: 12, weight: isOn ? .semibold : .regular))
+                    .font(EditorTheme.font(.footnote, weight: isOn ? .semibold : .regular))
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
             }
@@ -713,7 +713,7 @@ struct VideoColorPanel: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Delete window", comment: "Video Studio colour"))
         }
-        .font(EditorTheme.font(size: 13))
+        .font(EditorTheme.font(.body))
         .padding(.vertical, 4)
         // The chosen window: the photo editor's selected chip behind the
         // row, drawn past its edges so nothing moves (was an accent name).

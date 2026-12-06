@@ -11,9 +11,9 @@ struct EditorKindTileLabel: View {
     var body: some View {
         VStack(spacing: 5) {
             Image(systemName: systemImage)
-                .font(EditorTheme.font(size: 19))
+                .font(EditorTheme.font(.title))
             Text(title)
-                .font(EditorTheme.font(size: 11.5))
+                .font(EditorTheme.font(.caption))
                 .lineLimit(1)
                 .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
         }

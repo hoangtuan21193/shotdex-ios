@@ -387,7 +387,7 @@ struct EditorBrushCursor: View {
                 .frame(width: core, height: core)
             if isEraser {
                 Image(systemName: "minus")
-                    .font(EditorTheme.font(size: 9 / scale, weight: .bold))
+                    .font(EditorTheme.glyph(size: 9 / scale, weight: .bold))
                     .foregroundStyle(.white)
             }
         }

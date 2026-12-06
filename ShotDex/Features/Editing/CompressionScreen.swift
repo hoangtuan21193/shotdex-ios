@@ -312,7 +312,7 @@ struct CompressionScreen: View {
             runPaid(.resizeSave) { controller.startExport() }
         } label: {
             Label(actionTitle(controller), systemImage: "arrow.down.circle.fill")
-            .font(EditorTheme.font(size: 16, weight: .semibold))
+            .font(EditorTheme.font(.button, weight: .semibold))
             // Black on the amber (8.9:1), as tier D's active glyphs (FS-03.07 §4).
             .foregroundStyle(isDisabled ? theme.tools.dimText : AppAccent.onFill)
             .lineLimit(1)
@@ -478,11 +478,11 @@ struct CompressionScreen: View {
         } label: {
             HStack(spacing: 10) {
                 Text(WatermarkCopy.watermark())
-                    .font(EditorTheme.font(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(.subhead, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(controller.watermarkRowValue)
-                    .font(EditorTheme.font(size: 15))
+                    .font(EditorTheme.font(.subhead))
                     .foregroundStyle(theme.tools.secondaryText)
                     .lineLimit(1)
                 DisclosureChevron(.tool)

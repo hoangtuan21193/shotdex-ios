@@ -37,7 +37,7 @@ struct VideoStudioTopBand: View {
                 // accent is its "Export for …" and this goes white 10 %.
                 let isExportOpen = model.activeToolPanel == .export
                 Button(action: actions.onExport) {
-                    IconDisc("square.and.arrow.down", side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(size: 16, weight: .semibold),
+                    IconDisc("square.and.arrow.down", side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(.button, weight: .semibold),
                              glyph: isExportOpen ? Color.white : Color.black, fill: isExportOpen ? Color.white.opacity(0.10) : theme.accent)
                         .contentShape(Circle())
                         .unlockDot(dependencies.access.state.holdsPaidWork)
@@ -54,7 +54,7 @@ struct VideoStudioTopBand: View {
     /// A 36pt disc on white 10 %, glyph white — dim when it cannot act.
     private func disc(systemName: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            IconDisc(systemName, side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(size: 15, weight: .semibold),
+            IconDisc(systemName, side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(.subhead, weight: .semibold),
                      glyph: isEnabled ? Color.white : Color.white.opacity(0.28), fill: Color.white.opacity(0.10))
                 .contentShape(Circle())
         }
@@ -194,10 +194,10 @@ struct VideoStudioDeskToolbar: View {
                 ratio: model.recipe.aspect.displayName,
                 length: VideoStudioMetrics.shortDuration(model.totalDuration)
             ))
-            .font(EditorTheme.font(size: 20, weight: .semibold))
+            .font(EditorTheme.font(.title, weight: .semibold))
             .foregroundStyle(.white)
             Text(verbatim: VideoStudioMetrics.lengthAndSize(duration: model.totalDuration, bytes: model.estimatedExportBytes))
-                .font(EditorTheme.font(size: 13).monospacedDigit())
+                .font(EditorTheme.font(.body).monospacedDigit())
                 .foregroundStyle(theme.tools.secondaryText)
         }
         .lineLimit(1)
@@ -208,9 +208,9 @@ struct VideoStudioDeskToolbar: View {
         Button(action: actions.onExport) {
             HStack(spacing: 8) {
                 Image(systemName: "square.and.arrow.down")
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                 Text("Export", comment: "Video Studio: renders the video and saves it")
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
             }
             .foregroundStyle(isExportOpen ? Color.white : Color.black)
             .frame(width: Geometry.exportSize.width, height: Geometry.exportSize.height)
@@ -242,7 +242,7 @@ struct VideoStudioDeskToolbar: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            IconDisc(systemName, side: Geometry.capsuleButton, font: EditorTheme.font(size: 18, weight: .medium),
+            IconDisc(systemName, side: Geometry.capsuleButton, font: EditorTheme.font(.headline, weight: .medium),
                      glyph: isEnabled ? Color.white : Color.white.opacity(0.28), fill: isOn ? VideoStudioMetrics.openCellFill : .clear)
                 .contentShape(Circle())
         }
@@ -267,7 +267,7 @@ struct VideoShowOriginalButton: View {
     var body: some View {
         let isEnabled = model.hasEdits
         Image(systemName: "rectangle.on.rectangle")
-            .font(EditorTheme.font(size: glyphSize, weight: .medium))
+            .font(EditorTheme.glyph(size: glyphSize, weight: .medium))
             .foregroundStyle(
                 model.showsOriginal ? Color.black : (isEnabled ? Color.white : Color.white.opacity(0.28))
             )
@@ -332,9 +332,9 @@ struct VideoSettingsButton: View {
                     ratioGlyph(side: 14)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: "\(ratio) · \(preset)")
-                            .font(EditorTheme.font(size: 13, weight: .semibold))
+                            .font(EditorTheme.font(.body, weight: .semibold))
                         Text(verbatim: "\(fps) · \(VideoExportEstimate.label(VideoExportEstimate.bytes(for: model.recipe, duration: model.totalDuration)))")
-                            .font(EditorTheme.font(size: 10.5, weight: .medium).monospacedDigit())
+                            .font(EditorTheme.font(.tiny, weight: .medium).monospacedDigit())
                             .foregroundStyle(.white.opacity(0.5))
                     }
                     chevron(isOpen: isOpen)
@@ -356,7 +356,7 @@ struct VideoSettingsButton: View {
                 HStack(spacing: 8) {
                     ratioGlyph(side: 19)
                     Text(verbatim: showsExportTarget ? model.exportTargetSettingsLine : "\(ratio) · \(preset) · \(fps)")
-                        .font(EditorTheme.font(size: 15, weight: .semibold))
+                        .font(EditorTheme.font(.subhead, weight: .semibold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     // ⌃⌄: a pop-up of settings (FS-12.10 §3).
                     MenuChevron(.tool)
@@ -389,7 +389,7 @@ struct VideoSettingsButton: View {
     /// ⌃ while open, ⌄ while shut (FS-12.10 §3).
     private func chevron(isOpen: Bool) -> some View {
         Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-            .font(EditorTheme.font(size: 10, weight: .semibold))
+            .font(EditorTheme.font(.tiny, weight: .semibold))
             .foregroundStyle(.white.opacity(0.6))
     }
 

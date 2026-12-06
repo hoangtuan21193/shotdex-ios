@@ -34,10 +34,10 @@ struct VideoItemCommandRow: View {
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: command.systemImage)
-                    .font(EditorTheme.font(size: 19, weight: .regular))
+                    .font(EditorTheme.font(.title, weight: .regular))
                     .frame(height: 22)
                 Text(command.title)
-                    .font(EditorTheme.font(size: 10, weight: .medium))
+                    .font(EditorTheme.font(.tiny, weight: .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

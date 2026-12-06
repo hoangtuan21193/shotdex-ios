@@ -39,7 +39,7 @@ struct VideoMusicPanelContent: View {
                     reset: { model.pushUndo(); model.setVideoVolume(1) }
                 )
                 Text(VideoStudioCopy.videoSoundCaption)
-                    .font(EditorTheme.font(size: isPool ? 13 : 11))
+                    .font(EditorTheme.font(isPool ? .body : .caption))
                     .foregroundStyle(.white.opacity(isPool ? 0.55 : 0.35))
                     .padding(.horizontal, textInset)
                     // Board P4: the caption 6 under the slider row, Add
@@ -50,7 +50,7 @@ struct VideoMusicPanelContent: View {
                 Group {
                     if isPool {
                         Text(VideoStudioCopy.myMusicTitle)
-                            .font(EditorTheme.font(size: 15, weight: .semibold))
+                            .font(EditorTheme.font(.subhead, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(height: Pool.sectionTitleHeight)
                             .padding(.top, Pool.sectionGap - 2)
@@ -66,7 +66,7 @@ struct VideoMusicPanelContent: View {
                 .accessibilityAddTraits(.isHeader)
                 if importedMusic.tracks.isEmpty {
                     Text("Add a track from Files — it's saved here for reuse.")
-                        .font(EditorTheme.font(size: 12))
+                        .font(EditorTheme.font(.footnote))
                         .foregroundStyle(theme.tools.dimText)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
@@ -100,8 +100,8 @@ struct VideoMusicPanelContent: View {
             onImport()
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "folder.badge.plus").font(EditorTheme.font(size: isPool ? 18 : 17))
-                Text("Add Music from Files…").font(EditorTheme.font(size: isPool ? 17 : 14, weight: .semibold))
+                Image(systemName: "folder.badge.plus").font(EditorTheme.font(.headline))
+                Text("Add Music from Files…").font(EditorTheme.font(isPool ? .headline : .callout, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -130,7 +130,7 @@ struct VideoMusicPanelContent: View {
             Button {
                 preview.toggle(id: track.url.absoluteString, url: track.url)
             } label: {
-                IconDisc(isPlaying ? "pause.fill" : "play.fill", side: 34, font: EditorTheme.font(size: 13, weight: .semibold),
+                IconDisc(isPlaying ? "pause.fill" : "play.fill", side: 34, font: EditorTheme.font(.body, weight: .semibold),
                          glyph: Color.white, fill: Color.white.opacity(0.14))
                     .frame(width: isPool ? 44 : 34, height: isPool ? 44 : 34)
                     .contentShape(Rectangle())
@@ -144,9 +144,9 @@ struct VideoMusicPanelContent: View {
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(track.displayName).font(EditorTheme.font(size: isPool ? 17 : 13.5, weight: .medium)).lineLimit(1)
+                        Text(track.displayName).font(EditorTheme.font(isPool ? .headline : .body, weight: .medium)).lineLimit(1)
                         Text(waveforms.detail(for: track.id, url: track.url))
-                            .font(EditorTheme.font(size: isPool ? 13 : 11, design: .monospaced))
+                            .font(EditorTheme.font(isPool ? .body : .caption, design: .monospaced))
                             .foregroundStyle(.white.opacity(0.35))
                     }
                     Spacer(minLength: 0)
@@ -167,7 +167,7 @@ struct VideoMusicPanelContent: View {
                 if inUse { trackPendingDeletion = track } else { importedMusic.delete(track) }
             } label: {
                 Image(systemName: "trash")
-                    .font(EditorTheme.font(size: 14))
+                    .font(EditorTheme.font(.callout))
                     .foregroundStyle(DataColors.timelineDestructive)
                     .frame(width: isPool ? 44 : 30, height: isPool ? 44 : 30)
                     .contentShape(Rectangle())

@@ -105,7 +105,7 @@ struct VideoTimelineGutter: View {
         let isActive = lane == activeLane
         let tint = isActive ? DataColors.timelineSelection : theme.tools.secondaryText
         return Image(systemName: lane.systemImage)
-            .font(EditorTheme.font(size: lanes.gutterGlyph, weight: .medium))
+            .font(EditorTheme.glyph(size: lanes.gutterGlyph, weight: .medium))
             .foregroundStyle(tint)
             .frame(width: lanes.gutterIcon, height: lanes.gutterIcon)
             .background(
@@ -166,7 +166,7 @@ struct VideoTrackBadgeRow: View {
         let tint = isActive ? DataColors.timelineSelection : theme.tools.secondaryText
         ZStack(alignment: .leading) {
             Text(lane.badge)
-                .font(EditorTheme.font(size: 10, weight: .bold).monospacedDigit())
+                .font(EditorTheme.font(.tiny, weight: .bold).monospacedDigit())
                 .foregroundStyle(isActive ? Color.black : .white)
                 .frame(width: Lanes.badgeWidth, height: 18)
                 .background(
@@ -209,7 +209,7 @@ struct VideoTrackBadgeRow: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            IconDisc(systemImage, side: Lanes.badgeDisc, font: EditorTheme.font(size: Lanes.badgeGlyph, weight: .medium),
+            IconDisc(systemImage, side: Lanes.badgeDisc, font: EditorTheme.glyph(size: Lanes.badgeGlyph, weight: .medium),
                      glyph: isOn ? onTint : Color.white.opacity(0.75), fill: isOn ? onDisc : Color.white.opacity(0.10))
                 .frame(width: Lanes.badgeTouchWidth, height: height)
                 .contentShape(Rectangle())
@@ -265,7 +265,7 @@ struct VideoTrackHeader: View {
     private var title: some View {
         HStack(spacing: 8) {
             Text(lane.badge)
-                .font(EditorTheme.font(size: 13, weight: .semibold).monospacedDigit())
+                .font(EditorTheme.font(.body, weight: .semibold).monospacedDigit())
                 .foregroundStyle(isActive ? Color.black : Color.white)
                 .frame(width: Lanes.trackHeaderBadge.width, height: Lanes.trackHeaderBadge.height)
                 .background(
@@ -273,7 +273,7 @@ struct VideoTrackHeader: View {
                         .fill(isActive ? DataColors.timelineSelection : Color.white.opacity(0.14))
                 )
             Text(lane.name)
-                .font(EditorTheme.font(size: 15, weight: .medium))
+                .font(EditorTheme.font(.subhead, weight: .medium))
                 .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -286,7 +286,7 @@ struct VideoTrackHeader: View {
     private var lockButton: some View {
         Button { model.toggleLaneLock(lane) } label: {
             Image(systemName: isLocked ? "lock.fill" : "lock.open")
-                .font(EditorTheme.font(size: 15, weight: .regular))
+                .font(EditorTheme.font(.subhead, weight: .regular))
                 .foregroundStyle(isLocked ? Color.white : theme.tools.secondaryText)
                 .frame(width: Lanes.trackHeaderSwitch.width, height: buttonHeight)
                 .contentShape(Rectangle())
@@ -302,7 +302,7 @@ struct VideoTrackHeader: View {
     private var muteButton: some View {
         Button { muteAction?() } label: {
             Image(systemName: isMuted ? "speaker.slash" : "speaker.wave.2")
-                .font(EditorTheme.font(size: 15, weight: .regular))
+                .font(EditorTheme.font(.subhead, weight: .regular))
                 .foregroundStyle(isMuted ? DataColors.timelineDestructive : theme.tools.secondaryText)
                 .frame(width: Lanes.trackHeaderSwitch.width, height: buttonHeight)
                 .contentShape(Rectangle())

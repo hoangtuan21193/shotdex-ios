@@ -106,7 +106,7 @@ struct VideoExportPanel: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(VideoStudioCopy.exportVideo)
-                        .font(EditorTheme.font(size: 20, weight: .semibold))
+                        .font(EditorTheme.font(.title, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(height: 28)
                     Text(verbatim: VideoStudioCopy.projectSummary(
@@ -114,7 +114,7 @@ struct VideoExportPanel: View {
                         ratio: model.recipe.aspect.displayName,
                         length: VideoStudioMetrics.shortDuration(model.totalDuration)
                     ))
-                    .font(EditorTheme.font(size: 15))
+                    .font(EditorTheme.font(.subhead))
                     .foregroundStyle(theme.tools.secondaryText)
                     .frame(height: 20)
                 }
@@ -125,7 +125,7 @@ struct VideoExportPanel: View {
                     Button {
                         onClose?()
                     } label: {
-                        IconDisc("xmark", side: Sheet.closeSize, font: EditorTheme.font(size: 17, weight: .semibold),
+                        IconDisc("xmark", side: Sheet.closeSize, font: EditorTheme.font(.headline, weight: .semibold),
                                  glyph: Color.white, fill: Color.white.opacity(0.08))
                     }
                     .buttonStyle(.plain)
@@ -216,7 +216,7 @@ struct VideoExportPanel: View {
             isConfirmingCancel = true
         } label: {
             Text(VideoStudioCopy.cancelExport)
-                .font(EditorTheme.font(size: 17, weight: .semibold))
+                .font(EditorTheme.font(.headline, weight: .semibold))
                 .foregroundStyle(DataColors.timelineDestructive)
                 .frame(width: Self.sheetCancelWidth, height: AppTheme.Size.minTouch)
                 .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
@@ -238,7 +238,7 @@ struct VideoExportPanel: View {
     @ViewBuilder
     private var sheetChoices: some View {
         Text(VideoStudioCopy.whereIsItGoing)
-            .font(EditorTheme.font(size: 17, weight: .semibold))
+            .font(EditorTheme.font(.headline, weight: .semibold))
             .foregroundStyle(.white)
             .frame(height: 24, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -257,7 +257,7 @@ struct VideoExportPanel: View {
         .opacity(model.isExportBusy ? 0.4 : 1)
         if model.exportNeedsFraming {
             Text(VideoStudioCopy.yourProjectIsTitle(model.recipe.aspect.displayName))
-                .font(EditorTheme.font(size: 17, weight: .semibold))
+                .font(EditorTheme.font(.headline, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(height: 24, alignment: .leading)
                 .padding(.top, 20)
@@ -273,7 +273,7 @@ struct VideoExportPanel: View {
             codec: model.exportSpec.codec.displayName,
             isServerRun: server != nil
         ))
-            .font(EditorTheme.font(size: 13))
+            .font(EditorTheme.font(.body))
             .foregroundStyle(theme.tools.secondaryText)
             .padding(.top, 12)
             .accessibilityIdentifier("exportDestination")
@@ -351,11 +351,11 @@ struct VideoExportPanel: View {
                     .overlay { VideoSettingsPanel.ratioGlyph(aspect, side: compact ? 14 : 18) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: name)
-                        .font(EditorTheme.font(size: isCard ? 17 : (compact ? 12.5 : 13.5), weight: .semibold))
+                        .font(EditorTheme.font(isCard ? .headline : (compact ? .footnote : .body), weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Text(verbatim: line)
-                        .font(EditorTheme.font(size: isCard ? 13 : (compact ? 9.5 : 10.5), design: .monospaced))
+                        .font(EditorTheme.font(isCard ? .body : (compact ? .micro : .tiny), design: .monospaced))
                         .foregroundStyle(.white.opacity(0.5))
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -364,14 +364,14 @@ struct VideoExportPanel: View {
                 Spacer(minLength: 4)
                 if refusal == nil {
                     Text(verbatim: VideoExportEstimate.label(bytes))
-                        .font(EditorTheme.font(size: isCard ? 15 : (compact ? 10.5 : 11.5), weight: .medium, design: .monospaced))
+                        .font(EditorTheme.font(isCard ? .subhead : (compact ? .tiny : .caption), weight: .medium, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.75))
                         .lineLimit(1)
                         .fixedSize()
                 }
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(EditorTheme.font(size: compact ? 11 : 13, weight: .bold))
+                        .font(EditorTheme.font(compact ? .caption : .body, weight: .bold))
                         .foregroundStyle(.white)
                 }
             }
@@ -405,7 +405,7 @@ struct VideoExportPanel: View {
     private var sheetFoot: some View {
         HStack(alignment: .center, spacing: 16) {
             Text(verbatim: exportFootSummary)
-                .font(EditorTheme.font(size: 15, design: .monospaced))
+                .font(EditorTheme.font(.subhead, design: .monospaced))
                 .foregroundStyle(theme.tools.secondaryText)
                 .lineLimit(1)
             Spacer(minLength: 0)
@@ -413,7 +413,7 @@ struct VideoExportPanel: View {
                 runPaid(.videoStudioExport) { model.export() }
             } label: {
                 Text(server != nil ? Self.exportTitle(isServerRun: true) : model.exportButtonTitle)
-                    .font(EditorTheme.font(size: 17, weight: .semibold))
+                    .font(EditorTheme.font(.headline, weight: .semibold))
                     .foregroundStyle(.black)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -480,14 +480,14 @@ struct VideoExportPanel: View {
                 .frame(width: 24, height: 24)
                 .overlay {
                     Image(systemName: "square.and.arrow.down")
-                        .font(EditorTheme.font(size: 12, weight: .medium))
+                        .font(EditorTheme.font(.footnote, weight: .medium))
                         .foregroundStyle(.white.opacity(0.8))
                 }
             Text(VideoStudioCopy.exportVideo)
-                .font(EditorTheme.font(size: 14.5, weight: .semibold))
+                .font(EditorTheme.font(.callout, weight: .semibold))
                 .foregroundStyle(.white)
             Text(verbatim: VideoStudioMetrics.shortDuration(model.totalDuration))
-                .font(EditorTheme.font(size: 11.5, design: .monospaced))
+                .font(EditorTheme.font(.caption, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.35))
             Spacer(minLength: 0)
             // ✕ goes while the export runs: Cancel Export is the one way out.
@@ -495,7 +495,7 @@ struct VideoExportPanel: View {
                 Button {
                     if let onClose { onClose() } else { model.showToolPanel(nil) }
                 } label: {
-                    IconDisc("xmark", side: closeSize, font: EditorTheme.font(size: 14, weight: .semibold),
+                    IconDisc("xmark", side: closeSize, font: EditorTheme.font(.callout, weight: .semibold),
                              glyph: Color.white, fill: Color.white.opacity(0.10))
                 }
                 .buttonStyle(.plain)
@@ -546,7 +546,7 @@ struct VideoExportPanel: View {
                 }
                 if model.exportNeedsFraming {
                     Text(VideoStudioCopy.yourProjectIs(model.recipe.aspect.displayName))
-                        .font(EditorTheme.font(size: 11, weight: .semibold))
+                        .font(EditorTheme.font(.caption, weight: .semibold))
                         .foregroundStyle(theme.tools.dimText)
                         .padding(.top, AppTheme.Spacing.sm)
                         .padding(.bottom, AppTheme.Spacing.xs)
@@ -558,7 +558,7 @@ struct VideoExportPanel: View {
                 }
                 if windowClass == .duoCover {
                     Text(VideoStudioCopy.railExportNote)
-                        .font(EditorTheme.font(size: 11))
+                        .font(EditorTheme.font(.caption))
                         .foregroundStyle(.white.opacity(0.45))
                         .padding(.top, 8)
                 }
@@ -581,12 +581,12 @@ struct VideoExportPanel: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "square.and.arrow.down")
-                        .font(EditorTheme.font(size: 15, weight: .semibold))
+                        .font(EditorTheme.font(.subhead, weight: .semibold))
                     Text(server != nil ? Self.exportTitle(isServerRun: true) : model.exportButtonTitle)
-                        .font(EditorTheme.font(size: 16, weight: .semibold))
+                        .font(EditorTheme.font(.button, weight: .semibold))
                         .lineLimit(1)
                     Text(verbatim: VideoExportEstimate.label(model.estimatedExportBytes))
-                        .font(EditorTheme.font(size: 13, weight: .medium, design: .monospaced))
+                        .font(EditorTheme.font(.body, weight: .medium, design: .monospaced))
                         .opacity(0.7)
                 }
                 .foregroundStyle(.black)
@@ -615,7 +615,7 @@ struct VideoExportPanel: View {
             Text(model.isListeningForExport
                 ? VideoStudioCopy.listeningForVoices
                 : VideoStudioCopy.exportingPercent(Int((progress * 100).rounded(.down))))
-                .font(EditorTheme.font(size: 13.5, weight: .medium).monospacedDigit())
+                .font(EditorTheme.font(.body, weight: .medium).monospacedDigit())
                 .foregroundStyle(.white)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -631,7 +631,7 @@ struct VideoExportPanel: View {
                 isConfirmingCancel = true
             } label: {
                 Text(VideoStudioCopy.cancelExport)
-                    .font(EditorTheme.font(size: 15, weight: .semibold))
+                    .font(EditorTheme.font(.subhead, weight: .semibold))
                     .foregroundStyle(DataColors.timelineDestructive)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
@@ -649,7 +649,7 @@ struct VideoExportPanel: View {
         HStack(spacing: 10) {
             ProgressView().tint(.white)
             Text(VideoStudioCopy.savingToPhotos)
-                .font(EditorTheme.font(size: 13.5, weight: .medium))
+                .font(EditorTheme.font(.body, weight: .medium))
                 .foregroundStyle(.white)
         }
         .padding(.top, 4)

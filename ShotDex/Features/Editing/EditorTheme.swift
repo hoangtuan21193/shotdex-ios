@@ -14,34 +14,87 @@ enum EditorTheme {
     static let rowDisabled = 0.35
     static let swatchIdle = 0.7
     /// Every tier-D font goes through here (ui-refactor 3.3d): the editor,
-    /// Collage, Video Studio and Watermark write `EditorTheme.font(size:…)`,
-    /// never `.system(size:)`, so there is one choke point the design lint can
-    /// hold the line at. It keeps the point sizes the call sites give — tier D
-    /// is fixed-size by design (DESIGN.md §7.2). It is static, so it cannot
-    /// read the environment theme: an app-wide design or scale can be set here,
-    /// a per-theme font cannot, and the raw sizes still want a type ramp (a
-    /// later step). Text drawn *into* a photo or video is content, not chrome,
-    /// and does not come here.
+    /// Collage, Video Studio and Watermark write `EditorTheme.font(.step)` (or
+    /// `font(size:)` for a computed size), never `.system(size:)`, so there is one choke point the design lint can
+    /// hold the line at. Tier D is fixed-size by design (DESIGN.md §7.2). It is
+    /// static, so it cannot read the environment theme: an app-wide design or
+    /// scale can be set here, a per-theme font cannot. Text drawn *into* a
+    /// photo or video is content, not chrome, and does not come here; nor does
+    /// a glyph sized from its disc (`glyph(size:)`).
+    ///
+    /// Sizes from 9 to 22 snap **down** to the `Step` ramp (Darkroom 18i, D11;
+    /// DESIGN.md §7.2): 11.5 draws at 11, 18 at 17, 20 at 19. Sizes outside
+    /// that band — a 32pt empty-state glyph, a 7pt badge digit — are drawn as
+    /// given. New code names the step: `EditorTheme.font(.body)`.
     static func font(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
-        .system(size: size, weight: weight, design: design) // design-lint: allow system-font — the tier-D funnel itself
+        let drawn = Step.snapping(size)?.rawValue ?? size
+        return .system(size: drawn, weight: weight, design: design) // design-lint: allow system-font — the tier-D funnel itself
     }
 
-    static let chipLabel = EditorTheme.font(size: 13, weight: .medium)
-    static let chipLabelSelected = EditorTheme.font(size: 13, weight: .semibold)
+    /// One step of the tier-D type ramp.
+    static func font(_ step: Step, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+        .system(size: step.rawValue, weight: weight, design: design) // design-lint: allow system-font — the tier-D funnel itself
+    }
+
+    /// The tier-D type ramp: eleven fixed sizes (tier D does not scale with
+    /// Dynamic Type, DESIGN.md §7.2). Change a number here and every editor,
+    /// Collage, Video Studio and Watermark label on that step follows.
+    enum Step: CGFloat, CaseIterable {
+        /// Badge text, timeline ticks.
+        case micro = 9
+        /// Tab labels, dense captions.
+        case tiny = 10
+        /// Group labels, values, pills.
+        case caption = 11
+        /// Panel rows.
+        case footnote = 12
+        /// Chips, list text.
+        case body = 13
+        /// Card titles, prominent rows.
+        case callout = 14
+        /// Band glyphs, desk rows.
+        case subhead = 15
+        /// Primary button labels.
+        case button = 16
+        /// Sheet headlines, large glyphs.
+        case headline = 17
+        /// Panel titles.
+        case title = 19
+        /// Hero numbers.
+        case display = 22
+
+        /// The step a size between 9 and 22 draws at — the largest step not
+        /// above it; nil outside that band.
+        static func snapping(_ size: CGFloat) -> Step? {
+            guard size >= Step.micro.rawValue, size <= Step.display.rawValue else { return nil }
+            return allCases.filter { $0.rawValue <= size }.max { $0.rawValue < $1.rawValue }
+        }
+    }
+
+    /// A glyph sized from the disc or box it sits in (`disc * 0.38`): drawn at
+    /// exactly that size, never snapped to the ramp, so the glyph keeps its
+    /// ratio to the disc (DESIGN.md §7.1). Also the face of content previews
+    /// (a caption typed onto the photo). Not for chrome text — that is a `Step`.
+    static func glyph(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+        .system(size: size, weight: weight, design: design) // design-lint: allow system-font — the tier-D glyph funnel
+    }
+
+    static let chipLabel = EditorTheme.font(.body, weight: .medium)
+    static let chipLabelSelected = EditorTheme.font(.body, weight: .semibold)
 
     // Geometry and motion live in `AppTheme`; tier D re-exports the two motion
     // curves under their editor names so existing call sites stay unchanged.
     static let animation = AppTheme.Motion.standard
     static let panelSpring = AppTheme.Motion.panelSpring
 
-    static let panelTitle = EditorTheme.font(size: 19, weight: .semibold)
-    static let groupLabel = EditorTheme.font(size: 11.5, weight: .bold)
-    static let rowLabel = EditorTheme.font(size: 12)
-    static let rowValue = EditorTheme.font(size: 11.5).monospacedDigit()
-    static let tabLabel = EditorTheme.font(size: 10.5)
-    static let pillLabel = EditorTheme.font(size: 11, weight: .semibold)
-    static let maskTitle = EditorTheme.font(size: 14.5, weight: .semibold)
-    static let maskSubtitle = EditorTheme.font(size: 11.5)
+    static let panelTitle = EditorTheme.font(.title, weight: .semibold)
+    static let groupLabel = EditorTheme.font(.caption, weight: .bold)
+    static let rowLabel = EditorTheme.font(.footnote)
+    static let rowValue = EditorTheme.font(.caption).monospacedDigit()
+    static let tabLabel = EditorTheme.font(.tiny)
+    static let pillLabel = EditorTheme.font(.caption, weight: .semibold)
+    static let maskTitle = EditorTheme.font(.callout, weight: .semibold)
+    static let maskSubtitle = EditorTheme.font(.caption)
 
     // MARK: Scaling type (wide sidebar)
     //
@@ -55,7 +108,7 @@ enum EditorTheme {
     static let sidebarActionLabel = Font.system(.subheadline, design: .default).weight(.semibold)
     /// The glyph in a 34pt band/sidebar disc. Matched to the icon, not to text,
     /// so it stays inside its circle (DESIGN.md §7.1 allows this exception).
-    static let commandGlyph = EditorTheme.font(size: 15, weight: .medium)
+    static let commandGlyph = EditorTheme.font(.subhead, weight: .medium)
 
     /// Whether a coloured trough is **neutral where the slider's anchor is**.
     ///
@@ -194,7 +247,7 @@ struct EditorPillLabel: View {
                 // An icon standing alone is the whole label, so it gets the extra
                 // point size a caption-height glyph next to text does not need.
                 Image(systemName: systemImage)
-                    .font(EditorTheme.font(size: text == nil ? 13 : 11, weight: .semibold))
+                    .font(EditorTheme.font(text == nil ? .body : .caption, weight: .semibold))
                     .foregroundStyle(
                         iconColor
                             ?? (isActive ? Color.white : theme.tools.secondaryText)
