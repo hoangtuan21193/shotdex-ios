@@ -625,7 +625,7 @@ struct DuplicatesScreen: View {
                 }
                 .lineLimit(1)
                 .padding(.horizontal, AppTheme.Spacing.lg)
-                .frame(maxWidth: isRegular ? nil : .infinity, minHeight: 48, alignment: .leading)
+                .frame(maxWidth: isRegular ? nil : .infinity, minHeight: AppTheme.Size.minTouch, alignment: .leading)
                 .glassBackground(Capsule())
                 .contentShape(Capsule())
             }
@@ -643,7 +643,7 @@ struct DuplicatesScreen: View {
                 .font(.headline)
                 .foregroundStyle(.white)
                 .padding(.horizontal, AppTheme.Spacing.xl)
-                .frame(height: 48)
+                .frame(height: AppTheme.Size.minTouch)
                 .background(theme.danger, in: Capsule())
                 .shadow(color: .black.opacity(0.18), radius: 7, y: 4)
             }

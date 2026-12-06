@@ -2710,14 +2710,10 @@ private struct DetailVideoPlayer: View {
             onInteraction()
             model.stepFrame(by: frames)
         } label: {
-            ZStack {
-                Circle().fill(.black.opacity(0.28))
-                Image(systemName: systemImage)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.92))
-            }
-            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
-            .contentShape(Circle())
+            IconDisc(systemImage, side: AppTheme.Size.minTouch,
+                     font: .system(size: 15, weight: .semibold), // design-lint: allow system-font — glyph sized to its disc
+                     glyph: Self.transportGlyph, fill: Self.transportFill)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -2732,32 +2728,20 @@ private struct DetailVideoPlayer: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            ZStack {
-                Circle().fill(.black.opacity(0.28))
-                centerGlyph(systemImage, size: glyphSize, pulse: pulse)
-            }
-            .frame(width: diameter, height: diameter)
-            .contentShape(Circle())
+            IconDisc(systemImage, side: diameter,
+                     font: .system(size: glyphSize, weight: .semibold), // design-lint: allow system-font — glyph sized to its disc
+                     glyph: Self.transportGlyph, fill: Self.transportFill, bounce: pulse)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
     }
 
-    @ViewBuilder
-    private func centerGlyph(
-        _ systemImage: String,
-        size: CGFloat,
-        pulse: Int?
-    ) -> some View {
-        let glyph = Image(systemName: systemImage)
-            .font(.system(size: size, weight: .semibold))
-            .foregroundStyle(.white.opacity(0.92))
-        if let pulse, !reduceMotion {
-            glyph.symbolEffect(.bounce, options: .nonRepeating.speed(1.6), value: pulse)
-        } else {
-            glyph
-        }
-    }
+    /// The transport discs float on the video, not on a panel: a light dim
+    /// that keeps the picture readable, and a near-white glyph (D7 — the
+    /// drawing is `IconDisc`, these are its colours here).
+    private static let transportFill = Color.black.opacity(0.28)
+    private static let transportGlyph = Color.white.opacity(0.92)
 
     /// Single entry point for ±10 s, so the centre buttons and the double-tap
     /// produce identical state — including the bounce.

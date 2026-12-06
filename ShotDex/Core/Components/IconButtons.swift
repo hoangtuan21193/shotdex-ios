@@ -9,30 +9,45 @@ import SwiftUI
 /// Read-only by itself: wrap it in a `Button` for a control, or use
 /// `CompactIconButton` on a browsing screen.
 struct IconDisc: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let systemImage: String
     private let side: CGFloat
     private let font: Font
     private let glyph: Color
     private let fill: Color
+    private let bounce: Int?
 
     /// - Parameters:
     ///   - side: the disc's diameter. Below 44 the caller owns the hit
     ///     target (`CompactIconButton` grows it; a tool band has its own).
     ///   - font: the glyph's font, sized to the disc.
-    init(_ systemImage: String, side: CGFloat, font: Font, glyph: Color = .white, fill: Color) {
+    ///   - bounce: when it changes, the glyph bounces once (the viewer's
+    ///     ±10 s, which a double-tap fires too); nothing under Reduce Motion.
+    init(_ systemImage: String, side: CGFloat, font: Font, glyph: Color = .white, fill: Color, bounce: Int? = nil) {
         self.systemImage = systemImage
         self.side = side
         self.font = font
         self.glyph = glyph
         self.fill = fill
+        self.bounce = bounce
     }
 
     var body: some View {
-        Image(systemName: systemImage)
-            .font(font)
-            .foregroundStyle(glyph)
+        glyphView
             .frame(width: side, height: side)
             .background(fill, in: Circle())
+    }
+
+    @ViewBuilder
+    private var glyphView: some View {
+        let image = Image(systemName: systemImage)
+            .font(font)
+            .foregroundStyle(glyph)
+        if let bounce, !reduceMotion {
+            image.symbolEffect(.bounce, options: .nonRepeating.speed(1.6), value: bounce)
+        } else {
+            image
+        }
     }
 }
 

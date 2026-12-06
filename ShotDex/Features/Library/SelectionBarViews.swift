@@ -59,7 +59,7 @@ struct SelectionOverlay: View {
 // MARK: - Bottom bar
 
 /// Share (leading) · count/size caption (centre) · Delete (trailing) — the
-/// Photos arrangement. Share and Delete are 48pt glass circles and keep their
+/// Photos arrangement. Share and Delete are 44pt (`minTouch`) glass circles and keep their
 /// slots while nothing is picked; the caption then reads "Select Items".
 private struct SelectionBottomBar: View {
     let model: SelectionBarModel
@@ -162,9 +162,9 @@ struct SelectionCountCaption: View {
                 .minimumScaleFactor(0.8)
                 .foregroundStyle(model.selectionCount > 0 ? Color.primary : Color.primary.opacity(0.3))
                 .padding(.horizontal, AppTheme.Spacing.lg)
-                // Same 48pt height and glass as the Share/Delete circles, so
+                // Same height (`minTouch`) and glass as the Share/Delete circles, so
                 // the three read as one bar.
-                .frame(height: 48)
+                .frame(height: AppTheme.Size.minTouch)
                 .contentShape(Capsule())
                 .selectionGlass(Capsule())
         }
@@ -622,7 +622,7 @@ private extension SelectionToolbarItems {
 
 // MARK: - Building blocks
 
-/// A 48pt glass circle button (Share / Delete). Bare monochrome glyph — no
+/// A 44pt (`minTouch`) glass circle button (Share / Delete). Bare monochrome glyph — no
 /// destructive tint on Delete; PhotoKit's own confirmation is the safety net.
 private struct SelectionCircleButton: View {
     let systemImage: String
@@ -635,7 +635,7 @@ private struct SelectionCircleButton: View {
             Image(systemName: systemImage)
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(isEnabled ? Color.primary : Color.primary.opacity(0.3))
-                .frame(width: 48, height: 48)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .contentShape(Circle())
                 .selectionGlass(Circle())
         }
@@ -644,7 +644,7 @@ private struct SelectionCircleButton: View {
     }
 }
 
-/// A 48pt glass pill with a glyph and a verb — the trailing slot where the
+/// A 44pt (`minTouch`) glass pill with a glyph and a verb — the trailing slot where the
 /// screen's one action needs its words (Unhide in the Hidden section).
 private struct SelectionPillButton: View {
     let title: String
@@ -661,7 +661,7 @@ private struct SelectionPillButton: View {
                 .foregroundStyle(isEnabled ? Color.primary : Color.primary.opacity(0.3))
                 .padding(.leading, 15)
                 .padding(.trailing, AppTheme.Spacing.lg)
-                .frame(height: 48)
+                .frame(height: AppTheme.Size.minTouch)
                 .contentShape(Capsule())
                 .selectionGlass(Capsule())
         }

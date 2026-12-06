@@ -131,7 +131,7 @@ struct BurstFramesScreen: View {
                             .font(.headline)
                             .foregroundStyle(.white)
                             .padding(.horizontal, AppTheme.Spacing.xl)
-                            .frame(height: 48)
+                            .frame(height: AppTheme.Size.minTouch)
                             .editorGlass(Capsule())
                             .contentShape(Capsule())
                     }
@@ -605,7 +605,7 @@ struct BurstFramesScreen: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .padding(.horizontal, AppTheme.Spacing.xl)
-                        .frame(height: 48)
+                        .frame(height: AppTheme.Size.minTouch)
                         .background(Capsule().fill(theme.danger))
                         .contentShape(Capsule())
                 }
@@ -621,7 +621,7 @@ struct BurstFramesScreen: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                         .padding(.horizontal, AppTheme.Spacing.xl)
-                        .frame(height: 48)
+                        .frame(height: AppTheme.Size.minTouch)
                         .editorGlass(Capsule())
                         .contentShape(Capsule())
                 }
@@ -650,7 +650,7 @@ struct BurstFramesScreen: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                         .padding(.horizontal, AppTheme.Spacing.xl)
-                        .frame(height: 48)
+                        .frame(height: AppTheme.Size.minTouch)
                         .editorGlass(Capsule())
                         .contentShape(Capsule())
                 }
@@ -666,7 +666,7 @@ struct BurstFramesScreen: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 48)
+                        .frame(height: AppTheme.Size.minTouch)
                         .background(Capsule().fill(theme.danger))
                         .contentShape(Capsule())
                 }
