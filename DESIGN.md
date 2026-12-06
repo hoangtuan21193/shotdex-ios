@@ -37,7 +37,7 @@ Mỗi màn hình phải khai báo rõ mình thuộc tầng nào. Không trộn h
 Sau ba vòng mockup (pastel, tile màu, Editorial), người dùng chọn kiểu **A · Darkroom**: giống màn hình sau máy ảnh, không
 giống Cài đặt hệ thống. Bản thử chạy thật trên simulator trước khi chốt.
 
-- **Luôn tối.** Gốc app gắn `.theme(_:)`, đặt `.preferredColorScheme(theme.colorScheme)` (Darkroom = `.dark`); không còn bản sáng trên iPhone/iPad/Duo (Mac chưa đổi).
+- **Luôn tối.** Gốc app gắn `.theme(_:)`, đặt `.preferredColorScheme(theme.colorScheme)` (Darkroom = `.dark`); không còn bản sáng trên iPhone/iPad/Duo. Mac giữ giao diện macOS (control hệ thống, sáng/tối theo máy, viền 0,5px) — người dùng chốt 2026-12-06 (Darkroom 18k), không chuyển Darkroom.
   Tầng A/B/C đọc màu từ `@Environment(\.theme)` (`Theme.darkroom`), không gọi system color trực tiếp.
 - **Vai trò trong `Theme.darkroom`** (§2b.1):
   `page` #0B0B0C (nền trang tab duyệt), `surface` #1C1C1E (ô số liệu, hàng là hộp — trùng màu hàng `List` grouped ở chế độ tối, để màn Form và hộp tự vẽ nằm trên một mặt), `hairline` trắng 10 %,
