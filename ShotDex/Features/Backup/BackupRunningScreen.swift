@@ -97,7 +97,7 @@ struct BackupRunningScreen: View {
                         Label(String(localized: "\(failed.count) Files Not Copied", comment: "Backup detail row: files that failed"), systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.primary)
                     }
-                    .tint(.orange)
+                    .tint(theme.warning)
                 }
                 NavigationLink {
                     BackupFilesScreen(jobId: job.id)
@@ -211,7 +211,7 @@ struct BackupRunningScreen: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(status.title)
                         .font(.title2.weight(.bold))
-                        .foregroundStyle(status.tone.color == .secondary ? Color.primary : status.tone.color)
+                        .foregroundStyle(status.tone.isHued ? status.tone.color(in: theme) : theme.textPrimary)
                     Text(status.detail)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -290,7 +290,7 @@ struct BackupRunningScreen: View {
             Text(String(localized: "Watching · new photos back up as they appear", comment: "Backup detail: the job keeps watching its source"))
                 .foregroundStyle(.secondary)
         } icon: {
-            Image(systemName: "eye").foregroundStyle(.green)
+            Image(systemName: "eye").foregroundStyle(theme.success)
         }
         .font(.footnote)
     }

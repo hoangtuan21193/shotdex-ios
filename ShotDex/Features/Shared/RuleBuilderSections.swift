@@ -6,6 +6,7 @@ import SwiftUI
 /// `List`. Used by both the smart-album editor (`SmartAlbumEditorSheet`) and
 /// the Library advanced search (`AdvancedSearchSheet`) so the two stay in sync.
 struct RuleBuilderSections: View {
+    @Environment(\.theme) private var theme
     @Binding var query: SmartAlbumQuery
     let brands: [String]
     let bodies: [String]
@@ -244,7 +245,7 @@ struct RuleBuilderSections: View {
                     Button(role: .destructive) {
                         query.groups.removeAll { $0.id == group.id }
                     } label: {
-                        Image(systemName: "minus.circle.fill").font(.title3).foregroundStyle(.red)
+                        Image(systemName: "minus.circle.fill").font(.title3).foregroundStyle(theme.danger)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Delete condition")

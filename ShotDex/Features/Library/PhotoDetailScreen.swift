@@ -1005,7 +1005,7 @@ struct PhotoDetailScreen: View {
             case .cornerStall:
                 Image(systemName: "exclamationmark.icloud")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(theme.warning)
                     .frame(width: 22, height: 22)
                     .accessibilityLabel(String(localized: "iCloud download stalled"))
             default:
@@ -2087,7 +2087,7 @@ struct PhotoDetailScreen: View {
                     if isDownloadStalled {
                         Image(systemName: "exclamationmark.icloud")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(theme.warning)
                             .accessibilityLabel(String(localized: "iCloud download stalled"))
                     } else {
                         ICloudDownloadRing(progress: downloadProgress)

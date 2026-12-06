@@ -41,8 +41,8 @@ struct CullSummaryCard: View {
                     // unflagged, no Review.
                     if summary.rejected > 0, let onDeleteRejected {
                         cardButton(deleteTitle ?? MarkCopy.deleteRejected(summary.rejected), systemImage: "trash",
-                                   foreground: DataColors.timelineDestructive,
-                                   background: Color.red.opacity(0.16), action: onDeleteRejected)
+                                   foreground: theme.danger,
+                                   background: theme.danger.opacity(0.16), action: onDeleteRejected)
                     }
                     if summary.unflagged > 0 {
                         cardButton(MarkCopy.reviewUnflagged, foreground: .white,

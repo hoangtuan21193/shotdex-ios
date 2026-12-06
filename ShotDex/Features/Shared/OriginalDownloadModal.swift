@@ -9,6 +9,7 @@ import UIKit
 /// list take the same place at the same width. Centered in the scene's safe
 /// area, so on the Duo's cover it is never under the 84 pt rail.
 struct OriginalDownloadModal: View {
+    @Environment(\.theme) private var theme
     let batch: LazyShareBatch
 
     var body: some View {
@@ -56,7 +57,7 @@ struct OriginalDownloadModal: View {
             if batch.preparation?.isStalled == true {
                 Label(OriginalPreparationState.stallMessage, systemImage: "exclamationmark.icloud")
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(theme.warning)
                     .multilineTextAlignment(.center)
             }
         }
@@ -78,7 +79,7 @@ struct OriginalDownloadModal: View {
         VStack(spacing: AppTheme.Spacing.md) {
             Image(systemName: "exclamationmark.icloud")
                 .font(.system(size: 28, weight: .medium))
-                .foregroundStyle(.orange)
+                .foregroundStyle(theme.warning)
                 .accessibilityHidden(true)
             Text(state.failureTitle)
                 .font(.headline)
@@ -217,7 +218,7 @@ struct JobProgressCard<Accessory: View>: View {
                 }
                 .buttonStyle(.borderless)
                 .keyboardShortcut(.cancelAction)
-                .foregroundStyle(cancelRole == .destructive ? Color.red : tint)
+                .foregroundStyle(cancelRole == .destructive ? theme.danger : tint)
                 .disabled(isCancelDisabled)
                 .opacity(isCancelDisabled ? 0.4 : 1)
             }

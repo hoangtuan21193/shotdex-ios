@@ -41,6 +41,10 @@ struct ThemeTests {
         #expect(rgba(theme.fillStrong) == RGBA(r: 120, g: 120, b: 128, a: 82))
         #expect(rgba(theme.overlayPill) == white(0, 0.55))
         #expect(rgba(theme.accent) == RGBA(r: 235, g: 149, b: 38, a: 255))
+        // Status roles: muted on purpose (darkroom-18i D1), not the system hues.
+        #expect(rgba(theme.success) == RGBA(r: 0x7F, g: 0xC7, b: 0x8E, a: 255))
+        #expect(rgba(theme.warning) == RGBA(r: 0xE8, g: 0xC2, b: 0x5A, a: 255))
+        #expect(rgba(theme.danger) == RGBA(r: 0xEF, g: 0x6F, b: 0x63, a: 255))
         #expect(rgba(theme.accentFill) == RGBA(r: 235, g: 149, b: 38, a: 255))
         #expect(rgba(theme.onAccentFill) == white(0))
         #expect(rgba(theme.selection) == rgba(theme.accent))

@@ -100,6 +100,7 @@ và đọc vai trò từ theme; `Tools/design-lint` chặn mọi cách vẽ tay 
 | `fillStrong` | nền ô nhập, chip token, giếng picker — thứ người dùng gõ vào hoặc chạm (nhãn dùng `fill`/`StatusBadge`) | secondarySystemFill |
 | `overlayPill` | nền nhãn và đĩa đặt **trên ảnh** (mọi theme) | đen 55 % |
 | `accent` · `accentFill` · `onAccentFill` | chữ/glyph accent · nền nút chính · chữ trên nền đó (§3.1) | #EB9526 · #EB9526 · đen |
+| `success` · `warning` · `danger` | trạng thái xong · cần xem · lỗi/huỷ (§3.2), luôn kèm chữ hoặc glyph | #7FC78E · #E8C25A · #EF6F63 |
 | `selection` · `selectionWidth` | vòng chọn (`.selectionRing`) | accent · 2pt |
 | `readoutDesign` · `labelTracking(Tight)` · `label(_:)` / `figure(_:)` | mặt chữ số đo, giãn chữ hoa, font readout | mono · 1.2 (0.6) |
 | `tools` (`ToolsPalette`) | toàn bộ màu tầng D (§3.3) | `ToolsPalette.dark` |
@@ -184,7 +185,7 @@ tính là nút: công tắc bật, badge chọn ảnh trong lưới, chart, vòn
 (MAC_STYLE), và nền amber nhạt chỉ để trang trí, không bấm được (ô icon Empty Library/Onboarding/Ingest, bong bóng chat của
 người dùng và pill trạng thái ở Support, vùng thả Set Aside của Collage).
 
-Không dùng `Color.accentColor`, không dùng `.orange`, không hardcode `#EB9526`. Đọc `theme.accent` (chữ, glyph), `theme.accentFill` + `theme.onAccentFill` (nút có chữ), `theme.selection` + `selectionWidth` (viền chọn); `AppAccent` chỉ còn ở nơi không đọc được environment (UIKit, gốc app). Trong `ButtonStyle` cần accent thì truyền vào qua init, vì `@Environment` không resolve trong `makeBody`.
+Không dùng `Color.accentColor`, không dùng `.orange` (cảnh báo là `theme.warning`), không hardcode `#EB9526`. Đọc `theme.accent` (chữ, glyph), `theme.accentFill` + `theme.onAccentFill` (nút có chữ), `theme.selection` + `selectionWidth` (viền chọn); `AppAccent` chỉ còn ở nơi không đọc được environment (UIKit, gốc app). Trong `ButtonStyle` cần accent thì truyền vào qua init, vì `@Environment` không resolve trong `makeBody`.
 
 ### 3.2 Bảng màu tầng A/B/C
 
@@ -203,9 +204,14 @@ chưa có vai trò (`.systemFill`, `.secondarySystemFill`).
 | Nền control phụ | `.secondarySystemFill` |
 | Chữ chính / phụ / mờ | `theme.textPrimary` / `textSecondary` / `textTertiary` |
 | Đường kẻ | `theme.hairline` (`Hairline()`) |
-| Phá hủy | `.red` (system) |
-| Thành công | `.green` (system) |
-| Cảnh báo | `.orange` (system) |
+| Phá hủy, lỗi | `theme.danger` (chữ lỗi, tint nút huỷ; Darkroom #EF6F63) |
+| Thành công | `theme.success` (Darkroom #7FC78E) |
+| Cảnh báo | `theme.warning` (Darkroom #E8C25A, vàng — tách khỏi cam accent) |
+
+Ba vai trò trạng thái, dịu hơn green/orange/red hệ thống (user 2026-12-06, `.planboard/darkroom-18i` D1); theme sáng
+dùng màu hệ thống. Màu trạng thái luôn đi kèm chữ hoặc glyph (chấm, tam giác, dấu check) — không chỉ màu, vì vàng cảnh
+báo và cam accent gần nhau với người khó phân biệt màu. Giữ màu hệ thống: công tắc + link xanh trong Settings
+(FS-21 AC-36), swipe action, ô icon màu của Settings. Là dữ liệu, không phải trạng thái: ghim bản đồ, sao đánh giá.
 
 ### 3.3 Bảng màu tầng D
 
@@ -348,7 +354,7 @@ khớp lọc trắng (sáng nhất).
 | Máy tìm thấy trong mạng: laptop / Mac để bàn / NAS / PC (quét cổng 445) | `laptopcomputer` / `desktopcomputer` / `externaldrive.connected.to.line.below` / `pc` |
 | Rescan / làm lại | `arrow.clockwise` |
 | Bản gốc chỉ có trên iCloud (panel info của viewer, ô filmstrip editor) | `icloud` — viewer: 14 semibold `.secondary` ở mép phải hàng tiêu đề panel info; filmstrip: 9 semibold trắng trong đĩa 16pt đen 55% góc trên-phải ô |
-| iCloud không phản hồi / tải thất bại | `exclamationmark.icloud` `.orange` (viewer 14 semibold; thẻ `OriginalDownloadModal` 28 medium) |
+| iCloud không phản hồi / tải thất bại | `exclamationmark.icloud` `theme.warning` (viewer 14 semibold; thẻ `OriginalDownloadModal` 28 medium) |
 | Đang tải bản gốc từ iCloud | `ICloudDownloadRing` (vòng quanh `icloud` 9 semibold) — viewer **22pt** (đứng riêng góc trên-phải khi zoom), filmstrip **16pt** tint `theme.accent`; không ghi số, VoiceOver đọc % |
 | RAW mà iOS không đọc được | `exclamationmark.triangle.fill` — ô lưới: trắng 10 semibold, **đứng đầu** hàng glyph trạng thái; viewer: 14 semibold `.secondary` trong hàng tiêu đề panel info, bên trái glyph iCloud, nút 44pt mở card |
 | Mục lọc Unsupported RAW | `exclamationmark.triangle` |
@@ -485,7 +491,8 @@ công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay 
 - **Nhãn trạng thái** (Offline, Not Syncing, Added, Draft, loại nguồn) là `StatusBadge`
   (`Core/Components/StatusBadge.swift`), tầng A–C: `.caption` đậm vừa, `theme.textSecondary` trên `theme.fill`, capsule,
   đệm 8 ngang / 2 dọc (nửa bước `xs`, để capsule nằm trên dòng chữ), glyph tuỳ chọn. Là chữ, không phải control: không accent, không trông như bấm được. Không dùng cho số chưa đọc
-  (nền accent), nhãn đặt trên ảnh (`PhotoOverlayPill`) hay chip bấm để thêm/bớt.
+  (nền accent), nhãn đặt trên ảnh (`PhotoOverlayPill`) hay chip bấm để thêm/bớt. Ngoại lệ có tên: dấu trạng thái
+  (chấm nguồn/backup, glyph kết quả, pill Shipped) mang `theme.success`/`warning`/`danger`; nền vẫn `fill`.
 - **Đĩa tròn có glyph** (nút tròn nhỏ, badge tròn, nút tròn của editor) là `IconDisc` (`Core/Components/IconButtons.swift`):
   glyph trên đĩa đặc, người gọi đặt cỡ, font, màu glyph và màu nền — màn duyệt truyền vai trò `theme`, tầng D truyền
   `theme.tools`. Chỉ để vẽ; muốn bấm thì bọc `Button`, trên màn duyệt dùng `CompactIconButton` (vẽ `Size.compactButton`,

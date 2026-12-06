@@ -143,7 +143,7 @@ struct SmartAlbumEditorSheet: View {
                     RuleBuilderSections.labelledRow(Text(verbatim: "")) {
                         Text(SmartAlbumStore.NameError.takenMessage(trimmedName))
                             .font(.footnote)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(theme.danger)
                     }
                 }
                 rules(.labelledScope)
@@ -183,7 +183,7 @@ struct SmartAlbumEditorSheet: View {
                 } footer: {
                     if isDuplicateName {
                         Text(SmartAlbumStore.NameError.takenMessage(trimmedName))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(theme.danger)
                     }
                 }
 

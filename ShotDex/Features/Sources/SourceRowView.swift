@@ -47,7 +47,7 @@ struct SourceRowView: View {
                     } else {
                         Text(text.detail())
                             .font(.subheadline)
-                            .foregroundStyle(text.needsAttention ? Color.orange : theme.textSecondary)
+                            .foregroundStyle(text.needsAttention ? theme.warning : theme.textSecondary)
                             .lineLimit(2)
                     }
                 }
@@ -55,7 +55,7 @@ struct SourceRowView: View {
                 if let problem = row.sidecarProblem {
                     Text(problem)
                         .font(.footnote)
-                        .foregroundStyle(Color.orange)
+                        .foregroundStyle(theme.warning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if row.text.status == .needsAccess, let onGrantAccess {
@@ -72,9 +72,9 @@ struct SourceRowView: View {
 
     private var dotColor: Color {
         switch text.dot {
-        case .ok: .green
-        case .away: Color(.systemGray)
-        case .attention: .orange
+        case .ok: theme.success
+        case .away: theme.textTertiary
+        case .attention: theme.warning
         }
     }
 

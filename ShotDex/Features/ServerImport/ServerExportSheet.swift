@@ -443,7 +443,7 @@ struct ServerExportSheet: View {
         let failure = model.failure(at: destination)
         return HStack(alignment: .firstTextBaseline) {
             Image(systemName: failure == nil ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .foregroundStyle(failure == nil ? Color.green : Color.orange)
+                .foregroundStyle(failure == nil ? theme.success : theme.warning)
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.title(of: destination))
                 switch failure {

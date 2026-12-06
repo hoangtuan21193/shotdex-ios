@@ -342,7 +342,7 @@ struct ServerUploadSheet: View {
                             Label("Delete \(summary.deletableAssetIds.count) from This Device", systemImage: "trash")
                                 // The glyph otherwise keeps the list's blue
                                 // beside the red text.
-                                .foregroundStyle(.red)
+                                .foregroundStyle(theme.danger)
                             if model.isDeleting { Spacer(); ProgressView() }
                         }
                     }

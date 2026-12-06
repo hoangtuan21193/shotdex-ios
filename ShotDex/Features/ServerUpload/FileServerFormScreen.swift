@@ -124,7 +124,7 @@ struct FileServerFormScreen: View {
             if let message = testMessage {
                 Text(message)
                     .font(.footnote)
-                    .foregroundStyle(test == .passed || test == .signedIn ? theme.textSecondary : Color.red)
+                    .foregroundStyle(test == .passed || test == .signedIn ? theme.textSecondary : theme.danger)
             }
             if case .failed(.localNetworkDenied) = test {
                 Button("Open Settings") {
@@ -389,7 +389,7 @@ struct FileServerFormScreen: View {
             if let error = folderSignIn.error {
                 Text(error)
                     .font(.footnote)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(theme.danger)
             }
         }
     }
@@ -463,7 +463,7 @@ struct FileServerFormScreen: View {
         if draft.server.isUnencrypted {
             Label("Passwords and photos are sent unencrypted. Use this only on your home network.", systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote)
-                .foregroundStyle(.orange)
+                .foregroundStyle(theme.warning)
         }
     }
 
@@ -530,10 +530,10 @@ struct FileServerFormScreen: View {
         case .idle: EmptyView()
         case .running: ProgressView()
         case .passed, .signedIn:
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.success)
                 .accessibilityLabel("Connected")
         case .failed:
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(theme.danger)
                 .accessibilityLabel("Failed")
         }
     }

@@ -183,7 +183,7 @@ struct ServerDownloadSheet: View {
                     if let short = model.spaceShortfall {
                         Text("Not enough space on this device — about \(ByteCountFormatter.string(fromByteCount: short, countStyle: .file)) more needed.",
                              comment: "Download from server: free space too low")
-                            .foregroundStyle(.red)
+                            .foregroundStyle(theme.danger)
                     }
                 }
             }

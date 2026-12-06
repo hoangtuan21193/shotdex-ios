@@ -64,7 +64,7 @@ struct IngestOptionsPanel: View {
                 } footer: {
                     VStack(spacing: AppTheme.Spacing.xs) {
                         if let footer = model.readiness.footer {
-                            Text(footer).foregroundStyle(.red)
+                            Text(footer).foregroundStyle(theme.danger)
                         } else if let destination = model.destination {
                             Text(IngestCopy.summaryFooter(count: model.checkedCount, bytes: model.checkedBytes, destination: destination.name))
                         }

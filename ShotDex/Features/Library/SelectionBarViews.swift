@@ -196,6 +196,7 @@ struct SelectionCountCaption: View {
 /// never hides, so the title, the date under it and the grid's pinned headers
 /// stay put when selection starts.
 struct SelectionToolbarItems: ToolbarContent {
+    @Environment(\.theme) private var theme
     let model: SelectionBarModel
     /// Compare and Edit as icons, for the Duo's inner display: its vertical
     /// toolbar takes icon items only, so words stay behind in a row of their
@@ -270,12 +271,12 @@ struct SelectionToolbarItems: ToolbarContent {
                         comment: "On This iPhone selection bar: delete the kept copies of the selected photos, not the photos"
                     ))
                 }
-                .tint(.red)
+                .tint(theme.danger)
                 .disabled(model.selectionCount == 0 || model.isDeleting)
                 .accessibilityHint(String(localized: "Deletes the kept copies, not the photos.", comment: "VoiceOver hint: On This iPad's Remove from iPad"))
             } else {
                 Button(role: .destructive, action: model.onDelete) { Image(systemName: "trash") }
-                    .tint(.red)
+                    .tint(theme.danger)
                     .disabled(model.selectionCount == 0 || model.isDeleting)
                     .accessibilityLabel(String(localized: "Delete", comment: "iPad selection toolbar: delete the selected photos"))
             }

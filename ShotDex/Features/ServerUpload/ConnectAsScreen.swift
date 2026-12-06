@@ -65,7 +65,7 @@ struct ConnectAsScreen: View {
             } footer: {
                 if let error = model.signIn.error {
                     Text(error)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(theme.danger)
                 }
             }
         }

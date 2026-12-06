@@ -9,6 +9,7 @@ import SwiftUI
 /// the map. A photo that already carries a coordinate can also have it removed,
 /// which is the only way to strip GPS from a shot without re-exporting it.
 struct AdjustLocationSheet: View {
+    @Environment(\.theme) private var theme
     let request: AssetActionsCoordinator.LocationRequest
     /// `nil` clears the location.
     let onApply: (CLLocationCoordinate2D?) -> Void
@@ -91,7 +92,7 @@ struct AdjustLocationSheet: View {
                             onApply(nil)
                             dismiss()
                         }
-                        .tint(.red)
+                        .tint(theme.danger)
                     }
                 }
             }

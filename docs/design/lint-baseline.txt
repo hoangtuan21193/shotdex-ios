@@ -47,7 +47,6 @@ system-color	ShotDex/Features/Library/ViewerInspector.swift	1
 system-font	ShotDex/Features/ServerImport/NetworkShortcutTile.swift	1
 hand-shape	ShotDex/Features/Shared/PhotoCompareScreen.swift	3
 system-font	ShotDex/Features/Shared/SourceDeletionFlow+App.swift	1
-system-color	ShotDex/Features/Sources/SourceRowView.swift	1
 hand-shape	ShotDex/Features/Statistics/StatisticsScreen.swift	1
 hand-shape	ShotDex/Features/Support/SupportScreen.swift	1
 radius-style	ShotDex/Features/Unlock/UnlockSheet.swift	1

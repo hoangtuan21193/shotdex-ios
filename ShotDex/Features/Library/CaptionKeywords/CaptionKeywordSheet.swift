@@ -54,6 +54,7 @@ private struct CaptionKeywordSheetHost: View {
 /// Caption. Apply is one write; the sheet closes, a banner says what changed
 /// and offers Undo for 4 s, and the selection stays as it was.
 struct CaptionKeywordSheet: View {
+    @Environment(\.theme) private var theme
     @State var model: CaptionKeywordSheetModel
     let banner: AppBannerModel
     @Environment(\.dismiss) private var dismiss
@@ -185,13 +186,13 @@ struct CaptionKeywordSheet: View {
                     HStack {
                         Text(row.keyword)
                             .strikethrough(removing)
-                            .foregroundStyle(removing ? Color.red : Color.primary)
+                            .foregroundStyle(removing ? theme.danger : theme.textPrimary)
                         Spacer()
                         Text(KeywordCopy.share(row.count, of: model.photoCount))
                             .font(.subheadline.monospacedDigit())
                             .foregroundStyle(.secondary)
                         Image(systemName: removing ? "arrow.uturn.backward.circle" : "minus.circle")
-                            .foregroundStyle(removing ? Color.secondary : Color.red)
+                            .foregroundStyle(removing ? theme.textSecondary : theme.danger)
                             .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                     }
                     .contentShape(Rectangle())

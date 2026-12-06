@@ -69,6 +69,18 @@ struct Theme: Identifiable, Equatable, Sendable {
     let accentFill: Color
     /// Text and glyphs on `accentFill`.
     let onAccentFill: Color
+
+    // MARK: Status
+
+    /// A finished or healthy state: a check after a test, a source that is
+    /// up to date. Muted so a status never outshouts the one accent
+    /// (user 2026-12-06, `.planboard/darkroom-18i` D1).
+    let success: Color
+    /// Needs a look but nothing is lost: a server out of reach, a shortfall,
+    /// a copy that would be permanent.
+    let warning: Color
+    /// Failed, or about to delete: an error line, a destructive button's tint.
+    let danger: Color
     /// The ring around a selected card or tile.
     let selection: Color
     let selectionWidth: CGFloat
@@ -290,6 +302,9 @@ extension Theme {
         accent: AppAccent.color,
         accentFill: AppAccent.fill,
         onAccentFill: AppAccent.onFill,
+        success: Color(red: 0x7F / 255, green: 0xC7 / 255, blue: 0x8E / 255),
+        warning: Color(red: 0xE8 / 255, green: 0xC2 / 255, blue: 0x5A / 255),
+        danger: Color(red: 0xEF / 255, green: 0x6F / 255, blue: 0x63 / 255),
         selection: AppAccent.color,
         selectionWidth: 2,
         readoutDesign: .monospaced,
@@ -319,6 +334,9 @@ extension Theme {
         accent: AppAccent.color,
         accentFill: AppAccent.fill,
         onAccentFill: AppAccent.onFill,
+        success: Color(.systemGreen),
+        warning: Color(.systemOrange),
+        danger: Color(.systemRed),
         selection: AppAccent.color,
         selectionWidth: 2,
         readoutDesign: .monospaced,

@@ -284,6 +284,7 @@ extension BackupFormModel: Identifiable {
 /// One job: source → connection, folder and content, a bar while there is
 /// one, the status lines and the one action that fits (board `PH_Backup`).
 struct BackupJobCard: View {
+    @Environment(\.theme) private var theme
     let job: BackupJob
     var isSelected = false
     var perform: (BackupStatusText.Action) -> Void
@@ -328,7 +329,7 @@ struct BackupJobCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(status.title)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(status.tone.color)
+                        .foregroundStyle(status.tone.color(in: theme))
                     Text(status.detail)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -405,12 +406,15 @@ struct BackupJobInfo {
 }
 
 extension BackupStatusText.Tone {
-    var color: Color {
+    /// Whether the tone carries a status colour; the others are plain text.
+    var isHued: Bool { self == .ok || self == .attention }
+
+    func color(in theme: Theme) -> Color {
         switch self {
-        case .ok: .green
-        case .active: .secondary
-        case .waiting: .secondary
-        case .attention: .orange
+        case .ok: theme.success
+        case .active: theme.textSecondary
+        case .waiting: theme.textSecondary
+        case .attention: theme.warning
         }
     }
 }

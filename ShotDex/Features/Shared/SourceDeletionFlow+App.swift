@@ -197,7 +197,7 @@ struct DeleteCopiesSheet: View {
                     }
                     Text(destination(row.destination))
                         .font(.footnote)
-                        .foregroundStyle(isPermanent(row.destination) ? Color.orange : Color.secondary)
+                        .foregroundStyle(isPermanent(row.destination) ? theme.danger : theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)

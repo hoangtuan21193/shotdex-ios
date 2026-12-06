@@ -94,7 +94,7 @@ struct FileExportSummaryView: View {
             ScrollView {
                 VStack(spacing: AppTheme.Spacing.lg) {
                     IconDisc(summary.isClean ? "checkmark" : "exclamationmark.triangle", side: 56, font: .title2.weight(.semibold),
-                             glyph: summary.isClean ? Color.green : Color.orange, fill: (summary.isClean ? Color.green : Color.orange).opacity(0.18))
+                             glyph: summary.isClean ? theme.success : theme.warning, fill: (summary.isClean ? theme.success : theme.warning).opacity(0.18))
                         .accessibilityHidden(true)
                     VStack(spacing: AppTheme.Spacing.sm) {
                         Text(verbatim: summary.headline)

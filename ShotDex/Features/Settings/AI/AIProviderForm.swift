@@ -5,6 +5,7 @@ import SwiftUI
 /// once saved only its last four characters show), model from the
 /// service's own list, Test, Delete.
 struct AIProviderForm: View {
+    @Environment(\.theme) private var theme
     let kind: AIProvider.Kind
     let existing: AIProvider?
     let onFinish: () -> Void
@@ -154,11 +155,11 @@ struct AIProviderForm: View {
                 String(localized: "Working · \(seconds.formatted(.number.precision(.fractionLength(1)))) s", comment: "AI provider form: test passed, with the time it took"),
                 systemImage: "checkmark"
             )
-            .foregroundStyle(.green)
+            .foregroundStyle(theme.success)
             .font(.subheadline)
         case .failed(let message):
             Text(message)
-                .foregroundStyle(.red)
+                .foregroundStyle(theme.danger)
                 .font(.subheadline)
                 .multilineTextAlignment(.trailing)
         }

@@ -586,7 +586,7 @@ private struct EventAlbumsDoneView: View {
         List {
             Section {
                 VStack(spacing: AppTheme.Spacing.sm) {
-                    Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green)
+                    Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(theme.success)
                     Text("\(albums) Albums in Photos", comment: "Event Albums done: how many albums were made").font(.title2.bold())
                     Text("In the folder ShotDex Events", comment: "Event Albums done: where the albums are").foregroundStyle(theme.textSecondary)
                 }

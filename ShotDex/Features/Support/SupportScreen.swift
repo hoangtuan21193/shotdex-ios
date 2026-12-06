@@ -262,7 +262,7 @@ extension SupportTicketStatus {
         switch self {
         case .open, .triaged, .declined, .duplicate: theme.textSecondary
         case .planned, .inProgress: theme.textPrimary
-        case .shipped: .green // status hue, DESIGN.md §3.2; a theme role is row 18
+        case .shipped: theme.success
         }
     }
 }
