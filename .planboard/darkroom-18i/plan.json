@@ -1,0 +1,506 @@
+{
+ "title": "Darkroom: những chỗ cần bạn quyết (hàng 18i)",
+ "context": "Đợt chuyển cả app sang giao diện Darkroom đã xong gần hết. Còn lại những chỗ đổi điều bạn nhìn thấy, nên Claude không tự làm.\nMỗi câu đã chọn sẵn một phương án; đồng ý thì không cần bấm. Phần kỹ thuật Claude tự quyết ở trang cuối.",
+ "pages": [
+  {
+   "id": "color",
+   "title": "Màu",
+   "intro": "Màu trạng thái, thanh tiến trình và lớp tối.",
+   "decisions": [
+    {
+     "id": "D1",
+     "title": "Chữ báo trạng thái (lỗi, xong, cảnh báo) nên có màu thế nào?",
+     "image": "d1-system.svg",
+     "why": "Hiện có 46 màn dùng đỏ/xanh/cam sáng chói của iOS; trên nền tối Darkroom chúng nổi hơn cả nút chính.",
+     "proposal": "Ba màu trạng thái riêng của app, dịu hơn một chút, dùng chung mọi màn: đổi một chỗ là đổi hết.",
+     "options": [
+      {
+       "id": "muted",
+       "label": "Ba màu riêng, dịu hơn",
+       "image": "d1-muted.svg",
+       "pros": [
+        "Hợp nền tối",
+        "Đổi theme chỉ sửa một chỗ"
+       ],
+       "cons": [
+        "Khác màu hệ thống một chút"
+       ],
+       "effort": "M",
+       "recommended": true
+      },
+      {
+       "id": "system",
+       "label": "Giữ màu iOS như hiện tại",
+       "image": "d1-system.svg",
+       "pros": [
+        "Quen mắt"
+       ],
+       "cons": [
+        "Chói trên nền tối",
+        "46 file vẫn tự đặt màu"
+       ],
+       "effort": "S"
+      },
+      {
+       "id": "mono",
+       "label": "Xám + biểu tượng, chỉ lỗi màu đỏ",
+       "image": "d1-mono.svg",
+       "pros": [
+        "Yên nhất"
+       ],
+       "cons": [
+        "Khó lướt tìm cái lỗi/cảnh báo"
+       ],
+       "effort": "M"
+      }
+     ],
+     "tech": "Thêm theme.success/warning/danger vào mọi Theme; thay .green/.orange/.red ở 46 file Features (status, check xong, shortfall, glyph tóm tắt).",
+     "tasks": [
+      "Vai trò màu trạng thái — Core/Theme",
+      "Thay ở 46 file — Features/**"
+     ]
+    },
+    {
+     "id": "D2",
+     "title": "Thanh tiến trình và đồng hồ \"giữ lại\" có tô cam không?",
+     "image": "d2-accent.svg",
+     "why": "Luật Darkroom: cam chỉ cho nút chính và thứ đang chọn. Thanh cam làm màn có hai điểm cam tranh nhau.",
+     "proposal": "Thanh màu trắng xám; cam để dành cho nút chính.",
+     "options": [
+      {
+       "id": "white",
+       "label": "Trắng",
+       "image": "d2-white.svg",
+       "pros": [
+        "Đúng luật một điểm cam"
+       ],
+       "cons": [
+        "Ít \"sống động\" hơn"
+       ],
+       "effort": "S",
+       "recommended": true
+      },
+      {
+       "id": "accent",
+       "label": "Giữ cam",
+       "image": "d2-accent.svg",
+       "pros": [
+        "Dễ thấy đang chạy"
+       ],
+       "cons": [
+        "Phá luật accent"
+       ],
+       "effort": "S"
+      }
+     ],
+     "tech": "ProgressView tint, kept-meter (Duplicates/Cull).",
+     "tasks": [
+      "Tint thanh tiến trình — Features/Duplicates, Features/Cull"
+     ]
+    },
+    {
+     "id": "D3",
+     "title": "Lớp tối phủ sau popup/menu: một độ tối chung hay mỗi màn một kiểu?",
+     "image": "d3-one.svg",
+     "why": "Hiện có khoảng 21 lớp tối mỗi cái một độ (20–70%): mở hai popup khác nhau thấy nền tối khác nhau.",
+     "proposal": "Một độ tối chung (50%), riêng lớp chữ trên ảnh giữ dải mờ dần như cũ.",
+     "options": [
+      {
+       "id": "one",
+       "label": "Một độ chung",
+       "image": "d3-one.svg",
+       "pros": [
+        "Đồng đều",
+        "Đổi một chỗ"
+       ],
+       "cons": [
+        "Vài popup sáng/tối hơn trước"
+       ],
+       "effort": "S",
+       "recommended": true
+      },
+      {
+       "id": "many",
+       "label": "Giữ như cũ",
+       "image": "d3-many.svg",
+       "pros": [
+        "Không đổi gì"
+       ],
+       "cons": [
+        "Lệch nhau giữa các màn"
+       ],
+       "effort": "S"
+      }
+     ],
+     "tech": "theme.scrim (+ scrimStrong nếu cần) thay black.opacity(x) ở các lớp dimming; gradient chữ trên ảnh giữ.",
+     "tasks": [
+      "Vai trò lớp tối — Core/Theme + các popup"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "select",
+   "title": "Chọn và xoá",
+   "intro": "Dấu chọn trong danh sách và dấu ảnh sắp xoá.",
+   "decisions": [
+    {
+     "id": "D4",
+     "title": "Hàng danh sách đang chọn: dấu tick tròn hay viền cam quanh hàng?",
+     "image": "d4-tick.svg",
+     "why": "Ô ảnh đang dùng viền cam; hàng chữ dùng tick tròn. Hai kiểu cho một nghĩa \"đã chọn\".",
+     "proposal": "Giữ tick tròn cho hàng chữ, viền cam cho ô ảnh/thẻ — như Photos của Apple.",
+     "options": [
+      {
+       "id": "tick",
+       "label": "Tick cho hàng, viền cho ô",
+       "image": "d4-tick.svg",
+       "pros": [
+        "Giống iOS",
+        "Không đổi"
+       ],
+       "cons": [
+        "Hai kiểu"
+       ],
+       "effort": "S",
+       "recommended": true
+      },
+      {
+       "id": "ring",
+       "label": "Viền cam cho cả hàng",
+       "image": "d4-ring.svg",
+       "pros": [
+        "Một kiểu duy nhất"
+       ],
+       "cons": [
+        "Lạ với người dùng iOS",
+        "Danh sách dài thành nhiều khung cam"
+       ],
+       "effort": "M"
+      }
+     ],
+     "tech": "SelectionCheck (row) vs .selectionRing.",
+     "tasks": [
+      "Không đổi (nếu giữ) — Core/Components/SelectionCheck.swift"
+     ]
+    },
+    {
+     "id": "D5",
+     "title": "Ảnh đánh dấu sẽ xoá (Duplicates, Cull) hiện thế nào?",
+     "image": "d5-red.svg",
+     "why": "Viền đỏ là màu thứ ba trên lưới (cạnh cam chọn); làm mờ thì ảnh \"sắp mất\" trông đúng là sắp mất.",
+     "proposal": "Ảnh mờ đi + huy hiệu thùng rác đỏ nhỏ ở góc.",
+     "options": [
+      {
+       "id": "dim",
+       "label": "Mờ + huy hiệu thùng rác",
+       "image": "d5-dim.svg",
+       "pros": [
+        "Nhìn là hiểu",
+        "Không thêm viền màu"
+       ],
+       "cons": [
+        "Khó xem chi tiết ảnh đã đánh dấu"
+       ],
+       "effort": "M",
+       "recommended": true
+      },
+      {
+       "id": "red",
+       "label": "Giữ viền đỏ",
+       "image": "d5-red.svg",
+       "pros": [
+        "Ảnh vẫn rõ"
+       ],
+       "cons": [
+        "Ba màu viền trên một lưới"
+       ],
+       "effort": "S"
+      }
+     ],
+     "tech": "Duplicates cards, Cull, Bursts: viền .red → overlay theme.scrim + StatusBadge thùng rác (theme.danger).",
+     "tasks": [
+      "Dấu xoá — Features/Duplicates, Features/Cull, Features/Bursts"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "controls",
+   "title": "Nút và công cụ",
+   "intro": "Cỡ nút, nút trên video, nút chính trong màn công cụ.",
+   "decisions": [
+    {
+     "id": "D6",
+     "title": "Nút ở thanh chọn ảnh và bảng thông tin viewer: 44 hay 48 điểm?",
+     "image": "d6-44.svg",
+     "why": "Mọi nút khác trong app 44; hai chỗ này 48 nên trông to hơn hẳn khi đứng cạnh.",
+     "proposal": "Đưa về 44 như mọi nơi (vẫn đủ chuẩn chạm của Apple).",
+     "options": [
+      {
+       "id": "44",
+       "label": "44 điểm",
+       "image": "d6-44.svg",
+       "pros": [
+        "Đồng đều"
+       ],
+       "cons": [
+        "Mục tiêu chạm nhỏ hơn 4 điểm"
+       ],
+       "effort": "S",
+       "recommended": true
+      },
+      {
+       "id": "48",
+       "label": "Giữ 48",
+       "image": "d6-48.svg",
+       "pros": [
+        "Dễ bấm bằng một tay"
+       ],
+       "cons": [
+        "Lệch cỡ"
+       ],
+       "effort": "S"
+      }
+     ],
+     "tech": "SelectionBarViews, ViewerInspector:179, BurstFramesScreen 48 → AppTheme.Size.minTouch.",
+     "tasks": [
+      "Cỡ nút — Features/Library/ViewerInspector.swift, SelectionBarViews"
+     ]
+    },
+    {
+     "id": "D7",
+     "title": "Nút tròn trên video (lùi/phát/tới) dùng chung kiểu nút tròn của app?",
+     "image": "d7.svg",
+     "why": "Viewer tự vẽ nút tròn riêng, hơi khác nút tròn các màn khác (độ tối, cỡ biểu tượng).",
+     "proposal": "Dùng chung kiểu nút tròn của app; nhìn gần như cũ, đổi một chỗ là đổi hết.",
+     "tech": "Viewer transport discs → IconDisc (Core/Components).",
+     "tasks": [
+      "Nút video — Features/Library viewer → Core/Components/IconDisc"
+     ]
+    },
+    {
+     "id": "D8",
+     "title": "Màn công cụ (Nén ảnh, Nén video, Ghép chồng, Panorama) có mấy nút cam?",
+     "image": "d8-one.svg",
+     "why": "Vài màn đang có hai nút cam cạnh nhau, không rõ nút nào là bước chính.",
+     "proposal": "Một nút cam cho bước chính (Nén / Ghép / Lưu); các nút khác xám.",
+     "options": [
+      {
+       "id": "one",
+       "label": "Một nút cam",
+       "image": "d8-one.svg",
+       "pros": [
+        "Rõ bước chính"
+       ],
+       "cons": [
+        "Nút phụ kém nổi"
+       ],
+       "effort": "S",
+       "recommended": true
+      },
+      {
+       "id": "two",
+       "label": "Giữ như cũ",
+       "image": "d8-two.svg",
+       "pros": [
+        "Không đổi"
+       ],
+       "cons": [
+        "Hai điểm cam"
+       ],
+       "effort": "S"
+      }
+     ],
+     "tech": "CompressionScreen, VideoCompressionScreen, PhotoStackScreen 339/560, PanoramaMergeScreen 263/298.",
+     "tasks": [
+      "Nút chính — Features/Compression, PhotoStack, Panorama"
+     ]
+    },
+    {
+     "id": "D9",
+     "title": "Bảng Lưu mở từ editor: tối như editor hay như màn thư viện?",
+     "image": "d9-tools.svg",
+     "why": "Đang sửa ảnh trên nền đen, bấm Lưu bật lên bảng xám kiểu thư viện, lóa mắt một nhịp.",
+     "proposal": "Tối như editor; bảng báo cáo nhập Look cũng vậy.",
+     "options": [
+      {
+       "id": "tools",
+       "label": "Tối như editor",
+       "image": "d9-tools.svg",
+       "pros": [
+        "Liền mạch khi sửa ảnh"
+       ],
+       "cons": [
+        "Khác bảng Lưu mở từ nơi khác"
+       ],
+       "effort": "S",
+       "recommended": true
+      },
+      {
+       "id": "browse",
+       "label": "Như thư viện (hiện tại)",
+       "image": "d9-browse.svg",
+       "pros": [
+        "Giống mọi bảng khác"
+       ],
+       "cons": [
+        "Lóa khi đang sửa ảnh"
+       ],
+       "effort": "S"
+      }
+     ],
+     "tech": "Editor Save sheet → tier D toolsColorScheme; LookImportReportSheet thêm .toolsColorScheme().",
+     "tasks": [
+      "Bảng Lưu — Features/Editing"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tierd",
+   "title": "Kích thước trong editor",
+   "intro": "Ba số đổi vài điểm ảnh trong editor, collage, video.",
+   "decisions": [
+    {
+     "id": "D10",
+     "title": "Lề hai bên bảng công cụ (editor, collage, video): 14 hay 16 điểm?",
+     "image": "d10-14.svg",
+     "why": "Màn thư viện lề 16, bảng công cụ 14. Đổi 16 thì bảng hẹp đi 4 điểm, vài hàng chữ dài có thể xuống dòng.",
+     "proposal": "Giữ 14: bảng công cụ chật, mỗi điểm đều có giá.",
+     "options": [
+      {
+       "id": "14",
+       "label": "Giữ 14",
+       "image": "d10-14.svg",
+       "pros": [
+        "Không đổi pixel",
+        "Chỗ cho thanh trượt"
+       ],
+       "cons": [
+        "Lệch màn thư viện 2 điểm"
+       ],
+       "effort": "S",
+       "recommended": true
+      },
+      {
+       "id": "16",
+       "label": "Đổi 16",
+       "image": "d10-16.svg",
+       "pros": [
+        "Đồng đều với thư viện"
+       ],
+       "cons": [
+        "Hẹp 4 điểm",
+        "Phải chụp lại các board editor"
+       ],
+       "effort": "M"
+      }
+     ],
+     "tech": "AppTheme.Size.toolPanelMargin (50 chỗ); gom EditorMaskPanels 12, EditorToolPanels/VideoCaptionsPanel 16 theo kết quả.",
+     "tasks": [
+      "Lề — AppTheme.Size.toolPanelMargin"
+     ]
+    },
+    {
+     "id": "D11",
+     "title": "Gom cỡ chữ trong editor về ~10 bậc cố định (chữ lệch ≤ 0,5 điểm)?",
+     "image": "d11.svg",
+     "why": "Hiện có hơn 20 cỡ chữ lẻ; sau này đổi phông/cỡ phải sửa hàng trăm chỗ.",
+     "proposal": "Gom về ~10 bậc; vài chữ nhỏ đi hoặc to lên nửa điểm, mắt gần như không thấy.",
+     "options": [
+      {
+       "id": "ramp",
+       "label": "Gom về bậc",
+       "image": "d11.svg",
+       "pros": [
+        "Đổi cỡ chữ một chỗ"
+       ],
+       "cons": [
+        "Đổi pixel nhỏ ở nhiều chỗ"
+       ],
+       "effort": "M",
+       "recommended": true
+      },
+      {
+       "id": "keep",
+       "label": "Giữ cỡ lẻ",
+       "image": "d11.svg",
+       "pros": [
+        "Không đổi pixel"
+       ],
+       "cons": [
+        "Hàng trăm số rời"
+       ],
+       "effort": "S"
+      }
+     ],
+     "tech": "EditorTheme.font(_ step:) enum ~10 bậc; 10.5/11.5/12.5/13.5/14.5 nắn về bậc gần nhất (PLAN 3.3f).",
+     "tasks": [
+      "Thang chữ — EditorTheme"
+     ]
+    },
+    {
+     "id": "D12",
+     "title": "Khe giữa ô màu và vòng chọn cam: 3,5 như mọi nơi hay 1,5 như hiện tại?",
+     "image": "d12-35.svg",
+     "why": "Ô màu nằm sát nhau; khe 3,5 cho vòng chọn rõ hơn nhưng có thể chạm ô bên cạnh.",
+     "proposal": "3,5 như mọi vòng chọn khác, nới khoảng cách ô màu nếu chạm.",
+     "options": [
+      {
+       "id": "35",
+       "label": "3,5",
+       "image": "d12-35.svg",
+       "pros": [
+        "Một luật cho mọi vòng chọn"
+       ],
+       "cons": [
+        "Có thể phải nới hàng ô màu"
+       ],
+       "effort": "S",
+       "recommended": true
+      },
+      {
+       "id": "15",
+       "label": "Giữ 1,5",
+       "image": "d12-15.svg",
+       "pros": [
+        "Ô màu khít"
+       ],
+       "cons": [
+        "Khác luật chung của app"
+       ],
+       "effort": "S"
+      }
+     ],
+     "tech": "SelectionRing swatch outset 1.5 vs AppTheme.Size.selectionRingGap 3.5; boards vẽ theo code.",
+     "tasks": [
+      "Khe vòng chọn — Core/Components/SelectionRing"
+     ]
+    }
+   ]
+  }
+ ],
+ "auto": [
+  {
+   "id": "A1",
+   "title": "Số liệu trong Cull",
+   "choice": "Dùng kiểu chữ số chung của app (mono, như Statistics).",
+   "why": "Chỉ thống nhất phông, không đổi bố cục.",
+   "tech": "Cull numbers → theme.figure()."
+  },
+  {
+   "id": "A2",
+   "title": "Màn Unlock",
+   "choice": "Nút mua dùng nút chính chung, tiêu đề nhóm dùng tiêu đề nhóm chung.",
+   "why": "Trông như cũ, chỉ bỏ phần tự vẽ.",
+   "tech": "UnlockSheet → .primaryAction + ListSectionHeader."
+  },
+  {
+   "id": "A3",
+   "title": "Board thiết kế",
+   "choice": "Mỗi câu chốt xong thì sửa board iPhone/iPad/Duo cùng lượt rồi publish.",
+   "why": "Luật design và code luôn khớp."
+  }
+ ]
+}

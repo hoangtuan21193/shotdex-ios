@@ -66,10 +66,10 @@
   - Kiểm tra: `/build`; chụp mỗi tab + editor/collage/video studio cả `.darkroom` và `.debugLight` trên iPhone.
   Chia 5 mục con (mỗi mục một lượt, một commit; tick 3.3 khi đủ 5):
   - [x] 3.3a radius — 52 chỗ → `AppTheme.Radius` / `VideoStudioMetrics.trackRadius|commandCellRadius` qua `RoundedRectangle.app`; lệch thang nắn về thang (6→8 thumbnail/ô, 7→8 ô glyph header, 20→22 thẻ phím tắt, 5→r-track). Còn 30 chỗ ≤4pt (dấu vẽ) + ô minh hoạ mask: ngoại lệ ghi ở DESIGN.md §5.
-  - [x] 3.3b padding 6/10/14/18 (201 chỗ, phần lớn Video Studio/Editing) → `Spacing`. _Done c092ce2c: 14 ở hàng tier-D → `AppTheme.Size.toolPanelMargin` (50 chỗ), còn lại làm tròn xuống. Mở: user chọn 14 hay 16 cho lề tier-D; EditorMaskPanels 36/453/832 dùng 12, EditorToolPanels 199–222 + VideoCaptionsPanel dùng 16 — gom sau khi chốt._
+  - [x] 3.3b padding 6/10/14/18 (201 chỗ, phần lớn Video Studio/Editing) → `Spacing`. _Done c092ce2c: 14 ở hàng tier-D → `AppTheme.Size.toolPanelMargin` (50 chỗ), còn lại làm tròn xuống. Chốt 2026-12-06: giữ 14 (darkroom-18i D10); EditorMaskPanels 36/453/832 dùng 12, EditorToolPanels 199–222 + VideoCaptionsPanel dùng 16 — gom sau khi chốt._
   - [x] 3.3c `minHeight`/`height` 44 (142) → `Size.minTouch`; 52/60 → `Size.rowMinHeight`. _Done: ~125 chỗ vùng chạm/điều khiển 44 → `minTouch`, 5 hàng danh sách 52 → `rowMinHeight`, 2 nút kính Slideshow → `glassButton`; giá trị y nguyên. Giữ số (DESIGN.md §6): thumbnail 44, tile/dải/thanh tiêu đề 52, hàng tier-D 52, cột chữ số, vạch chia, toggle vẽ tay, hàng 60 (không đổi thành 52 vì đổi pixel), hằng `*Metrics`/`Domain`._
   - [x] 3.3d `.system(size:)` (760, 600 ở tầng D) → text style (A–C) hoặc token font `EditorTheme` (D). _Done: 686 chỗ tầng D (Editing/VideoStudio/Collage/Watermark) → `EditorTheme.font(size:weight:design:)`, pixel y nguyên; trừ preview font người dùng chọn (VideoTextToolContent). Tầng A–C: không còn chữ A/B nào dùng `.system(size:)` — còn lại là glyph khớp icon (§7.1) và chữ cố định trên ảnh/chrome tối (Cull, viewer, pill Duplicates). Challenger: phễu chỉ là điểm chặn cho lint, chưa gom cỡ → 3.3f._
-  - [ ] 3.3f Thang chữ tầng D: `EditorTheme.font(_ step:)` enum ~10 bậc thay số ở cỡ lặp ≥5 lần; cỡ lẻ (10.5/11.5/12.5/13.5/14.5) nắn về bậc → **đổi pixel, hỏi user trước** (kèm ảnh trước/sau). Glyph một lần giữ `font(size:)`.
+  - [ ] 3.3f Thang chữ tầng D: `EditorTheme.font(_ step:)` enum ~10 bậc thay số ở cỡ lặp ≥5 lần; cỡ lẻ (10.5/11.5/12.5/13.5/14.5) nắn về bậc → **đổi pixel, hỏi user trước** (kèm ảnh trước/sau). _User đồng ý 2026-12-06 (darkroom-18i D11) → DARKROOM 18i8._ Glyph một lần giữ `font(size:)`.
   - [x] 3.3e ~40 đĩa glyph tầng D `Circle().fill(.white.opacity…)` → `IconDisc`. _Done: 37 đĩa (Video Studio band/inspector/sheet/rail, editor, Compare, export, Unlock, nút Pause Slideshow) → `IconDisc`, pixel y nguyên. Giữ tay: đĩa có viền stroke đè, chữ Text (không phải glyph), padding trong fill, nền kính, nền đổi theo điều kiện._
 
 ### 4. Luật trong code (D5 warn)
@@ -88,7 +88,7 @@
   tên + số đo khớp code (rule, caps, ring, row, badge, pill, nút tròn, action bar, empty state, bảng màu vai trò).
   _Done 6/12: 13 khối, tweak `dark` (Darkroom / debugLight), x=0 y=560 mỗi canvas, board cùng hàng dời phải. Review 1
   (design-reviewer) sửa 10 mục; review 2 (component-consistency) đối 13 file Core/Components + Theme: không lệch, 4 nit.
-  Còn lệch code↔DESIGN.md: SelectionRing swatch khe 1.5, DESIGN.md nói 3,5 — board vẽ theo code; sửa = đổi pixel, chờ user._
+  Còn lệch code↔DESIGN.md: SelectionRing swatch khe 1.5, DESIGN.md nói 3,5 — board vẽ theo code; sửa = đổi pixel; user chọn 3,5 2026-12-06 → DARKROOM 18i7._
 - [x] **5.2 Sửa board màn đổi nhẹ do D3/D4** (form New Backup viền cam, hàng 52, badge) — các board liên quan.
   _Done 6/12: 96 viền chọn trắng → #EB9526 trên 80 board (chỉ đổi màu); Utilities ×4 hàng 46→52 (dời phần dưới);
   ServerList/UploadedToServer hàng 62→52; StatusBadge 23 board → 12/600 cao 20; New Backup thẻ nguồn chọn cam, Add Source 1.5→2.
