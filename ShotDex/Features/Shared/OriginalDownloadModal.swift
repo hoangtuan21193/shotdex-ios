@@ -14,7 +14,7 @@ struct OriginalDownloadModal: View {
 
     var body: some View {
         card
-            .jobProgressScrim(opacity: 0.35)
+            .jobProgressScrim()
             .animation(EditorTheme.animation, value: batch.stage)
     }
 
@@ -323,15 +323,24 @@ extension View {
         modifier(JobCardChrome(style: style))
     }
 
-    /// The scrim every progress card sits on: black, swallows every touch,
-    /// so nothing under the job can change what it is writing (DESIGN.md §10.3).
-    func jobProgressScrim(opacity: Double = 0.6) -> some View {
+    /// The scrim every progress card sits on: `theme.scrim`, swallows every
+    /// touch, so nothing under the job can change what it is writing
+    /// (DESIGN.md §10.3).
+    func jobProgressScrim() -> some View {
+        modifier(JobProgressScrim())
+    }
+}
+
+private struct JobProgressScrim: ViewModifier {
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
         ZStack {
-            Color.black.opacity(opacity)
+            theme.scrim
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture {}
-            self
+            content
         }
     }
 }

@@ -234,7 +234,7 @@ struct PhotoStackScreen: View {
                 // the shared progress card (380 pt on regular width): a
                 // headline, a bar where the step can measure itself, and the
                 // percentage. A preview re-render does not — see below.
-                Color.black.opacity(0.5)
+                theme.scrim
                 JobProgressCard(
                     title: model.statusText
                         ?? String(localized: "Working…", comment: "Stack screen progress card headline when no step is named"),

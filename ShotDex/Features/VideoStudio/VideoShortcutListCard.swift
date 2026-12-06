@@ -125,7 +125,7 @@ struct VideoShortcutListOverlay: View {
         let rows = VideoShortcut.compactRows
         let half = (rows.count + 1) / 2
         ZStack(alignment: .topLeading) {
-            Color.black.opacity(0.5)
+            theme.scrim
                 .contentShape(Rectangle())
                 .onTapGesture { model.closeShortcutList() }
                 .accessibilityAddTraits(.isButton)

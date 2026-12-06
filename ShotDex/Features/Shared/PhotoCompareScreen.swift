@@ -243,7 +243,7 @@ struct PhotoCompareScreen: View {
         let all = source.ids
         let ids = shown(all)
         return ZStack(alignment: .bottom) {
-            Color.black.opacity(0.35)
+            theme.scrim
                 .ignoresSafeArea()
                 .onTapGesture { showsDifferences = false }
                 .accessibilityHidden(true)

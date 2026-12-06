@@ -11,7 +11,7 @@
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [x] **18i2 Progress not accent** — D2: progress bars + kept-meter white (`theme.textPrimary`-ish fill), accent stays on primary/selection. Board: Duplicates/Cull boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
-- [ ] **18i3 Scrim role** — D3: `theme.scrim` (50%) for popup/menu/sheet dimming layers; text-over-photo gradients keep. Board: boards that draw a dimmed backdrop.
+- [x] **18i3 Scrim role** — D3: `theme.scrim` (50%) for popup/menu/sheet dimming layers; text-over-photo gradients keep. Board: boards that draw a dimmed backdrop.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [ ] **18i4 Marked-for-delete** — D5: red outline → dim overlay (`theme.scrim`) + small red trash badge (`theme.danger`) in Duplicates, Cull, Bursts; D4 list ticks unchanged. Board: Duplicates/Cull/Bursts boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.

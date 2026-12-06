@@ -40,6 +40,7 @@ struct ThemeTests {
         #expect(rgba(theme.fill) == RGBA(r: 118, g: 118, b: 128, a: 61))
         #expect(rgba(theme.fillStrong) == RGBA(r: 120, g: 120, b: 128, a: 82))
         #expect(rgba(theme.overlayPill) == white(0, 0.55))
+        #expect(rgba(theme.scrim) == white(0, 0.5))
         #expect(rgba(theme.accent) == RGBA(r: 235, g: 149, b: 38, a: 255))
         // Status roles: muted on purpose (darkroom-18i D1), not the system hues.
         #expect(rgba(theme.success) == RGBA(r: 0x7F, g: 0xC7, b: 0x8E, a: 255))
@@ -90,7 +91,6 @@ struct ThemeTests {
             ("sliderNeutralTrack", tools.sliderNeutralTrack, white(1, 0.14)),
             ("chipSelected", tools.chipSelected, white(1, 0.2)),
             ("chipIdle", tools.chipIdle, white(1, 0.06)),
-            ("sidebarScrim", tools.sidebarScrim, white(0, 0.35)),
             ("maskRow", tools.maskRow, white(0.102)),
             ("activeRow", tools.activeRow, RGBA(r: 235, g: 149, b: 38, a: 26)),
             ("glass", tools.glass, white(0.07, 0.6)),

@@ -966,7 +966,7 @@ struct PhotoEditorScreen: View {
     private var importingImageOverlay: some View {
         if isImportingImage {
             ZStack {
-                Color.black.opacity(0.45).ignoresSafeArea()
+                theme.scrim.ignoresSafeArea()
                 ProgressView("Adding image…")
                     .tint(.white)
                     .foregroundStyle(.white)
@@ -1654,7 +1654,7 @@ struct PhotoEditorScreen: View {
                     ZStack(alignment: .leading) {
                     // A tap on the dimmed photo puts the floating sidebar
                     // away, as a popover's outside tap does.
-                    theme.tools.sidebarScrim
+                    theme.scrim
                         .padding(.top, toolbarHeight)
                         .contentShape(Rectangle())
                         .onTapGesture { toggleFrameSidebar(controller) }
@@ -5141,7 +5141,7 @@ private struct PhotoEditorSaveSheet: View {
         .overlay {
             if controller.isSaving {
                 ZStack {
-                    Color.black.opacity(0.35).ignoresSafeArea()
+                    theme.scrim.ignoresSafeArea()
                     ProgressView("Rendering full resolution…").progressTint(.tool)
                         .padding(AppTheme.Spacing.xl)
                         .glassBackground(RoundedRectangle.app(AppTheme.Radius.lg))
@@ -5268,7 +5268,7 @@ private struct PhotoEditorSaveSheet: View {
             .overlay {
                 if controller.isSaving {
                     ZStack {
-                        Color.black.opacity(0.35).ignoresSafeArea()
+                        theme.scrim.ignoresSafeArea()
                         ProgressView("Rendering full resolution…").progressTint(.tool)
                             .padding(20)
                             .glassBackground(RoundedRectangle.app(AppTheme.Radius.lg))

@@ -119,7 +119,7 @@ struct VideoTrimScreen: View {
             if model.isSaving {
                 // A trim writes over the original, so the screen locks until
                 // PhotoKit has answered — the same rule the batch tools follow.
-                Color.black.opacity(0.6)
+                theme.scrim
                 ProgressView("Saving…")
                     .tint(.white)
                     .foregroundStyle(.white)

@@ -46,7 +46,7 @@ struct EditorInlineTextEditor: View {
         ZStack {
             // Dims the photo so the words are the only bright thing, and swallows
             // touches so nothing behind reacts while typing.
-            Color.black.opacity(0.62)
+            theme.scrim
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture { isFocused = true }

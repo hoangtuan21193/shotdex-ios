@@ -60,6 +60,10 @@ struct Theme: Identifiable, Equatable, Sendable {
     /// A label set straight on a photo (a duration, a file type): dark
     /// enough to read on a bright sky.
     let overlayPill: Color
+    /// The one dimming layer behind a popup, a progress card or a sheet
+    /// drawn in-app (Darkroom 18i, D3): black at half. Text-over-photo
+    /// gradients measure their own darkness and are not this.
+    let scrim: Color
 
     // MARK: Accent
 
@@ -169,7 +173,6 @@ struct ToolsPalette: Equatable, Sendable {
     let sliderNeutralTrack: Color
     let chipSelected: Color
     let chipIdle: Color
-    let sidebarScrim: Color
     let maskRow: Color
     /// The open row of a list in the panel: a wash of the accent.
     let activeRow: Color
@@ -267,7 +270,6 @@ extension ToolsPalette {
         sliderNeutralTrack: .white.opacity(0.14),
         chipSelected: .white.opacity(0.2),
         chipIdle: .white.opacity(0.06),
-        sidebarScrim: .black.opacity(0.35),
         maskRow: Color(white: 0.102),
         activeRow: AppAccent.color.opacity(0.1),
         glass: Color(white: 0.07).opacity(0.6),
@@ -299,6 +301,7 @@ extension Theme {
         fill: Color(.tertiarySystemFill),
         fillStrong: Color(.secondarySystemFill),
         overlayPill: .black.opacity(0.55),
+        scrim: .black.opacity(0.5),
         accent: AppAccent.color,
         accentFill: AppAccent.fill,
         onAccentFill: AppAccent.onFill,
@@ -331,6 +334,7 @@ extension Theme {
         fill: Color(.tertiarySystemFill),
         fillStrong: Color(.secondarySystemFill),
         overlayPill: .black.opacity(0.55),
+        scrim: .black.opacity(0.5),
         accent: AppAccent.color,
         accentFill: AppAccent.fill,
         onAccentFill: AppAccent.onFill,
@@ -365,7 +369,7 @@ extension ToolsPalette {
             rulerValueShadow: rulerValueShadow, secondaryText: secondaryText, dimText: dimText,
             glyphDisabled: glyphDisabled, glyphIdle: glyphIdle, panelText: panelText, panelHint: panelHint,
             sliderFill: sliderFill, sliderNotch: sliderNotch, sliderNeutralTrack: sliderNeutralTrack,
-            chipSelected: chipSelected, chipIdle: chipIdle, sidebarScrim: sidebarScrim, maskRow: maskRow, activeRow: activeRow,
+            chipSelected: chipSelected, chipIdle: chipIdle, maskRow: maskRow, activeRow: activeRow,
             glass: glass, sidebarGlass: sidebarGlass, sheet: sheet, glassLight: glassLight, glassStroke: glassStroke,
             floatingPlate: floatingPlate, thumbnailWell: thumbnailWell
         )

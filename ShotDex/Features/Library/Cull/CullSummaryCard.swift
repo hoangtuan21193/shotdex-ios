@@ -17,7 +17,7 @@ struct CullSummaryCard: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.6)
+            theme.scrim
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
             VStack(spacing: 0) {

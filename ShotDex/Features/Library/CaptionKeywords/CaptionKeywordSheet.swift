@@ -278,7 +278,7 @@ private struct UpdatingPhotosModal: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.35)
+            theme.scrim
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
             VStack(spacing: AppTheme.Spacing.md) {

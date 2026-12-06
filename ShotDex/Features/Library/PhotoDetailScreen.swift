@@ -2991,7 +2991,6 @@ private struct DetailVideoPlayer: View {
             VStack(spacing: 8) {
                 ICloudDownloadRing(progress: progress)
                     .scaleEffect(1.6)
-                    .tint(.white)
                 Text("Downloading from iCloud")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.85))
