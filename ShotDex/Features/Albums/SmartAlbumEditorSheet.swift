@@ -132,7 +132,7 @@ struct SmartAlbumEditorSheet: View {
             Section {
                 RuleBuilderSections.labelledRow(Text("Name")) {
                     TextField("Smart Album Name", text: $name)
-                        .textFieldStyle(.roundedBorder)
+                        .themedTextField()
                         .accessibilityLabel("Name")
                         .accessibilityHint(isDuplicateName ? SmartAlbumStore.NameError.takenMessage(trimmedName) : "")
                         .onChange(of: isDuplicateName) { _, isTaken in

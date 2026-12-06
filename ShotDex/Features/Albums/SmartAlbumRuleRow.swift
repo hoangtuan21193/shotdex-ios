@@ -221,7 +221,7 @@ struct SmartAlbumRuleRow: View {
 #if os(iOS)
                 .textInputAutocapitalization(.never)
 #endif
-                .textFieldStyle(.roundedBorder)
+                .themedTextField(compact: true)
             if !matchingSuggestions.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -417,13 +417,17 @@ struct SmartAlbumRuleRow: View {
         TextField(prompt, text: text)
 #if os(iOS)
             .keyboardType(rule.field.numericKind == .shutter ? .default : .decimalPad)
+            // Room inside the well for the "mm" label, so typed digits clear
+            // it. (The Mac's rounded box would put this padding outside it.)
+            .padding(.trailing, rule.field == .focalLength ? AppTheme.Spacing.xxl : 0)
 #endif
-            .textFieldStyle(.roundedBorder)
+            .themedTextField(compact: true)
             .overlay(alignment: .trailing) {
                 if rule.field == .focalLength {
                     Text("mm")
                         .foregroundStyle(.secondary)
-                        .padding(.trailing, AppTheme.Spacing.sm)
+                        // The well's own text inset.
+                        .padding(.trailing, AppTheme.Spacing.md)
                         .allowsHitTesting(false)
                 }
             }

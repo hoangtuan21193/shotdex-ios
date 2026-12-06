@@ -724,7 +724,7 @@ private struct AddEventPlaceSheet: View {
         NavigationStack {
             VStack(spacing: 0) {
                 TextField(String(localized: "Name", comment: "Event Albums Add Place: name field"), text: $name)
-                    .textFieldStyle(.roundedBorder)
+                    .themedTextField()
                     .padding(AppTheme.Spacing.lg)
                 Map(position: $position)
                     .onMapCameraChange { center = $0.region.center }

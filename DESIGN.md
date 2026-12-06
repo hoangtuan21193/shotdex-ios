@@ -133,6 +133,7 @@ mọi tầng có chỗ gọi, cả dưới `debugLight`.
 | Tiêu đề nhóm | `SectionHeader` (nhóm trên nền trang, có hairline) · `ListSectionHeader` / `TitledSection` (trong `List`/`Form`) | `Section("Tên")` (`titled-section`) | `SectionHeaders.swift` |
 | Vòng chọn | `.selectionRing(isOn, radius:, outset:)` / `in: shape` — `selection` 2pt vẽ phía trong, mọi tầng (D4) | viền accent tự vẽ (`accent-stroke`) | `SelectionRing.swift` |
 | Dấu chọn tròn | `SelectionCheck(isOn)` — `.row` trong hàng: `accent` khi chọn, `textTertiary` khi chưa · `.overlay` trên ảnh: dấu trắng trên đĩa `accent`, vòng trắng khi chưa, có bóng; `font:` khi cỡ khác. Chỉ trang trí: hàng/ô mang nó phải tự nói `.isSelected` (hoặc value) cho VoiceOver. Lưới/list UIKit vẽ cùng quy tắc bằng `UIImage` | `checkmark.circle.fill : circle` vẽ tay | `SelectionCheck.swift` |
+| Ô nhập chữ | `.themedTextField(compact:)` — giếng `fillStrong`, bo `r-sm`, cao 44 (`compact` 32 trong rule row — cả hàng là vùng chạm), lề chữ 12, chạm đâu trong giếng cũng focus; dùng cho ô nằm trên trang trần, không cho ô chiếm cả một hàng `Form`/`List` (hàng đã là giếng; ô đứng sau nhãn trong hàng thì vẫn dùng), alert hay tầng D; Mac giữ `.roundedBorder` | `.textFieldStyle(.roundedBorder)` (hộp trắng/đen của hệ thống) | `ThemeTextField.swift` |
 | Hàng dẫn tới đâu đó | `ThemeRow(title, icon:, iconTint:, detail:, trailing:)` — tối thiểu 52, cột glyph 28, kẻ từ 40 (`ThemeRowMetrics.titleInset`); trong `List` thêm `.themeRowListInsets()` · `DisclosureChevron` (`.tool` ở D) | `HStack` glyph + tên + chevron | `ThemeRow.swift`, `DisclosureChevron.swift` |
 | Giá trị mở menu/picker | `MenuChevron()` — chevron lên-xuống sau giá trị, `.caption` đậm vừa `textSecondary` · `MenuChevron(.tool)` ở D (12 đậm, `tools.secondaryText`); `compact:` khi giá trị là chữ caption (caption2 / 10) | `Image(systemName: "chevron.up.chevron.down")` | `MenuChevron.swift` |
 | Nhãn trạng thái | `StatusBadge` — `.caption` đậm vừa, `textSecondary` trên `fill`, capsule; là chữ, không phải nút | capsule tự tô (`hand-shape`) | `StatusBadge.swift` |
@@ -243,7 +244,7 @@ Chỉ dùng 5 giá trị. `style: .continuous` là bắt buộc cho mọi `Round
 
 | Token | Giá trị | Dùng cho |
 | --- | --- | --- |
-| `r-sm` | **8** | Chip nhỏ, badge, thumbnail nhỏ, ô nhập trong rule row |
+| `r-sm` | **8** | Chip nhỏ, badge, thumbnail nhỏ, mọi ô nhập chữ (`.themedTextField`) — Darkroom bo panel 8, ô nhập theo |
 | `r-md` | **12** | Card, preset chip, hàng danh sách tùy biến |
 | `r-lg` | **16** | Section/panel, khung preview, chart card |
 | `r-xl` | **22** | Thanh kính nổi (selection bar, action bar) |
