@@ -11,7 +11,6 @@ hand-shape	ShotDex/Features/Collage/CollageMediaPicker.swift	1
 radius-style	ShotDex/Features/Collage/CollagePanelViews.swift	1
 hand-shape	ShotDex/Features/Collage/CollageScreen.swift	2
 raw-color	ShotDex/Features/Collage/CollageTheme.swift	5
-system-color	ShotDex/Features/Creations/CreationsScreen.swift	1
 hand-shape	ShotDex/Features/Duplicates/DuplicatesScreen.swift	6
 system-color	ShotDex/Features/Duplicates/DuplicatesScreen.swift	1
 system-font	ShotDex/Features/Duplicates/DuplicatesScreen.swift	2

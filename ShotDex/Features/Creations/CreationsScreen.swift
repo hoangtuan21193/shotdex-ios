@@ -358,8 +358,8 @@ private struct CreationCard: View {
         HStack(spacing: AppTheme.Spacing.md) {
             cover
 
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
+                HStack(spacing: AppTheme.Spacing.xs) {
                     if isDraft { draftPill }
                     Text(dateLabel)
                         .font(.headline)
@@ -367,8 +367,8 @@ private struct CreationCard: View {
                         .lineLimit(1)
                 }
                 Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(theme.textSecondary)
                     .lineLimit(1)
             }
 
@@ -377,10 +377,7 @@ private struct CreationCard: View {
             DisclosureChevron()
         }
         .padding(AppTheme.Spacing.md)
-        .background(
-            theme.surface,
-            in: RoundedRectangle(cornerRadius: AppTheme.Radius.lg, style: .continuous)
-        )
+        .panelBox()
         .task(id: coverAssetId) { await loadThumbnail() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
@@ -394,8 +391,8 @@ private struct CreationCard: View {
     }
 
     private var cover: some View {
-        RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-            .fill(Color(.tertiarySystemBackground))
+        RoundedRectangle.app(AppTheme.Radius.sm)
+            .fill(theme.fill)
             .frame(width: CreationCardMetrics.coverSide, height: CreationCardMetrics.coverSide)
             .overlay {
                 if let thumbnail {
@@ -408,10 +405,10 @@ private struct CreationCard: View {
                     // for, so it shows what it is rather than an error.
                     Image(systemName: kindSymbol)
                         .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+            .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
     }
 
     private func loadThumbnail() async {
