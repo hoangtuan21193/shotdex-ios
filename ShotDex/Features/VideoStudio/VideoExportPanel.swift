@@ -428,9 +428,6 @@ struct VideoExportPanel: View {
         }
         .frame(height: Sheet.footHeight)
         .padding(.bottom, Sheet.footBottom)
-        .overlay(alignment: .top) {
-            Hairline(.panelEdge).padding(.horizontal, -Sheet.inset)
-        }
     }
 
     // MARK: Panel (phone, Duo)

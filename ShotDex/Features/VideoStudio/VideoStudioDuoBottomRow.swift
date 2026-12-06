@@ -48,7 +48,6 @@ struct VideoStudioDuoBottomRow: View {
         .padding(.trailing, Geometry.duoRowTrailingInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .top) { Hairline(.panelEdge) }
     }
 
     private func command(for tool: VideoAddTool) -> VideoCommand {

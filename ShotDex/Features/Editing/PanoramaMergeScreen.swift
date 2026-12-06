@@ -77,7 +77,6 @@ struct PanoramaMergeScreen: View {
                             HStack(spacing: 0) {
                                 stage(model)
                                 if model.hasPicture {
-                                    Hairline(.panelEdge, axis: .vertical)
                                     panelColumn(model, bottomInset: proxy.safeAreaInsets.bottom)
                                 }
                             }
@@ -394,9 +393,6 @@ struct PanoramaMergeScreen: View {
             .padding(AppTheme.Spacing.lg)
             .padding(.bottom, bottomInset)
             .background(theme.tools.panelSolid)
-            .overlay(alignment: .top) {
-                Hairline(.panelEdge)
-            }
     }
 
     private func panelColumn(_ model: PanoramaMergeModel, bottomInset: CGFloat) -> some View {

@@ -455,9 +455,6 @@ extension VideoStudioScreen {
             }
         }
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .leading) {
-            Hairline(.panelEdge, axis: .vertical)
-        }
     }
 
     func mediaPool(_ model: VideoStudioModel, width: CGFloat) -> some View {

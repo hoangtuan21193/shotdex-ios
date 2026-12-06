@@ -216,9 +216,6 @@ private struct CollageSetAsideStrip: View {
         .padding(.bottom, AppTheme.Spacing.xxl)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .top) {
-            Hairline(.panelEdge)
-        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(CollageSetAsideCopy.groupLabel(count: model.unplaced.count))
     }

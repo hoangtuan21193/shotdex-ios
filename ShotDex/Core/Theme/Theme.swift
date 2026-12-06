@@ -144,7 +144,6 @@ struct ToolsPalette: Equatable, Sendable {
     let panel: Color
     /// The opaque phone panel slab — no blur; the image never shows through.
     let panelSolid: Color
-    let panelTopHairline: Color
     let panelDivider: Color
     let stickyHeader: Color
     let control: Color
@@ -241,7 +240,6 @@ extension ToolsPalette {
         background: .black,
         panel: Color(white: 0.055),
         panelSolid: Color(red: 15 / 255, green: 16 / 255, blue: 18 / 255),
-        panelTopHairline: .white.opacity(0.10),
         panelDivider: .white.opacity(0.07),
         stickyHeader: Color(white: 0.078),
         control: Color(white: 0.11),
@@ -361,7 +359,7 @@ extension ToolsPalette {
     /// A copy with a different phone panel slab (the DEBUG theme's tell).
     func with(panelSolid: Color) -> ToolsPalette {
         ToolsPalette(
-            colorScheme: colorScheme, background: background, panel: panel, panelSolid: panelSolid, panelTopHairline: panelTopHairline,
+            colorScheme: colorScheme, background: background, panel: panel, panelSolid: panelSolid,
             panelDivider: panelDivider, stickyHeader: stickyHeader, control: control, sliderTrack: sliderTrack,
             hairline: hairline, trackBorder: trackBorder, trackChip: trackChip, emptyLane: emptyLane,
             overviewClip: overviewClip, overviewWindow: overviewWindow, meterPeak: meterPeak, rulerPlate: rulerPlate,

@@ -55,10 +55,6 @@ struct CullSummaryCard: View {
             .padding(EdgeInsets(top: 22, leading: 18, bottom: 18, trailing: 18))
             .frame(maxWidth: Self.width)
             .background(theme.tools.panelSolid, in: RoundedRectangle.app(AppTheme.Radius.xl))
-            .overlay {
-                RoundedRectangle.app(AppTheme.Radius.xl)
-                    .strokeBorder(theme.tools.panelTopHairline, lineWidth: 1)
-            }
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
             .padding(.horizontal, CullLayout.edgeInset)
             .accessibilityElement(children: .contain)

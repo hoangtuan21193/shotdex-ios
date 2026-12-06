@@ -86,7 +86,7 @@ struct AddSourceSheet: View {
                     }
                     .padding(AppTheme.Spacing.md)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(RoundedRectangle.app(AppTheme.Radius.sm).strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth))
+                    .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.sm))
                     .accessibilityElement(children: .contain)
                 }
                 .padding(AppTheme.Size.screenMargin)

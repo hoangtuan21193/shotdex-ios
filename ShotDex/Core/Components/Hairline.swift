@@ -21,8 +21,6 @@ struct Hairline: View {
         case rule
         /// Between groups inside a tool panel — the faintest.
         case panelDivider
-        /// The edge where a tool panel meets the picture.
-        case panelEdge
         /// Between controls on a tool's own surface.
         case toolRule
     }
@@ -47,7 +45,6 @@ struct Hairline: View {
         switch role {
         case .rule: theme.hairline
         case .panelDivider: theme.tools.panelDivider
-        case .panelEdge: theme.tools.panelTopHairline
         case .toolRule: theme.tools.hairline
         }
     }

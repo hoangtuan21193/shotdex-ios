@@ -928,14 +928,6 @@ struct VideoStudioScreen: View {
             cornerRadii: .init(topLeading: AppTheme.Radius.lg, topTrailing: AppTheme.Radius.lg),
             style: .continuous
         ))
-        .overlay(alignment: .top) {
-            UnevenRoundedRectangle(
-                cornerRadii: .init(topLeading: AppTheme.Radius.lg, topTrailing: AppTheme.Radius.lg),
-                style: .continuous
-            )
-            .strokeBorder(theme.tools.panelTopHairline, lineWidth: 1)
-            .allowsHitTesting(false)
-        }
         // Reads as a layer above the timeline rather than part of the stack.
         .shadow(color: .black.opacity(0.45), radius: 14, y: -2)
     }

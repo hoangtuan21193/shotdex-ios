@@ -75,7 +75,6 @@ struct WatermarkScreen: View {
             HStack(spacing: 0) {
                 WatermarkPreviewPager(model: model, pill: true, showsCornerTools: true)
                     .background(Color.black)
-                Hairline(.panelEdge, axis: .vertical)
                 ScrollView {
                     controls
                         .padding(.horizontal, 20)
@@ -457,7 +456,6 @@ private struct WatermarkInspector: View {
             }
         }
         .background(theme.tools.panel)
-        .overlay(alignment: .leading) { Hairline(.panelEdge, axis: .vertical) }
     }
 
     private var enabledSwitch: some View {

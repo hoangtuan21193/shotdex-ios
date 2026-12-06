@@ -115,16 +115,13 @@ struct IngestOptionsPanel: View {
         }
         .background(theme.page)
         .clipShape(panelShape)
-        // Over the grid on a phone: the same page colour, so a hairline
-        // edge (round corners included) marks where the panel starts.
-        .overlay {
-            if !isWide { panelShape.strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth) }
-        }
-        .shadow(color: .black.opacity(isWide ? 0 : 0.12), radius: 12, y: -2)
+        // Over the grid on a phone the shadow marks where the panel starts
+        // (no edge — option B, 2026-12-06).
+        .shadow(color: .black.opacity(isWide ? 0 : 0.45), radius: 16, y: -4)
         .unlockSheet(item: $unlockRequest)
     }
 
-    /// The phone panel's outline: round top corners over the grid, square when it is a column.
+    /// The phone panel's clip: round top corners over the grid, square when it is a column.
     private var panelShape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(topLeadingRadius: isWide ? 0 : AppTheme.Radius.xl,
                                topTrailingRadius: isWide ? 0 : AppTheme.Radius.xl)

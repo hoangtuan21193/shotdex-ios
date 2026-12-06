@@ -78,10 +78,6 @@ struct LiquidGlassTabBar: View {
         }
         .padding(4)
         .background(.ultraThinMaterial, in: Capsule())
-        .overlay(
-            Capsule()
-                .strokeBorder(Color(.separator).opacity(0.3), lineWidth: 0.5)
-        )
         .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tab bar")

@@ -28,7 +28,8 @@ private struct ReadoutValue: ViewModifier {
     }
 }
 
-/// The theme's box: `surface` fill, a hairline edge, small corners.
+/// The theme's box: `surface` fill on the page, no edge (user 2026-12-06,
+/// "borders look tacky" — option B: blocks part by fill, like Settings).
 private struct PanelBox: ViewModifier {
     @Environment(\.theme) private var theme
     let cornerRadius: CGFloat
@@ -36,10 +37,6 @@ private struct PanelBox: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(theme.surface, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth)
-            }
     }
 }
 
@@ -54,8 +51,8 @@ extension View {
         modifier(ReadoutValue(style: style))
     }
 
-    /// The theme's box: surface fill, a hairline edge, small corners.
-    func panelBox(cornerRadius: CGFloat = AppTheme.Radius.sm) -> some View {
+    /// The theme's box: surface fill, no edge, `Radius.lg` corners.
+    func panelBox(cornerRadius: CGFloat = AppTheme.Radius.lg) -> some View {
         modifier(PanelBox(cornerRadius: cornerRadius))
     }
 }

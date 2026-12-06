@@ -410,9 +410,6 @@ struct VideoTransportBar: View {
         .frame(height: height)
         .frame(maxWidth: .infinity)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .top) {
-            Hairline(.panelEdge)
-        }
     }
 
     private func group(_ group: VideoTransportControl.Group) -> some View {
@@ -644,9 +641,6 @@ struct VideoCompactTransportBar: View {
         .frame(height: VideoStudioMetrics.compactTransportHeight)
         .frame(maxWidth: .infinity)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .top) {
-            Hairline(.panelEdge)
-        }
     }
 
     /// `0:08.4 / 0:24.0` — the playhead, then the length dimmed. Never

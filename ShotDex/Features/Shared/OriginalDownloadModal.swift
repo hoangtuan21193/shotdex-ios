@@ -288,11 +288,6 @@ private struct JobCardChrome: ViewModifier {
             .padding(AppTheme.Spacing.xl)
             .frame(maxWidth: sizeClass == .regular ? JobCardMetrics.regularWidth : JobCardMetrics.compactWidth)
             .background(background, in: RoundedRectangle.app(AppTheme.Radius.lg))
-            .overlay(
-                RoundedRectangle.app(AppTheme.Radius.lg)
-                    .stroke(style == .editor ? theme.tools.panelTopHairline : theme.hairline,
-                            lineWidth: style == .editor ? 1 : theme.hairlineWidth)
-            )
             .shadow(color: .black.opacity(style == .editor ? 0.5 : 0.3), radius: 30, y: 12)
             .padding(AppTheme.Spacing.xl)
             .accessibilityElement(children: .contain)

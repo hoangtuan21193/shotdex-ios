@@ -3,7 +3,8 @@
 import SwiftUI
 
 /// A section's heading on a page: the name in small readout capitals, how
-/// many it holds at the trailing edge, and a hairline under both. Replaces
+/// many it holds at the trailing edge — no rule under it (option B,
+/// 2026-12-06: the box or row below is the boundary). Replaces
 /// the bold `.title2` headings that made every section shout as loud as the
 /// page title. (DESIGN.md §2a; component catalogue in DESIGN.md.)
 struct SectionHeader<Trailing: View>: View {
@@ -36,7 +37,6 @@ struct SectionHeader<Trailing: View>: View {
                 }
                 trailing()
             }
-            Hairline()
         }
     }
 }
@@ -48,8 +48,7 @@ extension SectionHeader where Trailing == EmptyView {
 }
 
 /// A section header inside a `List` or `Form`: the same small readout
-/// capitals as `SectionHeader`, without the hairline — the grouped row below
-/// is the rule.
+/// capitals as `SectionHeader` — the grouped row below is the boundary.
 struct ListSectionHeader: View {
     @Environment(\.theme) private var theme
     let title: Text

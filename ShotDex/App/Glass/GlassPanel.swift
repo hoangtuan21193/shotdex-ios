@@ -20,10 +20,6 @@ struct GlassPanel<Content: View>: View {
                     .ultraThinMaterial,
                     in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .strokeBorder(Color(.separator).opacity(0.3), lineWidth: 0.5)
-                )
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
         }
     }

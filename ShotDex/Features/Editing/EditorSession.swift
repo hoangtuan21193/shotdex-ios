@@ -279,9 +279,6 @@ struct EditorFilmstrip: View {
             }
             .frame(height: stripHeight)
             .background(theme.tools.panelSolid)
-            .overlay(alignment: .top) {
-                Hairline(.panelEdge)
-            }
             .onChange(of: session.index) { _, new in
                 withAnimation(EditorTheme.animation) {
                     proxy.scrollTo(new, anchor: .center)

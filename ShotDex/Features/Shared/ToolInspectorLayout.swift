@@ -37,9 +37,6 @@ struct ToolInspectorLayout<Content: View, Inspector: View>: View {
                 // The column runs up behind the toolbar (boards `IP_Compress`,
                 // `IP_VideoCompress`): its main action reads as the column's.
                 .background(theme.tools.panelSolid.ignoresSafeArea(edges: .vertical))
-                .overlay(alignment: .leading) {
-                    Hairline(.panelEdge, axis: .vertical).ignoresSafeArea(edges: .vertical)
-                }
                 .transition(.move(edge: .trailing))
             }
         }

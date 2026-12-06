@@ -377,10 +377,6 @@ struct BackupFormSheet: View {
                         .padding(AppTheme.Spacing.md)
                         .frame(width: Self.sourceCardWidth, alignment: .leading)
                         .background(theme.surface, in: RoundedRectangle.app(AppTheme.Radius.sm))
-                        .overlay {
-                            RoundedRectangle.app(AppTheme.Radius.sm)
-                                .strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth)
-                        }
                         .selectionRing(isChosen, radius: AppTheme.Radius.sm)
                         .contentShape(RoundedRectangle.app(AppTheme.Radius.sm))
                     }

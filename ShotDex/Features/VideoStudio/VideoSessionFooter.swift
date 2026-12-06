@@ -57,6 +57,5 @@ struct VideoSessionFooter: View {
         .frame(height: height)
         .frame(maxWidth: .infinity)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .top) { Hairline(.panelEdge) }
     }
 }

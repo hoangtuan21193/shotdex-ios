@@ -172,9 +172,6 @@ struct VideoTrimScreen: View {
         .padding(.top, 12)
         .padding(.bottom, 20)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .top) {
-            Hairline(.panelEdge)
-        }
         .disabled(model.isSaving)
     }
 }

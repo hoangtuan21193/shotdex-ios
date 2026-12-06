@@ -91,9 +91,6 @@ struct VideoStudioDuoCoverRail: View {
         }
         .frame(width: Geometry.coverRailWidth, alignment: .topLeading)
         .frame(maxHeight: .infinity, alignment: .top)
-        .overlay(alignment: .leading) {
-            Hairline(.panelEdge, axis: .vertical)
-        }
     }
 
     /// Dark diagonal stripes: the strip under the camera hole and the

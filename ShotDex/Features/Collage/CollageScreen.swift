@@ -456,7 +456,6 @@ struct CollageScreen: View {
         VStack(spacing: 0) {
             CollageInspectorHeader(model: model, onBack: { close(model) })
                 .padding(.top, duoInnerTopInset)
-            Hairline(.panelEdge)
             ScrollView {
                 panelContent(model)
                     .padding(.top, AppTheme.Spacing.md)
@@ -476,9 +475,6 @@ struct CollageScreen: View {
         }
         .frame(width: CollageMetrics.inspectorWidth)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .leading) {
-            Hairline(.panelEdge, axis: .vertical)
-        }
     }
 
     private func phoneEditor(_ model: CollageEditorModel) -> some View {
@@ -589,9 +585,6 @@ struct CollageScreen: View {
         }
         .frame(height: CollageMetrics.panelHeight)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .top) {
-            Hairline(.panelEdge)
-        }
     }
 
     @ViewBuilder

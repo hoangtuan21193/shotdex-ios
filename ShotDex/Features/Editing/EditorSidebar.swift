@@ -144,9 +144,6 @@ struct EditorToolRail: View {
         .padding(.vertical, AppTheme.Spacing.sm)
         .frame(width: EditorLayoutMetrics.sidebarRailWidth)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: edge == .trailing ? .leading : .trailing) {
-            Hairline(.panelEdge, axis: .vertical)
-        }
     }
 
     private func railButton(
@@ -313,11 +310,8 @@ struct EditorSidebarResizeHandle: View {
                     .fill(Color.white.opacity(0.18))
                     .frame(width: 3, height: 34)
             }
-            .overlay(alignment: edge == .leading ? .leading : .trailing) {
-                Hairline(.panelEdge, axis: .vertical)
-            }
             .frame(width: EditorLayoutMetrics.sidebarResizeHandleWidth)
-            // Drawn 10pt so it reads as a seam, grabbed at 24 so a finger can
+            // Drawn 10pt (its fill is the seam — no line), grabbed at 24 so a finger can
             // actually find it.
             .contentShape(
                 Rectangle()

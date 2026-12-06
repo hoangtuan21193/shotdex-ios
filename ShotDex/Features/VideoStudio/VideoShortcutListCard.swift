@@ -162,10 +162,6 @@ struct VideoShortcutListOverlay: View {
                     .fill(theme.tools.floatingPlate)
                     .shadow(color: .black.opacity(0.7), radius: 30, y: 20)
             )
-            .overlay(
-                RoundedRectangle.app(AppTheme.Radius.xl)
-                    .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
-            )
             .offset(x: metrics.overlayCardOrigin.x, y: metrics.overlayCardOrigin.y)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("shortcutList")

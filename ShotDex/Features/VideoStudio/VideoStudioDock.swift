@@ -43,22 +43,6 @@ struct VideoStudioDock: View {
             ),
             style: .continuous
         ))
-        .overlay(alignment: .top) {
-            UnevenRoundedRectangle(
-                cornerRadii: .init(
-                    topLeading: VideoStudioDeskGeometry.dockCornerRadius,
-                    topTrailing: VideoStudioDeskGeometry.dockCornerRadius
-                ),
-                style: .continuous
-            )
-            .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
-            // Only the top edge and its corners: the rule is above the dock,
-            // not around it.
-            .mask(alignment: .top) {
-                Rectangle().frame(height: VideoStudioDeskGeometry.dockCornerRadius)
-            }
-            .allowsHitTesting(false)
-        }
     }
 }
 

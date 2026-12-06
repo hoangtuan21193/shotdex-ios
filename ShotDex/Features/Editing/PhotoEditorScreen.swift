@@ -1637,7 +1637,6 @@ struct PhotoEditorScreen: View {
             if showsSidebar, !sidebarOverlays {
                 frameSidebar(controller, top: toolbarHeight, safeArea: safeArea)
                     .transition(.move(edge: .leading))
-                Hairline(.panelEdge, axis: .vertical)
             }
             VStack(spacing: 0) {
                 Color.clear.frame(height: toolbarHeight)
@@ -1680,7 +1679,6 @@ struct PhotoEditorScreen: View {
                 }
             }
             if showsInspector {
-                Hairline(.panelEdge, axis: .vertical)
                 sidebarColumn(
                     controller,
                     safeArea: safeArea,
@@ -2330,13 +2328,11 @@ struct PhotoEditorScreen: View {
         if axis == .horizontal {
             HStack(spacing: 0) {
                 pane
-                Hairline(.panelEdge, axis: .vertical)
                 imageStage(controller)
             }
         } else {
             VStack(spacing: 0) {
                 pane
-                Hairline(.panelEdge)
                 imageStage(controller)
             }
         }

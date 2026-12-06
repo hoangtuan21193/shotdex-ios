@@ -35,10 +35,6 @@ struct GlassIconButton: View {
         } else {
             base
                 .background(.ultraThinMaterial, in: Circle())
-                .overlay(
-                    Circle()
-                        .strokeBorder(Color(.separator).opacity(0.3), lineWidth: 0.5)
-                )
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
         }
     }

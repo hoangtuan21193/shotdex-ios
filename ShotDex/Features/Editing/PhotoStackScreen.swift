@@ -116,9 +116,6 @@ struct PhotoStackScreen: View {
                     }
                     .frame(width: Self.inspectorWidth)
                     .background(theme.tools.panelSolid)
-                    .overlay(alignment: .leading) {
-                        Hairline(.panelEdge, axis: .vertical)
-                    }
                 }
             } else {
                 stage(model)
@@ -585,9 +582,6 @@ struct PhotoStackScreen: View {
         .padding(AppTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.tools.panelSolid)
-        .overlay(alignment: .top) {
-            Hairline(.panelEdge)
-        }
         // On the panel, not beside the screen's alert: two presentations on
         // one view and the alert never shows. An alert, not a confirmation
         // dialog: iOS 26 draws that as a popover with its Cancel hidden

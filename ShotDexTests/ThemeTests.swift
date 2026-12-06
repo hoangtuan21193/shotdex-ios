@@ -62,7 +62,6 @@ struct ThemeTests {
             ("background", tools.background, white(0)),
             ("panel", tools.panel, white(0.055)),
             ("panelSolid", tools.panelSolid, RGBA(r: 15, g: 16, b: 18, a: 255)),
-            ("panelTopHairline", tools.panelTopHairline, white(1, 0.10)),
             ("panelDivider", tools.panelDivider, white(1, 0.07)),
             ("stickyHeader", tools.stickyHeader, white(0.078)),
             ("control", tools.control, white(0.11)),

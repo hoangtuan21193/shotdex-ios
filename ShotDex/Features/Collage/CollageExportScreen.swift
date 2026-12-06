@@ -338,9 +338,6 @@ struct CollageExportScreen: View {
         .disabled(model.isExporting)
         .frame(width: Self.inspectorWidth)
         .background(theme.tools.panelSolid.opacity(0.92).ignoresSafeArea())
-        .overlay(alignment: .leading) {
-            Hairline(.panelEdge, axis: .vertical).ignoresSafeArea()
-        }
     }
 
     /// The phone's card keeps its compact rows; the wide inspector reads at
