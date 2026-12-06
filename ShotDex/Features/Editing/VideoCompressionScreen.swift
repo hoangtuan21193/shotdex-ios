@@ -591,7 +591,7 @@ struct VideoCompressionScreen: View {
             } label: {
                 Label(VideoCompressionCopy.compress, systemImage: "arrow.down.right.and.arrow.up.left")
                     .font(EditorTheme.font(size: 16, weight: .semibold))
-                    .foregroundStyle(isDisabled ? theme.tools.dimText : .white)
+                    .foregroundStyle(isDisabled ? theme.tools.dimText : AppAccent.onFill)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)
                     .background(isDisabled ? theme.tools.control : accent, in: RoundedRectangle.app(AppTheme.Radius.md))
@@ -616,7 +616,8 @@ struct VideoCompressionScreen: View {
             } label: {
                 Text(VideoCompressionCopy.done)
                     .font(EditorTheme.font(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
+                    // Black on the amber, as Compression (FS-03.07 §4).
+                    .foregroundStyle(AppAccent.onFill)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)
                     .background(accent, in: RoundedRectangle.app(AppTheme.Radius.md))

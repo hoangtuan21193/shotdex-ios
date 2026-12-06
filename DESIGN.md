@@ -224,6 +224,8 @@ Chỉ dùng token `theme.tools.*` (chrome): `background`, `panel`, `panelSolid`,
 
 `timelineSelection` (`#57BFD1`) chỉ dùng cho **trạng thái chọn trong Video Studio timeline** (clip/băng/overlay đang chọn trên timeline) — cố ý khác accent và khác trắng của panel. `timelineDestructive` (`#FF6B5E`) là glyph phá hủy trong panel ngữ cảnh Video Studio.
 
+**Màn công cụ một nút cam** (Darkroom 18i, D8, 2026-12-06): Resize, Compress Videos, Focus Stack/Stack Exposures, Panorama — accent chỉ ở nút của bước chính (Resize/Compress/Save/Continue), chữ đen `AppAccent.onFill` trên nền cam. Nút phụ (Done của Retouch, Retouch, Retry) chữ trắng, mờ `dimText` khi tắt; Retry dạng viên là `theme.tools.control`. Toggle và vòng chọn giữ accent vì là trạng thái, không phải nút. **Sheet mở từ editor tối như editor** (D9): Save Edit và báo cáo nhập Look mang `.toolsColorScheme()` (cả lối Video Studio).
+
 **Panel Video Studio giống panel sửa ảnh** (người dùng 2026-11-26, row 20d5; mọi thiết bị): accent chỉ ở **một nút chính — Export** (đĩa/pill Export, nút "Export for …" trong panel Export). Mọi thứ đang chọn / đang bật khác là **trắng**, đúng như panel sửa ảnh (FS-03.12):
 - chip/ô lựa chọn (Motion, Animate In/Out, căn lề, B/I; hàng cửa sổ mask đang chọn cũng dùng `chipSelected`): chữ/glyph trắng trên `chipSelected` (trắng 20 %) khi chọn, `chipIdle` (6 %) khi không, `r-sm` (`videoChoiceTile`);
 - chip đặc (Speed, Input, dải màu Color Mixer, nút trong `EditorChipButtonStyle`, ô chuyển cảnh): nền trắng, chữ đen;

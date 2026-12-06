@@ -334,9 +334,11 @@ struct PhotoStackScreen: View {
             .disabled(!model.canUndoRetouch)
             .foregroundStyle(model.canUndoRetouch ? .white : theme.tools.dimText)
             Spacer()
+            // White, not accent: the top bar's Save is the screen's one
+            // accent (Darkroom 18i, D8).
             Button("Done") { model.endRetouch() }
                 .fontWeight(.semibold)
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(.white)
         }
         .font(EditorTheme.rowLabel)
         .frame(minHeight: AppTheme.Size.minTouch)
@@ -454,7 +456,7 @@ struct PhotoStackScreen: View {
                   systemImage: "paintbrush.pointed")
                 .font(EditorTheme.rowLabel.weight(.semibold))
         }
-        .foregroundStyle(model.canRetouch ? theme.accent : theme.tools.dimText)
+        .foregroundStyle(model.canRetouch ? .white : theme.tools.dimText)
         .disabled(!model.canRetouch)
         .frame(minHeight: AppTheme.Size.minTouch)
     }
@@ -557,7 +559,7 @@ struct PhotoStackScreen: View {
                     Spacer(minLength: 0)
                     Button("Retry") { model.retryMissingFrames() }
                         .font(EditorTheme.rowLabel.weight(.semibold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(model.isWorking ? theme.tools.dimText : .white)
                         .disabled(model.isWorking)
                         .frame(minHeight: AppTheme.Size.minTouch)
                 }

@@ -255,12 +255,14 @@ struct PanoramaMergeScreen: View {
                     "^[\(count) photo](inflect: true) couldn't be downloaded",
                     detail: "They're stored in iCloud. Check your connection and try again."
                 ) {
+                    // Neutral: recovering is not the screen's step, Save is
+                    // (Darkroom 18i, D8).
                     Button("Retry") { Task { await model.load() } }
                         .fontWeight(.semibold)
-                        .foregroundStyle(.black)
+                        .foregroundStyle(.white)
                         .padding(.horizontal, AppTheme.Spacing.lg)
                         .frame(height: AppTheme.Size.minTouch)
-                        .background(theme.accent, in: Capsule())
+                        .background(theme.tools.control, in: Capsule())
                 }
             case .failed(let text):
                 message("Couldn't build the panorama", detail: text)
@@ -292,7 +294,7 @@ struct PanoramaMergeScreen: View {
                     .foregroundStyle(.white)
                 Button("Continue") { model.confirmLongStitch() }
                     .fontWeight(.semibold)
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AppAccent.onFill)
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .frame(height: AppTheme.Size.minTouch)
                     .background(theme.accent, in: Capsule())

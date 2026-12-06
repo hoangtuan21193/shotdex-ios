@@ -17,7 +17,7 @@
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [x] **18i5 Control sizes + transport** — D6: 48pt → `AppTheme.Size.minTouch` (SelectionBarViews, ViewerInspector:179, BurstFrames); D7: viewer transport discs → `IconDisc`. Board: viewer + selection bar boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
-- [ ] **18i6 Tier-D primaries + Save sheet** — D8: one accent primary per tool screen (Compression, VideoCompression, PhotoStack 339/560, Panorama 263/298); D9: editor Save sheet + LookImportReportSheet on `.toolsColorScheme()`. Board: tool screen + editor Save boards.
+- [x] **18i6 Tier-D primaries + Save sheet** — D8: one accent primary per tool screen (Compression, VideoCompression, PhotoStack 339/560, Panorama 263/298); D9: editor Save sheet + LookImportReportSheet on `.toolsColorScheme()`. Board: tool screen + editor Save boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [ ] **18i7 Ring gap + tier-D margin** — D12: swatch SelectionRing gap 1.5 → `selectionRingGap` 3.5 (widen swatch row if rings touch); D10 keep 14: fold EditorMaskPanels 12 and EditorToolPanels 199–222/VideoCaptionsPanel 16 into `toolPanelMargin`. Board: swatch + panel boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.

@@ -67,6 +67,7 @@ struct VideoLookPanel: View {
             set: { if !$0 { dependencies.lookExchange.dismissReport() } }
         )) {
             LookImportReportSheet(model: dependencies.lookExchange)
+                .toolsColorScheme()
         }
         // The photo editor's Save Look prompt (FS-03.02 §9): a blank name
         // cannot be saved, Cancel saves nothing, a name already in My Looks

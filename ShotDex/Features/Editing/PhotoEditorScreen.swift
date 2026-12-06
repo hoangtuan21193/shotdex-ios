@@ -467,6 +467,7 @@ struct PhotoEditorScreen: View {
             set: { if !$0 { dependencies.lookExchange.dismissReport() } }
         )) {
             LookImportReportSheet(model: dependencies.lookExchange)
+                .toolsColorScheme()
         }
         .sheet(isPresented: $isImagePickerPresented) {
             if let controller {
@@ -1245,6 +1246,9 @@ struct PhotoEditorScreen: View {
             // Save as Copy's footnote, with Save Changes — the main action —
             // below the fold.
             .modifier(EditorSaveSheetSizing(usesCards: usesSaveCards))
+            // Dark like the editor it rose from (Darkroom 18i, D9): a light
+            // sheet over a photo being graded flashes the whole screen.
+            .toolsColorScheme()
             }
         }
         .sheet(isPresented: $chrome.isNewMaskSheetPresented) {
