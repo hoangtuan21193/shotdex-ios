@@ -196,7 +196,7 @@ struct EditorFiltersPanel: View {
                 Label("LUT deleted · this photo renders without it", systemImage: "exclamationmark.triangle")
                     .font(EditorTheme.rowLabel)
                     .foregroundStyle(theme.tools.secondaryText)
-                    .padding(.horizontal, AppTheme.Spacing.lg)
+                    .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                     .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
             } else if hasActiveLook {
                 amountRow
@@ -210,7 +210,7 @@ struct EditorFiltersPanel: View {
                     ) {
                         shelf
                     }
-                    .padding(.horizontal, AppTheme.Spacing.lg)
+                    .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                     .padding(.vertical, AppTheme.Spacing.sm)
                     // No look yet: what this shelf is for (FS-03.13d §1).
                     if chrome.presetSource == .myLooks, lookPresets?.presets.isEmpty ?? true {
@@ -219,7 +219,7 @@ struct EditorFiltersPanel: View {
                             .foregroundStyle(theme.tools.panelHint)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, AppTheme.Spacing.lg)
+                            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                     }
                 }
                 .scrollIndicators(.hidden)
@@ -802,14 +802,14 @@ struct EditorCropPanel: View {
                     )
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
 
             Spacer(minLength: 0)
 
             Text("Apply keeps the crop. Cancel puts the frame back.")
                 .font(EditorTheme.font(size: 11))
                 .foregroundStyle(theme.tools.secondaryText)
-                .padding(.horizontal, AppTheme.Spacing.lg)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.bottom, AppTheme.Spacing.xs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -966,7 +966,7 @@ struct EditorUprightRow: View {
                     .foregroundStyle(theme.tools.dimText)
             }
         }
-        .padding(.horizontal, AppTheme.Spacing.lg)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .padding(.vertical, AppTheme.Spacing.sm)
         .animation(EditorTheme.animation, value: note)
         .onDisappear { noteTask?.cancel() }

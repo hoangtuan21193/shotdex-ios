@@ -693,7 +693,7 @@ struct PhotoCompareScreen: View {
                         .padding(3)
                 }
             }
-            .selectionRing(pane != nil, radius: 6, outset: 3)
+            .selectionRing(pane != nil, radius: 6, outset: AppTheme.Size.selectionRingGap)
             .contentShape(Rectangle())
             .onTapGesture { show(id, in: 1, ids: ids) }
             .draggable(id) {

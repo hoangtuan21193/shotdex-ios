@@ -5,9 +5,11 @@ import SwiftUI
 /// The ring around the one current card, tile, swatch or frame — the chosen
 /// one, the one the keyboard is on — and around the place a drag will land.
 /// The theme's selection colour at the theme's selection width (Darkroom:
-/// the accent, 2pt; D4), drawn inside the shape's edge so it never changes
-/// the layout. A ring that stands clear of a swatch uses
-/// `outset: AppTheme.Size.selectionRingGap`.
+/// the accent, 2pt; D4), an overlay, so it never changes the layout: the
+/// stroke runs just inside the shape's edge, or `outset` beyond it. A ring that stands clear of a swatch uses
+/// `outset: AppTheme.Size.selectionRingGap` — every swatch, tile and thumb
+/// alike (Darkroom 18i, D12). `outset` is the ring's OUTER edge: the 2pt
+/// stroke sits inside it, so 3.5 leaves 1.5pt of panel showing.
 ///
 /// One ring for every screen, browsing and tools alike — the editor and
 /// Video Studio too (user, 2026-12-05: the ring is the named exception to

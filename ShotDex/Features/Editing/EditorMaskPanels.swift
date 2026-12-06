@@ -40,7 +40,7 @@ struct EditorMaskListPanel: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.top, 12)
 
             if controller.recipe.masks.isEmpty {
@@ -445,7 +445,7 @@ struct EditorMaskDetailPanel: View {
                 controller.closeSelectedMaskAdjustments()
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .frame(height: EditorLayoutMetrics.maskNavigationRowHeight)
         .overlay(alignment: .bottom) {
             Hairline(.panelDivider)
@@ -669,7 +669,7 @@ struct EditorMaskDetailPanel: View {
                 .foregroundStyle(theme.tools.panelHint)
                 .lineLimit(2)
                 .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
-                .padding(.horizontal, AppTheme.Spacing.lg)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
         } else {

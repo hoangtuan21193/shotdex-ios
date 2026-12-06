@@ -35,12 +35,11 @@ enum AppTheme {
     enum Size {
         /// Clear space between a swatch or tile and its outset `.selectionRing`.
         static let selectionRingGap: CGFloat = 3.5
-        /// Horizontal screen margin for tiers A/B and tier-D panels.
+        /// Horizontal screen margin for tiers A/B.
         static let screenMargin: CGFloat = 16
         /// Horizontal inset of a row inside a tier-D tool panel (editor,
-        /// Collage, Video Studio). 14 today; `screenMargin` (16) in DESIGN.md
-        /// §6 — which one wins is the user's open call, and this is the one
-        /// number that changes when it is made.
+        /// Collage, Video Studio): 14, the user's call (Darkroom 18i, D10 —
+        /// tool panels are tight). The one number to change.
         static let toolPanelMargin: CGFloat = 14
         /// Horizontal margin for floating tier-C chrome.
         static let floatingChromeMargin: CGFloat = 20

@@ -59,7 +59,7 @@ struct EditorColorMixerSection: View {
                 .font(EditorTheme.font(size: 12))
                 .foregroundStyle(theme.tools.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, AppTheme.Spacing.lg)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.top, AppTheme.Spacing.sm)
             Color.clear.frame(height: 16)
         }
@@ -113,7 +113,7 @@ struct EditorColorMixerSection: View {
             ) { band in
                 chrome.sidebarMixBand = band
             }
-            .padding(.horizontal, AppTheme.Spacing.lg)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.bottom, AppTheme.Spacing.sm)
 
             if let band = chrome.sidebarMixBand {
@@ -461,7 +461,7 @@ struct EditorPointColorSection: View {
                 .buttonStyle(EditorChipButtonStyle(isSelected: false))
             }
         }
-        .padding(.horizontal, chrome.isWideLayout ? 14 : AppTheme.Spacing.lg)
+        .padding(.horizontal, AppTheme.Size.toolPanelMargin)
         .frame(minHeight: chrome.isWideLayout ? 0 : EditorLayoutMetrics.editorPanelRowHeight)
     }
 
@@ -906,7 +906,7 @@ struct EditorColorMixBandPicker: View {
                 Color.clear
                     .frame(width: EditorLayoutMetrics.sidebarSwatchDiameter,
                            height: EditorLayoutMetrics.sidebarSwatchDiameter)
-                    .selectionRing(isSelected, in: Circle(), outset: 4)
+                    .selectionRing(isSelected, in: Circle(), outset: AppTheme.Size.selectionRingGap)
             }
             // The row seats nine items in as little as 248pt, so each one takes
             // an equal share and the gaps close rather than the circles

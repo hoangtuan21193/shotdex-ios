@@ -19,7 +19,7 @@
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [x] **18i6 Tier-D primaries + Save sheet** — D8: one accent primary per tool screen (Compression, VideoCompression, PhotoStack 339/560, Panorama 263/298); D9: editor Save sheet + LookImportReportSheet on `.toolsColorScheme()`. Board: tool screen + editor Save boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
-- [ ] **18i7 Ring gap + tier-D margin** — D12: swatch SelectionRing gap 1.5 → `selectionRingGap` 3.5 (widen swatch row if rings touch); D10 keep 14: fold EditorMaskPanels 12 and EditorToolPanels 199–222/VideoCaptionsPanel 16 into `toolPanelMargin`. Board: swatch + panel boards.
+- [x] **18i7 Ring gap + tier-D margin** — D12: swatch SelectionRing gap 1.5 → `selectionRingGap` 3.5 (widen swatch row if rings touch); D10 keep 14: fold EditorMaskPanels 12 and EditorToolPanels 199–222/VideoCaptionsPanel 16 into `toolPanelMargin`. Board: swatch + panel boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [ ] **18i8 Tier-D type ramp** — D11 (ui-refactor PLAN 3.3f): `EditorTheme.font(_ step:)` ~10 steps, odd sizes 10.5/11.5/12.5/13.5/14.5 snapped; before/after shots. Board: editor/collage/video boards font sizes.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.

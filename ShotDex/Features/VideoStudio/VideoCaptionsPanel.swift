@@ -63,13 +63,13 @@ struct VideoCaptionsPanel: View {
     /// Edit: the card, Language, CAPTIONS · N and the cues.
     @ViewBuilder
     private var editSection: some View {
-        card.padding(.horizontal, 16).padding(.top, 4)
-        unreadableLine.padding(.horizontal, 16)
+        card.padding(.horizontal, AppTheme.Size.toolPanelMargin).padding(.top, 4)
+        unreadableLine.padding(.horizontal, AppTheme.Size.toolPanelMargin)
         if let lane {
             languageRow(lane).padding(.top, AppTheme.Spacing.xs)
             Text(VideoStudioCopy.captionListTitle(model.placedCaptions.count))
                 .toolCaps()
-                .padding(.horizontal, 16)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.top, 8)
                 .padding(.bottom, 4)
                 .accessibilityAddTraits(.isHeader)
@@ -98,7 +98,7 @@ struct VideoCaptionsPanel: View {
                     .lineLimit(1)
                 DisclosureChevron(.tool)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .frame(height: 42)
             .contentShape(Rectangle())
         }
@@ -149,7 +149,7 @@ struct VideoCaptionsPanel: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 6)  // + the outer 8: the cue text on the panel margin (14)
         .background(
             RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
                 .fill(isSelected ? Color.white.opacity(0.08) : .clear)
@@ -178,18 +178,18 @@ struct VideoCaptionsPanel: View {
                 .padding(.leading, 12)
                 .frame(height: 40)
                 .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(Color.white.opacity(0.06)))
-                .padding(.horizontal, 16)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.top, 4)
             }
             Text(VideoStudioCopy.captionStyle)
                 .toolCaps()
-                .padding(.horizontal, 16)
+                .padding(.horizontal, AppTheme.Size.toolPanelMargin)
                 .padding(.top, 4)
                 .padding(.bottom, 5)
             CaptionChipRow(items: CaptionStyle.allCases.map { ($0, VideoStudioCopy.captionStyleName($0)) }, selection: lane.style) {
                 model.setCaptionStyle($0)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             InspectorSlider(
                 label: VideoStudioCopy.captionSize, value: lane.sizePercent, range: VideoCaptionLane.sizeRange,
                 valueText: "\(Int(lane.sizePercent.rounded()))%", model: model,
@@ -199,9 +199,9 @@ struct VideoCaptionsPanel: View {
             CaptionChipRow(items: CaptionPosition.allCases.map { ($0, VideoStudioCopy.captionPositionName($0)) }, selection: lane.position, fills: true) {
                 model.setCaptionPosition($0)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.top, 2)
-            burnRow(lane).padding(.horizontal, 16).padding(.top, AppTheme.Spacing.xs)
+            burnRow(lane).padding(.horizontal, AppTheme.Size.toolPanelMargin).padding(.top, AppTheme.Spacing.xs)
             Label {
                 Text(verbatim: VideoStudioCopy.captionsSummary(count: model.placedCaptions.count, language: CaptionLanguages.name(of: lane.language)))
             } icon: {
@@ -209,7 +209,7 @@ struct VideoCaptionsPanel: View {
             }
             .font(EditorTheme.font(size: 12))
             .foregroundStyle(.white.opacity(0.5))
-            .padding(.horizontal, 16)
+            .padding(.horizontal, AppTheme.Size.toolPanelMargin)
             .padding(.top, 8)
         }
     }
@@ -270,7 +270,7 @@ struct VideoCaptionsPanel: View {
                         }
                     }
                     .opacity(option.isAvailable ? 1 : 0.35)
-                    .padding(.horizontal, inset == 0 ? 0 : 16)
+                    .padding(.horizontal, inset == 0 ? 0 : AppTheme.Size.toolPanelMargin)
                     .frame(minHeight: isDesk ? 44 : 42)
                     .contentShape(Rectangle())
                 }
