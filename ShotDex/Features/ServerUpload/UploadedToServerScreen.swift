@@ -100,7 +100,7 @@ struct UploadedToServerScreen: View {
                         Label("All Uploaded Photos", systemImage: "photo.on.rectangle")
                         Spacer()
                         Text(assetIds.count, format: .number)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                     }
                 }
             }
@@ -122,7 +122,7 @@ struct UploadedToServerScreen: View {
                         .monospacedDigit()
                 }
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
                 .padding(.horizontal, AppTheme.Spacing.lg)
                 LazyVGrid(
                     columns: [GridItem(.adaptive(minimum: 240), spacing: AppTheme.Spacing.md)],
@@ -158,7 +158,7 @@ struct UploadedToServerScreen: View {
                 .buttonStyle(.plain)
                 Text("Each photo is listed under every server folder it was uploaded to.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .padding(.horizontal, AppTheme.Spacing.lg)
             }
             .padding(.horizontal, AppTheme.Spacing.xl)
@@ -221,7 +221,7 @@ struct UploadedToServerScreen: View {
                  detailTruncation: .head, showsChevron: false) {
             Text(destination.assetIds.count, format: .number)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
         }
         .accessibilityElement(children: .combine)
     }

@@ -98,7 +98,7 @@ struct FileServerFormScreen: View {
                     Text("Add as Source", comment: "Connection form: index this server's Folder like a folder")
                     Text("Indexed like a folder and listed under Sources", comment: "Connection form: what Add as Source does")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             }
             Toggle(isOn: $addsTile) {
@@ -106,7 +106,7 @@ struct FileServerFormScreen: View {
                     Text("Add to Collections")
                     Text(ConnectionSaver.tileExplanation)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             }
         }
@@ -124,7 +124,7 @@ struct FileServerFormScreen: View {
             if let message = testMessage {
                 Text(message)
                     .font(.footnote)
-                    .foregroundStyle(test == .passed || test == .signedIn ? Color.secondary : Color.red)
+                    .foregroundStyle(test == .passed || test == .signedIn ? theme.textSecondary : Color.red)
             }
             if case .failed(.localNetworkDenied) = test {
                 Button("Open Settings") {
@@ -295,7 +295,7 @@ struct FileServerFormScreen: View {
                 HStack(spacing: 8) {
                     ProgressView()
                     Text("Looking for servers…")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             case .found(let servers):
                 ForEach(servers) { server in
@@ -303,10 +303,10 @@ struct FileServerFormScreen: View {
                 }
             case .none:
                 Text("No servers found. Enter the address below.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
             case .denied:
                 Text("ShotDex can't look for servers because Local Network access is off.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
@@ -327,7 +327,7 @@ struct FileServerFormScreen: View {
                              detail: Text(server.protocolSummary), showsChevron: false) {
             if isFilled(from: server) {
                 Image(systemName: "checkmark")
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(theme.accent)
                     .accessibilityLabel("Selected")
             }
         }

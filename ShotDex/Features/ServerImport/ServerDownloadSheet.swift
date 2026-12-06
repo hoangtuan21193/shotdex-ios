@@ -3,6 +3,7 @@ import SwiftUI
 /// Server browser → Download (FS-17.02): where to, progress, result. Tier A —
 /// a form and a report, the same shape as the upload sheet.
 struct ServerDownloadSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -120,7 +121,7 @@ struct ServerDownloadSheet: View {
                             Spacer()
                             if model.choice == .existingAlbum {
                                 Text(model.destinationTitle)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(theme.textSecondary)
                                     .lineLimit(1)
                             }
                         }
@@ -137,7 +138,7 @@ struct ServerDownloadSheet: View {
                             Spacer()
                             if model.choice == .newAlbum {
                                 Text(model.destinationTitle)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(theme.textSecondary)
                                     .lineLimit(1)
                             }
                         }
@@ -166,7 +167,7 @@ struct ServerDownloadSheet: View {
                             Text("Skip Photos Already in Library")
                             Text("\(model.inLibraryCount) of the selected photos", comment: "Download from server: how many picked photos are already in the library")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                         }
                     }
                 }
@@ -174,7 +175,7 @@ struct ServerDownloadSheet: View {
             Section {
                 Label("Keep ShotDex open until the import finishes. The screen stays on.", systemImage: "iphone")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("^[\(model.photosToDownload.count) photo](inflect: true) · ^[\(model.photosToDownload.reduce(0) { $0 + $1.files.count }) file](inflect: true) · ~\(ByteCountFormatter.string(fromByteCount: model.estimatedBytes, countStyle: .file))",
@@ -252,11 +253,11 @@ struct ServerDownloadSheet: View {
                         .font(.headline)
                 }
                 if let stop = summary.stopMessage {
-                    Text(stop).foregroundStyle(.secondary)
+                    Text(stop).foregroundStyle(theme.textSecondary)
                 }
                 if summary.skippedCount > 0 {
                     Text("^[\(summary.skippedCount) photo](inflect: true) skipped — already in your library.", comment: "Download from server result: photos skipped because they were already in the library")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             }
             if !summary.failures.isEmpty || summary.notAttemptedCount > 0 {
@@ -266,12 +267,12 @@ struct ServerDownloadSheet: View {
                             Text(failure.filename)
                             Text(failure.reason)
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                         }
                     }
                     if summary.notAttemptedCount > 0 {
                         Text("^[\(summary.notAttemptedCount) photo](inflect: true) not imported yet.", comment: "Download from server result: photos the stopped batch never reached")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                     }
                     if model.hasRemaining {
                         Button("Try Again") { model.tryAgain() }
@@ -303,7 +304,7 @@ struct ServerDownloadSheet: View {
     private func chosenMark(_ isChosen: Bool) -> some View {
         Image(systemName: "checkmark")
             .font(.body.weight(.semibold))
-            .foregroundStyle(.tint)
+            .foregroundStyle(theme.accent)
             .opacity(isChosen ? 1 : 0)
             .frame(width: 22)
             .accessibilityHidden(true)
@@ -313,6 +314,7 @@ struct ServerDownloadSheet: View {
 /// Existing Album: the user's albums, the chosen one checked (FS-17.02 §1).
 private struct AlbumChoiceList: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
     let model: ServerDownloadModel
 
     var body: some View {
@@ -323,11 +325,11 @@ private struct AlbumChoiceList: View {
             } label: {
                 HStack {
                     Text(album.title)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(theme.textPrimary)
                     Spacer()
                     if model.destination == .album(id: album.id) {
                         Image(systemName: "checkmark")
-                            .foregroundStyle(.tint)
+                            .foregroundStyle(theme.accent)
                     }
                 }
                 .contentShape(Rectangle())

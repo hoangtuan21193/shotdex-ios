@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings → File Servers (FS-15.01 §2): the connections originals can
 /// be uploaded to. Tier A.
 struct FileServerListScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @State private var servers: [FileServer] = []
     @State private var editing: FileServerDraft?
@@ -14,7 +15,7 @@ struct FileServerListScreen: View {
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Add a connection to upload originals to your NAS or computer. Add the same server more than once to keep a connection per folder.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                         Button {
                             editing = FileServerDraft()
                         } label: {

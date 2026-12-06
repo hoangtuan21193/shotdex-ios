@@ -193,7 +193,7 @@ struct ServerUploadSheet: View {
             Section {
                 Label("Keep ShotDex open until the upload finishes. The screen stays on.", systemImage: "iphone")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
             }
         }
     }
@@ -224,7 +224,7 @@ struct ServerUploadSheet: View {
                     .foregroundStyle(.primary)
                 Spacer()
                 Text(Self.displayPath(model.folder, on: server))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.head)
                 DisclosureChevron()
@@ -324,12 +324,12 @@ struct ServerUploadSheet: View {
                         .font(.headline)
                 }
                 if let stop = summary.stopMessage {
-                    Text(stop).foregroundStyle(.secondary)
+                    Text(stop).foregroundStyle(theme.textSecondary)
                 }
                 if summary.skippedFileCount > 0 {
                     Text("^[\(summary.skippedFileCount) file](inflect: true) skipped because they were already on the server.",
                          comment: "Upload to Server result: files the user chose to skip")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             }
             if !summary.deletableAssetIds.isEmpty {
@@ -369,12 +369,12 @@ struct ServerUploadSheet: View {
                             Text(failure.filename)
                             Text(failure.reason)
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                         }
                     }
                     if summary.notAttemptedCount > 0 {
                         Text("^[\(summary.notAttemptedCount) file](inflect: true) not uploaded yet.", comment: "Upload to Server result: files the stopped batch never reached")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                     }
                     if model.hasRemaining {
                         Button(summary.uploadedPhotoCount == 0 ? "Try Again" : "Upload Remaining") {
@@ -453,14 +453,14 @@ private struct ServerUploadConflictView: View {
                     ProgressView()
                 } else {
                     Image(systemName: "photo")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             }
             .aspectRatio(1, contentMode: .fit)
             Text(title).font(.subheadline.weight(.semibold))
             Text(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

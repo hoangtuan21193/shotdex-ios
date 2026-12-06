@@ -21,14 +21,14 @@ struct ConnectAsScreen: View {
                 HStack(spacing: 12) {
                     Image(systemName: FileServerFormScreen.symbol(for: model.found.kind))
                         .font(.title2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                         .frame(width: 32)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(model.found.name)
                             .font(.headline)
                         Text(model.offer.host)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                     }
                 }
                 .accessibilityElement(children: .combine)

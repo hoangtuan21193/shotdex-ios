@@ -11,6 +11,7 @@ struct ServerBrowseRoute: Hashable {
 /// Collections → Utilities → On Server (FS-17.01 §1): the connections to
 /// browse, and the photos already uploaded from this device. Tier A.
 struct OnServerScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @State private var editing: FileServerDraft?
     @State private var pendingDelete: FileServer?
@@ -32,7 +33,7 @@ struct OnServerScreen: View {
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Add a connection to browse and download photos from your NAS or computer.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                         Button {
                             editing = FileServerDraft()
                         } label: {
@@ -75,7 +76,7 @@ struct OnServerScreen: View {
                             Label("Uploaded from This Device", systemImage: "externaldrive.fill.badge.checkmark")
                             Spacer()
                             Text(dependencies.serverUploadIndex.assetIds.count, format: .number)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                         }
                     }
                 }

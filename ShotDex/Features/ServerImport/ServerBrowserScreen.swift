@@ -6,6 +6,7 @@ import SwiftUI
 /// choose-folder mode (FS-17.01 §5) it is the folder picker of the upload
 /// sheet and the connection form. Tier B.
 struct ServerBrowserScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(AppNavigation.self) private var navigation
     @Environment(\.dismiss) private var dismiss
@@ -194,7 +195,7 @@ struct ServerBrowserScreen: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("Reading dates… \(progress.done) of \(progress.total)", comment: "Server browser: reading capture dates for Date Taken sort")
                                     .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(theme.textSecondary)
                                 ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
                             }
                             .padding(.horizontal, 16)
@@ -203,7 +204,7 @@ struct ServerBrowserScreen: View {
                         let items = model.items
                         if items.isEmpty {
                             Text(model.isAtSMBRoot ? "This computer doesn't share any folders with this account." : "No photos in this folder.")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.top, 40)
                                 .padding(.horizontal, 16)
@@ -368,7 +369,7 @@ struct ServerBrowserScreen: View {
             }
         }
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(theme.textSecondary)
         .multilineTextAlignment(.center)
         .padding(.vertical, 16)
     }
@@ -603,7 +604,7 @@ struct ServerBrowserScreen: View {
             if model.mode == .chooseFolder, model.isAtSMBRoot {
                 Text("Open one of the shared folders first.", comment: "Server folder picker: nothing can be chosen at an SMB root")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .padding(.bottom, 8)
             }
         } else if folder.isSelecting {
@@ -643,7 +644,7 @@ struct ServerBrowserScreen: View {
                 if model.isAtSMBRoot {
                     Text("Open one of the shared folders first.", comment: "Server folder picker: nothing can be chosen at an SMB root")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
                 Button {
                     onChoose?(model.path)
@@ -833,7 +834,7 @@ struct ServerGlyphTile: View {
                 VStack(spacing: 6) {
                     Image(systemName: symbol)
                         .font(.system(size: 34))
-                        .foregroundStyle(isFolder ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(isFolder ? theme.textPrimary : theme.textSecondary)
                     Text(name)
                         .font(.caption)
                         .foregroundStyle(.primary)
@@ -879,7 +880,7 @@ struct ServerListRow: View {
                 if let detail {
                     Text(detail)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                         .lineLimit(1)
                 }
             }
@@ -890,7 +891,7 @@ struct ServerListRow: View {
             case .photo:
                 if isInLibrary {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                         .accessibilityLabel("In Library")
                 }
             case .file:
@@ -984,7 +985,7 @@ struct ServerPhotoCell: View {
                             .truncationMode(.middle)
                             .padding(.horizontal, 4)
                     }
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                 }
             }
             .clipped()
@@ -1050,7 +1051,7 @@ struct ServerPhotoViewer: View {
                     } else if !isLoading {
                         Image(systemName: "photo")
                             .font(.largeTitle)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                     }
                     if isLoading {
                         ProgressView()

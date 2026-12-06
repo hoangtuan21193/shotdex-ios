@@ -36,6 +36,7 @@ enum ConnectionSaver {
 /// The last step of Connect As: what to call the connection, whether its
 /// folder also gets a Collections tile, and Save. Tier A.
 struct SaveConnectionSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @State var name: String
     let folder: String
@@ -61,7 +62,7 @@ struct SaveConnectionSheet: View {
                             Text("Add to Collections")
                             Text(ConnectionSaver.tileExplanation)
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                         }
                     }
                 }

@@ -13,6 +13,7 @@ struct CloudBrowseRoute: Hashable {
 /// Google Drive, OneDrive, iCloud Drive… picked in the Files app, each used
 /// like a connection. Tier A.
 struct OnCloudScreen: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @State private var isPicking = false
     @State private var pending: PendingFolder?
@@ -36,7 +37,7 @@ struct OnCloudScreen: View {
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Browse and import photos from Dropbox, Google Drive, OneDrive or iCloud Drive, and upload to them. The service's app must be installed.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                         Button {
                             isPicking = true
                         } label: {
@@ -63,7 +64,7 @@ struct OnCloudScreen: View {
                             Label("Uploaded from This Device", systemImage: "externaldrive.fill.badge.checkmark")
                             Spacer()
                             Text(dependencies.serverUploadIndex.assetIds.count, format: .number)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.textSecondary)
                         }
                     }
                 }

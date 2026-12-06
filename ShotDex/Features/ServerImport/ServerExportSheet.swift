@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 /// places, say what happens to the original, run, and see what arrived.
 /// Tier A — a form and a report, like the upload sheet.
 struct ServerExportSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -209,7 +210,7 @@ struct ServerExportSheet: View {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                 Text(verbatim: ".\(composed.fileExtension)")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .accessibilityHidden(true)
             }
         } header: {
@@ -305,11 +306,11 @@ struct ServerExportSheet: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(.primary)
-                    Text(detail).font(.footnote).foregroundStyle(.secondary)
+                    Text(detail).font(.footnote).foregroundStyle(theme.textSecondary)
                 }
                 Spacer()
                 if model.destinations.contains(choice) {
-                    Image(systemName: "checkmark").foregroundStyle(.tint).fontWeight(.semibold)
+                    Image(systemName: "checkmark").foregroundStyle(theme.accent).fontWeight(.semibold)
                 }
             }
             .contentShape(Rectangle())
@@ -333,11 +334,11 @@ struct ServerExportSheet: View {
                     Text(model.filesFolder?.title
                          ?? model.otherFolder.map { "\($0.server.name) · \($0.path.isEmpty ? "/" : $0.path)" }
                          ?? String(localized: "A folder on any saved connection.", comment: "Server export: Other Folder row detail"))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(theme.textSecondary)
                 }
                 Spacer()
                 if model.destinations.contains(.otherFolder) {
-                    Image(systemName: "checkmark").foregroundStyle(.tint).fontWeight(.semibold)
+                    Image(systemName: "checkmark").foregroundStyle(theme.accent).fontWeight(.semibold)
                 }
             }
             .contentShape(Rectangle())
@@ -448,9 +449,9 @@ struct ServerExportSheet: View {
                 switch failure {
                 case .permissionDenied?:
                     Text("You can't write to this folder.", comment: "Server export: the server refused the write")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(theme.textSecondary)
                 case .failed(let reason)?:
-                    Text(reason).font(.footnote).foregroundStyle(.secondary)
+                    Text(reason).font(.footnote).foregroundStyle(theme.textSecondary)
                 default:
                     EmptyView()
                 }
@@ -466,6 +467,7 @@ struct ServerExportSheet: View {
 /// detail line. The Form-sheet sibling of `JobProgressCard`; the sheet keeps
 /// its own Cancel in the toolbar.
 struct JobProgressBlock: View {
+    @Environment(\.theme) private var theme
     let title: String
     let fraction: Double
     var detail: String?
@@ -482,7 +484,7 @@ struct JobProgressBlock: View {
             if let detail {
                 Text(verbatim: detail)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .monospacedDigit()
             }
         }
