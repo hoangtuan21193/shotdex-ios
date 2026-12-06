@@ -152,12 +152,12 @@ struct EmptyLibraryView: View {
         .foregroundStyle(theme.textSecondary)
     }
 
-    private func glyph(_ systemImage: String, size: CGFloat) -> some View {
+    private func glyph(_ systemImage: String, size: CGFloat, radius: CGFloat) -> some View {
         Image(systemName: systemImage)
             .font(.system(size: size * 0.5))
             .foregroundStyle(accent)
             .frame(width: size, height: size)
-            .background(accent.opacity(0.14), in: RoundedRectangle.app(size * 0.25))
+            .background(accent.opacity(0.14), in: RoundedRectangle.app(radius))
             .accessibilityHidden(true)
     }
 
@@ -165,7 +165,7 @@ struct EmptyLibraryView: View {
 
     private var wide: some View {
         VStack(spacing: 0) {
-            glyph("photo", size: 64)
+            glyph("photo", size: 64, radius: AppTheme.Radius.lg)
                 .padding(.top, AppTheme.Spacing.lg)
                 .padding(.bottom, AppTheme.Spacing.md)
             welcome
@@ -193,7 +193,7 @@ struct EmptyLibraryView: View {
 
     private func wideCard(_ source: Source) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            glyph(source.systemImage, size: 40)
+            glyph(source.systemImage, size: 40, radius: AppTheme.Radius.sm)
             Text(source.title)
                 .font(.headline)
                 .padding(.top, AppTheme.Spacing.sm)
@@ -315,7 +315,7 @@ struct EmptyLibraryView: View {
 
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
-            glyph("photo", size: 52)
+            glyph("photo", size: 52, radius: AppTheme.Radius.md)
                 .padding(.top, AppTheme.Spacing.sm)
             welcome
                 .padding(.top, AppTheme.Spacing.md)
@@ -338,7 +338,7 @@ struct EmptyLibraryView: View {
     private func row(_ source: Source) -> some View {
         Button { perform(source) } label: {
             HStack(spacing: AppTheme.Spacing.md) {
-                glyph(source.systemImage, size: 40)
+                glyph(source.systemImage, size: 40, radius: AppTheme.Radius.sm)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(source.action)
                         .font(.headline)

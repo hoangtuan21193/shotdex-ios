@@ -43,10 +43,15 @@ private struct UnlockDotValue: ViewModifier {
 /// The 14pt lock mark of `unlockDot` — VoiceOver reads it on the button it
 /// sits on, as part of that button's value.
 struct UnlockDot: View {
+    @Environment(\.theme) private var theme
+
     var body: some View {
+        // Only on tier-D buttons (editor, Video Studio): a control-grey disc
+        // cut out of the black by a rim of the tools background.
         IconDisc("lock.fill", side: 14, font: .system(size: 8, weight: .bold),
-                 glyph: Color.white, fill: Color(white: 0.11))
-            .overlay(Circle().strokeBorder(Color.black, lineWidth: 1.5))
+                 // design-lint: allow raw-color — the tools disc is dark in every theme; tier D has no primary-text role
+                 glyph: Color.white, fill: theme.tools.control)
+            .overlay(Circle().strokeBorder(theme.tools.background, lineWidth: 1.5))
             .accessibilityHidden(true)
     }
 }

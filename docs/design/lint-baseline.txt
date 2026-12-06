@@ -51,7 +51,6 @@ system-color	ShotDex/Features/Sources/SourceRowView.swift	1
 hand-shape	ShotDex/Features/Statistics/StatisticsScreen.swift	1
 hand-shape	ShotDex/Features/Support/SupportScreen.swift	1
 radius-style	ShotDex/Features/Unlock/UnlockSheet.swift	1
-raw-color	ShotDex/Features/Unlock/UnlockSheet.swift	1
 system-font	ShotDex/Features/Unlock/UnlockSheet.swift	2
 radius-style	ShotDex/Features/VideoStudio/VideoDuckingPanel.swift	1
 hard-tint	ShotDex/Features/VideoStudio/VideoInspectorControls.swift	1

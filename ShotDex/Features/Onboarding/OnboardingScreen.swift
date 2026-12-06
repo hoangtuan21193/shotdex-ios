@@ -1,5 +1,19 @@
 import SwiftUI
 
+/// The welcome page's own geometry, as the boards draw it (PH/IP/DI/DC
+/// _Onboarding): wider margins and looser rhythm than a list screen, so
+/// these are not the spacing scale.
+enum OnboardingMetrics {
+    /// Side margin of the copy and of Continue.
+    static let margin: CGFloat = 28
+    /// Under Continue on a phone when no purchase line follows it.
+    static let continueBottom: CGFloat = 40
+    /// Between the app name and the feature rows.
+    static let titleBottom: CGFloat = 32
+    /// Between feature rows.
+    static let rowSpacing: CGFloat = 22
+}
+
 /// The welcome card shown once (FS-21 §3, boards `*_Onboarding`): what
 /// ShotDex does, then Continue — which does **not** ask for Photos access.
 /// It goes to the empty library, where Add Photos Library asks (AC-42).
@@ -41,8 +55,8 @@ struct OnboardingScreen: View {
             }
             .buttonStyle(.primaryAction)
             .frame(maxWidth: continueWidth)
-            .padding(.horizontal, 28)
-            .padding(.bottom, compact ? (line == nil ? 40 : AppTheme.Spacing.md) : AppTheme.Spacing.sm)
+            .padding(.horizontal, OnboardingMetrics.margin)
+            .padding(.bottom, compact ? (line == nil ? OnboardingMetrics.continueBottom : AppTheme.Spacing.md) : AppTheme.Spacing.sm)
             if !compact {
                 nextLine.padding(.bottom, line == nil ? AppTheme.Spacing.xl : AppTheme.Spacing.sm)
             }
@@ -76,7 +90,7 @@ struct OnboardingScreen: View {
             // The pitch column's width: two lines on every device, not one
             // 900pt line across the Duo or an iPad.
             .frame(maxWidth: 560)
-            .padding(.horizontal, 28)
+            .padding(.horizontal, OnboardingMetrics.margin)
     }
 
     private var product: PurchaseProductState {
@@ -98,7 +112,7 @@ struct OnboardingScreen: View {
             .font(.footnote)
             .foregroundStyle(theme.textSecondary)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 28)
+            .padding(.horizontal, OnboardingMetrics.margin)
     }
 
     private var pitch: some View {
@@ -112,9 +126,9 @@ struct OnboardingScreen: View {
 
             Text("ShotDex")
                 .font(.largeTitle.bold())
-                .padding(.bottom, 32)
+                .padding(.bottom, OnboardingMetrics.titleBottom)
 
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: OnboardingMetrics.rowSpacing) {
                 onboardingRow(
                     icon: "magnifyingglass",
                     title: "Find photos by camera and lens",
@@ -139,7 +153,7 @@ struct OnboardingScreen: View {
             // One readable column on a wide screen (DI board: ~560pt), not
             // rows across the Duo's 951pt or an iPad's 1376pt.
             .frame(maxWidth: 560, alignment: .leading)
-            .padding(.horizontal, 28)
+            .padding(.horizontal, OnboardingMetrics.margin)
 
             Spacer(minLength: AppTheme.Spacing.xxl)
         }

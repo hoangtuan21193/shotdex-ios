@@ -95,8 +95,13 @@ struct SmartAlbumRuleRow: View {
                 .accessibilityLabel(String(localized: "Add Condition Below", comment: "Smart album condition row: the + button, inserts a condition under this one"))
             }
         }
-        .padding(.trailing, -10)
+        // The + target's empty outer half bleeds into the row's trailing
+        // inset, so the glyph, not the target, lines up with the row edge.
+        .padding(.trailing, -Self.targetBleed)
     }
+
+    /// Half of what a 44pt target leaves around a `.title2` circle glyph.
+    private static let targetBleed: CGFloat = (AppTheme.Size.minTouch - 24) / 2
 
     private func menuToken(_ text: String, emphasized: Bool) -> some View {
         HStack(spacing: 4) {
