@@ -1068,17 +1068,22 @@ struct PhotoEditorScreen: View {
                 width: proxy.size.width,
                 height: proxy.size.height
             )
+            // Each layout is type-erased. Their concrete types nest hundreds of
+            // generic levels deep, and resolving all four branches' metadata at
+            // once overflowed the 1MB main-thread stack on a real iPhone Duo
+            // (iOS 27.2, EXC_BAD_ACCESS in swift_getTypeByMangledName under
+            // `Group.init`) — the simulator's larger stack hid it.
             Group {
                 if isWide, usesFrameEditor {
-                    frameBody(
+                    AnyView(frameBody(
                         controller,
                         rowTop: max(proxy.safeAreaInsets.top, EditorFrameLayout.toolbarTop) + AppTheme.Spacing.sm,
                         safeArea: proxy.safeAreaInsets,
                         canvasWidth: proxy.size.width,
                         canvasHeight: proxy.size.height
-                    )
+                    ))
                 } else if isWide {
-                    wideBody(
+                    AnyView(wideBody(
                         controller,
                         // The editor claims the safe areas, so the bar has to
                         // carry the top one itself — `max` would tuck the
@@ -1091,19 +1096,19 @@ struct PhotoEditorScreen: View {
                         safeArea: proxy.safeAreaInsets,
                         canvasWidth: proxy.size.width,
                         canvasHeight: proxy.size.height
-                    )
+                    ))
                 } else if EditorLayoutMetrics.usesDuoCoverColumn(
                     isWide: false,
                     windowTrailingInset: chrome.windowTrailingInset
                 ) {
-                    duoCoverBody(controller, bottomInset: proxy.safeAreaInsets.bottom)
+                    AnyView(duoCoverBody(controller, bottomInset: proxy.safeAreaInsets.bottom))
                 } else {
-                    narrowBody(
+                    AnyView(narrowBody(
                         controller,
                         bandHeight: bandHeight,
                         panelHeight: panelHeight,
                         canvasHeight: proxy.size.height
-                    )
+                    ))
                 }
             }
             .background {
