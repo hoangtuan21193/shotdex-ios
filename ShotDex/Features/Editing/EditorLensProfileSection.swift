@@ -180,7 +180,7 @@ struct EditorLensPickerSheet: View {
                         .foregroundStyle(.white)
                     Text(Self.detail(lens, cameraMount: cameraMount))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
                 Spacer()
                 if lens.id == selectedID {

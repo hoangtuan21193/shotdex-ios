@@ -917,14 +917,14 @@ private struct CompressionSummary: View {
             if let rollbackErrorMessage = controller.rollbackErrorMessage {
                 Section("Cancellation Cleanup") {
                     Text(rollbackErrorMessage)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
             }
 
             if let deleteOriginalsErrorMessage = controller.deleteOriginalsErrorMessage {
                 Section("Delete Originals") {
                     Text(deleteOriginalsErrorMessage)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.tools.secondaryText)
                 }
             }
 
@@ -937,7 +937,7 @@ private struct CompressionSummary: View {
                             Text(name)
                             Text(WatermarkCopy.nothingToStamp(preset: controller.watermarkTally.presetName))
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.tools.secondaryText)
                         }
                     }
                 }
@@ -950,7 +950,7 @@ private struct CompressionSummary: View {
                             Text(failure.filename)
                             Text(failure.message)
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(theme.tools.secondaryText)
                         }
                     }
                 }
