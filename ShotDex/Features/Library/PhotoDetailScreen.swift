@@ -1302,10 +1302,7 @@ struct PhotoDetailScreen: View {
         } label: {
             HStack(spacing: AppTheme.Spacing.xs) {
                 Text("Fit", comment: "iPad viewer toolbar: the zoom popup's level — the whole photo")
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
+                MenuChevron()
             }
         }
         .tint(.primary)

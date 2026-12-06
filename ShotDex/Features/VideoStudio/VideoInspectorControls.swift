@@ -284,9 +284,7 @@ struct VideoPopUpButton<Option: Hashable>: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(EditorTheme.font(size: 13, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                MenuChevron(.tool)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, AppTheme.Size.toolPanelMargin)

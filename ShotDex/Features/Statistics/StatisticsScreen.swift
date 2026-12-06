@@ -421,9 +421,7 @@ struct StatisticsSourceMenu: View {
                     Text(model.sourceTitle)
                         .font(.footnote.weight(.semibold))
                         .lineLimit(1)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    MenuChevron(compact: true)
                 }
                 .padding(.horizontal, AppTheme.Spacing.md)
                 .frame(height: DuplicatesSourceMenu.height)
@@ -435,9 +433,7 @@ struct StatisticsSourceMenu: View {
                 HStack(spacing: AppTheme.Spacing.sm) {
                     Image(systemName: AddToCollectionSheet.shotDexAlbumSymbol)
                     Text(model.sourceTitle)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    MenuChevron(compact: true)
                 }
             }
         }

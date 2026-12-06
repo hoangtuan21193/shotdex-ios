@@ -359,9 +359,7 @@ struct VideoSettingsButton: View {
                         .font(EditorTheme.font(size: 15, weight: .semibold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     // ⌃⌄: a pop-up of settings (FS-12.10 §3).
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(EditorTheme.font(size: 12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.6))
+                    MenuChevron(.tool)
                 }
                 .foregroundStyle(.white)
                 .lineLimit(1)

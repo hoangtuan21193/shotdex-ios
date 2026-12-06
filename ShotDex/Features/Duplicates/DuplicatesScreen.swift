@@ -1904,9 +1904,7 @@ struct DuplicatesSourceMenu: View {
                 Text(model.sourceFilterTitle)
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                MenuChevron(compact: true)
             }
             .padding(.horizontal, AppTheme.Spacing.md)
             .frame(height: Self.height)

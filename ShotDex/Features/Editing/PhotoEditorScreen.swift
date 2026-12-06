@@ -1927,9 +1927,7 @@ struct PhotoEditorScreen: View {
                     .font(.headline)
                     .foregroundStyle(.white)
                 if controller.sourceOptions.count > 1 {
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(theme.tools.secondaryText)
+                    MenuChevron(.tool, compact: true)
                 }
             }
             if !subtitle.isEmpty {
@@ -2149,9 +2147,7 @@ struct PhotoEditorScreen: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(theme.tools.secondaryText)
+                    MenuChevron(.tool)
                 }
                 .font(.subheadline)
                 .foregroundStyle(.white)

@@ -115,9 +115,7 @@ struct WatermarkZoomMenu: View {
             HStack(spacing: 4) {
                 Text(model.zoom.title)
                     .font(EditorTheme.font(size: height == nil ? 17 : 14, weight: height == nil ? .regular : .semibold).monospacedDigit())
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(EditorTheme.font(size: height == nil ? 12 : 10, weight: .semibold))
-                    .foregroundStyle(theme.tools.secondaryText)
+                MenuChevron(.tool, compact: height != nil)
             }
             .foregroundStyle(.white)
             .padding(.leading, 12)

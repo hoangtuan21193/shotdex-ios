@@ -260,9 +260,7 @@ struct BurstFramesScreen: View {
                 Text(label)
                     .monospacedDigit()
                     .frame(minWidth: BurstZoomLabel.labelMinWidth)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(theme.tools.secondaryText)
+                MenuChevron(.tool, compact: true)
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white)

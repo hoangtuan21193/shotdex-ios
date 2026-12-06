@@ -105,7 +105,7 @@ struct BackupOrganizeScreen: View {
             LabeledContent(String(localized: "Month", comment: "Organize row: month folder name")) {
                 HStack(spacing: AppTheme.Spacing.xs) {
                     Text(names.month(sample, organize: organize))
-                    Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.medium))
+                    MenuChevron()
                 }
                 .foregroundStyle(.secondary)
             }
@@ -128,7 +128,7 @@ struct BackupOrganizeScreen: View {
             LabeledContent(String(localized: "Day", comment: "Organize row: day folder name")) {
                 HStack(spacing: AppTheme.Spacing.xs) {
                     Text(names.day(sample, organize: organize))
-                    Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.medium))
+                    MenuChevron()
                 }
                 .foregroundStyle(.secondary)
             }

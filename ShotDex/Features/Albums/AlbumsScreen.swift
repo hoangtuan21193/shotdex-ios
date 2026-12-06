@@ -648,9 +648,7 @@ struct AlbumsScreen: View {
             HStack(spacing: AppTheme.Spacing.sm) {
                 Image(systemName: "line.3.horizontal.decrease")
                 Text(pageSort.title)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                MenuChevron()
             }
             // 185 wide with Custom Order, as the board draws it.
             .padding(.horizontal, AppTheme.Spacing.xs)

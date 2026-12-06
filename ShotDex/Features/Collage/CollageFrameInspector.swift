@@ -296,9 +296,7 @@ private struct CollageFrameLayoutSection: View {
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(theme.tools.secondaryText)
+                MenuChevron(.tool)
             }
             .padding(.leading, AppTheme.Spacing.md)
             .padding(.trailing, AppTheme.Spacing.sm)

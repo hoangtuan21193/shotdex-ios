@@ -102,9 +102,7 @@ struct SmartAlbumRuleRow: View {
         HStack(spacing: 4) {
             Text(text)
                 .fontWeight(emphasized ? .semibold : .regular)
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            MenuChevron(compact: true)
         }
         .font(.subheadline)
         .padding(.horizontal, AppTheme.Spacing.sm)
@@ -294,9 +292,7 @@ struct SmartAlbumRuleRow: View {
                 Text(choiceLabel)
                     .foregroundStyle(rule.text.isEmpty ? Self.secondaryText : Color.primary)
                 if rule.field != .alsoOnServer { Spacer() }
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                MenuChevron()
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

@@ -133,6 +133,7 @@ mọi tầng có chỗ gọi, cả dưới `debugLight`.
 | Tiêu đề nhóm | `SectionHeader` (nhóm trên nền trang, có hairline) · `ListSectionHeader` / `TitledSection` (trong `List`/`Form`) | `Section("Tên")` (`titled-section`) | `SectionHeaders.swift` |
 | Vòng chọn | `.selectionRing(isOn, radius:, outset:)` / `in: shape` — `selection` 2pt vẽ phía trong, mọi tầng (D4) | viền accent tự vẽ (`accent-stroke`) | `SelectionRing.swift` |
 | Hàng dẫn tới đâu đó | `ThemeRow(title, icon:, iconTint:, detail:, trailing:)` — tối thiểu 52, cột glyph 28, kẻ từ 40 (`ThemeRowMetrics.titleInset`); trong `List` thêm `.themeRowListInsets()` · `DisclosureChevron` (`.tool` ở D) | `HStack` glyph + tên + chevron | `ThemeRow.swift`, `DisclosureChevron.swift` |
+| Giá trị mở menu/picker | `MenuChevron()` — chevron lên-xuống sau giá trị, `.caption` đậm vừa `textSecondary` · `MenuChevron(.tool)` ở D (12 đậm, `tools.secondaryText`); `compact:` khi giá trị là chữ caption (caption2 / 10) | `Image(systemName: "chevron.up.chevron.down")` | `MenuChevron.swift` |
 | Nhãn trạng thái | `StatusBadge` — `.caption` đậm vừa, `textSecondary` trên `fill`, capsule; là chữ, không phải nút | capsule tự tô (`hand-shape`) | `StatusBadge.swift` |
 | Nhãn trên ảnh | `PhotoOverlayPill` `.tag` / `.small` / `.regular` — chữ trắng trên `overlayPill`; số đo ở `PhotoOverlayPillMetrics` | `black.opacity` + Capsule | `PhotoOverlayPill.swift` |
 | Nút tròn, đĩa glyph | `CompactIconButton` (A–C: vẽ 32, chạm 44) · `IconDisc` (đĩa có glyph, mọi tầng) · `.toolbarPressedDisc` | `Circle().fill` + glyph (`hand-shape`) | `IconButtons.swift` |
@@ -477,7 +478,7 @@ công cụ, nhóm lẻ để hở một ô. Thay bằng mẫu §10.1 dựng tay 
 - **Mọi hàng dẫn tới đâu đó hoặc gọi tên một thứ** (công cụ, nguồn, kết nối server, thư mục đã lên server) là `ThemeRow`
   (`Core/Components/ThemeRow.swift`) — không tự dựng `HStack` glyph + tên + chevron. Mọi chevron mở-tiếp là
   `DisclosureChevron()` (tầng D: `DisclosureChevron(.tool)`, trắng mờ của panel) — không viết `Image(systemName:
-  "chevron.forward")` trần. Ngoại lệ: chevron xổ/thu (section, header ngày), stepper trước/sau, nút lịch sử. Thẻ chọn có
+  "chevron.forward")` trần. Chevron lên-xuống sau một giá trị mở menu là `MenuChevron()` (tầng D: `.tool`), không vẽ tay. Ngoại lệ: chevron xổ/thu (section, header ngày), stepper trước/sau, nút lịch sử. Thẻ chọn có
   đoạn mô tả dưới tên (Add Source) là thẻ, không phải hàng.
 - **Nhãn trạng thái** (Offline, Not Syncing, Added, Draft, loại nguồn) là `StatusBadge`
   (`Core/Components/StatusBadge.swift`), tầng A–C: `.caption` đậm vừa, `theme.textSecondary` trên `theme.fill`, capsule,

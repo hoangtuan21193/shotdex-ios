@@ -276,7 +276,7 @@ struct FileExportSheet: View {
                 Spacer(minLength: AppTheme.Spacing.sm)
                 Text(folderValue).foregroundStyle(theme.textSecondary).lineLimit(1).truncationMode(.head)
                     .opacity(model.isFolderNotConnected ? 0.5 : 1)
-                Image(systemName: "chevron.up.chevron.down").font(.footnote).foregroundStyle(theme.textSecondary)
+                MenuChevron()
             }
             .modifier(RowHeight(layout: layout))
             .contentShape(Rectangle())
@@ -469,7 +469,7 @@ struct FileExportSheet: View {
                 Text(title).foregroundStyle(theme.textPrimary)
                 Spacer(minLength: AppTheme.Spacing.sm)
                 Text(value).foregroundStyle(theme.textSecondary).lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down").font(.footnote).foregroundStyle(theme.textSecondary)
+                MenuChevron()
             }
             .modifier(RowHeight(layout: layout))
             .contentShape(Rectangle())
