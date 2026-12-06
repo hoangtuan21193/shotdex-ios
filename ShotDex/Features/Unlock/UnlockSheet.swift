@@ -290,9 +290,6 @@ private enum UnlockLayout {
 
     var isTwoColumn: Bool { self != .phone }
     var primaryHeight: CGFloat { self == .pad ? AppTheme.Size.minTouch : AppTheme.Size.primaryActionHeight }
-    /// The iPad's cards are white fields with a hairline; the phone's are
-    /// borderless grouped cells.
-    var cardsHaveBorder: Bool { self == .pad }
 }
 
 struct UnlockSheet: View {
@@ -495,7 +492,7 @@ struct UnlockSheet: View {
                 .accessibilityAddTraits(.isHeader)
             Text(UnlockCopy.subtitle)
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
         }
         .multilineTextAlignment(textAlignment)
         .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
@@ -508,7 +505,7 @@ struct UnlockSheet: View {
             HStack(alignment: .firstTextBaseline, spacing: UnlockSheetMetrics.cardIconGap) {
                 Image(systemName: parts.systemImage)
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .frame(width: UnlockSheetMetrics.cardTextIndent - UnlockSheetMetrics.cardIconGap)
                     .accessibilityHidden(true)
                 Text(parts.title)
@@ -518,7 +515,7 @@ struct UnlockSheet: View {
                     Text(value)
                         .font(.subheadline)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                         .lineLimit(1)
                         .fixedSize()
                 }
@@ -528,13 +525,13 @@ struct UnlockSheet: View {
             if let value = parts.value, dynamicTypeSize.isAccessibilitySize {
                 Text(value)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .padding(.leading, UnlockSheetMetrics.cardTextIndent)
             }
             if let sub = parts.sub {
                 Text(sub)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .padding(.leading, UnlockSheetMetrics.cardTextIndent)
             }
             if let fraction = parts.bar {
@@ -546,7 +543,7 @@ struct UnlockSheet: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(UnlockSheetMetrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(cardBackground)
+        .panelBox()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("unlock.card")
     }
@@ -574,17 +571,6 @@ struct UnlockSheet: View {
         }
     }
 
-    private var cardBackground: some View {
-        let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous)
-        return shape
-            .fill(theme.surface)
-            .overlay {
-                if layout.cardsHaveBorder {
-                    shape.strokeBorder(theme.hairline, lineWidth: theme.hairlineWidth)
-                }
-            }
-    }
-
     private var lists: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.lg) {
             VStack(alignment: .leading, spacing: 0) {
@@ -594,7 +580,7 @@ struct UnlockSheet: View {
                         HStack(spacing: AppTheme.Spacing.md) {
                             Image(systemName: row.systemImage)
                                 .font(.system(size: 18))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(theme.textSecondary)
                                 .frame(width: 22, height: 22)
                                 .accessibilityHidden(true)
                             Text(row.text)
@@ -612,7 +598,7 @@ struct UnlockSheet: View {
                         }
                     }
                 }
-                .background(cardBackground)
+                .panelBox()
             }
             .accessibilityElement(children: .contain)
             VStack(alignment: .leading, spacing: 0) {
@@ -622,7 +608,7 @@ struct UnlockSheet: View {
                     .padding(.horizontal, AppTheme.Spacing.lg)
                     .padding(.vertical, 11)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(cardBackground)
+                    .panelBox()
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -631,7 +617,7 @@ struct UnlockSheet: View {
     private func listHeader(_ text: String) -> some View {
         Text(text)
             .themeCaps()
-            .foregroundStyle(.secondary)
+            .foregroundStyle(theme.textSecondary)
             .padding(.horizontal, AppTheme.Spacing.lg)
             .padding(.bottom, UnlockSheetMetrics.listHeaderBottom)
             .accessibilityAddTraits(.isHeader)
@@ -646,7 +632,7 @@ struct UnlockSheet: View {
                 .font(.title2.weight(.semibold))
             Text(UnlockCopy.thankYouLine)
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
                 .frame(maxWidth: 320)
         }
         .multilineTextAlignment(.center)
@@ -690,6 +676,8 @@ struct UnlockSheet: View {
                         Text(UnlockCopy.restore)
                             .font(.body)
                     }
+                    // Secondary: accent is the one Unlock button above.
+                    .foregroundStyle(theme.textPrimary)
                     .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
                     .contentShape(Rectangle())
                 }
@@ -701,7 +689,7 @@ struct UnlockSheet: View {
             if let footer = content.footer {
                 Text(UnlockCopy.footer(footer))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .fixedSize(horizontal: false, vertical: true)
@@ -750,7 +738,7 @@ private struct UnlockWeekBar: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color(.systemFill))
+                Capsule().fill(theme.fill)
                 Capsule().fill(theme.textSecondary)
                     .frame(width: proxy.size.width * fraction)
             }

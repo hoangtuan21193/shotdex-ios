@@ -7,6 +7,7 @@ import SwiftUI
 /// of "send logs to the developer" that people are right to distrust.
 struct SupportComposeScreen: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
 
     let kind: SupportTicketKind
     /// Returns true when the message reached the server.
@@ -36,7 +37,7 @@ struct SupportComposeScreen: View {
                         .lineLimit(1...2)
                         .focused($isTitleFocused)
                 } header: {
-                    Text("Title")
+                    ListSectionHeader(Text("Title"))
                 }
 
                 Section {
@@ -44,7 +45,7 @@ struct SupportComposeScreen: View {
                         .frame(minHeight: 160)
                         .font(.body)
                 } header: {
-                    Text(kind == .bug ? "What happened" : "What you would like")
+                    ListSectionHeader(Text(kind == .bug ? "What happened" : "What you would like"))
                 } footer: {
                     Text(bodyPrompt)
                 }
@@ -52,6 +53,7 @@ struct SupportComposeScreen: View {
                 logSection
                 diagnosticsSection
             }
+            .themedList()
             .navigationTitle(kind == .bug ? "Report a Bug" : "Request a Feature")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,6 +97,7 @@ struct SupportComposeScreen: View {
             Toggle("Include Diagnostic Log", isOn: $includesLog)
             if includesLog {
                 Button("Read the Log") { isLogPresented = true }
+                    .foregroundStyle(theme.textPrimary)
                     .disabled(log == nil)
             }
         } footer: {
@@ -106,7 +109,7 @@ struct SupportComposeScreen: View {
         Section {
             Text("Also sent: the ShotDex and iOS versions, the device model, your language, and roughly how many photos you have.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
         }
     }
 

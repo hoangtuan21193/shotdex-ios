@@ -297,18 +297,6 @@ extension SupportTicketStatus {
         case .duplicate: "Already Reported"
         }
     }
-
-    /// - Parameter accent: passed in rather than read from the environment,
-    ///   because DESIGN.md §3.1 forbids `Color.accentColor` and an enum has no
-    ///   environment to read from.
-    func tint(accent: Color) -> Color {
-        switch self {
-        case .open, .triaged: .secondary
-        case .planned, .inProgress: accent
-        case .shipped: .green
-        case .declined, .duplicate: .secondary
-        }
-    }
 }
 
 extension SupportTicketKind {

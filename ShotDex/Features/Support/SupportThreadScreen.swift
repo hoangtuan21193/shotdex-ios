@@ -3,7 +3,7 @@ import SwiftUI
 /// One conversation: what was reported, what the team said back, and a box to
 /// keep it going. This is the inbox that replaces an email address.
 struct SupportThreadScreen: View {
-    @Environment(\.appAccent) private var accent
+    @Environment(\.theme) private var theme
 
     let ticket: SupportTicket
     let model: SupportModel
@@ -17,19 +17,19 @@ struct SupportThreadScreen: View {
                 Text(ticket.body)
                 LabeledContent("Status") {
                     Text(ticket.status.label)
-                        .foregroundStyle(ticket.status.tint(accent: accent))
+                        .foregroundStyle(ticket.status.tint(theme))
                 }
                 LabeledContent("Sent") {
                     Text(ticket.createdAt, format: .dateTime.day().month().year())
                 }
             } header: {
-                Text(ticket.kind.label)
+                ListSectionHeader(Text(ticket.kind.label))
             }
 
             if !ticket.messages.isEmpty {
                 TitledSection("Conversation") {
                     ForEach(ticket.messages) { message in
-                        SupportMessageRow(message: message, accent: accent)
+                        SupportMessageRow(message: message)
                     }
                 }
             }
@@ -48,6 +48,7 @@ struct SupportThreadScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .themedList()
         .navigationTitle(ticket.title)
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.markRead(ticket) }
@@ -65,19 +66,19 @@ struct SupportThreadScreen: View {
 }
 
 private struct SupportMessageRow: View {
+    @Environment(\.theme) private var theme
     let message: SupportMessage
-    let accent: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
             Text(message.author == .team ? "ShotDex" : "You")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(message.author == .team ? accent : Color.secondary)
+                .foregroundStyle(message.author == .team ? theme.textPrimary : theme.textSecondary)
             Text(message.body)
             Text(message.createdAt, format: .dateTime.day().month().hour().minute())
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(theme.textSecondary)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, AppTheme.Spacing.xs / 2)
     }
 }

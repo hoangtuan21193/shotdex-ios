@@ -9,7 +9,7 @@ import SwiftUI
 /// password. Tier A (`List`, `.insetGrouped`), per DESIGN.md §10.1.
 struct SupportScreen: View {
     @Environment(\.openURL) private var openURL
-    @Environment(\.appAccent) private var accent
+    @Environment(\.theme) private var theme
     @State private var model: SupportModel
     @State private var composeKind: SupportTicketKind?
     @State private var isMailFailureAlertPresented = false
@@ -26,6 +26,7 @@ struct SupportScreen: View {
             privacySection
         }
         .listStyle(.insetGrouped)
+        .themedList()
         .navigationTitle("Support")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.refresh() }
@@ -62,11 +63,13 @@ struct SupportScreen: View {
                 } label: {
                     Label("Report a Bug", systemImage: SupportTicketKind.bug.symbolName)
                 }
+                .foregroundStyle(theme.textPrimary)
                 Button {
                     composeKind = .feature
                 } label: {
                     Label("Request a Feature", systemImage: SupportTicketKind.feature.symbolName)
                 }
+                .foregroundStyle(theme.textPrimary)
             } else {
                 // App Attest does not exist on a simulator, needs a paid Apple
                 // Developer Program membership to be signed in at all, and can
@@ -77,6 +80,7 @@ struct SupportScreen: View {
                 } label: {
                     Label("Contact Support by Email", systemImage: "envelope")
                 }
+                .foregroundStyle(theme.textPrimary)
             }
         } footer: {
             // The promise has to match the route actually on offer: a build that
@@ -95,7 +99,7 @@ struct SupportScreen: View {
                 NavigationLink {
                     SupportThreadScreen(ticket: ticket, model: model)
                 } label: {
-                    SupportTicketRow(ticket: ticket, accent: accent)
+                    SupportTicketRow(ticket: ticket)
                 }
             }
         }
@@ -122,13 +126,12 @@ struct SupportScreen: View {
                 } else {
                     Text("Nothing here yet. Requests appear once they have been read.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
             } else {
                 ForEach(model.roadmap) { item in
                     SupportRoadmapRow(
                         item: item,
-                        accent: accent,
                         isVoted: model.isVoted(item),
                         canVote: model.canUsePortal
                     ) {
@@ -137,7 +140,7 @@ struct SupportScreen: View {
                 }
             }
         } header: {
-            Text("What People Asked For")
+            ListSectionHeader(Text("What People Asked For"))
         } footer: {
             Text(model.canUsePortal
                  ? "One vote per device. The most wanted requests are built first."
@@ -151,7 +154,7 @@ struct SupportScreen: View {
                  ? "A message carries your words, the app and iOS version, the device model and roughly how many photos you have. Never a photo, a name or an email address."
                  : "An email carries whatever you write, plus the app and iOS versions and the device model, which are filled in for you. Never a photo.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
         }
     }
 
@@ -180,33 +183,33 @@ struct SupportScreen: View {
 
 /// One of this install's own threads.
 private struct SupportTicketRow: View {
+    @Environment(\.theme) private var theme
     let ticket: SupportTicket
-    let accent: Color
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: AppTheme.Spacing.sm) {
             Image(systemName: ticket.kind.symbolName)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
                 .font(.footnote)
             VStack(alignment: .leading, spacing: 2) {
                 Text(ticket.title)
                     .lineLimit(2)
                 HStack(spacing: AppTheme.Spacing.xs) {
                     Text(ticket.status.label)
-                        .foregroundStyle(ticket.status.tint(accent: accent))
+                        .foregroundStyle(ticket.status.tint(theme))
                     Text(ticket.updatedAt, format: .relative(presentation: .named))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                 }
                 .font(.caption)
             }
             Spacer(minLength: 0)
             if ticket.unread > 0 {
                 Text(ticket.unread, format: .number)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(theme.onAccentFill)
                     .padding(.horizontal, AppTheme.Spacing.xs)
-                    .padding(.vertical, 2)
-                    .background(accent, in: Capsule())
+                    .padding(.vertical, AppTheme.Spacing.xs / 2)
+                    .background(theme.accentFill, in: Capsule())
                     .accessibilityLabel(Text("\(ticket.unread) unread replies"))
             }
         }
@@ -215,8 +218,8 @@ private struct SupportTicketRow: View {
 
 /// One public request, with its vote control.
 private struct SupportRoadmapRow: View {
+    @Environment(\.theme) private var theme
     let item: SupportRoadmapItem
-    let accent: Color
     let isVoted: Bool
     let canVote: Bool
     let onVote: () -> Void
@@ -228,7 +231,7 @@ private struct SupportRoadmapRow: View {
                     .lineLimit(3)
                 Text(item.status.label)
                     .font(.caption)
-                    .foregroundStyle(item.status.tint(accent: accent))
+                    .foregroundStyle(item.status.tint(theme))
             }
             Spacer(minLength: 0)
             Button(action: onVote) {
@@ -238,7 +241,7 @@ private struct SupportRoadmapRow: View {
                     Text(item.votes, format: .number)
                         .font(.caption2.monospacedDigit())
                 }
-                .foregroundStyle(isVoted ? accent : Color.secondary)
+                .foregroundStyle(isVoted ? theme.accent : theme.textSecondary)
                 .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
                 .contentShape(.rect)
             }
@@ -246,6 +249,20 @@ private struct SupportRoadmapRow: View {
             .disabled(!canVote)
             .accessibilityLabel(isVoted ? Text("Remove your vote") : Text("Vote for this request"))
             .accessibilityValue(Text("\(item.votes) votes"))
+        }
+    }
+}
+
+extension SupportTicketStatus {
+    /// The status word's colour. Only a request that has shipped stands out,
+    /// in the status green, and one the team is
+    /// working on reads as primary text: accent is the one primary action and
+    /// the current selection (the user's own vote), never a label.
+    func tint(_ theme: Theme) -> Color {
+        switch self {
+        case .open, .triaged, .declined, .duplicate: theme.textSecondary
+        case .planned, .inProgress: theme.textPrimary
+        case .shipped: .green // status hue, DESIGN.md §3.2; a theme role is row 18
         }
     }
 }

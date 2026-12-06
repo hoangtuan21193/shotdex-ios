@@ -16,7 +16,6 @@ struct OnboardingScreen: View {
 
     @AppStorage(OnboardingScreen.hasContinuedKey) private var hasContinued = false
     @Environment(AppDependencies.self) private var dependencies
-    @Environment(\.appAccent) private var accent
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
@@ -71,7 +70,7 @@ struct OnboardingScreen: View {
     private func purchaseLine(_ line: OnboardingPurchaseLine) -> some View {
         Text(UnlockCopy.onboarding(line))
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(theme.textSecondary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             // The pitch column's width: two lines on every device, not one
@@ -97,19 +96,19 @@ struct OnboardingScreen: View {
         Text("Next: add your Photos Library, a folder or drive, or a server",
              comment: "Onboarding: under or above Continue")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(theme.textSecondary)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 28)
     }
 
     private var pitch: some View {
         VStack(spacing: 0) {
-            Spacer(minLength: 24)
+            Spacer(minLength: AppTheme.Spacing.xxl)
 
             Image(systemName: "camera.metering.matrix")
                 .font(.system(size: 56))
-                .foregroundStyle(accent)
-                .padding(.bottom, 16)
+                .foregroundStyle(theme.textPrimary)
+                .padding(.bottom, AppTheme.Spacing.lg)
 
             Text("ShotDex")
                 .font(.largeTitle.bold())
@@ -142,23 +141,23 @@ struct OnboardingScreen: View {
             .frame(maxWidth: 560, alignment: .leading)
             .padding(.horizontal, 28)
 
-            Spacer(minLength: 24)
+            Spacer(minLength: AppTheme.Spacing.xxl)
         }
         .frame(maxWidth: .infinity)
     }
 
     private func onboardingRow(icon: String, title: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: AppTheme.Spacing.md) {
             Image(systemName: icon)
                 .font(.title3)
-                .foregroundStyle(accent)
+                .foregroundStyle(theme.textSecondary)
                 .frame(width: 30)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.xs / 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                 Text(detail)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)
