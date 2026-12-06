@@ -362,7 +362,7 @@ struct PhotoWidgetSettingsScreen: View {
                 } label: {
                     LabeledContent("Refresh Now") {
                         if store.isRendering(designId) {
-                            ProgressView()
+                            ProgressView().progressTint()
                         }
                     }
                 }
@@ -561,7 +561,7 @@ struct PhotoWidgetSettingsScreen: View {
                 Task { await refreshWeather() }
             } label: {
                 LabeledContent("Update Now") {
-                    if isRefreshingWeather { ProgressView() }
+                    if isRefreshingWeather { ProgressView().progressTint() }
                 }
             }
             .disabled(isRefreshingWeather || locationAccess != .granted)

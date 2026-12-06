@@ -143,7 +143,7 @@ struct OriginalDownloadLine: View {
 
     var body: some View {
         VStack(spacing: AppTheme.Spacing.sm) {
-            ProgressView(value: state.fraction)
+            ProgressView(value: state.fraction).progressTint(.tool)
                 .accessibilityLabel(OriginalPreparationState.accessibilityProgress(state.fraction))
             Text(state.progressLine)
                 .font(.subheadline.monospacedDigit())
@@ -194,12 +194,12 @@ struct JobProgressCard<Accessory: View>: View {
             if let fraction {
                 ProgressView(value: min(1, max(0, fraction)))
                     .progressViewStyle(.linear)
-                    .tint(tint)
+                    .progressTint(style == .editor ? .tool : .list)
                     .accessibilityLabel(title)
             } else {
                 ProgressView()
                     .controlSize(.large)
-                    .tint(style == .editor ? .white : nil)
+                    .progressTint(style == .editor ? .tool : .list)
                     .accessibilityLabel(title)
             }
             if let line = detailLine {
@@ -252,7 +252,8 @@ struct JobProgressCard<Accessory: View>: View {
 
     private var primaryText: Color { style == .editor ? .white : .primary }
     private var secondaryText: Color { style == .editor ? theme.tools.secondaryText : .secondary }
-    private var tint: Color { style == .editor ? theme.accent : theme.accent }
+    /// Cancel's colour; the bar is `progressTint`, never the accent.
+    private var tint: Color { theme.accent }
 }
 
 extension JobProgressCard where Accessory == EmptyView {

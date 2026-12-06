@@ -137,7 +137,7 @@ struct OnThisIPhoneScreen: View {
                     .safeAreaInset(edge: .top) { header(model) }
             }
         } else {
-            ProgressView()
+            ProgressView().progressTint()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -407,9 +407,9 @@ private struct OnThisIPhoneStatusCard: View {
                              : String(localized: "Downloading · \(waiting) left", comment: "On This iPhone: downloads running"))
                             .font(.subheadline.weight(.semibold).monospacedDigit())
                         if let progress, !isPaused {
-                            ProgressView(value: progress)
+                            ProgressView(value: progress).progressTint()
                         } else if !isPaused {
-                            ProgressView(value: nil as Double?)
+                            ProgressView(value: nil as Double?).progressTint()
                                 .progressViewStyle(.linear)
                         }
                     }

@@ -121,7 +121,7 @@ struct SupportScreen: View {
         Section {
             if model.roadmap.isEmpty {
                 if model.isLoading && !model.hasLoadedOnce {
-                    ProgressView()
+                    ProgressView().progressTint()
                         .frame(maxWidth: .infinity)
                 } else {
                     Text("Nothing here yet. Requests appear once they have been read.")

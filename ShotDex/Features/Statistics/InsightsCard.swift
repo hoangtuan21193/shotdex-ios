@@ -54,7 +54,7 @@ struct InsightsCard: View {
     private var content: some View {
         switch state {
         case .loading:
-            ProgressView().frame(maxWidth: .infinity)
+            ProgressView().progressTint().frame(maxWidth: .infinity)
         case .failed:
             VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
                 Text("Couldn't compute insights.", tableName: InsightCopy.table)

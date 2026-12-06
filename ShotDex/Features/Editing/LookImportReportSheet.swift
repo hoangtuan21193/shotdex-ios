@@ -37,7 +37,7 @@ struct LookImportReportSheet: View {
 
     private var reading: some View {
         VStack(spacing: AppTheme.Spacing.md) {
-            ProgressView(value: Double(model.progress?.read ?? 0), total: Double(max(1, model.progress?.total ?? 1)))
+            ProgressView(value: Double(model.progress?.read ?? 0), total: Double(max(1, model.progress?.total ?? 1))).progressTint(.tool)
             Text("Reading \(model.progress?.read ?? 0) of \(model.progress?.total ?? 0)")
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.secondary)

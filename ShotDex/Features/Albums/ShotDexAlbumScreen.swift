@@ -318,7 +318,7 @@ struct ShotDexAlbumScreen: View {
                 photoGrid(model)
             }
         } else {
-            ProgressView()
+            ProgressView().progressTint()
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .padding(.top, 80)
         }

@@ -73,7 +73,7 @@ struct DuplicatesScreen: View {
             if let model {
                 content(model)
             } else {
-                ProgressView()
+                ProgressView().progressTint()
             }
         }
         .background(theme.page)
@@ -690,9 +690,9 @@ struct DuplicatesScreen: View {
             // under a 16pt ring: say so below instead (Duo row D12).
             EmptyView()
         } else if model.phase == .grouping, model.sourceFilter == nil {
-            ProgressView(String(localized: "Grouping…", comment: "Duplicates wide bar: check step 2 of 3, finding photos that look alike"))
+            ProgressView(String(localized: "Grouping…", comment: "Duplicates wide bar: check step 2 of 3, finding photos that look alike")).progressTint()
         } else if model.phase == .loading {
-            ProgressView()
+            ProgressView().progressTint()
         } else if model.coverage.indexedPhotos == 0, !model.isScanning, model.phase != .grouping {
             ThemeEmptyState {
                 Label(String(localized: "No Photos", comment: "Duplicates: the index has read no photo yet"),

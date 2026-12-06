@@ -376,7 +376,7 @@ struct VideoCompressionScreen: View {
     private func progress(_ batch: VideoCompressionBatch) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
             ProgressView(value: batch.overallProgress)
-                .tint(accent)
+                .progressTint(.tool)
             Text(VideoCompressionCopy.progress(batch.completedCount, of: batch.items.count))
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(theme.tools.secondaryText)
@@ -400,7 +400,7 @@ struct VideoCompressionScreen: View {
                     .foregroundStyle(theme.tools.secondaryText)
             }
             ProgressView(value: batch.overallProgress)
-                .tint(accent)
+                .progressTint(.tool)
                 .scaleEffect(x: 1, y: 1.5, anchor: .center)
             let detail = [
                 batch.savedBytes > 0 ? VideoCompressionCopy.savedSoFar(batch.savedBytes) : nil,
@@ -547,7 +547,7 @@ struct VideoCompressionScreen: View {
                             .foregroundStyle(Self.isProblem(item.state) ? .orange : theme.tools.secondaryText)
                             .lineLimit(2)
                         if let fraction = Self.fraction(item.state) {
-                            ProgressView(value: fraction).tint(accent)
+                            ProgressView(value: fraction).progressTint(.tool)
                         }
                     }
                     Spacer(minLength: 0)

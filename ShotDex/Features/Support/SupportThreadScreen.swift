@@ -39,7 +39,7 @@ struct SupportThreadScreen: View {
                     .lineLimit(2...6)
                 Button(action: send) {
                     if isSending {
-                        ProgressView()
+                        ProgressView().progressTint()
                     } else {
                         Text("Send Reply")
                     }

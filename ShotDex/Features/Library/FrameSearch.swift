@@ -223,7 +223,7 @@ private struct FrameSearchSuggestions: View {
                     Label {
                         Text(IndexProgress.readingLine(remaining))
                     } icon: {
-                        ProgressView().controlSize(.small)
+                        ProgressView().progressTint().controlSize(.small)
                     }
                     .font(.footnote)
                     .foregroundStyle(.secondary)

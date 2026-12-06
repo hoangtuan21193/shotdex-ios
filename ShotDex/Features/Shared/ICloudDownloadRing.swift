@@ -40,6 +40,8 @@ struct ICloudDownloadRing: View {
                 .accessibilityLabel(spokenProgress)
         }
         .frame(width: 22, height: 22)
+        // Sits on the viewer's and the editor's dark chrome.
+        .progressTint(.tool)
         .onAppear { spin = true }
         // No number beside the ring; VoiceOver gets one (FS-02.06 §8).
         .accessibilityElement(children: .ignore)

@@ -16,7 +16,7 @@ struct FileExportRunningView: View {
                         Text(model.progress.headline)
                             .font(.title3.weight(.semibold))
                             .monospacedDigit()
-                        ProgressView(value: model.progress.fraction)
+                        ProgressView(value: model.progress.fraction).progressTint()
                             .accessibilityValue(Text("\(Int((model.progress.fraction * 100).rounded()))%"))
                         Text(model.progress.detail)
                             .font(.footnote)

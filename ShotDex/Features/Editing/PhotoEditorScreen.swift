@@ -5142,7 +5142,7 @@ private struct PhotoEditorSaveSheet: View {
             if controller.isSaving {
                 ZStack {
                     Color.black.opacity(0.35).ignoresSafeArea()
-                    ProgressView("Rendering full resolution…")
+                    ProgressView("Rendering full resolution…").progressTint(.tool)
                         .padding(AppTheme.Spacing.xl)
                         .glassBackground(RoundedRectangle.app(AppTheme.Radius.lg))
                 }
@@ -5269,7 +5269,7 @@ private struct PhotoEditorSaveSheet: View {
                 if controller.isSaving {
                     ZStack {
                         Color.black.opacity(0.35).ignoresSafeArea()
-                        ProgressView("Rendering full resolution…")
+                        ProgressView("Rendering full resolution…").progressTint(.tool)
                             .padding(20)
                             .glassBackground(RoundedRectangle.app(AppTheme.Radius.lg))
                     }

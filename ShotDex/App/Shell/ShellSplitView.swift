@@ -1425,7 +1425,7 @@ private struct ShellSidebarFoot: View {
     var body: some View {
         HStack(spacing: AppTheme.Spacing.sm) {
             if let libraryModel, libraryModel.isIndexing {
-                ProgressView(value: libraryModel.indexProgress?.fraction ?? 0)
+                ProgressView(value: libraryModel.indexProgress?.fraction ?? 0).progressTint()
                     .frame(width: Self.barWidth)
                 Text(ToolbarSubtitle.progressLine(libraryModel.indexProgress))
             } else if let libraryModel, libraryModel.isIndexStreamingPaused {

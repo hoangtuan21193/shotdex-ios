@@ -37,7 +37,7 @@ struct PhotoListScreen: View {
             if let model, !model.items.isEmpty {
                 grid(model)
             } else if model?.isLoading == true || model == nil {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView().progressTint().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 emptyState
             }

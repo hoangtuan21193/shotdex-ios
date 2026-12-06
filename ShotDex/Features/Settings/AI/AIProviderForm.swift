@@ -149,7 +149,7 @@ struct AIProviderForm: View {
         case .idle:
             EmptyView()
         case .running:
-            ProgressView()
+            ProgressView().progressTint()
         case .working(let seconds):
             Label(
                 String(localized: "Working · \(seconds.formatted(.number.precision(.fractionLength(1)))) s", comment: "AI provider form: test passed, with the time it took"),

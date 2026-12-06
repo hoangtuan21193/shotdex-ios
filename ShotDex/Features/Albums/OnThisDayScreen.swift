@@ -149,7 +149,7 @@ struct OnThisDayScreen: View {
     private func placeholder(isLoading: Bool) -> some View {
         Group {
             if isLoading {
-                ProgressView()
+                ProgressView().progressTint()
             } else {
                 emptyState
             }

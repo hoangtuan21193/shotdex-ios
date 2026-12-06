@@ -63,9 +63,9 @@ struct DuplicatesCheckProgress: View {
                 .fixedSize(horizontal: false, vertical: true)
             Group {
                 if let fraction = Self.fraction(step) {
-                    ProgressView(value: fraction)
+                    ProgressView(value: fraction).progressTint()
                 } else {
-                    ProgressView().progressViewStyle(.linear)
+                    ProgressView().progressTint().progressViewStyle(.linear)
                 }
             }
             .padding(.vertical, AppTheme.Spacing.xs)
@@ -115,9 +115,9 @@ struct DuplicatesCheckProgress: View {
                 }
             }
             if let fraction = Self.fraction(step) {
-                ProgressView(value: fraction)
+                ProgressView(value: fraction).progressTint()
             } else {
-                ProgressView().progressViewStyle(.linear)
+                ProgressView().progressTint().progressViewStyle(.linear)
             }
         }
         .accessibilityElement(children: .combine)
@@ -214,14 +214,13 @@ struct DuplicatesToolbarProgress: View {
                     .stroke(theme.fill, lineWidth: Self.ringLine)
                 Circle()
                     .trim(from: 0, to: max(0.03, min(1, fraction)))
-                    // design-lint: allow accent-stroke — progress ring, not a selection
-                    .stroke(theme.accent, style: StrokeStyle(lineWidth: Self.ringLine, lineCap: .round))
+                    .stroke(theme.textPrimary, style: StrokeStyle(lineWidth: Self.ringLine, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
             .frame(width: Self.ringSide, height: Self.ringSide)
             .animation(AppTheme.Motion.standard, value: fraction)
         } else {
-            ProgressView()
+            ProgressView().progressTint()
                 .controlSize(.small)
                 .frame(width: Self.ringSide, height: Self.ringSide)
         }
@@ -346,7 +345,7 @@ struct DuplicatesQuickCleanSheet: View {
                     .themedList()
                     .themeActionBar { footer }
                 } else {
-                    ProgressView()
+                    ProgressView().progressTint()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }

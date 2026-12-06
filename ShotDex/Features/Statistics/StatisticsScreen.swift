@@ -51,7 +51,7 @@ struct StatisticsScreen: View {
             if let model {
                 content(model)
             } else {
-                ProgressView()
+                ProgressView().progressTint()
             }
         }
         .navigationTitle("Statistics")

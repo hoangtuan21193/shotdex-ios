@@ -33,7 +33,7 @@ struct UploadedToServerScreen: View {
                 .navigationTitle("Uploaded to Server")
                 .navigationBarTitleDisplayMode(.inline)
             } else {
-                ProgressView()
+                ProgressView().progressTint()
             }
         }
         .toolbar {

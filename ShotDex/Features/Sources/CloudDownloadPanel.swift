@@ -170,9 +170,9 @@ struct CloudDownloadPanel: View {
         let fraction: Double? = if case .downloading(let value) = model.phase { value } else { nil }
         VStack(spacing: AppTheme.Spacing.xs) {
             if let fraction {
-                ProgressView(value: fraction)
+                ProgressView(value: fraction).progressTint()
             } else {
-                ProgressView(value: nil as Double?)
+                ProgressView(value: nil as Double?).progressTint()
                     .progressViewStyle(.linear)
             }
             if let size = model.file?.size {

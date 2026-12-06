@@ -677,7 +677,7 @@ struct UnlockSheet: View {
                     Task { await model.restoreTapped() }
                 } label: {
                     HStack(spacing: AppTheme.Spacing.sm) {
-                        if content.isRestoring { ProgressView() }
+                        if content.isRestoring { ProgressView().progressTint() }
                         Text(UnlockCopy.restore)
                             .font(.body)
                     }

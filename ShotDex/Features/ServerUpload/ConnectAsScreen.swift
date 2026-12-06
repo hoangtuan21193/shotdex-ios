@@ -77,7 +77,7 @@ struct ConnectAsScreen: View {
             if sizeClass == .regular {
                 ToolbarItem(placement: .confirmationAction) {
                     if model.signIn.isConnecting {
-                        ProgressView()
+                        ProgressView().progressTint()
                     } else {
                         ToolbarConfirmButton("Connect") { connect() }
                             .buttonStyle(.borderedProminent)

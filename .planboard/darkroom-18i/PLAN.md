@@ -7,9 +7,9 @@
 - Đi chệch quyết định đã chốt: hỏi người dùng.
 
 ## Việc cần làm
-- [ ] **18i1 Status colour roles** — D1: `theme.success/warning/danger` (muted, every Theme) replace `.green/.orange/.red` in ~46 Features files (done checks, shortfall, summary glyphs, warnings, Backup "Can't Reach"); DESIGN §2b/§3 row. Board: boards with status text (Backup, Sources, Server list) on PH/IP/DI.
+- [x] **18i1 Status colour roles** — D1: `theme.success/warning/danger` (muted, every Theme) replace `.green/.orange/.red` in ~46 Features files (done checks, shortfall, summary glyphs, warnings, Backup "Can't Reach"); DESIGN §2b/§3 row. Board: boards with status text (Backup, Sources, Server list) on PH/IP/DI.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
-- [ ] **18i2 Progress not accent** — D2: progress bars + kept-meter white (`theme.textPrimary`-ish fill), accent stays on primary/selection. Board: Duplicates/Cull boards.
+- [x] **18i2 Progress not accent** — D2: progress bars + kept-meter white (`theme.textPrimary`-ish fill), accent stays on primary/selection. Board: Duplicates/Cull boards.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.
 - [ ] **18i3 Scrim role** — D3: `theme.scrim` (50%) for popup/menu/sheet dimming layers; text-over-photo gradients keep. Board: boards that draw a dimmed backdrop.
   - Kiểm tra: build + `Tools/design-lint` (không tăng) + ảnh màn bị đụng.

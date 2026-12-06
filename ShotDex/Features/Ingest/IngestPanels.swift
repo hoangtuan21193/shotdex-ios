@@ -208,7 +208,7 @@ struct IngestProgressPanel: View {
                  comment: "Card import progress headline on a wide screen: photos done of the batch")
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
-            ProgressView(value: min(1, max(0, live.fraction)))
+            ProgressView(value: min(1, max(0, live.fraction))).progressTint()
                 .padding(.vertical, AppTheme.Spacing.xs)
             Text(heroDetail(live))
                 .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
@@ -271,7 +271,7 @@ struct IngestProgressPanel: View {
                     .font(theme.label(.footnote)).foregroundStyle(.secondary)
             }
             .font(.footnote)
-            ProgressView(value: clamped)
+            ProgressView(value: clamped).progressTint()
                 .controlSize(.small)
         }
         .frame(maxWidth: .infinity)
@@ -281,7 +281,7 @@ struct IngestProgressPanel: View {
     private func bar(_ title: String, _ fraction: Double) -> some View {
         HStack {
             Text(title).frame(minWidth: 64, alignment: .leading).fixedSize(horizontal: true, vertical: false)
-            ProgressView(value: min(1, max(0, fraction)))
+            ProgressView(value: min(1, max(0, fraction))).progressTint()
             Text(fraction.formatted(.percent.precision(.fractionLength(0))))
                 .font(theme.label(.subheadline)).foregroundStyle(.secondary)
                 .frame(minWidth: 44, alignment: .trailing).fixedSize(horizontal: true, vertical: false)

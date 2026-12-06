@@ -478,7 +478,7 @@ struct JobProgressBlock: View {
             Text(verbatim: title)
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
-            ProgressView(value: min(1, max(0, fraction)))
+            ProgressView(value: min(1, max(0, fraction))).progressTint()
                 .accessibilityLabel(barLabel)
                 .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
             if let detail {

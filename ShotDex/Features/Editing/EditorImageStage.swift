@@ -699,7 +699,7 @@ struct EditorImageStage: View {
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.white)
                     ProgressView(value: min(1, max(0, fraction)))
-                        .tint(theme.accent)
+                        .progressTint(.tool)
                         .frame(width: 200)
                 }
                 .accessibilityElement(children: .ignore)

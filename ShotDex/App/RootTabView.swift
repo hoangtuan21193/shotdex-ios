@@ -331,7 +331,7 @@ struct RootTabView: View {
                             onAdvanced: { navigation.openAdvancedSearch() }
                         )
                     } else {
-                        ProgressView()
+                        ProgressView().progressTint()
                     }
                 }
             }

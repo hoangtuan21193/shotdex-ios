@@ -293,7 +293,7 @@ struct FileServerFormScreen: View {
             switch discovery.state {
             case .searching:
                 HStack(spacing: 8) {
-                    ProgressView()
+                    ProgressView().progressTint()
                     Text("Looking for servers…")
                         .foregroundStyle(theme.textSecondary)
                 }
@@ -377,7 +377,7 @@ struct FileServerFormScreen: View {
                     .submitLabel(.done)
                     .onSubmit { focus = nil }
                 if folderSignIn.isConnecting {
-                    ProgressView()
+                    ProgressView().progressTint()
                 } else {
                     Button("Choose…") { chooseFolder() }
                         // A button in a row with a text field: only the
@@ -528,7 +528,7 @@ struct FileServerFormScreen: View {
     private var testIndicator: some View {
         switch test {
         case .idle: EmptyView()
-        case .running: ProgressView()
+        case .running: ProgressView().progressTint()
         case .passed, .signedIn:
             Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.success)
                 .accessibilityLabel("Connected")

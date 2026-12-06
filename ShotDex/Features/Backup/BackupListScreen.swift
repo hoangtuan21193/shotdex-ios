@@ -323,7 +323,7 @@ struct BackupJobCard: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             if let fraction = status.fraction {
-                ProgressView(value: fraction)
+                ProgressView(value: fraction).progressTint()
             }
             HStack(alignment: .center, spacing: AppTheme.Spacing.md) {
                 VStack(alignment: .leading, spacing: 2) {

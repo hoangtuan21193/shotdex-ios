@@ -264,7 +264,7 @@ struct ServerUploadSheet: View {
             }
         } else {
             HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
+                ProgressView().progressTint().controlSize(.small)
                 Text("Reading files…")
             }
         }
@@ -343,7 +343,7 @@ struct ServerUploadSheet: View {
                                 // The glyph otherwise keeps the list's blue
                                 // beside the red text.
                                 .foregroundStyle(theme.danger)
-                            if model.isDeleting { Spacer(); ProgressView() }
+                            if model.isDeleting { Spacer(); ProgressView().progressTint() }
                         }
                     }
                     .disabled(model.isDeleting)
@@ -450,7 +450,7 @@ private struct ServerUploadConflictView: View {
                         .scaledToFit()
                         .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
                 } else if isLoading {
-                    ProgressView()
+                    ProgressView().progressTint()
                 } else {
                     Image(systemName: "photo")
                         .foregroundStyle(theme.textSecondary)

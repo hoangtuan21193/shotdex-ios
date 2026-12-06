@@ -70,7 +70,7 @@ struct ListSectionHeader: View {
                 .themeCaps()
                 .lineLimit(2)
             if isBusy {
-                ProgressView().controlSize(.mini)
+                ProgressView().progressTint().controlSize(.mini)
                     .accessibilityLabel(Text("Searching", comment: "VoiceOver: spinner beside a section header while its rows are still being found"))
             }
             Spacer(minLength: AppTheme.Spacing.sm)

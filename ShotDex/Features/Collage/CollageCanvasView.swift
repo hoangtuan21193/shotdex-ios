@@ -257,7 +257,7 @@ struct CollageCanvasView: View {
                 emptySlot(shape: shape)
             } else {
                 theme.tools.control
-                ProgressView()
+                ProgressView().progressTint(.tool)
             }
         }
         .frame(width: frame.width, height: frame.height)
@@ -306,7 +306,7 @@ struct CollageCanvasView: View {
                 emptySlot(shape: RoundedRectangle(cornerRadius: 0, style: .continuous))
             } else {
                 theme.tools.control
-                ProgressView()
+                ProgressView().progressTint(.tool)
             }
         }
         .frame(width: layout.photo.width, height: layout.photo.height)

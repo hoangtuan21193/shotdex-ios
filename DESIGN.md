@@ -133,6 +133,7 @@ mọi tầng có chỗ gọi, cả dưới `debugLight`.
 | Nhãn chữ hoa | `.themeCaps(style, tight:)` (A–C) · `.toolCaps()` (tiêu đề nhóm panel D, 11.5 đậm, giãn 1.1) | `font`+`tracking`+`textCase` ghép tay | `ThemeCaps.swift` |
 | Tiêu đề nhóm | `SectionHeader` (nhóm trên nền trang, có hairline) · `ListSectionHeader` / `TitledSection` (trong `List`/`Form`) | `Section("Tên")` (`titled-section`) | `SectionHeaders.swift` |
 | Vòng chọn | `.selectionRing(isOn, radius:, outset:)` / `in: shape` — `selection` 2pt vẽ phía trong, mọi tầng (D4) | viền accent tự vẽ (`accent-stroke`) | `SelectionRing.swift` |
+| Màu tiến độ | `.progressTint()` trên mọi `ProgressView` (thanh/spinner) và vòng tự vẽ bằng `.tint` (`ICloudDownloadRing`); vòng tô thẳng thì `theme.textPrimary` — `.list` = `textPrimary`, `.tool` = trắng trong panel tầng D; không bao giờ accent (tint accent toàn app đi xuống thanh nếu quên) | `ProgressView` để trần, `.tint(accent)` | `ProgressTint.swift` |
 | Dấu chọn tròn | `SelectionCheck(isOn)` — `.row` trong hàng: `accent` khi chọn, `textTertiary` khi chưa · `.overlay` trên ảnh: dấu trắng trên đĩa `accent`, vòng trắng khi chưa, có bóng; `font:` khi cỡ khác. Chỉ trang trí: hàng/ô mang nó phải tự nói `.isSelected` (hoặc value) cho VoiceOver. Lưới/list UIKit vẽ cùng quy tắc bằng `UIImage` | `checkmark.circle.fill : circle` vẽ tay | `SelectionCheck.swift` |
 | Ô nhập chữ | `.themedTextField(compact:)` — giếng `fillStrong`, bo `r-sm`, cao 44 (`compact` 32 trong rule row — cả hàng là vùng chạm), lề chữ 12, chạm đâu trong giếng cũng focus; dùng cho ô nằm trên trang trần, không cho ô chiếm cả một hàng `Form`/`List` (hàng đã là giếng; ô đứng sau nhãn trong hàng thì vẫn dùng), alert hay tầng D; Mac giữ `.roundedBorder` | `.textFieldStyle(.roundedBorder)` (hộp trắng/đen của hệ thống) | `ThemeTextField.swift` |
 | Hàng dẫn tới đâu đó | `ThemeRow(title, icon:, iconTint:, detail:, trailing:)` — tối thiểu 52, cột glyph 28, kẻ từ 40 (`ThemeRowMetrics.titleInset`); trong `List` thêm `.themeRowListInsets()` · `DisclosureChevron` (`.tool` ở D) | `HStack` glyph + tên + chevron | `ThemeRow.swift`, `DisclosureChevron.swift` |
@@ -180,7 +181,9 @@ xanh lá. Hành động phá huỷ vẫn đỏ qua `role: .destructive`. Không 
 nút `.confirmationAction`/`.borderedProminent` ở toolbar đã là nút đó. Mọi thứ khác bấm được trên cùng màn không mang nền
 accent: chip/segment/tab đang chọn dùng kiểu trung tính (nền card + bóng hoặc `.tint(.primary)`, chữ đậm), nút phụ dùng
 `.bordered` `.tint(.secondary)` hoặc kính. Chữ/icon màu accent (link, `Choose…`, dấu ✓) vẫn được, vì không có nền. Không
-tính là nút: công tắc bật, badge chọn ảnh trong lưới, chart, vòng tiến độ. Người dùng chốt giữ amber (2026-10-13): ngày
+tính là nút: công tắc bật, badge chọn ảnh trong lưới, chart. Thanh, vòng và spinner tiến độ **không** bao giờ accent
+(Darkroom 18i, D2): `.progressTint()` — `theme.textPrimary` trên màn duyệt, `.progressTint(.tool)` trắng ở tầng D;
+spinner trong nút accent dùng `theme.onAccentFill`. Người dùng chốt giữ amber (2026-10-13): ngày
 đầu/cuối đang chọn trong lịch Date Range (như lịch iOS), dòng menu đang trỏ và dòng đang chọn trong bảng trên Mac
 (MAC_STYLE), và nền amber nhạt chỉ để trang trí, không bấm được (ô icon Empty Library/Onboarding/Ingest, bong bóng chat của
 người dùng và pill trạng thái ở Support, vùng thả Set Aside của Collage).

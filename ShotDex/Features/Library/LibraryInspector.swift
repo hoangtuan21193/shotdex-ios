@@ -350,7 +350,7 @@ struct LibraryInspector: View {
         } header: {
             HStack {
                 Text(String(localized: "Rating and Flags", comment: "Selection inspector: section"))
-                if summaryModel.isApplying { ProgressView().controlSize(.mini) }
+                if summaryModel.isApplying { ProgressView().progressTint().controlSize(.mini) }
             }
         }
         // Written to the selection as it is now: never from the summary of

@@ -64,7 +64,7 @@ struct SupportComposeScreen: View {
                 .prefersVerticalBar()
                 ToolbarItem(placement: .confirmationAction) {
                     if isSending {
-                        ProgressView()
+                        ProgressView().progressTint()
                     } else {
                         // Mail's send arrow: one glyph in any bar, the
                         // Duo cover's vertical one included.

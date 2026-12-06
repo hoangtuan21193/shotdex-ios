@@ -153,7 +153,7 @@ struct LibraryScreen: View {
                 if let model {
                     libraryContent(model)
                 } else {
-                    ProgressView()
+                    ProgressView().progressTint()
                 }
             }
             }
@@ -1160,9 +1160,9 @@ struct LibraryScreen: View {
                         .font(.title3.weight(.semibold))
                     Group {
                         if let progress = model.indexProgress, progress.total > 0 {
-                            ProgressView(value: progress.fraction)
+                            ProgressView(value: progress.fraction).progressTint()
                         } else {
-                            ProgressView().progressViewStyle(.linear)
+                            ProgressView().progressTint().progressViewStyle(.linear)
                         }
                     }
                     .padding(.vertical, AppTheme.Spacing.xs)
@@ -1223,7 +1223,7 @@ struct LibraryScreen: View {
         } else if model.isLoading {
             // The full-library query is async — don't flash "No Photos"
             // while the first load is in flight.
-            ProgressView()
+            ProgressView().progressTint()
         } else if model.hasActiveQuery {
             FilterEmptyState(onRemoveFilenameSearch: model.hasInviteFilenameRules ? {
                 model.removeInviteFilenameRules()
@@ -1263,7 +1263,7 @@ struct LibraryScreen: View {
     @ViewBuilder
     private func indexStatusLabel(_ model: LibraryModel) -> some View {
         let content = HStack(spacing: 8) {
-            ProgressView()
+            ProgressView().progressTint()
                 .controlSize(.small)
             if let progress = model.indexProgress, progress.total > 0 {
                 Text("Indexing \(progress.percent)%")
@@ -1402,7 +1402,7 @@ struct LibraryScreen: View {
                         .font(indexCardDetailFont.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
-                ProgressView(value: progress?.fraction ?? 0)
+                ProgressView(value: progress?.fraction ?? 0).progressTint()
                 if let progress, progress.total > 0 {
                     Text("\(progress.processed.formatted()) of \(progress.total.formatted()) photos and videos")
                         .font(theme.label(indexCardDetailStyle))

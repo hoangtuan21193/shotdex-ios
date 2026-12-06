@@ -177,7 +177,7 @@ struct ServerBrowserScreen: View {
     private var content: some View {
         switch folder.listing {
         case .loading:
-            ProgressView()
+            ProgressView().progressTint()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let error):
             ThemeEmptyState {
@@ -196,7 +196,7 @@ struct ServerBrowserScreen: View {
                                 Text("Reading dates… \(progress.done) of \(progress.total)", comment: "Server browser: reading capture dates for Date Taken sort")
                                     .font(.footnote)
                                     .foregroundStyle(theme.textSecondary)
-                                ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
+                                ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1))).progressTint()
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, AppTheme.Spacing.sm)
@@ -1054,7 +1054,7 @@ struct ServerPhotoViewer: View {
                             .foregroundStyle(theme.textSecondary)
                     }
                     if isLoading {
-                        ProgressView()
+                        ProgressView().progressTint()
                     }
                 }
                 .frame(maxHeight: .infinity)

@@ -218,7 +218,7 @@ struct BackupRunningScreen: View {
                 }
             }
             if watching || status.fraction != nil {
-                ProgressView(value: status.fraction ?? (state.status == .watching ? 1 : 0))
+                ProgressView(value: status.fraction ?? (state.status == .watching ? 1 : 0)).progressTint()
             }
             if isEmbedded {
                 // The pane: Pause at its own width with the watching line

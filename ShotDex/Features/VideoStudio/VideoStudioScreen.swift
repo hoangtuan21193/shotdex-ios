@@ -109,7 +109,7 @@ struct VideoStudioScreen: View {
             } else if let model {
                 loadingOrFailed(model)
             } else {
-                ProgressView()
+                ProgressView().progressTint(.tool)
             }
             if let editingOverlay {
                 inlineTextEditor(editingOverlay)
@@ -1370,7 +1370,7 @@ struct VideoStudioScreen: View {
             // this state for minutes. Without it the only way off the screen
             // is to kill the app.
             VStack(spacing: 12) {
-                ProgressView()
+                ProgressView().progressTint(.tool)
                 Text("Preparing clips…").font(EditorTheme.maskSubtitle).foregroundStyle(theme.tools.secondaryText)
                 Button("Cancel") { dismiss() }
                     .font(EditorTheme.maskSubtitle)

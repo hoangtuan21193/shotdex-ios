@@ -393,7 +393,6 @@ struct EditorFilmstripThumbnail: View {
                 .accessibilityLabel(String(localized: "Original in iCloud"))
         case .downloading(let fraction)?:
             ICloudDownloadRing(progress: fraction)
-                .tint(theme.accent)
                 .scaleEffect(0.73)
                 .frame(width: 16, height: 16)
                 .background(Circle().fill(.black.opacity(0.55)))

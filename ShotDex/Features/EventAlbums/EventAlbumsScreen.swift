@@ -31,7 +31,7 @@ struct EventAlbumsScreen: View {
             if let model {
                 EventAlbumsContent(model: model, isWide: isWide)
             } else {
-                ProgressView()
+                ProgressView().progressTint()
             }
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
@@ -120,7 +120,7 @@ private struct EventAlbumsContent: View {
     private var content: some View {
         switch model.phase {
         case .loading:
-            ProgressView()
+            ProgressView().progressTint()
         case .needsFullAccess:
             ThemeEmptyState {
                 Label(String(localized: "Event Albums needs Full Photos Access.", comment: "Event Albums: limited or denied access"), systemImage: "photo.on.rectangle.angled")
@@ -549,7 +549,7 @@ private struct EventAlbumsWritingView: View {
         VStack(spacing: AppTheme.Spacing.lg) {
             Spacer()
             Text("Creating Albums…", comment: "Event Albums: writing to Photos").font(.title2.bold())
-            ProgressView(value: Double(progress.albumsDone), total: Double(max(progress.albumsTotal, 1)))
+            ProgressView(value: Double(progress.albumsDone), total: Double(max(progress.albumsTotal, 1))).progressTint()
             List {
                 LabeledContent(String(localized: "Albums", comment: "Event Albums progress row"),
                                value: String(localized: "\(progress.albumsDone) of \(progress.albumsTotal)", comment: "Event Albums progress: n of total"))
@@ -705,7 +705,7 @@ private struct EventAlbumsFrameWritingPane: View {
             LabeledContent(title) {
                 Text("\(done) of \(total)", comment: "Event Albums progress: n of total").monospacedDigit()
             }
-            ProgressView(value: Double(done), total: Double(max(total, 1)))
+            ProgressView(value: Double(done), total: Double(max(total, 1))).progressTint()
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)

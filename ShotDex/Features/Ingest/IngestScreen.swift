@@ -109,7 +109,7 @@ struct IngestScreen: View {
     private var grid: some View {
         switch model.phase {
         case .loading:
-            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            ProgressView().progressTint().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failedToRead:
             ThemeEmptyState {
                 Label(String(localized: "Couldn't read \(model.card.name).", table: IngestCopy.table,

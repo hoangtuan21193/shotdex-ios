@@ -1042,12 +1042,12 @@ struct SettingsScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 if let progress = scan.progress, progress.total > 0 {
-                    ProgressView(value: progress.fraction)
+                    ProgressView(value: progress.fraction).progressTint()
                     Text("\(Int(progress.fraction * 100))%")
                         .font(theme.label(.caption))
                         .foregroundStyle(.secondary)
                 } else {
-                    ProgressView()
+                    ProgressView().progressTint()
                     Text("Looking through your photos…")
                         .foregroundStyle(.secondary)
                 }

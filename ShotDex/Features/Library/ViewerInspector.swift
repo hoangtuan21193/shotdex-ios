@@ -453,7 +453,7 @@ struct ViewerInspector: View {
                     .id(Self.getInfoID)
             } else {
                 HStack(spacing: AppTheme.Spacing.sm) {
-                    ProgressView().controlSize(.small)
+                    ProgressView().progressTint().controlSize(.small)
                     Text("Reading photo info…")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -484,7 +484,7 @@ struct ViewerInspector: View {
             HStack {
                 Text("Show All Raw Metadata")
                 Spacer(minLength: AppTheme.Spacing.sm)
-                if isReadingFile { ProgressView().controlSize(.small) }
+                if isReadingFile { ProgressView().progressTint().controlSize(.small) }
             }
         }
         .disabled(isReadingFile)

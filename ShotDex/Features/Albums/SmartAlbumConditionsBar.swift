@@ -182,7 +182,7 @@ struct SmartAlbumConditionsBar: View {
                         .font(.caption)
                         .lineLimit(1)
                         .fixedSize()
-                    ProgressView(value: checkingFraction)
+                    ProgressView(value: checkingFraction).progressTint()
                         .progressViewStyle(.linear)
                         .frame(minWidth: 40, maxWidth: 120)
                         .accessibilityHidden(true)
@@ -304,7 +304,7 @@ struct OnServerActivityView: View {
                         Image(systemName: Self.symbol(now.kind))
                     }
                     if let total = now.bytesTotal, total > 0 {
-                        ProgressView(value: Double(min(now.bytesDone, total)), total: Double(total))
+                        ProgressView(value: Double(min(now.bytesDone, total)), total: Double(total)).progressTint()
                             .progressViewStyle(.linear)
                     }
                 }

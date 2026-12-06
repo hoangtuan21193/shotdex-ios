@@ -397,7 +397,7 @@ struct CompressionScreen: View {
             )
             HStack(spacing: AppTheme.Spacing.sm) {
                 if controller.isEstimating {
-                    ProgressView().controlSize(.small)
+                    ProgressView().progressTint(.tool).controlSize(.small)
                     Text("Estimating size…")
                         .font(.caption)
                         .foregroundStyle(theme.tools.secondaryText)

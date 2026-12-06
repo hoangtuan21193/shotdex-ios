@@ -83,7 +83,7 @@ struct CollageScreen: View {
                     editor(model)
                 }
             } else if model == nil {
-                ProgressView()
+                ProgressView().progressTint(.tool)
             }
         }
         .measureWidth(into: $width)

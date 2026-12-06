@@ -137,12 +137,12 @@ struct AddToCollectionSheet: View {
                 }
                 .prefersVerticalBar()
                 if isBusy {
-                    ToolbarItem(placement: .topBarTrailing) { ProgressView() }
+                    ToolbarItem(placement: .topBarTrailing) { ProgressView().progressTint() }
                     .prefersVerticalBar()
                 }
             }
             .overlay {
-                if !hasLoaded { ProgressView() }
+                if !hasLoaded { ProgressView().progressTint() }
             }
             .alert("New Album", isPresented: $isNamingNewAlbum) {
                 TextField("Album Name", text: $newAlbumName)

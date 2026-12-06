@@ -16,7 +16,7 @@ struct ChartContentView: View {
 
     var body: some View {
         if isLoading && data.isEmpty {
-            ProgressView().frame(maxWidth: .infinity)
+            ProgressView().progressTint().frame(maxWidth: .infinity)
         } else if known.isEmpty && spec.kind != .kpi {
             Text("No data for this range.")
                 .foregroundStyle(.secondary)

@@ -150,7 +150,7 @@ struct AdjustLocationSheet: View {
         .listStyle(.plain)
         .frame(height: 220)
         .overlay(alignment: .top) {
-            if isSearching { ProgressView().padding(.top, 8) }
+            if isSearching { ProgressView().progressTint().padding(.top, 8) }
         }
     }
 

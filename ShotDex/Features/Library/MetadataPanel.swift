@@ -41,7 +41,7 @@ struct MetadataPanel: View {
         NavigationStack {
             Group {
                 if isLoading, report == nil {
-                    ProgressView("Reading photo info…")
+                    ProgressView("Reading photo info…").progressTint()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let report {
                     usefulMetadataList(report)
@@ -184,7 +184,7 @@ struct MetadataPanel: View {
                     Label("Show All Raw Metadata", systemImage: "list.bullet.rectangle.portrait")
                     Spacer()
                     if isReadingRawMetadata {
-                        ProgressView()
+                        ProgressView().progressTint()
                             .controlSize(.small)
                     }
                 }
@@ -314,7 +314,7 @@ struct MetadataPanel: View {
                 HStack {
                     Text("Actuations")
                     Spacer()
-                    ProgressView()
+                    ProgressView().progressTint()
                         .controlSize(.small)
                     Text("Reading original…")
                         .foregroundStyle(.secondary)
@@ -533,7 +533,7 @@ private struct PhotoLocationSection: View {
                     }
                 } else if isResolving {
                     HStack(spacing: 8) {
-                        ProgressView()
+                        ProgressView().progressTint()
                             .controlSize(.small)
                         Text("Finding place name…")
                             .font(.subheadline)

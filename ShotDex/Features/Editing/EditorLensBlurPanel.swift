@@ -15,7 +15,7 @@ struct EditorLensBlurSection: View {
             if let status = controller.lensBlurStatusText {
                 HStack(spacing: AppTheme.Spacing.xs) {
                     if controller.isEstimatingDepth {
-                        ProgressView().controlSize(.mini)
+                        ProgressView().progressTint(.tool).controlSize(.mini)
                     }
                     Text(status)
                         .font(EditorTheme.maskSubtitle)

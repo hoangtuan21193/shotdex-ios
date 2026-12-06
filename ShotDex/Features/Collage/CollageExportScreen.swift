@@ -236,7 +236,7 @@ struct CollageExportScreen: View {
         } label: {
             HStack(spacing: AppTheme.Spacing.sm) {
                 if model.isExporting {
-                    ProgressView().tint(.black).controlSize(.small)
+                    ProgressView().tint(theme.onAccentFill).controlSize(.small)
                     Text(String(localized: "Saving…", comment: "Collage export toolbar button while the collage is being saved"))
                 } else {
                     Text(primaryActionTitle)
@@ -469,7 +469,6 @@ struct CollageExportScreen: View {
                     // The cells' originals come down before the collage is
                     // drawn (FS-02.06 §9): the line and its bar, here.
                     OriginalDownloadLine(state: preparation.state, textColor: theme.tools.secondaryText)
-                        .tint(theme.accent)
                 }
                 saveButton
                 if serverExport == nil {
@@ -494,7 +493,7 @@ struct CollageExportScreen: View {
         } label: {
             Group {
                 if model.isExporting {
-                    ProgressView().tint(.black)
+                    ProgressView().tint(theme.onAccentFill)
                 } else {
                     Text(serverExport == nil
                          ? String(localized: "Save to Photos")

@@ -282,7 +282,7 @@ private struct UpdatingPhotosModal: View {
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
             VStack(spacing: AppTheme.Spacing.md) {
-                ProgressView()
+                ProgressView().progressTint()
                 Text(KeywordCopy.updating(count))
                     .font(.headline.monospacedDigit())
             }
