@@ -1087,11 +1087,18 @@ struct VideoStudioScreen: View {
                 // a 16:9 project looks like a 3:2 project: the user cannot see
                 // the frame they are exporting, only the part of it the photo
                 // happens to fill.
+                // Drawn just outside the frame and cut to the stage: on a
+                // letterboxed side it lies on the black bar, and where the
+                // frame meets the stage's edge it is cut away — drawn inside,
+                // it was a grey line over the picture's top and bottom.
                 Rectangle()
                     .strokeBorder(theme.tools.hairline, lineWidth: 1)
-                    .frame(width: contentRect.width, height: contentRect.height)
-                    .opacity(model.compare?.mode == .sideBySide ? 0 : 1)
+                    .frame(width: contentRect.width + 2, height: contentRect.height + 2)
+                    // No frame yet (first layout): no 2pt dot in the middle.
+                    .opacity(model.compare?.mode == .sideBySide || !(contentRect.width > 0 && contentRect.height > 0) ? 0 : 1)
                     .position(x: contentRect.midX, y: contentRect.midY)
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 // The frame trim (FS-12.17 §4): the viewer shows the frame
