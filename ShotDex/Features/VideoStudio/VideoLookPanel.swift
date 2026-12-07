@@ -1,10 +1,12 @@
 import SwiftUI
 import ShotDexKit
 
-/// The Look panel's body (FS-12.06c §3): Filter · Adjust · Color, and under
-/// Filter the photo editor's three shelves — Presets · My Looks · LUTs — as
-/// tiles of the clip under the playhead, then Amount, Apply To, the line
-/// that says what video skips, and Import Look….
+/// The Look panel's body (FS-12.06c §3): one row of sections — the photo
+/// editor's three shelves Presets · My Looks · LUTs, then Adjust and Color
+/// (D3 tierd-unify, 2026-12-08: one row, not a Filter row over a shelf
+/// row). A shelf shows its looks as tiles of the clip under the playhead,
+/// then Amount, Apply To, the line that says what video skips, and Import
+/// Look….
 ///
 /// One view for every window; `VideoLookPanelStyle` (from the environment)
 /// carries what the boards draw differently: a scrolling row of 70pt tiles
@@ -99,14 +101,9 @@ struct VideoLookPanel: View {
                     Color.clear.frame(height: 8)
                 }
             }
-            // The iPad's clip block is the shelves alone (F5_IL_Looks):
-            // Adjust and Color are the whole video's, in its idle Look.
-            if !(mode == .clip && style.segmented) {
-                chipRow(VideoLookTab.allCases, selected: model.lookTab, height: style.tabHeight, title: { Text($0.title) }) {
-                    model.lookTab = $0
-                }
-            }
-            switch mode == .clip && style.segmented ? .filter : model.lookTab {
+            if mode == .clip && style.segmented { Color.clear.frame(height: 4) }
+            sectionRow
+            switch shownTab {
             case .filter: filterBody
             case .adjust: adjustBody
             case .color: VideoColorPanel(model: model, usesTallScopes: usesTallScopes)
@@ -124,21 +121,17 @@ struct VideoLookPanel: View {
     /// and Color keep the tabs in the first column and take the other two.
     private var dockBody: some View {
         let isClip = mode == .clip
-        let tab: VideoLookTab = isClip ? .filter : model.lookTab
+        let tab = shownTab
         return DockColumns(gap: VideoStudioDeskGeometry.dockColumnGap) {
             // First column.
             VStack(alignment: .leading, spacing: 0) {
                 if isClip {
                     clipHeader
-                } else {
-                    chipRow(VideoLookTab.allCases, selected: model.lookTab, height: style.tabHeight, title: { Text($0.title) }) {
-                        model.lookTab = $0
-                    }
+                    Color.clear.frame(height: 4)
                 }
+                sectionRow
                 if tab == .filter {
-                    Color.clear.frame(height: gapAfterHead)
-                    shelfRow
-                    Color.clear.frame(height: style.afterShelf)
+                    Color.clear.frame(height: style.afterTabs)
                     dockTiles(Array(tileItems.prefix(style.columns ?? 3)))
                 } else if tab == .adjust {
                     adjustSliders(Array(Self.adjustKinds.prefix(3)))
@@ -194,11 +187,80 @@ struct VideoLookPanel: View {
         }
     }
 
-    /// Under the tabs, the tab row's gap; under the iPad's clip header —
-    /// no tabs there, the shelves follow the 44pt header — 4 (F5_IL_Looks,
-    /// F5_IP_Looks).
-    private var gapAfterHead: CGFloat {
-        mode == .clip && style.segmented ? 4 : style.afterTabs
+    /// The tab the panel shows: the iPad's clip block is the shelves alone
+    /// (F5_IL_Looks) — Adjust and Color are the whole video's.
+    private var shownTab: VideoLookTab {
+        mode == .clip && style.segmented ? .filter : model.lookTab
+    }
+
+    /// Presets · My Looks · LUTs · Adjust · Color, or the shelves alone in
+    /// the iPad's clip block.
+    private var sections: [VideoLookSection] {
+        let shelves = EditorPresetSource.allCases.map(VideoLookSection.shelf)
+        return mode == .clip && style.segmented ? shelves : shelves + [.adjust, .color]
+    }
+
+    private var selectedSection: VideoLookSection {
+        switch shownTab {
+        case .filter: .shelf(model.lookShelf)
+        case .adjust: .adjust
+        case .color: .color
+        }
+    }
+
+    private func pick(_ section: VideoLookSection) {
+        switch section {
+        case .shelf(let shelf):
+            model.lookTab = .filter
+            model.lookShelf = shelf
+        case .adjust: model.lookTab = .adjust
+        case .color: model.lookTab = .color
+        }
+    }
+
+    /// One row of sections. The iPad's Mac-style column keeps a segmented
+    /// control (five equal segments, 13pt so "My Looks" fits a 60pt
+    /// segment); the phone and the Duo get chips that hug their titles and
+    /// scroll sideways when the column is narrower than the row.
+    @ViewBuilder
+    private var sectionRow: some View {
+        if style.segmented {
+            chipRow(sections, selected: selectedSection, height: style.tabHeight, fontSize: VideoLookPanelStyle.segmentedSectionFont, title: { $0.title }) { pick($0) }
+        } else {
+            ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: AppTheme.Spacing.sm) {
+                    ForEach(sections) { section in
+                        let isOn = section == selectedSection
+                        Button { pick(section) } label: {
+                            section.title
+                                .font(EditorTheme.font(size: style.chipFontSize, weight: isOn ? .semibold : .medium))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .padding(.horizontal, AppTheme.Spacing.sm)
+                                .frame(height: style.tabHeight)
+                                .background(
+                                    RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
+                                        .fill(isOn ? theme.tools.chipSelected : theme.tools.chipIdle)
+                                )
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
+                        .id(section)
+                    }
+                }
+                .padding(.horizontal, style.inset)
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            // A section picked elsewhere (the Look tool reopening on Color)
+            // must not sit off the edge of a narrow column.
+            .onAppear { proxy.scrollTo(selectedSection) }
+            .onChange(of: selectedSection) { _, section in
+                withAnimation(AppTheme.Motion.standard) { proxy.scrollTo(section) }
+            }
+            }
+        }
     }
 
     private static let adjustKinds: [PhotoAdjustmentKind] = [.exposure, .contrast, .saturation, .warmth, .brightness, .vignette]
@@ -236,9 +298,7 @@ struct VideoLookPanel: View {
     private var filterBody: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                Color.clear.frame(height: gapAfterHead)
-                shelfRow
-                Color.clear.frame(height: style.afterShelf)
+                Color.clear.frame(height: style.afterTabs)
                 tiles
                 Color.clear.frame(height: style.afterTiles)
                 if VideoLookEditing.showsAmount(model.lookSlot), let look = model.lookSlot {
@@ -248,7 +308,7 @@ struct VideoLookPanel: View {
                 if mode == .wholeVideo || style.segmented { applyTo }
                 caption
                 Color.clear.frame(height: 4)
-                if !style.importsBesideShelf { importRow }
+                importRow
                 if mode == .wholeVideo { saveRow }
             }
             .padding(.bottom, 12)
@@ -289,28 +349,6 @@ struct VideoLookPanel: View {
             .padding(.horizontal, style.inset)
             .padding(.top, AppTheme.Spacing.xs)
             .padding(.bottom, 4)
-        }
-    }
-
-    private var shelfRow: some View {
-        HStack(spacing: 8) {
-            chipRow(EditorPresetSource.allCases, selected: model.lookShelf, height: style.shelfHeight, title: { Text(LocalizedStringKey($0.title)) }) {
-                model.lookShelf = $0
-            }
-            // Beside Import, the shelves run up to its 8pt gap.
-            .padding(.trailing, style.importsBesideShelf ? -style.inset : 0)
-            if style.importsBesideShelf {
-                Button { dependencies.lookExchange.isPickingFiles = true } label: {
-                    Image(systemName: "square.and.arrow.down")
-                        .font(EditorTheme.font(.headline, weight: .medium))
-                        .foregroundStyle(.white)
-                        .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
-                        .background(RoundedRectangle.app(AppTheme.Radius.md).fill(Color.white.opacity(0.08)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(VideoStudioCopy.importLook)
-                .padding(.trailing, style.inset)
-            }
         }
     }
 
@@ -574,6 +612,7 @@ struct VideoLookPanel: View {
         _ items: [Item],
         selected: Item,
         height: CGFloat,
+        fontSize: CGFloat? = nil,
         title: @escaping (Item) -> Text,
         isEnabled: @escaping (Item) -> Bool = { _ in true },
         pick: @escaping (Item) -> Void
@@ -583,9 +622,10 @@ struct VideoLookPanel: View {
                 let isOn = item == selected
                 Button { pick(item) } label: {
                     title(item)
-                        .font(EditorTheme.font(size: style.chipFontSize, weight: isOn ? .semibold : .medium))
+                        .font(EditorTheme.font(size: fontSize ?? style.chipFontSize, weight: isOn ? .semibold : .medium))
                         .foregroundStyle(.white.opacity(isEnabled(item) ? 1 : 0.3))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .frame(maxWidth: .infinity)
                         .frame(height: style.segmented ? height - 4 : height)
                         .background(
@@ -619,14 +659,13 @@ struct VideoLookPanelStyle: Equatable {
     var tileLabelSize: CGFloat = 10.5
     var badgeSize: CGFloat = 8.5
     var tabHeight: CGFloat = 28
-    var shelfHeight: CGFloat = 30
+    /// Between the section chips of the phone and the Duo.
     var amountHeight: CGFloat = 40
     var applyHeight: CGFloat = 30
     var chipFontSize: CGFloat = 12.5
     var captionSize: CGFloat = 11.5
     var showsApplyHeader = true
     var showsOriginalTile = true
-    var importsBesideShelf = false
     var segmented = false
     /// Grid tiles share the column's width rather than keeping theirs: the
     /// iPad inspector is 316–360 wide depending on the window.
@@ -635,43 +674,45 @@ struct VideoLookPanelStyle: Equatable {
     var topGap: CGFloat = 6
     /// The iPad portrait dock's three columns (FS-12.03 §3).
     var dockColumns = false
-    var afterTabs: CGFloat = 10
-    var afterShelf: CGFloat = 12
+    var afterTabs: CGFloat = 12
     var afterTiles: CGFloat = 6
 
+    /// The iPad's five-segment section row.
+    static let segmentedSectionFont: CGFloat = 13
+
     /// iPhone, `F5_P_Looks`: panel 340 at y 450.
-    static let phone = VideoLookPanelStyle()
+    static let phone = VideoLookPanelStyle(tabHeight: 30)
 
     /// Duo cover, `F5_DC_Looks`: 382×344 beside the 84 rail.
     static let duoCover = VideoLookPanelStyle(
-        tile: CGSize(width: 60, height: 60), tileGap: 8, shelfHeight: 28, amountHeight: 36,
-        applyHeight: 28, showsApplyHeader: false, inset: 14, topGap: 6, afterTabs: 8, afterShelf: 10, afterTiles: 4
+        tile: CGSize(width: 60, height: 60), tileGap: 8, amountHeight: 36,
+        applyHeight: 28, showsApplyHeader: false, inset: 14, topGap: 6, afterTabs: 10, afterTiles: 4
     )
 
     /// Duo inner, `F5_DI_Looks`: the 264 column, a 3 × 2 grid of 66.
     static let duoInner = VideoLookPanelStyle(
-        tile: CGSize(width: 66, height: 66), columns: 3, shelfHeight: 28, amountHeight: 34,
+        tile: CGSize(width: 66, height: 66), columns: 3, amountHeight: 34,
         applyHeight: 26, showsApplyHeader: false, showsOriginalTile: false, inset: 14, topGap: 0,
-        afterTabs: 8, afterShelf: 10, afterTiles: 8
+        afterTabs: 10, afterTiles: 8
     )
 
     /// iPad, `F5_IL_Looks` (Mac-style): segmented controls 36 tall, a grid
     /// of 103×50 tiles, Amount 44, in the 360 inspector.
     static let iPad = VideoLookPanelStyle(
         tile: CGSize(width: 102.67, height: 50), columns: 3, tileGap: 10, tileRowGap: 6, tileLabelSize: 13,
-        badgeSize: 11, tabHeight: 36, shelfHeight: 36, amountHeight: 44, applyHeight: 36, chipFontSize: 15,
-        captionSize: 13, showsApplyHeader: false, showsOriginalTile: false, importsBesideShelf: true,
-        segmented: true, fillsColumns: true, inset: 16, topGap: 4, afterTabs: 10, afterShelf: 10, afterTiles: 6
+        badgeSize: 11, tabHeight: 36, amountHeight: 44, applyHeight: 36, chipFontSize: 15,
+        captionSize: 13, showsApplyHeader: false, showsOriginalTile: false,
+        segmented: true, fillsColumns: true, inset: 16, topGap: 4, afterTabs: 10, afterTiles: 6
     )
 
     /// iPad portrait, `F5_IP_Looks` / `IP1_Main`: the dock's three columns
     /// of 312, tiles 3 across, 72 tall with their names.
     static let iPadDock = VideoLookPanelStyle(
         tile: CGSize(width: 97.33, height: 50), columns: 3, tileGap: 10, tileRowGap: 6, tileLabelSize: 13,
-        badgeSize: 11, tabHeight: 36, shelfHeight: 36, amountHeight: 44, applyHeight: 36, chipFontSize: 15,
-        captionSize: 13, showsApplyHeader: false, showsOriginalTile: false, importsBesideShelf: false,
+        badgeSize: 11, tabHeight: 36, amountHeight: 44, applyHeight: 36, chipFontSize: 15,
+        captionSize: 13, showsApplyHeader: false, showsOriginalTile: false,
         segmented: true, fillsColumns: true, inset: 0, topGap: 0, dockColumns: true, afterTabs: 10,
-        afterShelf: 10, afterTiles: 6
+        afterTiles: 6
     )
 }
 

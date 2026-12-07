@@ -152,6 +152,23 @@ enum VideoLookTab: String, CaseIterable, Identifiable {
     }
 }
 
+/// One chip of the Look panel's section row (D3 tierd-unify): a shelf of
+/// looks, or the Adjust and Color tabs.
+enum VideoLookSection: Hashable, Identifiable {
+    case shelf(EditorPresetSource)
+    case adjust, color
+
+    var id: Self { self }
+
+    var title: Text {
+        switch self {
+        case .shelf(let shelf): Text(LocalizedStringKey(shelf.title))
+        case .adjust: Text(VideoLookTab.adjust.title)
+        case .color: Text(VideoLookTab.color.title)
+        }
+    }
+}
+
 extension VideoStudioMetrics {
     /// The fill of a tool cell whose panel is open, and of a lit item
     /// command: white 14 %, not accent — accent is Export's alone.

@@ -31,10 +31,10 @@ Import Look… dùng chung kho với editor ảnh; **Save as Look…** lưu look
 
 | Máy | Lối vào | Bố cục look |
 |---|---|---|
-| iPhone 402×874 | công cụ **Look** ở hàng đáy 5 ô (cả video); ô **Look** trong hàng lệnh clip (từng clip) | panel 340 tại y 450: tiêu đề "Look · Whole video" ✕ ✓; chip **Filter · Adjust · Color** 28; Filter → **Presets · My Looks · LUTs** 30; một hàng ô 70×70 cuộn ngang; Amount 40; **APPLY TO** All Clips · This Clip; dòng chú thích; **Import Look…** 42 |
+| iPhone 402×874 | công cụ **Look** ở hàng đáy 5 ô (cả video); ô **Look** trong hàng lệnh clip (từng clip) | panel 340 tại y 450: tiêu đề "Look · Whole video" ✕ ✓; **một hàng mục** **Presets · My Looks · LUTs · Adjust · Color** 30 (chip ôm chữ, đệm 8, cách 8, trắng 20 % trên 6 %; ba mục đầu là kho look của Filter, hai mục sau là tab Adjust và Color — tierd-unify D3, 2026-12-08); một hàng ô 70×70 cuộn ngang; Amount 40; **APPLY TO** All Clips · This Clip; dòng chú thích; **Import Look…** 42 |
 | Duo ngoài 466×678 | ô Look trong rail 84 | panel 382×344 tại y 334: cùng thứ tự, ô 60, Amount 36 |
-| Duo trong 951×669 | ô Look ở hàng đáy | cột phải 264: lưới 3×2 ô 66, Amount 34; cột cuộn xuống Apply To, chú thích, Import Look… |
-| iPad ngang 1376×1032 · `F5_IL_Looks` (kiểu Mac 2026-10-04) | inspector khi không chọn (cả video); ô **Look for this clip** trong hàng lệnh clip (từng clip) | inspector 360: hàng lệnh y 80; "Look for This Clip" + **Use Video Look** 150×44 bên phải; segmented Presets · My Looks · LUTs 276×36 + Import Look… 44 (icon); lưới 3×2 ô **103×72**; Amount 44; **This Clip · Selected · All Clips** segmented 328×36; chú thích; chân 64 tên clip ("Clip 2") / "Look · Moody Coast". Cả video: Filter · Adjust · Color segmented 328×36, lưới 3 cột ô 103×86, Intensity 44 |
+| Duo trong 951×669 | ô Look ở hàng đáy | cột phải 264: hàng mục cuộn ngang (như iPhone, chip 28), lưới 3×2 ô 66, Amount 34; cột cuộn xuống Apply To, chú thích, Import Look… |
+| iPad ngang 1376×1032 · `F5_IL_Looks` (kiểu Mac 2026-10-04) | inspector khi không chọn (cả video); ô **Look for this clip** trong hàng lệnh clip (từng clip) | inspector 360: hàng lệnh y 80; "Look for This Clip" + **Use Video Look** 150×44 bên phải; segmented Presets · My Looks · LUTs 328×36 (khối clip chỉ có ba kho; Adjust và Color là của cả video); lưới 3×2 ô **103×72**; Amount 44; **This Clip · Selected · All Clips** segmented 328×36; chú thích; chân 64 tên clip ("Clip 2") / "Look · Moody Coast". Cả video: một segmented **Presets · My Looks · LUTs · Adjust · Color** 328×36 chữ 13, lưới 3 cột ô 103×86, Intensity 44 |
 | iPad dọc 1032×1376 · `F5_IP_Looks` | như iPad ngang, trong dock 324 | dock: hàng lệnh y 1061; 3 cột 312: Look for This Clip (Use Video Look 140×44 · Presets/My Looks/LUTs 312×36 · ô 97×72 hàng 1) │ ô hàng 2 + Amount + chú thích │ Apply To 312×36 + Import Look… 312×44 + chú thích; chân 64 ở y 1312 |
 
 - **Tiêu đề panel Look không có nút so sánh** (người dùng chốt 2026-10-05, theo board F5_P_Looks): chỉ glyph ·
@@ -129,8 +129,8 @@ trên iPhone và Duo (theo dòng Import Look…); 44, chữ 17 trên iPad.
 |---|---|
 | iPhone 402×874 · Duo ngoài | panel Look, cuối nội dung cuộn, dưới Import Look… (board `F5_P_Looks`, `F5_P_SaveLook`, `F5_DC_Looks`) |
 | Duo trong 951×669 | cột 264, dưới Import Look… (`F5_DI_Looks`) |
-| iPad ngang · inspector 360 | dưới dòng chú thích, sau Apply To — Import Look… ở đó là icon 44 cạnh hàng shelves (`IL1_Main`) |
-| iPad dọc · dock | cột 3, dưới Import Look… (`IP1_Main`: y 1230, 312×44) |
+| iPad ngang · inspector 360 | dưới dòng chú thích, sau Apply To và dòng Import Look… 328×44 (`IL1_Main`: Import y 438, Save y 482) |
+| iPad dọc · dock | cột 3, dưới Import Look… (`IP1_Main`, 312×44) |
 
 **Hộp đặt tên** = hộp Save Look của editor ảnh (FS-03.02 §9): tiêu đề "Save Look", ô **Name** gợi sẵn "Look N"
 (`suggestedName()`), Cancel · Save. Dòng phụ: "Saves the whole video's look, Adjust and Color into My Looks, for
