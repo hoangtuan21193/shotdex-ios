@@ -99,6 +99,8 @@ struct EditorSectionList<Section: Hashable>: View {
     @State private var scrollView = EditorScrollViewHandle()
 
     static var labelHeight: CGFloat { 26 }
+    /// The fade under the pinned label that rows scroll into.
+    static var fadeHeight: CGFloat { 14 }
     private static var viewport: String { "EditorSectionList.viewport" }
 
     var body: some View {
@@ -204,8 +206,9 @@ struct EditorSectionList<Section: Hashable>: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// The label of the section at the top, pinned, with a hairline; a tap
-    /// opens the index.
+    /// The label of the section at the top, pinned; a tap opens the index.
+    /// No rule under it: the boards draw the header on the panel's own
+    /// ground, and rows fade into it as they scroll up.
     private var stickyLabel: some View {
         let name = current.map(title) ?? ""
         return Button {
@@ -223,8 +226,17 @@ struct EditorSectionList<Section: Hashable>: View {
             .frame(height: Self.labelHeight)
             .frame(maxWidth: .infinity)
             .background(theme.tools.panelSolid)
+            // Rows going up fade into the label rather than being cut off
+            // at a line (the boards draw no rule under it).
             .overlay(alignment: .bottom) {
-                Hairline(.panelDivider)
+                LinearGradient(
+                    colors: [theme.tools.panelSolid, theme.tools.panelSolid.opacity(0)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: Self.fadeHeight)
+                .offset(y: Self.fadeHeight)
+                .allowsHitTesting(false)
             }
             .contentShape(Rectangle())
         }
