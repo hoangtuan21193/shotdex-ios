@@ -92,37 +92,6 @@ struct VideoPhoneLayout: Equatable {
     /// The timeline with nothing selected: under the transport to the row.
     var idleTimeline: CGFloat { max(0, bottomRowTop - timelineTop) }
 
-    // MARK: Nothing open
-
-    /// What the lowest default lane keeps clear above the tool row when the
-    /// frame grows into the timeline's spare room.
-    static let idleLaneClearance: CGFloat = 12
-
-    /// How much taller a square or tall frame stands while no panel is up
-    /// (tierd-unify D5): the timeline's room under its lanes, which on the
-    /// board is 100pt of black at 9:16. A wide ratio already runs the full
-    /// width and keeps its frame; a frame never grows past the screen's
-    /// width, and the growth goes back the moment a panel opens, so the
-    /// panel's height (`panel`, `slice`) is the board's.
-    /// - Parameter laneNeed: the height the timeline's lanes need without
-    ///   scrolling (ruler, overlay, video and music lanes).
-    /// Ask `growsWhenIdle` first: this is only the size, not whether the
-    /// screen is idle.
-    func idleGrowth(laneNeed: CGFloat) -> CGFloat {
-        let current = frame
-        guard Self.boardFrame(aspect).width < Self.referenceWidth, current.height > 0, current.width > 0 else { return 0 }
-        let spare = idleTimeline - laneNeed - Self.idleLaneClearance
-        let widthCap = width * current.height / current.width - current.height
-        return max(0, min(spare, widthCap)).rounded(.down)
-    }
-
-    /// Whether the frame may take `idleGrowth` now: nothing up, no frame
-    /// trim (a finger holds a clip edge — the lanes must not move under it)
-    /// and no export running (the panel's state is not the user's then).
-    static func growsWhenIdle(presentsPanel: Bool, isFrameTrimming: Bool, isExportBusy: Bool) -> Bool {
-        !presentsPanel && !isFrameTrimming && !isExportBusy
-    }
-
     // MARK: A panel open
 
     /// What the frame leaves to share between the slice and the panel: 662

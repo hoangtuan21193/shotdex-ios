@@ -29,7 +29,6 @@ struct VideoStudioScreen: View {
     @Environment(\.theme) var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppDependencies.self) var dependencies
 
     let assets: [PHAsset]
@@ -592,19 +591,13 @@ struct VideoStudioScreen: View {
             : (isCollapsed ? phone.collapsedTimeline : phone.slice)
         let showsOverview = presentsPanel && !showsGroup && !isCollapsed
         let lanes = VideoStudioMetrics.Lanes.for(.phone)
-        // With nothing open, a square or tall frame takes the black under
-        // the lanes (tierd-unify D5); a panel gets the board's frame back.
-        let frameGrowth = VideoPhoneLayout.growsWhenIdle(
-            presentsPanel: presentsPanel, isFrameTrimming: isFrameTrimming, isExportBusy: model.isExportBusy
-        ) ? phone.idleGrowth(laneNeed: laneNeed(model, lanes: lanes)) : 0
-        let timelineHeight = visibleTimeline - frameGrowth
         return ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 VideoStudioTopBand(model: model, phoneActions: actions(model))
                     .frame(height: phone.top, alignment: .top)
                     .disabled(model.isExportBusy)
                 preview(model)
-                    .frame(height: phone.frame.height + frameGrowth)
+                    .frame(height: phone.frame.height)
                     // The phone's one cue for the frame trim (FS-12.17 §3):
                     // the first clip ever selected here gets a line at
                     // the frame's head — clear of the Play disc and of
@@ -643,21 +636,21 @@ struct VideoStudioScreen: View {
                 // VoiceOver's reach.
                 VideoTimelineView(
                     model: model,
-                    height: max(timelineHeight, 1),
+                    height: max(visibleTimeline, 1),
                     onAddOverlay: { addTextOverlay(model) },
                     onAddMusic: { model.toggleToolPanel(.music) },
                     onAddMedia: { addMedia(model) },
                     onEditText: { editingOverlay = $0 },
                     onTransition: { model.editingTransitionIndex = $0 },
                     onVisibleDuration: { timelineVisibleDuration = $0 },
-                    followsSelectedLane: presentsPanel && !showsGroup && timelineHeight > 0,
-                    isActive: timelineHeight > 0
+                    followsSelectedLane: presentsPanel && !showsGroup && visibleTimeline > 0,
+                    isActive: visibleTimeline > 0
                 )
-                .frame(height: timelineHeight > 0 ? timelineHeight : 0)
+                .frame(height: visibleTimeline > 0 ? visibleTimeline : 0)
                 .clipped()
-                .opacity(timelineHeight > 0 ? 1 : 0)
-                .allowsHitTesting(timelineHeight > 0)
-                .accessibilityHidden(timelineHeight <= 0)
+                .opacity(visibleTimeline > 0 ? 1 : 0)
+                .allowsHitTesting(visibleTimeline > 0)
+                .accessibilityHidden(visibleTimeline == 0)
                 // Drop photos or clips straight onto the timeline.
                 .onDrop(
                     of: [PhotoDragItem.assetIdentifierType] + PhotoDropImport.acceptedTypes,
@@ -686,8 +679,6 @@ struct VideoStudioScreen: View {
                 }
                 Color.clear.frame(height: phone.bottomStrip)
             }
-            // The frame and the lanes trade height together as a panel opens.
-            .animation(reduceMotion ? nil : AppTheme.Motion.panelSpring, value: frameGrowth)
 
             if isFrameTrimming {
                 // ‹ −1 Frame · 0:09.07 · +1 Frame ›, 14 above the footer.
