@@ -215,6 +215,9 @@ enum EditorLayoutMetrics {
     static let editorPanelCornerRadius: CGFloat = AppTheme.Radius.xl
     /// The slider's round knob.
     static let editorSliderThumbDiameter: CGFloat = 18
+    /// The white dot before the name of a slider row whose value has left
+    /// its rest point (tierd-unify D4).
+    static let editedRowDot: CGFloat = 5
     /// The group-strip tier: `[Back 38] [wheel] [Save 42]`. Taller than the old chip
     /// row (54, not 40) because the wheel's chips are an icon over a label.
     static let editorGroupStripHeight: CGFloat = 54

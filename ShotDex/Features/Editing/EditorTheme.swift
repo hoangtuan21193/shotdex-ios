@@ -91,6 +91,9 @@ enum EditorTheme {
     static let groupLabel = EditorTheme.font(.caption, weight: .bold)
     static let rowLabel = EditorTheme.font(.footnote)
     static let rowValue = EditorTheme.font(.caption).monospacedDigit()
+    /// A slider row off its rest value (D4 tierd-unify): same steps, semibold.
+    static let rowLabelEdited = EditorTheme.font(.footnote, weight: .semibold)
+    static let rowValueEdited = EditorTheme.font(.caption, weight: .semibold).monospacedDigit()
     static let tabLabel = EditorTheme.font(.tiny)
     static let pillLabel = EditorTheme.font(.caption, weight: .semibold)
     static let maskTitle = EditorTheme.font(.callout, weight: .semibold)

@@ -66,7 +66,11 @@ và chip cũ); thêm hay bớt chức năng nào (luật của intent).
 - Sidebar: giữ xếp dọc (nhãn trên, rãnh dưới, cao ≥44), cùng kiểu vẽ và nhãn chữ thường.
 - Rãnh 3pt (4pt khi là dải màu, mờ 80%), khe mốc 0 cho thông số hai chiều. Công tắc bật = rãnh trắng đặc. Núm **tròn trắng 18pt** có bóng.
 - Vệt trắng 50% từ mốc tới giá trị, **chỉ khi khác mặc định**, không vệt trên rãnh màu. Không quầng sáng.
-- Đang kéo **không đổi màu** nhãn, số hay nền hàng. Mọi cử chỉ giữ như [FS-03.01 §7](01-scope-and-panel.md#7-dòng-slider).
+- **Hàng đã sửa** (giá trị khác điểm nghỉ): chấm trắng 5pt trước nhãn (`EditorLayoutMetrics.editedRowDot`), nhãn và số
+  trắng đậm (semibold); chấm treo trong lề trái, nhãn không xê dịch; VoiceOver đọc giá trị kèm "edited". Hàng ở
+  mặc định giữ trắng 60% (panel ảnh). Lướt panel là thấy thông số nào đã đụng tới (D4 tierd-unify,
+  2026-12-08). Video Studio dùng cùng quy tắc khi slider có vạch nghỉ (`InspectorSlider` truyền `detent`, không có thì `anchor`).
+- Đang kéo **không đổi màu** nhãn, số hay nền hàng — màu đi theo "đã sửa", không theo "đang kéo". Mọi cử chỉ giữ như [FS-03.01 §7](01-scope-and-panel.md#7-dòng-slider).
 
 ## 6. Accent và băng lệnh
 
@@ -98,7 +102,7 @@ Máy: iPhone 17 (402pt, iOS 26.5) và iPhone 16 Pro (iOS 18.6) · iPhone SE 3rd 
 | AC-3 | từng nhóm trong bánh xe, không đang giữ nút nào | chụp panel + băng | không pixel nào mang màu accent ±8 ngoài nút Save | `Tools/accent-check` trên 15 ảnh iPhone 17 26.5, 2026-09-25 (Light…Markup + Presets): 0 px; `KEEP_SAVE=1` bắt 11 508 px ở Save |
 | AC-4 | màn 375pt | mở Curve, Grade, Presets, Color Mix | mọi dải ≤5 mục và dải 9 swatch nằm trọn trong màn, không cuộn | dump SE 375 iOS 18.6, 2026-09-25: Curve 4 chip, Grade 4 chip, Presets 3 chip, Mix 9 swatch, tất cả trong x 12…363 |
 | AC-5 | màn 402pt, nhóm Grade rồi Presets | dump hai dải | chip cách nhau 8 ±0,5, dải cách mép 12; Grade không chip nào có icon; Presets icon cách chữ 4 | `iphone-panel-grid.json` iPhone 17 Pro 402, 2026-09-25: Grade 4 chip và Presets 3 chip cách nhau 8,0, cách mép 12,0; Grade không icon; Presets icon→chữ 5,5–6 theo khung glyph (spacing layout 4 — `EditorStripLayoutTests.equalWidthItemsFitTheNarrowestPhone`) |
-| AC-6 | Exposure 0 | kéo lên +0,50 rồi chạm đôi | vệt trắng hiện lúc +0,50, mất khi về 0; nhãn và số không đổi màu lúc kéo | ảnh iPhone 17 26.5, 2026-09-24 (kéo Exposure); `valuesSnapOntoTheirDetentWithinAFixedPointDistance` |
+| AC-6 | Exposure 0 | kéo lên +0,50 rồi chạm đôi | vệt trắng hiện lúc +0,50, mất khi về 0; lúc +0,50 có chấm trước nhãn, nhãn và số trắng đậm; về 0 thì chấm mất, chữ về trắng 60% | ảnh iPhone 17 26.5, 2026-09-24 (kéo Exposure); `valuesSnapOntoTheirDetentWithinAFixedPointDistance` |
 | AC-7 | nhóm Color, B&W tắt | bật B&W | rãnh công tắc trắng đặc, không pixel accent | ảnh iPhone 17 26.5, 2026-09-24 (Color · B&W bật) |
 | AC-8 | Dynamic Type `.accessibility1` | mở Light | mọi hàng vẫn 40, không nhãn nào bị cắt thành "…" | `se-panel-a11y.json` với `simctl ui … content_size accessibility-medium`, SE 375 iOS 18.6, 2026-09-25: Light, Grade, Mask, Markup — tâm hàng 431/471/511/551 như cỡ mặc định, không nhãn nào bị cắt (chữ panel cỡ cố định, tầng D) |
 | AC-9 | đang giữ nút xem bản gốc | chụp băng | đĩa trắng, icon đen | `iphone-hold-and-import.json` + chụp liên tục từ host, iPhone 17 Pro 26.5, 2026-09-25: lúc giữ 14s đĩa nút = (255,255,255), glyph hai ô vuông đen |

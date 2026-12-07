@@ -14,16 +14,17 @@ import ShotDexKit
 /// Inside the photo editor's panel (`editorUsesPanelStyle`, FS-03.12) it draws a
 /// round white knob, a white fill only when the value is off its rest point, and no
 /// accent anywhere — dragging does not recolour the row. Everywhere else (Collage,
-/// Video Studio, the other tier-D tools) it keeps the white bar; the fill is accent,
-/// except in Video Studio (`editorUsesNeutralSelection`), where it is the panel's
-/// white 50 %.
+/// Video Studio, the other tier-D tools) it keeps the white bar. The fill is the
+/// theme's `sliderFill` (white 50 %) in every tool. A row given a `restValue` that
+/// has left it is marked edited: a white dot before the label, label and value in
+/// white semibold.
 ///
-/// - `range` sets min/max. `anchor` is where the accent fill starts and the notch
+/// - `range` sets min/max. `anchor` is where the fill starts and the notch
 ///   sits — the centre for a two-way row, the left end for a one-way one.
 ///   `showsAnchorNotch` draws that centre notch. `detent` is an optional value the
 ///   cursor snaps onto as it passes (0, or 100% for a filter amount). A
 ///   `trackGradient` makes the track carry its own colour and suppresses the
-///   accent fill — the colour is the meaning.
+///   fill — the colour is the meaning.
 struct EditorValueSlider: View {
     @Environment(\.theme) private var theme
     let label: String
@@ -42,6 +43,11 @@ struct EditorValueSlider: View {
     /// Overrides the spoken accessibility name; defaults to `label` (which is often
     /// an abbreviation like "TEMP").
     var accessibilityName: String?
+    /// Where the value rests when nothing was changed. Given, a row whose
+    /// value is elsewhere is marked edited — a white dot before its name, name
+    /// and number white semibold — so a long list shows at a glance what was
+    /// touched (tierd-unify D4). Nil draws no marking.
+    var restValue: Double?
     /// Called before a VoiceOver swipe changes the value — where a caller
     /// that groups undo per gesture opens the step a swipe burst shares.
     var onAccessibilityAdjust: (() -> Void)?
@@ -58,7 +64,6 @@ struct EditorValueSlider: View {
     @State private var trackWidth: CGFloat = 1
     @Environment(\.editorSliderStacked) private var isStacked
     @Environment(\.editorUsesPanelStyle) private var usesPanelStyle
-    @Environment(\.editorUsesNeutralSelection) private var usesNeutralSelection
 
     var body: some View {
         Group {
@@ -72,7 +77,7 @@ struct EditorValueSlider: View {
         // value given here ("Volume, VOLUME, 80, 80").
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityName ?? label)
-        .accessibilityValue(valueText)
+        .accessibilityValue(isEdited ? String(localized: "\(valueText), edited") : valueText)
         .accessibilityAdjustableAction { direction in
             let step = (range.upperBound - range.lowerBound) / 40
             let next = direction == .increment ? value + step : value - step
@@ -142,23 +147,44 @@ struct EditorValueSlider: View {
         )
     }
 
-    @ViewBuilder
+    /// True when `restValue` is given and the value has left it.
+    private var isEdited: Bool {
+        guard let restValue else { return false }
+        return abs(value - restValue) > (range.upperBound - range.lowerBound) * 0.0005
+    }
+
+    /// The edited dot hangs in the row's leading margin, so the name never
+    /// moves when a value leaves its rest point.
     private var nameText: some View {
+        nameLabel
+            .overlay(alignment: .leading) {
+                if isEdited {
+                    Circle()
+                        .fill(.white)
+                        .frame(width: EditorLayoutMetrics.editedRowDot, height: EditorLayoutMetrics.editedRowDot)
+                        .offset(x: -(EditorLayoutMetrics.editedRowDot + AppTheme.Spacing.xs))
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var nameLabel: some View {
         if usesPanelStyle {
             Text(label)
-                .font(EditorTheme.rowLabel)
-                .foregroundStyle(theme.tools.panelText)
+                .font(isEdited ? EditorTheme.rowLabelEdited : EditorTheme.rowLabel)
+                .foregroundStyle(isEdited ? .white : theme.tools.panelText)
                 .lineLimit(1)
                 .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
         } else {
             Text(isStacked ? label : label.uppercased())
                 .font(
                     isStacked
-                        ? EditorTheme.font(.footnote, weight: .regular)
+                        ? (isEdited ? EditorTheme.rowLabelEdited : EditorTheme.font(.footnote))
                         : EditorTheme.font(.tiny, weight: .semibold)
                 )
                 .tracking(isStacked ? 0 : 0.5)
-                .foregroundStyle(isActive ? .white : theme.tools.secondaryText)
+                .foregroundStyle(isActive || isEdited ? .white : theme.tools.secondaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
@@ -168,21 +194,15 @@ struct EditorValueSlider: View {
     private var valueTextView: some View {
         if usesPanelStyle {
             Text(valueText)
-                .font(EditorTheme.rowValue)
-                .foregroundStyle(theme.tools.panelText)
+                .font(isEdited ? EditorTheme.rowValueEdited : EditorTheme.rowValue)
+                .foregroundStyle(isEdited ? .white : theme.tools.panelText)
                 .lineLimit(1)
         } else {
             Text(valueText)
-                .font(EditorTheme.font(.caption, weight: .semibold).monospacedDigit())
-                .foregroundStyle(isActive ? activeValueColor : Color.white.opacity(0.85))
+                .font(EditorTheme.rowValueEdited)
+                .foregroundStyle(isActive || isEdited ? .white : Color.white.opacity(0.85))
                 .lineLimit(1)
         }
-    }
-
-    /// The number of a row being dragged: accent in the older tier-D tools,
-    /// white in Video Studio (`editorUsesNeutralSelection`).
-    private var activeValueColor: Color {
-        usesNeutralSelection ? .white : theme.accent
     }
 
     @ViewBuilder
@@ -254,7 +274,7 @@ struct EditorValueSlider: View {
                     .frame(height: trackGradient == nil ? 4 : 6)
 
                 if trackGradient == nil {
-                    accentFill(width: width, fraction: frac, anchor: anchorFrac)
+                    trailFill(width: width, fraction: frac, anchor: anchorFrac)
                 } else if showsTrailOverGradient {
                     gradientTrail(width: width, fraction: frac, anchor: anchorFrac)
                 }
@@ -398,19 +418,17 @@ struct EditorValueSlider: View {
             .shadow(color: .black.opacity(0.5), radius: 1)
     }
 
-    /// The trail from the anchor to the cursor. Accent with a glow in the older
-    /// tier-D tools; in Video Studio the photo editor's fill — white 50 %, no
-    /// glow (`theme.tools.sliderFill`, user 2026-11-26).
+    /// The trail from the anchor to the cursor: the photo editor's fill —
+    /// white 50 %, no glow — in every tool; the accent is the primary
+    /// action's alone (user 2026-11-26, tierd-unify D4).
     @ViewBuilder
-    private func accentFill(width: CGFloat, fraction: CGFloat, anchor: CGFloat) -> some View {
+    private func trailFill(width: CGFloat, fraction: CGFloat, anchor: CGFloat) -> some View {
         let start = min(fraction, anchor)
         let end = max(fraction, anchor)
-        let color = usesNeutralSelection ? theme.tools.sliderFill : theme.accent
         Capsule()
-            .fill(color)
+            .fill(theme.tools.sliderFill)
             .frame(width: max(0, (end - start) * width), height: 4)
             .offset(x: start * width)
-            .shadow(color: usesNeutralSelection ? .clear : color.opacity(0.65), radius: 5)
     }
 }
 
@@ -443,6 +461,7 @@ struct EditorSliderRow: View {
             trackGradient: EditorTheme.troughGradient(for: kind),
             showsTrailOverGradient: !EditorTheme.troughIsNeutralAtAnchor(for: kind),
             accessibilityName: EditorAdjustmentCatalog.accessibilityName(of: kind),
+            restValue: identity,
             onBeginDrag: onBeginDrag,
             onDrag: onDrag,
             onEndDrag: onEndDrag,

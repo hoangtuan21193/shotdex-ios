@@ -27,6 +27,9 @@ struct InspectorSlider: View {
             label: label, value: value, range: range, valueText: valueText,
             isActive: false, anchor: anchor, showsAnchorNotch: notch, detent: detent,
             accessibilityName: accessibilityName,
+            // The detent is the row's rest point where it has one; otherwise
+            // the anchor the trail starts from, so dot and trail agree.
+            restValue: detent ?? anchor,
             // A burst of VoiceOver swipes is one undo step, as a drag is.
             onAccessibilityAdjust: { model.noteAccessibilityAdjust(accessibilityName ?? label) },
             onBeginDrag: { model.beginUndoGroup() },
