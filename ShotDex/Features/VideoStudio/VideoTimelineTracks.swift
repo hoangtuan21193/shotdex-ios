@@ -536,13 +536,21 @@ private struct VideoTrack: View {
             let transition = model.recipe.transitions[index]
             let x = CGFloat((placements[index].end + placements[index + 1].start) / 2) * pps
             Button { onTransition(index) } label: {
-                Image(systemName: transition.kind == .none ? "bowtie" : transitionGlyph(transition.kind))
-                    .font(EditorTheme.font(.caption, weight: .bold))
-                    .foregroundStyle(.black)
+                // A dark plate with a hairline and a light glyph, as the
+                // boards draw it. It was a white tile whose `.none` glyph
+                // ("bowtie") is not an SF Symbol, so the empty cut drew as a
+                // blank white square on the first clip.
+                Image(systemName: transition.kind.timelineGlyph)
+                    .font(EditorTheme.font(.caption, weight: .semibold))
+                    .foregroundStyle(.white)
                     .frame(width: lanes.transitionChip, height: lanes.transitionChip)
                     .background(
                         RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
-                            .fill(Color.white.opacity(0.92))
+                            .fill(theme.tools.floatingPlate)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: VideoStudioMetrics.trackRadius, style: .continuous)
+                            .strokeBorder(theme.tools.trackBorder, lineWidth: 1)
                     )
                     .overlay {
                         // A cut that has a transition: the photo editor's
@@ -581,18 +589,6 @@ private struct VideoTrack: View {
         // Handles show on the one selected clip, not on a multi-selection.
         guard let id = model.selectedClipID else { return false }
         return clips[index].id == id || clips[index + 1].id == id
-    }
-
-    private func transitionGlyph(_ kind: VideoTransitionKind) -> String {
-        switch kind {
-        case .none: "bowtie"
-        case .crossfade: "square.filled.on.square"
-        case .fadeBlack: "moon.fill"
-        case .slideLeft: "arrow.left.square"
-        case .slideRight: "arrow.right.square"
-        case .wipe: "rectangle.lefthalf.filled"
-        case .zoom: "plus.magnifyingglass"
-        }
     }
 }
 
@@ -1492,5 +1488,22 @@ struct DuckingLaneLine: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+extension VideoTransitionKind {
+    /// The SF Symbol on the timeline's transition chip. A name that is not a
+    /// symbol draws nothing and says nothing — "bowtie" left the empty cut a
+    /// blank square — so `VideoTransitionGlyphTests` checks every one.
+    var timelineGlyph: String {
+        switch self {
+        case .none: "arrowtriangle.right.and.line.vertical.and.arrowtriangle.left"
+        case .crossfade: "square.filled.on.square"
+        case .fadeBlack: "moon.fill"
+        case .slideLeft: "arrow.left.square"
+        case .slideRight: "arrow.right.square"
+        case .wipe: "rectangle.lefthalf.filled"
+        case .zoom: "plus.magnifyingglass"
+        }
     }
 }
