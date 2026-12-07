@@ -22,8 +22,10 @@ simctl cannot fold the Duo and the loop may not use `duo_pose` / export the app-
 
 ## C. A real iPhone / iPad (iOS 26.x or 27.x)
 
-- **Video Studio (FS-12):** preview of any composition on 27.x (Duo 27.1 sim refuses every AVVideoComposition on
-  a playback target, -12784; run the four-variant probe from row 20d2) · 04 AC-11 offline iCloud clip · 05 AC-3/8/10
+- **Video Studio (FS-12):** preview of any composition on a real iOS 27 device — **ship blocker
+  until checked**: the iOS 27.0 (iPhone 17) and 27.1 (Duo) simulators, measured 2026-12-08, refuse any
+  AVVideoComposition on a playback target (-11800 / -12784), iOS 26.5 plays; run
+  `-only-testing:ShotDexTests/VideoOutputProbeTests` on the device (known issue on 27 sims only, must pass on device) · 04 AC-11 offline iCloud clip · 05 AC-3/8/10
   trim haptics and system drag cancel · 05 AC-11 / 17 AC-13 iCloud clip of unknown length · 09 AC-10 Media in airplane
   mode · 09 AC-11 Recents on 55k library < 60 MB · 10 AC-12 bitrate 10 Mbps ±15 % at 1080p30 · 10 AC-13 Blur background
   30 fps · 10b AC-4 4K60 HEVC memory · 10b AC-14 H.264 2160×3840 refused by the device encoder · 17 AC-8 36pt drag =

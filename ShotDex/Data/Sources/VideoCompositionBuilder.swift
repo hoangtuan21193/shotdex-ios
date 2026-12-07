@@ -452,7 +452,8 @@ enum VideoCompositionBuilder {
     /// pipeline (-12784 → "The preview can't play this project"). That is
     /// one of two causes on the Duo 27.1 simulator; the other — any
     /// AVVideoComposition, Apple's own included, fails -12784 once a video
-    /// target exists — is the runtime's, not ours (INTENTS_LOOP row 20d2).
+    /// target exists — is the iOS 27.0 and 27.1 simulator runtimes'
+    /// (iPhone 17 27.0 fails too; `VideoOutputProbeTests`), not ours.
     /// 0.01 s: shorter than any frame the project can have.
     static func carriesMedia(_ track: AVCompositionTrack) -> Bool {
         let duration = track.timeRange.duration
