@@ -32,7 +32,7 @@ nhỏ hơn 4K — *vì phóng to không thêm chi tiết mà file nặng gấp 4
 | | iPhone 402×874 | iPad ngang 1376×1032 | iPad dọc 1032×1376 | Duo trong 951×669 | Duo ngoài 466×678 |
 |---|---|---|---|---|---|
 | Nút Video Settings | tròn 36 ở (312, 11.5), nền trắng 10% → 20% khi mở | capsule kính 226×44 ở x 894 (nút 222×40): icon tỉ lệ · "16:9 · 1080p · 30 fps" · ⌃⌄; "0:24 · ~30 MB" là dòng phụ dưới tiêu đề toolbar | như ngang, một dòng, capsule ở x 550 | hai dòng 154×40 góc phải hàng đáy, x 666; ⌃ khi mở | tròn 44 trong dải 84 ở y 504 |
-| Nút Export | tròn cam 36 ở (356, 11.5), chỉ icon | viên nang cam "Export" **124×44** bo `r-export` 19 ở x 1236 | viên nang cam 124×44 ở x 892 | viên nang cam "Export" 78×40 ở x 829 | tròn cam 44 ở y 556, chỉ icon |
+| Nút Export | tròn cam 36 ở (356, 11.5), chỉ icon | viên nang cam "Export" **124×44** bo `r-export` 19 ở x 1236 | viên nang cam 124×44 ở x 892 | tròn cam 40 (chạm 44), chỉ icon, mép phải x 907 (tierd-unify D2) | tròn cam 44 ở y 556, chỉ icon |
 | Video Settings mở ra | panel cao theo tỉ lệ (16:9 340 · 1:1 320 · 4:5 300 · 9:16 278 · 4:3 360 · 21:9 340) | popover **400×548** bo 16 (`sheet`) dưới nút, ở (807, 80) | popover 400 dưới nút | cột phải 264, cao 385, cuộn | panel từ y 334 tới đáy |
 
 - **Tên là "Video Settings" ở mọi nơi** — nút, tiêu đề panel/popover/cột, VoiceOver (chốt 2026-10-03). *Vì tỉ lệ và

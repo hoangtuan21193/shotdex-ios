@@ -83,8 +83,9 @@ enum CollageMetrics {
 
     /// `[ − ] N [ + ]` container.
     static let counterHeight: CGFloat = 32
-    /// Export pill (§12): a labelled button, not a round confirm.
-    static let exportPillHeight: CGFloat = 38
+    /// Export (§12): the accent disc, the size of the editor's Save and
+    /// Video Studio's Export (tierd-unify D2), touched at 44.
+    static let exportDisc: CGFloat = 36
 
     /// Same rule as the command discs and the template tiles: a regular-width
     /// window grows the tool's own controls, because 32 and 38 are the
@@ -95,8 +96,8 @@ enum CollageMetrics {
         isRegularWidth ? 44 : counterHeight
     }
 
-    static func exportPillHeight(isRegularWidth: Bool) -> CGFloat {
-        isRegularWidth ? 48 : exportPillHeight
+    static func exportDisc(isRegularWidth: Bool) -> CGFloat {
+        isRegularWidth ? AppTheme.Size.minTouch : exportDisc
     }
 
     /// What the compact counter's step buttons add to their hit shape to

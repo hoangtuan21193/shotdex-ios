@@ -716,9 +716,8 @@ struct CollageCircleGlyph: View {
 
 // MARK: - Bottom bar
 
-/// The panel's bottom bar: the Layout/Style/Text group tabs and the Export pill
-/// (§12) — Export is a labelled pill, not a round confirm, because it opens its
-/// own screen rather than dismissing.
+/// The panel's bottom bar: the Layout/Style/Text group tabs and Export (§12),
+/// the accent disc the editor and Video Studio use (tierd-unify D2).
 private struct CollageBottomBar: View {
     @Environment(\.theme) private var theme
     @Bindable var model: CollageEditorModel
@@ -771,23 +770,26 @@ private struct CollageBottomBar: View {
     }
 
     private var exportButton: some View {
-        Button(action: onExport) {
+        let side = CollageMetrics.exportDisc(isRegularWidth: usesRegularToolChrome)
+        let isUnavailable = model.template == nil || model.placedCount == 0
+        return Button(action: onExport) {
             Group {
                 if model.isExporting {
-                    ProgressView().tint(.black)
+                    ProgressView().tint(theme.onAccentFill)
+                        .frame(width: side, height: side)
+                        .background(theme.accent, in: Circle())
                 } else {
-                    Text("Export")
-                        .font(EditorTheme.font(.callout, weight: .bold))
-                        .foregroundStyle(.black)
+                    IconDisc("square.and.arrow.down", side: side, font: EditorTheme.font(.headline, weight: .semibold),
+                             glyph: theme.onAccentFill, fill: theme.accent)
                 }
             }
-            .frame(height: CollageMetrics.exportPillHeight(isRegularWidth: usesRegularToolChrome))
-            .padding(.horizontal, AppTheme.Spacing.xl)
-            .background(theme.accent, in: Capsule())
+            .minimumHitTarget(drawnSide: side)
         }
         .buttonStyle(.plain)
-        .disabled(model.isExporting || model.template == nil || model.placedCount == 0)
-        .opacity(model.template == nil || model.placedCount == 0 ? 0.4 : 1)
+        .disabled(model.isExporting || isUnavailable)
+        .opacity(isUnavailable ? 0.4 : 1)
+        .accessibilityLabel(String(localized: "Export"))
+        .accessibilityValue(model.isExporting ? String(localized: "In Progress") : "")
     }
 }
 

@@ -30,7 +30,7 @@ Tier D, **không có hàng Cancel/Save ở trên**.
 | Hàng lệnh nổi | ngang tai thỏ — trái: Undo · Redo · giữ-xem-bản-gốc (ba nút tròn 34); phải: ô trạng thái `N of M · tỉ lệ` + ⋯ (menu Discard) |
 | Khay ảnh chưa đặt | ảnh mang sang chưa xếp vào ô nào; **ẩn khi rỗng**; cao 48, nở **56** khi đang giữ ảnh (viền đứt vàng, thumbnail mờ, chữ `Drop here to set aside`) |
 | Khung dựng | rộng tối đa **353** ở điện thoại, căn giữa vùng trống; không có khay thì dịch lên |
-| Panel | cao đúng **216** ở cả ba tab = 152 nội dung + 54 thanh dưới (ba tab + nút Export; tab đang mở trắng trên ô xám 56 rộng, tab khác mờ — `ToolCellLabel`, tierd-unify D1) + 10 vùng an toàn |
+| Panel | cao đúng **216** ở cả ba tab = 152 nội dung + 54 thanh dưới (Back · ba tab · Export là đĩa cam 36 chỉ icon, chạm 44, như Save của editor và Export của Video Studio — tierd-unify D2; tab đang mở trắng trên ô xám 56 rộng, tab khác mờ — `ToolCellLabel`, tierd-unify D1) + 10 vùng an toàn |
 
 **Từ 700pt bề rộng cửa sổ: panel đáy thành inspector cạnh phải.**
 
@@ -45,7 +45,7 @@ Tier D, **không có hàng Cancel/Save ở trên**.
 - **Ngưỡng đo theo bề rộng cửa sổ, không theo loại thiết bị**: nửa màn iPad vẫn được hệ thống coi là "rộng"
   ở ~500pt, mà ở đó một inspector 320pt để khung dựng hẹp hơn cả trên điện thoại.
 - **Chrome nở ở màn rộng**: ô khung mẫu 52 → **68** (ô đó là *hình vẽ một bố cục*, 52pt thì không đọc được
-  nó đang mời gì) · bộ đếm và nút lưu preset 32 → **44** · nút Export 38 → **48** · nút lệnh tròn 34 → **44**.
+  nó đang mời gì) · bộ đếm và nút lưu preset 32 → **44** · đĩa Export 36 → **44** · nút lệnh tròn 34 → **44**.
   Chip tỉ lệ giữ 28pt về hình nhưng **vùng chạm nở 44** (hàng chỉ cao 34 nên đóng khung 44 thật sẽ đẩy ba
   tầng panel ra). Ở điện thoại, hai nút ± giữ hàng 32pt nhưng vùng chạm vẫn nở lên 44.
 - **Tab Layout của inspector: khung mẫu là lưới 4 cột cuộn dọc**, không phải dải cuộn ngang của điện thoại (Z2).

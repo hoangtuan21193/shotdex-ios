@@ -88,7 +88,7 @@ theo chiều cao nên 264pt bên phải là miễn phí — inspector nằm ở 
 | Cột phải | x 687–951, y 0–385, **264** | nền `panelSolid`; Look khi không chọn, lệnh + thông số khi chọn (dòng 36) |
 | Transport | y 385–425 | 15 nút 36 + timecode, kẻ trên 1pt |
 | Timeline | y 425–613 = **188** | cột badge **100** (T1 · V1 · A1 + nút Lock · Mute nhỏ — [03b §4](03b-desk-bands-and-lanes.md)) · lane 34 / 66 / 40 (bậc compact) · 55pt/giây |
-| Hàng đáy | y 613–669 = **56** | trái từ x 40: 5 công cụ 72×50 cách 4; phải tới x 907: nút cài đặt 2 dòng cao 40 · pill Export cao 40 |
+| Hàng đáy | y 613–669 = **56** | trái từ x 40: 5 công cụ 72×50 cách 4; phải tới x 907: nút cài đặt 2 dòng cao 40 (chạm 44) · Export đĩa cam 40, chỉ icon (chạm 44; tierd-unify D2) |
 
 - **Đang chọn**: 5 công cụ trắng 30% không nhận chạm; nhóm phải thay bằng ✕ 40 · tên 14 + dòng phụ 11 · ✓ 40 ở
   x 620–907. Hàng lệnh là hàng đầu cột phải, cách góc bo 40.

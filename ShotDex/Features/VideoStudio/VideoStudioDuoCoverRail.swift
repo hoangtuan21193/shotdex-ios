@@ -81,7 +81,7 @@ struct VideoStudioDuoCoverRail: View {
                 disc(at: parts.lowerAction) {
                     Button(action: actions.onExport) {
                         IconDisc("square.and.arrow.down", side: Geometry.coverActionDisc, font: EditorTheme.font(.headline, weight: .semibold),
-                                 glyph: Color.black, fill: theme.accent)
+                                 glyph: theme.onAccentFill, fill: theme.accent)
                             .contentShape(Circle())
                             .unlockDot(dependencies.access.state.holdsPaidWork)
                     }

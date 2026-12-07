@@ -37,9 +37,9 @@ struct VideoStudioTopBand: View {
                 // accent is its "Export for …" and this goes white 10 %.
                 let isExportOpen = model.activeToolPanel == .export
                 Button(action: actions.onExport) {
-                    IconDisc("square.and.arrow.down", side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(.button, weight: .semibold),
-                             glyph: isExportOpen ? Color.white : Color.black, fill: isExportOpen ? Color.white.opacity(0.10) : theme.accent)
-                        .contentShape(Circle())
+                    IconDisc("square.and.arrow.down", side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(.headline, weight: .semibold),
+                             glyph: isExportOpen ? Color.white : theme.onAccentFill, fill: isExportOpen ? Color.white.opacity(0.10) : theme.accent)
+                        .bandDiscHitTarget()
                         .unlockDot(dependencies.access.state.holdsPaidWork)
                 }
                 .buttonStyle(.plain)
@@ -56,7 +56,7 @@ struct VideoStudioTopBand: View {
         Button(action: action) {
             IconDisc(systemName, side: VideoStudioMetrics.phoneBandButton, font: EditorTheme.font(.subhead, weight: .semibold),
                      glyph: isEnabled ? Color.white : Color.white.opacity(0.28), fill: Color.white.opacity(0.10))
-                .contentShape(Circle())
+                .bandDiscHitTarget()
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
@@ -406,5 +406,14 @@ struct VideoSettingsButton: View {
             .strokeBorder(Color.white, lineWidth: 1.5)
             .frame(width: ratio >= 1 ? side : side * ratio, height: ratio >= 1 ? side / ratio : side)
             .frame(width: side, height: side)
+    }
+}
+
+private extension View {
+    /// A 36pt band disc touched at 44 without growing its layout frame —
+    /// the band's height is fixed at `phoneBandTop + phoneBandButton`.
+    func bandDiscHitTarget() -> some View {
+        let grow = (AppTheme.Size.minTouch - VideoStudioMetrics.phoneBandButton) / 2
+        return padding(grow).contentShape(Rectangle()).padding(-grow)
     }
 }

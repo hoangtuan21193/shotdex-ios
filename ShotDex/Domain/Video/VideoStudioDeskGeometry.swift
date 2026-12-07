@@ -232,11 +232,9 @@ enum VideoStudioDeskGeometry {
     static let duoTransportInset: CGFloat = 36
     static let duoTimelineHeight: CGFloat = 188
     static let duoBottomRowHeight: CGFloat = 56
-    /// Export at the right end of the bottom row: a pill 78×40, 9 after
-    /// the 154-wide two-line Video Settings button (board DI1_Main: 666 ·
-    /// 829 · 907) — fixed, so the row does not shift with the ratio's name.
-    static let duoExportHeight: CGFloat = 40
-    static let duoExportWidth: CGFloat = 78
+    /// Export at the right end of the bottom row: the accent disc,
+    /// `footerButton` wide, 9 after the 154-wide two-line Video Settings
+    /// button — fixed, so the row does not shift with the ratio's name.
     static let duoSettingsButtonWidth: CGFloat = 154
     static let duoSettingsToExportGap: CGFloat = 9
     /// Back · Undo · Redo · Show original over the frame: 36pt discs on

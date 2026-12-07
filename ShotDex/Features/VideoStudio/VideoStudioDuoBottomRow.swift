@@ -41,7 +41,8 @@ struct VideoStudioDuoBottomRow: View {
             } else {
                 HStack(spacing: Geometry.duoSettingsToExportGap) {
                     VideoSettingsButton(model: model, style: .twoLine)
-                    exportPill
+                        .minimumHitTarget(drawnHeight: Geometry.footerButton)
+                    exportDisc
                 }
             }
         }
@@ -104,19 +105,21 @@ struct VideoStudioDuoBottomRow: View {
         .frame(width: Geometry.duoSessionGroupWidth)
     }
 
-    private var exportPill: some View {
+    /// Export as the accent disc, drawn the size of the session's ✕/✓ that
+    /// take its place (tierd-unify D2: one round accent on all three tools),
+    /// touched at 44.
+    private var exportDisc: some View {
         Button(action: actions.onExport) {
-            Text("Export", comment: "Video Studio: renders the video and saves it")
-                .font(EditorTheme.font(.subhead, weight: .semibold))
-                .foregroundStyle(.black)
-                .lineLimit(1)
-                .padding(.horizontal, 15)
-                // 78 in English (board DI1_Main); a longer word grows it.
-                .frame(minWidth: Geometry.duoExportWidth, minHeight: Geometry.duoExportHeight)
-                .background(Capsule().fill(theme.accent))
-                .contentShape(Capsule())
+            IconDisc("square.and.arrow.down", side: Geometry.footerButton, font: EditorTheme.font(.headline, weight: .semibold),
+                     glyph: theme.onAccentFill, fill: theme.accent)
                 .unlockDot(dependencies.access.state.holdsPaidWork)
+                // Grown to 44 by its touch shape alone: a bigger layout frame
+                // would push Video Settings off the board's 9pt gap.
+                .padding((AppTheme.Size.minTouch - Geometry.footerButton) / 2)
+                .contentShape(Rectangle())
+                .padding(-(AppTheme.Size.minTouch - Geometry.footerButton) / 2)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text("Export", comment: "Video Studio: renders the video and saves it"))
     }
 }

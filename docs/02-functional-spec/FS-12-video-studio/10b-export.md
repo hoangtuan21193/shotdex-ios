@@ -28,7 +28,7 @@ chạm nhầm không được tốn vài phút encode.*
 
 - Vùng, tiêu đề, cỡ nút xuất và vị trí từng máy: [16 §5](16-export-presets.md) (iPhone panel 340 + nút "Export for …"
   382×50 ở đáy; iPad sheet **700** (kiểu Mac 2026-10-04); Duo trong cột 264; Duo ngoài panel 382 từ y 334). Đóng: [16 §5](16-export-presets.md).
-- Duo (cả hai màn): **không có nút xuất thứ hai** — chạm lần hai vào nút Export sẵn có (Duo trong 78×40 ở (829, 622),
+- Duo (cả hai màn): **không có nút xuất thứ hai** — chạm lần hai vào nút Export sẵn có (Duo trong: đĩa cam 40 ở mép phải x 907, y 621,
   Duo ngoài tròn 44 ở y 556) là xuất. *Vì nút đã nằm dưới ngón cái.*
 - iPhone: hàng công cụ nhường chỗ cho nút xuất suốt lúc Export Video mở; Duo ngoài: năm ô công cụ mờ.
 
