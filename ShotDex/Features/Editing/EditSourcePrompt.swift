@@ -20,7 +20,7 @@ enum EditSourcePrompt {
     static func ask(_ choice: EditSourceChoice) async -> PhotoEditSource? {
         guard let presenter = PhotoShareSheet.topPresenter() else { return nil }
         return await withCheckedContinuation { continuation in
-            let sheet = UIAlertController(title: choice.title, message: choice.rawReason, preferredStyle: .actionSheet)
+            let sheet = UIAlertController.accented(title: choice.title, message: choice.rawReason, preferredStyle: .actionSheet)
             let raw = UIAlertAction(title: String(localized: "Edit RAW", comment: "Action sheet: open the RAW of a pair"), style: .default) { _ in
                 continuation.resume(returning: .raw)
             }

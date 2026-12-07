@@ -24,7 +24,7 @@ enum UnsupportedRAWBatchPrompt {
     static func ask(_ gate: UnsupportedRAWGate) async -> UnsupportedRAWGate.Answer {
         guard let presenter = PhotoShareSheet.topPresenter() else { return .cancel }
         return await withCheckedContinuation { continuation in
-            let alert = UIAlertController(title: gate.title, message: gate.message, preferredStyle: .alert)
+            let alert = UIAlertController.accented(title: gate.title, message: gate.message, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: gate.convertTitle, style: .default) { _ in
                 continuation.resume(returning: .convertToJPEG)
             })
@@ -95,7 +95,7 @@ enum SelectionCreatePrompt {
         guard let presenter else { return false }
         return await withCheckedContinuation { continuation in
             let answer = ResumeOnce(continuation)
-            let alert = UIAlertController(title: notice.title, message: notice.message, preferredStyle: .alert)
+            let alert = UIAlertController.accented(title: notice.title, message: notice.message, preferredStyle: .alert)
             if let continueTitle = notice.continueTitle {
                 alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in answer.resume(false) })
                 let go = UIAlertAction(title: continueTitle, style: .default) { _ in answer.resume(true) }

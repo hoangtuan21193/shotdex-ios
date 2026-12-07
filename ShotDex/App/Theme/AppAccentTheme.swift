@@ -58,3 +58,15 @@ extension EnvironmentValues {
         set { self[AppAccentKey.self] = newValue }
     }
 }
+
+extension UIAlertController {
+    /// An alert or action sheet in the app's tint. UIKit alerts take neither
+    /// the SwiftUI `.tint` nor, reliably, the window's appearance tint — the
+    /// Create Video question came up with its button in the iOS blue — so
+    /// every one the app builds by hand comes from here.
+    static func accented(title: String?, message: String?, preferredStyle: Style) -> UIAlertController {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: preferredStyle)
+        alert.view.tintColor = AppAccent.uiColor
+        return alert
+    }
+}

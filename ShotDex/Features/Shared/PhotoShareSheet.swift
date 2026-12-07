@@ -276,7 +276,7 @@ enum PhotoShareSheet {
         }
         let message = plan.offersJPEG ? nil : String(localized: "iOS can't read this RAW yet, so it can't be shared as a JPEG.")
         return await withCheckedContinuation { continuation in
-            let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+            let alert = UIAlertController.accented(title: title, message: message, preferredStyle: .alert)
             let jpeg = UIAlertAction(title: String(localized: "Share as JPEG"), style: .default) { _ in
                 continuation.resume(returning: .shareAsJPEG)
             }
@@ -301,7 +301,7 @@ enum PhotoShareSheet {
         guard !prepared.failed.isEmpty else { return share() }
         guard let presenter = topPresenter() else { return prepared.finish() }
         let names = prepared.failed.joined(separator: ", ")
-        let alert = UIAlertController(
+        let alert = UIAlertController.accented(
             title: String(localized: prepared.items.isEmpty ? "Unable to Share" : "Not Everything Can Be Shared"),
             message: String(localized: "These couldn't be prepared and were left out: \(names)"),
             preferredStyle: .alert
