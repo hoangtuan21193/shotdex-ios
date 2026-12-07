@@ -61,9 +61,9 @@ Ký hiệu: H cao màn · T băng trên · F filmstrip (56 hoặc 0) · W rộng
 
 ## 4. Thanh 6 công cụ
 
-- 54pt, **6 ô chia đều**, không cuộn: **Presets · Adjust · Crop · Mask · Heal · Markup**. Ô: icon 22 · nhãn
-  10,5pt (token nhãn tab) · vạch 16×2. Không khung bo từng ô.
-- Chưa chọn = trắng 38%, chữ thường; đang chọn = trắng, chữ đậm, vạch trắng. Không accent.
+- 54pt, **6 ô chia đều**, không cuộn: **Presets · Adjust · Crop · Mask · Heal · Markup**. Ô (`ToolCellLabel`): icon 19 · nhãn
+  10pt · ô đang mở nằm trên ô xám trắng 14% bo 10 (thụt 4). Không vạch gạch chân (tierd-unify D1, 2026-12-08).
+- Chưa chọn = trắng 38%, chữ thường; đang chọn = trắng, chữ đậm, trên ô xám — cùng kiểu với dock Video và tab Ghép ảnh. Không accent.
 - Thanh này **thay hẳn bánh xe nhóm** ở mọi layout không sidebar, kể cả Duo màn ngoài; không còn bánh xe nào.
 - Mở editor là **Edit**. Chạm Presets / Edit đổi ngay, không ✕ / ✓.
 - Chạm Transform / Mask / Heal / Markup = **vào công cụ**: thanh đổi thành **✕ · tên · ✓** (§5).

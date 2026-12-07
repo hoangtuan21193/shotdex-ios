@@ -731,7 +731,7 @@ private struct CollageBottomBar: View {
         HStack(spacing: 0) {
             backButton
             Spacer(minLength: AppTheme.Spacing.sm)
-            HStack(spacing: AppTheme.Spacing.lg) {
+            HStack(spacing: AppTheme.Spacing.xs) {
                 ForEach(CollageEditorModel.PanelGroup.allCases) { group in
                     groupTab(group)
                 }
@@ -758,15 +758,13 @@ private struct CollageBottomBar: View {
         Button {
             withAnimation(EditorTheme.animation) { model.panelGroup = group }
         } label: {
-            VStack(spacing: 3) {
-                Image(systemName: group.systemImage)
-                    .font(EditorTheme.font(.subhead, weight: .medium))
-                Text(group.title)
-                    .font(EditorTheme.tabLabel)
-            }
-            .foregroundStyle(model.panelGroup == group ? theme.accent : theme.tools.dimText)
-            .frame(minWidth: 52)
-            .frame(maxHeight: .infinity)
+            // The editor's and Video Studio's cell: white on the grey tile,
+            // the other groups dimmed — never accent (tierd-unify D1).
+            ToolCellLabel(systemImage: group.systemImage, title: group.title,
+                          state: model.panelGroup == group ? .open : .dimmed)
+                .frame(width: CollageMetrics.groupTabWidth)
+                .padding(.vertical, AppTheme.Spacing.xs)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(model.panelGroup == group ? .isSelected : [])

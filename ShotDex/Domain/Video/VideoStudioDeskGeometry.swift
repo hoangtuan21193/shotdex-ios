@@ -277,6 +277,9 @@ enum VideoStudioDeskGeometry {
     static let coverTransportHeight: CGFloat = 40
     /// The five tools: 64×56, stacked from y 80, 10 in from the rail's edge.
     static let coverToolCell = CGSize(width: 64, height: 56)
+    /// The cover rail's tool label: half a point under the ramp's 10, so
+    /// "Sticker" fits the 64pt cell without shrinking (a named exception).
+    static let coverToolLabelSize: CGFloat = 9.5
     static let coverToolTop: CGFloat = 80
     static let coverToolInset: CGFloat = 10
     /// A selected item's name: 76×56 at y 440, 4 in.

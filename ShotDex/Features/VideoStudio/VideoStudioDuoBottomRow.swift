@@ -29,7 +29,8 @@ struct VideoStudioDuoBottomRow: View {
                 VideoToolbarCell(
                     command: command(for: tool),
                     size: Geometry.duoToolCell,
-                    labelSize: 10
+                    labelSize: 10,
+                    anyOpen: VideoStudioToolbar.anyToolOpen(in: model)
                 )
                 .opacity(toolsInert ? 0.3 : 1)
                 .allowsHitTesting(!toolsInert)

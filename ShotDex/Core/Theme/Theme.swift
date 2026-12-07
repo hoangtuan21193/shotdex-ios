@@ -171,6 +171,9 @@ struct ToolsPalette: Equatable, Sendable {
     let sliderNotch: Color
     let sliderNeutralTrack: Color
     let chipSelected: Color
+    /// The tile behind the open tool in every tier-D tool bar — editor,
+    /// Video Studio, collage (`ToolCellLabel`, tierd-unify D1).
+    let openCell: Color
     let chipIdle: Color
     let maskRow: Color
     /// The open row of a list in the panel: a wash of the accent.
@@ -267,6 +270,7 @@ extension ToolsPalette {
         sliderNotch: .white.opacity(0.22),
         sliderNeutralTrack: .white.opacity(0.14),
         chipSelected: .white.opacity(0.2),
+        openCell: ToolTile.openFill,
         chipIdle: .white.opacity(0.06),
         maskRow: Color(white: 0.102),
         activeRow: AppAccent.color.opacity(0.1),
@@ -367,10 +371,20 @@ extension ToolsPalette {
             rulerValueShadow: rulerValueShadow, secondaryText: secondaryText, dimText: dimText,
             glyphDisabled: glyphDisabled, glyphIdle: glyphIdle, panelText: panelText, panelHint: panelHint,
             sliderFill: sliderFill, sliderNotch: sliderNotch, sliderNeutralTrack: sliderNeutralTrack,
-            chipSelected: chipSelected, chipIdle: chipIdle, maskRow: maskRow, activeRow: activeRow,
+            chipSelected: chipSelected, openCell: openCell, chipIdle: chipIdle, maskRow: maskRow, activeRow: activeRow,
             glass: glass, sidebarGlass: sidebarGlass, sheet: sheet, glassLight: glassLight, glassStroke: glassStroke,
             floatingPlate: floatingPlate, thumbnailWell: thumbnailWell
         )
     }
 }
 #endif
+
+import SwiftUI
+
+/// The one value of the tier-D open-tool tile — white 14 %, never accent.
+/// Lives outside the iOS-only block because Video Studio's item commands
+/// (VideoStudioTools.swift) also build for the Mac, which has no
+/// `ToolsPalette`; `ToolsPalette.dark.openCell` reads it from here.
+enum ToolTile {
+    static let openFill = Color.white.opacity(0.14)
+}

@@ -49,7 +49,7 @@ chia sẻ look: [FS-03.14](14-lightroom-preset-exchange.md). Phiên nhiều ản
 
 
 - Vùng app 382×644 (rail iOS 84 bên phải, đáy 34). **Cột công cụ 56** ở x 326–382, trong vùng an toàn, sát rail:
-  **Save** 36 accent trên cùng, rồi 6 ô công cụ 52×54 xếp dọc, vạch 16×2 dưới ô đang chọn.
+  **Save** 36 accent trên cùng, rồi 6 ô công cụ 52×54 xếp dọc, ô đang chọn nằm trên ô xám (`ToolCellLabel`, tierd-unify D1).
 - Nhãn ô cột **10,5pt** (token nhãn tab). "Transform" phải vừa ô 52; đo thấy cắt mới thêm token 9,5 vào `DESIGN.md`.
 - Băng trên cao 44, không có đảo: Back · Undo · Redo … **histogram 40×28** · ⋯. Ảnh 326×300 dưới băng.
 - **Danh sách cố định 300** (326×300 dưới ảnh, bo 22), không theo luật 344 / 264 của iPhone.

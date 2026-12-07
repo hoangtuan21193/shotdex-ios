@@ -30,7 +30,7 @@ Tier D, **không có hàng Cancel/Save ở trên**.
 | Hàng lệnh nổi | ngang tai thỏ — trái: Undo · Redo · giữ-xem-bản-gốc (ba nút tròn 34); phải: ô trạng thái `N of M · tỉ lệ` + ⋯ (menu Discard) |
 | Khay ảnh chưa đặt | ảnh mang sang chưa xếp vào ô nào; **ẩn khi rỗng**; cao 48, nở **56** khi đang giữ ảnh (viền đứt vàng, thumbnail mờ, chữ `Drop here to set aside`) |
 | Khung dựng | rộng tối đa **353** ở điện thoại, căn giữa vùng trống; không có khay thì dịch lên |
-| Panel | cao đúng **216** ở cả ba tab = 152 nội dung + 54 thanh dưới (ba tab + nút Export) + 10 vùng an toàn |
+| Panel | cao đúng **216** ở cả ba tab = 152 nội dung + 54 thanh dưới (ba tab + nút Export; tab đang mở trắng trên ô xám 56 rộng, tab khác mờ — `ToolCellLabel`, tierd-unify D1) + 10 vùng an toàn |
 
 **Từ 700pt bề rộng cửa sổ: panel đáy thành inspector cạnh phải.**
 

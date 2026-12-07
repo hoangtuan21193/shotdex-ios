@@ -155,7 +155,8 @@ enum VideoLookTab: String, CaseIterable, Identifiable {
 extension VideoStudioMetrics {
     /// The fill of a tool cell whose panel is open, and of a lit item
     /// command: white 14 %, not accent — accent is Export's alone.
-    static let openCellFill = Color.white.opacity(0.14)
+    /// Same source as `theme.tools.openCell` (`ToolCellLabel`'s tile).
+    static let openCellFill = ToolTile.openFill
 }
 
 // MARK: - Item commands (FS-12.04b)

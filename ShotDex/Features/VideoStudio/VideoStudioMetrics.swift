@@ -694,7 +694,7 @@ enum VideoStudioMetrics {
     /// its chip — the gap of an outset `.selectionRing`
     /// (`AppTheme.Size.selectionRingGap`), row 20d5.
     static let transitionRingGap: CGFloat = AppTheme.Size.selectionRingGap
-    static let commandCellRadius: CGFloat = 10
+    static let commandCellRadius: CGFloat = AppTheme.Size.toolCellRadius
 
     static let chipBandHeight: CGFloat = 28
     static let musicBandHeight: CGFloat = 32

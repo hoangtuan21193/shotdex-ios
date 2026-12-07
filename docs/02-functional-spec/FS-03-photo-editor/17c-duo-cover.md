@@ -25,7 +25,7 @@ của safe area; dải x382–466 để trống cho hệ thống (bảng vẽ s�
 | Vùng ảnh | x0 y44, 326×300 |
 | Panel | x0 y344, 326×300 (`duoCoverListHeight`), bo 22; y644–678 là inset home |
 | Cột công cụ | x326–382 (56, `EditorToolColumn.width`), nền tối editor, từ y44 tới y644 |
-| Ô công cụ | 52×54, x328, từ y52 bước 54 (tới y376); ô đang dùng chữ trắng đậm + vạch trắng 16×2 dưới (như dải iPhone); còn lại trắng 38% (`EditorTheme.glyphIdle`); cả cột là một nhóm VoiceOver "Tools" |
+| Ô công cụ | 52×54, x328, từ y52 bước 54 (tới y376); ô đang dùng chữ trắng đậm trên ô xám trắng 14% bo 10 (như dải iPhone, `ToolCellLabel`); còn lại trắng 38% (`EditorTheme.glyphIdle`); cả cột là một nhóm VoiceOver "Tools" |
 | Save | chân cột: đĩa accent **✓** vẽ 36 (x336 y588–624), **vùng chạm 44×44** (x332–376 y584–628, `minimumHitTarget(drawnSide:)`), cách inset home 16 — cùng mẫu Save tầng D với `PH01`/`DIP1`: accent chỉ trên Save, glyph ✓ đen, không icon export (DESIGN.md §6 "Chiều cao chạm tối thiểu: 44×44" và §9; quyết 2026-11-23, row 18c) |
 | Trong công cụ (Transform, Mask, Heal, Markup, Curve, Mask mới, lớp mới) | 6 ô vẫn hiện, ô đang dùng sáng, ô khác trắng 28% (`EditorTheme.glyphDisabled`, DESIGN.md §9 disabled) và không chạm được, kể cả VoiceOver (D10; ô đang mở là tiêu đề, Curve đọc "Adjust, Curve"); ở chân cột ✕ đĩa kính 44 (y528–572) trên ✓ đĩa trắng 44 glyph đen (y584–628), cách 12; glyph cả hai 17 semibold — chỗ của Save; **Save ẩn** tới khi ra. Curve (từ Edit hay từ mask) là công cụ trong công cụ như trên iPhone (FS-03.13b §2): ô Edit sáng, ✕/✓ ở chân cột |
 | Dải 84 | x382–466: thanh dọc của hệ thống, app không đặt gì |

@@ -68,7 +68,6 @@ enum EditorTool: String, CaseIterable, Identifiable, Sendable {
 /// The 54pt bar under the panel: six equal cells, or — inside a tool —
 /// ✕ · the tool's name · ✓ (FS-03.13a §5).
 struct EditorToolBar: View {
-    @Environment(\.theme) private var theme
     let current: EditorTool
     /// A tool inside a tool — Curve, opened from Edit or a mask — shows its
     /// own ✕ · name · ✓.
@@ -92,21 +91,12 @@ struct EditorToolBar: View {
                 Button {
                     select(tool)
                 } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: tool.systemImage)
-                            .font(EditorTheme.font(.title, weight: isSelected ? .semibold : .regular))
-                            .frame(height: 22)
-                        Text(tool.title)
-                            .font(EditorTheme.font(.tiny, weight: isSelected ? .semibold : .regular))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        Capsule()
-                            .fill(isSelected ? Color.white : .clear)
-                            .frame(width: 16, height: 2)
-                    }
-                    .foregroundStyle(isSelected ? Color.white : theme.tools.glyphIdle)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
+                    // A tool is always open here: the others dim (D1).
+                    ToolCellLabel(systemImage: tool.systemImage, title: tool.title,
+                                  state: isSelected ? .open : .dimmed)
+                        .padding(AppTheme.Spacing.xs)
+                        // The inset ring around the tile still takes the tap.
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tool.title)
@@ -147,12 +137,11 @@ struct EditorToolBar: View {
 
 /// The six tools as a 56pt column beside the Duo cover's vertical bar
 /// (FS-03.17c §2, DESIGN.md §10.1b: the editor's column sits *beside* the
-/// 84pt strip, never in it). Cells from the top, 52×54 with a 16×2 mark under
-/// the open one; Save at the foot. Inside a tool the cells stay — the open one
+/// 84pt strip, never in it). Cells from the top, 52×54 with the open one on
+/// the grey tile (`ToolCellLabel`); Save at the foot. Inside a tool the cells stay — the open one
 /// lit, the rest dimmed and inert (D10) — and ✕ over ✓, two 44pt discs, take
 /// Save's place at the foot.
 struct EditorToolColumn<Save: View>: View {
-    @Environment(\.theme) private var theme
     let current: EditorTool
     /// Curve, from Edit or a mask: a tool inside a tool.
     var isInSubTool = false
@@ -208,27 +197,16 @@ struct EditorToolColumn<Save: View>: View {
         let isSelected = tool == current
         // Inside a tool only the open one is lit; the others are dimmed and
         // do not take a tap — leave with ✕ or ✓ first (FS-03.17c §2, D10).
-        let idle = isInTool ? theme.tools.glyphDisabled : theme.tools.glyphIdle
         return Button {
             // Guarded here too: VoiceOver activates a button whatever its hit
             // testing says.
             if !isInTool { select(tool) }
         } label: {
-            VStack(spacing: 3) {
-                Image(systemName: tool.systemImage)
-                    .font(EditorTheme.font(.title, weight: isSelected ? .semibold : .regular))
-                    .frame(height: 22)
-                Text(tool.title)
-                    .font(EditorTheme.font(.tiny, weight: isSelected ? .semibold : .regular))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Capsule()
-                    .fill(isSelected ? Color.white : .clear)
-                    .frame(width: 16, height: 2)
-            }
-            .foregroundStyle(isSelected ? Color.white : idle)
-            .frame(width: Self.cellSize.width, height: Self.cellSize.height)
-            .contentShape(Rectangle())
+            ToolCellLabel(systemImage: tool.systemImage, title: tool.title,
+                          state: isSelected ? .open : (isInTool ? .disabled : .dimmed))
+                .padding(.vertical, AppTheme.Spacing.xs / 2)
+                .frame(width: Self.cellSize.width, height: Self.cellSize.height)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .allowsHitTesting(!isInTool)

@@ -46,7 +46,7 @@ vuốt-chuyển-app), huỷ được một công cụ, chỉnh Mask mà không c
   lưới ô, hai hàng, hoặc mục "More…".
 - **Không control nổi đè stage** (`DESIGN.md` §10.3). Vòng cọ, đường Straighten, đường guide Upright là hiển
   thị; tay nắm guide mask / vết Heal giữ như [FS-03.05 §5](05-local-masks.md#5-guide-trên-ảnh).
-- **Accent chỉ trên Save.** ✓ nền trắng, glyph đen. Công cụ đang chọn: trắng + vạch 16×2.
+- **Accent chỉ trên Save.** ✓ nền trắng, glyph đen. Công cụ đang chọn: trắng trên ô xám (`ToolCellLabel`, tierd-unify D1).
 - **Chữ giải thích viết như câu** ("Drag a line along…"); chữ IN HOA chỉ cho nhãn nhóm (LIGHT, SELECTED SPOT).
 - **Hình học theo token có sẵn**: hàng 40, chip 30 bo 8, slider [FS-03.12 §5](12-phone-panel-grid.md#5-slider),
   thang khoảng cách 4…24. Số mới nào cũng ghi ở đây và đánh dấu nếu chưa có trong `DESIGN.md`.

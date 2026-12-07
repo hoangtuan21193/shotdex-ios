@@ -34,7 +34,8 @@ struct VideoStudioDuoCoverRail: View {
             cap
                 .frame(width: parts.cap.width, height: parts.cap.height)
             ForEach(Array(VideoAddTool.bottomRow.enumerated()), id: \.element) { index, tool in
-                VideoToolbarCell(command: command(for: tool), size: Geometry.coverToolCell, labelSize: 9.5)
+                VideoToolbarCell(command: command(for: tool), size: Geometry.coverToolCell, labelSize: Geometry.coverToolLabelSize,
+                                 anyOpen: VideoStudioToolbar.anyToolOpen(in: model))
                     .opacity(toolsInert ? 0.3 : 1)
                     .allowsHitTesting(!toolsInert)
                     .offset(x: parts.tools[index].minX - railX, y: parts.tools[index].minY)

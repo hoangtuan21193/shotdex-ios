@@ -25,6 +25,9 @@ enum CollageMetrics {
     static let panelContentHeight: CGFloat = 152
     /// Bottom bar: the group tabs plus the Export pill.
     static let panelBottomBarHeight: CGFloat = 54
+    /// One Layout / Style / Text tab. 56, not the Video Studio's 72: three
+    /// tabs, Back and Export must fit the Duo cover's 382pt beside its rail.
+    static let groupTabWidth: CGFloat = 56
     /// Bare home-indicator inset under the bottom bar.
     static let panelSafeAreaInset: CGFloat = 10
 

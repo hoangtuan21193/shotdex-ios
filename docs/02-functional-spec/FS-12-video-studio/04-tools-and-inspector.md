@@ -40,7 +40,7 @@ Người dựng cần biết nút nào **thêm** thứ mới, nút nào **chỉn
 | **Music** | panel Music: Video sound · Add Music from Files… · My Music | chọn một bài = thêm track tại playhead, chọn track đó |
 | **Look** | panel Look cả video ([06c](06c-photo-looks.md)) | — |
 
-- Ô đang mở panel có nền trắng 14%; chạm lại ô đó = đóng panel và **giữ** thay đổi.
+- Ô đang mở panel có nền trắng 14% (chữ đậm), các ô khác mờ xuống trắng 38%; không ô nào mở thì cả hàng trắng — cùng `ToolCellLabel` với thanh công cụ Sửa ảnh và tab Ghép ảnh (tierd-unify D1, 2026-12-08). Chạm lại ô đó = đóng panel và **giữ** thay đổi.
 - Nơi đặt thanh: iPhone hàng đáy 62pt; Duo ngoài cột 5 ô trong rail 84; Duo trong hàng đáy 56pt bên trái;
   iPad ngang là 4 tab pool (Media · Text · Stickers · Music) + inspector mặc định là Look; iPad dọc là 4 nút ở
   tiêu đề dock + dock mặc định là Look.

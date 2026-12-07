@@ -3,16 +3,18 @@ import SwiftUI
 /// The always-present tool row under the timeline: the five tools that add
 /// to the timeline, plus Look (FS-12.04 §2–3). Five 72×52 cells across the
 /// width, no scrolling — five is all there is. The cell whose panel is open
-/// sits on white 14 %; tapping it again closes the panel and keeps it.
+/// sits on the grey tile and the others dim; tapping it again closes the panel and keeps it.
 struct VideoStudioToolbar: View {
     @Environment(\.theme) private var theme
     @Bindable var model: VideoStudioModel
     let actions: VideoInspectorActions
 
     var body: some View {
+        let rowCommands = commands
+        let anyOpen = rowCommands.contains(where: \.isOpen)
         HStack(spacing: 0) {
-            ForEach(commands) { command in
-                VideoToolbarCell(command: command)
+            ForEach(rowCommands) { command in
+                VideoToolbarCell(command: command, anyOpen: anyOpen)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -45,6 +47,14 @@ struct VideoStudioToolbar: View {
         }
     }
 
+    /// A tool's panel is open, so the other cells of a bottom row dim
+    /// (tierd-unify D1) — the Duo's bottom row and cover rail ask this.
+    static func anyToolOpen(in model: VideoStudioModel) -> Bool {
+        VideoAddTool.bottomRow.contains { tool in
+            panel(for: tool).map { model.activeToolPanel == $0 } ?? false
+        }
+    }
+
     /// The panel a tool's cell opens, when it opens one.
     static func panel(for tool: VideoAddTool) -> VideoToolPanel? {
         switch tool {
@@ -69,48 +79,37 @@ struct VideoStudioToolbar: View {
     }
 }
 
-/// One tool cell: a glyph over its label, white 14 % while its panel is
-/// open. The phone's row draws 72×52; the Duo's bottom row and cover rail
-/// pass their own sizes.
+/// One tool cell: `ToolCellLabel` in a button — white on the grey tile
+/// while its panel is open, the others dimmed (tierd-unify D1). The phone's
+/// row draws 72×52; the Duo's bottom row and cover rail pass their own sizes
+/// and say whether any cell in their row is open.
 struct VideoToolbarCell: View {
     let command: VideoCommand
     var size: CGSize = VideoStudioMetrics.toolCellSize
     var labelSize: CGFloat = 10
+    /// Another cell in the same row is open: this one dims.
+    var anyOpen = false
 
     var body: some View {
         Button(action: command.action) {
-            VStack(spacing: 5) {
-                // Fixed glyph box: a tall symbol (photo.badge.plus) otherwise pushes
-                // its label lower than its neighbours'.
-                Image(systemName: command.systemImage)
-                    .font(EditorTheme.font(.title, weight: .regular))
-                    .frame(height: 22)
-                Text(command.title)
-                    .font(EditorTheme.font(size: labelSize, weight: .medium))
-                    .lineLimit(1)
-                    // Not `fixedSize()`: that turns off SwiftUI's own
-                    // compression, so a label longer than the 52pt cell —
-                    // "Hinzufügen" for Add, "Aufkleber" for Sticker — draws
-                    // straight over its neighbour instead of shrinking.
-                    .minimumScaleFactor(0.7)
-            }
-            .foregroundStyle(tintColor)
-            .frame(width: size.width, height: size.height)
-            .background(
-                RoundedRectangle(cornerRadius: VideoStudioMetrics.commandCellRadius, style: .continuous)
-                    .fill(command.isOpen ? VideoStudioMetrics.openCellFill : Color.clear)
+            ToolCellLabel(
+                systemImage: command.systemImage,
+                title: Text(command.title),
+                state: ToolCellLabel.state(isOpen: command.isOpen, anyOpen: anyOpen),
+                labelSize: labelSize,
+                tint: tintColor
             )
-            .contentShape(Rectangle())
+            .frame(width: size.width, height: size.height)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(command.isOpen ? .isSelected : [])
         .accessibilityIdentifier(command.identifier ?? "")
     }
 
-    private var tintColor: Color {
+    private var tintColor: Color? {
         switch command.tint {
         case .destructive: DataColors.timelineDestructive
-        case .normal: .white
+        case .normal: nil
         }
     }
 }

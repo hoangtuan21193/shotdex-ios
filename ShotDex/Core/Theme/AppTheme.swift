@@ -95,6 +95,11 @@ enum AppTheme {
         /// button; 10 is the tile shape iOS Settings uses. The 28pt sidebar tile
         /// takes `Radius.sm`.
         static let settingsTileCornerRadius: CGFloat = 10
+        /// Corner radius of the open-tool tile in a tier-D tool bar
+        /// (`ToolCellLabel`) and of the Video Studio's command cells. A named
+        /// exception like `settingsTileCornerRadius`: 10 is the shape the
+        /// Video Studio boards drew before the editor and collage joined it.
+        static let toolCellRadius: CGFloat = 10
         /// Fill of a tile: its system colour at this opacity in light mode…
         static let settingsTileFillOpacityLight: Double = 0.14
         /// …and at this one in dark mode, where 14% disappears into the card.
