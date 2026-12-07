@@ -1042,7 +1042,7 @@ struct PhotoEditorScreen: View {
             // the ~59pt top safe area on Face-ID iPhones, which is what was slicing
             // the top of tall images. Grow it to the real inset when that is larger.
             let bandHeight = max(
-                EditorLayoutMetrics.editorTopBandHeight,
+                EditorLayoutMetrics.editorTopBandHeight(isRegularWidth: horizontalSizeClass == .regular),
                 proxy.safeAreaInsets.top
             )
             // The panel by the photo (FS-03.13a §2): 344 when the letterbox pays

@@ -942,3 +942,15 @@ struct EditorPanelLayoutTests {
         }
     }
 }
+
+/// The iPhone Duo's inner display held upright is regular width but 669pt wide, so
+/// the editor takes the phone body with 44pt discs. The band must hold the row:
+/// 11 above + 44 + 11 below, not the phone's 48 (which cut the discs in half).
+@Test func theRegularWidthBandHoldsItsFortyFourPointRow() {
+    let regular = EditorLayoutMetrics.editorTopBandHeight(isRegularWidth: true)
+    let rowBottom = EditorLayoutMetrics.editorFloatingCommandRowTopInset
+        + EditorLayoutMetrics.editorFloatingCommandButtonSize(isRegularWidth: true)
+    #expect(regular >= rowBottom)
+    #expect(regular == 66)
+    #expect(EditorLayoutMetrics.editorTopBandHeight(isRegularWidth: false) == 48)
+}

@@ -30,6 +30,7 @@ struct VideoPlayheadName: View {
                 Text(verbatim: clipTitle)
                     .font(EditorTheme.font(.headline, weight: .semibold))
                     .foregroundStyle(.white)
+                    .layoutPriority(1)
                 Text(VideoStudioCopy.underPlayhead)
                     .font(EditorTheme.font(.body))
                     .foregroundStyle(theme.tools.secondaryText)
@@ -333,7 +334,10 @@ struct VideoPlayRow: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
+            // The name owns only the run left of the play group: on a narrow
+            // stage (Duo held upright) it used to run under Go to Start.
             VideoPlayheadName(model: model)
+                .frame(maxWidth: VideoStudioDeskGeometry.playheadNameWidth(groupMidX: groupMidX), alignment: .leading)
             HStack(spacing: 0) {
                 ForEach(VideoTransportControl.playRow, id: \.self) { control in
                     if control == .loop { Color.clear.frame(width: 10) }

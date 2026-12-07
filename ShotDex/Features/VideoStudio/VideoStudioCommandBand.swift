@@ -133,6 +133,9 @@ struct VideoStudioDeskToolbar: View {
     var isQuickAdjustOpen: Bool
     /// The Export Video sheet is up: the pill goes quiet (FS-12.16 §5).
     var isExportOpen = false
+    /// Too narrow for the full row (`VideoStudioDeskGeometry.toolbarIsCompact`):
+    /// no title, Export as its glyph alone.
+    var isCompact = false
     let onTogglePool: () -> Void
     let onToggleInspector: () -> Void
     let onToggleQuickAdjust: () -> Void
@@ -151,7 +154,7 @@ struct VideoStudioDeskToolbar: View {
                 toolbarButton("chevron.left", isOn: false, action: actions.onBack)
                     .accessibilityLabel(Text("Back", comment: "Video Studio: leaves the editor"))
             }
-            title
+            if !isCompact { title }
             Spacer(minLength: 0)
             capsule(width: Geometry.historyCapsuleWidth, spacing: 6) {
                 toolbarButton("arrow.uturn.backward", isEnabled: model.canUndo, isOn: false) { model.undo() }
@@ -209,11 +212,13 @@ struct VideoStudioDeskToolbar: View {
             HStack(spacing: 8) {
                 Image(systemName: "square.and.arrow.down")
                     .font(EditorTheme.font(.headline, weight: .semibold))
-                Text("Export", comment: "Video Studio: renders the video and saves it")
-                    .font(EditorTheme.font(.headline, weight: .semibold))
+                if !isCompact {
+                    Text("Export", comment: "Video Studio: renders the video and saves it")
+                        .font(EditorTheme.font(.headline, weight: .semibold))
+                }
             }
             .foregroundStyle(isExportOpen ? Color.white : Color.black)
-            .frame(width: Geometry.exportSize.width, height: Geometry.exportSize.height)
+            .frame(width: isCompact ? Geometry.compactExportWidth : Geometry.exportSize.width, height: Geometry.exportSize.height)
             .background(
                 RoundedRectangle(cornerRadius: Geometry.exportRadius, style: .continuous)
                     .fill(isExportOpen ? Color.white.opacity(0.08) : theme.accent)
@@ -222,6 +227,7 @@ struct VideoStudioDeskToolbar: View {
             .unlockDot(dependencies.access.state.holdsPaidWork)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text("Export", comment: "Video Studio: renders the video and saves it"))
     }
 
     /// A glass capsule `width`×44, its buttons from 3pt inside its leading

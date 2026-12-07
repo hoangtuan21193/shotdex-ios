@@ -536,3 +536,32 @@ extension VideoStudioDeskLayoutTests {
         #expect(Array(row.dropFirst(4)) == [.speed, .volume, .replace, .freeze, .duplicate, .look, .delete])
     }
 }
+
+/// The Duo's inner display held upright (669pt) cannot carry the full desk
+/// toolbar; the compact row (no title, glyph-only Export) must fit it. The
+/// iPad keeps the full row with the pool shut, and goes compact — and fits —
+/// with the pool open, where the row starts at 344.
+@Test func theDeskToolbarCompactsWhenTheFullRowDoesNotFit() {
+    typealias G = VideoStudioDeskGeometry
+    #expect(G.toolbarIsCompact(width: 669, isPoolOpen: nil))
+    #expect(G.toolbarRowWidth(isCompact: true, isPoolOpen: nil) <= 669)
+    for pool: Bool? in [nil, false] {
+        #expect(!G.toolbarIsCompact(width: 1032, isPoolOpen: pool))
+        #expect(!G.toolbarIsCompact(width: 1376, isPoolOpen: pool))
+    }
+    // Pool shut but openable carries the Media Pool capsule: 880 is past
+    // the 850 bare row but short of the 906 it needs.
+    #expect(G.toolbarIsCompact(width: 880, isPoolOpen: false))
+    #expect(!G.toolbarIsCompact(width: 880, isPoolOpen: nil))
+    #expect(G.toolbarIsCompact(width: 1032, isPoolOpen: true))
+    #expect(G.toolbarRowWidth(isCompact: true, isPoolOpen: true) <= 1032)
+    #expect(!G.toolbarIsCompact(width: 1376, isPoolOpen: true))
+}
+
+/// The play row's name stops short of the play group.
+@Test func thePlayheadNameStopsBeforeThePlayGroup() {
+    typealias G = VideoStudioDeskGeometry
+    let mid: CGFloat = 284
+    #expect(G.playheadNameWidth(groupMidX: mid) + G.capsuleGap <= mid - G.playGroupWidth / 2)
+    #expect(G.playheadNameWidth(groupMidX: 50) == 0)
+}

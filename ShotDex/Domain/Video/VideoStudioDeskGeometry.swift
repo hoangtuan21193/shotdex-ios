@@ -32,6 +32,41 @@ enum VideoStudioDeskGeometry {
     static let capsuleButton: CGFloat = 40
     /// The title's leading edge from the last leading capsule.
     static let titleGap: CGFloat = 12
+    /// The least the project title is worth before it goes.
+    static let titleMinimumWidth: CGFloat = 120
+
+    /// The width the play row's leading name may take: up to the play group,
+    /// less a 12pt gap, never negative.
+    static func playheadNameWidth(groupMidX: CGFloat) -> CGFloat {
+        max(0, groupMidX - playGroupWidth / 2 - capsuleGap)
+    }
+    /// Export with its word dropped: the glyph alone, still the accent pill.
+    static let compactExportWidth: CGFloat = 52
+
+    /// The width the toolbar row needs: its leading margin (344 with the pool
+    /// open), the Media Pool capsule when the pool is shut but can open, Back,
+    /// the title (full row only), history, settings, view toggles and Export,
+    /// one `capsuleGap` per item (the spacer is an item of the HStack too).
+    static func toolbarRowWidth(isCompact: Bool, isPoolOpen: Bool?) -> CGFloat {
+        var items: [CGFloat] = [
+            toolbarHeight, historyCapsuleWidth, settingsCapsuleWidth, viewToggleCapsuleWidth,
+            isCompact ? compactExportWidth : exportSize.width
+        ]
+        if !isCompact { items.append(titleMinimumWidth) }
+        if isPoolOpen == false { items.append(toolbarHeight) }
+        return toolbarLeading(isPoolOpen: isPoolOpen == true) + toolbarInset
+            + items.reduce(0, +) + capsuleGap * CGFloat(items.count)
+    }
+
+    /// Below the full row's width the toolbar drops the title and Export's
+    /// word; everything else stays, each capsule being a control with no other
+    /// home. The iPhone Duo's inner display held upright (669pt) is ~180pt
+    /// short of the full row, which used to be laid out regardless and
+    /// centred, so Back and Export both hung off the screen; an iPad with the
+    /// pool open (row starts at 344) is short of it too.
+    static func toolbarIsCompact(width: CGFloat, isPoolOpen: Bool?) -> Bool {
+        width < toolbarRowWidth(isCompact: false, isPoolOpen: isPoolOpen)
+    }
 
     // MARK: Pool and inspector
 

@@ -239,6 +239,17 @@ enum EditorLayoutMetrics {
     /// island's bottom rather than being sliced by it.
     static let editorTopBandHeight: CGFloat = 48
 
+    /// The band's floor for a window's width class. Regular width carries 44pt discs
+    /// (`editorFloatingCommandButtonSize(isRegularWidth:)`), and 11 + 44 overruns the
+    /// 48pt phone band — on a regular-width window too narrow for the sidebar (the
+    /// iPhone Duo's inner display held upright, 669pt, no top inset) the row's bottom
+    /// half was cut off by the photo. Regular width gets the disc plus the same 11pt
+    /// above and below it.
+    static func editorTopBandHeight(isRegularWidth: Bool) -> CGFloat {
+        guard isRegularWidth else { return editorTopBandHeight }
+        return editorFloatingCommandRowTopInset * 2 + editorFloatingCommandButtonSize(isRegularWidth: true)
+    }
+
     // MARK: Wide-screen sidebar
 
     /// Window width from which the editor lays out like Lightroom on a desktop:

@@ -150,13 +150,15 @@ extension VideoStudioScreen {
             mediaPool(model, width: pool.width)
                 .placed(pool)
         }
+        let poolState: Bool? = canOpenPool || showsPool ? showsPool : nil
         VideoStudioDeskToolbar(
             model: model,
             actions: actions(model),
-            isPoolOpen: canOpenPool || showsPool ? showsPool : nil,
+            isPoolOpen: poolState,
             isInspectorOpen: columns.isInspectorOpen,
             isQuickAdjustOpen: columns.isQuickAdjustOpen,
             isExportOpen: isExportSheetPresented,
+            isCompact: VideoStudioDeskGeometry.toolbarIsCompact(width: frames.band.width, isPoolOpen: poolState),
             onTogglePool: { columns.isPoolOpen = !showsPool },
             onToggleInspector: { columns.isInspectorOpen.toggle() },
             onToggleQuickAdjust: { columns.isQuickAdjustOpen.toggle() }
