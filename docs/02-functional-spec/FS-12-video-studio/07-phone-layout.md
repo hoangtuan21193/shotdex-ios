@@ -5,7 +5,8 @@
 · nguồn intent [video-studio-canvas-chrome](../../_intents/2026-10-03-video-studio-canvas-chrome.md)
 
 **Một câu:** iPhone chỉ dùng dọc; khung video **cố định theo tỉ lệ project** ngay dưới băng trên, panel cao theo
-tỉ lệ, và mở panel không bao giờ làm khung nhảy.
+tỉ lệ, và mở panel không bao giờ làm khung nhảy — trừ một chỗ: dự án vuông/dọc lúc chưa mở gì thì khung cao thêm
+vào chỗ trống dưới các làn (§3, tierd-unify D5, 2026-12-08) và trả lại khi panel mở.
 
 Duo màn ngoài: [07b](07b-duo-cover-layout.md). Mô hình chọn: [04](04-tools-and-inspector.md). Board: Main, P2–P5,
 P8–P10, và ba board cần vẽ thêm: `P11_Ratio43`, `P12_Ratio219`, `P9_Collapsed` (§3).
@@ -54,6 +55,12 @@ P8–P10, và ba board cần vẽ thêm: `P11_Ratio43`, `P12_Ratio219`, `P9_Coll
 - **Dải tổng quan** 28: thanh 378×22 ở x 12, bo 4 — mỗi clip một khối, khối clip đang chọn viền 1,5pt `#57BFD1`
   nền 18%, khung trắng 50% là phần timeline đang nhìn, playhead đỏ 2pt, chấm marker 6pt. Kéo để seek.
 - Panel: bo trên `r-lg` 16, nền `panelSolid`, grabber 36×4 ở y + 4; nội dung theo [04b](04b-command-rows.md).
+- **Khung lớn khi chưa mở gì** (tierd-unify D5, người dùng chốt 2026-12-08): 1:1, 4:5, 9:16 lúc không có panel
+  nào lên, khung cao thêm đúng phần timeline còn trống dưới các làn (cao làn cần + 12 cách hàng đáy), giữ tỉ lệ,
+  không rộng quá màn hình (1:1 tối đa 402). 9:16 với 3 làn mặc định (Text, Video, Music): 259×460 ở x 72, transport
+  520, timeline 560–790 (board `P1_Main`, tweak `portrait`). Thêm làn thì khung nhỏ lại; làn đầy timeline thì như
+  bảng trên. Mở panel (chọn item, công cụ) thì khung về đúng bảng trên trong cùng nhịp lò xo panel — đây là lần duy
+  nhất khung đổi cỡ khi mở panel. Không lớn khi đang cắt khung (frame trim: tay giữ mép clip, làn không được dời) hay đang export; Reduce Motion thì đổi cỡ không lò xo. 16:9, 4:3, 21:9 đã rộng hết 402 nên không đổi. Code `VideoPhoneLayout.idleGrowth` + `growsWhenIdle`.
 - Đổi tỉ lệ trong Video Settings ([10](10-video-settings-and-export.md)): khung, transport, timeline nhảy **một
   lần** sang dòng mới; panel đang mở lấy chiều cao mới cùng lúc.
 
@@ -104,7 +111,7 @@ của iPad ([03b §3](03b-desk-bands-and-lanes.md)), đọc cả bản mix tại
 |---|---|---|---|---|
 | AC-1 | iPhone 402×874, Video Studio mở dọc | xoay máy sang ngang | giao diện vẫn dọc, khung vẫn 402×226 ở y 60 | ✅ `VideoStudioOrientationTests.anIPhoneRunsPortraitOnly`; route `video-studio-orientation.json` + `Tools/sim-shot` (dọc trước/sau xoay, 2026-10-03). Phần "khung 402×226 ở y 60" chứng minh lại ở FS-12.07 AC-2 |
 | AC-2 | project 16:9, không chọn | dump | khung 402×226 y 60; transport y 286 cao 40; timeline 326–790; 5 ô 72×52 ở y 795 | ✅ (row 20b, 2026-11-25) `VideoPhoneLayoutTests.phoneSixteenNineMatchesTheBoard` (`VideoPhoneLayout`: khung 0,60 402×226, transport 286, timeline 326–790, hàng đáy 790–852); dump `Tools/ui-drive` iPhone 17 26.5 `build/intents-loop/row20/final-iphone/``01-idle.json` — Back 16,12 · Play 173,145 · Go to Start 6,286 · Media…Look y 795 72×52; `Tools/design-board compare` P1_Main: mọi chrome ≤ 2pt (chỉ lệch nút Transition — vị trí theo dữ liệu) |
-| AC-3 | 6 project 16:9 / 1:1 / 4:5 / 9:16 / 4:3 / 21:9 | chọn một clip ở mỗi project | khung không đổi so với lúc không chọn (±0pt); panel 340 / 320 / 300 / 278 / 360 / 340 với đáy 790; 4:3 khung 402×302, 21:9 khung 402×172 + lát 272–422 | ✅ (row 20b) `VideoPhoneLayoutTests.selectingNeverMovesTheFrame` (6 tỉ lệ: khung chỉ phụ thuộc cửa sổ + tỉ lệ, x 0/30/56/93/0/0; 21:9 lát 272–422; 4:3 402×302) + `sliceAndPanelFollowTheFrame`; dump 16:9 và 9:16 chọn clip (`02-clip`, `07-clip916`): Play 145 / 224 không đổi so với lúc không chọn, Overview 12,425 / 12,487, hàng lệnh 460 / 522, ✕ 14,799 — board P2/P9 ≤ 2pt. 1:1, 4:5, 4:3, 21:9 chỉ ở tầng test (chưa chụp) |
+| AC-3 | 6 project 16:9 / 1:1 / 4:5 / 9:16 / 4:3 / 21:9 | chọn một clip ở mỗi project | khung không đổi so với lúc không chọn (±0pt) — trừ 1:1/4:5/9:16 có chỗ trống dưới làn, khung về đúng bảng §3 (AC-D5); panel 340 / 320 / 300 / 278 / 360 / 340 với đáy 790; 4:3 khung 402×302, 21:9 khung 402×172 + lát 272–422 | ✅ (row 20b) `VideoPhoneLayoutTests.selectingNeverMovesTheFrame` (6 tỉ lệ: khung chỉ phụ thuộc cửa sổ + tỉ lệ, x 0/30/56/93/0/0; 21:9 lát 272–422; 4:3 402×302) + `sliceAndPanelFollowTheFrame`; dump 16:9 và 9:16 chọn clip (`02-clip`, `07-clip916`): Play 145 / 224 không đổi so với lúc không chọn, Overview 12,425 / 12,487, hàng lệnh 460 / 522, ✕ 14,799 — board P2/P9 ≤ 2pt. 1:1, 4:5, 4:3, 21:9 chỉ ở tầng test (chưa chụp) |
 | AC-4 | luật §3 | test thuần với cao khung 226, 342, 362, 384, 302, 172 | ra lát 96/0/0/0/0/150 và panel 340/320/300/278/360/340 | ✅ (row 20b) `VideoPhoneLayoutTests.sliceAndPanelFollowTheFrame` (226/342/362/384/302/172 → lát 96/0/0/0/0/150, panel 340/320/300/278/360/340); `aShortPhoneKeepsAUsablePanel` (375×667 9:16: khung co còn 249, panel sàn 240) |
 | AC-5 | project 16:9, chọn băng nhạc ở lane thứ 4 | chụp màn | cửa sổ 62 của lát timeline hiện đúng lane nhạc đó | ⚠️ một phần (row 20b) — `VideoPhoneLayoutTests.sliceScrollsToTheSelectedLane` (lane 46 giữa cửa sổ, lane 80 từ đỉnh, kẹp ở cuối); sim 16:9 chọn clip: lát cuộn tới lane video (clip ở y 380, trước đó 423 = lane chữ) `build/intents-loop/row20/final-iphone/``02-clip.json`. Ca "băng nhạc ở lane thứ 4" chưa chụp — project mẫu không có nhạc, không thêm audio |
 | AC-6 | không chọn | dump băng trên | Back, Undo, Redo, Video Settings, Export — không có Show original, không có chữ "Export"; không phần tử nào trong x 138–264 | ✅ `VideoStudioPhoneBandTests.phoneTopBandLeavesTheIslandClear` (khung từ `phoneBandFrame`, đảo 138–264 trống trên 393/402/440); sim-shot có mask iPhone 17 (26.5) 2026-10-04. Lệch board có chủ ý: lề 16 thay 10 — ở lề 10 đĩa Back/Export bị góc bo màn hình cắt (ảnh có mask), board Main/P* cần dời theo |
@@ -115,6 +122,7 @@ của iPad ([03b §3](03b-desk-bands-and-lanes.md)), đọc cả bản mix tại
 | AC-11 | project 9:16, clip 2 đang chọn, panel 278 | vuốt grabber xuống | panel 78 ở y 712–790 có grabber + hàng lệnh; đáy ✕ · Clip 2 · ✓; timeline 484–712 có tay nắm mép clip 2; khung không đổi (±0pt) | ✅ (row 20b) `VideoPhoneLayoutTests.collapsedPanelGivesTheTimelineBack` (9:16: 484–712 = 228, panel 712–790); sim 9:16 clip chọn, kéo đầu panel xuống: Panel Handle 712 (value "Collapsed"), Split 10,722, ✕ 14,799, clip + tay nắm mép hiện trong timeline, Play 224 không đổi (`build/intents-loop/row20/final-iphone/``08-collapsed`); board P9_Collapsed ≤ 2pt |
 | AC-12 | như AC-11 | kéo tay nắm phải clip 2 vào 1,0 s, rồi vuốt grabber lên | trim áp, đúng một bước undo, clip 2 vẫn chọn; panel về 278 | ⚠️ một phần (row 20b) — `VideoPhoneCollapseTests.trimWhileCollapsedIsOneStep` (thu → kéo mép phải vào 1,0 s: một bước undo, vẫn chọn, kéo lên về đủ); sim: chạm Trim lúc thu → panel về 278 (Split 522, Panel Handle "Expanded", `build/intents-loop/row20/final-iphone/``09-trim-expanded`). Kéo tay nắm thật trên sim chưa chạy |
 | AC-13 | như AC-11 | bấm ✓, rồi chọn lại clip 2 | panel mở đủ 278, không thu | ✅ (row 20b) `VideoPhoneCollapseTests.collapseResetsWithTheSession` (✓ rồi chọn lại: không thu; lệnh kiểu mục bung panel); đổi tỉ lệ cũng trả panel về đủ (`onChange(of: aspect)`) |
+| AC-D5 | project 9:16 / 1:1, 3 làn mặc định, không chọn | dump | 9:16 khung cao 460 (rộng 259), làn Music kết thúc ≥ 12 trên hàng đáy 790; 1:1 khung 402×402; 16:9 / 4:3 / 21:9 như AC-2/bảng; chọn clip → khung về 384 / 342 | ✅ (2026-12-08) `VideoPhoneLayoutIdleGrowthTests` (16:9/4:3/21:9 = 0; 9:16 laneNeed 200 → +94; 1:1 chặn ở 60; làn đầy → 0; panel 278 giữ); sim iPhone 17 26.5: `build/tierd-polish/row13-9x16-idle.png` (khung 60–520), `row13-16x9-idle.png` (226 không đổi), `row13-4x3-idle.png`; mở Video Settings ở 9:16 khung về 384 |
 
 **Chưa chứng minh được:** AC-5 (ca nhạc), AC-9 (đủ board), AC-10 (cần sim 18.6), AC-12 (kéo tay nắm thật). Hàng đáy 790–852 + dải home 22 (board) thay inset 34 của hệ thống — chốt bằng board, ghi ở `DESIGN.md` tầng D.
 
