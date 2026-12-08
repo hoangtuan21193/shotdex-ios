@@ -96,6 +96,15 @@ final class ActionViewController: UIViewController {
         }
     }
 
+    /// The app's amber (`AppAccent.color`, ShotDex/App/Theme/AppAccentTheme.swift),
+    /// mirrored: this extension links neither the app nor the kit, and a
+    /// UIKit alert left alone draws its OK in the iOS blue.
+    private static let accent = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.922, green: 0.584, blue: 0.149, alpha: 1)
+            : UIColor(red: 0.776, green: 0.451, blue: 0.055, alpha: 1)
+    }
+
     private func finish(_ outcome: Outcome) {
         switch outcome {
         case .opened:
@@ -109,6 +118,7 @@ final class ActionViewController: UIViewController {
                 message: "ShotDex edits photos in your library. Open it from the ShotDex app instead.",
                 preferredStyle: .alert
             )
+            alert.view.tintColor = Self.accent
             alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
                 self?.extensionContext?.completeRequest(returningItems: nil)
             })

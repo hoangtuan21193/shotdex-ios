@@ -192,6 +192,8 @@ private struct CollageCounterRow: View {
                 .overlay(
                     Capsule().strokeBorder(theme.tools.glassStroke, lineWidth: 1)
                 )
+                // Drawn 32 on a phone; the target still reaches 44.
+                .minimumHitTarget(drawnHeight: rowHeight)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Save preset"))

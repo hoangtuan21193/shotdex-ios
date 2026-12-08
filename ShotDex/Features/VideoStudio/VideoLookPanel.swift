@@ -94,6 +94,10 @@ struct VideoLookPanel: View {
             Color.clear.frame(height: mode == .clip && style.segmented ? 0 : style.topGap)
             if mode == .clip {
                 clipHeader
+                    // Use Video Look's 44pt target reaches below the 28pt
+                    // header, into the grown top of the chips under it: the
+                    // button wins that strip.
+                    .zIndex(1)
                 if !style.segmented {
                     // The phone's order (board F5_P_ClipLook): where the
                     // look goes comes first, under the header.
@@ -301,10 +305,13 @@ struct VideoLookPanel: View {
                 Color.clear.frame(height: style.afterTabs)
                 tiles
                 Color.clear.frame(height: style.afterTiles)
+                // The Duo's Apply to chips sit right under these with no
+                // header, and their grown 44pt target reaches up: the slider
+                // and Compare keep their own strip.
                 if VideoLookEditing.showsAmount(model.lookSlot), let look = model.lookSlot {
-                    amountRow(look)
+                    amountRow(look).zIndex(1)
                 }
-                if mode == .wholeVideo, !style.segmented, model.compare != nil { compareSection }
+                if mode == .wholeVideo, !style.segmented, model.compare != nil { compareSection.zIndex(1) }
                 if mode == .wholeVideo || style.segmented { applyTo }
                 caption
                 Color.clear.frame(height: 4)
@@ -632,7 +639,10 @@ struct VideoLookPanel: View {
                             RoundedRectangle(cornerRadius: style.segmented ? 10 : 8, style: .continuous)
                                 .fill(isOn ? theme.tools.chipSelected : (style.segmented ? Color.clear : theme.tools.chipIdle))
                         )
-                        .contentShape(Rectangle())
+                        // Drawn 26–32; the target still reaches 44. The iPad's
+                        // segmented control (pointer first, DESIGN.md §6) keeps
+                        // its own 32 and does not grow past its container.
+                        .minimumHitTarget(drawnHeight: style.segmented ? AppTheme.Size.minTouch : height)
                 }
                 .buttonStyle(.plain)
                 .disabled(!isEnabled(item))
