@@ -1154,6 +1154,13 @@
    "x": 45744,
    "y": 560
   },
+  "PH_WidgetText.dc.html": {
+   "h": 874,
+   "title": "iPhone · Sửa widget, tab Text & Color (v3 vòng 2, 9/12): chip Date — Typeface New York, Bold, màu Smart + 8, Use Widget Style (dòng có ghi đè); All Lines: Monospaced Digits, Legibility, Text Size; Weather bật, dấu  Weather (FS-08.04 §6b)",
+   "w": 402,
+   "x": 46226,
+   "y": 560
+  },
   "TX_P_TextPanel.dc.html": {
    "h": 874,
    "title": "iPhone · Text: panel Text — Add Text, Auto Captions, Fonts You Used (thay vì thêm khối ngay, 2026-10-11)",
@@ -1309,6 +1316,7 @@
   "PH_Settings.dc.html",
   "PH_WidgetSettings.dc.html",
   "PH_WidgetFaces.dc.html",
+  "PH_WidgetText.dc.html",
   "PH_CompressionPresets.dc.html",
   "PH_CameraDatabase.dc.html",
   "PH_Support.dc.html",

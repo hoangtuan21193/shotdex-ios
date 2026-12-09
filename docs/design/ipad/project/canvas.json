@@ -1101,6 +1101,13 @@
    "w": 1376,
    "x": 121432,
    "y": 560
+  },
+  "IP_WidgetText.dc.html": {
+   "h": 1032,
+   "title": "iPad · Widget v3 Text & Color: chip Date, Typeface New York riêng dòng (§6b), Smart + 8 màu, Use Widget Style; All Lines: Monospaced Digits, Legibility, Text Size; Weather bật + dấu Apple Weather",
+   "w": 1376,
+   "x": 122888,
+   "y": 560
   }
  },
  "order": [
@@ -1255,7 +1262,8 @@
   "IP_ExternalDisplay.dc.html",
   "IP_ExternalScreen.dc.html",
   "IP_Unlock.dc.html",
-  "IP_WidgetFaces.dc.html"
+  "IP_WidgetFaces.dc.html",
+  "IP_WidgetText.dc.html"
  ],
  "notes": {
   "sec_app": {
