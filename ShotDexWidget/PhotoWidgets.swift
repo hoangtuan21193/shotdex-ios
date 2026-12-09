@@ -221,9 +221,10 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         }
 
         private static let cachedImageLimit = 3
-        /// No widget is wider than the iPad's Extra Large at 3× or taller
-        /// than Tall at 3×, so a frame is decoded no bigger than that.
-        private static let decodePixels = 1400
+        /// The size the app writes frames at (the long side). ImageIO never
+        /// upscales, so a smaller frame stays its own size; the saving is
+        /// that only three decoded frames stay cached, not one per entry.
+        private static let decodePixels = 1600
 
         /// Decodes straight to widget size: a 1600px frame decoded whole is
         /// about 7 MB, and the extension's ceiling is a few times that.

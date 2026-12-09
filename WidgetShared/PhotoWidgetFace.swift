@@ -236,9 +236,10 @@ struct PhotoWidgetFace: View {
     private var eventLines: Int {
         guard let height else { return .max }
         let used = PhotoWidgetArrangedFace<EmptyView>.inset * 2 + 12 + otherLinesHeight + heightAboveList
-        // Three at least: a heading, one event and "+N more". With two the
-        // fit could show nothing but the count.
-        return max(3, Int((height - used) / eventLineHeight))
+        // Three when they fit (a heading, one event and "+N more"); never
+        // more rows than the widget has room for, and two at the least.
+        let fit = Int((height - used) / eventLineHeight)
+        return fit >= 3 ? fit : max(2, fit)
     }
 
     /// What the time, date and weather lines of this block take.
