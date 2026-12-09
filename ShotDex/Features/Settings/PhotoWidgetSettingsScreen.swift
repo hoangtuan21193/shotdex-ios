@@ -481,15 +481,18 @@ struct PhotoWidgetSettingsScreen: View {
                 Toggle("Start Weeks on Monday", isOn: boolBinding(\.weekStartsOnMonday))
             }
             if settings.calendarStyle.showsEvents {
-                Stepper(
-                    "Events Listed: \(settings.maximumEventCount)",
-                    value: Binding(
-                        get: { settings.maximumEventCount },
-                        set: { value in store.update(designId) { $0.maximumEventCount = value } }
-                    ),
-                    in: PhotoWidgetSettings.eventCountRange
-                )
-                .monospacedDigit()
+                Picker("Days", selection: calendarDaysBinding) {
+                    ForEach(PhotoWidgetSettings.calendarDayChoices, id: \.self) { days in
+                        Text(verbatim: "\(days)").tag(days)
+                    }
+                }
+                if calendarAccess == .granted {
+                    NavigationLink {
+                        PhotoWidgetCalendarsScreen(designId: designId)
+                    } label: {
+                        LabeledContent("Calendars", value: calendarsSummary)
+                    }
+                }
                 LabeledContent("Calendar Access", value: calendarAccessLabel)
                 if calendarAccess != .granted {
                     Button(calendarAccess == .denied ? "Open Settings" : "Allow Calendar Access") {
@@ -915,6 +918,19 @@ struct PhotoWidgetSettingsScreen: View {
             get: { settings.legibility },
             set: { value in store.update(designId) { $0.legibility = value } }
         )
+    }
+
+    private var calendarDaysBinding: Binding<Int> {
+        Binding(
+            get: { settings.calendarDays },
+            set: { value in store.update(designId) { $0.calendarDays = value } }
+        )
+    }
+
+    /// "All", or how many of them are hidden.
+    private var calendarsSummary: String {
+        let hidden = settings.hiddenCalendarIds.count
+        return hidden == 0 ? String(localized: "All") : String(localized: "\(hidden) Hidden")
     }
 
     private var calendarStyleBinding: Binding<PhotoWidgetSettings.CalendarStyle> {

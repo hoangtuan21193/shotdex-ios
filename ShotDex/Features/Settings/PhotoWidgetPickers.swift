@@ -192,3 +192,55 @@ private struct PhotoWidgetAlbumTile: View {
         }
     }
 }
+
+/// Which calendars one design lists (EX-02 §5b, D5).
+///
+/// Every calendar starts ticked. Unticking stores the calendar in the
+/// design's hidden set, so a calendar the user adds later shows up without a
+/// visit here.
+struct PhotoWidgetCalendarsScreen: View {
+    let designId: String
+
+    @Environment(AppDependencies.self) private var dependencies
+    @State private var calendars: [(id: String, title: String, colorHex: String)] = []
+
+    private var store: PhotoWidgetSettingsStore { dependencies.photoWidgetSettings }
+    private var hidden: Set<String> { store.settings(for: designId).hiddenCalendarIds }
+
+    var body: some View {
+        List {
+            ForEach(calendars, id: \.id) { calendar in
+                let isShown = !hidden.contains(calendar.id)
+                Button {
+                    store.update(designId) {
+                        if isShown {
+                            $0.hiddenCalendarIds.insert(calendar.id)
+                        } else {
+                            $0.hiddenCalendarIds.remove(calendar.id)
+                        }
+                    }
+                } label: {
+                    HStack(spacing: AppTheme.Spacing.md) {
+                        Circle()
+                            .fill(WidgetTextColor.color(hex: calendar.colorHex))
+                            .frame(width: 12, height: 12)
+                        Text(calendar.title)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        if isShown {
+                            Image(systemName: "checkmark")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.tint)
+                        }
+                    }
+                }
+                .accessibilityAddTraits(isShown ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .themedList()
+        .navigationTitle("Calendars")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { calendars = CalendarEventReader.calendars() }
+    }
+}

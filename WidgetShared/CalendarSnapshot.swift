@@ -1,11 +1,12 @@
 import Foundation
 
-/// Today's events, as the app read them out of the user's calendars.
+/// The coming days' events, read out of the user's calendars.
 ///
-/// Same rule as the weather: the widget reads a file. EventKit access is
-/// granted to the app, the events are read when the app is open, and the
-/// widget is handed titles and times — never a store handle, never a calendar
-/// identifier it could ask for more with.
+/// The widget reads them itself when it builds its timeline (EX-02 §5, v3);
+/// the app writes the same shape to the App Group as a fallback, for a widget
+/// built while EventKit said no. Either way what is carried is a title, a
+/// time, a colour and the calendar it came from — never a note, never an
+/// attendee.
 struct CalendarSnapshot: Codable, Equatable {
     struct Event: Codable, Equatable, Identifiable {
         var id: String
@@ -16,19 +17,29 @@ struct CalendarSnapshot: Codable, Equatable {
         /// The calendar's own colour, `#RRGGBB`, so the dot beside an event
         /// matches the app the user set it in.
         var colorHex: String?
+        /// The calendar it belongs to, so a design can leave out the ones its
+        /// user unticked. Nil in a file from before the list could be filtered.
+        var calendarId: String?
     }
 
-    /// `WidgetSharedContainer.dayKey` of the day these events are on.
+    /// `WidgetSharedContainer.dayKey` of the first day these events cover.
     var dayKey: String
     var events: [Event]
     /// False when the user has not granted calendar access, so the widget can
     /// say so rather than showing an empty day.
     var hasAccess: Bool
     var generatedAt: Date
+    /// How many days from `dayKey` the read covered. Nil in a file from the
+    /// version that read today only.
+    var dayCount: Int?
 
     static let fileName = "calendar.json"
-    /// More than any widget lists; the extra ones are the "+N more" count.
-    static let maxEvents = 8
+    /// The longest span the Days menu offers; every read covers it, so
+    /// changing the menu never waits on a fresh read.
+    static let daysRead = 7
+    /// A cap on what one read carries. Seven busy days is well under it, and
+    /// nothing draws more rows than a Tall widget has room for.
+    static let maxEvents = 120
 
     static func read() -> CalendarSnapshot? {
         guard let url = WidgetSharedContainer.url?.appendingPathComponent(fileName)
@@ -36,13 +47,160 @@ struct CalendarSnapshot: Codable, Equatable {
         return WidgetSharedContainer.decode(CalendarSnapshot.self, at: url)
     }
 
-    /// The events for `date`, or nil when the file is for another day — a
-    /// widget that was not refreshed overnight must not show yesterday's
-    /// meetings as today's.
+    /// Whether the read covers the day `date` falls on — a widget that was
+    /// not refreshed for a week must not offer last week's meetings.
+    func covers(_ date: Date, calendar: Calendar = .current) -> Bool {
+        guard let first = WidgetSharedContainer.date(fromDayKey: dayKey, calendar: calendar),
+              let end = calendar.date(byAdding: .day, value: dayCount ?? 1, to: first)
+        else { return false }
+        return date >= first && date < end
+    }
+
+    /// The events on the day `date` falls on, or nil when the read does not
+    /// cover that day.
     func events(on date: Date, calendar: Calendar = .current) -> [Event]? {
-        guard dayKey == WidgetSharedContainer.dayKey(for: date, calendar: calendar)
-        else { return nil }
-        return events
+        guard covers(date, calendar: calendar) else { return nil }
+        let start = calendar.startOfDay(for: date)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return nil }
+        return CalendarAgenda.ordered(events.filter { $0.overlaps(start, end) })
+    }
+}
+
+extension CalendarSnapshot.Event {
+    /// Whether the event touches `[start, end)`. A multi-day event touches
+    /// every day it spans, which is how it comes to be listed under each.
+    func overlaps(_ start: Date, _ end: Date) -> Bool {
+        startDate < end && endDate > start
+    }
+}
+
+/// The event list a widget draws: the coming days grouped under a heading
+/// each, today's finished events gone, and cut to the rows the widget has
+/// room for. Pure, so "what does the widget say at 11:00" is a test
+/// (EX-02 §5b, AC-32…AC-35).
+enum CalendarAgenda {
+    struct Section: Equatable, Identifiable {
+        /// `WidgetSharedContainer.dayKey` of the day.
+        var id: String
+        var title: String
+        var events: [CalendarSnapshot.Event]
+    }
+
+    /// What fits, and how many events were left out of it.
+    struct Fitted: Equatable {
+        var sections: [Section]
+        var remaining: Int
+    }
+
+    /// The days from `now`'s through `days` of them, each with its events.
+    ///
+    /// - A day with nothing on is left out: a heading over nothing is a row
+    ///   spent saying nothing.
+    /// - Today's timed events that have ended are left out, judged at `now` —
+    ///   which the timeline passes per entry, so a meeting drops off the list
+    ///   when it ends rather than at the next reload.
+    /// - Calendars in `hiddenCalendarIds` are left out; a calendar added
+    ///   later is not in that set, so it shows.
+    static func sections(
+        events: [CalendarSnapshot.Event],
+        at now: Date,
+        days: Int,
+        hiddenCalendarIds: Set<String> = [],
+        calendar: Calendar = .current,
+        locale: Locale = .current
+    ) -> [Section] {
+        let visible = events.filter { event in
+            guard let id = event.calendarId else { return true }
+            return !hiddenCalendarIds.contains(id)
+        }
+        let today = calendar.startOfDay(for: now)
+        return (0..<max(1, days)).compactMap { offset -> Section? in
+            guard let start = calendar.date(byAdding: .day, value: offset, to: today),
+                  let end = calendar.date(byAdding: .day, value: 1, to: start)
+            else { return nil }
+            let onDay = visible.filter { event in
+                guard event.overlaps(start, end) else { return false }
+                // Finished is a timed idea: an all-day entry is on all day.
+                return event.isAllDay || event.endDate > now
+            }
+            guard !onDay.isEmpty else { return nil }
+            return Section(
+                id: WidgetSharedContainer.dayKey(for: start, calendar: calendar),
+                title: title(forDayAt: offset, start: start, calendar: calendar, locale: locale),
+                events: ordered(onDay)
+            )
+        }
+    }
+
+    /// All-day entries first, then by start — the order Calendar lists a day in.
+    static func ordered(_ events: [CalendarSnapshot.Event]) -> [CalendarSnapshot.Event] {
+        events.sorted { lhs, rhs in
+            if lhs.isAllDay != rhs.isAllDay { return lhs.isAllDay }
+            if lhs.startDate != rhs.startDate { return lhs.startDate < rhs.startDate }
+            return lhs.title < rhs.title
+        }
+    }
+
+    /// `TODAY`, `TOMORROW`, then the weekday and date in the user's locale.
+    static func title(
+        forDayAt offset: Int,
+        start: Date,
+        calendar: Calendar = .current,
+        locale: Locale = .current
+    ) -> String {
+        switch offset {
+        case 0: return String(localized: "Today").uppercased(with: locale)
+        case 1: return String(localized: "Tomorrow").uppercased(with: locale)
+        default:
+            let formatter = DateFormatter()
+            formatter.locale = locale
+            formatter.calendar = calendar
+            formatter.timeZone = calendar.timeZone
+            formatter.setLocalizedDateFormatFromTemplate("EEEdMMM")
+            return formatter.string(from: start).uppercased(with: locale)
+        }
+    }
+
+    /// Cuts the list to `lines` rows, a heading and an event costing one each.
+    ///
+    /// When everything does not fit, the last row says `+N more` and N counts
+    /// every event left out across the whole span — not only today's. A
+    /// heading is never left as the last row with nothing under it.
+    static func fit(_ sections: [Section], lines: Int) -> Fitted {
+        let total = sections.reduce(0) { $0 + $1.events.count }
+        let needed = sections.reduce(0) { $0 + 1 + $1.events.count }
+        guard needed > lines else { return Fitted(sections: sections, remaining: 0) }
+
+        var budget = max(0, lines - 1)
+        var kept: [Section] = []
+        for section in sections {
+            // A heading and at least one event under it, or nothing.
+            guard budget >= 2 else { break }
+            let take = min(section.events.count, budget - 1)
+            kept.append(Section(id: section.id, title: section.title, events: Array(section.events.prefix(take))))
+            budget -= 1 + take
+        }
+        let shown = kept.reduce(0) { $0 + $1.events.count }
+        return Fitted(sections: kept, remaining: total - shown)
+    }
+
+    /// The moments a list built at `now` stops being right on its own: each
+    /// timed event's end, and the coming midnights. A timeline with an entry
+    /// at each is how a finished meeting leaves and a new day starts without
+    /// a reload (EX-02 §5, AC-37).
+    static func changeDates(
+        events: [CalendarSnapshot.Event],
+        after now: Date,
+        until end: Date,
+        calendar: Calendar = .current
+    ) -> [Date] {
+        var dates = Set(events.filter { !$0.isAllDay && $0.endDate > now && $0.endDate <= end }.map(\.endDate))
+        var midnight = calendar.startOfDay(for: now)
+        while let next = calendar.date(byAdding: .day, value: 1, to: midnight), next <= end {
+            dates.insert(next)
+            midnight = next
+        }
+        return dates.sorted()
     }
 }
 
@@ -130,15 +288,6 @@ enum CalendarFormat {
         return formatter.string(from: event.startDate)
     }
 
-    /// How many events a family has room for. A small widget only gives up
-    /// rows when it is also drawing the month grid; on its own the list has
-    /// the whole widget, and cutting it short left blank space above a
-    /// "+2 more". Pure, so the rule is a test rather than a screenshot.
-    static func eventLimit(isCompact: Bool, showsGrid: Bool, maximum: Int) -> Int {
-        guard isCompact, showsGrid else { return maximum }
-        return min(maximum, 2)
-    }
-
     /// The one event a Lock Screen strip has room for: the next one still to
     /// start, or the one running now, and an all-day entry only when nothing
     /// timed is left. Pure, so "what does the widget say at 09:31" is a test.
@@ -153,15 +302,5 @@ enum CalendarFormat {
             return upcoming
         }
         return events.first { $0.isAllDay }
-    }
-
-    /// The events a widget lists, and how many were left over.
-    static func visibleEvents(
-        _ events: [CalendarSnapshot.Event],
-        limit: Int
-    ) -> (shown: [CalendarSnapshot.Event], remaining: Int) {
-        guard limit > 0 else { return ([], events.count) }
-        let shown = Array(events.prefix(limit))
-        return (shown, max(0, events.count - shown.count))
     }
 }

@@ -8,8 +8,9 @@ import WidgetKit
 /// menu, so two of them can sit side by side looking nothing alike. The
 /// settings file says what each design draws, and everything it draws — the
 /// picture, the events, the weather — was written into the App Group by the
-/// app. The extension reads files and nothing else. No PhotoKit, no EventKit,
-/// no network, no location.
+/// app — except the events, which the extension reads from EventKit itself
+/// under the app's permission (EX-02 §5, v3). No PhotoKit, no network, no
+/// location.
 struct PhotoWidgetEntry: TimelineEntry {
     let date: Date
     /// The design this placed widget wears, so the view can name it when
@@ -41,6 +42,8 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
     /// steps every quarter of an hour instead.
     private static let quietEntries = 8
     private static let quietStep = 15
+    /// How long a widget listing events goes before reading them again.
+    private static let calendarReloadMinutes = 30
 
     func placeholder(in context: Context) -> PhotoWidgetEntry {
         PhotoWidgetEntry(
@@ -86,24 +89,32 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         let showsClock = settings.showsTime
         let count = showsClock ? Self.clockEntries : Self.quietEntries
         let step = showsClock ? 1 : Self.quietStep
+        let listsEvents = settings.showsCalendar && settings.calendarStyle.showsEvents
 
-        let entries = (0..<count).compactMap { index -> PhotoWidgetEntry? in
-            guard let date = calendar.date(byAdding: .minute, value: index * step, to: start)
-            else { return nil }
-            return entry(
-                for: date,
-                configuration: configuration,
-                payload: payload,
-                prepared: prepared
-            )
+        var dates = (0..<count).compactMap {
+            calendar.date(byAdding: .minute, value: $0 * step, to: start)
         }
-        let end = entries.last?.date ?? .now
+        let end = dates.last ?? start
+        // A finished meeting leaves the list, and a new day's heading arrives,
+        // at the moment it happens rather than at the next reload (AC-37).
+        if listsEvents, let snapshot = payload.calendarSnapshot {
+            dates += CalendarAgenda.changeDates(
+                events: snapshot.events, after: start, until: end, calendar: calendar
+            )
+            dates = Array(Set(dates)).sorted()
+        }
+        let entries = dates.map {
+            entry(for: $0, configuration: configuration, payload: payload, prepared: prepared)
+        }
         // A widget waiting on the app checks back sooner: the pictures arrive
         // the moment ShotDex is next opened, and the app reloads it then, but
-        // this keeps a missed reload from lasting an hour.
-        let policy: TimelineReloadPolicy = resolved.pendingSource == nil
-            ? .after(end)
-            : .after(calendar.date(byAdding: .minute, value: 15, to: start) ?? end)
+        // this keeps a missed reload from lasting an hour. A widget listing
+        // events reads them again within 30 minutes — the longest an event
+        // added in Calendar waits to appear (EX-02 §5).
+        let soon = calendar.date(byAdding: .minute, value: Self.calendarReloadMinutes, to: start) ?? end
+        let policy: TimelineReloadPolicy = resolved.pendingSource != nil
+            ? .after(calendar.date(byAdding: .minute, value: 15, to: start) ?? end)
+            : .after(listsEvents ? min(soon, end) : end)
         return Timeline(entries: entries, policy: policy)
     }
 
@@ -112,7 +123,13 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
     private final class Payload {
         var settings = PhotoWidgetSettingsFile.read()
         let weather = WeatherSnapshot.read()
-        let calendarSnapshot = CalendarSnapshot.read()
+        /// Read here, under the app's calendar permission, so an event added
+        /// in Calendar shows without ShotDex being opened (EX-02 §5, AC-36).
+        /// The app's file is the fallback for a read that is refused. Lazy:
+        /// a design that lists no events never touches EventKit.
+        lazy var calendarSnapshot: CalendarSnapshot? = CalendarEventReader.isAuthorized
+            ? CalendarEventReader.snapshot()
+            : CalendarSnapshot.read()
         private var images: [String: LoadedImage] = [:]
         private var snapshots: [String: PhotoWidgetSnapshot] = [:]
 
@@ -232,7 +249,7 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             settings: prepared.settings,
             image: loaded?.image,
             weather: payload.weather,
-            calendarSnapshot: payload.calendarSnapshot,
+            calendarSnapshot: prepared.settings.showsCalendar ? payload.calendarSnapshot : nil,
             pendingAlbum: prepared.resolved.pendingSource.map {
                 WidgetAlbumCatalog.Album(id: $0.id, title: $0.title, count: 0)
             },

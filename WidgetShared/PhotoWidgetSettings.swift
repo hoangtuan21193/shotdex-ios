@@ -124,26 +124,23 @@ struct PhotoWidgetSettings: Codable, Equatable {
 
     /// What the calendar row shows.
     enum CalendarStyle: String, Codable, CaseIterable, Identifiable {
+        /// The coming days' events from the user's own calendars, grouped by
+        /// day — `calendarDays` says how many days.
+        case events
         /// The month, as a grid, with today marked.
         case monthGrid
-        /// What is on today, from the user's own calendars.
-        case events
-        /// The grid, with today's events under it (large families only; the
-        /// smaller ones fall back to the grid).
-        case both
 
         var id: String { rawValue }
 
         var title: String {
             switch self {
+            case .events: "Events"
             case .monthGrid: "Month"
-            case .events: "Today's Events"
-            case .both: "Month and Events"
             }
         }
 
-        var showsGrid: Bool { self != .events }
-        var showsEvents: Bool { self != .monthGrid }
+        var showsGrid: Bool { self == .monthGrid }
+        var showsEvents: Bool { self == .events }
     }
 
     enum TemperatureUnit: String, Codable, CaseIterable, Identifiable {
@@ -183,9 +180,14 @@ struct PhotoWidgetSettings: Codable, Equatable {
     /// `calendarStyle` then says which of the two.
     var showsCalendar = false
 
-    var calendarStyle: CalendarStyle = .monthGrid
-    /// How many of today's events are listed before the row says "+N more".
-    var maximumEventCount = 3
+    var calendarStyle: CalendarStyle = .events
+    /// How many days the event list covers, today included — one of
+    /// `calendarDayChoices`. How many rows it shows is the widget's height to
+    /// decide, not a setting (EX-02 §5b).
+    var calendarDays = 2
+    /// Calendars the user unticked. Stored as the hidden set rather than the
+    /// shown one, so a calendar added later shows up without a visit here.
+    var hiddenCalendarIds: Set<String> = []
     /// Weekday the month grid starts on, or nil for the region's own.
     var weekStartsOnMonday = false
 
@@ -270,7 +272,8 @@ struct PhotoWidgetSettings: Codable, Equatable {
         timeFormat = value(.timeFormat, defaults.timeFormat)
         dateFormat = value(.dateFormat, defaults.dateFormat)
         calendarStyle = value(.calendarStyle, defaults.calendarStyle)
-        maximumEventCount = value(.maximumEventCount, defaults.maximumEventCount)
+        calendarDays = PhotoWidgetSettings.nearestCalendarDays(value(.calendarDays, defaults.calendarDays))
+        hiddenCalendarIds = value(.hiddenCalendarIds, defaults.hiddenCalendarIds)
         weekStartsOnMonday = value(.weekStartsOnMonday, defaults.weekStartsOnMonday)
         temperatureUnit = value(.temperatureUnit, defaults.temperatureUnit)
         showsHighLow = value(.showsHighLow, defaults.showsHighLow)
@@ -314,7 +317,8 @@ struct PhotoWidgetSettings: Codable, Equatable {
         try container.encode(timeFormat, forKey: .timeFormat)
         try container.encode(dateFormat, forKey: .dateFormat)
         try container.encode(calendarStyle, forKey: .calendarStyle)
-        try container.encode(maximumEventCount, forKey: .maximumEventCount)
+        try container.encode(calendarDays, forKey: .calendarDays)
+        try container.encode(hiddenCalendarIds, forKey: .hiddenCalendarIds)
         try container.encode(weekStartsOnMonday, forKey: .weekStartsOnMonday)
         try container.encode(temperatureUnit, forKey: .temperatureUnit)
         try container.encode(showsHighLow, forKey: .showsHighLow)
@@ -343,7 +347,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case source, rotation, showsTime, showsDate, timeFormat, dateFormat
         case showsWeather, showsCalendar
-        case calendarStyle, maximumEventCount, weekStartsOnMonday
+        case calendarStyle, calendarDays, hiddenCalendarIds, weekStartsOnMonday
         case temperatureUnit, showsHighLow, showsWeatherPlace
         case fontPostScriptName, fontDisplayName, timeSize, dateSize
         case isBold, usesMonospacedDigits, textColorHex
@@ -458,7 +462,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
         case .combined:
             settings.timeSize = 30
             settings.calendarStyle = .events
-            settings.maximumEventCount = 2
+            settings.calendarDays = 1
         }
         return settings
     }
@@ -466,7 +470,15 @@ struct PhotoWidgetSettings: Codable, Equatable {
     /// Sizes the pickers offer, and the bounds anything typed is clamped to.
     static let timeSizeRange: ClosedRange<Double> = 18...72
     static let dateSizeRange: ClosedRange<Double> = 9...28
-    static let eventCountRange: ClosedRange<Int> = 1...5
+    /// The day spans the Days menu offers (EX-02 §5b).
+    static let calendarDayChoices = [1, 2, 3, 7]
+
+    /// A stored day count that is not one of the choices — typed into the
+    /// file by hand, or from a build that offered others — rounds up to the
+    /// next choice, so nothing is shown short of what was asked for.
+    static func nearestCalendarDays(_ days: Int) -> Int {
+        calendarDayChoices.first { $0 >= days } ?? calendarDayChoices.last ?? 7
+    }
 
     /// Point size for one widget family, relative to the medium one the user
     /// sized against. A small family is narrower, not a different design.

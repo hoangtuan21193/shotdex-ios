@@ -99,10 +99,7 @@ final class PhotoWidgetSettingsStore {
         updated.dateFormat = PhotoWidgetFormat.sanitized(pattern: updated.dateFormat)
         updated.timeSize = updated.timeSize.clamped(to: PhotoWidgetSettings.timeSizeRange)
         updated.dateSize = updated.dateSize.clamped(to: PhotoWidgetSettings.dateSizeRange)
-        updated.maximumEventCount = min(
-            max(updated.maximumEventCount, PhotoWidgetSettings.eventCountRange.lowerBound),
-            PhotoWidgetSettings.eventCountRange.upperBound
-        )
+        updated.calendarDays = PhotoWidgetSettings.nearestCalendarDays(updated.calendarDays)
         if !WidgetTextColor.isStorable(hex: updated.textColorHex) {
             updated.textColorHex = WidgetTextColor.fallbackHex
         }

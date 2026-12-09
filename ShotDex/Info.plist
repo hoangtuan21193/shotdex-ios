@@ -31,9 +31,9 @@
 		<true/>
 	</dict>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>ShotDex reads today's events so the calendar widget can list them on your Home Screen. Only their titles, times and colours are copied, and only for today.</string>
+	<string>ShotDex reads your coming events so the widget can list them on your Home Screen. Only their titles, times and colours are copied, for the next seven days.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>ShotDex reads today's events so the calendar widget can list them on your Home Screen.</string>
+	<string>ShotDex reads your coming events so the widget can list them on your Home Screen.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_smb._tcp</string>

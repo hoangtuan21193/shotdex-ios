@@ -264,33 +264,6 @@ struct PhotoWidgetDataTests {
 
     // MARK: Events
 
-    @Test func theEventListCutsOffAndCountsWhatIsLeft() {
-        let events = (0..<5).map { index in
-            CalendarSnapshot.Event(
-                id: "\(index)",
-                title: "Event \(index)",
-                startDate: date(2026, 9, 20, hour: 9 + index),
-                endDate: date(2026, 9, 20, hour: 10 + index),
-                isAllDay: false,
-                colorHex: nil
-            )
-        }
-        let visible = CalendarFormat.visibleEvents(events, limit: 3)
-        #expect(visible.shown.count == 3)
-        #expect(visible.remaining == 2)
-        #expect(CalendarFormat.visibleEvents(events, limit: 9).remaining == 0)
-    }
-
-    /// A small widget gives up rows for the month grid and for nothing else:
-    /// on its own the event list has the whole widget.
-    @Test func onlyTheGridCostsASmallWidgetItsEventRows() {
-        #expect(CalendarFormat.eventLimit(isCompact: true, showsGrid: true, maximum: 5) == 2)
-        #expect(CalendarFormat.eventLimit(isCompact: true, showsGrid: false, maximum: 5) == 5)
-        #expect(CalendarFormat.eventLimit(isCompact: false, showsGrid: true, maximum: 5) == 5)
-        // A user who asked for one event gets one, grid or no grid.
-        #expect(CalendarFormat.eventLimit(isCompact: true, showsGrid: true, maximum: 1) == 1)
-    }
-
     /// The Lock Screen strip has room for one event, so which one it picks is
     /// the whole design: what is running or still to come, and an all-day
     /// entry only when nothing timed is left.
@@ -636,10 +609,10 @@ struct PhotoWidgetDataTests {
         #expect(PhotoWidgetComponent.components(settings: settings).contains(.weather))
     }
 
-    /// A widget left unrefreshed overnight must not show yesterday's meetings
-    /// as today's.
-    @Test func eventsAreOnlyOfferedForTheDayTheyWereReadFor() {
-        let snapshot = CalendarSnapshot(
+    /// A widget left unrefreshed for a week must not show last week's
+    /// meetings as this week's; a one-day file from before v3 covers its day.
+    @Test func eventsAreOnlyOfferedForTheDaysTheyWereReadFor() {
+        var snapshot = CalendarSnapshot(
             dayKey: WidgetSharedContainer.dayKey(for: date(2026, 9, 20), calendar: calendar),
             events: [],
             hasAccess: true,
@@ -647,6 +620,9 @@ struct PhotoWidgetDataTests {
         )
         #expect(snapshot.events(on: date(2026, 9, 20), calendar: calendar) != nil)
         #expect(snapshot.events(on: date(2026, 9, 21), calendar: calendar) == nil)
+        snapshot.dayCount = 7
+        #expect(snapshot.events(on: date(2026, 9, 26), calendar: calendar) != nil)
+        #expect(snapshot.events(on: date(2026, 9, 27), calendar: calendar) == nil)
     }
 
     @Test func anAllDayEventSaysSoInsteadOfATime() {

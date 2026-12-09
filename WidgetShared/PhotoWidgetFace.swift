@@ -12,6 +12,9 @@ struct PhotoWidgetFace: View {
     let settings: PhotoWidgetSettings
     /// Widget width in points; every size scales from it.
     let width: Double
+    /// Widget height in points, when known — it decides how many event rows
+    /// the list has room for (EX-02 §5b). Nil lists everything.
+    var height: Double?
     var weather: WeatherSnapshot?
     var calendarSnapshot: CalendarSnapshot?
     /// Tall families get the grid and the event list; a small one has room for
@@ -144,13 +147,7 @@ struct PhotoWidgetFace: View {
 
     @ViewBuilder
     private var calendarRows: some View {
-        let style = settings.calendarStyle
-        // A small family has room for one of the two, and the grid is the one
-        // that is still readable at that size.
-        let showsGrid = style.showsGrid
-        let showsEvents = style.showsEvents && !(isCompact && style == .both)
-
-        if showsGrid {
+        if settings.calendarStyle.showsGrid {
             MonthGridView(
                 date: date,
                 settings: settings,
@@ -159,8 +156,7 @@ struct PhotoWidgetFace: View {
                 accent: resolvedColor
             )
             .frame(maxWidth: gridWidth)
-        }
-        if showsEvents {
+        } else {
             // An event line is cut, never shrunk: the face allows shrinking so
             // a long clock format still fits, but applying that to a list made
             // the titles a different size from the times beside them.
@@ -177,65 +173,97 @@ struct PhotoWidgetFace: View {
     /// system gives its content, and less the preview's own padding.
     private var rowWidth: CGFloat { max(40, width - 32) }
 
+    private var eventSize: CGFloat { supportingSize(for: .calendar) * 0.9 }
+
+    /// One row of the list — a heading or an event — with its spacing.
+    private var eventLineHeight: CGFloat { eventSize * 1.3 + 2 }
+
+    /// How many list rows fit under whatever else this block draws. Worked
+    /// out from the widget's height rather than measured, because a widget is
+    /// drawn once: there is no second pass in which to notice the overflow.
+    private var eventLines: Int {
+        guard let height else { return .max }
+        var used = PhotoWidgetArrangedFace<EmptyView>.inset * 2 + 12
+        if draws(.time) { used += headlineSize * 1.2 + 4 }
+        if draws(.date) { used += supportingSize(for: .date) * 1.3 + 4 }
+        if draws(.weather) {
+            used += weatherTemperatureSize * 1.25 + 4
+            if settings.showsHighLow { used += supportingSize(for: .weather) * 1.2 }
+            if settings.showsWeatherPlace { used += supportingSize(for: .weather) * 1.2 }
+        }
+        return max(2, Int((height - used) / eventLineHeight))
+    }
+
     @ViewBuilder
     private var eventRows: some View {
-        if calendarSnapshot == nil {
-            // No file yet: the app has not read the calendar since this widget
-            // was set up. That is not the same as being refused, and must not
-            // read like it.
-            Text("Open ShotDex to read today")
-                .font(font(size: supportingSize * 0.9, isBold: false))
-                .opacity(0.9)
-        } else if let snapshot = calendarSnapshot, snapshot.hasAccess {
-            if let events = snapshot.events(on: date), !events.isEmpty {
-                let limit = CalendarFormat.eventLimit(
-                    isCompact: isCompact,
-                    showsGrid: settings.calendarStyle.showsGrid,
-                    maximum: settings.maximumEventCount
+        if let snapshot = calendarSnapshot, snapshot.hasAccess, snapshot.covers(date) {
+            let sections = CalendarAgenda.sections(
+                events: snapshot.events,
+                at: date,
+                days: settings.calendarDays,
+                hiddenCalendarIds: settings.hiddenCalendarIds
+            )
+            if sections.isEmpty {
+                eventNote(
+                    settings.calendarDays == 1
+                        ? String(localized: "Nothing left today")
+                        : String(localized: "No events in the next \(settings.calendarDays) days")
                 )
-                let visible = CalendarFormat.visibleEvents(events, limit: limit)
+            } else {
+                let fitted = CalendarAgenda.fit(sections, lines: eventLines)
                 VStack(alignment: .leading, spacing: 2) {
-                    ForEach(visible.shown) { event in
-                        HStack(spacing: 5) {
-                            Circle()
-                                .fill(event.colorHex.map { WidgetTextColor.color(hex: $0) } ?? resolvedColor)
-                                .frame(width: 5, height: 5)
-                            Text(CalendarFormat.timeString(for: event))
-                                .font(font(size: supportingSize(for: .calendar) * 0.9, isBold: false))
-                                .monospacedDigit()
-                                .opacity(0.9)
-                                .fixedSize()
-                            // The title is the only part that may be cut, and
-                            // it is cut rather than allowed to widen the row:
-                            // a long event name used to push the whole line
-                            // past both edges of the widget, taking the
-                            // colour dot off the left with it.
-                            Text(event.title)
-                                .font(font(size: supportingSize(for: .calendar) * 0.9, isBold: false))
-                                .lineLimit(1)
-                                .truncationMode(.tail)
+                    ForEach(fitted.sections) { section in
+                        Text(section.title)
+                            .font(font(size: eventSize * 0.8, isBold: true))
+                            .opacity(0.7)
+                            .lineLimit(1)
+                            .frame(width: rowWidth, alignment: .leading)
+                        ForEach(section.events) { event in
+                            eventRow(event)
                         }
-                        // Every row is bounded by the widget, not by its own
-                        // longest title: an unbounded row grew past both edges
-                        // and took the colour dot off the left with it.
-                        .frame(width: rowWidth, alignment: .leading)
                     }
-                    if visible.remaining > 0 {
-                        Text("+\(visible.remaining) more")
-                            .font(font(size: supportingSize(for: .calendar) * 0.85, isBold: false))
+                    if fitted.remaining > 0 {
+                        Text("+\(fitted.remaining) more")
+                            .font(font(size: eventSize * 0.95, isBold: false))
                             .opacity(0.85)
                     }
                 }
-            } else {
-                Text(snapshot.events(on: date) == nil ? "Open ShotDex for today" : "Nothing on today")
-                    .font(font(size: supportingSize(for: .calendar) * 0.9, isBold: false))
-                    .opacity(0.9)
             }
+        } else if calendarSnapshot?.hasAccess == false {
+            eventNote(String(localized: "Calendar access is off"))
         } else {
-            Text("Calendar access is off")
-                .font(font(size: supportingSize(for: .calendar) * 0.9, isBold: false))
-                .opacity(0.9)
+            // No read at all yet, or one too old to cover today: not the same
+            // as being refused, and must not read like it.
+            eventNote(String(localized: "Open ShotDex to read your calendar"))
         }
+    }
+
+    private func eventRow(_ event: CalendarSnapshot.Event) -> some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(event.colorHex.map { WidgetTextColor.color(hex: $0) } ?? resolvedColor)
+                .frame(width: 5, height: 5)
+            Text(CalendarFormat.timeString(for: event))
+                .font(font(size: eventSize, isBold: false))
+                .monospacedDigit()
+                .opacity(0.9)
+                .fixedSize()
+            // The title is the only part that may be cut, and it is cut rather
+            // than allowed to widen the row: a long event name used to push
+            // the whole line past both edges of the widget, taking the colour
+            // dot off the left with it.
+            Text(event.title)
+                .font(font(size: eventSize, isBold: false))
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .frame(width: rowWidth, alignment: .leading)
+    }
+
+    private func eventNote(_ text: String) -> some View {
+        Text(text)
+            .font(font(size: eventSize, isBold: false))
+            .opacity(0.9)
     }
 
     // MARK: Shared

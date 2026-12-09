@@ -45,7 +45,7 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
             // and that line has no group of its own.
             if groups.isEmpty {
                 PhotoWidgetFace(
-                    date: date, settings: settings, width: size.width,
+                    date: date, settings: settings, width: size.width, height: size.height,
                     weather: weather, calendarSnapshot: calendarSnapshot,
                     isCompact: isCompact, components: [],
                     textColor: smartColor(forRect: CGRect(origin: .zero, size: size))
@@ -117,6 +117,7 @@ private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
             date: date,
             settings: settings,
             width: size.width,
+            height: size.height,
             weather: weather,
             calendarSnapshot: calendarSnapshot,
             isCompact: isCompact,
