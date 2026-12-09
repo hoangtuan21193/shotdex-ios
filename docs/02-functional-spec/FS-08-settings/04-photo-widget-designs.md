@@ -49,14 +49,14 @@ dính trên cùng.
 |---|---|---|
 | **Content** | bốn hàng công tắc có biểu tượng: **Time** · **Date** · **Calendar** · **Weather**; dưới mỗi công tắc đang bật là các tuỳ chọn của nó (định dạng giờ/ngày; kiểu lịch, số ngày, lịch hiển thị, quyền lịch; đơn vị, cao/thấp, địa điểm, quyền vị trí) | công tắc **luôn ở đầu**, tắt thì phần dưới ẩn |
 | **Photo** | nguồn (Photo / Album), **Change Photo** (7 mức), **Order** (Random / In Order), Dim Photo, Photo Zoom, Reset Photo Framing, Remove Photo | §5 |
-| **Text & Color** | Typeface, Bold, Monospaced Digits, ô màu (Smart + 8), Legibility, Text Size | §6 không đổi |
+| **Text & Color** | dòng đầu cho biết đang sửa cho ai: **All Lines** (chip Photo) hoặc **Time / Date / Calendar / Weather** (chip dòng đó). Rồi Typeface, Bold, ô màu (Smart + 8) — **riêng từng dòng** (§6b); Monospaced Digits, Legibility, Text Size — chung cả widget | §6, §6b |
 | **Layout** | dòng đang chọn: Position, nudge pad, thanh cỡ, Center, Deselect; Stack Everything Together; **Tall Layout** (chỉ khi cỡ Tall/Extra Large được chọn ở dải cỡ — §5c) | §4 không đổi |
 
 - **Chú thích dưới mục chỉ còn một dòng**. Đoạn văn cũ (vd "Sizes are for the medium widget; the small
   and large ones scale from them", "ShotDex copies the photos into the widget's own storage…") bỏ khỏi
   màn; điều cần biết chuyển vào tên hàng hoặc trạng thái hàng.
 - **Chip "Photo" chính là "không chọn dòng nào" được đặt tên ra** (giữ nguyên).
-- **Chọn một dòng trên bản xem trước thì chuyển sang tab Layout** — thay luật cũ "cuộn tới Arrangement".
+- **Chọn một dòng trên bản xem trước thì chuyển sang tab Layout** (trừ khi đang ở Text & Color — §6b) — thay luật cũ "cuộn tới Arrangement".
   Chỉ chuyển khi đi **từ không-chọn-gì sang có chọn**; bỏ chọn thì tab giữ nguyên.
 - **Cửa sổ thấp (Z4) — bỏ.** Popover Large ra đời vì bản xem trước ghim ăn 58–76% chiều cao 669pt; khi bản
   xem trước cuộn đi cùng danh sách (D1) thì Large và Tall vẽ thẳng trong danh sách như mọi máy. AC-20…24
@@ -135,6 +135,20 @@ Lưu bằng một giá trị riêng thay cho mã màu, vì **màu chưa quyết 
   màu tím đứng lẻ một hàng, nên 3 cột × 3 hàng.
 - Nút ô màu từng đo được **38pt** dù đã đặt chiều cao tối thiểu 44: chiều cao đặt **ngoài** nút, mà kiểu nút
   phẳng chỉ nhận chạm ở chỗ nhãn vẽ — nên khung và vùng chạm phải nằm **bên trong** nhãn.
+
+## 6b. Font riêng từng dòng (v3, chốt 2026-12-09)
+
+- **Typeface, Bold và màu chữ** chọn được cho **từng dòng** (Time, Date, Calendar, Weather). Mỗi dòng lưu
+  một **ghi đè tuỳ chọn**; trống nghĩa là theo kiểu chung của widget.
+- Chọn ở tab **Text & Color**, theo chip đang chọn: chip **Photo** (không chọn dòng nào) → sửa kiểu chung,
+  hàng đầu ghi **All Lines**; chip một dòng → chỉ sửa dòng đó, hàng đầu ghi tên dòng.
+- Dòng đã có ghi đè thì hàng tương ứng có nút **Use Widget Style** để xoá ghi đè. Đổi kiểu chung **không**
+  đè lên dòng đã có ghi đè.
+- **Chung cả widget, không tách**: Monospaced Digits, Legibility, Text Size (hệ số cỡ) — tách ra không đổi
+  được gì nhìn thấy mà nhân số hàng lên bốn lần. Cỡ từng dòng vẫn chỉnh bằng thanh cỡ ở tab Layout (§4).
+- Chọn một dòng trên bản xem trước khi đang ở tab Text & Color thì **ở lại tab đó** (luật "chuyển sang
+  Layout" ở §3 chỉ áp khi đang ở Content hoặc Photo).
+- Dữ liệu cũ không có ghi đè → mọi dòng theo kiểu chung (decode khoan dung, không migration).
 
 ## 7. Lưu
 

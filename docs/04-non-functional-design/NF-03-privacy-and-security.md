@@ -69,14 +69,13 @@ extension widget — widget chỉ đọc bản ghi app để lại trong thư m�
 
 | Gửi đi | Không gửi |
 |---|---|
-| toạ độ **làm tròn 2 chữ số thập phân** (~1 km) tới `api.open-meteo.com` | toạ độ chính xác, tên chỗ, ảnh, mã nhận dạng do app tạo |
+| toạ độ **làm tròn 2 chữ số thập phân** (~1 km) tới **WeatherKit** của Apple (v3, chốt 2026-12-09 — thay Open-Meteo) | toạ độ chính xác, tên chỗ, ảnh, mã nhận dạng do app tạo |
 
-- Không key, không tài khoản; tự làm mới khi bản ghi cuối đã quá 30 phút, chỉ khi có widget thời tiết — lần lấy hỏng không ghi gì, nên khi mất mạng hay
-  không có vị trí, mỗi lần mở app lại thử; nút làm mới thời tiết
-  trong Settings của widget (`PhotoWidgetSettingsScreen.refreshWeather`) bỏ qua giới hạn đó — mỗi lần bấm là một yêu cầu.
-- Open-Meteo thấy cả địa chỉ IP của yêu cầu, như mọi máy chủ web.
+- Gọi qua WeatherKit (capability gắn App ID, không key trong app); tự làm mới khi bản ghi cuối đã quá **3 giờ**, chỉ khi có widget thời tiết — lần lấy hỏng không ghi gì, nên khi mất mạng hay
+  không có vị trí, mỗi lần mở app lại thử. Không có nút làm mới tay (v3 bỏ) — mọi lượt gọi đi qua cùng một giới hạn 3 giờ để giữ trong gói miễn phí.
+- Apple Weather thấy địa chỉ IP của yêu cầu, như mọi máy chủ web; WeatherKit là dịch vụ của nền tảng nhưng ShotDex chủ động gửi toạ độ, nên vẫn khai.
 - Tên chỗ (thành phố) do `CLGeocoder` của Apple trả: API hệ thống gửi toạ độ **chưa làm tròn** tới Apple — dịch vụ của
-  nền tảng, không phải ShotDex hay đối tác thu, nên không vào bản khai. Bảng "Không gửi" ở trên nói về Open-Meteo.
+  nền tảng, không phải ShotDex hay đối tác thu, nên không vào bản khai. Bảng "Không gửi" ở trên nói về WeatherKit.
 - Bản khai ghi **Coarse Location**, không gắn danh tính, không theo dõi, App Functionality (§4).
 
 ## 3. Metadata khi chia sẻ và xuất
@@ -131,7 +130,7 @@ from this app?" → **Yes**. Mọi mục: **Linked to the user? No** · **Used f
 
 | Nhóm trên App Store Connect | Kiểu dữ liệu | Ai gửi, đi đâu | iOS | Mac |
 |---|---|---|---|---|
-| Location | **Coarse Location** | widget thời tiết → `api.open-meteo.com` (§2d) | ✔ | — |
+| Location | **Coarse Location** | widget thời tiết → WeatherKit (§2d) | ✔ | — |
 | Identifiers | **Device ID** | mã khoá App Attest kèm phiếu hỗ trợ → `api.shotdex.app` (§2) | ✔ | ✔ |
 | User Content | **Customer Support** | nội dung phiếu hỗ trợ (§2) | ✔ | ✔ |
 | Diagnostics | **Other Diagnostic Data** | phiên bản app/OS, model máy, số ảnh làm tròn, log nếu người dùng bật (§2) | ✔ | ✔ |

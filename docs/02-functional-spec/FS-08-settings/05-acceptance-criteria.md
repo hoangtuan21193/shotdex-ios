@@ -3,7 +3,7 @@
 `FS-08.05` · cập nhật 2026-12-09
 
 **Một câu:** 19 tiêu chí cho **bố cục theo bề rộng và tìm kiếm**, cộng 5 cho trình sửa widget trên cửa sổ thấp
-(AC-20–AC-24, Z4 — **bị thay bởi widget v3**), cộng 18 cho **widget v3** (AC-25–AC-42, §1b); Share có bảng riêng ở [06 §7](06-share-metadata-privacy.md).
+(AC-20–AC-24, Z4 — **bị thay bởi widget v3**), cộng 22 cho **widget v3** (AC-25–AC-46, §1b); Share có bảng riêng ở [06 §7](06-share-metadata-privacy.md).
 
 ## 1. Bảng
 
@@ -62,16 +62,20 @@ Nguồn: [intent](../../_intents/2026-12-09-widget-v3-ux.md) · quyết định 
 | AC-40 | Order = Random, 48 khung | tính khung cho 48 chu kỳ liên tiếp | đủ 48 khung khác nhau, không lặp; cùng design id cho cùng dãy ở hai lần gọi | ⚠️ chưa có — test thuần |
 | AC-41 | album 200 ảnh đã giữ 48 | app làm mới một lần | còn đúng 48 khung, ≤ 12 khung thay bằng ảnh chưa từng giữ; tổng dung lượng thư mục ≤ 8 MB | ⚠️ chưa có — test writer trên demo library |
 | AC-42 | On This Day, cỡ Tall trên Duo trong, 6 năm có ảnh ngày này | dựng widget | lưới 6 ô, mỗi ô một năm có nhãn năm; 3 năm thì 3 ô lấp đủ khung không chừa ô trống | ⚠️ chưa có — sim-shot inner |
+| AC-43 | design có kiểu chung SF Pro, chưa ghi đè dòng nào | chọn chip **Date**, tab Text & Color, chọn Typeface **New York** | dòng ngày vẽ New York, giờ/lịch vẫn SF Pro; hàng đầu tab ghi "Date"; mở lại app vẫn giữ | ⚠️ chưa có — test thuần resolve style + sim-shot |
+| AC-44 | Date đã ghi đè New York | chọn chip Photo, đổi kiểu chung sang **Avenir** | giờ và lịch thành Avenir, ngày **vẫn** New York; chọn lại chip Date, bấm **Use Widget Style** → ngày thành Avenir | ⚠️ chưa có — test thuần |
+| AC-45 | Weather bật, lần lấy gần nhất cách 2 giờ 59 phút / 3 giờ 1 phút | app vào foreground | 2:59 → **không** gọi WeatherKit; 3:01 → gọi đúng **1** lần dù có 3 widget đặt | ⚠️ chưa có — test thuần lịch lấy với đồng hồ giả |
+| AC-46 | WeatherKit trả lỗi (quota/capability), lần lấy tốt cuối cách 7 giờ | dựng widget có giờ + ngày + thời tiết | giờ và ngày vẽ bình thường; dòng thời tiết ghi "Weather out of date"; mặt widget có dòng **Apple Weather** khi đang hiện số | ⚠️ chưa có — test thuần + sim-shot |
 
 **Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
-kill (AC-36), quá nhiều sự kiện (AC-34). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi
+kill (AC-36), quá nhiều sự kiện (AC-34), WeatherKit từ chối (AC-46). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi
 chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước code của phần ảnh (FS-08.04 §5b đã mô tả hành vi).
 
 ## 2. Chưa chứng minh được
 
 - **Đầy đủ:** AC-1, AC-2, AC-3, AC-3b, AC-5, AC-12, AC-15, AC-17, AC-19.
 - **Một phần:** AC-4, AC-16.
-- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; AC-25–AC-42 (widget v3).
+- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; AC-25–AC-46 (widget v3).
 - **Bị thay:** AC-20–AC-24 (Z4) — thay bởi AC-31 khi bản xem trước cuộn được (FS-08.04 §3, chốt bỏ popover 2026-12-09).
 - **Không có đường tự động:** AC-4b (Slide Over), AC-10 (Stage Manager), AC-14 (VoiceOver) — chứng minh
   bằng hàm thuần cộng một ảnh chụp tay.
