@@ -1141,10 +1141,17 @@
    "y": 560
   },
   "PH_WidgetSettings.dc.html": {
-   "h": 874,
-   "title": "iPhone · Sửa widget: preview Medium ghim trên, chip Photo/Time/Date/Weather, tuỳ chọn dưới",
+   "h": 1352,
+   "title": "iPhone · Sửa widget (v3, 9/12): một danh sách cuộn — preview Medium + cỡ + chip (có Calendar), tab Content · Photo · Text & Color · Layout; tab Content: Time/Date/Calendar/Weather có icon, Calendar bật (Events | Month, Days 1·2·3·7, Calendars › All, quyền); dưới máy: dải mini dính dưới thanh điều hướng khi cuộn qua preview",
    "w": 402,
    "x": 15906,
+   "y": 560
+  },
+  "PH_WidgetFaces.dc.html": {
+   "h": 874,
+   "title": "iPhone · Mặt widget (v3, 9/12): Small 158 (giờ trên ảnh) · Medium 329×158 (ảnh + Events, Days 2) · Large 329×345 (ảnh trên + lịch theo ngày, +3 more)",
+   "w": 402,
+   "x": 45744,
    "y": 560
   },
   "TX_P_TextPanel.dc.html": {
@@ -1301,6 +1308,7 @@
   "PH_DateRange.dc.html",
   "PH_Settings.dc.html",
   "PH_WidgetSettings.dc.html",
+  "PH_WidgetFaces.dc.html",
   "PH_CompressionPresets.dc.html",
   "PH_CameraDatabase.dc.html",
   "PH_Support.dc.html",

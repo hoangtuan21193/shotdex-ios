@@ -179,8 +179,8 @@
    "y": 560
   },
   "IP_WidgetSettings.dc.html": {
-   "h": 1032,
-   "title": "iPad · Sửa widget: xem trước trái, tuỳ chọn hai cột",
+   "h": 1280,
+   "title": "iPad · Sửa widget v3: một danh sách — xem trước Medium, dải cỡ 5 (Small…Extra Large·Tall), tab Content (Calendar mở: Events, Days 2), dải mini ở chú thích dưới khung",
    "w": 1376,
    "x": 52416,
    "y": 560
@@ -1094,6 +1094,13 @@
    "w": 1376,
    "x": 0,
    "y": 560
+  },
+  "IP_WidgetFaces.dc.html": {
+   "h": 1210,
+   "title": "iPad · Mặt widget v3: Extra Large 715×338 (đo trên máy), Tall 334×550 Photo on Top · Full Photo, On This Day Tall",
+   "w": 1376,
+   "x": 121432,
+   "y": 560
   }
  },
  "order": [
@@ -1247,7 +1254,8 @@
   "IP_EventAlbumsReturn.dc.html",
   "IP_ExternalDisplay.dc.html",
   "IP_ExternalScreen.dc.html",
-  "IP_Unlock.dc.html"
+  "IP_Unlock.dc.html",
+  "IP_WidgetFaces.dc.html"
  ],
  "notes": {
   "sec_app": {

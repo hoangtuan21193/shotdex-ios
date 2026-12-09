@@ -555,8 +555,8 @@
       "y": 1609
     },
     "DC_WidgetSettings.dc.html": {
-      "h": 678,
-      "title": "Duo màn ngoài · Sửa widget: preview 329pt ghim trên, Background và Time and Date",
+      "h": 1142,
+      "title": "Duo màn ngoài · Sửa widget v3: một danh sách trái rail 84pt — preview Medium, Small·Medium·Large, tab Content; dưới viền: trạng thái cuộn (dải mini, Calendar, Weather tắt)",
       "w": 466,
       "x": 15288,
       "y": 1609
@@ -1240,8 +1240,8 @@
       "y": 560
     },
     "DI_WidgetSettings.dc.html": {
-      "h": 669,
-      "title": "Duo mở · Sửa widget: preview ghim trên, sidebar mới (ô icon) chọn Widgets",
+      "h": 763,
+      "title": "Duo mở · Sửa widget v3: một danh sách — preview Medium (Tall 334×550 scrolls), cỡ Small·Medium·Large·Tall, chip, tab Content·Photo·Text & Color·Layout; dưới viền: dải mini",
       "w": 951,
       "x": 32992,
       "y": 560
@@ -1704,6 +1704,13 @@
       "w": 951,
       "x": 0,
       "y": 560
+    },
+    "DI_WidgetFaces.dc.html": {
+      "h": 669,
+      "title": "Duo mở · Mặt widget Tall 334×550: Photo on Top · Full Photo · On This Day",
+      "w": 1146,
+      "x": 88766,
+      "y": 560
     }
   },
   "createdOnFiles": {
@@ -1872,6 +1879,7 @@
     "DI_DateRange.dc.html",
     "DI_Settings.dc.html",
     "DI_WidgetSettings.dc.html",
+    "DI_WidgetFaces.dc.html",
     "DI_CompressionPresets.dc.html",
     "DI_CameraDatabase.dc.html",
     "DI_Support.dc.html",
