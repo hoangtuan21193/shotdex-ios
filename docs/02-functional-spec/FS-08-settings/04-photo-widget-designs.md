@@ -1,7 +1,7 @@
 # FS-08.04 — Photo Widget designs
 
 `FS-08.04` · `Features/Settings/PhotoWidgetDesignsScreen.swift` · `PhotoWidgetSettingsScreen`
-· `WidgetShared/` · cập nhật 2026-10-02
+· `WidgetShared/` · cập nhật 2026-12-09 (widget v3 — [intent](../../_intents/2026-12-09-widget-v3-ux.md), quyết định `.planboard/widget-v3/DECISIONS.md`)
 
 **Một câu:** màn sửa widget ảnh — danh sách design, bản xem trước kéo được, và **mỗi dòng chữ đặt riêng**.
 
@@ -13,7 +13,10 @@ Phía widget (payload, dòng thời gian, quyền): [EX-02](../../03-extensions-
   bỏ chọn và kéo ảnh.
 - **Cử chỉ giữ trạng thái tạm, chỉ ghi lại khi nhả tay.** Ghi vào kho ở mỗi khung sẽ đẩy một thay đổi ngược
   về chính cái view đang tự đo mình, và giao diện **sập**.
-- **Bản xem trước không được cuộn ra khỏi ngón tay** — nó là thứ mọi hàng bên dưới đang sửa.
+- **Bản xem trước cuộn đi cùng danh sách, nhưng không biến mất** (v3, D1): khi nó khuất, một **dải mini**
+  dính trên cùng cho thấy widget đang trông thế nào. Kéo chữ và phóng ảnh chỉ làm trên bản xem trước to —
+  dải mini chỉ để nhìn và chạm để quay về. *Thay luật cũ "không được cuộn ra khỏi ngón tay": luật đó giữ
+  cử chỉ nhưng để lại cho danh sách chưa tới nửa màn ở cỡ Large.*
 - Về đúng 100% thì **xoá khỏi file** thay vì lưu số 1.
 
 ## 2. Danh sách design
@@ -27,37 +30,41 @@ Mỗi hàng là tên + một dòng phụ "widget này mang những gì — lấy
 
 ## 3. Màn cài đặt một design
 
-Cấu trúc: **bản xem trước ghim trên cùng → đường kẻ → danh sách tuỳ chọn**. Không phải một danh sách có bản
-xem trước nằm trong đó.
+Cấu trúc (v3): **một danh sách cuộn** — hàng đầu là bản xem trước (kèm dải chọn cỡ và hàng chip thành
+phần), ngay dưới là **dải 4 tab**, rồi các mục của tab đang chọn. Khi bản xem trước khuất, **dải mini** hiện
+dính trên cùng.
 
 | Thành phần | Chi tiết |
 |---|---|
-| Chuyển cỡ | dải chọn ngay dưới bản xem trước: Small 158×158 · Medium 329×158 · Large 329×345 — đúng số đo iOS dùng trên máy 6,1" |
+| Chuyển cỡ | dải chọn ngay dưới bản xem trước: Small 158×158 · Medium 329×158 · Large 329×345 — đúng số đo iOS dùng trên máy 6,1". **Thêm** (v3, D9): **Tall** 334×550 trên Duo màn trong và iPad iOS 27+, **Extra Large** trên iPad. Dải chỉ hiện cỡ mà thiết bị đang chạy đặt được |
 | Hàng chip thành phần | **Photo** · Time · Date · Weather · Calendar — viên nang cao 32pt nhưng **nút cao 44pt**; quá năm chip hoặc cỡ chữ lớn thì hàng **cuộn ngang** chứ không bị cắt |
-| Bàn phím mũi tên | bốn mũi tên bước 5% khoảng trống + nút đưa về giữa |
-| Thanh cỡ | **mọi dòng đều đổi cỡ được** (bản cũ chỉ có hai thanh, với tới giờ và dòng phụ, còn khối thời tiết và lịch không có cỡ riêng) |
-| Các mục | Background · Time and Date · Calendar · Weather · Typeface · Color · **Arrangement** |
+| Dải tab (v3, D2) | **Content** · **Photo** · **Text & Color** · **Layout** — một điều khiển phân đoạn của hệ thống, cao ≥ 44pt; nhớ tab cuối theo design trong phiên |
+| Dải mini (v3, D1) | ảnh thu nhỏ của chính mặt widget + tên design; vùng chạm ≥ 44pt; chạm → cuộn về bản xem trước to. Chiều cao chốt ở board, không phải hằng số mới |
+| Bàn phím mũi tên | bốn mũi tên bước 5% khoảng trống + nút đưa về giữa (tab Layout) |
+| Thanh cỡ | **mọi dòng đều đổi cỡ được** (tab Layout) |
 
-- **Chip "Photo" chính là "không chọn dòng nào" được đặt tên ra**: luật "không chọn gì thì kéo và phóng ăn
-  vào ảnh" đúng nhưng vô hình, và đây cũng là đường quay về ảnh mà không phải mò khe hở giữa hai dòng chữ.
-- **Chọn một dòng thì cuộn thẳng tới Arrangement** — nó là mục thứ bảy, nên chọn khối thời tiết trên một
-  bản xem trước 158pt xong thì các điều khiển của chính nó nằm dưới năm mục không liên quan, không có gì
-  báo là chúng tồn tại. Chỉ cuộn khi đi **từ không-chọn-gì sang có chọn**; bỏ chọn thì không giật danh sách
-  đi đâu cả.
-- **Cửa sổ thấp** (cao dưới 720pt, [NF-05 §4](../../04-non-functional-design/NF-05-device-and-os-compatibility.md) — Duo trong
-  951×669 và Duo ngoài 466×678) (Z4):
-  - Bản xem trước ghim cao **tối đa 158pt** ở mọi cỡ; Small và Medium vẽ như thường.
-  - Chạm **Large** mở một **popover** neo vào ô Large, chứa bản xem trước Large cùng hàng chip, cùng mọi cử chỉ
-    chọn, kéo, phóng. Popover giữ là popover cả ở chiều cao compact, không thành sheet toàn màn.
-  - Đóng popover thì bản xem trước ghim về lại cỡ trước đó và dải chọn cỡ chọn lại cỡ đó.
-  - *Vì* preview Large ghim trên 669pt ăn 58–76% chiều cao, danh sách tuỳ chọn còn 160–280pt.
-  - Board: `DI_WidgetSettings` · `DC_WidgetSettings` (`PH_`, `IP_` không đổi).
-- Calendar và Weather **không còn bị khoá theo loại widget** — mỗi mục mở đầu bằng một công tắc, phần còn
-  lại hiện theo công tắc đó. Một design mới bật sẵn **giờ và ngày**, tắt hai cái kia — đúng cái người ta
-  đặt nhiều nhất, và hai cái kia chỉ cách một công tắc.
-- **"Stack Everything Together" và "Reset Photo Framing" là hành động phá huỷ** (xoá mọi vị trí và cỡ đã kéo
-  tay, hoặc mọi mức phóng và vị trí ảnh). **Không thêm hộp xác nhận** — kéo lại được trong vài giây, mức mất
-  mát thấp hơn hẳn "Remove Photo", mà chính nút đó cũng chỉ đánh dấu là phá huỷ chứ không hỏi lại.
+**Bốn tab chứa gì** (gom từ bảy mục cũ, không thêm mục nào ngoài phần v3):
+
+| Tab | Mục | Ghi chú |
+|---|---|---|
+| **Content** | bốn hàng công tắc có biểu tượng: **Time** · **Date** · **Calendar** · **Weather**; dưới mỗi công tắc đang bật là các tuỳ chọn của nó (định dạng giờ/ngày; kiểu lịch, số ngày, lịch hiển thị, quyền lịch; đơn vị, cao/thấp, địa điểm, quyền vị trí) | công tắc **luôn ở đầu**, tắt thì phần dưới ẩn |
+| **Photo** | nguồn (Photo / Album), **Change Photo** (7 mức), **Order** (Random / In Order), Dim Photo, Photo Zoom, Reset Photo Framing, Remove Photo | §5 |
+| **Text & Color** | Typeface, Bold, Monospaced Digits, ô màu (Smart + 8), Legibility, Text Size | §6 không đổi |
+| **Layout** | dòng đang chọn: Position, nudge pad, thanh cỡ, Center, Deselect; Stack Everything Together; **Tall Layout** (chỉ khi cỡ Tall/Extra Large được chọn ở dải cỡ — §5c) | §4 không đổi |
+
+- **Chú thích dưới mục chỉ còn một dòng**. Đoạn văn cũ (vd "Sizes are for the medium widget; the small
+  and large ones scale from them", "ShotDex copies the photos into the widget's own storage…") bỏ khỏi
+  màn; điều cần biết chuyển vào tên hàng hoặc trạng thái hàng.
+- **Chip "Photo" chính là "không chọn dòng nào" được đặt tên ra** (giữ nguyên).
+- **Chọn một dòng trên bản xem trước thì chuyển sang tab Layout** — thay luật cũ "cuộn tới Arrangement".
+  Chỉ chuyển khi đi **từ không-chọn-gì sang có chọn**; bỏ chọn thì tab giữ nguyên.
+- **Cửa sổ thấp (Z4) — bỏ.** Popover Large ra đời vì bản xem trước ghim ăn 58–76% chiều cao 669pt; khi bản
+  xem trước cuộn đi cùng danh sách (D1) thì Large và Tall vẽ thẳng trong danh sách như mọi máy. AC-20…24
+  (chưa làm) bị thay bằng AC-31.
+  Chốt 2026-12-09: bỏ hẳn popover — một đường cho mọi máy; trên Duo phải cuộn mới tới dải tab.
+- Calendar và Weather **không bị khoá theo loại widget** — design mới bật sẵn **giờ và ngày** (giữ nguyên).
+- "Stack Everything Together" và "Reset Photo Framing" **không hỏi lại** (giữ nguyên).
+- **Không có bước chọn mẫu** khi tạo design (D2 đã bỏ gallery mẫu): Add Design vẫn vào thẳng màn cài đặt.
 
 ## 4. Đặt từng thành phần
 
@@ -77,17 +84,35 @@ phóng để đổi cỡ **chính dòng đó**.
   không bao giờ ghi lại**, nên ai từng đặt chữ ở góc nào thì lần kéo đầu bắt đầu từ đó.
 - **Widget và bản xem trước dùng chung một phép đặt** — một dòng không thể nằm hai chỗ khác nhau giữa hai bên.
 
-## 5. Ảnh nền
+## 5. Ảnh nền (tab Photo)
 
-- **Bám tay kể cả ở mức 1×**: phần thừa tính **theo tỉ lệ ảnh thật**, không chỉ theo mức phóng — một ảnh 3:2
-  trong ô vuông đã bị cắt ~39pt mỗi bên trước khi phóng, và đó chính là phần hai ngón kéo ra xem được. Bản
-  cũ kéo ở 1× không làm gì cả.
-- Phóng khi **không có dòng nào đang chọn** thì phóng ảnh, tối đa **3×**. Trong lúc phóng thì việc kéo dòng
-  chữ **tạm ngưng** — tâm hai ngón luôn trôi, mà một dòng vừa đổi cỡ vừa trượt đi đúng là cái "hai việc một
-  lúc" vừa bỏ. Riêng ảnh nền thì **giữ cả hai**, vì phóng ảnh và chọn phần ảnh còn lại vốn là một động tác.
-- **Chọn nguồn ảnh**: "Photo" mở ô chọn ảnh của hệ thống; "Album" mở **lưới cover dùng chung với tab
-  Collections** — cùng câu hỏi "cái nào đây" thì cùng câu trả lời: tên nằm **trên** ảnh, lớp tối đo theo độ
-  sáng dải dưới, và ô tìm kiếm khớp **bỏ dấu, bỏ hoa thường** đúng như ô chọn album ngoài màn hình chính.
+- **Bám tay kể cả ở mức 1×**, phóng tối đa **3×**, chọn nguồn Photo / Album qua ô chọn hệ thống và lưới
+  cover dùng chung với Collections — giữ nguyên như bản trước.
+
+### 5b. Album tự đổi ảnh (v3, D6, D8)
+
+- **Change Photo**: 15 Minutes · 30 Minutes · 1 Hour · 3 Hours · 6 Hours · Every Day · Never — mặc định
+  **1 Hour** cho album mới chọn. Hàng chỉ hiện khi nguồn là album.
+- **Order**: **Random** (mặc định) · **In Order**. Random là hoán vị **cố định theo design** đổi mỗi vòng —
+  không lặp lại một ảnh trước khi đi hết các ảnh đang giữ, và hai widget cùng design hiện cùng một ảnh.
+- Menu **Edit Widget** trên Home Screen có **cùng 7 mức** cộng "As Set in ShotDex" (EX-02 §3).
+- Ảnh đổi đúng mốc chu kỳ tính từ nửa đêm địa phương (15 phút: :00 :15 :30 :45; 3 giờ: 0h 3h 6h…), nên
+  đổi mức không làm ảnh nhảy lung tung giữa chu kỳ.
+- **Giữ tới 48 ảnh mỗi album** (thay 12). Album nhiều hơn thì mỗi lần app làm mới thay **tối đa 12** ảnh
+  bằng ảnh chưa giữ, nên lâu dần đi hết album. Ảnh mới thêm vào album được lấy ở lần làm mới kế tiếp;
+  **"Refresh Now" thôi là bước bắt buộc** — giữ hàng đó nhưng chỉ như nút làm mới ngay.
+- Album rỗng / bị xoá / chỉ có video: hàng nguồn nói rõ ("No photos in this album") và widget giữ ảnh cũ
+  đã chép cho tới khi người dùng đổi nguồn.
+
+### 5c. Bố cục cỡ cao (v3, D10)
+
+Hàng **Tall Layout** (tab Layout) với hai lựa chọn, **mặc định Photo on Top**:
+
+- **Photo on Top** — ảnh chiếm ~45% trên, giờ/ngày đặt trên ảnh; dưới là danh sách sự kiện trên nền tối lấy
+  màu từ ảnh (cùng lưới độ sáng §6).
+- **Full Photo** — ảnh phủ kín, danh sách sự kiện trên một tấm kính mờ ở nửa dưới.
+
+Design không bật lịch thì cả hai kiểu vẽ ảnh phủ kín. Cỡ Small/Medium/Large không có lựa chọn này.
 
 ## 6. Màu chữ "Smart"
 

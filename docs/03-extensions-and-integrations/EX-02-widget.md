@@ -1,16 +1,19 @@
 # EX-02 — Widget
 
 `EX-02` · `ShotDexWidget/` · `WidgetShared/` · `ShotDex/App/Widgets/`
-· test `WidgetSharedTests` · `PhotoWidgetDataTests` (49 ca) · cập nhật 2026-10-02
+· test `WidgetSharedTests` · `PhotoWidgetDataTests` (49 ca) · cập nhật 2026-12-09 (widget v3)
 
-**Một câu:** hai widget đọc dữ liệu app đã ghi sẵn vào vùng chia sẻ — widget **không bao giờ tự đi lấy** ảnh,
-lịch, thời tiết hay vị trí.
+**Một câu:** hai widget đọc dữ liệu app đã ghi sẵn vào vùng chia sẻ — riêng **lịch** thì Photo Widget tự đọc
+(v3), để sự kiện đúng mà không cần mở app; ảnh, thời tiết và vị trí widget vẫn **không bao giờ tự đi lấy**.
 
 ## 1. Quy tắc
 
-- **Không widget nào đọc thư viện ảnh, lịch, mạng hay vị trí.** App ghi sẵn dữ liệu; widget chỉ đọc file.
-  Một extension tự đi lấy là đẩy việc đó sang một tiến trình thứ hai chạy theo lịch của hệ thống thay vì
-  theo ý người dùng.
+- **Không widget nào đọc thư viện ảnh, mạng hay vị trí.** App ghi sẵn dữ liệu; widget chỉ đọc file.
+- **Ngoại lệ duy nhất: lịch** (v3, A1). Photo Widget đọc EventKit **bằng quyền app đã được cấp**, mỗi lần
+  dựng dòng thời gian — vì lịch đổi theo ý người dùng ở app khác, và chờ ShotDex được mở là widget sai cả
+  ngày. Widget **không bao giờ xin quyền**; chưa có quyền thì vẫn đọc file app ghi (nói "lịch đang tắt").
+  Spike 2026-12-09: iOS 26.5 và 27.1 trả `fullAccess` trong tiến trình widget (intent, mục Kết quả spike).
+  Chưa thử trên máy thật.
 - **App không bao giờ tự hiện hộp xin quyền lịch hay vị trí** — chỉ hai nút trong màn cài đặt widget mới hỏi.
 - **Một mặt widget duy nhất** vẽ mọi hàng **và cũng là bản xem trước trong Settings** — một bản xem trước
   thứ hai là cách bản xem trước bắt đầu nói dối.
@@ -23,8 +26,8 @@ lịch, thời tiết hay vị trí.
 
 | Widget | Cỡ | Nội dung |
 |---|---|---|
-| **On This Day** | nhỏ / vừa / lớn / dải Lock Screen | ảnh nền + "N years ago" + số ảnh; cỡ lớn là lưới tối đa 4 ô, mỗi ô một năm |
-| **Photo Widget** | mọi cỡ hệ thống + cả ba dạng Lock Screen | vẽ chữ **trên ảnh hoặc album người dùng chọn**; định dạng, font, màu, cỡ, vị trí và độ tối đều lấy từ **design** nó đang mặc ([FS-08.04](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md)) |
+| **On This Day** | nhỏ / vừa / lớn / **cao** (v3) / **Extra Large** iPad (v3) / dải Lock Screen | ảnh nền + "N years ago" + số ảnh; cỡ lớn là lưới tối đa 4 ô, mỗi ô một năm; **cỡ cao và Extra Large: lưới tối đa 6 ô**, mỗi ô một năm (D11) |
+| **Photo Widget** | nhỏ / vừa / lớn / **cao** `systemExtraLargePortrait` (iOS 27+, Duo trong 334×550, iPad) / **Extra Large** (iPad) + cả ba dạng Lock Screen | vẽ chữ **trên ảnh hoặc album người dùng chọn**; định dạng, font, màu, cỡ, vị trí và độ tối đều lấy từ **design** nó đang mặc ([FS-08.04](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md)) |
 
 - **Một widget, nhiều design** — không phải bốn loại cứng. Bốn loại cũ khác nhau **đúng ở giá trị mặc
   định**, mà lại lấy mất năng lực: một widget "đồng hồ" không thể thêm thời tiết dù mặt widget vẽ được.
@@ -47,7 +50,7 @@ Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
 | **Design** (đầu tiên) | **đây là chỗ hai widget cạnh nhau trông khác nhau được** — hệ thống lưu câu trả lời này **theo từng widget đã đặt**, còn design nó trỏ tới nằm trong một file dùng chung. Để trống thì rơi về design đầu tiên, nên widget vừa thả xuống đã vẽ được |
 | **Photo** | 100 ảnh mới nhất, mỗi mục có ngày giờ và **một thumbnail 180px** để menu vẽ thành hàng có ảnh. **Thắng Album** khi cả hai cùng được đặt |
 | **Album** | danh mục album do app ghi ra (id, tên, số ảnh) — phần hỏi đáp này chạy trong tiến trình widget nên **không được đụng thư viện ảnh**, chỉ đọc file |
-| **Change Photo**, **Dim Photo** | có lựa chọn "As Set in ShotDex" để **không** ghi đè cấu hình trong app |
+| **Change Photo**, **Dim Photo** | có lựa chọn "As Set in ShotDex" để **không** ghi đè cấu hình trong app. Change Photo có đủ **7 mức** như trong app (v3, FS-08.04 §5b) |
 
 - Menu chỉ là **một danh sách**, không phải lưới, nên phần ảnh lẻ đúng nghĩa là "ảnh chụp gần đây" chứ
   không phải cả thư viện.
@@ -73,9 +76,9 @@ Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
 | Việc | Cách làm |
 |---|---|
 | On This Day | ghi **hôm nay + 2 ngày kế**, mỗi ngày một file dữ liệu + tối đa 4 ảnh; ảnh đại diện **lấy mỗi năm một tấm trước**; chỉ duyệt 60 ảnh đầu; render **không dùng mạng** |
-| Photo Widget | 1 ảnh (nguồn ảnh lẻ) hoặc tối đa **12** ảnh (nguồn album, chỉ ảnh tĩnh), **cho phép mạng** vì đó là ảnh người dùng tự chọn |
+| Photo Widget | 1 ảnh (nguồn ảnh lẻ) hoặc tối đa **48** ảnh (nguồn album, chỉ ảnh tĩnh, v3), thay dần tối đa 12 ảnh mỗi lần làm mới; **cho phép mạng** vì đó là ảnh người dùng tự chọn |
 | Thời tiết | dùng **dịch vụ mở, không cần khoá** — dịch vụ thời tiết của Apple đòi quyền gắn với App ID nên sẽ tối thui với ai tự build. Toạ độ **làm tròn 2 chữ số (~1km)** trước khi gửi và xin ở độ chính xác thấp; đọc lại khi quá 30 phút; quá **3 giờ** thì widget nói "Weather out of date" thay vì hiện số cũ |
-| Lịch | chỉ **hôm nay**, tối đa 8 sự kiện, chỉ chép **tiêu đề + giờ + màu lịch**. **Không bao giờ tự xin quyền** — chưa cấp thì ghi rõ "không có quyền" và widget nói lịch đang tắt |
+| Lịch | **dự phòng** cho widget (v3): **7 ngày** từ hôm nay, bỏ lịch người dùng ẩn, chỉ chép **tiêu đề + giờ + màu lịch**; ghi khi mở app, khi trở lại foreground và khi lịch báo đổi lúc app đang sống. **Không bao giờ tự xin quyền** — chưa cấp thì ghi rõ "không có quyền" và widget nói lịch đang tắt |
 | Ảnh | cạnh dài **1600px, JPEG 0,85**, kèm việc dọn bớt file cũ |
 
 - **Quyền là thứ người dùng tự bật**: hai điểm duy nhất gọi hệ thống là nút **Allow Calendar Access** và
@@ -105,10 +108,35 @@ Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
   phút** — thành phần hiển thị giờ của hệ thống **không nhận định dạng tuỳ chọn**, nên muốn tự chọn định
   dạng thì phải trả giá bằng một mốc mỗi phút, và đó cũng là lý do **giây bị loại khỏi định dạng khi lưu**.
   Ảnh giải mã **một lần cho cả dòng thời gian** rồi dùng lại theo vị trí.
+- **Lịch trong dòng thời gian** (v3): mỗi lần dựng, widget đọc sự kiện 7 ngày; ngoài các mốc giờ, thêm một
+  mốc ở **mỗi lúc một sự kiện kết thúc** và ở **nửa đêm**, để sự kiện xong rơi khỏi danh sách và ngày mới
+  bắt đầu đúng giờ mà không cần nạp lại. Dòng thời gian không dài quá **30 phút** khi có lịch — đó là độ trễ
+  tối đa của một sự kiện vừa thêm ở app Lịch.
+  Chốt 2026-12-09: 30 phút (~48 lần nạp/ngày, trong ngân sách hệ thống).
+- **Ảnh album theo chu kỳ** (v3): khung hiện ở thời điểm *t* = vị trí theo chu kỳ đã chọn, tính từ nửa đêm;
+  Random dùng hoán vị cố định theo id design. Hàm thuần, có test.
 - **Liên kết sâu**: `shotdex://on-this-day?day=YYYY-MM-DD` và `shotdex://photo?id=…` (id có dấu `/` nên
   phải nằm ở phần tham số). App nhận rồi quy về cùng một đường điều hướng như mọi lối vào khác.
 
+## 5b. Danh sách sự kiện (v3, D3–D5)
+
+- Một kiểu **Events** với **Days: 1 · 2 · 3 · 7** (mặc định 2), cạnh kiểu **Month** (lưới tháng giữ nguyên).
+  Kiểu "chỉ sự kiện hôm nay" cũ chính là Days = 1.
+- **Nhóm theo ngày**: tiêu đề `TODAY` / `TOMORROW` / thứ + ngày theo locale; **ngày không có sự kiện bỏ qua**;
+  sự kiện cả ngày đứng đầu ngày của nó; sự kiện kéo nhiều ngày hiện ở mỗi ngày nó phủ.
+- **Sự kiện hôm nay đã kết thúc bị ẩn** (D4) — tính theo giờ của từng mốc trong dòng thời gian.
+- **Hết chỗ**: cắt theo chiều cao thật của cỡ widget, dòng cuối là `+N more` đếm mọi sự kiện còn lại trong
+  khoảng ngày đã chọn. Không còn bước "Events Listed" 1…5 — số dòng do chiều cao quyết.
+  Chốt 2026-12-09: bỏ stepper, số dòng do chiều cao quyết.
+- **Không có sự kiện nào trong cả khoảng**: một dòng "No events in the next N days".
+- **Lịch hiển thị** (D5): mặc định mọi lịch; người dùng **bỏ tick** từng lịch trong Settings. Lưu là **tập lịch bị
+  ẩn**, nên lịch thêm sau tự hiện. Lịch bị xoá khỏi máy thì id ẩn của nó vô hại.
+
 ## 6. Ràng buộc kỹ thuật
+
+- Đọc lịch trong widget cần `NSCalendarsFullAccessUsageDescription` trong Info.plist của **extension**
+  (spike 2026-12-09). Truy vấn 7 ngày chạy trong ngân sách thời gian và bộ nhớ của một lượt dựng; không
+  giữ `EKEventStore` qua lượt.
 
 - Thư mục dùng chung là **một nhóm file thuộc CẢ hai target**: mỗi target là một thư mục được đồng bộ, nên
   cùng một file chỉ vào được nhiều target khi thư mục đó được khai trong từng target.
@@ -137,3 +165,4 @@ rồi dừng cuộn (ô phải nét lên); đọc log của app ở phân hệ t
 49 ca test phủ phần thuần: khoá ngày, liên kết sâu, lưới tháng, cắt danh sách sự kiện, vị trí thành phần,
 chuyển đổi dữ liệu bản cũ, thứ tự ưu tiên cấu hình, chọn thư mục theo nguồn, định dạng thời tiết.
 Phần giao diện **chưa viết** — xem [README — Việc còn nợ](../README.md#6-việc-còn-nợ).
+Widget v3: AC-25…AC-42 ở [FS-08.05 §1b](../02-functional-spec/FS-08-settings/05-acceptance-criteria.md).

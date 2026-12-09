@@ -1,9 +1,9 @@
 # FS-08.05 — Tiêu chí nghiệm thu
 
-`FS-08.05` · cập nhật 2026-10-02
+`FS-08.05` · cập nhật 2026-12-09
 
 **Một câu:** 19 tiêu chí cho **bố cục theo bề rộng và tìm kiếm**, cộng 5 cho trình sửa widget trên cửa sổ thấp
-(AC-20–AC-24, Z4); Share có bảng riêng ở [06 §7](06-share-metadata-privacy.md).
+(AC-20–AC-24, Z4 — **bị thay bởi widget v3**), cộng 18 cho **widget v3** (AC-25–AC-42, §1b); Share có bảng riêng ở [06 §7](06-share-metadata-privacy.md).
 
 ## 1. Bảng
 
@@ -36,11 +36,43 @@
 | AC-23 | (Z4) Duo ngoài 466×678 | chạm Large | popover như AC-21, nằm trái rail 84pt, không bị cắt | ⚠️ chưa có |
 | AC-24 | (Z4) iPhone 402×874 và iPad 13" ngang | chạm Large | không có popover: bản xem trước ghim đổi sang Large như hiện tại | ⚠️ chưa có |
 
+## 1b. Widget v3 (FS-08.04 §3, §5b, §5c · EX-02 §5, §5b)
+
+Nguồn: [intent](../../_intents/2026-12-09-widget-v3-ux.md) · quyết định `.planboard/widget-v3/DECISIONS.md`.
+Ảnh test chỉ dùng demo library, không ảnh có mặt người. "Sự kiện mẫu" = lịch sim được seed 3 lịch
+(Work, Home, Holidays) với sự kiện cố định ghi trong script.
+
+| # | Cho | Khi | Thì | Chứng minh |
+|---|---|---|---|---|
+| AC-25 | iPhone 402×874, design có lịch, cỡ Large | mở màn cài đặt design | hàng đầu danh sách là bản xem trước Large 329×345; dải tab 4 mục nằm ngay dưới chip; không có dải mini | ⚠️ chưa có — `Tools/ui-drive` dump |
+| AC-26 | như AC-25 | cuộn danh sách 400pt | bản xem trước khuất; dải mini hiện dính dưới thanh điều hướng, cao ≥ 44pt, chứa ảnh thu nhỏ khớp mặt widget; mép trên nội dung tab ≤ y của dải mini + chiều cao dải | ⚠️ chưa có — ui-drive swipe + dump |
+| AC-27 | dải mini đang hiện | chạm dải mini | danh sách cuộn về đầu, bản xem trước to hiện đủ 345pt, dải mini ẩn | ⚠️ chưa có |
+| AC-28 | design bất kỳ, tab Content | chạm dòng giờ trên bản xem trước | dòng giờ được chọn và tab đổi sang **Layout**; chạm nền (bỏ chọn) thì tab vẫn là Layout | ⚠️ chưa có |
+| AC-29 | tab Content, Calendar tắt | bật công tắc Calendar | hiện ngay dưới công tắc: kiểu Events/Month, Days 1·2·3·7, Calendars, quyền lịch; Weather/Time/Date không đổi vị trí | ⚠️ chưa có |
+| AC-30 | iOS 26.5 **và** 18.6 | mở màn cài đặt và cuộn như AC-26 | cùng tập điều khiển ở cả hai bản (tab, mini, chip, cỡ); không control nào nằm dưới thanh điều hướng | ⚠️ chưa có — `ios26-parity` |
+| AC-31 | Duo trong 951×669 iOS 27.1 | mở màn cài đặt, chọn cỡ **Tall** | bản xem trước Tall 334×550 vẽ trong danh sách, cuộn được; dải cỡ có Small·Medium·Large·Tall, **không** có Extra Large; không có popover | ⚠️ chưa có — `Tools/sim-shot inner` |
+| AC-32 | widget Events, Days = 2, sự kiện mẫu: hôm nay 09:30–10:00 và 14:00–15:00, mai cả ngày + 08:00 | dựng mặt widget ở mốc 11:00 hôm nay, cỡ Large | thứ tự dòng: `TODAY`, 14:00; `TOMORROW`, cả-ngày, 08:00; sự kiện 09:30 **không** có | ⚠️ chưa có — test thuần dựng danh sách |
+| AC-33 | Days = 7, có ngày thứ 3 không có sự kiện | dựng danh sách | ngày đó không có tiêu đề; ngày thứ 4 theo ngay sau ngày thứ 2 | ⚠️ chưa có — test thuần |
+| AC-34 | 9 sự kiện trong khoảng, cỡ Small chỉ đủ 3 dòng | dựng mặt widget | 2 dòng sự kiện + dòng `+7 more` (đếm cả sự kiện ngày sau); không dòng nào tràn khung | ⚠️ chưa có — test thuần + ảnh |
+| AC-35 | người dùng ẩn lịch Holidays | dựng danh sách | không sự kiện nào của Holidays; thêm lịch mới "Trips" sau đó thì sự kiện của Trips có mặt | ⚠️ chưa có — test thuần (tập ẩn) |
+| AC-36 | widget đã đặt trên sim, quyền lịch Allowed, ShotDex **không chạy** (đã kill) | thêm sự kiện 30 phút tới bằng app Lịch | widget hiện sự kiện đó trong ≤ 30 phút mà ShotDex không được mở | ⚠️ chưa có — sim-shot trước/sau; **máy thật chưa thử** |
+| AC-37 | widget Events ở 23:59 hôm nay, ShotDex không chạy | dòng thời gian sang 00:00 | tiêu đề đầu là `TODAY` của ngày mới, không còn sự kiện hôm qua; không cần nạp lại (mốc nửa đêm có trong dòng thời gian) | ⚠️ chưa có — test thuần các mốc |
+| AC-38 | quyền lịch **Denied** hoặc Not Requested | dựng widget Events | widget nói lịch đang tắt (như hiện tại); widget **không** gọi xin quyền; Settings hiện Open Settings / Allow | ⚠️ chưa có |
+| AC-39 | album 60 ảnh, Change Photo = 15 Minutes, Order = In Order | tính khung ở 10:00, 10:14, 10:15 | 10:00 và 10:14 cùng khung *k*, 10:15 là *k+1* | ⚠️ chưa có — test thuần `frameIndex` mọi mức |
+| AC-40 | Order = Random, 48 khung | tính khung cho 48 chu kỳ liên tiếp | đủ 48 khung khác nhau, không lặp; cùng design id cho cùng dãy ở hai lần gọi | ⚠️ chưa có — test thuần |
+| AC-41 | album 200 ảnh đã giữ 48 | app làm mới một lần | còn đúng 48 khung, ≤ 12 khung thay bằng ảnh chưa từng giữ; tổng dung lượng thư mục ≤ 8 MB | ⚠️ chưa có — test writer trên demo library |
+| AC-42 | On This Day, cỡ Tall trên Duo trong, 6 năm có ảnh ngày này | dựng widget | lưới 6 ô, mỗi ô một năm có nhãn năm; 3 năm thì 3 ô lấp đủ khung không chừa ô trống | ⚠️ chưa có — sim-shot inner |
+
+**Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
+kill (AC-36), quá nhiều sự kiện (AC-34). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi
+chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước code của phần ảnh (FS-08.04 §5b đã mô tả hành vi).
+
 ## 2. Chưa chứng minh được
 
 - **Đầy đủ:** AC-1, AC-2, AC-3, AC-3b, AC-5, AC-12, AC-15, AC-17, AC-19.
 - **Một phần:** AC-4, AC-16.
-- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18, AC-20–AC-24 (Z4, chưa làm).
+- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; AC-25–AC-42 (widget v3).
+- **Bị thay:** AC-20–AC-24 (Z4) — thay bởi AC-31 khi bản xem trước cuộn được (FS-08.04 §3, chốt bỏ popover 2026-12-09).
 - **Không có đường tự động:** AC-4b (Slide Over), AC-10 (Stage Manager), AC-14 (VoiceOver) — chứng minh
   bằng hàm thuần cộng một ảnh chụp tay.
 - Các mục khác của FS-08 (index, notifications, phần còn lại của widget, playback…) **chưa có AC nào** — xem
