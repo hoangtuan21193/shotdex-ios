@@ -281,10 +281,20 @@ struct PhotoWidget: Widget {
         .description(
             "The time, the date, the month, today's events or the weather — over a photo or album you choose. Pick which of your designs this one wears."
         )
-        .supportedFamilies([
-            .systemSmall, .systemMedium, .systemLarge,
+        .supportedFamilies(PhotoWidgetFamilies.home + [
             .accessoryRectangular, .accessoryInline, .accessoryCircular,
         ])
+    }
+}
+
+/// The Home Screen sizes the photo widgets come in. Tall is
+/// `systemExtraLargePortrait` (iOS 27: the Duo's inner screen, iPad); Extra
+/// Large only ever appears on an iPad, which is where iOS offers it.
+enum PhotoWidgetFamilies {
+    static var home: [WidgetFamily] {
+        var families: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge]
+        if #available(iOS 27.0, *) { families.append(.systemExtraLargePortrait) }
+        return families
     }
 }
 

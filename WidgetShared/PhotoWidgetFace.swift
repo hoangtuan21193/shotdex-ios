@@ -27,6 +27,9 @@ struct PhotoWidgetFace: View {
     /// — the Smart swatch. Nil means the user chose a fixed colour, and the
     /// hex in the settings is the answer.
     var textColor: Color?
+    /// True for the face drawn for one line with its own style laid over the
+    /// widget's — it must not look the style up a second time.
+    var isLineFace = false
 
     private var resolvedColor: Color {
         textColor ?? WidgetTextColor.color(hex: settings.textColorHex)
@@ -43,20 +46,24 @@ struct PhotoWidgetFace: View {
     var body: some View {
         VStack(alignment: horizontalAlignment, spacing: 4) {
             if draws(.time) {
-                Text(PhotoWidgetFormat.timeString(for: date, settings: settings))
-                    .font(font(size: headlineSize, isBold: settings.isBold))
-                    .reportsComponentFrame(.time)
+                line(.time) {
+                    Text(PhotoWidgetFormat.timeString(for: date, settings: settings))
+                        .font(font(size: headlineSize, isBold: settings.isBold))
+                }
             }
             if draws(.date) {
-                Text(PhotoWidgetFormat.dateString(for: date, settings: settings))
-                    .font(font(size: supportingSize(for: .date), isBold: false))
-                    .reportsComponentFrame(.date)
+                line(.date) {
+                    Text(PhotoWidgetFormat.dateString(for: date, settings: settings))
+                        // Only a line styled on its own is bold: the widget's
+                        // Bold has always meant the headline.
+                        .font(font(size: supportingSize(for: .date), isBold: isLineFace && settings.isBold))
+                }
             }
             if draws(.weather) {
-                weatherRow.reportsComponentFrame(.weather)
+                line(.weather) { weatherRow }
             }
             if draws(.calendar) {
-                calendarRows.reportsComponentFrame(.calendar)
+                line(.calendar) { calendarRows }
             }
             if isEmpty {
                 // A widget with every row off would be an empty rectangle the
@@ -73,6 +80,35 @@ struct PhotoWidgetFace: View {
         )
         .minimumScaleFactor(0.5)
         .multilineTextAlignment(textAlignment)
+    }
+
+    /// One line, drawn in the widget's style — or, when the user gave that
+    /// line a style of its own, by a face for that line alone with the style
+    /// laid over (FS-08.04 §6b). Either way it reports its own frame.
+    @ViewBuilder
+    private func line<Content: View>(
+        _ component: PhotoWidgetComponent,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        if !isLineFace, settings.hasLineStyle(component) {
+            let ownColor = settings.lineStyles[component.rawValue]?.textColorHex
+            PhotoWidgetFace(
+                date: date,
+                settings: settings.resolved(for: component),
+                width: width,
+                height: height,
+                weather: weather,
+                calendarSnapshot: calendarSnapshot,
+                isCompact: isCompact,
+                components: [component],
+                // A fixed colour of its own beats the Smart answer for the
+                // block; a Smart one of its own takes the block's.
+                textColor: ownColor.map { WidgetTextColor.isSmart(hex: $0) ? (textColor ?? .white) : WidgetTextColor.color(hex: $0) } ?? textColor,
+                isLineFace: true
+            )
+        } else {
+            content().reportsComponentFrame(component)
+        }
     }
 
     /// Whether this instance draws a given piece: the widget's own rules

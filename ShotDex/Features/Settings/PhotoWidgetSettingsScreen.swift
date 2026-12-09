@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Everything one photo widget shows — its picture, what is written over it,
 /// and how — written to the App Group the widget reads.
@@ -25,7 +26,21 @@ struct PhotoWidgetSettingsScreen: View {
     @State private var weather: WeatherSnapshot?
     @State private var calendarSnapshot: CalendarSnapshot?
     @State private var isRefreshingWeather = false
-    @State private var previewFamily: PhotoWidgetPreviewFamily = .medium
+    @State private var previewFamily: PhotoWidgetPreviewFamily = Self.initialFamily
+
+    /// Medium, or — in a debug build — the size named by the
+    /// `-ShotDexWidgetPreviewFamily tall` launch argument, because a UI test
+    /// cannot pick from a SwiftUI menu on the Duo's inner screen.
+    private static var initialFamily: PhotoWidgetPreviewFamily {
+        #if DEBUG
+        if let name = UserDefaults.standard.string(forKey: "ShotDexWidgetPreviewFamily"),
+           let family = PhotoWidgetPreviewFamily(rawValue: name) {
+            return family
+        }
+        #endif
+        return .medium
+    }
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var calendarAccess: CalendarSnapshotWriter.Access = .notDetermined
     @State private var locationAccess: WidgetLocationProvider.Access = .notDetermined
     @State private var previewImage: Image?
@@ -120,10 +135,16 @@ struct PhotoWidgetSettingsScreen: View {
         }
         .sheet(isPresented: $isFontPickerPresented) {
             PhotoWidgetFontPicker { choice in
-                store.update(designId) {
-                    $0.fontPostScriptName = choice.postScriptName
-                    $0.fontDisplayName = choice.displayName
-                }
+                updateStyle(
+                    widget: {
+                        $0.fontPostScriptName = choice.postScriptName
+                        $0.fontDisplayName = choice.displayName
+                    },
+                    line: {
+                        $0.fontPostScriptName = choice.postScriptName
+                        $0.fontDisplayName = choice.displayName
+                    }
+                )
             }
         }
         .alert("Time Format", isPresented: $isCustomTimeFormatPresented) {
@@ -303,9 +324,16 @@ struct PhotoWidgetSettingsScreen: View {
                 "Size",
                 value: previewFamily.title,
                 selection: $previewFamily,
-                options: PhotoWidgetPreviewFamily.allCases.map { ($0, $0.menuTitle) }
+                options: availableFamilies.map { ($0, $0.menuTitle) }
             )
         }
+    }
+
+    private var availableFamilies: [PhotoWidgetPreviewFamily] {
+        PhotoWidgetPreviewFamily.available(
+            isPad: UIDevice.current.userInterfaceIdiom == .pad,
+            isRegularWidth: horizontalSizeClass == .regular
+        )
     }
 
     private var tabSection: some View {
@@ -775,19 +803,52 @@ struct PhotoWidgetSettingsScreen: View {
 
     // MARK: Text & Color
 
+    /// The line Text & Color is editing, or nil for the whole widget
+    /// (FS-08.04 §6b).
+    private var styledLine: PhotoWidgetComponent? { selectedComponent }
+
+    /// What the rows show: the selected line's style with its overrides laid
+    /// over, or the widget's own.
+    private var styleSettings: PhotoWidgetSettings {
+        styledLine.map { settings.resolved(for: $0) } ?? settings
+    }
+
+    /// Writes a style change to the selected line, or to the widget when no
+    /// line is selected.
+    private func updateStyle(
+        widget: @escaping (inout PhotoWidgetSettings) -> Void,
+        line: @escaping (inout PhotoWidgetSettings.LineStyle) -> Void
+    ) {
+        if let styledLine {
+            store.update(designId) { $0.updateLineStyle(styledLine, line) }
+        } else {
+            store.update(designId, widget)
+        }
+    }
+
     private var typefaceSection: some View {
-        Section {
-            pushRow("Typeface", value: settings.fontDisplayName) { isFontPickerPresented = true }
-            if !settings.fontPostScriptName.isEmpty {
+        let shown = styleSettings
+        return Section {
+            pushRow("Typeface", value: shown.fontDisplayName) { isFontPickerPresented = true }
+            if !shown.fontPostScriptName.isEmpty {
                 Button("Use the System Font") {
-                    store.update(designId) {
-                        $0.fontPostScriptName = ""
-                        $0.fontDisplayName = "System"
-                    }
+                    updateStyle(
+                        widget: {
+                            $0.fontPostScriptName = ""
+                            $0.fontDisplayName = "System"
+                        },
+                        line: {
+                            $0.fontPostScriptName = ""
+                            $0.fontDisplayName = "System"
+                        }
+                    )
                 }
             }
-            if settings.fontPostScriptName.isEmpty {
-                Toggle("Bold", isOn: boolBinding(\.isBold))
+            if shown.fontPostScriptName.isEmpty {
+                Toggle("Bold", isOn: Binding(
+                    get: { shown.isBold },
+                    set: { value in updateStyle(widget: { $0.isBold = value }, line: { $0.isBold = value }) }
+                ))
             }
             // Swatches rather than a menu: with colour, the colour is the
             // whole answer (DESIGN.md §7.5). Three rows of three: nine 44pt
@@ -798,14 +859,27 @@ struct PhotoWidgetSettingsScreen: View {
             ) {
                 // Smart first, because it is the one answer that is right on
                 // more than one photo, and an album rotates its photos.
-                swatch(hex: WidgetTextColor.smartHex)
+                swatch(hex: WidgetTextColor.smartHex, selectedHex: shown.textColorHex)
                 ForEach(WidgetTextColor.swatches, id: \.self) { hex in
-                    swatch(hex: hex)
+                    swatch(hex: hex, selectedHex: shown.textColorHex)
                 }
             }
             .padding(.vertical, AppTheme.Spacing.xs)
+            if let styledLine, settings.hasLineStyle(styledLine) {
+                Button("Use Widget Style") {
+                    store.update(designId) { $0.lineStyles[styledLine.rawValue] = nil }
+                }
+            }
         } header: {
-            ListSectionHeader(Text("All Lines"))
+            if let styledLine {
+                ListSectionHeader(Text(styledLine.title))
+            } else {
+                ListSectionHeader(Text("All Lines"))
+            }
+        } footer: {
+            if styledLine != nil {
+                Text("Changes apply to this line only. Tap Done to style every line.")
+            }
         }
     }
 
@@ -889,10 +963,10 @@ struct PhotoWidgetSettingsScreen: View {
         }
     }
 
-    private func swatch(hex: String) -> some View {
-        let isSelected = settings.textColorHex.caseInsensitiveCompare(hex) == .orderedSame
+    private func swatch(hex: String, selectedHex: String) -> some View {
+        let isSelected = selectedHex.caseInsensitiveCompare(hex) == .orderedSame
         return Button {
-            store.update(designId) { $0.textColorHex = hex }
+            updateStyle(widget: { $0.textColorHex = hex }, line: { $0.textColorHex = hex })
         } label: {
             swatchFill(hex: hex)
                 .frame(width: 30, height: 30)

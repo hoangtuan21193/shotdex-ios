@@ -406,6 +406,10 @@ enum PhotoWidgetPreviewFamily: String, CaseIterable, Identifiable {
     case small
     case medium
     case large
+    /// `systemExtraLargePortrait`: iOS 27, the Duo's inner screen and iPad.
+    case tall
+    /// `systemExtraLarge`: iPad only.
+    case extraLarge
 
     var id: String { rawValue }
 
@@ -414,6 +418,8 @@ enum PhotoWidgetPreviewFamily: String, CaseIterable, Identifiable {
         case .small: "Small"
         case .medium: "Medium"
         case .large: "Large"
+        case .tall: "Tall"
+        case .extraLarge: "Extra Large"
         }
     }
 
@@ -427,7 +433,19 @@ enum PhotoWidgetPreviewFamily: String, CaseIterable, Identifiable {
         case .small: CGSize(width: 158, height: 158)
         case .medium: CGSize(width: 329, height: 158)
         case .large: CGSize(width: 329, height: 345)
+        case .tall: CGSize(width: 334, height: 550)
+        case .extraLarge: CGSize(width: 715, height: 338)
         }
+    }
+
+    /// The sizes the device running the app can put on its Home Screen — the
+    /// menu offers nothing the user could not then place (FS-08.04 §3).
+    /// `isRegularWidth` is what tells the Duo's inner screen from a phone.
+    static func available(isPad: Bool, isRegularWidth: Bool) -> [PhotoWidgetPreviewFamily] {
+        var families: [PhotoWidgetPreviewFamily] = [.small, .medium, .large]
+        if #available(iOS 27.0, *), isPad || isRegularWidth { families.append(.tall) }
+        if isPad { families.append(.extraLarge) }
+        return families
     }
 
     var aspectRatio: CGFloat { pointSize.width / pointSize.height }
@@ -439,7 +457,7 @@ enum PhotoWidgetPreviewFamily: String, CaseIterable, Identifiable {
     var cornerRadius: CGFloat {
         switch self {
         case .small: 22
-        case .medium, .large: 24
+        case .medium, .large, .tall, .extraLarge: 24
         }
     }
 

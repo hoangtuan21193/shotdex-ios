@@ -267,6 +267,10 @@ struct PhotoWidgetSettings: Codable, Equatable {
     /// and the calendar had no size of their own before this: the two sliders
     /// only reached the clock and the supporting lines.
     var componentScales: [String: Double] = [:]
+    /// Per-line typeface, weight and colour, keyed by
+    /// `PhotoWidgetComponent.rawValue`. A line left out follows the widget's
+    /// own style; a line with an entry keeps it when the widget style changes.
+    var lineStyles: [String: LineStyle] = [:]
     var legibility: Legibility = .shadow
     /// 0…1 — how much the photo is dimmed under the whole widget.
     var photoDimming: Double = 0.1
@@ -330,6 +334,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
         anchor = value(.anchor, defaults.anchor)
         componentAnchors = value(.componentAnchors, defaults.componentAnchors)
         componentScales = value(.componentScales, defaults.componentScales)
+        lineStyles = value(.lineStyles, defaults.lineStyles)
         legibility = value(.legibility, defaults.legibility)
         photoDimming = value(.photoDimming, defaults.photoDimming)
         appliedIntentSignature = try? container.decodeIfPresent(String.self, forKey: .appliedIntentSignature)
@@ -376,6 +381,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
         try container.encode(anchor, forKey: .anchor)
         try container.encode(componentAnchors, forKey: .componentAnchors)
         try container.encode(componentScales, forKey: .componentScales)
+        try container.encode(lineStyles, forKey: .lineStyles)
         try container.encode(legibility, forKey: .legibility)
         try container.encode(photoDimming, forKey: .photoDimming)
         try container.encode(photoScale, forKey: .photoScale)
@@ -394,7 +400,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
         case temperatureUnit, showsHighLow, showsWeatherPlace
         case fontPostScriptName, fontDisplayName, timeSize, dateSize
         case isBold, usesMonospacedDigits, textColorHex
-        case anchor, componentAnchors, componentScales, legibility, photoDimming
+        case anchor, componentAnchors, componentScales, lineStyles, legibility, photoDimming
         case photoScale, photoOffsetX, photoOffsetY
         case appliedIntentSignature
         case placement
@@ -452,6 +458,48 @@ struct PhotoWidgetSettings: Codable, Equatable {
         } else {
             componentScales[component.rawValue] = clamped
         }
+    }
+
+    /// One line's own typeface, weight and colour. Each field is optional so
+    /// a line can take, say, its own colour and keep the widget's typeface.
+    struct LineStyle: Codable, Equatable {
+        var fontPostScriptName: String?
+        var fontDisplayName: String?
+        var isBold: Bool?
+        var textColorHex: String?
+
+        var isEmpty: Bool {
+            fontPostScriptName == nil && isBold == nil && textColorHex == nil
+        }
+    }
+
+    /// The style one line is drawn in: the widget's own, with whatever that
+    /// line overrides laid over it (FS-08.04 §6b). Pure, so "changing the
+    /// widget style leaves an overridden line alone" is a test.
+    func resolved(for component: PhotoWidgetComponent) -> PhotoWidgetSettings {
+        guard let style = lineStyles[component.rawValue], !style.isEmpty else { return self }
+        var line = self
+        if let name = style.fontPostScriptName {
+            line.fontPostScriptName = name
+            line.fontDisplayName = style.fontDisplayName ?? line.fontDisplayName
+        }
+        if let bold = style.isBold { line.isBold = bold }
+        if let hex = style.textColorHex { line.textColorHex = hex }
+        line.lineStyles = [:]
+        return line
+    }
+
+    /// True when `component` has a style of its own.
+    func hasLineStyle(_ component: PhotoWidgetComponent) -> Bool {
+        lineStyles[component.rawValue].map { !$0.isEmpty } ?? false
+    }
+
+    /// Changes one line's style, dropping the entry when nothing is left in
+    /// it so the file does not fill with empty objects.
+    mutating func updateLineStyle(_ component: PhotoWidgetComponent, _ change: (inout LineStyle) -> Void) {
+        var style = lineStyles[component.rawValue] ?? LineStyle()
+        change(&style)
+        lineStyles[component.rawValue] = style.isEmpty ? nil : style
     }
 
     /// Half size to double. Past that a line either cannot be read or cannot

@@ -37,7 +37,33 @@ struct OnThisDaySnapshot: Codable, Equatable {
     var libraryStamp: String?
 
     static let directoryName = "on-this-day"
-    static let maxPhotos = 4
+    /// Six: one tile per year on the Tall widget (FS-08.04 AC-42). The widget
+    /// downsamples each to `tilePixels` before drawing, so six cost the
+    /// extension about what four full-size frames did.
+    static let maxPhotos = 6
+    /// Longest edge a tile is decoded at in the widget: a full-width tile on
+    /// the Tall widget is 334 pt, about 1000 px at 3x.
+    static let tilePixels: CGFloat = 1000
+
+    /// How a grid of `count` tiles is split into rows of at most `columns`:
+    /// the first row takes the remainder, so the hero gets the widest tile and
+    /// every row is full — three years make one wide tile over two, never a
+    /// row with a hole in it. Pure, so the layout is a test.
+    static func gridRows(count: Int, columns: Int) -> [[Int]] {
+        guard count > 0, columns > 0 else { return [] }
+        let remainder = count % columns
+        var rows: [[Int]] = []
+        var next = 0
+        if remainder > 0 {
+            rows.append(Array(0..<remainder))
+            next = remainder
+        }
+        while next < count {
+            rows.append(Array(next..<min(next + columns, count)))
+            next += columns
+        }
+        return rows
+    }
     /// Today plus this many following days are written on each refresh. Each
     /// day costs one compound OR-predicate fetch over the whole library, so
     /// this is deliberately short: enough that the widget survives a couple of

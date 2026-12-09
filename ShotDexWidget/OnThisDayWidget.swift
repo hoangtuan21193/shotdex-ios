@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import WidgetKit
 
@@ -44,12 +45,24 @@ struct OnThisDayProvider: TimelineProvider {
         let snapshot = OnThisDaySnapshot.read(dayKey: key)
         let images = (snapshot?.photos.indices ?? (0..<0)).compactMap { index -> Image? in
             guard let url = snapshot?.imageURL(at: index),
-                  let data = try? Data(contentsOf: url),
-                  let image = UIImage(data: data)
+                  let image = Self.downsampled(url, maxPixels: OnThisDaySnapshot.tilePixels)
             else { return nil }
-            return Image(uiImage: image)
+            return Image(decorative: image, scale: 1)
         }
         return OnThisDayEntry(date: date, snapshot: snapshot, images: images)
+    }
+
+    /// Decodes straight to tile size: six 1600 px frames decoded whole would
+    /// be about 40 MB, past what a widget extension is allowed.
+    private static func downsampled(_ url: URL, maxPixels: CGFloat) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }
 
@@ -63,12 +76,7 @@ struct OnThisDayWidget: Widget {
         }
         .configurationDisplayName("On This Day")
         .description("The photos you took on this date in past years.")
-        .supportedFamilies([
-            .systemSmall,
-            .systemMedium,
-            .systemLarge,
-            .accessoryRectangular,
-        ])
+        .supportedFamilies(PhotoWidgetFamilies.home + [.accessoryRectangular])
     }
 }
 
@@ -105,14 +113,54 @@ struct OnThisDayWidgetView: View {
             lockScreen
         case .systemLarge:
             large
+        case .systemExtraLarge:
+            yearGrid(columns: 3)
         case .systemMedium:
             medium
         default:
-            small
+            if #available(iOS 27.0, *), family == .systemExtraLargePortrait {
+                yearGrid(columns: 2)
+            } else {
+                small
+            }
         }
     }
 
     // MARK: Families
+
+    /// Tall and Extra Large: one tile per year, every row full
+    /// (`OnThisDaySnapshot.gridRows`), so three years fill the widget as
+    /// one wide tile over two instead of leaving empty slots.
+    private func yearGrid(columns: Int) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if hasPhotos {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(dateLine)
+                        .font(.headline)
+                    Spacer(minLength: 0)
+                    Text(countLine)
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                VStack(spacing: 6) {
+                    ForEach(
+                        Array(OnThisDaySnapshot.gridRows(count: entry.images.count, columns: columns).enumerated()),
+                        id: \.offset
+                    ) { _, row in
+                        HStack(spacing: 6) {
+                            ForEach(row, id: \.self) { index in
+                                tile(at: index)
+                            }
+                        }
+                    }
+                }
+            } else {
+                empty
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
 
     private var lockScreen: some View {
         VStack(alignment: .leading, spacing: 1) {

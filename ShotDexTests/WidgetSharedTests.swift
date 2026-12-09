@@ -66,7 +66,26 @@ struct WidgetSharedTests {
     @Test func featuredPhotosTakeOneYearEachBeforeDoublingUp() {
         // Four photos from 2025, then one each from 2024 and 2022.
         let years = [2025, 2025, 2025, 2025, 2024, 2022]
-        #expect(OnThisDaySnapshot.featuredIndices(years: years) == [0, 4, 5, 1])
+        #expect(OnThisDaySnapshot.featuredIndices(years: years, limit: 4) == [0, 4, 5, 1])
+    }
+
+    /// AC-42: six years on the Tall widget are six tiles, one per year.
+    @Test func sixYearsGiveSixTilesOneEach() {
+        let years = [2025, 2025, 2024, 2023, 2022, 2021, 2020, 2020]
+        let featured = OnThisDaySnapshot.featuredIndices(years: years)
+        #expect(featured.count == 6)
+        #expect(Set(featured.map { years[$0] }).count == 6)
+    }
+
+    /// AC-42: the tile grid never leaves a hole — the first row takes the
+    /// remainder, so three years are one wide tile over two.
+    @Test func yearGridRowsAreAlwaysFull() {
+        #expect(OnThisDaySnapshot.gridRows(count: 6, columns: 2) == [[0, 1], [2, 3], [4, 5]])
+        #expect(OnThisDaySnapshot.gridRows(count: 3, columns: 2) == [[0], [1, 2]])
+        #expect(OnThisDaySnapshot.gridRows(count: 5, columns: 2) == [[0], [1, 2], [3, 4]])
+        #expect(OnThisDaySnapshot.gridRows(count: 1, columns: 2) == [[0]])
+        #expect(OnThisDaySnapshot.gridRows(count: 4, columns: 3) == [[0], [1, 2, 3]])
+        #expect(OnThisDaySnapshot.gridRows(count: 0, columns: 2).isEmpty)
     }
 
     @Test func featuredPhotosFallBackToOrderWhenOneYearIsAll() {
@@ -246,6 +265,42 @@ struct WidgetSharedTests {
         #expect(full.assetIds.count == 48)
         #expect(full.assetIds.contains("NEW"))
         #expect(PhotoWidgetSnapshot.albumSelection(kept: ["A"], album: [], cursor: nil).assetIds.isEmpty)
+    }
+
+    /// AC-43/44: a line's own typeface survives a change to the widget's;
+    /// Use Widget Style (clearing the entry) puts it back on the widget's.
+    @Test func aLineKeepsItsOwnTypefaceUntilItFollowsTheWidgetAgain() throws {
+        var settings = PhotoWidgetSettings()
+        settings.fontPostScriptName = "SFPro"
+        settings.updateLineStyle(.date) {
+            $0.fontPostScriptName = "NewYork-Regular"
+            $0.fontDisplayName = "New York"
+        }
+        #expect(settings.resolved(for: .date).fontPostScriptName == "NewYork-Regular")
+        #expect(settings.resolved(for: .time).fontPostScriptName == "SFPro")
+
+        // Survives a round trip through the file.
+        let decoded = try JSONDecoder().decode(
+            PhotoWidgetSettings.self, from: JSONEncoder().encode(settings)
+        )
+        #expect(decoded.resolved(for: .date).fontDisplayName == "New York")
+
+        settings.fontPostScriptName = "Avenir-Book"
+        #expect(settings.resolved(for: .time).fontPostScriptName == "Avenir-Book")
+        #expect(settings.resolved(for: .calendar).fontPostScriptName == "Avenir-Book")
+        #expect(settings.resolved(for: .date).fontPostScriptName == "NewYork-Regular")
+
+        settings.lineStyles[PhotoWidgetComponent.date.rawValue] = nil
+        #expect(settings.resolved(for: .date).fontPostScriptName == "Avenir-Book")
+        #expect(!settings.hasLineStyle(.date))
+    }
+
+    @Test func anEmptyLineStyleIsNotStored() {
+        var settings = PhotoWidgetSettings()
+        settings.updateLineStyle(.time) { $0.textColorHex = "#000000" }
+        #expect(settings.hasLineStyle(.time))
+        settings.updateLineStyle(.time) { $0.textColorHex = nil }
+        #expect(settings.lineStyles.isEmpty)
     }
 
     @Test func rotationHasNoFrameWhenThereAreNoPictures() {
