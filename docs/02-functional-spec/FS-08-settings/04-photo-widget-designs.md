@@ -35,7 +35,9 @@ dòng), ngay dưới là **dải 4 tab**, rồi các mục của tab đang chọ
 
 **Chỉ một điều khiển phân đoạn trên cả màn — dải tab** (user 2026-12-09: "quá nhiều segment, loạn"). Bản
 trước xếp chồng tới năm hàng phân đoạn/chip (cỡ, chip, tab, Apply To, Photo/Album); mọi lựa chọn khác giờ
-là **hàng menu** kiểu Settings (tên trái, giá trị + ⌄ phải, chạm mở menu hệ thống). Khi bản xem trước khuất, **dải mini** hiện
+là **hàng menu** kiểu Settings (tên trái, giá trị + ⌄ phải, chạm mở menu hệ thống). Luật: danh sách ngắn cố định
+(Format, Style, Days, Source, Apply To, Change Photo, Order, Legibility) là menu ⌄; chỉ hàng **mở màn mới**
+(Album, Calendars, Typeface) giữ dấu ›. Khi bản xem trước khuất, **dải mini** hiện
 dính trên cùng.
 
 | Thành phần | Chi tiết |
