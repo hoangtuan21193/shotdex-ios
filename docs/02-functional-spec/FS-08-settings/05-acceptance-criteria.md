@@ -70,7 +70,7 @@ Nguồn: [intent](../../_intents/2026-12-09-widget-v3-ux.md) · quyết định 
 | AC-48 | Apply To = Whole Photo | kéo Brightness tới **−40**, Blur tới **60** | bản xem trước tối và mờ cả khung ngay khi kéo; widget sau lần làm mới vẽ y hệt (so ảnh xem trước với ảnh widget, sai khác ≤ 2%) | ⚠️ chưa có |
 | AC-49 | giờ ở trên, ngày ở dưới, cách nhau 200pt; Apply To = **Behind Text**, Blur 80, Brightness −30 | dựng widget | chỉ hai mảng sau giờ và sau ngày bị mờ/tối, viền mềm; điểm ảnh ở giữa hai dòng giữ nguyên pixel gốc; kéo ngày lên sát giờ thì hai mảng hoà làm một, không có vệt tối gấp đôi | ⚠️ chưa có |
 | AC-50 | màu chữ Smart, ảnh có độ sáng dưới chữ 0,50 | Brightness **+40** | độ sáng đo được = 0,70 > 0,62, chữ chuyển **đen**; Brightness −10 thì 0,45, chữ **trắng** | ⚠️ chưa có |
-| AC-51 | iPhone 402×874, design có giờ + ngày + lịch, tab Photo | mở màn cài đặt, dump phần tử | đúng **một** điều khiển phân đoạn (dải tab); cỡ là nút menu "Medium" trên thẻ xem trước; không có hàng chip; Source, Apply To là hàng menu; chạm dòng ngày → dòng chữ dưới xem trước ghi "Date selected" + Done | ⚠️ chưa có — ui-drive dump |
+| AC-51 | iPhone 402×874, design có giờ + ngày + lịch, tab Photo | mở màn cài đặt, dump phần tử | đúng **một** điều khiển phân đoạn (dải tab); cỡ là hàng menu "Size · Medium" ngay dưới bản xem trước, trên dải tab; không có hàng chip; Source, Apply To là hàng menu; chạm dòng ngày → dòng chữ dưới xem trước ghi "Date selected" + Done | ⚠️ chưa có — ui-drive dump |
 
 **Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
 kill (AC-36), quá nhiều sự kiện (AC-34), WeatherKit từ chối (AC-46). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi

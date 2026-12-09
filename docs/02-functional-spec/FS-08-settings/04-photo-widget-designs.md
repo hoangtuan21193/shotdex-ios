@@ -30,8 +30,8 @@ Mỗi hàng là tên + một dòng phụ "widget này mang những gì — lấy
 
 ## 3. Màn cài đặt một design
 
-Cấu trúc (v3): **một danh sách cuộn** — hàng đầu là bản xem trước (kèm nút chọn cỡ và một dòng nhắc chọn
-dòng), ngay dưới là **dải 4 tab**, rồi các mục của tab đang chọn.
+Cấu trúc (v3): **một danh sách cuộn** — hàng đầu là bản xem trước (kèm một dòng nhắc chọn dòng), ngay dưới là
+hàng menu **Size**, rồi **dải 4 tab**, rồi các mục của tab đang chọn.
 
 **Chỉ một điều khiển phân đoạn trên cả màn — dải tab** (user 2026-12-09: "quá nhiều segment, loạn"). Bản
 trước xếp chồng tới năm hàng phân đoạn/chip (cỡ, chip, tab, Apply To, Photo/Album); mọi lựa chọn khác giờ
@@ -42,7 +42,7 @@ dính trên cùng.
 
 | Thành phần | Chi tiết |
 |---|---|
-| Chuyển cỡ | **nút menu** ở góc trên trái thẻ xem trước, ghi cỡ đang xem ("Medium ⌄"), vùng chạm ≥ 44pt; menu liệt kê: Small 158×158 · Medium 329×158 · Large 329×345 — đúng số đo iOS dùng trên máy 6,1". **Thêm** (v3, D9): **Tall** 334×550 trên Duo màn trong và iPad iOS 27+, **Extra Large** trên iPad. Menu chỉ liệt kê cỡ mà thiết bị đang chạy đặt được |
+| Chuyển cỡ | **hàng menu "Size"** trong một thẻ riêng ngay dưới bản xem trước, trên dải tab — luôn thấy dù đang ở tab nào (user 2026-12-09: nút nhỏ trên thẻ xem trước khó nhìn); giá trị "Medium ⌄"; menu liệt kê: Small 158×158 · Medium 329×158 · Large 329×345 — đúng số đo iOS dùng trên máy 6,1". **Thêm** (v3, D9): **Tall** 334×550 trên Duo màn trong và iPad iOS 27+, **Extra Large** trên iPad. Menu chỉ liệt kê cỡ mà thiết bị đang chạy đặt được |
 | Chọn dòng | **bỏ hàng chip**. Chạm thẳng dòng trên bản xem trước (§4). Dưới bản xem trước một dòng chữ phụ: chưa chọn → "Tap a line to edit it"; đã chọn → "**Date** selected" + nút **Done** (bỏ chọn) bên phải, vùng chạm ≥ 44pt. VoiceOver: mỗi dòng trên bản xem trước là một nút có nhãn ("Date, button") |
 | Dải tab (v3, D2) | **Content** · **Photo** · **Text & Color** · **Layout** — một điều khiển phân đoạn của hệ thống, cao ≥ 44pt; nhớ tab cuối theo design trong phiên |
 | Dải mini (v3, D1) | ảnh thu nhỏ của chính mặt widget + tên design; vùng chạm ≥ 44pt; chạm → cuộn về bản xem trước to. Chiều cao chốt ở board, không phải hằng số mới |
