@@ -568,6 +568,20 @@
       "x": 41414,
       "y": 1609
     },
+    "DC_WidgetPhoto.dc.html": {
+      "h": 678,
+      "title": "Duo màn ngoài · Sửa widget v3 vòng 3: tab Photo trái rail 84pt, Effects đầu tiên — Whole Photo, Brightness −30, Blur 60: cả ảnh preview tối + mờ; Source phía dưới",
+      "w": 466,
+      "x": 41960,
+      "y": 1609
+    },
+    "DC_WidgetPhotoBehind.dc.html": {
+      "h": 678,
+      "title": "Duo màn ngoài · Sửa widget v3 vòng 3: tab Photo — Behind Text, Brightness −30, Blur 80: mảng mờ tối sau từng dòng chữ, ảnh còn lại nét; chú thích Shadow/Scrim ở Text & Color",
+      "w": 466,
+      "x": 42506,
+      "y": 1609
+    },
     "DI10_NewMask.dc.html": {
       "h": 669,
       "title": "Duo mở ra · ngang · Mask chưa có gì — 14 loại vùng lưới 3 cột, không cuộn",
@@ -1725,6 +1739,20 @@
       "w": 951,
       "x": 89992,
       "y": 560
+    },
+    "DI_WidgetPhoto.dc.html": {
+      "h": 669,
+      "title": "Duo mở · Sửa widget v3 vòng 3: tab Photo, Effects đầu tiên — Apply To = Whole Photo, Brightness −30, Blur 60: cả ảnh preview tối + mờ; Source (Album Iceland, 1 Hour, Random), Photo Zoom/Reset/Remove bị cắt dưới mép",
+      "w": 951,
+      "x": 91023,
+      "y": 560
+    },
+    "DI_WidgetPhotoBehind.dc.html": {
+      "h": 669,
+      "title": "Duo mở · Sửa widget v3 vòng 3: tab Photo — Apply To = Behind Text, Brightness −30, Blur 80: ảnh giữ nét, mảng mờ tối sau từng dòng (giờ+ngày gộp một mảng, lịch riêng); chú thích Shadow/Scrim ở Text & Color",
+      "w": 951,
+      "x": 92054,
+      "y": 560
     }
   },
   "createdOnFiles": {
@@ -1895,6 +1923,8 @@
     "DI_WidgetSettings.dc.html",
     "DI_WidgetFaces.dc.html",
     "DI_WidgetText.dc.html",
+    "DI_WidgetPhoto.dc.html",
+    "DI_WidgetPhotoBehind.dc.html",
     "DI_CompressionPresets.dc.html",
     "DI_CameraDatabase.dc.html",
     "DI_Support.dc.html",
@@ -1932,6 +1962,8 @@
     "DC_Settings.dc.html",
     "DC_WidgetSettings.dc.html",
     "DC_WidgetText.dc.html",
+    "DC_WidgetPhoto.dc.html",
+    "DC_WidgetPhotoBehind.dc.html",
     "DC_CompressionPresets.dc.html",
     "DC_CameraDatabase.dc.html",
     "DC_Support.dc.html",

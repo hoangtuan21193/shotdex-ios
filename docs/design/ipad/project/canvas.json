@@ -1108,6 +1108,20 @@
    "w": 1376,
    "x": 122888,
    "y": 560
+  },
+  "IP_WidgetPhoto.dc.html": {
+   "h": 1032,
+   "title": "iPad · Widget v3 Photo: Effects trước (Apply To Whole Photo, Brightness −30, Blur 60 — §5d), Source Album Iceland · 1 Hour · Random, Photo Zoom, Reset, Remove; xem trước cả ảnh mờ + tối",
+   "w": 1376,
+   "x": 124344,
+   "y": 560
+  },
+  "IP_WidgetPhotoBehind.dc.html": {
+   "h": 1032,
+   "title": "iPad · Widget v3 Photo · Behind Text: Brightness −30, Blur 80 chỉ trong mảng mềm sau giờ+ngày (hai mảng gộp một), ảnh còn lại nét; chú thích Shadow/Scrim ở Text & Color",
+   "w": 1376,
+   "x": 125800,
+   "y": 560
   }
  },
  "order": [
@@ -1263,7 +1277,9 @@
   "IP_ExternalScreen.dc.html",
   "IP_Unlock.dc.html",
   "IP_WidgetFaces.dc.html",
-  "IP_WidgetText.dc.html"
+  "IP_WidgetText.dc.html",
+  "IP_WidgetPhoto.dc.html",
+  "IP_WidgetPhotoBehind.dc.html"
  ],
  "notes": {
   "sec_app": {

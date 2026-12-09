@@ -1161,6 +1161,20 @@
    "x": 46226,
    "y": 560
   },
+  "PH_WidgetPhoto.dc.html": {
+   "h": 874,
+   "title": "iPhone · Sửa widget, tab Photo (v3 vòng 3, 9/12): chip Photo — Effects đầu tiên: Apply To Whole Photo, Brightness −30, Blur 60 (cả ảnh tối + mờ); Source: Album Iceland, Change Photo 1 Hour, Order Random; Photo Zoom, Reset Photo Framing, Remove Photo (FS-08.04 §5d)",
+   "w": 402,
+   "x": 46708,
+   "y": 560
+  },
+  "PH_WidgetPhotoBehind.dc.html": {
+   "h": 874,
+   "title": "iPhone · Sửa widget, tab Photo (v3 vòng 3, 9/12): Apply To Behind Text, Brightness −30, Blur 80 — ảnh giữ nguyên, mảng mềm (khung dòng +8pt, mờ viền 12pt) sau Time+Date (gộp) và sau lịch; chú thích Shadow/Scrim ở Text & Color (FS-08.04 §5d)",
+   "w": 402,
+   "x": 47190,
+   "y": 560
+  },
   "TX_P_TextPanel.dc.html": {
    "h": 874,
    "title": "iPhone · Text: panel Text — Add Text, Auto Captions, Fonts You Used (thay vì thêm khối ngay, 2026-10-11)",
@@ -1317,6 +1331,8 @@
   "PH_WidgetSettings.dc.html",
   "PH_WidgetFaces.dc.html",
   "PH_WidgetText.dc.html",
+  "PH_WidgetPhoto.dc.html",
+  "PH_WidgetPhotoBehind.dc.html",
   "PH_CompressionPresets.dc.html",
   "PH_CameraDatabase.dc.html",
   "PH_Support.dc.html",
