@@ -9,8 +9,13 @@ Phía widget (payload, dòng thời gian, quyền): [EX-02](../../03-extensions-
 
 ## 1. Quy tắc
 
-- **Một ngón, một việc — quyết ngay lúc chạm xuống.** Trúng một dòng thì chọn và kéo dòng đó; trúng nền thì
-  bỏ chọn và kéo ảnh.
+- **Một ngón, một việc — quyết ngay lúc chạm xuống.** Trúng một dòng thì chọn và kéo dòng đó. Trúng nền thì
+  bỏ chọn, rồi **ở tab Photo** kéo để dời khung ảnh, chụm để phóng ảnh (dòng gợi ý đổi thành "Drag to reframe,
+  pinch to zoom"); **ở ba tab còn lại** kéo nền là cuộn danh sách — bản xem trước nằm trong danh sách cuộn được
+  (D1), nên nếu nền nuốt mọi cái kéo thì ngón cái đặt lên widget sẽ không cuộn nổi màn. Dòng chữ có vùng bắt
+  vô hình rộng hơn khung chữ 16pt để vẫn kéo được ở mọi tab.
+- **Chọn một dòng thì nhảy sang tab Layout** (trừ khi đang ở Text & Color, nơi chọn dòng là để tô màu nó).
+  Dưới bản xem trước, dòng trạng thái ghi "**X** selected · Done".
 - **Cử chỉ giữ trạng thái tạm, chỉ ghi lại khi nhả tay.** Ghi vào kho ở mỗi khung sẽ đẩy một thay đổi ngược
   về chính cái view đang tự đo mình, và giao diện **sập**.
 - **Bản xem trước cuộn đi cùng danh sách, nhưng không biến mất** (v3, D1): khi nó khuất, một **dải mini**

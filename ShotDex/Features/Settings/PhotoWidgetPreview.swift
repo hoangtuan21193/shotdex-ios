@@ -7,8 +7,10 @@ import SwiftUI
 /// `PhotoWidgetImageLayer`, at the proportions of a real family, so what is
 /// set up here is what appears on the Home Screen. It is also where the
 /// arranging happens: tap a piece to select it, drag it anywhere, pinch it to
-/// resize it; with nothing selected the same finger moves the photo behind
-/// and the same pinch zooms it. Sliders for those would be six more rows in a
+/// resize it. On the Photo tab (`allowsPhotoGestures`) a finger on the photo
+/// moves it and a pinch zooms it; elsewhere a finger on the photo scrolls the
+/// list the preview sits in — the preview is a row now, and a 345pt row that
+/// swallows every drag is a list that cannot be scrolled past it. Sliders for those would be six more rows in a
 /// screen that already has thirty, and none of them would show where the words
 /// land.
 struct PhotoWidgetPreview: View {
@@ -32,6 +34,9 @@ struct PhotoWidgetPreview: View {
     let onMove: (PhotoWidgetComponent, PhotoWidgetSettings.Anchor) -> Void
     let onResize: (PhotoWidgetComponent, Double) -> Void
     let onPhotoTransformChange: (_ scale: Double, _ offsetX: Double, _ offsetY: Double) -> Void
+    /// True on the Photo tab: the background takes one-finger drags (reframe)
+    /// and pinches (zoom). Off, only the lines take a drag.
+    var allowsPhotoGestures = false
 
     /// Where each individual line landed, for hit-testing a touch. Per line,
     /// not per stack: hit-testing the stack meant tapping the date selected
@@ -102,20 +107,35 @@ struct PhotoWidgetPreview: View {
                 .onPreferenceChange(PhotoWidgetComponentFrames.self) { frames in
                     componentFrames = frames
                 }
+                lineGrabZones(in: size)
                 selectionOverlay()
                 guideLines(size: size)
             }
             .frame(width: size.width, height: size.height)
+            .coordinateSpace(.named(Self.space))
             .clipShape(RoundedRectangle(cornerRadius: family.cornerRadius, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: family.cornerRadius, style: .continuous))
-            .gesture(dragGesture(in: size))
+            // Off the Photo tab the whole-preview drag is masked to its
+            // subviews: the grab zones over the lines still drag, and a touch
+            // on the photo reaches the list, which scrolls.
+            .gesture(dragGesture(in: size), including: allowsPhotoGestures ? .all : .subviews)
+            .simultaneousGesture(
+                // Spatial, so a tap that also landed in a line's grab zone —
+                // which has just selected that line — does not undo it.
+                SpatialTapGesture(coordinateSpace: .named(Self.space)).onEnded { value in
+                    if component(at: value.location) == nil { selection = nil }
+                },
+                including: allowsPhotoGestures ? .subviews : .all
+            )
             .simultaneousGesture(pinchGesture)
         }
         .aspectRatio(family.aspectRatio, contentMode: .fit)
         .frame(maxWidth: family.maximumWidth)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Preview of \(designName)")
-        .accessibilityHint("Drag a line of text to move it, or drag the background to move the photo. Pinch to resize whatever is selected.")
+        .accessibilityHint(allowsPhotoGestures
+            ? "Drag the photo to reframe it, pinch to zoom it. Drag a line of text to move it."
+            : "Drag a line of text to move it. Pinch to resize the selected line.")
     }
 
     // MARK: Layers
@@ -142,6 +162,27 @@ struct PhotoWidgetPreview: View {
             }
         }
         .frame(width: size.width, height: size.height)
+    }
+
+    private static let space = "photoWidgetPreview"
+
+    /// One invisible target over each line, carrying the same drag as the
+    /// preview: it is what lets a line be dragged while a drag on the photo
+    /// scrolls the list. Drawn from the measured frames, 8pt bigger each way
+    /// so a 12pt date line is still a target a finger can land on.
+    @ViewBuilder
+    private func lineGrabZones(in size: CGSize) -> some View {
+        if !allowsPhotoGestures {
+            ForEach(componentsShown) { component in
+                if let rect = componentFrames[component] {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .frame(width: rect.width + 16, height: rect.height + 16)
+                        .position(x: rect.midX, y: rect.midY)
+                        .gesture(dragGesture(in: size))
+                }
+            }
+        }
     }
 
     /// A dashed outline and four corner dots around the selected line.
@@ -227,7 +268,7 @@ struct PhotoWidgetPreview: View {
     }
 
     private func dragGesture(in size: CGSize) -> some Gesture {
-        DragGesture(minimumDistance: 0)
+        DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
             .onChanged { value in
                 if dragTarget == nil {
                     if let hit = component(at: value.startLocation) {
@@ -321,7 +362,7 @@ struct PhotoWidgetPreview: View {
                     liveScale = min(
                         max(start * value.magnification, range.lowerBound), range.upperBound
                     )
-                } else {
+                } else if allowsPhotoGestures {
                     let start = pinchStartScale ?? settings.photoScale
                     if pinchStartScale == nil { pinchStartScale = start }
                     livePhotoScale = min(
@@ -374,6 +415,11 @@ enum PhotoWidgetPreviewFamily: String, CaseIterable, Identifiable {
         case .medium: "Medium"
         case .large: "Large"
         }
+    }
+
+    /// The menu's line: the name and the point size iOS draws it at.
+    var menuTitle: String {
+        "\(title) \(Int(pointSize.width))×\(Int(pointSize.height))"
     }
 
     var pointSize: CGSize {

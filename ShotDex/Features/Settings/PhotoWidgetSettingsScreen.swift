@@ -3,17 +3,16 @@ import SwiftUI
 /// Everything one photo widget shows — its picture, what is written over it,
 /// and how — written to the App Group the widget reads.
 ///
-/// One screen for one design. Every row is offered to every design — the
-/// weather and the calendar are toggles, not a property of which widget this
-/// is. The preview at the top is the widget's own `PhotoWidgetFace` over the
-/// widget's own background, at the medium family's proportions — the size the
-/// point values are measured against.
+/// One scrolling list for one design (FS-08.04 §3): the preview is its first
+/// row, the Size menu under it, then one segmented control — the four tabs —
+/// and the rows of the tab chosen. Every other choice is a menu row, so the
+/// screen has a single segmented control on it. When the preview scrolls
+/// away a mini strip pins under the navigation bar and brings it back.
 struct PhotoWidgetSettingsScreen: View {
     @Environment(\.theme) private var theme
     let designId: String
 
     @Environment(AppDependencies.self) private var dependencies
-    @Environment(\.isDuoInner) private var isDuoInner
 
     @State private var isPhotoPickerPresented = false
     @State private var isAlbumPickerPresented = false
@@ -33,24 +32,74 @@ struct PhotoWidgetSettingsScreen: View {
     @State private var previewImageAspect: Double = 1
     @State private var previewLuma: PhotoWidgetLumaGrid?
     @State private var selectedComponent: PhotoWidgetComponent?
+    @State private var tab: PhotoWidgetSettingsTab = .content
+    /// Where the widget's bottom edge is in the list, and where the list's
+    /// visible area starts: the mini strip shows once the first is above the
+    /// second.
+    @State private var previewBottom: CGFloat = .infinity
+    @State private var listTopInset: CGFloat = 0
+    private var isPreviewHidden: Bool { previewBottom < listTopInset + AppTheme.Spacing.xl }
 
     private var store: PhotoWidgetSettingsStore { dependencies.photoWidgetSettings }
     private var designName: String { store.design(id: designId).name }
     private var settings: PhotoWidgetSettings { store.settings(for: designId) }
 
-    /// The preview is pinned above the options rather than scrolling with
-    /// them: it is what every row below is editing, and it is where the text
-    /// is dragged and the photo pinched — a control that scrolls out from
-    /// under the finger is not a control.
     var body: some View {
-        VStack(spacing: 0) {
-            previewHeader
-            Hairline()
-            optionsList
+        ScrollViewReader { proxy in
+            List {
+                previewSection
+                sizeSection
+                tabSection
+                switch tab {
+                case .content:
+                    timeSection
+                    dateSection
+                    calendarSection
+                    weatherSection
+                case .photo:
+                    effectsSection
+                    sourceSection
+                    framingSection
+                case .textAndColor:
+                    typefaceSection
+                    textSizeSection
+                case .layout:
+                    arrangementSection
+                }
+            }
+            .listStyle(.insetGrouped)
+            // The board's rhythm (PH_WidgetSettings): 8 under the preview's
+            // line, 16 between the size, the tabs and the first card — the
+            // default 35 pushed the tabs a card lower.
+            .listSectionSpacing(AppTheme.Spacing.lg)
+            .contentMargins(.top, AppTheme.Spacing.md, for: .scrollContent)
+            .themedList()
+            .coordinateSpace(.named(Self.listSpace))
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { listTopInset = $0 }
+            .overlay(alignment: .top) {
+                if isPreviewHidden {
+                    miniStrip {
+                        withAnimation(AppTheme.Motion.standard) {
+                            proxy.scrollTo(Self.previewAnchor, anchor: .top)
+                        }
+                    }
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .animation(AppTheme.Motion.standard, value: isPreviewHidden)
         }
         .background(theme.page)
         .navigationTitle(designName)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { tab = PhotoWidgetSettingsTab.remembered(for: designId) }
+        .onChange(of: tab) { _, tab in PhotoWidgetSettingsTab.remember(tab, for: designId) }
+        .onChange(of: selectedComponent) { previous, current in
+            // Picking a line is a request to go where it is edited — Layout,
+            // unless the user is already styling lines on Text & Color.
+            // Only on the way *into* a selection: deselecting keeps the tab.
+            guard previous == nil, current != nil, tab != .textAndColor else { return }
+            tab = .layout
+        }
         .sheet(isPresented: $isPhotoPickerPresented) {
             PhotoWidgetPhotoPicker { assetId in
                 store.update(designId) { $0.source = .photo(assetId: assetId) }
@@ -94,8 +143,8 @@ struct PhotoWidgetSettingsScreen: View {
             weather = WeatherSnapshot.read()
             calendarAccess = dependencies.calendarWidgetWriter.access
             locationAccess = dependencies.widgetLocation.access
-            // The preview shows today's events, so the events are read while
-            // it is on screen — a widget that is not placed yet has never had
+            // The preview shows the coming events, so they are read while it
+            // is on screen — a widget that is not placed yet has never had
             // them read for it.
             if settings.showsCalendar, calendarAccess == .granted {
                 await dependencies.calendarWidgetWriter.write(force: true)
@@ -107,6 +156,9 @@ struct PhotoWidgetSettingsScreen: View {
         }
         .onDisappear { store.saveNow() }
     }
+
+    private static let listSpace = "photoWidgetSettingsList"
+    private static let previewAnchor = "preview"
 
     private struct PreviewLoadKey: Equatable {
         let source: PhotoWidgetSettings.Source
@@ -150,373 +202,367 @@ struct PhotoWidgetSettingsScreen: View {
         previewLuma = loaded?.luma
     }
 
-    // MARK: Preview header
+    // MARK: Preview, size and tabs
 
-    private var previewHeader: some View {
-        VStack(spacing: 10) {
-            PhotoWidgetPreview(
-                designName: designName,
-                settings: settings,
-                date: previewDate,
-                weather: weather,
-                calendarSnapshot: calendarSnapshot,
-                family: previewFamily,
-                image: previewImage,
-                imageAspectRatio: previewImageAspect,
-                lumaGrid: previewLuma,
-                selection: $selectedComponent,
-                onMove: { component, anchor in
-                    store.update(designId) {
-                        $0.setAnchor(
-                            anchor,
-                            for: component,
-                            in: PhotoWidgetComponent.components(settings: $0)
-                        )
+    /// The preview scrolls with the list (D1): pinned, it took 58–76% of the
+    /// Duo's 669pt and left the options a letterbox. The mini strip is what
+    /// keeps it a tap away.
+    private var previewSection: some View {
+        Section {
+            VStack(spacing: 0) {
+                preview
+                    .frame(maxWidth: .infinity)
+                    // The strip takes over once the widget's last 20pt slide
+                    // under the navigation bar — measured against the list's
+                    // own top inset, because the list runs under the bar.
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.frame(in: .named(Self.listSpace)).maxY
+                    } action: { maxY in
+                        previewBottom = maxY
                     }
-                },
-                onResize: { component, scale in
-                    store.update(designId) { $0.setScale(scale, for: component) }
-                },
-                onPhotoTransformChange: { scale, offsetX, offsetY in
-                    store.update(designId) {
-                        $0.photoScale = scale
-                        $0.photoOffsetX = offsetX
-                        $0.photoOffsetY = offsetY
-                    }
-                }
-            )
-            .frame(height: previewFamily == .large ? 280 : 158)
-
-            // The Duo's inner display is 669pt tall and this header stays
-            // put over the list: size and chips share one row there, which
-            // gives the list back a row's height.
-            if isDuoInner {
-                HStack(spacing: AppTheme.Spacing.md) {
-                    sizePicker.frame(maxWidth: 220)
-                    elementChips
-                }
-            } else {
-                sizePicker.frame(maxWidth: 329)
-                elementChips
+                selectionLine
             }
-
-            Text(hintText)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                // The list below takes every point it is offered; on the
-                // Duo's 669pt inner display that squeezed the hint to one
-                // line ending "move or resi…".
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, AppTheme.Spacing.lg)
-        .padding(.top, AppTheme.Spacing.md)
-        .padding(.bottom, AppTheme.Spacing.md)
-        .frame(maxWidth: .infinity)
-        .background(theme.page)
-    }
-
-    /// Says what the finger under it can do, and changes as the user selects
-    /// something — a preview with no instructions reads as a picture.
-    ///
-    /// The **Photo** chip is the background itself. It is a chip rather than a
-    /// hidden rule because "drag moves the photo when nothing is selected" is
-    /// true but invisible, and because it is how the user gets back to the
-    /// picture without hunting for a gap between two lines of text.
-    private var sizePicker: some View {
-        Picker("Widget Size", selection: $previewFamily) {
-            ForEach(PhotoWidgetPreviewFamily.allCases) { family in
-                Text(family.title).tag(family)
-            }
-        }
-        .pickerStyle(.segmented)
-    }
-
-    // Aiming at a line of text on a 158pt preview is a poor way to choose
-    // one. These chips select the same thing without aiming, and they double
-    // as the list of what a widget is made of.
-    private var elementChips: some View {
-        // Five chips at an accessibility text size do not fit a phone's width,
-        // and a clipped chip row hides the piece the user came to select.
-        ViewThatFits(in: .horizontal) {
-            chipRow.frame(maxWidth: .infinity)
-            ScrollView(.horizontal, showsIndicators: false) {
-                chipRow.padding(.horizontal, AppTheme.Spacing.xs)
-            }
+            .id(Self.previewAnchor)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets())
         }
     }
 
-    private var chipRow: some View {
-        HStack(spacing: AppTheme.Spacing.sm) {
-            chip(title: "Photo", isSelected: selectedComponent == nil) {
-                selectedComponent = nil
-            }
-            ForEach(PhotoWidgetComponent.components(settings: settings)) { component in
-                chip(
-                    title: component.title,
-                    isSelected: selectedComponent == component
-                ) {
-                    selectedComponent = selectedComponent == component ? nil : component
-                }
-            }
-        }
-    }
-
-    /// The capsule reads at 32pt; the button is 44pt so it can be hit.
-    private func chip(
-        title: String,
-        isSelected: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.caption.weight(isSelected ? .semibold : .regular))
-                .padding(.horizontal, 12)
-                .frame(height: AppTheme.Size.pillHeightLight)
-                // Neutral when chosen (DESIGN.md §3.1: one accent button a screen).
-                .background(
-                    isSelected ? Color(.systemFill) : theme.fillStrong,
-                    in: Capsule()
-                )
-                .overlay(
-                    Capsule().strokeBorder(
-                        isSelected ? Color.primary : .clear, lineWidth: 1
+    private var preview: some View {
+        PhotoWidgetPreview(
+            designName: designName,
+            settings: settings,
+            date: previewDate,
+            weather: weather,
+            calendarSnapshot: calendarSnapshot,
+            family: previewFamily,
+            image: previewImage,
+            imageAspectRatio: previewImageAspect,
+            lumaGrid: previewLuma,
+            selection: $selectedComponent,
+            onMove: { component, anchor in
+                store.update(designId) {
+                    $0.setAnchor(
+                        anchor,
+                        for: component,
+                        in: PhotoWidgetComponent.components(settings: $0)
                     )
-                )
-                .frame(height: AppTheme.Size.minTouch)
-                .contentShape(Rectangle())
+                }
+            },
+            onResize: { component, scale in
+                store.update(designId) { $0.setScale(scale, for: component) }
+            },
+            onPhotoTransformChange: { scale, offsetX, offsetY in
+                store.update(designId) {
+                    $0.photoScale = scale
+                    $0.photoOffsetX = offsetX
+                    $0.photoOffsetY = offsetY
+                }
+            },
+            allowsPhotoGestures: tab == .photo && !isNoneSource
+        )
+    }
+
+    /// The one line under the preview that says what a tap does — and, once
+    /// a line is picked, which one and how to let go of it. It replaced a row
+    /// of chips that was a second segmented control in all but name.
+    @ViewBuilder
+    private var selectionLine: some View {
+        HStack(spacing: AppTheme.Spacing.sm) {
+            if let selectedComponent {
+                (Text(selectedComponent.title).fontWeight(.semibold)
+                    + Text(" selected"))
+                    .foregroundStyle(theme.textPrimary)
+                Button("Done") { self.selectedComponent = nil }
+                    .fontWeight(.semibold)
+                    .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
+                    .contentShape(Rectangle())
+                    .accessibilityHint("Deselects the line, so the rows edit the whole widget.")
+            } else {
+                Text(tab == .photo && !isNoneSource
+                     ? "Drag to reframe, pinch to zoom"
+                     : "Tap a line to edit it")
+                    .foregroundStyle(theme.textSecondary)
+            }
+        }
+        .font(.subheadline)
+        .frame(maxWidth: .infinity, minHeight: AppTheme.Size.minTouch)
+    }
+
+    /// Its own card under the preview, so the size reads on every tab
+    /// without being a second segmented control.
+    private var sizeSection: some View {
+        Section {
+            menuRow(
+                "Size",
+                value: previewFamily.title,
+                selection: $previewFamily,
+                options: PhotoWidgetPreviewFamily.allCases.map { ($0, $0.menuTitle) }
+            )
+        }
+    }
+
+    private var tabSection: some View {
+        Section {
+            Picker("Settings Tab", selection: $tab) {
+                ForEach(PhotoWidgetSettingsTab.allCases) { tab in
+                    Text(tab.title).tag(tab)
+                }
+            }
+            .pickerStyle(.segmented)
+            .controlSize(.large)
+            .labelsHidden()
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
+        }
+    }
+
+    /// The face itself, shrunk, and the design's name — 60pt, pinned under
+    /// the navigation bar while the preview is scrolled away.
+    private func miniStrip(onTap: @escaping () -> Void) -> some View {
+        Button(action: onTap) {
+            HStack(spacing: AppTheme.Spacing.md) {
+                miniFace
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(designName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.textPrimary)
+                    Text("\(previewFamily.title) · Tap to return")
+                        .font(.footnote)
+                        .foregroundStyle(theme.textSecondary)
+                }
+                .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, AppTheme.Spacing.lg)
+            .padding(.trailing, AppTheme.Spacing.xl)
+            .frame(maxWidth: .infinity, minHeight: Self.miniStripHeight)
+            .background(theme.page)
+            .overlay(alignment: .bottom) { Hairline() }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityLabel("Mini preview, \(designName)")
+        .accessibilityHint("Scrolls back to the preview.")
     }
 
-    private var hintText: String {
-        if let selectedComponent {
-            return "\(selectedComponent.title) selected. Drag it on the preview, pinch to resize, or use the controls below."
-        }
-        return isNoneSource
-            ? "Photo selected — choose one below to place it behind. Tap a line on the preview to move or resize it instead."
-            : "Photo selected. Drag the preview to reframe it, pinch to zoom. Tap a line to move or resize that line instead."
-    }
+    private static let miniStripHeight: CGFloat = 60
+    private static let miniFaceHeight: CGFloat = 44
 
-    /// Picking a line is also a request to go where that line is edited.
-    ///
-    /// Arrangement is the last of seven sections, so selecting the weather
-    /// block on the preview used to leave its nudge pad and size slider five
-    /// sections below the fold, with nothing saying they were there. Widgy
-    /// names the same move "Quick Assignment: assign directly from Preview";
-    /// the History panel in the photo editor already does it here.
-    private var optionsList: some View {
-        ScrollViewReader { proxy in
-            List {
-                photoSection
-                timeSection
-                calendarSection
-                weatherSection
-                typefaceSection
-                colourSection
-                arrangementSection
-                    .id(Self.arrangementAnchor)
+    /// The widget's own face at its own point size, scaled to 44pt tall —
+    /// a picture of the widget, not of a generic icon.
+    private var miniFace: some View {
+        let size = previewFamily.pointSize
+        let scale = Self.miniFaceHeight / size.height
+        return ZStack {
+            if let previewImage {
+                PhotoWidgetImageLayer(image: previewImage, settings: settings, aspectRatio: previewImageAspect)
+            } else {
+                theme.fillStrong
             }
-            .listStyle(.insetGrouped)
-            .themedList()
-            .onChange(of: selectedComponent) { previous, current in
-                // Only on the way *into* a selection. Deselecting — which a
-                // tap on the photo does — must not yank the list anywhere.
-                guard previous == nil, current != nil else { return }
-                withAnimation(AppTheme.Motion.standard) {
-                    proxy.scrollTo(Self.arrangementAnchor, anchor: .top)
-                }
-            }
-        }
-    }
-
-    private static let arrangementAnchor = "arrangement"
-
-    // MARK: Preview
-
-    // MARK: Photo
-
-    private var photoSection: some View {
-        Section {
-            Button {
-                isPhotoPickerPresented = true
-            } label: {
-                LabeledContent("Photo", value: isPhotoSource ? "Chosen" : "Choose")
-            }
-            Button {
-                isAlbumPickerPresented = true
-            } label: {
-                LabeledContent("Album", value: albumTitle ?? "Choose")
-            }
-            if case .album = settings.source {
-                Picker("Change Photo", selection: rotationBinding) {
-                    ForEach(PhotoWidgetSettings.Rotation.allCases) { rotation in
-                        Text(rotation.title).tag(rotation)
-                    }
-                }
-            }
-            if !isNoneSource {
-                Button {
-                    store.renderPhotos(for: designId)
-                } label: {
-                    LabeledContent("Refresh Now") {
-                        if store.isRendering(designId) {
-                            ProgressView().progressTint()
-                        }
-                    }
-                }
-                .disabled(store.isRendering(designId))
-                Button("Remove Photo", role: .destructive) {
-                    store.update(designId) { $0.source = .none }
-                }
-            }
-            dimmingRow
-        } header: {
-            ListSectionHeader(Text("Background"))
-        } footer: {
-            Text("ShotDex copies the photos into the widget's own storage, because a widget cannot read your library. An album is copied up to \(PhotoWidgetSnapshot.maxFrames) photos deep; use Refresh Now after adding to it.")
-        }
-    }
-
-    private var dimmingRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            LabeledContent("Dim Photo") {
-                Text(verbatim: "\(Int(settings.photoDimming * 100))%")
-                    .readoutValue(.body)
-            }
-            Slider(
-                value: Binding(
-                    get: { settings.photoDimming },
-                    set: { value in store.update(designId) { $0.photoDimming = value } }
-                ),
-                in: 0...0.7
+            PhotoWidgetArrangedFace(
+                date: previewDate,
+                settings: settings,
+                size: size,
+                weather: weather,
+                calendarSnapshot: calendarSnapshot,
+                isCompact: previewFamily.isCompact,
+                lumaGrid: previewLuma,
+                imageAspectRatio: previewImageAspect,
+                overlay: { _, _ in EmptyView() }
             )
-            .accessibilityLabel("Dim photo")
+        }
+        .frame(width: size.width, height: size.height)
+        .clipped()
+        .scaleEffect(scale, anchor: .topLeading)
+        .frame(width: size.width * scale, height: Self.miniFaceHeight, alignment: .topLeading)
+        .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Menu rows
+
+    /// A choice from a short fixed list: name on the left, value and ⌃⌄ on
+    /// the right, the system menu on tap (FS-08.04 §3). Rows that push a
+    /// screen keep the disclosure chevron instead.
+    private func menuRow<Value: Hashable>(
+        _ title: LocalizedStringKey,
+        value: String,
+        selection: Binding<Value>,
+        options: [(Value, String)]
+    ) -> some View {
+        menuRow(title, value: value, selection: selection, options: options) { EmptyView() }
+    }
+
+    private func menuRow<Value: Hashable, Extra: View>(
+        _ title: LocalizedStringKey,
+        value: String,
+        selection: Binding<Value>,
+        options: [(Value, String)],
+        @ViewBuilder extra: () -> Extra
+    ) -> some View {
+        Menu {
+            Picker(title, selection: selection) {
+                ForEach(options, id: \.0) { option in
+                    Text(option.1).tag(option.0)
+                }
+            }
+            .pickerStyle(.inline)
+            extra()
+        } label: {
+            HStack(spacing: AppTheme.Spacing.sm) {
+                Text(title)
+                    .foregroundStyle(theme.textPrimary)
+                Spacer(minLength: AppTheme.Spacing.md)
+                Text(value)
+                    .foregroundStyle(theme.textSecondary)
+                    .lineLimit(1)
+                MenuChevron()
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(value)
+    }
+
+    /// A row that opens a screen or a sheet: value, then ›.
+    private func pushRow(_ title: LocalizedStringKey, value: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: AppTheme.Spacing.sm) {
+                Text(title)
+                    .foregroundStyle(theme.textPrimary)
+                Spacer(minLength: AppTheme.Spacing.md)
+                Text(value)
+                    .foregroundStyle(theme.textSecondary)
+                    .lineLimit(1)
+                DisclosureChevron()
+            }
+            .contentShape(Rectangle())
         }
     }
 
-    // MARK: Time and date
+    /// The switch that heads each part of the Content tab — always first,
+    /// and everything under it hides when it is off.
+    private func contentToggle(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        isOn keyPath: WritableKeyPath<PhotoWidgetSettings, Bool>
+    ) -> some View {
+        Toggle(isOn: boolBinding(keyPath)) {
+            Label {
+                Text(title).foregroundStyle(theme.textPrimary)
+            } icon: {
+                Image(systemName: systemImage).foregroundStyle(theme.textSecondary)
+            }
+        }
+    }
+
+    // MARK: Content — time and date
 
     private var timeSection: some View {
         Section {
-            Toggle("Show Time", isOn: boolBinding(\.showsTime))
+            contentToggle("Time", systemImage: "clock", isOn: \.showsTime)
             if settings.showsTime {
-                Picker("Time Format", selection: timeFormatBinding) {
-                    ForEach(PhotoWidgetFormat.timePresets, id: \.pattern) { preset in
-                        Text(preset.title).tag(preset.pattern)
-                    }
-                    if isCustomTimePattern {
-                        Text("Custom").tag(settings.timeFormat)
-                    }
-                }
-                Button("Custom Time Format…") { isCustomTimeFormatPresented = true }
-                sizeRow(
-                    title: "Time Size",
-                    value: settings.timeSize,
-                    range: PhotoWidgetSettings.timeSizeRange
-                ) { value in
-                    store.update(designId) { $0.timeSize = value }
+                menuRow(
+                    "Format",
+                    value: formatTitle(settings.timeFormat, presets: PhotoWidgetFormat.timePresets),
+                    selection: timeFormatBinding,
+                    options: formatOptions(settings.timeFormat, presets: PhotoWidgetFormat.timePresets)
+                ) {
+                    Button("Custom…") { isCustomTimeFormatPresented = true }
                 }
             }
+        }
+    }
 
-            Toggle("Show Date", isOn: boolBinding(\.showsDate))
+    private var dateSection: some View {
+        Section {
+            contentToggle("Date", systemImage: "calendar", isOn: \.showsDate)
             if settings.showsDate {
-                Picker("Date Format", selection: dateFormatBinding) {
-                    ForEach(PhotoWidgetFormat.datePresets, id: \.pattern) { preset in
-                        Text(preset.title).tag(preset.pattern)
-                    }
-                    if isCustomDatePattern {
-                        Text("Custom").tag(settings.dateFormat)
-                    }
+                menuRow(
+                    "Format",
+                    value: formatTitle(settings.dateFormat, presets: PhotoWidgetFormat.datePresets),
+                    selection: dateFormatBinding,
+                    options: formatOptions(settings.dateFormat, presets: PhotoWidgetFormat.datePresets)
+                ) {
+                    Button("Custom…") { isCustomDateFormatPresented = true }
                 }
-                Button("Custom Date Format…") { isCustomDateFormatPresented = true }
             }
-            sizeRow(
-                title: "Text Size",
-                value: settings.dateSize,
-                range: PhotoWidgetSettings.dateSizeRange
-            ) { value in
-                store.update(designId) { $0.dateSize = value }
-            }
-        } header: {
-            ListSectionHeader(Text("Time and Date"))
-        } footer: {
-            Text("System follows the clock format in iOS Settings, including 24-hour time. Text Size sets every line under the headline — the month grid, the events and the weather with it. Sizes are for the medium widget; the small and large ones scale from them.")
         }
     }
 
-    private func sizeRow(
-        title: String,
-        value: Double,
-        range: ClosedRange<Double>,
-        onChange: @escaping (Double) -> Void
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            LabeledContent(title) {
-                Text(verbatim: "\(Int(value)) pt")
-                    .readoutValue(.body)
-            }
-            Slider(
-                value: Binding(get: { value }, set: onChange),
-                in: range,
-                step: 1
-            )
-            .accessibilityLabel(title)
-        }
+    private func formatTitle(_ pattern: String, presets: [(title: String, pattern: String)]) -> String {
+        presets.first { $0.pattern == pattern }?.title ?? String(localized: "Custom")
     }
 
-    // MARK: Calendar
+    /// The presets, plus the pattern the user typed when it is none of them —
+    /// a menu that cannot show the current value would show a blank.
+    private func formatOptions(
+        _ pattern: String,
+        presets: [(title: String, pattern: String)]
+    ) -> [(String, String)] {
+        var options = presets.map { ($0.pattern, $0.title) }
+        if !presets.contains(where: { $0.pattern == pattern }) {
+            options.append((pattern, String(localized: "Custom")))
+        }
+        return options
+    }
+
+    // MARK: Content — calendar
 
     private var calendarSection: some View {
         Section {
-            Toggle("Show Calendar", isOn: boolBinding(\.showsCalendar))
+            contentToggle("Calendar", systemImage: "list.bullet.rectangle", isOn: \.showsCalendar)
             if settings.showsCalendar {
-            Picker("Show", selection: calendarStyleBinding) {
-                ForEach(PhotoWidgetSettings.CalendarStyle.allCases) { style in
-                    Text(style.title).tag(style)
+                menuRow(
+                    "Style",
+                    value: settings.calendarStyle.title,
+                    selection: calendarStyleBinding,
+                    options: PhotoWidgetSettings.CalendarStyle.allCases.map { ($0, $0.title) }
+                )
+                if settings.calendarStyle.showsGrid {
+                    Toggle("Start Weeks on Monday", isOn: boolBinding(\.weekStartsOnMonday))
                 }
-            }
-            if settings.calendarStyle.showsGrid {
-                Toggle("Start Weeks on Monday", isOn: boolBinding(\.weekStartsOnMonday))
-            }
-            if settings.calendarStyle.showsEvents {
-                Picker("Days", selection: calendarDaysBinding) {
-                    ForEach(PhotoWidgetSettings.calendarDayChoices, id: \.self) { days in
-                        Text(verbatim: "\(days)").tag(days)
-                    }
-                }
-                if calendarAccess == .granted {
-                    NavigationLink {
-                        PhotoWidgetCalendarsScreen(designId: designId)
-                    } label: {
-                        LabeledContent("Calendars", value: calendarsSummary)
-                    }
-                }
-                LabeledContent("Calendar Access", value: calendarAccessLabel)
-                if calendarAccess != .granted {
-                    Button(calendarAccess == .denied ? "Open Settings" : "Allow Calendar Access") {
-                        if calendarAccess == .denied {
-                            openAppSettings()
-                        } else {
-                            Task {
-                                _ = await dependencies.calendarWidgetWriter.requestAccess()
-                                calendarAccess = dependencies.calendarWidgetWriter.access
-                                await dependencies.calendarWidgetWriter.write(force: true)
-                                calendarSnapshot = CalendarSnapshot.read()
-                            }
+                if settings.calendarStyle.showsEvents {
+                    menuRow(
+                        "Days",
+                        value: "\(settings.calendarDays)",
+                        selection: calendarDaysBinding,
+                        options: PhotoWidgetSettings.calendarDayChoices.map { ($0, "\($0)") }
+                    )
+                    if calendarAccess == .granted {
+                        NavigationLink {
+                            PhotoWidgetCalendarsScreen(designId: designId)
+                        } label: {
+                            LabeledContent("Calendars", value: calendarsSummary)
                         }
                     }
-                    accessExplanation(
-                        "Listing today's events needs permission to read your calendars. ShotDex asks only when you tap this, and reads nothing until you allow it."
-                    )
+                    LabeledContent("Calendar Access", value: calendarAccessLabel)
+                    if calendarAccess != .granted {
+                        Button(calendarAccess == .denied ? "Open Settings" : "Allow Calendar Access") {
+                            if calendarAccess == .denied {
+                                openAppSettings()
+                            } else {
+                                Task {
+                                    _ = await dependencies.calendarWidgetWriter.requestAccess()
+                                    calendarAccess = dependencies.calendarWidgetWriter.access
+                                    await dependencies.calendarWidgetWriter.write(force: true)
+                                    calendarSnapshot = CalendarSnapshot.read()
+                                }
+                            }
+                        }
+                        accessExplanation(
+                            "Listing events needs permission to read your calendars. ShotDex asks only when you tap this."
+                        )
+                    }
                 }
             }
-            }
-        } header: {
-            ListSectionHeader(Text("Calendar"))
         } footer: {
-            Text("The month is worked out on this iPhone and needs no permission. Listing today's events reads your calendars — only their titles, times and colours are copied for the widget, and only for today. Nothing is read until you allow it here.")
+            if settings.showsCalendar, settings.calendarStyle.showsEvents {
+                Text("Ended events hide; the rest shows as +N more.")
+            }
         }
     }
 
@@ -528,51 +574,48 @@ struct PhotoWidgetSettingsScreen: View {
         }
     }
 
-    // MARK: Weather
+    // MARK: Content — weather
 
     private var weatherSection: some View {
         Section {
-            Toggle("Show Weather", isOn: boolBinding(\.showsWeather))
+            contentToggle("Weather", systemImage: "cloud.sun", isOn: \.showsWeather)
             if settings.showsWeather {
-            Picker("Units", selection: temperatureUnitBinding) {
-                ForEach(PhotoWidgetSettings.TemperatureUnit.allCases) { unit in
-                    Text(unit.title).tag(unit)
-                }
-            }
-            Toggle("Show High and Low", isOn: boolBinding(\.showsHighLow))
-            Toggle("Show Place", isOn: boolBinding(\.showsWeatherPlace))
-            LabeledContent("Location Access", value: locationAccessLabel)
-            if locationAccess != .granted {
-                Button(locationAccess == .denied ? "Open Settings" : "Allow Location Access") {
-                    if locationAccess == .denied {
-                        openAppSettings()
-                    } else {
-                        Task {
-                            await dependencies.widgetLocation.requestAuthorization()
-                            locationAccess = dependencies.widgetLocation.access
-                            guard locationAccess == .granted else { return }
-                            await refreshWeather()
+                menuRow(
+                    "Units",
+                    value: settings.temperatureUnit.title,
+                    selection: temperatureUnitBinding,
+                    options: PhotoWidgetSettings.TemperatureUnit.allCases.map { ($0, $0.title) }
+                )
+                Toggle("Show High and Low", isOn: boolBinding(\.showsHighLow))
+                Toggle("Show Place", isOn: boolBinding(\.showsWeatherPlace))
+                LabeledContent("Location Access", value: locationAccessLabel)
+                if locationAccess != .granted {
+                    Button(locationAccess == .denied ? "Open Settings" : "Allow Location Access") {
+                        if locationAccess == .denied {
+                            openAppSettings()
+                        } else {
+                            Task {
+                                await dependencies.widgetLocation.requestAuthorization()
+                                locationAccess = dependencies.widgetLocation.access
+                                guard locationAccess == .granted else { return }
+                                await refreshWeather()
+                            }
                         }
                     }
+                    accessExplanation(
+                        "The weather is for wherever you are. ShotDex asks only when you tap this and rounds the place to about a kilometre."
+                    )
                 }
-                accessExplanation(
-                    "The weather is for wherever you are, so fetching it needs your location. ShotDex asks only when you tap this, rounds the coordinate to about a kilometre, and never stores it."
-                )
-            }
-            LabeledContent("Last Reading", value: weatherAgeLabel)
-            Button {
-                Task { await refreshWeather() }
-            } label: {
-                LabeledContent("Update Now") {
-                    if isRefreshingWeather { ProgressView().progressTint() }
+                LabeledContent("Last Reading", value: weatherAgeLabel)
+                Button {
+                    Task { await refreshWeather() }
+                } label: {
+                    LabeledContent("Update Now") {
+                        if isRefreshingWeather { ProgressView().progressTint() }
+                    }
                 }
+                .disabled(isRefreshingWeather || locationAccess != .granted)
             }
-            .disabled(isRefreshingWeather || locationAccess != .granted)
-            }
-        } header: {
-            ListSectionHeader(Text("Weather"))
-        } footer: {
-            Text("ShotDex asks for your location only when you allow it here, rounds it to about a kilometre, and fetches the current conditions from Open-Meteo. It does this only while a weather widget is on your Home Screen, and it sends nothing else.")
         }
     }
 
@@ -597,22 +640,131 @@ struct PhotoWidgetSettingsScreen: View {
     }
 
     /// The sentence that sits above an Allow button, so the permission is
-    /// explained where it is granted rather than only in a section footer.
-    private func accessExplanation(_ text: String) -> some View {
+    /// explained where it is granted.
+    private func accessExplanation(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(theme.textSecondary)
     }
 
-    // MARK: Typeface
+    // MARK: Photo
+
+    private var effectsSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                LabeledContent("Dim Photo") {
+                    Text(verbatim: "\(Int(settings.photoDimming * 100))%")
+                        .readoutValue(.body)
+                }
+                Slider(
+                    value: Binding(
+                        get: { settings.photoDimming },
+                        set: { value in store.update(designId) { $0.photoDimming = value } }
+                    ),
+                    in: 0...0.7
+                )
+                .accessibilityLabel("Dim photo")
+            }
+        } header: {
+            ListSectionHeader(Text("Effects"))
+        }
+    }
+
+    private enum SourceKind: Hashable { case none, photo, album }
+
+    private var sourceKind: SourceKind {
+        switch settings.source {
+        case .none: .none
+        case .photo: .photo
+        case .album: .album
+        }
+    }
+
+    private var sourceSection: some View {
+        Section {
+            Menu {
+                Button("Photo…") { isPhotoPickerPresented = true }
+                Button("Album…") { isAlbumPickerPresented = true }
+            } label: {
+                HStack(spacing: AppTheme.Spacing.sm) {
+                    Text("Source").foregroundStyle(theme.textPrimary)
+                    Spacer(minLength: AppTheme.Spacing.md)
+                    Text(sourceTitle).foregroundStyle(theme.textSecondary)
+                    MenuChevron()
+                }
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Source")
+            .accessibilityValue(sourceTitle)
+            switch sourceKind {
+            case .photo:
+                pushRow("Photo", value: String(localized: "Chosen")) { isPhotoPickerPresented = true }
+            case .album:
+                pushRow("Album", value: albumTitle ?? "") { isAlbumPickerPresented = true }
+                menuRow(
+                    "Change Photo",
+                    value: settings.rotation.title,
+                    selection: rotationBinding,
+                    options: PhotoWidgetSettings.Rotation.allCases.map { ($0, $0.title) }
+                )
+            case .none:
+                EmptyView()
+            }
+            if !isNoneSource {
+                Button {
+                    store.renderPhotos(for: designId)
+                } label: {
+                    LabeledContent("Refresh Now") {
+                        if store.isRendering(designId) {
+                            ProgressView().progressTint()
+                        }
+                    }
+                }
+                .disabled(store.isRendering(designId))
+            }
+        } header: {
+            ListSectionHeader(Text("Source"))
+        }
+    }
+
+    private var sourceTitle: String {
+        switch sourceKind {
+        case .none: String(localized: "None")
+        case .photo: String(localized: "Photo")
+        case .album: String(localized: "Album")
+        }
+    }
+
+    @ViewBuilder
+    private var framingSection: some View {
+        if !isNoneSource {
+            Section {
+                LabeledContent("Photo Zoom") {
+                    Text(verbatim: "\(String(format: "%.1f", settings.photoScale))×")
+                        .readoutValue(.body)
+                }
+                Button("Reset Photo Framing", role: .destructive) {
+                    store.update(designId) {
+                        $0.photoScale = 1
+                        $0.photoOffsetX = 0
+                        $0.photoOffsetY = 0
+                    }
+                }
+                .disabled(settings.photoScale == 1 && settings.photoOffsetX == 0 && settings.photoOffsetY == 0)
+                Button("Remove Photo", role: .destructive) {
+                    store.update(designId) { $0.source = .none }
+                }
+            } footer: {
+                Text("Drag the preview to reframe the photo, pinch to zoom.")
+            }
+        }
+    }
+
+    // MARK: Text & Color
 
     private var typefaceSection: some View {
         Section {
-            Button {
-                isFontPickerPresented = true
-            } label: {
-                LabeledContent("Typeface", value: settings.fontDisplayName)
-            }
+            pushRow("Typeface", value: settings.fontDisplayName) { isFontPickerPresented = true }
             if !settings.fontPostScriptName.isEmpty {
                 Button("Use the System Font") {
                     store.update(designId) {
@@ -624,23 +776,9 @@ struct PhotoWidgetSettingsScreen: View {
             if settings.fontPostScriptName.isEmpty {
                 Toggle("Bold", isOn: boolBinding(\.isBold))
             }
-            Toggle("Monospaced Digits", isOn: boolBinding(\.usesMonospacedDigits))
-        } header: {
-            ListSectionHeader(Text("Typeface"))
-        } footer: {
-            Text("Monospaced digits keep the numbers from shifting as they change. A typeface another app installed may not be available to the widget; it falls back to the system font.")
-        }
-    }
-
-    // MARK: Colour
-
-    private var colourSection: some View {
-        Section {
-            // Swatches rather than a picker menu: with colour, the colour is
-            // the whole answer, and a menu hides every option behind a tap
-            // (DESIGN.md §7.5, the same reason the accent row is swatches).
-            // Three rows of three: nine 44pt targets do not fit one grouped
-            // row, and four columns left Purple alone on a row of its own.
+            // Swatches rather than a menu: with colour, the colour is the
+            // whole answer (DESIGN.md §7.5). Three rows of three: nine 44pt
+            // targets do not fit one grouped row.
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
                 spacing: 12
@@ -653,16 +791,88 @@ struct PhotoWidgetSettingsScreen: View {
                 }
             }
             .padding(.vertical, AppTheme.Spacing.xs)
+        } header: {
+            ListSectionHeader(Text("All Lines"))
+        }
+    }
 
-            Picker("Legibility", selection: legibilityBinding) {
-                ForEach(PhotoWidgetSettings.Legibility.allCases) { option in
-                    Text(option.title).tag(option)
+    private var textSizeSection: some View {
+        Section {
+            Toggle("Monospaced Digits", isOn: boolBinding(\.usesMonospacedDigits))
+            menuRow(
+                "Legibility",
+                value: settings.legibility.title,
+                selection: legibilityBinding,
+                options: PhotoWidgetSettings.Legibility.allCases.map { ($0, $0.title) }
+            )
+            sizeRow(
+                title: "Time Size",
+                value: settings.timeSize,
+                range: PhotoWidgetSettings.timeSizeRange
+            ) { value in
+                store.update(designId) { $0.timeSize = value }
+            }
+            sizeRow(
+                title: "Text Size",
+                value: settings.dateSize,
+                range: PhotoWidgetSettings.dateSizeRange
+            ) { value in
+                store.update(designId) { $0.dateSize = value }
+            }
+        } footer: {
+            Text("Smart paints each line white or black to suit the photo under it.")
+        }
+    }
+
+    private func sizeRow(
+        title: LocalizedStringKey,
+        value: Double,
+        range: ClosedRange<Double>,
+        onChange: @escaping (Double) -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            LabeledContent(title) {
+                Text(verbatim: "\(Int(value)) pt")
+                    .readoutValue(.body)
+            }
+            Slider(
+                value: Binding(get: { value }, set: onChange),
+                in: range,
+                step: 1
+            )
+            .accessibilityLabel(Text(title))
+        }
+    }
+
+    // MARK: Layout
+
+    /// The two things the preview does by touch, with a way back when a drag
+    /// or a pinch went somewhere the user did not want.
+    private var arrangementSection: some View {
+        Section {
+            if let selectedComponent {
+                LabeledContent("Selected", value: selectedComponent.title)
+                LabeledContent("Position", value: anchorLabel(for: selectedComponent))
+                nudgePad(for: selectedComponent)
+                sizeRow(for: selectedComponent)
+                Button("Center \(selectedComponent.title)") {
+                    move(selectedComponent, to: .center)
+                }
+                Button("Deselect") { self.selectedComponent = nil }
+            } else {
+                LabeledContent("Text Position", value: anchorLabel(for: nil))
+                Text("Tap a line on the preview to move or resize it on its own.")
+                    .font(.footnote)
+                    .foregroundStyle(theme.textSecondary)
+            }
+            if !settings.componentAnchors.isEmpty || !settings.componentScales.isEmpty {
+                Button("Stack Everything Together", role: .destructive) {
+                    store.update(designId) { $0.resetComponentAnchors() }
+                    selectedComponent = nil
                 }
             }
-        } header: {
-            ListSectionHeader(Text("Colour"))
         } footer: {
-            Text("Smart measures the part of the photo under each line and paints it white or black to suit — worth having on an album, where the photo changes under the same text. Shadow suits most photos; Scrim darkens a band behind the text, for photos with a busy sky or bright detail under it.")
+            Text("Guides appear when a line meets the middle, an edge or another line.")
         }
     }
 
@@ -730,53 +940,7 @@ struct PhotoWidgetSettingsScreen: View {
         }
     }
 
-    // MARK: Arrangement
-
-    /// The two things the preview does by touch, with a way back when a drag
-    /// or a pinch went somewhere the user did not want.
-    private var arrangementSection: some View {
-        Section {
-            if let selectedComponent {
-                LabeledContent("Selected", value: selectedComponent.title)
-                LabeledContent("Position", value: anchorLabel(for: selectedComponent))
-                nudgePad(for: selectedComponent)
-                sizeRow(for: selectedComponent)
-                Button("Centre \(selectedComponent.title)") {
-                    move(selectedComponent, to: .center)
-                }
-                Button("Deselect") { self.selectedComponent = nil }
-            } else {
-                LabeledContent("Text Position", value: anchorLabel(for: nil))
-                Text("Pick a line above to move or resize it on its own.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            if !settings.componentAnchors.isEmpty || !settings.componentScales.isEmpty {
-                Button("Stack Everything Together", role: .destructive) {
-                    store.update(designId) { $0.resetComponentAnchors() }
-                    selectedComponent = nil
-                }
-            }
-            if !isNoneSource {
-                LabeledContent("Photo Zoom") {
-                    Text(verbatim: "\(String(format: "%.1f", settings.photoScale))×")
-                        .readoutValue(.body)
-                }
-                Button("Reset Photo Framing", role: .destructive) {
-                    store.update(designId) {
-                        $0.photoScale = 1
-                        $0.photoOffsetX = 0
-                        $0.photoOffsetY = 0
-                    }
-                }
-                .disabled(settings.photoScale == 1 && settings.photoOffsetX == 0 && settings.photoOffsetY == 0)
-            }
-        } header: {
-            ListSectionHeader(Text("Arrangement"))
-        } footer: {
-            Text("Drag a line on the preview to move it, and pinch it to resize. Guides appear when it lines up with the middle, an edge, or another line. The arrows below move it a step at a time, for when a finger is not precise enough. Drag the photo itself — or tap the Photo chip first — to reframe it.")
-        }
-    }
+    // MARK: Layout helpers
 
     /// Four arrows and a centre. A drag is faster; this is what makes the last
     /// two percent reachable, and the only way to place a line with the
@@ -791,7 +955,7 @@ struct PhotoWidgetSettingsScreen: View {
                 nudgeButton("chevron.left", "Move left") {
                     move(component, to: .init(x: anchor.x - Self.nudge, y: anchor.y))
                 }
-                nudgeButton("scope", "Centre") { move(component, to: .center) }
+                nudgeButton("scope", "Center") { move(component, to: .center) }
                 nudgeButton("chevron.right", "Move right") {
                     move(component, to: .init(x: anchor.x + Self.nudge, y: anchor.y))
                 }
@@ -853,7 +1017,7 @@ struct PhotoWidgetSettingsScreen: View {
     /// Where a piece sits, in words: a fraction means nothing read aloud.
     private func anchorLabel(for component: PhotoWidgetComponent?) -> String {
         let anchor = component.map { settings.anchor(for: $0) } ?? settings.anchor
-        let horizontal = anchor.isLeading ? "Left" : (anchor.isTrailing ? "Right" : "Centre")
+        let horizontal = anchor.isLeading ? "Left" : (anchor.isTrailing ? "Right" : "Center")
         let vertical = anchor.y < 0.34 ? "Top" : (anchor.y > 0.66 ? "Bottom" : "Middle")
         return "\(vertical) \(horizontal)"
     }
@@ -970,5 +1134,37 @@ struct PhotoWidgetSettingsScreen: View {
     private func openAppSettings() {
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
         UIApplication.shared.open(url)
+    }
+}
+
+/// The four tabs of a design's settings (FS-08.04 §3, D2) — the one
+/// segmented control on the screen.
+enum PhotoWidgetSettingsTab: String, CaseIterable, Identifiable {
+    case content
+    case photo
+    case textAndColor
+    case layout
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .content: String(localized: "Content")
+        case .photo: String(localized: "Photo")
+        case .textAndColor: String(localized: "Text & Color")
+        case .layout: String(localized: "Layout")
+        }
+    }
+
+    /// The last tab per design, for this run of the app only: coming back to
+    /// a design lands where the user left it, a relaunch starts on Content.
+    @MainActor private static var lastTabs: [String: PhotoWidgetSettingsTab] = [:]
+
+    @MainActor static func remembered(for designId: String) -> PhotoWidgetSettingsTab {
+        lastTabs[designId] ?? .content
+    }
+
+    @MainActor static func remember(_ tab: PhotoWidgetSettingsTab, for designId: String) {
+        lastTabs[designId] = tab
     }
 }
