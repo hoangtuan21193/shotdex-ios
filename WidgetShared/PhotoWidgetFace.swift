@@ -163,6 +163,13 @@ struct PhotoWidgetFace: View {
                         .lineLimit(1)
                         .opacity(0.9)
                 }
+                // WeatherKit's terms: data shown is attributed to Apple
+                // Weather wherever it appears.
+                Text(verbatim: "\u{F8FF} Weather")
+                    .font(.system(size: max(8, supportingSize(for: .weather) * 0.7)))
+                    .lineLimit(1)
+                    .opacity(0.7)
+                    .accessibilityLabel("Apple Weather")
             }
         } else {
             Text(weather == nil ? "Weather not set up" : "Weather out of date")

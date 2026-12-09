@@ -25,7 +25,6 @@ struct PhotoWidgetSettingsScreen: View {
     @State private var previewDate = Date.now
     @State private var weather: WeatherSnapshot?
     @State private var calendarSnapshot: CalendarSnapshot?
-    @State private var isRefreshingWeather = false
     @State private var previewFamily: PhotoWidgetPreviewFamily = Self.initialFamily
 
     /// Medium, or — in a debug build — the size named by the
@@ -640,14 +639,16 @@ struct PhotoWidgetSettingsScreen: View {
                     )
                 }
                 LabeledContent("Last Reading", value: weatherAgeLabel)
-                Button {
-                    Task { await refreshWeather() }
-                } label: {
-                    LabeledContent("Update Now") {
-                        if isRefreshingWeather { ProgressView().progressTint() }
+            }
+        } footer: {
+            if settings.showsWeather {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Updates every 3 hours.")
+                    // WeatherKit's attribution: the mark and the legal page.
+                    Link(destination: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!) {
+                        Text(verbatim: "\u{F8FF} Weather — Data Sources")
                     }
                 }
-                .disabled(isRefreshingWeather || locationAccess != .granted)
             }
         }
     }
@@ -665,11 +666,12 @@ struct PhotoWidgetSettingsScreen: View {
         }
     }
 
+    /// The first reading, right after location access is granted. Later
+    /// ones come on the three-hour schedule — there is no Update Now, so one
+    /// impatient tap cannot spend the WeatherKit budget.
     private func refreshWeather() async {
-        isRefreshingWeather = true
         await WeatherSnapshotWriter(location: dependencies.widgetLocation).write(force: true)
         weather = WeatherSnapshot.read()
-        isRefreshingWeather = false
     }
 
     /// The sentence that sits above an Allow button, so the permission is

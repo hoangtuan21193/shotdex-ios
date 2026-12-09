@@ -25,8 +25,19 @@ struct WeatherSnapshot: Codable, Equatable {
 
     static let fileName = "weather.json"
 
-    /// A reading older than this is not shown as if it were now.
-    static let staleAfter: TimeInterval = 3 * 3600
+    /// How often the app fetches: one WeatherKit call per three hours, for
+    /// every widget at once.
+    static let refreshAfter: TimeInterval = 3 * 3600
+
+    /// A reading older than this is not shown as if it were now — two missed
+    /// fetches, so one failed call does not blank the widget.
+    static let staleAfter: TimeInterval = 6 * 3600
+
+    /// Whether the app should fetch now, given when the last reading was taken.
+    static func isDue(lastReading: Date?, now: Date) -> Bool {
+        guard let lastReading else { return true }
+        return now.timeIntervalSince(lastReading) >= refreshAfter
+    }
 
     static func read() -> WeatherSnapshot? {
         guard let url = WidgetSharedContainer.url?.appendingPathComponent(fileName)

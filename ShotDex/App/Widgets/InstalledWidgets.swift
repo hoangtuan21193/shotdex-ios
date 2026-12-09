@@ -28,7 +28,7 @@ enum InstalledWidgets {
     /// WidgetKit keeps inside `ConfigurePhotoWidgetIntent`, a type that lives
     /// in the extension, and reading it here would mean declaring the same
     /// AppIntent in two targets and having it listed twice in Shortcuts. The
-    /// cost of the union is one extra Open-Meteo request for someone who made
+    /// cost of the union is one extra WeatherKit call for someone who made
     /// a weather design and then placed a different one; the location itself
     /// is still never asked for without the button in Settings.
     static func needsWeather(settings: PhotoWidgetSettingsFile) async -> Bool {

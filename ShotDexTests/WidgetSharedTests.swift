@@ -820,7 +820,19 @@ struct PhotoWidgetDataTests {
             updatedAt: date(2026, 9, 20, hour: 6)
         )
         #expect(!reading.isStale(at: date(2026, 9, 20, hour: 8)))
-        #expect(reading.isStale(at: date(2026, 9, 20, hour: 12)))
+        // AC-46: seven hours after the last good fetch the widget says
+        // "Weather out of date" instead of showing the old number.
+        #expect(!reading.isStale(at: date(2026, 9, 20, hour: 11)))
+        #expect(reading.isStale(at: date(2026, 9, 20, hour: 13)))
+    }
+
+    /// AC-45: one WeatherKit call per three hours, whatever the number of
+    /// widgets — the app fetches into one shared file.
+    @Test func weatherIsFetchedEveryThreeHoursNotSooner() {
+        let last = date(2026, 9, 20, hour: 6)
+        #expect(WeatherSnapshot.isDue(lastReading: nil, now: last))
+        #expect(!WeatherSnapshot.isDue(lastReading: last, now: last.addingTimeInterval(2 * 3600 + 59 * 60)))
+        #expect(WeatherSnapshot.isDue(lastReading: last, now: last.addingTimeInterval(3 * 3600 + 60)))
     }
 
     // MARK: Designs
