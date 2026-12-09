@@ -44,12 +44,12 @@ Nguồn: [intent](../../_intents/2026-12-09-widget-v3-ux.md) · quyết định 
 
 | # | Cho | Khi | Thì | Chứng minh |
 |---|---|---|---|---|
-| AC-25 | iPhone 402×874, design có lịch, cỡ Large | mở màn cài đặt design | hàng đầu danh sách là bản xem trước Large 329×345; dải tab 4 mục nằm ngay dưới chip; không có dải mini | ⚠️ chưa có — `Tools/ui-drive` dump |
+| AC-25 | iPhone 402×874, design có lịch, cỡ Large | mở màn cài đặt design | hàng đầu danh sách là bản xem trước Large 329×345; dải tab 4 mục nằm ngay dưới dòng nhắc chọn dòng; không có dải mini | ⚠️ chưa có — `Tools/ui-drive` dump |
 | AC-26 | như AC-25 | cuộn danh sách 400pt | bản xem trước khuất; dải mini hiện dính dưới thanh điều hướng, cao ≥ 44pt, chứa ảnh thu nhỏ khớp mặt widget; mép trên nội dung tab ≤ y của dải mini + chiều cao dải | ⚠️ chưa có — ui-drive swipe + dump |
 | AC-27 | dải mini đang hiện | chạm dải mini | danh sách cuộn về đầu, bản xem trước to hiện đủ 345pt, dải mini ẩn | ⚠️ chưa có |
 | AC-28 | design bất kỳ, tab Content | chạm dòng giờ trên bản xem trước | dòng giờ được chọn và tab đổi sang **Layout**; chạm nền (bỏ chọn) thì tab vẫn là Layout | ⚠️ chưa có |
 | AC-29 | tab Content, Calendar tắt | bật công tắc Calendar | hiện ngay dưới công tắc: kiểu Events/Month, Days 1·2·3·7, Calendars, quyền lịch; Weather/Time/Date không đổi vị trí | ⚠️ chưa có |
-| AC-30 | iOS 26.5 **và** 18.6 | mở màn cài đặt và cuộn như AC-26 | cùng tập điều khiển ở cả hai bản (tab, mini, chip, cỡ); không control nào nằm dưới thanh điều hướng | ⚠️ chưa có — `ios26-parity` |
+| AC-30 | iOS 26.5 **và** 18.6 | mở màn cài đặt và cuộn như AC-26 | cùng tập điều khiển ở cả hai bản (tab, mini, dòng nhắc chọn dòng, nút cỡ); không control nào nằm dưới thanh điều hướng | ⚠️ chưa có — `ios26-parity` |
 | AC-31 | Duo trong 951×669 iOS 27.1 | mở màn cài đặt, chọn cỡ **Tall** | bản xem trước Tall 334×550 vẽ trong danh sách, cuộn được; dải cỡ có Small·Medium·Large·Tall, **không** có Extra Large; không có popover | ⚠️ chưa có — `Tools/sim-shot inner` |
 | AC-32 | widget Events, Days = 2, sự kiện mẫu: hôm nay 09:30–10:00 và 14:00–15:00, mai cả ngày + 08:00 | dựng mặt widget ở mốc 11:00 hôm nay, cỡ Large | thứ tự dòng: `TODAY`, 14:00; `TOMORROW`, cả-ngày, 08:00; sự kiện 09:30 **không** có | ⚠️ chưa có — test thuần dựng danh sách |
 | AC-33 | Days = 7, có ngày thứ 3 không có sự kiện | dựng danh sách | ngày đó không có tiêu đề; ngày thứ 4 theo ngay sau ngày thứ 2 | ⚠️ chưa có — test thuần |
@@ -62,15 +62,15 @@ Nguồn: [intent](../../_intents/2026-12-09-widget-v3-ux.md) · quyết định 
 | AC-40 | Order = Random, 48 khung | tính khung cho 48 chu kỳ liên tiếp | đủ 48 khung khác nhau, không lặp; cùng design id cho cùng dãy ở hai lần gọi | ⚠️ chưa có — test thuần |
 | AC-41 | album 200 ảnh đã giữ 48 | app làm mới một lần | còn đúng 48 khung, ≤ 12 khung thay bằng ảnh chưa từng giữ; tổng dung lượng thư mục ≤ 8 MB | ⚠️ chưa có — test writer trên demo library |
 | AC-42 | On This Day, cỡ Tall trên Duo trong, 6 năm có ảnh ngày này | dựng widget | lưới 6 ô, mỗi ô một năm có nhãn năm; 3 năm thì 3 ô lấp đủ khung không chừa ô trống | ⚠️ chưa có — sim-shot inner |
-| AC-43 | design có kiểu chung SF Pro, chưa ghi đè dòng nào | chọn chip **Date**, tab Text & Color, chọn Typeface **New York** | dòng ngày vẽ New York, giờ/lịch vẫn SF Pro; hàng đầu tab ghi "Date"; mở lại app vẫn giữ | ⚠️ chưa có — test thuần resolve style + sim-shot |
-| AC-44 | Date đã ghi đè New York | chọn chip Photo, đổi kiểu chung sang **Avenir** | giờ và lịch thành Avenir, ngày **vẫn** New York; chọn lại chip Date, bấm **Use Widget Style** → ngày thành Avenir | ⚠️ chưa có — test thuần |
+| AC-43 | design có kiểu chung SF Pro, chưa ghi đè dòng nào | chạm dòng ngày trên bản xem trước, tab Text & Color, chọn Typeface **New York** | dòng ngày vẽ New York, giờ/lịch vẫn SF Pro; hàng đầu tab ghi "Date"; mở lại app vẫn giữ | ⚠️ chưa có — test thuần resolve style + sim-shot |
+| AC-44 | Date đã ghi đè New York | bấm Done (bỏ chọn), đổi kiểu chung sang **Avenir** | giờ và lịch thành Avenir, ngày **vẫn** New York; chạm lại dòng ngày, bấm **Use Widget Style** → ngày thành Avenir | ⚠️ chưa có — test thuần |
 | AC-45 | Weather bật, lần lấy gần nhất cách 2 giờ 59 phút / 3 giờ 1 phút | app vào foreground | 2:59 → **không** gọi WeatherKit; 3:01 → gọi đúng **1** lần dù có 3 widget đặt | ⚠️ chưa có — test thuần lịch lấy với đồng hồ giả |
 | AC-46 | WeatherKit trả lỗi (quota/capability), lần lấy tốt cuối cách 7 giờ | dựng widget có giờ + ngày + thời tiết | giờ và ngày vẽ bình thường; dòng thời tiết ghi "Weather out of date"; mặt widget có dòng **Apple Weather** khi đang hiện số | ⚠️ chưa có — test thuần + sim-shot |
-
 | AC-47 | design mới, ảnh bầu trời sáng | mở tab Photo | nhóm Effects có Apply To = Whole Photo, Brightness = −10, Blur = Off; **không** còn hàng Dim Photo | ⚠️ chưa có |
 | AC-48 | Apply To = Whole Photo | kéo Brightness tới **−40**, Blur tới **60** | bản xem trước tối và mờ cả khung ngay khi kéo; widget sau lần làm mới vẽ y hệt (so ảnh xem trước với ảnh widget, sai khác ≤ 2%) | ⚠️ chưa có |
 | AC-49 | giờ ở trên, ngày ở dưới, cách nhau 200pt; Apply To = **Behind Text**, Blur 80, Brightness −30 | dựng widget | chỉ hai mảng sau giờ và sau ngày bị mờ/tối, viền mềm; điểm ảnh ở giữa hai dòng giữ nguyên pixel gốc; kéo ngày lên sát giờ thì hai mảng hoà làm một, không có vệt tối gấp đôi | ⚠️ chưa có |
 | AC-50 | màu chữ Smart, ảnh có độ sáng dưới chữ 0,50 | Brightness **+40** | độ sáng đo được = 0,70 > 0,62, chữ chuyển **đen**; Brightness −10 thì 0,45, chữ **trắng** | ⚠️ chưa có |
+| AC-51 | iPhone 402×874, design có giờ + ngày + lịch, tab Photo | mở màn cài đặt, dump phần tử | đúng **một** điều khiển phân đoạn (dải tab); cỡ là nút menu "Medium" trên thẻ xem trước; không có hàng chip; Source, Apply To là hàng menu; chạm dòng ngày → dòng chữ dưới xem trước ghi "Date selected" + Done | ⚠️ chưa có — ui-drive dump |
 
 **Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
 kill (AC-36), quá nhiều sự kiện (AC-34), WeatherKit từ chối (AC-46). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi
@@ -80,7 +80,7 @@ chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước 
 
 - **Đầy đủ:** AC-1, AC-2, AC-3, AC-3b, AC-5, AC-12, AC-15, AC-17, AC-19.
 - **Một phần:** AC-4, AC-16.
-- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; AC-25–AC-50 (widget v3).
+- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; AC-25–AC-51 (widget v3).
 - **Bị thay:** AC-20–AC-24 (Z4) — thay bởi AC-31 khi bản xem trước cuộn được (FS-08.04 §3, chốt bỏ popover 2026-12-09).
 - **Không có đường tự động:** AC-4b (Slide Over), AC-10 (Stage Manager), AC-14 (VoiceOver) — chứng minh
   bằng hàm thuần cộng một ảnh chụp tay.

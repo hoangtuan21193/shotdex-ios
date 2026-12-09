@@ -30,14 +30,18 @@ Mỗi hàng là tên + một dòng phụ "widget này mang những gì — lấy
 
 ## 3. Màn cài đặt một design
 
-Cấu trúc (v3): **một danh sách cuộn** — hàng đầu là bản xem trước (kèm dải chọn cỡ và hàng chip thành
-phần), ngay dưới là **dải 4 tab**, rồi các mục của tab đang chọn. Khi bản xem trước khuất, **dải mini** hiện
+Cấu trúc (v3): **một danh sách cuộn** — hàng đầu là bản xem trước (kèm nút chọn cỡ và một dòng nhắc chọn
+dòng), ngay dưới là **dải 4 tab**, rồi các mục của tab đang chọn.
+
+**Chỉ một điều khiển phân đoạn trên cả màn — dải tab** (user 2026-12-09: "quá nhiều segment, loạn"). Bản
+trước xếp chồng tới năm hàng phân đoạn/chip (cỡ, chip, tab, Apply To, Photo/Album); mọi lựa chọn khác giờ
+là **hàng menu** kiểu Settings (tên trái, giá trị + ⌄ phải, chạm mở menu hệ thống). Khi bản xem trước khuất, **dải mini** hiện
 dính trên cùng.
 
 | Thành phần | Chi tiết |
 |---|---|
-| Chuyển cỡ | dải chọn ngay dưới bản xem trước: Small 158×158 · Medium 329×158 · Large 329×345 — đúng số đo iOS dùng trên máy 6,1". **Thêm** (v3, D9): **Tall** 334×550 trên Duo màn trong và iPad iOS 27+, **Extra Large** trên iPad. Dải chỉ hiện cỡ mà thiết bị đang chạy đặt được |
-| Hàng chip thành phần | **Photo** · Time · Date · Weather · Calendar — viên nang cao 32pt nhưng **nút cao 44pt**; quá năm chip hoặc cỡ chữ lớn thì hàng **cuộn ngang** chứ không bị cắt |
+| Chuyển cỡ | **nút menu** ở góc trên trái thẻ xem trước, ghi cỡ đang xem ("Medium ⌄"), vùng chạm ≥ 44pt; menu liệt kê: Small 158×158 · Medium 329×158 · Large 329×345 — đúng số đo iOS dùng trên máy 6,1". **Thêm** (v3, D9): **Tall** 334×550 trên Duo màn trong và iPad iOS 27+, **Extra Large** trên iPad. Menu chỉ liệt kê cỡ mà thiết bị đang chạy đặt được |
+| Chọn dòng | **bỏ hàng chip**. Chạm thẳng dòng trên bản xem trước (§4). Dưới bản xem trước một dòng chữ phụ: chưa chọn → "Tap a line to edit it"; đã chọn → "**Date** selected" + nút **Done** (bỏ chọn) bên phải, vùng chạm ≥ 44pt. VoiceOver: mỗi dòng trên bản xem trước là một nút có nhãn ("Date, button") |
 | Dải tab (v3, D2) | **Content** · **Photo** · **Text & Color** · **Layout** — một điều khiển phân đoạn của hệ thống, cao ≥ 44pt; nhớ tab cuối theo design trong phiên |
 | Dải mini (v3, D1) | ảnh thu nhỏ của chính mặt widget + tên design; vùng chạm ≥ 44pt; chạm → cuộn về bản xem trước to. Chiều cao chốt ở board, không phải hằng số mới |
 | Bàn phím mũi tên | bốn mũi tên bước 5% khoảng trống + nút đưa về giữa (tab Layout) |
@@ -47,15 +51,15 @@ dính trên cùng.
 
 | Tab | Mục | Ghi chú |
 |---|---|---|
-| **Content** | bốn hàng công tắc có biểu tượng: **Time** · **Date** · **Calendar** · **Weather**; dưới mỗi công tắc đang bật là các tuỳ chọn của nó (định dạng giờ/ngày; kiểu lịch, số ngày, lịch hiển thị, quyền lịch; đơn vị, cao/thấp, địa điểm, quyền vị trí) | công tắc **luôn ở đầu**, tắt thì phần dưới ẩn |
-| **Photo** | nguồn (Photo / Album), **Change Photo** (7 mức), **Order** (Random / In Order), nhóm **Effects** (**Apply To**, **Brightness**, **Blur** — thay hàng Dim Photo), Photo Zoom, Reset Photo Framing, Remove Photo | §5, §5d |
-| **Text & Color** | dòng đầu cho biết đang sửa cho ai: **All Lines** (chip Photo) hoặc **Time / Date / Calendar / Weather** (chip dòng đó). Rồi Typeface, Bold, ô màu (Smart + 8) — **riêng từng dòng** (§6b); Monospaced Digits, Legibility, Text Size — chung cả widget | §6, §6b |
+| **Content** | bốn hàng công tắc có biểu tượng: **Time** · **Date** · **Calendar** · **Weather**; dưới mỗi công tắc đang bật là các tuỳ chọn của nó (định dạng giờ/ngày; kiểu lịch **Style** và số ngày **Days** — hàng menu, lịch hiển thị, quyền lịch; đơn vị, cao/thấp, địa điểm, quyền vị trí) | công tắc **luôn ở đầu**, tắt thì phần dưới ẩn |
+| **Photo** | **Source** (hàng menu: Photo / Album), **Change Photo** (7 mức), **Order** (Random / In Order), nhóm **Effects** (**Apply To** hàng menu, **Brightness**, **Blur** — thay hàng Dim Photo), Photo Zoom, Reset Photo Framing, Remove Photo | §5, §5d |
+| **Text & Color** | dòng đầu cho biết đang sửa cho ai: **All Lines** (không chọn dòng nào) hoặc **Time / Date / Calendar / Weather** (dòng đang chọn trên bản xem trước). Rồi Typeface, Bold, ô màu (Smart + 8) — **riêng từng dòng** (§6b); Monospaced Digits, Legibility, Text Size — chung cả widget | §6, §6b |
 | **Layout** | dòng đang chọn: Position, nudge pad, thanh cỡ, Center, Deselect; Stack Everything Together; **Tall Layout** (chỉ khi cỡ Tall/Extra Large được chọn ở dải cỡ — §5c) | §4 không đổi |
 
 - **Chú thích dưới mục chỉ còn một dòng**. Đoạn văn cũ (vd "Sizes are for the medium widget; the small
   and large ones scale from them", "ShotDex copies the photos into the widget's own storage…") bỏ khỏi
   màn; điều cần biết chuyển vào tên hàng hoặc trạng thái hàng.
-- **Chip "Photo" chính là "không chọn dòng nào" được đặt tên ra** (giữ nguyên).
+- **Không chọn dòng nào = sửa cả widget** (thay chip "Photo" cũ); chạm vùng ảnh trống trên bản xem trước cũng bỏ chọn.
 - **Chọn một dòng trên bản xem trước thì chuyển sang tab Layout** (trừ khi đang ở Text & Color — §6b) — thay luật cũ "cuộn tới Arrangement".
   Chỉ chuyển khi đi **từ không-chọn-gì sang có chọn**; bỏ chọn thì tab giữ nguyên.
 - **Cửa sổ thấp (Z4) — bỏ.** Popover Large ra đời vì bản xem trước ghim ăn 58–76% chiều cao 669pt; khi bản
@@ -120,7 +124,7 @@ Nhóm **Effects** ở tab Photo, ba hàng, thay hàng **Dim Photo** cũ:
 
 | Hàng | Giá trị | Mặc định |
 |---|---|---|
-| **Apply To** | **Whole Photo** · **Behind Text** — điều khiển phân đoạn | Whole Photo |
+| **Apply To** | **Whole Photo** · **Behind Text** — hàng menu | Whole Photo |
 | **Brightness** | thanh trượt **−60 … +40**, bước 5, số hiện bên phải ("−10") | **−10** (bằng Dim 10% cũ) |
 | **Blur** | thanh trượt **Off … 100**, bước 5 | Off |
 
@@ -167,8 +171,8 @@ Lưu bằng một giá trị riêng thay cho mã màu, vì **màu chưa quyết 
 
 - **Typeface, Bold và màu chữ** chọn được cho **từng dòng** (Time, Date, Calendar, Weather). Mỗi dòng lưu
   một **ghi đè tuỳ chọn**; trống nghĩa là theo kiểu chung của widget.
-- Chọn ở tab **Text & Color**, theo chip đang chọn: chip **Photo** (không chọn dòng nào) → sửa kiểu chung,
-  hàng đầu ghi **All Lines**; chip một dòng → chỉ sửa dòng đó, hàng đầu ghi tên dòng.
+- Chọn ở tab **Text & Color**, theo dòng đang chọn trên bản xem trước: không chọn → sửa kiểu chung,
+  hàng đầu ghi **All Lines**; chọn một dòng → chỉ sửa dòng đó, hàng đầu ghi tên dòng.
 - Dòng đã có ghi đè thì hàng tương ứng có nút **Use Widget Style** để xoá ghi đè. Đổi kiểu chung **không**
   đè lên dòng đã có ghi đè.
 - **Chung cả widget, không tách**: Monospaced Digits, Legibility, Text Size (hệ số cỡ) — tách ra không đổi
