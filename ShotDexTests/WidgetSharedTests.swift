@@ -536,7 +536,7 @@ struct PhotoWidgetDataTests {
         #expect(firstApply)
         #expect(settings.source == .album(collectionId: "ALB/L0/040", title: "Iceland"))
         #expect(settings.rotation == .every3Hours)
-        #expect(settings.photoDimming == 0.3)
+        #expect(settings.photoBrightness == -0.3)
 
         // The app then points the same widget at a photo.
         settings.source = .photo(assetId: "PIC/L0/001")
@@ -569,7 +569,7 @@ struct PhotoWidgetDataTests {
         #expect(settings.source == .photo(assetId: "PIC/L0/009"))
         // "As Set in ShotDex" answers nothing, so these are untouched.
         #expect(settings.rotation == .every3Hours)
-        #expect(settings.photoDimming == 0.3)
+        #expect(settings.photoBrightness == -0.3)
     }
 
     /// One photo beats a whole album when the menu answers both — the more
@@ -824,6 +824,35 @@ struct PhotoWidgetDataTests {
         // "Weather out of date" instead of showing the old number.
         #expect(!reading.isStale(at: date(2026, 9, 20, hour: 11)))
         #expect(reading.isStale(at: date(2026, 9, 20, hour: 13)))
+    }
+
+    /// AC-47: a new design starts at −10 over the whole photo, no blur.
+    @Test func effectsStartAtMinusTenOverTheWholePhoto() {
+        let settings = PhotoWidgetSettings()
+        #expect(settings.effectArea == .wholePhoto)
+        #expect(settings.photoBrightness == -0.1)
+        #expect(settings.photoBlur == 0)
+    }
+
+    /// AC-50: Smart colour reads the picture after Brightness — a white wash
+    /// pulls towards 1, a black one multiplies.
+    @Test func smartColourMeasuresThePhotoAfterBrightness() {
+        let lifted = PhotoWidgetSettings.luma(0.5, brightness: 0.4)
+        #expect(abs(lifted - 0.7) < 1e-9)
+        #expect(lifted > 0.62)
+        let dimmed = PhotoWidgetSettings.luma(0.5, brightness: -0.1)
+        #expect(abs(dimmed - 0.45) < 1e-9)
+        #expect(PhotoWidgetEffects.blurRadius(1, in: CGSize(width: 170, height: 170)) == 20)
+        #expect(PhotoWidgetEffects.blurRadius(0.5, in: CGSize(width: 364, height: 170)) == 10)
+    }
+
+    /// Out-of-range numbers in the file are clamped, not trusted.
+    @Test func effectValuesAreClampedOnDecode() throws {
+        let json = #"{"photoBrightness": -3, "photoBlur": 7, "effectArea": "behindText"}"#
+        let settings = try JSONDecoder().decode(PhotoWidgetSettings.self, from: Data(json.utf8))
+        #expect(settings.photoBrightness == -0.6)
+        #expect(settings.photoBlur == 1)
+        #expect(settings.effectArea == .behindText)
     }
 
     /// AC-45: one WeatherKit call per three hours, whatever the number of

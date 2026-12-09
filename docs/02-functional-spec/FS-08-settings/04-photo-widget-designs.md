@@ -145,8 +145,10 @@ Nhóm **Effects** ở tab Photo, ba hàng, thay hàng **Dim Photo** cũ:
 - **Brightness âm** = phủ đen, **dương** = phủ trắng (độ đục = giá trị/100). Trắng chặn ở +40 vì quá đó ảnh
   thành mảng sữa và chữ trắng hết đọc được; đen cho tới −60 như Dim cũ.
 - **Blur 100** = bán kính **20pt** trên widget cỡ Small (tỉ lệ theo cạnh ngắn của widget, để cùng một design
-  nhìn mờ như nhau ở mọi cỡ). Ảnh mờ được **app vẽ sẵn** khi chép vào App Group (một bản đã mờ cạnh bản gốc),
-  extension không tự làm mờ ảnh to — giữ trần bộ nhớ của widget (NF-01).
+  nhìn mờ như nhau ở mọi cỡ). Làm mờ bằng `blur` của SwiftUI **ở đúng cỡ pixel của widget** (một bộ đệm cỡ
+  widget, không phải một lượt trên cả ảnh 1600px), nên extension vẫn trong trần bộ nhớ (NF-01) mà app không
+  phải chép thêm một bản ảnh đã mờ cho mỗi khung. Bản xem trước và widget dùng chung một view
+  (`PhotoWidgetEffectLayer`). *(Đổi 2026-12-10 khi code: bản spec đầu định để app vẽ sẵn ảnh mờ.)*
 - **Behind Text**: hiệu ứng chỉ áp trong một **mảng mềm sau từng dòng** (khung chữ của dòng nới 8pt mỗi phía,
   góc theo token bo của widget, viền mờ dần 12pt) — ảnh phần còn lại giữ nguyên. Dòng kéo đi đâu mảng theo
   đó; hai dòng sát nhau thì hai mảng hoà làm một, không vẽ chồng tối gấp đôi.

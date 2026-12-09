@@ -142,6 +142,22 @@ struct PhotoWidgetSettings: Codable, Equatable {
         var isTrailing: Bool { x > 0.66 }
     }
 
+    /// Where Brightness and Blur act: on the whole photo, or only in a soft
+    /// patch behind each line of text (FS-08.04 §5d).
+    enum EffectArea: String, Codable, CaseIterable, Identifiable {
+        case wholePhoto
+        case behindText
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .wholePhoto: "Whole Photo"
+            case .behindText: "Behind Text"
+            }
+        }
+    }
+
     /// How the text is kept readable over a photo.
     enum Legibility: String, Codable, CaseIterable, Identifiable {
         /// Nothing behind the text.
@@ -272,8 +288,21 @@ struct PhotoWidgetSettings: Codable, Equatable {
     /// own style; a line with an entry keeps it when the widget style changes.
     var lineStyles: [String: LineStyle] = [:]
     var legibility: Legibility = .shadow
-    /// 0…1 — how much the photo is dimmed under the whole widget.
-    var photoDimming: Double = 0.1
+    /// −0.6…+0.4 — a black (negative) or white (positive) wash over the
+    /// photo, its opacity the magnitude. −0.1 is the old 10% dim.
+    var photoBrightness: Double = -0.1
+    /// 0…1 — 1 is a 20pt blur on a Small widget, scaled with the widget.
+    var photoBlur: Double = 0
+    var effectArea: EffectArea = .wholePhoto
+
+    static let brightnessRange: ClosedRange<Double> = -0.6...0.4
+
+    /// How bright the picture under the text is once Brightness has been laid
+    /// over it: a black wash multiplies, a white one pulls towards 1. Blur
+    /// leaves the average where it was, so it is not in here.
+    static func luma(_ luma: Double, brightness: Double) -> Double {
+        brightness < 0 ? luma * (1 + brightness) : luma + (1 - luma) * brightness
+    }
 
     /// How far the photo is zoomed past filling the widget, and where the
     /// zoomed photo is held. The user sets both by pinching and dragging the
@@ -336,7 +365,9 @@ struct PhotoWidgetSettings: Codable, Equatable {
         componentScales = value(.componentScales, defaults.componentScales)
         lineStyles = value(.lineStyles, defaults.lineStyles)
         legibility = value(.legibility, defaults.legibility)
-        photoDimming = value(.photoDimming, defaults.photoDimming)
+        photoBrightness = min(max(value(.photoBrightness, defaults.photoBrightness), -0.6), 0.4)
+        photoBlur = min(max(value(.photoBlur, defaults.photoBlur), 0), 1)
+        effectArea = value(.effectArea, defaults.effectArea)
         appliedIntentSignature = try? container.decodeIfPresent(String.self, forKey: .appliedIntentSignature)
         photoScale = max(1, min(value(.photoScale, defaults.photoScale), PhotoWidgetSettings.maximumPhotoScale))
         photoOffsetX = value(.photoOffsetX, defaults.photoOffsetX).clampedToSigned
@@ -383,7 +414,9 @@ struct PhotoWidgetSettings: Codable, Equatable {
         try container.encode(componentScales, forKey: .componentScales)
         try container.encode(lineStyles, forKey: .lineStyles)
         try container.encode(legibility, forKey: .legibility)
-        try container.encode(photoDimming, forKey: .photoDimming)
+        try container.encode(photoBrightness, forKey: .photoBrightness)
+        try container.encode(photoBlur, forKey: .photoBlur)
+        try container.encode(effectArea, forKey: .effectArea)
         try container.encode(photoScale, forKey: .photoScale)
         try container.encode(photoOffsetX, forKey: .photoOffsetX)
         try container.encode(photoOffsetY, forKey: .photoOffsetY)
@@ -400,7 +433,8 @@ struct PhotoWidgetSettings: Codable, Equatable {
         case temperatureUnit, showsHighLow, showsWeatherPlace
         case fontPostScriptName, fontDisplayName, timeSize, dateSize
         case isBold, usesMonospacedDigits, textColorHex
-        case anchor, componentAnchors, componentScales, lineStyles, legibility, photoDimming
+        case anchor, componentAnchors, componentScales, lineStyles, legibility
+        case photoBrightness, photoBlur, effectArea
         case photoScale, photoOffsetX, photoOffsetY
         case appliedIntentSignature
         case placement

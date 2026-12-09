@@ -84,10 +84,12 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
             offsetX: settings.photoOffsetX,
             offsetY: settings.photoOffsetY
         )
-        // Dimming is drawn over the photo, so it is part of what the text
-        // stands on — a picture dimmed to 60% is a dark background whatever
-        // the pixels underneath say.
-        let luma = lumaGrid.luma(inNormalizedRect: imageRect) * (1 - settings.photoDimming)
+        // Brightness is drawn over the photo (or behind the text), so it is
+        // part of what the text stands on — a picture washed to −60 is a dark
+        // background whatever the pixels underneath say.
+        let luma = PhotoWidgetSettings.luma(
+            lumaGrid.luma(inNormalizedRect: imageRect), brightness: settings.photoBrightness
+        )
         return WidgetTextColor.smartColor(luma: luma)
     }
 }

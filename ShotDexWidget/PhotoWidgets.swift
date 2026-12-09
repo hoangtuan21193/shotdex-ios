@@ -308,8 +308,10 @@ struct PhotoWidgetBackground: View {
             } else {
                 Color.black
             }
-            if entry.settings.photoDimming > 0 {
-                Color.black.opacity(entry.settings.photoDimming)
+            if entry.settings.effectArea == .wholePhoto {
+                PhotoWidgetEffectLayer(
+                    image: entry.image, settings: entry.settings, aspectRatio: entry.imageAspectRatio
+                )
             }
             if entry.settings.legibility == .scrim {
                 PhotoWidgetScrim(anchor: entry.settings.anchor)
@@ -379,6 +381,7 @@ struct PhotoWidgetPositionedFace: View {
     let isCompact: Bool
 
     @State private var contentSize: CGSize = .zero
+    @Environment(\.widgetContentMargins) private var margins
 
     /// The margin the text keeps from the widget's own edges.
     private static let inset: CGFloat = 4
@@ -394,6 +397,13 @@ struct PhotoWidgetPositionedFace: View {
             lumaGrid: entry.lumaGrid,
             imageAspectRatio: entry.imageAspectRatio
         ) { _, _ in EmptyView() }
+        .photoWidgetBehindTextEffect(
+            image: entry.image,
+            settings: entry.settings,
+            aspectRatio: entry.imageAspectRatio,
+            size: size,
+            margins: margins
+        )
     }
 }
 

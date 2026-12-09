@@ -393,6 +393,9 @@ struct PhotoWidgetSettingsScreen: View {
             } else {
                 theme.fillStrong
             }
+            if settings.effectArea == .wholePhoto {
+                PhotoWidgetEffectLayer(image: previewImage, settings: settings, aspectRatio: previewImageAspect)
+            }
             PhotoWidgetArrangedFace(
                 date: previewDate,
                 settings: settings,
@@ -403,6 +406,9 @@ struct PhotoWidgetSettingsScreen: View {
                 lumaGrid: previewLuma,
                 imageAspectRatio: previewImageAspect,
                 overlay: { _, _ in EmptyView() }
+            )
+            .photoWidgetBehindTextEffect(
+                image: previewImage, settings: settings, aspectRatio: previewImageAspect, size: size
             )
         }
         .frame(width: size.width, height: size.height)
@@ -686,22 +692,58 @@ struct PhotoWidgetSettingsScreen: View {
 
     private var effectsSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 4) {
-                LabeledContent("Dim Photo") {
-                    Text(verbatim: "\(Int(settings.photoDimming * 100))%")
-                        .readoutValue(.body)
-                }
-                Slider(
-                    value: Binding(
-                        get: { settings.photoDimming },
-                        set: { value in store.update(designId) { $0.photoDimming = value } }
-                    ),
-                    in: 0...0.7
-                )
-                .accessibilityLabel("Dim photo")
-            }
+            menuRow(
+                "Apply To",
+                value: settings.effectArea.title,
+                selection: Binding(
+                    get: { settings.effectArea },
+                    set: { value in store.update(designId) { $0.effectArea = value } }
+                ),
+                options: PhotoWidgetSettings.EffectArea.allCases.map { ($0, $0.title) }
+            )
+            effectSlider(
+                "Brightness",
+                readout: Self.brightnessReadout(settings.photoBrightness),
+                value: Binding(
+                    get: { settings.photoBrightness },
+                    set: { value in store.update(designId) { $0.photoBrightness = value } }
+                ),
+                range: PhotoWidgetSettings.brightnessRange
+            )
+            effectSlider(
+                "Blur",
+                readout: settings.photoBlur == 0 ? "Off" : "\(Int((settings.photoBlur * 100).rounded()))",
+                value: Binding(
+                    get: { settings.photoBlur },
+                    set: { value in store.update(designId) { $0.photoBlur = value } }
+                ),
+                range: 0...1
+            )
         } header: {
             ListSectionHeader(Text("Effects"))
+        }
+    }
+
+    /// "−10", "0", "+20": the sign is the point, so it is always shown.
+    static func brightnessReadout(_ value: Double) -> String {
+        let percent = Int((value * 100).rounded())
+        if percent < 0 { return "\u{2212}\(-percent)" }
+        return percent == 0 ? "0" : "+\(percent)"
+    }
+
+    private func effectSlider(
+        _ title: LocalizedStringKey,
+        readout: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double>
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            LabeledContent(title) {
+                Text(verbatim: readout).readoutValue(.body)
+            }
+            Slider(value: value, in: range, step: 0.05)
+                .accessibilityLabel(Text(title))
+                .accessibilityValue(Text(verbatim: readout))
         }
     }
 

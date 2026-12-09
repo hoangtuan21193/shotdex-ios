@@ -58,12 +58,12 @@ enum PhotoWidgetIntentApplication {
             settings.source = .album(collectionId: albumId, title: albumTitle ?? "Album")
         }
         if let rotation { settings.rotation = rotation }
-        if let dimming { settings.photoDimming = dimming }
+        if let dimming { settings.photoBrightness = -min(max(dimming, 0), 0.6) }
         settings.appliedIntentSignature = signature
 
         return before.source != settings.source
             || before.rotation != settings.rotation
-            || before.photoDimming != settings.photoDimming
+            || before.photoBrightness != settings.photoBrightness
             || before.appliedIntentSignature != settings.appliedIntentSignature
     }
 }

@@ -547,3 +547,116 @@ extension View {
         }
     }
 }
+
+// MARK: Effects
+
+/// Brightness and Blur over the photo (FS-08.04 §5d), drawn by both processes
+/// with this one view so the preview cannot disagree with the widget.
+///
+/// The blur is SwiftUI's, applied at the widget's own pixel size: the cost is
+/// one offscreen buffer the size of the widget, never a pass over the full
+/// photo, which keeps the extension inside its memory ceiling without the app
+/// having to write a second, pre-blurred copy of every frame.
+struct PhotoWidgetEffectLayer: View {
+    let image: Image?
+    let settings: PhotoWidgetSettings
+    var aspectRatio: Double = 1
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                if let image, settings.photoBlur > 0 {
+                    PhotoWidgetImageLayer(image: image, settings: settings, aspectRatio: aspectRatio)
+                        .blur(
+                            radius: PhotoWidgetEffects.blurRadius(settings.photoBlur, in: proxy.size),
+                            opaque: true
+                        )
+                }
+                PhotoWidgetEffects.wash(brightness: settings.photoBrightness)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+enum PhotoWidgetEffects {
+    /// The short side of a Small widget, the size Blur 100 = 20pt is set at.
+    private static let smallShortSide: CGFloat = 170
+    private static let maximumRadius: CGFloat = 20
+
+    /// The same blur, in proportion, at every widget size.
+    static func blurRadius(_ blur: Double, in size: CGSize) -> CGFloat {
+        let shortSide = min(size.width, size.height)
+        guard shortSide > 0 else { return 0 }
+        return maximumRadius * CGFloat(min(max(blur, 0), 1)) * shortSide / smallShortSide
+    }
+
+    @ViewBuilder
+    static func wash(brightness: Double) -> some View {
+        if brightness < 0 {
+            Color.black.opacity(-brightness)
+        } else if brightness > 0 {
+            Color.white.opacity(brightness)
+        }
+    }
+
+    /// The patch drawn behind one line: its frame grown 8pt each way.
+    static let patchOutset: CGFloat = 8
+    static let patchCornerRadius: CGFloat = 12
+    /// Half of the 12pt soft edge, as a Gaussian radius.
+    static let patchFeather: CGFloat = 6
+}
+
+extension View {
+    /// The face, with **Behind Text** effects drawn under each line.
+    ///
+    /// The line frames come from `PhotoWidgetComponentFrames`, read through a
+    /// background preference rather than state, so the widget — which renders
+    /// once and keeps no state — gets the same patches as the preview. All
+    /// patches share one mask, so two lines dragged together merge into one
+    /// patch instead of darkening twice where they overlap.
+    ///
+    /// `margins` is how far the face sits inside the widget (WidgetKit's
+    /// content margins; zero in the preview), so the blurred photo under the
+    /// patches lines up with the photo behind the whole widget.
+    func photoWidgetBehindTextEffect(
+        image: Image?,
+        settings: PhotoWidgetSettings,
+        aspectRatio: Double,
+        size: CGSize,
+        margins: EdgeInsets = EdgeInsets()
+    ) -> some View {
+        coordinateSpace(name: PhotoWidgetFaceSpace.name)
+            .backgroundPreferenceValue(PhotoWidgetComponentFrames.self) { frames in
+                if settings.effectArea == .behindText, !frames.isEmpty {
+                    let full = CGSize(
+                        width: size.width + margins.leading + margins.trailing,
+                        height: size.height + margins.top + margins.bottom
+                    )
+                    PhotoWidgetEffectLayer(image: image, settings: settings, aspectRatio: aspectRatio)
+                        .frame(width: full.width, height: full.height)
+                        .mask {
+                            ZStack(alignment: .topLeading) {
+                                ForEach(Array(frames.values.enumerated()), id: \.offset) { _, rect in
+                                    let patch = rect.insetBy(
+                                        dx: -PhotoWidgetEffects.patchOutset,
+                                        dy: -PhotoWidgetEffects.patchOutset
+                                    )
+                                    RoundedRectangle(
+                                        cornerRadius: PhotoWidgetEffects.patchCornerRadius,
+                                        style: .continuous
+                                    )
+                                    .frame(width: patch.width, height: patch.height)
+                                    .offset(x: patch.minX + margins.leading, y: patch.minY + margins.top)
+                                }
+                            }
+                            .frame(width: full.width, height: full.height, alignment: .topLeading)
+                            .blur(radius: PhotoWidgetEffects.patchFeather)
+                        }
+                        .offset(x: -margins.leading, y: -margins.top)
+                        .frame(width: size.width, height: size.height, alignment: .topLeading)
+                }
+            }
+    }
+}

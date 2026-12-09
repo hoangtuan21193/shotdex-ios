@@ -103,7 +103,9 @@ struct PhotoWidgetPreview: View {
                     imageAspectRatio: imageAspectRatio,
                     overlay: { _, _ in EmptyView() }
                 )
-                .coordinateSpace(name: PhotoWidgetFaceSpace.name)
+                .photoWidgetBehindTextEffect(
+                    image: image, settings: live, aspectRatio: imageAspectRatio, size: size
+                )
                 .onPreferenceChange(PhotoWidgetComponentFrames.self) { frames in
                     componentFrames = frames
                 }
@@ -154,8 +156,8 @@ struct PhotoWidgetPreview: View {
                     endPoint: .bottomTrailing
                 )
             }
-            if live.photoDimming > 0 {
-                Color.black.opacity(live.photoDimming)
+            if live.effectArea == .wholePhoto {
+                PhotoWidgetEffectLayer(image: image, settings: live, aspectRatio: imageAspectRatio)
             }
             if live.legibility == .scrim {
                 PhotoWidgetScrim(anchor: live.anchor)
