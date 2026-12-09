@@ -109,7 +109,11 @@ struct PhotoWidgetSettingsScreen: View {
         .sheet(isPresented: $isAlbumPickerPresented) {
             NavigationStack {
                 PhotoWidgetAlbumPicker { collectionId, title in
-                    store.update(designId) { $0.source = .album(collectionId: collectionId, title: title) }
+                    store.update(designId) {
+                        // A newly chosen album starts on the hour (FS-08.04 §5b).
+                        if case .album = $0.source {} else { $0.rotation = .hourly }
+                        $0.source = .album(collectionId: collectionId, title: title)
+                    }
                 }
             }
             .environment(dependencies)
@@ -177,7 +181,8 @@ struct PhotoWidgetSettingsScreen: View {
         )
         let snapshot = PhotoWidgetSnapshot.read(directoryName: resolved.frameDirectoryName)
         let index = PhotoWidgetSnapshot.frameIndex(
-            at: .now, count: snapshot.frames.count, rotation: settings.rotation
+            at: .now, count: snapshot.frames.count, rotation: settings.rotation,
+            order: settings.photoOrder, seed: resolved.frameDirectoryName
         )
         guard let index,
               let url = snapshot.imageURL(at: index, directoryName: resolved.frameDirectoryName)
@@ -707,6 +712,14 @@ struct PhotoWidgetSettingsScreen: View {
                     selection: rotationBinding,
                     options: PhotoWidgetSettings.Rotation.allCases.map { ($0, $0.title) }
                 )
+                if settings.rotation != .never {
+                    menuRow(
+                        "Order",
+                        value: settings.photoOrder.title,
+                        selection: photoOrderBinding,
+                        options: PhotoWidgetSettings.PhotoOrder.allCases.map { ($0, $0.title) }
+                    )
+                }
             case .none:
                 EmptyView()
             }
@@ -1067,6 +1080,13 @@ struct PhotoWidgetSettingsScreen: View {
         Binding(
             get: { settings.dateFormat },
             set: { value in store.update(designId) { $0.dateFormat = value } }
+        )
+    }
+
+    private var photoOrderBinding: Binding<PhotoWidgetSettings.PhotoOrder> {
+        Binding(
+            get: { settings.photoOrder },
+            set: { value in store.update(designId) { $0.photoOrder = value } }
         )
     }
 

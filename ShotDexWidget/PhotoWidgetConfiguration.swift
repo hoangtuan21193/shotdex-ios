@@ -202,26 +202,30 @@ extension WidgetPhotoQuery: EntityStringQuery {
 /// have: leave it to what ShotDex is set to.
 enum WidgetRotationAppEnum: String, AppEnum {
     case followsApp
+    case every15Minutes
+    case every30Minutes
     case hourly
+    case every3Hours
+    case every6Hours
     case daily
     case never
 
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Change Photo")
     static let caseDisplayRepresentations: [WidgetRotationAppEnum: DisplayRepresentation] = [
         .followsApp: "As Set in ShotDex",
-        .hourly: "Every Hour",
+        .every15Minutes: "15 Minutes",
+        .every30Minutes: "30 Minutes",
+        .hourly: "1 Hour",
+        .every3Hours: "3 Hours",
+        .every6Hours: "6 Hours",
         .daily: "Every Day",
         .never: "Never",
     ]
 
-    /// The stored rotation this stands for, or nil to keep the app's.
+    /// The stored rotation this stands for, or nil to keep the app's. Same raw
+    /// values as `PhotoWidgetSettings.Rotation`, so the mapping is the name.
     var rotation: PhotoWidgetSettings.Rotation? {
-        switch self {
-        case .followsApp: nil
-        case .hourly: .hourly
-        case .daily: .daily
-        case .never: .never
-        }
+        PhotoWidgetSettings.Rotation(rawValue: rawValue)
     }
 }
 

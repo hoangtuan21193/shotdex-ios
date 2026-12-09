@@ -17,40 +17,7 @@ struct PhotoWidgetSnapshotWriter {
         let directory = PhotoWidgetSnapshot.directoryURL(
             named: PhotoWidgetDesign.directoryName(id: designId), in: container
         )
-        let assets = Self.assets(for: settings.source)
-
-        let renderer = WidgetImageRenderer(photoLibrary: photoLibrary)
-        var frames: [PhotoWidgetSnapshot.Frame] = []
-        for (index, asset) in assets.enumerated() {
-            let fileName = "frame-\(index).jpg"
-            // The user chose this picture on purpose, so an iCloud-only
-            // original is worth a download here — unlike the On This Day
-            // frames, which are picked for them.
-            guard await renderer.write(
-                asset: asset,
-                to: directory.appendingPathComponent(fileName),
-                allowNetwork: true
-            ) else { continue }
-            frames.append(
-                PhotoWidgetSnapshot.Frame(assetId: asset.localIdentifier, fileName: fileName)
-            )
-        }
-
-        let snapshot = PhotoWidgetSnapshot(
-            frames: frames,
-            generatedAt: .now,
-            renderedPixels: Int(WidgetImageRenderer.maxPixels),
-            rendererVersion: WidgetImageRenderer.version,
-            sourceId: Self.sourceId(of: settings.source)
-        )
-        try? WidgetSharedContainer.encode(
-            snapshot,
-            to: directory.appendingPathComponent(PhotoWidgetSnapshot.fileName)
-        )
-        WidgetImageRenderer.prune(
-            directory: directory,
-            keeping: Set(frames.map(\.fileName) + [PhotoWidgetSnapshot.fileName])
-        )
+        await write(source: settings.source, to: directory)
         WidgetCenter.shared.reloadTimelines(ofKind: PhotoWidgetIdentity.widgetKind)
     }
 
@@ -78,7 +45,7 @@ struct PhotoWidgetSnapshotWriter {
             // slugged), so the assets are found from the frames themselves.
             let assets = PhotoLibraryService.fetchAssets(ids: snapshot.frames.map(\.assetId))
             guard !assets.isEmpty else { continue }
-            await write(assets: assets, to: folder, sourceId: snapshot.sourceId)
+            await write(assets: assets, to: folder, sourceId: snapshot.sourceId, cursor: snapshot.cursorAssetId, rendersAll: true)
         }
         WidgetCenter.shared.reloadTimelines(ofKind: PhotoWidgetIdentity.widgetKind)
     }
@@ -103,15 +70,9 @@ struct PhotoWidgetSnapshotWriter {
             case .album: .album(collectionId: request.albumId, title: request.title)
             case .photo: .photo(assetId: request.albumId)
             }
-            let assets = Self.assets(for: source)
-            let sourceId = Self.sourceId(of: source)
             // An album that no longer exists still counts as answered: leaving
             // the ask queued would have the widget re-request it for ever.
-            guard !assets.isEmpty else {
-                fulfilled.insert(request.albumId)
-                continue
-            }
-            await write(assets: assets, to: directory, sourceId: sourceId)
+            await write(source: source, to: directory)
             fulfilled.insert(request.albumId)
         }
 
@@ -121,35 +82,95 @@ struct PhotoWidgetSnapshotWriter {
         return fulfilled.count
     }
 
-    /// Renders a set of assets into one folder and writes its snapshot.
-    private func write(assets: [PHAsset], to directory: URL, sourceId: String? = nil) async {
+    /// Renders a source into one folder. An album keeps what it already has
+    /// and swaps in at most `maxNewFramesPerRefresh` photos it has not shown
+    /// (`PhotoWidgetSnapshot.albumSelection`), so a refresh renders a handful
+    /// of files, not 48. A source with no photos left keeps the folder as it
+    /// is: the widget goes on showing the copies until the user picks again.
+    private func write(source: PhotoWidgetSettings.Source, to directory: URL) async {
+        let sourceId = Self.sourceId(of: source)
+        guard case .album(let collectionId, _) = source else {
+            let assets = Self.assets(for: source)
+            guard !assets.isEmpty else { return }
+            await write(assets: assets, to: directory, sourceId: sourceId, cursor: nil, rendersAll: true)
+            return
+        }
+        guard let fetch = Self.albumFetch(collectionId: collectionId), fetch.count > 0 else { return }
+        let previous = PhotoWidgetSnapshot.read(directoryName: directory.lastPathComponent)
+        let sameSource = previous.sourceId == sourceId
+        var album: [String] = []
+        var recent: Set<String> = []
+        album.reserveCapacity(fetch.count)
+        fetch.enumerateObjects { asset, _, _ in
+            album.append(asset.localIdentifier)
+            if sameSource, let created = asset.creationDate, created > previous.generatedAt {
+                recent.insert(asset.localIdentifier)
+            }
+        }
+        let selection = PhotoWidgetSnapshot.albumSelection(
+            kept: sameSource ? previous.frames.map(\.assetId) : [],
+            album: album,
+            cursor: sameSource ? previous.cursorAssetId : nil,
+            recent: recent
+        )
+        let assets = PhotoLibraryService.fetchAssets(ids: selection.assetIds)
+        let byId = Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+        await write(
+            assets: selection.assetIds.compactMap { byId[$0] },
+            to: directory,
+            sourceId: sourceId,
+            cursor: selection.cursor,
+            rendersAll: !sameSource
+        )
+    }
+
+    /// Renders a set of assets into one folder and writes its snapshot. Each
+    /// frame is named after its asset, so a photo kept from the last refresh
+    /// reuses its file instead of being rendered again.
+    private func write(
+        assets: [PHAsset],
+        to directory: URL,
+        sourceId: String?,
+        cursor: String?,
+        rendersAll: Bool
+    ) async {
         let renderer = WidgetImageRenderer(photoLibrary: photoLibrary)
+        let manager = FileManager.default
         var frames: [PhotoWidgetSnapshot.Frame] = []
-        for (index, asset) in assets.enumerated() {
-            let fileName = "frame-\(index).jpg"
-            guard await renderer.write(
-                asset: asset,
-                to: directory.appendingPathComponent(fileName),
-                allowNetwork: true
-            ) else { continue }
+        for asset in assets {
+            let fileName = Self.frameFileName(assetId: asset.localIdentifier)
+            let url = directory.appendingPathComponent(fileName)
+            if rendersAll || !manager.fileExists(atPath: url.path) {
+                guard await renderer.write(asset: asset, to: url, allowNetwork: true) else { continue }
+            }
             frames.append(
                 PhotoWidgetSnapshot.Frame(assetId: asset.localIdentifier, fileName: fileName)
             )
         }
+        var snapshot = PhotoWidgetSnapshot(
+            frames: frames,
+            generatedAt: .now,
+            renderedPixels: Int(WidgetImageRenderer.maxPixels),
+            rendererVersion: WidgetImageRenderer.version,
+            sourceId: sourceId
+        )
+        snapshot.cursorAssetId = cursor
         try? WidgetSharedContainer.encode(
-            PhotoWidgetSnapshot(
-                frames: frames,
-                generatedAt: .now,
-                renderedPixels: Int(WidgetImageRenderer.maxPixels),
-                rendererVersion: WidgetImageRenderer.version,
-                sourceId: sourceId
-            ),
+            snapshot,
             to: directory.appendingPathComponent(PhotoWidgetSnapshot.fileName)
         )
         WidgetImageRenderer.prune(
             directory: directory,
             keeping: Set(frames.map(\.fileName) + [PhotoWidgetSnapshot.fileName])
         )
+    }
+
+    /// `frame-<asset slug>.jpg`: stable across refreshes, unlike an index.
+    static func frameFileName(assetId: String) -> String {
+        let slug = assetId.map { character -> Character in
+            character.isLetter || character.isNumber || character == "-" ? character : "-"
+        }
+        return "frame-" + String(slug).prefix(80) + ".jpg"
     }
 
     /// Album folders are per album, not per widget, so nothing removes them
@@ -183,9 +204,9 @@ struct PhotoWidgetSnapshotWriter {
                     .contentModificationDate ?? .distantPast
                 return left > right
             }
-        // Six albums of twelve frames is about seven megabytes; past that the
-        // oldest go.
-        for folder in albumFolders.dropFirst(6) {
+        // An album folder holds up to 48 frames of about 450 KB, so three
+        // spare ones are already 60 MB; past that the oldest go.
+        for folder in albumFolders.dropFirst(3) {
             try? manager.removeItem(at: folder)
         }
     }
@@ -208,18 +229,22 @@ struct PhotoWidgetSnapshotWriter {
         case .photo(let assetId):
             return PhotoLibraryService.fetchAssets(ids: [assetId])
         case .album(let collectionId, _):
-            let collections = PHAssetCollection.fetchAssetCollections(
-                withLocalIdentifiers: [collectionId], options: nil
-            )
-            guard let collection = collections.firstObject else { return [] }
-            let options = PHFetchOptions()
-            // Stills only: a widget cannot play a video, and a poster frame of
-            // one is a picture the user did not choose.
-            options.predicate = NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
-            options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-            let fetch = PHAsset.fetchAssets(in: collection, options: options)
+            guard let fetch = albumFetch(collectionId: collectionId) else { return [] }
             let upperBound = min(fetch.count, PhotoWidgetSnapshot.maxFrames)
             return (0..<upperBound).map { fetch.object(at: $0) }
         }
+    }
+
+    /// An album's stills, newest first. Stills only: a widget cannot play a
+    /// video, and a poster frame of one is a picture the user did not choose.
+    static func albumFetch(collectionId: String) -> PHFetchResult<PHAsset>? {
+        let collections = PHAssetCollection.fetchAssetCollections(
+            withLocalIdentifiers: [collectionId], options: nil
+        )
+        guard let collection = collections.firstObject else { return nil }
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        return PHAsset.fetchAssets(in: collection, options: options)
     }
 }

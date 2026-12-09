@@ -112,6 +112,13 @@ phóng để đổi cỡ **chính dòng đó**.
 - **Giữ tới 48 ảnh mỗi album** (thay 12). Album nhiều hơn thì mỗi lần app làm mới thay **tối đa 12** ảnh
   bằng ảnh chưa giữ, nên lâu dần đi hết album. Ảnh mới thêm vào album được lấy ở lần làm mới kế tiếp;
   **"Refresh Now" thôi là bước bắt buộc** — giữ hàng đó nhưng chỉ như nút làm mới ngay.
+- **Cách đi hết album** (pure, `PhotoWidgetSnapshot.albumSelection`): ảnh còn trong album thì giữ; ảnh thêm
+  từ lần trước vào trước; rồi một con trỏ (`cursorAssetId` trong snapshot) đi vòng album từ chỗ lần trước
+  dừng. Còn chỗ thì lấp đủ; đầy 48 thì đổi tối đa 12, bỏ những ảnh con trỏ đi qua lâu nhất. File khung đặt
+  tên theo ảnh nên ảnh giữ lại không phải dựng lại. App làm mới album khi vào foreground, **cách nhau ít nhất
+  12 giờ** cho mỗi design. Hạt giống của Random là tên thư mục khung, nên hai widget cùng design (và cùng album)
+  hiện cùng một ảnh. Mỗi khung 1600px ≈ 450 KB, nên 48 khung ≈ 22 MB; app chỉ giữ thêm **3** thư mục album
+  của widget đã gỡ.
 - Album rỗng / bị xoá / chỉ có video: hàng nguồn nói rõ ("No photos in this album") và widget giữ ảnh cũ
   đã chép cho tới khi người dùng đổi nguồn.
 

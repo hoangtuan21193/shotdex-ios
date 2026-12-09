@@ -67,6 +67,22 @@ final class PhotoWidgetSettingsStore {
 
     var designs: [PhotoWidgetDesign] { file.designs }
 
+    /// How long an album's copies stand before a refresh may swap some of
+    /// them: often enough that a big album is walked through in a few weeks,
+    /// rarely enough that a photo is not gone before its turn came round.
+    static let albumRefreshInterval: TimeInterval = 12 * 3600
+
+    /// Brings album widgets up to date when the app comes back: deleted photos
+    /// leave, new ones come in, and a big album moves on by up to 12 photos.
+    func refreshAlbums(now: Date = .now) {
+        for design in file.designs {
+            guard case .album = design.settings.source else { continue }
+            let snapshot = PhotoWidgetSnapshot.read(designId: design.id)
+            guard now.timeIntervalSince(snapshot.generatedAt) >= Self.albumRefreshInterval else { continue }
+            renderPhotos(for: design.id)
+        }
+    }
+
     func settings(for designId: String) -> PhotoWidgetSettings { file[designId] }
 
     func design(id: String) -> PhotoWidgetDesign { file.design(id: id) }

@@ -189,11 +189,13 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             directoryName: String,
             at date: Date,
             rotation: PhotoWidgetSettings.Rotation,
+            order: PhotoWidgetSettings.PhotoOrder,
             measuresLuma: Bool
         ) -> LoadedImage? {
             let snapshot = snapshot(named: directoryName)
             guard let index = PhotoWidgetSnapshot.frameIndex(
-                at: date, count: snapshot.frames.count, rotation: rotation
+                at: date, count: snapshot.frames.count, rotation: rotation,
+                order: order, seed: directoryName
             ) else { return nil }
             let key = "\(directoryName)-\(index)-\(measuresLuma)"
             if let cached = images[key] { return cached }
@@ -241,6 +243,7 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             directoryName: prepared.resolved.frameDirectoryName,
             at: date,
             rotation: prepared.settings.rotation,
+            order: prepared.settings.photoOrder,
             measuresLuma: WidgetTextColor.isSmart(hex: prepared.settings.textColorHex)
         )
         return PhotoWidgetEntry(

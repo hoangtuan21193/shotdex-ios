@@ -811,6 +811,7 @@ final class AppDependencies {
         let photoWidgetWriter = PhotoWidgetSnapshotWriter(photoLibrary: photoLibrary)
         await photoWidgetWriter.fulfilRequests()
         await photoWidgetWriter.refreshStaleFolders()
+        photoWidgetSettings.refreshAlbums()
         await calendarWidgetWriter.write()
         await WeatherSnapshotWriter(location: widgetLocation).write()
     }

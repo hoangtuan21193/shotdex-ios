@@ -60,9 +60,15 @@ struct PhotoWidgetSettings: Codable, Equatable {
         case none
     }
 
-    /// How often an album source moves to the next photo.
+    /// How often an album source moves to the next photo. Every period is
+    /// counted from local midnight, so 15 minutes turns at :00 :15 :30 :45 and
+    /// changing the choice does not make the photo jump mid-period.
     enum Rotation: String, Codable, CaseIterable, Identifiable {
+        case every15Minutes
+        case every30Minutes
         case hourly
+        case every3Hours
+        case every6Hours
         case daily
         case never
 
@@ -70,9 +76,43 @@ struct PhotoWidgetSettings: Codable, Equatable {
 
         var title: String {
             switch self {
-            case .hourly: "Every Hour"
+            case .every15Minutes: "15 Minutes"
+            case .every30Minutes: "30 Minutes"
+            case .hourly: "1 Hour"
+            case .every3Hours: "3 Hours"
+            case .every6Hours: "6 Hours"
             case .daily: "Every Day"
             case .never: "Never"
+            }
+        }
+
+        /// Length of one period in minutes; nil for `daily` (a calendar day,
+        /// which is 23 or 25 hours twice a year) and `never`.
+        var minutes: Int? {
+            switch self {
+            case .every15Minutes: 15
+            case .every30Minutes: 30
+            case .hourly: 60
+            case .every3Hours: 180
+            case .every6Hours: 360
+            case .daily, .never: nil
+            }
+        }
+    }
+
+    /// The order an album's kept photos are shown in.
+    enum PhotoOrder: String, Codable, CaseIterable, Identifiable {
+        /// A shuffle fixed per design: every kept photo once before any repeats.
+        case random
+        /// Newest first, as the album is sorted.
+        case inOrder
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .random: "Random"
+            case .inOrder: "In Order"
             }
         }
     }
@@ -160,7 +200,8 @@ struct PhotoWidgetSettings: Codable, Equatable {
     }
 
     var source: Source = .none
-    var rotation: Rotation = .daily
+    var rotation: Rotation = .hourly
+    var photoOrder: PhotoOrder = .random
 
     var showsTime = true
     var showsDate = true
@@ -265,6 +306,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
         let defaults = PhotoWidgetSettings()
         source = value(.source, defaults.source)
         rotation = value(.rotation, defaults.rotation)
+        photoOrder = value(.photoOrder, defaults.photoOrder)
         showsTime = value(.showsTime, defaults.showsTime)
         showsDate = value(.showsDate, defaults.showsDate)
         showsWeather = value(.showsWeather, defaults.showsWeather)
@@ -310,6 +352,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(source, forKey: .source)
         try container.encode(rotation, forKey: .rotation)
+        try container.encode(photoOrder, forKey: .photoOrder)
         try container.encode(showsTime, forKey: .showsTime)
         try container.encode(showsDate, forKey: .showsDate)
         try container.encode(showsWeather, forKey: .showsWeather)
@@ -345,7 +388,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
     /// from the version whose text sat in a corner still carries `placement`,
     /// and that is what the first drag starts from.
     enum CodingKeys: String, CodingKey {
-        case source, rotation, showsTime, showsDate, timeFormat, dateFormat
+        case source, rotation, photoOrder, showsTime, showsDate, timeFormat, dateFormat
         case showsWeather, showsCalendar
         case calendarStyle, calendarDays, hiddenCalendarIds, weekStartsOnMonday
         case temperatureUnit, showsHighLow, showsWeatherPlace
@@ -722,6 +765,8 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
     /// only while it still holds the source the settings name; otherwise the
     /// per-album or per-photo folder is the one to read.
     var sourceId: String?
+    /// Where the walk through a big album has got to (`albumSelection`).
+    var cursorAssetId: String?
 
     static let empty = PhotoWidgetSnapshot(frames: [], generatedAt: .distantPast)
 
@@ -730,9 +775,12 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
         (renderedPixels ?? 0) < pixels || (rendererVersion ?? 0) < current
     }
     static let fileName = "snapshot.json"
-    /// How many album photos are kept on disk per widget. Twelve covers half a
-    /// day of hourly rotation and costs about a megabyte.
-    static let maxFrames = 12
+    /// How many album photos are kept on disk per widget: two days of hourly
+    /// rotation, about 7 MB at the rendered size.
+    static let maxFrames = 48
+    /// How many of those one refresh may swap for photos not kept yet, so a
+    /// big album is walked through over time without rewriting 48 files at once.
+    static let maxNewFramesPerRefresh = 12
 
     static func directoryURL(named name: String, in container: URL) -> URL {
         container.appendingPathComponent(name, isDirectory: true)
@@ -780,24 +828,128 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
     }
 
     /// Which frame is showing at `date`. Pure, so the rotation is tested
-    /// rather than watched for an hour.
+    /// rather than watched for an hour. `seed` fixes the shuffle for `.random`:
+    /// the same seed gives the same sequence on every call and in every widget.
     static func frameIndex(
         at date: Date,
         count: Int,
         rotation: PhotoWidgetSettings.Rotation,
+        order: PhotoWidgetSettings.PhotoOrder = .inOrder,
+        seed: String = "",
         calendar: Calendar = .current
     ) -> Int? {
         guard count > 0 else { return nil }
-        switch rotation {
-        case .never:
-            return 0
-        case .hourly:
-            let hours = Int(date.timeIntervalSince1970 / 3600)
-            return ((hours % count) + count) % count
-        case .daily:
-            let days = calendar.ordinality(of: .day, in: .era, for: date) ?? 0
-            return ((days % count) + count) % count
+        guard let period = periodIndex(at: date, rotation: rotation, calendar: calendar) else { return 0 }
+        let position = ((period % count) + count) % count
+        switch order {
+        case .inOrder:
+            return position
+        case .random:
+            let cycle = period >= 0 ? period / count : (period - count + 1) / count
+            return shuffled(count: count, seed: seed, cycle: cycle)[position]
         }
+    }
+
+    /// Which period `date` falls in, counted in whole periods since the era
+    /// began and restarted at every local midnight. Nil for `.never`.
+    static func periodIndex(
+        at date: Date,
+        rotation: PhotoWidgetSettings.Rotation,
+        calendar: Calendar = .current
+    ) -> Int? {
+        guard rotation != .never else { return nil }
+        // Whole local days since a fixed midnight. Not `ordinality(of: .day,
+        // in: .era)`: that turns the day over at midnight UTC, which is 7 a.m.
+        // in Vietnam, so "every day" changed photo over breakfast.
+        let midnight = calendar.startOfDay(for: date)
+        let reference = calendar.startOfDay(for: Date(timeIntervalSinceReferenceDate: 0))
+        let day = calendar.dateComponents([.day], from: reference, to: midnight).day ?? 0
+        guard let minutes = rotation.minutes else { return day }
+        let perDay = (24 * 60) / minutes
+        let sinceMidnight = date.timeIntervalSince(midnight)
+        let slot = min(perDay - 1, max(0, Int(sinceMidnight / 60) / minutes))
+        return day * perDay + slot
+    }
+
+    /// A permutation of `0..<count` fixed by `seed` and `cycle`. A fresh
+    /// shuffle each pass through the album, and the same one for anyone who
+    /// asks with the same seed — FNV-1a for the string, SplitMix64 for the
+    /// draws, because `Hasher` is salted per launch.
+    static func shuffled(count: Int, seed: String, cycle: Int) -> [Int] {
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in seed.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01b3
+        }
+        var state = hash ^ UInt64(bitPattern: Int64(cycle)) &* 0x9e37_79b9_7f4a_7c15
+        func next() -> UInt64 {
+            state = state &+ 0x9e37_79b9_7f4a_7c15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xbf58_476d_1ce4_e5b9
+            z = (z ^ (z >> 27)) &* 0x94d0_49bb_1331_11eb
+            return z ^ (z >> 31)
+        }
+        var result = Array(0..<count)
+        guard count > 1 else { return result }
+        for index in stride(from: count - 1, to: 0, by: -1) {
+            let other = Int(next() % UInt64(index + 1))
+            result.swapAt(index, other)
+        }
+        return result
+    }
+
+    /// The album photos one refresh keeps, and where the walk through the
+    /// album has got to.
+    struct AlbumSelection: Equatable {
+        /// In album order (newest first), which is the order frames are written.
+        var assetIds: [String]
+        /// The last photo the walk brought in; the next refresh carries on
+        /// just after it, wrapping round to the newest.
+        var cursor: String?
+    }
+
+    /// Which album photos to keep after one refresh. Pure, so it is tested on
+    /// lists of strings rather than on a photo library.
+    ///
+    /// - Photos still in the album stay; deleted ones drop out.
+    /// - Photos added since the last refresh (`recent`) come in first.
+    /// - Then the walk carries on from `cursor` round the album. While there is
+    ///   room it fills it; once the cap is reached it swaps at most `maxNew`,
+    ///   dropping the kept photos the walk passed longest ago — so a big album
+    ///   is shown in full over time and no refresh rewrites 48 files.
+    static func albumSelection(
+        kept: [String],
+        album: [String],
+        cursor: String?,
+        recent: Set<String> = [],
+        cap: Int = maxFrames,
+        maxNew: Int = maxNewFramesPerRefresh
+    ) -> AlbumSelection {
+        let count = album.count
+        guard count > 0, cap > 0 else { return AlbumSelection(assetIds: [], cursor: nil) }
+        let position = Dictionary(album.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        let start = cursor.flatMap { position[$0] }.map { $0 + 1 } ?? 0
+        /// Steps from the walk's next stop round to `index`: small means the
+        /// walk is about to reach it again, so it was passed longest ago.
+        func lap(_ index: Int) -> Int { ((index - start) % count + count) % count }
+
+        var keep = Set(kept.filter { position[$0] != nil })
+        let walk = (0..<count).map { album[(start + $0) % count] }
+        let candidates = album.filter { recent.contains($0) && !keep.contains($0) }
+            + walk.filter { !recent.contains($0) && !keep.contains($0) }
+        let free = max(0, cap - keep.count)
+        let taking = min(candidates.count, free > 0 ? free : maxNew)
+        let newcomers = Array(candidates.prefix(taking))
+        var newCursor = cursor.flatMap { position[$0] != nil ? $0 : nil }
+        if let lastWalked = newcomers.last(where: { !recent.contains($0) }) { newCursor = lastWalked }
+
+        let overflow = keep.count + newcomers.count - cap
+        if overflow > 0 {
+            let oldest = keep.sorted { lap(position[$0]!) < lap(position[$1]!) }.prefix(overflow)
+            keep.subtract(oldest)
+        }
+        keep.formUnion(newcomers)
+        return AlbumSelection(assetIds: album.filter { keep.contains($0) }, cursor: newCursor)
     }
 
     func imageURL(at index: Int, directoryName: String) -> URL? {

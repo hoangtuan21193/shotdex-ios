@@ -152,6 +152,102 @@ struct WidgetSharedTests {
         )
     }
 
+    /// AC-39: periods are counted from local midnight, so 15 minutes turns at
+    /// :00 :15 :30 :45 and 10:14 still shows what 10:00 showed.
+    @Test func everyPeriodTurnsOnItsMarkFromMidnight() {
+        let ten = date(2026, 9, 20, hour: 10)
+        func index(_ minutes: Int, _ rotation: PhotoWidgetSettings.Rotation) -> Int? {
+            PhotoWidgetSnapshot.frameIndex(
+                at: ten.addingTimeInterval(TimeInterval(minutes * 60)),
+                count: 60, rotation: rotation, order: .inOrder, calendar: calendar
+            )
+        }
+        #expect(index(0, .every15Minutes) == index(14, .every15Minutes))
+        #expect(index(15, .every15Minutes) == (index(0, .every15Minutes)! + 1) % 60)
+        #expect(index(0, .every30Minutes) == index(29, .every30Minutes))
+        #expect(index(30, .every30Minutes) != index(29, .every30Minutes))
+        #expect(index(0, .hourly) == index(59, .hourly))
+        #expect(index(60, .hourly) != index(59, .hourly))
+        // 3 hours: 9:00–11:59 is one period, 12:00 the next.
+        #expect(index(-60, .every3Hours) == index(119, .every3Hours))
+        #expect(index(120, .every3Hours) != index(119, .every3Hours))
+        // 6 hours: 6:00–11:59, then 12:00.
+        #expect(index(-240, .every6Hours) == index(119, .every6Hours))
+        #expect(index(120, .every6Hours) != index(119, .every6Hours))
+        #expect(index(0, .daily) == index(13 * 60 + 59, .daily))
+        #expect(index(14 * 60, .daily) != index(0, .daily))
+        #expect(index(0, .never) == 0 && index(600, .never) == 0)
+    }
+
+    /// AC-40: Random walks a shuffle that shows every kept photo once before
+    /// any repeats, and the same seed gives the same shuffle every time.
+    @Test func randomOrderShowsEveryFrameOnceAndIsFixedBySeed() {
+        let start = date(2026, 9, 20, hour: 0)
+        func sequence(seed: String) -> [Int] {
+            let first = PhotoWidgetSnapshot.periodIndex(at: start, rotation: .hourly, calendar: calendar)!
+            // Start on a cycle boundary so 48 periods are exactly one pass.
+            let offset = (48 - first % 48) % 48
+            return (0..<48).compactMap { step in
+                PhotoWidgetSnapshot.frameIndex(
+                    at: start.addingTimeInterval(TimeInterval((offset + step) * 3600)),
+                    count: 48, rotation: .hourly, order: .random, seed: seed, calendar: calendar
+                )
+            }
+        }
+        let once = sequence(seed: "photo-widget-design-A")
+        #expect(once.count == 48)
+        #expect(Set(once).count == 48)
+        #expect(once != Array(0..<48))
+        #expect(sequence(seed: "photo-widget-design-A") == once)
+        #expect(sequence(seed: "photo-widget-design-B") != once)
+    }
+
+    /// AC-41: a big album keeps 48, swaps at most 12 per refresh, and over
+    /// enough refreshes every photo has been kept at least once.
+    @Test func aBigAlbumIsWalkedTwelveAtATime() {
+        let album = (0..<200).map { "IMG-\($0)" }
+        var selection = PhotoWidgetSnapshot.albumSelection(kept: [], album: album, cursor: nil)
+        #expect(selection.assetIds == Array(album.prefix(48)))
+
+        var seen = Set(selection.assetIds)
+        for _ in 0..<20 {
+            let before = Set(selection.assetIds)
+            selection = PhotoWidgetSnapshot.albumSelection(
+                kept: selection.assetIds, album: album, cursor: selection.cursor
+            )
+            let after = Set(selection.assetIds)
+            #expect(after.count == 48)
+            #expect(after.subtracting(before).count <= 12)
+            // Written in album order, newest first.
+            #expect(selection.assetIds == album.filter(after.contains))
+            seen.formUnion(after)
+        }
+        #expect(seen.count == 200)
+    }
+
+    @Test func albumSelectionDropsDeletedAndTakesNewPhotosFirst() {
+        let album = (0..<10).map { "IMG-\($0)" }
+        let first = PhotoWidgetSnapshot.albumSelection(kept: [], album: album, cursor: nil)
+        #expect(first.assetIds == album)
+
+        // Two deleted, one added at the top: everything left is kept, the new
+        // one comes in, nothing is capped.
+        let changed = ["NEW"] + album.filter { $0 != "IMG-3" && $0 != "IMG-7" }
+        let next = PhotoWidgetSnapshot.albumSelection(
+            kept: first.assetIds, album: changed, cursor: first.cursor, recent: ["NEW"]
+        )
+        #expect(next.assetIds == changed)
+
+        // A full album with a new photo: the new one is among the 12 swapped in.
+        let big = ["NEW"] + (0..<100).map { "IMG-\($0)" }
+        let full = PhotoWidgetSnapshot.albumSelection(
+            kept: Array(big.dropFirst().prefix(48)), album: big, cursor: "IMG-47", recent: ["NEW"]
+        )
+        #expect(full.assetIds.count == 48)
+        #expect(full.assetIds.contains("NEW"))
+        #expect(PhotoWidgetSnapshot.albumSelection(kept: ["A"], album: [], cursor: nil).assetIds.isEmpty)
+    }
+
     @Test func rotationHasNoFrameWhenThereAreNoPictures() {
         for rotation in PhotoWidgetSettings.Rotation.allCases {
             #expect(
@@ -372,19 +468,19 @@ struct PhotoWidgetDataTests {
     @Test func theHomeScreenAnswerIsAppliedOnceAndThenLetsTheAppWin() {
         var settings = PhotoWidgetSettings()
         let signature = PhotoWidgetIntentApplication.signature(
-            photoId: nil, albumId: "ALB/L0/040", rotationRawValue: "hourly", dimming: 0.3
+            photoId: nil, albumId: "ALB/L0/040", rotationRawValue: "every3Hours", dimming: 0.3
         )
 
         let firstApply = PhotoWidgetIntentApplication.apply(
             to: &settings,
             photoId: nil, photoLabel: nil,
             albumId: "ALB/L0/040", albumTitle: "Iceland",
-            rotation: .hourly, dimming: 0.3,
+            rotation: .every3Hours, dimming: 0.3,
             signature: signature
         )
         #expect(firstApply)
         #expect(settings.source == .album(collectionId: "ALB/L0/040", title: "Iceland"))
-        #expect(settings.rotation == .hourly)
+        #expect(settings.rotation == .every3Hours)
         #expect(settings.photoDimming == 0.3)
 
         // The app then points the same widget at a photo.
@@ -396,7 +492,7 @@ struct PhotoWidgetDataTests {
             to: &settings,
             photoId: nil, photoLabel: nil,
             albumId: "ALB/L0/040", albumTitle: "Iceland",
-            rotation: .hourly, dimming: 0.3,
+            rotation: .every3Hours, dimming: 0.3,
             signature: signature
         )
         #expect(!secondApply)
@@ -417,7 +513,7 @@ struct PhotoWidgetDataTests {
         )
         #expect(settings.source == .photo(assetId: "PIC/L0/009"))
         // "As Set in ShotDex" answers nothing, so these are untouched.
-        #expect(settings.rotation == .hourly)
+        #expect(settings.rotation == .every3Hours)
         #expect(settings.photoDimming == 0.3)
     }
 
