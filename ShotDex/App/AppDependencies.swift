@@ -711,6 +711,7 @@ final class AppDependencies {
         uploadIndex.reloadPresence { try presence.presentAnywhere() }
         #if DEBUG
         OnServerMismatchDemo.seed(database: database, servers: fileServers, check: onServerCheck)
+        CalendarDemoSeed.seedIfAsked()
         #endif
         self.photoDeletionGate = PhotoDeletionGate(
             database: database,
