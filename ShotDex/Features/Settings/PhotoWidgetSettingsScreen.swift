@@ -648,7 +648,7 @@ struct PhotoWidgetSettingsScreen: View {
             }
         } footer: {
             if settings.showsWeather {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
                     Text("Updates every 3 hours.")
                     // WeatherKit's attribution: the mark and the legal page.
                     Link(destination: URL(string: "https://weatherkit.apple.com/legal-attribution.html")!) {
@@ -737,7 +737,7 @@ struct PhotoWidgetSettingsScreen: View {
         value: Binding<Double>,
         range: ClosedRange<Double>
     ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
             LabeledContent(title) {
                 Text(verbatim: readout).readoutValue(.body)
             }
@@ -875,7 +875,7 @@ struct PhotoWidgetSettingsScreen: View {
         return Section {
             pushRow("Typeface", value: shown.fontDisplayName) { isFontPickerPresented = true }
             if !shown.fontPostScriptName.isEmpty {
-                Button("Use the System Font") {
+                Button("Use System Font") {
                     updateStyle(
                         widget: {
                             $0.fontPostScriptName = ""
@@ -989,7 +989,7 @@ struct PhotoWidgetSettingsScreen: View {
                 Button("Center \(selectedComponent.title)") {
                     move(selectedComponent, to: .center)
                 }
-                Button("Deselect") { self.selectedComponent = nil }
+                Button("Done") { self.selectedComponent = nil }
             } else {
                 LabeledContent("Text Position", value: anchorLabel(for: nil))
                 Text("Tap a line on the preview to move or resize it on its own.")

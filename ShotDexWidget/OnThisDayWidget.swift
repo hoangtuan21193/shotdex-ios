@@ -42,13 +42,21 @@ struct OnThisDayProvider: TimelineProvider {
 
     private func entry(for date: Date) -> OnThisDayEntry {
         let key = WidgetSharedContainer.dayKey(for: date)
-        let snapshot = OnThisDaySnapshot.read(dayKey: key)
-        let images = (snapshot?.photos.indices ?? (0..<0)).compactMap { index -> Image? in
+        var snapshot = OnThisDaySnapshot.read(dayKey: key)
+        // A photo whose file will not decode is dropped from the snapshot as
+        // well as from the images, so image N and photo N — and its year
+        // caption — stay the same photo.
+        var images: [Image] = []
+        var kept: [OnThisDaySnapshot.Photo] = []
+        for index in snapshot?.photos.indices ?? (0..<0) {
             guard let url = snapshot?.imageURL(at: index),
-                  let image = Self.downsampled(url, maxPixels: OnThisDaySnapshot.tilePixels)
-            else { return nil }
-            return Image(decorative: image, scale: 1)
+                  let image = Self.downsampled(url, maxPixels: OnThisDaySnapshot.tilePixels),
+                  let photo = snapshot?.photos[index]
+            else { continue }
+            images.append(Image(decorative: image, scale: 1))
+            kept.append(photo)
         }
+        snapshot?.photos = kept
         return OnThisDayEntry(date: date, snapshot: snapshot, images: images)
     }
 

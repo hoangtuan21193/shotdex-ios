@@ -1,4 +1,5 @@
 import AppIntents
+import ImageIO
 import SwiftUI
 import WidgetKit
 
@@ -200,24 +201,41 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             let key = "\(directoryName)-\(index)-\(measuresLuma)"
             if let cached = images[key] { return cached }
             guard let url = snapshot.imageURL(at: index, directoryName: directoryName),
-                  let data = try? Data(contentsOf: url),
-                  let uiImage = UIImage(data: data)
+                  let cgImage = Self.decode(url)
             else { return nil }
-            let aspect = uiImage.size.height > 0
-                ? Double(uiImage.size.width / uiImage.size.height)
-                : 1
+            let aspect = cgImage.height > 0 ? Double(cgImage.width) / Double(cgImage.height) : 1
+            // A timeline of fifteen-minute photos can name eight frames; only
+            // the last few are kept decoded, so the extension holds a handful
+            // of widget-sized bitmaps rather than every frame of the hour.
+            if images.count >= Self.cachedImageLimit { images.removeAll() }
             let loaded = LoadedImage(
-                image: Image(uiImage: uiImage),
+                image: Image(decorative: cgImage, scale: 1),
                 aspectRatio: aspect,
                 // Only when the user asked for it: one 16×16 draw is cheap,
                 // but a widget extension pays for every pass it does not need,
                 // and a fixed swatch never asks this question.
-                lumaGrid: measuresLuma
-                    ? uiImage.cgImage.flatMap(PhotoWidgetLumaGrid.make(from:))
-                    : nil
+                lumaGrid: measuresLuma ? PhotoWidgetLumaGrid.make(from: cgImage) : nil
             )
             images[key] = loaded
             return loaded
+        }
+
+        private static let cachedImageLimit = 3
+        /// No widget is wider than the iPad's Extra Large at 3× or taller
+        /// than Tall at 3×, so a frame is decoded no bigger than that.
+        private static let decodePixels = 1400
+
+        /// Decodes straight to widget size: a 1600px frame decoded whole is
+        /// about 7 MB, and the extension's ceiling is a few times that.
+        private static func decode(_ url: URL) -> CGImage? {
+            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+            let options: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: decodePixels,
+                kCGImageSourceShouldCacheImmediately: true,
+            ]
+            return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
         }
 
         func snapshot(named directoryName: String) -> PhotoWidgetSnapshot {

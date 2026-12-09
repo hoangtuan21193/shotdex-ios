@@ -30,6 +30,13 @@ struct PhotoWidgetFace: View {
     /// True for the face drawn for one line with its own style laid over the
     /// widget's — it must not look the style up a second time.
     var isLineFace = false
+    /// The line's own Bold, when it has one. The widget's Bold means the
+    /// headline, so a date that only overrides its colour stays regular.
+    var lineIsBold = false
+    /// Height the rest of the block uses, for a calendar line drawn by a
+    /// face of its own: that face draws nothing else, so it must be told
+    /// what the time, date and weather above it took.
+    var heightAboveList: CGFloat = 0
 
     private var resolvedColor: Color {
         textColor ?? WidgetTextColor.color(hex: settings.textColorHex)
@@ -56,7 +63,7 @@ struct PhotoWidgetFace: View {
                     Text(PhotoWidgetFormat.dateString(for: date, settings: settings))
                         // Only a line styled on its own is bold: the widget's
                         // Bold has always meant the headline.
-                        .font(font(size: supportingSize(for: .date), isBold: isLineFace && settings.isBold))
+                        .font(font(size: supportingSize(for: .date), isBold: lineIsBold))
                 }
             }
             if draws(.weather) {
@@ -104,7 +111,9 @@ struct PhotoWidgetFace: View {
                 // A fixed colour of its own beats the Smart answer for the
                 // block; a Smart one of its own takes the block's.
                 textColor: ownColor.map { WidgetTextColor.isSmart(hex: $0) ? (textColor ?? .white) : WidgetTextColor.color(hex: $0) } ?? textColor,
-                isLineFace: true
+                isLineFace: true,
+                lineIsBold: settings.lineStyles[component.rawValue]?.isBold ?? false,
+                heightAboveList: component == .calendar ? otherLinesHeight : 0
             )
         } else {
             content().reportsComponentFrame(component)
@@ -226,7 +235,15 @@ struct PhotoWidgetFace: View {
     /// drawn once: there is no second pass in which to notice the overflow.
     private var eventLines: Int {
         guard let height else { return .max }
-        var used = PhotoWidgetArrangedFace<EmptyView>.inset * 2 + 12
+        let used = PhotoWidgetArrangedFace<EmptyView>.inset * 2 + 12 + otherLinesHeight + heightAboveList
+        // Three at least: a heading, one event and "+N more". With two the
+        // fit could show nothing but the count.
+        return max(3, Int((height - used) / eventLineHeight))
+    }
+
+    /// What the time, date and weather lines of this block take.
+    private var otherLinesHeight: CGFloat {
+        var used: CGFloat = 0
         if draws(.time) { used += headlineSize * 1.2 + 4 }
         if draws(.date) { used += supportingSize(for: .date) * 1.3 + 4 }
         if draws(.weather) {
@@ -234,7 +251,7 @@ struct PhotoWidgetFace: View {
             if settings.showsHighLow { used += supportingSize(for: .weather) * 1.2 }
             if settings.showsWeatherPlace { used += supportingSize(for: .weather) * 1.2 }
         }
-        return max(2, Int((height - used) / eventLineHeight))
+        return used
     }
 
     @ViewBuilder
