@@ -48,7 +48,7 @@ dính trên cùng.
 | Tab | Mục | Ghi chú |
 |---|---|---|
 | **Content** | bốn hàng công tắc có biểu tượng: **Time** · **Date** · **Calendar** · **Weather**; dưới mỗi công tắc đang bật là các tuỳ chọn của nó (định dạng giờ/ngày; kiểu lịch, số ngày, lịch hiển thị, quyền lịch; đơn vị, cao/thấp, địa điểm, quyền vị trí) | công tắc **luôn ở đầu**, tắt thì phần dưới ẩn |
-| **Photo** | nguồn (Photo / Album), **Change Photo** (7 mức), **Order** (Random / In Order), Dim Photo, Photo Zoom, Reset Photo Framing, Remove Photo | §5 |
+| **Photo** | nguồn (Photo / Album), **Change Photo** (7 mức), **Order** (Random / In Order), nhóm **Effects** (**Apply To**, **Brightness**, **Blur** — thay hàng Dim Photo), Photo Zoom, Reset Photo Framing, Remove Photo | §5, §5d |
 | **Text & Color** | dòng đầu cho biết đang sửa cho ai: **All Lines** (chip Photo) hoặc **Time / Date / Calendar / Weather** (chip dòng đó). Rồi Typeface, Bold, ô màu (Smart + 8) — **riêng từng dòng** (§6b); Monospaced Digits, Legibility, Text Size — chung cả widget | §6, §6b |
 | **Layout** | dòng đang chọn: Position, nudge pad, thanh cỡ, Center, Deselect; Stack Everything Together; **Tall Layout** (chỉ khi cỡ Tall/Extra Large được chọn ở dải cỡ — §5c) | §4 không đổi |
 
@@ -114,6 +114,33 @@ Hàng **Tall Layout** (tab Layout) với hai lựa chọn, **mặc định Photo
 
 Design không bật lịch thì cả hai kiểu vẽ ảnh phủ kín. Cỡ Small/Medium/Large không có lựa chọn này.
 
+### 5d. Hiệu ứng ảnh: sáng/tối, mờ, vùng áp (v3, 2026-12-09)
+
+Nhóm **Effects** ở tab Photo, ba hàng, thay hàng **Dim Photo** cũ:
+
+| Hàng | Giá trị | Mặc định |
+|---|---|---|
+| **Apply To** | **Whole Photo** · **Behind Text** — điều khiển phân đoạn | Whole Photo |
+| **Brightness** | thanh trượt **−60 … +40**, bước 5, số hiện bên phải ("−10") | **−10** (bằng Dim 10% cũ) |
+| **Blur** | thanh trượt **Off … 100**, bước 5 | Off |
+
+- **Brightness âm** = phủ đen, **dương** = phủ trắng (độ đục = giá trị/100). Trắng chặn ở +40 vì quá đó ảnh
+  thành mảng sữa và chữ trắng hết đọc được; đen cho tới −60 như Dim cũ.
+- **Blur 100** = bán kính **20pt** trên widget cỡ Small (tỉ lệ theo cạnh ngắn của widget, để cùng một design
+  nhìn mờ như nhau ở mọi cỡ). Ảnh mờ được **app vẽ sẵn** khi chép vào App Group (một bản đã mờ cạnh bản gốc),
+  extension không tự làm mờ ảnh to — giữ trần bộ nhớ của widget (NF-01).
+- **Behind Text**: hiệu ứng chỉ áp trong một **mảng mềm sau từng dòng** (khung chữ của dòng nới 8pt mỗi phía,
+  góc theo token bo của widget, viền mờ dần 12pt) — ảnh phần còn lại giữ nguyên. Dòng kéo đi đâu mảng theo
+  đó; hai dòng sát nhau thì hai mảng hoà làm một, không vẽ chồng tối gấp đôi.
+- **Legibility** (tab Text & Color) vẫn riêng: Shadow/Scrim là của chữ, Effects là của ảnh. Behind Text +
+  Blur là kiểu "kính mờ" sau chữ mà không thêm lựa chọn thứ tư vào Legibility.
+- **Smart color** đo độ sáng **sau** Brightness: phủ đen nhân, phủ trắng kéo về 1 (`l + (1 − l)·b`). Blur
+  không đổi độ sáng trung bình nên không vào phép đo.
+- Bản xem trước áp đúng hiệu ứng như widget, đổi ngay khi kéo thanh trượt.
+- Menu **Edit Widget** trên Home Screen giữ mục Dim Photo cũ (bây giờ đặt Brightness âm) — Blur và Apply To
+  chỉ chỉnh trong app.
+- Đổi ảnh (album tự đổi) giữ nguyên hiệu ứng: hiệu ứng thuộc design, không thuộc ảnh.
+
 ## 6. Màu chữ "Smart"
 
 Lưu bằng một giá trị riêng thay cho mã màu, vì **màu chưa quyết được cho tới khi đo xong ảnh dưới chữ**.
@@ -126,8 +153,8 @@ Lưu bằng một giá trị riêng thay cho mã màu, vì **màu chưa quyết 
 - **Mỗi khối hỏi riêng** — đồng hồ kéo lên trời sáng và ngày để trên vách đá tối cần hai câu trả lời ngược
   nhau; một màu cho cả hai chính là chỗ ô màu cố định thua.
 - Ngưỡng chuyển trắng/đen là **0,62**, **không** phải điểm hoà 0,18 của tương phản thuần: chữ luôn có bóng
-  hoặc lớp tối nên màu trắng đi xa hơn nhiều. Độ tối của ảnh nhân vào phép đo (ảnh dim 60% là nền tối dù
-  pixel gốc sáng). Không có ảnh thì Smart = trắng.
+  hoặc lớp tối nên màu trắng đi xa hơn nhiều. Brightness của ảnh vào phép đo (ảnh −60 là nền tối dù
+  pixel gốc sáng — §5d). Không có ảnh thì Smart = trắng.
 - **Lưới độ sáng chỉ dựng khi người dùng chọn Smart** — widget trả giá cho mọi lượt nó không cần, mà ô màu
   cố định thì không bao giờ hỏi câu này.
 - **Hàng ô màu: 9 ô, lưới 3 cột**, ô Smart là một đĩa chẻ chéo trắng/đen bằng hai chặng cứng — **không

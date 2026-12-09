@@ -67,6 +67,11 @@ Nguồn: [intent](../../_intents/2026-12-09-widget-v3-ux.md) · quyết định 
 | AC-45 | Weather bật, lần lấy gần nhất cách 2 giờ 59 phút / 3 giờ 1 phút | app vào foreground | 2:59 → **không** gọi WeatherKit; 3:01 → gọi đúng **1** lần dù có 3 widget đặt | ⚠️ chưa có — test thuần lịch lấy với đồng hồ giả |
 | AC-46 | WeatherKit trả lỗi (quota/capability), lần lấy tốt cuối cách 7 giờ | dựng widget có giờ + ngày + thời tiết | giờ và ngày vẽ bình thường; dòng thời tiết ghi "Weather out of date"; mặt widget có dòng **Apple Weather** khi đang hiện số | ⚠️ chưa có — test thuần + sim-shot |
 
+| AC-47 | design mới, ảnh bầu trời sáng | mở tab Photo | nhóm Effects có Apply To = Whole Photo, Brightness = −10, Blur = Off; **không** còn hàng Dim Photo | ⚠️ chưa có |
+| AC-48 | Apply To = Whole Photo | kéo Brightness tới **−40**, Blur tới **60** | bản xem trước tối và mờ cả khung ngay khi kéo; widget sau lần làm mới vẽ y hệt (so ảnh xem trước với ảnh widget, sai khác ≤ 2%) | ⚠️ chưa có |
+| AC-49 | giờ ở trên, ngày ở dưới, cách nhau 200pt; Apply To = **Behind Text**, Blur 80, Brightness −30 | dựng widget | chỉ hai mảng sau giờ và sau ngày bị mờ/tối, viền mềm; điểm ảnh ở giữa hai dòng giữ nguyên pixel gốc; kéo ngày lên sát giờ thì hai mảng hoà làm một, không có vệt tối gấp đôi | ⚠️ chưa có |
+| AC-50 | màu chữ Smart, ảnh có độ sáng dưới chữ 0,50 | Brightness **+40** | độ sáng đo được = 0,70 > 0,62, chữ chuyển **đen**; Brightness −10 thì 0,45, chữ **trắng** | ⚠️ chưa có |
+
 **Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
 kill (AC-36), quá nhiều sự kiện (AC-34), WeatherKit từ chối (AC-46). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi
 chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước code của phần ảnh (FS-08.04 §5b đã mô tả hành vi).
@@ -75,7 +80,7 @@ chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước 
 
 - **Đầy đủ:** AC-1, AC-2, AC-3, AC-3b, AC-5, AC-12, AC-15, AC-17, AC-19.
 - **Một phần:** AC-4, AC-16.
-- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; AC-25–AC-46 (widget v3).
+- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; AC-25–AC-50 (widget v3).
 - **Bị thay:** AC-20–AC-24 (Z4) — thay bởi AC-31 khi bản xem trước cuộn được (FS-08.04 §3, chốt bỏ popover 2026-12-09).
 - **Không có đường tự động:** AC-4b (Slide Over), AC-10 (Stage Manager), AC-14 (VoiceOver) — chứng minh
   bằng hàm thuần cộng một ảnh chụp tay.

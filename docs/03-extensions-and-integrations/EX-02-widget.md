@@ -50,7 +50,7 @@ Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
 | **Design** (đầu tiên) | **đây là chỗ hai widget cạnh nhau trông khác nhau được** — hệ thống lưu câu trả lời này **theo từng widget đã đặt**, còn design nó trỏ tới nằm trong một file dùng chung. Để trống thì rơi về design đầu tiên, nên widget vừa thả xuống đã vẽ được |
 | **Photo** | 100 ảnh mới nhất, mỗi mục có ngày giờ và **một thumbnail 180px** để menu vẽ thành hàng có ảnh. **Thắng Album** khi cả hai cùng được đặt |
 | **Album** | danh mục album do app ghi ra (id, tên, số ảnh) — phần hỏi đáp này chạy trong tiến trình widget nên **không được đụng thư viện ảnh**, chỉ đọc file |
-| **Change Photo**, **Dim Photo** | có lựa chọn "As Set in ShotDex" để **không** ghi đè cấu hình trong app. Change Photo có đủ **7 mức** như trong app (v3, FS-08.04 §5b) |
+| **Change Photo**, **Dim Photo** (đặt Brightness âm — FS-08.04 §5d) | có lựa chọn "As Set in ShotDex" để **không** ghi đè cấu hình trong app. Change Photo có đủ **7 mức** như trong app (v3, FS-08.04 §5b) |
 
 - Menu chỉ là **một danh sách**, không phải lưới, nên phần ảnh lẻ đúng nghĩa là "ảnh chụp gần đây" chứ
   không phải cả thư viện.
