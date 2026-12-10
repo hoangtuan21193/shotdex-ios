@@ -65,6 +65,14 @@ final class WidgetLocationProvider: NSObject {
     /// Returns one fix, or nil when permission was never granted. It never
     /// asks: a user who has not opted in through Settings gets a weather
     /// widget that says it is not set up, not a prompt.
+    /// The last fix the system holds, however old, without asking for a new
+    /// one. A background refresh uses it: with While Using access a fresh
+    /// fix is refused out there, and the town a phone was in this morning
+    /// is still the right place for a forecast.
+    var lastKnownLocation: CLLocation? {
+        isAuthorized ? manager.location : nil
+    }
+
     func currentLocation() async -> CLLocation? {
         guard isAuthorized else { return nil }
         // A cached fix is fine for the weather and costs no radio.

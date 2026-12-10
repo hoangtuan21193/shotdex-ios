@@ -26,6 +26,7 @@ struct ShotDexApp: App {
         dependencies.backupBackground.register()
         dependencies.ingestBackground.register()
         dependencies.onServerBackground.register()
+        WeatherBackgroundRefresh.register(location: dependencies.widgetLocation)
         // Same requirement: a notification tap that launched the app is
         // delivered to nobody unless the delegate is already in place.
         dependencies.onThisDayNotifications.registerDelegate()
@@ -109,6 +110,8 @@ struct ShotDexApp: App {
                         dependencies.onServerCheck.appDidEnterBackground()
                         dependencies.originalPresenceCheck.appDidEnterBackground()
                         dependencies.onServerBackground.appDidEnterBackground()
+                        // Widgets' weather stays fresh while the app is away (EX-02).
+                        WeatherBackgroundRefresh.schedule()
                         // The free week's latest time seen, however short the visit (FS-27 §5).
                         dependencies.access.flush()
                     }

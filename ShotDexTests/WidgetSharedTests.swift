@@ -864,6 +864,16 @@ struct PhotoWidgetDataTests {
         #expect(WeatherSnapshot.isDue(lastReading: last, now: last.addingTimeInterval(3 * 3600 + 60)))
     }
 
+    @Test func backgroundRefreshIsAskedForThreeHoursAfterTheLastReading() {
+        let last = date(2026, 9, 20, hour: 6)
+        #expect(WeatherBackgroundRefresh.nextBeginDate(lastReading: nil, now: last) == last)
+        #expect(WeatherBackgroundRefresh.nextBeginDate(lastReading: last, now: last.addingTimeInterval(3600))
+            == last.addingTimeInterval(3 * 3600))
+        // Already overdue: as soon as iOS allows, never in the past.
+        let late = last.addingTimeInterval(5 * 3600)
+        #expect(WeatherBackgroundRefresh.nextBeginDate(lastReading: last, now: late) == late)
+    }
+
     // MARK: Designs
 
     @Test func aNewDesignCarriesTheTimeAndDateAndNothingElse() {

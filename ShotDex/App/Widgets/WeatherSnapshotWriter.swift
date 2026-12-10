@@ -28,7 +28,7 @@ struct WeatherSnapshotWriter {
     /// is due (`WeatherSnapshot.isDue`). Returns false when nothing was
     /// written, which is the normal case on most launches.
     @discardableResult
-    func write(now: Date = .now, force: Bool = false) async -> Bool {
+    func write(now: Date = .now, force: Bool = false, inBackground: Bool = false) async -> Bool {
         guard let container = WidgetSharedContainer.url else { return false }
         let isNeeded = await InstalledWidgets.needsWeather(
             settings: PhotoWidgetSettingsFile.read()
@@ -40,11 +40,15 @@ struct WeatherSnapshotWriter {
             let failed = UserDefaults.standard.object(forKey: Self.lastAttemptKey) as? Date
             if let failed, now.timeIntervalSince(failed) < Self.retryAfterFailure { return false }
         }
-        guard let fix = await location.currentLocation() else { return false }
+        let fix = inBackground
+            ? location.lastKnownLocation ?? Self.lastPlace
+            : await location.currentLocation()
+        guard let fix else { return false }
         let rounded = CLLocation(
             latitude: (fix.coordinate.latitude * 100).rounded() / 100,
             longitude: (fix.coordinate.longitude * 100).rounded() / 100
         )
+        Self.lastPlace = rounded
         guard let reading = await Self.fetch(at: rounded) else {
             UserDefaults.standard.set(now, forKey: Self.lastAttemptKey)
             return false
@@ -67,6 +71,25 @@ struct WeatherSnapshotWriter {
         )
         WidgetCenter.shared.reloadTimelines(ofKind: PhotoWidgetIdentity.widgetKind)
         return true
+    }
+
+    /// The rounded place of the last fetch, for a background refresh after a
+    /// reboot, when the system holds no fix yet. Already rounded to about a
+    /// kilometre, like everything that leaves the app.
+    private static let lastPlaceKey = "WeatherSnapshotWriter.lastPlace"
+    private static var lastPlace: CLLocation? {
+        get {
+            guard let pair = UserDefaults.standard.array(forKey: lastPlaceKey) as? [Double],
+                  pair.count == 2 else { return nil }
+            return CLLocation(latitude: pair[0], longitude: pair[1])
+        }
+        set {
+            guard let newValue else { return }
+            UserDefaults.standard.set(
+                [newValue.coordinate.latitude, newValue.coordinate.longitude],
+                forKey: lastPlaceKey
+            )
+        }
     }
 
     // MARK: Fetch
