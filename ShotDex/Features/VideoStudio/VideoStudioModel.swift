@@ -192,6 +192,15 @@ final class VideoStudioModel {
     /// The phone's one-time "hold a clip edge" cue is up (FS-12.17 §3).
     var isFrameTrimTipShown = false
     var isPreviewUnavailable: Bool { previewHealth.isUnavailable }
+    /// Reduce Motion, read the way each platform offers it.
+    private static var reducesMotion: Bool {
+        #if canImport(UIKit)
+        UIAccessibility.isReduceMotionEnabled
+        #else
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        #endif
+    }
+
     private static let previewLog = Logger(subsystem: "com.hoangtuan.shotdex", category: "VideoPreview")
     /// Loop with an Out (FS-12.17b §5): the player turns back to In there.
     private var loopBoundaryObserver: Any?
@@ -299,8 +308,8 @@ final class VideoStudioModel {
                     uniquingKeysWith: { first, _ in first }
                 )
                 QuickVideoGenerator.applyStudioDefaults(
-                to: &recipe, reducesMotion: UIAccessibility.isReduceMotionEnabled
-            ) { landscape[$0.assetID] ?? false }
+                    to: &recipe, reducesMotion: Self.reducesMotion
+                ) { landscape[$0.assetID] ?? false }
             }
         }
         recipe.syncTransitionsWithClips()
