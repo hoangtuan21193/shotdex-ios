@@ -105,7 +105,9 @@ thường — không có kiểu dữ liệu riêng (A1).
   giấy phép) — Settings không có mục About. Và video dùng bài đi kèm có chữ "Music" + câu ghi công **nguyên văn** của từng
   bài phát trong video, giữa khung trong 3 s cuối (lúc hình mờ ra đen); là overlay của project nên nằm trong file xuất và
   sửa/xoá được trong Studio. Danh sách bài kế dừng ở bài không đọc được, hoặc bài không có nhịp đều sau bài có nhịp.
-- **From Music… (D4):** chọn trong thư viện Nhạc; bài dùng được thì chép vào My Music như Files-import. Bài khoá hoặc chỉ
+- **From Music… (D4, code 2026-12-12, AC-14 chờ máy thật):** `MPMediaPickerController` (`MusicLibraryPicker`), ẩn bài chỉ
+  trên mạng (`showsCloudItems = false`); bài có `hasProtectedAsset`/`isCloudItem`/không `assetURL` → câu bên dưới ("this iPhone"
+  theo `UIDevice.model`); bài dùng được xuất ra .m4a (`AVAssetExportPresetAppleM4A`) rồi vào My Music. Chọn trong thư viện Nhạc; bài dùng được thì chép vào My Music như Files-import. Bài khoá hoặc chỉ
   có trên mạng → "This song is protected or streamed from Apple Music, so it can't be used in a video. Choose a song
   downloaded to this iPhone, or add one from Files." Lần đầu xin quyền Media & Apple Music; từ chối → hàng mờ + đường
   tới Settings.
@@ -178,4 +180,4 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | Simulator iOS 27.0: xem trước báo -11800/-12784 với mọi video composition trên layer | lỗi runtime simulator (như Studio); kiểm trên 26.5 |
 | Album / smart album rất lớn: đọc danh sách ảnh lúc chạm Make Video | đã chuyển ra luồng nền (2026-12-11): `QuickVideoLaunch` mang hàm đọc, `QuickVideoModel.start()` gọi trong task tách rời, Back huỷ giữa chừng; chưa đo ở 55k |
 
-**Chưa làm (2026-12-12):** From Music… (AC-14), câu báo lỗi bài khoá theo §6. Nhạc đi kèm đã có (2026-12-12).
+**Chưa làm (2026-12-12):** AC-14 trên máy thật (From Music… và câu báo bài khoá đã code; sim không có thư viện Nhạc). Nhạc đi kèm đã có (2026-12-12).

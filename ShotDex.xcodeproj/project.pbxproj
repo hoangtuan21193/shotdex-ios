@@ -550,6 +550,7 @@
 				Features/Unlock/UnlockSheet.swift,
 				Features/Utilities/StatisticsOverviewCard.swift,
 				Features/Utilities/UtilitiesScreen.swift,
+				Features/VideoStudio/QuickVideo/MusicLibraryPicker.swift,
 				Features/VideoStudio/QuickVideo/QuickVideoModel.swift,
 				Features/VideoStudio/QuickVideo/QuickVideoScreen.swift,
 				Features/VideoStudio/VideoAudioEnvelope.swift,

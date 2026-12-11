@@ -1,4 +1,5 @@
 import Photos
+import MediaPlayer
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -21,6 +22,11 @@ struct QuickVideoScreen: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @State private var hideChrome: Task<Void, Never>?
     @State private var isMusicImporterPresented = false
+    @State private var isMusicLibraryPresented = false
+    /// Read again whenever the app comes back: Settings may have changed it.
+    @State private var isMusicAccessDenied = MusicLibraryImport.isDenied
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @State private var unlockRequest: UnlockRequest?
     @State private var studioCreation: Creation?
     @State private var savedMessage: String?
@@ -136,6 +142,16 @@ struct QuickVideoScreen: View {
         .fileImporter(isPresented: $isMusicImporterPresented, allowedContentTypes: [.audio]) { result in
             guard case .success(let url) = result, let model else { return }
             Task { await model.importMusic(from: url, into: importedMusic) }
+        }
+        .sheet(isPresented: $isMusicLibraryPresented) {
+            MusicLibraryPicker { item in
+                isMusicLibraryPresented = false
+                guard let item, let model else { return }
+                Task { await pickFromMusic(item, model: model) }
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { isMusicAccessDenied = MusicLibraryImport.isDenied }
         }
         .unlockSheet(item: $unlockRequest)
         .alert(
@@ -383,6 +399,22 @@ struct QuickVideoScreen: View {
                     }
                 }
             }
+            Button("From Music…", systemImage: "music.note.list") {
+                Task {
+                    if await MusicLibraryImport.requestAccess() {
+                        isMusicLibraryPresented = true
+                    } else {
+                        isMusicAccessDenied = true
+                    }
+                }
+            }
+            .disabled(isMusicAccessDenied)
+            if isMusicAccessDenied {
+                // Refused once: the system will not ask again (§6).
+                Button("Allow Music Access in Settings", systemImage: "gear") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            }
             Button("From Files…", systemImage: "folder") { isMusicImporterPresented = true }
         } label: {
             pill(model.music.title, systemImage: "music.note", grows: true)
@@ -491,6 +523,19 @@ struct QuickVideoScreen: View {
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
             withAnimation(EditorTheme.animation) { showsChrome = false }
+        }
+    }
+
+    /// A song picked in the Music library: copied into My Music, or the §6
+    /// message when Apple Music protects it or only streams it.
+    private func pickFromMusic(_ item: MPMediaItem, model: QuickVideoModel) async {
+        do {
+            let track = try await MusicLibraryImport.copy(item, into: importedMusic)
+            await model.setMusic(.imported(track))
+        } catch MusicLibraryImport.Failure.protectedOrStreamed {
+            model.errorMessage = String(localized: "This song is protected or streamed from Apple Music, so it can't be used in a video. Choose a song downloaded to this \(UIDevice.current.model), or add one from Files.")
+        } catch {
+            model.errorMessage = String(localized: "This song can't be read. Choose another one.")
         }
     }
 

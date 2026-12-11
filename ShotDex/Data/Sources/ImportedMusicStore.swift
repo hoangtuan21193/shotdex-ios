@@ -50,7 +50,7 @@ final class ImportedMusicStore: ObservableObject {
     /// Copies a security-scoped Files pick into persistent storage and returns
     /// the reusable track.
     @discardableResult
-    func add(from pickedURL: URL) throws -> ImportedMusicTrack {
+    func add(from pickedURL: URL, displayName: String? = nil) throws -> ImportedMusicTrack {
         let accessing = pickedURL.startAccessingSecurityScopedResource()
         defer { if accessing { pickedURL.stopAccessingSecurityScopedResource() } }
 
@@ -60,7 +60,7 @@ final class ImportedMusicStore: ObservableObject {
         try FileManager.default.copyItem(at: pickedURL, to: destination)
 
         let base = pickedURL.deletingPathExtension().lastPathComponent
-        let name = base.isEmpty ? String(localized: "Imported") : base
+        let name = displayName ?? (base.isEmpty ? String(localized: "Imported") : base)
         names[id] = name
         saveManifest()
         reload()

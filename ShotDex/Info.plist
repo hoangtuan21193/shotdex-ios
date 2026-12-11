@@ -35,6 +35,8 @@
 	<string>ShotDex reads your coming events so the widget can list them on your Home Screen. Only their titles, times and colours are copied, for the next seven days.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>ShotDex reads your coming events so the widget can list them on your Home Screen.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>ShotDex lists the songs downloaded to this device so you can put one under a Quick Video. Songs from Apple Music that are protected or only streamed can't be used.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_smb._tcp</string>
