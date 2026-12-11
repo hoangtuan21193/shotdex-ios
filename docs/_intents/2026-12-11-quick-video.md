@@ -5,7 +5,7 @@
 | Tác giả | user + Claude (review 2026-12-11) |
 | Ngày | 2026-12-11 |
 | Trạng thái | accepted (2026-12-11) |
-| Tiến độ | **chưa làm** (2026-12-11) — spec FS-12.19, 19 AC |
+| Tiến độ | **gần xong** (2026-12-12) — spec FS-12.19, 9/20 AC xanh (AC-3·4·5·6·7·12·16·19·20); một phần: AC-1·2·8·9·10·11·13·17·18 (đo thời gian, nhãn/dựng lại trên màn, nháp trong Video Projects, Duo/iPad đo ≤ 2pt); chưa có: AC-14·15 (cần máy thật) |
 | Nguồn | phản hồi người dùng: "phần lớn người dùng phổ thông, ban đầu phải tạo được video nhanh nhất" |
 | Spec sinh ra từ đây | [FS-12.19 Quick Video](../02-functional-spec/FS-12-video-studio/19-quick-video.md) |
 
