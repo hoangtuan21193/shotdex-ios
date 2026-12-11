@@ -164,6 +164,6 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | Zoom vào tâm cắt mất chủ thể lệch tâm | chấp nhận ở v1; bản sau nhắm chủ thể (D7) |
 | Gom trùng sai trên simulator (phép đo giống nhau trả hằng số) | test bằng dữ liệu giả; kiểm lại trên máy thật |
 | Simulator iOS 27.0: xem trước báo -11800/-12784 với mọi video composition trên layer | lỗi runtime simulator (như Studio); kiểm trên 26.5 |
-| Album / smart album rất lớn: `allAssets()` và `fetchAssets(ids:)` chạy trên main lúc chạm Make Video | chưa đo ở 55k; chuyển ra khỏi main nếu chậm |
+| Album / smart album rất lớn: đọc danh sách ảnh lúc chạm Make Video | đã chuyển ra luồng nền (2026-12-11): `QuickVideoLaunch` mang hàm đọc, `QuickVideoModel.start()` gọi trong task tách rời, Back huỷ giữa chừng; chưa đo ở 55k |
 
 **Chưa làm (2026-12-11):** nhạc đi kèm (chờ đọc giấy phép từng bài), From Music… (AC-14), câu báo lỗi bài khoá theo §6.

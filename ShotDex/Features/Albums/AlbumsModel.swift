@@ -946,10 +946,12 @@ final class AlbumDetailModel: PhotoBrowsingSource {
 
     var totalCount: Int { source.count }
 
-    /// Every item of the album as it stands (filter applied), not only the
-    /// loaded pages — Make Video takes the whole album (FS-12.19 §5).
-    func allAssets() -> [PHAsset] {
-        (0..<source.count).map(source.object(at:))
+    /// Every asset in the album as shown (filter and order), read when
+    /// called — off the main actor by Quick Video (FS-12.19). A fetch result
+    /// is safe to read from any thread.
+    func allAssetsLoader() -> @Sendable () -> [PHAsset] {
+        let source = source
+        return { (0..<source.count).map(source.object(at:)) }
     }
 
     /// False while the filtered list is still arriving from the index; the

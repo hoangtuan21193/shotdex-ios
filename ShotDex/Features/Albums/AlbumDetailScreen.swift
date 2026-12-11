@@ -746,7 +746,7 @@ struct AlbumDetailScreen: View {
                 if let model, model.unfilteredCount > 0 {
                     Menu {
                         Button {
-                            quickVideoLaunch = QuickVideoLaunch(assets: model.allAssets(), title: album.title)
+                            quickVideoLaunch = QuickVideoLaunch(title: album.title, loadAssets: model.allAssetsLoader())
                         } label: {
                             Label(String(localized: "Make Video", comment: "Album ⋯ menu (FS-12.19)"), systemImage: "play.rectangle.on.rectangle")
                         }

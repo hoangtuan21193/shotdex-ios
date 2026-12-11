@@ -6,8 +6,21 @@ import SwiftUI
 /// it on the opening card.
 struct QuickVideoLaunch: Identifiable {
     let id = UUID()
-    let assets: [PHAsset]
+    /// Read off the main actor when the screen starts: an album of 55k
+    /// photos is not turned into an array on the tap.
+    let loadAssets: @Sendable () -> [PHAsset]
     let title: String
+
+    init(title: String, loadAssets: @escaping @Sendable () -> [PHAsset]) {
+        self.title = title
+        self.loadAssets = loadAssets
+    }
+
+    /// Assets already in hand (a selection).
+    init(assets: [PHAsset], title: String) {
+        let assets = assets
+        self.init(title: title) { assets }
+    }
 }
 
 /// FS-12.19 — the Memories-style screen's state. It does not play anything
@@ -42,7 +55,7 @@ final class QuickVideoModel {
     /// Nothing could be loaded: the screen says so and offers Back (§3).
     private(set) var hasFailed = false
 
-    private let assets: [PHAsset]
+    private let loadAssets: @Sendable () -> [PHAsset]
     private var items: [QuickVideoItem] = []
     /// The project still loading: it holds the shared Studio session too,
     /// so the next build has to close it before loading its own.
@@ -56,11 +69,12 @@ final class QuickVideoModel {
     private var musicToken = 0
     private var isClosed = false
     private var pendingBuild: Task<Void, Never>?
+    private var loadTask: Task<([QuickVideoItem], String)?, Never>?
 
     init(launch: QuickVideoLaunch, dependencies: AppDependencies) {
         self.dependencies = dependencies
         title = launch.title
-        assets = launch.assets
+        loadAssets = launch.loadAssets
     }
 
     /// "Using 12 of 240 items · 0:31" — what actually loaded, so a picture
@@ -94,10 +108,20 @@ final class QuickVideoModel {
 
     func start() async {
         // Reading thousands of assets' properties is not for the main actor.
-        let assets = assets
-        let read = await Task.detached(priority: .userInitiated) {
-            (assets.map(Self.item(for:)), Self.dateLine(assets.compactMap(\.creationDate)))
-        }.value
+        // Back during a long read stops it between assets.
+        let loadAssets = loadAssets
+        let task = Task.detached(priority: .userInitiated) { () -> ([QuickVideoItem], String)? in
+            let assets = loadAssets()
+            var items: [QuickVideoItem] = []
+            items.reserveCapacity(assets.count)
+            for asset in assets {
+                if Task.isCancelled { return nil }
+                items.append(Self.item(for: asset))
+            }
+            return (items, Self.dateLine(assets.compactMap(\.creationDate)))
+        }
+        loadTask = task
+        guard let read = await task.value, !isClosed else { return }
         items = read.0
         dateLine = read.1
         await rebuild()
@@ -188,6 +212,7 @@ final class QuickVideoModel {
     func close() {
         isClosed = true
         generation += 1
+        loadTask?.cancel()
         pendingBuild?.cancel()
         loadingStudio?.close()
         loadingStudio = nil

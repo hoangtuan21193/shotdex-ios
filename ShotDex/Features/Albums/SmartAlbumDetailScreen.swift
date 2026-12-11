@@ -345,7 +345,7 @@ struct SmartAlbumDetailScreen: View {
             }
             Button {
                 let ids = model?.items.map(\.assetId) ?? []
-                quickVideoLaunch = QuickVideoLaunch(assets: PhotoLibraryService.fetchAssets(ids: ids), title: album.name)
+                quickVideoLaunch = QuickVideoLaunch(title: album.name) { PhotoLibraryService.fetchAssets(ids: ids) }
             } label: {
                 Label(String(localized: "Make Video", comment: "Smart album ⋯ menu (FS-12.19)"), systemImage: "play.rectangle.on.rectangle")
             }
