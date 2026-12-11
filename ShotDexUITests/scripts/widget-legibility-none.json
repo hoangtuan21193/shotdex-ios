@@ -1,0 +1,112 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexWidgetPreviewFamily",
+    "large"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Settings",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "swipe",
+   "direction": "up",
+   "x": 0.5,
+   "y": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "direction": "up",
+   "x": 0.5,
+   "y": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "direction": "up",
+   "x": 0.5,
+   "y": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Widgets",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Photo Widget",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "My Widget",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "11-no-shadow-large"
+  },
+  {
+   "action": "tap",
+   "label": "Text & Color"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "swipe",
+   "x": 0.5,
+   "y": 0.85,
+   "direction": "up",
+   "distance": 300
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "12-text-tab"
+  },
+  {
+   "action": "dump",
+   "name": "12-text-tab"
+  }
+ ]
+}

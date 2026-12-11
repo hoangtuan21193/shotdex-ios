@@ -152,7 +152,7 @@ Nhóm **Effects** ở tab Photo, ba hàng, thay hàng **Dim Photo** cũ:
 - **Behind Text**: hiệu ứng chỉ áp trong một **mảng mềm sau từng dòng** (khung chữ của dòng nới 8pt mỗi phía,
   góc theo token bo của widget, viền mờ dần 12pt) — ảnh phần còn lại giữ nguyên. Dòng kéo đi đâu mảng theo
   đó; hai dòng sát nhau thì hai mảng hoà làm một, không vẽ chồng tối gấp đôi.
-- **Legibility** (tab Text & Color) vẫn riêng: Shadow/Scrim là của chữ, Effects là của ảnh. Behind Text +
+- **Legibility** (tab Text & Color) vẫn riêng: Shadow/Scrim là của chữ, Effects là của ảnh. **Mặc định None** (user 2026-12-11: quầng mờ sau chữ xấu và người xem không biết tắt ở đâu) — design mới không có bóng chữ; muốn thì bật Shadow/Scrim. Behind Text +
   Blur là kiểu "kính mờ" sau chữ mà không thêm lựa chọn thứ tư vào Legibility.
 - **Smart color** đo độ sáng **sau** Brightness: phủ đen nhân, phủ trắng kéo về 1 (`l + (1 − l)·b`). Blur
   không đổi độ sáng trung bình nên không vào phép đo.

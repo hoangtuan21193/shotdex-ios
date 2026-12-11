@@ -287,7 +287,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
     /// `PhotoWidgetComponent.rawValue`. A line left out follows the widget's
     /// own style; a line with an entry keeps it when the widget style changes.
     var lineStyles: [String: LineStyle] = [:]
-    var legibility: Legibility = .shadow
+    var legibility: Legibility = .none
     /// −0.6…+0.4 — a black (negative) or white (positive) wash over the
     /// photo, its opacity the magnitude. −0.1 is the old 10% dim.
     var photoBrightness: Double = -0.1
