@@ -3,4 +3,3 @@
 # or because DESIGN.md keeps it on system styling. `*` stays inside one folder.
 # One site only? Put `// design-lint: allow <rule> — <reason>` on the line instead.
 ShotDex/Features/*/*DemoSeed*.swift             raw-color     paints fake photos for the DEBUG demo library
-ShotDex/App/SettingsSheet.swift                 system-color  Settings keeps the system tint (DESIGN.md §3.1, FS-08.01b AC-9)

@@ -52,7 +52,38 @@ struct PhotoWidgetSettingsScreen: View {
     /// second.
     @State private var previewBottom: CGFloat = .infinity
     @State private var listTopInset: CGFloat = 0
+    @State private var listFrame = ListFrame()
     private var isPreviewHidden: Bool { previewBottom < listTopInset + AppTheme.Spacing.xl }
+
+    private var isRegularWidth: Bool { horizontalSizeClass == .regular }
+    private static let regularColumnWidth = AppTheme.Size.settingsEditorColumnWidth
+    /// Where a row under a Content switch starts on the phone: under the
+    /// switch's title — the 16 inset, the label's icon column and its gap,
+    /// as the system lays out a `Label` in a list row (PH_WidgetSettings).
+    private static let compactSubRowLeading: CGFloat = 54
+
+    /// `nil` keeps the inset-grouped list's own margins — the phone's. The
+    /// list scrolls under the iPad's floating sidebar, so its content margins
+    /// count from the screen edge: the sidebar's safe-area inset is added to
+    /// centre the column in what is left.
+    private var columnMargins: (leading: CGFloat, trailing: CGFloat)? {
+        guard isRegularWidth, listFrame.width > Self.regularColumnWidth else { return nil }
+        let side = (listFrame.width - Self.regularColumnWidth) / 2
+        return (listFrame.leadingInset + side, listFrame.trailingInset + side)
+    }
+
+    private var rowInsets: EdgeInsets {
+        EdgeInsets(top: AppTheme.Spacing.sm, leading: AppTheme.Spacing.lg, bottom: AppTheme.Spacing.sm, trailing: AppTheme.Spacing.lg)
+    }
+
+    private var subRowInsets: EdgeInsets {
+        EdgeInsets(
+            top: AppTheme.Spacing.sm,
+            leading: isRegularWidth ? AppTheme.Spacing.lg : Self.compactSubRowLeading,
+            bottom: AppTheme.Spacing.sm,
+            trailing: AppTheme.Spacing.lg
+        )
+    }
 
     private var store: PhotoWidgetSettingsStore { dependencies.photoWidgetSettings }
     private var designName: String { store.design(id: designId).name }
@@ -62,31 +93,41 @@ struct PhotoWidgetSettingsScreen: View {
         ScrollViewReader { proxy in
             List {
                 previewSection
-                sizeSection
-                tabSection
-                switch tab {
-                case .content:
-                    timeSection
-                    dateSection
-                    calendarSection
-                    weatherSection
-                case .photo:
-                    effectsSection
-                    sourceSection
-                    framingSection
-                case .textAndColor:
-                    typefaceSection
-                    textSizeSection
-                case .layout:
-                    arrangementSection
+                Group {
+                    sizeSection
+                    tabSection
+                    switch tab {
+                    case .content:
+                        timeAndDateSection
+                        calendarSection
+                        weatherSection
+                    case .photo:
+                        effectsSection
+                        sourceSection
+                        framingSection
+                    case .textAndColor:
+                        typefaceSection
+                        textSizeSection
+                    case .layout:
+                        arrangementSection
+                    }
                 }
+                .listRowInsets(rowInsets)
             }
             .listStyle(.insetGrouped)
+            // The board's row: 52pt on the phone, 44 in the iPad's column
+            // (PH_/IP_WidgetSettings). The rows' own vertical inset is 8, so
+            // a one-line row is this tall and a two-line row still breathes.
+            .environment(\.defaultMinListRowHeight, isRegularWidth ? AppTheme.Size.minTouch : AppTheme.Size.rowMinHeight)
+            .modifier(ColumnMargins(margins: columnMargins))
+            .onGeometryChange(for: ListFrame.self) { proxy in
+                ListFrame(width: proxy.size.width, leadingInset: proxy.safeAreaInsets.leading, trailingInset: proxy.safeAreaInsets.trailing)
+            } action: { listFrame = $0 }
             // The board's rhythm (PH_WidgetSettings): 8 under the preview's
             // line, 16 between the size, the tabs and the first card — the
             // default 35 pushed the tabs a card lower.
             .listSectionSpacing(AppTheme.Spacing.lg)
-            .contentMargins(.top, AppTheme.Spacing.md, for: .scrollContent)
+            .contentMargins(.top, isRegularWidth ? AppTheme.Spacing.md : 0, for: .scrollContent)
             .themedList()
             .coordinateSpace(.named(Self.listSpace))
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { listTopInset = $0 }
@@ -105,6 +146,8 @@ struct PhotoWidgetSettingsScreen: View {
         .background(theme.page)
         .navigationTitle(designName)
         .navigationBarTitleDisplayMode(.inline)
+        // An editor of its own: the board draws no tab bar under it.
+        .toolbar(.hidden, for: .tabBar)
         .onAppear { tab = PhotoWidgetSettingsTab.remembered(for: designId) }
         .onChange(of: tab) { _, tab in PhotoWidgetSettingsTab.remember(tab, for: designId) }
         .onChange(of: selectedComponent) { previous, current in
@@ -248,10 +291,15 @@ struct PhotoWidgetSettingsScreen: View {
                 selectionLine
             }
             .id(Self.previewAnchor)
-            .listRowBackground(Color.clear)
+            // The iPad's column frames the preview in a card of its own; the
+            // phone shows it on the page (PH_/IP_WidgetSettings).
+            .padding(.top, isRegularWidth ? AppTheme.Spacing.xl : 0)
+            .listRowBackground(isRegularWidth ? theme.surface : Color.clear)
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets())
         }
+        // 8 from the line under the preview to the Size card (board).
+        .listSectionSpacing(AppTheme.Spacing.sm)
     }
 
     private var preview: some View {
@@ -287,6 +335,8 @@ struct PhotoWidgetSettingsScreen: View {
             },
             allowsPhotoGestures: tab == .photo && !isNoneSource
         )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Preview of \(designName)")
     }
 
     /// The one line under the preview that says what a tap does — and, once
@@ -346,7 +396,7 @@ struct PhotoWidgetSettingsScreen: View {
             .controlSize(.large)
             .labelsHidden()
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: AppTheme.Spacing.lg, bottom: 0, trailing: AppTheme.Spacing.lg))
+            .listRowInsets(EdgeInsets())
         }
     }
 
@@ -486,48 +536,70 @@ struct PhotoWidgetSettingsScreen: View {
     private func contentToggle(
         _ title: LocalizedStringKey,
         systemImage: String,
+        tint: SettingsTint,
         isOn keyPath: WritableKeyPath<PhotoWidgetSettings, Bool>
     ) -> some View {
         Toggle(isOn: boolBinding(keyPath)) {
             Label {
                 Text(title).foregroundStyle(theme.textPrimary)
             } icon: {
-                Image(systemName: systemImage).foregroundStyle(theme.textSecondary)
+                // The iPad board heads each card with the sidebar's tinted
+                // tile; the phone board keeps the bare glyph.
+                if isRegularWidth {
+                    SettingsTileIcon(systemImage: systemImage, tint: tint, isCompact: true)
+                } else {
+                    Image(systemName: systemImage).foregroundStyle(theme.textSecondary)
+                }
             }
         }
     }
 
     // MARK: Content — time and date
 
-    private var timeSection: some View {
-        Section {
-            contentToggle("Time", systemImage: "clock", isOn: \.showsTime)
-            if settings.showsTime {
-                menuRow(
-                    "Format",
-                    value: formatTitle(settings.timeFormat, presets: PhotoWidgetFormat.timePresets),
-                    selection: timeFormatBinding,
-                    options: formatOptions(settings.timeFormat, presets: PhotoWidgetFormat.timePresets)
-                ) {
-                    Button("Custom…") { isCustomTimeFormatPresented = true }
-                }
+    /// The two switches and their formats: one card on the phone board,
+    /// a card each on the iPad board.
+    @ViewBuilder
+    private var timeAndDateSection: some View {
+        if isRegularWidth {
+            Section { timeRows }
+            Section { dateRows }
+        } else {
+            Section {
+                timeRows
+                dateRows
             }
         }
     }
 
-    private var dateSection: some View {
-        Section {
-            contentToggle("Date", systemImage: "calendar", isOn: \.showsDate)
-            if settings.showsDate {
-                menuRow(
-                    "Format",
-                    value: formatTitle(settings.dateFormat, presets: PhotoWidgetFormat.datePresets),
-                    selection: dateFormatBinding,
-                    options: formatOptions(settings.dateFormat, presets: PhotoWidgetFormat.datePresets)
-                ) {
-                    Button("Custom…") { isCustomDateFormatPresented = true }
-                }
+    @ViewBuilder
+    private var timeRows: some View {
+        contentToggle("Time", systemImage: "clock", tint: .indigo, isOn: \.showsTime)
+        if settings.showsTime {
+            menuRow(
+                isRegularWidth ? "Time Format" : "Format",
+                value: formatTitle(settings.timeFormat, presets: PhotoWidgetFormat.timePresets),
+                selection: timeFormatBinding,
+                options: formatOptions(settings.timeFormat, presets: PhotoWidgetFormat.timePresets)
+            ) {
+                Button("Custom…") { isCustomTimeFormatPresented = true }
             }
+            .listRowInsets(subRowInsets)
+        }
+    }
+
+    @ViewBuilder
+    private var dateRows: some View {
+        contentToggle("Date", systemImage: "calendar", tint: .red, isOn: \.showsDate)
+        if settings.showsDate {
+            menuRow(
+                isRegularWidth ? "Date Format" : "Format",
+                value: formatTitle(settings.dateFormat, presets: PhotoWidgetFormat.datePresets),
+                selection: dateFormatBinding,
+                options: formatOptions(settings.dateFormat, presets: PhotoWidgetFormat.datePresets)
+            ) {
+                Button("Custom…") { isCustomDateFormatPresented = true }
+            }
+            .listRowInsets(subRowInsets)
         }
     }
 
@@ -552,50 +624,53 @@ struct PhotoWidgetSettingsScreen: View {
 
     private var calendarSection: some View {
         Section {
-            contentToggle("Calendar", systemImage: "list.bullet.rectangle", isOn: \.showsCalendar)
+            contentToggle("Calendar", systemImage: "list.bullet.rectangle", tint: .blue, isOn: \.showsCalendar)
             if settings.showsCalendar {
-                menuRow(
-                    "Style",
-                    value: settings.calendarStyle.title,
-                    selection: calendarStyleBinding,
-                    options: PhotoWidgetSettings.CalendarStyle.allCases.map { ($0, $0.title) }
-                )
-                if settings.calendarStyle.showsGrid {
-                    Toggle("Start Weeks on Monday", isOn: boolBinding(\.weekStartsOnMonday))
-                }
-                if settings.calendarStyle.showsEvents {
+                Group {
                     menuRow(
-                        "Days",
-                        value: "\(settings.calendarDays)",
-                        selection: calendarDaysBinding,
-                        options: PhotoWidgetSettings.calendarDayChoices.map { ($0, "\($0)") }
+                        "Style",
+                        value: settings.calendarStyle.title,
+                        selection: calendarStyleBinding,
+                        options: PhotoWidgetSettings.CalendarStyle.allCases.map { ($0, $0.title) }
                     )
-                    if calendarAccess == .granted {
-                        NavigationLink {
-                            PhotoWidgetCalendarsScreen(designId: designId)
-                        } label: {
-                            LabeledContent("Calendars", value: calendarsSummary)
-                        }
+                    if settings.calendarStyle.showsGrid {
+                        Toggle("Start Weeks on Monday", isOn: boolBinding(\.weekStartsOnMonday))
                     }
-                    LabeledContent("Calendar Access", value: calendarAccessLabel)
-                    if calendarAccess != .granted {
-                        Button(calendarAccess == .denied ? "Open Settings" : "Allow Calendar Access") {
-                            if calendarAccess == .denied {
-                                openAppSettings()
-                            } else {
-                                Task {
-                                    _ = await dependencies.calendarWidgetWriter.requestAccess()
-                                    calendarAccess = dependencies.calendarWidgetWriter.access
-                                    await dependencies.calendarWidgetWriter.write(force: true)
-                                    calendarSnapshot = CalendarSnapshot.read()
-                                }
+                    if settings.calendarStyle.showsEvents {
+                        menuRow(
+                            "Days",
+                            value: "\(settings.calendarDays)",
+                            selection: calendarDaysBinding,
+                            options: PhotoWidgetSettings.calendarDayChoices.map { ($0, "\($0)") }
+                        )
+                        if calendarAccess == .granted {
+                            NavigationLink {
+                                PhotoWidgetCalendarsScreen(designId: designId)
+                            } label: {
+                                LabeledContent("Calendars", value: calendarsSummary)
                             }
                         }
-                        accessExplanation(
-                            "Listing events needs permission to read your calendars. ShotDex asks only when you tap this."
-                        )
+                        LabeledContent("Calendar Access", value: calendarAccessLabel)
+                        if calendarAccess != .granted {
+                            Button(calendarAccess == .denied ? "Open Settings" : "Allow Calendar Access") {
+                                if calendarAccess == .denied {
+                                    openAppSettings()
+                                } else {
+                                    Task {
+                                        _ = await dependencies.calendarWidgetWriter.requestAccess()
+                                        calendarAccess = dependencies.calendarWidgetWriter.access
+                                        await dependencies.calendarWidgetWriter.write(force: true)
+                                        calendarSnapshot = CalendarSnapshot.read()
+                                    }
+                                }
+                            }
+                            accessExplanation(
+                                "Listing events needs permission to read your calendars. ShotDex asks only when you tap this."
+                            )
+                        }
                     }
                 }
+                .listRowInsets(subRowInsets)
             }
         } footer: {
             if settings.showsCalendar, settings.calendarStyle.showsEvents {
@@ -616,35 +691,38 @@ struct PhotoWidgetSettingsScreen: View {
 
     private var weatherSection: some View {
         Section {
-            contentToggle("Weather", systemImage: "cloud.sun", isOn: \.showsWeather)
+            contentToggle("Weather", systemImage: "cloud.sun", tint: .teal, isOn: \.showsWeather)
             if settings.showsWeather {
-                menuRow(
-                    "Units",
-                    value: settings.temperatureUnit.title,
-                    selection: temperatureUnitBinding,
-                    options: PhotoWidgetSettings.TemperatureUnit.allCases.map { ($0, $0.title) }
-                )
-                Toggle("Show High and Low", isOn: boolBinding(\.showsHighLow))
-                Toggle("Show Place", isOn: boolBinding(\.showsWeatherPlace))
-                LabeledContent("Location Access", value: locationAccessLabel)
-                if locationAccess != .granted {
-                    Button(locationAccess == .denied ? "Open Settings" : "Allow Location Access") {
-                        if locationAccess == .denied {
-                            openAppSettings()
-                        } else {
-                            Task {
-                                await dependencies.widgetLocation.requestAuthorization()
-                                locationAccess = dependencies.widgetLocation.access
-                                guard locationAccess == .granted else { return }
-                                await refreshWeather()
+                Group {
+                    menuRow(
+                        "Units",
+                        value: settings.temperatureUnit.title,
+                        selection: temperatureUnitBinding,
+                        options: PhotoWidgetSettings.TemperatureUnit.allCases.map { ($0, $0.title) }
+                    )
+                    Toggle("Show High and Low", isOn: boolBinding(\.showsHighLow))
+                    Toggle("Show Place", isOn: boolBinding(\.showsWeatherPlace))
+                    LabeledContent("Location Access", value: locationAccessLabel)
+                    if locationAccess != .granted {
+                        Button(locationAccess == .denied ? "Open Settings" : "Allow Location Access") {
+                            if locationAccess == .denied {
+                                openAppSettings()
+                            } else {
+                                Task {
+                                    await dependencies.widgetLocation.requestAuthorization()
+                                    locationAccess = dependencies.widgetLocation.access
+                                    guard locationAccess == .granted else { return }
+                                    await refreshWeather()
+                                }
                             }
                         }
+                        accessExplanation(
+                            "The weather is for wherever you are. ShotDex asks only when you tap this and rounds the place to about a kilometre."
+                        )
                     }
-                    accessExplanation(
-                        "The weather is for wherever you are. ShotDex asks only when you tap this and rounds the place to about a kilometre."
-                    )
+                    LabeledContent("Last Reading", value: weatherAgeLabel)
                 }
-                LabeledContent("Last Reading", value: weatherAgeLabel)
+                .listRowInsets(subRowInsets)
             }
         } footer: {
             if settings.showsWeather {
@@ -1305,4 +1383,27 @@ enum PhotoWidgetSettingsTab: String, CaseIterable, Identifiable {
     @MainActor static func remember(_ tab: PhotoWidgetSettingsTab, for designId: String) {
         lastTabs[designId] = tab
     }
+}
+
+/// Narrows a list to a centred column; with no margin it leaves the list's
+/// own, since `contentMargins` of zero would flatten the inset cards.
+private struct ColumnMargins: ViewModifier {
+    let margins: (leading: CGFloat, trailing: CGFloat)?
+
+    func body(content: Content) -> some View {
+        if let margins {
+            content
+                .contentMargins(.leading, margins.leading, for: .scrollContent)
+                .contentMargins(.trailing, margins.trailing, for: .scrollContent)
+        } else {
+            content
+        }
+    }
+}
+
+/// The list's width inside its safe area, and the insets around it.
+private struct ListFrame: Equatable {
+    var width: CGFloat = 0
+    var leadingInset: CGFloat = 0
+    var trailingInset: CGFloat = 0
 }

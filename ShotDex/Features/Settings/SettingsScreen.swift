@@ -589,9 +589,9 @@ struct SettingsScreen: View {
     /// and has to be there. (It was already required as a sheet: the drag
     /// indicator was easy to miss on iPad.)
     ///
-    /// Done is the screen's one accent button (DESIGN §3.1) — the rest of
-    /// Settings keeps the system tint `settingsSheet` gives it, so the accent
-    /// is named here, on the button alone.
+    /// Done is the screen's primary action in the accent (DESIGN §3.1). The
+    /// whole of Settings is tinted amber by `settingsSheet` now; the tint is
+    /// still named here so the button keeps it wherever it is hosted.
     @ToolbarContentBuilder
     private var doneToolbarItem: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {

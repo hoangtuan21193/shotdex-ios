@@ -20,7 +20,7 @@
   Drives and Indexing. Nội dung và hành vi: FS-19.
 - File Servers nằm trong Sharing and Export (Back "Sharing and Export"): bảng kết nối hàng 44 có trạng thái, Thumbnail
   Cache + Clear, Cache Size Limit, Add Connection trên toolbar → form sheet 700×640.
-- **Màu**: nút viền xám chữ màu chính, nút chữ trần màu tint hệ thống, công tắc xanh hệ thống, ô biểu tượng màu hệ
+- **Màu**: nút viền xám chữ màu chính, nút chữ trần và công tắc màu accent (người dùng 2026-12-11; trước đó tint hệ thống/xanh lá), ô biểu tượng màu hệ
   thống theo mục; **không amber nào trừ nút Done** (hành động chính, accent như DESIGN §3.1 — người dùng 2026-11-27;
   FS-08.01b AC-9) và hành động chính của sheet con (Save của preset Resize và AI provider, nút cuối của Add a Source — row 29o). Bố cục split view giữ DESIGN §10.1f.
 

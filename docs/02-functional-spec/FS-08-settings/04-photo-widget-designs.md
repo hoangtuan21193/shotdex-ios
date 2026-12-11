@@ -51,6 +51,7 @@ dính trên cùng.
 | Chọn dòng | **bỏ hàng chip**. Chạm thẳng dòng trên bản xem trước (§4). Dưới bản xem trước một dòng chữ phụ: chưa chọn → "Tap a line to edit it"; đã chọn → "**Date** selected" + nút **Done** (bỏ chọn) bên phải, vùng chạm ≥ 44pt. VoiceOver: mỗi dòng trên bản xem trước là một nút có nhãn ("Date, button") |
 | Dải tab (v3, D2) | **Content** · **Photo** · **Text & Color** · **Layout** — một điều khiển phân đoạn của hệ thống, cao ≥ 44pt; nhớ tab cuối theo design trong phiên |
 | Dải mini (v3, D1) | ảnh thu nhỏ của chính mặt widget + tên design; vùng chạm ≥ 44pt; chạm → cuộn về bản xem trước to. Chiều cao chốt ở board, không phải hằng số mới |
+| Hình học (khớp board, user 2026-12-11) | iPhone: hàng 52pt, thẻ cách nhau 16, dải tab sát mép thẻ (370 trên máy 402), Time và Date chung một thẻ, hàng con dưới một công tắc (Format, Style, Days…) thụt vào thẳng chữ của công tắc. iPad: cả danh sách là **một cột 720pt** ở giữa ô chi tiết, hàng 44pt, bản xem trước trong một thẻ, Time và Date **mỗi cái một thẻ**, icon công tắc nằm trong ô màu như sidebar Settings (Time chàm, Date đỏ, Calendar xanh dương, Weather xanh ngọc), hàng con không thụt và ghi đủ tên (**Time Format**, **Date Format**). Màn này không có tab bar. Công tắc màu accent như mọi màn Settings |
 | Bàn phím mũi tên | bốn mũi tên bước 5% khoảng trống + nút đưa về giữa (tab Layout) |
 | Thanh cỡ | **mọi dòng đều đổi cỡ được** (tab Layout) |
 

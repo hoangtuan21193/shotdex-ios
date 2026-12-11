@@ -80,6 +80,10 @@ enum AppTheme {
         /// its value 900pt apart, which is the phone layout stretched — the
         /// thing §10.1c forbids.
         static let settingsDetailContentMaxWidth: CGFloat = 840
+        /// The iPad's widget editor (IP_WidgetSettings): one centred column
+        /// narrower than the detail pane, because a preview and its rows read
+        /// as one object.
+        static let settingsEditorColumnWidth: CGFloat = 720
         /// The tinted icon tile on a Settings row — the compact root and every
         /// section page (FS-08.01b §2). Settings on iOS draws the same shape.
         static let settingsTile: CGFloat = 36
