@@ -7,7 +7,9 @@ cố ý chưa làm được ghi ra.
 
 ## 1. Quy tắc
 
-- **Không bundle nhạc sẵn.** Nhạc chỉ đến từ **Files-import của người dùng**.
+- **Nhạc đến từ Files-import của người dùng**, và (chốt 2026-12-11, [19 §6](19-quick-video.md)) **4–6 bài CC0/CC BY đi kèm**
+  có ghi công trong app. Chưa bài nào được đưa vào: phải đọc giấy phép từng bài trước (ứng viên trong
+  `.planboard/quick-video/MUSIC-CANDIDATES.md`). Không NC, ND; SA thì tránh.
 - **Không tải nhạc từ YouTube hay stream** — vi phạm điều khoản dịch vụ, vi phạm bản quyền, và bị App Store
   từ chối. Chỉ Files-import (nhạc người dùng có quyền) hoặc một kho CC0/có giấy phép mới hợp pháp.
 - Toán quyết định (timeline, split, hiệu ứng, animation overlay, xếp lane) nằm ở Domain và **có test**.

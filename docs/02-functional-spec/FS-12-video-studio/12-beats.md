@@ -26,7 +26,8 @@ nhạc và dải tổng quan; **Snap to beats** theo **Every Beat · Every Bar**
 - Gửi nhạc lên máy chủ để phân tích — nhạc là file riêng của người dùng, và luật app là không mạng cho việc này.
 - Nhịp khác 4/4 (3/4, 6/8) — **luôn coi là 4/4**; Offset sửa được phách lệch, không sửa được số phách mỗi ô.
 - Gõ tay BPM, sửa từng vạch nhịp — một Offset cho cả lưới là đủ cho clip ngắn.
-- Tự cắt video theo nhịp khi chèn media — Cut to Beat là lệnh người dùng chủ động bấm.
+- Tự cắt video theo nhịp khi chèn media **trong Studio** — Cut to Beat là lệnh người dùng chủ động bấm. Quick Video
+  ([19](19-quick-video.md)) thì dựng sẵn theo nhịp từ đầu: đó là project mới, không phải chèn vào project đang sửa.
 
 ## 3. Màn hình (canvas Video Studio, hàng F2)
 
@@ -86,6 +87,9 @@ nhạc và dải tổng quan; **Snap to beats** theo **Every Beat · Every Bar**
 - **Cách đạt đích:** ảnh co giãn thời lượng; video dời cuối trim. Đích cần thêm hình mà nguồn video không còn, hoặc
   làm ảnh dưới 0,5 s → cut đó **đứng yên** và dòng tóm tắt thêm "· 1 can't move". *Vì* nhảy sang nhịp xa hơn là
   cắt đi hình người dùng chọn.
+- **Không im lặng (FS-12.19 A7, 2026-12-11):** nút mờ lúc đang tìm nhịp thì dòng dưới nút ghi "Ready once the beats
+  are found." (không nhịp đều / không đọc được: thẻ nhịp phía trên đã nói, không lặp). Không cut nào cần dời →
+  tóm tắt "Every cut is already on the beat", Apply mờ; chỉ còn cut đứng yên → "N can't move", bỏ "0 cuts move · +0.0s".
 - **Xem trước:** mũi tên vàng 2pt từ cut tới đích + vạch đứt 2×74 tại đích + pill độ dời. iPhone: lát timeline
   cuộn tới lane V1. Duo ngoài (không có timeline): mỗi đích là vạch vàng 2pt trên dải tổng quan.
 - **Apply to N Clips** = một bước undo cho mọi thời lượng. Rời xem trước (chạm ô lệnh khác, ✕, đổi chọn) = không đổi gì.
