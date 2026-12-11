@@ -154,7 +154,7 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | AC-15 | 3 trong 12 ảnh chỉ trên iCloud, không mạng | Make Video | phát sau ≤ 4,5 s với 9 ảnh; "Dùng 9 / 12"; không vòng quay mãi | ⚠️ chưa có |
 | AC-16 | đang dựng lại sau khi đổi Nhạc | đổi Độ dài trong 0,3 s | chỉ một lần dựng chạy tới cuối; lần trước huỷ | ⚠️ chưa có — model test |
 | AC-17 | project mới 5 ảnh mở trong Studio từ Creations | mở | 4 mốc mờ chồng 0,5 s; mọi ảnh có chuyển động khác None | `QuickVideoGeneratorTests.studioDefaultsCrossfadeAndMove` (đường model: chưa có test) |
-| AC-18 | iPhone · iPad · Duo trong · Duo ngoài | dựng trạng thái đang phát và chrome | khớp board `*_QV_*` lệch ≤ 2pt | ⚠️ chưa có — board chưa vẽ |
+| AC-18 | iPhone · iPad · Duo trong · Duo ngoài | dựng trạng thái đang phát và chrome | khớp board `*_QV_*` lệch ≤ 2pt | một phần (2026-12-11): iPhone 17 26.5 và iPad Pro 13 26.5 (album Dublin, `sim-shot`) đúng bố cục board bằng mắt; chưa đo ≤ 2pt (`design-board compare`); Duo chưa chạy được route |
 | AC-19 | nhạc từ Files 20 s, album cần 45 s | sinh project | bài phát lại từ đầu, mờ chồng 18–20 s; mốc cắt sau đó theo lưới của lần phát mới | `QuickVideoGeneratorTests.shortSongRepeats` |
 
 **Chưa chứng minh được:** tất cả (spec mới).
