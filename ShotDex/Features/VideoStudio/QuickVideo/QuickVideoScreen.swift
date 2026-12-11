@@ -73,6 +73,16 @@ struct QuickVideoScreen: View {
                 if showsChrome { chrome(model) }
                 if let studio = model.studio { exportProgress(studio) }
             }
+            #if DEBUG
+            // `-ShotDexFakeExternalDisplay pip`: the app-level corner is under
+            // this cover, so the screen draws the external screen too.
+            if ExternalScreenPreview.showsPictureInPicture {
+                ExternalScreenPictureInPicture()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(.top, 80)
+                    .ignoresSafeArea()
+            }
+            #endif
         }
         .toolsColorScheme()
         // The end shows the controls with the replay button (§3).
@@ -87,9 +97,20 @@ struct QuickVideoScreen: View {
             guard model == nil else { return }
             let created = QuickVideoModel(launch: launch, dependencies: dependencies)
             model = created
+            created.setExternalDisplay(dependencies.externalDisplay.isProjecting)
             await created.start()
         }
         .onDisappear { model?.close() }
+        // A TV showing ShotDex: the playing project goes up on it, 16:9 and
+        // filling it (FS-12.19 §5, FS-26 §4 Quick Video row); chrome stays here.
+        .projectsStudioToExternalDisplay(model?.studio, images: [:])
+        .onChange(of: dependencies.externalDisplay.isProjecting, initial: true) { _, projecting in
+            model?.setExternalDisplay(projecting)
+        }
+        .onChange(of: model?.isExporting ?? false) { _, exporting in
+            if !exporting { model?.exportEnded() }
+        }
+        .externalDisplayDisconnectToast(top: 64, dark: true)
         .fileImporter(isPresented: $isMusicImporterPresented, allowedContentTypes: [.audio]) { result in
             guard case .success(let url) = result, let model else { return }
             Task { await model.importMusic(from: url, into: importedMusic) }
@@ -443,15 +464,19 @@ struct QuickVideoScreen: View {
         Task {
             await dependencies.access.runPaid(.videoStudioExport, present: { unlockRequest = $0 }) {
                 // Read after the gate: a choice made meanwhile has a new project.
-                guard let studio = model.studio, !model.isBuilding else {
+                guard let studio = model.studio, !model.isChangePending else {
                     model.errorMessage = String(localized: "The video changed while you waited. Tap Export again.")
                     return
                 }
+                model.prepareExport()
                 studio.onSaved = { assetID in
                     model.recordExport(assetID: assetID)
                     savedMessage = ""
                 }
                 studio.export()
+                // Refused before it started (no room, no Photos access): the
+                // TV gets its ratio back now, not after an export that never ran.
+                if !model.isExporting { model.exportEnded() }
             }
         }
     }

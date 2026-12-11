@@ -84,9 +84,13 @@ thường — không có kiểu dữ liệu riêng (A1).
 - **Back** không Export / Edit → **không** để lại nháp (D3), không hỏi.
 - **Studio mở từ lối khác** (Creations, editor của một video) với project mới nhiều clip: mờ chồng 0,5 s ở mọi mốc và
   chuyển động luân phiên như §4 — không nhạc, không bắt nhịp.
-- **Màn ngoài / AirPlay (D1, D10, A4):** màn ngoài chỉ hiện video tràn khung, **16:9 theo độ phân giải màn đó**, kể cả khi
-  máy đang 9:16 (ảnh dọc Fit trên nền mờ). Chrome chỉ ở máy. Rút cáp → phát tiếp trên máy. Đây là **ngoại lệ
-  chỉ cho Quick Video** — Studio vẫn chiếu theo tỉ lệ project trên nền đen (FS-26 §4; chốt 2026-12-11, ghi vào FS-26).
+- **Màn ngoài / AirPlay (D1, D10, A4):** có màn ngoài là video đổi sang **16:9 trên cả hai màn** — TV tràn khung,
+  máy hiện bản ngang có viền trên dưới. Không dựng lại: tỉ lệ là phép sửa composition (`VideoStudioModel.setAspect`).
+  Hàng Tỉ lệ, file Export, nháp Edit in Studio và dòng Video Projects vẫn theo **tỉ lệ người dùng chọn** (hoặc tỉ lệ
+  suy từ ảnh). Rút cáp → về tỉ lệ đó, phát tiếp trên máy. Chrome chỉ ở máy. Đây là **ngoại lệ chỉ cho Quick Video**
+  — Studio vẫn chiếu theo tỉ lệ project trên nền đen (FS-26 §4). Chốt 2026-12-11, đổi cùng ngày: dựng song song
+  bản 9:16 cho máy và 16:9 cho TV cần hai phiên Studio, mà dịch vụ dựng chỉ có một phiên — người dùng chọn "cả hai
+  cùng 16:9".
 - **Slideshow (FS-02.04 §7)** vẫn giữ. Album giữ **cả hai** ở v1 (chốt 2026-12-11): Slideshow để
   xem lướt, dừng/tới lui từng ảnh; Make Video có nhạc, chuyển động, xuất được. Xem lại sau khi dùng.
 
@@ -138,7 +142,7 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | AC-7 | video nguồn 4 s · 20 s · 60 s, nhạc 96 BPM | sinh project | 4 s → 3,75 s (6 nhịp); 20 s → 6,25 s ở giữa (1/3 = 6,67 tròn xuống 10 nhịp); 60 s → 10,0 s; tiếng gốc tắt; không nhạc: 4 s giữ cả 4,0 s | `QuickVideoGeneratorTests.videoSegmentsByLength`, `…shortVideosKeepTheGrid` |
 | AC-8 | album 240 ảnh, không nhạc | chọn Short, rồi All Photos | Short: "Dùng N / 240 · 0:3x" ≤ 0:32, ảnh đầu và ảnh cuối album có mặt; All Photos: mọi ảnh sau gom trùng, không bớt; album 1 500 mục → "Dùng 1 000 / 1 500" | `QuickVideoGeneratorTests.lengthPresetsSampleEvenly` (nhãn trên màn: chưa có) |
 | AC-9 | 70 % ảnh dọc | sinh project | 9:16; ảnh ngang Fit trên nền mờ; chọn 16:9 ở hàng Tỉ lệ → dựng lại, phát từ đầu ≤ 1,5 s | `QuickVideoGeneratorTests.majorityPortraitIs916`; dựng lại trên màn: ⚠️ chưa có |
-| AC-10 | đang phát 9:16, cắm màn ngoài 1920×1080 | chiếu | màn ngoài: video 1920×1080 tràn khung, không chrome; máy giữ chrome | ⚠️ chưa có — `ExternalStudioProjectionTests` + `sim-shot` |
+| AC-10 | đang phát 9:16, cắm màn ngoài 1920×1080 | chiếu | màn ngoài: video 16:9 tràn khung, không chrome; máy cũng 16:9 (viền trên dưới), giữ chrome; hàng Tỉ lệ vẫn 9:16; Export ra 9:16 | một phần (2026-12-11): `quick-video-tv.json` với `-ShotDexFakeExternalDisplay pip` trên iPhone 17 26.5 — máy và khung TV đều 16:9, chọn 9:16 thì TV vẫn 16:9; Export 9:16 khi đang chiếu và rút cáp: chưa có |
 | AC-11 | đang xem, chưa Export | chạm Edit in Studio | Studio mở đúng project (cùng số clip, nhạc, chuyển cảnh); Video Projects có 1 nháp | ⚠️ chưa có — route |
 | AC-12 | đang xem, chưa Export / Edit | chạm Back | Video Projects không thêm mục nào | ⚠️ chưa có — model test |
 | AC-13 | hết dùng thử | chạm Export | màn mua mở; không file nào vào Ảnh; xem trước vẫn phát | ⚠️ chưa có — model test qua `gateSave` |
@@ -162,5 +166,4 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | Simulator iOS 27.0: xem trước báo -11800/-12784 với mọi video composition trên layer | lỗi runtime simulator (như Studio); kiểm trên 26.5 |
 | Album / smart album rất lớn: `allAssets()` và `fetchAssets(ids:)` chạy trên main lúc chạm Make Video | chưa đo ở 55k; chuyển ra khỏi main nếu chậm |
 
-**Chưa làm (2026-12-11):** nhạc đi kèm (chờ đọc giấy phép từng bài), From Music… (AC-14), chiếu TV 16:9 (AC-10),
-câu báo lỗi bài khoá theo §6.
+**Chưa làm (2026-12-11):** nhạc đi kèm (chờ đọc giấy phép từng bài), From Music… (AC-14), câu báo lỗi bài khoá theo §6.

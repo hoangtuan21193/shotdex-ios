@@ -78,7 +78,17 @@ final class QuickVideoModel {
         }
     }
 
-    var effectiveAspect: VideoAspect { plan?.recipe.aspect ?? aspect ?? .r9x16 }
+    /// The ratio on the Aspect row and in the exported file: the user's, or
+    /// the pictures' (D10) — never the TV's.
+    var effectiveAspect: VideoAspect { aspect ?? plan?.recipe.aspect ?? .r9x16 }
+
+    /// A TV shows ShotDex: the video plays 16:9 on both screens, filling the
+    /// TV (FS-12.19 §5, chosen 2026-12-11). A ratio change is a composition
+    /// edit in the Studio, so nothing rebuilds.
+    private(set) var isOnExternalDisplay = false
+
+    /// What the player shows right now.
+    private var playingAspect: VideoAspect { isOnExternalDisplay ? .r16x9 : effectiveAspect }
 
     // MARK: - Choices
 
@@ -131,12 +141,35 @@ final class QuickVideoModel {
         scheduleRebuild()
     }
 
+    func setExternalDisplay(_ isOn: Bool) {
+        guard isOn != isOnExternalDisplay else { return }
+        isOnExternalDisplay = isOn
+        // An export in flight keeps the ratio it started with.
+        guard !isExporting else { return }
+        studio?.setAspect(playingAspect)
+    }
+
+    /// Export writes the Aspect row's ratio, whatever the TV shows.
+    func prepareExport() {
+        studio?.setAspect(effectiveAspect)
+    }
+
+    /// The export ended (saved, failed or cancelled): back to the TV's ratio.
+    func exportEnded() {
+        studio?.setAspect(playingAspect)
+    }
+
+    /// A choice is waiting for its build, or the build runs: what plays is
+    /// not what the user picked yet.
+    var isChangePending: Bool { isBuilding || pendingBuild != nil }
+
     /// Choices made in a row build once, 0.3 s after the last (§3).
     private func scheduleRebuild() {
         pendingBuild?.cancel()
         pendingBuild = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
+            self?.pendingBuild = nil
             await self?.rebuild()
         }
     }
@@ -158,7 +191,16 @@ final class QuickVideoModel {
         pendingBuild?.cancel()
         loadingStudio?.close()
         loadingStudio = nil
-        studio?.close()
+        retireStudio()
+    }
+
+    /// The playing project goes: the external screen lets go of it first
+    /// (it may keep the last frame), then the model releases its player.
+    private func retireStudio() {
+        if let studio {
+            dependencies.externalDisplay.closeStudio(studio, projectId: studio.creationID)
+            studio.close()
+        }
         studio = nil
     }
 
@@ -170,15 +212,22 @@ final class QuickVideoModel {
     func recordExport(assetID: String) {
         // Exporting again updates the same row, as in the Studio.
         guard let studio, let creation = try? Creation.video(
-            recipe: studio.recipe, assetId: assetID, id: exportID,
+            recipe: storedRecipe(studio), assetId: assetID, id: exportID,
             exportedAt: Int(Date.now.timeIntervalSince1970)
         ) else { return }
         try? dependencies.creations.upsert(creation)
     }
 
+    /// The project as kept: the Aspect row's ratio, not the TV's 16:9.
+    private func storedRecipe(_ studio: VideoStudioModel) -> VideoProjectRecipe {
+        var recipe = studio.recipe
+        recipe.aspect = effectiveAspect
+        return recipe
+    }
+
     func saveDraftForStudio() throws -> Creation? {
         guard let studio else { return nil }
-        let creation = try Creation.video(recipe: studio.recipe, assetId: nil)
+        let creation = try Creation.video(recipe: storedRecipe(studio), assetId: nil)
         try dependencies.creations.saveDraft(creation)
         close()
         return creation
@@ -194,8 +243,7 @@ final class QuickVideoModel {
         hasFailed = false
         // The Studio service has one session: the playing project goes
         // before the next one loads, or closing it would tear the new one down.
-        studio?.close()
-        studio = nil
+        retireStudio()
         loadingStudio?.close()
         loadingStudio = nil
         let request = QuickVideoRequest(
@@ -247,6 +295,7 @@ final class QuickVideoModel {
             hasFailed = true
             return
         }
+        model.setAspect(isOnExternalDisplay ? .r16x9 : recipe.aspect)
         studio = model
         self.plan = plan
         isBuilding = false
