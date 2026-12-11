@@ -1,0 +1,223 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Settings",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "swipe",
+   "direction": "up",
+   "x": 0.5,
+   "y": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "direction": "up",
+   "x": 0.5,
+   "y": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "swipe",
+   "direction": "up",
+   "x": 0.5,
+   "y": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Widgets",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Photo Widget",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "My Widget",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "04-medium-top"
+  },
+  {
+   "action": "dump",
+   "name": "04-medium-top"
+  },
+  {
+   "action": "tap",
+   "label": "Photo",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "05-photo-tab"
+  },
+  {
+   "action": "dump",
+   "name": "05-photo-tab"
+  },
+  {
+   "action": "tap",
+   "label": "Content",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.647,
+   "y": 0.262
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "06-time-selected"
+  },
+  {
+   "action": "dump",
+   "name": "06-time-selected"
+  },
+  {
+   "action": "tap",
+   "x": 0.25,
+   "y": 0.17
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "07-background-tap"
+  },
+  {
+   "action": "dump",
+   "name": "07-background-tap"
+  },
+  {
+   "action": "tap",
+   "x": 0.2,
+   "y": 0.238
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "08-date-selected"
+  },
+  {
+   "action": "dump",
+   "name": "08-date-selected"
+  },
+  {
+   "action": "tap",
+   "label": "Done",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Content",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "scrollTo",
+   "label": "Calendar",
+   "type": "switch"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Calendar",
+   "type": "switch"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "09-calendar-off"
+  },
+  {
+   "action": "dump",
+   "name": "09-calendar-off"
+  },
+  {
+   "action": "tap",
+   "label": "Calendar",
+   "type": "switch"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "10-calendar-on"
+  },
+  {
+   "action": "dump",
+   "name": "10-calendar-on"
+  }
+ ]
+}

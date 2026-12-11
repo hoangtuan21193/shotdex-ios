@@ -1,0 +1,87 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "label": "Settings",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Widgets"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Photo Widget"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "My Widget"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "01-ipad-top"
+  },
+  {
+   "action": "dump",
+   "name": "01-ipad-top"
+  },
+  {
+   "action": "swipe",
+   "x": 0.6,
+   "y": 0.8,
+   "direction": "up",
+   "distance": 500
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "02-ipad-scrolled"
+  },
+  {
+   "action": "dump",
+   "name": "02-ipad-scrolled"
+  },
+  {
+   "action": "tap",
+   "label": "Mini preview, My Widget"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "03-ipad-back-top"
+  },
+  {
+   "action": "dump",
+   "name": "03-ipad-back-top"
+  }
+ ]
+}
