@@ -65,7 +65,11 @@ thường — không có kiểu dữ liệu riêng (A1).
 - **Tỉ lệ (D10):** ≥ 60 % ảnh ngang → 16:9, còn lại 9:16; ảnh khác tỉ lệ khung thì Fit trên nền mờ của chính nó.
 - **Nhạc dài hơn video:** mờ ra 1 s ở cuối video. **Video dài hơn nhạc:** nối sang bài kế trong danh sách đi kèm,
   mờ chồng 2 s, lưới nhịp theo bài mới. Bài từ Files / app Nhạc (không có "bài kế") → phát lại
-  chính bài đó từ đầu, mờ chồng 2 s (chốt 2026-12-11).
+  chính bài đó từ đầu, mờ chồng 2 s (chốt 2026-12-11). Bài ngắn hơn 8 s không dùng làm nhạc (lặp vài giây
+  một lần không ra nhạc) — như Không nhạc. Số nhịp mỗi ảnh và kiểu chuyển cảnh theo tempo bài đầu; mốc cắt theo lưới
+  của bài đang phát.
+- **Video quá ngắn:** video ngắn hơn 1 s, hoặc (có nhạc) ngắn hơn một nhịp cộng chuyển cảnh, bị bỏ — không giữ được mốc
+  cắt trên lưới. Mờ chồng luôn tính như lúc phát (không quá nửa clip ngắn hơn), nên độ dài hiển thị = độ dài phát.
 
 ## 5. Hành vi
 
@@ -124,13 +128,13 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 |---|---|---|---|---|
 | AC-1 | album mẫu, menu ⋯ của album | chạm **Make Video** | ≤ 1,5 s sau có video đang phát; không nút nào trên màn; dòng menu có ở album và smart album | ⚠️ chưa có — route `quick-video-open.json` + dump |
 | AC-2 | đang phát, chrome ẩn | chạm một lần, rồi chờ 3 s | chrome hiện đủ Back · Edit in Studio · AirPlay · "Dùng N / M · thời lượng" · Nhạc · Độ dài · Tỉ lệ · Export (cam duy nhất); sau 3 s ẩn | ⚠️ chưa có — route + dump hai lần |
-| AC-3 | nhạc 96 BPM, 12 ảnh, Short | sinh project | mỗi ảnh 2,5 s (4 nhịp); mọi mốc cắt cách nhịp ≤ 1 khung; chuyển cảnh mờ chồng 0,5 s | ⚠️ chưa có — `QuickVideoGeneratorTests.photosLandOnBars96` |
-| AC-4 | nhạc 140 BPM | sinh project | mỗi ảnh 4 nhịp = 1,71 s; cắt thẳng, không chuyển cảnh | ⚠️ chưa có — `…fastMusicCutsStraight` |
-| AC-5 | không nhạc, 12 ảnh | sinh project | mỗi ảnh 3,0 s, mờ chồng 0,5 s; chuyển động luân phiên Zoom In / Zoom Out, ảnh ngang thứ ba là Pan; không Shake/Blur | ⚠️ chưa có — `…noMusicDefaults` |
-| AC-6 | burst 4 tấm (1 đã thả tim) + 2 ảnh chụp cách 1 s gần giống | sinh project | burst còn đúng tấm thả tim; cặp gần giống còn 1; không hai tấm cùng nhóm đứng liền nhau | ⚠️ chưa có — `…burstsKeepOneFavourite` (phép đo giống nhau giả lập — sim trả hằng số) |
-| AC-7 | video nguồn 4 s · 20 s · 60 s, nhạc 96 BPM | sinh project | 4 s → 3,75 s (6 nhịp); 20 s → 6,25 s ở giữa (1/3 = 6,67 tròn xuống 10 nhịp); 60 s → 10,0 s; tiếng gốc tắt; không nhạc: 4 s giữ cả 4,0 s | ⚠️ chưa có — `…videoSegmentsByLength` |
-| AC-8 | album 240 ảnh, không nhạc | chọn Short, rồi All Photos | Short: "Dùng N / 240 · 0:3x" ≤ 0:32, ảnh đầu và ảnh cuối album có mặt; All Photos: mọi ảnh sau gom trùng, không bớt; album 1 500 mục → "Dùng 1 000 / 1 500" | ⚠️ chưa có — `…lengthPresetsSampleEvenly` |
-| AC-9 | 70 % ảnh dọc | sinh project | 9:16; ảnh ngang Fit trên nền mờ; chọn 16:9 ở hàng Tỉ lệ → dựng lại, phát từ đầu ≤ 1,5 s | ⚠️ chưa có — `…majorityPortraitIs916` + route |
+| AC-3 | nhạc 96 BPM, 12 ảnh, Short | sinh project | mốc cắt cách nhau 2,5 s (4 nhịp); mọi mốc cắt cách nhịp ≤ 1 khung; chuyển cảnh mờ chồng 0,5 s | `QuickVideoGeneratorTests.photosLandOnBars96` |
+| AC-4 | nhạc 140 BPM | sinh project | mỗi ảnh 4 nhịp = 1,71 s; cắt thẳng, không chuyển cảnh | `QuickVideoGeneratorTests.fastMusicCutsStraight` |
+| AC-5 | không nhạc, 12 ảnh | sinh project | mỗi ảnh 3,0 s, mờ chồng 0,5 s; chuyển động luân phiên Zoom In / Zoom Out, ảnh ngang thứ ba là Pan; không Shake/Blur | `QuickVideoGeneratorTests.noMusicDefaults`, `…reduceMotionKeepsPhotosStill` |
+| AC-6 | burst 4 tấm (1 đã thả tim) + 2 ảnh chụp cách 1 s gần giống | sinh project | burst còn đúng tấm thả tim; cặp gần giống còn 1; không hai tấm cùng nhóm đứng liền nhau | `QuickVideoGeneratorTests.burstsKeepOneFavourite`, `…sampledLookAlikesNeverStandTogether` (phép đo giống nhau giả lập — sim trả hằng số) |
+| AC-7 | video nguồn 4 s · 20 s · 60 s, nhạc 96 BPM | sinh project | 4 s → 3,75 s (6 nhịp); 20 s → 6,25 s ở giữa (1/3 = 6,67 tròn xuống 10 nhịp); 60 s → 10,0 s; tiếng gốc tắt; không nhạc: 4 s giữ cả 4,0 s | `QuickVideoGeneratorTests.videoSegmentsByLength`, `…shortVideosKeepTheGrid` |
+| AC-8 | album 240 ảnh, không nhạc | chọn Short, rồi All Photos | Short: "Dùng N / 240 · 0:3x" ≤ 0:32, ảnh đầu và ảnh cuối album có mặt; All Photos: mọi ảnh sau gom trùng, không bớt; album 1 500 mục → "Dùng 1 000 / 1 500" | `QuickVideoGeneratorTests.lengthPresetsSampleEvenly` (nhãn trên màn: chưa có) |
+| AC-9 | 70 % ảnh dọc | sinh project | 9:16; ảnh ngang Fit trên nền mờ; chọn 16:9 ở hàng Tỉ lệ → dựng lại, phát từ đầu ≤ 1,5 s | `QuickVideoGeneratorTests.majorityPortraitIs916`; dựng lại trên màn: ⚠️ chưa có |
 | AC-10 | đang phát 9:16, cắm màn ngoài 1920×1080 | chiếu | màn ngoài: video 1920×1080 tràn khung, không chrome; máy giữ chrome | ⚠️ chưa có — `ExternalStudioProjectionTests` + `sim-shot` |
 | AC-11 | đang xem, chưa Export | chạm Edit in Studio | Studio mở đúng project (cùng số clip, nhạc, chuyển cảnh); Video Projects có 1 nháp | ⚠️ chưa có — route |
 | AC-12 | đang xem, chưa Export / Edit | chạm Back | Video Projects không thêm mục nào | ⚠️ chưa có — model test |
@@ -138,9 +142,9 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | AC-14 | From Music…, chọn một bài chỉ có trên Apple Music | chọn | thông báo §6 nguyên văn; nhạc đang dùng không đổi | ⚠️ chưa có — cần máy thật (sim không có thư viện Nhạc) |
 | AC-15 | 3 trong 12 ảnh chỉ trên iCloud, không mạng | Make Video | phát sau ≤ 4,5 s với 9 ảnh; "Dùng 9 / 12"; không vòng quay mãi | ⚠️ chưa có |
 | AC-16 | đang dựng lại sau khi đổi Nhạc | đổi Độ dài trong 0,3 s | chỉ một lần dựng chạy tới cuối; lần trước huỷ | ⚠️ chưa có — model test |
-| AC-17 | project mới 5 ảnh mở trong Studio từ Creations | mở | 4 mốc mờ chồng 0,5 s; mọi ảnh có chuyển động khác None | ⚠️ chưa có — `VideoStudioModelTests` |
+| AC-17 | project mới 5 ảnh mở trong Studio từ Creations | mở | 4 mốc mờ chồng 0,5 s; mọi ảnh có chuyển động khác None | `QuickVideoGeneratorTests.studioDefaultsCrossfadeAndMove` (đường model: chưa có test) |
 | AC-18 | iPhone · iPad · Duo trong · Duo ngoài | dựng trạng thái đang phát và chrome | khớp board `*_QV_*` lệch ≤ 2pt | ⚠️ chưa có — board chưa vẽ |
-| AC-19 | nhạc từ Files 20 s, album cần 45 s | sinh project | bài phát lại từ đầu ở ~20 s, mờ chồng 2 s; mốc cắt sau đó theo lưới của lần phát mới | ⚠️ chưa có — `…shortSongRepeats` |
+| AC-19 | nhạc từ Files 20 s, album cần 45 s | sinh project | bài phát lại từ đầu, mờ chồng 18–20 s; mốc cắt sau đó theo lưới của lần phát mới | `QuickVideoGeneratorTests.shortSongRepeats` |
 
 **Chưa chứng minh được:** tất cả (spec mới).
 

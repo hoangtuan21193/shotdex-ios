@@ -291,6 +291,17 @@ final class VideoStudioModel {
             if let first = photos.first, let size = Self.displaySize(of: first), size.height > 0 {
                 recipe.aspect = .nearest(to: size.width / size.height)
             }
+            // A new project of several clips opens already finished enough
+            // to watch (FS-12.19 §5): crossfades and gentle motion.
+            if mode == .multiClip {
+                let landscape = Dictionary(
+                    photos.map { ($0.id, (Self.displaySize(of: $0)).map { $0.width > $0.height } ?? false) },
+                    uniquingKeysWith: { first, _ in first }
+                )
+                QuickVideoGenerator.applyStudioDefaults(
+                to: &recipe, reducesMotion: UIAccessibility.isReduceMotionEnabled
+            ) { landscape[$0.assetID] ?? false }
+            }
         }
         recipe.syncTransitionsWithClips()
         #if DEBUG
