@@ -1210,6 +1210,22 @@
    "w": 402,
    "x": 0,
    "y": 560
+  },
+  "PH_QV_Playing.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "Quick Video — đang phát (FS-12.19): video phủ kín, không nút; 2 s đầu tên album + khoảng ngày",
+   "w": 402,
+   "x": 16870,
+   "y": 4834
+  },
+  "PH_QV_Chrome.dc.html": {
+   "h": 874,
+   "radius": 44,
+   "title": "Quick Video — chạm một lần: Back · Edit in Studio + AirPlay · 'Using 12 of 240 photos · 0:31' · Music / Length / Aspect · Export cam; tự ẩn sau 3 s",
+   "w": 402,
+   "x": 17352,
+   "y": 4834
   }
  },
  "createdOnFiles": {
@@ -1450,7 +1466,9 @@
   "PH_EventAlbumsWriting.dc.html",
   "PH_EventAlbumsReturn.dc.html",
   "PH_Unlock.dc.html",
-  "PH_ExternalDisplay.dc.html"
+  "PH_ExternalDisplay.dc.html",
+  "PH_QV_Playing.dc.html",
+  "PH_QV_Chrome.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",

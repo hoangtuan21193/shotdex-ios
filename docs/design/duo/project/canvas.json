@@ -1753,6 +1753,38 @@
       "w": 951,
       "x": 92054,
       "y": 560
+    },
+    "DI_QV_Playing.dc.html": {
+      "h": 669,
+      "radius": 0,
+      "title": "Quick Video Duo trong — đang phát (FS-12.19)",
+      "w": 951,
+      "x": 19589,
+      "y": 8147
+    },
+    "DI_QV_Chrome.dc.html": {
+      "h": 669,
+      "radius": 0,
+      "title": "Quick Video Duo trong — chạm một lần; nút trên lùi 56 khỏi góc bo, nhóm đáy 700",
+      "w": 951,
+      "x": 20620,
+      "y": 8147
+    },
+    "DC_QV_Playing.dc.html": {
+      "h": 678,
+      "radius": 0,
+      "title": "Quick Video Duo ngoài — đang phát trong cột 382, dải 84 phải của iOS để trống",
+      "w": 466,
+      "x": 10374,
+      "y": 9236
+    },
+    "DC_QV_Chrome.dc.html": {
+      "h": 678,
+      "radius": 0,
+      "title": "Quick Video Duo ngoài — chạm một lần, mọi nút trong cột 382",
+      "w": 466,
+      "x": 10920,
+      "y": 9236
     }
   },
   "createdOnFiles": {
@@ -2135,7 +2167,11 @@
     "DC_EventAlbumsDone.dc.html",
     "DC_EventAlbumsReturn.dc.html",
     "DI_Unlock.dc.html",
-    "DI_ExternalDisplay.dc.html"
+    "DI_ExternalDisplay.dc.html",
+    "DI_QV_Playing.dc.html",
+    "DI_QV_Chrome.dc.html",
+    "DC_QV_Playing.dc.html",
+    "DC_QV_Chrome.dc.html"
   ],
   "pages": [],
   "title": "ShotDex · iPhone Duo"

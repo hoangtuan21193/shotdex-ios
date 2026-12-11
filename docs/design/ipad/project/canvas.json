@@ -1122,6 +1122,30 @@
    "w": 1376,
    "x": 125800,
    "y": 560
+  },
+  "IP_QV_Playing.dc.html": {
+   "h": 1032,
+   "radius": 0,
+   "title": "Quick Video iPad — đang phát, 16:9 giữa màn trên nền mờ của chính video (FS-12.19)",
+   "w": 1376,
+   "x": 24752,
+   "y": 6620
+  },
+  "IP_QV_Chrome.dc.html": {
+   "h": 1032,
+   "radius": 0,
+   "title": "Quick Video iPad — chạm một lần: Back, Edit in Studio + AirPlay, nhóm đáy 700 giữa: info, tiến độ, Music/Length/Aspect, Export",
+   "w": 1376,
+   "x": 26208,
+   "y": 6620
+  },
+  "IP_QV_External.dc.html": {
+   "h": 1080,
+   "radius": 0,
+   "title": "Quick Video trên TV / màn ngoài 1920×1080 — luôn 16:9 theo màn, ảnh dọc Fit trên nền mờ, không chrome (FS-12.19 §5, ngoại lệ FS-26)",
+   "w": 1920,
+   "x": 27664,
+   "y": 6620
   }
  },
  "order": [
@@ -1279,7 +1303,10 @@
   "IP_WidgetFaces.dc.html",
   "IP_WidgetText.dc.html",
   "IP_WidgetPhoto.dc.html",
-  "IP_WidgetPhotoBehind.dc.html"
+  "IP_WidgetPhotoBehind.dc.html",
+  "IP_QV_Playing.dc.html",
+  "IP_QV_Chrome.dc.html",
+  "IP_QV_External.dc.html"
  ],
  "notes": {
   "sec_app": {
