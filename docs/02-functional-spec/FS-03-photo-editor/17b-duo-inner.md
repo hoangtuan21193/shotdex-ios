@@ -26,7 +26,7 @@ dài nhất ≥ 900pt. Sai thì iPhone khác có thể xoay nhầm — có test 
 | Cột | x691–951, **260**, viền trái 1pt trắng 7% |
 | Băng | y12, đĩa **40**: Back x16 · Undo 68 · Redo 113 · … · History 396 · Reset All 441 · Revert 486 · Recall 531 · Compare 583 · Save 635 (kết thúc 16pt trước cột) |
 | Histogram | góc trên cột 236×80, đầu cột cao 103 |
-| Danh sách | y103–596 (493) mọi chế độ |
+| Danh sách | y103–596 (493) mọi chế độ. Adjust (editor-look D5, 2026-12-12, bảng `DI1`): dưới histogram là hàng **Look · [look ▾] · Amount** như iPad (chạm tên look mở Presets trên rail), dải EXIF khi ảnh có; **Light mở sẵn**, mỗi nhóm một hàng ngăn gạch mảnh — không thẻ xám; Tone Curve có nhãn TONE CURVE ở chân Light |
 | Dải công cụ | y596–657, 6 ô 43×54; trong công cụ thành ✕ · tên · ✓ |
 | Thanh nổi Mask/Heal | bản gọn mép trái ảnh, rộng 58; Size là nút 46×40, kéo ngang để đổi |
 | Filmstrip | 72 dưới vùng ảnh |

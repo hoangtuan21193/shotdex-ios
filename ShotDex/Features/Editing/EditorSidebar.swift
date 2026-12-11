@@ -210,9 +210,6 @@ struct EditorSidebarSection<Content: View>: View {
     /// without opening every one of them — the same job Lightroom's per-panel
     /// switch does.
     var hasEdits = false
-    /// Gap and inset the card draws with. 6 on a short column, 8 elsewhere —
-    /// the caller reads it from the metrics so one column has one answer.
-    var spacing: CGFloat = 8
     var toggle: () -> Void
     /// Puts this group — and only this group — back to its defaults. Absent
     /// when the group has nothing to reset, which is also when the button
@@ -284,13 +281,11 @@ struct EditorSidebarSection<Content: View>: View {
                     .padding(.bottom, AppTheme.Spacing.sm)
             }
         }
-        // A card, not a slice of one long list: each group reads as its own
-        // block the way the histogram above them already does. The hairline
-        // between sections went with it — a divider inside a card separates
-        // rows that belong together, and between cards the gap does the job.
-        .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.lg))
-        .padding(.horizontal, spacing)
-        .padding(.top, spacing)
+        // One long list with a hairline under each group, the way Video
+        // Studio's inspector and the iPad board draw it (editor-look D5): a
+        // stack of grey cards read as boxes to open rather than a panel of
+        // controls.
+        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
     }
 }
 

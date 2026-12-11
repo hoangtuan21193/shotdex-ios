@@ -390,7 +390,7 @@ Ký hiệu: **W** = cửa sổ qua cổng layout rộng. Ba khổ dùng để đ
 | Chuyện | Chốt |
 |---|---|
 | Gom nhóm | còn **5** như Lightroom; Curve vào Light, Mix/Point/Grade vào Color, Geometry vào Crop |
-| Mặc định | **gập hết**, thấy đủ tên nhóm |
+| Mặc định | ~~gập hết~~ → **Light mở sẵn**, các nhóm là hàng ngăn bằng gạch mảnh, không còn thẻ xám (editor-look D5, 2026-12-12; iPad và Duo màn trong) |
 | Duo | histogram **56pt trong panel**, bỏ pill trên band |
 | Rail | chạm lại icon đang mở = **đóng panel**; icon **chỉ sáng khi panel mở**; bỏ nút `Hide Tools` |
 | Chân panel | không có ở Edit/Presets; **có `[↺] [Cancel] [Apply]`** ở Crop & Geometry · Mask · Markup — cao **48pt**, `Apply` pill accent 32pt, `Cancel` chữ trần, `↺` đĩa 32pt |

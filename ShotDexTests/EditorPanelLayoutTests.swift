@@ -531,15 +531,13 @@ struct EditorPanelLayoutTests {
         // again (DUO_LOOP 20b); an iPad that is merely short does not.
         #expect(EditorLayoutMetrics.sidebarHistogramHeight(forColumnHeight: duo, isDuoInner: true) == 40)
         #expect(EditorLayoutMetrics.sidebarHistogramHeight(forColumnHeight: iPad, isDuoInner: false) == 92)
-        #expect(EditorLayoutMetrics.sidebarCardSpacing(forColumnHeight: duo) == 6)
-        #expect(EditorLayoutMetrics.sidebarCardSpacing(forColumnHeight: iPad) == 8)
 
-        // Five collapsed cards still fit the Duo's scroll area with room over:
-        // 5 × (44 header + 6 gap) against the column left after the fixed parts.
+        // Five closed groups still fit the Duo's scroll area with room over:
+        // 5 × 44 hairline rows (editor-look D5, no card gap) against the
+        // column left after the fixed parts.
         let fixed = EditorLayoutMetrics.sidebarHistogramHeight(forColumnHeight: duo)
             + EditorLayoutMetrics.sidebarModeHeaderHeight
-        let cards = 5 * (EditorLayoutMetrics.sidebarSectionHeaderHeight
-            + EditorLayoutMetrics.sidebarCardSpacing(forColumnHeight: duo))
+        let cards = 5 * EditorLayoutMetrics.sidebarSectionHeaderHeight
         #expect(fixed <= 180)
         #expect(cards <= duo - EditorLayoutMetrics.editorTopBandHeight - fixed)
     }

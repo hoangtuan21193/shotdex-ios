@@ -317,12 +317,6 @@ enum EditorLayoutMetrics {
         return isShortColumn(height) ? sidebarShortColumnHistogramHeight : sidebarHistogramHeight
     }
 
-    /// Gap between two section cards, and the padding inside one. 8 everywhere
-    /// except a short column, where 6 buys back ~20pt across five cards — the
-    /// difference between the Light card fitting the Duo's scroll area and not.
-    static func sidebarCardSpacing(forColumnHeight height: CGFloat) -> CGFloat {
-        isShortColumn(height) ? 6 : 8
-    }
 
     /// The commit bar at the foot of the three stage modes — Crop & Geometry,
     /// Mask, Markup — carrying `[↺] [Cancel] [Apply]`. Edit and Presets have no

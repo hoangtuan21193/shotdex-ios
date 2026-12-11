@@ -78,12 +78,12 @@ final class EditorChromeModel {
     /// the screen only has room for one group at a time. Session state: which
     /// panels a photo needs is a property of the edit, not of the app.
     ///
-    /// Starts **empty** (2026-09-22). Opening on Light looked helpful and was
-    /// not: Light alone is 441pt, which on an 834pt window pushed six of the
-    /// other seven headers past the bottom of the panel, so the editor opened
-    /// having hidden most of itself. Closed, every section name is on screen at
-    /// once and the first tap is a choice rather than a scroll.
-    var expandedSidebarGroups: Set<EditorGroup> = []
+    /// Starts with **Light open** (editor-look D5, 2026-12-12), as the iPad
+    /// and Duo boards draw it: a panel of closed headers read as a list of
+    /// boxes to open rather than an editor. (2026-09-22 started it empty
+    /// because Light pushed the other headers off a short window; they now sit
+    /// as hairline rows, and opening any other group scrolls it to the top.)
+    var expandedSidebarGroups: Set<EditorGroup> = [.light]
 
     /// The section the list should bring to the top, set the moment one is
     /// opened and cleared as soon as the scroll runs. A section opened from the

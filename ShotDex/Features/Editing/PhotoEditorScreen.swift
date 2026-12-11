@@ -1577,6 +1577,21 @@ struct PhotoEditorScreen: View {
 
     // MARK: iPad frame (FS-21.02 §4–§5)
 
+    /// The current photo's metadata row for the inspector's EXIF strip, and
+    /// a half-typed Amount dropped — it belongs to the photo it was typed on.
+    /// The iPad frame and the Duo's inner column both run it per photo.
+    private func loadFrameMetadata() async {
+        if isLookAmountFocused { endLookAmountEditing(nil, commits: false) }
+        let current = session?.current ?? origin
+        frameMetadata = current.id == origin.id ? metadata : nil
+        guard case .asset(let asset) = current else { return }
+        let id = asset.localIdentifier
+        let queries = dependencies.libraryQueries
+        let row = await Task.detached(priority: .utility) { try? queries.metadata(assetId: id) }.value
+        guard !Task.isCancelled else { return }
+        if let row { frameMetadata = row }
+    }
+
     /// The iPad in its frame, not the Duo (FS-03.17b) and not a phone.
     private var usesFrameEditor: Bool {
         EditorFrameLayout.applies(
@@ -1697,20 +1712,12 @@ struct PhotoEditorScreen: View {
         .animation(EditorTheme.animation, value: showsSidebar)
         .task(id: session?.current?.id ?? origin.id) {
             frameFileName = nil
-            // A half-typed Amount belongs to the photo it was typed on.
-            if isLookAmountFocused { endLookAmountEditing(nil, commits: false) }
             let current = session?.current ?? origin
-            frameMetadata = current.id == origin.id ? metadata : nil
-            let name = await Self.fileName(of: current)
+            let nameTask = Task { await Self.fileName(of: current) }
+            await loadFrameMetadata()
+            let name = await nameTask.value
             guard !Task.isCancelled else { return }
             frameFileName = name
-            if case .asset(let asset) = current {
-                let id = asset.localIdentifier
-                let queries = dependencies.libraryQueries
-                let row = await Task.detached(priority: .utility) { try? queries.metadata(assetId: id) }.value
-                guard !Task.isCancelled else { return }
-                if let row { frameMetadata = row }
-            }
         }
     }
 
@@ -2146,7 +2153,13 @@ struct PhotoEditorScreen: View {
             Button {
                 withAnimation(EditorTheme.animation) {
                     chrome.showsHistoryPanel = false
-                    isFramePresetsShown = true
+                    // The Duo has no left sidebar: its rail's Presets stop
+                    // is where the looks live.
+                    if usesFrameEditor {
+                        isFramePresetsShown = true
+                    } else {
+                        selectGroup(EditorRailMode.presets.group, in: controller)
+                    }
                 }
             } label: {
                 HStack(spacing: AppTheme.Spacing.sm) {
@@ -2604,7 +2617,10 @@ struct PhotoEditorScreen: View {
             // the one device where the glance matters most.
             // The frame's card carries the photo's exposure under the graph
             // (board `IP1_Edit`: ISO · focal length · aperture · shutter).
-            let exif = isInFrame ? EditorFrameLayout.exifStrip(frameMetadata) : []
+            // The Duo's inner column carries the same strip (editor-look D5):
+            // the photo it opened on has its row already.
+            let exif: [String] = isInFrame || isDuoInner
+                ? EditorFrameLayout.exifStrip(frameMetadata) : []
             VStack(spacing: 0) {
                 EditorHistogramSparkline(histogram: controller.histogram)
                     .padding(isShortColumn ? AppTheme.Spacing.xs : AppTheme.Spacing.sm)
@@ -2619,7 +2635,7 @@ struct PhotoEditorScreen: View {
                     .accessibilityValue(histogramClippingSummary(controller))
                 // The strip's height is kept while the next photo's row
                 // loads, so the inspector does not jump on every step.
-                if isInFrame {
+                if isInFrame || isDuoInner {
                     frameExifStrip(exif)
                 }
             }
@@ -2638,11 +2654,17 @@ struct PhotoEditorScreen: View {
             // The mode title, except on the Duo's inner display, where the
             // rail beside the panel already names it and the 40pt goes to the
             // cards. History keeps it there too: it carries Done.
-            if isInFrame {
+            if isInFrame || (isDuoInner && mode == .edit && !chrome.showsHistoryPanel) {
                 if mode == .edit { frameLookRow(controller) }
             } else if !isDuoInner || chrome.showsHistoryPanel {
                 sidebarModeHeader(controller)
             }
+
+            Color.clear.frame(height: 0)
+                .task(id: isDuoInner && !isInFrame ? (session?.current ?? origin).id : nil) {
+                    guard isDuoInner, !isInFrame else { return }
+                    await loadFrameMetadata()
+                }
 
             ScrollViewReader { proxy in
             ScrollView(.vertical) {
@@ -2654,11 +2676,10 @@ struct PhotoEditorScreen: View {
                             EditorSidebarSection(
                                 group: group,
                                 isExpanded: chrome.expandedSidebarGroups.contains(group),
-                                isActive: chrome.expandedSidebarGroups.contains(group),
+                                // Open is not active: no Adjust group holds the
+                                // stage, so the chevron stays grey (accent is Save's).
+                                isActive: false,
                                 hasEdits: groupHasEdits(group, controller: controller),
-                                spacing: EditorLayoutMetrics.sidebarCardSpacing(
-                                    forColumnHeight: canvasHeight
-                                ),
                                 toggle: { toggleSidebarSection(group, in: controller) },
                                 reset: { resetSection(group, in: controller) }
                             ) {
@@ -2692,9 +2713,6 @@ struct PhotoEditorScreen: View {
                                     group: group,
                                     isExpanded: false,
                                     isActive: false,
-                                    spacing: EditorLayoutMetrics.sidebarCardSpacing(
-                                        forColumnHeight: canvasHeight
-                                    ),
                                     toggle: {}
                                 ) {
                                     EmptyView()
@@ -3177,6 +3195,15 @@ struct PhotoEditorScreen: View {
                 if group == .light {
                     Hairline(.panelDivider)
                         .padding(.vertical, AppTheme.Spacing.sm)
+                    // Named, now Light opens by default (editor-look D5): the
+                    // curve's chips under the sliders read as stray otherwise.
+                    HStack {
+                        Text("Tone Curve").toolCaps()
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, AppTheme.Spacing.md)
+                    .padding(.bottom, AppTheme.Spacing.sm)
+                    .accessibilityAddTraits(.isHeader)
                     toolPanelContent(for: .curve, controller: controller)
                     sidebarCurveGraph(controller)
                 }
