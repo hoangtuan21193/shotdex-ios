@@ -1,0 +1,18 @@
+{"steps": [
+ {"action": "launch", "arguments": ["-ShotDexCreateVideoOpensQuickVideo"]},
+ {"action": "wait", "seconds": 8},
+ {"action": "tap", "label": "Collections"},
+ {"action": "wait", "seconds": 3},
+ {"action": "tap", "label": "Recently Added"},
+ {"action": "wait", "seconds": 4},
+ {"action": "tap", "label": "More"},
+ {"action": "wait", "seconds": 2},
+ {"action": "tap", "label": "Make Video"},
+ {"action": "wait", "seconds": 10},
+ {"action": "tap", "x": 0.5, "y": 0.4},
+ {"action": "wait", "seconds": 1},
+ {"action": "tap", "label": "Back"},
+ {"action": "wait", "seconds": 3},
+ {"action": "screenshot", "name": "01_after_back"},
+ {"action": "dump", "name": "01_after_back", "type": "button"}
+]}

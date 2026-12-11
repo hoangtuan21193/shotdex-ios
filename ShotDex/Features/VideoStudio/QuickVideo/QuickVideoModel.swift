@@ -87,6 +87,19 @@ final class QuickVideoModel {
         loadAssets = launch.loadAssets
     }
 
+    /// Items already read: tests, which have no PhotoKit library.
+    init(title: String, items: [QuickVideoItem], dependencies: AppDependencies) {
+        self.dependencies = dependencies
+        self.title = title
+        loadAssets = { [] }
+        preloadedItems = items
+    }
+
+    private var preloadedItems: [QuickVideoItem]?
+    /// Builds begun, superseded ones included: choices in a row must start
+    /// one, not one each (AC-16).
+    private(set) var buildCount = 0
+
     /// "Using 12 of 240 items · 0:31" — what actually loaded, so a picture
     /// still in iCloud counts as left out (§8).
     var usageLine: String {
@@ -117,6 +130,11 @@ final class QuickVideoModel {
     // MARK: - Choices
 
     func start() async {
+        if let preloadedItems {
+            items = preloadedItems
+            await rebuild()
+            return
+        }
         // Reading thousands of assets' properties is not for the main actor.
         // Back during a long read stops it between assets.
         let loadAssets = loadAssets
@@ -239,6 +257,7 @@ final class QuickVideoModel {
         generation += 1
         loadTask?.cancel()
         pendingBuild?.cancel()
+        pendingBuild = nil
         loadingStudio?.close()
         loadingStudio = nil
         retireStudio()
@@ -288,6 +307,7 @@ final class QuickVideoModel {
     private func rebuild() async {
         guard !isClosed else { return }
         generation += 1
+        buildCount += 1
         let current = generation
         isBuilding = true
         hasFailed = false
