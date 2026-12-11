@@ -1,3 +1,4 @@
+import Photos
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -48,7 +49,27 @@ struct QuickVideoScreen: View {
         static let replayButton: CGFloat = 72
     }
 
+    /// DEBUG `-ShotDexCreateVideoOpensStudio`: Create Video and Make Video
+    /// open the bare Studio, as before FS-12.19, so the UI routes written
+    /// against the Studio still land there. `Tools/ui-drive` passes it
+    /// unless a script opts out with `-ShotDexCreateVideoOpensQuickVideo`.
+    private static let opensStudioDirectly: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-ShotDexCreateVideoOpensStudio")
+        #else
+        false
+        #endif
+    }()
+
     var body: some View {
+        if Self.opensStudioDirectly {
+            DirectStudioHost(launch: launch)
+        } else {
+            quickVideo
+        }
+    }
+
+    private var quickVideo: some View {
         ZStack {
             theme.tools.background.ignoresSafeArea()
             if let studio = model?.studio, let player = studio.player {
@@ -489,6 +510,22 @@ extension QuickVideoLength {
         case .oneMinute: String(localized: "1 Minute")
         case .threeMinutes: String(localized: "3 Minutes")
         case .allPhotos: String(localized: "All Photos")
+        }
+    }
+}
+
+/// DEBUG `-ShotDexCreateVideoOpensStudio`: the bare Studio, its assets read
+/// once (not on every body pass). The old Create Video route saved nothing
+/// back either.
+private struct DirectStudioHost: View {
+    let launch: QuickVideoLaunch
+    @State private var assets: [PHAsset]?
+
+    var body: some View {
+        if let assets {
+            VideoStudioScreen(assets: assets, mode: .multiClip, onSaved: { _ in })
+        } else {
+            Color.clear.onAppear { assets = launch.loadAssets() }
         }
     }
 }

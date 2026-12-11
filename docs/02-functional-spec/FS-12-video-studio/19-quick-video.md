@@ -126,6 +126,10 @@ thường — không có kiểu dữ liệu riêng (A1).
 | iOS 26 vs trước | cùng tập lệnh; AirPlay bằng nút hệ thống cả hai nhánh |
 | Truy cập | chạm để hiện chrome cũng là một nút VoiceOver "Show Controls"; giảm chuyển động → không zoom/pan, chỉ mờ chồng |
 
+**Route UI (DEBUG):** `-ShotDexCreateVideoOpensStudio` cho Create Video / Make Video mở thẳng Studio như trước FS-12.19.
+`Tools/ui-drive` tự thêm cờ này cho mọi script (95 route cũ đi vào Studio qua Create Video); route Quick Video thêm
+`-ShotDexCreateVideoOpensQuickVideo` để tắt nó. `-ShotDexQuickVideoKeepsChrome` giữ chrome không tự ẩn.
+
 ## 9. Tiêu chí nghiệm thu
 
 Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video 20 s; burst 4 tấm; nhạc thử là click tổng hợp
