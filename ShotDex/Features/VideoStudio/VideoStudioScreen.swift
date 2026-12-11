@@ -1231,7 +1231,7 @@ struct VideoStudioScreen: View {
         // Side by Side · Split over the iPad's stage (FS-12.15 §4).
         .overlay(alignment: .top) {
             if let compare = model.compare, currentWindowClass == .iPadLandscape || currentWindowClass == .iPadPortrait {
-                VideoDeskSegmented(
+                ToolSegmented(
                     items: VideoBeforeAfter.modes(sideBySide: true).map { ($0, VideoStudioCopy.compareMode($0), "compareMode.\($0.rawValue)") },
                     selection: Binding(get: { compare.mode }, set: { model.setCompareMode($0) }),
                     label: Text(VideoStudioCopy.beforeAndAfter)

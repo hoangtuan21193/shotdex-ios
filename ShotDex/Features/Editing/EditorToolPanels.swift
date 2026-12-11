@@ -932,21 +932,19 @@ struct EditorUprightRow: View {
                 Text("UPRIGHT")
                     .toolCaps()
             }
-            // Two rows of three (FS-03.13b): Off · Auto · Level over
-            // Vertical · Full · Guided — six chips in one row clip at 375pt.
-            ForEach([[PhotoUprightMode.off, .auto, .level], [.vertical, .full, .guided]], id: \.self) { row in
-                HStack(spacing: AppTheme.Spacing.sm) {
-                    ForEach(row) { mode in
-                        Button {
-                            choose(mode)
-                        } label: {
-                            Text(mode.displayName)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(EditorChipButtonStyle(isSelected: controller.recipe.upright.mode == mode))
-                    }
-                }
-            }
+            // One segmented bar (editor-look D4), the control Video Studio
+            // uses for a one-of-many choice — not two rows of six chips.
+            ToolSegmented(
+                items: PhotoUprightMode.allCases.map { ($0, $0.displayName, "upright-\($0.rawValue)") },
+                selection: Binding(
+                    get: { controller.recipe.upright.mode },
+                    // A re-tap of the chosen mode must not re-run the solver
+                    // or push an empty undo step.
+                    set: { if $0 != controller.recipe.upright.mode { choose($0) } }
+                ),
+                label: Text("Upright"),
+                labelStep: .footnote
+            )
             if controller.recipe.upright.mode == .guided {
                 HStack(spacing: AppTheme.Spacing.sm) {
                     Text(controller.uprightGuideNotice ?? guideHint)

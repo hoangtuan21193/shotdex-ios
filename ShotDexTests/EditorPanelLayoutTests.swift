@@ -681,6 +681,11 @@ struct EditorPanelLayoutTests {
         #expect(Set(CropAspect.allCases).subtracting(EditorCropRatioRow.all) == [.twoThree, .threeFour, .fiveFour])
         #expect(EditorCropRatioRow.chips.map(\.displayName) == ["Original", "Free", "1:1", "4:5"])
         #expect(EditorCropRatioRow.more.map(\.displayName) == ["4:3", "3:2", "16:9", "9:16"])
+        // editor-look D4: the phone scrolls all eight in one row, everyday four
+        // first, and its list has no Straighten section (Crop's action row).
+        #expect(EditorCropRatioRow.ordered == EditorCropRatioRow.chips + EditorCropRatioRow.more)
+        #expect(Set(EditorCropRatioRow.ordered) == Set(EditorCropRatioRow.all))
+        #expect(EditorTransformSection.phoneShown.map { $0.title.uppercased() } == ["CROP", "UPRIGHT", "GEOMETRY"])
     }
 
     /// FS-03.13 AC-37. The 49 looks make 13 rows of the 4-column grid, a

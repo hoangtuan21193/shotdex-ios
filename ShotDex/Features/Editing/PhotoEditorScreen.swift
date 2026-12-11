@@ -3070,6 +3070,20 @@ struct PhotoEditorScreen: View {
         }
     }
 
+    /// The ↺ in the phone panel's head: puts the group at the top back, in
+    /// one history step — the same reset as a sidebar card's ↺.
+    private func groupResetButton(_ group: EditorGroup, controller: PhotoEditorController) -> some View {
+        Button {
+            withAnimation(EditorTheme.animation) { resetSection(group, in: controller) }
+        } label: {
+            IconDisc("arrow.counterclockwise", side: AppTheme.Size.compactButton,
+                     font: EditorTheme.font(.footnote, weight: .semibold), fill: theme.tools.control)
+                .minimumHitTarget(drawnHeight: AppTheme.Size.compactButton)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Reset \(EditorEditIndex.title(of: group, blackAndWhite: controller.isBlackAndWhite))"))
+    }
+
     private func groupHasEdits(_ group: EditorGroup, controller: PhotoEditorController) -> Bool {
         let recipe = controller.recipe
         let identity = PhotoEditRecipe.identity
@@ -4417,6 +4431,10 @@ struct PhotoEditorScreen: View {
                     guard group != .curve, chrome.selectedGroup != group else { return }
                     chrome.selectedGroup = group
                     if controller.selectedTool != group.tool { controller.selectedTool = group.tool }
+                },
+                headerTrailing: { group in
+                    guard groupHasEdits(group, controller: controller) else { return nil }
+                    return AnyView(groupResetButton(group, controller: controller))
                 }
             )
         } else if chrome.selectedGroup == .cropGeometry, !chrome.isWideLayout {

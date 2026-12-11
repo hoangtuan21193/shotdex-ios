@@ -120,13 +120,12 @@ struct EditorToolBar: View {
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
+            // A white disc with a black glyph, ✕'s twin — the same ✓ Video
+            // Studio's panels and the Duo column draw (editor-look D4).
             Button(action: apply) {
-                Image(systemName: "checkmark")
-                    .font(EditorTheme.font(.button, weight: .bold))
-                    .foregroundStyle(.black)
-                    .frame(width: 42, height: 38)
-                    .background(Color.white, in: RoundedRectangle.app(AppTheme.Radius.md))
-                    .contentShape(RoundedRectangle.app(AppTheme.Radius.md))
+                IconDisc("checkmark", side: 38, font: EditorTheme.font(.subhead, weight: .bold),
+                         glyph: .black, fill: .white)
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Apply")

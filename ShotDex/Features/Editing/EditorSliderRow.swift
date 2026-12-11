@@ -12,9 +12,9 @@ import ShotDexKit
 /// switches; nobody re-implements the style. No system `Slider`.
 ///
 /// Inside the photo editor's panel (`editorUsesPanelStyle`, FS-03.12) it draws a
-/// round white knob, a white fill only when the value is off its rest point, and no
-/// accent anywhere — dragging does not recolour the row. Everywhere else (Collage,
-/// Video Studio, the other tier-D tools) it keeps the white bar. The fill is the
+/// 4×18 white bar cursor, a white fill only when the value is off its rest point,
+/// and no accent anywhere — dragging does not recolour the row. Everywhere else
+/// (Collage, Video Studio, the other tier-D tools) it keeps the 4×14 white bar. The fill is the
 /// theme's `sliderFill` (white 50 %) in every tool. A row given a `restValue` that
 /// has left it is marked edited: a white dot before the label, label and value in
 /// white semibold.
@@ -212,11 +212,13 @@ struct EditorValueSlider: View {
 
     /// FS-03.12: 3pt neutral track (4pt, 80% when it carries its own colour), a 1×7
     /// white notch at the rest point, a white 50% trail from the rest point to the
-    /// value only when the two differ, and an 18pt round white knob.
+    /// value only when the two differ, and a 4×18 white bar cursor — the same
+    /// slim cursor Video Studio's sliders use, not a round iOS-style knob.
     private var panelTrack: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            let knob = EditorLayoutMetrics.editorSliderThumbDiameter
+            let cursorWidth = EditorLayoutMetrics.editorSliderCursorWidth
+            let cursorHeight = EditorLayoutMetrics.editorSliderCursorHeight
             let frac = fraction(of: value)
             let anchorFrac = fraction(of: anchor)
             let isOffRest = abs(value - anchor) > (range.upperBound - range.lowerBound) * 0.0005
@@ -242,11 +244,11 @@ struct EditorValueSlider: View {
                         .offset(x: anchorFrac * width - 0.5)
                 }
 
-                Circle()
+                Capsule()
                     .fill(.white)
-                    .frame(width: knob, height: knob)
+                    .frame(width: cursorWidth, height: cursorHeight)
                     .shadow(color: .black.opacity(0.55), radius: 4, y: 1)
-                    .offset(x: min(max(0, width - knob), max(0, frac * width - knob / 2)))
+                    .offset(x: min(max(0, width - cursorWidth), max(0, frac * width - cursorWidth / 2)))
             }
             .frame(maxHeight: .infinity)
             .onAppear { trackWidth = max(1, width) }

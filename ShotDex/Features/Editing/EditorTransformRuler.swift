@@ -122,35 +122,3 @@ struct EditorTransformRuler: View {
             }
     }
 }
-
-/// Rotate 90° and Flip as glass discs on the photo's top-leading corner
-/// (board PH07), out of the Crop panel row.
-struct EditorTransformDiscs: View {
-    @Bindable var controller: PhotoEditorController
-
-    private static var size: CGFloat { EditorLayoutMetrics.editorFloatingCommandButtonSize }
-    static var width: CGFloat { size * 2 + TransformAngleMath.discSpacing }
-
-    var body: some View {
-        HStack(spacing: TransformAngleMath.discSpacing) {
-            disc("rotate.right", label: "Rotate 90°") { controller.rotate() }
-            disc("arrow.left.and.right.righttriangle.left.righttriangle.right", label: "Flip horizontal") {
-                controller.flip()
-            }
-        }
-    }
-
-    private func disc(_ systemName: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(EditorTheme.commandGlyph)
-                .foregroundStyle(.white)
-                .frame(width: Self.size, height: Self.size)
-                .background { Color.clear.editorGlass(Circle()) }
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .hoverEffect(.lift)
-        .accessibilityLabel(label)
-    }
-}

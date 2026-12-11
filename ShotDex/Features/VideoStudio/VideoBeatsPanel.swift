@@ -104,7 +104,7 @@ struct VideoBeatsPanel: View {
     private var snapToRow: some View {
         let canSnap = model.canSnap(to: music)
         if isDesk {
-            VideoDeskSegmented(
+            ToolSegmented(
                 items: BeatGrid.Division.allCases.map { division in
                     (division, division == .beat ? VideoStudioCopy.everyBeat : VideoStudioCopy.everyBar, "beatDivision.\(division)")
                 },

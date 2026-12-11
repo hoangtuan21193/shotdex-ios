@@ -49,7 +49,7 @@ struct VideoMediaPoolColumn: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            VideoDeskSegmented(
+            ToolSegmented(
                 items: Tab.allCases.map { ($0, $0.title, "poolTab.\($0.rawValue)") },
                 selection: Binding(get: { tab }, set: { new in withAnimation(EditorTheme.animation) { tab = new } }),
                 label: Text(verbatim: "Pool")

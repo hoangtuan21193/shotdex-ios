@@ -93,7 +93,7 @@ struct VideoMediaPanel: View {
             // The iPad pool (FS-12.09 §3): Recents · Albums · In Video as a
             // segmented 294×36 under the pool's own tabs; Select and search
             // are in the pool's title row.
-            VideoDeskSegmented(
+            ToolSegmented(
                 items: [
                     (Tab.recents, VideoStudioCopy.recents, "mediaTab.recents"),
                     (Tab.albums, VideoStudioCopy.albums, "mediaTab.albums"),
@@ -651,60 +651,6 @@ struct VideoMediaHeaderControls: View {
                 .accessibilityLabel(VideoStudioCopy.searchLibrary)
             }
         }
-    }
-}
-
-/// A segmented control in the iPad's Mac-style chrome (FS-12.03b §1): a
-/// 36pt track on white 8 %, radius 12, buttons 32 tall in it, 2 apart and
-/// 2 in, the chosen one raised on white 20 % with a soft shadow; labels 15,
-/// semibold when chosen. The pool's tabs, its Media sources.
-struct VideoDeskSegmented<Value: Hashable>: View {
-    let items: [(Value, String, String)]
-    @Binding var selection: Value
-    let label: Text
-    /// Choices drawn dim and refused — 4K without 4K clips — with what
-    /// VoiceOver says for them instead of the title.
-    var disabled: [Value: String] = [:]
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(items, id: \.2) { value, title, identifier in
-                let isOn = value == selection
-                let refusal = disabled[value]
-                Button {
-                    selection = value
-                } label: {
-                    Text(title)
-                        .font(EditorTheme.font(.subhead, weight: isOn ? .semibold : .medium))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 32)
-                        .background {
-                            if isOn {
-                                RoundedRectangle.app(VideoStudioMetrics.commandCellRadius)
-                                    .fill(Color.white.opacity(0.20))
-                                    .shadow(color: .black.opacity(0.3), radius: 1, y: 1)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                        .opacity(refusal == nil ? 1 : 0.35)
-                }
-                .buttonStyle(.plain)
-                .disabled(refusal != nil)
-                .accessibilityLabel(Text(verbatim: refusal ?? title))
-                // A stable handle for the UI driver: "Text" and "Music" also
-                // name a timeline lane and an add-button.
-                .accessibilityIdentifier(identifier)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
-            }
-        }
-        .padding(2)
-        .frame(height: VideoStudioMetrics.Pool.segmentedHeight)
-        .background(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous).fill(Color.white.opacity(0.08)))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
     }
 }
 

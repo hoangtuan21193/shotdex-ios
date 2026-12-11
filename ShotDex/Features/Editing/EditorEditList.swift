@@ -28,9 +28,13 @@ struct EditorEditList: View {
     let strip: (EditorGroup) -> AnyView?
     /// The top group changed by scrolling — the tool follows.
     let onTopGroupChange: (EditorGroup) -> Void
+    /// The head's trailing action for the group at the top (its ↺ when it
+    /// holds edits); nil draws none.
+    var headerTrailing: (EditorGroup) -> AnyView? = { _ in nil }
 
     var body: some View {
         EditorSectionList(
+            tool: .edit,
             sections: EditorEditIndex.groups,
             title: { EditorEditIndex.title(of: $0, blackAndWhite: controller.isBlackAndWhite) },
             indexName: String(localized: "Adjust groups", comment: "VoiceOver: the editor's Adjust list index (Light, Color…)"),
@@ -41,7 +45,8 @@ struct EditorEditList: View {
             isScrollDisabled: chrome.activePlainSliderID != nil || chrome.activeSlider != nil,
             content: content,
             strip: strip,
-            onTopChange: onTopGroupChange
+            onTopChange: onTopGroupChange,
+            headerTrailing: headerTrailing
         )
     }
 }
@@ -54,7 +59,8 @@ struct EditorTransformList: View {
 
     var body: some View {
         EditorSectionList(
-            sections: EditorTransformSection.shown,
+            tool: .transform,
+            sections: EditorTransformSection.phoneShown,
             title: \.title,
             indexName: String(localized: "Crop groups", comment: "VoiceOver: the editor's Crop list index (Crop, Straighten, Upright, Geometry)"),
             remembered: $chrome.transformListSection,
@@ -64,18 +70,22 @@ struct EditorTransformList: View {
             isScrollDisabled: chrome.activePlainSliderID != nil || chrome.activeSlider != nil,
             content: content,
             strip: { _ in nil },
-            onTopChange: { _ in }
+            onTopChange: { _ in },
+            headerTrailing: { _ in nil }
         )
     }
 }
 
-/// One vertical list of labelled sections (FS-03.13b §1, §3). The label of
-/// the section at the top of the scroll sticks there as "LIGHT ▼"; a tap on it
-/// opens the index, a tap on an index row scrolls that section's label to the
-/// top. Where the list was is written to `remembered`, and the exact offset
+/// One vertical list of labelled sections (FS-03.13b §1, §3), under the
+/// panel's head: the tool's tile and name, then the section at the top of the
+/// scroll as "Light ▾" (editor-look D2 — the head Video Studio's panels wear).
+/// A tap on it opens the index, a tap on an index row scrolls that section's
+/// label to the top. Where the list was is written to `remembered`, and the exact offset
 /// to `rememberedOffset` when the list goes away.
 struct EditorSectionList<Section: Hashable>: View {
     @Environment(\.theme) private var theme
+    /// The tool whose glyph and name head the panel.
+    let tool: EditorTool
     let sections: [Section]
     let title: (Section) -> String
     /// What VoiceOver calls the index: "Light, Adjust groups".
@@ -93,12 +103,15 @@ struct EditorSectionList<Section: Hashable>: View {
     let content: (Section) -> AnyView
     let strip: (Section) -> AnyView?
     let onTopChange: (Section) -> Void
+    let headerTrailing: (Section) -> AnyView?
 
     @State private var top: Section?
     @State private var isIndexOpen = false
     @State private var scrollView = EditorScrollViewHandle()
 
     static var labelHeight: CGFloat { 26 }
+    /// The panel's head, above the scroll.
+    static var headerHeight: CGFloat { AppTheme.Size.minTouch }
     /// The fade under the pinned label that rows scroll into.
     static var fadeHeight: CGFloat { 14 }
     private static var viewport: String { "EditorSectionList.viewport" }
@@ -121,8 +134,12 @@ struct EditorSectionList<Section: Hashable>: View {
             .environment(\.editorPanelScrolls, false)
             // Covered by the index: VoiceOver must not walk the rows under it.
             .accessibilityHidden(isIndexOpen)
+            // The top section's own label sits under the head, which names it
+            // already: the list starts that much below the head's top, so the
+            // head costs the panel only the difference.
+            .padding(.top, Self.headerHeight - Self.labelHeight)
 
-            stickyLabel
+            header
             if isIndexOpen {
                 index
             }
@@ -204,45 +221,43 @@ struct EditorSectionList<Section: Hashable>: View {
         .padding(.horizontal, AppTheme.Spacing.lg)
         .frame(height: Self.labelHeight)
         .accessibilityAddTraits(.isHeader)
+        // At the top the head covers this label and already names it.
+        .accessibilityHidden(section == current)
     }
 
-    /// The label of the section at the top, pinned; a tap opens the index.
-    /// No rule under it: the boards draw the header on the panel's own
-    /// ground, and rows fade into it as they scroll up.
-    private var stickyLabel: some View {
+    /// The panel's head: tool tile and name, the section at the top of the
+    /// scroll as a button that opens the index, and that section's action.
+    private var header: some View {
         let name = current.map(title) ?? ""
-        return Button {
-            withAnimation(EditorTheme.animation) { isIndexOpen.toggle() }
-        } label: {
-            HStack(spacing: 4) {
-                Text(name)
-                    .toolCaps()
-                Image(systemName: isIndexOpen ? "chevron.up" : "chevron.down")
-                    .font(EditorTheme.font(.micro, weight: .bold))
-                Spacer(minLength: 0)
+        return ToolPanelHeader(
+            systemImage: tool.systemImage,
+            title: tool.title,
+            scope: name,
+            isScopeOpen: isIndexOpen,
+            onScope: { withAnimation(EditorTheme.animation) { isIndexOpen.toggle() } },
+            scopeAccessibilityLabel: "\(name), \(indexName)",
+            scopeAccessibilityHint: String(localized: "Shows every group to jump to", comment: "VoiceOver hint: the editor panel head's group button")
+        ) {
+            if let current, let trailing = headerTrailing(current) {
+                trailing
             }
-            .foregroundStyle(theme.tools.secondaryText)
-            .padding(.horizontal, AppTheme.Spacing.lg)
-            .frame(height: Self.labelHeight)
-            .frame(maxWidth: .infinity)
-            .background(theme.tools.panelSolid)
-            // Rows going up fade into the label rather than being cut off
-            // at a line (the boards draw no rule under it).
-            .overlay(alignment: .bottom) {
-                LinearGradient(
-                    colors: [theme.tools.panelSolid, theme.tools.panelSolid.opacity(0)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: Self.fadeHeight)
-                .offset(y: Self.fadeHeight)
-                .allowsHitTesting(false)
-            }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(name), \(indexName)")
-        .accessibilityHint("Shows every group to jump to")
+        .padding(.horizontal, AppTheme.Spacing.lg)
+        .frame(height: Self.headerHeight)
+        .frame(maxWidth: .infinity)
+        .background(theme.tools.panelSolid)
+        .overlay(alignment: .bottom) { Hairline(.panelDivider) }
+        // Rows going up fade into the head under its rule.
+        .overlay(alignment: .bottom) {
+            LinearGradient(
+                colors: [theme.tools.panelSolid, theme.tools.panelSolid.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: Self.fadeHeight)
+            .offset(y: Self.fadeHeight)
+            .allowsHitTesting(false)
+        }
     }
 
     /// Every section, one row each; a tap scrolls to it and closes.
@@ -275,7 +290,7 @@ struct EditorSectionList<Section: Hashable>: View {
             }
         }
         .background(theme.tools.panelSolid)
-        .padding(.top, Self.labelHeight)
+        .padding(.top, Self.headerHeight)
         .transition(.opacity)
     }
 }

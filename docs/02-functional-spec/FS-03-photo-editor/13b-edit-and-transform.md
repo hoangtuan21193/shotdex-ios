@@ -42,16 +42,16 @@ Khung và ✕ / ✓: [13a](13a-chrome-and-toolbar.md). Thông số từng nhóm 
 
 ## 3. Transform
 
-Một danh sách cuộn dọc có nhãn dính và mục lục như Edit, bốn nhóm theo thứ tự:
+Một danh sách cuộn dọc có đầu bảng và mục lục như Edit. iPhone (editor-look D4, 2026-12-12) có ba nhóm CROP · UPRIGHT · GEOMETRY: Straighten Tool và Auto lên hàng nút của CROP, Angle là thước dưới ảnh. Bảng rộng (iPad, Duo) giữ bốn nhóm:
 
 | Nhóm | Hàng |
 |---|---|
-| CROP | chip **Original · Free · 1:1 · 4:5 · More…** (chia đều) · chip **Rotate · Flip · Reset** |
+| CROP | iPhone: **một hàng chip cuộn ngang** đủ tám tỉ lệ (Original · Free · 1:1 · 4:5 · 4:3 · 3:2 · 16:9 · 9:16, `EditorCropRatioRow.ordered`) · **hàng ô glyph-trên-nhãn** Rotate · Flip · Straighten (bật = ô mở) · Auto · Reset (mờ khi chưa cắt), `ToolCellLabel`, cao 54. Bảng rộng: chip **Original · Free · 1:1 · 4:5 · More…** · **Rotate · Flip · Reset** |
 | STRAIGHTEN | slider **Angle** (−45°…45°, mốc 0°) · chip **Straighten Tool · Auto** |
-| UPRIGHT | chip **Off · Auto · Level** / **Vertical · Full · Guided** (hai hàng 3 + 3) · hint · chip **Clear Guides** (chỉ khi Guided) |
+| UPRIGHT | iPhone: **một thanh chia sáu đoạn** `ToolSegmented` (nhãn 12), chạm lại đoạn đang chọn không làm gì; bảng rộng: chip **Off · Auto · Level** / **Vertical · Full · Guided** (hai hàng 3 + 3) · hint · chip **Clear Guides** (chỉ khi Guided) |
 | GEOMETRY | Vertical · Horizontal · Rotate · Aspect · Scale · Offset X · Offset Y · công tắc Constrain Crop |
 
-- **More…** mở menu các tỉ lệ còn lại, dựng từ danh sách tỉ lệ trừ bốn cái đã hiện (hôm nay: 4:3 · 3:2 · 16:9 · 9:16). Danh sách là tám tỉ lệ của [FS-03.01b §6](01b-adjustments-and-crop.md#6-crop) (`EditorCropRatioRow.all`), **không** phải mọi case của `CropAspect`: 2:3 · 3:4 · 5:4 chỉ là chiều kia cho nút ⇅ của Mac (FS-18.03 §1b), editor cảm ứng không có ⇅ (row 18b).
+- **More…** (bảng rộng) mở menu các tỉ lệ còn lại, dựng từ danh sách tỉ lệ trừ bốn cái đã hiện (hôm nay: 4:3 · 3:2 · 16:9 · 9:16). Danh sách là tám tỉ lệ của [FS-03.01b §6](01b-adjustments-and-crop.md#6-crop) (`EditorCropRatioRow.all`), **không** phải mọi case của `CropAspect`: 2:3 · 3:4 · 5:4 chỉ là chiều kia cho nút ⇅ của Mac (FS-18.03 §1b), editor cảm ứng không có ⇅ (row 18b).
 - Khung cắt, tay nắm và ảnh thu 30pt mỗi bên giữ [FS-03.01b §6](01b-adjustments-and-crop.md#6-crop); crop **không
   còn chốt khi rời nhóm** — ✓ chốt, ✕ bỏ.
 - **Straighten Tool** (bật = chip nền trắng 20%): **một ngón** kéo trên ảnh vẽ một đường thước; nhấc tay thì Angle

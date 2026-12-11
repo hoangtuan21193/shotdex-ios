@@ -446,7 +446,7 @@ struct VideoCaptionsPanel: View {
     private var deskStyleBlock: some View {
         if let lane {
             deskTitle(VideoStudioCopy.captionStyle, top: 4, height: 22)
-            VideoDeskSegmented(
+            ToolSegmented(
                 items: CaptionStyle.allCases.map { ($0, VideoStudioCopy.captionStyleName($0), "captionStyle.\($0.rawValue)") },
                 selection: Binding(get: { lane.style }, set: { model.setCaptionStyle($0) }),
                 label: Text(VideoStudioCopy.captionStyle)
@@ -463,7 +463,7 @@ struct VideoCaptionsPanel: View {
                     .font(EditorTheme.font(.headline))
                     .foregroundStyle(.white)
                     .frame(width: 84, alignment: .leading)
-                VideoDeskSegmented(
+                ToolSegmented(
                     items: CaptionPosition.allCases.map { ($0, VideoStudioCopy.captionPositionName($0), "captionPosition.\($0.rawValue)") },
                     selection: Binding(get: { lane.position }, set: { model.setCaptionPosition($0) }),
                     label: Text(VideoStudioCopy.captionPosition)
@@ -500,7 +500,7 @@ struct VideoCaptionsPanel: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let lane {
                     deskTitle(VideoStudioCopy.captionStyle)
-                    VideoDeskSegmented(
+                    ToolSegmented(
                         items: CaptionStyle.allCases.map { ($0, VideoStudioCopy.captionStyleName($0), "captionStyle.\($0.rawValue)") },
                         selection: Binding(get: { lane.style }, set: { model.setCaptionStyle($0) }),
                         label: Text(VideoStudioCopy.captionStyle)
@@ -518,7 +518,7 @@ struct VideoCaptionsPanel: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let lane {
                     deskTitle(VideoStudioCopy.captionPosition)
-                    VideoDeskSegmented(
+                    ToolSegmented(
                         items: CaptionPosition.allCases.map { ($0, VideoStudioCopy.captionPositionName($0), "captionPosition.\($0.rawValue)") },
                         selection: Binding(get: { lane.position }, set: { model.setCaptionPosition($0) }),
                         label: Text(VideoStudioCopy.captionPosition)

@@ -96,7 +96,7 @@ struct VideoSettingsPanel: View {
                         .frame(width: Form.ratioWidth)
                     }
                     formRow(VideoStudioCopy.framingTitle) {
-                        VideoDeskSegmented(
+                        ToolSegmented(
                             items: [
                                 (VideoFraming.fit, VideoStudioCopy.fitOnBackground, "settings.fit"),
                                 (VideoFraming.fill, VideoStudioCopy.fillCrop, "settings.fill"),
@@ -107,7 +107,7 @@ struct VideoSettingsPanel: View {
                     }
                     if model.recipe.framing == .fit {
                         formRow(VideoStudioCopy.backgroundTitle) {
-                            VideoDeskSegmented(
+                            ToolSegmented(
                                 items: VideoBackground.Kind.allCases.map { ($0, VideoStudioCopy.backgroundKind($0), "settings.background.\($0.rawValue)") },
                                 selection: Binding(get: { model.recipe.background.kind }, set: { model.setBackgroundKind($0) }),
                                 label: Text(VideoStudioCopy.backgroundTitle)
@@ -125,7 +125,7 @@ struct VideoSettingsPanel: View {
                     let verdict = model.fourKVerdict
                     VStack(alignment: .leading, spacing: 2) {
                         formRow(VideoStudioCopy.resolutionTitle) {
-                            VideoDeskSegmented(
+                            ToolSegmented(
                                 items: VideoResolution.allCases.map { ($0, $0.displayName, "settings.resolution.\($0.rawValue)") },
                                 selection: Binding(get: { model.recipe.resolution }, set: { model.setResolution($0) }),
                                 label: Text(VideoStudioCopy.resolutionTitle),
@@ -137,7 +137,7 @@ struct VideoSettingsPanel: View {
                         if let reason = VideoStudioCopy.fourKReason(verdict) { formNote(reason) }
                     }
                     formRow(VideoStudioCopy.frameRateTitle) {
-                        VideoDeskSegmented(
+                        ToolSegmented(
                             items: VideoFrameRate.allCases.map { ($0, "\($0.rawValue)", "settings.fps.\($0.rawValue)") },
                             selection: Binding(get: { model.recipe.frameRate }, set: { model.setFrameRate($0) }),
                             label: Text(VideoStudioCopy.frameRateTitle)
@@ -145,7 +145,7 @@ struct VideoSettingsPanel: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         formRow(VideoStudioCopy.codecTitle) {
-                            VideoDeskSegmented(
+                            ToolSegmented(
                                 items: VideoCodec.allCases.map { ($0, $0.displayName, "settings.codec.\($0.rawValue)") },
                                 selection: Binding(get: { model.recipe.codec }, set: { model.setCodec($0) }),
                                 label: Text(VideoStudioCopy.codecTitle)

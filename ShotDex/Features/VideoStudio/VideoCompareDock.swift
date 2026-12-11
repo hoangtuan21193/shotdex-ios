@@ -80,7 +80,7 @@ struct VideoCompareDock: View {
         if let compare = model.compare {
             VStack(alignment: .leading, spacing: 8) {
                 title(VideoStudioCopy.compareTitle)
-                VideoDeskSegmented(
+                ToolSegmented(
                     items: VideoBeforeAfter.modes(sideBySide: true).map { ($0, VideoStudioCopy.compareMode($0), "compareMode.\($0.rawValue)") },
                     selection: Binding(get: { compare.mode }, set: { model.setCompareMode($0) }),
                     label: Text(VideoStudioCopy.compareTitle)

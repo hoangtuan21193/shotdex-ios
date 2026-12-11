@@ -95,11 +95,10 @@ enum TransformAngleMath {
 
     // MARK: Stage
 
-    /// Rotate 90° and Flip: two band-size discs at the stage's top-leading
-    /// corner (board PH07: x 16, 8 below the stage top, 5 apart).
-    static let discLeading: CGFloat = 16
+    /// Space above a disc row at the stage's top edge, when one is passed to
+    /// `photoRect(discSize:)`. The phone's Rotate/Flip discs left the photo
+    /// for Crop's action row (editor-look D4), so production passes nil.
     static let discTop: CGFloat = 8
-    static let discSpacing: CGFloat = 5
     /// Clear space between the photo and the discs above or the ruler below.
     static let chromeClearance: CGFloat = 12
 

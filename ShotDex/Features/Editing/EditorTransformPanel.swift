@@ -17,7 +17,9 @@ struct EditorTransformSectionView: View {
     var body: some View {
         switch section {
         case .crop: cropRows
-        case .straighten: straightenRows
+        // The phone list (phoneShown) has no Straighten section: its tool
+        // and Auto live in Crop's action row.
+        case .straighten: EmptyView()
         case .upright: EditorUprightRow(controller: controller, showsLabel: false)
         case .geometry: EmptyView()
         }
@@ -27,131 +29,107 @@ struct EditorTransformSectionView: View {
 
     private var aspect: CropAspect { controller.recipe.crop.aspect }
 
-    /// Original · Free · 1:1 · 4:5 · More…, equal widths; then Reset in the
-    /// first third — Rotate 90° and Flip are discs on the photo now
-    /// (FS-03.17 §5 D11, board PH07).
+    /// Every ratio as one scrolling row of chips, then the crop's actions as a
+    /// row of glyph-over-label cells — Rotate, Flip, Straighten, Auto, Reset —
+    /// the way Video Studio lays out a tool's actions (editor-look D4). Rotate
+    /// and Flip left the photo for this row; Straighten's tool and Auto moved
+    /// up from their own section, which the phone list no longer has.
     private var cropRows: some View {
         VStack(spacing: 0) {
-            HStack(spacing: EditorStripLayout.chipSpacing) {
-                ForEach(EditorCropRatioRow.chips) { option in
-                    Button {
-                        controller.chooseCropAspect(option, imageAspect: nil)
-                    } label: {
-                        Text(option.displayName).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(EditorChipButtonStyle(
-                        isSelected: aspect == option,
-                        horizontalPadding: EditorStripLayout.equalChipHorizontalPadding
-                    ))
-                    .accessibilityAddTraits(aspect == option ? .isSelected : [])
-                }
-                moreRatios
-            }
-            .padding(.horizontal, EditorStripLayout.horizontalInset)
-            .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
-
-            HStack(spacing: EditorStripLayout.chipSpacing) {
-                action("Reset", icon: "arrow.counterclockwise", isEnabled: controller.recipe.crop != .identity) {
-                    controller.resetCrop()
-                }
-                Color.clear.frame(maxWidth: .infinity).accessibilityHidden(true)
-                Color.clear.frame(maxWidth: .infinity).accessibilityHidden(true)
-            }
-            .padding(.horizontal, EditorStripLayout.horizontalInset)
-            .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
-        }
-    }
-
-    /// The ratios the row has no chip for. Lit while one of them is the
-    /// crop's, which the menu ticks.
-    private var moreRatios: some View {
-        let isMore = EditorCropRatioRow.more.contains(aspect)
-        return Menu {
-            ForEach(EditorCropRatioRow.more) { option in
-                Button {
-                    controller.chooseCropAspect(option, imageAspect: nil)
-                } label: {
-                    if aspect == option {
-                        Label(option.displayName, systemImage: "checkmark")
-                    } else {
-                        Text(option.displayName)
-                    }
-                }
-            }
-        } label: {
-            Text("More…").frame(maxWidth: .infinity)
-        }
-        .menuStyle(.button)
-        .buttonStyle(EditorChipButtonStyle(
-            isSelected: isMore,
-            horizontalPadding: EditorStripLayout.equalChipHorizontalPadding
-        ))
-        .accessibilityLabel(isMore ? "More ratios, \(aspect.displayName)" : "More ratios")
-    }
-
-    private func action(
-        _ title: String,
-        icon: String,
-        isEnabled: Bool,
-        perform: @escaping () -> Void
-    ) -> some View {
-        Button(action: perform) {
-            EditorPanelChipLabel(title: title, systemImage: icon)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(EditorChipButtonStyle(isSelected: false))
-        .disabled(!isEnabled)
-        .opacity(isEnabled ? 1 : EditorTheme.rowDisabled)
-        .accessibilityLabel(title)
-    }
-
-    // MARK: Straighten
-
-    /// Straighten Tool and Auto; the tool's how-to while it is on. The angle
-    /// itself is the ruler on the photo (FS-03.17 §5 D11).
-    private var straightenRows: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: EditorStripLayout.chipSpacing) {
-                Button {
-                    chrome.isStraightenToolOn.toggle()
-                } label: {
-                    EditorPanelChipLabel(title: "Straighten Tool", systemImage: "ruler")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(EditorChipButtonStyle(isSelected: chrome.isStraightenToolOn))
-                .accessibilityAddTraits(chrome.isStraightenToolOn ? .isSelected : [])
-                Button {
-                    showAutoNote(controller.autoStraighten() ? nil : "No straight lines to work from")
-                } label: {
-                    EditorPanelChipLabel(title: "Auto", systemImage: "wand.and.stars")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(EditorChipButtonStyle(isSelected: false))
-                .accessibilityLabel("Auto Straighten")
-            }
-            .padding(.horizontal, EditorStripLayout.horizontalInset)
-            .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
-            if let autoNote {
-                Text(autoNote)
-                    .font(EditorTheme.rowLabel)
-                    .foregroundStyle(theme.tools.panelHint)
-                    .padding(.horizontal, AppTheme.Spacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
-            }
-            if chrome.isStraightenToolOn {
-                Text("Drag a line along something that should be level, like the horizon or a table edge.")
-                    .font(EditorTheme.rowLabel)
-                    .foregroundStyle(theme.tools.panelHint)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, AppTheme.Spacing.lg)
-                    .padding(.vertical, AppTheme.Spacing.xs)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            ratioRow
+            actionRow
+            straightenNotes
         }
         .animation(EditorTheme.animation, value: chrome.isStraightenToolOn)
         .animation(EditorTheme.animation, value: autoNote)
         .onDisappear { autoNoteTask?.cancel() }
+    }
+
+    private var ratioRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: EditorStripLayout.chipSpacing) {
+                ForEach(EditorCropRatioRow.ordered) { option in
+                    Button {
+                        controller.chooseCropAspect(option, imageAspect: nil)
+                    } label: {
+                        Text(option.displayName)
+                    }
+                    .buttonStyle(EditorChipButtonStyle(isSelected: aspect == option))
+                    .accessibilityAddTraits(aspect == option ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, AppTheme.Spacing.lg)
+        }
+        .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: 0) {
+            actionCell("Rotate", icon: "rotate.right", accessibilityLabel: "Rotate 90°") {
+                controller.rotate()
+            }
+            actionCell("Flip", icon: "arrow.left.and.right.righttriangle.left.righttriangle.right",
+                       accessibilityLabel: "Flip horizontal") {
+                controller.flip()
+            }
+            actionCell("Straighten", icon: "ruler", accessibilityLabel: "Straighten Tool",
+                       isOn: chrome.isStraightenToolOn) {
+                chrome.isStraightenToolOn.toggle()
+            }
+            actionCell("Auto", icon: "wand.and.stars", accessibilityLabel: "Auto Straighten") {
+                showAutoNote(controller.autoStraighten() ? nil : "No straight lines to work from")
+            }
+            actionCell("Reset", icon: "arrow.counterclockwise", accessibilityLabel: "Reset Crop",
+                       isEnabled: controller.recipe.crop != .identity) {
+                controller.resetCrop()
+            }
+        }
+        .padding(.horizontal, AppTheme.Spacing.lg)
+        .frame(height: EditorLayoutMetrics.editorActionRowHeight)
+    }
+
+    private func actionCell(
+        _ title: String,
+        icon: String,
+        accessibilityLabel: String,
+        isOn: Bool = false,
+        isEnabled: Bool = true,
+        perform: @escaping () -> Void
+    ) -> some View {
+        Button(action: perform) {
+            ToolCellLabel(
+                systemImage: icon,
+                title: title,
+                state: !isEnabled ? .disabled : (isOn ? .open : .idle)
+            )
+            .padding(.horizontal, AppTheme.Spacing.xs)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// Auto's "found nothing", and the Straighten tool's how-to while it is on.
+    @ViewBuilder
+    private var straightenNotes: some View {
+        if let autoNote {
+            Text(autoNote)
+                .font(EditorTheme.rowLabel)
+                .foregroundStyle(theme.tools.panelHint)
+                .padding(.horizontal, AppTheme.Spacing.lg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: EditorLayoutMetrics.editorPanelRowHeight)
+        }
+        if chrome.isStraightenToolOn {
+            Text("Drag a line along something that should be level, like the horizon or a table edge.")
+                .font(EditorTheme.rowLabel)
+                .foregroundStyle(theme.tools.panelHint)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, AppTheme.Spacing.lg)
+                .padding(.vertical, AppTheme.Spacing.xs)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func showAutoNote(_ message: String?) {

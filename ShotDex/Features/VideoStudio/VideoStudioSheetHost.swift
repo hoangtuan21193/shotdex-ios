@@ -296,22 +296,12 @@ struct VideoStudioSheetHost: View {
 
     private func lookTitle(showsSessionButtons: Bool) -> some View {
         let head: VideoStudioMetrics.CornerPanelHead = showsSessionButtons ? .for(windowClass) : .standard
-        return HStack(spacing: 8) {
-            RoundedRectangle.app(AppTheme.Radius.sm)
-                .fill(Color.white.opacity(0.20))
-                .frame(width: 24, height: 24)
-                .overlay {
-                    Image(systemName: VideoToolPanel.look.systemImage)
-                        .font(EditorTheme.font(.footnote, weight: .medium))
-                        .foregroundStyle(.white)
-                }
-            Text(VideoStudioCopy.look)
-                .font(EditorTheme.font(.callout, weight: .semibold))
-                .foregroundStyle(.white)
-            Text(model.lookSubtitle)
-                .font(EditorTheme.font(.caption))
-                .foregroundStyle(.white.opacity(0.35))
-            Spacer(minLength: 0)
+        // The tier-D panel head the photo editor shares (editor-look D2).
+        return ToolPanelHeader(
+            systemImage: VideoToolPanel.look.systemImage,
+            title: VideoStudioCopy.look,
+            scope: model.lookSubtitle
+        ) {
             ForEach(idleTools) { tool in
                 idleToolButton(tool)
             }

@@ -213,8 +213,13 @@ enum EditorLayoutMetrics {
     static let editorParamZoneFadeHeight: CGFloat = 22
     /// Top corners of the panel slab (`r-xl`); the photo sits above them.
     static let editorPanelCornerRadius: CGFloat = AppTheme.Radius.xl
-    /// The slider's round knob.
-    static let editorSliderThumbDiameter: CGFloat = 18
+    /// The slider's cursor: a slim white bar like Video Studio's, not a round
+    /// knob (editor-look D1). The whole row is still the drag target.
+    static let editorSliderCursorWidth: CGFloat = 4
+    static let editorSliderCursorHeight: CGFloat = 18
+    /// A panel row of glyph-over-label action cells (Crop's Rotate · Flip ·
+    /// Straighten · Auto · Reset), as tall as a tool bar cell.
+    static let editorActionRowHeight: CGFloat = 54
     /// The white dot before the name of a slider row whose value has left
     /// its rest point (tierd-unify D4).
     static let editedRowDot: CGFloat = 5

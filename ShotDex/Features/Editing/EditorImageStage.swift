@@ -803,12 +803,6 @@ struct EditorImageStage: View {
                     y: stageRect.minY + TransformAngleMath.rulerRect(stage: stageRect.size).midY
                 )
 
-                EditorTransformDiscs(controller: controller)
-                    .position(
-                        x: stageRect.minX + TransformAngleMath.discLeading + EditorTransformDiscs.width / 2,
-                        y: stageRect.minY + TransformAngleMath.discTop
-                            + EditorLayoutMetrics.editorFloatingCommandButtonSize / 2
-                    )
             }
 
             // FS-27 §5 (row 29f): once per session after the free week.
@@ -1259,7 +1253,7 @@ struct EditorImageStage: View {
             stage: stage,
             inset: inset,
             imageAspect: aspect,
-            discSize: showsTransformChrome ? EditorLayoutMetrics.editorFloatingCommandButtonSize : nil,
+            discSize: nil,
             showsRuler: showsTransformChrome
         )
         return TransformAngleMath.turnedPhotoRect(

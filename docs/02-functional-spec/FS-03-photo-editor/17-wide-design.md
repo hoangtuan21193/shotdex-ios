@@ -55,7 +55,7 @@ editor để học, và không mất chức năng nào khi đổi máy.
 - **Trong công cụ** (Transform, Mask, Heal, Markup, Curve, Mask mới, lớp mới): dải công cụ ở chân cột thành
   `✕ · tên · ✓`, ✓ là đĩa trắng, ✕ kính (Duo ngoài: ✕ trên ✓ ở chân cột công cụ, §17c). Không có thanh `[↺] Cancel Apply` nữa.
 - **Không còn ⋯** (D4). Các mục cũ đi về: Copy / Paste Edits → thư viện (thanh chọn và ⋯ của màn xem ảnh);
-  Auto Sync → menu Sync; Rotate 90° · Flip → hai đĩa kính 34 góc trên-trái vùng ảnh, chỉ trong Transform;
+  Auto Sync → menu Sync; Rotate 90° · Flip → hàng nút của nhóm Crop (iPhone, editor-look D4 — không còn đĩa nổi trên ảnh);
   Fit/Fill → chạm đúp ảnh; Use as Reference → giữ lâu một ô filmstrip; Source (RAW/JPEG) → hàng đầu danh
   sách Edit khi ảnh là cặp. Tools Panel trái/phải và Show/Hide Tools bỏ.
 - **Thanh nổi trên ảnh** (D2): thanh cọ dọc của Mask và thanh Heal ở mép trái vùng ảnh (iPad 56 rộng; Duo trong

@@ -17,6 +17,10 @@ enum EditorTransformSection: String, CaseIterable, Hashable, Sendable {
     var isAvailable: Bool { true }
 
     static var shown: [EditorTransformSection] { allCases.filter(\.isAvailable) }
+
+    /// The phone's Crop list: Straighten's tool and Auto sit in Crop's action
+    /// row there (editor-look D4), so it has no section of its own.
+    static var phoneShown: [EditorTransformSection] { shown.filter { $0 != .straighten } }
 }
 
 /// CROP's ratio row: four chips and More…, which holds every other ratio —
@@ -32,6 +36,10 @@ enum EditorCropRatioRow {
     ]
 
     static let chips: [CropAspect] = [.original, .free, .square, .fourFive]
+
+    /// The phone's one scrolling row: the four everyday ratios first, then
+    /// the rest in list order.
+    static var ordered: [CropAspect] { chips + more }
 
     static var more: [CropAspect] {
         all.filter { !chips.contains($0) }

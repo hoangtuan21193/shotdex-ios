@@ -261,7 +261,7 @@ struct VideoExportPanel: View {
                 .foregroundStyle(.white)
                 .frame(height: 24, alignment: .leading)
                 .padding(.top, 20)
-            VideoDeskSegmented(
+            ToolSegmented(
                 items: [VideoFraming.fit, .fill].map { ($0, VideoStudioCopy.exportFraming($0), "exportFraming.\($0.rawValue)") },
                 selection: Binding(get: { model.exportFraming }, set: { model.setExportFraming($0) }),
                 label: Text(VideoStudioCopy.yourProjectIsTitle(model.recipe.aspect.displayName))
