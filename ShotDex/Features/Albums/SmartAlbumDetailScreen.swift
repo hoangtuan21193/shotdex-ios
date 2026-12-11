@@ -61,7 +61,6 @@ struct SmartAlbumDetailScreen: View {
     @State private var panoramaPresentation: PanoramaMergePresentation?
     @State private var multiEditPresentation: MultiEditPresentation?
     @State private var collagePresentation: CollagePresentation?
-    @State private var videoStudioPresentation: VideoStudioPresentation?
     @State private var quickVideoLaunch: QuickVideoLaunch?
     @State private var addToCollectionPresentation: AddToCollectionPresentation?
     @State private var swipeBaseline: [String] = []
@@ -208,13 +207,9 @@ struct SmartAlbumDetailScreen: View {
         .fullScreenCover(item: $collagePresentation) { presentation in
             CollageScreen(assets: presentation.assets)
         }
-        .fullScreenCover(item: $quickVideoLaunch) { QuickVideoScreen(launch: $0) }
-        .fullScreenCover(item: $videoStudioPresentation) { presentation in
-            VideoStudioScreen(
-                assets: presentation.assets,
-                mode: presentation.mode,
-                onSaved: { _ in }
-            )
+        .fullScreenCover(item: $quickVideoLaunch) { launch in
+            QuickVideoScreen(launch: launch)
+                .focusedSceneValue(\.shellIsCovered, true)
         }
         .sheet(item: $addToCollectionPresentation) { presentation in
             AddToCollectionSheet(
@@ -732,7 +727,8 @@ struct SmartAlbumDetailScreen: View {
         Task { @MainActor in
             guard let kept = await SelectionCreatePrompt.resolve(.video, pickedIds: picked, assets: assets, unreadable: unreadable)
             else { return }
-            videoStudioPresentation = VideoStudioPresentation(assets: kept, mode: .multiClip)
+            // FS-12.19: a selection gets the quick screen, never the bare studio.
+            quickVideoLaunch = QuickVideoLaunch(assets: kept, title: album.name)
         }
     }
 

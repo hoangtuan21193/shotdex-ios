@@ -129,7 +129,7 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-1 | album mẫu, menu ⋯ của album | chạm **Make Video** | ≤ 1,5 s sau có video đang phát; không nút nào trên màn; dòng menu có ở album và smart album | một phần (2026-12-11): route `ShotDexUITests/scripts/quick-video-open.json` trên iPhone 17 26.5 — album thường mở và phát; 1,5 s và smart album chưa đo |
+| AC-1 | album mẫu, menu ⋯ của album | chạm **Make Video** | ≤ 1,5 s sau có video đang phát; không nút nào trên màn; dòng menu có ở album và smart album | một phần (2026-12-11): route `ShotDexUITests/scripts/quick-video-open.json` trên iPhone 17 26.5 — album thường mở và phát; 1,5 s và smart album chưa đo. Create Video từ 3 ảnh chọn trong Library: `quick-video-selection.json` trên 27.0 mở Quick Video (dòng ngày hiện; video đen vì lỗi sim 27.0) |
 | AC-2 | đang phát, chrome ẩn | chạm một lần, rồi chờ 3 s | chrome hiện đủ Back · Edit in Studio · AirPlay · "Dùng N / M · thời lượng" · Nhạc · Độ dài · Tỉ lệ · Export (cam duy nhất); sau 3 s ẩn | một phần: cùng route, ảnh `05_length`/`07_end` (cờ DEBUG `-ShotDexQuickVideoKeepsChrome` giữ chrome vì XCUITest chờ app rảnh, mà video đang phát không bao giờ rảnh); 3 s ẩn chưa đo |
 | AC-3 | nhạc 96 BPM, 12 ảnh, Short | sinh project | mốc cắt cách nhau 2,5 s (4 nhịp); mọi mốc cắt cách nhịp ≤ 1 khung; chuyển cảnh mờ chồng 0,5 s | `QuickVideoGeneratorTests.photosLandOnBars96` |
 | AC-4 | nhạc 140 BPM | sinh project | mỗi ảnh 4 nhịp = 1,71 s; cắt thẳng, không chuyển cảnh | `QuickVideoGeneratorTests.fastMusicCutsStraight` |
@@ -163,4 +163,4 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | Album / smart album rất lớn: `allAssets()` và `fetchAssets(ids:)` chạy trên main lúc chạm Make Video | chưa đo ở 55k; chuyển ra khỏi main nếu chậm |
 
 **Chưa làm (2026-12-11):** nhạc đi kèm (chờ đọc giấy phép từng bài), From Music… (AC-14), chiếu TV 16:9 (AC-10),
-Create Video từ ảnh đã chọn mở Quick Video, câu báo lỗi bài khoá theo §6.
+câu báo lỗi bài khoá theo §6.

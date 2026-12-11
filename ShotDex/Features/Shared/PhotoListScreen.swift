@@ -30,7 +30,7 @@ struct PhotoListScreen: View {
     @State private var viewerLink = PhotoViewerLink()
     /// Date of the photos under the top of the grid, shown under the title.
     @State private var visibleDate: String?
-    @State private var videoStudioPresentation: VideoStudioPresentation?
+    @State private var quickVideoLaunch: QuickVideoLaunch?
 
     var body: some View {
         Group {
@@ -77,39 +77,30 @@ struct PhotoListScreen: View {
                 )
             }
         }
-        .fullScreenCover(item: $videoStudioPresentation) { presentation in
-            VideoStudioScreen(
-                assets: presentation.assets,
-                mode: presentation.mode,
-                onSaved: { _ in }
-            )
+        .fullScreenCover(item: $quickVideoLaunch) { launch in
+            QuickVideoScreen(launch: launch)
+                .focusedSceneValue(\.shellIsCovered, true)
         }
     }
 
-    /// Opens this list in Video Studio, in the order it is shown.
+    /// Opens this list in Quick Video (FS-12.19), in the order it is shown.
     ///
-    /// A memory or a trip is already a chosen, ordered run of photos, which is
-    /// the hard part of making a video out of them. The studio's own timeline
-    /// is where the rest of the decisions belong, so this hands the photos over
-    /// rather than building a film nobody asked for.
-    ///
-    /// Capped: a studio project carries every clip in memory, and a memory of
-    /// four hundred photos would be a timeline nobody can work with.
+    /// A memory or a trip is already a chosen, ordered run of photos, the hard
+    /// part of making a video out of them. Quick Video plays it at once, and
+    /// Edit in Studio is one tap away for anyone who wants the timeline. The
+    /// generator caps the run itself, so the whole list goes in.
     private func makeVideo(_ model: PhotoListModel) {
-        let ids = model.items.prefix(Self.videoClipLimit).map(\.assetId)
-        let assets = PhotoLibraryService.fetchAssets(ids: ids)
+        // The list already holds its assets; no second PhotoKit fetch on main.
+        let assets = model.items.compactMap { model.assetsById[$0.assetId] }
         guard !assets.isEmpty else { return }
-        // RAWs iOS can't read: asked once, before the studio opens (FS-03.04b AC-18).
+        // RAWs iOS can't read: asked once, before the screen opens (FS-03.04b AC-18).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
             guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable),
                   !kept.isEmpty else { return }
-            videoStudioPresentation = VideoStudioPresentation(assets: kept, mode: .multiClip)
+            quickVideoLaunch = QuickVideoLaunch(assets: kept, title: title)
         }
     }
-
-    /// Roughly two minutes at the studio's default photo duration.
-    private static let videoClipLimit = 60
 
     private func grid(_ model: PhotoListModel) -> some View {
         PhotoGridCollectionView(

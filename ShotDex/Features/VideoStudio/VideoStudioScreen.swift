@@ -5,15 +5,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 import ShotDexKit
 
-/// Immutable payload for presenting the Video Studio (see
-/// `CompressionPresentation` for why assets live inside the item).
-struct VideoStudioPresentation: Identifiable {
-    let id = UUID()
-    /// Pick order; photos and videos mixed.
-    let assets: [PHAsset]
-    let mode: VideoStudioMode
-}
-
 /// Server photos opening the Video Studio (FS-17.06 §5b).
 struct ServerVideoStudioLaunch {
     let photos: [FetchedServerPhoto]
