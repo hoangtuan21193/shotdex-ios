@@ -151,6 +151,30 @@ struct QuickVideoGeneratorTests {
         #expect(chain.map(\.assetID) == ["p0", "p4"])
     }
 
+    // The stand-in look-alike test needs both the moment and the
+    // orientation: a trip of landscapes a day apart keeps every picture.
+    @Test func sameMomentNeedsTimeAndOrientation() {
+        var a = Self.photo(0), b = Self.photo(1)
+        a.creationDate = 1_000; b.creationDate = 1_002
+        #expect(QuickVideoGenerator.sameMoment(a, b))
+        b.creationDate = 1_000 + 86_400
+        #expect(!QuickVideoGenerator.sameMoment(a, b))
+        b.creationDate = 1_001
+        swap(&b.pixelWidth, &b.pixelHeight)
+        #expect(!QuickVideoGenerator.sameMoment(a, b))
+
+        let days = (0..<14).map { index -> QuickVideoItem in
+            var item = Self.photo(index)
+            item.creationDate = Double(index) * 86_400
+            return item
+        }
+        let plan = QuickVideoGenerator.plan(
+            QuickVideoRequest(items: days, songs: [], length: .allPhotos, aspect: nil, reducesMotion: false),
+            lookAlike: QuickVideoGenerator.sameMoment
+        )
+        #expect(plan.usedCount == 14)
+    }
+
     // Detected beats wander: a video that does not reach its first beat is
     // left out, and the cuts stay on the grid.
     @Test func jitteredBeatsDropAVideoThatFallsShort() {
@@ -280,6 +304,16 @@ struct QuickVideoGeneratorTests {
         let jingle = Self.song(bpm: 96, duration: 3, id: "jingle")
         let silent = QuickVideoGenerator.plan(QuickVideoRequest(items: photos, songs: [jingle], length: .allPhotos))
         #expect(silent.recipe.musicTracks.isEmpty)
+
+        // A song with no steady beat still plays; cuts follow their own
+        // lengths and the videos' sound is off.
+        let loose = QuickVideoSong(
+            source: .bundled(id: "loose"), duration: 60,
+            analysis: BeatAnalysis(bpm: 0, beats: [], downbeatPhase: 0, confidence: 0)
+        )
+        let unsynced = QuickVideoGenerator.plan(QuickVideoRequest(items: photos, songs: [loose], length: .allPhotos))
+        #expect(!unsynced.recipe.musicTracks.isEmpty)
+        #expect(unsynced.recipe.clips.allSatisfy { $0.photoDuration == 3 })
         let beats = QuickVideoGenerator.timelineBeats([song], until: 100)
         for cut in Self.cuts(plan.recipe) {
             #expect(beats.contains { abs($0 - cut) < 1.0 / 30 }, "cut \(cut) off the beat")

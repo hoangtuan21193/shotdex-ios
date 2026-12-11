@@ -62,6 +62,7 @@ struct SmartAlbumDetailScreen: View {
     @State private var multiEditPresentation: MultiEditPresentation?
     @State private var collagePresentation: CollagePresentation?
     @State private var videoStudioPresentation: VideoStudioPresentation?
+    @State private var quickVideoLaunch: QuickVideoLaunch?
     @State private var addToCollectionPresentation: AddToCollectionPresentation?
     @State private var swipeBaseline: [String] = []
     @State private var isDeleting = false
@@ -207,6 +208,7 @@ struct SmartAlbumDetailScreen: View {
         .fullScreenCover(item: $collagePresentation) { presentation in
             CollageScreen(assets: presentation.assets)
         }
+        .fullScreenCover(item: $quickVideoLaunch) { QuickVideoScreen(launch: $0) }
         .fullScreenCover(item: $videoStudioPresentation) { presentation in
             VideoStudioScreen(
                 assets: presentation.assets,
@@ -346,6 +348,13 @@ struct SmartAlbumDetailScreen: View {
             } label: {
                 Label(String(localized: "Duplicate", comment: "Smart album ⋯ menu"), systemImage: "plus.square.on.square")
             }
+            Button {
+                let ids = model?.items.map(\.assetId) ?? []
+                quickVideoLaunch = QuickVideoLaunch(assets: PhotoLibraryService.fetchAssets(ids: ids), title: album.name)
+            } label: {
+                Label(String(localized: "Make Video", comment: "Smart album ⋯ menu (FS-12.19)"), systemImage: "play.rectangle.on.rectangle")
+            }
+            .disabled((model?.items.count ?? 0) < 2)
             Divider()
             Button(role: .destructive) {
                 let links = SmartAlbumPhotosAlbumStore(database: dependencies.database)

@@ -53,7 +53,10 @@ màn ngoài `IP_ExternalScreen` content `quickVideo`. **Board chưa vẽ** — v
 thường — không có kiểu dữ liệu riêng (A1).
 
 - **Gom trùng (D9):** ảnh cùng burst, hoặc chụp cách nhau < 3 s và trông gần giống → một nhóm, giữ một tấm: đã thả tim,
-  rồi nét nhất. Hai tấm gần giống không bao giờ đứng liền nhau. Dùng lại phép đo giống nhau của Duplicates.
+  rồi nét nhất. Hai tấm gần giống không bao giờ đứng liền nhau. Bản đầu (2026-12-11): "trông gần giống" = cùng chiều
+  dọc/ngang — phép đo giống nhau của Duplicates (Vision) để sau, vì simulator không đo được và đo cả album tốn thời gian
+  trước khung đầu; độ nét chưa đo (giữ tấm đầu nhóm).
+- **Bài không có nhịp đều:** vẫn phát làm nhạc, tiếng gốc video vẫn tắt; ảnh đổi theo thời lượng như Không nhạc.
 - **Lấy mẫu:** đủ độ dài thì giữ hết; thiếu chỗ thì lấy đều theo giờ chụp — luôn có ảnh đầu và ảnh cuối album.
 - **Thời lượng ảnh (D6):** có nhạc → n nhịp, n ∈ {2, 4, 8} nhỏ nhất cho ≥ 1,6 s, mốc cắt nằm trên lưới nhịp (cả Offset).
   Không nhạc → 3,0 s. Short/1 min/3 min co thời lượng tới sàn 1,2 s rồi mới bớt ảnh; All Photos không bớt ảnh.
@@ -126,8 +129,8 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-1 | album mẫu, menu ⋯ của album | chạm **Make Video** | ≤ 1,5 s sau có video đang phát; không nút nào trên màn; dòng menu có ở album và smart album | ⚠️ chưa có — route `quick-video-open.json` + dump |
-| AC-2 | đang phát, chrome ẩn | chạm một lần, rồi chờ 3 s | chrome hiện đủ Back · Edit in Studio · AirPlay · "Dùng N / M · thời lượng" · Nhạc · Độ dài · Tỉ lệ · Export (cam duy nhất); sau 3 s ẩn | ⚠️ chưa có — route + dump hai lần |
+| AC-1 | album mẫu, menu ⋯ của album | chạm **Make Video** | ≤ 1,5 s sau có video đang phát; không nút nào trên màn; dòng menu có ở album và smart album | một phần (2026-12-11): route `ShotDexUITests/scripts/quick-video-open.json` trên iPhone 17 26.5 — album thường mở và phát; 1,5 s và smart album chưa đo |
+| AC-2 | đang phát, chrome ẩn | chạm một lần, rồi chờ 3 s | chrome hiện đủ Back · Edit in Studio · AirPlay · "Dùng N / M · thời lượng" · Nhạc · Độ dài · Tỉ lệ · Export (cam duy nhất); sau 3 s ẩn | một phần: cùng route, ảnh `05_length`/`07_end` (cờ DEBUG `-ShotDexQuickVideoKeepsChrome` giữ chrome vì XCUITest chờ app rảnh, mà video đang phát không bao giờ rảnh); 3 s ẩn chưa đo |
 | AC-3 | nhạc 96 BPM, 12 ảnh, Short | sinh project | mốc cắt cách nhau 2,5 s (4 nhịp); mọi mốc cắt cách nhịp ≤ 1 khung; chuyển cảnh mờ chồng 0,5 s | `QuickVideoGeneratorTests.photosLandOnBars96` |
 | AC-4 | nhạc 140 BPM | sinh project | mỗi ảnh 4 nhịp = 1,71 s; cắt thẳng, không chuyển cảnh | `QuickVideoGeneratorTests.fastMusicCutsStraight` |
 | AC-5 | không nhạc, 12 ảnh | sinh project | mỗi ảnh 3,0 s, mờ chồng 0,5 s; chuyển động luân phiên Zoom In / Zoom Out, ảnh ngang thứ ba là Pan; không Shake/Blur | `QuickVideoGeneratorTests.noMusicDefaults`, `…reduceMotionKeepsPhotosStill` |
@@ -156,3 +159,8 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | Người nghe Apple Music gặp thông báo khoá nhiều | Files + bài đi kèm vẫn có; From Music… không làm hàng đầu |
 | Zoom vào tâm cắt mất chủ thể lệch tâm | chấp nhận ở v1; bản sau nhắm chủ thể (D7) |
 | Gom trùng sai trên simulator (phép đo giống nhau trả hằng số) | test bằng dữ liệu giả; kiểm lại trên máy thật |
+| Simulator iOS 27.0: xem trước báo -11800/-12784 với mọi video composition trên layer | lỗi runtime simulator (như Studio); kiểm trên 26.5 |
+| Album / smart album rất lớn: `allAssets()` và `fetchAssets(ids:)` chạy trên main lúc chạm Make Video | chưa đo ở 55k; chuyển ra khỏi main nếu chậm |
+
+**Chưa làm (2026-12-11):** nhạc đi kèm (chờ đọc giấy phép từng bài), From Music… (AC-14), chiếu TV 16:9 (AC-10),
+Create Video từ ảnh đã chọn mở Quick Video, câu báo lỗi bài khoá theo §6.

@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ShotDexKit
 
 /// One photo or video of the album Quick Video is built from (FS-12.19 §4).
 struct QuickVideoItem: Equatable, Sendable {
@@ -97,11 +98,14 @@ enum QuickVideoGenerator {
         lookAlike: (QuickVideoItem, QuickVideoItem) -> Bool = { _, _ in false }
     ) -> QuickVideoPlan {
         let ordered = chronological(request.items)
-        let songs = request.songs.filter { $0.analysis.isSteady && $0.duration >= minimumSongSeconds }
-        let bpm = songs.first?.analysis.bpm ?? 0
-        let kept = groupLookAlikes(ordered, lookAlike: lookAlike).filter { fitsTimeline($0, bpm: songs.isEmpty ? 0 : bpm) }
+        let songs = request.songs.filter { $0.duration >= minimumSongSeconds }
+        // A song with no steady beat still plays; the pictures then change
+        // on their own lengths, as with no music.
+        let onBeat = !songs.isEmpty && songs.allSatisfy { $0.analysis.isSteady }
+        let bpm = onBeat ? songs[0].analysis.bpm : 0
+        let kept = groupLookAlikes(ordered, lookAlike: lookAlike).filter { fitsTimeline($0, bpm: bpm) }
         let horizon = Double(min(kept.count, allPhotosCap)) * 12 + 60
-        let beats = songs.isEmpty ? nil : timelineBeats(songs, until: horizon)
+        let beats = onBeat ? timelineBeats(songs, until: horizon) : nil
 
         let capped = sampleEvenly(kept, count: min(kept.count, allPhotosCap))
         var chosen = capped
@@ -152,7 +156,7 @@ enum QuickVideoGenerator {
         }
 
         var recipe = VideoProjectRecipe(clips: [])
-        recipe.clips = clips(for: chosen, timing: timing, hasMusic: beats != nil, reducesMotion: request.reducesMotion)
+        recipe.clips = clips(for: chosen, timing: timing, hasMusic: !songs.isEmpty, reducesMotion: request.reducesMotion)
         recipe.transitions = timing.overlaps.map {
             VideoBoundaryTransition(kind: $0 > 0 ? .crossfade : .none, duration: $0 > 0 ? $0 : 0.5)
         }
@@ -189,6 +193,36 @@ enum QuickVideoGenerator {
         }
     }
 
+    /// The opening card (§3): the album's name and its dates over the
+    /// first 2.5 s, fading in and out. Part of the project, so it is in
+    /// the exported file too.
+    static func titleOverlays(title: String, dates: String) -> [TimedOverlay] {
+        func line(_ text: String, size: Double, y: Double, bold: Bool) -> TimedOverlay {
+            var overlay = PhotoOverlay.text()
+            overlay.text = text
+            overlay.size = size
+            overlay.isBold = bold
+            overlay.center = NormalizedPoint(x: 0.5, y: y)
+            overlay.shadowOpacity = 0.55
+            overlay.shadowRadius = 0.25
+            overlay.shadowOffsetY = 0.05
+            var timed = TimedOverlay(overlay: overlay)
+            timed.start = 0
+            timed.duration = titleSeconds
+            timed.animateIn = .fade
+            timed.animateOut = .fade
+            timed.inDuration = 0.5
+            timed.outDuration = 0.5
+            return timed
+        }
+        var result: [TimedOverlay] = []
+        if !title.isEmpty { result.append(line(title, size: 0.075, y: 0.66, bold: true)) }
+        if !dates.isEmpty { result.append(line(dates, size: 0.04, y: title.isEmpty ? 0.66 : 0.72, bold: false)) }
+        return result
+    }
+
+    static let titleSeconds: Double = 2.5
+
     // MARK: - Choosing pictures
 
     static func chronological(_ items: [QuickVideoItem]) -> [QuickVideoItem] {
@@ -214,6 +248,16 @@ enum QuickVideoGenerator {
             }
         }
         return groups.map(best(of:))
+    }
+
+    /// The first version's stand-in for "looks alike" (§10): shot under
+    /// `lookAlikeGap` apart in the same orientation. Orientation alone would
+    /// call every landscape in a trip alike, and the adjacency rule would
+    /// then thin the video to every other picture.
+    static func sameMoment(_ a: QuickVideoItem, _ b: QuickVideoItem) -> Bool {
+        guard let first = a.creationDate, let second = b.creationDate,
+              abs(second - first) < lookAlikeGap else { return false }
+        return a.isLandscape == b.isLandscape
     }
 
     private static func belongTogether(

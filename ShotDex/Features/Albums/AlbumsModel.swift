@@ -946,6 +946,12 @@ final class AlbumDetailModel: PhotoBrowsingSource {
 
     var totalCount: Int { source.count }
 
+    /// Every item of the album as it stands (filter applied), not only the
+    /// loaded pages — Make Video takes the whole album (FS-12.19 §5).
+    func allAssets() -> [PHAsset] {
+        (0..<source.count).map(source.object(at:))
+    }
+
     /// False while the filtered list is still arriving from the index; the
     /// screen prunes the selection when it turns true.
     var isFilterSettled: Bool { !isAwaitingIndex && !isStreaming }

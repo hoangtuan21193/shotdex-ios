@@ -40,6 +40,7 @@ struct AlbumDetailScreen: View {
     @State private var stackPresentation: PhotoStackPresentation?
     @State private var panoramaPresentation: PanoramaMergePresentation?
     @State private var videoStudioPresentation: VideoStudioPresentation?
+    @State private var quickVideoLaunch: QuickVideoLaunch?
     @State private var addToCollectionPresentation: AddToCollectionPresentation?
     @State private var swipeBaseline: [String] = []
     @State private var isDeleting = false
@@ -74,6 +75,7 @@ struct AlbumDetailScreen: View {
         }
         .photoStackCover($stackPresentation, onSaved: showSavedCombine)
         .panoramaMergeCover($panoramaPresentation, onSaved: showSavedCombine)
+        .fullScreenCover(item: $quickVideoLaunch) { QuickVideoScreen(launch: $0) }
         .fullScreenCover(item: $videoStudioPresentation) { presentation in
             VideoStudioScreen(
                 assets: presentation.assets,
@@ -742,6 +744,20 @@ struct AlbumDetailScreen: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if model?.photos.isEmpty == false {
                     SelectPhotosButton { isSelecting = true }
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                if let model, model.unfilteredCount > 0 {
+                    Menu {
+                        Button {
+                            quickVideoLaunch = QuickVideoLaunch(assets: model.allAssets(), title: album.title)
+                        } label: {
+                            Label(String(localized: "Make Video", comment: "Album ⋯ menu (FS-12.19)"), systemImage: "play.rectangle.on.rectangle")
+                        }
+                        .disabled(model.totalCount < 2 || !model.isFilterSettled)
+                    } label: {
+                        Label(String(localized: "More", comment: "Album ⋯ menu button"), systemImage: "ellipsis")
+                    }
                 }
             }
         }
