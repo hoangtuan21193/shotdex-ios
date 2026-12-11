@@ -16,12 +16,4 @@ enum EditorPresetSource: String, CaseIterable, Identifiable {
         case .luts: "LUTs"
         }
     }
-
-    var systemImage: String {
-        switch self {
-        case .presets: "camera.filters"
-        case .myLooks: "person.crop.square"
-        case .luts: "cube"
-        }
-    }
 }

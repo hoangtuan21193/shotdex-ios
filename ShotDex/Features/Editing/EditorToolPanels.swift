@@ -1225,7 +1225,8 @@ struct EditorPresetSourceStrip: View {
         EditorPanelChipStrip(
             items: EditorPresetSource.allCases,
             isSelected: { chrome.presetSource == $0 },
-            label: { EditorPanelChipLabel(title: $0.title, systemImage: $0.systemImage) },
+            // Words only, like the Video Studio's Look shelves (editor-look A1).
+            label: { EditorPanelChipLabel(title: $0.title) },
             accessibilityName: \.title,
             onSelect: { chrome.presetSource = $0 }
         )
