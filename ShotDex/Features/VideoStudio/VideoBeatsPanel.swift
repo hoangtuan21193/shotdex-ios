@@ -246,15 +246,28 @@ struct VideoBeatsPanel: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    Text(isCover ? VideoStudioCopy.cutToBeatExplainerShort : VideoStudioCopy.cutToBeatExplainer)
-                        .font(EditorTheme.font(.caption))
-                        .foregroundStyle(.white.opacity(0.4))
+                    if let footnote = cutToBeatFootnote(canSnap: canSnap) {
+                        Text(footnote)
+                            .font(EditorTheme.font(.caption))
+                            .foregroundStyle(.white.opacity(0.4))
+                    }
                 }
                 .padding(.horizontal, inset)
             }
         }
         .disabled(!canSnap)
         .opacity(canSnap ? 1 : 0.28)
+    }
+
+    /// What the button does — or, dimmed while beats are found, why it is
+    /// (FS-12.19 A7). No steady beat or an unreadable track: the card above
+    /// already says so, and once is enough.
+    private func cutToBeatFootnote(canSnap: Bool) -> String? {
+        if canSnap { return isCover ? VideoStudioCopy.cutToBeatExplainerShort : VideoStudioCopy.cutToBeatExplainer }
+        switch model.beatState(for: music) {
+        case .finding, nil: return VideoStudioCopy.cutToBeatWaitsForBeats
+        default: return nil
+        }
     }
 
     /// The preview (§6, board F2_DI_CutToBeat): CUT TO BEAT, the spacing
@@ -288,7 +301,9 @@ struct VideoBeatsPanel: View {
                 }
             }
             Label {
-                Text(VideoStudioCopy.cutsMove(preview.movingCount, largest: preview.largestShift, cannotMove: preview.cannotMoveCount))
+                Text(preview.movingCount == 0 && preview.cannotMoveCount == 0
+                     ? VideoStudioCopy.cutsAlreadyOnBeat
+                     : VideoStudioCopy.cutsMove(preview.movingCount, largest: preview.largestShift, cannotMove: preview.cannotMoveCount))
                     .font(EditorTheme.font(isDesk ? .subhead : .body, weight: .semibold))
                     .foregroundStyle(.white)
             } icon: {

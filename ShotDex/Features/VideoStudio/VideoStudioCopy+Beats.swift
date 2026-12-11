@@ -96,6 +96,18 @@ extension VideoStudioCopy {
         String(localized: "Moves every cut to the nearest bar. Photos stretch, videos trim. One undo.", table: table, comment: "Video Studio beats: under Cut Clips to Beat — what it does")
     }
 
+    /// Under Cut Clips to Beat, dimmed while the track is analysed: why
+    /// (FS-12.19 A7) — never a silent grey button. A track with no steady
+    /// beat, or none that reads, is explained by the card above.
+    static var cutToBeatWaitsForBeats: String {
+        String(localized: "Ready once the beats are found.", table: table, comment: "Video Studio beats: under a dimmed Cut Clips to Beat while the track is still being analysed")
+    }
+
+    /// The preview when nothing would move: Apply is dimmed and says why.
+    static var cutsAlreadyOnBeat: String {
+        String(localized: "Every cut is already on the beat", table: table, comment: "Video Studio beats: Cut to Beat preview summary when no cut would move")
+    }
+
     /// The cover's shorter line under the button (F2_DC_Beats).
     static var cutToBeatExplainerShort: String {
         String(localized: "Every cut moves to the nearest bar. One undo.", table: table, comment: "Video Studio beats on the Duo cover: under Cut Clips to Beat — what it does, short")
@@ -112,6 +124,8 @@ extension VideoStudioCopy {
         let moving = String(localized: "\(count) cuts move · largest \(shift)", table: table, comment: "Video Studio beats: the Cut to Beat preview's summary — how many cuts move and the largest move (plural)")
         guard cannotMove > 0 else { return moving }
         let stuck = String(localized: "\(cannotMove) can't move", table: table, comment: "Video Studio beats: in the Cut to Beat summary — cuts whose clip cannot reach its bar (plural)")
+        // Nothing moves: only what is stuck, not "0 cuts move · +0.0s".
+        guard count > 0 else { return stuck }
         return moving + " · " + stuck
     }
 
