@@ -76,6 +76,7 @@ struct QuickVideoScreen: View {
                 PlayerLayerView(player: player)
                     .ignoresSafeArea()
                 titleCard(studio)
+                creditCard(studio)
             }
             Color.clear
                 .contentShape(Rectangle())
@@ -190,6 +191,32 @@ struct QuickVideoScreen: View {
             .allowsHitTesting(false)
             .transition(.opacity)
             .animation(EditorTheme.animation, value: studio.currentTime < QuickVideoGenerator.titleSeconds)
+        }
+    }
+
+    /// The closing credit of the bundled songs (§6), over the last 3 s like
+    /// the exported file's overlay — drawn here for the same reason as the
+    /// title card.
+    @ViewBuilder
+    private func creditCard(_ studio: VideoStudioModel) -> some View {
+        // Not once it has ended: Play Again sits where the credit would.
+        let isShowing = studio.totalDuration - studio.currentTime <= QuickVideoGenerator.creditSeconds && !hasEnded(studio)
+        if isShowing, let model, !model.musicCredits.isEmpty {
+            VStack(spacing: AppTheme.Spacing.md) {
+                Text("Music")
+                    .font(.footnote.weight(.semibold))
+                ForEach(model.musicCredits, id: \.self) { line in
+                    Text(verbatim: line)
+                        .font(.caption)
+                }
+            }
+            .foregroundStyle(theme.tools.panelText)
+            .multilineTextAlignment(.center)
+            .shadow(color: theme.tools.rulerValueShadow, radius: 10, y: 2)
+            .padding(.horizontal, AppTheme.Spacing.xl)
+            .allowsHitTesting(false)
+            .transition(.opacity)
+            .animation(EditorTheme.animation, value: isShowing)
         }
     }
 
@@ -337,6 +364,15 @@ struct QuickVideoScreen: View {
         Menu {
             Button { chooseMusic { await model.setMusic(.none) } } label: {
                 Label("No Music", systemImage: model.music == .none ? "checkmark" : "")
+            }
+            Section("Included Songs") {
+                ForEach(MusicTrackCatalog.availableTracks) { track in
+                    Button { chooseMusic { await model.setMusic(.bundled(track)) } } label: {
+                        // A menu row reads a second Text as its subtitle.
+                        Label(track.displayName, systemImage: model.music == .bundled(track) ? "checkmark" : "")
+                        Text(track.mood.title)
+                    }
+                }
             }
             if !importedMusic.tracks.isEmpty {
                 Section("My Music") {

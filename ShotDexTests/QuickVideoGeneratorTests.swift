@@ -333,4 +333,55 @@ struct QuickVideoGeneratorTests {
         QuickVideoGenerator.applyStudioDefaults(to: &single)
         #expect(single.clips[0].effect == .none && single.transitions.isEmpty)
     }
+
+    // MARK: Bundled songs (§6)
+
+    @Test func creditSitsOnTheLastThreeSeconds() {
+        let credits = QuickVideoGenerator.creditOverlays(["\u{201C}Dreamer\u{201D} Kevin MacLeod · CC BY 4.0"], videoEnd: 30)
+        #expect(credits.count == 1)
+        #expect(credits[0].start == 27 && credits[0].duration == 3)
+        #expect(credits[0].overlay.text.contains("Kevin MacLeod"))
+        #expect(credits[0].overlay.center.x == 0.5 && credits[0].overlay.center.y == 0.5)
+        #expect(QuickVideoGenerator.creditOverlays([], videoEnd: 30).isEmpty)
+        // A video shorter than the credit shows it all along.
+        let short = QuickVideoGenerator.creditOverlays(["x"], videoEnd: 2)
+        #expect(short[0].start == 0 && short[0].duration == 2)
+    }
+
+    @Test func bundledChainStartsWithTheChoiceAndWraps() {
+        let ids = MusicTrackCatalog.availableTracks.map(\.id)
+        let chain = MusicTrackCatalog.chain(startingWith: ids[2]).map(\.id)
+        #expect(chain == Array(ids[2...] + ids[..<2]))
+        #expect(MusicTrackCatalog.chain(startingWith: "missing").isEmpty)
+    }
+
+    /// Every catalog entry has its file in the app and a credit naming its
+    /// author — the licence's one condition.
+    @Test func everyBundledSongShipsWithItsCredit() {
+        for track in MusicTrackCatalog.availableTracks {
+            #expect(track.url != nil, "\(track.id).m4a is not in the app bundle")
+            #expect(track.credit.contains(track.artist) && track.credit.contains("4.0"))
+            // The author's site or the licence link, as each asks.
+            #expect(track.credit.contains("incompetech.com") || track.credit.contains("scottbuckley.com.au"))
+            #expect(MusicTrackCatalog.track(id: track.id) == track)
+        }
+    }
+
+    /// `songsCover` agrees with where `musicTracks` places the songs: true
+    /// exactly when the last song, played once, reaches the end.
+    @Test func songsCoverMatchesPlacement() {
+        let songs = [Self.song(bpm: 100, duration: 60, id: "a"), Self.song(bpm: 100, duration: 40, id: "b")]
+        let reach = 60 + 40 - 2 * QuickVideoGenerator.songCrossfade
+        for length in [30.0, 59, 61, reach - 0.5, reach, reach + 0.5, 150] {
+            let tracks = QuickVideoGenerator.musicTracks(songs, length: length)
+            let ids = tracks.compactMap { track -> String? in
+                if case .bundled(let id) = track.source { return id }
+                return nil
+            }
+            // Covered = no song plays a second time.
+            let repeats = Set(ids).count < ids.count
+            #expect(QuickVideoGenerator.songsCover(songs, length: length) == !repeats, "length \(length)")
+        }
+        #expect(!QuickVideoGenerator.songsCover([Self.song(bpm: 100, duration: 5)], length: 3))
+    }
 }

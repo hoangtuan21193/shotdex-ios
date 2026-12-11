@@ -1226,6 +1226,14 @@
    "w": 402,
    "x": 17352,
    "y": 4834
+  },
+  "PH_MusicCredits.dc.html": {
+   "h": 874,
+   "title": "Settings › Music Credits: 6 bài đi kèm CC BY 4.0, câu ghi công nguyên văn + Song Page; link giấy phép — FS-12.19 §6",
+   "w": 402,
+   "x": 17834,
+   "y": 4834,
+   "radius": 44
   }
  },
  "createdOnFiles": {
@@ -1468,7 +1476,8 @@
   "PH_Unlock.dc.html",
   "PH_ExternalDisplay.dc.html",
   "PH_QV_Playing.dc.html",
-  "PH_QV_Chrome.dc.html"
+  "PH_QV_Chrome.dc.html",
+  "PH_MusicCredits.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",

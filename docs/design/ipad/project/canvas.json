@@ -1146,6 +1146,13 @@
    "w": 1920,
    "x": 27664,
    "y": 6620
+  },
+  "IP_MusicCredits.dc.html": {
+   "h": 1032,
+   "title": "Settings › Music Credits: sheet 540 — 6 bài CC BY 4.0, câu ghi công + Song Page — FS-12.19 §6",
+   "w": 1376,
+   "x": 29664,
+   "y": 6620
   }
  },
  "order": [
@@ -1306,7 +1313,8 @@
   "IP_WidgetPhotoBehind.dc.html",
   "IP_QV_Playing.dc.html",
   "IP_QV_Chrome.dc.html",
-  "IP_QV_External.dc.html"
+  "IP_QV_External.dc.html",
+  "IP_MusicCredits.dc.html"
  ],
  "notes": {
   "sec_app": {

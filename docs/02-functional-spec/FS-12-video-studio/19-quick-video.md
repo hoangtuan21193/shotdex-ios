@@ -96,8 +96,15 @@ thường — không có kiểu dữ liệu riêng (A1).
 
 ## 6. Nhạc
 
-- **Bài đi kèm (D5):** 4–6 bài CC0 hoặc CC-BY, mỗi bài một file giấy phép + nguồn trong repo, lưới nhịp tính sẵn lúc build;
-  bài CC-BY ghi tên tác giả ở Settings → About → Music Credits. Đọc lại giấy phép từng bài trước khi thêm.
+- **Bài đi kèm (D5, làm 2026-12-12):** 6 bài CC BY 4.0 trong `Resources/Music` (AAC 160 kbps, ~25 MB), nguồn + câu ghi
+  công nguyên văn ở `Resources/Music/CREDITS.md`, danh sách ở `MusicTrackCatalog` (Dreamer, Dream Culture — Calm; Montauk
+  Point, Brightly Fancy — Upbeat; Born Of The Sky, Americana — Cinematic). Menu Nhạc: mục **Included Songs**, mỗi bài
+  một dòng tên + tâm trạng. Lưới nhịp **không** tính sẵn lúc build: đọc lần đầu bài được chọn rồi nằm trong cache phân
+  tích như bài Files; bài kế chỉ đọc khi video dài hơn bài trước.
+- **Ghi công:** Settings › nút **Music Credits** dưới dòng phiên bản (sheet: câu ghi công từng bài, link trang bài, link
+  giấy phép) — Settings không có mục About. Và video dùng bài đi kèm có chữ "Music" + câu ghi công **nguyên văn** của từng
+  bài phát trong video, giữa khung trong 3 s cuối (lúc hình mờ ra đen); là overlay của project nên nằm trong file xuất và
+  sửa/xoá được trong Studio. Danh sách bài kế dừng ở bài không đọc được, hoặc bài không có nhịp đều sau bài có nhịp.
 - **From Music… (D4):** chọn trong thư viện Nhạc; bài dùng được thì chép vào My Music như Files-import. Bài khoá hoặc chỉ
   có trên mạng → "This song is protected or streamed from Apple Music, so it can't be used in a video. Choose a song
   downloaded to this iPhone, or add one from Files." Lần đầu xin quyền Media & Apple Music; từ chối → hàng mờ + đường
@@ -156,6 +163,7 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | AC-17 | project mới 5 ảnh mở trong Studio từ Creations | mở | 4 mốc mờ chồng 0,5 s; mọi ảnh có chuyển động khác None | `QuickVideoGeneratorTests.studioDefaultsCrossfadeAndMove` (đường model: chưa có test) |
 | AC-18 | iPhone · iPad · Duo trong · Duo ngoài | dựng trạng thái đang phát và chrome | khớp board `*_QV_*` lệch ≤ 2pt | một phần (2026-12-11): iPhone 17 26.5 và iPad Pro 13 26.5 (album Dublin, `sim-shot`) đúng bố cục board bằng mắt; chưa đo ≤ 2pt (`design-board compare`); Duo chưa chạy được route |
 | AC-19 | nhạc từ Files 20 s, album cần 45 s | sinh project | bài phát lại từ đầu, mờ chồng 18–20 s; mốc cắt sau đó theo lưới của lần phát mới | `QuickVideoGeneratorTests.shortSongRepeats` |
+| AC-20 | chọn Dreamer (3:24) ở Included Songs, album cần 30 s | sinh project | nhạc Dreamer, mốc trên nhịp; 3 s cuối có câu ghi công nguyên văn của Dreamer giữa khung; Settings › Music Credits liệt kê đủ 6 bài | `QuickVideoGeneratorTests.creditSitsOnTheLastThreeSeconds`, `.everyBundledSongShipsWithItsCredit`, `.bundledChainStartsWithTheChoiceAndWraps`; trên màn: ⚠️ chưa có |
 
 **Chưa chứng minh được:** tất cả (spec mới).
 
@@ -170,4 +178,4 @@ Album mẫu: 12 ảnh (3 ngang, 9 dọc) chụp cách nhau ≥ 1 phút + 1 video
 | Simulator iOS 27.0: xem trước báo -11800/-12784 với mọi video composition trên layer | lỗi runtime simulator (như Studio); kiểm trên 26.5 |
 | Album / smart album rất lớn: đọc danh sách ảnh lúc chạm Make Video | đã chuyển ra luồng nền (2026-12-11): `QuickVideoLaunch` mang hàm đọc, `QuickVideoModel.start()` gọi trong task tách rời, Back huỷ giữa chừng; chưa đo ở 55k |
 
-**Chưa làm (2026-12-11):** nhạc đi kèm (chờ đọc giấy phép từng bài), From Music… (AC-14), câu báo lỗi bài khoá theo §6.
+**Chưa làm (2026-12-12):** From Music… (AC-14), câu báo lỗi bài khoá theo §6. Nhạc đi kèm đã có (2026-12-12).

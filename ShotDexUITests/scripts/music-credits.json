@@ -1,0 +1,87 @@
+{
+  "steps": [
+    {
+      "action": "launch"
+    },
+    {
+      "action": "wait",
+      "seconds": 6
+    },
+    {
+      "action": "tap",
+      "label": "Library"
+    },
+    {
+      "action": "wait",
+      "seconds": 2
+    },
+    {
+      "action": "tap",
+      "label": "Settings",
+      "type": "button"
+    },
+    {
+      "action": "wait",
+      "seconds": 3
+    },
+    {
+      "action": "swipe",
+      "x": 0.5,
+      "y": 0.75,
+      "direction": "up",
+      "distance": 0.6
+    },
+    {
+      "action": "swipe",
+      "x": 0.5,
+      "y": 0.75,
+      "direction": "up",
+      "distance": 0.6
+    },
+    {
+      "action": "swipe",
+      "x": 0.5,
+      "y": 0.75,
+      "direction": "up",
+      "distance": 0.6
+    },
+    {
+      "action": "swipe",
+      "x": 0.5,
+      "y": 0.75,
+      "direction": "up",
+      "distance": 0.6
+    },
+    {
+      "action": "swipe",
+      "x": 0.5,
+      "y": 0.75,
+      "direction": "up",
+      "distance": 0.6
+    },
+    {
+      "action": "wait",
+      "seconds": 2
+    },
+    {
+      "action": "screenshot",
+      "name": "01-footer"
+    },
+    {
+      "action": "tap",
+      "label": "Music Credits"
+    },
+    {
+      "action": "wait",
+      "seconds": 3
+    },
+    {
+      "action": "screenshot",
+      "name": "02-credits"
+    },
+    {
+      "action": "dump",
+      "name": "02-credits"
+    }
+  ]
+}

@@ -223,6 +223,33 @@ enum QuickVideoGenerator {
 
     static let titleSeconds: Double = 2.5
 
+    /// The closing credit (§6): each bundled song's credit line word for
+    /// word, as its author asks under CC BY 4.0, centred over the last 3 s
+    /// while the picture fades out — centred so wrapped lines cannot run off
+    /// the frame. Part of the project, so it is in the exported file; empty
+    /// when no bundled song plays.
+    static func creditOverlays(_ lines: [String], videoEnd: Double) -> [TimedOverlay] {
+        guard !lines.isEmpty, videoEnd > 0 else { return [] }
+        var overlay = PhotoOverlay.text()
+        overlay.text = (["Music"] + lines).joined(separator: "\n\n")
+        overlay.size = 0.026
+        overlay.maximumWidth = 0.8
+        overlay.center = NormalizedPoint(x: 0.5, y: 0.5)
+        overlay.shadowOpacity = 0.55
+        overlay.shadowRadius = 0.25
+        overlay.shadowOffsetY = 0.05
+        var timed = TimedOverlay(overlay: overlay)
+        let seconds = min(creditSeconds, videoEnd)
+        timed.duration = seconds
+        timed.start = videoEnd - seconds
+        timed.animateIn = .fade
+        timed.animateOut = .none
+        timed.inDuration = 0.5
+        return [timed]
+    }
+
+    static let creditSeconds: Double = 3
+
     // MARK: - Choosing pictures
 
     static func chronological(_ items: [QuickVideoItem]) -> [QuickVideoItem] {
@@ -490,6 +517,17 @@ enum QuickVideoGenerator {
             index += 1
         }
         return result
+    }
+
+    /// The songs, placed as `musicTracks` places them, run at least
+    /// `length` seconds — no song has to repeat or be added (§4).
+    static func songsCover(_ songs: [QuickVideoSong], length: Double) -> Bool {
+        let songs = songs.filter { $0.duration >= minimumSongSeconds }
+        guard !songs.isEmpty else { return false }
+        // Each song hands over `songCrossfade` before it ends — the last
+        // one too, so the next would start there.
+        let nextStart = songs.reduce(0) { $0 + $1.duration } - Double(songs.count) * songCrossfade
+        return nextStart >= length - 0.05
     }
 
     static func musicTracks(_ songs: [QuickVideoSong], length: Double) -> [MusicTrack] {

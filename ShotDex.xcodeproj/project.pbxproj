@@ -474,6 +474,7 @@
 				Features/Settings/AI/SettingsAIScreen.swift,
 				Features/Settings/CameraDatabaseScreen.swift,
 				Features/Settings/CompressionPresetsScreen.swift,
+				Features/Settings/MusicCreditsScreen.swift,
 				Features/Settings/PhotoWidgetDesignsScreen.swift,
 				Features/Settings/PhotoWidgetFontPicker.swift,
 				Features/Settings/PhotoWidgetPickers.swift,

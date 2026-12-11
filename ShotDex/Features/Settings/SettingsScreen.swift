@@ -78,6 +78,7 @@ struct SettingsScreen: View {
     @State private var unknownCameraCount = 0
     @State private var fileServerNames: [String] = []
     @State private var isClearIndexConfirmationPresented = false
+    @State private var isMusicCreditsPresented = false
     @State private var isResetMappingsConfirmationPresented = false
     @State private var isClearScanConfirmationPresented = false
     @State private var notificationAuthorization: NotificationAuthorizationState = .notDetermined
@@ -130,6 +131,7 @@ struct SettingsScreen: View {
             .environment(navigation)
             // Above the panes: a sheet hung on a list section is torn down
             // with the row that presented it.
+            .sheet(isPresented: $isMusicCreditsPresented) { MusicCreditsScreen() }
             .sheet(isPresented: $isAddingSource) {
                 AddSourceSheet()
                     .environment(dependencies)
@@ -349,6 +351,10 @@ struct SettingsScreen: View {
     private var rootFooter: some View {
         VStack(spacing: AppTheme.Spacing.sm) {
             Text(Self.versionLine)
+                .frame(maxWidth: .infinity)
+            Button("Music Credits") { isMusicCreditsPresented = true }
+                .font(.footnote)
+                .foregroundStyle(accent)
                 .frame(maxWidth: .infinity)
             Text("Albums and smart albums are in Collections; charts and gear statistics are in Collections › Utilities › Statistics. Pinch the photo grid to change how many columns it shows.", comment: "Settings root footer: where the things that are not settings live")
                 .frame(maxWidth: .infinity, alignment: .leading)

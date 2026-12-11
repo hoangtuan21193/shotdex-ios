@@ -1,0 +1,90 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexQuickVideoKeepsChrome",
+    "-ShotDexCreateVideoOpensQuickVideo"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Collections"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Recently Added"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "tap",
+   "label": "More"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Make Video"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.4
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Music: No Music"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "m1_menu"
+  },
+  {
+   "action": "tap",
+   "label": "Dreamer"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "m2_chosen",
+   "type": "staticText"
+  },
+  {
+   "action": "wait",
+   "seconds": 50
+  },
+  {
+   "action": "dump",
+   "name": "m4_end",
+   "type": "button"
+  }
+ ]
+}
