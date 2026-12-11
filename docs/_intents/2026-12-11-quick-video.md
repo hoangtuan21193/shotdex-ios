@@ -5,9 +5,9 @@
 | Tác giả | user + Claude (review 2026-12-11) |
 | Ngày | 2026-12-11 |
 | Trạng thái | accepted (2026-12-11) |
-| Tiến độ | **chưa làm** (2026-12-11) — chưa có spec |
+| Tiến độ | **chưa làm** (2026-12-11) — spec FS-12.19, 19 AC |
 | Nguồn | phản hồi người dùng: "phần lớn người dùng phổ thông, ban đầu phải tạo được video nhanh nhất" |
-| Spec sinh ra từ đây | (điền khi sang Design — dự kiến FS-12.19 Quick Video) |
+| Spec sinh ra từ đây | [FS-12.19 Quick Video](../02-functional-spec/FS-12-video-studio/19-quick-video.md) |
 
 ## Problem — vấn đề
 

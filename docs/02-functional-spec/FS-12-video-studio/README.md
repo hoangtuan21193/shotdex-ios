@@ -36,6 +36,7 @@ nhạc, chữ, và một tầng màu đủ để grade.
 | 17 | [Cắt từng khung](17-precise-trim-and-input.md) | F6 — kính lúp, ±1 khung, Frame zoom, Apple Pencil |
 | 17b | [Bàn phím và con trỏ](17b-keyboard-and-pointer.md) | F6 — 28 phím, danh sách khi giữ ⌘, In–Out chỉ để xem, skim bằng con trỏ |
 | 18 | [Lưu nháp video](18-drafts.md) | tự lưu ~1 s sau mỗi thay đổi và ngay khi Back/xuống nền; Back không hỏi Discard; nháp và bản đã xuất chung một danh sách |
+| 19 | [Quick Video](19-quick-video.md) | album thành video có nhạc trong vài chạm: màn phủ kín chrome ẩn, ảnh đổi đúng nhịp, gom ảnh trùng, Short · 1 min · 3 min · All Photos, TV 16:9, Edit in Studio |
 
 ## Quy tắc chung
 
