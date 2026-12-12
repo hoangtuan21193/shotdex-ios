@@ -53,6 +53,15 @@ Board: `PH_Compress` · `IP_Compress` · `DI_Compress` · `DC_Compress` · `*_Co
   - Cửa sổ thấp (cao dưới 720pt, [NF-05 §4](../../04-non-functional-design/NF-05-device-and-os-compatibility.md))
     vẫn giữ hai pane; preview không có chiều cao cố định, nút chính ghim đáy cột phải và thấy được ở 669pt.
   - *Vì* ở Duo trong 669pt, cột một hàng đẩy nút xuống 130–230pt dưới đáy.
+- **Duo màn trong — rail bên phải** (user 2026-12-13, board `DI_Compress`; thay hai pane ở trên cho riêng
+  màn này): ảnh (hoặc carousel) chạy sát panel, không khung, không lề. Dải 84pt bên phải là rail như các công
+  cụ Create (DESIGN.md, hàng "Nút trên dải phải của Duo"): nhóm trên có năm ô chỉ icon — **Size** (danh sách
+  preset, tên + dòng mô tả), **Quality** (thanh trượt dọc, số ước lượng dung lượng ngay dưới), **Format**
+  (danh sách), **Metadata** (danh sách, mỗi mức một dòng mô tả), **Originals** (danh sách Keep / Delete;
+  glyph đỏ khi đang xoá; Delete mờ kèm lý do khi có watermark, FS-05.04 §5); ô **Watermark** ở tầm ngón cái
+  mở màn Watermark. Mỗi ô mở **một** panel hẹp cạnh rail; bấm lại ô hoặc chạm vào ảnh thì đóng (kéo để dời
+  crop Fill vẫn là kéo, không đóng). Cancel ✕ nằm đầu thanh trên (không vào dải dọc, để dải chỉ còn rail),
+  nút chính **giữ nguyên chữ** (D4) ở cuối thanh trên như iPad (FS-21.02b §2), không ghim dưới ảnh.
 - **Mọi cửa sổ khác** (iPhone, iPad dọc, Split View, Duo ngoài): một cột, form tối đa 700pt căn giữa, nút chính
   **ghim trên home indicator**; nội dung cuộn chừa đúng chiều cao nút để mục cuối không bị che.
 - **Nút chính nói hết việc nó làm** (D4): Delete Originals bật → *"Resize 8 Photos and Delete Originals"* (một

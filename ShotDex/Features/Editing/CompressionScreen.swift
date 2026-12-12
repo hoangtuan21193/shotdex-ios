@@ -48,10 +48,20 @@ struct CompressionScreen: View {
     /// The frame's inspector column (FS-21 K8): Hide Inspector gives the
     /// preview the window.
     @State private var isInspectorShown = true
+    @Environment(\.isDuoInner) private var isDuoInner
+    /// The panel open beside the Duo's rail; none at first, and the photo
+    /// takes the room.
+    @State private var duoPanel: DuoResizePanel?
 
     /// The iPad frame's layout: inspector 360 on the right, the main action
     /// on the toolbar (FS-21.02b §2, AC-39, AC-58).
     private var usesInspectorLayout: Bool { ToolInspectorFrame.applies(toWidth: width) }
+
+    /// The Duo's inner display: each setting is a cell in the strip iOS
+    /// keeps for its status bar and opens one narrow panel, as on the Create
+    /// tools; Cancel and the main action, in words, go on the toolbar as on
+    /// iPad (user 2026-12-13, board `DI_Compress`).
+    private var usesDuoRail: Bool { isDuoInner && isWide && !usesInspectorLayout }
 
     /// iOS 26's toolbar floats its items over the content; before it, the
     /// inspector's scroll would pass under a clear bar and its title.
@@ -109,12 +119,15 @@ struct CompressionScreen: View {
                         .keyboardShortcut(.cancelAction)
                     }
                 }
-                .prefersVerticalBar()
+                .prefersVerticalBar(!usesDuoRail)
                 // The frame: Hide Inspector, then the main action at the
-                // trailing edge — always in sight, never under a scroll.
-                if usesInspectorLayout, let controller, !controller.didFinish {
+                // trailing edge — always in sight, never under a scroll. The
+                // Duo's rail layout puts it there too, its words whole.
+                if usesInspectorLayout || usesDuoRail, let controller, !controller.didFinish {
                     ToolbarItemGroup(placement: .primaryAction) {
-                        ToolInspectorToggle(isShown: $isInspectorShown)
+                        if usesInspectorLayout {
+                            ToolInspectorToggle(isShown: $isInspectorShown)
+                        }
                         ToolPrimaryToolbarButton(
                             title: actionTitle(controller),
                             // Only when it still says the whole job: a short
@@ -217,6 +230,9 @@ struct CompressionScreen: View {
                 controls(controller)
             }
             .disabled(controller.isExporting)
+        } else if usesDuoRail {
+            duoLayout(controller)
+                .disabled(controller.isExporting)
         } else if width >= WideLayout.minimumWidth {
             // Wide (the Duo's inner display): the photo fills the
             // leading side and the controls are an inspector beside it, with
@@ -266,19 +282,193 @@ struct CompressionScreen: View {
     }
 
     /// The one photo, or the batch's gallery. `height` nil fills what the
-    /// wide layout gives it.
+    /// wide layout gives it. `isFlush` drops the card behind the photo.
     @ViewBuilder
-    private func preview(_ controller: CompressionController, height: CGFloat?) -> some View {
+    private func preview(_ controller: CompressionController, height: CGFloat?, isFlush: Bool = false) -> some View {
         if assets.count == 1 {
-            CompressionPreview(controller: controller)
+            CompressionPreview(controller: controller, isFlush: isFlush)
                 .frame(height: height)
         } else {
             CompressionGallery(
                 assets: assets,
                 photoLibrary: dependencies.photoLibrary,
-                stamp: { controller.watermarkStamp(for: $0) }
+                stamp: { controller.watermarkStamp(for: $0) },
+                isFlush: isFlush
             )
             .frame(height: height)
+        }
+    }
+
+    // MARK: The Duo's rail
+
+    /// The photo flush to the open panel, the rail in the strip beside it.
+    /// A tap on the photo puts the panel away; a drag still moves a Fill
+    /// crop.
+    private func duoLayout(_ controller: CompressionController) -> some View {
+        GeometryReader { proxy in
+            HStack(spacing: 0) {
+                preview(controller, height: nil, isFlush: true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .duoRailDismissesOnTap(duoPanel != nil) { closeDuoPanel() }
+                if let duoPanel {
+                    duoPanelView(duoPanel, controller)
+                }
+                duoRail(controller)
+                    .frame(width: DuoRail.width(trailingInset: proxy.safeAreaInsets.trailing))
+            }
+            .ignoresSafeArea(edges: .trailing)
+        }
+    }
+
+    /// No round button on top: Cancel and Resize are on the toolbar. The
+    /// settings in the order the form has them; Watermark, which changes
+    /// the picture, at thumb height.
+    private func duoRail(_ controller: CompressionController) -> some View {
+        DuoToolRail {
+            EmptyView()
+        } panels: {
+            DuoRailGroup {
+                ForEach(DuoResizePanel.allCases, id: \.self) { panel in
+                    let deletes = panel == .originals && controller.deletesOriginals
+                    DuoRailCell(systemImage: panel.systemImage, accessibilityLabel: panel.title,
+                                isSelected: duoPanel == panel, isOn: deletes, onTint: theme.danger) {
+                        withAnimation(AppTheme.Motion.standard) { duoPanel = duoPanel == panel ? nil : panel }
+                    }
+                    .accessibilityValue(duoValue(panel, controller))
+                }
+            }
+        } tools: {
+            DuoRailGroup {
+                DuoRailCell(systemImage: "signature", accessibilityLabel: WatermarkCopy.watermark(),
+                            isOn: controller.watermarkTemplate != nil) {
+                    closeDuoPanel()
+                    watermarkModel = makeWatermarkModel(controller)
+                }
+                .accessibilityValue(controller.watermarkRowValue)
+            }
+        }
+    }
+
+    private func closeDuoPanel() {
+        withAnimation(AppTheme.Motion.standard) { duoPanel = nil }
+    }
+
+    /// What each cell is set to, for VoiceOver: the rail shows only glyphs.
+    private func duoValue(_ panel: DuoResizePanel, _ controller: CompressionController) -> String {
+        switch panel {
+        case .size: controller.selectedPreset.name
+        case .quality: "\(Int((controller.quality * 100).rounded()))%"
+        case .format: Self.formatTitle(controller.format)
+        case .metadata: String(localized: controller.metadata.title)
+        case .originals: controller.deletesOriginals ? String(localized: "Delete Originals") : String(localized: "Keep Originals")
+        }
+    }
+
+    private static func formatTitle(_ format: PhotoOutputFormat) -> String {
+        switch format {
+        case .preserve: String(localized: "Same as Original")
+        case .jpeg: "JPEG"
+        case .heic: "HEIC"
+        }
+    }
+
+    @ViewBuilder
+    private func duoPanelView(_ panel: DuoResizePanel, _ controller: CompressionController) -> some View {
+        switch panel {
+        case .size:
+            DuoRailPanel(title: panel.title, width: DuoRail.listWidth, onDismiss: closeDuoPanel) {
+                VStack(spacing: 2) {
+                    ForEach(controller.presets) { preset in
+                        DuoRailListRow(title: preset.name, subtitle: presetDetail(preset),
+                                       isSelected: controller.selectedPresetID == preset.id) {
+                            controller.choosePreset(preset.id)
+                        }
+                    }
+                    if assets.count > 1 {
+                        DuoRailFootnote(text: String(localized: "Bulk Fill presets use a centered crop for every photo."))
+                    }
+                }
+                .padding(.horizontal, AppTheme.Spacing.xs)
+            }
+        case .quality:
+            DuoRailPanel(title: panel.title, width: DuoRail.sliderWidth, onDismiss: closeDuoPanel) {
+                DuoRailSlider(
+                    value: controller.quality * 100, range: 10...100,
+                    valueText: "\(Int((controller.quality * 100).rounded()))%",
+                    detail: controller.isEstimating ? String(localized: "Estimating size…") : controller.estimatedSizeText,
+                    detent: 80, step: 5,
+                    accessibilityName: panel.title,
+                    onDrag: {
+                        controller.quality = min(1, max(0.1, $0 / 100))
+                        controller.scheduleEstimate()
+                    },
+                    onReset: {
+                        controller.quality = 0.8
+                        controller.scheduleEstimate()
+                    }
+                )
+            }
+        case .format:
+            DuoRailPanel(title: panel.title, width: DuoRail.listWidth, onDismiss: closeDuoPanel) {
+                VStack(spacing: 2) {
+                    ForEach(controller.sourceIsRAW ? [PhotoOutputFormat.jpeg, .heic] : [.preserve, .jpeg, .heic], id: \.self) { format in
+                        DuoRailListRow(title: Self.formatTitle(format), isSelected: controller.format == format) {
+                            controller.format = format
+                            controller.schedulePreviewUpdate()
+                        }
+                    }
+                    if controller.willFallbackToJPEG {
+                        DuoRailFootnote(text: String(localized: "HEIC encoding isn't available on this device. ShotDex will save JPEG instead."),
+                                        color: theme.warning)
+                    }
+                }
+                .padding(.horizontal, AppTheme.Spacing.xs)
+            }
+        case .metadata:
+            DuoRailPanel(title: panel.title, width: DuoRail.listWidth, onDismiss: closeDuoPanel) {
+                VStack(spacing: 2) {
+                    ForEach(MetadataLevel.allCases, id: \.self) { level in
+                        DuoRailListRow(title: String(localized: level.title), subtitle: String(localized: level.detail),
+                                       isSelected: controller.metadata == level) {
+                            controller.metadata = level
+                            controller.scheduleEstimate()
+                        }
+                    }
+                }
+                .padding(.horizontal, AppTheme.Spacing.xs)
+            }
+        case .originals:
+            let locked = controller.isDeleteOriginalsLocked
+            DuoRailPanel(title: panel.title, width: DuoRail.listWidth, onDismiss: closeDuoPanel) {
+                VStack(spacing: 2) {
+                    DuoRailListRow(
+                        title: String(localized: "Keep Originals"),
+                        subtitle: assets.count == 1
+                            ? String(localized: "The resized copy is saved next to the photo")
+                            : String(localized: "Each resized copy is saved next to its photo"),
+                        isSelected: !controller.deletesOriginals
+                    ) {
+                        controller.deleteOriginals = false
+                    }
+                    DuoRailListRow(
+                        title: String(localized: "Delete Originals"),
+                        // FS-05.04 §5: with a watermark the originals stay,
+                        // and the line says why.
+                        subtitle: locked
+                            ? WatermarkCopy.originalsAreKept()
+                            : assets.count == 1
+                                ? String(localized: "Remove the source photo after the resized copy is saved")
+                                : String(localized: "Remove each source photo after its resized copy is saved"),
+                        isSelected: controller.deletesOriginals
+                    ) {
+                        controller.deleteOriginals = true
+                    }
+                }
+                // Both rows, as the form's toggle: the stored choice waits
+                // untouched behind the watermark and comes back with it off.
+                .disabled(locked)
+                .padding(.horizontal, AppTheme.Spacing.xs)
+            }
         }
     }
 
@@ -715,19 +905,22 @@ struct CompressionGroupLabel: View {
 private struct CompressionPreview: View {
     @Environment(\.theme) private var theme
     @Bindable var controller: CompressionController
+    /// No card behind the photo and no margin round it (the Duo's rail
+    /// layout, where the photo runs to the panel).
+    var isFlush = false
     @State private var dragStartAnchor: NormalizedPoint?
 
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                RoundedRectangle.app(AppTheme.Radius.lg)
-                    .fill(theme.tools.panel)
+                RoundedRectangle.app(isFlush ? 0 : AppTheme.Radius.lg)
+                    .fill(isFlush ? theme.tools.background : theme.tools.panel)
                 if let image = controller.previewImage {
                     Image(uiImage: image)
                         .resizable()
                         .interpolation(.high)
                         .aspectRatio(contentMode: .fit)
-                        .padding(AppTheme.Spacing.sm)
+                        .padding(isFlush ? 0 : AppTheme.Spacing.sm)
                 } else {
                     ProgressView().tint(.white)
                 }
@@ -740,8 +933,8 @@ private struct CompressionPreview: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle.app(AppTheme.Radius.lg))
-            .contentShape(RoundedRectangle.app(AppTheme.Radius.lg))
+            .clipShape(RoundedRectangle.app(isFlush ? 0 : AppTheme.Radius.lg))
+            .contentShape(RoundedRectangle.app(isFlush ? 0 : AppTheme.Radius.lg))
             .gesture(
                 DragGesture()
                     .onChanged { value in
@@ -780,6 +973,7 @@ private struct CompressionGallery: View {
     let photoLibrary: PhotoLibraryService
     /// Each page's watermark, tokens filled for that photo (FS-05.04 §5).
     let stamp: (String) -> WatermarkStamp?
+    var isFlush = false
 
     @State private var currentIndex: Int?
 
@@ -793,7 +987,8 @@ private struct CompressionGallery: View {
                         CompressionGalleryPage(
                             asset: asset,
                             photoLibrary: photoLibrary,
-                            stamp: stamp(asset.localIdentifier)
+                            stamp: stamp(asset.localIdentifier),
+                            isFlush: isFlush
                         )
                             .frame(width: proxy.size.width)
                             .id(index)
@@ -821,6 +1016,7 @@ private struct CompressionGalleryPage: View {
     let asset: PHAsset
     let photoLibrary: PhotoLibraryService
     let stamp: WatermarkStamp?
+    var isFlush = false
 
     @State private var image: UIImage?
     /// `image` with the stamp, by the same raster as the file.
@@ -830,26 +1026,26 @@ private struct CompressionGalleryPage: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle.app(AppTheme.Radius.lg)
-                .fill(theme.tools.panel)
+            RoundedRectangle.app(isFlush ? 0 : AppTheme.Radius.lg)
+                .fill(isFlush ? theme.tools.background : theme.tools.panel)
             if let stamped, stamp != nil {
                 Image(decorative: stamped, scale: 1)
                     .resizable()
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
-                    .padding(AppTheme.Spacing.sm)
+                    .padding(isFlush ? 0 : AppTheme.Spacing.sm)
             } else if let image {
                 Image(uiImage: image)
                     .resizable()
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
-                    .padding(AppTheme.Spacing.sm)
+                    .padding(isFlush ? 0 : AppTheme.Spacing.sm)
             } else {
                 ProgressView().tint(.white)
             }
         }
-        .clipShape(RoundedRectangle.app(AppTheme.Radius.lg))
-        .padding(.horizontal, AppTheme.Spacing.xs)
+        .clipShape(RoundedRectangle.app(isFlush ? 0 : AppTheme.Radius.lg))
+        .padding(.horizontal, isFlush ? 0 : AppTheme.Spacing.xs)
         .onAppear(perform: load)
         .onDisappear(perform: cancel)
         .task(id: StampKey(hasImage: image != nil, stamp: stamp)) {
@@ -1133,6 +1329,31 @@ struct CompressionChoiceStyle: ButtonStyle {
                             lineWidth: 1
                         )
                 }
+        }
+    }
+}
+
+/// The Duo rail's cells on Resize, in the form's order (FS-03.07 §4).
+private enum DuoResizePanel: CaseIterable {
+    case size, quality, format, metadata, originals
+
+    var title: String {
+        switch self {
+        case .size: String(localized: "Size")
+        case .quality: String(localized: "Quality")
+        case .format: String(localized: "Format")
+        case .metadata: String(localized: "Metadata")
+        case .originals: String(localized: "Originals")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .size: "ruler"
+        case .quality: "gauge.with.dots.needle.50percent"
+        case .format: "doc"
+        case .metadata: "info.circle"
+        case .originals: "trash"
         }
     }
 }

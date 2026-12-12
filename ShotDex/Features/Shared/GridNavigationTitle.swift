@@ -104,6 +104,21 @@ extension ToolbarContent {
             self
         }
     }
+
+    /// The same when `prefers`; otherwise held in the horizontal bar. A tool
+    /// whose own rail holds the Duo inner display's strip keeps Cancel there,
+    /// leading, where the Create tools have it: left to itself iOS moves a
+    /// Cancel into the strip and over the rail's first cell (measured).
+    @ToolbarContentBuilder
+    func prefersVerticalBar(_ prefers: Bool) -> some ToolbarContent {
+        if prefers {
+            prefersVerticalBar()
+        } else if #available(iOS 27.1, *) {
+            axisBehavior(.horizontalOnly)
+        } else {
+            self
+        }
+    }
 }
 
 // MARK: - Cancel and confirm in a toolbar

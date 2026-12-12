@@ -65,6 +65,13 @@
    headline, "Compressed N videos · M already compact", `Compare Before and After` and
    `Delete Originals` side by side. `Stop` and `Done` move to the toolbar's trailing edge
    (FS-21.02b §2). The phone and the Duo cover keep the stacked layout with the button at the foot.
+   **Duo inner, setup (2026-12-13 at the user's request, board `DI_VideoCompress`):** the choices leave
+   the inspector for the rail in the right-hand strip, as on the Create tools (DESIGN.md, "Duo inner
+   rail"): two icon cells, **Quality** (a list, name and one line each) and **Size** (a short list), each
+   opening one narrow panel beside the rail; tapping its cell again or the video list closes it. The
+   estimate and the HDR/originals note head the video list, which runs to the panel. Cancel stays at the
+   leading end of the top bar and `Compress` keeps its word at the trailing end, as on iPad. Running and
+   finished are as above.
 9. iCloud originals are downloaded first (network allowed), with that phase shown in the
    per-file progress.
 

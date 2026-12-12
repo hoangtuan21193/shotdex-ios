@@ -52,6 +52,9 @@ struct VideoCompressionScreen: View {
     @State private var width: CGFloat = 0
     @State private var isStopConfirmationPresented = false
     @State private var isInspectorShown = true
+    @Environment(\.isDuoInner) private var isDuoInner
+    /// The panel open beside the Duo's rail; none at first.
+    @State private var duoPanel: DuoVideoPanel?
     /// Compare Videos open on this file (FS-24 §10).
     @State private var comparing: CompareStart?
 
@@ -65,6 +68,13 @@ struct VideoCompressionScreen: View {
     /// The iPad frame's tool layout (FS-21 K8, AC-69): choices in the 360pt
     /// column, Compress on the toolbar.
     private var usesInspectorLayout: Bool { ToolInspectorFrame.applies(toWidth: width) }
+    /// The Duo's inner display while setting up: Quality and Size are cells
+    /// in the strip iOS keeps for its status bar, each opening one narrow
+    /// list, and Compress goes on the toolbar in words (user 2026-12-13,
+    /// board `DI_VideoCompress`). Once the job runs it owns the screen.
+    private var usesDuoRail: Bool {
+        isDuoInner && width >= WideLayout.minimumWidth && !usesInspectorLayout && batch?.phase == .setup
+    }
 
     var body: some View {
         NavigationStack {
@@ -88,7 +98,7 @@ struct VideoCompressionScreen: View {
                             .keyboardShortcut(.cancelAction)
                     }
                 }
-                .prefersVerticalBar()
+                .prefersVerticalBar(!usesDuoRail)
                 // Wide, once the job runs: Stop and Done sit on the
                 // toolbar's trailing edge (FS-21.02b §2) and the screen
                 // below is the job itself.
@@ -104,7 +114,7 @@ struct VideoCompressionScreen: View {
                     if isWide, let batch {
                         switch batch.phase {
                         case .setup:
-                            if usesInspectorLayout {
+                            if usesInspectorLayout || usesDuoRail {
                                 // The main action at the toolbar's trailing
                                 // edge (FS-21.02b §2), where Stop and Done
                                 // follow it.
@@ -129,7 +139,7 @@ struct VideoCompressionScreen: View {
                         }
                     }
                 }
-                .prefersVerticalBar()
+                .prefersVerticalBar(!usesDuoRail)
             }
             .toolbarBackground(theme.tools.panelSolid, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -220,6 +230,8 @@ struct VideoCompressionScreen: View {
             } inspector: {
                 inspector(batch)
             }
+        } else if usesDuoRail {
+            duoLayout(batch)
         } else if isWide {
             // Wide (the Duo's inner display): the list of videos fills
             // the leading side and the choices are an inspector beside it,
@@ -272,6 +284,92 @@ struct VideoCompressionScreen: View {
     }
 
     private static let inspectorWidth: CGFloat = 340
+
+    // MARK: The Duo's rail
+
+    /// The videos flush to the open panel, the rail in the strip beside
+    /// them; the estimate heads the list, where the choices used to end.
+    private func duoLayout(_ batch: VideoCompressionBatch) -> some View {
+        GeometryReader { proxy in
+            HStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
+                        VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
+                            Text(VideoCompressionCopy.estimate(before: batch.sourceBytes, after: batch.estimatedBytes))
+                                .font(.footnote.monospacedDigit())
+                                .foregroundStyle(theme.tools.secondaryText)
+                            Text(VideoCompressionCopy.note)
+                                .font(.caption)
+                                .foregroundStyle(theme.tools.dimText)
+                        }
+                        header(batch)
+                        rows(batch)
+                    }
+                    .padding(.horizontal, AppTheme.Spacing.lg)
+                    .padding(.vertical, AppTheme.Spacing.md)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .duoRailDismissesOnTap(duoPanel != nil) { closeDuoPanel() }
+                if let duoPanel {
+                    duoPanelView(duoPanel, batch)
+                }
+                DuoToolRail {
+                    EmptyView()
+                } panels: {
+                    DuoRailGroup {
+                        ForEach(DuoVideoPanel.allCases, id: \.self) { panel in
+                            DuoRailCell(systemImage: panel.systemImage, accessibilityLabel: panel.title,
+                                        isSelected: duoPanel == panel) {
+                                withAnimation(AppTheme.Motion.standard) { duoPanel = duoPanel == panel ? nil : panel }
+                            }
+                            .accessibilityValue(panel == .quality
+                                                ? VideoCompressionCopy.name(batch.quality)
+                                                : VideoCompressionCopy.name(batch.size))
+                        }
+                    }
+                } tools: {
+                    EmptyView()
+                }
+                .frame(width: DuoRail.width(trailingInset: proxy.safeAreaInsets.trailing))
+            }
+            .ignoresSafeArea(edges: .trailing)
+        }
+    }
+
+    private func closeDuoPanel() {
+        withAnimation(AppTheme.Motion.standard) { duoPanel = nil }
+    }
+
+    @ViewBuilder
+    private func duoPanelView(_ panel: DuoVideoPanel, _ batch: VideoCompressionBatch) -> some View {
+        switch panel {
+        case .quality:
+            DuoRailPanel(title: panel.title, width: DuoRail.listWidth, onDismiss: closeDuoPanel) {
+                VStack(spacing: 2) {
+                    ForEach(VideoCompressionQuality.allCases) { quality in
+                        DuoRailListRow(title: VideoCompressionCopy.name(quality),
+                                       subtitle: VideoCompressionCopy.detail(quality),
+                                       isSelected: batch.quality == quality) {
+                            batch.quality = quality
+                        }
+                    }
+                }
+                .padding(.horizontal, AppTheme.Spacing.xs)
+            }
+        case .size:
+            DuoRailPanel(title: panel.title, width: DuoRail.shortListWidth, onDismiss: closeDuoPanel) {
+                VStack(spacing: 2) {
+                    ForEach(VideoCompressionSize.allCases) { size in
+                        DuoRailListRow(title: VideoCompressionCopy.name(size),
+                                       isSelected: batch.size == size, alignment: .center) {
+                            batch.size = size
+                        }
+                    }
+                }
+                .padding(.horizontal, AppTheme.Spacing.xs)
+            }
+        }
+    }
     /// The running and finished column on a wide screen: rows stay readable
     /// as one unit and the hero sits where the eye lands.
     private static let jobColumnWidth: CGFloat = 760 + 2 * AppTheme.Spacing.xl
@@ -670,6 +768,25 @@ struct VideoCompressionScreen: View {
             ProgressView().controlSize(.small).tint(.white)
         case .waiting, .stopped, .encoding, .downloading:
             EmptyView()
+        }
+    }
+}
+
+/// The Duo rail's cells on Compress Videos, in the form's order.
+private enum DuoVideoPanel: CaseIterable {
+    case quality, size
+
+    var title: String {
+        switch self {
+        case .quality: VideoCompressionCopy.quality
+        case .size: VideoCompressionCopy.size
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .quality: "gauge.with.dots.needle.50percent"
+        case .size: "ruler"
         }
     }
 }

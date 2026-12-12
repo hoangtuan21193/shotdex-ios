@@ -170,6 +170,9 @@ struct DuoRailCell: View {
     /// A switch that is on: the glyph in accent, no fill — the fill means a
     /// panel is open or a mode is in use, and a switch is neither.
     var isOn = false
+    /// The glyph's colour while the switch is on, where accent would say the
+    /// wrong thing (red for a switch that deletes).
+    var onTint: Color?
     /// A small dot: something in that panel wants a look.
     var hasBadge = false
     let action: () -> Void
@@ -178,7 +181,7 @@ struct DuoRailCell: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(EditorTheme.font(.headline))
-                .foregroundStyle(!isEnabled ? theme.tools.glyphDisabled : isSelected || isOn ? theme.accent : .white)
+                .foregroundStyle(glyphColor)
                 .frame(width: AppTheme.Size.glassButton, height: AppTheme.Size.glassButton)
                 .background(isSelected ? theme.tools.openCell : .clear, in: Circle())
                 .overlay(alignment: .topTrailing) {
@@ -194,6 +197,30 @@ struct DuoRailCell: View {
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var glyphColor: Color {
+        if !isEnabled { return theme.tools.glyphDisabled }
+        if isOn { return onTint ?? theme.accent }
+        return isSelected ? theme.accent : .white
+    }
+}
+
+/// A line of small print at the foot of a rail panel: a caveat that belongs
+/// to the choices above it.
+struct DuoRailFootnote: View {
+    @Environment(\.theme) private var theme
+    let text: String
+    var color: Color?
+
+    var body: some View {
+        Text(text)
+            .font(EditorTheme.maskSubtitle)
+            .foregroundStyle(color ?? theme.tools.dimText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, AppTheme.Spacing.sm)
+            .padding(.top, AppTheme.Spacing.xs)
     }
 }
 
