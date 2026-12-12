@@ -384,6 +384,7 @@
 				Features/Editing/PanoramaMergeScreen.swift,
 				Features/Editing/PhotoEditorController.swift,
 				Features/Editing/PhotoEditorScreen.swift,
+				Features/Editing/PhotoStackFramesList.swift,
 				Features/Editing/PhotoStackModel.swift,
 				Features/Editing/PhotoStackScreen.swift,
 				Features/Editing/PhotoStackSession.swift,
