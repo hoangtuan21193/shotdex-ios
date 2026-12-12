@@ -168,28 +168,42 @@ Nguồn: [intent](../../_intents/2026-12-12-widget-music-line.md), user nhận m
 
 - **Tab Content**, thẻ riêng dưới Weather: công tắc **Music** (icon `music.note`, ô màu hồng trên iPad).
   Mặc định **tắt**. Bật lần đầu khi quyền Media Library chưa hỏi thì app hỏi quyền **ngay lúc đó** (không bao
-  giờ hỏi khi mở app). Dưới công tắc một hàng **Music Access**: Allowed / Not Allowed (bấm mở Settings của
-  iOS) / Not Asked.
+  giờ hỏi khi mở app, và không hỏi khi design được đọc lại từ đĩa — chỉ khi chính tay bật). Dưới công tắc
+  một hàng **Music Access**: Allowed / Denied (nút Open Settings mở Settings của iOS) / Not Requested (nút
+  Allow Music Access) — cùng chữ với hàng Location Access. Quay lại app từ Settings của iOS thì hàng này và
+  bản xem trước tự đọc lại quyền.
 - **Trên widget** (một thành phần đặt riêng như Time/Weather, kéo được, đổi cỡ được, font/màu theo design):
-  - dòng 1: **tên bài** (đậm), dòng 2: **nghệ sĩ** (nhỏ, mờ hơn); mỗi dòng 1 dòng, cắt "…";
-  - hàng nút: **Trước · Phát/Dừng · Sau** (SF Symbols `backward.fill` / `play.fill`·`pause.fill` /
-    `forward.fill`), vùng bấm 28pt — nút widget, không phải nút app, nên không theo luật 44pt (HIG cho
-    widget). Cỡ **Small**: chỉ còn nút Phát/Dừng.
-  - Bấm nút chạy ngay trên Home Screen (App Intent của widget), **không mở app**; widget vẽ lại ngay sau
-    lần bấm.
+  - **một hàng**: chữ bên trái — **tên bài** (đậm) trên, **nghệ sĩ** (nhỏ, mờ hơn) dưới, mỗi dòng 1 dòng,
+    cắt "…" — và nút **bên phải** chữ: **Trước · Phát/Dừng · Sau** (SF Symbols `backward.fill` /
+    `play.fill`·`pause.fill` / `forward.fill`). Nút đặt cạnh chữ chứ không xuống dòng, để Music chỉ tốn
+    chiều cao của hai dòng chữ và lịch không bị đẩy mất;
+  - vùng bấm **34pt**, cách nhau 4pt — nút widget, không phải nút app, nên không theo luật 44pt, nhưng đủ
+    để bấm Dừng không trúng Sau (bỏ qua bài thì không undo được). Cỡ **Small**: chỉ còn nút Phát/Dừng.
+  - Bấm nút chạy ngay trên Home Screen (App Intent của widget), **không mở app**; sau lần bấm intent đợi
+    0,4 s rồi xin WidgetKit vẽ lại, để dòng hiện bài mới.
 - **Chỉ Apple Music** (`MPMusicPlayerController.systemMusicPlayer`). Nhạc của app khác (Spotify, YouTube
   Music…) iOS không cho đọc hay điều khiển — widget không giả vờ.
 - **Khi nào đúng bài:** widget đọc bài đang phát lúc dựng timeline; đang phát thì hẹn vẽ lại đúng lúc bài
-  hết (thời lượng − vị trí hiện tại), cộng mỗi lần bấm nút. Đổi bài bằng app khác thì widget có thể **trễ**
+  hết (thời lượng − vị trí hiện tại, **cộng 2 s** để Music đã sang bài kế khi widget đọc lại), cộng mỗi
+  lần bấm nút. WidgetKit có hạn mức vẽ lại mỗi ngày, nên lần hẹn theo bài **không sớm hơn 15 phút** sau lần
+  dựng trước: một bài 3 phút mà vẽ lại mỗi bài thì hết hạn mức trước trưa, và ảnh cũng thôi đổi. Bài ngắn
+  hơn thì tên bài trễ tới mốc 15 phút hoặc tới lần bấm nút kế tiếp. Đổi bài bằng app khác thì widget có thể **trễ**
   tới lần vẽ lại kế tiếp.
 - **Trạng thái rỗng:**
-  - không có gì trong hàng đợi → "Not Playing" + nút Phát (bấm thì phát tiếp hàng đợi của Music);
-  - quyền bị từ chối hoặc chưa hỏi → "Allow Music in ShotDex" và **không** có nút; chạm mở app tới hàng
-    Music Access;
+  - không có gì trong hàng đợi → "Not Playing" · dòng dưới "Apple Music" (nói rõ trình phát nào đang
+    rảnh — Spotify có thể đang phát) + nút Phát (bấm thì phát tiếp hàng đợi của Music);
+  - quyền bị từ chối hoặc chưa hỏi → "Music Access Needed" · "Tap to Allow" và **không** có nút; chạm
+    dòng đó (Medium trở lên, `Link`) mở app tới Settings, hàng **Photo Widget** (deep link
+    `shotdex://widget-settings`); Small chạm cả widget, trừ khi widget đang hiện một ảnh đã chọn — chạm
+    ảnh vẫn mở ảnh;
   - bài phát trực tuyến không có tên trả về → "Apple Music" thay cho tên bài.
 - Không bìa đĩa, không Lock Screen ở v1.
-- Bản xem trước trong app dùng **bài mẫu** cố định ("Golden Hour" · "Sample Artist") khi không đọc được
-  bài thật (sim không có Apple Music), để bố cục vẫn chỉnh được.
+- Bản xem trước trong app: quyền chưa có → vẽ đúng dòng "Music Access Needed" như widget sẽ vẽ; quyền có
+  và đang có bài → bài thật; quyền có nhưng không có bài (sim không có Apple Music) → **bài mẫu** cố định
+  ("Golden Hour" · "Sample Song" — chữ "Sample" nói rõ đây là mẫu) để bố cục vẫn chỉnh được.
+- Chân thẻ: "Apple Music only. The song refreshes with the widget and right after you tap one of its
+  buttons." — không hứa "cập nhật khi đổi bài", vì đổi bài trong app Music thì widget chỉ biết ở lần vẽ
+  lại kế tiếp.
 
 ## 6. Màu chữ "Smart"
 

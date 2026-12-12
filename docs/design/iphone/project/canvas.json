@@ -1141,15 +1141,15 @@
    "y": 560
   },
   "PH_WidgetSettings.dc.html": {
-   "h": 1352,
-   "title": "iPhone · Sửa widget (v3, 9/12): một danh sách cuộn — preview Medium + cỡ + chip (có Calendar), tab Content · Photo · Text & Color · Layout; tab Content: Time/Date/Calendar/Weather có icon, Calendar bật (Events | Month, Days 1·2·3·7, Calendars › All, quyền); dưới máy: dải mini dính dưới thanh điều hướng khi cuộn qua preview",
+   "h": 1506,
+   "title": "iPhone · Sửa widget (v3, 9/12): một danh sách cuộn — preview Medium + cỡ + chip (có Calendar), tab Content · Photo · Text & Color · Layout; tab Content: Time/Date/Calendar/Weather có icon, Calendar bật (Events | Month, Days 1·2·3·7, Calendars › All, quyền); dưới máy: dải mini dính dưới thanh điều hướng khi cuộn qua preview · thẻ Music (12/12)",
    "w": 402,
    "x": 15906,
    "y": 560
   },
   "PH_WidgetFaces.dc.html": {
-   "h": 874,
-   "title": "iPhone · Mặt widget (v3, 9/12): Small 158 (giờ trên ảnh) · Medium 329×158 (ảnh + Events, Days 2) · Large 329×345 (ảnh trên + lịch theo ngày, +3 more)",
+   "h": 1300,
+   "title": "iPhone · Mặt widget (v3, 9/12): Small 158 (giờ trên ảnh) · Medium 329×158 (ảnh + Events, Days 2) · Large 329×345 (ảnh trên + lịch theo ngày, +3 more) · Music (12/12): Medium 3 nút, Small chỉ Phát/Dừng",
    "w": 402,
    "x": 45744,
    "y": 560

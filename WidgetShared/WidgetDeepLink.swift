@@ -15,12 +15,16 @@ enum WidgetDeepLink: Equatable {
     /// **Edit in ShotDex** action, which means "take me straight to the editor"
     /// rather than "show me this photo" — the widget's own taps leave it false.
     case photo(assetId: String, opensEditor: Bool = false)
+    /// Open Settings at the Photo Widget row: a line on the widget needs an
+    /// access only the app can ask for (the Music line, FS-08.04 §5e).
+    case widgetSettings
 
     static let scheme = "shotdex"
 
     private enum Host {
         static let onThisDay = "on-this-day"
         static let photo = "photo"
+        static let widgetSettings = "widget-settings"
     }
 
     var url: URL {
@@ -36,6 +40,8 @@ enum WidgetDeepLink: Equatable {
             if opensEditor {
                 components.queryItems?.append(URLQueryItem(name: "edit", value: "1"))
             }
+        case .widgetSettings:
+            components.host = Host.widgetSettings
         }
         // Every field above is a fixed literal or a percent-encoded query
         // value, so the only way this fails is a programming error.
@@ -57,6 +63,8 @@ enum WidgetDeepLink: Equatable {
         case Host.photo:
             guard let id = value("id") else { return nil }
             self = .photo(assetId: id, opensEditor: value("edit") == "1")
+        case Host.widgetSettings:
+            self = .widgetSettings
         default:
             return nil
         }

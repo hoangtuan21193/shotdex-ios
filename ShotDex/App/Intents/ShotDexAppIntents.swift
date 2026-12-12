@@ -23,6 +23,9 @@ final class IntentRouter {
         case photo(assetId: String, opensEditor: Bool = false)
         /// The On This Day screen for one day, from a tapped widget.
         case onThisDay(date: Date)
+        /// Settings at the Photo Widget row, from a widget line that needs an
+        /// access the user has not given (FS-08.04 §5e).
+        case widgetSettings
     }
 
     static let shared = IntentRouter()

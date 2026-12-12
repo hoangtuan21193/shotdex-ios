@@ -270,6 +270,8 @@ final class AppNavigation {
             openPhoto(assetId: assetId, opensEditor: opensEditor)
         case .onThisDay(let date):
             openOnThisDay(date: date)
+        case .widgetSettings:
+            openSettings(at: .photoWidget)
         }
     }
 }

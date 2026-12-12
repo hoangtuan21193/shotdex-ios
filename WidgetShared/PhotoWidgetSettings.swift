@@ -236,6 +236,10 @@ struct PhotoWidgetSettings: Codable, Equatable {
     /// Whether it carries the month grid or today's events at all.
     /// `calendarStyle` then says which of the two.
     var showsCalendar = false
+    /// Whether it carries the Music line: Apple Music's song and its buttons
+    /// (FS-08.04 §5e). Off until the user turns it on, which is also the only
+    /// moment Media Library access is asked for.
+    var showsMusic = false
 
     var calendarStyle: CalendarStyle = .events
     /// How many days the event list covers, today included — one of
@@ -344,6 +348,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
         showsDate = value(.showsDate, defaults.showsDate)
         showsWeather = value(.showsWeather, defaults.showsWeather)
         showsCalendar = value(.showsCalendar, defaults.showsCalendar)
+        showsMusic = value(.showsMusic, defaults.showsMusic)
         timeFormat = value(.timeFormat, defaults.timeFormat)
         dateFormat = value(.dateFormat, defaults.dateFormat)
         calendarStyle = value(.calendarStyle, defaults.calendarStyle)
@@ -393,6 +398,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
         try container.encode(showsDate, forKey: .showsDate)
         try container.encode(showsWeather, forKey: .showsWeather)
         try container.encode(showsCalendar, forKey: .showsCalendar)
+        try container.encode(showsMusic, forKey: .showsMusic)
         try container.encode(timeFormat, forKey: .timeFormat)
         try container.encode(dateFormat, forKey: .dateFormat)
         try container.encode(calendarStyle, forKey: .calendarStyle)
@@ -428,7 +434,7 @@ struct PhotoWidgetSettings: Codable, Equatable {
     /// and that is what the first drag starts from.
     enum CodingKeys: String, CodingKey {
         case source, rotation, photoOrder, showsTime, showsDate, timeFormat, dateFormat
-        case showsWeather, showsCalendar
+        case showsWeather, showsCalendar, showsMusic
         case calendarStyle, calendarDays, hiddenCalendarIds, weekStartsOnMonday
         case temperatureUnit, showsHighLow, showsWeatherPlace
         case fontPostScriptName, fontDisplayName, timeSize, dateSize

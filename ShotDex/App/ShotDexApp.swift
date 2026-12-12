@@ -203,6 +203,8 @@ struct ShotDexApp: App {
                         IntentRouter.shared.request(
                             .photo(assetId: assetId, opensEditor: opensEditor)
                         )
+                    case .widgetSettings:
+                        IntentRouter.shared.request(.widgetSettings)
                     }
                 }
                 .task {

@@ -38,6 +38,13 @@ struct PhotoWidgetFace: View {
     /// what the time, date and weather above it took.
     var heightAboveList: CGFloat = 0
 
+    /// The song for the Music line, set where the face is drawn: the widget
+    /// reads the player, the editor's preview passes a sample.
+    @Environment(\.photoWidgetMusic) private var music
+    /// True on the Home Screen, where the buttons drive the player. The
+    /// editor's preview draws them but must not start the music.
+    @Environment(\.photoWidgetMusicIsLive) private var isMusicLive
+
     private var resolvedColor: Color {
         textColor ?? WidgetTextColor.color(hex: settings.textColorHex)
     }
@@ -68,6 +75,9 @@ struct PhotoWidgetFace: View {
             }
             if draws(.weather) {
                 line(.weather) { weatherRow }
+            }
+            if draws(.music) {
+                line(.music) { musicRow }
             }
             if draws(.calendar) {
                 line(.calendar) { calendarRows }
@@ -195,6 +205,79 @@ struct PhotoWidgetFace: View {
             : settings.scaledHeadlineSize(forWidgetWidth: width) * settings.scale(for: .weather)
     }
 
+    // MARK: Music
+
+    private var musicLine: MusicNowPlaying.Line {
+        (music ?? MusicNowPlaying(access: .notAsked)).line(isCompact: isCompact)
+    }
+
+    @ViewBuilder
+    private var musicRow: some View {
+        let line = musicLine
+        let size = supportingSize(for: .music)
+        let words = VStack(alignment: .leading, spacing: 1) {
+            Text(line.title)
+                .font(font(size: size * 1.05, isBold: true))
+                .lineLimit(1)
+            if let subtitle = line.subtitle {
+                Text(subtitle)
+                    .font(font(size: size * 0.9, isBold: false))
+                    .lineLimit(1)
+                    .opacity(0.78)
+            }
+        }
+        // One row: the song, then its buttons beside it. Buttons under the
+        // words cost a whole line, and that line came out of the calendar.
+        let row = HStack(spacing: Self.musicButtonGap) {
+            words
+            ForEach(line.controls, id: \.self) { musicButton($0, size: size) }
+        }
+        // On the Home Screen a line asking for access opens Settings by
+        // itself, so the rest of the widget keeps its own tap (a picked
+        // photo). Small widgets ignore links; their whole-widget tap does it.
+        if isMusicLive, music.map({ $0.access != .allowed }) ?? false {
+            Link(destination: WidgetDeepLink.widgetSettings.url) { row }
+        } else {
+            row
+        }
+    }
+
+    /// A widget button's target. Smaller than an app's 44pt, as Apple's own
+    /// widgets draw them, but big enough that Pause does not land on Next —
+    /// a skipped song has no undo.
+    static let musicButtonSide: CGFloat = 34
+    private static let musicButtonGap: CGFloat = 4
+
+    /// The Music line's height, for the calendar's budget: the words, or a
+    /// button when one is taller.
+    private var musicRowHeight: CGFloat {
+        let line = musicLine
+        let size = supportingSize(for: .music)
+        var words = size * 1.05 * 1.2
+        if line.subtitle != nil { words += size * 0.9 * 1.2 + 1 }
+        return max(words, line.controls.isEmpty ? 0 : Self.musicButtonSide)
+    }
+
+    @ViewBuilder
+    private func musicButton(_ control: MusicControl, size: CGFloat) -> some View {
+        let isPlaying = music?.isPlaying ?? false
+        let glyph = Image(systemName: control.symbolName(isPlaying: isPlaying))
+            .font(.system(size: max(14, size * 1.2), weight: .semibold))
+            .frame(width: Self.musicButtonSide, height: Self.musicButtonSide)
+            .contentShape(Rectangle())
+            .accessibilityLabel(control.accessibilityLabel(isPlaying: isPlaying))
+        #if os(iOS)
+        if isMusicLive {
+            Button(intent: MusicControlIntent(control)) { glyph }
+                .buttonStyle(.plain)
+        } else {
+            glyph
+        }
+        #else
+        glyph
+        #endif
+    }
+
     // MARK: Calendar
 
     @ViewBuilder
@@ -252,6 +335,9 @@ struct PhotoWidgetFace: View {
             used += weatherTemperatureSize * 1.25 + 4
             if settings.showsHighLow { used += supportingSize(for: .weather) * 1.2 }
             if settings.showsWeatherPlace { used += supportingSize(for: .weather) * 1.2 }
+        }
+        if draws(.music) {
+            used += musicRowHeight + 4
         }
         return used
     }
@@ -678,4 +764,12 @@ extension View {
                 }
             }
     }
+}
+
+extension EnvironmentValues {
+    /// The song a photo widget face draws on its Music line (FS-08.04 §5e).
+    @Entry var photoWidgetMusic: MusicNowPlaying?
+    /// Whether the Music line's buttons drive the player — true only in the
+    /// widget itself.
+    @Entry var photoWidgetMusicIsLive = false
 }

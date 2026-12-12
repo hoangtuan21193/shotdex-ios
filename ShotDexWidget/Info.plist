@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>The widget reads your coming events so it can list them on your Home Screen. Only their titles, times and colours are used.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>The widget's Music line shows the song Apple Music is playing and lets you play, pause or skip it from the Home Screen.</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

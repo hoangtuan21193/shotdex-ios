@@ -11,6 +11,7 @@ import UIKit
 /// away a mini strip pins under the navigation bar and brings it back.
 struct PhotoWidgetSettingsScreen: View {
     @Environment(\.theme) private var theme
+    @Environment(\.scenePhase) private var scenePhase
     let designId: String
 
     @Environment(AppDependencies.self) private var dependencies
@@ -41,6 +42,10 @@ struct PhotoWidgetSettingsScreen: View {
     }
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var calendarAccess: CalendarSnapshotWriter.Access = .notDetermined
+    /// Media Library access and the song the preview draws on its Music line
+    /// (FS-08.04 §5e).
+    @State private var musicAccess: MusicNowPlaying.Access = .notAsked
+    @State private var nowPlaying: MusicNowPlaying?
     @State private var locationAccess: WidgetLocationProvider.Access = .notDetermined
     @State private var previewImage: Image?
     @State private var previewImageAspect: Double = 1
@@ -101,6 +106,7 @@ struct PhotoWidgetSettingsScreen: View {
                         timeAndDateSection
                         calendarSection
                         weatherSection
+                        musicSection
                     case .photo:
                         effectsSection
                         sourceSection
@@ -209,6 +215,7 @@ struct PhotoWidgetSettingsScreen: View {
             store.reloadFromDisk()
             weather = WeatherSnapshot.read()
             calendarAccess = dependencies.calendarWidgetWriter.access
+            readMusic()
             locationAccess = dependencies.widgetLocation.access
             // The preview shows the coming events, so they are read while it
             // is on screen — a widget that is not placed yet has never had
@@ -220,6 +227,11 @@ struct PhotoWidgetSettingsScreen: View {
         }
         .task(id: PreviewLoadKey(source: settings.source, isRendering: store.isRendering(designId))) {
             await loadPreviewImage()
+        }
+        // Back from iOS Settings after allowing Music: the row and the preview
+        // catch up without leaving the screen.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { readMusic() }
         }
         .onDisappear { store.saveNow() }
     }
@@ -303,6 +315,11 @@ struct PhotoWidgetSettingsScreen: View {
     }
 
     private var preview: some View {
+        previewBody
+            .environment(\.photoWidgetMusic, previewMusic)
+    }
+
+    private var previewBody: some View {
         PhotoWidgetPreview(
             designName: designName,
             settings: settings,
@@ -466,6 +483,7 @@ struct PhotoWidgetSettingsScreen: View {
         .scaleEffect(scale, anchor: .topLeading)
         .frame(width: size.width * scale, height: Self.miniFaceHeight, alignment: .topLeading)
         .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
+        .environment(\.photoWidgetMusic, previewMusic)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -537,9 +555,17 @@ struct PhotoWidgetSettingsScreen: View {
         _ title: LocalizedStringKey,
         systemImage: String,
         tint: SettingsTint,
-        isOn keyPath: WritableKeyPath<PhotoWidgetSettings, Bool>
+        isOn keyPath: WritableKeyPath<PhotoWidgetSettings, Bool>,
+        onTurnOn: (() -> Void)? = nil
     ) -> some View {
-        Toggle(isOn: boolBinding(keyPath)) {
+        let binding = boolBinding(keyPath)
+        return Toggle(isOn: Binding(
+            get: { binding.wrappedValue },
+            set: { value in
+                binding.wrappedValue = value
+                if value { onTurnOn?() }
+            }
+        )) {
             Label {
                 Text(title).foregroundStyle(theme.textPrimary)
             } icon: {
@@ -735,6 +761,69 @@ struct PhotoWidgetSettingsScreen: View {
                 }
             }
         }
+    }
+
+    // MARK: Content — music
+
+    private var musicSection: some View {
+        Section {
+            // Turning the line on is the one moment access is asked for —
+            // never when the app opens or the design reloads (AC-59).
+            contentToggle("Music", systemImage: "music.note", tint: .pink, isOn: \.showsMusic) {
+                guard musicAccess == .notAsked else { return }
+                Task { await askForMusic() }
+            }
+            if settings.showsMusic {
+                Group {
+                    LabeledContent("Music Access", value: musicAccessLabel)
+                    if musicAccess != .allowed {
+                        Button(musicAccess == .denied ? "Open Settings" : "Allow Music Access") {
+                            if musicAccess == .denied {
+                                openAppSettings()
+                            } else {
+                                Task { await askForMusic() }
+                            }
+                        }
+                        accessExplanation(
+                            "The Music line shows what Apple Music is playing. ShotDex asks only when you turn it on."
+                        )
+                    }
+                }
+                .listRowInsets(subRowInsets)
+            }
+        } footer: {
+            if settings.showsMusic {
+                Text("Apple Music only. The song refreshes with the widget and right after you tap one of its buttons.")
+            }
+        }
+    }
+
+    private var musicAccessLabel: String {
+        switch musicAccess {
+        case .allowed: "Allowed"
+        case .denied: "Denied"
+        case .notAsked: "Not Requested"
+        }
+    }
+
+    /// The song on the preview's Music line: the real one when Apple Music
+    /// has one, the sample otherwise so the line can still be placed; and
+    /// what the widget itself would say when access is missing.
+    private var previewMusic: MusicNowPlaying? {
+        guard settings.showsMusic else { return nil }
+        guard musicAccess == .allowed else { return MusicNowPlaying(access: musicAccess) }
+        if let nowPlaying, nowPlaying.hasItem { return nowPlaying }
+        return .sample
+    }
+
+    private func readMusic() {
+        musicAccess = MusicNowPlayingReader.access
+        nowPlaying = musicAccess == .allowed ? MusicNowPlayingReader.read() : nil
+    }
+
+    private func askForMusic() async {
+        _ = await MusicNowPlayingReader.requestAccess()
+        readMusic()
     }
 
     private var weatherAgeLabel: String {

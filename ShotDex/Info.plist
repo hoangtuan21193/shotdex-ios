@@ -36,7 +36,7 @@
 	<key>NSCalendarsUsageDescription</key>
 	<string>ShotDex reads your coming events so the widget can list them on your Home Screen.</string>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>ShotDex lists the songs downloaded to this device so you can put one under a Quick Video. Songs from Apple Music that are protected or only streamed can't be used.</string>
+	<string>ShotDex lists the songs downloaded to this device so you can put one under a Quick Video, and shows what Apple Music is playing on the photo widget when you turn on its Music line. Songs from Apple Music that are protected or only streamed can't be used in a video.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_smb._tcp</string>

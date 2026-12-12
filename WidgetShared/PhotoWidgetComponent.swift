@@ -9,6 +9,9 @@ enum PhotoWidgetComponent: String, Codable, CaseIterable, Identifiable, Sendable
     case time
     case date
     case weather
+    /// Before the calendar, which takes whatever height is left: a list
+    /// drawn first would push the Music line out of the widget.
+    case music
     case calendar
 
     var id: String { rawValue }
@@ -18,6 +21,7 @@ enum PhotoWidgetComponent: String, Codable, CaseIterable, Identifiable, Sendable
         case .time: "Time"
         case .date: "Date"
         case .weather: "Weather"
+        case .music: "Music"
         case .calendar: "Calendar"
         }
     }
@@ -28,6 +32,7 @@ enum PhotoWidgetComponent: String, Codable, CaseIterable, Identifiable, Sendable
         case .time: settings.showsTime
         case .date: settings.showsDate
         case .weather: settings.showsWeather
+        case .music: settings.showsMusic
         case .calendar: settings.showsCalendar
         }
     }

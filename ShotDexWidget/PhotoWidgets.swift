@@ -31,6 +31,9 @@ struct PhotoWidgetEntry: TimelineEntry {
     /// decoded and carried with it, because the Smart colour asks a different
     /// question of it for every block of text.
     var lumaGrid: PhotoWidgetLumaGrid?
+    /// Apple Music's song for the Music line, read when the timeline is built
+    /// (FS-08.04 §5e). Nil when the design has no Music line.
+    var music: MusicNowPlaying?
 }
 
 struct PhotoWidgetProvider: AppIntentTimelineProvider {
@@ -62,7 +65,9 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         in context: Context
     ) async -> PhotoWidgetEntry {
         let payload = Payload()
-        return entry(for: .now, configuration: configuration, payload: payload)
+        var entry = entry(for: .now, configuration: configuration, payload: payload)
+        if entry.settings.showsMusic { entry.music = await MusicNowPlayingReader.read() }
+        return entry
     }
 
     func timeline(
@@ -104,8 +109,13 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             )
             dates = Array(Set(dates)).sorted()
         }
+        // Read once for the whole timeline: the song does not change with the
+        // minute, and the player only answers on the main actor.
+        let music = settings.showsMusic ? await MusicNowPlayingReader.read() : nil
         let entries = dates.map {
-            entry(for: $0, configuration: configuration, payload: payload, prepared: prepared)
+            var entry = entry(for: $0, configuration: configuration, payload: payload, prepared: prepared)
+            entry.music = music
+            return entry
         }
         // A widget waiting on the app checks back sooner: the pictures arrive
         // the moment ShotDex is next opened, and the app reloads it then, but
@@ -113,9 +123,14 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         // events reads them again within 30 minutes — the longest an event
         // added in Calendar waits to appear (EX-02 §5).
         let soon = calendar.date(byAdding: .minute, value: Self.calendarReloadMinutes, to: start) ?? end
-        let policy: TimelineReloadPolicy = resolved.pendingSource != nil
-            ? .after(calendar.date(byAdding: .minute, value: 15, to: start) ?? end)
-            : .after(listsEvents ? min(soon, end) : end)
+        var next = listsEvents ? min(soon, end) : end
+        // The next song arrives when this one ends, not at the next quarter
+        // hour (FS-08.04 §5e, AC-55).
+        if let reload = music?.reloadDate(after: .now) { next = min(next, reload) }
+        if resolved.pendingSource != nil {
+            next = min(next, calendar.date(byAdding: .minute, value: 15, to: start) ?? end)
+        }
+        let policy: TimelineReloadPolicy = .after(next)
         return Timeline(entries: entries, policy: policy)
     }
 
@@ -380,12 +395,17 @@ struct PhotoWidgetView: View {
     }
 
     /// A tap opens what the widget is showing: the photo itself when the user
-    /// picked one, the app otherwise.
+    /// picked one. Otherwise, when the Music line is asking for access, the
+    /// tap goes to Settings, where it can be given — on Medium and up the
+    /// line carries its own link as well, so a picked photo keeps its tap.
     private var widgetURL: URL? {
-        switch entry.settings.source {
-        case .photo(let assetId): WidgetDeepLink.photo(assetId: assetId).url
-        case .album, .none: nil
+        if case .photo(let assetId) = entry.settings.source {
+            return WidgetDeepLink.photo(assetId: assetId).url
         }
+        if let music = entry.music, music.access != .allowed {
+            return WidgetDeepLink.widgetSettings.url
+        }
+        return nil
     }
 }
 
@@ -423,6 +443,8 @@ struct PhotoWidgetPositionedFace: View {
             size: size,
             margins: margins
         )
+        .environment(\.photoWidgetMusic, entry.music)
+        .environment(\.photoWidgetMusicIsLive, true)
     }
 }
 
