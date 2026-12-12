@@ -22,6 +22,10 @@ struct CollageLayoutPanel: View {
             CollageCounterRow(model: model, onSavePreset: onSavePreset)
                 .frame(height: CollageMetrics.counterRowHeight)
             CollageAspectRow(model: model)
+                // The chips scroll out to the panel's edge instead of being
+                // cut off at the margin mid-chip ("2:3" read as "2:").
+                .contentMargins(.horizontal, AppTheme.Size.screenMargin, for: .scrollContent)
+                .padding(.horizontal, -AppTheme.Size.screenMargin)
                 .frame(height: CollageMetrics.aspectRowHeight)
             if usesRegularToolChrome {
                 // FS-11 Z2: four columns of 66pt, scrolling with the inspector.
@@ -56,8 +60,18 @@ struct CollageLayoutPanel: View {
         }
     }
 
-    @ViewBuilder
     private var templateTiles: some View {
+        CollageTemplateTiles(model: model, onRenamePreset: onRenamePreset)
+    }
+}
+
+/// The presets, then every template for the photo count — the tiles of the
+/// strip, the grid and the Duo's Layout list.
+struct CollageTemplateTiles: View {
+    @Bindable var model: CollageEditorModel
+    let onRenamePreset: (CollagePreset) -> Void
+
+    var body: some View {
         // User presets lead the strip (§8), always neutral — yellow is
         // reserved for the template actually applied.
         ForEach(model.presets) { preset in
@@ -824,5 +838,104 @@ struct CollageTextPanel: View {
             .foregroundStyle(theme.tools.secondaryText)
         }
         .padding(.top, 2)
+    }
+}
+
+// MARK: - Duo rail lists (user 2026-12-12, board DI_Collage)
+
+/// Layout on the Duo: the templates alone, one column by the rail. Saving
+/// the current layout as a preset is the list's last row.
+struct CollageDuoLayoutList: View {
+    @Environment(\.theme) private var theme
+    @Bindable var model: CollageEditorModel
+    let onSavePreset: () -> Void
+    let onRenamePreset: (CollagePreset) -> Void
+
+    var body: some View {
+        VStack(spacing: AppTheme.Spacing.sm) {
+            CollageTemplateTiles(model: model, onRenamePreset: onRenamePreset)
+            Button(action: onSavePreset) {
+                Image(systemName: "star")
+                    .font(EditorTheme.font(.headline))
+                    .foregroundStyle(.white)
+                    .frame(width: CollageMetrics.frameTemplateCellSize, height: AppTheme.Size.minTouch)
+                    .background(theme.tools.control, in: RoundedRectangle.app(AppTheme.Radius.md))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Save preset"))
+        }
+        .padding(.horizontal, AppTheme.Spacing.sm)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// How many photos: 2 to 9, one tap each (the phone's stepper, laid out).
+struct CollageDuoCountList: View {
+    @Bindable var model: CollageEditorModel
+
+    var body: some View {
+        VStack(spacing: 2) {
+            ForEach(Array(CollageEditorModel.slotRange), id: \.self) { count in
+                DuoRailListRow(title: "\(count)", isSelected: model.slotCount == count, alignment: .center) {
+                    withAnimation(EditorTheme.animation) { model.setSlotCount(count) }
+                }
+                .accessibilityLabel(String(localized: "\(count) photos", comment: "Collage photo count list row, VoiceOver"))
+            }
+        }
+        .padding(.horizontal, AppTheme.Spacing.xs)
+    }
+}
+
+/// The canvas ratio: Custom, then every named ratio with its shape drawn.
+struct CollageDuoRatioList: View {
+    @Environment(\.theme) private var theme
+    @Bindable var model: CollageEditorModel
+    @State private var isCustomPresented = false
+    @State private var customWidth = "3"
+    @State private var customHeight = "4"
+
+    var body: some View {
+        VStack(spacing: 2) {
+            DuoRailListRow(title: String(localized: "Custom"), isSelected: model.recipe.aspectPreset == nil) {
+                ratioGlyph(nil, isSelected: model.recipe.aspectPreset == nil)
+            } action: {
+                isCustomPresented = true
+            }
+            .popover(isPresented: $isCustomPresented, arrowEdge: .trailing) {
+                CollageCustomAspectPopover(model: model, width: $customWidth, height: $customHeight,
+                                           dismiss: { isCustomPresented = false })
+                    .presentationCompactAdaptation(.popover)
+            }
+            ForEach(CollageAspect.allCases) { aspect in
+                let isSelected = model.recipe.aspectPreset == aspect
+                DuoRailListRow(title: aspect.displayName, isSelected: isSelected) {
+                    ratioGlyph(aspect.ratio, isSelected: isSelected)
+                } action: {
+                    model.selectAspect(aspect)
+                }
+            }
+        }
+        .padding(.horizontal, AppTheme.Spacing.xs)
+    }
+
+    /// The ratio's shape in an 18pt box; Custom gets the system glyph.
+    @ViewBuilder
+    private func ratioGlyph(_ ratio: Double?, isSelected: Bool) -> some View {
+        let box: CGFloat = 18
+        Group {
+            if let ratio {
+                let size = ratio >= 1 ? CGSize(width: box, height: box / ratio) : CGSize(width: box * ratio, height: box)
+                Rectangle()
+                    .strokeBorder(isSelected ? Color.white : theme.tools.secondaryText, lineWidth: 1.5)
+                    .frame(width: size.width, height: size.height)
+            } else {
+                // Not the rail cell's own glyph: the list's free-form row.
+                Image(systemName: "slider.horizontal.3")
+                    .font(EditorTheme.font(.body))
+                    .foregroundStyle(isSelected ? Color.white : theme.tools.secondaryText)
+            }
+        }
+        .frame(width: box + 4, height: box)
+        .accessibilityHidden(true)
     }
 }

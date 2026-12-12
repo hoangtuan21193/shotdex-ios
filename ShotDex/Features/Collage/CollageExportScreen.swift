@@ -322,7 +322,11 @@ struct CollageExportScreen: View {
                         .foregroundStyle(.white)
                 }
                 Text(serverExport == nil
-                     ? String(localized: "Opens the new photo when done")
+                     ? (model.isRestored
+                        // Re-exporting writes a second photo; the first one
+                        // is not replaced, and that should not be a surprise.
+                        ? String(localized: "Saves a new photo and opens it. The one you saved before stays in Photos.", comment: "Collage export footnote when re-exporting a collage reopened from Collages")
+                        : String(localized: "Opens the new photo when done"))
                      : String(localized: "Choose the folder, Photos or Share next.", comment: "Collage of server photos: what Export… opens"))
                     .font(.footnote)
                     .foregroundStyle(theme.tools.secondaryText)

@@ -22,6 +22,7 @@ struct CreationsScreen: View {
 
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
+    @Environment(AppNavigation.self) private var navigation
 
     @State private var creations: [Creation] = []
     @State private var isLoading = true
@@ -88,7 +89,7 @@ struct CreationsScreen: View {
             ) { picks in
                 start(with: picks.map(\.assetID))
             }
-            .ignoresSafeArea()
+            .mediaPickerPresentation()
         }
         .alert(
             CreationCardCopy.deleteDraftTitle(),
@@ -120,7 +121,9 @@ struct CreationsScreen: View {
     private func editor(for request: ReopenRequest) -> some View {
         switch request.creation.kind {
         case .collage:
-            CollageScreen(assets: request.assets, restoring: request.creation)
+            // The export promises "Opens the new photo when done": it does,
+            // from here as from a selection.
+            CollageScreen(assets: request.assets, onSaved: { navigation.openPhoto(assetId: $0) }, restoring: request.creation)
         case .video:
             VideoStudioScreen(
                 assets: request.assets,
@@ -238,7 +241,7 @@ struct CreationsScreen: View {
     private func newEditor(with assets: [PHAsset]) -> some View {
         switch kind {
         case .collage:
-            CollageScreen(assets: assets)
+            CollageScreen(assets: assets, onSaved: { navigation.openPhoto(assetId: $0) })
         case .video:
             VideoStudioScreen(
                 assets: assets,
@@ -327,9 +330,15 @@ private struct CreationCard: View {
 
     /// The date is the title here, not the kind: the list is already one
     /// kind, and a column of rows all saying "Collage" says nothing.
+    ///
+    /// No year this year: "Nov 27, 2026 at 9:41 PM" ran out of room beside
+    /// the Draft badge on the iPad and every row read "Nov 27, 2026 at…",
+    /// which told them apart by nothing.
     private var dateLabel: String {
-        Date(timeIntervalSince1970: TimeInterval(creation.updatedAt))
-            .formatted(date: .abbreviated, time: .shortened)
+        let date = Date(timeIntervalSince1970: TimeInterval(creation.updatedAt))
+        let isThisYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
+        let style = Date.FormatStyle.dateTime.month(.abbreviated).day().hour().minute()
+        return date.formatted(isThisYear ? style : style.year())
     }
 
     /// "Edited 5 min. ago · 5 clips" on a draft, "12 clips" on an exported

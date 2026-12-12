@@ -54,8 +54,15 @@ struct PanoramaMergeScreen: View {
 
     let presentation: PanoramaMergePresentation
     var onSaved: ((String) -> Void)?
+    /// "Choose Other Photos" on a stage that could not join the frames.
+    /// Called as the screen closes; nil just closes (a selection host
+    /// keeps its selection).
+    var onChooseOther: (() -> Void)?
 
     @State private var model: PanoramaMergeModel?
+    /// The Duo's rail panel; its cell closes it and the picture takes the room.
+    /// The panel open beside the Duo's rail.
+    @State private var duoPanel: DuoPanoramaPanel?
     @State private var serverExportModel: ServerExportModel?
 
     var body: some View {
@@ -71,7 +78,28 @@ struct PanoramaMergeScreen: View {
             ZStack {
                 theme.tools.background.ignoresSafeArea()
                 if let model {
-                    if wide {
+                    if wide, isDuoInner {
+                        // The Duo's inner display: Save and Arrange go in the
+                        // strip on the right that iOS keeps for its status
+                        // bar, as the app's own tab bar does there (user
+                        // 2026-12-12, board `DI_Panorama`).
+                        VStack(spacing: 0) {
+                            topBar(model, savesFromRail: true)
+                            HStack(spacing: 0) {
+                                // Flush to the panel; a tap on the picture puts
+                                // it away, except while arranging, where every
+                                // touch moves a frame (user 2026-12-12).
+                                stage(model)
+                                    .duoRailDismissesOnTap(duoPanel != nil && !model.isArranging) { closeDuoPanel() }
+                                if model.hasPicture, let duoPanel {
+                                    duoPanelView(duoPanel, model)
+                                }
+                                duoRail(model)
+                                    .frame(width: DuoRail.width(trailingInset: proxy.safeAreaInsets.trailing))
+                            }
+                            .ignoresSafeArea(edges: .trailing)
+                        }
+                    } else if wide {
                         VStack(spacing: 0) {
                             topBar(model)
                             HStack(spacing: 0) {
@@ -157,7 +185,7 @@ struct PanoramaMergeScreen: View {
 
     // MARK: Chrome
 
-    private func topBar(_ model: PanoramaMergeModel) -> some View {
+    private func topBar(_ model: PanoramaMergeModel, savesFromRail: Bool = false) -> some View {
         HStack {
             Button("Cancel") { dismiss() }
                 .foregroundStyle(.white)
@@ -169,14 +197,17 @@ struct PanoramaMergeScreen: View {
                 .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
             Spacer()
-            Button(presentation.serverExport == nil
-                   ? String(localized: "Save")
-                   : String(localized: "Export…", comment: "Panorama of server photos: choose where the result goes")) { runPaid(.combineSave) { model.save() } }
+            Button(saveTitle) { runPaid(.combineSave) { model.save() } }
                 .fontWeight(.semibold)
                 .foregroundStyle(model.canSave ? theme.accent : theme.tools.dimText)
                 .disabled(!model.canSave)
                 .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
                 .contentShape(Rectangle())
+                // On the Duo, Save is the rail's round button; this one keeps
+                // its room so the title stays centred.
+                .opacity(savesFromRail ? 0 : 1)
+                .accessibilityHidden(savesFromRail)
+                .allowsHitTesting(!savesFromRail)
         }
         .padding(.horizontal, AppTheme.Spacing.lg)
         .frame(height: AppTheme.Size.minTouch + AppTheme.Spacing.md)
@@ -248,7 +279,7 @@ struct PanoramaMergeScreen: View {
                 message(
                     "These photos don't overlap",
                     detail: "Frames need to overlap by about a third for ShotDex to join them."
-                )
+                ) { chooseOtherButton }
             case .unavailable(let count):
                 message(
                     "^[\(count) photo](inflect: true) couldn't be downloaded",
@@ -264,7 +295,7 @@ struct PanoramaMergeScreen: View {
                         .background(theme.tools.control, in: Capsule())
                 }
             case .failed(let text):
-                message("Couldn't build the panorama", detail: text)
+                message("Couldn't build the panorama", detail: "\(text)") { chooseOtherButton }
             case .ready:
                 EmptyView()
             }
@@ -360,29 +391,140 @@ struct PanoramaMergeScreen: View {
         }
     }
 
+    /// The app's one empty state (system sizes, so the line of why is
+    /// readable on a 13" display too, where the old 11pt caption was not).
     private func message(
-        _ title: String,
-        detail: String,
+        _ title: LocalizedStringKey,
+        detail: LocalizedStringKey,
         @ViewBuilder action: () -> some View = { EmptyView() }
     ) -> some View {
-        VStack(spacing: AppTheme.Spacing.sm) {
-            Image(systemName: "pano")
-                .font(EditorTheme.font(size: 32))
-                .foregroundStyle(theme.tools.dimText)
-            Text(title)
-                .font(EditorTheme.sidebarTitle)
-                .foregroundStyle(.white)
+        ThemeEmptyState {
+            Label(title, systemImage: "pano")
+        } description: {
             Text(detail)
-                .font(EditorTheme.maskSubtitle)
-                .foregroundStyle(theme.tools.secondaryText)
-                .multilineTextAlignment(.center)
+        } actions: {
             action()
-                .padding(.top, AppTheme.Spacing.sm)
         }
-        .padding(AppTheme.Spacing.xl)
+    }
+
+    /// Neutral, like Retry: Save is the screen's one accent (Darkroom 18i, D8).
+    private var chooseOtherButton: some View {
+        Button(String(localized: "Choose Other Photos", comment: "Combine stage button: close and pick different photos")) {
+            // Before dismiss: the host still knows which tool this was.
+            onChooseOther?()
+            dismiss()
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .tint(.white)
     }
 
     // MARK: Panel
+
+    private var saveTitle: String {
+        presentation.serverExport == nil
+            ? String(localized: "Save")
+            : String(localized: "Export…", comment: "Panorama of server photos: choose where the result goes")
+    }
+
+    /// The Duo's right strip: Save alone on top, a cell per setting, Arrange
+    /// at thumb height.
+    private func duoRail(_ model: PanoramaMergeModel) -> some View {
+        DuoToolRail {
+            DuoRailButton(
+                systemImage: presentation.serverExport == nil ? "checkmark" : "square.and.arrow.up",
+                accessibilityLabel: saveTitle,
+                isProminent: true,
+                isEnabled: model.canSave
+            ) {
+                runPaid(.combineSave) { model.save() }
+            }
+        } panels: {
+            // One cell per setting, in the order the picture is built
+            // (FS-14.01 §3); each opens its own narrow panel.
+            DuoRailGroup {
+                duoCell(.projection)
+                duoCell(.boundaryWarp)
+                duoCell(.size)
+                // A switch, not a panel: its glyph is lit while it is on.
+                DuoRailCell(systemImage: "crop", accessibilityLabel: String(localized: "Auto Crop"),
+                            isOn: model.autoCrop) {
+                    model.autoCrop.toggle()
+                }
+                .accessibilityValue(model.autoCrop ? String(localized: "On") : String(localized: "Off"))
+                .accessibilityAddTraits(.isToggle)
+            }
+            .disabled(!model.hasPicture)
+        } tools: {
+            DuoRailGroup {
+                DuoRailCell(systemImage: "square.on.square.dashed",
+                            accessibilityLabel: model.isArranging ? String(localized: "Done Arranging") : String(localized: "Arrange"),
+                            isSelected: model.isArranging) {
+                    model.toggleArrange()
+                }
+                // Placing a frame takes a moment; its spinner is in the
+                // panel row the Duo does not show.
+                .disabled(!model.canArrange || model.isArrangingFrame)
+            }
+        }
+        .disabled(model.isSaving)
+    }
+
+    private func duoCell(_ panel: DuoPanoramaPanel) -> some View {
+        DuoRailCell(systemImage: panel.systemImage, accessibilityLabel: panel.title,
+                    isSelected: duoPanel == panel) {
+            withAnimation(AppTheme.Motion.standard) { duoPanel = duoPanel == panel ? nil : panel }
+        }
+    }
+
+    private func closeDuoPanel() {
+        withAnimation(AppTheme.Motion.standard) { duoPanel = nil }
+    }
+
+    @ViewBuilder
+    private func duoPanelView(_ panel: DuoPanoramaPanel, _ model: PanoramaMergeModel) -> some View {
+        switch panel {
+        case .projection:
+            DuoRailPanel(title: panel.title, width: DuoRail.listWidth, onDismiss: closeDuoPanel) {
+                VStack(spacing: 2) {
+                    ForEach(PanoramaProjectionKind.allCases, id: \.self) { kind in
+                        let availability = model.availability.first { $0.kind == kind }
+                        DuoRailListRow(title: kind.title,
+                                       subtitle: availability?.reason?.sentence ?? kind.explanation,
+                                       isSelected: model.projection == kind) {
+                            model.projection = kind
+                        }
+                        .disabled(!(availability?.isAvailable ?? true))
+                    }
+                }
+                .padding(.horizontal, AppTheme.Spacing.xs)
+            }
+        case .boundaryWarp:
+            DuoRailPanel(title: panel.title, width: DuoRail.sliderWidth, onDismiss: closeDuoPanel) {
+                DuoRailSlider(
+                    value: model.boundaryWarp * 100, range: 0...100,
+                    valueText: "\(Int((model.boundaryWarp * 100).rounded()))",
+                    detent: 0,
+                    accessibilityName: panel.title,
+                    onDrag: { model.boundaryWarp = min(1, max(0, $0 / 100)) },
+                    onReset: { model.boundaryWarp = 0 }
+                )
+            }
+        case .size:
+            DuoRailPanel(title: panel.title, width: DuoRail.sliderWidth, onDismiss: closeDuoPanel) {
+                DuoRailSlider(
+                    value: model.sizeScale * 100, range: 25...100,
+                    valueText: "\(Int((model.sizeScale * 100).rounded()))%",
+                    detail: model.estimateText,
+                    detailColor: model.spaceShortfall == nil ? nil : theme.danger,
+                    detent: 100,
+                    accessibilityName: String(localized: "Output size"),
+                    onDrag: { model.sizeScale = min(1, max(0.25, $0 / 100)) },
+                    onReset: { model.sizeScale = 1 }
+                )
+            }
+        }
+    }
 
     /// `bottomInset` is the home-indicator strip. The panel's background runs
     /// under it, which is right — a slab that stops short leaves a black band —
@@ -431,10 +573,33 @@ extension View {
     /// selection, through `onSaved`.
     func panoramaMergeCover(
         _ presentation: Binding<PanoramaMergePresentation?>,
-        onSaved: @escaping (String) -> Void
+        onSaved: @escaping (String) -> Void,
+        onChooseOther: (() -> Void)? = nil,
+        onDismiss: (() -> Void)? = nil
     ) -> some View {
-        fullScreenCover(item: presentation) { presentation in
-            PanoramaMergeScreen(presentation: presentation, onSaved: onSaved)
+        fullScreenCover(item: presentation, onDismiss: onDismiss) { presentation in
+            PanoramaMergeScreen(presentation: presentation, onSaved: onSaved, onChooseOther: onChooseOther)
+        }
+    }
+}
+
+/// A panel the Duo's rail opens on the panorama screen (board `DI_Panorama`).
+private enum DuoPanoramaPanel {
+    case projection, boundaryWarp, size
+
+    var title: String {
+        switch self {
+        case .projection: String(localized: "Projection")
+        case .boundaryWarp: String(localized: "Boundary Warp")
+        case .size: String(localized: "Size")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .projection: "globe"
+        case .boundaryWarp: "arrow.up.left.and.arrow.down.right"
+        case .size: "ruler"
         }
     }
 }

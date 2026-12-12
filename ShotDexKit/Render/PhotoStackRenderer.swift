@@ -96,16 +96,17 @@ public struct PhotoStackResult: @unchecked Sendable {
 public enum PhotoStackError: LocalizedError {
     case needsTwoImages
     case renderFailed
-    /// A focus stack where fewer than two frames lined up: they are not one
-    /// bracket, and saying "pick two photos" to someone who picked eight is a
-    /// wrong answer (FS-01.10 §4).
+    /// A focus stack or HDR series where fewer than two frames lined up:
+    /// they are not one bracket, and saying "pick two photos" to someone who
+    /// picked eight is a wrong answer (FS-01.10 §4). The text names no tool:
+    /// both throw it, and the screen says what its own tool needs.
     case framesDoNotLineUp
 
     public var errorDescription: String? {
         switch self {
         case .needsTwoImages: "Pick at least two photos to combine."
         case .renderFailed: "Those photos couldn't be combined."
-        case .framesDoNotLineUp: "These photos couldn't be lined up. A focus stack needs frames of one scene, shot from one spot."
+        case .framesDoNotLineUp: "These photos couldn't be lined up. Pick frames of one scene, shot from one spot."
         }
     }
 }

@@ -134,6 +134,7 @@ final class CollageEditorModel {
         self.presetStore = presetStore
         self.creationStore = creationStore
         self.creationID = restoring?.id ?? UUID().uuidString
+        self.isRestored = restoring != nil
         if let stored = restoring?.collageRecipe {
             self.recipe = stored
         } else {
@@ -151,6 +152,9 @@ final class CollageEditorModel {
     /// updates that row rather than making a second one.
     private let creationStore: CreationStore?
     private let creationID: String
+    /// Reopened from Collages: an export writes a second photo beside the
+    /// first, and the export screen says so.
+    let isRestored: Bool
 
     var template: CollageTemplate? {
         CollageTemplateCatalog.template(id: recipe.templateID)
@@ -433,6 +437,30 @@ final class CollageEditorModel {
             unplaced.insert(id, at: 0)
             flashTray()
             undoToastMessage = String(localized: "Photo set aside")
+        }
+        retargetTemplate()
+    }
+
+    /// Jumps straight to `count` slots — the Duo's count list (one tap from
+    /// 3 to 7). One undo step; slots added are empty and photos from slots
+    /// removed go to the tray, as `addSlot` / `removeSlot` do one at a time.
+    func setSlotCount(_ count: Int) {
+        let target = min(max(count, Self.slotRange.lowerBound), Self.slotRange.upperBound)
+        guard target != slotCount else { return }
+        checkpoint()
+        var setAside = 0
+        while recipe.cells.count < target { recipe.cells.append(CollageCell(assetID: nil)) }
+        while recipe.cells.count > target {
+            if let id = recipe.cells.removeLast().assetID {
+                unplaced.insert(id, at: 0)
+                setAside += 1
+            }
+        }
+        if setAside > 0 {
+            flashTray()
+            undoToastMessage = setAside == 1
+                ? String(localized: "Photo set aside")
+                : String(localized: "\(setAside) photos set aside", comment: "Collage toast: photos moved to the tray after the photo count went down")
         }
         retargetTemplate()
     }

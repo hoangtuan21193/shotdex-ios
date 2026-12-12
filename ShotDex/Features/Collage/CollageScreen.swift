@@ -60,6 +60,10 @@ struct CollageScreen: View {
     /// The frame's inspector column (FS-21 K8): Hide Inspector gives the
     /// canvas the window.
     @State private var isInspectorShown = true
+    /// The Duo's rail panel (Layout, Style or Text): tapping the open tab's
+    /// cell again closes it and the canvas takes the room.
+    /// The panel open beside the Duo's rail; Layout on arrival.
+    @State private var duoPanel: DuoCollagePanel? = .layout
 
     /// The iPad frame's layout (FS-21.02b §2, plan task 50, AC-57): the
     /// canvas left, the 360 inspector right, the commands on a toolbar. The
@@ -128,6 +132,19 @@ struct CollageScreen: View {
                         dismiss()
                     }
                 )
+                // The export runs under this cover, so its failure is said
+                // here: the editor's own alert sat behind the cover, unseen.
+                .alert(
+                    "Couldn't Save Collage",
+                    isPresented: Binding(
+                        get: { model.errorMessage != nil },
+                        set: { if !$0 { model.errorMessage = nil } }
+                    )
+                ) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(model.errorMessage ?? "")
+                }
             }
         }
         .onChange(of: model?.didSaveAssetID) { _, assetID in
@@ -141,14 +158,17 @@ struct CollageScreen: View {
     @ViewBuilder
     private func modals<Content: View>(_ content: Content) -> some View {
         content
-        .alert("Discard this collage?", isPresented: $isDiscardConfirmationPresented) {
+        // Reopened from Creations, the collage itself is safe in Photos;
+        // only the changes since are at stake.
+        .alert(restoring == nil ? "Discard this collage?" : "Discard changes?", isPresented: $isDiscardConfirmationPresented) {
             Button("Discard", role: .destructive) { dismiss() }
             Button("Keep Editing", role: .cancel) {}
         }
         .alert(
             "Collage Error",
             isPresented: Binding(
-                get: { model?.errorMessage != nil },
+                // Under the export cover, the cover's own alert says it.
+                get: { model?.errorMessage != nil && !isExportPresented },
                 set: { if !$0 { model?.errorMessage = nil } }
             )
         ) {
@@ -397,7 +417,20 @@ struct CollageScreen: View {
             // to be a canvas — the same pair of floors the photo editor's
             // sidebar uses.
             Group {
-                if regularChrome {
+                if regularChrome, isDuoInner {
+                    // The Duo's inner display: Export and the three tabs go
+                    // in the strip on the right, as the app's own tab bar
+                    // does there (user 2026-12-12, board `DI_Collage`).
+                    HStack(spacing: 0) {
+                        canvasColumn(model, includesPanel: false, onClose: { close(model) })
+                        if let duoPanel {
+                            duoPanelView(duoPanel, model)
+                        }
+                        duoRail(model)
+                            .frame(width: DuoRail.width(trailingInset: proxy.safeAreaInsets.trailing))
+                    }
+                    .ignoresSafeArea(.container, edges: [.top, .trailing])
+                } else if regularChrome {
                     HStack(spacing: 0) {
                         canvasColumn(model, includesPanel: false)
                         inspector(model)
@@ -420,9 +453,9 @@ struct CollageScreen: View {
     /// The command band, the tray and the canvas — everything that is not the
     /// controls. Shared by both layouts.
     @ViewBuilder
-    private func canvasColumn(_ model: CollageEditorModel, includesPanel: Bool) -> some View {
+    private func canvasColumn(_ model: CollageEditorModel, includesPanel: Bool, onClose: (() -> Void)? = nil) -> some View {
         VStack(spacing: 0) {
-            CollageCommandBand(model: model)
+            CollageCommandBand(model: model, onClose: onClose)
                 .padding(.top, duoInnerTopInset)
 
             if !model.unplaced.isEmpty {
@@ -442,6 +475,9 @@ struct CollageScreen: View {
                 }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Duo: a tap on the collage puts the open panel away (user
+            // 2026-12-12); the tap still picks the slot it lands on.
+            .duoRailDismissesOnTap(isDuoInner && duoPanel != nil) { closeDuoPanel() }
 
             if includesPanel {
                 panel(model)
@@ -462,7 +498,104 @@ struct CollageScreen: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             Spacer(minLength: 0)
-            Button { isExportPresented = true } label: {
+            exportButton
+        }
+        .frame(width: CollageMetrics.inspectorWidth)
+        .background(theme.tools.panelSolid)
+    }
+
+    private var canExport: Bool {
+        guard let model else { return false }
+        return !model.isExporting && model.template != nil && model.placedCount > 0
+    }
+
+    /// The Duo's right strip: Export round on top, Layout · Style · Text in
+    /// the capsule.
+    private func duoRail(_ model: CollageEditorModel) -> some View {
+        DuoToolRail {
+            DuoRailButton(systemImage: "square.and.arrow.up",
+                          accessibilityLabel: String(localized: "Export"),
+                          isProminent: true,
+                          isEnabled: canExport) {
+                isExportPresented = true
+            }
+        } panels: {
+            // What the collage is made of: its layout, how many photos,
+            // its shape. Icons, not values: a bare "3" read as nothing
+            // (user 2026-12-12).
+            DuoRailGroup {
+                duoCell(.layout, model)
+                duoCell(.count, model)
+                    .accessibilityValue(String(localized: "\(model.slotCount) photos", comment: "Collage photo count, VoiceOver value"))
+                duoCell(.ratio, model)
+                    .accessibilityValue(model.recipe.aspectPreset?.displayName ?? String(localized: "Custom"))
+            }
+        } tools: {
+            // How it looks: spacing and background, then captions.
+            DuoRailGroup {
+                duoCell(.style, model)
+                duoCell(.text, model)
+            }
+        }
+    }
+
+    private func duoCell(_ panel: DuoCollagePanel, _ model: CollageEditorModel) -> some View {
+        DuoRailCell(systemImage: panel.systemImage, accessibilityLabel: panel.title,
+                    isSelected: duoPanel == panel) {
+            withAnimation(EditorTheme.animation) {
+                if duoPanel == panel {
+                    duoPanel = nil
+                } else {
+                    if let group = panel.group { model.panelGroup = group }
+                    duoPanel = panel
+                }
+            }
+        }
+    }
+
+    private func closeDuoPanel() {
+        withAnimation(EditorTheme.animation) { duoPanel = nil }
+    }
+
+    /// One panel per rail cell: a column of templates, a list of counts or
+    /// ratios, or the Style and Text cards, whose sliders need the width.
+    @ViewBuilder
+    private func duoPanelView(_ panel: DuoCollagePanel, _ model: CollageEditorModel) -> some View {
+        switch panel {
+        case .layout:
+            DuoRailPanel(title: panel.title,
+                         width: CollageMetrics.frameTemplateCellSize + 2 * AppTheme.Spacing.sm,
+                         onDismiss: closeDuoPanel) {
+                CollageDuoLayoutList(
+                    model: model,
+                    onSavePreset: {
+                        presetNameDraft = ""
+                        isSavingPreset = true
+                    },
+                    onRenamePreset: { preset in
+                        renameDraft = preset.name
+                        renamingPreset = preset
+                    }
+                )
+                .environment(\.collageInspectorTileSize, CollageMetrics.frameTemplateCellSize)
+            }
+        case .count:
+            DuoRailPanel(title: panel.title, width: DuoRail.shortListWidth, onDismiss: closeDuoPanel) {
+                CollageDuoCountList(model: model)
+            }
+        case .ratio:
+            DuoRailPanel(title: panel.title, width: DuoRail.shortListWidth, onDismiss: closeDuoPanel) {
+                CollageDuoRatioList(model: model)
+            }
+        case .style, .text:
+            DuoRailPanel(title: panel.title, width: DuoRail.panelWidth, onDismiss: closeDuoPanel) {
+                panelContent(model)
+            }
+        }
+    }
+
+    private var exportButton: some View {
+        Button { isExportPresented = true } label: {
                 Text("Export")
                     .font(EditorTheme.font(.subhead, weight: .bold))
                     .foregroundStyle(.black)
@@ -472,9 +605,6 @@ struct CollageScreen: View {
             }
             .buttonStyle(.plain)
             .padding(AppTheme.Spacing.md)
-        }
-        .frame(width: CollageMetrics.inspectorWidth)
-        .background(theme.tools.panelSolid)
     }
 
     private func phoneEditor(_ model: CollageEditorModel) -> some View {
@@ -647,9 +777,16 @@ struct CollageScreen: View {
 /// button; Export commits.
 private struct CollageCommandBand: View {
     @Bindable var model: CollageEditorModel
+    /// The Duo, where the inspector is a rail card with no header: leaving
+    /// the editor comes first in the band.
+    var onClose: (() -> Void)?
 
     var body: some View {
         HStack(spacing: AppTheme.Spacing.sm) {
+            if let onClose {
+                CollageCircleButton(systemImage: "chevron.left", action: onClose)
+                    .accessibilityLabel(String(localized: "Close"))
+            }
             CollageCircleButton(systemImage: "arrow.uturn.backward", isEnabled: model.canUndo) {
                 withAnimation(EditorTheme.animation) { model.undo() }
             }
@@ -1005,5 +1142,39 @@ private struct CollageInspectorHeader: View {
         }
         .padding(.horizontal, AppTheme.Spacing.md)
         .frame(height: EditorLayoutMetrics.editorTopBandHeight)
+    }
+}
+
+/// A panel the Duo's rail opens beside it (board `DI_Collage`).
+private enum DuoCollagePanel {
+    case layout, count, ratio, style, text
+
+    var title: String {
+        switch self {
+        case .layout: CollageEditorModel.PanelGroup.layout.title
+        case .count: String(localized: "Photos", comment: "Collage Duo panel: how many photos the layout holds")
+        case .ratio: String(localized: "Ratio", comment: "Collage Duo panel: the canvas aspect ratio")
+        case .style: CollageEditorModel.PanelGroup.style.title
+        case .text: CollageEditorModel.PanelGroup.text.title
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .layout: CollageEditorModel.PanelGroup.layout.systemImage
+        case .count: "photo.stack"
+        case .ratio: "aspectratio"
+        case .style: CollageEditorModel.PanelGroup.style.systemImage
+        case .text: CollageEditorModel.PanelGroup.text.systemImage
+        }
+    }
+
+    /// The model's tab this panel shows, for the two that reuse it.
+    var group: CollageEditorModel.PanelGroup? {
+        switch self {
+        case .style: .style
+        case .text: .text
+        default: nil
+        }
     }
 }

@@ -30,8 +30,8 @@ Tầng D như [FS-01.09](09-photo-stacking.md) §3 và DESIGN §10.3b: `Cancel` 
 xuống:
 
 1. **Câu giải thích** một dòng: *Merges a bracketed series into one photo that keeps the highlights and the shadows.*
-2. **Deghost** — segmented control chữ `Off · Low · Medium · High` (DESIGN §6, cao 32). Dưới là một câu nói mức đang
-   chọn làm gì. **Mặc định Medium** (spike §4).
+2. **Deghost** — nhãn `Deghost` hiện trên màn (review 12/12: bốn mức trơn đọc như chất lượng), rồi segmented
+   control chữ `Off · Low · Medium · High` (DESIGN §6, cao 32). Dưới là một câu nói mức đang chọn làm gì. **Mặc định Medium** (spike §4).
 3. **Strength** — hàng slider tầng D sẵn có, 0–100, **mặc định 60**. Strength 0 là khung tham chiếu có phục hồi vùng
    sáng (§5).
 4. Dòng nhắc căn khung như Focus Stack; khi có khung bị loại, loạt không phải bracket hay loạt lẫn RAW thì thay

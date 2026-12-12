@@ -34,6 +34,8 @@ Tier D, **không có hàng Cancel/Save ở trên**.
 
 **Từ 700pt bề rộng cửa sổ: panel đáy thành inspector cạnh phải.**
 
+**Duo màn trong — rail phải:** dải 84pt bên phải mà iOS 27.1 giữ cho đồng hồ là chỗ của các nút, như thanh tab của app ở đó. **Mỗi thiết lập một ô** (chỉ icon, không in giá trị) mở **một panel hẹp** sát rail, có tiêu đề nhỏ: lựa chọn là **danh sách dọc** (208, hoặc 112 cho danh sách ngắn), giá trị là **thanh trượt dọc** (84, số ở trên, chạm đúp về mặc định, VoiceOver chỉnh từng bước). Ảnh **sát panel, không lề**. Một panel một lúc, mặc định đóng; chạm lại ô hoặc **chạm vào ảnh** thì đóng (trừ lúc đang tô Retouch hay đặt khung Arrange — chạm lúc đó là của công cụ). Rail tối đa ba nhóm (HIG Toolbars › Item groupings): nút lưu một mình trên cùng; nhóm ô thiết lập ngay dưới; công cụ và Frames ở tầm ngón cái (user 2026-12-12/13, `DuoToolRail`, `DuoRailPanel`, `DuoRailListRow`, `DuoRailSlider`). Collage: [Export] · [Layout · Photos · Ratio] · [Style · Text]. Layout là một cột mẫu dọc (preset trước, nút sao lưu preset ở đầu); Photos là danh sách 2…9 (bớt ô thì ảnh dư vào khay, một bước Undo); Ratio là danh sách Custom + các tỉ lệ có hình khung nhỏ; Style và Text là thẻ 280. Chạm canvas vẫn chọn ô, đồng thời đóng panel. Back (rời editor) là nút tròn đầu hàng lệnh, trước Undo (board `DI_Collage`). Các ý dưới đây là iPad.
+
 - Rộng **320pt**, gồm hàng tab **ở trên cùng** kèm nút Back, nội dung cuộn ở giữa, và **Export ghim đáy**.
   Khung dựng lấy toàn bộ chiều cao.
 - Tab nằm **trên** (không phải dưới như bản điện thoại) vì trong một cột dọc, tab ở đáy là tab **xa nhất**

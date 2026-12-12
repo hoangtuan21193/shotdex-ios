@@ -38,6 +38,10 @@ struct UtilitiesScreen: View {
     /// zero; the iPad frame always, count and all (board `IP_Utilities`,
     /// row 22c8).
     @State private var hiddenCount = 0
+    /// Saved collages and video projects, as the iPad sidebar counts them;
+    /// nil until loaded or when there are none.
+    @State private var collageCount: Int?
+    @State private var videoProjectCount: Int?
     @State private var contentWidth: CGFloat = 0
 
     /// The Statistics card's numbers; nil until the first load.
@@ -49,6 +53,12 @@ struct UtilitiesScreen: View {
     @State private var panoramaPresentation: PanoramaMergePresentation?
     /// The tool the user picked too few photos for, to say so.
     @State private var combineTooFew: CombinePurpose?
+    /// What a too-few pick had, so choosing again starts from it instead of
+    /// an empty picker.
+    @State private var combinePreselected: [String] = []
+    /// The tool whose stage asked for other photos; its picker opens once
+    /// the tool's cover is gone (a sheet cannot rise under a closing cover).
+    @State private var combineRepick: CombinePurpose?
     /// Resize or Compress Videos, while its picker is up.
     @State private var spacePicking: SpaceTool?
     @State private var compressionPresentation: CompressionPresentation?
@@ -127,12 +137,14 @@ struct UtilitiesScreen: View {
         // Runs on every appearance too, so returning from Hidden recounts.
         .task(id: dependencies.sources.readCount) { await refreshHiddenCount() }
         .task(id: photoLibrary.assetChangeToken) { await loadOverview() }
+        // On every appearance: a collage saved in Creations is new here.
+        .task { await loadCreationCounts() }
         .collectionsDestinations(model: model, isLibraryIndexing: isLibraryIndexing)
         .sheet(item: $spacePicking) { tool in
             VideoMediaPicker(filter: tool == .resize ? .images : .videos) { picks in
                 startSpaceTool(tool, with: picks.map(\.assetID))
             }
-            .ignoresSafeArea()
+            .mediaPickerPresentation()
         }
         .fullScreenCover(item: $compressionPresentation) { presentation in
             CompressionScreen(assets: presentation.assets, sourceAlbum: nil)
@@ -141,15 +153,25 @@ struct UtilitiesScreen: View {
             VideoCompressionScreen(request: request)
         }
         .sheet(item: $combinePicking) { purpose in
-            VideoMediaPicker(filter: .images) { picks in
+            VideoMediaPicker(filter: .images, preselected: combinePreselected, isOrdered: true) { picks in
                 startCombine(purpose, with: picks.map(\.assetID))
             }
-            .ignoresSafeArea()
+            .mediaPickerPresentation()
         }
         // The saved photo opens in Library, as from an album: the tool's
         // result is a photo like any other, and Library is where it lives.
-        .photoStackCover($stackPresentation, onSaved: { navigation.openPhoto(assetId: $0) })
-        .panoramaMergeCover($panoramaPresentation, onSaved: { navigation.openPhoto(assetId: $0) })
+        .photoStackCover(
+            $stackPresentation,
+            onSaved: { navigation.openPhoto(assetId: $0) },
+            onChooseOther: { combineRepick = stackPresentation?.purpose },
+            onDismiss: reopenCombinePicker
+        )
+        .panoramaMergeCover(
+            $panoramaPresentation,
+            onSaved: { navigation.openPhoto(assetId: $0) },
+            onChooseOther: { combineRepick = .panorama },
+            onDismiss: reopenCombinePicker
+        )
         .alert(
             String(localized: "Choose at least 2 photos", comment: "Alert title: a Combine Photos tool opened from Utilities got fewer than two photos"),
             isPresented: Binding(get: { combineTooFew != nil }, set: { if !$0 { combineTooFew = nil } }),
@@ -158,7 +180,7 @@ struct UtilitiesScreen: View {
             Button(String(localized: "Choose Photos", comment: "Alert button: pick the photos for a Combine Photos tool again")) {
                 combinePicking = purpose
             }
-            Button(String(localized: "Cancel"), role: .cancel) {}
+            Button(String(localized: "Cancel"), role: .cancel) { combinePreselected = [] }
         } message: { purpose in
             Text(String(
                 localized: "\(purpose.title) combines two or more photos into one.",
@@ -170,7 +192,10 @@ struct UtilitiesScreen: View {
     /// Opens the tool on the picked photos, in the order they were picked.
     private func startCombine(_ purpose: CombinePurpose, with ids: [String]) {
         combinePicking = nil
-        guard !ids.isEmpty else { return }
+        // The picker has no minimum: Done with one photo lands here. Keep
+        // that photo for the next pick instead of making them find it again.
+        combinePreselected = ids
+        guard !ids.isEmpty else { combinePreselected = []; return }
         let fetched = PhotoLibraryService.fetchAssets(ids: ids)
         let byID = Dictionary(uniqueKeysWithValues: fetched.map { ($0.localIdentifier, $0) })
         let assets: [PHAsset] = ids.compactMap { byID[$0] }
@@ -178,12 +203,22 @@ struct UtilitiesScreen: View {
             combineTooFew = purpose
             return
         }
+        combinePreselected = []
         switch purpose {
         case .focusStack, .hdr, .stackExposures:
             stackPresentation = PhotoStackPresentation(assets: assets, purpose: purpose)
         case .panorama:
             panoramaPresentation = PanoramaMergePresentation(assets: assets)
         }
+    }
+
+    /// "Choose Other Photos" on a tool's stage: the picker again, empty —
+    /// these photos were the wrong ones.
+    private func reopenCombinePicker() {
+        guard let purpose = combineRepick else { return }
+        combineRepick = nil
+        combinePreselected = []
+        combinePicking = purpose
     }
 
     /// Opens Resize or Compress Videos on the picked items, in pick order —
@@ -331,9 +366,9 @@ struct UtilitiesScreen: View {
         // "Video Projects", because Media Types already has a Videos album
         // and that one means the footage the user shot.
         case .collages:
-            link(CreationsDestination(kind: .collage), String(localized: "Collages"), "square.grid.2x2")
+            link(CreationsDestination(kind: .collage), String(localized: "Collages"), "square.grid.2x2", count: collageCount)
         case .videoProjects:
-            link(CreationsDestination(kind: .video), String(localized: "Video Projects", comment: "Utilities row: videos made in the Video Studio"), "film")
+            link(CreationsDestination(kind: .video), String(localized: "Video Projects", comment: "Utilities row: videos made in the Video Studio"), "film", count: videoProjectCount)
         case .localNetwork:
             link(
                 OnServerDestination(),
@@ -371,6 +406,18 @@ struct UtilitiesScreen: View {
                 systemImage: isPinned ? "pin.slash" : "pin"
             )
         }
+    }
+
+    /// The same numbers as the iPad sidebar's Collages and Video Projects
+    /// rows, so the page and the sidebar beside it agree.
+    private func loadCreationCounts() async {
+        let creations = CreationStore(database: dependencies.database)
+        let collages = await Task.detached(priority: .utility) {
+            try? creations.fetchOrdered(kind: .collage).filter { $0.collageRecipe != nil }.count
+        }.value
+        let projects = await Task.detached(priority: .utility) { try? creations.count(kind: .video) }.value
+        collageCount = collages.flatMap { $0 > 0 ? $0 : nil }
+        videoProjectCount = projects.flatMap { $0 > 0 ? $0 : nil }
     }
 
     /// Off the main thread: three aggregates over the whole index.

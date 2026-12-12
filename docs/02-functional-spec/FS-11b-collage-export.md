@@ -14,6 +14,14 @@ Màn xuất toàn màn: nền là chính ảnh ghép đã làm mờ và tối, b
 **Size (Fit/2K/4K/Max) · Quality 0–100 · Format JPEG/HEIC · Keep EXIF of first photo · dung lượng ước tính**.
 Nút `Save to Photos` cao 50, chữ đen trên amber. Dưới nó là nút phụ **Share…** cao 44 (H1).
 
+- **Keep EXIF of first photo** giữ máy, ống kính, phơi sáng, ngày, vị trí của ảnh đầu, **không** giữ những gì tả
+  điểm ảnh của ảnh đó: Orientation về 1, bỏ cỡ pixel, DPI, hồ sơ màu, MakerApple (`CollageImageEncoder.sanitized`).
+  *Vì* ảnh đầu chụp dọc mang Orientation 6, collage vẽ thẳng đứng ra Photos bị xoay 90°.
+- **Lỗi khi xuất** hiện ngay trên màn xuất (`Couldn't Save Collage`), không ở editor nằm dưới nó.
+- Dòng chân: `Opens the new photo when done` — và mở thật, cả khi mở từ danh sách Collages. Collage mở lại từ
+  danh sách thì ghi `Saves a new photo and opens it. The one you saved before stays in Photos.`; Cancel khi đã
+  sửa hỏi `Discard changes?` thay vì `Discard this collage?` (collage đã ở trong Photos).
+
 ## 2. Bố cục (Z1)
 
 - **Hai pane khi màn rộng ≥ `WideLayout.minimumWidth` (860pt)** (iPad ngang và dọc, Duo trong 951×669 — boards

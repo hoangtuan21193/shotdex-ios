@@ -63,8 +63,14 @@ extension StackedPhotoMetadata {
     /// `properties(fromFirstFrame:)` kept — so the saved photo reads back with
     /// the first frame's camera, lens and date.
     static func jpegData(_ image: CGImage, properties: [String: Any], quality: Double) -> Data? {
+        imageData(image, properties: properties, quality: quality, typeIdentifier: "public.jpeg")
+    }
+
+    /// The same, as `typeIdentifier` — "public.heic" when Save was asked for
+    /// HEIC, like the HDR merge beside it (FS-01.11 §6).
+    static func imageData(_ image: CGImage, properties: [String: Any], quality: Double, typeIdentifier: String) -> Data? {
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil) else { return nil }
+        guard let destination = CGImageDestinationCreateWithData(data, typeIdentifier as CFString, 1, nil) else { return nil }
         var options = properties
         options[kCGImageDestinationLossyCompressionQuality as String] = quality
         CGImageDestinationAddImage(destination, image, options as CFDictionary)

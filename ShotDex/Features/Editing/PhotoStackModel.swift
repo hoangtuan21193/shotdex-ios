@@ -78,13 +78,37 @@ final class PhotoStackModel {
     /// "Saving…") is dropped instead of putting the old step back.
     @ObservationIgnored private var acceptsProgress = false
     var failure: Failure?
+    /// The frames loaded but would not line up — a focus stack or HDR of
+    /// photos that are not one bracket. Not an alert: the photos did load, so
+    /// "Couldn't Load Photos" was wrong, and an alert left a black stage with
+    /// live controls behind it. The stage says it and offers other photos.
+    private(set) var cannotLineUp = false
     /// Frames the last combine left out because they would not line up
     /// (focus stack only), as indices into `loadedPhotos`.
     private(set) var excludedFrames: [Int] = []
-    /// How many of `photos` could not be loaded — an iCloud-only original with
-    /// no network, most often. Said on the panel with a Retry, never dropped
+    /// Photos that could not be loaded — an iCloud-only original with no
+    /// network, most often. Said on the panel with a Retry, never dropped
     /// quietly (FS-01.10 §4, AC-12).
-    private(set) var missingFrameCount = 0
+    private(set) var missingFrameIDs: Set<String> = []
+    /// Frames left out because their shape is not the others' — a portrait
+    /// among landscapes, a crop. Stretched onto the rest they smeared a bright
+    /// sliver down one edge; out, and said, they cannot.
+    private(set) var mismatchedFrameIDs: Set<String> = []
+    /// Frames the user took out in the Frames list (FS-01.09 §3b). They stay
+    /// loaded, so putting one back costs a re-stack and no read.
+    private(set) var leftOutFrameIDs: Set<String> = []
+    /// The photo being read while frames load, as an index into `photos`;
+    /// nil once loading ends. The Frames list shows it with a spinner.
+    private(set) var loadingFrameIndex: Int?
+    /// Name and exposure of each frame, from the index (asset id) or the file
+    /// name (server copies). Filled by the screen; the model only shows it.
+    var frameDetails: [String: StackFrameDetail] = [:]
+    /// A frame the user tapped while retouch strokes exist — waiting on
+    /// "Clear Retouch?" (FS-01.09 §3b).
+    var pendingFrameToggle: String?
+
+    var missingFrameCount: Int { missingFrameIDs.count }
+    var mismatchedFrameCount: Int { mismatchedFrameIDs.count }
     /// The assets whose preview did load, in stacking order. Save combines
     /// these and no others, so it saves what the preview showed.
     private(set) var loadedPhotos: [PhotoEditOrigin] = []
@@ -95,6 +119,9 @@ final class PhotoStackModel {
     /// mode change — reloading eight originals per picker tap is the difference
     /// between instant and unusable.
     private var previewFrames: [CIImage] = []
+    /// Every frame that loaded with the right shape, by photo id — the ones
+    /// the user left out too, so the Frames list can put them back.
+    private var loadedFrames: [String: CIImage] = [:]
     /// The preview bracket, lined up once; every method or slider change
     /// re-stacks it instead of registering the frames again.
     private var preparedFocus: PreparedFocusStack?
@@ -119,9 +146,11 @@ final class PhotoStackModel {
         serverWorkDirectory: URL? = nil
     ) {
         self.purpose = purpose
-        // A focus stack registers neighbour to neighbour, so it runs in the
-        // order the bracket was shot; the blend modes do not care.
-        self.photos = purpose == .focusStack ? Self.shootingOrder(photos) : photos
+        // Shooting order for every stack: a focus stack registers neighbour
+        // to neighbour, and the saved photo takes the first frame's date —
+        // in pick order a star trail could land among the last frame's
+        // neighbours in the grid. HDR puts its series in exposure order.
+        self.photos = purpose == .hdr ? photos : Self.shootingOrder(photos)
         self.serverWorkDirectory = serverWorkDirectory
         self.mode = purpose.defaultMode ?? .average
         self.photoLibrary = photoLibrary
@@ -141,13 +170,23 @@ final class PhotoStackModel {
         )
     }
 
-    /// "3 photos couldn't be downloaded." — nil when every frame loaded.
-    var missingFramesMessage: String? {
-        guard missingFrameCount > 0 else { return nil }
-        return String(
-            localized: "\(missingFrameCount) photos couldn't be downloaded.",
-            comment: "Stack screen: frames that could not be loaded, usually iCloud originals with no network. Shown with a Retry button."
-        )
+    /// Indices of the sizes whose aspect ratio is within 1% of the shape
+    /// most of them share — ties go to the earliest. Not simply the first
+    /// frame's: one portrait picked first would leave out every landscape
+    /// after it. An empty size matches nothing.
+    nonisolated static func matchingShape(_ sizes: [CGSize]) -> [Int] {
+        func ratio(_ size: CGSize) -> CGFloat? {
+            size.width > 0 && size.height > 0 ? size.width / size.height : nil
+        }
+        func matches(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) / b <= 0.01 }
+        let ratios = sizes.map(ratio)
+        var best: (ratio: CGFloat, count: Int)?
+        for candidate in ratios.compactMap({ $0 }) {
+            let count = ratios.compactMap { $0 }.filter { matches($0, candidate) }.count
+            if count > (best?.count ?? 0) { best = (candidate, count) }
+        }
+        guard let reference = best?.ratio else { return [] }
+        return ratios.indices.filter { ratios[$0].map { matches($0, reference) } ?? false }
     }
 
     /// Loads every frame once at preview resolution. Full resolution is left
@@ -156,50 +195,211 @@ final class PhotoStackModel {
     ///
     /// Also what Retry calls: it starts over from every selected photo.
     func loadFrames() async {
-        renderTask?.cancel()
-        isWorking = true
+        // No `renderTask?.cancel()` here: Retry runs this inside renderTask,
+        // and cancelling it would stop the retry before its first frame.
+        let work = beginWork()
         blockingStep = .loading
         statusText = String(localized: "Loading \(photos.count) photos…", comment: "Stack screen status while the preview frames load")
-        defer { isWorking = false; blockingStep = nil }
+        defer { endWork(work) }
 
-        var frames: [CIImage] = []
-        var loaded: [PhotoEditOrigin] = []
+        // Built in locals and committed at the end: a load cancelled part-way
+        // (Cancel on the card, a Retry over a Retry) leaves the last one's
+        // frames and counts exactly as they were.
+        var missing: Set<String> = []
+        var mismatched: Set<String> = []
         if let hdr {
             // The series' own files, read linear and put in exposure order
-            // (FS-01.11 §4); the HDR session keeps the frames.
-            loaded = await hdr.load(photos)
-        } else {
-            for (index, photo) in photos.enumerated() {
-                progressFraction = Double(index) / Double(max(1, photos.count))
-                guard let image = await Self.previewImage(for: photo, photoLibrary: photoLibrary),
-                      let ciImage = CIImage(image: image) else { continue }
-                frames.append(ciImage)
-                loaded.append(photo)
+            // (FS-01.11 §4); the HDR session keeps the frames. Frames the
+            // user left out are not read at all.
+            let active = photos.filter { !leftOutFrameIDs.contains($0.id) }
+            let loaded = await hdr.load(active) { fraction in
+                self.progressFraction = fraction
+                self.loadingFrameIndex = self.photoIndex(of: active, at: fraction)
             }
+            guard !Task.isCancelled else { return }
+            mismatched = Set(hdr.mismatchedPhotoIDs)
+            missing = Set(active.map(\.id)).subtracting(loaded.map(\.id)).subtracting(mismatched)
+            loadedPhotos = loaded
+        } else {
+            var frames: [(id: String, image: CIImage)] = []
+            for (index, photo) in photos.enumerated() {
+                loadingFrameIndex = index
+                progressFraction = Double(index) / Double(max(1, photos.count))
+                if Task.isCancelled { return }
+                guard let image = await Self.previewImage(for: photo, photoLibrary: photoLibrary),
+                      let ciImage = CIImage(image: image) else {
+                    missing.insert(photo.id)
+                    continue
+                }
+                frames.append((photo.id, ciImage))
+            }
+            guard !Task.isCancelled else { return }
+            let kept = Set(Self.matchingShape(frames.map(\.image.extent.size)))
+            mismatched = Set(frames.indices.filter { !kept.contains($0) }.map { frames[$0].id })
+            loadedFrames = Dictionary(
+                frames.indices.filter(kept.contains).map { (frames[$0].id, frames[$0].image) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            applyFrameSelection()
         }
-        previewFrames = frames
-        loadedPhotos = loaded
-        missingFrameCount = photos.count - loaded.count
+        missingFrameIDs = missing
+        mismatchedFrameIDs = mismatched
+        resetStack()
+        guard loadedPhotos.count >= CombinePurpose.minimumPhotoCount else {
+            preview = nil
+            // A missing frame is already on the panel with its Retry; an alert
+            // on top would say the same thing twice.
+            if missing.isEmpty {
+                failure = .load(PhotoStackError.needsTwoImages.localizedDescription)
+            }
+            return
+        }
+        // The load is over: an option changed during the render below
+        // re-renders instead of being dropped.
+        blockingStep = nil
+        loadingFrameIndex = nil
+        await render()
+    }
+
+    /// The photo a load has reached, as an index into `photos`.
+    private func photoIndex(of active: [PhotoEditOrigin], at fraction: Double) -> Int? {
+        guard !active.isEmpty else { return nil }
+        let reached = active[min(active.count - 1, Int(fraction * Double(active.count)))]
+        return photos.firstIndex { $0.id == reached.id }
+    }
+
+    /// The frames in use — loaded, right shape, not left out — in `photos`
+    /// order, which is stacking order.
+    private func applyFrameSelection() {
+        let used = photos.filter { loadedFrames[$0.id] != nil && !leftOutFrameIDs.contains($0.id) }
+        loadedPhotos = used
+        previewFrames = used.compactMap { loadedFrames[$0.id] }
+    }
+
+    /// Bumped whenever the set of frames changes. Work started on the old
+    /// set — an alignment, a merge, a retouch stroke — checks it after
+    /// every await and drops its result, so a frame toggled mid-render
+    /// cannot bring the old stack back.
+    private var frameSetGeneration = 0
+    /// The newest load, render or save; only it may clear `isWorking`.
+    private var workGeneration = 0
+
+    private func beginWork() -> Int {
+        workGeneration += 1
+        isWorking = true
+        return workGeneration
+    }
+
+    /// Ends `work` — unless newer work has started since, which owns the
+    /// flags now.
+    private func endWork(_ work: Int) {
+        guard work == workGeneration else { return }
+        isWorking = false
+        blockingStep = nil
+        loadingFrameIndex = nil
+    }
+
+    /// Forgets everything built on the old set of frames.
+    private func resetStack() {
+        frameSetGeneration += 1
+        picksFrameAutomatically = true
         preparedFocus = nil
         stackedBase = nil
         retouchStrokes = []
         retouchFrame = nil
         excludedFrames = []
-        guard loaded.count >= CombinePurpose.minimumPhotoCount else {
-            preview = nil
-            // A missing frame is already on the panel with its Retry; an alert
-            // on top would say the same thing twice.
-            if missingFrameCount == 0 {
-                failure = .load(PhotoStackError.needsTwoImages.localizedDescription)
-            }
-            return
-        }
-        await render()
+        cannotLineUp = false
     }
 
     func retryMissingFrames() {
         renderTask?.cancel()
         renderTask = Task { await loadFrames() }
+    }
+
+    // MARK: Frames list (FS-01.09 §3b)
+
+    /// One row per selected photo, in `photos` order.
+    var frameRows: [StackFrameRow] {
+        let notLinedUp = Set(excludedFrames.compactMap { loadedPhotos.indices.contains($0) ? loadedPhotos[$0].id : nil })
+        let used = Set(loadedPhotos.map(\.id))
+        let reference = StackFrameExposure.reference(photos.filter { used.contains($0.id) }.compactMap { frameDetails[$0.id] })
+        return photos.enumerated().map { index, photo in
+            let status: StackFrameRow.Status
+            if leftOutFrameIDs.contains(photo.id) {
+                status = .leftOut
+            } else if let loadingFrameIndex, blockingStep == .loading {
+                status = index == loadingFrameIndex ? .loading : index > loadingFrameIndex ? .waiting
+                    : missingFrameIDs.contains(photo.id) ? .missing : .used
+            } else if missingFrameIDs.contains(photo.id) {
+                status = .missing
+            } else if mismatchedFrameIDs.contains(photo.id) {
+                status = .differentShape
+            } else if notLinedUp.contains(photo.id) {
+                status = .notLinedUp
+            } else if used.contains(photo.id) {
+                status = .used
+            } else {
+                status = .waiting
+            }
+            let detail = frameDetails[photo.id]
+            return StackFrameRow(
+                id: photo.id,
+                photo: photo,
+                name: detail?.name ?? photo.filename,
+                exposure: StackFrameExposure.text(detail, reference: purpose == .hdr ? reference : nil),
+                status: status
+            )
+        }
+    }
+
+    /// Frames going into the picture: used, and not dropped by alignment.
+    var usedFrameCount: Int { loadedPhotos.count - excludedFrames.count }
+
+    /// A row can be taken out or put back once loading is done — and the
+    /// last two frames going into the picture stay in. A frame alignment
+    /// dropped is not going in, so it can always be taken out.
+    func canToggleFrame(_ id: String) -> Bool {
+        guard blockingStep == nil else { return false }
+        if leftOutFrameIDs.contains(id) { return true }
+        guard let index = loadedPhotos.firstIndex(where: { $0.id == id }),
+              loadedPhotos.count > CombinePurpose.minimumPhotoCount
+        else { return false }
+        return excludedFrames.contains(index) || usedFrameCount > CombinePurpose.minimumPhotoCount
+    }
+
+    /// Takes a frame out of the picture or puts it back. Retouch strokes were
+    /// painted over the old stack, so with strokes it asks first.
+    func toggleFrame(_ id: String) {
+        guard canToggleFrame(id) else { return }
+        if retouchStrokes.isEmpty {
+            applyToggle(id)
+        } else {
+            pendingFrameToggle = id
+        }
+    }
+
+    func confirmPendingFrameToggle() {
+        guard let id = pendingFrameToggle else { return }
+        pendingFrameToggle = nil
+        applyToggle(id)
+    }
+
+    private func applyToggle(_ id: String) {
+        if leftOutFrameIDs.contains(id) {
+            leftOutFrameIDs.remove(id)
+        } else {
+            leftOutFrameIDs.insert(id)
+        }
+        renderTask?.cancel()
+        if hdr != nil {
+            // The HDR session holds only the frames it merged; the new set is
+            // read again (FS-01.09 §3b).
+            renderTask = Task { await loadFrames() }
+        } else {
+            applyFrameSelection()
+            resetStack()
+            renderTask = Task { await render() }
+        }
     }
 
     func cancel() { renderTask?.cancel() }
@@ -280,12 +480,15 @@ final class PhotoStackModel {
     func addRetouchStroke(points: [NormalizedPoint]) {
         guard let first = points.first, let prepared = preparedFocus else { return }
         renderTask?.cancel()
+        let frameSet = frameSetGeneration
         renderTask = Task {
             let frame: Int
             if !picksFrameAutomatically, let retouchFrame {
                 frame = retouchFrame
             } else {
                 frame = await renderer.sharpestFrame(in: prepared, at: first, radius: focusOptions.radius)
+                // A frame toggled meanwhile: this index is into the old set.
+                guard !Task.isCancelled, frameSet == frameSetGeneration else { return }
                 retouchFrame = frame
             }
             retouchStrokes.append(FocusStackRetouchStroke(
@@ -305,35 +508,43 @@ final class PhotoStackModel {
     }
 
     private func renderPreview() {
+        // A load in flight renders with the new options when it finishes;
+        // cancelling it here would abort a Retry half-way.
+        guard blockingStep != .loading else { return }
         renderTask?.cancel()
         renderTask = Task { await render() }
     }
 
     private func render() async {
         guard loadedPhotos.count >= CombinePurpose.minimumPhotoCount else { return }
-        isWorking = true
+        let work = beginWork()
+        let frameSet = frameSetGeneration
         statusText = workingText
-        defer { isWorking = false }
+        defer { endWork(work) }
+        // Rendered on the frames still in use, by the render still wanted.
+        func isCurrent() -> Bool { !Task.isCancelled && frameSet == frameSetGeneration }
         do {
             let cgImage: CGImage
+            var excluded: [Int] = []
             if let hdr {
                 cgImage = try await hdr.render(hdrOptions)
-                excludedFrames = hdr.prepared?.excludedFrames ?? []
+                excluded = hdr.prepared?.excludedFrames ?? []
             } else if mode == .focusStack {
                 let prepared: PreparedFocusStack
                 if let preparedFocus {
                     prepared = preparedFocus
                 } else {
                     prepared = try await renderer.prepareFocusStack(images: previewFrames)
+                    guard isCurrent() else { return }
                     preparedFocus = prepared
                 }
-                excludedFrames = prepared.excludedFrames
+                excluded = prepared.excludedFrames
                 let base: CGImage
                 if let stackedBase, stackedBase.options == focusOptions {
                     base = stackedBase.image
                 } else {
                     base = try await renderer.render(renderer.focusStack(prepared, options: focusOptions))
-                    guard !Task.isCancelled else { return }
+                    guard isCurrent() else { return }
                     stackedBase = (focusOptions, base)
                 }
                 if retouchStrokes.isEmpty {
@@ -345,9 +556,16 @@ final class PhotoStackModel {
             } else {
                 cgImage = try await renderer.render(renderer.combine(images: previewFrames, mode: mode))
             }
-            guard !Task.isCancelled else { return }
+            guard isCurrent() else { return }
+            excludedFrames = excluded
+            cannotLineUp = false
             preview = UIImage(cgImage: cgImage)
+        } catch PhotoStackError.framesDoNotLineUp {
+            guard isCurrent() else { return }
+            preview = nil
+            cannotLineUp = true
         } catch {
+            guard isCurrent(), !(error is CancellationError) else { return }
             failure = .load(error.localizedDescription)
         }
     }
@@ -381,11 +599,13 @@ final class PhotoStackModel {
         }
         renderTask?.cancel()
         let photos = loadedPhotos
+        let written: PhotoOutputFormat = format == .heic && canSaveHEIC ? .heic : .jpeg
+        // Set before the task starts, so a row tapped in between sees a save.
+        let work = beginWork()
+        blockingStep = .saving
         renderTask = Task {
-            isWorking = true
-            blockingStep = .saving
             statusText = String(localized: "Loading full-resolution frames…", comment: "Stack screen status while originals load for saving")
-            defer { isWorking = false; blockingStep = nil }
+            defer { endWork(work) }
             var session: PhotoStackSession?
             defer { session?.remove() }
             do {
@@ -451,10 +671,11 @@ final class PhotoStackModel {
 
                 try Task.checkCancellation()
                 statusText = String(localized: "Saving…", comment: "Stack screen status while the new photo is written")
-                guard let data = StackedPhotoMetadata.jpegData(
+                guard let data = StackedPhotoMetadata.imageData(
                     cgImage,
                     properties: StackedPhotoMetadata.properties(fromFirstFrame: firstFrameProperties),
-                    quality: Self.jpegQuality
+                    quality: Self.jpegQuality,
+                    typeIdentifier: written == .heic ? UTType.heic.identifier : UTType.jpeg.identifier
                 ) else {
                     throw PhotoStackError.renderFailed
                 }
@@ -464,12 +685,12 @@ final class PhotoStackModel {
                     // sheet; nothing is written to Photos here.
                     let folder = serverWorkDirectory.appendingPathComponent("Compose-\(UUID().uuidString)", isDirectory: true)
                     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                    let url = folder.appendingPathComponent("stack.jpg")
+                    let url = folder.appendingPathComponent("stack.\(written.fileExtension)")
                     try data.write(to: url)
                     composedFile = url
                     return
                 }
-                let name = "ShotDex-\(mode.rawValue)-\(Int(Date().timeIntervalSince1970)).jpg"
+                let name = "ShotDex-\(mode.rawValue)-\(Int(Date().timeIntervalSince1970)).\(written.fileExtension)"
                 let assetID = try await photoLibrary.saveImage(data, filename: name)
                 _ = await indexPipeline.indexSingle(assetId: assetID)
                 photoLibrary.publishAppCreatedAsset()
@@ -533,11 +754,11 @@ extension PhotoStackModel {
         renderTask?.cancel()
         let written: PhotoOutputFormat = format == .heic && canSaveHEIC ? .heic : .jpeg
         let options = hdrOptions
+        let work = beginWork()
+        blockingStep = .saving
         renderTask = Task {
-            isWorking = true
-            blockingStep = .saving
             statusText = String(localized: "Merging at full resolution…", comment: "HDR screen status while the full-resolution merge is saved")
-            defer { isWorking = false; blockingStep = nil }
+            defer { endWork(work) }
             let type: UTType = written == .heic ? .heic : .jpeg
             let folder = FileManager.default.temporaryDirectory
                 .appendingPathComponent("HDR-\(UUID().uuidString)", isDirectory: true)

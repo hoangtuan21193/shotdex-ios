@@ -81,6 +81,17 @@ extension PhotoStackMode {
         }
     }
 
+    /// The glyph on the Duo inner display's mode column, where the three
+    /// modes stand as tool cells instead of segments.
+    var systemImage: String {
+        switch self {
+        case .average: "square.stack"
+        case .lighten: "sun.max"
+        case .darken: "moon"
+        case .focusStack: "camera.macro"
+        }
+    }
+
     /// One line under the picker saying what the mode is for, not what it
     /// computes — the arithmetic is already on screen in the preview.
     var purposeDescription: String {
@@ -108,7 +119,7 @@ extension FocusStackOptions.Method {
     /// What the method is good at, in the photographer's terms (FS-01.10 §3).
     var purposeDescription: String {
         switch self {
-        case .depthMap: String(localized: "Smooth and true to colour — long stacks and smooth surfaces.", comment: "Focus Stack: when to use Depth Map")
+        case .depthMap: String(localized: "Smooth and true to color — long stacks and smooth surfaces.", comment: "Focus Stack: when to use Depth Map")
         case .weighted: String(localized: "Holds fine crossing detail — hair, bristles, fur.", comment: "Focus Stack: when to use Weighted")
         }
     }

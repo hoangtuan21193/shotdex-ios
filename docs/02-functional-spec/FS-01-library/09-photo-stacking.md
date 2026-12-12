@@ -58,11 +58,26 @@ Tầng D (DESIGN §10.3, §10.3b): `Cancel` · tiêu đề · `Save`; stage đen
 
 - **Focus Stack**: panel là câu giải thích + dòng nhắc căn khung ("Frames are lined up before stacking…").
 - **Stack Exposures**: panel là bộ chọn ba mode + câu giải thích của mode đang chọn. Đổi mode dựng lại preview
-  từ khung đã nạp, không nạp lại.
+  từ khung đã nạp, không nạp lại. **Duo màn trong:** không có inspector — ba mode là ba ô trong capsule của rail
+  phải, tên mode đang chọn hiện dưới tiêu đề; ảnh lấy hết bề ngang còn lại (board `DI_StackExposures`). Câu giải
+  thích của mode thành gợi ý VoiceOver.
+- **Duo màn trong — rail phải:** dải 84pt bên phải mà iOS 27.1 giữ cho đồng hồ là chỗ của các nút, như thanh tab của app ở đó. **Mỗi thiết lập một ô** (chỉ icon, không in giá trị) mở **một panel hẹp** sát rail, có tiêu đề nhỏ: lựa chọn là **danh sách dọc** (208, hoặc 112 cho danh sách ngắn), giá trị là **thanh trượt dọc** (84, số ở trên, chạm đúp về mặc định, VoiceOver chỉnh từng bước). Ảnh **sát panel, không lề**. Một panel một lúc, mặc định đóng; chạm lại ô hoặc **chạm vào ảnh** thì đóng (trừ lúc đang tô Retouch hay đặt khung Arrange — chạm lúc đó là của công cụ). Rail tối đa ba nhóm (HIG Toolbars › Item groupings): nút lưu một mình trên cùng; nhóm ô thiết lập ngay dưới; công cụ và Frames ở tầm ngón cái (user 2026-12-12/13, `DuoToolRail`, `DuoRailPanel`, `DuoRailListRow`, `DuoRailSlider`). Stack Exposures: [Frames] · [Average · Lighten · Darken]. Focus Stack: [Method · Radius · Smoothing] · [Frames · Retouch]; khi Retouch: [Brush · Source · Undo] (Source là Auto + từng khung có số). HDR: [Deghost · Strength] · [Frames]. Ảnh không căn được thì các ô thiết lập khoá nhưng **Frames vẫn mở**, để bỏ khung lạc rồi thử lại (iPhone/iPad cũng giữ danh sách Frames lúc đó).
 - **Tiêu đề** là tên dòng, không kèm số ảnh: `Focus Stack`, `Stack Exposures`. Danh từ, đúng DESIGN §12; số
   ảnh đã hiện ở pill đếm của lưới vừa rời.
 - **Cảnh báo lỗi** dùng một tiêu đề chung: `Couldn't Save` khi lưu hỏng, `Couldn't Load Photos` khi hỏng lúc
   dựng preview. Thân cảnh báo nói lý do cụ thể.
+- **Khung không căn được (Focus Stack, HDR) không phải cảnh báo** mà là trạng thái stage (review 12/12): ảnh đã
+  nạp được, nên "Couldn't Load Photos" sai, và alert để lại stage đen với các control còn sáng. Stage hiện
+  `These photos don't line up` + câu nói tool cần gì (HDR: loạt bracket; Focus Stack: cùng cảnh, chỉ đổi nét) +
+  nút trung tính `Choose Other Photos`; panel ẩn. Mở từ Utilities thì nút đó mở lại picker; mở từ lựa chọn thì chỉ
+  đóng (lựa chọn còn nguyên). Panorama `These photos don't overlap` có cùng nút.
+- **Khung khác tỉ lệ khung đầu (>1%)** — ảnh dọc giữa ảnh ngang, ảnh đã crop — bị bỏ khỏi Stack Exposures và
+  Focus Stack, panel ghi `1 photo with a different shape left out.` Trước đây nó bị kéo giãn về khung đầu, để
+  lại một dải sáng xiên ở mép ảnh.
+- **Khung xếp theo giờ chụp** cho mọi dòng trừ HDR (tự xếp theo phơi sáng), để ảnh lưu mang ngày của khung
+  đầu tiên và nằm đúng chỗ trong lưới.
+- **Cancel khi đã có nét Retouch** luôn hỏi Discard (trước đây chỉ đường ảnh server hỏi). Card đang nạp có
+  `Cancel`, đóng màn và dừng việc nạp.
 - **Cancel giữ lựa chọn**: về lưới vẫn còn nguyên các ảnh đã chọn, để thử việc khác ngay trên cùng chuỗi.
   **Save** thì thoát chế độ chọn.
 - **Save xong mở ảnh vừa lưu trong viewer**, như FS-14 — một hành vi cho cả menu con. Ảnh mới nằm ở thư
@@ -71,11 +86,39 @@ Tầng D (DESIGN §10.3, §10.3b): `Cancel` · tiêu đề · `Save`; stage đen
   - **Album do người dùng tạo** (thêm ảnh được): **thêm ảnh mới vào album đó**, rồi mở viewer tại chỗ — ảnh
     ghép nằm cạnh các khung gốc của nó.
   - **Smart Album, On This Day** (và album không cho thêm ảnh): chuyển sang tab Library và mở ảnh ở đó.
-- Ảnh lưu là JPEG 0,95 mang EXIF của khung đầu (máy, ống kính, ngày, vị trí) — chung cho cả ba dòng, luật ở FS-01.10 §6.
+- Ảnh lưu mang EXIF của khung đầu (máy, ống kính, ngày, vị trí) — chung cho mọi dòng, luật ở FS-01.10 §6.
+  **Save hỏi `JPEG` hay `HEIC`** cho mọi dòng như HDR (FS-01.11 §6) — một nút Save, một hành vi; chất lượng
+  0,95; máy không ghi được HEIC thì chỉ JPEG kèm câu báo.
 
 Ảnh server ([FS-17.06 §5b](../FS-17-import-from-server/06-edit-and-export.md)): ba dòng Combine Photos cũng có
 trong ⋯ của folder server. `Save` thành `Export…`, JPEG ghi vào thư mục tạm của lượt rồi mở sheet xuất; khung
 đọc thẳng từ bản tạm, Focus Stack xếp theo ngày EXIF trong file. Cancel hỏi Discard khi đã có nét retouch.
+
+### 3b. Danh sách khung (Frames) — mọi thiết bị (user 2026-12-12)
+
+Focus Stack, Stack Exposures và HDR có **cùng một danh sách khung** trên mọi máy, đủ chức năng như cột Frames của
+Mac (FS-18 §4) và board iPad `IP_StackExposures` / `IP_FocusStack`:
+
+- **Đầu danh sách:** `Frames` + `6 of 8 used` (số khung đang vào ảnh / số ảnh đã chọn). Có khung chưa tải được thì
+  kèm `Retry`.
+- **Mỗi hàng:** ảnh nhỏ 48×34 · tên file gốc (cắt giữa) · phơi sáng `1/4 s · f/11` (HDR thêm độ lệch EV so với
+  khung giữa, `−2 EV`) · trạng thái bên phải:
+  - đang nạp: vòng quay; chưa tới lượt: đồng hồ;
+  - **dùng**: dấu ✓ xanh;
+  - **bạn bỏ ra**: vòng tròn rỗng, hàng mờ;
+  - **không tải được** (`Couldn't download`): mây gạch vàng;
+  - **khác tỉ lệ** (`Different shape`): biểu tượng tỉ lệ, không bật lại được;
+  - **không căn được** (`Couldn't line up`): tam giác vàng, không bật lại được.
+- **Chạm một hàng dùng/bị bỏ = bỏ ra hoặc đưa lại**; preview dựng lại từ khung đã nạp, không nạp lại (HDR nạp lại
+  loạt còn lại). Luôn giữ ít nhất 2 khung: khung thứ hai cuối cùng không bỏ được. Khi đã có nét Retouch, đổi khung
+  hỏi `Clear Retouch?` như đổi Method/Radius (FS-01.10 §5). Save ghép đúng các khung đang dùng.
+- **iPhone, Duo màn ngoài:** một hàng `Frames · 6 of 8 used ›` trong panel, **thu gọn mặc định**; chạm mở danh
+  sách ngay trong panel (cao tối đa 5 hàng, cuộn), chạm lần nữa thu lại.
+- **iPad ngang (bề ngang ≥ 1200):** cột Frames 320 bên trái luôn mở như board, nút `Hide Sidebar` ẩn/hiện;
+  inspector giữ bên phải. **iPad dọc, Split View hẹp hơn:** cột 320 + inspector 340 chỉ để lại ~370pt cho ảnh,
+  nên Frames thành hàng thu gọn đầu inspector như Duo màn trong.
+- **Duo màn trong:** ô `Frames` trên rail mở danh sách thành thẻ 280 cao đúng số hàng, đóng mặc định; chấm vàng
+  trên ô khi có khung không tải được.
 
 ## 4. Focus stack (thuật toán hiện tại — sẽ thay theo [FS-01.10](10-focus-stack.md))
 
@@ -105,8 +148,16 @@ Frame sau align phải kéo giãn mép ra vô hạn **trước khi** crop, nếu
 | AC-13 | Album Detail, Smart Album Detail, On This Day, mỗi màn chọn 3 ảnh | mở ⋯ | có dòng Combine Photos với cùng menu con như Library | ⚠️ một nửa: Album Detail ✅ `combine-album.json` ảnh `01`/`02` (Recently Added, iPhone 17 Pro 26.5: Focus Stack · Panorama · Stack Exposures), Stack Exposures → Lighten → Save mở viewer ảnh mới (ảnh `04`); Smart Album Detail ✅ (iPhone 16 Pro 18.6, 2026-09-30, chạm tay: smart album "File Type is JPEG" → chọn 3 → ⋯ → cùng ba dòng con); album người dùng "Stack" ✅ cùng lượt; On This Day chưa chụp — thư viện sim không có ảnh cùng ngày năm trước |
 | AC-14 | album người dùng tạo có 8 ảnh, chọn cả 8 | Focus Stack → Save | album có 9 ảnh; viewer mở ảnh mới ngay trong album | ✅ iPhone 16 Pro 18.6, 2026-09-30, chạm tay + `Tools/sim-shot`: 8 khung dựng từ một ảnh thác (mỗi khung nét một dải) → album "Stack" → Select All → Focus Stack → preview nét cả khung → Save → viewer mở ảnh mới (JPG 516 KB) → đóng: album 9 ảnh |
 | AC-15 | Smart Album, chọn 3 ảnh | Stack Exposures, `Lighten` → Save | tab Library được chọn, viewer mở ảnh mới; smart album không đổi | ✅ iPhone 16 Pro 18.6, 2026-09-30, chạm tay: smart album "File Type is JPEG", 3 ảnh → Stack Exposures → Lighten → Save → viewer mở ảnh mới → đóng: tab Library, 21 ảnh; luật smart album giữ nguyên |
+| AC-16 | iPhone, Stack Exposures 8 ảnh, 2 ảnh iCloud chưa tải được | mở màn | panel có hàng `Frames · 6 of 8 used ›` thu gọn; chạm mở 8 hàng: 6 ✓, 2 `Couldn't download` kèm `Retry` ở đầu | ☐ |
+| AC-17 | danh sách mở, 6 khung dùng | chạm hàng khung thứ 3 | hàng mờ, vòng rỗng, đầu thành `5 of 8 used`, preview dựng lại không có khung đó; chạm lần nữa đưa lại | ☐ |
+| AC-18 | còn đúng 2 khung dùng | chạm một trong hai | không bỏ được; hàng không đổi | ☐ `PhotoStackModelTests` |
+| AC-19 | Focus Stack có nét Retouch | chạm bỏ một khung | hỏi `Clear Retouch?`; Cancel giữ khung và nét, Clear bỏ khung và xoá nét | ☐ |
+| AC-20 | bỏ 2 trong 6 khung | Save | ảnh lưu ghép đúng 4 khung đang dùng | ☐ `PhotoStackModelTests` |
+| AC-21 | 1 ảnh dọc giữa ảnh ngang | mở màn | hàng ảnh dọc ghi `Different shape`, chạm không bật lại | ☐ |
+| AC-22 | iPad ngang 1376 / iPad dọc 1032 / Duo trong / Duo ngoài | mở Stack Exposures và Focus Stack | iPad ngang: cột Frames 320 trái + `Hide Sidebar`; iPad dọc và Duo trong: ô `Frames` trên rail mở thẻ 280 cao vừa nội dung; Duo ngoài: như iPhone | ☐ |
+| AC-23 | HDR 3 khung bracket | mở danh sách | mỗi hàng có tốc độ, khẩu và `−2 EV` / `0 EV` / `+2 EV` | ☐ |
 
-**Chưa chứng minh được:** AC-8 (Duo), AC-9 (VoiceOver: dump có nhãn `Combine Photos`, chưa nghe đọc "menu"), AC-11, AC-13 (ba lưới album), AC-14, AC-15 — các đường lưu chưa chạy trên simulator. AC-12 một nửa.
+**Chưa chứng minh được:** AC-16…AC-23 (danh sách khung, chưa code), AC-8 (Duo), AC-9 (VoiceOver: dump có nhãn `Combine Photos`, chưa nghe đọc "menu"), AC-11, AC-13 (ba lưới album), AC-14, AC-15 — các đường lưu chưa chạy trên simulator. AC-12 một nửa.
 
 Quyết định 2026-09-23: ba dòng Focus Stack · Panorama · Stack Exposures; Stack Exposures là một màn có bộ chọn `Average · Lighten · Darken` (mặc định Average), kèm câu giải thích từng mode · cả bốn lưới · tiêu đề chỉ tên việc · lỗi chung · Cancel giữ lựa chọn · Save mở viewer; từ album người dùng thì thêm ảnh vào album, từ Smart Album / On This Day thì sang Library.
 Không còn `⚠️ CẦN QUYẾT`.

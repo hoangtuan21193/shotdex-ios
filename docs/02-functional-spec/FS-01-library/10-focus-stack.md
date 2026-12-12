@@ -79,7 +79,8 @@ Tầng D như FS-01.09 §3: `Cancel` · `Focus Stack` · `Save`; stage đen; m�
 ## 6. Lưu
 
 - Như FS-01.09 §3: Save → ảnh mới, Cancel giữ lựa chọn, lưu xong mở viewer theo màn đang đứng.
-- Full-res **theo dải**, khung giữ trên đĩa và ánh xạ vào bộ nhớ — cùng cách FS-14.02 §6. JPEG chất lượng 0,95.
+- Full-res **theo dải**, khung giữ trên đĩa và ánh xạ vào bộ nhớ — cùng cách FS-14.02 §6. JPEG hoặc HEIC (Save
+  hỏi, FS-01.09 §3), chất lượng 0,95.
   Đã build (task 6, 8): từng khung gốc ghi vào thư mục phiên (`PhotoStackSession`), rồi `streamedFocusStack`
   (`FocusStackStreaming.swift`) ghép **từng khung một** vào bộ đệm cố định — Depth Map: kết quả 8-bit + độ nét
   half + mặt nạ 8-bit; Weighted: đỉnh độ nét half + tổng màu/trọng số RGBAh (trọng số ở kênh alpha). Mỗi lượt

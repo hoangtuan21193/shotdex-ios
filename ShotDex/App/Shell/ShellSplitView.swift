@@ -995,11 +995,18 @@ struct ShellSidebar: View {
                 Button {
                     selection = .utilities
                 } label: {
-                    Text(String(localized: "Utilities", comment: "iPad sidebar group; tapping it opens the Utilities page"))
-                        .themeCaps()
-                        .foregroundStyle(selection == .utilities ? theme.textPrimary : theme.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                    // The chevron says it opens something: Focus Stack,
+                    // Panorama, HDR and Stack Exposures live only on that
+                    // page, and a bare caps title gave no hint it was a door.
+                    HStack(spacing: AppTheme.Spacing.xs) {
+                        Text(String(localized: "Utilities", comment: "iPad sidebar group; tapping it opens the Utilities page"))
+                            .themeCaps()
+                            .foregroundStyle(selection == .utilities ? theme.textPrimary : theme.textSecondary)
+                        DisclosureChevron()
+                        Spacer(minLength: 0)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .hoverEffect(.highlight)

@@ -1,3 +1,5 @@
+import CoreGraphics
+import Foundation
 import Testing
 @testable import ShotDex
 @testable import ShotDexKit
@@ -69,5 +71,129 @@ struct PhotoStackModelTests {
         model.pickRetouchFrame(nil)
         #expect(model.picksFrameAutomatically)
         #expect(!model.canUndoRetouch)
+    }
+}
+
+/// A frame of another shape is left out of a stack, not stretched onto the
+/// first frame (it smeared a bright sliver down one edge).
+struct PhotoStackShapeTests {
+
+    @Test func framesOfTheFirstFramesShapeAreKept() {
+        let sizes = [CGSize(width: 4000, height: 3000), CGSize(width: 2000, height: 1500), CGSize(width: 4010, height: 3000)]
+        #expect(PhotoStackModel.matchingShape(sizes) == [0, 1, 2])
+    }
+
+    @Test func aPortraitAmongLandscapesIsLeftOut() {
+        let sizes = [CGSize(width: 4000, height: 3000), CGSize(width: 3000, height: 4000), CGSize(width: 4000, height: 3000)]
+        #expect(PhotoStackModel.matchingShape(sizes) == [0, 2])
+    }
+
+    @Test func anOddFramePickedFirstDoesNotSetTheShape() {
+        let sizes = [CGSize(width: 3000, height: 4000), CGSize(width: 4000, height: 3000), CGSize(width: 4000, height: 3000)]
+        #expect(PhotoStackModel.matchingShape(sizes) == [1, 2])
+    }
+
+    @Test func aTieGoesToTheEarliestShape() {
+        let sizes = [CGSize(width: 3000, height: 4000), CGSize(width: 4000, height: 3000)]
+        #expect(PhotoStackModel.matchingShape(sizes) == [0])
+    }
+
+    @Test func aCropIsLeftOut() {
+        let sizes = [CGSize(width: 4000, height: 3000), CGSize(width: 4000, height: 2250)]
+        #expect(PhotoStackModel.matchingShape(sizes) == [0])
+    }
+
+    @Test func anEmptyFrameMatchesNothing() {
+        let sizes = [CGSize.zero, CGSize(width: 4000, height: 3000), CGSize(width: 2000, height: 1500)]
+        #expect(PhotoStackModel.matchingShape(sizes) == [1, 2])
+    }
+}
+
+/// FS-01.09 §3b: the Frames list — what became of each frame, and a tap that
+/// takes one out or puts it back.
+@MainActor
+struct PhotoStackFramesTests {
+    private func model(_ names: [String], run: ServerComposeToolTests.Run) throws -> PhotoStackModel {
+        let photos = try run.photos(names, width: 320, height: 200)
+        let dependencies = AppDependencies.preview()
+        return PhotoStackModel(
+            purpose: .stackExposures, photos: photos.map(PhotoEditOrigin.serverFile),
+            photoLibrary: dependencies.photoLibrary, indexPipeline: dependencies.indexPipeline,
+            serverWorkDirectory: run.directory
+        )
+    }
+
+    /// AC-17: a used frame goes out and comes back; the preview follows.
+    @Test func aFrameIsLeftOutAndPutBack() async throws {
+        let run = ServerComposeToolTests.Run()
+        defer { try? FileManager.default.removeItem(at: run.directory) }
+        let model = try model(["A.JPG", "B.JPG", "C.JPG"], run: run)
+        await model.loadFrames()
+        #expect(model.frameRows.map(\.status) == [.used, .used, .used])
+        #expect(model.usedFrameCount == 3)
+
+        let second = model.frameRows[1].id
+        model.toggleFrame(second)
+        await model.settle()
+        #expect(model.frameRows.map(\.status) == [.used, .leftOut, .used])
+        #expect(model.loadedPhotos.map(\.filename) == ["A.JPG", "C.JPG"])
+        #expect(model.preview != nil)
+
+        model.toggleFrame(second)
+        await model.settle()
+        #expect(model.loadedPhotos.count == 3)
+    }
+
+    /// AC-18: the last two frames in use stay in.
+    @Test func theLastTwoFramesCannotBeLeftOut() async throws {
+        let run = ServerComposeToolTests.Run()
+        defer { try? FileManager.default.removeItem(at: run.directory) }
+        let model = try model(["A.JPG", "B.JPG", "C.JPG"], run: run)
+        await model.loadFrames()
+        model.toggleFrame(model.frameRows[0].id)
+        await model.settle()
+        #expect(!model.canToggleFrame(model.frameRows[1].id))
+        model.toggleFrame(model.frameRows[1].id)
+        #expect(model.loadedPhotos.count == 2)
+        #expect(model.canToggleFrame(model.frameRows[0].id))   // putting back is always allowed
+    }
+
+    /// AC-16: a frame that did not load is a row of its own, not dropped.
+    @Test func aMissingFrameIsARow() async throws {
+        let run = ServerComposeToolTests.Run()
+        defer { try? FileManager.default.removeItem(at: run.directory) }
+        var photos = try run.photos(["A.JPG", "B.JPG"], width: 320, height: 200).map(PhotoEditOrigin.serverFile)
+        let gone = RemoteEntry(name: "GONE.JPG", isDirectory: false, size: 1, modified: nil)
+        photos.append(.serverFile(FetchedServerPhoto(
+            serverId: "S1", folder: "Trip", photo: ServerPhoto(files: [gone]),
+            files: [FetchedFile(file: gone, url: run.directory.appendingPathComponent("GONE.JPG"), sha256: "")]
+        )))
+        let dependencies = AppDependencies.preview()
+        let model = PhotoStackModel(purpose: .stackExposures, photos: photos, photoLibrary: dependencies.photoLibrary,
+                                    indexPipeline: dependencies.indexPipeline, serverWorkDirectory: run.directory)
+        await model.loadFrames()
+        #expect(model.frameRows.first { $0.name == "GONE.JPG" }?.status == .missing)
+        #expect(model.missingFrameCount == 1)
+        #expect(!model.canToggleFrame(model.frameRows.first { $0.name == "GONE.JPG" }!.id))
+    }
+}
+
+/// AC-23: an HDR row says how far its exposure is from the middle frame's.
+struct StackFrameExposureTests {
+    @Test func aBracketReadsMinusTwoZeroPlusTwo() {
+        let details = [0.25, 1.0, 4.0].map { StackFrameDetail(shutterSeconds: $0, aperture: 11, iso: 100) }
+        let reference = StackFrameExposure.reference(details)
+        #expect(details.map { StackFrameExposure.text($0, reference: reference) }
+            == ["1/4s · f/11 · \u{2212}2 EV", "1s · f/11 · 0 EV", "4s · f/11 · +2 EV"])
+    }
+
+    @Test func withoutAReferenceThereIsNoEV() {
+        #expect(StackFrameExposure.text(StackFrameDetail(shutterSeconds: 1.0 / 250, aperture: 2.8), reference: nil) == "1/250s · f/2.8")
+        #expect(StackFrameExposure.text(StackFrameDetail(name: "X.JPG"), reference: nil) == nil)
+    }
+
+    @Test func thirdsOfAStopKeepOneDecimal() {
+        #expect(StackFrameExposure.evText(-1.333) == "\u{2212}1.3 EV")
+        #expect(StackFrameExposure.evText(0.02) == "0 EV")
     }
 }

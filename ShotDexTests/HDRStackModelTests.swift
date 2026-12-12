@@ -129,7 +129,7 @@ import UniformTypeIdentifiers
         let model = Self.model(photos)
         await model.loadFrames()
         #expect(model.missingFrameCount == 1)
-        #expect(model.missingFramesMessage != nil)
+        #expect(model.frameRows.filter { $0.status == .missing }.map(\.name) == ["GONE.JPG"])
         #expect(model.preview != nil)
     }
 

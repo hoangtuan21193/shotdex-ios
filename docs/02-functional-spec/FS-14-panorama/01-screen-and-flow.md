@@ -57,6 +57,8 @@ Panel dùng slider và kiểu dòng ước lượng có sẵn của tầng D (nh
   **cột phải 280–320pt**, cùng bốn mục, cùng thứ tự; Not Placed thành dải dưới stage. Điện thoại và iPad dọc
   giữ panel đáy. *Vì* panorama là thứ dẹt nhất app từng hiện — chiều cao là thứ nó thiếu, bề rộng thì dư.
 
+**Duo màn trong:** dải 84pt bên phải mà iOS 27.1 giữ cho đồng hồ là chỗ của các nút, như thanh tab của app ở đó. **Mỗi thiết lập một ô** (chỉ icon, không in giá trị) mở **một panel hẹp** sát rail, có tiêu đề nhỏ: lựa chọn là **danh sách dọc** (208, hoặc 112 cho danh sách ngắn), giá trị là **thanh trượt dọc** (84, số ở trên, chạm đúp về mặc định, VoiceOver chỉnh từng bước). Ảnh **sát panel, không lề**. Một panel một lúc, mặc định đóng; chạm lại ô hoặc **chạm vào ảnh** thì đóng (trừ lúc đang tô Retouch hay đặt khung Arrange — chạm lúc đó là của công cụ). Rail tối đa ba nhóm (HIG Toolbars › Item groupings): nút lưu một mình trên cùng; nhóm ô thiết lập ngay dưới; công cụ và Frames ở tầm ngón cái (user 2026-12-12/13, `DuoToolRail`, `DuoRailPanel`, `DuoRailListRow`, `DuoRailSlider`). Panorama: [Save] · [Projection · Boundary Warp · Size · Auto Crop] · [Arrange]. Projection là danh sách (dòng phụ nói vì sao một kiểu không dùng được); Size là thanh trượt kèm ước tính px · MP · dung lượng · thời gian, mỗi ý một dòng, đỏ khi thiếu chỗ; Auto Crop là công tắc ngay trên rail (glyph accent khi bật, không mở panel). Arrange khoá khi chưa có ảnh (board `DI_Panorama`).
+
 ## 4. Preview
 
 Mọi thay đổi setting hiện lên preview **ngay**, chất lượng thấp trước, nét sau. Căn ảnh và giải camera chạy

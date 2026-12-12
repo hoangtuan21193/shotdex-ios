@@ -24,6 +24,9 @@ final class HDRMergeSession {
     private var radiance: (deghost: HDRDeghost, image: CIImage)?
     /// Frames decoded since the series was opened — what AC-9 counts.
     private(set) var frameReads = 0
+    /// Photos the last load left out for a shape unlike the others'.
+    private(set) var mismatchedPhotoIDs: [String] = []
+    var mismatchedFrameCount: Int { mismatchedPhotoIDs.count }
     /// The darkest frame still clips over more than 1 % of the picture.
     private(set) var highlightsClipInEveryFrame = false
 
@@ -36,14 +39,20 @@ final class HDRMergeSession {
 
     /// Fetches every photo's file, reads it small and linear, and puts the
     /// series in exposure order. Returns the photos that loaded, in that order.
-    func load(_ photos: [PhotoEditOrigin]) async -> [PhotoEditOrigin] {
+    /// `progress` gets the share of the series fetched so far, 0…1, on the
+    /// caller's actor: the files are the slow half (iCloud originals).
+    func load(_ photos: [PhotoEditOrigin], progress: (Double) -> Void = { _ in }) async -> [PhotoEditOrigin] {
         prepared = nil
         radiance = nil
         var fetched: [(photo: PhotoEditOrigin, file: HDRFrameFile)] = []
         for (index, photo) in photos.enumerated() {
+            progress(Double(index) / Double(max(1, photos.count)))
+            if Task.isCancelled { break }
             guard let file = try? await HDRFrameSource.file(for: photo, in: folder.folder, index: index) else { continue }
             fetched.append((photo, file))
         }
+        // Cancelled: keep the series as it was; the caller keeps its frames too.
+        guard !Task.isCancelled else { return [] }
         // RAW or processed for every frame alike (FS-01.11 §5).
         let fromRAW = !fetched.isEmpty && fetched.allSatisfy(\.file.isRAW)
         let fileList = fetched.map(\.file)
@@ -51,15 +60,21 @@ final class HDRMergeSession {
             Self.decodePreviews(fileList, fromRAW: fromRAW)
         }.value
         frameReads += decoded.frames.count
-        let kept = decoded.frames.map { fetched[$0.index] }
+        // A frame of another shape (a portrait among landscapes, a crop) would
+        // be stretched onto the others and smear a sliver down one edge.
+        let sameShape = PhotoStackModel.matchingShape(decoded.frames.map { $0.image.extent.size })
+        let frames = sameShape.map { decoded.frames[$0] }
+        let keptIndices = Set(frames.map(\.index))
+        mismatchedPhotoIDs = decoded.frames.map(\.index).filter { !keptIndices.contains($0) }.map { fetched[$0].photo.id }
+        let kept = frames.map { fetched[$0.index] }
         let series = HDRBracketOrder.series(kept.indices.map { index in
-            kept[index].file.orderFrame(id: index, measuredLog2Brightness: decoded.frames[index].log2Median)
+            kept[index].file.orderFrame(id: index, measuredLog2Brightness: frames[index].log2Median)
         })
         order = series
         files = series.order.map { kept[$0].file }
-        previewFrames = series.order.map { decoded.frames[$0].image }
+        previewFrames = series.order.map { frames[$0].image }
         previewScale = decoded.scale
-        highlightsClipInEveryFrame = series.order.first.map { decoded.frames[$0].clipped > 0.01 } ?? false
+        highlightsClipInEveryFrame = series.order.first.map { frames[$0].clipped > 0.01 } ?? false
         return series.order.map { kept[$0].photo }
     }
 
@@ -128,6 +143,9 @@ final class HDRMergeSession {
             ready = try await renderer.prepareHDR(
                 images: previewFrames, stops: order.stops, reference: order.reference,
                 noise: order.mergesFromRAW ? .raw : .processed, pixelScale: previewScale)
+            // Superseded meanwhile (a frame toggled, the series re-read):
+            // this alignment is of the old frames and must not stay.
+            try Task.checkCancellation()
             prepared = ready
         }
         let merged: CIImage
