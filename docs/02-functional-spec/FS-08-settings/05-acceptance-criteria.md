@@ -79,16 +79,16 @@ khiển thật chỉ chứng minh được trên máy thật.
 
 | # | Cho | Khi | Thì | Chứng minh |
 |---|---|---|---|---|
-| AC-52 | design mới | đọc giá trị mặc định | `showsMusic == false`; widget không có dòng Music | ⚠️ chưa có |
-| AC-53 | settings có `showsMusic = true`, lưu rồi đọc lại; một bản JSON không có khoá `showsMusic` | decode | bản 1 giữ `true`; bản 2 decode được, `showsMusic == false`, các trường khác giữ nguyên | ⚠️ chưa có |
-| AC-54 | design bật Music | lấy danh sách thành phần | `.music` có trong `PhotoWidgetComponent.components`, kéo/đổi cỡ như mọi thành phần (anchor và scale lưu theo `"music"`) | ⚠️ chưa có |
-| AC-55 | bài "Golden Hour" dài 200 s, đang ở 150 s, đang phát | tính lần vẽ lại kế tiếp lúc t | bài hết lúc t + 52 s (50 s + 2 s chờ Music sang bài) nhưng hẹn vẽ lại ở t + 15 phút (hạn mức WidgetKit); bài 30 phút từ đầu → t + 30 phút 2 s; đang dừng hoặc không có bài → không hẹn theo bài (dùng nhịp thường) | ⚠️ chưa có |
-| AC-56 | trạng thái: quyền từ chối · quyền chưa hỏi · không có bài · bài không tên · bài có tên | dựng nội dung dòng Music | lần lượt "Music Access Needed" · "Tap to Allow", không nút · như trên · "Not Playing" · "Apple Music" + nút Phát · "Apple Music" · tên + nghệ sĩ + 3 nút | ⚠️ chưa có |
-| AC-57 | cỡ Small, Music bật | dựng dòng Music | chỉ nút Phát/Dừng; Medium trở lên có đủ 3 nút | ⚠️ chưa có |
-| AC-58 | iPhone 402×874, tab Content | bật công tắc Music | thẻ Music hiện dưới Weather, có hàng Music Access; hàng Music Access ghi Allowed sau khi cho phép; bản xem trước có một hàng "Golden Hour" · "Sample Song" với 3 nút bên phải chữ | ⚠️ chưa có |
-| AC-59 | quyền Media Library chưa hỏi | mở app, rồi vào cài đặt widget, chưa bật Music | **không** có hộp hỏi quyền; chỉ khi bật Music mới hỏi | ⚠️ chưa có |
+| AC-52 | design mới | đọc giá trị mặc định | `showsMusic == false`; widget không có dòng Music | ✅ `PhotoWidgetMusicTests.aNewDesignHasNoMusicLine` |
+| AC-53 | settings có `showsMusic = true`, lưu rồi đọc lại; một bản JSON không có khoá `showsMusic` | decode | bản 1 giữ `true`; bản 2 decode được, `showsMusic == false`, các trường khác giữ nguyên | ✅ `PhotoWidgetMusicTests.theMusicSwitchSurvivesARoundTrip`, `aDesignSavedBeforeMusicStillDecodes` |
+| AC-54 | design bật Music | lấy danh sách thành phần | `.music` có trong `PhotoWidgetComponent.components`, kéo/đổi cỡ như mọi thành phần (anchor và scale lưu theo `"music"`) | ✅ `PhotoWidgetMusicTests.theMusicLineIsAPieceLikeAnyOther` |
+| AC-55 | bài "Golden Hour" dài 200 s, đang ở 150 s, đang phát | tính lần vẽ lại kế tiếp lúc t | bài hết lúc t + 52 s (50 s + 2 s chờ Music sang bài) nhưng hẹn vẽ lại ở t + 15 phút (hạn mức WidgetKit); bài 30 phút từ đầu → t + 30 phút 2 s; đang dừng hoặc không có bài → không hẹn theo bài (dùng nhịp thường) | ✅ `PhotoWidgetMusicTests.thePlayingSongEndsAtItsRemainingTime`, `songRedrawsWaitAtLeastFifteenMinutes`, `aPausedOrUnknownSongSetsNoReload` |
+| AC-56 | trạng thái: quyền từ chối · quyền chưa hỏi · không có bài · bài không tên · bài có tên | dựng nội dung dòng Music | lần lượt "Music Access Needed" · "Tap to Allow", không nút · như trên · "Not Playing" · "Apple Music" + nút Phát · "Apple Music" · tên + nghệ sĩ + 3 nút | ✅ `PhotoWidgetMusicTests.withoutAccessTheLineAsksAndHasNoButtons`, `nothingQueuedOffersPlay`, `aSongWithNoNameIsAppleMusic`, `aSongShowsTitleArtistAndThreeButtons`, `aLineAskingForAccessOpensWidgetSettings` |
+| AC-57 | cỡ Small, Music bật | dựng dòng Music | chỉ nút Phát/Dừng; Medium trở lên có đủ 3 nút | ✅ `PhotoWidgetMusicTests.aSmallWidgetKeepsOnlyPlayPause` |
+| AC-58 | iPhone 402×874, tab Content | bật công tắc Music | thẻ Music hiện dưới Weather, có hàng Music Access; hàng Music Access ghi Allowed sau khi cho phép; bản xem trước có một hàng "Golden Hour" · "Sample Song" với 3 nút bên phải chữ | ✅ `widget-music.json` · `build/verify/AC-58-music-card.png`, `AC-58-music-preview.png` (iPhone 17 26.5, 12/12) |
+| AC-59 | quyền Media Library chưa hỏi | mở app, rồi vào cài đặt widget, chưa bật Music | **không** có hộp hỏi quyền; chỉ khi bật Music mới hỏi | 🟡 code: hỏi chỉ trong setter của công tắc (`contentToggle onTurnOn`); chưa chụp được lần hỏi đầu (sim đã cho phép từ lượt trước) |
 | AC-60 | máy thật, Apple Music đang phát | bấm Sau trên widget ở Home Screen | Music sang bài kế, app ShotDex không mở, widget hiện tên bài mới trong ≤ 2 s | ⚠️ chưa có (cần máy thật) |
-| AC-61 | iPad 1376×1032 | bật Music | thẻ Music trong cột 720, icon ô màu hồng như các thẻ khác | ⚠️ chưa có |
+| AC-61 | iPad 1376×1032 | bật Music | thẻ Music trong cột 720, icon ô màu hồng như các thẻ khác | ✅ `widget-music-ipad.json` · `build/verify/music-ipad/AC-61-ipad-music-card.png` (iPad Pro 13 26.5; thẻ trong cột 720, ô hồng; chụp lúc công tắc còn tắt — driver không chạm được công tắc) |
 
 **Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
 kill (AC-36), quá nhiều sự kiện (AC-34), WeatherKit từ chối (AC-46). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi

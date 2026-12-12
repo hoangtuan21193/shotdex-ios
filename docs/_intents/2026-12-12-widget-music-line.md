@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (lời người dùng), Claude soạn |
 | Ngày | 2026-12-12 |
 | Trạng thái | accepted (2026-12-12, user nhận mọi phương án mặc định ở Open questions) |
-| Tiến độ | **chưa làm** (2026-12-12) — spec FS-08.04 §5e, 10 AC |
+| Tiến độ | **gần xong** (2026-12-12) — code 7623cd05, 8/10 AC xanh; còn AC-59 (lần hỏi quyền đầu chưa chụp) và AC-60 (cần máy thật) |
 | Nguồn | phản hồi người dùng ("phải cho thêm control điều khiển music vào widget nữa", 2026-12-12) |
 | Spec sinh ra từ đây | [FS-08.04 §5e](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md) · AC-52…61 |
 
