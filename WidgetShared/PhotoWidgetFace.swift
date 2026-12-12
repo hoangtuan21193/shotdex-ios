@@ -221,9 +221,10 @@ struct PhotoWidgetFace: View {
     /// than stretched across a wide widget.
     private var gridWidth: CGFloat { min(rowWidth, 7 * (supportingSize(for: .calendar) * 1.9)) }
 
-    /// Width available to a line of text: the widget less the margins the
-    /// system gives its content, and less the preview's own padding.
-    private var rowWidth: CGFloat { max(40, width - 32) }
+    /// Width available to a line of text: the face (already inside
+    /// WidgetKit's content margins, in the widget and the preview alike) less
+    /// the margin each piece keeps from it.
+    private var rowWidth: CGFloat { max(40, width - PhotoWidgetArrangedFace<EmptyView>.inset * 2) }
 
     private var eventSize: CGFloat { supportingSize(for: .calendar) * 0.9 }
 

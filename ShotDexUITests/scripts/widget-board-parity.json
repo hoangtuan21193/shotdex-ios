@@ -66,7 +66,7 @@
   },
   {
    "action": "wait",
-   "seconds": 3
+   "seconds": 5
   },
   {
    "action": "tap",

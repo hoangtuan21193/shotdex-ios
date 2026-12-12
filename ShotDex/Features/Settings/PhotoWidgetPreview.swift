@@ -90,12 +90,14 @@ struct PhotoWidgetPreview: View {
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
+            let margin = family.contentMargin
+            let face = CGSize(width: max(0, size.width - margin * 2), height: max(0, size.height - margin * 2))
             ZStack {
                 background(size: size)
                 PhotoWidgetArrangedFace(
                     date: date,
                     settings: live,
-                    size: size,
+                    size: face,
                     weather: weather,
                     calendarSnapshot: calendarSnapshot,
                     isCompact: family.isCompact,
@@ -104,14 +106,19 @@ struct PhotoWidgetPreview: View {
                     overlay: { _, _ in EmptyView() }
                 )
                 .photoWidgetBehindTextEffect(
-                    image: image, settings: live, aspectRatio: imageAspectRatio, size: size
+                    image: image, settings: live, aspectRatio: imageAspectRatio, size: face,
+                    margins: EdgeInsets(top: margin, leading: margin, bottom: margin, trailing: margin)
                 )
+                .frame(width: face.width, height: face.height)
                 .onPreferenceChange(PhotoWidgetComponentFrames.self) { frames in
-                    componentFrames = frames
+                    // Measured inside the face; the preview's gestures work
+                    // in the whole widget, margins included.
+                    componentFrames = frames.mapValues { $0.offsetBy(dx: margin, dy: margin) }
                 }
-                lineGrabZones(in: size)
+                lineGrabZones(in: face)
                 selectionOverlay()
-                guideLines(size: size)
+                // Centred in the stack, so it already sits inside the margins.
+                guideLines(size: face)
             }
             .frame(width: size.width, height: size.height)
             .coordinateSpace(.named(Self.space))
@@ -120,7 +127,7 @@ struct PhotoWidgetPreview: View {
             // Off the Photo tab the whole-preview drag is masked to its
             // subviews: the grab zones over the lines still drag, and a touch
             // on the photo reaches the list, which scrolls.
-            .gesture(dragGesture(in: size), including: allowsPhotoGestures ? .all : .subviews)
+            .gesture(dragGesture(in: face), including: allowsPhotoGestures ? .all : .subviews)
             .simultaneousGesture(
                 // Spatial, so a tap that also landed in a line's grab zone —
                 // which has just selected that line — does not undo it.
@@ -335,10 +342,12 @@ struct PhotoWidgetPreview: View {
 
     /// Moves the photo behind — including at 1x, where the fill has already
     /// cropped part of it away and that part is what the drag brings into view.
-    private func movePhoto(by translation: CGSize, in size: CGSize) {
+    private func movePhoto(by translation: CGSize, in face: CGSize) {
         guard image != nil else { return }
+        // The photo fills the whole widget, margins and all.
+        let margin = family.contentMargin
         let slack = PhotoWidgetImageLayer.slack(
-            in: size, aspectRatio: imageAspectRatio, scale: live.photoScale
+            in: CGSize(width: face.width + margin * 2, height: face.height + margin * 2), aspectRatio: imageAspectRatio, scale: live.photoScale
         )
         guard slack.width > 0.5 || slack.height > 0.5 else { return }
         let start = panStartOffset ?? CGPoint(x: live.photoOffsetX, y: live.photoOffsetY)
@@ -455,6 +464,12 @@ enum PhotoWidgetPreviewFamily: String, CaseIterable, Identifiable {
     /// Shown at its own size where it fits, so the preview is the widget
     /// rather than a diagram of it.
     var maximumWidth: CGFloat { pointSize.width }
+
+    /// How far WidgetKit keeps a widget's content from its edges on the Home
+    /// Screen. The face is laid out inside it there, so the preview lays it
+    /// out inside it too — without it the text runs to 4pt from the edge and
+    /// the rounded corners cut it off.
+    var contentMargin: CGFloat { 16 }
 
     var cornerRadius: CGFloat {
         switch self {
