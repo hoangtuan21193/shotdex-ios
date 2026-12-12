@@ -90,6 +90,12 @@ enum EditorGroup: String, CaseIterable, Identifiable {
         self == .colorMix && blackAndWhite ? "B&W Mix" : title
     }
 
+    /// The wide sidebar's section name: the curve gets its full name there,
+    /// where it is a section of its own and not a chip (board `IP1_Edit`).
+    var sidebarTitle: String {
+        self == .curve ? "Tone Curve" : title
+    }
+
     /// Plain (not upper-cased) chip title, per 28c §5.
     var title: String {
         switch self {
@@ -1310,6 +1316,59 @@ final class PhotoEditorController {
             writeAdjustment(kind, value: defaults[kind])
         }
         scheduleRender()
+    }
+
+    /// Auto has a photo to read and writes the photo's own sliders — never a
+    /// mask's, which `writeAdjustment` would otherwise target.
+    var canApplyAutoLight: Bool {
+        originalPreviewImage != nil && !editingMaskAdjustments
+    }
+
+    /// Light's Auto: sets the five tone sliders from the unedited photo's
+    /// luminance (`AutoLight`). One history step; false when there is no
+    /// preview to read yet, so the sliders are left alone rather than zeroed.
+    @discardableResult
+    func applyAutoLight() -> Bool {
+        guard canApplyAutoLight,
+              let cgImage = originalPreviewImage?.cgImage,
+              let luminance = Self.luminanceHistogram(of: cgImage),
+              luminance.reduce(0, +) > 0
+        else { return false }
+        recordHistory()
+        for (kind, value) in AutoLight.adjustments(luminance: luminance) {
+            writeAdjustment(kind, value: value)
+        }
+        scheduleRender()
+        return true
+    }
+
+    /// 256-bin luminance of a downsampled copy (longest edge 256): enough for
+    /// percentiles, cheap enough for a tap on the main actor.
+    static func luminanceHistogram(of image: CGImage) -> [Double]? {
+        let longest = max(image.width, image.height)
+        guard longest > 0 else { return nil }
+        let scale = min(1, 256 / Double(longest))
+        let width = max(1, Int(Double(image.width) * scale))
+        let height = max(1, Int(Double(image.height) * scale))
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        let drawn = pixels.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(
+                data: bytes.baseAddress,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: width,
+                space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ) else { return false }
+            context.interpolationQuality = .low
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+        var bins = [Double](repeating: 0, count: 256)
+        for value in pixels { bins[Int(value)] += 1 }
+        return bins
     }
 
     func resetAdjustment(_ kind: PhotoAdjustmentKind) {

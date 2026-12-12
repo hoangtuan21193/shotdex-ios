@@ -197,7 +197,7 @@ struct EditorToolRail: View {
 /// screen only has room for one group anyway.
 struct EditorSidebarSection<Content: View>: View {
     @Environment(\.theme) private var theme
-    @ScaledMetric(relativeTo: .subheadline)
+    @ScaledMetric(relativeTo: .body)
     private var headerHeight = EditorLayoutMetrics.sidebarSectionHeaderHeight
     let group: EditorGroup
     let isExpanded: Bool
@@ -215,6 +215,9 @@ struct EditorSidebarSection<Content: View>: View {
     /// when the group has nothing to reset, which is also when the button
     /// would be a lie.
     var reset: (() -> Void)?
+    /// Light's Auto (board `IP1_Edit`): a chip before Reset that sets the tone
+    /// sliders from the photo. Absent on every other group.
+    var auto: (() -> Void)?
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -232,7 +235,7 @@ struct EditorSidebarSection<Content: View>: View {
                         .foregroundStyle(isActive ? theme.accent : theme.tools.dimText)
                         .frame(width: AppTheme.Spacing.md)
                         .rotationEffect(.degrees(isExpanded ? 0 : -90))
-                    Text(group.title)
+                    Text(group.sidebarTitle)
                         .font(EditorTheme.sidebarGroupLabel)
                         .foregroundStyle(isActive || isExpanded ? Color.white : theme.tools.secondaryText)
                     if hasEdits {
@@ -240,16 +243,16 @@ struct EditorSidebarSection<Content: View>: View {
                             .fill(theme.accent)
                             .frame(width: 5, height: 5)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: AppTheme.Spacing.sm)
                 }
                 .padding(.leading, AppTheme.Spacing.md)
-                .padding(.trailing, hasEdits && reset != nil ? 0 : AppTheme.Spacing.md)
+                .padding(.trailing, AppTheme.Spacing.md)
                 .frame(height: headerHeight)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .hoverEffect(.highlight)
-            .accessibilityLabel(group.title)
+            .accessibilityLabel(group.sidebarTitle)
             .accessibilityValue(
                 [isExpanded ? "Expanded" : "Collapsed", hasEdits ? "Edited" : nil]
                     .compactMap { $0 }
@@ -257,23 +260,37 @@ struct EditorSidebarSection<Content: View>: View {
             )
             .accessibilityAddTraits(isExpanded ? [.isSelected, .isButton] : .isButton)
             .overlay(alignment: .trailing) {
-                // Reset belongs to the group it resets, next to the name that
-                // says what it will undo — not to a button at the foot of the
-                // panel that wipes the whole photo. It only appears once there
-                // is something to put back.
-                if hasEdits, let reset {
-                    Button(action: reset) {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(EditorTheme.font(.footnote, weight: .semibold))
-                            .foregroundStyle(theme.tools.secondaryText)
-                            .frame(width: 32, height: 32)
-                            .contentShape(Rectangle())
+                HStack(spacing: AppTheme.Spacing.xs) {
+                    if let auto {
+                        Button("Auto", action: auto)
+                            .buttonStyle(EditorChipButtonStyle(isSelected: false))
+                            .hoverEffect(.highlight)
+                            .accessibilityLabel("Auto \(group.sidebarTitle)")
                     }
-                    .buttonStyle(.plain)
-                    .hoverEffect(.highlight)
-                    .padding(.trailing, AppTheme.Spacing.xs)
-                    .accessibilityLabel("Reset \(group.title)")
+                    // Reset belongs to the group it resets, next to the name that
+                    // says what it will undo — not to a button at the foot of the
+                    // panel that wipes the whole photo. It only appears once there
+                    // is something to put back.
+                    if hasEdits, let reset {
+                        Button(action: reset) {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(EditorTheme.font(.footnote, weight: .semibold))
+                                .foregroundStyle(theme.tools.secondaryText)
+                                .frame(
+                                    width: EditorLayoutMetrics.sidebarSectionResetSize,
+                                    height: EditorLayoutMetrics.sidebarSectionResetSize
+                                )
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .minimumHitTarget(drawnSide: EditorLayoutMetrics.sidebarSectionResetSize)
+                        .hoverEffect(.highlight)
+                        .accessibilityLabel("Reset \(group.sidebarTitle)")
+                    }
                 }
+                // Ends where the sliders end, not at the column's edge: the
+                // margin less the 4pt Reset's 44pt hit area grows by on each side.
+                .padding(.trailing, AppTheme.Spacing.md - AppTheme.Spacing.xs)
             }
 
             if isExpanded {

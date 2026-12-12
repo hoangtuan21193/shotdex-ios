@@ -2681,7 +2681,11 @@ struct PhotoEditorScreen: View {
                                 isActive: false,
                                 hasEdits: groupHasEdits(group, controller: controller),
                                 toggle: { toggleSidebarSection(group, in: controller) },
-                                reset: { resetSection(group, in: controller) }
+                                reset: { resetSection(group, in: controller) },
+                                // Only once there is a photo to read: a chip that
+                                // does nothing when tapped is worse than none.
+                                auto: group == .light && controller.canApplyAutoLight
+                                    ? { applyAutoLight(controller) } : nil
                             ) {
                                 sidebarSectionBody(group, controller: controller)
                             }
@@ -3030,7 +3034,7 @@ struct PhotoEditorScreen: View {
     /// Crop with the frame it shapes. Lens Blur and Calibration stay sections
     /// of their own, as in Lightroom.
     static let sidebarParameterGroups: [EditorGroup] = [
-        .light, .color, .effects, .lensBlur, .detail, .optics, .calibration
+        .light, .curve, .color, .effects, .lensBlur, .detail, .optics, .calibration
     ]
 
     /// The three ways to work on colour, shown as segments inside one section
@@ -3184,29 +3188,16 @@ struct PhotoEditorScreen: View {
                 Hairline(.panelDivider)
                     .padding(.vertical, AppTheme.Spacing.sm)
                 toolPanelContent(for: .geo, controller: controller)
+            } else if group == .curve {
+                // Its own section under Light (board `IP1_Edit`): closed, the
+                // graph and its four strips no longer push Color and the rest
+                // a screen down. The graph stays in the panel, not on the
+                // photo — a picture with a grid across it is not what a big
+                // screen is for.
+                toolPanelContent(for: .curve, controller: controller)
+                sidebarCurveGraph(controller)
             } else {
                 toolPanelContent(for: group, controller: controller)
-
-                // Light carries the tone curve at its foot: the same tonal
-                // decision by another instrument, and Lightroom keeps them in
-                // one place too. The graph goes in the panel, not on the photo —
-                // a picture with a grid drawn across it is not what a big screen
-                // is for.
-                if group == .light {
-                    Hairline(.panelDivider)
-                        .padding(.vertical, AppTheme.Spacing.sm)
-                    // Named, now Light opens by default (editor-look D5): the
-                    // curve's chips under the sliders read as stray otherwise.
-                    HStack {
-                        Text("Tone Curve").toolCaps()
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.horizontal, AppTheme.Spacing.md)
-                    .padding(.bottom, AppTheme.Spacing.sm)
-                    .accessibilityAddTraits(.isHeader)
-                    toolPanelContent(for: .curve, controller: controller)
-                    sidebarCurveGraph(controller)
-                }
             }
         }
     }
@@ -3231,6 +3222,15 @@ struct PhotoEditorScreen: View {
         .padding(.bottom, AppTheme.Spacing.sm)
     }
 
+    /// Light's Auto: sets the tone sliders and opens Light so the result is
+    /// on screen, not hidden under a closed header.
+    private func applyAutoLight(_ controller: PhotoEditorController) {
+        guard controller.applyAutoLight() else { return }
+        withAnimation(EditorTheme.animation) {
+            _ = chrome.expandedSidebarGroups.insert(.light)
+        }
+    }
+
     /// Opening a section also makes it the active group: several panels can be
     /// open at once, but only one of them can own the photo (crop handles, the
     /// mask overlay, the curve graph). Closing one leaves the active group alone.
@@ -3245,7 +3245,9 @@ struct PhotoEditorScreen: View {
                 // rather than sitting above it — so this never has to worry
                 // about closing a live crop frame. Colour keeps whichever
                 // segment was last showing.
-                selectGroup(group == .color ? colorSegment : group, in: controller)
+                // Tone Curve's section is a panel, not a stage tool: opening
+                // it must not put the phone's curve chrome over the photo.
+                selectGroup(group == .color ? colorSegment : group == .curve ? .light : group, in: controller)
                 // And bring it to the top of the scroll: a section opened from
                 // the bottom of the list otherwise unfolds off-screen, and the
                 // user scrolls to find the rows their own tap just produced.

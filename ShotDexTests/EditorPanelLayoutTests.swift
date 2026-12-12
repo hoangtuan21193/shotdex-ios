@@ -492,8 +492,12 @@ struct EditorPanelLayoutTests {
     /// Five sections, and the panel says so in one place: the catalog. A screen
     /// that hand-listed them is how Color went missing from one device once.
     /// AC-1: the list the screen actually draws, not a catalog copy of it.
-    @Test func thePanelListsSevenSections() {
-        #expect(PhotoEditorScreen.sidebarParameterGroups == [.light, .color, .effects, .lensBlur, .detail, .optics, .calibration])
+    /// Tone Curve is its own section under Light (board `IP1_Edit`), named
+    /// in full there.
+    @Test func thePanelListsEightSections() {
+        #expect(PhotoEditorScreen.sidebarParameterGroups == [.light, .curve, .color, .effects, .lensBlur, .detail, .optics, .calibration])
+        #expect(EditorGroup.curve.sidebarTitle == "Tone Curve")
+        #expect(EditorGroup.light.sidebarTitle == EditorGroup.light.title)
     }
 
     /// A dependent row is dead until the slider it belongs to has a value.
@@ -532,12 +536,14 @@ struct EditorPanelLayoutTests {
         #expect(EditorLayoutMetrics.sidebarHistogramHeight(forColumnHeight: duo, isDuoInner: true) == 40)
         #expect(EditorLayoutMetrics.sidebarHistogramHeight(forColumnHeight: iPad, isDuoInner: false) == 92)
 
-        // Five closed groups still fit the Duo's scroll area with room over:
-        // 5 × 44 hairline rows (editor-look D5, no card gap) against the
-        // column left after the fixed parts.
+        // Every closed group still fits the Duo's scroll area: one 44pt
+        // hairline row each (editor-look D5, no card gap; eight since Tone
+        // Curve became its own section) against the column left after the
+        // fixed parts.
         let fixed = EditorLayoutMetrics.sidebarHistogramHeight(forColumnHeight: duo)
             + EditorLayoutMetrics.sidebarModeHeaderHeight
-        let cards = 5 * EditorLayoutMetrics.sidebarSectionHeaderHeight
+        let cards = CGFloat(PhotoEditorScreen.sidebarParameterGroups.count)
+            * EditorLayoutMetrics.sidebarSectionHeaderHeight
         #expect(fixed <= 180)
         #expect(cards <= duo - EditorLayoutMetrics.editorTopBandHeight - fixed)
     }

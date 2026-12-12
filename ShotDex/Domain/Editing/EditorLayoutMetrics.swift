@@ -297,6 +297,8 @@ enum EditorLayoutMetrics {
     static let sidebarHeaderHeight: CGFloat = 44
     /// One collapsible section header in the sidebar.
     static let sidebarSectionHeaderHeight: CGFloat = 44
+    /// A group header's Reset, square (board `IP1_Edit`).
+    static let sidebarSectionResetSize: CGFloat = 36
     /// The always-on histogram at the top of the sidebar.
     static let sidebarHistogramHeight: CGFloat = 92
     /// What it shrinks to on a short column: the graph band alone, without the

@@ -107,7 +107,7 @@ enum EditorTheme {
     // text size instead of ignoring it — which is the rule §13 asks for wherever
     // a fixed box holds real text.
     static let sidebarTitle = Font.system(.headline, design: .default).weight(.semibold)
-    static let sidebarGroupLabel = Font.system(.subheadline, design: .default).weight(.semibold)
+    static let sidebarGroupLabel = Font.system(.body, design: .default).weight(.semibold)
     static let sidebarActionLabel = Font.system(.subheadline, design: .default).weight(.semibold)
     /// The glyph in a 34pt band/sidebar disc. Matched to the icon, not to text,
     /// so it stays inside its circle (DESIGN.md §7.1 allows this exception).
