@@ -31,8 +31,35 @@ final class AppNavigation {
         }
     }
 
-    /// Whether the Settings sheet is showing.
-    var isSettingsSheetPresented = false
+    /// Whether the Settings sheet is showing. Closing it drops a row nobody
+    /// landed on, so the next plain open starts at the top.
+    var isSettingsSheetPresented = false {
+        didSet {
+            if !isSettingsSheetPresented { pendingSettingsRow = nil }
+        }
+    }
+
+    /// Set by `SettingsScreen` while it is on screen. A request to open
+    /// Settings checks it: when something else already covers the root (the
+    /// editor, a sheet) the cover cannot go up, and the request is withdrawn
+    /// rather than left half-set (FS-08.04 §5e).
+    var isSettingsScreenShown = false {
+        didSet {
+            // Appeared, however late: the request was honoured.
+            if isSettingsScreenShown { settingsAppearWatch?.cancel() }
+        }
+    }
+
+    /// The pending check that withdraws a request Settings never showed for.
+    private var settingsAppearWatch: Task<Void, Never>?
+
+    /// How long a request waits for Settings to appear before it is
+    /// withdrawn. Long enough for a cold launch from a widget tap.
+    var settingsAppearTimeout: Duration = .seconds(3)
+
+    /// Bumped with every `openSettings(at:)`, so a Settings already on screen
+    /// lands on the new row too — its first-appear task has long run.
+    private(set) var settingsRowToken = 0
 
     // MARK: iPad menu bar (FS-21.01 §7, plan task 29)
 
@@ -222,7 +249,25 @@ final class AppNavigation {
     /// Opens Settings scrolled to `row`, the way a search result lands on it.
     func openSettings(at row: SettingsRowLabel) {
         pendingSettingsRow = row
+        settingsRowToken &+= 1
+        let token = settingsRowToken
+        let wasPresented = isSettingsSheetPresented
         isSettingsSheetPresented = true
+        // Already up (its own row token takes it to the row), or already
+        // waiting on an earlier request's check.
+        guard !wasPresented, !isSettingsScreenShown else { return }
+        // A screen presented over the root (the editor, a sheet) keeps the
+        // Settings cover from going up, and SwiftUI does not say so. Left
+        // alone, the flag would stay on — the gear would then do nothing —
+        // and the row would wait for the next plain open. Withdraw both;
+        // what the user had open stays as it was.
+        settingsAppearWatch?.cancel()
+        settingsAppearWatch = Task { [weak self, timeout = settingsAppearTimeout] in
+            try? await Task.sleep(for: timeout)
+            guard !Task.isCancelled, let self, self.settingsRowToken == token,
+                  !self.isSettingsScreenShown else { return }
+            self.isSettingsSheetPresented = false
+        }
     }
 
     /// Settings taking the request: it lands there once, and a later plain

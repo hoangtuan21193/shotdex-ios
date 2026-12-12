@@ -195,7 +195,9 @@ Nguồn: [intent](../../_intents/2026-12-12-widget-music-line.md), user nhận m
   - quyền bị từ chối hoặc chưa hỏi → "Music Access Needed" · "Tap to Allow" và **không** có nút; chạm
     dòng đó (Medium trở lên, `Link`) mở app tới Settings, hàng **Photo Widget** (deep link
     `shotdex://widget-settings`); Small chạm cả widget, trừ khi widget đang hiện một ảnh đã chọn — chạm
-    ảnh vẫn mở ảnh;
+    ảnh vẫn mở ảnh. Đang có màn khác che (editor, một sheet) thì Settings không lên được: sau 3 s yêu cầu
+    tự huỷ — màn đang mở giữ nguyên, nút bánh răng vẫn bấm được, lần mở Settings sau bắt đầu từ đầu chứ không
+    nhảy vào Photo Widget;
   - bài phát trực tuyến không có tên trả về → "Apple Music" thay cho tên bài.
 - Không bìa đĩa, không Lock Screen ở v1.
 - Bản xem trước trong app: quyền chưa có → vẽ đúng dòng "Music Access Needed" như widget sẽ vẽ; quyền có

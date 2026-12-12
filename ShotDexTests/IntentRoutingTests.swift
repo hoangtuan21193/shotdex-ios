@@ -116,4 +116,54 @@ struct IntentRoutingTests {
         let noPayload = NSUserActivity(activityType: HandoffActivity.viewPhoto)
         #expect(await HandoffActivity.localIdentifier(from: noPayload) == nil)
     }
+
+    // MARK: Settings from a widget (FS-08.04 §5e)
+
+    @Test func aWidgetAskingForMusicOpensSettingsAtPhotoWidget() {
+        let navigation = AppNavigation()
+        var path = NavigationPath()
+        var utilities = NavigationPath()
+
+        navigation.handle(.widgetSettings, albumsPath: &path, utilitiesPath: &utilities)
+
+        #expect(navigation.isSettingsSheetPresented)
+        #expect(navigation.consumePendingSettingsRow() == .photoWidget)
+    }
+
+    @Test func closingSettingsDropsARowNobodyLandedOn() {
+        let navigation = AppNavigation()
+        navigation.openSettings(at: .photoWidget)
+        navigation.isSettingsSheetPresented = false
+        #expect(navigation.consumePendingSettingsRow() == nil)
+    }
+
+    @Test func aSettingsRequestThatCannotShowIsWithdrawn() async throws {
+        // The editor covers the root, so Settings never appears.
+        let navigation = AppNavigation()
+        navigation.settingsAppearTimeout = .milliseconds(50)
+        navigation.openSettings(at: .photoWidget)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(!navigation.isSettingsSheetPresented)
+        // The next plain open starts at the top, and the gear works again.
+        #expect(navigation.consumePendingSettingsRow() == nil)
+    }
+
+    @Test func aSettingsRequestThatShowsIsKept() async throws {
+        let navigation = AppNavigation()
+        navigation.settingsAppearTimeout = .milliseconds(50)
+        navigation.openSettings(at: .photoWidget)
+        navigation.isSettingsScreenShown = true
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(navigation.isSettingsSheetPresented)
+    }
+
+    @Test func settingsAlreadyOpenGetsTheNewRowToo() {
+        let navigation = AppNavigation()
+        navigation.isSettingsSheetPresented = true
+        navigation.isSettingsScreenShown = true
+        let before = navigation.settingsRowToken
+        navigation.openSettings(at: .photoWidget)
+        #expect(navigation.settingsRowToken == before + 1)
+        #expect(navigation.isSettingsSheetPresented)
+    }
 }

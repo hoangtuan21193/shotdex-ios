@@ -149,12 +149,17 @@ struct SettingsScreen: View {
                 // container that will actually draw it.
                 guard layoutDecision != nil else { return }
                 // Opened from another tab to a row: land on it like a search result.
-                if let row = appNavigation.consumePendingSettingsRow() {
-                    navigation.open(SettingsSearchIndex.entry(for: row), usesSplitView: usesSplitView)
-                }
+                openPendingRow()
                 notificationAuthorization = await dependencies.onThisDayNotifications.authorizationState()
             }
             .task { await refreshSummaries() }
+            // Already open when a widget asks for a row: go there as well.
+            .onChange(of: appNavigation.settingsRowToken) {
+                guard layoutDecision != nil else { return }
+                openPendingRow()
+            }
+            .onAppear { appNavigation.isSettingsScreenShown = true }
+            .onDisappear { appNavigation.isSettingsScreenShown = false }
             .onChange(of: isOnThisDayReminderEnabled) { _, isEnabled in
                 Task { await applyReminderToggle(isEnabled) }
             }
@@ -1520,6 +1525,12 @@ struct SettingsScreen: View {
     }
 
     // MARK: Helpers
+
+    private func openPendingRow() {
+        if let row = appNavigation.consumePendingSettingsRow() {
+            navigation.open(SettingsSearchIndex.entry(for: row), usesSplitView: usesSplitView)
+        }
+    }
 
     /// Off-main: four `COUNT(*)` over a 55k-row table plus a state read, none of
     /// them indexed by `exifStatus` — run on the main actor they land right on the
