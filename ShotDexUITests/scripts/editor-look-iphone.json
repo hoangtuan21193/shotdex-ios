@@ -1,0 +1,14 @@
+{ "steps": [
+  { "action": "launch" }, { "action": "wait", "seconds": 8 },
+  { "action": "tap", "label": "Library" }, { "action": "wait", "seconds": 3 },
+  { "action": "tap", "x": 0.17, "y": 0.48 }, { "action": "wait", "seconds": 3 },
+  { "action": "tap", "label": "Edit" }, { "action": "wait", "seconds": 7 },
+  { "action": "screenshot", "name": "e1-adjust" },
+  { "action": "tap", "label": "Crop" }, { "action": "wait", "seconds": 4 },
+  { "action": "screenshot", "name": "e3-crop" }, { "action": "dump", "name": "e3-crop" },
+  { "action": "tap", "label": "Straighten Tool" }, { "action": "wait", "seconds": 2 },
+  { "action": "screenshot", "name": "e3b-straighten" },
+  { "action": "tap", "label": "Straighten Tool" }, { "action": "wait", "seconds": 1 },
+  { "action": "swipe", "x": 0.5, "y": 0.86, "direction": "up", "distance": 0.12 }, { "action": "wait", "seconds": 2 },
+  { "action": "screenshot", "name": "e3c-upright" }
+]}

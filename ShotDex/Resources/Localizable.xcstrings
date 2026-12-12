@@ -1829,7 +1829,7 @@
       }
     },
     "%@ · %@" : {
-      "comment" : "Settings value line: two facts joined by a middle dot\nVideo Projects: a draft's subtitle — when it was edited, then how many clips",
+      "comment" : "Settings value line: two facts joined by a middle dot\nVideo Projects: a draft's subtitle — when it was edited, then how many clips\niPad viewer toolbar subtitle: the photo's date, then its place in the grid",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2697,6 +2697,9 @@
         }
       }
     },
+    "%lld Albums in Photos" : {
+      "comment" : "Event Albums done: how many albums were made"
+    },
     "%lld already compact" : {
       "comment" : "Compress Videos summary detail: files left as they were"
     },
@@ -3057,6 +3060,9 @@
     "%lld new" : {
       "comment" : "Backup detail: new files being copied\nImport from Card: new photos on a day"
     },
+    "%lld New" : {
+      "comment" : "Utilities row: how many new items wait for review"
+    },
     "%lld new · Only on Wi‑Fi is on" : {
       "comment" : "Backup card: files waiting for Wi-Fi"
     },
@@ -3069,11 +3075,14 @@
     "%lld new · will try again" : {
       "comment" : "Backup card: retried on the next check"
     },
+    "%lld new events" : {
+      "comment" : "VoiceOver detail on the Event Albums row"
+    },
     "%lld new photos" : {
       "comment" : "Collections: new photos on a card\nImport from Card header: photos not imported yet"
     },
     "%lld of %lld" : {
-      "comment" : "Backup card: which new file is being copied\nCaption & Keywords: a keyword is on 12 of the 30 selected photos\nDuplicates compare: which photo of the group a pane shows\nKept album chip: how many of its photos are here\nWatermark preview: which photo of the batch is shown",
+      "comment" : "Backup card: which new file is being copied\nCaption & Keywords: a keyword is on 12 of the 30 selected photos\nDuplicates compare: which photo of the group a pane shows\nEvent Albums progress: n of total\nKept album chip: how many of its photos are here\nWatermark preview: which photo of the batch is shown",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3239,6 +3248,9 @@
         }
       }
     },
+    "%lld or more photos in a day" : {
+      "comment" : "Event Albums: the threshold for an event"
+    },
     "%lld originals deleted" : {
       "comment" : "Resize summary detail: originals deleted after resizing"
     },
@@ -3340,6 +3352,17 @@
         }
       }
     },
+    "%lld photos · %@" : {
+      "comment" : "Event Albums row: photos and weekday",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld photos · %2$@"
+          }
+        }
+      }
+    },
     "%lld photos · %@ to %@" : {
       "comment" : "Import from Card footer: what Import will copy and where",
       "localizations" : {
@@ -3350,6 +3373,20 @@
           }
         }
       }
+    },
+    "%lld photos · %lld days" : {
+      "comment" : "Event Albums row: photos and days of a trip",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld photos · %2$lld days"
+          }
+        }
+      }
+    },
+    "%lld photos · ShotDex Events" : {
+      "comment" : "Event Albums: photos in made albums and the folder name"
     },
     "%lld photos · photos are not moved or copied" : {
       "comment" : "Event Albums: count line above Create",
@@ -3388,6 +3425,17 @@
     },
     "%lld photos couldn't be downloaded. Check the connection and try again." : {
       "comment" : "Stack save failed: some full-resolution originals could not be downloaded (usually iCloud)."
+    },
+    "%lld photos in events · %lld unprocessed" : {
+      "comment" : "Event Albums: count line above the button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld photos in events · %2$lld unprocessed"
+          }
+        }
+      }
     },
     "%lld photos in the selection are left out" : {
       "comment" : "Compress Videos: the selection also held photos, which this tool skips"
@@ -3846,6 +3894,9 @@
     "A panorama needs at least two photos." : {
       "comment" : "Panorama Arrange: refusing to remove the second-to-last frame"
     },
+    "A photo or two on a day is left alone." : {
+
+    },
     "A qualifier picks by colour or brightness, not by place, so there is nothing to follow." : {
       "comment" : "Video Studio colour: why a qualifier cannot be tracked"
     },
@@ -4019,6 +4070,12 @@
     },
     "Add Photos Library…" : {
       "comment" : "Empty library: asks for Photos access"
+    },
+    "Add Place" : {
+      "comment" : "Event Albums Add Place sheet title"
+    },
+    "Add Place…" : {
+      "comment" : "Event Albums: add a place to skip"
     },
     "Add Preset" : {
 
@@ -4200,7 +4257,7 @@
 
     },
     "Albums" : {
-      "comment" : "Duplicates wide card: albums row\nVideo Studio Media panel tab: the user's albums; also the back button from an album's grid\nWhat differs: row label"
+      "comment" : "Duplicates wide card: albums row\nEvent Albums progress row\nVideo Studio Media panel tab: the user's albums; also the back button from an album's grid\nWhat differs: row label"
     },
     "Albums and smart albums are in Collections; charts and gear statistics are in Collections › Utilities › Statistics. Pinch the photo grid to change how many columns it shows." : {
       "comment" : "Settings root footer: where the things that are not settings live"
@@ -4345,6 +4402,9 @@
     },
     "An email carries whatever you write, plus the app and iOS versions and the device model, which are filled in for you. Never a photo." : {
 
+    },
+    "An Event Is" : {
+      "comment" : "Event Albums section: what counts as an event"
     },
     "An item named “%@” already exists." : {
       "comment" : "Server browser: Rename to a name already in the folder"
@@ -4975,6 +5035,9 @@
     "Changes apply right away — Export uses them." : {
       "comment" : "Video Studio Video Settings: under the Output row"
     },
+    "Changes apply to new events only. Albums already in Photos stay as they are." : {
+
+    },
     "Channel" : {
 
     },
@@ -5108,6 +5171,9 @@
     "Choose Photos" : {
       "comment" : "Alert button: pick the photos for a Combine Photos tool again"
     },
+    "Choose photos to make smaller" : {
+      "comment" : "VoiceOver detail on the Utilities Resize row"
+    },
     "Choose Server" : {
       "comment" : "Smart album Also on Server condition: no server picked yet"
     },
@@ -5116,6 +5182,9 @@
     },
     "Choose the folder, Photos or Share next." : {
       "comment" : "Collage of server photos: what Export… opens"
+    },
+    "Choose videos to compress to HEVC" : {
+      "comment" : "VoiceOver detail on the Utilities Compress Videos row"
     },
     "Choose where it goes next" : {
       "comment" : "Video Studio Export, server photos: the file goes to the export sheet after rendering"
@@ -5571,6 +5640,9 @@
     "Couldn't Finish" : {
 
     },
+    "Couldn't finish writing to Photos. Tap Create to try again." : {
+      "comment" : "Event Albums: PhotoKit refused a change"
+    },
     "Couldn't follow that window. Move the playhead to a frame where the subject is clear and try again." : {
       "comment" : "Video Studio colour: the window tracker did not get a usable track"
     },
@@ -5616,6 +5688,9 @@
       "comment" : "Import from Card: the card's file list could not be read"
     },
     "Couldn't read metadata for this item." : {
+
+    },
+    "Couldn't read the library index." : {
 
     },
     "Couldn't read the sound of this video." : {
@@ -5690,11 +5765,23 @@
     "Create" : {
       "comment" : "Utilities tab group: things made in ShotDex"
     },
+    "Create %lld Albums" : {
+      "comment" : "Event Albums: write the chosen albums to Photos"
+    },
+    "Create 1 Album" : {
+      "comment" : "Event Albums: write the one chosen album to Photos"
+    },
+    "Create Albums" : {
+      "comment" : "Event Albums: the Create button with nothing chosen"
+    },
     "Create Collage" : {
       "comment" : "Photo command"
     },
     "Create Video" : {
       "comment" : "Photo command"
+    },
+    "Creating Albums…" : {
+      "comment" : "Event Albums: writing to Photos"
     },
     "Creation Date" : {
       "comment" : "Info panel row label"
@@ -6387,9 +6474,6 @@
     "Duplicates among the others are not found." : {
       "comment" : "Duplicates banner under limited access: what the limit means"
     },
-    "Duplicates Error" : {
-
-    },
     "Duration" : {
       "comment" : "Video Studio clip panel: how long a still stays on screen\nVideo Studio quick strip: how long the selected still stays on screen"
     },
@@ -6545,6 +6629,15 @@
     "Estimating time…" : {
       "comment" : "Source read banner: no time estimate yet"
     },
+    "Event albums" : {
+      "comment" : "Event Albums done row"
+    },
+    "Event Albums" : {
+      "comment" : "Event Albums screen title (FS-25)\nUtilities row: sort trips and events into albums in Photos (FS-25)"
+    },
+    "Event Albums needs Full Photos Access." : {
+      "comment" : "Event Albums: limited or denied access"
+    },
     "Events Listed: %lld" : {
 
     },
@@ -6586,6 +6679,9 @@
     },
     "Everything in this look applies to video." : {
       "comment" : "Video Studio Look panel: nothing in the chosen look is skipped on video"
+    },
+    "Everything not put in an event" : {
+      "comment" : "Event Albums: detail under Unprocessed Album"
     },
     "Everything on %@ is already imported." : {
       "comment" : "Import from Card: New is empty"
@@ -6850,6 +6946,9 @@
     "Finds every red pupil in the photo and fixes it" : {
 
     },
+    "Finds the days you took lots of photos away from home and makes an album for each one in Photos." : {
+      "comment" : "Event Albums intro"
+    },
     "Finish configuring the chart to see a preview." : {
 
     },
@@ -6863,7 +6962,7 @@
       "comment" : "Video Studio frame trim: the label over the viewer — it shows the clip's first frame, at this time"
     },
     "Fit" : {
-      "comment" : "Video Studio: the frame label's framing word — clips fit on the background\nWatermark screen zoom level: the whole photo in the preview"
+      "comment" : "Video Studio: the frame label's framing word — clips fit on the background\nWatermark screen zoom level: the whole photo in the preview\niPad viewer toolbar: the zoom popup's level — the whole photo"
     },
     "Fit on Background" : {
       "comment" : "Video Studio Export Video: the project's frame whole, on its background, inside the preset's frame\nVideo Studio Video Settings: the whole clip shows, on the background"
@@ -6996,6 +7095,9 @@
     "Forward a Second" : {
       "comment" : "Video Studio keyboard shortcut (→)"
     },
+    "Found from where you take photos most often. Photos taken here never go into an event album." : {
+      "comment" : "Event Albums: footer under the places"
+    },
     "Frame" : {
 
     },
@@ -7060,6 +7162,9 @@
     },
     "Freeze Frame" : {
       "comment" : "Video Studio transport: holds the frame under the playhead as a still"
+    },
+    "Frequent Place" : {
+      "comment" : "Event Albums: another place the person photographs often"
     },
     "From Files open beside ShotDex" : {
       "comment" : "Empty library: drop zone detail"
@@ -7140,9 +7245,6 @@
 
     },
     "Group by" : {
-
-    },
-    "Grouping duplicates…" : {
 
     },
     "Groups stay inside one source. An identical copy in another source is the same photo (matched by content hash): it is counted once and never offered for deletion." : {
@@ -7310,7 +7412,7 @@
       "comment" : "Focus Stack: when to use Weighted"
     },
     "Home" : {
-      "comment" : "Connection row: the SFTP login's home folder\nServer browser: the SFTP login's home folder\nUpload to Server: the SFTP login's home folder, the top of the folder browser\nVoiceOver: the Home key"
+      "comment" : "Connection row: the SFTP login's home folder\nEvent Albums: the place found as where the person lives\nServer browser: the SFTP login's home folder\nUpload to Server: the SFTP login's home folder, the top of the folder browser\nVoiceOver: the Home key"
     },
     "Home Server" : {
       "comment" : "AI provider kind: Ollama or LM Studio on the home network"
@@ -7382,6 +7484,9 @@
     },
     "If a File Exists" : {
       "comment" : "Export sheet row: what to do on a name clash"
+    },
+    "If you leave or ShotDex closes, it picks up where it stopped next time. Albums already made stay in Photos." : {
+      "comment" : "Event Albums: writing can resume"
     },
     "Image" : {
       "comment" : "Video Studio Video Settings: the background is a library photo"
@@ -7462,6 +7567,9 @@
     "In %lld albums" : {
       "comment" : "Duplicates wide card: number of albums the photo is in"
     },
+    "In a folder named ShotDex Events, called like “2009-03-03 Dublin 024”. Rename them in Photos anytime." : {
+      "comment" : "Event Albums: footer explaining folder and album names"
+    },
     "in album" : {
       "comment" : "Duplicates: why a photo was kept — it is in an album the user made"
     },
@@ -7471,11 +7579,17 @@
     "In album: %@" : {
       "comment" : "Duplicates: caption — this copy is in one of the user's albums"
     },
+    "In iCloud" : {
+      "comment" : "Photo Info: the original is only in iCloud"
+    },
     "In Library" : {
       "comment" : "Server browser tile: the photo is already in the library"
     },
     "in pane %@" : {
       "comment" : "VoiceOver: which compare pane shows this photo"
+    },
+    "In Photos" : {
+      "comment" : "Event Albums section: what goes into Photos"
     },
     "In Photos · %lld photos" : {
       "comment" : "Smart album shown in Photos: how many photos its album holds; e.g. In Photos · 8,412 photos",
@@ -7504,6 +7618,9 @@
     "In Photos · No photos yet" : {
       "comment" : "Smart album shown in Photos: its album holds nothing yet, e.g. while the NAS check runs"
     },
+    "In Photos Now" : {
+      "comment" : "Event Albums section: what is already in Photos"
+    },
     "In Point" : {
       "comment" : "Video Studio ruler: the In flag of the In–Out range (VoiceOver)"
     },
@@ -7512,6 +7629,9 @@
     },
     "In the editor, open Markup, set up a caption or a logo, then choose Save as Preset." : {
       "comment" : "Watermark screen with no preset: where watermarks are made"
+    },
+    "In the folder ShotDex Events" : {
+      "comment" : "Event Albums done: where the albums are"
     },
     "In the Original Folder" : {
       "comment" : "Server export: placement section"
@@ -7779,6 +7899,9 @@
     },
     "Its photo leaves ShotDex unless another source has it." : {
       "comment" : "Delete connection: one photo leaves the library\nRemove Source: one photo leaves the library"
+    },
+    "Join Days in a Row" : {
+      "comment" : "Event Albums toggle: one album per trip"
     },
     "JPEG" : {
 
@@ -8680,7 +8803,7 @@
       "comment" : "Video Studio Music panel: header over the user's imported songs"
     },
     "Name" : {
-      "comment" : "AI provider form: name\nExport sheet row: file name template\nRename smart album field\nServer export: name of the one file a tool made\nServer export: name section\nServer photo browser sort: file name\nVideo Studio Save Look prompt: the look's name field\nVideo Studio colour: the node name field"
+      "comment" : "AI provider form: name\nEvent Albums Add Place: name field\nExport sheet row: file name template\nRename smart album field\nServer export: name of the one file a tool made\nServer export: name section\nServer photo browser sort: file name\nVideo Studio Save Look prompt: the look's name field\nVideo Studio colour: the node name field"
     },
     "name taken%@" : {
       "comment" : "Common photos undo reason: the old path now holds other bytes; the path follows in brackets"
@@ -8831,6 +8954,9 @@
     "No Date" : {
       "comment" : "Video Studio media pool: an item whose capture date the library does not carry"
     },
+    "No days with %lld or more photos away from your places." : {
+      "comment" : "Event Albums: nothing found"
+    },
     "No Duplicates" : {
       "comment" : "Duplicates: nothing found"
     },
@@ -8879,6 +9005,9 @@
     "No music yet" : {
 
     },
+    "No new events. New photos go into your albums on their own." : {
+      "comment" : "Event Albums: albums exist, nothing new waits"
+    },
     "no other copy" : {
       "comment" : "Common photos undo reason: no source copy is left, so the shared copy stays"
     },
@@ -8911,6 +9040,9 @@
     },
     "No presets yet" : {
 
+    },
+    "No Rating" : {
+      "comment" : "Viewer toast: the photo has no stars and no flag now"
     },
     "No server is a source on this device yet. In Settings › File Servers, open the server and turn on Add as Source — a connected server alone is not read." : {
       "comment" : "Smart album Also on Server condition when no server source has been added"
@@ -8962,6 +9094,9 @@
     },
     "None (Rec. 709)" : {
       "comment" : "Video Studio colour: the footage needs no de-log"
+    },
+    "None of your photos have a location, so there are no events to find." : {
+      "comment" : "Event Albums: no GPS at all"
     },
     "None yet" : {
       "comment" : "Settings, File Servers value with no server set up"
@@ -9293,6 +9428,9 @@
     "On · reads photos in iCloud too" : {
       "comment" : "Settings, Index on This Device value line when on"
     },
+    "On %@ of days" : {
+      "comment" : "Event Albums: how often the person photographs at this place"
+    },
     "on beat %lld" : {
       "comment" : "Video Studio beats: a clip ends on this beat — 3.30s · on beat 28"
     },
@@ -9448,7 +9586,7 @@
       "comment" : "Server folder picker: nothing can be chosen at an SMB root"
     },
     "Open Photos" : {
-      "comment" : "Duplicates banner: open the Photos app"
+      "comment" : "Duplicates banner: open the Photos app\nEvent Albums: open the Photos app"
     },
     "Open Settings" : {
       "comment" : "Backup: open the Settings app\nVideo Studio: opens the app's page in Settings",
@@ -9522,7 +9660,7 @@
       "comment" : "Backup form row: how folders are laid out\nOrganize screen title"
     },
     "Original" : {
-      "comment" : "Compress Videos size: keep the resolution\nEditor toolbar: a file photo with no edits\nExport Color Space: keep the photo's own profile\nExport Version: as shot\nOrganize: keep the original file name\nRule field: whether the photo's original files are on this device or only in iCloud\nServer export: what happens to the original\nWhat differs: value, the photo was not edited"
+      "comment" : "Compress Videos size: keep the resolution\nEditor toolbar: a file photo with no edits\nExport Color Space: keep the photo's own profile\nExport Version: as shot\nOrganize: keep the original file name\nPhoto Info: row naming where the original file is\nRule field: whether the photo's original files are on this device or only in iCloud\nServer export: what happens to the original\nWhat differs: value, the photo was not edited"
     },
     "Original · %@" : {
       "comment" : "Compare Videos: pane A label, size"
@@ -9846,6 +9984,9 @@
     "Photos & videos, full size" : {
       "comment" : "Backup card: what the job copies"
     },
+    "Photos added" : {
+      "comment" : "Event Albums progress row"
+    },
     "Photos albums can only hold Photos Library items." : {
       "comment" : "Add to Album: why a Photos album row is dimmed for photos only in folders or on a server"
     },
@@ -9881,6 +10022,9 @@
     },
     "Photos didn't create the photo." : {
       "comment" : "Download from server: PhotoKit returned no asset"
+    },
+    "Photos didn't remove the albums." : {
+      "comment" : "Event Albums: Remove These Albums failed or was declined"
     },
     "Photos didn't save the video." : {
       "comment" : "Compress Videos: PhotoKit returned no asset"
@@ -10015,10 +10159,13 @@
       "comment" : "Text field placeholder: watermark height in pixels"
     },
     "Place" : {
-      "comment" : "Search suggestion kind"
+      "comment" : "Event Albums: a place the person added\nSearch suggestion kind"
     },
     "Place name needs a network connection. The saved coordinate remains available offline." : {
 
+    },
+    "Place pin" : {
+      "comment" : "Event Albums Add Place: the pin at the map centre"
     },
     "Placement" : {
       "comment" : "Watermark inspector section (iPad): position, size, margin, opacity"
@@ -10161,6 +10308,15 @@
     },
     "Preview %@" : {
 
+    },
+    "Preview %lld Albums" : {
+      "comment" : "Event Albums: open the preview list"
+    },
+    "Preview %lld New Albums" : {
+      "comment" : "Event Albums: open the preview of new events"
+    },
+    "Preview Albums" : {
+      "comment" : "Event Albums: the Preview button with nothing to show"
     },
     "Preview of %@" : {
 
@@ -10463,8 +10619,14 @@
         }
       }
     },
+    "Remove %lld albums ShotDex made? Your photos stay in your library." : {
+      "comment" : "Event Albums: confirm removing every album ShotDex made"
+    },
     "Remove Album from %@" : {
       "comment" : "Album menu: delete the kept copies of this album"
+    },
+    "Remove Albums" : {
+      "comment" : "Event Albums: confirm removal"
     },
     "Remove all %lld layers?" : {
 
@@ -10529,11 +10691,17 @@
     "Remove Source…" : {
       "comment" : "Settings › Sources: remove a source"
     },
+    "Remove These Albums…" : {
+      "comment" : "Event Albums: delete every album ShotDex made"
+    },
     "Remove your vote" : {
 
     },
     "Removes it from the selection" : {
 
+    },
+    "Removes only the albums ShotDex made. Your photos stay in your library." : {
+      "comment" : "Event Albums: what Remove does"
     },
     "Removes this condition" : {
 
@@ -10806,6 +10974,9 @@
     },
     "Same as Source" : {
       "comment" : "Organize levels: Common Photos keeps the first folder's subfolders (FS-19.08 §6e)"
+    },
+    "Same city, one album per trip" : {
+      "comment" : "Event Albums: detail under Join Days in a Row"
     },
     "Same Name, Different File" : {
       "comment" : "Organize row: what happens on a name clash"
@@ -11540,9 +11711,6 @@
     "Shows a single value across the whole library." : {
 
     },
-    "Shows all photo info" : {
-
-    },
     "Shows details about shutter count availability" : {
 
     },
@@ -11617,6 +11785,9 @@
     },
     "Skip These %lld" : {
       "comment" : "Leave out the RAW photos iOS can't read"
+    },
+    "Skip These Places" : {
+      "comment" : "Event Albums section: home, work and other places left out"
     },
     "Skipped" : {
       "comment" : "Common photos log status"
@@ -11735,6 +11906,9 @@
     "Some Photos Weren't Deleted" : {
       "comment" : "Duplicates: the server check kept some photos"
     },
+    "Some places have no name yet. Albums get a date for now and are renamed later." : {
+      "comment" : "Event Albums: some places not looked up yet"
+    },
     "Something Went Wrong" : {
       "comment" : "Sources: a step failed"
     },
@@ -11749,6 +11923,9 @@
     },
     "Sort groups" : {
       "comment" : "VoiceOver: the Duplicates sort menu"
+    },
+    "Sort trips and events into albums in Photos" : {
+      "comment" : "VoiceOver detail on the Event Albums row"
     },
     "Sorted by %@" : {
       "comment" : "Library title, VoiceOver: the grid's order under a non-date sort"
@@ -11868,7 +12045,7 @@
 
     },
     "Status" : {
-
+      "comment" : "Photo Info: section with the rating, flag and iCloud state"
     },
     "Step 1 of 3 · Reading" : {
       "comment" : "Duplicates header: first step of the check, reading each photo",
@@ -11901,7 +12078,7 @@
       "comment" : "Duplicates: a copy is not a Live Photo, unlike the keeper"
     },
     "Stop" : {
-      "comment" : "Card import: confirm Stop\nCompress Videos: stop the running batch\nEditor batch save progress card: stops after the photo in flight; photos already saved are kept\nExport: stop the run\nServer export: stop the running export\nVideo Studio colour: abandons a window track in progress\nVideo Studio keyboard shortcut (K)"
+      "comment" : "Card import: confirm Stop\nCompress Videos: stop the running batch\nEditor batch save progress card: stops after the photo in flight; photos already saved are kept\nEvent Albums: stop writing\nExport: stop the run\nServer export: stop the running export\nVideo Studio colour: abandons a window track in progress\nVideo Studio keyboard shortcut (K)"
     },
     "Stop Checking" : {
       "comment" : "Duplicates wide screens: stop the check in progress"
@@ -12052,6 +12229,9 @@
     },
     "Tap a photo for B, drag it onto A · swipe a photo to step" : {
       "comment" : "Duplicates compare: how to put photos into the two panes"
+    },
+    "Tap a row to leave it out. Nothing is written to Photos until you tap Create." : {
+      "comment" : "Event Albums preview: how the list works"
     },
     "Tap a section to show or hide it, and Edit to drag them into the order you want. A section with nothing in it stays hidden whatever you choose here." : {
 
@@ -12806,6 +12986,15 @@
     "Unplaced photo, drag to place" : {
 
     },
+    "Unprocessed" : {
+      "comment" : "Event Albums done row\nEvent Albums: the album holding every photo not in an event"
+    },
+    "Unprocessed Album" : {
+      "comment" : "Event Albums toggle: keep an album of every photo not in an event"
+    },
+    "Unprocessed holds every photo not in an event, including Home and Work. New photos join these albums on their own; new events wait here for you. Renamed or deleted albums are left alone." : {
+      "comment" : "Event Albums done: what happens next"
+    },
     "Unrated" : {
       "comment" : "Rating filter: photos with no stars"
     },
@@ -13360,6 +13549,9 @@
     },
     "Word by Word" : {
       "comment" : "Video Studio caption style: each word appears as it is said"
+    },
+    "Work" : {
+      "comment" : "Event Albums: the place found as where the person works"
     },
     "Working · %@ s" : {
       "comment" : "AI provider form: test passed, with the time it took"

@@ -66,7 +66,9 @@ struct ShotDexApp: App {
     /// external screen draws, for a simulator with no display attached.
     @ViewBuilder private var rootView: some View {
         #if DEBUG
-        if let mode = ExternalScreenPreview.mode {
+        if #available(iOS 18.0, *), DesignTrial.startTab != nil {
+            DesignTrialRoot()
+        } else if let mode = ExternalScreenPreview.mode {
             ExternalScreenPreviewHost(mode: mode)
                 .environment(dependencies.externalDisplay)
         } else {
