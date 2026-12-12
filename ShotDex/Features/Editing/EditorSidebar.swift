@@ -210,6 +210,8 @@ struct EditorSidebarSection<Content: View>: View {
     /// without opening every one of them — the same job Lightroom's per-panel
     /// switch does.
     var hasEdits = false
+    /// The photo is Black & White: the mixer section is the B&W mix.
+    var blackAndWhite = false
     var toggle: () -> Void
     /// Puts this group — and only this group — back to its defaults. Absent
     /// when the group has nothing to reset, which is also when the button
@@ -235,7 +237,7 @@ struct EditorSidebarSection<Content: View>: View {
                         .foregroundStyle(isActive ? theme.accent : theme.tools.dimText)
                         .frame(width: AppTheme.Spacing.md)
                         .rotationEffect(.degrees(isExpanded ? 0 : -90))
-                    Text(group.sidebarTitle)
+                    Text(group.sidebarTitle(blackAndWhite: blackAndWhite))
                         .font(EditorTheme.sidebarGroupLabel)
                         .foregroundStyle(isActive || isExpanded ? Color.white : theme.tools.secondaryText)
                     if hasEdits {
@@ -252,7 +254,7 @@ struct EditorSidebarSection<Content: View>: View {
             }
             .buttonStyle(.plain)
             .hoverEffect(.highlight)
-            .accessibilityLabel(group.sidebarTitle)
+            .accessibilityLabel(group.sidebarTitle(blackAndWhite: blackAndWhite))
             .accessibilityValue(
                 [isExpanded ? "Expanded" : "Collapsed", hasEdits ? "Edited" : nil]
                     .compactMap { $0 }
@@ -265,7 +267,7 @@ struct EditorSidebarSection<Content: View>: View {
                         Button("Auto", action: auto)
                             .buttonStyle(EditorChipButtonStyle(isSelected: false))
                             .hoverEffect(.highlight)
-                            .accessibilityLabel("Auto \(group.sidebarTitle)")
+                            .accessibilityLabel("Auto \(group.sidebarTitle(blackAndWhite: blackAndWhite))")
                     }
                     // Reset belongs to the group it resets, next to the name that
                     // says what it will undo — not to a button at the foot of the
@@ -285,7 +287,7 @@ struct EditorSidebarSection<Content: View>: View {
                         .buttonStyle(.plain)
                         .minimumHitTarget(drawnSide: EditorLayoutMetrics.sidebarSectionResetSize)
                         .hoverEffect(.highlight)
-                        .accessibilityLabel("Reset \(group.sidebarTitle)")
+                        .accessibilityLabel("Reset \(group.sidebarTitle(blackAndWhite: blackAndWhite))")
                     }
                 }
                 // Ends where the sliders end, not at the column's edge: the

@@ -2680,6 +2680,7 @@ struct PhotoEditorScreen: View {
                                 // stage, so the chevron stays grey (accent is Save's).
                                 isActive: false,
                                 hasEdits: groupHasEdits(group, controller: controller),
+                                blackAndWhite: controller.isBlackAndWhite,
                                 toggle: { toggleSidebarSection(group, in: controller) },
                                 reset: { resetSection(group, in: controller) },
                                 // Only once there is a photo to read: a chip that
@@ -3034,12 +3035,10 @@ struct PhotoEditorScreen: View {
     /// Crop with the frame it shapes. Lens Blur and Calibration stay sections
     /// of their own, as in Lightroom.
     static let sidebarParameterGroups: [EditorGroup] = [
-        .light, .curve, .color, .effects, .lensBlur, .detail, .optics, .calibration
+        .light, .curve, .color, .colorMix, .pointColor, .grade,
+        .effects, .lensBlur, .detail, .optics, .calibration
     ]
 
-    /// The three ways to work on colour, shown as segments inside one section
-    /// the way Lightroom nests HSL under Color.
-    private static let colorSegments: [EditorGroup] = [.color, .colorMix, .pointColor, .grade]
 
     /// What the histogram says out loud. The shape is not describable; what a
     /// photographer reads it for is whether the ends are against the wall.
@@ -3075,10 +3074,15 @@ struct PhotoEditorScreen: View {
             controller.resetCalibration()
         case .lensBlur:
             controller.resetLensBlur()
-        case .color, .colorMix, .pointColor:
-            // Colour is one recipe: basic, mixer and point colour all live in
-            // it, and the section shows all three.
-            controller.resetColor()
+        case .color:
+            // Basic only: Color Mixer, Point Color and Grading are sections of
+            // their own now (board `IP1_Edit`), each with its own ↺.
+            let kinds = catalogGroups(for: .color, controller: controller).flatMap(\.kinds)
+            controller.resetAdjustments(kinds)
+        case .colorMix:
+            controller.resetMixerSection()
+        case .pointColor:
+            controller.removeAllPointColors()
         case .grade:
             for region in ColorGradingRegion.allCases {
                 controller.resetColorGrading(region: region)
@@ -3125,8 +3129,6 @@ struct PhotoEditorScreen: View {
                 catalogGroup.kinds.contains { recipe.adjustments[$0] != identity.adjustments[$0] }
             }
             return basic
-                || recipe.color.mixer != identity.color.mixer
-                || !recipe.color.points.isEmpty
         case .grade:
             return recipe.color.grading != identity.color.grading
         case .presets:
@@ -3155,30 +3157,13 @@ struct PhotoEditorScreen: View {
         controller: PhotoEditorController
     ) -> some View {
         VStack(spacing: 0) {
-            if group == .color {
-                // Four ways to work on colour, one section — Lightroom's own
-                // arrangement. Grade used to be a ninth header of its own, which
-                // put "colour" in two places in the same list.
-                Picker("Colour controls", selection: colorSegmentBinding(controller)) {
-                    Text("Basic").tag(EditorGroup.color)
-                    Text(controller.isBlackAndWhite ? "B&W Mix" : "Mix").tag(EditorGroup.colorMix)
-                    Text("Point").tag(EditorGroup.pointColor)
-                    Text("Grade").tag(EditorGroup.grade)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .padding(.horizontal, AppTheme.Spacing.md)
-                .padding(.bottom, AppTheme.Spacing.sm)
-
+            if group == .grade {
                 // Grade acts on one tonal region at a time, so the region picker
-                // has to come with it — without it the tab quietly edits only
+                // comes with it — without it the section quietly edits only
                 // shadows.
-                if colorSegment == .grade {
-                    targetStrip(for: .grade, controller: controller)
-                        .frame(height: EditorLayoutMetrics.sidebarTargetStripHeight)
-                }
-
-                toolPanelContent(for: colorSegment, controller: controller)
+                targetStrip(for: .grade, controller: controller)
+                    .frame(height: EditorLayoutMetrics.sidebarTargetStripHeight)
+                toolPanelContent(for: .grade, controller: controller)
             } else if group == .cropGeometry {
                 // Crop & Geometry: the frame first, then the six geometry
                 // sliders and Upright under a hairline. Both shape the same
@@ -3200,19 +3185,6 @@ struct PhotoEditorScreen: View {
                 toolPanelContent(for: group, controller: controller)
             }
         }
-    }
-
-    /// Which colour segment is showing. Kept on the selected group so the stage
-    /// keeps behaving — Point arms the eyedropper on the photo.
-    private var colorSegment: EditorGroup {
-        Self.colorSegments.contains(chrome.selectedGroup) ? chrome.selectedGroup : .color
-    }
-
-    private func colorSegmentBinding(_ controller: PhotoEditorController) -> Binding<EditorGroup> {
-        Binding(
-            get: { colorSegment },
-            set: { selectGroup($0, in: controller) }
-        )
     }
 
     /// The tone-curve plot, square, inside its sidebar section.
@@ -3238,16 +3210,20 @@ struct PhotoEditorScreen: View {
         withAnimation(EditorTheme.animation) {
             if chrome.expandedSidebarGroups.contains(group) {
                 chrome.expandedSidebarGroups.remove(group)
+                // Point Color owns the photo (its eyedropper): closing its
+                // section must not leave the photo answering taps for it.
+                if group == .pointColor, chrome.selectedGroup == .pointColor {
+                    selectGroup(.light, in: controller)
+                }
             } else {
                 chrome.expandedSidebarGroups.insert(group)
                 // Only the adjustment stack is on screen when a section can be
                 // opened at all — the rail's other four modes replace the stack
                 // rather than sitting above it — so this never has to worry
-                // about closing a live crop frame. Colour keeps whichever
-                // segment was last showing.
+                // about closing a live crop frame.
                 // Tone Curve's section is a panel, not a stage tool: opening
                 // it must not put the phone's curve chrome over the photo.
-                selectGroup(group == .color ? colorSegment : group == .curve ? .light : group, in: controller)
+                selectGroup(group == .curve ? .light : group, in: controller)
                 // And bring it to the top of the scroll: a section opened from
                 // the bottom of the list otherwise unfolds off-screen, and the
                 // user scrolls to find the rows their own tap just produced.
@@ -4876,7 +4852,7 @@ struct PhotoEditorScreen: View {
         // Zoom is state the user built up by hand, and only Crop needs it gone —
         // the crop frame is laid out against the fitted photo. It used to reset
         // on *every* group change, which in the wide layout is on the path of
-        // every rail tap, every accordion header and every Color segment: pinch
+        // every rail tap and every accordion header: pinch
         // to 400% to judge sharpening, reach for Detail, lose the eyelash.
         if group == .cropGeometry || chrome.selectedGroup == .cropGeometry {
             chrome.resetZoom()

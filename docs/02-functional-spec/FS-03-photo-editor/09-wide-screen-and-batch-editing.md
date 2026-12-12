@@ -108,7 +108,8 @@ Ba thứ **bỏ khỏi panel** (chốt 2026-09-22):
   |---|---|
   | **Light** | 8 slider tone; trên tiêu đề có chip **Auto** (đặt Exposure · Contrast · Highlights · Shadows · Whites từ độ sáng ảnh gốc, `AutoLight`) |
   | **Tone Curve** | section riêng ngay dưới Light (board `IP1_Edit`, 2026-12-12), mặc định gập: hàng kênh `RGB · R · G · B` và **đồ thị curve ~300pt** |
-  | **Color** | Basic (Temp/Tint/Vibrance/Saturation/B&W) · **Mix** · **Point** · **Grade** — bốn tab trong một section |
+  | **Color** | Basic (Temp/Tint/Vibrance/Saturation/B&W) — ~~bốn tab Mix/Point/Grade trong một section~~ → từ 2026-12-12 chỉ còn Basic |
+  | **Color Mixer** · **Point Color** · **Grading** | ba section riêng ngay dưới Color, gập sẵn, mỗi cái một ↺ riêng (board `IP1_Edit`, 2026-12-12). Grading mang theo hàng chọn vùng tone; mở Point Color là bật ống hút trên ảnh như trước |
   | **Effects** · **Detail** · **Optics** | như cũ |
   | **Crop & Geometry** (mode trên rail) | khung cắt, tỷ lệ, xoay, lật — rồi một nét `panelDivider` — rồi sáu slider hình học và Upright, **trong cùng một danh sách cuộn**, không tab |
   | **Heal** (mode trên rail, giữa Crop và Mask như Lightroom; thêm 2026-09-23, FS-03.11 §2) | Heal · Clone, Size, Feather, "Spot n of m" + Delete Spot; chạm ảnh để thêm vết, kéo vòng nét đứt để đổi nguồn; có thanh ↺ · Cancel · Apply như Crop/Mask/Markup |
@@ -392,7 +393,7 @@ Ký hiệu: **W** = cửa sổ qua cổng layout rộng. Ba khổ dùng để đ
 
 | Chuyện | Chốt |
 |---|---|
-| Gom nhóm | còn **5** như Lightroom; Curve vào Light, Mix/Point/Grade vào Color, Geometry vào Crop |
+| Gom nhóm | ~~còn **5** như Lightroom; Curve vào Light, Mix/Point/Grade vào Color,~~ → 2026-12-12: Tone Curve, Color Mixer, Point Color, Grading thành section riêng như board `IP1_Edit` (11 section);  Geometry vào Crop |
 | Mặc định | ~~gập hết~~ → **Light mở sẵn**, các nhóm là hàng ngăn bằng gạch mảnh, không còn thẻ xám (editor-look D5, 2026-12-12; iPad và Duo màn trong) |
 | Duo | histogram **56pt trong panel**, bỏ pill trên band |
 | Rail | chạm lại icon đang mở = **đóng panel**; icon **chỉ sáng khi panel mở**; bỏ nút `Hide Tools` |

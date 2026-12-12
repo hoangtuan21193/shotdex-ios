@@ -90,10 +90,16 @@ enum EditorGroup: String, CaseIterable, Identifiable {
         self == .colorMix && blackAndWhite ? "B&W Mix" : title
     }
 
-    /// The wide sidebar's section name: the curve gets its full name there,
-    /// where it is a section of its own and not a chip (board `IP1_Edit`).
-    var sidebarTitle: String {
-        self == .curve ? "Tone Curve" : title
+    /// The wide sidebar's section name: the curve and the mixer get their
+    /// full names there, where they are sections and not chips (board
+    /// `IP1_Edit`). Black & White turns the mixer into the B&W one, and its
+    /// header says so, as the phone chip does.
+    func sidebarTitle(blackAndWhite: Bool = false) -> String {
+        switch self {
+        case .curve: "Tone Curve"
+        case .colorMix: blackAndWhite ? "B&W Mix" : "Color Mixer"
+        default: title
+        }
     }
 
     /// Plain (not upper-cased) chip title, per 28c §5.
@@ -1769,11 +1775,26 @@ final class PhotoEditorController {
         scheduleRender()
     }
 
-    /// Whole Color tab back to identity in one history step.
-    func resetColor() {
-        guard !recipe.color.isIdentity else { return }
+    /// Color Mixer's ↺: the mixer showing — the B&W mixer when Black & White
+    /// is on, the colour one otherwise — back to flat, one history step.
+    func resetMixerSection() {
+        if isBlackAndWhite {
+            guard recipe.color.grayMixer != PhotoEditRecipe.identity.color.grayMixer else { return }
+            recordHistory()
+            recipe.color.grayMixer = PhotoEditRecipe.identity.color.grayMixer
+        } else {
+            guard recipe.color.mixer != PhotoEditRecipe.identity.color.mixer else { return }
+            recordHistory()
+            recipe.color.mixer = PhotoEditRecipe.identity.color.mixer
+        }
+        scheduleRender()
+    }
+
+    /// Point Color's ↺: every picked colour gone, one history step.
+    func removeAllPointColors() {
+        guard !recipe.color.points.isEmpty else { return }
         recordHistory()
-        recipe.color = .identity
+        recipe.color.points = []
         selectedPointColorID = nil
         scheduleRender()
     }

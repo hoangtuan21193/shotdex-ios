@@ -492,12 +492,19 @@ struct EditorPanelLayoutTests {
     /// Five sections, and the panel says so in one place: the catalog. A screen
     /// that hand-listed them is how Color went missing from one device once.
     /// AC-1: the list the screen actually draws, not a catalog copy of it.
-    /// Tone Curve is its own section under Light (board `IP1_Edit`), named
-    /// in full there.
-    @Test func thePanelListsEightSections() {
-        #expect(PhotoEditorScreen.sidebarParameterGroups == [.light, .curve, .color, .effects, .lensBlur, .detail, .optics, .calibration])
-        #expect(EditorGroup.curve.sidebarTitle == "Tone Curve")
-        #expect(EditorGroup.light.sidebarTitle == EditorGroup.light.title)
+    /// Tone Curve, Color Mixer, Point Color and Grading are sections of their
+    /// own (board `IP1_Edit`), named in full there.
+    @Test func thePanelListsElevenSections() {
+        #expect(PhotoEditorScreen.sidebarParameterGroups == [
+            .light, .curve, .color, .colorMix, .pointColor, .grade,
+            .effects, .lensBlur, .detail, .optics, .calibration,
+        ])
+        #expect(EditorGroup.curve.sidebarTitle() == "Tone Curve")
+        #expect(EditorGroup.colorMix.sidebarTitle() == "Color Mixer")
+        #expect(EditorGroup.pointColor.sidebarTitle() == "Point Color")
+        #expect(EditorGroup.grade.sidebarTitle() == "Grading")
+        #expect(EditorGroup.light.sidebarTitle() == EditorGroup.light.title)
+        #expect(EditorGroup.colorMix.sidebarTitle(blackAndWhite: true) == "B&W Mix")
     }
 
     /// A dependent row is dead until the slider it belongs to has a value.
@@ -537,8 +544,8 @@ struct EditorPanelLayoutTests {
         #expect(EditorLayoutMetrics.sidebarHistogramHeight(forColumnHeight: iPad, isDuoInner: false) == 92)
 
         // Every closed group still fits the Duo's scroll area: one 44pt
-        // hairline row each (editor-look D5, no card gap; eight since Tone
-        // Curve became its own section) against the column left after the
+        // hairline row each (editor-look D5, no card gap; eleven since Tone
+        // Curve and the colour tools became sections) against the column left after the
         // fixed parts.
         let fixed = EditorLayoutMetrics.sidebarHistogramHeight(forColumnHeight: duo)
             + EditorLayoutMetrics.sidebarModeHeaderHeight
