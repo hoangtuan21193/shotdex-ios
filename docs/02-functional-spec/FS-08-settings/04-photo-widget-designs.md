@@ -162,6 +162,35 @@ Nhóm **Effects** ở tab Photo, ba hàng, thay hàng **Dim Photo** cũ:
   chỉ chỉnh trong app.
 - Đổi ảnh (album tự đổi) giữ nguyên hiệu ứng: hiệu ứng thuộc design, không thuộc ảnh.
 
+### 5e. Dòng Music — Apple Music (2026-12-12)
+
+Nguồn: [intent](../../_intents/2026-12-12-widget-music-line.md), user nhận mọi phương án mặc định.
+
+- **Tab Content**, thẻ riêng dưới Weather: công tắc **Music** (icon `music.note`, ô màu hồng trên iPad).
+  Mặc định **tắt**. Bật lần đầu khi quyền Media Library chưa hỏi thì app hỏi quyền **ngay lúc đó** (không bao
+  giờ hỏi khi mở app). Dưới công tắc một hàng **Music Access**: Allowed / Not Allowed (bấm mở Settings của
+  iOS) / Not Asked.
+- **Trên widget** (một thành phần đặt riêng như Time/Weather, kéo được, đổi cỡ được, font/màu theo design):
+  - dòng 1: **tên bài** (đậm), dòng 2: **nghệ sĩ** (nhỏ, mờ hơn); mỗi dòng 1 dòng, cắt "…";
+  - hàng nút: **Trước · Phát/Dừng · Sau** (SF Symbols `backward.fill` / `play.fill`·`pause.fill` /
+    `forward.fill`), vùng bấm 28pt — nút widget, không phải nút app, nên không theo luật 44pt (HIG cho
+    widget). Cỡ **Small**: chỉ còn nút Phát/Dừng.
+  - Bấm nút chạy ngay trên Home Screen (App Intent của widget), **không mở app**; widget vẽ lại ngay sau
+    lần bấm.
+- **Chỉ Apple Music** (`MPMusicPlayerController.systemMusicPlayer`). Nhạc của app khác (Spotify, YouTube
+  Music…) iOS không cho đọc hay điều khiển — widget không giả vờ.
+- **Khi nào đúng bài:** widget đọc bài đang phát lúc dựng timeline; đang phát thì hẹn vẽ lại đúng lúc bài
+  hết (thời lượng − vị trí hiện tại), cộng mỗi lần bấm nút. Đổi bài bằng app khác thì widget có thể **trễ**
+  tới lần vẽ lại kế tiếp.
+- **Trạng thái rỗng:**
+  - không có gì trong hàng đợi → "Not Playing" + nút Phát (bấm thì phát tiếp hàng đợi của Music);
+  - quyền bị từ chối hoặc chưa hỏi → "Allow Music in ShotDex" và **không** có nút; chạm mở app tới hàng
+    Music Access;
+  - bài phát trực tuyến không có tên trả về → "Apple Music" thay cho tên bài.
+- Không bìa đĩa, không Lock Screen ở v1.
+- Bản xem trước trong app dùng **bài mẫu** cố định ("Golden Hour" · "Sample Artist") khi không đọc được
+  bài thật (sim không có Apple Music), để bố cục vẫn chỉnh được.
+
 ## 6. Màu chữ "Smart"
 
 Lưu bằng một giá trị riêng thay cho mã màu, vì **màu chưa quyết được cho tới khi đo xong ảnh dưới chữ**.

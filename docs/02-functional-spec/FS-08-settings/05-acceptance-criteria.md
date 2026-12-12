@@ -72,6 +72,24 @@ Nguồn: [intent](../../_intents/2026-12-09-widget-v3-ux.md) · quyết định 
 | AC-50 | màu chữ Smart, ảnh có độ sáng dưới chữ 0,50 | Brightness **+40** | độ sáng đo được = 0,70 > 0,62, chữ chuyển **đen**; Brightness −10 thì 0,45, chữ **trắng** | ✅ `PhotoWidgetDataTests/smartColourMeasuresThePhotoAfterBrightness` (0,5 +40 → 0,70; −10 → 0,45) |
 | AC-51 | iPhone 402×874, design có giờ + ngày + lịch, tab Photo | mở màn cài đặt, dump phần tử | đúng **một** điều khiển phân đoạn (dải tab); cỡ là hàng menu "Size · Medium" ngay dưới bản xem trước, trên dải tab; không có hàng chip; Source, Apply To là hàng menu; chạm dòng ngày → dòng chữ dưới xem trước ghi "Date selected" + Done | ✅ `ShotDexUITests/scripts/widget-v3-verify-2.json` → `build/verify/ui-v3b/` `04-medium-top`: đúng **1** `segmentedControl`; hàng menu `Size · Medium` y346, dưới xem trước và trên dải tab (y419); `05-photo-tab`: Apply To, Source là nút menu, không hàng chip; `08-date-selected`: `Date selected` + Done |
 
+## 1c. Dòng Music (FS-08.04 §5e)
+
+Nguồn: [intent](../../_intents/2026-12-12-widget-music-line.md). Sim không có Apple Music, nên phần điều
+khiển thật chỉ chứng minh được trên máy thật.
+
+| # | Cho | Khi | Thì | Chứng minh |
+|---|---|---|---|---|
+| AC-52 | design mới | đọc giá trị mặc định | `showsMusic == false`; widget không có dòng Music | ⚠️ chưa có |
+| AC-53 | settings có `showsMusic = true`, lưu rồi đọc lại; một bản JSON không có khoá `showsMusic` | decode | bản 1 giữ `true`; bản 2 decode được, `showsMusic == false`, các trường khác giữ nguyên | ⚠️ chưa có |
+| AC-54 | design bật Music | lấy danh sách thành phần | `.music` có trong `PhotoWidgetComponent.components`, kéo/đổi cỡ như mọi thành phần (anchor và scale lưu theo `"music"`) | ⚠️ chưa có |
+| AC-55 | bài "Golden Hour" dài 200 s, đang ở 150 s, đang phát | tính lần vẽ lại kế tiếp lúc t | đúng t + 50 s; đang dừng hoặc không có bài → không hẹn theo bài (dùng nhịp thường) | ⚠️ chưa có |
+| AC-56 | trạng thái: quyền từ chối · quyền chưa hỏi · không có bài · bài không tên · bài có tên | dựng nội dung dòng Music | lần lượt "Allow Music in ShotDex" không nút · như trên · "Not Playing" + nút Phát · "Apple Music" · tên + nghệ sĩ + 3 nút | ⚠️ chưa có |
+| AC-57 | cỡ Small, Music bật | dựng dòng Music | chỉ nút Phát/Dừng; Medium trở lên có đủ 3 nút | ⚠️ chưa có |
+| AC-58 | iPhone 402×874, tab Content | bật công tắc Music | thẻ Music hiện dưới Weather, có hàng Music Access; bản xem trước có dòng bài mẫu "Golden Hour" và hàng nút | ⚠️ chưa có |
+| AC-59 | quyền Media Library chưa hỏi | mở app, rồi vào cài đặt widget, chưa bật Music | **không** có hộp hỏi quyền; chỉ khi bật Music mới hỏi | ⚠️ chưa có |
+| AC-60 | máy thật, Apple Music đang phát | bấm Sau trên widget ở Home Screen | Music sang bài kế, app ShotDex không mở, widget hiện tên bài mới trong ≤ 2 s | ⚠️ chưa có (cần máy thật) |
+| AC-61 | iPad 1376×1032 | bật Music | thẻ Music trong cột 720, icon ô màu hồng như các thẻ khác | ⚠️ chưa có |
+
 **Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
 kill (AC-36), quá nhiều sự kiện (AC-34), WeatherKit từ chối (AC-46). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi
 chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước code của phần ảnh (FS-08.04 §5b đã mô tả hành vi).

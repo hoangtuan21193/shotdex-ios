@@ -5,9 +5,9 @@
 | Tác giả | Hoang Tuan (lời người dùng), Claude soạn |
 | Ngày | 2026-12-12 |
 | Trạng thái | accepted (2026-12-12, user nhận mọi phương án mặc định ở Open questions) |
-| Tiến độ | **chưa làm** (2026-12-12) — chưa có spec |
+| Tiến độ | **chưa làm** (2026-12-12) — spec FS-08.04 §5e, 10 AC |
 | Nguồn | phản hồi người dùng ("phải cho thêm control điều khiển music vào widget nữa", 2026-12-12) |
-| Spec sinh ra từ đây | (điền khi sang Design) |
+| Spec sinh ra từ đây | [FS-08.04 §5e](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md) · AC-52…61 |
 
 ## Problem — vấn đề
 
