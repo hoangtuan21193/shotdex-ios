@@ -95,24 +95,21 @@ struct PhotoWidgetSnapshotWriter {
             await write(assets: assets, to: directory, sourceId: sourceId, cursor: nil, rendersAll: true)
             return
         }
-        guard let fetch = Self.albumFetch(collectionId: collectionId), fetch.count > 0 else { return }
         let previous = PhotoWidgetSnapshot.read(directoryName: directory.lastPathComponent)
         let sameSource = previous.sourceId == sourceId
-        var album: [String] = []
-        var recent: Set<String> = []
-        album.reserveCapacity(fetch.count)
-        fetch.enumerateObjects { asset, _, _ in
-            album.append(asset.localIdentifier)
-            if sameSource, let created = asset.creationDate, created > previous.generatedAt {
-                recent.insert(asset.localIdentifier)
-            }
-        }
-        let selection = PhotoWidgetSnapshot.albumSelection(
-            kept: sameSource ? previous.frames.map(\.assetId) : [],
-            album: album,
-            cursor: sameSource ? previous.cursorAssetId : nil,
-            recent: recent
-        )
+        let seenURL = directory.appendingPathComponent(PhotoWidgetSnapshot.seenFileName)
+        // A big album is thousands of identifiers to walk, compare and write
+        // down; none of that belongs on the main thread.
+        let kept = sameSource ? previous.frames.map(\.assetId) : []
+        let cursor = sameSource ? previous.cursorAssetId : nil
+        let selection = await Task.detached(priority: .utility) { () -> PhotoWidgetSnapshot.AlbumSelection? in
+            let (album, recent) = Self.scanAlbum(
+                collectionId: collectionId, seenURL: seenURL, comparesWithSeen: sameSource
+            )
+            guard !album.isEmpty else { return nil }
+            return PhotoWidgetSnapshot.albumSelection(kept: kept, album: album, cursor: cursor, recent: recent)
+        }.value
+        guard let selection else { return }
         let assets = PhotoLibraryService.fetchAssets(ids: selection.assetIds)
         let byId = Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
         await write(
@@ -122,6 +119,43 @@ struct PhotoWidgetSnapshotWriter {
             cursor: selection.cursor,
             rendersAll: !sameSource
         )
+    }
+
+    /// The album's photos, and which of them were put in it since the list
+    /// saved last time; then saves today's list for the next refresh. An
+    /// emptied album saves an empty list, so photos put back later count as new.
+    private nonisolated static func scanAlbum(
+        collectionId: String,
+        seenURL: URL,
+        comparesWithSeen: Bool
+    ) -> (album: [String], recent: Set<String>) {
+        // No album, or only the photos a limited grant lets through: what
+        // comes back is not the album, and saving it as "seen" would make
+        // every photo look new once full access or the album returns.
+        guard let album = albumAssetIds(collectionId: collectionId) else { return ([], []) }
+        let isPartial = PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited
+        let seen: Set<String>? = comparesWithSeen
+            ? (try? String(contentsOf: seenURL, encoding: .utf8)).map {
+                Set($0.split(separator: "\n").map(String.init))
+            }
+            : nil
+        let recent = PhotoWidgetSnapshot.recentlyAdded(album: album, seen: isPartial ? nil : seen)
+        if !isPartial {
+            try? FileManager.default.createDirectory(
+                at: seenURL.deletingLastPathComponent(), withIntermediateDirectories: true
+            )
+            try? album.joined(separator: "\n").write(to: seenURL, atomically: true, encoding: .utf8)
+        }
+        return (album, recent)
+    }
+
+    /// The album's stills, newest first, as identifiers only.
+    private nonisolated static func albumAssetIds(collectionId: String) -> [String]? {
+        guard let fetch = albumFetch(collectionId: collectionId) else { return nil }
+        var ids: [String] = []
+        ids.reserveCapacity(fetch.count)
+        fetch.enumerateObjects { asset, _, _ in ids.append(asset.localIdentifier) }
+        return ids
     }
 
     /// Renders a set of assets into one folder and writes its snapshot. Each
@@ -161,7 +195,7 @@ struct PhotoWidgetSnapshotWriter {
         )
         WidgetImageRenderer.prune(
             directory: directory,
-            keeping: Set(frames.map(\.fileName) + [PhotoWidgetSnapshot.fileName])
+            keeping: Set(frames.map(\.fileName) + [PhotoWidgetSnapshot.fileName, PhotoWidgetSnapshot.seenFileName])
         )
     }
 
@@ -237,7 +271,7 @@ struct PhotoWidgetSnapshotWriter {
 
     /// An album's stills, newest first. Stills only: a widget cannot play a
     /// video, and a poster frame of one is a picture the user did not choose.
-    static func albumFetch(collectionId: String) -> PHFetchResult<PHAsset>? {
+    nonisolated static func albumFetch(collectionId: String) -> PHFetchResult<PHAsset>? {
         let collections = PHAssetCollection.fetchAssetCollections(
             withLocalIdentifiers: [collectionId], options: nil
         )

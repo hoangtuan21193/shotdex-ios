@@ -1040,6 +1040,22 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
         return AlbumSelection(assetIds: album.filter { keep.contains($0) }, cursor: newCursor)
     }
 
+    /// The album's photo list as of the last refresh, kept next to the frames
+    /// so the next refresh can tell which photos were put in the album since.
+    /// The app reads and writes it; the widget never opens it.
+    static let seenFileName = "seen-assets.txt"
+
+    /// The photos added to an album since the last refresh: every one in the
+    /// album now that was not in it then. Capture date cannot answer this — an
+    /// old photo dropped into the album today is new to it — and PhotoKit
+    /// does not say when a photo joined an album, so the answer is a diff.
+    /// With no earlier list (first refresh, or another album before) nothing
+    /// counts as new, so a fresh album is walked from its newest photo.
+    static func recentlyAdded(album: [String], seen: Set<String>?) -> Set<String> {
+        guard let seen else { return [] }
+        return Set(album.filter { !seen.contains($0) })
+    }
+
     func imageURL(at index: Int, directoryName: String) -> URL? {
         guard frames.indices.contains(index), let container = WidgetSharedContainer.url
         else { return nil }

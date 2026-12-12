@@ -85,6 +85,12 @@ phóng để đổi cỡ **chính dòng đó**.
 
 - Thành phần **cùng vị trí vẫn xếp chồng thành một khối**, nên một widget chưa ai sắp xếp trông y như cũ;
   kéo một cái ra thì những cái còn lại **ghim tại chỗ**, không trôi theo.
+- **Khối không đè lên nhau** (thuần, có test — `PhotoWidgetLayout.separated`): mỗi khối đặt theo vị trí
+  của nó, rồi từ trên xuống khối nào chạm khối phía trên **cùng cột** thì bị đẩy xuống ngay dưới; từ dưới
+  lên khối nào lố mép dưới thì trượt lên, đẩy các khối trên theo. Khối đặt cạnh nhau không bị đụng. Cả cột
+  cao hơn widget thì không có chỗ, các khối trên cùng mới chồng. Sắp xếp bằng `Layout` (đo ngay khi vẽ),
+  vì widget chỉ vẽ một lần. Dòng sự kiện lịch rộng bằng chữ của nó, tối đa bằng widget — không chiếm
+  hết bề ngang.
 - **Chạm trúng từng dòng, không phải cả khối**: mỗi dòng tự báo khung của nó, và phép chọn (thuần, có test)
   lấy dòng **nhỏ hơn** khi hai dòng chồng nhau, lấy dòng gần nhất trong **10pt** khi chạm hụt, xa hơn thì
   bỏ chọn. Bản cũ chọn theo *khối* và trả về dòng đầu, nên chạm vào ngày lại chọn đồng hồ và không cách nào
@@ -111,7 +117,10 @@ phóng để đổi cỡ **chính dòng đó**.
 - Ảnh đổi đúng mốc chu kỳ tính từ nửa đêm địa phương (15 phút: :00 :15 :30 :45; 3 giờ: 0h 3h 6h…), nên
   đổi mức không làm ảnh nhảy lung tung giữa chu kỳ.
 - **Giữ tới 48 ảnh mỗi album** (thay 12). Album nhiều hơn thì mỗi lần app làm mới thay **tối đa 12** ảnh
-  bằng ảnh chưa giữ, nên lâu dần đi hết album. Ảnh mới thêm vào album được lấy ở lần làm mới kế tiếp;
+  bằng ảnh chưa giữ, nên lâu dần đi hết album. Ảnh mới thêm vào album được lấy ở lần làm mới kế tiếp.
+  "Mới thêm" = **có trong album bây giờ mà không có trong danh sách lần trước** (`seen-assets.txt` cạnh
+  các khung, `PhotoWidgetSnapshot.recentlyAdded`), không theo ngày chụp: ảnh 2019 mới bỏ vào album hôm
+  nay vẫn là ảnh mới. Quét album, so danh sách và ghi file chạy ngoài main thread;
   **"Refresh Now" thôi là bước bắt buộc** — giữ hàng đó nhưng chỉ như nút làm mới ngay.
 - **Cách đi hết album** (pure, `PhotoWidgetSnapshot.albumSelection`): ảnh còn trong album thì giữ; ảnh thêm
   từ lần trước vào trước; rồi một con trỏ (`cursorAssetId` trong snapshot) đi vòng album từ chỗ lần trước
@@ -140,8 +149,12 @@ Nhóm **Effects** ở tab Photo, ba hàng, thay hàng **Dim Photo** cũ:
 | Hàng | Giá trị | Mặc định |
 |---|---|---|
 | **Apply To** | **Whole Photo** · **Behind Text** — hàng menu | Whole Photo |
-| **Brightness** | thanh trượt **−60 … +40**, bước 5, số hiện bên phải ("−10") | **−10** (bằng Dim 10% cũ) |
-| **Blur** | thanh trượt **Off … 100**, bước 5 | Off |
+| **Brightness** | thanh trượt **−60 … +40**, bước 5, số hiện bên phải ("−10%") | **−10** (bằng Dim 10% cũ) |
+| **Blur** | thanh trượt **Off … 100**, bước 5, số hiện "Off" hoặc "50%" | Off |
+
+Mọi số bên phải thanh trượt trên màn này theo một luật (`PhotoWidgetReadout`): giá trị tương đối là
+**%** (Brightness, Blur, Photo Zoom "150%", cỡ một dòng "120%"), cỡ chữ là **pt** ("34 pt"). Nút
+nudge ở tab Layout **44 × 44pt**.
 
 - **Brightness âm** = phủ đen, **dương** = phủ trắng (độ đục = giá trị/100). Trắng chặn ở +40 vì quá đó ảnh
   thành mảng sữa và chữ trắng hết đọc được; đen cho tới −60 như Dim cũ.

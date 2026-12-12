@@ -365,7 +365,7 @@ struct PhotoWidgetFace: View {
                             .font(font(size: eventSize * 0.8, isBold: true))
                             .opacity(0.7)
                             .lineLimit(1)
-                            .frame(width: rowWidth, alignment: .leading)
+                            .cappedWidth(rowWidth)
                         ForEach(section.events) { event in
                             eventRow(event)
                         }
@@ -405,7 +405,10 @@ struct PhotoWidgetFace: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .frame(width: rowWidth, alignment: .leading)
+        // As wide as the text, never wider than the widget: a fixed full
+        // width made the list a block across the whole widget, which every
+        // other line then had to be moved out of the way of.
+        .cappedWidth(rowWidth)
     }
 
     private func eventNote(_ text: String) -> some View {
@@ -772,4 +775,33 @@ extension EnvironmentValues {
     /// Whether the Music line's buttons drive the player — true only in the
     /// widget itself.
     @Entry var photoWidgetMusicIsLive = false
+}
+
+/// As wide as its content wants, but never wider than `limit` — and the
+/// content is *offered* that limit, so a `lineLimit(1)` text inside is cut
+/// with "…" instead of drawing past it. `frame(maxWidth:)` alone is greedy
+/// (it takes the whole limit even for "Lunch"), and adding `fixedSize` to stop
+/// that hands the text an unlimited width, so nothing is cut at all.
+struct PhotoWidgetCappedWidth: Layout {
+    let limit: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let subview = subviews.first else { return .zero }
+        let width = min(subview.sizeThatFits(.unspecified).width, limit)
+        return subview.sizeThatFits(ProposedViewSize(width: width, height: proposal.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let subview = subviews.first else { return }
+        subview.place(
+            at: bounds.origin,
+            proposal: ProposedViewSize(width: bounds.width, height: bounds.height)
+        )
+    }
+}
+
+extension View {
+    func cappedWidth(_ limit: CGFloat) -> some View {
+        PhotoWidgetCappedWidth(limit: limit) { self }
+    }
 }

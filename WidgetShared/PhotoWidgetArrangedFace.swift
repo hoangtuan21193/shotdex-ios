@@ -24,9 +24,6 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
     /// Drawn over each group, given the group's pieces: the editor uses it for
     /// the selection outline and handles; the widget passes nothing.
     @ViewBuilder var overlay: ([PhotoWidgetComponent], CGSize) -> Overlay
-    /// Reports where each group ended up, so the editor can hit-test a touch
-    /// against the piece under it.
-    var onLayout: ([PhotoWidgetComponent], CGRect) -> Void = { _, _ in }
 
     /// The margin a piece keeps from the widget's own edges.
     static var inset: CGFloat { 4 }
@@ -52,20 +49,20 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: settings.anchor.alignment)
             }
-            ForEach(groups, id: \.anchor.hashValue) { group in
-                PhotoWidgetPlacedGroup(
-                    date: date,
-                    settings: settings,
-                    size: size,
-                    weather: weather,
-                    calendarSnapshot: calendarSnapshot,
-                    isCompact: isCompact,
-                    anchor: group.anchor,
-                    components: group.components,
-                    smartColor: smartColor(forRect:),
-                    overlay: overlay,
-                    onLayout: onLayout
-                )
+            PhotoWidgetGroupsLayout(widgetSize: size, anchors: groups.map(\.anchor)) {
+                ForEach(groups, id: \.anchor.hashValue) { group in
+                    PhotoWidgetPlacedGroup(
+                        date: date,
+                        settings: settings,
+                        size: size,
+                        weather: weather,
+                        calendarSnapshot: calendarSnapshot,
+                        isCompact: isCompact,
+                        components: group.components,
+                        smartColor: smartColor(forRect: PhotoWidgetLayout.smartColorRect(anchor: group.anchor, in: size)),
+                        overlay: overlay
+                    )
+                }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -94,7 +91,39 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
     }
 }
 
-/// One group, measured and then placed at its anchor.
+/// Places every group from its anchor and its own size, then moves apart
+/// any two that would cover each other (`PhotoWidgetLayout.separated`).
+///
+/// A `Layout`, not state written back after a first pass: WidgetKit draws a
+/// widget once, so sizes measured in `onAppear` would never reach the Home
+/// Screen and the widget would place every block as if it were empty.
+struct PhotoWidgetGroupsLayout: Layout {
+    let widgetSize: CGSize
+    /// One per subview, in the same order.
+    let anchors: [PhotoWidgetSettings.Anchor]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        widgetSize
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let offer = ProposedViewSize(widgetSize)
+        let rects = PhotoWidgetLayout.anchoredRects(
+            sizes: subviews.map { $0.sizeThatFits(offer) },
+            anchors: anchors,
+            in: widgetSize
+        )
+        for (subview, rect) in zip(subviews, PhotoWidgetLayout.separated(rects, in: widgetSize)) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + rect.minX, y: bounds.minY + rect.minY),
+                proposal: ProposedViewSize(rect.size)
+            )
+        }
+    }
+}
+
+/// One group: its lines, its margin, and the editor's overlay. Where it sits
+/// is decided by `PhotoWidgetGroupsLayout`.
 private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
     let date: Date
     let settings: PhotoWidgetSettings
@@ -102,13 +131,12 @@ private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
     var weather: WeatherSnapshot?
     var calendarSnapshot: CalendarSnapshot?
     var isCompact: Bool
-    let anchor: PhotoWidgetSettings.Anchor
     let components: [PhotoWidgetComponent]
-    /// Asked once the block has been measured and placed, because the answer
-    /// depends on where it ended up.
-    let smartColor: (CGRect) -> Color?
+    /// Worked out from the group's anchor, not from where it was measured to
+    /// land: WidgetKit draws once and never sees a size written back, so the
+    /// Home Screen and the preview have to answer from the same inputs.
+    let smartColor: Color?
     @ViewBuilder var overlay: ([PhotoWidgetComponent], CGSize) -> Overlay
-    var onLayout: ([PhotoWidgetComponent], CGRect) -> Void
 
     @State private var contentSize: CGSize = .zero
 
@@ -124,7 +152,7 @@ private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
             calendarSnapshot: calendarSnapshot,
             isCompact: isCompact,
             components: components,
-            textColor: smartColor(placedRect)
+            textColor: smartColor
         )
         .background {
             GeometryReader { proxy in
@@ -135,36 +163,6 @@ private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
         }
         .overlay { overlay(components, contentSize) }
         .padding(inset)
-        .offset(origin)
-        .onChange(of: origin) { _, _ in report() }
-        .onChange(of: contentSize) { _, _ in report() }
-        .onAppear { report() }
-    }
-
-    /// Top-left of the group inside the widget, from its anchor and its own
-    /// measured size — the same arithmetic the widget and the editor both use,
-    /// so a piece cannot sit in two different places.
-    private var origin: CGSize {
-        let available = CGSize(
-            width: max(0, size.width - contentSize.width - inset * 2),
-            height: max(0, size.height - contentSize.height - inset * 2)
-        )
-        return CGSize(width: available.width * anchor.x, height: available.height * anchor.y)
-    }
-
-    /// Where this block sits inside the widget, inset included — the same
-    /// rectangle `report()` hands the editor.
-    private var placedRect: CGRect {
-        CGRect(
-            x: origin.width,
-            y: origin.height,
-            width: contentSize.width + inset * 2,
-            height: contentSize.height + inset * 2
-        )
-    }
-
-    private func report() {
-        onLayout(components, placedRect)
     }
 }
 

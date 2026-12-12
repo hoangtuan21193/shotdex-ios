@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 /// The separately placeable pieces of a photo widget's face.
 ///
@@ -75,6 +76,87 @@ enum PhotoWidgetLayout {
 
     static func key(for anchor: PhotoWidgetSettings.Anchor) -> String {
         String(format: "%.3f|%.3f", anchor.x, anchor.y)
+    }
+
+    /// Each block's rectangle from its anchor alone: the anchor says where in
+    /// the room left over the block sits, so 0 is hard left or top and 1 hard
+    /// right or bottom, whatever the block's size.
+    static func anchoredRects(
+        sizes: [CGSize],
+        anchors: [PhotoWidgetSettings.Anchor],
+        in bounds: CGSize
+    ) -> [CGRect] {
+        zip(sizes, anchors).map { size, anchor in
+            CGRect(
+                x: max(0, bounds.width - size.width) * anchor.x,
+                y: max(0, bounds.height - size.height) * anchor.y,
+                width: size.width,
+                height: size.height
+            )
+        }
+    }
+
+    /// The part of the photo a block's Smart colour is judged on: a rectangle
+    /// half the widget wide and two fifths tall, placed by the block's anchor
+    /// the way the block itself is. Not the block's measured frame — WidgetKit
+    /// draws once, so a size measured during drawing never reaches the Home
+    /// Screen, and the preview must answer from what the widget can know.
+    static func smartColorRect(anchor: PhotoWidgetSettings.Anchor, in bounds: CGSize) -> CGRect {
+        anchoredRects(
+            sizes: [CGSize(width: bounds.width * 0.5, height: bounds.height * 0.4)],
+            anchors: [anchor],
+            in: bounds
+        )[0]
+    }
+
+    /// Moves blocks apart so no two cover each other.
+    ///
+    /// Each block is placed from its own anchor and its own size, so a long
+    /// calendar list and a clock anchored a little below it can land on top
+    /// of one another. Top to bottom, a block that meets one above it in the
+    /// same column is pushed down to just below it; then bottom to top, a
+    /// block pushed past the bottom edge slides back up, pushing the ones
+    /// above it. Blocks side by side are left alone. If everything together is
+    /// taller than the widget, the top ones overlap — nothing can fit then.
+    static func separated(_ rects: [CGRect], in bounds: CGSize) -> [CGRect] {
+        var result = rects
+        let order = rects.indices.sorted {
+            (rects[$0].minY, $0) < (rects[$1].minY, $1)
+        }
+        func sharesColumn(_ a: CGRect, _ b: CGRect) -> Bool {
+            a.minX < b.maxX && b.minX < a.maxX
+        }
+
+        var placed: [Int] = []
+        for index in order {
+            var rect = result[index]
+            var moved = true
+            while moved {
+                moved = false
+                for other in placed {
+                    let above = result[other]
+                    if sharesColumn(rect, above), rect.minY < above.maxY, above.minY < rect.maxY {
+                        rect.origin.y = above.maxY
+                        moved = true
+                    }
+                }
+            }
+            result[index] = rect
+            placed.append(index)
+        }
+
+        placed = []
+        for index in order.reversed() {
+            var rect = result[index]
+            var limit = bounds.height
+            for other in placed where sharesColumn(rect, result[other]) {
+                limit = min(limit, result[other].minY)
+            }
+            if rect.maxY > limit { rect.origin.y = max(0, limit - rect.height) }
+            result[index] = rect
+            placed.append(index)
+        }
+        return result
     }
 }
 

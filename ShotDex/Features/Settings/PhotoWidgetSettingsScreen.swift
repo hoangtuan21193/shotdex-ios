@@ -453,6 +453,8 @@ struct PhotoWidgetSettingsScreen: View {
     /// a picture of the widget, not of a generic icon.
     private var miniFace: some View {
         let size = previewFamily.pointSize
+        let margin = previewFamily.contentMargin
+        let face = CGSize(width: max(0, size.width - margin * 2), height: max(0, size.height - margin * 2))
         let scale = Self.miniFaceHeight / size.height
         return ZStack {
             if let previewImage {
@@ -463,10 +465,12 @@ struct PhotoWidgetSettingsScreen: View {
             if settings.effectArea == .wholePhoto {
                 PhotoWidgetEffectLayer(image: previewImage, settings: settings, aspectRatio: previewImageAspect)
             }
+            // Inside the same margin the Home Screen keeps, as the big
+            // preview does, so both place the lines the same way.
             PhotoWidgetArrangedFace(
                 date: previewDate,
                 settings: settings,
-                size: size,
+                size: face,
                 weather: weather,
                 calendarSnapshot: calendarSnapshot,
                 isCompact: previewFamily.isCompact,
@@ -475,8 +479,11 @@ struct PhotoWidgetSettingsScreen: View {
                 overlay: { _, _ in EmptyView() }
             )
             .photoWidgetBehindTextEffect(
-                image: previewImage, settings: settings, aspectRatio: previewImageAspect, size: size
+                image: previewImage, settings: settings, aspectRatio: previewImageAspect, size: face,
+                margins: EdgeInsets(top: margin, leading: margin, bottom: margin, trailing: margin)
             )
+            .frame(width: face.width, height: face.height)
+            .padding(margin)
         }
         .frame(width: size.width, height: size.height)
         .clipped()
@@ -868,49 +875,55 @@ struct PhotoWidgetSettingsScreen: View {
                 ),
                 options: PhotoWidgetSettings.EffectArea.allCases.map { ($0, $0.title) }
             )
-            effectSlider(
+            sliderRow(
                 "Brightness",
-                readout: Self.brightnessReadout(settings.photoBrightness),
+                readout: PhotoWidgetReadout.signedPercent(settings.photoBrightness),
                 value: Binding(
                     get: { settings.photoBrightness },
                     set: { value in store.update(designId) { $0.photoBrightness = value } }
                 ),
-                range: PhotoWidgetSettings.brightnessRange
+                range: PhotoWidgetSettings.brightnessRange,
+                step: 0.05
             )
-            effectSlider(
+            sliderRow(
                 "Blur",
-                readout: settings.photoBlur == 0 ? "Off" : "\(Int((settings.photoBlur * 100).rounded()))",
+                readout: PhotoWidgetReadout.percent(settings.photoBlur, zero: String(localized: "Off")),
                 value: Binding(
                     get: { settings.photoBlur },
                     set: { value in store.update(designId) { $0.photoBlur = value } }
                 ),
-                range: 0...1
+                range: 0...1,
+                step: 0.05
             )
         } header: {
             ListSectionHeader(Text("Effects"))
         }
     }
 
-    /// "−10", "0", "+20": the sign is the point, so it is always shown.
-    static func brightnessReadout(_ value: Double) -> String {
-        let percent = Int((value * 100).rounded())
-        if percent < 0 { return "\u{2212}\(-percent)" }
-        return percent == 0 ? "0" : "+\(percent)"
-    }
-
-    private func effectSlider(
+    /// Every slider on this screen: a title, its value in words on the right,
+    /// the slider under them. One shape, so Brightness, Blur, the text sizes
+    /// and a line's size read the same way.
+    @ViewBuilder
+    private func sliderRow(
         _ title: LocalizedStringKey,
         readout: String,
         value: Binding<Double>,
-        range: ClosedRange<Double>
+        range: ClosedRange<Double>,
+        step: Double? = nil
     ) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
             LabeledContent(title) {
                 Text(verbatim: readout).readoutValue(.body)
             }
-            Slider(value: value, in: range, step: 0.05)
-                .accessibilityLabel(Text(title))
-                .accessibilityValue(Text(verbatim: readout))
+            Group {
+                if let step {
+                    Slider(value: value, in: range, step: step)
+                } else {
+                    Slider(value: value, in: range)
+                }
+            }
+            .accessibilityLabel(Text(title))
+            .accessibilityValue(Text(verbatim: readout))
         }
     }
 
@@ -992,7 +1005,7 @@ struct PhotoWidgetSettingsScreen: View {
         if !isNoneSource {
             Section {
                 LabeledContent("Photo Zoom") {
-                    Text(verbatim: "\(String(format: "%.1f", settings.photoScale))×")
+                    Text(verbatim: PhotoWidgetReadout.percent(settings.photoScale))
                         .readoutValue(.body)
                 }
                 Button("Reset Photo Framing", role: .destructive) {
@@ -1103,42 +1116,28 @@ struct PhotoWidgetSettingsScreen: View {
                 selection: legibilityBinding,
                 options: PhotoWidgetSettings.Legibility.allCases.map { ($0, $0.title) }
             )
-            sizeRow(
-                title: "Time Size",
-                value: settings.timeSize,
-                range: PhotoWidgetSettings.timeSizeRange
-            ) { value in
-                store.update(designId) { $0.timeSize = value }
-            }
-            sizeRow(
-                title: "Text Size",
-                value: settings.dateSize,
-                range: PhotoWidgetSettings.dateSizeRange
-            ) { value in
-                store.update(designId) { $0.dateSize = value }
-            }
-        } footer: {
-            Text("Smart paints each line white or black to suit the photo under it.")
-        }
-    }
-
-    private func sizeRow(
-        title: LocalizedStringKey,
-        value: Double,
-        range: ClosedRange<Double>,
-        onChange: @escaping (Double) -> Void
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            LabeledContent(title) {
-                Text(verbatim: "\(Int(value)) pt")
-                    .readoutValue(.body)
-            }
-            Slider(
-                value: Binding(get: { value }, set: onChange),
-                in: range,
+            sliderRow(
+                "Time Size",
+                readout: PhotoWidgetReadout.points(settings.timeSize),
+                value: Binding(
+                    get: { settings.timeSize },
+                    set: { value in store.update(designId) { $0.timeSize = value } }
+                ),
+                range: PhotoWidgetSettings.timeSizeRange,
                 step: 1
             )
-            .accessibilityLabel(Text(title))
+            sliderRow(
+                "Text Size",
+                readout: PhotoWidgetReadout.points(settings.dateSize),
+                value: Binding(
+                    get: { settings.dateSize },
+                    set: { value in store.update(designId) { $0.dateSize = value } }
+                ),
+                range: PhotoWidgetSettings.dateSizeRange,
+                step: 1
+            )
+        } footer: {
+            Text("Smart paints each line white or black to suit the photo under it.")
         }
     }
 
@@ -1277,7 +1276,7 @@ struct PhotoWidgetSettingsScreen: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .frame(width: AppTheme.Size.minTouch, height: 36)
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                 .background(theme.fillStrong, in: RoundedRectangle.app(AppTheme.Radius.sm))
         }
         .buttonStyle(.plain)
@@ -1286,20 +1285,15 @@ struct PhotoWidgetSettingsScreen: View {
 
     private func sizeRow(for component: PhotoWidgetComponent) -> some View {
         let scale = settings.scale(for: component)
-        return VStack(alignment: .leading, spacing: 4) {
-            LabeledContent("\(component.title) Size") {
-                Text(verbatim: "\(Int(scale * 100))%")
-                    .readoutValue(.body)
-            }
-            Slider(
-                value: Binding(
-                    get: { scale },
-                    set: { value in store.update(designId) { $0.setScale(value, for: component) } }
-                ),
-                in: PhotoWidgetSettings.componentScaleRange
-            )
-            .accessibilityLabel("\(component.title) size")
-        }
+        return sliderRow(
+            "\(component.title) Size",
+            readout: PhotoWidgetReadout.percent(scale),
+            value: Binding(
+                get: { scale },
+                set: { value in store.update(designId) { $0.setScale(value, for: component) } }
+            ),
+            range: PhotoWidgetSettings.componentScaleRange
+        )
     }
 
     private func move(_ component: PhotoWidgetComponent, to anchor: PhotoWidgetSettings.Anchor) {
@@ -1495,4 +1489,27 @@ private struct ListFrame: Equatable {
     var width: CGFloat = 0
     var leadingInset: CGFloat = 0
     var trailingInset: CGFloat = 0
+}
+
+/// How a slider's value is said on this screen: anything relative is a
+/// percentage, a text size is in points. One rule, so the readouts do not
+/// mix "−10", "34 pt", "120%" and "1.5×" on the same screen.
+enum PhotoWidgetReadout {
+    /// "−10%", "0%", "+20%": the sign is the point, so it is always shown.
+    static func signedPercent(_ value: Double) -> String {
+        let percent = Int((value * 100).rounded())
+        if percent < 0 { return "\u{2212}\(-percent)%" }
+        return percent == 0 ? "0%" : "+\(percent)%"
+    }
+
+    /// "50%", or `zero` in place of "0%" when nothing is applied at all.
+    static func percent(_ value: Double, zero: String? = nil) -> String {
+        let percent = Int((value * 100).rounded())
+        if percent == 0, let zero { return zero }
+        return "\(percent)%"
+    }
+
+    static func points(_ value: Double) -> String {
+        "\(Int(value.rounded())) pt"
+    }
 }
