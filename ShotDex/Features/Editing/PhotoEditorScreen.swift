@@ -3439,19 +3439,18 @@ struct PhotoEditorScreen: View {
                     saveButton(controller, side: buttonSize)
                 } else {
                     // The phone (PH01): Back · Undo · Redo on the left,
-                    // histogram · Compare · Save on the right — Save always
-                    // there, even inside a tool. No ⋯ and no hold menu on
-                    // Undo (row 18d): Undo is a plain tap-to-undo disc.
-                    // The right three are one group, 5pt apart (FS-03.18 §6):
-                    // with Compare | Save at 12 the pill beside the island was
-                    // 20pt wide (row 18b); at 5 it is 37 on a 402 phone.
+                    // histogram · Save on the right — Save always there, even
+                    // inside a tool. No ⋯ and no hold menu on Undo (row 18d):
+                    // Undo is a plain tap-to-undo disc. No Compare disc either
+                    // (user 2026-12-12, FS-03.18 §6): its room went to the
+                    // histogram, 76pt on a 402 phone; holding the photo still
+                    // shows the original.
                     backButton(controller, side: buttonSize)
                     Color.clear.frame(width: groupGap)
                     undoRedo
                     // Fixed reserve for the island; keeps the pill clear of the cutout.
                     Color.clear.frame(width: reserve)
-                    if showsHistogram { pill }
-                    trailingCommands
+                    if showsHistogram { pill } else { Spacer(minLength: 0) }
                     saveButton(controller, side: buttonSize)
                 }
             }

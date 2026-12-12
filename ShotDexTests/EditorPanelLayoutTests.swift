@@ -912,22 +912,22 @@ struct EditorPanelLayoutTests {
         #expect(Column.isInTool(current: EditorTool.tool(for: .cropGeometry), isInSubTool: false))
     }
 
-    /// PH01 (row 18b): on an island phone the histogram pill starts just
-    /// right of the island and runs to Compare; histogram · Compare · Save
-    /// are one group 5pt apart, which gives the pill 37pt on a 402pt iPhone 17
-    /// (it was 20 with Compare | Save at 12) and keeps it clear of the island.
+    /// PH01: on an island phone the histogram pill starts just right of the
+    /// island and runs to Save, 5pt apart — the phone band has no Compare
+    /// disc since 2026-12-12 — which gives the pill 76pt on a 402pt iPhone 17
+    /// and keeps it clear of the island.
     @Test func phoneBandHistogramClearsTheIslandAndIsWideEnoughToRead() {
         let leading = EditorLayoutMetrics.editorHistogramPillLeading(bandWidth: 402)
         let width = EditorLayoutMetrics.editorPhoneBandHistogramWidth(bandWidth: 402)
         #expect(leading == 267)
-        #expect(width == 37)
+        #expect(width == 76)
         // The iPhone 17's island is 126pt, centred: its right edge is 264,
         // and the metric's island allowance is at least that wide.
         let islandWidth: CGFloat = 126
         #expect(EditorLayoutMetrics.editorDynamicIslandWidth >= islandWidth)
         #expect(leading >= 402 / 2 + islandWidth / 2)
-        // A 393pt phone (iPhone 16) still gets more than the 20 row 18b found.
-        #expect(EditorLayoutMetrics.editorPhoneBandHistogramWidth(bandWidth: 393) >= 32)
+        // A 393pt phone (iPhone 16) still gets about twice the old 37.
+        #expect(EditorLayoutMetrics.editorPhoneBandHistogramWidth(bandWidth: 393) >= 67)
     }
 
     /// The view's reserve lands the pill on its leading edge: side inset,

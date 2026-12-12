@@ -481,14 +481,13 @@ enum EditorLayoutMetrics {
     }
 
     /// The histogram pill's width on an island phone's band (PH01, FS-03.18
-    /// §6): Back · Undo · Redo | island | histogram · Compare · Save, the right
-    /// three one group 5pt apart. The pill starts at
-    /// `editorHistogramPillLeading` and runs to Compare — 37pt on a 402pt
-    /// iPhone 17. Compare | Save at 12, as the wide bands have it, left 20pt
-    /// (row 18b): too little to read or hit. FS-03.13a's 40×28 is the most
-    /// that fits beside the island once Compare rides the band.
+    /// §6): Back · Undo · Redo | island | histogram · Save, 5pt apart. The
+    /// phone band has no Compare disc (user 2026-12-12: its room went to the
+    /// histogram; holding the photo still shows the original), so the pill
+    /// starts at `editorHistogramPillLeading` and runs to Save — 76pt on a
+    /// 402pt iPhone 17, where it was 37 beside Compare.
     static func editorPhoneBandHistogramWidth(bandWidth: CGFloat) -> CGFloat {
-        let trailing = editorFloatingCommandButtonSize * 2 + editorBandGroupSpacing * 2
+        let trailing = editorFloatingCommandButtonSize + editorBandGroupSpacing
         return bandWidth - editorFloatingCommandSideInset - trailing - editorHistogramPillLeading(bandWidth: bandWidth)
     }
 
