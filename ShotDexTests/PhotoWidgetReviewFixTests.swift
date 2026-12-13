@@ -64,54 +64,43 @@ struct PhotoWidgetReviewFixTests {
         #expect(rects[1].minX == 0)
     }
 
-    /// A calendar list at the top and the clock, date and song anchored
-    /// elsewhere share one small widget: the list must leave the other blocks
-    /// their room, or the rows are drawn over them (seen on the sim with nine
-    /// events, 13/12). Worked out from the settings, because WidgetKit draws
-    /// once and cannot measure the other blocks first.
-    @Test func theCalendarListLeavesRoomForTheBlocksAnchoredElsewhere() throws {
+    /// A calendar line with a style of its own is drawn by a face of its
+    /// own, told what the block's other lines take: it draws only what fits
+    /// under them, nothing when nothing does, never a forced row over them.
+    @Test func aStyledCalendarLineDrawsOnlyWhatFitsUnderItsBlock() {
         var settings = PhotoWidgetSettings()
         settings.showsCalendar = true
-        settings.showsMusic = true
-        settings.componentAnchors = [
-            PhotoWidgetComponent.calendar.rawValue: .init(x: 0, y: 0),
-            PhotoWidgetComponent.time.rawValue: .init(x: 0.5, y: 0.5),
-        ]
         let small = CGSize(width: 170, height: 170)
-        let groups = PhotoWidgetLayout.groups(
-            PhotoWidgetComponent.components(settings: settings),
-            anchors: settings.componentAnchorsByComponent,
-            blockAnchor: settings.anchor
-        ).map(\.components)
-        let calendarGroup = try #require(groups.firstIndex(of: [.calendar]))
-        let elsewhere = PhotoWidgetArrangedFace<EmptyView>.heightOfOtherGroups(
-            groups, except: calendarGroup, date: .now, settings: settings, size: small
-        )
-        #expect(elsewhere > 60)
-
         func lines(_ above: CGFloat) -> Int {
             PhotoWidgetFace(
                 date: .now, settings: settings, width: small.width, height: small.height,
                 components: [.calendar], heightAboveList: above
             ).eventLines
         }
-        #expect(lines(elsewhere) < lines(0))
         let face = PhotoWidgetFace(date: .now, settings: settings, width: small.width, height: small.height)
-        #expect(CGFloat(lines(elsewhere)) * face.eventLineHeight + elsewhere <= small.height)
-
-        // A playing song draws its buttons, a taller row than "Music is
-        // off": the estimate has to see the same song the block draws.
-        let playing = PhotoWidgetArrangedFace<EmptyView>.heightOfOtherGroups(
-            groups, except: calendarGroup, date: .now, settings: settings, size: small,
-            music: .sample
-        )
-        #expect(playing > elsewhere)
-
-        // With almost no room left, one row ("+N more") rather than the two
-        // a widget with nothing else would get.
         #expect(lines(small.height - 20 - face.eventLineHeight * 1.5) == 1) // 20: the margins every block keeps
-        // And none at all when nothing fits: "+N more" would cover them too.
         #expect(lines(small.height) == 0)
+    }
+
+    /// The room a calendar list gets is the real gap between the blocks it
+    /// shares a column with, around the spot its anchor names — not the
+    /// widget's height less everything else, which left an empty band above
+    /// a centred clock and one "+9 more" row under it (sim, 13/12).
+    @Test func theListGetsTheGapAroundItsAnchor() {
+        let clock = CGRect(x: 60, y: 60, width: 60, height: 30)
+        let dateAndSong = CGRect(x: 0, y: 110, width: 120, height: 48)
+        let column: ClosedRange<CGFloat> = 0...150
+        // Anchored at the top: everything above the clock.
+        #expect(PhotoWidgetLayout.freeRoom(column: column, anchorY: 0, obstacles: [clock, dateAndSong], in: widget) == 0...60)
+        // Anchored between the two: the gap between them.
+        #expect(PhotoWidgetLayout.freeRoom(column: column, anchorY: 0.62, obstacles: [clock, dateAndSong], in: widget) == 90...110)
+        // Anchored on the clock itself: the bigger of the gaps beside it.
+        #expect(PhotoWidgetLayout.freeRoom(column: column, anchorY: 0.47, obstacles: [clock, dateAndSong], in: widget) == 0...60)
+        // A block in another column is not in the way.
+        #expect(PhotoWidgetLayout.freeRoom(column: 200...330, anchorY: 0, obstacles: [clock, dateAndSong], in: widget) == 0...158)
+        // Placed inside its gap by the same fraction its anchor gives.
+        #expect(PhotoWidgetLayout.placedY(height: 20, in: 0...60, anchorY: 0) == 0)
+        #expect(PhotoWidgetLayout.placedY(height: 20, in: 0...60, anchorY: 1) == 40)
     }
 
     /// The calendar rows are "as wide as the text, at most the widget": a

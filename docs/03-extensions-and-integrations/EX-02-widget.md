@@ -129,8 +129,12 @@ Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
   khoảng ngày đã chọn. Không còn bước "Events Listed" 1…5 — số dòng do chiều cao quyết.
   Khi bị cắt, tiêu đề **TODAY** nhường chỗ cho một sự kiện (widget đã có dòng ngày); tiêu đề các ngày sau
   giữ nguyên, và ngày đầu không phải hôm nay thì vẫn có tiêu đề (AC-34, 2026-12-13).
-  Chiều cao đó trừ cả các khối đặt ở vị trí khác (giờ, ngày, thời tiết, Music), tính như xếp chồng một cột
-  — dòng lịch có thể dài hết bề ngang nên khối bên cạnh cũng có thể bị đè (2026-12-13).
+  Chiều cao đó là **khoảng trống thật** quanh vị trí đặt lịch: các khối khác (giờ, ngày, thời tiết, Music)
+  được xếp trước, rồi lịch nhận khoảng hở giữa các khối cùng cột với nó, chứa điểm neo của nó (neo rơi
+  trúng một khối thì lấy khoảng hở lớn hơn bên cạnh). Danh sách chọn số dòng lớn nhất vừa khoảng đó; không
+  vừa dòng nào thì không vẽ. Cột tính theo dòng rộng nhất của danh sách, nên một dòng dài chạm khối bên
+  cạnh thì cả khối đó tính là chắn. Nhóm lịch có cả giờ/ngày mà không vừa khoảng hở thì quay về xếp
+  chồng như cũ (2026-12-13).
   Chốt 2026-12-09: bỏ stepper, số dòng do chiều cao quyết.
 - **Không có sự kiện nào trong cả khoảng**: một dòng "No events in the next N days".
 - **Lịch hiển thị** (D5): mặc định mọi lịch; người dùng **bỏ tick** từng lịch trong Settings. Lưu là **tập lịch bị

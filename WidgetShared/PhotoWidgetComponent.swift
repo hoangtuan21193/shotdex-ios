@@ -109,6 +109,49 @@ enum PhotoWidgetLayout {
         )[0]
     }
 
+    /// The vertical room a block may grow into: the gap between the blocks
+    /// that share its column, around the point its anchor names (`anchorY`
+    /// of the widget's height). A point that lands on a block takes the
+    /// bigger gap beside it. This is what a calendar list is offered, so it
+    /// shows as many rows as there really is room for and covers nothing.
+    static func freeRoom(
+        column: ClosedRange<CGFloat>,
+        anchorY: Double,
+        obstacles: [CGRect],
+        in bounds: CGSize
+    ) -> ClosedRange<CGFloat> {
+        let blocking = obstacles
+            .filter { $0.minX < column.upperBound && column.lowerBound < $0.maxX }
+            .map { block -> ClosedRange<CGFloat> in
+                let top = min(max(0, block.minY), bounds.height)
+                return top...max(top, min(bounds.height, block.maxY))
+            }
+            .sorted { $0.lowerBound < $1.lowerBound }
+        // The gaps between them, top to bottom.
+        var gaps: [ClosedRange<CGFloat>] = []
+        var top: CGFloat = 0
+        for block in blocking {
+            if block.lowerBound > top { gaps.append(top...block.lowerBound) }
+            top = max(top, block.upperBound)
+        }
+        if bounds.height > top { gaps.append(top...bounds.height) }
+        guard !gaps.isEmpty else { return 0...0 }
+
+        let point = bounds.height * anchorY
+        if let gap = gaps.first(where: { $0.contains(point) }) { return gap }
+        // On a block: the bigger of the gaps on either side of it.
+        let above = gaps.last { $0.upperBound <= point }
+        let below = gaps.first { $0.lowerBound >= point }
+        let candidates = [above, below].compactMap { $0 }
+        return candidates.max { $0.upperBound - $0.lowerBound < $1.upperBound - $1.lowerBound }!
+    }
+
+    /// Where a block of `height` sits inside its room: the anchor's fraction
+    /// of the room left over, as `anchoredRects` does for the whole widget.
+    static func placedY(height: CGFloat, in room: ClosedRange<CGFloat>, anchorY: Double) -> CGFloat {
+        room.lowerBound + max(0, room.upperBound - room.lowerBound - height) * anchorY
+    }
+
     /// Moves blocks apart so no two cover each other.
     ///
     /// Each block is placed from its own anchor and its own size, so a long

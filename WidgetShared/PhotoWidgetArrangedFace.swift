@@ -21,9 +21,6 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
     /// Width ÷ height of that picture — needed to know which part of it the
     /// widget is actually showing.
     var imageAspectRatio: Double = 1
-    /// Read here so the height estimate for the other blocks sees the same
-    /// song, and so the same Music line, as the blocks themselves.
-    @Environment(\.photoWidgetMusic) private var music
     /// Drawn over each group, given the group's pieces: the editor uses it for
     /// the selection outline and handles; the widget passes nothing.
     @ViewBuilder var overlay: ([PhotoWidgetComponent], CGSize) -> Overlay
@@ -52,8 +49,8 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: settings.anchor.alignment)
             }
-            PhotoWidgetGroupsLayout(widgetSize: size, anchors: groups.map(\.anchor)) {
-                ForEach(Array(groups.enumerated()), id: \.element.anchor.hashValue) { index, group in
+            PhotoWidgetGroupsLayout(widgetSize: size, anchors: groups.map(\.anchor), listGroup: listGroup) {
+                ForEach(groups, id: \.anchor.hashValue) { group in
                     PhotoWidgetPlacedGroup(
                         date: date,
                         settings: settings,
@@ -63,10 +60,6 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
                         isCompact: isCompact,
                         components: group.components,
                         smartColor: smartColor(forRect: PhotoWidgetLayout.smartColorRect(anchor: group.anchor, in: size)),
-                        heightElsewhere: Self.heightOfOtherGroups(
-                            groups.map(\.components), except: index, date: date, settings: settings, size: size,
-                            isCompact: isCompact, music: music
-                        ),
                         overlay: overlay
                     )
                 }
@@ -75,31 +68,12 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 
-    /// What every group but one takes, stacked, margins included: the room a
-    /// calendar list in that one group has to leave. Counted as if the groups
-    /// sat in one column — a list row may run the full width, so a block
-    /// beside it is only safe if the list never reaches it, which nothing
-    /// knows before drawing. Estimated from the settings, like the list's own
-    /// budget, because WidgetKit draws once and measures nothing first.
-    static func heightOfOtherGroups(
-        _ groups: [[PhotoWidgetComponent]],
-        except index: Int,
-        date: Date,
-        settings: PhotoWidgetSettings,
-        size: CGSize,
-        isCompact: Bool = false,
-        music: MusicNowPlaying? = nil
-    ) -> CGFloat {
-        groups.indices.reduce(0) { total, other in
-            guard other != index else { return total }
-            let face = PhotoWidgetFace(
-                date: date, settings: settings, width: size.width, height: size.height,
-                isCompact: isCompact, components: groups[other], musicForEstimate: music
-            )
-            // `otherLinesHeight` adds the 4pt gap after every line, the
-            // last one included; a block ends at its last line.
-            return total + max(0, face.otherLinesHeight - 4) + inset * 2
-        }
+    /// The group holding the event list, which is offered the room the
+    /// others leave rather than the whole widget. A month grid has one size
+    /// and is placed like any other block.
+    private var listGroup: Int? {
+        guard settings.calendarStyle.showsEvents else { return nil }
+        return groups.firstIndex { $0.components.contains(.calendar) }
     }
 
     /// The Smart colour for one block, or nil when the user picked a fixed
@@ -135,24 +109,83 @@ struct PhotoWidgetGroupsLayout: Layout {
     let widgetSize: CGSize
     /// One per subview, in the same order.
     let anchors: [PhotoWidgetSettings.Anchor]
+    /// The subview holding the event list, if any.
+    var listGroup: Int?
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         widgetSize
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let offer = ProposedViewSize(widgetSize)
-        let rects = PhotoWidgetLayout.anchoredRects(
-            sizes: subviews.map { $0.sizeThatFits(offer) },
-            anchors: anchors,
-            in: widgetSize
-        )
-        for (subview, rect) in zip(subviews, PhotoWidgetLayout.separated(rects, in: widgetSize)) {
+        let placement = rects(for: subviews)
+        for (index, (subview, rect)) in zip(subviews, placement.rects).enumerated() {
+            // The list is handed the same height it was measured with, so the
+            // row count picked when measuring is the one drawn.
+            let offer = index == listGroup && placement.listRoom != nil
+                ? ProposedViewSize(width: rect.width, height: placement.listRoom)
+                : ProposedViewSize(rect.size)
             subview.place(
                 at: CGPoint(x: bounds.minX + rect.minX, y: bounds.minY + rect.minY),
-                proposal: ProposedViewSize(rect.size)
+                proposal: offer
             )
         }
+    }
+
+    /// Every block placed from its anchor and kept apart; then the list, in
+    /// the real gap the others leave around its anchor, offered that gap's
+    /// height so it shows as many rows as fit there (EX-02 §5b). The others
+    /// do not move for the list — it is the one block that can shrink.
+    private func rects(for subviews: Subviews) -> (rects: [CGRect], listRoom: CGFloat?) {
+        let offer = ProposedViewSize(widgetSize)
+        let sizes = subviews.map { $0.sizeThatFits(offer) }
+        func stacked(_ sizes: [CGSize]) -> (rects: [CGRect], listRoom: CGFloat?) {
+            (PhotoWidgetLayout.separated(
+                PhotoWidgetLayout.anchoredRects(sizes: sizes, anchors: anchors, in: widgetSize),
+                in: widgetSize
+            ), nil)
+        }
+        guard let list = listGroup, subviews.indices.contains(list) else { return stacked(sizes) }
+        let others = subviews.indices.filter { $0 != list }
+        let placedOthers = PhotoWidgetLayout.separated(
+            PhotoWidgetLayout.anchoredRects(
+                sizes: others.map { sizes[$0] }, anchors: others.map { anchors[$0] }, in: widgetSize
+            ),
+            in: widgetSize
+        )
+        let anchor = anchors[list]
+        func x(width: CGFloat) -> CGFloat { max(0, widgetSize.width - width) * anchor.x }
+        let fullWidth = sizes[list].width
+        // Columns compared on what is drawn, not on each block's clear
+        // margin: two blocks whose margins alone touch sit side by side.
+        let margin = PhotoWidgetArrangedFace<EmptyView>.inset
+        let left = x(width: fullWidth) + margin
+        let room = PhotoWidgetLayout.freeRoom(
+            column: left...max(left, x(width: fullWidth) + fullWidth - margin),
+            anchorY: anchor.y,
+            obstacles: placedOthers.map { rect in
+                rect.insetBy(dx: min(margin, rect.width / 2), dy: 0)
+            },
+            in: widgetSize
+        )
+        let roomHeight = room.upperBound - room.lowerBound
+        var size = subviews[list].sizeThatFits(ProposedViewSize(width: fullWidth, height: roomHeight))
+        size.width = min(size.width, fullWidth)
+        // The list's group may hold lines that cannot shrink — a clock
+        // anchored with it. When even those do not fit the gap, there is no
+        // room to find: every block is pushed apart as before.
+        // (Half a point of rounding is let through: every block carries a
+        // clear 4pt margin, so that much never reaches drawn text.)
+        guard size.height <= roomHeight + 0.5 else { return stacked(sizes) }
+        let listRect = CGRect(
+            x: x(width: size.width),
+            y: PhotoWidgetLayout.placedY(height: size.height, in: room, anchorY: anchor.y),
+            width: size.width,
+            height: size.height
+        )
+        var result = Array(repeating: CGRect.zero, count: subviews.count)
+        for (index, rect) in zip(others, placedOthers) { result[index] = rect }
+        result[list] = listRect
+        return (result, roomHeight)
     }
 }
 
@@ -170,8 +203,6 @@ private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
     /// land: WidgetKit draws once and never sees a size written back, so the
     /// Home Screen and the preview have to answer from the same inputs.
     let smartColor: Color?
-    /// What the other groups take; see `heightOfOtherGroups`.
-    var heightElsewhere: CGFloat = 0
     @ViewBuilder var overlay: ([PhotoWidgetComponent], CGSize) -> Overlay
 
     @State private var contentSize: CGSize = .zero
@@ -188,8 +219,7 @@ private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
             calendarSnapshot: calendarSnapshot,
             isCompact: isCompact,
             components: components,
-            textColor: smartColor,
-            heightAboveList: heightElsewhere
+            textColor: smartColor
         )
         .background {
             GeometryReader { proxy in

@@ -33,13 +33,10 @@ struct PhotoWidgetFace: View {
     /// The line's own Bold, when it has one. The widget's Bold means the
     /// headline, so a date that only overrides its colour stays regular.
     var lineIsBold = false
-    /// Height taken by what is not in this face's own list: the rest of the
-    /// block, for a calendar line drawn by a face of its own, and the blocks
-    /// anchored elsewhere in the widget, which the list must leave room for.
+    /// Height the rest of the block uses, for a calendar line drawn by a
+    /// face of its own: that face draws nothing else, so it must be told
+    /// what the time, date and weather above it took.
     var heightAboveList: CGFloat = 0
-    /// The song, for a face built only to estimate its height outside the
-    /// view tree, where the environment's song cannot reach it.
-    var musicForEstimate: MusicNowPlaying?
 
     /// The song for the Music line, set where the face is drawn: the widget
     /// reads the player, the editor's preview passes a sample.
@@ -211,7 +208,7 @@ struct PhotoWidgetFace: View {
     // MARK: Music
 
     private var musicLine: MusicNowPlaying.Line {
-        (musicForEstimate ?? music ?? MusicNowPlaying(access: .notAsked)).line(isCompact: isCompact)
+        (music ?? MusicNowPlaying(access: .notAsked)).line(isCompact: isCompact)
     }
 
     @ViewBuilder
@@ -326,9 +323,8 @@ struct PhotoWidgetFace: View {
         // Three when they fit (a heading, one event and "+N more"); never
         // more rows than the widget has room for, and two at the least.
         let fit = Int((height - used) / eventLineHeight)
-        // With other lines to leave room for (this block's, or other
-        // blocks'), what fits is all there is — possibly nothing: a forced
-        // row would be drawn over them.
+        // With the block's other lines to leave room for, what fits is all
+        // there is — possibly nothing: a forced row would cover them.
         if heightAboveList > 0 { return max(0, fit) }
         return fit >= 3 ? fit : max(2, fit)
     }
@@ -365,25 +361,15 @@ struct PhotoWidgetFace: View {
                         : String(localized: "No events in the next \(settings.calendarDays) days")
                 )
             } else if eventLines > 0 {
-                let fitted = CalendarAgenda.fit(sections, lines: eventLines)
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(fitted.sections) { section in
-                        if section.showsTitle {
-                            Text(section.title)
-                                .font(font(size: eventSize * 0.8, isBold: true))
-                                .opacity(0.7)
-                                .lineLimit(1)
-                                .cappedWidth(rowWidth)
-                        }
-                        ForEach(section.events) { event in
-                            eventRow(event)
-                        }
+                // The most rows the widget could hold, then fewer: the first
+                // that fits the height the layout offers is drawn. The layout
+                // offers the real gap the other blocks leave (EX-02 §5b).
+                let most = min(eventLines, sections.reduce(0) { $0 + 1 + $1.events.count })
+                ViewThatFits(in: .vertical) {
+                    ForEach(Array(stride(from: most, through: 1, by: -1)), id: \.self) { lines in
+                        agendaList(CalendarAgenda.fit(sections, lines: lines))
                     }
-                    if fitted.remaining > 0 {
-                        Text("+\(fitted.remaining) more")
-                            .font(font(size: eventSize * 0.95, isBold: false))
-                            .opacity(0.85)
-                    }
+                    Color.clear.frame(width: 0, height: 0)
                 }
             }
         } else if calendarSnapshot?.hasAccess == false {
@@ -392,6 +378,28 @@ struct PhotoWidgetFace: View {
             // No read at all yet, or one too old to cover today: not the same
             // as being refused, and must not read like it.
             eventNote(String(localized: "Open ShotDex to read your calendar"))
+        }
+    }
+
+    private func agendaList(_ fitted: CalendarAgenda.Fitted) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(fitted.sections) { section in
+                if section.showsTitle {
+                    Text(section.title)
+                        .font(font(size: eventSize * 0.8, isBold: true))
+                        .opacity(0.7)
+                        .lineLimit(1)
+                        .cappedWidth(rowWidth)
+                }
+                ForEach(section.events) { event in
+                    eventRow(event)
+                }
+            }
+            if fitted.remaining > 0 {
+                Text("+\(fitted.remaining) more")
+                    .font(font(size: eventSize * 0.95, isBold: false))
+                    .opacity(0.85)
+            }
         }
     }
 
