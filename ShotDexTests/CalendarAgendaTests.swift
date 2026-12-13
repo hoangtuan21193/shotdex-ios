@@ -76,10 +76,27 @@ struct CalendarAgendaTests {
         let events = (0..<9).map { index in
             event("e\(index)", from: date(10, 12 + index / 2, (index % 2) * 30), to: date(10, 13 + index / 2))
         }
-        let fitted = CalendarAgenda.fit(sections(events, at: date(10, 11), days: 1), lines: 4)
+        let fitted = CalendarAgenda.fit(sections(events, at: date(10, 11), days: 1), lines: 3)
         #expect(fitted.sections.count == 1)
         #expect(fitted.sections[0].events.count == 2)
+        #expect(fitted.sections[0].showsTitle == false)
         #expect(fitted.remaining == 7)
+    }
+
+    /// AC-34: the TODAY heading is what gives way when the list is cut — the
+    /// widget already shows the date. A later day keeps its heading, and so
+    /// does a list that fits.
+    @Test func onlyTodaysHeadingGivesWayWhenTheListIsCut() {
+        let today = [event("a", from: date(10, 14), to: date(10, 15)), event("b", from: date(10, 16), to: date(10, 17))]
+        let fits = CalendarAgenda.fit(sections(today, at: date(10, 11), days: 1), lines: 3)
+        #expect(fits.sections[0].showsTitle)
+        #expect(fits.remaining == 0)
+
+        let tomorrow = (0..<5).map { event("t\($0)", from: date(11, 10 + $0), to: date(11, 11 + $0)) }
+        let later = CalendarAgenda.fit(sections(tomorrow, at: date(10, 11), days: 2), lines: 3)
+        #expect(later.sections[0].showsTitle)
+        #expect(later.sections[0].events.count == 1)
+        #expect(later.remaining == 4)
     }
 
     /// The count spans the days, and a heading never ends the list alone.

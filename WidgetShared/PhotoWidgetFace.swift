@@ -361,11 +361,13 @@ struct PhotoWidgetFace: View {
                 let fitted = CalendarAgenda.fit(sections, lines: eventLines)
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(fitted.sections) { section in
-                        Text(section.title)
-                            .font(font(size: eventSize * 0.8, isBold: true))
-                            .opacity(0.7)
-                            .lineLimit(1)
-                            .cappedWidth(rowWidth)
+                        if section.showsTitle {
+                            Text(section.title)
+                                .font(font(size: eventSize * 0.8, isBold: true))
+                                .opacity(0.7)
+                                .lineLimit(1)
+                                .cappedWidth(rowWidth)
+                        }
                         ForEach(section.events) { event in
                             eventRow(event)
                         }

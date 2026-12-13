@@ -127,6 +127,8 @@ Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
 - **Sự kiện hôm nay đã kết thúc bị ẩn** (D4) — tính theo giờ của từng mốc trong dòng thời gian.
 - **Hết chỗ**: cắt theo chiều cao thật của cỡ widget, dòng cuối là `+N more` đếm mọi sự kiện còn lại trong
   khoảng ngày đã chọn. Không còn bước "Events Listed" 1…5 — số dòng do chiều cao quyết.
+  Khi bị cắt, tiêu đề **TODAY** nhường chỗ cho một sự kiện (widget đã có dòng ngày); tiêu đề các ngày sau
+  giữ nguyên, và ngày đầu không phải hôm nay thì vẫn có tiêu đề (AC-34, 2026-12-13).
   Chốt 2026-12-09: bỏ stepper, số dòng do chiều cao quyết.
 - **Không có sự kiện nào trong cả khoảng**: một dòng "No events in the next N days".
 - **Lịch hiển thị** (D5): mặc định mọi lịch; người dùng **bỏ tick** từng lịch trong Settings. Lưu là **tập lịch bị

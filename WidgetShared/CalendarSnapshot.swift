@@ -84,6 +84,10 @@ enum CalendarAgenda {
         var id: String
         var title: String
         var events: [CalendarSnapshot.Event]
+        /// The day `sections` was asked about, not a later one.
+        var isToday = false
+        /// False when `fit` dropped the heading to make room.
+        var showsTitle = true
     }
 
     /// What fits, and how many events were left out of it.
@@ -127,7 +131,8 @@ enum CalendarAgenda {
             return Section(
                 id: WidgetSharedContainer.dayKey(for: start, calendar: calendar),
                 title: title(forDayAt: offset, start: start, calendar: calendar, locale: locale),
-                events: ordered(onDay)
+                events: ordered(onDay),
+                isToday: offset == 0
             )
         }
     }
@@ -165,7 +170,10 @@ enum CalendarAgenda {
     ///
     /// When everything does not fit, the last row says `+N more` and N counts
     /// every event left out across the whole span — not only today's. A
-    /// heading is never left as the last row with nothing under it.
+    /// heading is never left as the last row with nothing under it. The
+    /// TODAY heading is the first thing to give way (AC-34): the widget
+    /// shows the date already, so the row goes to an event instead. A later
+    /// day keeps its heading — without it its events would read as today's.
     static func fit(_ sections: [Section], lines: Int) -> Fitted {
         let total = sections.reduce(0) { $0 + $1.events.count }
         let needed = sections.reduce(0) { $0 + 1 + $1.events.count }
@@ -174,11 +182,15 @@ enum CalendarAgenda {
         var budget = max(0, lines - 1)
         var kept: [Section] = []
         for section in sections {
+            let heading = section.isToday && kept.isEmpty ? 0 : 1
             // A heading and at least one event under it, or nothing.
-            guard budget >= 2 else { break }
-            let take = min(section.events.count, budget - 1)
-            kept.append(Section(id: section.id, title: section.title, events: Array(section.events.prefix(take))))
-            budget -= 1 + take
+            guard budget >= heading + 1 else { break }
+            let take = min(section.events.count, budget - heading)
+            var cut = section
+            cut.events = Array(section.events.prefix(take))
+            cut.showsTitle = heading == 1
+            kept.append(cut)
+            budget -= heading + take
         }
         let shown = kept.reduce(0) { $0 + $1.events.count }
         return Fitted(sections: kept, remaining: total - shown)
