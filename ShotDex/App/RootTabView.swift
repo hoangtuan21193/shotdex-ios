@@ -67,8 +67,8 @@ struct RootTabView: View {
         libraryModel?.startIndexing()
     }
 
-    /// Albums is mounted lazily, but its hero should already be sharp — and its
-    /// snapshot already built — when the user first opens the tab. Both start
+    /// Albums is mounted lazily, but its snapshot — the hero collage's picks
+    /// included — should already be built when the user first opens the tab. Both start
     /// after the launch frame so this PhotoKit work does not delay initial
     /// interaction.
     private func preheatAlbumCoverIfNeeded() {
@@ -79,7 +79,6 @@ struct RootTabView: View {
         Task {
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled else { return }
-            await AlbumsModel.preheatOnThisDayCover(using: photoLibrary)
             albumsModel?.load(forChangeTokens: photoLibrary.collectionsTabTokens)
         }
     }

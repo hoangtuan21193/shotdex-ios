@@ -139,13 +139,15 @@ final class PhotoLibraryService: NSObject {
         cache.totalCostLimit = 48 * 1_024 * 1_024
         return cache
     }()
-    /// Final, display-sized album hero covers. This is deliberately separate
-    /// from grid/detail caches: scrolling or paging must not evict the
-    /// On This Day cover that was warmed during app launch.
+    /// Final, display-sized On This Day collage tiles. This is deliberately
+    /// separate from grid/detail caches: scrolling or paging must not evict
+    /// them. Room for every tile of the widest collage
+    /// (`OnThisDayCollage.maximumPhotos`) with spares for a rotation; the
+    /// cost limit is the real bound.
     @ObservationIgnored
     private let albumCoverImageCache: NSCache<NSString, PlatformImage> = {
         let cache = NSCache<NSString, PlatformImage>()
-        cache.countLimit = 8
+        cache.countLimit = 24
         cache.totalCostLimit = 48 * 1_024 * 1_024
         return cache
     }()

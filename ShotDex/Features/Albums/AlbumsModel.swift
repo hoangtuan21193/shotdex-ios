@@ -1,6 +1,7 @@
 import Foundation
 import Photos
 import SwiftUI
+import UIKit
 
 /// Which section of the Collections screen an album belongs to. Mirrors the
 /// grouping iOS Photos uses, so a user who knows Photos finds the same album
@@ -86,11 +87,30 @@ final class AlbumsModel {
 
     init(dependencies: AppDependencies? = nil) {
         self.dependencies = dependencies
+        // Another set of photos each time the user comes back (FS-06.07 §2b),
+        // drawn while the app is out of sight so nothing swaps under the eye.
+        // Ends at the first notification after the model is gone, rather
+        // than idling forever for a preview's throwaway model.
+        backgroundObservation = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.didEnterBackgroundNotification) {
+                guard let self else { return }
+                self.reshuffleOnThisDay()
+            }
+        }
     }
 
     /// Summary for the "On This Day" hero card (today's date, previous years).
     private(set) var onThisDayCount = 0
-    private(set) var onThisDayCover: PHAsset?
+    /// The photos the hero collage shows, lead first (FS-06.07 §2b): a
+    /// shuffled pick spread over the years, at most
+    /// `OnThisDayCollage.maximumPhotos`.
+    private(set) var onThisDayPhotos: [PHAsset] = []
+    /// Seeds both the pick and the collage's layout. Kept across reloads and
+    /// in the disk cache, so the hero only changes when this does.
+    private(set) var onThisDaySeed = AlbumsModel.newOnThisDaySeed()
+    /// Every photo that matches today, with its year, for the next reshuffle.
+    @ObservationIgnored private var onThisDayCandidates: OnThisDayCandidates?
+    @ObservationIgnored private var backgroundObservation: Task<Void, Never>?
     /// Set once the first snapshot is in, so a count of zero means "nothing
     /// today" rather than "not counted yet".
     private(set) var hasLoadedOnThisDay = false
@@ -108,39 +128,75 @@ final class AlbumsModel {
     /// are thread-safe but expensive on large libraries.
     private struct Snapshot: @unchecked Sendable {
         var albums: [AlbumItem]
-        var onThisDayCount: Int
-        var onThisDayCover: PHAsset?
+        var onThisDay: OnThisDayCandidates
     }
 
-    private struct CoverSnapshot: @unchecked Sendable {
-        var asset: PHAsset?
+    /// Today's matches as the collage picks from them: the fetch, and each
+    /// photo's id and year in fetch order.
+    struct OnThisDayCandidates: @unchecked Sendable {
+        var assets: PHFetchResult<PHAsset>
+        var ids: [String]
+        var years: [Int]
+        /// The day these match; a reshuffle after midnight leaves the pick
+        /// to the next load, which fetches the new day.
+        var day: Date
+
+        nonisolated init(_ assets: PHFetchResult<PHAsset>, calendar: Calendar = .current, now: Date = .now) {
+            self.assets = assets
+            day = calendar.startOfDay(for: now)
+            var ids: [String] = []
+            var years: [Int] = []
+            ids.reserveCapacity(assets.count)
+            years.reserveCapacity(assets.count)
+            assets.enumerateObjects { asset, _, _ in
+                ids.append(asset.localIdentifier)
+                years.append(asset.creationDate.map { calendar.component(.year, from: $0) } ?? 0)
+            }
+            self.ids = ids
+            self.years = years
+        }
+
+        func pick(seed: UInt64) -> [PHAsset] {
+            OnThisDayCollage.pick(years: years, limit: OnThisDayCollage.maximumPhotos, seed: seed)
+                .map { assets.object(at: $0) }
+        }
     }
 
-    /// Physical-pixel target for the full-width hero. Using the native display
-    /// scale avoids the soft 1x rendition that is visible on 2x/3x screens.
-    static var onThisDayCoverTargetSize: CGSize {
-        let scale = ActiveDisplay.scale
-        return CGSize(
-            width: ActiveDisplay.size.width * scale,
-            height: 150 * scale
+    /// A seed that survives a round trip through JSON (doubles hold 53 bits).
+    nonisolated static func newOnThisDaySeed() -> UInt64 {
+        UInt64.random(in: 0...UInt64(UInt32.max))
+    }
+
+    /// Takes a fresh snapshot's matches. Keeps the photos on screen while all
+    /// of them still match today — a reload after an edit, or the real load
+    /// landing after the cached one, must not swap the picture — and picks
+    /// again with the same seed when one went away or the day turned.
+    private func applyOnThisDay(_ candidates: OnThisDayCandidates) {
+        onThisDayCandidates = candidates
+        onThisDayCount = candidates.assets.count
+        let matching = Set(candidates.ids)
+        let shown = onThisDayPhotos.map(\.localIdentifier)
+        let enough = min(candidates.ids.count, OnThisDayCollage.maximumPhotos)
+        if shown.isEmpty || shown.count < enough || !shown.allSatisfy(matching.contains) {
+            onThisDayPhotos = candidates.pick(seed: onThisDaySeed)
+        }
+        hasLoadedOnThisDay = true
+    }
+
+    /// A new seed and a new pick, written to the cache so a cold start opens
+    /// on the same set the user would have come back to.
+    func reshuffleOnThisDay() {
+        guard let candidates = onThisDayCandidates, candidates.assets.count > 1,
+              candidates.day == Calendar.current.startOfDay(for: .now)
+        else { return }
+        onThisDaySeed = Self.newOnThisDaySeed()
+        onThisDayPhotos = candidates.pick(seed: onThisDaySeed)
+        guard hasLoadedOnce else { return }
+        let saved = AlbumsListCache.Snapshot(
+            albums: albums, smartAlbums: smartQueryAlbums, onThisDayCount: onThisDayCount,
+            onThisDayPhotos: onThisDayPhotos, onThisDaySeed: onThisDaySeed
         )
-    }
-
-    /// Warms the On This Day hero independently of the lazily mounted Albums
-    /// tab. Fetching the matching asset stays off-main; PhotoKit then prepares
-    /// the exact display-sized rendition and PhotoLibraryService retains it.
-    static func preheatOnThisDayCover(using photoLibrary: PhotoLibraryService) async {
-        let snapshot = await Task.detached(priority: .utility) {
-            CoverSnapshot(
-                asset: OnThisDayModel.fetchAssets(for: .now).firstObject
-            )
-        }.value
-        guard let asset = snapshot.asset else { return }
-        _ = photoLibrary.requestAlbumCover(
-            for: asset,
-            targetSize: onThisDayCoverTargetSize,
-            allowNetwork: true
-        ) { _ in }
+        Task.detached(priority: .utility) { AlbumsListCache.save(saved) }
     }
 
     /// Builds the snapshot unless one already exists for this structural state.
@@ -181,7 +237,8 @@ final class AlbumsModel {
                     albums = cached.albums
                     smartQueryAlbums = cached.smartAlbums
                     onThisDayCount = cached.onThisDayCount
-                    onThisDayCover = cached.onThisDayCover
+                    onThisDayPhotos = cached.onThisDayPhotos
+                    if let seed = cached.onThisDaySeed { onThisDaySeed = seed }
                     hasLoadedOnThisDay = true
                 }
             }
@@ -189,9 +246,7 @@ final class AlbumsModel {
                 Self.loadSnapshot()
             }.value
             albums = snapshot.albums
-            onThisDayCount = snapshot.onThisDayCount
-            onThisDayCover = snapshot.onThisDayCover
-            hasLoadedOnThisDay = true
+            applyOnThisDay(snapshot.onThisDay)
             if let deps {
                 await insertIndexedPanoramas(libraryQueries: deps.libraryQueries)
                 let counted = await Self.loadSmartAlbums(
@@ -211,7 +266,8 @@ final class AlbumsModel {
             }
             let saved = AlbumsListCache.Snapshot(
                 albums: albums, smartAlbums: smartQueryAlbums,
-                onThisDayCount: onThisDayCount, onThisDayCover: onThisDayCover
+                onThisDayCount: onThisDayCount,
+                onThisDayPhotos: onThisDayPhotos, onThisDaySeed: onThisDaySeed
             )
             Task.detached(priority: .utility) { AlbumsListCache.save(saved) }
             hasLoadedOnce = true
@@ -483,7 +539,7 @@ final class AlbumsModel {
         imageOptions.predicate = PhotoLibraryService.browsableMediaPredicate
         imageOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
 
-        let onThisDay = OnThisDayModel.fetchAssets(for: .now)
+        let onThisDay = OnThisDayCandidates(OnThisDayModel.fetchAssets(for: .now))
 
         for entry in Self.systemAlbumCatalog {
             let collections = PHAssetCollection.fetchAssetCollections(
@@ -517,8 +573,7 @@ final class AlbumsModel {
         // second level of containers to open first is a level of nothing.
         return Snapshot(
             albums: result,
-            onThisDayCount: onThisDay.count,
-            onThisDayCover: onThisDay.firstObject
+            onThisDay: onThisDay
         )
     }
 
@@ -1248,7 +1303,8 @@ enum AlbumsListCache {
         var albums: [AlbumItem]
         var smartAlbums: [SmartAlbumTokenItem]
         var onThisDayCount: Int
-        var onThisDayCover: PHAsset?
+        var onThisDayPhotos: [PHAsset]
+        var onThisDaySeed: UInt64?
     }
 
     private struct Stored: Codable {
@@ -1273,7 +1329,8 @@ enum AlbumsListCache {
         var albums: [Album]
         var smart: [Smart]
         var onThisDayCount: Int
-        var onThisDayCoverId: String?
+        var onThisDayPhotoIds: [String]?
+        var onThisDaySeed: UInt64?
     }
 
     private static var url: URL? {
@@ -1319,7 +1376,8 @@ enum AlbumsListCache {
             albums: albums,
             smart: snapshot.smartAlbums.map { .init(id: $0.album.id, count: $0.count, coverId: $0.coverAsset?.localIdentifier) },
             onThisDayCount: snapshot.onThisDayCount,
-            onThisDayCoverId: snapshot.onThisDayCover?.localIdentifier
+            onThisDayPhotoIds: snapshot.onThisDayPhotos.map(\.localIdentifier),
+            onThisDaySeed: snapshot.onThisDaySeed
         )
         guard let data = try? JSONEncoder().encode(stored) else { return }
         try? data.write(to: url, options: .atomic)
@@ -1337,7 +1395,7 @@ enum AlbumsListCache {
                 .enumerateObjects { collection, _, _ in collections[collection.localIdentifier] = collection }
         }
         let coverIds = stored.albums.compactMap(\.coverId) + stored.smart.compactMap(\.coverId)
-            + [stored.onThisDayCoverId].compactMap { $0 }
+            + (stored.onThisDayPhotoIds ?? [])
         var covers: [String: PHAsset] = [:]
         for asset in PhotoLibraryService.fetchAssets(ids: Array(Set(coverIds))) {
             covers[asset.localIdentifier] = asset
@@ -1365,6 +1423,7 @@ enum AlbumsListCache {
             return SmartAlbumTokenItem(album: album, count: saved.count, coverAsset: saved.coverId.flatMap { covers[$0] })
         }
         return Snapshot(albums: albums, smartAlbums: smartAlbums, onThisDayCount: stored.onThisDayCount,
-                        onThisDayCover: stored.onThisDayCoverId.flatMap { covers[$0] })
+                        onThisDayPhotos: (stored.onThisDayPhotoIds ?? []).compactMap { covers[$0] },
+                        onThisDaySeed: stored.onThisDaySeed)
     }
 }

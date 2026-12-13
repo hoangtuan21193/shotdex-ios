@@ -405,7 +405,8 @@ struct AlbumsScreen: View {
             PageItemLink(value: OnThisDayDestination()) {
                 OnThisDayCard(
                     count: model.onThisDayCount,
-                    coverAsset: model.onThisDayCover
+                    photos: model.onThisDayPhotos,
+                    seed: model.onThisDaySeed
                 )
             }
             .buttonStyle(.plain)
@@ -1445,76 +1446,93 @@ struct DuplicatesToken: View {
     }
 }
 
-/// Full-width hero card for the "On This Day" smart album: cover photo
-/// with a gradient scrim, today's date, and the match count.
+/// Full-width hero card for the "On This Day" smart album: a collage of the
+/// day's photos from earlier years (FS-06.07 §2b) with a gradient scrim,
+/// today's date and the match count over the lead tile.
 struct OnThisDayCard: View {
     @Environment(\.theme) private var theme
-    @Environment(PhotoLibraryService.self) private var photoLibrary
+    @Environment(\.appAccent) private var accent
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let count: Int
-    let coverAsset: PHAsset?
-
-    @State private var cover: UIImage?
-    @Environment(\.appAccent) private var accent
+    /// Lead first; the layout takes as many as the width holds.
+    let photos: [PHAsset]
+    let seed: UInt64
 
     var body: some View {
-        // Height comes from the row, which sets it once for the hero and the
-        // recents column beside it so the two stay level. Dark while the
-        // cover loads: the caption over it is always white.
-        theme.surface
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay {
-                if let cover {
-                    Image(uiImage: cover)
-                        .resizable()
-                        .scaledToFill()
+        // Height comes from the row. Dark while the tiles load: the caption
+        // over them is always white.
+        GeometryReader { proxy in
+            let tiles = OnThisDayCollage.tiles(
+                in: proxy.size,
+                photoCount: photos.count,
+                seed: seed,
+                gap: PhotoGridLayout.spacing
+            )
+            ZStack(alignment: .topLeading) {
+                theme.surface
+                // Keyed by photo as well as slot: a reshuffle gives each slot a
+                // fresh tile instead of one still showing the old photo.
+                ForEach(Array(zip(tiles.indices, tiles)), id: \.0) { index, frame in
+                    OnThisDayCollageTile(asset: photos[index], size: frame.size)
+                        .id(photos[index].localIdentifier)
+                        .offset(x: frame.minX, y: frame.minY)
                 }
-            }
-            .overlay {
-                // Darker and from higher up than before: the caption is three
-                // lines now, and the date is set large.
+                // Darker and from higher up than a plain cover: the caption is
+                // three lines, and the date is set large.
                 LinearGradient(
-                    colors: [.clear, .black.opacity(cover == nil ? 0.25 : 0.7)],
+                    colors: [.clear, .black.opacity(photos.isEmpty ? 0.25 : 0.7)],
                     startPoint: UnitPoint(x: 0.5, y: 0.3),
                     endPoint: .bottom
                 )
+                caption
+                    // Inside the lead tile, so a wrapped count line never
+                    // runs across a gap onto the next photo — except at the
+                    // accessibility sizes, where the date needs the width
+                    // more than the photos need the gap kept clear.
+                    .frame(width: max(captionWidth(tiles: tiles, card: proxy.size) - 2 * AppTheme.Spacing.lg, 0),
+                           alignment: .leading)
+                    .padding(AppTheme.Spacing.lg)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
-            .overlay(alignment: .bottomLeading) {
-                // Darkroom (DESIGN.md §2a): the kicker in accent capitals,
-                // the date large, the count as a readout.
-                VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
-                    Text("On This Day")
-                        .themeCaps()
-                        .foregroundStyle(accent)
-                    Text(Date.now, format: .dateTime.month(.wide).day())
-                        .font(.title.bold())
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    // Not before the first load lands: "0 photos" would say
-                    // something the row below it will contradict.
-                    if count > 0 {
-                        Text("^[\(count) photo](inflect: true) from previous years",
-                             comment: "On This Day card: how many photos from earlier years match today's date, under the date")
-                            .themeCaps(tight: true)
-                            .foregroundStyle(.white.opacity(0.75))
-                            // Two lines before shrinking: mono capitals are wide.
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
-                .padding(AppTheme.Spacing.lg)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        // The same sentence a sighted user reads, rather than a second
+        // one written by hand that leaves the date out.
+        .accessibilityLabel("On This Day, \(subtitle)")
+    }
+
+    private func captionWidth(tiles: [CGRect], card: CGSize) -> CGFloat {
+        guard !dynamicTypeSize.isAccessibilitySize, let lead = tiles.first else { return card.width }
+        return lead.width
+    }
+
+    /// Darkroom (DESIGN.md §2a): the kicker in accent capitals, the date
+    /// large, the count as a readout.
+    private var caption: some View {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
+            Text("On This Day")
+                .themeCaps()
+                .foregroundStyle(accent)
+            Text(Date.now, format: .dateTime.month(.wide).day())
+                .font(.title.bold())
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            // Not before the first load lands: "0 photos" would say
+            // something the row below it will contradict.
+            if count > 0 {
+                Text("^[\(count) photo](inflect: true) from previous years",
+                     comment: "On This Day card: how many photos from earlier years match today's date, under the date")
+                    .themeCaps(tight: true)
+                    .foregroundStyle(.white.opacity(0.75))
+                    // Two lines before shrinking: mono capitals are wide.
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous))
-            // `coverAsset` is filled asynchronously by AlbumsModel, so
-            // onAppear alone can miss it when this card appears first.
-            .task(id: coverAsset?.localIdentifier) {
-                loadCover()
-            }
-            .accessibilityElement(children: .ignore)
-            // The same sentence a sighted user reads, rather than a second
-            // one written by hand that leaves the date out.
-            .accessibilityLabel("On This Day, \(subtitle)")
+        }
     }
 
     /// "September 20 · 3 photos from previous years".
@@ -1535,20 +1553,70 @@ struct OnThisDayCard: View {
             comment: "On This Day card subtitle: the date and how many photos it found"
         )
     }
+}
 
-    private func loadCover() {
-        cover = nil
-        guard let asset = coverAsset else { return }
-        let requestedAssetID = asset.localIdentifier
-        _ = photoLibrary.requestAlbumCover(
-            for: asset,
-            targetSize: AlbumsModel.onThisDayCoverTargetSize,
-            allowNetwork: true
-        ) { image in
-            if requestedAssetID == coverAsset?.localIdentifier, let image {
-                cover = image
+/// One photo of the On This Day collage, fetched at its own tile's pixel
+/// size and kept in the album-cover cache so a tab switch does not reload it.
+private struct OnThisDayCollageTile: View {
+    @Environment(PhotoLibraryService.self) private var photoLibrary
+    @Environment(\.displayScale) private var displayScale
+
+    let asset: PHAsset
+    let size: CGSize
+
+    @State private var image: UIImage?
+    /// The request the tile is waiting for. Read from the completion, it is
+    /// the live value — a late answer for an earlier key is dropped.
+    @State private var wantedKey: TileKey?
+    @State private var requestID: PHImageRequestID?
+
+    var body: some View {
+        Color.clear
+            .frame(width: size.width, height: size.height)
+            .overlay {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                }
             }
+            .clipped()
+            // A new photo or a new size (rotation, Dynamic Type) asks again;
+            // the same pair is answered from the cache.
+            .task(id: key) {
+                load(key)
+            }
+            .onDisappear(perform: cancel)
+    }
+
+    private struct TileKey: Hashable {
+        let id: String
+        let width: Int
+        let height: Int
+    }
+
+    private var key: TileKey {
+        TileKey(id: asset.localIdentifier, width: Int(size.width), height: Int(size.height))
+    }
+
+    private func load(_ key: TileKey) {
+        guard size.width >= 1, size.height >= 1 else { return }
+        cancel()
+        wantedKey = key
+        let target = CGSize(width: (size.width * displayScale).rounded(.up),
+                            height: (size.height * displayScale).rounded(.up))
+        // The image of the old size stays up until the new one lands.
+        requestID = photoLibrary.requestAlbumCover(for: asset, targetSize: target, allowNetwork: true) { result in
+            guard wantedKey == key, let result else { return }
+            image = result
         }
+    }
+
+    private func cancel() {
+        if let requestID, requestID != PHInvalidImageRequestID {
+            photoLibrary.cancelThumbnailRequest(requestID)
+        }
+        requestID = nil
     }
 }
 

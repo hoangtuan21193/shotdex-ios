@@ -19,7 +19,7 @@ Quản lý album, Creations, sắp xếp và kéo thả: [FS-06.01b](01b-album-m
 
 ## 2. Thứ tự tab
 
-1. **Hàng hero** — thẻ On This Day co giãn bên trái, cột Recents bên phải
+1. **Hàng hero** — thẻ On This Day trải hết bề ngang (collage, [FS-06.07 §2](07-on-this-day.md#2-ảnh-bìa--một-collage-không-phải-một-ảnh))
 2. **Pinned**
 3. People and Pets · Smart Albums · My Albums · Shared Albums (tile cover)
 4. **Media Types**
@@ -34,24 +34,10 @@ New Album / New Smart Album / **Customize**.
 
 ## 3. Hàng hero
 
-Cao **150pt**, và phép đo co theo cỡ chữ đặt ở **hàng**, không ở từng thẻ, để hai bên luôn bằng nhau.
-
-- Thẻ On This Day co giãn bên trái; cột Recents rộng **150** (điện thoại) / **240** (màn rộng) bên phải.
-- Mục "Recents" riêng **đã bỏ**: nhiều nhất hai dòng, nói về *phiên này* — một tiêu đề và một dải riêng tốn
-  hơn thứ nó nói.
-- Hai mục (Recently Viewed, Recently Shared) **chia đôi chiều cao hàng**, không thêm cột thứ hai: điện thoại
-  chỉ có ~370pt bề ngang, hai thẻ 150 cạnh hero sẽ để hero còn 60.
-- Thẻ Recents xếp **glyph trên, chữ dưới** — để cạnh nhau thì glyph và lề ăn 40 trong 150pt và "Recently
-  Viewed" bị cắt.
-
-**Recents** lưu danh sách id ảnh trong cài đặt của app, mới nhất trước, trần 100.
-
-- **Hệ thống không ghi thứ nào trong hai thứ này** — nó biết ảnh tạo lúc nào và sửa lúc nào, không biết ai
-  đã xem.
-- Mở lại một ảnh thì **đẩy lên đầu**, không thêm bản trùng.
-- Ghi nhận "đã chia sẻ" xảy ra lúc **dựng bảng chia sẻ**, không phải lúc chia sẻ xong: hệ thống không báo
-  người dùng đã làm gì với bảng đó, mà câu hỏi danh sách trả lời là "vừa nãy mình chia sẻ cái gì".
-- Mục nào không có dữ liệu thì không hiện — một "Recently Viewed" rỗng mời một cú chạm dẫn tới hư không.
+Thẻ On This Day **trải hết bề ngang, một mình một hàng** (cột Recents đã bỏ). Cao **180pt** (điện thoại) /
+**260pt** (màn rộng), co theo cỡ chữ ở **hàng**, và không quá **28%** chiều cao vùng cuộn (Duo inner 669pt nên ra
+~171). Bên trong là **collage** nhiều ảnh — luật ở [FS-06.07 §2](07-on-this-day.md). Không có ảnh nào hôm nay thì
+cả hàng là **một dòng** 56pt, không bấm được.
 
 ## 4. Tile cover
 
