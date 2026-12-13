@@ -64,6 +64,56 @@ struct PhotoWidgetReviewFixTests {
         #expect(rects[1].minX == 0)
     }
 
+    /// A calendar list at the top and the clock, date and song anchored
+    /// elsewhere share one small widget: the list must leave the other blocks
+    /// their room, or the rows are drawn over them (seen on the sim with nine
+    /// events, 13/12). Worked out from the settings, because WidgetKit draws
+    /// once and cannot measure the other blocks first.
+    @Test func theCalendarListLeavesRoomForTheBlocksAnchoredElsewhere() throws {
+        var settings = PhotoWidgetSettings()
+        settings.showsCalendar = true
+        settings.showsMusic = true
+        settings.componentAnchors = [
+            PhotoWidgetComponent.calendar.rawValue: .init(x: 0, y: 0),
+            PhotoWidgetComponent.time.rawValue: .init(x: 0.5, y: 0.5),
+        ]
+        let small = CGSize(width: 170, height: 170)
+        let groups = PhotoWidgetLayout.groups(
+            PhotoWidgetComponent.components(settings: settings),
+            anchors: settings.componentAnchorsByComponent,
+            blockAnchor: settings.anchor
+        ).map(\.components)
+        let calendarGroup = try #require(groups.firstIndex(of: [.calendar]))
+        let elsewhere = PhotoWidgetArrangedFace<EmptyView>.heightOfOtherGroups(
+            groups, except: calendarGroup, date: .now, settings: settings, size: small
+        )
+        #expect(elsewhere > 60)
+
+        func lines(_ above: CGFloat) -> Int {
+            PhotoWidgetFace(
+                date: .now, settings: settings, width: small.width, height: small.height,
+                components: [.calendar], heightAboveList: above
+            ).eventLines
+        }
+        #expect(lines(elsewhere) < lines(0))
+        let face = PhotoWidgetFace(date: .now, settings: settings, width: small.width, height: small.height)
+        #expect(CGFloat(lines(elsewhere)) * face.eventLineHeight + elsewhere <= small.height)
+
+        // A playing song draws its buttons, a taller row than "Music is
+        // off": the estimate has to see the same song the block draws.
+        let playing = PhotoWidgetArrangedFace<EmptyView>.heightOfOtherGroups(
+            groups, except: calendarGroup, date: .now, settings: settings, size: small,
+            music: .sample
+        )
+        #expect(playing > elsewhere)
+
+        // With almost no room left, one row ("+N more") rather than the two
+        // a widget with nothing else would get.
+        #expect(lines(small.height - 20 - face.eventLineHeight * 1.5) == 1) // 20: the margins every block keeps
+        // And none at all when nothing fits: "+N more" would cover them too.
+        #expect(lines(small.height) == 0)
+    }
+
     /// The calendar rows are "as wide as the text, at most the widget": a
     /// short row must not claim the whole width, and a long one must stop at
     /// the limit *and be cut there* — measured on the drawn pixels, because a

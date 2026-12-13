@@ -21,6 +21,9 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
     /// Width ÷ height of that picture — needed to know which part of it the
     /// widget is actually showing.
     var imageAspectRatio: Double = 1
+    /// Read here so the height estimate for the other blocks sees the same
+    /// song, and so the same Music line, as the blocks themselves.
+    @Environment(\.photoWidgetMusic) private var music
     /// Drawn over each group, given the group's pieces: the editor uses it for
     /// the selection outline and handles; the widget passes nothing.
     @ViewBuilder var overlay: ([PhotoWidgetComponent], CGSize) -> Overlay
@@ -50,7 +53,7 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: settings.anchor.alignment)
             }
             PhotoWidgetGroupsLayout(widgetSize: size, anchors: groups.map(\.anchor)) {
-                ForEach(groups, id: \.anchor.hashValue) { group in
+                ForEach(Array(groups.enumerated()), id: \.element.anchor.hashValue) { index, group in
                     PhotoWidgetPlacedGroup(
                         date: date,
                         settings: settings,
@@ -60,12 +63,43 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
                         isCompact: isCompact,
                         components: group.components,
                         smartColor: smartColor(forRect: PhotoWidgetLayout.smartColorRect(anchor: group.anchor, in: size)),
+                        heightElsewhere: Self.heightOfOtherGroups(
+                            groups.map(\.components), except: index, date: date, settings: settings, size: size,
+                            isCompact: isCompact, music: music
+                        ),
                         overlay: overlay
                     )
                 }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+
+    /// What every group but one takes, stacked, margins included: the room a
+    /// calendar list in that one group has to leave. Counted as if the groups
+    /// sat in one column — a list row may run the full width, so a block
+    /// beside it is only safe if the list never reaches it, which nothing
+    /// knows before drawing. Estimated from the settings, like the list's own
+    /// budget, because WidgetKit draws once and measures nothing first.
+    static func heightOfOtherGroups(
+        _ groups: [[PhotoWidgetComponent]],
+        except index: Int,
+        date: Date,
+        settings: PhotoWidgetSettings,
+        size: CGSize,
+        isCompact: Bool = false,
+        music: MusicNowPlaying? = nil
+    ) -> CGFloat {
+        groups.indices.reduce(0) { total, other in
+            guard other != index else { return total }
+            let face = PhotoWidgetFace(
+                date: date, settings: settings, width: size.width, height: size.height,
+                isCompact: isCompact, components: groups[other], musicForEstimate: music
+            )
+            // `otherLinesHeight` adds the 4pt gap after every line, the
+            // last one included; a block ends at its last line.
+            return total + max(0, face.otherLinesHeight - 4) + inset * 2
+        }
     }
 
     /// The Smart colour for one block, or nil when the user picked a fixed
@@ -136,6 +170,8 @@ private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
     /// land: WidgetKit draws once and never sees a size written back, so the
     /// Home Screen and the preview have to answer from the same inputs.
     let smartColor: Color?
+    /// What the other groups take; see `heightOfOtherGroups`.
+    var heightElsewhere: CGFloat = 0
     @ViewBuilder var overlay: ([PhotoWidgetComponent], CGSize) -> Overlay
 
     @State private var contentSize: CGSize = .zero
@@ -152,7 +188,8 @@ private struct PhotoWidgetPlacedGroup<Overlay: View>: View {
             calendarSnapshot: calendarSnapshot,
             isCompact: isCompact,
             components: components,
-            textColor: smartColor
+            textColor: smartColor,
+            heightAboveList: heightElsewhere
         )
         .background {
             GeometryReader { proxy in

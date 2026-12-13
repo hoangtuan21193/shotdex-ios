@@ -33,10 +33,13 @@ struct PhotoWidgetFace: View {
     /// The line's own Bold, when it has one. The widget's Bold means the
     /// headline, so a date that only overrides its colour stays regular.
     var lineIsBold = false
-    /// Height the rest of the block uses, for a calendar line drawn by a
-    /// face of its own: that face draws nothing else, so it must be told
-    /// what the time, date and weather above it took.
+    /// Height taken by what is not in this face's own list: the rest of the
+    /// block, for a calendar line drawn by a face of its own, and the blocks
+    /// anchored elsewhere in the widget, which the list must leave room for.
     var heightAboveList: CGFloat = 0
+    /// The song, for a face built only to estimate its height outside the
+    /// view tree, where the environment's song cannot reach it.
+    var musicForEstimate: MusicNowPlaying?
 
     /// The song for the Music line, set where the face is drawn: the widget
     /// reads the player, the editor's preview passes a sample.
@@ -123,7 +126,7 @@ struct PhotoWidgetFace: View {
                 textColor: ownColor.map { WidgetTextColor.isSmart(hex: $0) ? (textColor ?? .white) : WidgetTextColor.color(hex: $0) } ?? textColor,
                 isLineFace: true,
                 lineIsBold: settings.lineStyles[component.rawValue]?.isBold ?? false,
-                heightAboveList: component == .calendar ? otherLinesHeight : 0
+                heightAboveList: component == .calendar ? otherLinesHeight + heightAboveList : 0
             )
         } else {
             content().reportsComponentFrame(component)
@@ -208,7 +211,7 @@ struct PhotoWidgetFace: View {
     // MARK: Music
 
     private var musicLine: MusicNowPlaying.Line {
-        (music ?? MusicNowPlaying(access: .notAsked)).line(isCompact: isCompact)
+        (musicForEstimate ?? music ?? MusicNowPlaying(access: .notAsked)).line(isCompact: isCompact)
     }
 
     @ViewBuilder
@@ -312,22 +315,26 @@ struct PhotoWidgetFace: View {
     private var eventSize: CGFloat { supportingSize(for: .calendar) * 0.9 }
 
     /// One row of the list — a heading or an event — with its spacing.
-    private var eventLineHeight: CGFloat { eventSize * 1.3 + 2 }
+    var eventLineHeight: CGFloat { eventSize * 1.3 + 2 }
 
     /// How many list rows fit under whatever else this block draws. Worked
     /// out from the widget's height rather than measured, because a widget is
     /// drawn once: there is no second pass in which to notice the overflow.
-    private var eventLines: Int {
+    var eventLines: Int {
         guard let height else { return .max }
         let used = PhotoWidgetArrangedFace<EmptyView>.inset * 2 + 12 + otherLinesHeight + heightAboveList
         // Three when they fit (a heading, one event and "+N more"); never
         // more rows than the widget has room for, and two at the least.
         let fit = Int((height - used) / eventLineHeight)
+        // With other lines to leave room for (this block's, or other
+        // blocks'), what fits is all there is — possibly nothing: a forced
+        // row would be drawn over them.
+        if heightAboveList > 0 { return max(0, fit) }
         return fit >= 3 ? fit : max(2, fit)
     }
 
-    /// What the time, date and weather lines of this block take.
-    private var otherLinesHeight: CGFloat {
+    /// What the time, date, weather and music lines of this block take.
+    var otherLinesHeight: CGFloat {
         var used: CGFloat = 0
         if draws(.time) { used += headlineSize * 1.2 + 4 }
         if draws(.date) { used += supportingSize(for: .date) * 1.3 + 4 }
@@ -357,7 +364,7 @@ struct PhotoWidgetFace: View {
                         ? String(localized: "Nothing left today")
                         : String(localized: "No events in the next \(settings.calendarDays) days")
                 )
-            } else {
+            } else if eventLines > 0 {
                 let fitted = CalendarAgenda.fit(sections, lines: eventLines)
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(fitted.sections) { section in
