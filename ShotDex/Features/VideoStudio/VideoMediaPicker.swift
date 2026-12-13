@@ -29,7 +29,7 @@ struct VideoMediaPicker: UIViewControllerRepresentable {
         Coordinator(onPick: onPick, dismiss: { dismiss() })
     }
 
-    func makeUIViewController(context: Context) -> PHPickerViewController {
+    func makeUIViewController(context: Context) -> UIViewController {
         var configuration = PHPickerConfiguration(photoLibrary: .shared())
         configuration.selectionLimit = selectionLimit
         configuration.filter = filter
@@ -40,10 +40,17 @@ struct VideoMediaPicker: UIViewControllerRepresentable {
         // them system blue inside an orange app.
         picker.view.tintColor = AppAccent.uiColor
         picker.delegate = context.coordinator
-        return picker
+        // Only the iPad needs the picker's own size kept out of the sheet.
+        // Anywhere else the sheet is the whole screen already, and on the
+        // Duo cover the bare picker is what hands its ✕ and ✓ to the
+        // system's vertical bar — contained, they land on the third column.
+        // iOS 17 has no `presentationSizing`: there the container would
+        // only drop the picker's request and leave the default form sheet.
+        guard #available(iOS 18.0, *), UIDevice.current.userInterfaceIdiom == .pad else { return picker }
+        return MediaPickerContainer(picker: picker)
     }
 
-    func updateUIViewController(_: PHPickerViewController, context: Context) {}
+    func updateUIViewController(_: UIViewController, context: Context) {}
 
     final class Coordinator: NSObject, PHPickerViewControllerDelegate {
         let onPick: ([VideoMediaPick]) -> Void
@@ -78,15 +85,62 @@ extension View {
     /// How every `VideoMediaPicker` sheet sits. Only the bottom edge is
     /// given up (the picker's own toolbar handles the home indicator): with
     /// every edge ignored, the Duo cover's 84pt system rail sat over the
-    /// third column and the ✕/✓. On iPad the page size, not the form
-    /// sheet's ~540pt, so a bracket can be found among hundreds of photos.
+    /// third column and the ✕/✓. On iPad (iOS 18+) the sheet asks for the
+    /// whole window and `MediaPickerContainer` keeps the picker's own
+    /// ~713×632pt out of it, so a bracket can be found among hundreds of
+    /// photos; iPhone and the Duo keep `.page`; iOS 17 the default sheet.
     func mediaPickerPresentation() -> some View {
         Group {
             if #available(iOS 18.0, *) {
-                ignoresSafeArea(edges: .bottom).presentationSizing(.page)
+                if UIDevice.current.userInterfaceIdiom == .pad {
+                    ignoresSafeArea(edges: .bottom).presentationSizing(MediaPickerSizing())
+                } else {
+                    ignoresSafeArea(edges: .bottom).presentationSizing(.page)
+                }
             } else {
                 ignoresSafeArea(edges: .bottom)
             }
         }
+    }
+}
+
+/// Holds the picker so its own preferred size stops at this controller.
+/// `PHPickerViewController` asks for about 713×632pt; a sheet obeys the
+/// child's preferred size over `presentationSizing`, which left a 13" iPad
+/// with five columns of library in the middle of the screen.
+final class MediaPickerContainer: UIViewController {
+    private let picker: PHPickerViewController
+
+    init(picker: PHPickerViewController) {
+        self.picker = picker
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addChild(picker)
+        picker.view.frame = view.bounds
+        picker.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(picker.view)
+        picker.didMove(toParent: self)
+    }
+
+    override func preferredContentSizeDidChange(forChildContentContainer container: any UIContentContainer) {}
+}
+
+/// Asks for as much of the window as the system will give a sheet. `.page`
+/// came out 713×632pt on a 13" iPad in landscape — five columns of a
+/// library, half the screen — because the picker's own preferred size
+/// wins; an unbounded proposal lets UIKit clamp to its sheet margins
+/// instead.
+@available(iOS 18.0, *)
+private struct MediaPickerSizing: PresentationSizing {
+    func proposedSize(
+        for root: PresentationSizingRoot, context: PresentationSizingContext
+    ) -> ProposedViewSize {
+        ProposedViewSize(width: .infinity, height: .infinity)
     }
 }
