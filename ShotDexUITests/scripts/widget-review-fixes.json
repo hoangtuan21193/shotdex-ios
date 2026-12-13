@@ -89,6 +89,15 @@
    "seconds": 2
   },
   {
+   "action": "tap",
+   "x": 0.63,
+   "y": 0.2
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
    "action": "screenshot",
    "name": "r1-selected"
   },
