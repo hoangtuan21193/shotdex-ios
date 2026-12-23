@@ -6,8 +6,8 @@ import Foundation
 /// centre, a horizon or a document layout puts unrelated photos a few bits
 /// apart. So the hash only *nominates*; a Vision feature print of each photo
 /// (read by the scoring pass) has to agree before two photos stay together.
-/// Exact copies are already proven by size, second and file name, and a
-/// bracket or focus stack is meant to look different — both pass through.
+/// Only equal original checksums prove an Exact match. A bracket or focus
+/// stack is meant to look different and passes through.
 ///
 /// Complete linkage: every member of a look-alike group is close to every
 /// other member, not merely chained through a neighbour.
@@ -25,17 +25,31 @@ enum DuplicateVerifier {
     ///   when either has no print.
     static func verify(_ groups: [DuplicateGroup], distance: (String, String) -> Float?) -> [DuplicateGroup] {
         groups.flatMap { group -> [DuplicateGroup] in
-            guard group.kind != .exact, group.sourceSet == nil else { return [group] }
-            let parts: [[HashedPhoto]]
-            switch group.kind {
-            case .burst: parts = runs(group.members, distance: distance)
-            default: parts = clusters(group.members, distance: distance)
+            guard group.sourceSet == nil else { return [group] }
+            if group.kind == .burst {
+                return runs(group.members, distance: distance)
+                    .filter { $0.count >= DuplicateGrouper.seriesMinCount }
+                    .map { DuplicateGroup(members: $0, kind: .burst) }
             }
-            // A cut burst is still held to what makes a run a burst.
-            let minimum = group.kind == .burst ? DuplicateGrouper.seriesMinCount : 2
-            return parts.filter { $0.count >= minimum }.map {
-                DuplicateGroup(members: $0, kind: group.kind, sourceSet: nil)
+
+            // Recheck even old cache entries. Metadata can connect different
+            // originals through a third photo whose checksum was unavailable.
+            var exact: [DuplicateGroup] = []
+            var remaining = group.members
+            if group.kind == .exact {
+                let eligible = group.members.filter { !$0.isEditedOrLive && $0.contentChecksum?.isEmpty == false }
+                let buckets = Dictionary(grouping: eligible, by: \.contentChecksum)
+                var claimed = Set<String>()
+                for member in eligible where !claimed.contains(member.assetId) {
+                    guard let copies = buckets[member.contentChecksum], copies.count > 1 else { continue }
+                    exact.append(DuplicateGroup(members: copies, kind: .exact))
+                    claimed.formUnion(copies.map(\.assetId))
+                }
+                remaining.removeAll { claimed.contains($0.assetId) }
             }
+            return exact + clusters(remaining, distance: distance)
+                .filter { $0.count >= 2 }
+                .map { DuplicateGroup(members: $0, kind: .similar) }
         }
     }
 

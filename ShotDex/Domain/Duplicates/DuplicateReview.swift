@@ -585,7 +585,6 @@ enum DuplicateReview {
 /// suggestion changed, so a tap landed on another photo than the one aimed at.
 struct DuplicateCardMetrics: Equatable {
     static let copyGap: CGFloat = 4
-    static let cardPadding: CGFloat = 12
     /// The stored density: photos per row minus one (kept from when it
     /// counted copies beside a 2×2 keeper, so a pinched density survives).
     static let compactColumns = 2
@@ -594,8 +593,6 @@ struct DuplicateCardMetrics: Equatable {
     /// Regular width lays cards out in columns of at least this width (Z2).
     static let minimumCardWidth: CGFloat = 400
     static let cardSpacing: CGFloat = 16
-    /// Between the group bar (All Keep / All Trash, Keep All) and the tiles.
-    static let barGap: CGFloat = 10
 
     /// File name and size lines under a tile (Immich-style, user
     /// 2026-11-16) only when the tile is at least this big.
@@ -609,7 +606,7 @@ struct DuplicateCardMetrics: Equatable {
     let innerWidth: CGFloat
 
     /// - Parameters:
-    ///   - innerWidth: card width minus its two paddings.
+    ///   - innerWidth: full section width inside the page margins.
     ///   - copyColumns: the density the user pinched to.
     init(innerWidth: CGFloat, copyColumns: Int) {
         let columns = max(1, copyColumns)

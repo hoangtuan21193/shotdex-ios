@@ -21,8 +21,6 @@ struct DuplicateSourceSetCard: View {
                 tile(member)
             }
         }
-        .padding(DuplicateCardMetrics.cardPadding)
-        .panelBox()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(group.sourceSet?.title ?? "")
     }

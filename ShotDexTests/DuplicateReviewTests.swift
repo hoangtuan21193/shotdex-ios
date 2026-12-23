@@ -25,6 +25,24 @@ struct DuplicateReviewTests {
         )
     }
 
+    @Test func overviewCountsFramesButExcludesMergeInputsFromSavings() {
+        let pair = DuplicateGroup(members: [photo("a", size: 500), photo("b", size: 300)], kind: .similar)
+        let bracket = DuplicateGroup(members: [photo("c"), photo("d"), photo("e")], kind: .burst,
+                                     sourceSet: .init(kind: .bracket, frameCount: 3, evRange: -2...2))
+        let totals = DuplicatesSummary(groups: [pair, bracket])
+        #expect(totals.photos == 5)
+        #expect(totals.bytes == 300)
+        #expect(DuplicatesSummary(groups: []).bytes == 0)
+    }
+
+    @Test func duoPairsFillOneSectionAndWiderWindowsFitTwo() {
+        let duo = DuplicateCardMetrics(innerWidth: 637, copyColumns: 3).fitting(photoCount: 2)
+        #expect(duo.gridColumns == 2)
+        #expect(duo.tile == 316)
+        #expect(DuplicateCardMetrics.cardColumns(contentWidth: 637, isRegular: true) == 1)
+        #expect(DuplicateCardMetrics.cardColumns(contentWidth: 880, isRegular: true) == 2)
+    }
+
     /// AC-5: edited beats favourite beats file size beats pixels.
     @Test func keeperIsEditedThenFavoriteThenLargerFile() {
         let a = photo("a", size: 3_200_000)

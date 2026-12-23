@@ -7,6 +7,34 @@ import Testing
 @MainActor
 struct PhotoCompareLayoutTests {
 
+    @Test func twoThumbnailTapsReplaceBothPhotos() {
+        var selection = DuplicatePaneSelection()
+        let first = selection.pick("3", in: ["1", "2"])
+        #expect(first == ["3", "2"])
+        #expect(selection.target == 1)
+        let second = selection.pick("4", in: first)
+        #expect(second == ["3", "4"])
+        #expect(selection.target == 0)
+    }
+
+    @Test func tappingDisplayedThumbnailTargetsThatPaneWithoutSwapping() {
+        var selection = DuplicatePaneSelection()
+        let pair = ["3", "4"]
+        let same = selection.pick("4", in: pair)
+        #expect(same == pair)
+        let next = selection.pick("1", in: same)
+        #expect(next == ["3", "1"])
+    }
+
+    @Test func arrowsSkipTheOtherPaneAndWrapInEitherDirection() {
+        let all = ["1", "2", "3", "4"]
+        let pair = ["1", "2"]
+        #expect(DuplicatePaneSelection.neighbor(in: all, pair: pair, slot: 0, delta: 1) == "3")
+        #expect(DuplicatePaneSelection.neighbor(in: all, pair: pair, slot: 1, delta: -1) == "4")
+        #expect(DuplicatePaneSelection.neighbor(in: all, pair: pair, slot: 0, delta: -1) == "4")
+        #expect(DuplicatePaneSelection.neighbor(in: pair, pair: pair, slot: 1, delta: 1) == nil)
+    }
+
     private func sideBySide(_ width: CGFloat, _ height: CGFloat, _ aspects: [CGFloat]) -> Bool {
         PhotoCompareScreen.placesSideBySide(in: CGSize(width: width, height: height), aspects: aspects,
                                             sideSpacing: 8, stackSpacing: 6)

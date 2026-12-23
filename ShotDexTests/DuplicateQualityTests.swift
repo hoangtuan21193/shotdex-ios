@@ -122,13 +122,14 @@ struct DuplicateQualityStoreTests {
         try store.upsert([
             DuplicateQualityRecord(assetId: "a", modificationDate: 100,
                                    score: .init(sharpness: 812.5, eyesOpen: 0.9, eyeConfidence: 0.95, highlightClip: 0.01, faceRect: face),
-                                   exposureBias: -2, software: "Adobe Lightroom", scoredAt: 1),
-            DuplicateQualityRecord(assetId: "b", modificationDate: 150, score: .init(sharpness: 5), scoredAt: 1),
+                                   exposureBias: -2, software: "Adobe Lightroom", scoredAt: 1, featurePrint: Data([1])),
+            DuplicateQualityRecord(assetId: "b", modificationDate: 150, score: .init(sharpness: 5), scoredAt: 1, featurePrint: Data([2])),
             DuplicateQualityRecord(assetId: "c", modificationDate: 300, score: .init(sharpness: nil), scoredAt: 1),
         ])
         let scores = try store.scores(for: ["a", "b", "c"])
         #expect(scores["a"]?.sharpness == 812.5)
         #expect(scores["a"]?.faceRect == face)
+        #expect(try store.featurePrints(for: ["a", "b"]) == ["a": Data([1])])
         // b was edited since; c could not be read and waits for the network.
         #expect(Set(try store.pendingAssetIds(among: ["a", "b", "c"], retryingFailed: false)) == ["b"])
         #expect(Set(try store.pendingAssetIds(among: ["a", "b", "c"], retryingFailed: true)) == ["b", "c"])

@@ -40,14 +40,11 @@ struct PhotoCompareDeletion {
 }
 
 /// The photos of one comparison, two at a time (FS-06.06 §7.6, FS-01.08,
-/// boards `PH_DuplicatesCompare` and `PH_Compare`). Panes A and B are equal:
-/// either can show any photo — swipe a pane sideways to step it, tap a
-/// filmstrip photo to put it in B, drag one onto A. Every photo has its own
-/// Keep | Delete. Chips on B say how it differs from A; holding a pane flips
-/// it to the other pane's photo; a pinch zooms both. Side by side or stacked,
-/// whichever draws the photos bigger (`placesSideBySide`). Tier D, dark whatever the appearance.
+/// with synchronized zoom. Duplicates puts navigation and decisions below
+/// each image. Library selections retain their overlay and drag controls.
 struct PhotoCompareScreen: View {
     let source: any PhotoCompareSource
+    private var isDuplicates: Bool { source is DuplicateCompareSource }
     /// The photo the comparison was opened from: pane B, unless it is A.
     let startId: String
     @Environment(PhotoLibraryService.self) private var photoLibrary
@@ -66,6 +63,8 @@ struct PhotoCompareScreen: View {
     /// The pane being held, which shows the other pane's photo meanwhile.
     @State private var heldPane: Int?
     @State private var dropTargeted = false
+    @State private var selection = DuplicatePaneSelection()
+    @State private var steppedPhoto: String?
     @State private var isDeleting = false
     /// What *What differs* compares, read once per set of photos.
     @State private var facts: [String: PhotoFacts] = [:]
@@ -96,13 +95,22 @@ struct PhotoCompareScreen: View {
                     let isWide = proxy.size.width >= 700
                     let all = source.ids
                     let ids = shown(all)
+                    let isDuplicatePair = isDuplicates && all.count == 2
                     VStack(spacing: AppTheme.Spacing.sm) {
                         topBar(all)
                         panes(all, ids: ids)
-                        filmstrip(all, ids: ids, side: isWide ? 64 : 56)
+                        if !isDuplicatePair {
+                            filmstrip(all, ids: ids, side: isWide ? 64 : 56)
+                        }
+                        if isDuplicates && all.count > 2 {
+                            Text("Tap a thumbnail to change \(Self.paneLetter(selection.target))")
+                                .font(.caption)
+                                .foregroundStyle(theme.tools.secondaryText)
+                                .padding(.bottom, AppTheme.Spacing.xs)
+                        }
                         // Only once both photos' facts are read: "no rows"
                         // must mean "nothing differs", never "not known yet".
-                        if let rows = differenceRows(ids) {
+                        if !isDuplicates, let rows = differenceRows(ids) {
                             // iPad has height to spare: the table stays open.
                             // iPhone and the Duo (669pt tall) open it on demand.
                             Group {
@@ -115,13 +123,15 @@ struct PhotoCompareScreen: View {
                             }
                             .transition(.opacity)
                         }
-                        Text(String(localized: "Tap a photo for B, drag it onto A · swipe a photo to step",
-                                    comment: "Duplicates compare: how to put photos into the two panes"))
-                            .font(.caption)
-                            .foregroundStyle(theme.tools.secondaryText)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, AppTheme.Spacing.lg)
-                            .padding(.bottom, AppTheme.Spacing.xs)
+                        if !isDuplicates {
+                            Text(String(localized: "Tap a photo for B, drag it onto A · swipe a photo to step",
+                                        comment: "Duplicates compare: how to put photos into the two panes"))
+                                .font(.caption)
+                                .foregroundStyle(theme.tools.secondaryText)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, AppTheme.Spacing.lg)
+                                .padding(.bottom, AppTheme.Spacing.xs)
+                        }
                     }
                 }
             }
@@ -134,7 +144,10 @@ struct PhotoCompareScreen: View {
         // right — never a held pane's swap, never a Keep/Delete mark — and
         // stays there after Compare closes (Q2).
         .onChange(of: isGone ? nil : shown(source.ids), initial: true) { _, pair in
-            guard let pair, pair.count == 2, !isExternalProjectionPrivate else { return }
+            guard let pair, pair.count == 2 else { return }
+            // Changing the keeper must never move the next tap to a different photo.
+            if isDuplicates, chosen != pair.map(Optional.some) { chosen = pair.map(Optional.some) }
+            guard !isExternalProjectionPrivate else { return }
             externalDisplay.show(.compare(a: pair[0], b: pair[1]))
         }
         // FS-26 §6: unplugged during Compare — nothing on the device changes.
@@ -172,11 +185,9 @@ struct PhotoCompareScreen: View {
             let all = source.ids
             return all.count < CompareSession.minimumCount ? nil : shown(all)
         }
-        func stepB(_ step: Int) {
+        func stepB(_ delta: Int) {
             guard let ids = panes() else { return }
-            let others = source.ids.filter { $0 != ids[0] }
-            guard let index = others.firstIndex(of: ids[1]) else { return }
-            chosen[1] = others[(index + step + others.count) % others.count]
+            step(1, in: source.ids, ids: ids, by: delta)
         }
         return Group {
             Button(String(localized: "Next Photo in B", comment: "Compare keyboard shortcut")) { stepB(1) }
@@ -400,9 +411,16 @@ struct PhotoCompareScreen: View {
             .lineLimit(1)
             .minimumScaleFactor(0.85)
             .frame(maxWidth: .infinity)
-            if let deletion = source.deletion {
+            if isDuplicates {
+                GlassIconButton(systemImage: "info.circle", accessibilityLabel: String(localized: "What differs")) {
+                    differencesExpanded = false
+                    showsDifferences = true
+                }
+                .disabled(differenceRows(shown(all)) == nil)
+            }
+            if let deletion = source.deletion, !isDuplicates || deleting > 0 {
                 deleteButton(deletion)
-            } else {
+            } else if !isDuplicates {
                 // Balances the close button so the title stays centred.
                 Color.clear.frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
             }
@@ -439,7 +457,8 @@ struct PhotoCompareScreen: View {
         GeometryReader { proxy in
             let isSideBySide = Self.placesSideBySide(
                 in: proxy.size, aspects: all.map(displayAspect(id:)),
-                sideSpacing: AppTheme.Spacing.sm, stackSpacing: Self.stackSpacing
+                sideSpacing: AppTheme.Spacing.sm, stackSpacing: Self.stackSpacing,
+                controlsHeight: isDuplicates ? AppTheme.Size.minTouch + AppTheme.Spacing.md : 0
             )
             let layout = isSideBySide
                 ? AnyLayout(HStackLayout(spacing: AppTheme.Spacing.sm))
@@ -459,10 +478,10 @@ struct PhotoCompareScreen: View {
     /// on a Duo held upright (669pt wide) and landscape ones stack on a phone;
     /// the whole group decides, so stepping a pane never flips the layout.
     static func placesSideBySide(in size: CGSize, aspects: [CGFloat],
-                                 sideSpacing: CGFloat, stackSpacing: CGFloat) -> Bool {
+                                 sideSpacing: CGFloat, stackSpacing: CGFloat, controlsHeight: CGFloat = 0) -> Bool {
         guard size.width > 0, size.height > 0, !aspects.isEmpty else { return size.width > size.height }
-        let side = CGSize(width: max(0, (size.width - sideSpacing) / 2), height: size.height)
-        let stack = CGSize(width: size.width, height: max(0, (size.height - stackSpacing) / 2))
+        let side = CGSize(width: max(0, (size.width - sideSpacing) / 2), height: max(0, size.height - controlsHeight))
+        let stack = CGSize(width: size.width, height: max(0, (size.height - stackSpacing) / 2 - controlsHeight))
         func area(_ slot: CGSize) -> CGFloat {
             aspects.reduce(0) { sum, aspect in
                 let fit = fitted(slot, aspect: aspect)
@@ -472,11 +491,12 @@ struct PhotoCompareScreen: View {
         return area(side) > area(stack)
     }
 
+    @ViewBuilder
     private func pane(_ all: [String], ids: [String], slot: Int) -> some View {
         let id = ids[slot]
         let other = ids[1 - slot]
         let isMarked = source.isMarked(id)
-        return BurstBigFrame(
+        let image = BurstBigFrame(
             asset: source.asset(for: id),
             photoLibrary: photoLibrary,
             synchronizer: synchronizer,
@@ -489,7 +509,8 @@ struct PhotoCompareScreen: View {
                 case .up: break
                 }
             },
-            onHoldChange: { holding in heldPane = holding ? slot : nil }
+            onTap: isDuplicates && all.count > 2 ? { selection.target = slot } : nil,
+            onHoldChange: isDuplicates ? nil : { holding in heldPane = holding ? slot : nil }
         )
         // A new scroll view per photo: the synchronizer replays the zoom
         // onto it, so the incoming photo opens at the same spot.
@@ -507,25 +528,95 @@ struct PhotoCompareScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.md, style: .continuous))
-        .overlay {
-            // The labels and the choice sit on the photo, not on the
-            // letterbox around it.
-            GeometryReader { geo in
-                let fit = Self.fitted(geo.size, aspect: displayAspect(id: id))
-                paneOverlay(all, id: id, otherId: other, slot: slot, isMarked: isMarked)
-                    .frame(width: fit.width, height: fit.height)
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+
+        if isDuplicates {
+            VStack(spacing: AppTheme.Spacing.xs) {
+                image
+                paneControls(all, ids: ids, slot: slot, isMarked: isMarked)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .sensoryFeedback(.selection, trigger: isMarked)
+        } else {
+            image
+                .overlay {
+                    // The labels and the choice sit on the photo, not on the
+                    // letterbox around it.
+                    GeometryReader { geo in
+                        let fit = Self.fitted(geo.size, aspect: displayAspect(id: id))
+                        paneOverlay(all, id: id, otherId: other, slot: slot, isMarked: isMarked)
+                            .frame(width: fit.width, height: fit.height)
+                            .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    }
+                }
+                .selectionRing(slot == 0 && dropTargeted, radius: AppTheme.Radius.md)
+                .dropDestination(for: String.self) { items, _ in
+                    guard slot == 0, let dropped = items.first, all.contains(dropped) else { return false }
+                    show(dropped, in: 0, ids: ids)
+                    return true
+                } isTargeted: { targeted in
+                    if slot == 0 { dropTargeted = targeted }
+                }
+                .sensoryFeedback(.selection, trigger: isMarked)
+        }
+    }
+
+    private func paneControls(_ all: [String], ids: [String], slot: Int, isMarked: Bool) -> some View {
+        let id = ids[slot]
+        let position = (all.firstIndex(of: id) ?? 0) + 1
+        let letter = Self.paneLetter(slot)
+        let canStep = all.count > 2
+        let navigation = HStack(spacing: 0) {
+            if canStep { arrow(-1, slot: slot, all: all, ids: ids) }
+            Button { selection.target = slot } label: {
+                HStack(spacing: AppTheme.Spacing.xs) {
+                    Text(letter).font(.subheadline.bold())
+                    if canStep {
+                        Text("\(position)/\(all.count)").font(.caption.monospacedDigit())
+                    }
+                }
+                .foregroundStyle(canStep && selection.target == slot ? theme.accent : Color.white)
+                .frame(minWidth: AppTheme.Size.minTouch, minHeight: AppTheme.Size.minTouch)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .allowsHitTesting(canStep)
+            .accessibilityRemoveTraits(canStep ? [] : .isButton)
+            .accessibilityLabel("Photo \(letter), \(position) of \(all.count)")
+            .accessibilityAddTraits(canStep && selection.target == slot ? .isSelected : [])
+            if canStep { arrow(1, slot: slot, all: all, ids: ids) }
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: AppTheme.Spacing.xs) {
+                navigation
+                Spacer(minLength: 0)
+                decisionPill(id: id, isMarked: isMarked, showsTitles: true)
+            }
+            HStack(spacing: AppTheme.Spacing.xs) {
+                navigation
+                Spacer(minLength: 0)
+                decisionPill(id: id, isMarked: isMarked, showsTitles: false)
+            }
+            VStack(spacing: 0) {
+                navigation
+                decision(id: id, isMarked: isMarked)
             }
         }
-        .selectionRing(slot == 0 && dropTargeted, radius: AppTheme.Radius.md)
-        .dropDestination(for: String.self) { items, _ in
-            guard slot == 0, let dropped = items.first, all.contains(dropped) else { return false }
-            show(dropped, in: 0, ids: ids)
-            return true
-        } isTargeted: { targeted in
-            if slot == 0 { dropTargeted = targeted }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Photo \(letter)")
+    }
+
+    private func arrow(_ delta: Int, slot: Int, all: [String], ids: [String]) -> some View {
+        Button {
+            step(slot, in: all, ids: ids, by: delta)
+        } label: {
+            Image(systemName: delta < 0 ? "chevron.left" : "chevron.right")
+                .font(.subheadline.weight(.semibold))
+                .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
+                .contentShape(Rectangle())
         }
-        .sensoryFeedback(.selection, trigger: isMarked)
+        .buttonStyle(.plain)
+        .accessibilityLabel(delta < 0 ? String(localized: "Previous photo in \(Self.paneLetter(slot))")
+                                       : String(localized: "Next photo in \(Self.paneLetter(slot))"))
     }
 
     private func paneOverlay(_ all: [String], id: String, otherId: String, slot: Int, isMarked: Bool) -> some View {
@@ -579,7 +670,7 @@ struct PhotoCompareScreen: View {
             .overlay(alignment: .bottomLeading) {
                 if !differences.isEmpty {
                     HStack(spacing: AppTheme.Spacing.xs) {
-                        ForEach(differences, id: \.self) { chip($0) }
+                        ForEach(differences, id: \.self) { PhotoOverlayPill($0) }
                     }
                     .padding(AppTheme.Spacing.sm)
                     .padding(.bottom, 52)
@@ -609,13 +700,19 @@ struct PhotoCompareScreen: View {
                    systemImage: "checkmark", isOn: !isMarked, onColor: .white.opacity(0.3), showsTitle: showsTitles) {
                 if isMarked { setMarked(false, id) }
             }
-            option(String(localized: "Delete", comment: "Duplicates compare: delete this photo"),
+            option(isDuplicates ? String(localized: "Trash") : String(localized: "Delete"),
                    systemImage: "trash", isOn: isMarked, onColor: theme.danger, showsTitle: showsTitles) {
                 if !isMarked { setMarked(true, id) }
             }
         }
-        .padding(3)
-        .background(theme.overlayPill, in: Capsule())
+        .padding(AppTheme.Spacing.xs)
+        .background {
+            if isDuplicates {
+                Color.clear.editorGlass(Capsule())
+            } else {
+                Capsule().fill(theme.overlayPill)
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Keep or delete this photo", comment: "VoiceOver: the compare pane's Keep | Delete choice"))
     }
@@ -663,20 +760,27 @@ struct PhotoCompareScreen: View {
             .measureWidth(into: $filmstripWidth)
             .scrollClipDisabled()
             .frame(height: side + 8)
-            .onAppear { reader.scrollTo(ids[1], anchor: .center) }
+            .onAppear { reader.scrollTo(ids[isDuplicates ? selection.target : 1], anchor: .center) }
+            // Keep the strip still for consecutive taps. Follow only swipes and arrows.
+            .onChange(of: steppedPhoto) { _, id in
+                guard let id else { return }
+                withAnimation(AppTheme.Motion.standard) { reader.scrollTo(id, anchor: .center) }
+                steppedPhoto = nil
+            }
         }
     }
 
+    @ViewBuilder
     private func thumbnail(_ id: String, all: [String], ids: [String], side: CGFloat) -> some View {
         let isMarked = source.isMarked(id)
         let pane = ids.firstIndex(of: id)
         let position = (all.firstIndex(of: id) ?? 0) + 1
-        return CullThumbnail(asset: source.asset(for: id), photoLibrary: photoLibrary, side: side)
+        let tile = CullThumbnail(asset: source.asset(for: id), photoLibrary: photoLibrary, side: side)
             .frame(width: side, height: side)
             .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
             .deleteMark(isMarked, radius: AppTheme.Radius.sm)
             .overlay(alignment: .topTrailing) {
-                if !isMarked {
+                if !isMarked && !isDuplicates {
                     Circle().fill(.white)
                         .overlay(Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.black))
                         .frame(width: 18, height: 18)
@@ -693,20 +797,31 @@ struct PhotoCompareScreen: View {
                         .padding(3)
                 }
             }
-            .selectionRing(pane != nil, radius: 6, outset: AppTheme.Size.selectionRingGap)
+            .selectionRing(pane != nil, radius: AppTheme.Radius.sm, outset: AppTheme.Size.selectionRingGap)
             .contentShape(Rectangle())
-            .onTapGesture { show(id, in: 1, ids: ids) }
-            .draggable(id) {
-                CullThumbnail(asset: source.asset(for: id), photoLibrary: photoLibrary, side: side)
-                    .frame(width: side, height: side)
-                    .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
-            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Self.thumbnailLabel(position: position, count: all.count, isMarked: isMarked, pane: pane))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction(named: String(localized: "Show in A", comment: "VoiceOver: put this photo in compare pane A")) {
-                show(id, in: 0, ids: ids)
-            }
+        if isDuplicates {
+            Button {
+                let next = selection.pick(id, in: ids)
+                chosen = next.map(Optional.some)
+            } label: { tile }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Self.thumbnailLabel(position: position, count: all.count, isMarked: isMarked, pane: pane))
+            .accessibilityHint("Change photo \(Self.paneLetter(pane ?? selection.target))")
+        } else {
+            tile
+                .onTapGesture { show(id, in: 1, ids: ids) }
+                .draggable(id) {
+                    CullThumbnail(asset: source.asset(for: id), photoLibrary: photoLibrary, side: side)
+                        .frame(width: side, height: side)
+                        .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
+                }
+                .accessibilityAction(named: String(localized: "Show in A")) {
+                    show(id, in: 0, ids: ids)
+                }
+        }
     }
 
     private static func thumbnailLabel(position: Int, count: Int, isMarked: Bool, pane: Int?) -> String {
@@ -733,11 +848,12 @@ struct PhotoCompareScreen: View {
     /// Puts the next (or previous) photo into `slot`, skipping the one the
     /// other pane shows. Nothing to step to in a pair.
     private func step(_ slot: Int, in all: [String], ids: [String], by delta: Int) {
-        guard all.count > 2, var index = all.firstIndex(of: ids[slot]) else { return }
-        repeat {
-            index = (index + delta + all.count) % all.count
-        } while all[index] == ids[1 - slot]
-        show(all[index], in: slot, ids: ids)
+        guard let next = DuplicatePaneSelection.neighbor(in: all, pair: ids, slot: slot, delta: delta) else { return }
+        if isDuplicates {
+            selection.target = slot
+            steppedPhoto = next
+        }
+        show(next, in: slot, ids: ids)
     }
 
     // MARK: Geometry
@@ -760,14 +876,6 @@ struct PhotoCompareScreen: View {
         return source.storedAspect(of: id) ?? 1
     }
 
-    private func chip(_ title: String) -> some View {
-        Text(title)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.yellow)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(theme.overlayPill, in: Capsule())
-    }
 }
 
 /// One Duplicates group as a comparison. Every pane's Keep | Delete is the

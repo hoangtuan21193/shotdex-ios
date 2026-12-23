@@ -187,7 +187,7 @@ final class DuplicatesModel {
         didSet { scoresVersion &+= 1 }
     }
     @ObservationIgnored private var scoresVersion = 0
-    @ObservationIgnored private var sortedGroupsCache: (key: SortedGroupsKey, groups: [DuplicateGroup])?
+    @ObservationIgnored private var sortedGroupsCache: (key: SortedGroupsKey, groups: [DuplicateGroup], totals: DuplicatesSummary)?
     /// Each group's place in the list, given when it first showed. Only a
     /// change of sort re-ranks everything; later groups go to the end.
     @ObservationIgnored private var rank: [String: Int] = [:]
@@ -386,8 +386,13 @@ final class DuplicatesModel {
             }
         }
         let shown = groups.filter { filter.includes($0) && isInSourceFilter($0) }.sorted { (rank[$0.id] ?? 0) < (rank[$1.id] ?? 0) }
-        sortedGroupsCache = (key, shown)
+        sortedGroupsCache = (key, shown, DuplicatesSummary(groups: shown))
         return shown
+    }
+
+    var filteredTotals: DuplicatesSummary {
+        _ = sortedGroups
+        return sortedGroupsCache?.totals ?? DuplicatesSummary(groups: [])
     }
 
     private func sortedBySort(_ groups: [DuplicateGroup]) -> [DuplicateGroup] {

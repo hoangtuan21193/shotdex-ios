@@ -10,6 +10,7 @@ nhiều tài liệu trong thư mục [`docs/`](docs/README.md). **Không viết 
 | Mục tiêu sản phẩm, MVP | [`docs/00-overview/`](docs/00-overview/OV-01-product-goals-and-scope.md) |
 | Kiến trúc, database, luồng index | [`docs/01-basic-design/`](docs/01-basic-design/BD-01-system-architecture.md) |
 | Đặc tả từng màn hình | [`docs/02-functional-spec/`](docs/README.md#3-cây-tài-liệu) |
+| Duplicates, xác minh Exact và so sánh A/B | [FS-06.06](docs/02-functional-spec/FS-06-collections/06-duplicates.md) |
 | Extension, widget, Shortcuts | [`docs/03-extensions-and-integrations/`](docs/03-extensions-and-integrations/EX-01-shotdexkit-and-edit-extension.md) |
 | Hiệu năng, bộ nhớ, riêng tư, thiết bị | [`docs/04-non-functional-design/`](docs/04-non-functional-design/NF-01-performance.md) |
 | Kiểm thử, quy ước code | [`docs/05-testing-and-conventions/`](docs/05-testing-and-conventions/QA-01-test-strategy.md) |

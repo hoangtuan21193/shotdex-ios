@@ -27,3 +27,17 @@ enum DuplicatesFilter: Hashable, Sendable {
         }
     }
 }
+
+/// Filtered estimate if the largest file in each group is kept.
+/// Merge inputs count as photos but never as recoverable space.
+struct DuplicatesSummary: Equatable, Sendable {
+    private(set) var photos = 0
+    private(set) var bytes = 0
+
+    init(groups: [DuplicateGroup]) {
+        for group in groups {
+            photos += group.count
+            if group.sourceSet == nil { bytes += group.reclaimableBytes }
+        }
+    }
+}

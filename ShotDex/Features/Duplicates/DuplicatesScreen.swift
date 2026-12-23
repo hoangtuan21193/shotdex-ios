@@ -25,7 +25,6 @@ struct DuplicatesScreen: View {
 
     @State private var model: DuplicatesModel?
     @State private var containerWidth: CGFloat = 0
-    @State private var containerHeight: CGFloat = 0
     /// Magnification at the last density step of the pinch in progress.
     @State private var pinchAnchor: CGFloat = 1
     @State private var isPinching = false
@@ -103,16 +102,17 @@ struct DuplicatesScreen: View {
         let hasMarks = model.markedCount > 0
         ScrollViewReader { proxy in
         ScrollView {
+            if !model.sortedGroups.isEmpty {
+                overview(model)
+                    .padding(.horizontal, AppTheme.Size.screenMargin)
+                    .padding(.top, AppTheme.Spacing.md)
+            }
             cardList(model)
                 .padding(.horizontal, AppTheme.Size.screenMargin)
                 .padding(.top, AppTheme.Spacing.md)
-                // Room for the floating Delete bar, which only the phone
-                // has: growing the list on a wide screen when the first mark
-                // lands, and shrinking it after a delete, moved the list
-                // under the finger (Duo row D3).
-                .padding(.bottom, hasMarks && !isRegular ? 96 : AppTheme.Spacing.lg)
+                .padding(.bottom, AppTheme.Spacing.lg)
             if #unavailable(iOS 26.0) {
-                Color.clear.frame(height: hasMarks && !isRegular ? 0 : 90)
+                if !hasMarks && !isRegular { Color.clear.frame(height: 90) }
             }
         }
         .scrollPosition(id: $scrollAnchor, anchor: .top)
@@ -144,7 +144,7 @@ struct DuplicatesScreen: View {
             scrollAnchor = model.sortedGroups[target].id
         }
         #endif
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { containerWidth = $0.width; containerHeight = $0.height }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { containerWidth = $0 }
         .simultaneousGesture(pinch)
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
@@ -176,10 +176,8 @@ struct DuplicatesScreen: View {
                     .allowsHitTesting(false)
             }
         }
-        // Wide screens delete from the group card (§7.4a): no bottom bar,
-        // and the tab bar stays so the header never jumps.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if hasMarks && !isRegular {
+            if hasMarks {
                 deleteBar(model)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -189,7 +187,7 @@ struct DuplicatesScreen: View {
         // bar in that row and pushed the filter below it).
         .toolbar(hasMarks || isRegular ? .hidden : .automatic, for: .tabBar)
         .onChange(of: hasMarks) { navigation.hidesTabBar = hasMarks || isRegular }
-        .onAppear { if isRegular { navigation.hidesTabBar = true } }
+        .onAppear { navigation.hidesTabBar = hasMarks || isRegular }
         // Opening or closing the Duo while the screen is up (D5 duo-ux-review).
         .onChange(of: isRegular) { navigation.hidesTabBar = hasMarks || isRegular }
         .onDisappear {
@@ -420,39 +418,49 @@ struct DuplicatesScreen: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, AppTheme.Spacing.xxl)
             }
-        } else if isRegular {
-            // The running check is one line in the bar (ring, "Comparing ·
-            // 72 of 21,096", ✕), never a card over the list: the card came
-            // and went with every pass and pushed the list down under the
-            // finger (Duo rows D2, D3).
-            groupRows(model)
         } else {
             cards(model)
         }
     }
 
-    /// Wide screens (iPad, Duo inner): a vertical list, one row per group —
-    /// its photos big, side by side, scrolling sideways when they do not fit,
-    /// facts under each (FS-06.06 §7.4a — user 2026-11-16, after Immich's
-    /// screen, then "one group at a time wastes space").
-    private func groupRows(_ model: DuplicatesModel) -> some View {
-        let tile = DuplicateRowCard.tile(containerHeight: containerHeight)
-        let rowWidth = max(0, containerWidth - AppTheme.Size.screenMargin * 2 - DuplicateRowCard.padding * 2)
-        return LazyVStack(spacing: AppTheme.Spacing.md) {
-            ForEach(model.sortedGroups) { group in
-                Group {
-                    if model.isCollapsed(group) {
-                        DuplicateCollapsedRow(group: group, model: model)
-                    } else {
-                        DuplicateRowCard(group: group, model: model, preferredTile: tile, rowWidth: rowWidth)
-                    }
-                }
-                // Concentric with the 8pt card, drawn 2pt outside it.
-                .selectionRing(keyboardGroupId == group.id, radius: AppTheme.Radius.sm, outset: 2)
-                .id(group.id)
+    private func overview(_ model: DuplicatesModel) -> some View {
+        let totals = model.filteredTotals
+        let bytes = Self.byteFormatter.string(fromByteCount: Int64(totals.bytes))
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: AppTheme.Spacing.md) {
+                overviewTitle(model, bytes: totals.bytes > 0 ? bytes : nil)
+                Spacer(minLength: 0)
+                overviewCounts(model, photos: totals.photos)
             }
+            VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
+                overviewTitle(model, bytes: totals.bytes > 0 ? bytes : nil)
+                overviewCounts(model, photos: totals.photos)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollTargetLayout()
+        .monospacedDigit()
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder private func overviewTitle(_ model: DuplicatesModel, bytes: String?) -> some View {
+        if let bytes {
+            Text("~\(bytes) to free")
+                .font(.title2.bold())
+                .contentTransition(.numericText())
+        } else {
+            Text(model.filter.title).font(.title2.bold())
+        }
+    }
+
+    private func overviewCounts(_ model: DuplicatesModel, photos: Int) -> some View {
+        HStack(spacing: AppTheme.Spacing.xs) {
+            Text("\(model.sortedGroups.count) groups")
+            Text("·")
+            Text("\(photos) photos")
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
     }
 
     /// The shortcuts the sort menu offers: only those with something
@@ -472,15 +480,14 @@ struct DuplicatesScreen: View {
         let columnCount = DuplicateCardMetrics.cardColumns(contentWidth: contentWidth, isRegular: isRegular)
         let cardWidth = DuplicateCardMetrics.cardWidth(contentWidth: contentWidth, columns: columnCount)
         let metrics = DuplicateCardMetrics(
-            innerWidth: cardWidth - DuplicateCardMetrics.cardPadding * 2,
+            innerWidth: cardWidth,
             copyColumns: copyColumns
         )
         let columns = Array(repeating: GridItem(.flexible(), spacing: DuplicateCardMetrics.cardSpacing, alignment: .top),
                             count: columnCount)
-        return LazyVGrid(columns: columns, alignment: .leading, spacing: AppTheme.Spacing.md) {
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: AppTheme.Spacing.xl) {
             ForEach(model.sortedGroups) { group in
                 groupView(group, model: model, metrics: metrics)
-                    // Concentric with the 8pt card, drawn 2pt outside it.
                     .selectionRing(keyboardGroupId == group.id, radius: AppTheme.Radius.sm, outset: 2)
                     .id(group.id)
             }
@@ -493,7 +500,7 @@ struct DuplicatesScreen: View {
         if model.isCollapsed(group) {
             DuplicateCollapsedRow(group: group, model: model)
         } else if group.sourceSet != nil {
-            DuplicateSourceSetCard(group: group, model: model, metrics: metrics)
+            DuplicateSourceSetCard(group: group, model: model, metrics: metrics.fitting(photoCount: group.count))
         } else {
             DuplicateDecisionCard(group: group, model: model, metrics: metrics)
         }
@@ -642,8 +649,8 @@ struct DuplicatesScreen: View {
                 }
                 .font(.headline)
                 .foregroundStyle(.white)
-                .padding(.horizontal, AppTheme.Spacing.xl)
-                .frame(height: AppTheme.Size.minTouch)
+                .padding(.horizontal, AppTheme.Spacing.lg)
+                .frame(minHeight: AppTheme.Size.minTouch)
                 .background(theme.danger, in: Capsule())
                 .shadow(color: .black.opacity(0.18), radius: 7, y: 4)
             }
@@ -654,7 +661,8 @@ struct DuplicatesScreen: View {
                 : String(localized: "Delete \(count) photos", comment: "VoiceOver: the Delete button"))
         }
         .padding(.horizontal, AppTheme.Size.screenMargin)
-        .padding(.bottom, AppTheme.Spacing.sm)
+        .padding(.vertical, AppTheme.Spacing.sm)
+        .frame(maxWidth: .infinity)
         .background {
             LinearGradient(
                 colors: [theme.page.opacity(0), theme.page.opacity(0.78)],
@@ -989,13 +997,63 @@ private struct DuplicatesHeaderBand: View {
     }
 }
 
-// MARK: - Decision card
+/// A group is a photo section on the page. Secondary actions stay in its menu.
+private struct DuplicateGroupSummary: View {
+    @Environment(\.theme) private var theme
+    let group: DuplicateGroup
+    let model: DuplicatesModel
 
-/// One group as a decision: every photo in a same-size square cell, in the
-/// group's fixed order; the suggested keeper carries "Keep" and one reason,
-/// the copies say what they lack. No button row (2026-10-21): the ring marks,
-/// a tap opens Compare (Choose frames on a burst), a hold offers Keep all and
-/// Not duplicates (FS-06.06 §7.4).
+    var body: some View {
+        let marked = model.markedCount(in: group)
+        HStack(spacing: AppTheme.Spacing.sm) {
+            Text(model.sourceTitle(of: group) ?? DuplicatesScreen.dateText(group) ?? group.kind.title)
+                .font(.headline)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 0)
+            if marked > 0 {
+                Label(String(localized: "deleting \(marked)"), systemImage: "trash")
+                    .foregroundStyle(theme.danger)
+                    .layoutPriority(1)
+            } else {
+                Text("\(group.count) photos")
+                    .foregroundStyle(.secondary)
+            }
+            Menu {
+                if model.canCompare(group), group.kind != .burst {
+                    Button { model.compare(group) } label: {
+                        Label("Compare", systemImage: "rectangle.split.2x1")
+                    }
+                }
+                if marked > 0 {
+                    Button { model.unmark(group) } label: {
+                        Label("Unmark", systemImage: "trash.slash")
+                    }
+                }
+                Button {
+                    withAnimation(AppTheme.Motion.standard) { model.toggleKeepAll(group) }
+                } label: {
+                    Label(model.isKeptAll(group) ? String(localized: "Keeping all") : String(localized: "Keep all"),
+                          systemImage: "checkmark.circle")
+                }
+                Button {
+                    withAnimation(AppTheme.Motion.standard) { model.dismiss(group) }
+                } label: {
+                    Label("Not duplicates", systemImage: "eye.slash")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.headline)
+                    .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("More options")
+        }
+        .font(.subheadline)
+        .monospacedDigit()
+    }
+}
+
 private struct DuplicateDecisionCard: View {
     let group: DuplicateGroup
     let model: DuplicatesModel
@@ -1003,20 +1061,9 @@ private struct DuplicateDecisionCard: View {
 
     var body: some View {
         let keeper = model.keeper(of: group)
-        // Only photos and the words on them (2026-10-21): no title, no
-        // "to free", no notes, and every photo shown — no Show all. Every
-        // photo the same size, in the group's own order (2026-11-10).
         let metrics = metrics.fitting(photoCount: group.count)
-        VStack(alignment: .leading, spacing: DuplicateCardMetrics.barGap) {
-            // A group outside Photos Library says where it is (FS-19.04 §4).
-            if let title = model.sourceTitle(of: group) {
-                Text(title)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            DuplicateGroupBar(group: group, model: model)
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
+            DuplicateGroupSummary(group: group, model: model)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(group.members.enumerated()), id: \.element.id) { index, member in
                     let origin = metrics.origin(at: index)
@@ -1033,8 +1080,6 @@ private struct DuplicateDecisionCard: View {
             .frame(height: metrics.gridHeight(photoCount: group.count), alignment: .topLeading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(DuplicateCardMetrics.cardPadding)
-        .panelBox()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }
                             ?? String(localized: "\(group.sourceSet?.title ?? group.kind.title), \(group.count) photos",
@@ -1107,11 +1152,9 @@ private struct DuplicateDecisionCard: View {
             showsKeep: isKeeper && !isMarked,
             onToggleMark: { toggleMark(member) },
             factLines: captionLines(member, keeper: keeper),
-            chips: isKeeper && !isMarked ? keeperChips(keeper) : [],
-            isKeeper: isKeeper
+            chips: isKeeper && !isMarked ? keeperChips(keeper) : []
         )
-        // D7: a tap looks, the Keep/Trash pill marks. A burst is looked at frame by
-        // frame (2026-10-21: the card has no button row any more).
+        // Tapping the image opens Compare or the burst frame picker.
         .onTapGesture { open(member) }
         .sensoryFeedback(.selection, trigger: isMarked)
         .contextMenu {
@@ -1170,7 +1213,7 @@ private struct DuplicateDecisionCard: View {
 
     private func open(_ member: HashedPhoto) {
         if model.isSourceGroup(group) {
-            // A source's files have no side by side: a tap marks, as the pill does.
+            // A source's files have no side by side: a tap marks, as the corner check does.
             toggleMark(member)
         } else if group.kind == .burst {
             model.openFrames(group, at: member.assetId)
@@ -1182,7 +1225,7 @@ private struct DuplicateDecisionCard: View {
     private func accessibilityLabel(_ member: HashedPhoto, keeper: HashedPhoto?, isMarked: Bool) -> String {
         let isKeeper = member.assetId == keeper?.assetId
         var parts: [String] = []
-        if isKeeper { parts.append(String(localized: "Suggested to keep", comment: "VoiceOver: the photo the Duplicates card suggests keeping")) }
+        if isKeeper && !isMarked { parts.append(String(localized: "Suggested to keep", comment: "VoiceOver: the photo the Duplicates card suggests keeping")) }
         parts.append(facts(member))
         let traits = model.traits(of: member.assetId)
         if traits.isFavorite { parts.append(String(localized: "favorite")) }
@@ -1294,11 +1337,7 @@ private struct DuplicateCollapsedRow: View {
 
 // MARK: - Thumbnail
 
-/// Square thumbnail. Top right, a Keep / Trash pill that flips on a tap
-/// (FS-06.06 §14.6); a marked tile is dimmed under the theme's scrim
-/// (`deleteMark`, Darkroom 18i D5) — the pill already says Trash, so the
-/// bin badge shows only where the pill is off.
-/// The suggested keeper carries a "Suggested" chip.
+/// The corner selects for deletion. The photo itself opens the comparison.
 struct DuplicateThumbnail: View {
     @Environment(\.theme) private var theme
     @Environment(PhotoLibraryService.self) private var photoLibrary
@@ -1312,22 +1351,20 @@ struct DuplicateThumbnail: View {
     let isMarked: Bool
     let showsKeep: Bool
     var showsMarkBadge = true
-    /// The pill's action. Its hit area is 44pt tall though it draws 24–26pt
-    /// (AC-C2); the rest of the tile belongs to the tap that opens Compare.
+    /// The rest of the tile belongs to the tap that opens Compare.
     var onToggleMark: (() -> Void)?
     /// Pixel size and file size (or a series frame's seconds), on the photo
     /// rather than under it (board `PH_DuplicatesLargeGroup`).
     var factLines: [String] = []
     /// The keeper's reasons — Edited, RAW, Favorite — bottom left, above "Suggested".
     var chips: [String] = []
-    var isKeeper = false
 
     @State private var image: UIImage?
     @State private var requestId: PHImageRequestID?
     @State private var requestedSide: CGFloat = 0
 
     var body: some View {
-        Color(.tertiarySystemBackground)
+        theme.fill
             .frame(width: side, height: side)
             .overlay {
                 if let image {
@@ -1343,71 +1380,37 @@ struct DuplicateThumbnail: View {
             .clipShape(RoundedRectangle.app(radius))
             .deleteMark(isMarked, radius: radius, showsBadge: !showsMarkBadge, badgeSize: side < 76 ? 16 : 18)
             .overlay(alignment: .topTrailing) {
-                if showsMarkBadge {
-                    // FS-06.06 §14.6 (after Immich): the tile says in words
-                    // what will happen to it — Keep or Trash — and a tap flips
-                    // it. 44pt tall to hit, drawn 26 (24 on a small cell).
-                    // Under 76pt the words would reach the tile's left edge
-                    // ("Trash" ≈ 62pt drawn): the symbol alone.
-                    let compact = side < 76
-                    let pill = KeepTrashPill(isTrash: isMarked, compact: compact, small: side < 90)
-                        .padding(5)
-                    if let onToggleMark {
-                        // VoiceOver reaches the toggle through the tile's own
-                        // named action; the tile is one element.
-                        Button(action: onToggleMark) { pill }
-                            .buttonStyle(.plain)
-                            .minimumHitTarget(drawnHeight: side < 90 ? 34 : 36)
-                            .padding(.horizontal, compact ? 5 : 0)
+                if showsMarkBadge, let onToggleMark {
+                    Button(action: onToggleMark) {
+                        SelectionCheck(isMarked, style: .overlay, font: side < 90 ? .title3 : .title2)
+                            .frame(width: AppTheme.Size.minTouch, height: AppTheme.Size.minTouch)
                             .contentShape(Rectangle())
-                            .padding(.horizontal, compact ? -5 : 0)
-                    } else {
-                        pill.accessibilityHidden(true)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(isMarked ? String(localized: "Keep") : String(localized: "Move to Trash"))
                 }
             }
             .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 4) {
-                    // The keeper's reasons sit above "Suggested": the top
-                    // corner belongs to the Keep/Trash pill. Under 100pt the
-                    // chip has no room; "Suggested" alone says which one stays.
-                    if !chips.isEmpty, side >= 100 {
-                        HStack(spacing: AppTheme.Spacing.xs) {
-                            ForEach(chips, id: \.self) { chip in
-                                PhotoOverlayPill(chip, size: .small)
-                            }
-                        }
-                    }
-                    // A cell under 76pt is all photo: the pill says Keep or
-                    // Trash and VoiceOver reads the rest from the tile.
-                    if side >= 76 {
-                    HStack(alignment: .bottom, spacing: AppTheme.Spacing.xs) {
-                        if showsKeep {
-                            PhotoOverlayPill(String(localized: "Suggested", comment: "Duplicates: chip on the photo the app suggests keeping"))
-                                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        }
-                        if !factLines.isEmpty {
-                            VStack(alignment: .leading, spacing: 0) {
-                                ForEach(Array(factLines.enumerated()), id: \.offset) { index, line in
-                                    Text(line)
-                                        .fontWeight(index == 0 ? .semibold : .regular)
-                                        .opacity(index == 0 ? 1 : 0.85)
+                if side >= 76 {
+                    Group {
+                        if isMarked {
+                            PhotoOverlayPill(String(localized: "Trash"), systemImage: "trash.fill", size: .small)
+                        } else if showsKeep {
+                            let title = String(localized: "Suggested")
+                            ViewThatFits(in: .horizontal) {
+                                if let reason = chips.first {
+                                    PhotoOverlayPill(title + " · " + reason, size: .small)
                                 }
+                                PhotoOverlayPill(title, size: .small)
                             }
-                            .font(.system(size: 11))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(theme.overlayPill, in: RoundedRectangle.app(AppTheme.Radius.sm))
+                        } else if !factLines.isEmpty {
+                            PhotoOverlayPill(factLines.joined(separator: " · "), size: .small)
                         }
                     }
-                    }
+                    .padding(side > 120 ? AppTheme.Spacing.sm : AppTheme.Spacing.xs)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 }
-                .frame(maxWidth: max(0, side - 10), alignment: .leading)
-                .padding(side > 120 ? AppTheme.Spacing.sm : 5)
-                .accessibilityHidden(true)
             }
             .contentShape(Rectangle())
             .onAppear(perform: loadThumbnail)
@@ -1504,375 +1507,6 @@ private struct DuplicatesAlerts: ViewModifier {
         } message: {
             Text(model.errorMessage ?? "")
         }
-    }
-}
-
-/// Keep or Trash, in words, on a duplicate (FS-06.06 §14.6): dark glass with
-/// a check while it stays, red with a bin once it is marked. A cell under
-/// 76pt keeps only the symbol.
-struct KeepTrashPill: View {
-    @Environment(\.theme) private var theme
-    let isTrash: Bool
-    var compact = false
-    var small = false
-
-    var body: some View {
-        let height: CGFloat = small ? 24 : 26
-        HStack(spacing: 4) {
-            Image(systemName: isTrash ? "trash" : "checkmark")
-                .font(.system(size: small ? 10 : 11, weight: .bold))
-            if !compact {
-                Text(isTrash
-                     ? String(localized: "Trash", comment: "Duplicates: pill on a photo marked for deletion; tap to keep it")
-                     : String(localized: "Keep", comment: "Duplicates: pill on a photo that stays; tap to mark it for deletion"))
-                    .font(.system(size: small ? 12 : 13, weight: .semibold))
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-        }
-        .foregroundStyle(.white)
-        .padding(.horizontal, compact ? 0 : 8)
-        .frame(minWidth: height, minHeight: height, maxHeight: height)
-        .background(isTrash ? theme.danger : theme.overlayPill, in: Capsule())
-        .shadow(color: .black.opacity(0.35), radius: 2)
-    }
-}
-
-
-/// The bar over every group's photos, on every device (FS-06.06 §7.4,
-/// §7.4a — user 2026-11-16): All Keep / All Trash on the left, Keep All or
-/// Delete N on the right, the switch and the pill the same height.
-struct DuplicateGroupBar: View {
-    @Environment(\.theme) private var theme
-    static let height: CGFloat = 32
-
-    let group: DuplicateGroup
-    let model: DuplicatesModel
-    /// Wide rows: where the group is, after the switch (board IP_Duplicates).
-    var title: String? = nil
-
-    private var markedIds: [String] {
-        group.members.map(\.assetId).filter { model.isMarked($0) }
-    }
-
-    var body: some View {
-        let marked = markedIds
-        let everyKept = marked.isEmpty
-        let everyTrashed = marked.count == group.count
-        return HStack(spacing: AppTheme.Spacing.md) {
-            // Words when they fit, glyphs when they do not: beside "Keep All
-            // 3 Photos" on a 402pt phone the words cut to "All…" (row 22b).
-            // VoiceOver reads the words either way.
-            ViewThatFits(in: .horizontal) {
-                selectSwitch(everyKept: everyKept, everyTrashed: everyTrashed, showsTitles: true)
-                selectSwitch(everyKept: everyKept, everyTrashed: everyTrashed, showsTitles: false)
-            }
-            .layoutPriority(1)
-            if let title {
-                Text(title)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .accessibilityHidden(true)
-            }
-            Spacer(minLength: 0)
-            if marked.isEmpty {
-                Button {
-                    withAnimation(AppTheme.Motion.standard) { model.toggleKeepAll(group) }
-                } label: {
-                    // Says how many it keeps (FS-21 Q6, AC-56): "Keep All 3 Photos".
-                    Label(String(localized: "Keep All \(group.count) Photos", comment: "Duplicates card: keep every photo of this group; the number is the group's size (always 2 or more)"),
-                          systemImage: "checkmark")
-                        .barPill(fill: theme.accentFill, foreground: theme.onAccentFill)
-                }
-                .buttonStyle(.plain)
-            } else {
-                Button(role: .destructive) {
-                    let ids = Set(marked)
-                    Task { await model.delete(ids: ids) }
-                } label: {
-                    Label(String(localized: "Delete \(marked.count)", comment: "Duplicates card: delete this group's photos marked Trash"),
-                          systemImage: "trash")
-                        .barPill(fill: theme.danger)
-                }
-                .buttonStyle(.plain)
-                .disabled(model.isDeleting)
-            }
-        }
-        .frame(height: DuplicateGroupBar.height)
-    }
-
-    private func selectSwitch(everyKept: Bool, everyTrashed: Bool, showsTitles: Bool) -> some View {
-        HStack(spacing: 0) {
-            selectButton(String(localized: "All Keep", comment: "Duplicates card: take every Trash mark off this group"),
-                         symbol: "checkmark", isOn: everyKept, showsTitle: showsTitles) {
-                withAnimation(AppTheme.Motion.standard) { model.keepEvery(in: group) }
-            }
-            selectButton(String(localized: "All Trash", comment: "Duplicates card: mark every photo of this group for Trash"),
-                         symbol: "trash", isOn: everyTrashed, showsTitle: showsTitles) {
-                withAnimation(AppTheme.Motion.standard) { model.markAll(in: group) }
-            }
-        }
-        .padding(2)
-        .background(theme.fill, in: Capsule())
-        .fixedSize()
-    }
-
-    private func selectButton(
-        _ title: String,
-        symbol: String,
-        isOn: Bool,
-        showsTitle: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: symbol)
-                .labelStyle(BarSwitchLabelStyle(showsTitle: showsTitle))
-                .font(.footnote.weight(.semibold))
-                .padding(.horizontal, AppTheme.Spacing.md)
-                .frame(height: DuplicateGroupBar.height - 4)
-                .background(isOn ? Color(.systemFill) : .clear, in: Capsule())
-                .contentShape(Capsule())
-                .minimumHitTarget(drawnHeight: DuplicateGroupBar.height - 4)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(title))
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-}
-
-/// Title and icon, or the icon alone with the title kept for VoiceOver.
-private struct BarSwitchLabelStyle: LabelStyle {
-    let showsTitle: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        if showsTitle {
-            Label(configuration)
-        } else {
-            configuration.icon
-        }
-    }
-}
-
-// MARK: - Wide-screen group rows (FS-06.06 §7.4a)
-
-/// One group on a wide screen, one row of the list: All Keep / All Trash on
-/// the left, the resolving button on the right, the photos side by side —
-/// shrunk until the whole group fits, down to 150pt; a bigger group scrolls
-/// sideways with the hidden edge fading out (Duo row D4) — and under each
-/// the facts that tell copies apart.
-private struct DuplicateRowCard: View {
-    @Environment(\.theme) private var theme
-    static let padding: CGFloat = 12
-    static let photoGap: CGFloat = DuplicateRowLayout.gap
-    /// 240 on an iPad, smaller on the Duo's 669pt-tall inner screen, so two
-    /// groups and more fit on screen.
-    static func tile(containerHeight: CGFloat) -> CGFloat {
-        min(240, max(160, ((containerHeight - 320) / 2).rounded(.down)))
-    }
-
-    let group: DuplicateGroup
-    let model: DuplicatesModel
-    /// The height-based size (`tile(containerHeight:)`).
-    let preferredTile: CGFloat
-    /// The card's width inside its padding.
-    let rowWidth: CGFloat
-
-    private var tile: CGFloat {
-        DuplicateRowLayout.tile(preferred: preferredTile, count: group.count, rowWidth: rowWidth)
-    }
-
-    var body: some View {
-        let keeper = model.keeper(of: group)
-        let tile = tile
-        VStack(alignment: .leading, spacing: AppTheme.Spacing.sm) {
-            DuplicateGroupBar(group: group, model: model, title: model.sourceTitle(of: group))
-            // Not lazy: a group is a handful of photos, and every one of them
-            // is measured for the fade.
-            VideoOverflowScrollRow(fadeColor: theme.surface) {
-                HStack(alignment: .top, spacing: Self.photoGap) {
-                    ForEach(group.members) { member in
-                        VStack(spacing: AppTheme.Spacing.xs) {
-                            photo(member, keeper: keeper, tile: tile)
-                            DuplicateRowFacts(member: member, model: model, isMarked: model.isMarked(member.assetId), showsIcons: tile >= 220)
-                        }
-                        .frame(width: tile)
-                    }
-                }
-            }
-        }
-        // Fixed 26pt fact rows on 150–160pt tiles, the 32/28pt group bar and
-        // its pills cannot reflow: past xxLarge they clipped (D26). VoiceOver
-        // reads every value in full; the rest of the screen still scales.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(Self.padding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .panelBox()
-        .onAppear { model.loadTraits(for: group) }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(model.sourceTitle(of: group).map { "\($0), \(group.count) photos" }
-                            ?? String(localized: "\(group.kind.title), \(group.count) photos",
-                                      comment: "VoiceOver: a Duplicates group row on a wide screen"))
-    }
-
-    private func photo(_ member: HashedPhoto, keeper: HashedPhoto?, tile: CGFloat) -> some View {
-        let isKeeper = member.assetId == keeper?.assetId
-        let isMarked = model.isMarked(member.assetId)
-        return DuplicateThumbnail(
-            asset: model.assetsById[member.assetId],
-            photoId: model.photoId(ofMember: member.assetId),
-            side: tile,
-            radius: AppTheme.Radius.sm,
-            isMarked: isMarked,
-            showsKeep: isKeeper && !isMarked,
-            onToggleMark: { withAnimation(AppTheme.Motion.standard) { model.toggleMark(member.assetId, in: group) } },
-            // The facts under the tile name the albums (row D11).
-            factLines: isKeeper ? [] : model.caption(of: member, in: group, keeper: keeper, includesAlbum: false),
-            chips: isKeeper && !isMarked ? Array(model.reasons(for: group, keeper: keeper).map(\.title).prefix(1)) : [],
-            isKeeper: isKeeper
-        )
-        .contentShape(Rectangle())
-        .onTapGesture { open(member) }
-        // One element, as on the phone card: a bare tap gesture is no button
-        // to VoiceOver, so Compare (Choose frames) had no way in (D5 a11y).
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenLabel(member, isKeeper: isKeeper, isMarked: isMarked, keeper: keeper))
-        // The label ends in "Trash" or "Keep": a Selected trait on top said
-        // "selected" for a photo about to go (D28).
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { open(member) }
-        .accessibilityAction(named: isMarked
-                             ? String(localized: "Keep", comment: "VoiceOver action on a tile marked Trash: keep it")
-                             : String(localized: "Move to Trash", comment: "VoiceOver action on a tile: mark it for deletion")) {
-            withAnimation(AppTheme.Motion.standard) { model.toggleMark(member.assetId, in: group) }
-        }
-    }
-
-    private func open(_ member: HashedPhoto) {
-        if model.isSourceGroup(group) {
-            // A source's files have no side by side: a tap marks.
-            withAnimation(AppTheme.Motion.standard) { model.toggleMark(member.assetId, in: group) }
-        } else if group.kind == .burst {
-            model.openFrames(group, at: member.assetId)
-        } else {
-            model.compare(group, from: member.assetId)
-        }
-    }
-
-    /// File name, whether it is the suggestion, what it lacks, and the
-    /// pill's word; the facts under it are their own element.
-    private func spokenLabel(_ member: HashedPhoto, isKeeper: Bool, isMarked: Bool, keeper: HashedPhoto?) -> String {
-        var parts: [String] = []
-        if let name = DuplicateReview.fileName(of: member, traits: model.traits(of: member.assetId)) { parts.append(name) }
-        if isKeeper { parts.append(String(localized: "Suggested to keep", comment: "VoiceOver: the photo the Duplicates card suggests keeping")) }
-        if !isKeeper { parts += model.caption(of: member, in: group, keeper: keeper, includesAlbum: false) }
-        parts.append(isMarked
-                     ? String(localized: "Trash", comment: "VoiceOver: state of a tile marked for deletion")
-                     : String(localized: "Keep", comment: "VoiceOver: state of a tile that stays"))
-        return parts.joined(separator: ", ")
-    }
-}
-
-private extension View {
-    /// The group bar's action pill, as tall as the switch beside it.
-    func barPill(fill: Color, foreground: Color = .white) -> some View {
-        font(.footnote.weight(.semibold))
-            .foregroundStyle(foreground)
-            .padding(.horizontal, AppTheme.Spacing.md)
-            .frame(height: DuplicateGroupBar.height)
-            .background(fill, in: Capsule())
-            .contentShape(Capsule())
-            // The pill says what it does in full; the switch beside it is
-            // the one that gives way (to glyphs).
-            .fixedSize()
-            .minimumHitTarget(drawnHeight: DuplicateGroupBar.height)
-    }
-}
-
-/// The rows under a photo on the wide card: what tells two copies apart.
-///
-/// Darkroom exception (DESIGN.md §2a): the values stay proportional with
-/// monospaced digits, not the mono readout face. `DuplicateRowLayout` sizes
-/// the column from these widths and its tests measure them in en-US and
-/// de-DE; the wider mono face would push the file name into truncation.
-private struct DuplicateRowFacts: View {
-    @Environment(\.theme) private var theme
-    let member: HashedPhoto
-    let model: DuplicatesModel
-    let isMarked: Bool
-    /// Off on the Duo's smaller tiles, so Size and Date fit (board DI_Duplicates).
-    var showsIcons = true
-
-    var body: some View {
-        let albums = model.traits(of: member.assetId).albums
-        VStack(spacing: 0) {
-            row("doc", String(localized: "File", comment: "Duplicates wide card: file name row"),
-                DuplicateReview.fileName(of: member, traits: model.traits(of: member.assetId)) ?? "—")
-            Hairline()
-            row("aspectratio", String(localized: "Size", comment: "Duplicates wide card: dimensions and file size row"), size)
-            Hairline()
-            row("calendar", String(localized: "Date", comment: "Duplicates wide card: capture date row"), date)
-            Hairline()
-            row("rectangle.stack", String(localized: "Albums", comment: "Duplicates wide card: albums row"),
-                albums.isEmpty
-                    ? String(localized: "None", comment: "Duplicates wide card: the photo is in no album")
-                    : albums.count == 1 ? albums[0]
-                    : String(localized: "In \(albums.count) albums", comment: "Duplicates wide card: number of albums the photo is in"))
-        }
-        // A well sunk into the panel: the page colour, not a lighter grey box.
-        .background(isMarked ? theme.danger.opacity(0.12) : theme.page,
-                    in: RoundedRectangle.app(AppTheme.Radius.sm))
-        // One stop, "File, IMG_0042.HEIC, Size, …", not eight (D5 a11y).
-        .accessibilityElement(children: .combine)
-    }
-
-    private var size: String {
-        // Megapixels, not 6240×4160: the full dimensions do not fit a 160pt
-        // Duo tile beside the file size (Duo screenshot 2026-11-16).
-        var parts: [String] = []
-        if let width = member.width, let height = member.height {
-            let megapixels = (Double(width * height) / 1_000_000).formatted(.number.precision(.fractionLength(0...1)))
-            parts.append(String(localized: "\(megapixels) MP", comment: "Duplicates wide card: photo resolution in megapixels"))
-        }
-        if let bytes = DuplicateReview.fileSize(of: member, traits: model.traits(of: member.assetId)) {
-            parts.append(DuplicatesScreen.byteFormatter.string(fromByteCount: Int64(bytes)))
-        }
-        return parts.isEmpty ? "—" : parts.joined(separator: " · ")
-    }
-
-    private var date: String {
-        guard let seconds = member.creationDate else { return "—" }
-        return DuplicateRowLayout.factDate(Date(timeIntervalSince1970: TimeInterval(seconds)))
-    }
-
-    private func row(_ symbol: String, _ label: String, _ value: String) -> some View {
-        // Spacing and padding are `DuplicateRowLayout`'s, which the tests
-        // measure the date against in en-US and de-DE (row D10).
-        HStack(spacing: DuplicateRowLayout.factSpacing) {
-            if showsIcons {
-                Image(systemName: symbol)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 18)
-                    .accessibilityHidden(true)
-            }
-            Text(label)
-                .foregroundStyle(.secondary)
-                .fixedSize()
-            // The HStack's two gaps already part label and value.
-            Spacer(minLength: 0)
-            Text(value)
-                .lineLimit(1)
-                .minimumScaleFactor(DuplicateRowLayout.factMinimumScale)
-                .layoutPriority(1)
-                .truncationMode(.middle)
-                .allowsTightening(true)
-                .monospacedDigit()
-        }
-        .font(.footnote)
-        .padding(.horizontal, showsIcons ? AppTheme.Spacing.md : DuplicateRowLayout.factPadding)
-        .frame(height: 26)
     }
 }
 

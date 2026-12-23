@@ -86,8 +86,9 @@ struct DuplicateQualityStore: Sendable {
             for start in stride(from: 0, to: ids.count, by: 500) {
                 let chunk = Array(ids[start..<min(start + 500, ids.count)])
                 let rows = try Row.fetchCursor(db, sql: """
-                    SELECT assetId, featurePrint FROM duplicate_quality
-                    WHERE featurePrint IS NOT NULL AND assetId IN (\(databaseQuestionMarks(count: chunk.count)))
+                    SELECT q.assetId, q.featurePrint FROM duplicate_quality q
+                    JOIN photo_metadata p ON p.assetId = q.assetId AND p.modificationDate IS q.modificationDate
+                    WHERE q.featurePrint IS NOT NULL AND q.assetId IN (\(databaseQuestionMarks(count: chunk.count)))
                     """, arguments: StatementArguments(chunk))
                 while let row = try rows.next() {
                     if let data: Data = row["featurePrint"], !data.isEmpty { result[row["assetId"]] = data }

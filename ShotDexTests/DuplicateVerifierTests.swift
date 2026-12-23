@@ -10,6 +10,12 @@ struct DuplicateVerifierTests {
                     fileSize: 1_000, creationDate: created, isFavorite: false)
     }
 
+    private func original(_ id: String, _ digest: String = "abc") -> HashedPhoto {
+        var result = photo(id)
+        result.contentChecksum = digest
+        return result
+    }
+
     private func distances(_ table: [Set<String>: Float]) -> (String, String) -> Float? {
         { a, b in table[[a, b]] }
     }
@@ -35,14 +41,39 @@ struct DuplicateVerifierTests {
     /// were measured with identical hashes. The group waits.
     @Test func withoutPrintsNothingButExactShows() {
         let similar = DuplicateGroup(members: [photo("a"), photo("b")], kind: .similar)
-        let exact = DuplicateGroup(members: [photo("c"), photo("d")], kind: .exact)
+        let exact = DuplicateGroup(members: [original("c"), original("d")], kind: .exact)
         let result = DuplicateVerifier.verify([similar, exact]) { _, _ in nil }
         #expect(result.map(\.id) == ["c"])
     }
 
     @Test func exactCopiesPassUntouched() {
-        let group = DuplicateGroup(members: [photo("a"), photo("b")], kind: .exact)
+        let group = DuplicateGroup(members: [original("a"), original("b")], kind: .exact)
         #expect(DuplicateVerifier.verify([group]) { _, _ in 1.5 } == [group])
+    }
+
+    @Test func metadataCollisionNeedsVisionAndNeverEntersExact() {
+        let candidates = DuplicateGrouper.groups(from: [original("a"), original("b", "def")])
+        #expect(DuplicateVerifier.verify(candidates) { _, _ in nil }.isEmpty)
+        #expect(DuplicateVerifier.verify(candidates) { _, _ in 0.8 }.isEmpty)
+        #expect(DuplicateVerifier.verify(candidates) { _, _ in 0.1 }.map(\.kind) == [.similar])
+    }
+
+    @Test func cachedExactSplitsByDigestAndExcludesLiveOrEditedOriginals() {
+        var live = original("live")
+        live.isEditedOrLive = true
+        let group = DuplicateGroup(members: [
+            original("a"), photo("unknown"), original("b", "def"), live,
+            original("c"), original("d", "def"),
+        ], kind: .exact)
+        let result = DuplicateVerifier.verify([group]) { _, _ in nil }
+        #expect(result.map(\.memberIds) == [Set(["a", "c"]), Set(["b", "d"])])
+        #expect(result.allSatisfy { $0.kind == .exact })
+    }
+
+    @Test func missingChecksumsCannotProveAnExactMatch() {
+        let group = DuplicateGroup(members: [photo("a"), photo("b")], kind: .exact)
+        #expect(DuplicateVerifier.verify([group]) { _, _ in nil }.isEmpty)
+        #expect(DuplicateVerifier.verify([group]) { _, _ in 0.2 }.map(\.kind) == [.similar])
     }
 
     /// A burst is cut where a frame stops matching the one before it, and

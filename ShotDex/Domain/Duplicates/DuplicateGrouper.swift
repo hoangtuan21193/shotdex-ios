@@ -76,8 +76,8 @@ struct HashedPhoto: Hashable, Sendable, Identifiable {
 /// pill each (decided 2026-10-21): the old Copies / Smaller copies /
 /// Look-alikes / Same moment / Screenshots row was too many.
 enum DuplicateKind: String, CaseIterable, Sendable, Identifiable {
-    /// The same pixels saved twice: same hash, same size, same capture
-    /// second, file sizes within 1%. Removing one loses nothing.
+    /// Photos nominates copies by metadata. DuplicateVerifier requires
+    /// matching original checksums before presenting them as Exact.
     case exact
     /// Near the same picture — a look-alike, or a smaller re-save of one
     /// (WhatsApp, an export): worth a look before anything goes.

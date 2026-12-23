@@ -70,7 +70,7 @@ Ba loại, mỗi loại một viên lọc (người dùng chốt 2026-10-21: hà
 
 | Loại (chữ trên màn) | Luật | Bản giữ đề xuất |
 |---|---|---|
-| **Exact** | ảnh giống y hệt: dấu vân tay bằng nhau, cùng kích thước pixel, cùng giây chụp (hoặc cùng ngày sửa khi thiếu ngày chụp), **và dung lượng file lệch ≤ 1%** (bản nén lại ở chất lượng khác thì không phải Exact). **Cùng tên file** sau khi bỏ đuôi bản sao (`IMG_1 2`, `IMG_1 (1)`, `IMG_1-2`, `IMG_1 copy`; không bỏ `_2` vì điện thoại đánh số khung burst như vậy); thiếu tên thì dung lượng phải bằng đúng (2026-10-22: máy ảnh chụp 10–30 khung/giây cho hai khung HAT_1079/HAT_1080 cùng hash, cùng giây, lệch 0,14% dung lượng — 110/119 nhóm Exact trên máy thật là khung liên tiếp như vậy). Mọi ảnh của nhóm cùng kích thước | luật file D3: đã chỉnh → favorite → file lớn hơn → nhiều pixel hơn |
+| **Exact** | Trong Photos, chỉ hiển thị khi SHA-256 của các bản gốc trùng nhau (§14.2). Điều kiện đề cử theo metadata trước khi xác minh: dấu vân tay bằng nhau, cùng kích thước pixel, cùng giây chụp (hoặc cùng ngày sửa khi thiếu ngày chụp), **và dung lượng file lệch ≤ 1%** (bản nén lại ở chất lượng khác thì không phải Exact). **Cùng tên file** sau khi bỏ đuôi bản sao (`IMG_1 2`, `IMG_1 (1)`, `IMG_1-2`, `IMG_1 copy`; không bỏ `_2` vì điện thoại đánh số khung burst như vậy); thiếu tên thì dung lượng phải bằng đúng (2026-10-22: máy ảnh chụp 10–30 khung/giây cho hai khung HAT_1079/HAT_1080 cùng hash, cùng giây, lệch 0,14% dung lượng — 110/119 nhóm Exact trên máy thật là khung liên tiếp như vậy). Mọi ảnh của nhóm cùng kích thước | luật file D3: đã chỉnh → favorite → file lớn hơn → nhiều pixel hơn |
 | **Similar** | (a) **bản nhỏ**: thành phần liên thông của quan hệ "y hệt" ở trên **cộng** quan hệ "bản nhỏ" (lệch ≤ 6/64 bit, cùng tỷ lệ khung ±2%, nhỏ hơn ≥ 25% cạnh dài, cùng giây chụp **hoặc** bản nhỏ thiếu ngày chụp EXIF — gửi lại qua WhatsApp/Zalo/AirDrop, bản xuất cỡ nhỏ), khi nhóm có **ít nhất hai kích thước**; (b) **ảnh gần giống**: lệch ≤ 10/64 bit **với mọi ảnh khác trong nhóm** (liên kết đầy đủ, 2026-11-10; trước đó chỉ so với ảnh đầu nhóm nên hai thành viên có thể lệch 20 bit), cùng tỷ lệ khung ±2% — **thiếu kích thước thì không gom**, ảnh chụp màn hình chỉ gom với ảnh chụp màn hình — không thuộc loại khác. Hash chỉ **đề cử**; nhóm chỉ hiện khi Vision xác nhận (§4a) | (a) bản lớn hơn, **trừ khi** có bản xuất đã chỉnh (§7.4); (b) theo điểm chất lượng (§6), rồi D3 |
 | **Burst** | chuỗi theo thời gian: tấm kế cách tấm **ngay trước** ≤ 10 s và lệch ≤ 16 bit, mọi tấm lệch ≤ 20 bit **so với tấm đầu chuỗi** (không trôi sang cảnh khác), cùng tỷ lệ khung, tối thiểu **3** ảnh, rồi Vision xác nhận từng bước (§4a); burst PhotoKit (≥ 2 khung app thấy được) luôn vào đây | theo điểm chất lượng (§6) |
 
@@ -82,7 +82,7 @@ lệch vài bit — đo trên bộ ảnh thử, hai hoa văn khác nhau có hash
 
 - Similar: **mọi cặp** trong nhóm cách nhau ≤ **0.4**; nhóm tách thành các cụm thoả điều đó, cụm < 2 ảnh bị bỏ.
 - Burst: mỗi khung cách khung **ngay trước** ≤ **0.55**; chuỗi bị cắt ở khung đổi cảnh, đoạn < 3 khung bị bỏ.
-- Exact và bracket/focus stack không qua bước này (Exact đã chứng minh bằng kích thước, giây và tên file; bracket vốn khác
+- Exact và bracket/focus stack không qua bước này (Exact đã xác minh bằng SHA-256; bracket vốn khác
   sáng).
 - **Thiếu print** (chưa so, chỉ có trên iCloud khi không dùng mạng) thì cặp đó **không** được tính là giống — nhóm chờ, không
   hiện sai.
@@ -101,7 +101,7 @@ lệch vài bit — đo trên bộ ảnh thử, hai hoa văn khác nhau có hash
   hỏng) chỉ khớp **bản y hệt** (Exact — dung lượng phải bằng đúng, và bản nhỏ khi cùng giây chụp) — không bao giờ "lệch ≤ 10 bit". Hai
   dấu vân tay như vậy luôn gần nhau dù ảnh khác hẳn; trước đây chuỗi "bản nhỏ thiếu EXIF" nối 52 ảnh không liên quan
   thành một nhóm (test `DuplicateGrouperTests.lowDetailHashesNeverNearMatch`).
-- Exact đòi cùng giây chụp vì một chuỗi tripod (góc phố, 20 khung) có dấu vân tay bằng nhau nhưng là 20 khoảnh khắc khác
+- Khi đề cử theo metadata, bước gom đòi cùng giây chụp vì một chuỗi tripod (góc phố, 20 khung) có dấu vân tay bằng nhau nhưng là 20 khoảnh khắc khác
   nhau; v2 gộp chúng vào Exact và đề nghị Merge.
 - Burst của máy ảnh (Sony 10 fps) và burst iPhone giờ cùng một loại, cùng một màn chọn khung (§8).
 - Ảnh **không có ngày chụp** không vào Burst (không đoán), vẫn vào các loại khác.
@@ -235,37 +235,27 @@ tắt chỉ thêm một bước). Màn không ghi tổng "~GB to free" (người
 
 ### 7.4 Thẻ nhóm
 
-Thẻ bo `r-lg`, đệm 12:
+Mỗi nhóm là một phần trên nền trang, ảnh sát lề nội dung. Đầu danh sách hiển thị số nhóm, số ảnh và dung lượng
+ước tính có thể giải phóng trong bộ lọc và nguồn hiện tại nếu giữ tệp lớn nhất từng nhóm. Bỏ qua bộ nguyên liệu
+khi tính dung lượng. Nếu không có số byte ước tính thì hiện tên loại. Tiến trình quét vẫn nằm cạnh bộ lọc.
 
-- **Thẻ chỉ có ảnh và chữ nhỏ trên ảnh** (người dùng 2026-10-21): không tên loại, không *"~MB to free"*, không dòng ngày,
-  không dòng ghi chú dưới lưới (*"N kept: …"*, *"New photo since…"*). Loại nhóm đã có ở hàng lọc. VoiceOver vẫn đọc tên nhóm (*"Similar, 9 photos"*). Ngoài ảnh chỉ có tên file và cỡ dưới ô to (2026-11-16);
-  cổng "giữ ít nhất một" đã bỏ (2026-10-24, [06b §1](06b-duplicates-marks-merge-delete.md)).
+- Đầu nhóm có nguồn hoặc ngày chụp, số ảnh hoặc số đánh dấu xoá và menu ⋯ cho Compare, Unmark, Keep all, Not duplicates.
 - **Mọi ảnh cùng một cỡ** (người dùng 2026-11-10: "không để ảnh keep to hơn nữa"): lưới ô vuông `N + 1` cột, khe 4,
   ảnh theo thứ tự cố định của nhóm, trái→phải (`DuplicateCardMetrics`; iPhone 3 ảnh/hàng, màn rộng 4). Ô bản giữ to 2×2
-  trước đây đổi chỗ mỗi khi bản đề xuất đổi, chạm trúng ảnh khác ảnh định chạm. Trên bản giữ: nhãn **✓ Keep** và tối đa
-  **1 chip lý do** (§6 hoặc D3).
+  trước đây đổi chỗ mỗi khi bản đề xuất đổi, chạm trúng ảnh khác ảnh định chạm. Trên ảnh đề xuất giữ có nhãn *Suggested* và lý do khi đủ chỗ.
 - **Nhóm ít ảnh thì ảnh to** (người dùng 2026-11-16: *"thường duplicate chỉ có 2 ảnh, làm ảnh to ra"*, tham khảo Immich):
   số cột của một thẻ = **min(mật độ đang chọn, số ảnh)** — nhóm 2 ảnh là 2 ô nửa bề ngang (iPhone ~171pt thay vì 112),
   nhóm nhiều ảnh giữ mật độ như trên. `DuplicateCardMetrics.fitting(photoCount:)`.
 - **Tên file và cỡ dưới ô** (theo Immich): ô ≥ 110pt thì dưới ô, cách 6, hai dòng: tên file (footnote đậm, cắt giữa)
   và *"4032×3024 · 2.3 MB"* (caption, phụ). Hàng ô kế cách 8. Ô nhỏ hơn (đã pinch dày) không có dòng nào.
-- **Chú thích dưới mỗi bản sao** (D10): tối đa **2 dòng chữ trắng trên nền đen 55%** trong ảnh, góc dưới trái:
-  - dòng 1 — điều bản này **thua** bản giữ, bằng lời, theo ưu tiên: *Eyes closed* · *Soft* · *Blown highlights* · *Smaller
-    copy* · *Not edited* · *JPEG only* · *Still photo*;
-  - dòng 2 — nguồn hoặc nơi ở, nếu có: *WhatsApp* · *Export of DSC01234* · *In album: Mai & Huy* · *Favorite*
-    (hàng ngang trên màn rộng **bỏ** *In album* — dòng *Albums* dưới ảnh đã nói, và ở ô 150–160pt chữ này luôn bị cắt, Duo D11);
-  - thông số chụp chỉ khi **khác nhau trong nhóm**: *−2 EV*, *35mm*, *1/60 s*.
-  - Không có gì để nói → không có chú thích (ô sạch). Pixel và MB chỉ ở màn xem to.
-  - Chữ **không đỏ** (đỏ chỉ nghĩa là "ảnh sẽ mất").
-- **Chạm ảnh = mở to** (D7): mở Compare của nhóm tại ảnh đó (§7.6). *(2026-11-15: vòng dưới đây được thay bằng viên Keep/Trash — §14.6.)* **Vòng 26pt ở góc trên phải (vùng chạm 44)** = đánh dấu / bỏ dấu:
-  có dấu thì đĩa thùng rác trắng trên đỏ, viền đỏ 3pt, ảnh mờ còn 45% (như v2).
+- Nhãn ngắn ở góc dưới trái ghi điểm khác biệt quan trọng và nguồn nếu có. Ô nhỏ dưới 76pt ẩn nhãn.
+- Chạm ảnh mở Compare hoặc Choose frames. Chạm dấu tròn góc phải để chọn hoặc bỏ chọn xoá (§14.6).
 - Menu giữ lâu: **Keep just this one** · **Remove** / **Don't remove** · **Compare** · — · **Keep all** (giữ cả nhóm phiên
   này; đang giữ thì ghi *Keeping all*, chạm để bỏ) · **Not duplicates** (không bao giờ hiện lại).
 - **Không có hàng nút ở chân thẻ** (người dùng 2026-10-21; trước đây *Remove the other N · Keep all · Compare*). Đánh dấu
   bằng vòng tròn trên từng ô; dọn nhanh bản sao y hệt bằng Quick clean trong menu ⇅ (§7.2).
   - Chạm một ảnh: mở Compare (§7.6); ở thẻ **Burst** chạm mở thẳng **Choose frames** (§8) tại khung đó.
-  - Đánh dấu bản giữ đề xuất: ảnh ở nguyên ô của nó với viền đỏ; nhãn Keep chuyển sang ảnh được đề xuất kế tiếp — không ô
-    nào đổi chỗ.
+  - Khi đánh dấu ảnh đề xuất giữ, ảnh vẫn ở nguyên vị trí và nhãn chuyển sang ảnh giữ kế tiếp nếu còn.
   - Burst: các khung theo **thứ tự chụp** (người dùng 2026-10-17) — một loạt
     sắp theo điểm không còn đọc được như một loạt. Thứ tự "tốt nhất" ở mọi loại khác dùng **một** hàm: D3 + điểm (§6).
 - **Luôn hiện đủ ảnh** (người dùng 2026-10-21, thay D9): nhóm 51 ảnh vẽ đủ 51 ô, không còn viên *Show all N*.
@@ -275,34 +265,12 @@ Thẻ bo `r-lg`, đệm 12:
   "giữ ít nhất một"; `.success` khi xoá xong.
 - Pinch đổi mật độ 1…5 (2…6 ảnh mỗi hàng; HUD *"3 per row"*).
 
-### 7.4a Màn rộng: mỗi nhóm một hàng (người dùng 2026-11-16, theo Immich)
+### 7.4a Duo và iPad
 
-iPad và Duo trong (regular width): **danh sách dọc, mỗi nhóm một hàng** — thử "từng nhóm một trang" trước đó bị bỏ cùng
-ngày (*"phí diện tích quá"*). Không còn lưới nhiều cột thẻ.
-
-- Thẻ rộng hết vùng nội dung, cách nhau 12, `r-lg`, đệm 12, nền `.secondarySystemGroupedBackground`.
-- **Thanh trên thẻ** (32pt, chữ footnote; switch và nút phải cùng cao — góp ý board 2026-11-16): trái cặp nút dính *✓ All Keep* | *🗑 All Trash* (chỉ đặt dấu cho cả nhóm, nút khớp trạng
-  thái được tô). Phải nút chính: có ảnh mang dấu Trash → *Delete N* đỏ (hộp xác nhận hệ thống, 06b §3); không có → *Keep
-  All* accent (giữ cả nhóm, thẻ thu thành dòng *Keeping all N*).
-- **Một hàng ảnh**: ô vuông **240pt** trên iPad (Duo trong theo chiều cao, ~160–184), khe 10. Nhóm không vừa bề ngang
-  thì **ô thu nhỏ cho vừa cả nhóm**, tới tối thiểu **150pt** (140 thì dòng Date bị cắt); nhiều hơn nữa thì giữ 150 và **cuộn ngang** trong thẻ, mép
-  đang che ảnh **mờ dần 32pt** về màu thẻ (dấu hiệu còn ảnh — Duo D4, 2026-12-01: ảnh thứ ba bị cắt ở mép mà không gì
-  báo). Mọi ô đủ bảng thông tin. Nhãn Keep/Trash, chip *Suggested*, viền đỏ như §7.4/§14.6; chạm ảnh mở Compare
-  (burst: Choose frames).
-- **Bảng thông tin dưới mỗi ảnh** (cùng bề ngang, cách 6, `r-sm`, nền `.tertiarySystemGroupedBackground`, đỏ 10% khi
-  Trash): 4 dòng 26pt — *File* (tên file gốc; ảnh lượt kiểm đã băm trước khi index đọc tới thì lấy tên và cỡ từ
-  resource của asset — Duo 2026-12-01: *File* toàn "—") · *Size* `12.2 MP · 2.3 MB` · *Date*: ảnh **năm nay** bỏ năm, tháng bằng chữ, AM/PM đủ —
-  `Nov 30, 9:52 PM` (de `30. Nov., 21:52`; Duo D24, người dùng 2026-12-03 — `9:52 p` bị đọc là chữ bị cắt); **năm khác** giữ
-  ngày số, năm 2 số và AM/PM đủ — `11/30/25, 8:47 PM`, de `30.11.25, 20:47` (người dùng 2026-12-03: giữ PM, không còn chữ
-  `p` đứng một mình; vừa ô 150pt ở cỡ chữ nhỏ nhất 0.75 cạnh nhãn *Date*/*Ngày*); `DuplicateRowLayout.factDate` · *Albums* (tên / *In N albums* / *None*).
-- **Dynamic Type** (D26): vùng thẻ hàng (thanh nhóm, nhãn, bảng thông tin) dừng ở **xxLarge** — dòng 26pt trên ô 150–160pt
-  không xuống dòng được; VoiceOver vẫn đọc đủ. Ô ảnh Trash không mang trait *Selected* (nhãn đã nói *Trash*/*Keep* — D28,
-  cả thẻ iPhone).
-- Không thanh xoá ở đáy, không ẩn tab bar khi có dấu (xoá từ nút của thẻ), nên đánh dấu hay xoá **không đổi chiều cao
-  danh sách**; nhóm đầu màn hình được giữ chỗ khi nhóm khác đến hay đi, và nhóm đầu màn bị xoá thì nhóm kế **vào đúng
-  chỗ** nó (Duo D3, 2026-12-01: xoá trong nhóm 2 ảnh làm danh sách nhảy xuống). Phím ↑/↓ chọn nhóm (vòng accent) và cuộn
-  tới; K, R, Space như §14.8.
-- iPhone, Duo ngoài giữ lưới thẻ §7.4, nhưng **mỗi thẻ cũng mở đầu bằng thanh nhóm này** (All Keep | All Trash · Keep All / Delete N, 32pt, cách ảnh 10 — người dùng 2026-11-16, "đưa lên iPhone"); thanh xoá ở đáy vẫn giữ trên iPhone. **Mac** dùng đúng hàng nhóm này (người dùng 2026-11-16): ô 200pt, thanh 28pt (cỡ control Mac), Delete N trên toolbar vẫn giữ. Board `IP_Duplicates`, `DI_Duplicates`, `PH_Duplicates`, `DC_Duplicates`, `MAC_Duplicates`.
+Dùng cùng lưới §7.4 cho Duo gập, mở và iPad. Màn rộng chia thêm cột nhóm khi mỗi cột đủ 400pt, khe 16pt.
+Một nhóm hai ảnh lấp đầy bề rộng cột. Không có bảng thông tin bốn hàng dưới từng ảnh. Xem thông tin chi tiết trong Compare.
+Khi có lựa chọn, một thanh dưới cùng cho phép xem lại số ảnh và dung lượng đã chọn, rồi xoá qua luồng xác nhận sẵn có.
+Thanh này tính cả ảnh đã chọn ở bộ lọc khác. Không có nút xoá trực tiếp trên từng nhóm.
 
 ### 7.5 Thẻ bộ nguyên liệu
 
@@ -319,13 +287,14 @@ theo người dùng: màn cũ không rõ ô nào là ảnh giữ, không thấy 
   (người dùng 2026-12-04: Duo mở cầm dọc, ảnh dọc chồng nhau phí chỗ). Thực tế: iPhone chồng; iPad và màn trong Duo nằm ngang cạnh nhau;
   màn trong Duo cầm dọc (669pt) ảnh dọc cạnh nhau, ảnh ngang chồng. Cả nhóm quyết, nên đổi ảnh trong ô không làm bố cục nhảy. Mở ra: A = bản giữ, B = ảnh vừa
   chạm (chạm đúng bản giữ thì B = ảnh kế). Mỗi ô có nhãn *A · 1 of 5* và mũi tên ‹ › khi nhóm có hơn 2 ảnh.
-- **Đổi ảnh trong ô**: vuốt ngang một ô để sang ảnh kế/trước (bỏ qua ảnh ô kia đang hiện); chạm ảnh ở filmstrip → vào B; kéo ảnh
-  filmstrip thả lên A → vào A. Đặt vào ô ảnh đang ở ô kia thì hai ô đổi chỗ. Mức zoom giữ nguyên.
-- **Mỗi ảnh có Keep | Delete riêng** ở góc dưới phải ô, nên giữ bao nhiêu ảnh cũng được; cổng "giữ ít nhất một" như trên thẻ (Delete
-  trên ảnh giữ cuối cùng bị từ chối, rung cảnh báo). Ảnh Delete có viền đỏ. Dưới tiêu đề: *Keeping 2 · deleting 3*.
-- Ô B ghi bằng chip vàng điểm **khác A** (*Softer*, *Eyes closed*, *Smaller*…), không ghi kích thước · MB.
-- **Filmstrip** ở đáy (56pt, iPad 64pt): cả nhóm, ✓ trắng = giữ, chấm đỏ = xoá (mờ đi), ảnh đang ở ô nào có khung trắng + chữ A/B.
-- **Giữ ngón tay** trên một ô: ô đó tạm hiện ảnh của ô kia, cùng mức zoom; thả ra thì về. **Pinch một ô thì cả hai zoom và pan theo.**
+- **Nhóm hai ảnh** chỉ hiện hai ảnh, nhãn A/B và Keep | Trash dưới mỗi ảnh. Không hiện mũi tên hoặc dải ảnh.
+- **Nhóm từ ba ảnh** có nút ‹ › và số thứ tự dưới từng ảnh. Vuốt ngang hoặc bấm mũi tên chỉ đổi ô đó,
+  bỏ qua ảnh đang ở ô kia và quay vòng ở hai đầu. Zoom và pan đồng bộ. Không có nút Swap, kéo thả hay nhấn giữ trong Duplicates.
+- Dải ảnh đánh dấu A/B và báo ô sẽ nhận ảnh kế tiếp, ban đầu là A. Chạm ảnh lớn, nhãn ô hoặc thumbnail đã hiện để chọn ô.
+  Chạm thumbnail mới thay ô đang chọn rồi chuyển đích sang ô kia. Từ cặp 1 và 2, chạm 3 rồi 4 để so 3 với 4.
+  Dải ảnh đứng yên khi chạm liên tiếp, cuộn theo khi vuốt hoặc bấm mũi tên.
+- **Keep | Trash** chỉ đổi dấu của ảnh ngay phía trên, không đổi vị trí. Ảnh đánh dấu có biểu tượng rác trên thumbnail.
+  Nút Info trên thanh trên mở bảng khác biệt. Chỉ hiện Delete N khi có ảnh đã đánh dấu.
 - X hoặc vuốt xuống để đóng. Từ 2026-10-24 đây cũng là màn Compare của thư viện khi chọn ảnh ([FS-01.08](../FS-01-library/08-compare.md)) — cùng `PhotoCompareScreen`, cả hai nguồn có nút **Delete N** trên thanh trên. Ở Duplicates (người dùng 2026-12-04: muốn xoá
   ngay trong Compare) nút xoá các ảnh mang dấu Delete **của nhóm này**, cùng đường xoá với danh sách (hộp xác nhận hệ thống, ảnh giữ nhận
   sao/caption của bản xoá — 06b §2); Compare ở lại với các ảnh còn lại, còn dưới 2 ảnh thì đóng. Huỷ hộp xác nhận: dấu giữ nguyên. Áp dụng cho
@@ -416,8 +385,8 @@ fixture: tự sinh (mảng màu, chữ, nhiễu, mờ Gaussian); riêng AC-Q4 d�
 |---|---|---|---|---|
 | AC-G1 | (D4) A,B (cùng hash, 4032×3024, cùng giây); C (lệch 3 bit với A, 1600×1200, thiếu ngày EXIF); G,H (cùng hash, 3000×2000, cùng giây, khác cảnh); D,E,F (cách nhau 2 s, lệch 12–15 bit) | gom nhóm | {A,B,C} một nhóm Similar (có bản nhỏ); {G,H} Exact; {D,E,F} Burst; không ảnh nào ở hai nhóm | `DuplicateGrouperTests.everyPhotoLandsInExactlyOneKind` ✅ |
 | AC-G2 | (D4) 20 ảnh cùng hash, cùng kích thước, chụp cách nhau 3 s (tripod) | gom nhóm | **không** có nhóm Exact; 20 ảnh là một nhóm Burst | `DuplicateGrouperTests.tripodSequenceIsNotCopies` ✅ |
-| AC-G6 | (2026-10-21) hai ảnh cùng hash, kích thước, giây chụp; dung lượng 5.00 MB / 5.02 MB, rồi 5.0 MB / 4.0 MB | gom nhóm | cặp đầu là Exact; cặp sau **không** là Exact | `DuplicateGrouperTests.exactNeedsTheSameFileSize` ✅ |
-| AC-G7 | (2026-10-22) hai ảnh cùng hash, kích thước, giây chụp, lệch 0,14% dung lượng: `HAT_1079.JPG` / `HAT_1080.JPG`; cùng cặp không tên; rồi `0O2A1489-Enhanced-NR.jpg` / `…-NR-2.jpg` | gom nhóm | hai cặp đầu **không** là Exact; cặp cuối là Exact | `DuplicateGrouperTests.framesOfOneSecondAreNotExact`, `copyStemDropsCopySuffixesOnly` ✅ |
+| AC-G6 | (2026-10-21) hai ảnh cùng hash, kích thước, giây chụp; dung lượng 5.00 MB / 5.02 MB, rồi 5.0 MB / 4.0 MB | gom ứng viên, trước xác minh §14.2 | cặp đầu là ứng viên Exact; cặp sau **không** là Exact | `DuplicateGrouperTests.exactNeedsTheSameFileSize` ✅ |
+| AC-G7 | (2026-10-22) hai ảnh cùng hash, kích thước, giây chụp, lệch 0,14% dung lượng: `HAT_1079.JPG` / `HAT_1080.JPG`; cùng cặp không tên; rồi `0O2A1489-Enhanced-NR.jpg` / `…-NR-2.jpg` | gom ứng viên, trước xác minh §14.2 | hai cặp đầu **không** là Exact; cặp cuối là Exact | `DuplicateGrouperTests.framesOfOneSecondAreNotExact`, `copyStemDropsCopySuffixesOnly` ✅ |
 | AC-G7 | (2026-10-20) a~b lệch 10 bit, b~c lệch 10 bit, a và c lệch 20 bit | gom nhóm | {a,b} một nhóm Similar; c không vào nhóm đó | `DuplicateGrouperTests.nearMatchesDoNotChainIntoOneGroup` ✅ |
 | AC-G8 | (2026-10-20) ảnh ngang 6000×4000 và ảnh dọc 4000×6000 lệch 3 bit; bản nhỏ dọc 1080×1920 thiếu EXIF cạnh ảnh 4032×3024 | gom nhóm | không cặp nào chung nhóm | `DuplicateGrouperTests.lookAlikesNeedTheSameShape`, `.smallerCopyNeedsShapeAndCloseHash` ✅ |
 | AC-G3 | (D4) hai ảnh lệch 4 bit, tiêu cự 24mm và 35mm | gom nhóm | không nhóm nào chứa cả hai | `DuplicateGrouperTests.differentFocalLengthNeverGroups` ✅ |
@@ -488,24 +457,22 @@ ShotDex không có CLIP; dùng feature print Vision rev 2 đã có (§4a).
 
 ### 14.2 Exact chứng minh bằng checksum
 
-Immich: SHA-1 của file, khoá duy nhất (chủ, checksum). ShotDex hôm nay đoán Exact bằng hash + kích thước + giây + dung lượng
-+ tên file (§4).
+Trong thư viện Photos, kết quả gom theo tên, giây chụp và kích thước chỉ là ứng viên, kể cả khi đọc cache cũ.
+Chỉ nhóm Exact đã xác minh mới được vào Quick clean. Nguồn tệp và máy chủ giữ quy tắc riêng của FS-19.04.
 
 - Thêm **checksum SHA-256 của dữ liệu ảnh gốc** (CryptoKit, đọc luồng qua `PHAssetResourceManager`, không giữ cả file trong
   RAM). Hai ảnh có **checksum bằng nhau** là Exact — **bất kể tên file và giờ chụp** (AirDrop đổi tên `IMG_1234.HEIC` →
   `photo.heic` vẫn là Exact).
 - Chỉ băm **ứng viên**: ảnh cùng dấu vân tay, cùng kích thước pixel và **cùng dung lượng đúng từng byte** — không băm cả
   thư viện. Kết quả lưu theo id ảnh + ngày sửa (bảng kết quả quét, không phải dữ liệu người dùng — §10).
-- Ảnh gốc chỉ có trên iCloud: chỉ băm khi lượt quét được dùng mạng (cùng chính sách index); không thì Exact vẫn theo luật
-  §4 như hôm nay.
-- ✅ Đã quyết (người dùng 2026-11-15, nhận đề xuất): nhóm Exact **chưa băm được** (gốc trên iCloud, không mạng) có vào **Quick clean** không. (a) vào như hôm nay
-  (luật §4 đã chặt); (b) không vào, chờ băm. Đề xuất **(a)** — Quick clean vẫn qua sheet xem trước và hộp xác nhận hệ thống.
+- Ảnh gốc chỉ có trên iCloud chỉ được băm khi lượt quét cho phép dùng mạng. Thiếu checksum thì không vào Exact.
 - (Review 2026-11-16) Ảnh **đã chỉnh** hoặc **Live** không bao giờ băm, không bao giờ nối bằng checksum: byte gốc giống nhau
   mà thứ người dùng thấy (bản render, đoạn phim) khác. Băm đúng resource mà index đã đo dung lượng. Mỗi lần đọc dừng sau
   60 s; Cancel dừng cả lần tải đang chạy; đọc hỏng được ghi (NULL) để chỉ thử lại khi lượt quét được dùng mạng; ảnh đổi
   sau khi index bị bỏ qua. Kết quả ghi mỗi 20 ảnh. Chưa có vạch tiến độ riêng cho bước này (nằm trong "Grouping").
-- Hai ảnh luật §4 gọi là Exact nhưng **checksum khác nhau** → vẫn Exact (cùng pixel, khác metadata — vd một bản đã sửa
-  ngày trong Photos) — checksum chỉ **thêm** Exact, không bớt.
+- Trong mỗi nhóm ứng viên Exact, tách từng tập có cùng SHA-256 hợp lệ và ít nhất hai bản gốc chưa chỉnh, không phải Live.
+  Các ảnh còn lại chỉ hiện ở Similar nếu Vision xác nhận từng cặp (§4a). Bỏ qua feature print có ngày sửa khác bản hiện tại.
+  Không dùng một ảnh thiếu checksum để nối các tập có checksum khác nhau.
 
 ### 14.3 Tự kiểm ảnh mới
 
@@ -557,26 +524,18 @@ Immich: *Deduplicate all* áp bản giữ đề xuất cho mọi nhóm sau một
 - A2 giữ nguyên; sheet xem trước, *Select N photos*, thanh xoá, hộp xác nhận hệ thống như §7.2 — **chưa xoá gì** khi chạm Review.
 - Burst không có lối tắt (chọn khung là việc của mắt người, §8).
 
-### 14.6 Nhãn Keep / Trash trên từng ô
+### 14.6 Chọn ảnh để xoá
 
-Immich: mỗi bản có nút bật **Keep / To trash** bằng chữ.
-
-- ✅ Đã quyết (người dùng 2026-11-15, nhận đề xuất); board vẽ trước khi code: thay **vòng 26pt góc trên phải** (§7.4, D7) bằng **viên chữ** ở **góc trên phải** ô (chỗ vòng cũ; vẽ 2026-11-15: ở góc dưới phải viên chiếm chỗ chú thích D10 — ô 112pt chỉ còn 32pt cho chữ): *Keep*
-  (nền kính, chữ trắng) / *Trash* (nền đỏ, chữ trắng, ảnh mờ 45% như hôm nay); chạm viên = đổi; vùng chạm ≥ 44×44.
-  Chú thích D10 giữ nguyên góc **dưới trái**, đủ bề ngang ô.
-  Ô nhỏ (< 76pt — chữ "Trash" cần ≈ 62pt): viên thu còn icon, vùng chạm 44×44; chữ dưới ô (chú thích, *Suggested*) ẩn ở cỡ này, VoiceOver đọc từ ô (✓ / 🗑) để chữ không bị cắt. Board quyết trước khi code.
-- Mở màn **không** có ô nào *Trash* (§1 "không tự chọn hộ" giữ nguyên) — mọi ô *Keep* cho tới khi người dùng chạm.
-- Nhãn **✓ Keep** trên bản giữ đề xuất (§7.4) đổi thành chip *Suggested* để khỏi trùng chữ với viên *Keep*.
-- Áp cho thẻ Similar, Exact, Burst (thẻ Burst chạm ảnh vẫn mở Choose frames) và bộ nguyên liệu.
+Dùng `SelectionCheck` góc trên phải, vùng chạm 44pt. Ảnh được chọn có dấu tích, lớp phủ mờ và nhãn *Trash*
+khi đủ chỗ. VoiceOver đọc trạng thái và cung cấp thao tác giữ hoặc chuyển vào thùng rác. Ảnh đề xuất giữ
+chỉ có nhãn *Suggested* khi chưa đánh dấu xoá. Không tự đánh dấu ảnh khi mở màn hình.
 
 ### 14.7 Bảng *What differs* trong Compare
 
 Immich: liệt kê thông tin từng bản, **chỉ các dòng khác nhau**, 5 dòng đầu rồi *Show N more*.
 
-- Compare (§7.6) thêm bảng dưới hai ô (iPhone và Duo: nút *What differs · N* dưới filmstrip mở sheet; iPad: bảng luôn mở dưới filmstrip,
-  hai cột dòng — vẽ 2026-11-15: màn này thừa chiều cao, cột phải 320pt làm hai ô ảnh co còn 500pt; Mac: chưa có board Compare
-  cho Duplicates, làm khi có): mỗi cột một ảnh đang ở A/B, mỗi dòng một trường **khác nhau
-  giữa A và B**.
+- Trong Duplicates, nút Info mở bảng khi cần trên mọi kích thước màn hình. Mỗi cột một ảnh đang ở A/B,
+  mỗi dòng một trường khác nhau giữa hai ảnh.
 - Trường theo thứ tự: ngày chụp · dung lượng · kích thước · định dạng (RAW/HEIC/JPEG/…) · máy · ống kính · thông số chụp ·
   toạ độ (có/không + tên nơi) · album · sao · keyword · đã chỉnh · nguồn (WhatsApp, bản xuất của…). Hai giá trị khác nhau khi **đọc** khác nhau
   trên màn (ngày so đến giây; khẩu f/1.8; dung lượng theo MB; toạ độ = có/không + tên nơi; keyword gấp hoa-thường) — cùng
