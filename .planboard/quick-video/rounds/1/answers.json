@@ -1,0 +1,21 @@
+{
+  "D1": {
+    "verdict": "explain",
+    "comment": "màn nhanh riêng cũng được, nhưng phải làm phong cách kiểu memmori video trong apple được không, sao video nhanh trong apple tự tạo được với  nhạc nhỉ. nhưng hình như ở apple mấy cái video đó k phải là video mà chỉ là kiểu video được tạo tạm để xem ngay hay sao ấy nhỉ, chứ nó k xuất ra video thì phải. "
+  },
+  "D2": {
+    "option": "album"
+  },
+  "D5": {
+    "verdict": "explain",
+    "comment": "các app khác tôi thấy có nhạc free, họ lấy ở đâu, mình làm giống được k, tôi muốn nhạc free dùng trong app trả phí được"
+  },
+  "D8": {
+    "verdict": "change",
+    "comment": "video phải làm sao để dài hơn tuỳ độ dài mỗi video được k, 1 2 giây thì nhanh quá."
+  },
+  "D9": {
+    "verdict": "change",
+    "comment": "phải có logic để k hiện 2 ành cùng một khung hay ảnh chụp liên tiếp liền nhau"
+  }
+}

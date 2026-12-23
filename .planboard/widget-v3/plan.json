@@ -1,0 +1,537 @@
+{
+  "title": "Widget v3 — dễ chỉnh, lịch kiểu agenda, album đổi ảnh, cỡ cao trên Duo",
+  "context": "Bạn muốn widget dễ chỉnh hơn: preview không chiếm chỗ khi cuộn, cài đặt nhìn là hiểu, lịch liệt kê nhiều ngày như widget Google Calendar và tự cập nhật, ảnh lấy từ album tự đổi theo chu kỳ bạn chọn, và có cỡ cao full chiều dọc trên Duo.\nMỗi câu Claude đã chọn sẵn một phương án; đồng ý thì không cần bấm. Phần kỹ thuật Claude tự quyết ở trang cuối.\nNguồn: docs/_intents/2026-12-09-widget-v3-ux.md",
+  "pages": [
+    {
+      "id": "editor",
+      "title": "Màn chỉnh widget",
+      "intro": "Preview nằm đâu khi cuộn, và cài đặt xếp thế nào cho dễ hiểu.",
+      "decisions": [
+        {
+          "id": "D1",
+          "title": "Khi cuộn xuống phần cài đặt, preview widget nên ra sao?",
+          "importance": "important",
+          "image": "d1-now.svg",
+          "why": "Hôm nay preview Large chiếm hơn nửa màn, phần cài đặt chỉ còn một khe nhỏ. Bỏ hẳn preview thì chỉnh xong phải cuộn lên mới biết widget đổi thế nào.",
+          "proposal": "Lúc mở màn, preview hiện to như bây giờ. Cuộn xuống thì nó thu lại thành một dải nhỏ dính trên cùng (ảnh thu nhỏ + tên mẫu); chạm dải đó để mở to lại và kéo chữ / pinch ảnh.",
+          "options": [
+            {
+              "id": "mini",
+              "label": "Thu thành dải nhỏ dính trên",
+              "image": "d1-mini.svg",
+              "pros": [
+                "Vẫn thấy kết quả khi chỉnh",
+                "List gần như full màn"
+              ],
+              "cons": [
+                "Dải nhỏ khó nhìn chi tiết chữ"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "scroll",
+              "label": "Cuộn đi cùng list",
+              "image": "d1-scroll.svg",
+              "pros": [
+                "Đơn giản nhất, giống Settings của iOS"
+              ],
+              "cons": [
+                "Chỉnh màu / cỡ chữ ở dưới thì không thấy kết quả"
+              ],
+              "effort": "S"
+            },
+            {
+              "id": "pinned",
+              "label": "Vẫn ghim, nhưng nhỏ hơn",
+              "image": "d1-pinned.svg",
+              "pros": [
+                "Luôn thấy widget"
+              ],
+              "cons": [
+                "Vẫn tốn khoảng 1/3 màn",
+                "Cỡ Large bị thu nhỏ khó kéo chữ"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "PhotoWidgetSettingsScreen.body hiện là VStack(previewHeader, Hairline, List). Đổi thành preview là hàng đầu của List + một thanh mini trong safeAreaInset(.top) hiện khi onScrollGeometryChange (iOS 18) / GeometryReader preference (17) báo preview đã khuất. Chạm thanh mini: scrollTo hàng preview. Kéo chữ / pinch chỉ hoạt động trên preview to.",
+          "tasks": [
+            "Preview vào list + thanh mini — ShotDex/Features/Settings/PhotoWidgetSettingsScreen.swift",
+            "Thanh mini dùng lại PhotoWidgetPreview ở cỡ thu — ShotDex/Features/Settings/PhotoWidgetPreview.swift"
+          ]
+        },
+        {
+          "id": "D2",
+          "title": "Cài đặt nên xếp thế nào để nhìn là hiểu?",
+          "importance": "critical",
+          "image": "d2-gallery.svg",
+          "why": "Hôm nay là một list dài 7 nhóm, mỗi nhóm có một đoạn chú thích phải đọc. Người mới không biết bật gì thì widget ra hình gì.",
+          "proposal": "Hai bước. Bước 1: tạo widget mới thì chọn một mẫu có hình (Đồng hồ, Lịch 2 ngày, Agenda, Thời tiết, Chỉ ảnh, Tất cả). Bước 2: tinh chỉnh theo 4 tab dưới preview — Nội dung (bật/tắt từng thứ) · Ảnh · Chữ & màu · Vị trí. Chú thích dài rút còn một dòng.",
+          "options": [
+            {
+              "id": "gallery",
+              "label": "Chọn mẫu có hình, rồi tinh chỉnh theo tab",
+              "image": "d2-gallery.svg",
+              "pros": [
+                "Có widget đẹp sau một chạm",
+                "Mỗi tab ngắn, không cần đọc"
+              ],
+              "cons": [
+                "Nhiều việc nhất",
+                "Phải vẽ mẫu cho từng cỡ"
+              ],
+              "effort": "L",
+              "recommended": true
+            },
+            {
+              "id": "tabs",
+              "label": "Chỉ có tab, không có bước chọn mẫu",
+              "image": "d2-tabs.svg",
+              "pros": [
+                "Gọn hơn list",
+                "Ít việc hơn"
+              ],
+              "cons": [
+                "Widget mới vẫn bắt đầu trống, phải tự bật từng thứ"
+              ],
+              "effort": "M"
+            },
+            {
+              "id": "list",
+              "label": "Giữ một list, mỗi nhóm mở trang con",
+              "image": "d2-list.svg",
+              "pros": [
+                "Quen kiểu Settings iOS"
+              ],
+              "cons": [
+                "Phải ra vào nhiều lần",
+                "Mỗi lần vào trang con thì preview khuất"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "Mẫu = PhotoWidgetSettings dựng sẵn (enum PhotoWidgetTemplate), áp vào design mới trong PhotoWidgetDesignsScreen. Tab = segmented control dưới preview, lọc các Section hiện có của optionsList; tab Nội dung gộp các toggle Show Time / Date / Calendar / Weather thành hàng có biểu tượng. Footer dài thành một dòng .footnote, phần còn lại vào spec.",
+          "tasks": [
+            "Gallery mẫu khi tạo design — ShotDex/Features/Settings/PhotoWidgetDesignsScreen.swift",
+            "Mẫu dựng sẵn — WidgetShared/PhotoWidgetSettings.swift",
+            "Tab + gom section — ShotDex/Features/Settings/PhotoWidgetSettingsScreen.swift"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "title": "Lịch trên widget",
+      "intro": "Liệt kê sự kiện kiểu nào, lịch nào, và sự kiện đã qua thì sao.",
+      "decisions": [
+        {
+          "id": "D3",
+          "title": "Chọn hiển thị mấy ngày sự kiện bằng cách nào?",
+          "importance": "important",
+          "image": "d3-days.svg",
+          "why": "Hôm nay widget chỉ có sự kiện hôm nay. Có quá nhiều kiểu riêng thì lại rối như cách cài đặt hiện tại.",
+          "proposal": "Một kiểu \"Danh sách sự kiện\" với nút chọn Số ngày: 1 · 2 · 3 · 7. Nhóm theo ngày như Google Calendar (tiêu đề HÔM NAY / NGÀY MAI / thứ + ngày), ngày trống bỏ qua, hết chỗ thì \"+N sự kiện nữa\". Lưới tháng vẫn là một kiểu riêng.",
+          "options": [
+            {
+              "id": "days",
+              "label": "Một kiểu danh sách + chọn số ngày",
+              "image": "d3-days.svg",
+              "pros": [
+                "Một chỗ chỉnh duy nhất",
+                "Thêm số ngày sau dễ"
+              ],
+              "cons": [
+                "Widget Nhỏ chọn 7 ngày vẫn chỉ đủ chỗ 2–3 sự kiện"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "styles",
+              "label": "Bốn kiểu riêng: Hôm nay / Hôm nay + Mai / Agenda 7 ngày / Tháng",
+              "image": "d3-styles.svg",
+              "pros": [
+                "Mỗi kiểu bố cục riêng, tối ưu từng cái"
+              ],
+              "cons": [
+                "Thêm một danh sách phải đọc",
+                "Khác nhau chủ yếu ở số ngày"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "CalendarSnapshot giữ events theo nhiều ngày (dayKey đầu + các ngày tới, tối đa 7), PhotoWidgetSettings thêm calendarDayCount (1/2/3/7) thay cho kiểu events; PhotoWidgetFace dựng nhóm ngày, cắt theo chiều cao family, đếm phần dư.",
+          "tasks": [
+            "Snapshot nhiều ngày — WidgetShared/CalendarSnapshot.swift",
+            "Số ngày trong cài đặt — WidgetShared/PhotoWidgetSettings.swift",
+            "Vẽ agenda nhóm theo ngày — WidgetShared/PhotoWidgetFace.swift"
+          ]
+        },
+        {
+          "id": "D4",
+          "title": "Sự kiện hôm nay đã kết thúc có còn hiện trên widget không?",
+          "importance": "important",
+          "image": "d4.svg",
+          "why": "Hiện thì buổi chiều nửa danh sách là việc đã xong; ẩn thì không xem lại được sáng nay có gì (phải mở app Lịch).",
+          "proposal": "Ẩn sự kiện đã kết thúc, nhường chỗ cho sự kiện sắp tới và ngày mai. Sự kiện cả ngày luôn ở đầu ngày.",
+          "options": [
+            {
+              "id": "hide",
+              "label": "Ẩn đi",
+              "pros": [
+                "Danh sách luôn là việc sắp tới",
+                "Widget nhỏ đủ chỗ hơn"
+              ],
+              "cons": [
+                "Không xem lại sáng nay"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "dim",
+              "label": "Hiện mờ",
+              "pros": [
+                "Thấy cả ngày"
+              ],
+              "cons": [
+                "Tốn chỗ, đẩy ngày mai ra khỏi widget"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Lọc endDate > entry.date ngay trong PhotoWidgetFace, theo từng entry của timeline, nên sự kiện rơi khỏi list đúng phút kết thúc mà không cần reload.",
+          "tasks": [
+            "Lọc sự kiện đã xong theo giờ của từng lần vẽ — WidgetShared/PhotoWidgetFace.swift"
+          ]
+        },
+        {
+          "id": "D5",
+          "title": "Widget lấy sự kiện từ lịch nào?",
+          "importance": "important",
+          "image": "d5.svg",
+          "why": "Lấy hết thì lịch ngày lễ, sinh nhật của cả danh bạ chen vào; bắt chọn từng lịch thì widget mới tạo ra trống.",
+          "proposal": "Mặc định lấy hết. Có một hàng \"Lịch hiển thị\" mở danh sách các lịch (chấm màu + tên) để bỏ tick lịch không muốn.",
+          "options": [
+            {
+              "id": "all-filter",
+              "label": "Lấy hết, có danh sách để bỏ bớt",
+              "pros": [
+                "Chạy ngay, chỉnh được"
+              ],
+              "cons": [
+                "Thêm một màn nhỏ"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "all",
+              "label": "Luôn lấy hết",
+              "pros": [
+                "Không thêm cài đặt"
+              ],
+              "cons": [
+                "Không bỏ được lịch ngày lễ / sinh nhật"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "PhotoWidgetSettings.hiddenCalendarIds (tập id bị bỏ, không phải tập được chọn — lịch mới thêm sau tự hiện). Màn chọn liệt kê EKCalendar cho events khi đã có quyền; chưa có quyền thì hàng bị khoá kèm nút Allow Calendar Access.",
+          "tasks": [
+            "Màn chọn lịch — ShotDex/Features/Settings/PhotoWidgetPickers.swift",
+            "Bỏ lịch bị ẩn khi ghi snapshot — ShotDex/App/Widgets/CalendarSnapshotWriter.swift"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "title": "Ảnh tự đổi theo album",
+      "intro": "Bao lâu đổi ảnh, có nút đổi ngay không, và giữ bao nhiêu ảnh.",
+      "decisions": [
+        {
+          "id": "D6",
+          "title": "Chu kỳ đổi ảnh gồm những mức nào?",
+          "importance": "important",
+          "image": "d6.svg",
+          "why": "Hôm nay chỉ có Mỗi giờ / Mỗi ngày / Không đổi, và nằm lẫn trong nhóm Background nên khó thấy.",
+          "proposal": "Tab Ảnh có hai hàng nút rõ ràng. Đổi ảnh: 15 phút · 30 phút · 1 giờ · 3 giờ · 6 giờ · Mỗi ngày · Không đổi (mặc định 1 giờ). Thứ tự: Ngẫu nhiên · Lần lượt (mặc định ngẫu nhiên).",
+          "options": [
+            {
+              "id": "levels",
+              "label": "7 mức + thứ tự ngẫu nhiên / lần lượt",
+              "pros": [
+                "Đủ cho hầu hết người dùng",
+                "Nhìn là hiểu"
+              ],
+              "cons": [
+                "Không đổi đúng một giờ cố định"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "levels-time",
+              "label": "Như trên, thêm \"mỗi ngày lúc … giờ\"",
+              "pros": [
+                "Ảnh mới đúng lúc thức dậy"
+              ],
+              "cons": [
+                "Thêm một hàng chọn giờ",
+                "Ít người cần"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "PhotoWidgetSettings.Rotation thành minutes15/30/hour/hours3/hours6/daily/never (đổi raw value, không migration) + order random/sequential; frameIndex dùng chu kỳ theo epoch, random = hoán vị có seed theo design id + số chu kỳ. Timeline đã có entry 1 hoặc 15 phút nên mức 15 phút không tốn thêm lần reload. ConfigurePhotoWidgetIntent (menu Edit Widget) thêm cùng các mức.",
+          "tasks": [
+            "Mức đổi ảnh + thứ tự — WidgetShared/PhotoWidgetSettings.swift",
+            "Cùng các mức trong menu Edit Widget — ShotDexWidget/PhotoWidgetConfiguration.swift"
+          ]
+        },
+        {
+          "id": "D7",
+          "title": "Có thêm nút nhỏ trên widget để đổi sang ảnh khác ngay không?",
+          "importance": "minor",
+          "image": "d7-button.svg",
+          "why": "Gặp ảnh không thích thì phải chờ hết chu kỳ. Nhưng thêm nút thì có một chấm nhỏ đè lên ảnh.",
+          "proposal": "Có, một nút ↻ nhỏ ở góc dưới phải, tắt được trong tab Ảnh. Chạm chỗ khác trên widget vẫn mở ShotDex như hôm nay.",
+          "options": [
+            {
+              "id": "button",
+              "label": "Có nút ↻, tắt được",
+              "image": "d7-button.svg",
+              "pros": [
+                "Đổi ảnh tức thì không mở app"
+              ],
+              "cons": [
+                "Chấm nhỏ đè lên ảnh"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "none",
+              "label": "Không có nút",
+              "image": "d7-none.svg",
+              "pros": [
+                "Ảnh sạch"
+              ],
+              "cons": [
+                "Chỉ đổi theo chu kỳ"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Button(intent: AdvancePhotoWidgetFrameIntent) — iOS 17 interactive widget. Intent ghi độ lệch khung vào App Group theo design id rồi reloadTimelines; frameIndex cộng độ lệch."
+        },
+        {
+          "id": "D8",
+          "title": "Widget giữ sẵn bao nhiêu ảnh của album?",
+          "importance": "important",
+          "image": "d9.svg",
+          "why": "Widget không tự đọc được thư viện ảnh, nên ShotDex chép ảnh sang trước. Ít ảnh thì đổi 15 phút một lần sẽ lặp lại sau 3 giờ; nhiều thì tốn dung lượng.",
+          "proposal": "Tới 48 ảnh mỗi album (khoảng 5 MB). Album lớn hơn thì mỗi lần ShotDex chạy thay dần một phần bằng ảnh khác trong album, nên lâu dần đi hết album. Thêm ảnh vào album thì lần sau ShotDex chạy tự lấy, không cần bấm Refresh.",
+          "options": [
+            {
+              "id": "48",
+              "label": "48 ảnh, thay dần",
+              "pros": [
+                "2 ngày mới lặp ở mức 1 giờ",
+                "Dung lượng nhỏ"
+              ],
+              "cons": [
+                "Ảnh mới chỉ đến khi ShotDex chạy"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "12",
+              "label": "Giữ 12 ảnh như hôm nay",
+              "pros": [
+                "Không đổi gì"
+              ],
+              "cons": [
+                "Mức 15 phút lặp sau 3 giờ"
+              ],
+              "effort": "S"
+            },
+            {
+              "id": "100",
+              "label": "100 ảnh",
+              "pros": [
+                "Ít lặp nhất"
+              ],
+              "cons": [
+                "~10 MB mỗi album",
+                "Lần đầu chép lâu hơn"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "PhotoWidgetSnapshot.maxFrames 12 → 48; PhotoWidgetSnapshotWriter giữ danh sách id đã chép, mỗi lần refresh thay tối đa 12 khung bằng ảnh chưa dùng, và so sánh số ảnh album để lấy ảnh mới. Lúc ShotDex chạy = mở app + BGAppRefreshTask (iOS cho chạy vài lần/ngày, không hẹn được giờ).",
+          "tasks": [
+            "48 khung, thay dần, tự lấy ảnh mới — ShotDex/App/Widgets/PhotoWidgetSnapshotWriter.swift"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sizes",
+      "title": "Cỡ to trên Duo và iPad",
+      "intro": "Cỡ mới nào, và widget cao xếp ra sao.",
+      "decisions": [
+        {
+          "id": "D9",
+          "title": "Thêm cỡ widget to ở đâu?",
+          "importance": "important",
+          "image": "d10.svg",
+          "why": "Màn trong của Duo và iPad còn trống cả mảng mà widget to nhất chỉ là Lớn.",
+          "proposal": "Thêm cỡ cao full chiều dọc trên Duo màn trong và iPad (iOS 27 trở lên), và cỡ Extra Large ngang trên iPad. Cả widget ảnh và màn chỉnh đều có thêm hai cỡ này để xem trước.",
+          "options": [
+            {
+              "id": "both",
+              "label": "Cỡ cao + Extra Large ngang",
+              "pros": [
+                "Dùng hết chỗ cả hai chiều"
+              ],
+              "cons": [
+                "Hai bố cục mới phải vẽ và kiểm"
+              ],
+              "effort": "L",
+              "recommended": true
+            },
+            {
+              "id": "tall",
+              "label": "Chỉ cỡ cao",
+              "pros": [
+                "Đúng thứ bạn hỏi, ít việc hơn"
+              ],
+              "cons": [
+                "iPad nằm ngang vẫn không có widget to"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "supportedFamilies thêm .systemExtraLarge và (#available iOS 27) .systemExtraLargePortrait; hệ thống tự ẩn cỡ không hợp thiết bị. Cần đo trên sim Duo iOS 27.1 xem màn trong có nhận cỡ cao không và kích thước point thật — nếu không, chỉ còn Extra Large. PhotoWidgetPreviewFamily thêm hai case.",
+          "tasks": [
+            "Thêm family — ShotDexWidget/PhotoWidgets.swift",
+            "Cỡ xem trước mới — ShotDex/Features/Settings/PhotoWidgetPreview.swift"
+          ]
+        },
+        {
+          "id": "D10",
+          "title": "Widget cao full chiều dọc nên xếp ảnh và lịch thế nào?",
+          "importance": "important",
+          "image": "d11-top.svg",
+          "why": "Phủ lịch lên ảnh thì ảnh bị che gần nửa; tách hai phần thì ảnh nhỏ lại nhưng danh sách dễ đọc.",
+          "proposal": "Ảnh ở trên khoảng 45% với giờ và ngày, danh sách sự kiện ở dưới trên nền tối lấy màu từ ảnh. Thiết kế chỉ có ảnh thì ảnh chiếm cả widget.",
+          "options": [
+            {
+              "id": "top",
+              "label": "Ảnh trên, lịch dưới",
+              "image": "d11-top.svg",
+              "pros": [
+                "Đọc lịch dễ",
+                "Đủ chỗ cho 7 ngày"
+              ],
+              "cons": [
+                "Ảnh không full"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "glass",
+              "label": "Ảnh full, lịch phủ kính mờ",
+              "image": "d11-glass.svg",
+              "pros": [
+                "Ảnh to nhất"
+              ],
+              "cons": [
+                "Che nửa ảnh",
+                "Chữ khó đọc trên ảnh sáng"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "Nhánh family .systemExtraLargePortrait trong PhotoWidgetFace: VStack(ảnh 0.45, agenda) ; nền agenda = màu tối lấy từ PhotoWidgetLumaGrid đã có.",
+          "tasks": [
+            "Bố cục cỡ cao — WidgetShared/PhotoWidgetFace.swift"
+          ]
+        },
+        {
+          "id": "D11",
+          "title": "On This Day có cần cỡ cao không?",
+          "importance": "minor",
+          "image": "d12.svg",
+          "why": "Thêm thì có thêm một bố cục phải làm; không thêm thì trên Duo On This Day vẫn tối đa cỡ Lớn.",
+          "proposal": "Không làm ở v3; xem lại sau khi widget ảnh có cỡ cao.",
+          "options": [
+            {
+              "id": "no",
+              "label": "Không ở v3",
+              "pros": [
+                "Tập trung widget ảnh"
+              ],
+              "cons": [
+                "On This Day tối đa cỡ Lớn"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "yes",
+              "label": "Có, lưới 4–6 ảnh theo năm",
+              "pros": [
+                "Đồng bộ với widget ảnh"
+              ],
+              "cons": [
+                "Thêm việc"
+              ],
+              "effort": "M"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auto": [
+    {
+      "id": "A1",
+      "title": "Lịch tự cập nhật mà không cần mở ShotDex",
+      "choice": "Widget tự đọc lịch mỗi lần dựng lại (sự kiện thêm/sửa lên trong vài phút, qua nửa đêm tự sang ngày mới); ShotDex vẫn làm mới khi mở và khi chạy nền làm dự phòng.",
+      "why": "Bạn đã nói lịch phải tự cập nhật — chỉ còn cách làm, không phải lựa chọn của bạn.",
+      "image": "a1.svg",
+      "tech": "Spike trước: extension đọc EKEventStore khi app đã có quyền full access (thêm NSCalendarsFullAccessUsageDescription vào Info.plist của extension). Timeline: entry ở mỗi mốc bắt đầu/kết thúc sự kiện + nửa đêm, policy .after tối đa 15–30 phút. App: lắng nghe EKEventStoreChanged khi sống → write + reloadTimelines; BGAppRefreshTask. Nếu extension không đọc được thì chỉ còn đường app, độ trễ phụ thuộc iOS cho chạy nền."
+    },
+    {
+      "id": "A2",
+      "title": "Không bao giờ tự xin quyền lịch",
+      "choice": "Giữ như hôm nay: chỉ xin khi bạn bấm Allow Calendar Access trong cài đặt widget.",
+      "why": "Quy tắc đã chốt từ trước."
+    },
+    {
+      "id": "A3",
+      "title": "Cài đặt cũ của widget",
+      "choice": "Đọc khoan dung: trường mới thiếu thì lấy mặc định; kiểu đổi ảnh cũ chuyển sang mức tương ứng, không cần migration.",
+      "why": "App chưa phát hành.",
+      "tech": "decodeIfPresent cho mọi trường mới; Rotation raw value đổi tự do."
+    },
+    {
+      "id": "A4",
+      "title": "Thiết kế đi trước code",
+      "choice": "Vẽ lại board màn chỉnh widget trên canvas iPhone / iPad / Duo (sáng + tối) và thêm board mặt widget các cỡ, rồi mới code; sửa spec FS-08.04.",
+      "why": "Luật design và code luôn khớp."
+    },
+    {
+      "id": "A5",
+      "title": "Thứ tự làm",
+      "choice": "Spike lịch trong extension + đo cỡ cao trên Duo trước (quyết định kỹ thuật phụ thuộc kết quả), rồi lịch → ảnh → màn chỉnh → cỡ to.",
+      "why": "Hai thứ chưa biết nằm ở đầu, để không vẽ thứ iOS không cho."
+    }
+  ]
+}

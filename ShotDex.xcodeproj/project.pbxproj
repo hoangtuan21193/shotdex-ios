@@ -613,8 +613,6 @@
 				Features/Watermark/WatermarkScreen.swift,
 				Info.plist,
 				PrivacyInfo.xcprivacy,
-				"ShotDex-AppAttest.entitlements",
-				ShotDex.entitlements,
 			);
 			target = FA0000032D00000100000001 /* ShotDexMac */;
 		};

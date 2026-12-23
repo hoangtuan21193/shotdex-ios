@@ -1,0 +1,379 @@
+{
+  "title": "Tạo video nhanh (Quick Video)",
+  "context": "Bạn muốn: chọn vài ảnh hoặc cả album là ra ngay một video đẹp, tự chuyển cảnh, tự chuyển động; nhạc lấy trong máy (không bắt buộc), có nhạc thì ảnh đổi đúng nhịp. Người cần vẫn có bàn dựng đầy đủ.\nHôm nay: khoảng 20 lần chạm, video mở ra trơ trụi (3 s mỗi ảnh, không chuyển cảnh, không nhạc), nhạc chỉ lấy từ Files.\nMỗi câu Claude đã chọn sẵn sau 3 vòng review (UX, app khác, phản biện). Đồng ý thì không cần bấm.",
+  "pages": [
+    {
+      "id": "flow",
+      "title": "Lối vào và màn hình",
+      "intro": "Người dùng bắt đầu từ đâu và thấy gì đầu tiên.",
+      "decisions": [
+        {
+          "id": "D1",
+          "title": "Bấm tạo video xong, người dùng thấy gì đầu tiên?",
+          "importance": "critical",
+          "image": "d1.svg",
+          "why": "Mở thẳng bàn dựng thì người dùng phổ thông thấy một đống lane, không biết video đã xong chưa. Màn nhanh thì thêm một màn phải giữ trên 4 thiết bị.",
+          "proposal": "Một màn nhanh riêng: video tự phát ngay có nhạc và chuyển cảnh, bên dưới chỉ có Nhạc · Độ dài · Tỉ lệ, nút Edit in Studio và Export. Đồng thời Studio mở từ lối cũ cũng đã có chuyển cảnh và chuyển động sẵn.",
+          "options": [
+            {
+              "id": "quick",
+              "label": "Màn nhanh riêng + Studio đẹp sẵn",
+              "pros": [
+                "Thấy ngay kết quả, 1 nút Export",
+                "Người cần vẫn vào Studio, không mất gì"
+              ],
+              "cons": [
+                "Thêm một màn trên iPhone, iPad, Duo"
+              ],
+              "effort": "L",
+              "recommended": true
+            },
+            {
+              "id": "studio",
+              "label": "Chỉ cho Studio mở ra đẹp sẵn",
+              "pros": [
+                "Rẻ, làm nhanh",
+                "Một màn duy nhất"
+              ],
+              "cons": [
+                "Người dùng phổ thông vẫn rơi vào bàn dựng",
+                "Muốn thêm nhạc vẫn phải tìm trong công cụ"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Quick Video chỉ là lớp vỏ sinh ra VideoProject thường; dùng chung player và đường export của Studio. Edit in Studio = mở project đó như nháp (FS-12.18).",
+          "tasks": [
+            "Màn Quick Video — Features/VideoStudio/QuickVideo/",
+            "Mặc định crossfade + chuyển động khi mở Studio — VideoStudioModel.swift"
+          ]
+        },
+        {
+          "id": "D2",
+          "title": "Lệnh tạo video đặt ở đâu?",
+          "image": "d2.svg",
+          "why": "Hôm nay lệnh nằm trong ⋯ → Create → Create Video và phải chọn ảnh trước, nên hầu như không ai thấy.",
+          "proposal": "Nút Make Video ngay trên thanh chọn, và một dòng Make Video trong menu ⋯ của album / smart album để làm cả album không cần chọn.",
+          "options": [
+            {
+              "id": "both",
+              "label": "Thanh chọn + menu album",
+              "pros": [
+                "Cả album 2 chạm",
+                "Chọn ảnh xong 1 chạm"
+              ],
+              "cons": [
+                "Thanh chọn thêm một nút"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "album",
+              "label": "Chỉ menu album, thanh chọn giữ như cũ",
+              "pros": [
+                "Thanh chọn gọn"
+              ],
+              "cons": [
+                "Chọn ảnh lẻ vẫn phải vào ⋯ → Create"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "SelectionBarViews, CommandCatalog (Create submenu), AlbumDetailScreen, SmartAlbumDetailScreen; album lấy đủ id cả album, không chỉ trang đã tải.",
+          "tasks": [
+            "Make Video trên thanh chọn — Features/Shared/SelectionBarViews.swift",
+            "Make Video trong ⋯ album — Features/Albums/AlbumDetailScreen.swift, SmartAlbumDetailScreen.swift"
+          ]
+        },
+        {
+          "id": "D3",
+          "title": "Đóng màn nhanh mà không Export hay Edit, có lưu lại thành nháp không?",
+          "importance": "minor",
+          "image": "d11.svg",
+          "why": "Lưu mọi lần thì danh sách Video Projects đầy bản nháp thử; không lưu thì lỡ tay đóng phải tạo lại (vài giây).",
+          "proposal": "Không lưu. Chỉ Edit in Studio hoặc Export mới ghi vào Video Projects."
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "title": "Nhạc và nhịp",
+      "intro": "Nhạc lấy từ đâu và ảnh đổi theo nhịp ra sao.",
+      "decisions": [
+        {
+          "id": "D4",
+          "title": "\"Nhạc trong máy\" gồm những gì?",
+          "importance": "critical",
+          "image": "d3.svg",
+          "why": "Người dùng phổ thông giữ nhạc trong app Nhạc, không phải trong Files. Nhưng bài Apple Music nghe trực tuyến bị Apple khoá, app không đọc được; người đăng ký Apple Music sẽ hay gặp thông báo này.",
+          "proposal": "Files (như hôm nay) và app Nhạc: bài đã tải về máy và không khoá thì dùng được, được chép vào My Music. Bài khoá thì báo rõ lý do, không lặng im. Phải xin thêm quyền truy cập Nhạc lần đầu.",
+          "options": [
+            {
+              "id": "files-music",
+              "label": "Files + app Nhạc",
+              "pros": [
+                "Đúng điều bạn yêu cầu",
+                "Bài mua / đồng bộ từ máy tính dùng được ngay"
+              ],
+              "cons": [
+                "Thêm một hộp xin quyền",
+                "Bài Apple Music trực tuyến không dùng được"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "files",
+              "label": "Chỉ Files (để app Nhạc sau)",
+              "pros": [
+                "Không xin thêm quyền",
+                "Không có bài chọn được mà không dùng được"
+              ],
+              "cons": [
+                "Người không có file nhạc trong Files thì không có nhạc"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "MPMediaPickerController; assetURL nil hoặc hasProtectedAsset → thông báo. Copy qua AVAssetExportSession vào ImportedMusicStore. Thêm NSAppleMusicUsageDescription và mục trong privacy manifest.",
+          "tasks": [
+            "Nguồn nhạc app Nhạc — Data/Sources/ImportedMusicStore.swift",
+            "Hàng 'From Music' — Features/VideoStudio/VideoMusicPanel.swift",
+            "Usage string — Info.plist"
+          ]
+        },
+        {
+          "id": "D5",
+          "title": "Có kèm sẵn vài bài nhạc miễn phí bản quyền trong app không?",
+          "image": "d4.svg",
+          "why": "Không có thì người không có file nhạc nào sẽ ra video im lặng. Có thì app nặng thêm vài MB và phải chọn bài đủ hay để không làm mất vẻ chuyên nghiệp.",
+          "proposal": "Có 3 bài CC0 khác tâm trạng (Êm · Vui · Điện ảnh), ghi rõ nguồn gốc. Mặc định vẫn là Không nhạc vì bạn nói nhạc là tuỳ chọn.",
+          "options": [
+            {
+              "id": "cc0-3",
+              "label": "3 bài CC0, mặc định Không nhạc",
+              "pros": [
+                "Ai cũng có nhạc trong 1 chạm",
+                "Nhịp tính sẵn, phát tức thì"
+              ],
+              "cons": [
+                "+~4 MB",
+                "Phải tìm và kiểm nguồn từng bài"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "none",
+              "label": "Không kèm nhạc",
+              "pros": [
+                "App nhẹ, không lo bản quyền"
+              ],
+              "cons": [
+                "Nhiều video đầu tiên sẽ im lặng"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Sửa FS-12.08 §1 (cho phép CC0 có nguồn gốc). Nhịp tính lúc build, JSON đi cạnh file. Thay luôn nhạc placeholder cũ.",
+          "tasks": [
+            "Tìm + kiểm 3 bài CC0, file PROVENANCE — Resources/Music/",
+            "Sửa FS-12.08 §1"
+          ]
+        },
+        {
+          "id": "D6",
+          "title": "Có nhạc thì ảnh đổi nhanh hay chậm?",
+          "importance": "critical",
+          "image": "d5.svg",
+          "why": "Đây là cảm giác chính của video. Đổi quá nhanh thì không kịp xem ảnh; quá chậm thì không thấy khớp nhạc.",
+          "proposal": "Tự theo nhịp độ bài: mỗi ảnh dài 2, 4 hoặc 8 nhịp, chọn số nhỏ nhất cho ảnh ≥ 1,6 s (bài 96 nhịp/phút → 2,5 s mỗi ảnh). Ảnh luôn đổi đúng nhịp. Nhạc chậm thì chuyển mờ, nhạc nhanh thì cắt thẳng. Không nhạc: 3 s mỗi ảnh, chuyển mờ.",
+          "options": [
+            {
+              "id": "auto",
+              "label": "Tự theo nhịp độ bài",
+              "pros": [
+                "Không phải chọn gì",
+                "Luôn khớp nhịp"
+              ],
+              "cons": [
+                "Không chỉnh nhanh/chậm ở màn nhanh (vào Studio thì được)"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "pace",
+              "label": "Thêm nút Nhanh · Vừa · Chậm",
+              "pros": [
+                "Người dùng tự chỉnh nhịp đổi ảnh"
+              ],
+              "cons": [
+                "Thêm một hàng chọn dưới video"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "Bộ sinh thuần ở Domain/Video: dùng lưới của BeatDetector, mốc cắt trên lưới n nhịp; crossfade 0,5 s khi < ~105 BPM. FS-12.12 §2 sửa câu 'không tự cắt theo nhịp' thành chỉ áp cho chèn trong Studio.",
+          "tasks": [
+            "QuickVideoGenerator + test — Domain/Video/",
+            "Sửa FS-12.12 §2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": "Hình ảnh trong video",
+      "intro": "Ảnh chuyển động thế nào, video lấy đoạn nào, dài bao nhiêu, khung nào.",
+      "decisions": [
+        {
+          "id": "D7",
+          "title": "Ảnh tĩnh chuyển động kiểu gì?",
+          "image": "d6.svg",
+          "why": "Đứng yên thì như slideshow; zoom ngẫu nhiên có thể lướt khỏi chủ thể.",
+          "proposal": "Zoom vào / ra xen kẽ, ảnh ngang thì có lúc lướt ngang nhẹ. Nhắm vào chủ thể (máy tự tìm) để bản sau.",
+          "options": [
+            {
+              "id": "simple",
+              "label": "Zoom / lướt nhẹ, xen kẽ",
+              "pros": [
+                "Mở ra phát ngay, không phải chờ phân tích"
+              ],
+              "cons": [
+                "Chủ thể lệch tâm có thể bị cắt một chút lúc zoom"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "subject",
+              "label": "Nhắm vào chủ thể ngay từ đầu",
+              "pros": [
+                "Đẹp hơn với ảnh chủ thể lệch tâm"
+              ],
+              "cons": [
+                "Phải phân tích từng ảnh trước khi phát",
+                "Album lớn chờ lâu"
+              ],
+              "effort": "M"
+            }
+          ],
+          "tech": "Dùng VideoClipEffect zoomIn/zoomOut/panLeft/panRight sẵn có. Saliency Vision để sau, thêm tham số anchor cho effect.",
+          "tasks": [
+            "Chọn chuyển động xen kẽ trong bộ sinh — Domain/Video/QuickVideoGenerator.swift"
+          ]
+        },
+        {
+          "id": "D8",
+          "title": "Video trong album lấy đoạn nào, giữ tiếng không?",
+          "image": "d7.svg",
+          "why": "Lấy cả video thì phim dài và lệch nhịp; tiếng gốc chồng lên nhạc thì ồn.",
+          "proposal": "Lấy một đoạn ở giữa dài bằng thời lượng một ảnh (theo nhịp). Có nhạc thì tắt tiếng gốc; không nhạc thì giữ.",
+          "tasks": [
+            "Đoạn giữa + tắt tiếng gốc khi có nhạc — Domain/Video/QuickVideoGenerator.swift"
+          ]
+        },
+        {
+          "id": "D9",
+          "title": "Album rất nhiều ảnh thì video dài bao nhiêu?",
+          "image": "d8.svg",
+          "why": "200 ảnh × 3 s = 10 phút, không ai xem hết. Nhưng tự bỏ ảnh thì người dùng có thể thấy thiếu tấm mình thích.",
+          "proposal": "Mặc định Ngắn (~30 s) và có lựa chọn Tất cả. Luôn hiện 'Dùng 12 / 240 ảnh'. Bỏ ảnh thì bỏ đều theo thời gian chụp, không cắt đuôi.",
+          "options": [
+            {
+              "id": "short-all",
+              "label": "Ngắn ~30 s · Tất cả",
+              "pros": [
+                "Video ra ngay vừa để chia sẻ",
+                "Biết rõ dùng bao nhiêu ảnh"
+              ],
+              "cons": [
+                "Mặc định bỏ bớt ảnh ở album lớn"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "three",
+              "label": "15 s · 30 s · 60 s · Tất cả",
+              "pros": [
+                "Nhiều mức hơn"
+              ],
+              "cons": [
+                "Thêm lựa chọn phải nghĩ"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Lấy mẫu đều theo thời gian chụp; chỉ nạp nguồn của ảnh được dùng (album 55k không nạp hết).",
+          "tasks": [
+            "Lấy mẫu đều + dòng 'Dùng N / M ảnh' — Domain/Video/QuickVideoGenerator.swift, màn Quick Video"
+          ]
+        },
+        {
+          "id": "D10",
+          "title": "Khung video ngang, dọc hay vuông?",
+          "importance": "minor",
+          "image": "d9.svg",
+          "why": "Sai khung thì ảnh có viền đen lớn.",
+          "proposal": "Tự chọn theo đa số ảnh: ngang rõ rệt → 16:9, còn lại → 9:16 với nền mờ. Một nút nhỏ để đổi 9:16 · 1:1 · 16:9."
+        },
+        {
+          "id": "D11",
+          "title": "Có hàng chọn 'kiểu' video (Smooth / Punchy / Cinematic) không?",
+          "importance": "minor",
+          "image": "d10.svg",
+          "why": "Người dùng không biết 'Punchy' là gì tới khi thử; kiểu và nhạc lại giẫm lên nhau.",
+          "proposal": "Không có ở bản đầu. Nhạc quyết định cảm giác (chậm → chuyển mờ, nhanh → cắt thẳng)."
+        }
+      ]
+    }
+  ],
+  "auto": [
+    {
+      "id": "A1",
+      "title": "Một đường dựng, một đường xuất",
+      "choice": "Màn nhanh tạo ra project thường, phát và xuất bằng đúng máy của Studio.",
+      "why": "Không đổi điều bạn thấy; tránh hai chỗ sửa lỗi.",
+      "tech": "Không engine preview/export thứ hai (FS-12 Quy tắc chung)."
+    },
+    {
+      "id": "A2",
+      "title": "Đổi lựa chọn thì phát lại",
+      "choice": "Đổi Nhạc / Độ dài / Tỉ lệ thì dựng lại sau ~0,3 s và phát từ đầu; lần dựng cũ bị huỷ.",
+      "tech": "Debounce 300 ms, cancel rebuild task."
+    },
+    {
+      "id": "A3",
+      "title": "Mua một lần (FS-27)",
+      "choice": "Hết thời gian dùng thử vẫn xem trước được; Export mở màn mua như Studio.",
+      "tech": "Export đi qua gateSave; thêm AC."
+    },
+    {
+      "id": "A4",
+      "title": "Màn hình ngoài",
+      "choice": "Màn nhanh không chiếu ra màn ngoài; Studio vẫn như cũ.",
+      "tech": "FS-26 projection bỏ qua QuickVideo."
+    },
+    {
+      "id": "A5",
+      "title": "Thứ tự làm",
+      "choice": "Trước: Studio mở ra đẹp sẵn + lệnh Make Video. Sau: màn nhanh, nhạc kèm, app Nhạc.",
+      "why": "Phần rẻ giúp mọi người ngay."
+    },
+    {
+      "id": "A6",
+      "title": "Quy trình",
+      "choice": "Chốt board này → sửa intent → /spec FS-12.19 → vẽ board trên 4 canvas → code từng tiêu chí.",
+      "tech": "docs/PROCESS.md"
+    },
+    {
+      "id": "A7",
+      "title": "Sửa lỗi nhỏ ở Studio thấy khi review",
+      "choice": "Nút Cut to Beat mờ thì nói lý do (đang tìm nhịp…); Apply không đủ điều kiện thì báo, không lặng im.",
+      "tech": "VideoBeatsPanel.swift:256, VideoStudioModel.swift:4229"
+    }
+  ]
+}

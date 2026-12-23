@@ -1,0 +1,16 @@
+{
+  "D2": {
+    "option": "tabs"
+  },
+  "D7": {
+    "option": "none"
+  },
+  "D10": {
+    "verdict": "not_ok",
+    "option": "top",
+    "comment": "cho chọn 2 kiểu, cả phủ và ảnh ở trên"
+  },
+  "D11": {
+    "option": "yes"
+  }
+}

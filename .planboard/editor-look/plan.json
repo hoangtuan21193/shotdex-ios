@@ -1,0 +1,98 @@
+{
+  "title": "Sửa ảnh đẹp như Video Studio",
+  "context": "Bạn thấy màn Video Studio đẹp, còn màn Sửa ảnh cơ bản, xấu — trên iPhone, iPad và Duo.\nClaude đã chụp lại cả hai (11/12). Khác biệt chính: Video có đầu bảng chỉnh rõ ràng (ô hình + tên công cụ + nút), thanh trượt mảnh, ảnh chiếm hết chỗ; Sửa ảnh có núm tròn to lặp lại 6 lần, đầu bảng chỉ có chữ hoa \"LIGHT\", hai dải đen trống trên dưới ảnh, bảng Crop toàn hộp xám, Duo là chồng thẻ xám.\nMỗi câu Claude đã chọn sẵn; không bấm gì là đồng ý. Sau khi gửi, mỗi câu thành một vòng: sửa board trên canvas, sửa code, chụp trên 3 máy, review 2 vòng, commit.",
+  "pages": [
+    {
+      "id": "panel",
+      "title": "Bảng chỉnh (iPhone, áp cho cả iPad/Duo)",
+      "intro": "Phần chiếm nửa dưới màn hình — chỗ trông cơ bản nhất.",
+      "decisions": [
+        {
+          "id": "D1",
+          "title": "Núm thanh trượt nên trông thế nào?",
+          "importance": "critical",
+          "image": "now-panel.png",
+          "why": "Sáu núm tròn trắng to xếp dọc là thứ đập vào mắt đầu tiên, trông như Slider mặc định của iOS. Video dùng vạch trắng mảnh nên nhìn chuyên nghiệp hơn.",
+          "proposal": "Dùng vạch trắng mảnh giống Video ở mọi nơi trong Sửa ảnh. Kéo được ở cả hàng như bây giờ, chỉ đổi hình.",
+          "options": [
+            { "id": "bar", "label": "Vạch trắng mảnh (giống Video)", "image": "d1-bar.svg", "pros": ["Sửa ảnh và Video cùng một kiểu", "Gọn, nhìn ra giá trị nhờ vệt sáng", "Giống Lightroom/Darkroom mới"], "cons": ["Vạch nhỏ, khó nhìn hơn núm khi tay che"], "effort": "S", "recommended": true },
+            { "id": "small", "label": "Núm tròn nhỏ hơn (12pt)", "image": "d1-small.svg", "pros": ["Giữ cảm giác núm", "Bớt nặng"], "cons": ["Vẫn khác Video"], "effort": "S" },
+            { "id": "keep", "label": "Giữ núm tròn 18pt", "image": "now-panel.png", "pros": ["Không đổi"], "cons": ["Vẫn trông cơ bản"], "effort": "—" }
+          ],
+          "tech": "EditorValueSlider.panelTrack (EditorSliderRow.swift): bỏ Circle knob, dùng cursor 4×18 của legacyTrack + bóng; EditorLayoutMetrics.editorSliderThumbDiameter thôi dùng. Áp cho panel phone, sidebar iPad, Duo inner/cover. FS-03.12 sửa mô tả núm.",
+          "tasks": ["Đổi núm — ShotDex/Features/Editing/EditorSliderRow.swift", "Board PH01…/IP1/DI1/DIP1/DC1 vẽ vạch", "FS-03.12 cập nhật"]
+        },
+        {
+          "id": "D2",
+          "title": "Đầu bảng chỉnh có nên giống Video: ô hình, tên công cụ, nhóm, nút Auto và Đặt lại?",
+          "importance": "important",
+          "image": "d2-header.svg",
+          "why": "Hiện chỉ có chữ \"LIGHT ▾\" xám nhỏ, không biết đang ở công cụ nào, Auto và Đặt lại nằm trong menu ⋯. Video có đầu bảng rõ (ô hình + \"Look\" + phạm vi + nút).",
+          "proposal": "Đầu bảng: ô hình của công cụ + tên (\"Adjust\") + nút nhóm \"Light ▾\" (bấm mở danh sách nhóm như bây giờ), bên phải Auto và Đặt lại nhóm. Một vạch mảnh ngăn với các hàng.",
+          "options": [
+            { "id": "header", "label": "Đầu bảng kiểu Video", "image": "d2-header.svg", "pros": ["Biết ngay đang ở đâu", "Auto/Đặt lại ra ngoài, một chạm"], "cons": ["Mất ~12pt chiều cao bảng (bớt nửa hàng trượt)"], "effort": "M", "recommended": true },
+            { "id": "keep", "label": "Giữ chữ hoa \"LIGHT ▾\"", "image": "now-panel.png", "pros": ["Thêm chỗ cho hàng trượt"], "cons": ["Vẫn trông như danh sách trơn"], "effort": "—" }
+          ],
+          "tech": "Header dùng lại component đầu bảng của Video (VideoToolPanelHeader hoặc tách ra Core/Components/ToolPanelHeader). Bảng giữ cao 246 (D6 tierd-unify). Các công cụ khác (Presets, Mask, Heal, Markup, Crop) cũng có header cùng kiểu.",
+          "tasks": ["ToolPanelHeader chung — ShotDex/Core/Components", "Dùng trong EditorAdjustmentPanel, EditorToolPanels, Mask/Heal/Markup phone panel", "Board PH01–PH37 sửa đầu bảng"]
+        },
+        {
+          "id": "D3",
+          "title": "Hai dải đen trống trên và dưới ảnh (iPhone) nên làm gì?",
+          "importance": "important",
+          "image": "now-iphone.png",
+          "why": "Ảnh ngang trên màn dọc để lại ~140pt đen phía trên và ~120pt phía dưới — chỗ trông trống nhất. Video không trống vì có hàng phát + timeline.",
+          "proposal": "Đặt dưới ảnh một dải nhỏ: biểu đồ màu + ISO · mm · f · tốc độ (như thẻ trên iPad). Ảnh vẫn ở giữa phần còn lại. Bấm vào dải để mở biểu đồ lớn như nút hiện giờ.",
+          "options": [
+            { "id": "strip", "label": "Dải biểu đồ + thông số chụp", "image": "d3-strip.svg", "pros": ["Chỗ trống thành thông tin người chụp ảnh cần", "Giống iPad", "Bớt một nút ở thanh trên"], "cons": ["Ảnh dọc cao thì dải ẩn đi (không có chỗ)"], "effort": "M", "recommended": true },
+            { "id": "top", "label": "Đẩy ảnh lên sát thanh trên", "image": "d3-top.svg", "pros": ["Đơn giản"], "cons": ["Trống dồn hết xuống dưới, vẫn trống"], "effort": "S" },
+            { "id": "keep", "label": "Giữ như bây giờ", "image": "now-iphone.png", "pros": ["Giống Photos của Apple"], "cons": ["Vẫn trống"], "effort": "—" }
+          ],
+          "tech": "EditorImageStage: khi khoảng trống dưới ảnh ≥ 72pt thì đặt EditorHistogramStrip (dùng lại dữ liệu EditorHistogramCard + EXIF từ session). Nút histogram ở top band bỏ trên iPhone khi dải hiện. Ảnh dọc: dải ẩn, nút histogram quay lại.",
+          "tasks": ["Dải histogram + EXIF — ShotDex/Features/Editing/EditorImageStage.swift, EditorHistogramCard.swift", "Board PH01 vẽ dải"]
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Crop và Duo",
+      "intro": "Hai chỗ còn lại trông rời rạc nhất.",
+      "decisions": [
+        {
+          "id": "D4",
+          "title": "Bảng Crop toàn hộp xám — gọn lại như mockup không?",
+          "importance": "important",
+          "image": "now-crop.png",
+          "why": "Hiện có 11 hộp xám to cùng màu (tỉ lệ, Reset, Straighten, Auto, Upright), nút xoay/lật nổi trên ảnh, nút ✓ hình chữ nhật trắng khác hẳn nút tròn ở Video.",
+          "proposal": "Tỉ lệ thành hàng viên thuốc nhỏ cuộn ngang; Xoay · Lật · Thẳng · Auto · Đặt lại thành hàng biểu tượng có chữ (như thanh công cụ); Upright một thanh chia đoạn; ✕/✓ là nút tròn như Video.",
+          "options": [
+            { "id": "tidy", "label": "Gọn như mockup", "image": "d4-crop.svg", "pros": ["Cùng kiểu với thanh công cụ và Video", "Xoay/lật không còn che ảnh"], "cons": ["Mất chữ \"More…\" — tỉ lệ khác cuộn ngang mới thấy"], "effort": "M", "recommended": true },
+            { "id": "keep", "label": "Giữ hộp xám", "image": "now-crop.png", "pros": ["Không đổi"], "cons": ["Vẫn rời rạc"], "effort": "—" }
+          ],
+          "tech": "EditorTransformPanel + crop section trong EditorToolPanels; rotate/flip discs rời khỏi EditorImageStage; footer ✓ dùng white disc như VS tool header. Tỉ lệ đầy đủ (gồm Custom) vào hàng cuộn.",
+          "tasks": ["Bảng Crop — ShotDex/Features/Editing/EditorTransformPanel.swift, EditorToolPanels.swift", "Board PH07/PH08/PH09 + iPad/Duo crop"]
+        },
+        {
+          "id": "D5",
+          "title": "Sidebar Sửa ảnh trên Duo (màn trong) — bỏ chồng thẻ xám, làm như iPad?",
+          "importance": "important",
+          "image": "now-duo.png",
+          "why": "Duo hiện mở vào 7 thẻ xám đóng kín (Light, Color…), thanh biểu đồ dẹt, không có gì để chỉnh ngay. iPad đã có dạng đẹp hơn: thẻ biểu đồ + thông số, hàng Look, Light mở sẵn.",
+          "proposal": "Duo dùng đúng dạng iPad: thẻ biểu đồ có thông số chụp, hàng Look + Amount, Light mở sẵn với thanh trượt, các nhóm khác là hàng có vạch ngăn (không thẻ).",
+          "options": [
+            { "id": "ipad", "label": "Giống iPad", "image": "d5-list.svg", "pros": ["Mở ra là chỉnh được ngay", "Một kiểu cho iPad và Duo"], "cons": ["Màn Duo thấp (669pt): Light mở thì các nhóm dưới phải cuộn"], "effort": "M", "recommended": true },
+            { "id": "keep", "label": "Giữ thẻ, chỉ mở sẵn Light", "image": "now-duo.png", "pros": ["Ít thay đổi"], "cons": ["Thẻ xám vẫn trông cơ bản"], "effort": "S" }
+          ],
+          "tech": "EditorSidebar: Duo inner dùng cùng nhánh layout với iPad regular (bỏ card background cho section, Hairline giữa section, histogram card có EXIF row, Look row). Rail phải giữ, đổi cell sang ToolCellLabel.",
+          "tasks": ["Sidebar Duo — ShotDex/Features/Editing/EditorSidebar.swift", "Board DI1_Edit, DIP1_Edit"]
+        }
+      ]
+    }
+  ],
+  "auto": [
+    { "id": "A1", "title": "Tab Presets / My Looks / LUTs", "choice": "Bỏ biểu tượng trong tab, chỉ chữ, như hàng tab của Video.", "why": "Chỉ là cho khớp kiểu đã chốt ở tierd-unify D3.", "image": "now-presets-tabs.png" },
+    { "id": "A2", "title": "iPad: thanh trượt quá ngắn", "choice": "Cột tên hẹp lại, thanh trượt dài thêm; núm theo D1.", "why": "Hiện thanh chỉ ~135pt mà núm 26pt, trông chật.", "image": "now-ipad-sidebar.png" },
+    { "id": "A3", "title": "Thứ tự làm", "choice": "D1 → D2 → D4 → D3 → D5 → A1/A2, mỗi việc một commit, board sửa trước code.", "why": "Thanh trượt và đầu bảng lan ra mọi công cụ nên làm trước." },
+    { "id": "A4", "title": "Kiểm tra", "choice": "Mỗi việc: build, chụp iPhone + iPad + Duo trong, review 2 vòng bằng agent (code + giao diện), publish 3 canvas.", "why": "Quy trình đã thống nhất của dự án." }
+  ]
+}

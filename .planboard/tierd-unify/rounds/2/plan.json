@@ -1,0 +1,322 @@
+{
+  "title": "Một kiểu giao diện cho Sửa ảnh, Video và Ghép ảnh",
+  "context": "Bạn thấy màn sửa ảnh và màn video vẽ không đồng bộ, trông cơ bản. Ba màn công cụ (Sửa ảnh, Video, Ghép ảnh) hiện mỗi màn một kiểu: thanh công cụ dưới, nút cam góc phải, đầu mục bảng chỉnh, thanh trượt.\nBoard này chốt một kiểu chung, áp cho iPhone, iPad và Duo cùng lúc. Mỗi câu Claude đã chọn sẵn; không bấm gì là đồng ý. Sau khi gửi, mỗi câu thành một việc: sửa code và sửa board trên canvas.",
+  "pages": [
+    {
+      "id": "chrome",
+      "title": "Thanh công cụ và nút chính",
+      "intro": "Hai thứ bạn thấy đầu tiên khi vào một màn công cụ.",
+      "decisions": [
+        {
+          "id": "D1",
+          "title": "Tool đang mở được đánh dấu thế nào, giống nhau ở cả ba màn?",
+          "importance": "critical",
+          "image": "d1-now.svg",
+          "why": "Hiện mỗi màn một kiểu: ở Video mọi tool đều trắng nên khó biết đang ở đâu; ở Ghép ảnh chỉ có chữ đậm hơn một chút.",
+          "proposal": "Tool khác mờ, tool đang mở trắng nằm trên ô xám bo góc. Ô xám nhìn rõ từ xa và cũng dùng được khi tool chỉ có hình (iPad, Duo).",
+          "options": [
+            {
+              "id": "tile",
+              "label": "Mờ + ô xám cho tool đang mở",
+              "image": "d1-tile.svg",
+              "pros": [
+                "Thấy ngay tool nào đang mở",
+                "Hợp với tool chỉ có hình trên iPad và Duo",
+                "Video đã có ô này, chỉ thêm phần mờ"
+              ],
+              "cons": [
+                "Sửa ảnh mất gạch chân quen thuộc"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "underline",
+              "label": "Mờ + gạch chân (như Sửa ảnh)",
+              "image": "d1-underline.svg",
+              "pros": [
+                "Nhẹ, gọn",
+                "Sửa ảnh giữ nguyên"
+              ],
+              "cons": [
+                "Gạch chân nhỏ, khó thấy trên Duo",
+                "Video và Ghép ảnh đều phải đổi"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Một component dùng chung cho EditorToolBar, VideoToolbarCell (VideoStudioToolbar.swift) và thanh dưới của Collage: trạng thái selected = foreground trắng + nền theme.tools.openCellFill; không chọn = theme.tools.dim. .isSelected trait giữ ở mọi nơi.",
+          "tasks": [
+            "Component thanh công cụ chung — ShotDex/Core/Components",
+            "Thay ở Sửa ảnh, Video (iPhone dock, Duo bottom row, iPad toolbar), Ghép ảnh",
+            "Sửa board PH01…, P1_Main, PH_Collage và bản iPad/Duo"
+          ]
+        },
+        {
+          "id": "D2",
+          "title": "Nút cam góc trên bên phải nên là nút tròn hình hay nút chữ?",
+          "importance": "important",
+          "image": "d2-now.svg",
+          "why": "Hiện có ba kiểu: Sửa ảnh ✓ tròn, Video tròn có mũi tên, Ghép ảnh chữ “Export”. Nhìn qua thì như ba app khác nhau.",
+          "proposal": "Nút tròn chỉ có hình ở cả ba, theo quyết định ngày 30/9 (thanh trên chỉ dùng hình): Sửa ảnh ✓ (lưu), Video và Ghép ảnh hình xuất. Ghép ảnh bỏ chữ “Export”.",
+          "options": [
+            {
+              "id": "disc",
+              "label": "Nút tròn hình ở cả ba",
+              "image": "d2-disc.svg",
+              "pros": [
+                "Khớp quyết định 30/9",
+                "Thanh trên gọn, cùng cỡ với nút quay lại/hoàn tác"
+              ],
+              "cons": [
+                "Hình xuất phải học một lần"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "pill",
+              "label": "Nút chữ ở cả ba (Save / Export)",
+              "image": "d2-pill.svg",
+              "pros": [
+                "Đọc là hiểu ngay"
+              ],
+              "cons": [
+                "Thanh trên Sửa ảnh chật (có thêm histogram, so sánh)",
+                "Ngược quyết định 30/9"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Dùng IconDisc (darkroom D7) với vai trò accent; CollageScreen top band thay pill Export bằng IconDisc square.and.arrow.up hoặc glyph export như Video.",
+          "tasks": [
+            "Ghép ảnh: nút Export thành nút tròn — Features/Collage",
+            "Sửa board PH_Collage, IP/DI collage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "title": "Bảng chỉnh",
+      "intro": "Phần dưới màn hình, nơi kéo thanh trượt và chọn bộ lọc.",
+      "decisions": [
+        {
+          "id": "D3",
+          "title": "Chia nhóm trong bảng chỉnh bằng gì?",
+          "importance": "important",
+          "image": "d3-now.svg",
+          "why": "Sửa ảnh dùng đầu mục chữ hoa (LIGHT ▾), Video dùng 6 thẻ nút xếp 2 hàng chiếm gần nửa bảng, nên ít chỗ cho bộ lọc và thanh trượt.",
+          "proposal": "Một hàng tab ngang ở đầu (Filter · Adjust · Color · LUTs…, cuộn được), bên dưới là đầu mục chữ hoa như Sửa ảnh. Bảng Video lấy lại khoảng 45pt.",
+          "options": [
+            {
+              "id": "row",
+              "label": "Một hàng tab + đầu mục chữ hoa",
+              "image": "d3-row.svg",
+              "pros": [
+                "Giống Sửa ảnh",
+                "Thêm chỗ cho bộ lọc và thanh trượt"
+              ],
+              "cons": [
+                "Tab cuối có thể phải cuộn mới thấy"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "keep",
+              "label": "Giữ thẻ 2 hàng ở Video",
+              "image": "d3-keep.svg",
+              "pros": [
+                "Thấy cả 6 mục cùng lúc"
+              ],
+              "cons": [
+                "Vẫn lệch với Sửa ảnh",
+                "Bảng chật"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "VideoLookPanel: 2×3 grid of section buttons → VideoOverflowScrollRow of pills (selected = openCellFill) + EditorEditList caps header style. Same for Ghép ảnh Style panel if it has sections.",
+          "tasks": [
+            "Hàng tab cho bảng Look của Video — Features/VideoStudio/VideoLookPanel.swift",
+            "Sửa board F5_P_Looks, F5_DI_Looks, F5_IL…"
+          ]
+        },
+        {
+          "id": "D4",
+          "title": "Thanh trượt màu gì, và ô đã chỉnh có được đánh dấu không?",
+          "importance": "important",
+          "image": "d4-now.svg",
+          "why": "Sửa ảnh thanh trắng, Video thanh cam. Cam lẽ ra chỉ dành cho nút chính (quyết định 6/12). Trong một danh sách dài bạn cũng không thấy ngay mục nào đã chỉnh.",
+          "proposal": "Thanh trắng ở cả hai. Mục đã chỉnh có chấm trắng trước tên, tên và số chuyển trắng đậm; mục chưa chỉnh để mờ.",
+          "options": [
+            {
+              "id": "white-mark",
+              "label": "Trắng + đánh dấu mục đã chỉnh",
+              "image": "d4-white-mark.svg",
+              "pros": [
+                "Cam chỉ còn cho nút chính",
+                "Lướt danh sách là thấy đã chỉnh gì"
+              ],
+              "cons": [
+                "Thêm một chi tiết nhỏ trên mỗi dòng"
+              ],
+              "effort": "S",
+              "recommended": true
+            },
+            {
+              "id": "amber",
+              "label": "Cam ở cả hai, không đánh dấu",
+              "image": "d4-amber.svg",
+              "pros": [
+                "Thanh nổi hơn"
+              ],
+              "cons": [
+                "Cam ở khắp nơi, nút chính hết nổi",
+                "Không thấy mục đã chỉnh"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "EditorValueSlider fill = theme.tools.sliderFill (white) everywhere; remove EditorTheme.accent tint in VideoInspectorControls (:103 etc., REAL_DEVICE_CHECKS 20d3 question a). Edited marker: value != default → 5pt dot + label .semibold primary; also closes 20d3 amber question.",
+          "tasks": [
+            "Thanh trượt chung: màu và đánh dấu — Core/Components EditorValueSlider",
+            "Bỏ cam trong VideoInspectorControls",
+            "Sửa board PH01_Edit, P2/DI2 clip panel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "title": "Khoảng đen trên iPhone",
+      "intro": "Chỗ trống bạn thấy trên màn Video và Sửa ảnh.",
+      "decisions": [
+        {
+          "id": "D5",
+          "title": "Video trên iPhone: khoảng đen dưới các làn nên dùng vào việc gì?",
+          "importance": "important",
+          "image": "now-video-idle.png",
+          "why": "Trống lúc chưa mở công cụ nào và dự án chỉ có 3 làn mặc định (chữ, ảnh, nhạc) — tức là hầu hết thời gian với dự án mới. Ảnh trên: từ dưới làn nhạc tới thanh công cụ còn khoảng 170 điểm đen (1/5 màn hình). Hết trống khi: thêm nhiều chữ/sticker/nhạc (mỗi cái thêm một làn), hoặc khi mở một công cụ (bảng công cụ phủ lên chỗ đó).",
+          "proposal": "Giữ nguyên chiều cao làn. Chỗ trống tự lấp khi thêm chữ, sticker, nhạc hoặc khi mở công cụ.",
+          "options": [
+            {
+              "id": "lanes",
+              "label": "Làn cao hơn",
+              "image": "d5-lanes.svg",
+              "pros": [
+                "Hết chỗ trống với mọi tỉ lệ",
+                "Ảnh trên làn to, dễ cắt"
+              ],
+              "cons": [
+                "Thêm làn chữ hay nhạc thì sẽ phải cuộn sớm hơn"
+              ],
+              "effort": "M"
+            },
+            {
+              "id": "preview",
+              "label": "Video lớn hơn khi dự án dọc hoặc vuông",
+              "image": "d5-preview.svg",
+              "pros": [
+                "Xem video to hơn"
+              ],
+              "cons": [
+                "Video ngang 16:9 vẫn còn trống"
+              ],
+              "effort": "M"
+            },
+            {
+              "id": "keep",
+              "label": "Giữ nguyên",
+              "image": "d5-keep.svg",
+              "pros": [
+                "Không đổi gì",
+                "Chỗ trống tự lấp khi thêm làn hoặc mở công cụ"
+              ],
+              "cons": [
+                "Dự án mới, chưa mở công cụ: còn 1/5 màn đen"
+              ],
+              "effort": "S",
+              "recommended": true
+            }
+          ],
+          "tech": "VideoStudioMetrics phone lane heights driven by spare height: clip lane min 80, max 120; text/audio 40…56; distribute leftover after the preview. Boards P1_Main and every P* timeline.",
+          "tasks": [],
+          "revision": {
+            "round": 2,
+            "note": "Trả lời: trống khi chưa mở công cụ và mới có 3 làn mặc định; thêm làn hoặc mở công cụ thì hết. Đã chuyển mặc định sang Giữ nguyên như anh chọn — muốn làn cao hơn thì chọn lại."
+          }
+        },
+        {
+          "id": "D6",
+          "title": "Sửa ảnh trên iPhone: ảnh ngang để lại dải đen trên và dưới, bảng chỉnh có nên cao lên lấp vào không?",
+          "importance": "important",
+          "image": "now-editor.png",
+          "why": "Ảnh ngang trên màn dọc luôn có dải đen (app Ảnh cũng vậy), nhưng bảng chỉnh chỉ hiện 5 thanh trượt, phải cuộn nhiều.",
+          "proposal": "Bảng cao lên vào phần dải đen khi ảnh ngang, ảnh vẫn giữ nguyên cỡ. Ảnh dọc thì giữ bảng như cũ.",
+          "options": [
+            {
+              "id": "grow",
+              "label": "Bảng cao lên khi ảnh ngang",
+              "image": "d6-grow.svg",
+              "pros": [
+                "Thấy 8–9 thanh trượt, ít cuộn",
+                "Ảnh không nhỏ đi"
+              ],
+              "cons": [
+                "Chiều cao bảng đổi theo từng ảnh"
+              ],
+              "effort": "M",
+              "recommended": true
+            },
+            {
+              "id": "keep",
+              "label": "Giữ bảng cố định",
+              "image": "d6-keep.svg",
+              "pros": [
+                "Bảng luôn ở một chỗ"
+              ],
+              "cons": [
+                "Dải đen vẫn còn",
+                "Phải cuộn nhiều"
+              ],
+              "effort": "S"
+            }
+          ],
+          "tech": "Editor phone panel 246 (Turn 31) becomes max(246, spare height below the fitted image − 12); image fit computed from the unpadded canvas so the photo keeps its size; animate on photo change only.",
+          "tasks": [
+            "Bảng chỉnh cao theo chỗ trống — Features/Editing (panel height)",
+            "Sửa board PH01_Edit (thêm tweak ảnh ngang)"
+          ]
+        }
+      ]
+    }
+  ],
+  "auto": [
+    {
+      "id": "A1",
+      "title": "Áp cho thiết bị nào",
+      "choice": "Mọi quyết định áp cho iPhone, iPad và Duo (cả màn trong lẫn màn ngoài) trong cùng một việc.",
+      "why": "Luật của dự án: điện thoại có mọi tính năng của iPad và ngược lại, không làm lệch nhau."
+    },
+    {
+      "id": "A2",
+      "title": "Nút Huỷ/Xong của từng công cụ video",
+      "choice": "Giữ ✕ và ✓ ở đầu bảng công cụ video (Video cần bước xác nhận), nhưng vẽ bằng cùng nút tròn như thanh trên.",
+      "why": "Đổi cách xác nhận là đổi hành vi, không phải giao diện; chỉ đồng bộ hình dáng."
+    },
+    {
+      "id": "A3",
+      "title": "Board thiết kế",
+      "choice": "Mỗi việc sửa code thì sửa luôn board tương ứng (sáng và tối) trên 4 canvas, rồi publish trong cùng lượt.",
+      "why": "Luật design đi cùng code."
+    },
+    {
+      "id": "A4",
+      "title": "Thứ tự làm",
+      "choice": "D1 → D2 → D4 → D3 → D5 → D6, mỗi câu một commit, có ảnh chụp trên iPhone, Duo và iPad.",
+      "why": "Thanh công cụ và nút chính đổi nhiều thứ nhìn thấy nhất với ít code nhất."
+    }
+  ]
+}
