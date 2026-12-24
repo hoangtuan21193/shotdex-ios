@@ -9,6 +9,14 @@ struct IndexThermalPolicyTests {
 
     private let allStates: [ProcessInfo.ThermalState] = [.nominal, .fair, .serious, .critical]
 
+    @Test func cloudQueueLeavesRoomForLocalReadsWithinThermalBudget() {
+        #expect(IndexPipeline.cloudSlots(target: 12, localRemaining: true) == 4)
+        #expect(IndexPipeline.cloudSlots(target: 6, localRemaining: true) == 4)
+        #expect(IndexPipeline.cloudSlots(target: 3, localRemaining: true) == 2)
+        #expect(IndexPipeline.cloudSlots(target: 3, localRemaining: false) == 3)
+        #expect(IndexPipeline.cloudSlots(target: 2, localRemaining: true) == 1)
+    }
+
     // MARK: Fan-out
 
     @Test func nominalUsesFullConcurrency() {

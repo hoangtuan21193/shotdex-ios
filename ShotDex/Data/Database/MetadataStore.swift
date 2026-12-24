@@ -21,6 +21,36 @@ struct IndexedAssetState: Equatable, Sendable {
 struct MetadataStore: Sendable {
     let database: AppDatabase
 
+    /// Shared EXIF already supplies the camera fields. A current filename and
+    /// byte count let that path skip the PhotoKit resource lookup altogether.
+    struct ResourceFacts: Sendable {
+        let name: String
+        let size: Int
+    }
+
+    func resourceFacts(for keys: [SharedIndexKey]) throws -> [String: ResourceFacts] {
+        guard !keys.isEmpty else { return [:] }
+        return try database.reader.read { db in
+            var facts: [String: ResourceFacts] = [:]
+            for start in stride(from: 0, to: keys.count, by: 500) {
+                let chunk = keys[start..<min(start + 500, keys.count)]
+                let versions = Set(chunk)
+                let rows = try Row.fetchCursor(db, sql: """
+                    SELECT assetId, modificationDate, originalFilename, fileSize FROM photo_metadata
+                    WHERE assetId IN (\(databaseQuestionMarks(count: chunk.count)))
+                      AND modificationDate IS NOT NULL AND fileSize > 0 AND originalFilename <> ''
+                    """, arguments: StatementArguments(chunk.map(\.assetId)))
+                while let row = try rows.next() {
+                    let key = SharedIndexKey(assetId: row["assetId"], modificationDate: row["modificationDate"])
+                    if versions.contains(key) {
+                        facts[key.assetId] = ResourceFacts(name: row["originalFilename"], size: row["fileSize"])
+                    }
+                }
+            }
+            return facts
+        }
+    }
+
     // MARK: Batch writes
 
     /// Upserts one indexing batch and advances the resume cursor atomically.
@@ -42,14 +72,13 @@ struct MetadataStore: Sendable {
         try database.writer.write { db in
             let now = Int(Date().timeIntervalSince1970)
             for record in records {
-                if unreadAssetIds.contains(record.assetId),
-                   try Self.rowExists(db, assetId: record.assetId) {
+                if unreadAssetIds.contains(record.assetId) {
                     try Self.updateFactsAndStatus(db, record)
-                } else {
-                    try record.upsert(db)
+                    if db.changesCount > 0 { continue }
                 }
-                try Self.keepPhotoLibraryCopy(db, assetId: record.assetId, now: now)
+                try record.upsert(db)
             }
+            try Self.keepPhotoLibraryCopies(db, ids: records.map(\.assetId), now: now)
             var state = try IndexState.fetchOne(db, key: IndexState.singletonId) ?? .initial
             state.cursorAssetId = cursorAssetId
             state.lastIndexedAt = Int(Date().timeIntervalSince1970)
@@ -57,28 +86,27 @@ struct MetadataStore: Sendable {
         }
     }
 
-    /// Every indexed asset is a photo with one Photos copy (FS-19.05 §1):
-    /// the photo keeps the asset's id. Written alongside the metadata row, and
-    /// never rewritten — `INSERT OR IGNORE`, so a re-index leaves a copy's
-    /// hash, hidden mark and first-seen date alone, and only refreshes
-    /// `lastSeenAt` and clears an orphan mark.
-    static func keepPhotoLibraryCopy(_ db: Database, assetId: String, now: Int) throws {
-        try db.execute(sql: "INSERT OR IGNORE INTO photos (id, createdAt) VALUES (?, ?)", arguments: [assetId, now])
-        try db.execute(sql: "UPDATE photos SET orphanedAt = NULL WHERE id = ? AND orphanedAt IS NOT NULL", arguments: [assetId])
-        try db.execute(
-            sql: """
+    /// Two statements per chunk. Keep first-seen dates, hidden marks,
+    /// hashes and any copy that was reassigned to a merged photo.
+    private static func keepPhotoLibraryCopies(_ db: Database, ids: [String], now: Int) throws {
+        for start in stride(from: 0, to: ids.count, by: 500) {
+            let chunk = ids[start..<min(start + 500, ids.count)]
+            let values = Array(repeating: "(?)", count: chunk.count).joined(separator: ",")
+            let arguments = StatementArguments(chunk)
+            // WHERE true disambiguates SQLite's SELECT ... ON CONFLICT grammar.
+            try db.execute(sql: """
+                WITH incoming(id) AS (VALUES \(values))
+                INSERT INTO photos (id, createdAt)
+                SELECT id, ? FROM incoming WHERE true
+                ON CONFLICT(id) DO UPDATE SET orphanedAt = NULL WHERE photos.orphanedAt IS NOT NULL
+                """, arguments: arguments + [now])
+            try db.execute(sql: """
+                WITH incoming(id) AS (VALUES \(values))
                 INSERT INTO photo_copies (id, photoId, sourceId, kind, photoKitId, lastSeenAt)
-                VALUES ('photos:' || ?, ?, ?, 'photos', ?, ?)
+                SELECT 'photos:' || id, id, ?, 'photos', id, ? FROM incoming WHERE true
                 ON CONFLICT(id) DO UPDATE SET lastSeenAt = excluded.lastSeenAt
-                """,
-            arguments: [assetId, assetId, PhotoLibrarySource.id, assetId, now]
-        )
-    }
-
-    private static func rowExists(_ db: Database, assetId: String) throws -> Bool {
-        try Bool.fetchOne(
-            db, sql: "SELECT 1 FROM photo_metadata WHERE assetId = ? LIMIT 1", arguments: [assetId]
-        ) != nil
+                """, arguments: arguments + [PhotoLibrarySource.id, now])
+        }
     }
 
     /// Writes only what a failed read genuinely knows: the PHAsset facts (read
@@ -92,31 +120,29 @@ struct MetadataStore: Sendable {
     /// deliberately stays stale — advancing it would let an edit be forgotten
     /// before its metadata was ever read.
     private static func updateFactsAndStatus(_ db: Database, _ record: PhotoMetadata) throws {
-        try db.execute(
-            sql: """
-                UPDATE photo_metadata SET
-                    exifStatus = ?, readAttempts = ?, indexedAt = ?,
-                    creationDate = ?, mediaType = ?, mediaSubtypes = ?,
-                    isPanorama = MAX(?, COALESCE(isPanorama, 0)),
-                    width = ?, height = ?, fileSize = ?,
-                    originalFilename = COALESCE(?, originalFilename),
-                    latitude = ?, longitude = ?, isFavorite = ?,
-                    rating = COALESCE(?, rating),
-                    hasAdjustments = COALESCE(?, hasAdjustments),
-                    isBurst = COALESCE(?, isBurst)
-                WHERE assetId = ?
-                """,
-            arguments: [
-                record.exifStatus, record.readAttempts, record.indexedAt,
-                record.creationDate, record.mediaType, record.mediaSubtypes,
-                record.isPanorama,
-                record.width, record.height, record.fileSize,
-                record.originalFilename,
-                record.latitude, record.longitude, record.isFavorite,
-                record.rating, record.hasAdjustments, record.isBurst,
-                record.assetId,
-            ]
-        )
+        let update = try db.cachedStatement(sql: """
+            UPDATE photo_metadata SET
+                exifStatus = ?, readAttempts = ?, indexedAt = ?,
+                creationDate = ?, mediaType = ?, mediaSubtypes = ?,
+                isPanorama = MAX(?, COALESCE(isPanorama, 0)),
+                width = ?, height = ?, fileSize = ?,
+                originalFilename = COALESCE(?, originalFilename),
+                latitude = ?, longitude = ?, isFavorite = ?,
+                rating = COALESCE(?, rating),
+                hasAdjustments = COALESCE(?, hasAdjustments),
+                isBurst = COALESCE(?, isBurst)
+            WHERE assetId = ?
+            """)
+        try update.execute(arguments: [
+            record.exifStatus, record.readAttempts, record.indexedAt,
+            record.creationDate, record.mediaType, record.mediaSubtypes,
+            record.isPanorama,
+            record.width, record.height, record.fileSize,
+            record.originalFilename,
+            record.latitude, record.longitude, record.isFavorite,
+            record.rating, record.hasAdjustments, record.isBurst,
+            record.assetId,
+        ])
     }
 
     /// Upserts a single row **without touching the resume cursor** — used by
@@ -126,7 +152,7 @@ struct MetadataStore: Sendable {
     func upsert(_ record: PhotoMetadata) throws {
         try database.writer.write { db in
             try record.upsert(db)
-            try Self.keepPhotoLibraryCopy(db, assetId: record.assetId, now: Int(Date().timeIntervalSince1970))
+            try Self.keepPhotoLibraryCopies(db, ids: [record.assetId], now: Int(Date().timeIntervalSince1970))
         }
     }
 

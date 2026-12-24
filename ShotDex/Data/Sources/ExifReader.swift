@@ -111,7 +111,8 @@ struct ExifReader: Sendable {
     ///
     /// Static so the cap holds process-wide, covering the pipeline and the
     /// detail viewer's `indexSingle` alike. Local reads are not limited.
-    private static let networkStreamLimiter = AsyncLimiter(limit: 4)
+    static let networkLimit = 4
+    private static let networkStreamLimiter = AsyncLimiter(limit: networkLimit)
 
     /// Absolute cap on one iCloud read, independent of the stall window. A read
     /// that keeps making progress is never killed by the watchdog, so this is
@@ -163,6 +164,117 @@ struct ExifReader: Sendable {
         } ?? resources.first
     }
 
+    /// Resume a local miss without opening the resource or derivative again.
+    func readNetworkExif(resource: PHAssetResource) async -> ExifReadResult {
+        let name = resource.originalFilename
+        // Circuit breaker: once the network has stalled out too many
+        // times (iCloud can't serve originals, or the link died), stop
+        // even trying — return pendingICloud instantly instead of burning
+        // a stall window per asset. Half-open: after the cooldown the
+        // check passes again and reads probe the network on their own.
+        if trafficMonitor?.isNetworkTripped == true {
+            trafficMonitor?.recordNetworkSkip()
+            Self.logger.info("readExif \(name, privacy: .public): circuit breaker tripped — pendingICloud")
+            return .pendingICloud
+        }
+        // Queue for a streaming slot, then re-check the breaker: it may
+        // have tripped while this read waited behind the other streams.
+        // A nil result means the run was cancelled while this read was
+        // queued: it never happened, so it stays retryable.
+        let streamed: ExifReadResult? = await Self.networkStreamLimiter.withPermit {
+            if trafficMonitor?.isNetworkTripped == true {
+                trafficMonitor?.recordNetworkSkip()
+                Self.logger.info("readExif \(name, privacy: .public): breaker tripped while queued — pendingICloud")
+                return .pendingICloud
+            }
+            // Post-stall breather: sleeping *while holding the permit* is
+            // deliberate — it throttles the whole network lane, giving
+            // cloudphotod room to drain before the next request lands.
+            // The sleep error is handled, not swallowed with `try?`: a
+            // cancelled sleep throws immediately, and swallowing it spun
+            // this loop hot forever while holding the permit, which is what
+            // made a cancelled run impossible to unwind.
+            while let rest = trafficMonitor?.networkRestRemaining {
+                do {
+                    try await Task.sleep(for: rest)
+                } catch {
+                    Self.logger.info("readExif \(name, privacy: .public): cancelled during the post-stall breather — pendingICloud")
+                    return .pendingICloud
+                }
+            }
+            // Final gate: the window may have tripped while this read
+            // slept, and at half-open only one read wins the probe slot —
+            // the rest skip instead of burning a stall window each.
+            if trafficMonitor?.shouldSkipNetworkRead() == true {
+                trafficMonitor?.recordNetworkSkip()
+                Self.logger.info("readExif \(name, privacy: .public): half-open probe lost — pendingICloud")
+                return .pendingICloud
+            }
+            trafficMonitor?.beginNetworkRead()
+            defer { trafficMonitor?.endNetworkRead() }
+            let before = trafficMonitor?.totalBytes ?? 0
+            let clock = ContinuousClock()
+            let start = clock.now
+
+            // Deliberately NOT tried here: asking `PHImageManager` for the
+            // downscaled rendition **with network allowed**, hoping to pay a
+            // fraction of the original's bytes. Measured on device over a
+            // fully offloaded library: 1 rendition served against 11+ falling
+            // through to the original, at an unchanged 1.05 MB/asset — Photos
+            // simply will not serve a rendition for a non-local asset, so the
+            // attempt only added a failed round-trip per asset, and that
+            // request churn is what wedges cloudphotod.
+            Self.logger.info("readExif \(name, privacy: .public): starting 8s network stream")
+            // 8 s *stall* window (no-progress), not an absolute cap: a real
+            // download delivers the small metadata header well within one
+            // window, while an unreachable original bails after ~8 s instead
+            // of 30 s.
+            let result = await streamExif(resource: resource, useNetwork: true, timeout: .seconds(8))
+            let elapsedMilliseconds = Int((clock.now - start) / .milliseconds(1))
+            let bytes = (trafficMonitor?.totalBytes ?? 0) - before
+            if bytes > 0 { trafficMonitor?.recordNetworkProgress() }
+            switch result {
+            case .success(let exif):
+                Self.recordResolution { $0.viaNetwork += 1 }
+                Self.logger.info("readExif \(name, privacy: .public): network stream success, \(bytes) B in \(elapsedMilliseconds) ms")
+                return .success(exif)
+            case .needsNetwork:
+                // Zero-byte stall feeds the breaker (which logs stall and
+                // trip events itself); a partial-then-dropped transfer
+                // already reset it via `recordNetworkProgress`.
+                Self.logger.info("readExif \(name, privacy: .public): network needsNetwork (\(bytes) B in \(elapsedMilliseconds) ms, stall=\(bytes == 0)) — pendingICloud")
+                if bytes == 0 {
+                    trafficMonitor?.recordNetworkStall(
+                        filename: resource.originalFilename, elapsedMilliseconds: elapsedMilliseconds
+                    )
+                }
+                return .pendingICloud
+            case .overBudget:
+                Self.logger.info("readExif \(name, privacy: .public): network overBudget (\(bytes) B, metadata past stream budget) — pendingICloud")
+                return .pendingICloud
+            case .unreadable:
+                // Download completed but the bytes don't parse — genuinely
+                // unreadable, NOT a network problem. This is the only iCloud
+                // path that may lead to noExif.
+                Self.logger.log("read \(resource.originalFilename, privacy: .public): downloaded \(bytes) B but unparseable — unreadable")
+                return .unreadable
+            case .failure:
+                // Now unreachable on the network path (a completion error
+                // maps to `.needsNetwork`, a completed-but-unparseable read
+                // to `.unreadable`). Kept defensive: treat any unexpected
+                // network failure as retryable, never a permanent give-up —
+                // so `.failure` at the top level is guaranteed non-network.
+                Self.logger.log("read \(resource.originalFilename, privacy: .public): unexpected iCloud read failure, \(bytes) B in \(elapsedMilliseconds) ms — pendingICloud")
+                return .pendingICloud
+            }
+        }
+        guard let streamed else {
+            Self.logger.info("readExif \(name, privacy: .public): cancelled while queued for a stream slot — pendingICloud")
+            return .pendingICloud
+        }
+        return streamed
+    }
+
     /// Reads EXIF for an asset. `resource` comes from the caller so the
     /// per-asset `assetResources` XPC round-trip happens exactly once.
     ///
@@ -183,119 +295,6 @@ struct ExifReader: Sendable {
         // this stays quiet — it lights up exactly for the assets that keep
         // getting stuck, showing which branch bails and why.
         let name = resource.originalFilename
-
-        func networkAttempt() async -> ExifReadResult {
-            guard allowNetwork else {
-                Self.logger.info("readExif \(name, privacy: .public): network disallowed — pendingICloud")
-                return .pendingICloud
-            }
-            // Circuit breaker: once the network has stalled out too many
-            // times (iCloud can't serve originals, or the link died), stop
-            // even trying — return pendingICloud instantly instead of burning
-            // a stall window per asset. Half-open: after the cooldown the
-            // check passes again and reads probe the network on their own.
-            if trafficMonitor?.isNetworkTripped == true {
-                trafficMonitor?.recordNetworkSkip()
-                Self.logger.info("readExif \(name, privacy: .public): circuit breaker tripped — pendingICloud")
-                return .pendingICloud
-            }
-            // Queue for a streaming slot, then re-check the breaker: it may
-            // have tripped while this read waited behind the other streams.
-            // A nil result means the run was cancelled while this read was
-            // queued: it never happened, so it stays retryable.
-            let streamed: ExifReadResult? = await Self.networkStreamLimiter.withPermit {
-                if trafficMonitor?.isNetworkTripped == true {
-                    trafficMonitor?.recordNetworkSkip()
-                    Self.logger.info("readExif \(name, privacy: .public): breaker tripped while queued — pendingICloud")
-                    return .pendingICloud
-                }
-                // Post-stall breather: sleeping *while holding the permit* is
-                // deliberate — it throttles the whole network lane, giving
-                // cloudphotod room to drain before the next request lands.
-                // The sleep error is handled, not swallowed with `try?`: a
-                // cancelled sleep throws immediately, and swallowing it spun
-                // this loop hot forever while holding the permit, which is what
-                // made a cancelled run impossible to unwind.
-                while let rest = trafficMonitor?.networkRestRemaining {
-                    do {
-                        try await Task.sleep(for: rest)
-                    } catch {
-                        Self.logger.info("readExif \(name, privacy: .public): cancelled during the post-stall breather — pendingICloud")
-                        return .pendingICloud
-                    }
-                }
-                // Final gate: the window may have tripped while this read
-                // slept, and at half-open only one read wins the probe slot —
-                // the rest skip instead of burning a stall window each.
-                if trafficMonitor?.shouldSkipNetworkRead() == true {
-                    trafficMonitor?.recordNetworkSkip()
-                    Self.logger.info("readExif \(name, privacy: .public): half-open probe lost — pendingICloud")
-                    return .pendingICloud
-                }
-                trafficMonitor?.beginNetworkRead()
-                defer { trafficMonitor?.endNetworkRead() }
-                let before = trafficMonitor?.totalBytes ?? 0
-                let clock = ContinuousClock()
-                let start = clock.now
-
-                // Deliberately NOT tried here: asking `PHImageManager` for the
-                // downscaled rendition **with network allowed**, hoping to pay a
-                // fraction of the original's bytes. Measured on device over a
-                // fully offloaded library: 1 rendition served against 11+ falling
-                // through to the original, at an unchanged 1.05 MB/asset — Photos
-                // simply will not serve a rendition for a non-local asset, so the
-                // attempt only added a failed round-trip per asset, and that
-                // request churn is what wedges cloudphotod.
-                Self.logger.info("readExif \(name, privacy: .public): starting 8s network stream")
-                // 8 s *stall* window (no-progress), not an absolute cap: a real
-                // download delivers the small metadata header well within one
-                // window, while an unreachable original bails after ~8 s instead
-                // of 30 s.
-                let result = await streamExif(resource: resource, useNetwork: true, timeout: .seconds(8))
-                let elapsedMilliseconds = Int((clock.now - start) / .milliseconds(1))
-                let bytes = (trafficMonitor?.totalBytes ?? 0) - before
-                if bytes > 0 { trafficMonitor?.recordNetworkProgress() }
-                switch result {
-                case .success(let exif):
-                    Self.recordResolution { $0.viaNetwork += 1 }
-                    Self.logger.info("readExif \(name, privacy: .public): network stream success, \(bytes) B in \(elapsedMilliseconds) ms")
-                    return .success(exif)
-                case .needsNetwork:
-                    // Zero-byte stall feeds the breaker (which logs stall and
-                    // trip events itself); a partial-then-dropped transfer
-                    // already reset it via `recordNetworkProgress`.
-                    Self.logger.info("readExif \(name, privacy: .public): network needsNetwork (\(bytes) B in \(elapsedMilliseconds) ms, stall=\(bytes == 0)) — pendingICloud")
-                    if bytes == 0 {
-                        trafficMonitor?.recordNetworkStall(
-                            filename: resource.originalFilename, elapsedMilliseconds: elapsedMilliseconds
-                        )
-                    }
-                    return .pendingICloud
-                case .overBudget:
-                    Self.logger.info("readExif \(name, privacy: .public): network overBudget (\(bytes) B, metadata past stream budget) — pendingICloud")
-                    return .pendingICloud
-                case .unreadable:
-                    // Download completed but the bytes don't parse — genuinely
-                    // unreadable, NOT a network problem. This is the only iCloud
-                    // path that may lead to noExif.
-                    Self.logger.log("read \(resource.originalFilename, privacy: .public): downloaded \(bytes) B but unparseable — unreadable")
-                    return .unreadable
-                case .failure:
-                    // Now unreachable on the network path (a completion error
-                    // maps to `.needsNetwork`, a completed-but-unparseable read
-                    // to `.unreadable`). Kept defensive: treat any unexpected
-                    // network failure as retryable, never a permanent give-up —
-                    // so `.failure` at the top level is guaranteed non-network.
-                    Self.logger.log("read \(resource.originalFilename, privacy: .public): unexpected iCloud read failure, \(bytes) B in \(elapsedMilliseconds) ms — pendingICloud")
-                    return .pendingICloud
-                }
-            }
-            guard let streamed else {
-                Self.logger.info("readExif \(name, privacy: .public): cancelled while queued for a stream slot — pendingICloud")
-                return .pendingICloud
-            }
-            return streamed
-        }
 
         // When the original isn't on disk, try the on-device optimized
         // derivative before touching the network. Under "Optimize iPhone
@@ -321,7 +320,8 @@ struct ExifReader: Sendable {
                 // No usable local derivative (never opened / freshly synced) —
                 // the original genuinely has to come from iCloud.
                 Self.logger.info("readExif \(name, privacy: .public): no local derivative, going to network (allowNetwork=\(allowNetwork))")
-                return await networkAttempt()
+                guard allowNetwork else { return .pendingICloud }
+                return await readNetworkExif(resource: resource)
             }
         }
 

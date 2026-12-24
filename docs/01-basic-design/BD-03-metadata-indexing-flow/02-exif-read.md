@@ -8,7 +8,7 @@
 ## 1. Quy tắc
 
 - **Không giải mã ảnh**, và không tải ảnh đầy đủ chỉ để đọc metadata.
-- Hỏi hệ thống "ảnh này gồm những file nào" **đúng một lần cho mỗi ảnh** — không lặp lại lời gọi liên tiến trình.
+- Hỏi hệ thống "ảnh này gồm những file nào" **tối đa một lần cho mỗi ảnh trong lô** — không lặp lại lời gọi liên tiến trình.
 - Luôn đọc **file gốc**, kể cả với ảnh đã chỉnh sửa.
 - **Đọc hỏng không được đè lên EXIF đã có.**
 - Cùng một lần mở file đó còn trả lời **"đây có phải panorama ShotDex ghép không"**: thẻ XMP trong file,
@@ -18,6 +18,19 @@
   thẻ **không** làm một file không EXIF thành "đã đọc EXIF" — nó nói ảnh là gì, không nói phơi sáng bao
   nhiêu; và đường ghi của lần **đọc hỏng** chỉ được bật cờ lên, không bao giờ tắt, vì đường đó không mở
   file nên không thể biết thẻ còn hay mất.
+
+### Lập lịch và ghi kết quả theo lô
+
+- Trong mỗi lô 200 ảnh, thử bản gốc và bản tối ưu trên máy trước. Nếu cần mạng, chuyển tài nguyên PhotoKit
+  cùng thông tin tệp sang hàng đợi iCloud của lô. Không mở lại bản trên máy. Hai hàng đợi dùng chung giới hạn
+  theo nhiệt độ và pin. Tối đa bốn lượt tải iCloud, luôn dành chỗ cho ảnh trên máy khi còn việc.
+- Shared Index chỉ tra ảnh cần EXIF. Khi nhận kết quả từ máy khác, chuyển thẳng kết quả đã tra vào lô.
+  Nếu ngày sửa trùng khớp và có đủ tên lẫn dung lượng tệp trong database, bỏ qua truy vấn tài nguyên PhotoKit.
+- Ghi metadata, bản ghi Photos và mốc tiếp tục trong cùng giao dịch. Mỗi cụm tối đa 500 id dùng hai câu lệnh
+  cho `photos` và `photo_copies`. Giữ ngày tạo, trạng thái ẩn và liên kết ảnh đã hợp nhất.
+- Khi huỷ, ghi cả ảnh hoàn tất sau khoảng trống. Mốc tiếp tục chỉ đi tới cuối đoạn liên tục đầu tiên.
+  Lượt sau kiểm tra trạng thái từng ảnh và đọc tiếp các ảnh còn thiếu.
+- Nhật ký `index-health` ghi số kết quả Shared Index và số tài nguyên lấy từ cache trong mỗi lô.
 
 ## 2. Hai pha mỗi lượt chạy
 

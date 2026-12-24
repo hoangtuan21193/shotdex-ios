@@ -263,6 +263,47 @@ struct DatabaseTests {
         #expect(try store.rowCount() == 5)
     }
 
+    @Test func cancelledCloudQueueDoesNotMoveCursorPastFirstGap() {
+        let first = makeRecord(assetId: "a")
+        let last = makeRecord(assetId: "c")
+        #expect(IndexPipeline.completedPrefixCursor([nil, last]) == nil)
+        #expect(IndexPipeline.completedPrefixCursor([first, nil, last]) == "a")
+        #expect(IndexPipeline.completedPrefixCursor([first, last]) == "c")
+    }
+
+    @Test func resourceFactsRequireMatchingVersionAndCompleteFileInfo() throws {
+        let store = MetadataStore(database: try AppDatabase.makeEmpty())
+        var photo = makeRecord(assetId: "a", filename: "A.HEIC", creation: 123)
+        photo.fileSize = 456
+        try store.saveBatch([photo, makeRecord(assetId: "b", creation: 123)], cursorAssetId: nil)
+        let facts = try store.resourceFacts(for: ["a", "b"].map { SharedIndexKey(assetId: $0, modificationDate: 123) })
+        #expect(facts["a"]?.name == "A.HEIC")
+        #expect(facts["a"]?.size == 456)
+        #expect(facts["b"] == nil)
+        let edited = try store.resourceFacts(for: [SharedIndexKey(assetId: "a", modificationDate: 124)])
+        #expect(edited.isEmpty)
+    }
+
+    @Test func bulkPhotosCopiesPreserveMarksAndReviveOrphansAcrossChunks() throws {
+        let database = try AppDatabase.makeEmpty()
+        let store = MetadataStore(database: database)
+        let records = (0...500).map { makeRecord(assetId: "p\($0)", camera: "X-T5") }
+        try store.saveBatch(records, cursorAssetId: "p500")
+        try database.writer.write { db in
+            try db.execute(sql: "UPDATE photos SET createdAt = 1, orphanedAt = 2 WHERE id = 'p500'")
+            try db.execute(sql: "UPDATE photo_copies SET isHidden = 1, lastSeenAt = 1 WHERE id = 'photos:p500'")
+        }
+        try store.saveBatch(records + [makeRecord(assetId: "new", status: .pendingICloud)],
+                            unreadAssetIds: ["new"], cursorAssetId: "new")
+        try database.reader.read { db in
+            #expect(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM photo_copies WHERE kind = 'photos'") == 502)
+            #expect(try Int.fetchOne(db, sql: "SELECT createdAt FROM photos WHERE id = 'p500' AND orphanedAt IS NULL") == 1)
+            #expect(try Int.fetchOne(db, sql: "SELECT isHidden FROM photo_copies WHERE id = 'photos:p500' AND lastSeenAt > 1") == 1)
+        }
+        #expect(try store.indexState().cursorAssetId == "new")
+        #expect(try store.pendingICloudReadCount() == 1)
+    }
+
     @Test func deleteAssetsAndClearAll() throws {
         let database = try AppDatabase.makeEmpty()
         let store = MetadataStore(database: database)

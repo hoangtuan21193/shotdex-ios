@@ -9,6 +9,7 @@ nhiều tài liệu trong thư mục [`docs/`](docs/README.md). **Không viết 
 | Quy trình phát triển (AI-native SDLC) | [`docs/PROCESS.md`](docs/PROCESS.md) |
 | Mục tiêu sản phẩm, MVP | [`docs/00-overview/`](docs/00-overview/OV-01-product-goals-and-scope.md) |
 | Kiến trúc, database, luồng index | [`docs/01-basic-design/`](docs/01-basic-design/BD-01-system-architecture.md) |
+| Index EXIF trên máy và iCloud | [BD-03.02](docs/01-basic-design/BD-03-metadata-indexing-flow/02-exif-read.md) |
 | Đặc tả từng màn hình | [`docs/02-functional-spec/`](docs/README.md#3-cây-tài-liệu) |
 | Duplicates, xác minh Exact và so sánh A/B | [FS-06.06](docs/02-functional-spec/FS-06-collections/06-duplicates.md) |
 | Extension, widget, Shortcuts | [`docs/03-extensions-and-integrations/`](docs/03-extensions-and-integrations/EX-01-shotdexkit-and-edit-extension.md) |

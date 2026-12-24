@@ -246,7 +246,7 @@ actor IndexPipeline {
         Self.logger.log("EXIF pass resumed after thermal pause")
     }
 
-    /// Suspends while the iCloud circuit breaker is cooling down.
+    /// After local probes drain, wait for the iCloud circuit breaker to cool down.
     ///
     /// Without this the pass keeps consuming assets during the 30 s cooldown:
     /// each one costs only a failed local read plus an instant breaker
@@ -656,7 +656,7 @@ actor IndexPipeline {
             let shared = await sharedIndex.sharedExif(for: batch.map(Self.sharedKey(for:)))
             let hits = batch.filter { shared[$0.localIdentifier] != nil }
             guard !hits.isEmpty else { continue }
-            try await processBatch(hits, composer: composer, allowNetwork: false, timings: timings, summary: &summary)
+            try await processBatch(hits, composer: composer, allowNetwork: false, timings: timings, summary: &summary, prefetched: shared)
         }
         if summary.indexed > 0 {
             IndexTrafficMonitor.health("adoptSharedResults: \(summary.indexed) rows filled from other devices")
@@ -1056,6 +1056,25 @@ actor IndexPipeline {
     /// 200 ms — slow iCloud batches (30 s timeouts) must still visibly move,
     /// and the start-of-read emission updates the list even while the count
     /// stalls.
+    // PHAssetResource is read-only. The local task hands it off once and
+    // never accesses it again; only the network task uses it after that.
+    private struct CloudJob: @unchecked Sendable {
+        let index: Int
+        let resource: PHAssetResource
+        let info: AssetInfo
+        let localTime: Duration
+    }
+
+    private enum ReadStep: Sendable {
+        case deferred(CloudJob)
+        case finished(BatchItem, network: Bool)
+    }
+
+    /// Reserve room for local probes even when the thermal budget is small.
+    static func cloudSlots(target: Int, localRemaining: Bool) -> Int {
+        min(ExifReader.networkLimit, max(1, target - (localRemaining ? 1 : 0)))
+    }
+
     private struct BatchItem: Sendable {
         enum Outcome: Sendable { case indexed, pendingICloud, failed }
         let index: Int
@@ -1087,6 +1106,7 @@ actor IndexPipeline {
         allowNetwork: Bool,
         timings: OSAllocatedUnfairLock<StageTotals>,
         summary: inout IndexRunSummary,
+        prefetched: [String: RawExif]? = nil,
         onAssetProcessed: (@Sendable (Int, [String]) -> Void)? = nil
     ) async throws -> Int {
         var results = [PhotoMetadata?](repeating: nil, count: assets.count)
@@ -1115,41 +1135,58 @@ actor IndexPipeline {
             initialState: BatchProgressState(lastEmit: progressClock.now - .seconds(1))
         )
 
-        // What other devices already read for these photos: those are composed
-        // from the shared result and never opened here.
-        let shared = await sharedIndex?.sharedExif(for: assets.map(Self.sharedKey(for:))) ?? [:]
+        // Adoption already looked up this exact batch. Do not map cloud IDs
+        // and fetch the same EXIF again, or query videos and screenshots.
+        let shared: [String: RawExif]
+        if let prefetched {
+            shared = prefetched
+        } else if let sharedIndex {
+            let keys = assets.compactMap { asset -> SharedIndexKey? in
+                guard !Self.shouldSkipExifRead(mediaType: asset.mediaType.rawValue, mediaSubtypes: asset.mediaSubtypes) else { return nil }
+                return Self.sharedKey(for: asset)
+            }
+            shared = keys.isEmpty ? [:] : await sharedIndex.sharedExif(for: keys)
+        } else {
+            shared = [:]
+        }
+        let cachedFacts: [String: MetadataStore.ResourceFacts]
+        if shared.isEmpty {
+            cachedFacts = [:]
+        } else {
+            let hits = assets.filter { shared[$0.localIdentifier] != nil }
+            cachedFacts = (try? metadataStore.resourceFacts(for: hits.map(Self.sharedKey(for:)))) ?? [:]
+        }
         let originalsOnly = !allowNetwork && readsOriginalsOnly()
 
-        await withTaskGroup(of: BatchItem.self) { group in
+        await withTaskGroup(of: ReadStep.self) { group in
             let exifReader = self.exifReader
             let metadataStore = self.metadataStore
 
-            @Sendable func read(_ index: Int, _ asset: PHAsset) async -> BatchItem {
+            @Sendable func read(_ index: Int, _ asset: PHAsset, cloud: CloudJob? = nil) async -> ReadStep {
                 let clock = ContinuousClock()
                 var mark = clock.now
+                let info: AssetInfo
+                let resource: PHAssetResource?
+                var resourcesTime = Duration.zero
+                var fileSizeTime = Duration.zero
+                if let cloud {
+                    info = cloud.info
+                    resource = cloud.resource
+                } else if let facts = cachedFacts[asset.localIdentifier] {
+                    resource = nil
+                    info = Self.assetInfo(for: asset, fileSize: facts.size, originalFilename: facts.name)
+                } else {
+                    let resources = PHAssetResource.assetResources(for: asset)
+                    resource = ExifReader.photoResource(among: resources)
+                    let facts = resource ?? resources.first
+                    resourcesTime = clock.now - mark
+                    mark = clock.now
+                    let size = (facts?.value(forKey: "fileSize") as? NSNumber)?.intValue
+                    fileSizeTime = clock.now - mark
+                    info = Self.assetInfo(for: asset, fileSize: size, originalFilename: facts?.originalFilename)
+                }
 
-                // One XPC round-trip per asset: the resource list feeds the
-                // EXIF streaming read (and the original filename). `fileSize`
-                // is read here off the pipeline actor (never the main queue),
-                // persisting it so the grid can badge it without a per-cell
-                // KVC read at scroll time. For iCloud-only assets this KVC can
-                // still fault in the original-metadata set, but the full read
-                // already streams from the file, so the cost is amortized.
-                let resources = PHAssetResource.assetResources(for: asset)
-                let resource = ExifReader.photoResource(among: resources)
-                // Facts (size/filename) fall back to any resource so videos —
-                // which have no photo resource — still record them.
-                let factsResource = resource ?? resources.first
-                let resourcesTime = clock.now - mark
-                // Timed apart from the resource list: this KVC can fault in a
-                // whole original-metadata set for an iCloud asset, and it is the
-                // one part of the pre-read step that could be dropped.
-                mark = clock.now
-                let fileSize = (factsResource?.value(forKey: "fileSize") as? NSNumber)?.intValue
-                let fileSizeTime = clock.now - mark
-                let info = Self.assetInfo(for: asset, fileSize: fileSize, originalFilename: factsResource?.originalFilename)
-
-                if let onAssetProcessed, let filename = factsResource?.originalFilename {
+                if let onAssetProcessed, let filename = info.originalFilename {
                     let payload = progressState.withLock { state -> (Int, [String])? in
                         state.active.append(filename)
                         guard progressClock.now - state.lastEmit >= .milliseconds(200) else { return nil }
@@ -1162,7 +1199,14 @@ actor IndexPipeline {
                 var exifTime = Duration.zero
                 var hasReadExif = false
                 let exifResult: ExifReadResult
-                if Self.shouldSkipExifRead(mediaType: asset.mediaType.rawValue, mediaSubtypes: asset.mediaSubtypes) {
+                if let cloud {
+                    mark = clock.now
+                    let interval = Self.signposter.beginInterval("cloudExifRead", id: Self.signposter.makeSignpostID())
+                    exifResult = await exifReader.readNetworkExif(resource: cloud.resource)
+                    Self.signposter.endInterval("cloudExifRead", interval)
+                    exifTime = cloud.localTime + (clock.now - mark)
+                    hasReadExif = true
+                } else if Self.shouldSkipExifRead(mediaType: asset.mediaType.rawValue, mediaSubtypes: asset.mediaSubtypes) {
                     // Composer turns indexed + empty EXIF into `noExif`.
                     exifResult = .success(.empty)
                 } else if let sharedExif = shared[asset.localIdentifier] {
@@ -1172,7 +1216,7 @@ actor IndexPipeline {
                     let signpostId = Self.signposter.makeSignpostID()
                     let signpostState = Self.signposter.beginInterval("exifRead", id: signpostId)
                     exifResult = await exifReader.readExif(
-                        for: asset, resource: resource, allowNetwork: allowNetwork, originalsOnly: originalsOnly
+                        for: asset, resource: resource, allowNetwork: false, originalsOnly: originalsOnly
                     )
                     Self.signposter.endInterval("exifRead", signpostState)
                     exifTime = clock.now - mark
@@ -1180,7 +1224,21 @@ actor IndexPipeline {
                 }
 
                 mark = clock.now
-                let filename = factsResource?.originalFilename
+                let filename = info.originalFilename
+                let resourceDuration = resourcesTime
+                let sizeDuration = fileSizeTime
+                timings.withLock {
+                    $0.resources += resourceDuration
+                    $0.fileSize += sizeDuration
+                }
+                if cloud == nil, allowNetwork, case .pendingICloud = exifResult, let resource {
+                    if let filename, onAssetProcessed != nil {
+                        progressState.withLock { state in
+                            if let i = state.active.firstIndex(of: filename) { state.active.remove(at: i) }
+                        }
+                    }
+                    return .deferred(CloudJob(index: index, resource: resource, info: info, localTime: exifTime))
+                }
                 let item: BatchItem
                 switch exifResult {
                 case .success(let exif):
@@ -1246,36 +1304,62 @@ actor IndexPipeline {
                 let exifDuration = exifTime
                 let didReadExif = hasReadExif
                 timings.withLock {
-                    $0.resources += resourcesTime
-                    $0.fileSize += fileSizeTime
                     $0.exif += exifDuration
                     $0.compose += composeTime
                     $0.assets += 1
                     if didReadExif { $0.exifReads += 1 }
                 }
-                return item
+                return .finished(item, network: cloud != nil)
             }
 
-            await waitWhileInteractionPaused()
-            await waitWhileThermalCritical()
-            await waitWhileNetworkBreakerTripped(allowNetwork: allowNetwork)
-            // Target fan-out is re-sampled at every read completion below, so
-            // a device that heats mid-batch stops replacing finished reads
-            // (fan-out decays to the new target) and ramps back up on cooling
-            // — no in-flight read is ever killed.
+            // One bounded queue per batch. No local reader waits for an
+            // iCloud permit. Both lanes share the thermal concurrency budget.
+            var pending = ArraySlice<CloudJob>()
             var nextIndex = 0
             var inFlight = 0
-            let seedTarget = Self.readConcurrency(thermal: thermalState(), isLowPowerMode: isLowPowerMode())
-            while nextIndex < min(seedTarget, assets.count) {
-                let index = nextIndex
-                let asset = assets[index]
-                group.addTask { await read(index, asset) }
-                nextIndex += 1
-                inFlight += 1
-            }
-
-            for await item in group {
+            var downloading = 0
+            while true {
+                if !isCancelled && (nextIndex < assets.count || !pending.isEmpty) {
+                    await waitWhileInteractionPaused()
+                    await waitWhileThermalCritical()
+                    if nextIndex == assets.count && inFlight == 0 && !pending.isEmpty {
+                        await waitWhileNetworkBreakerTripped(allowNetwork: allowNetwork)
+                    }
+                    let target = Self.readConcurrency(thermal: thermalState(), isLowPowerMode: isLowPowerMode())
+                    let cooling = !pending.isEmpty && exifReader.trafficMonitor?.isNetworkTripped == true
+                        && breakerPauses < Self.maxBreakerPausesPerRun
+                    let available = Self.refillCount(inFlight: inFlight, target: target,
+                                                     remaining: assets.count - nextIndex + pending.count)
+                    for _ in 0..<available {
+                        guard !isCancelled else { break }
+                        let localRemaining = nextIndex < assets.count
+                        if !cooling, downloading < Self.cloudSlots(target: target, localRemaining: localRemaining),
+                           let job = pending.popFirst() {
+                            let asset = assets[job.index]
+                            group.addTask { await read(job.index, asset, cloud: job) }
+                            downloading += 1
+                        } else if localRemaining {
+                            let index = nextIndex
+                            let asset = assets[index]
+                            group.addTask { await read(index, asset) }
+                            nextIndex += 1
+                        } else {
+                            break
+                        }
+                        inFlight += 1
+                    }
+                }
+                guard let step = await group.next() else { break }
                 inFlight -= 1
+                let item: BatchItem
+                switch step {
+                case .deferred(let job):
+                    pending.append(job)
+                    continue
+                case .finished(let result, let network):
+                    if network { downloading -= 1 }
+                    item = result
+                }
                 results[item.index] = item.record
                 sharedReads[item.index] = item.sharedRead
                 switch item.outcome {
@@ -1312,53 +1396,29 @@ actor IndexPipeline {
                     }
                     if let payload { onAssetProcessed(payload.0, payload.1) }
                 }
-                if !isCancelled && nextIndex < assets.count {
-                    // Pausing here also stops consuming results — fine:
-                    // in-flight reads finish and buffer inside the group,
-                    // then the loop drains them and refills on resume.
-                    await waitWhileInteractionPaused()
-                    await waitWhileThermalCritical()
-                    await waitWhileNetworkBreakerTripped(allowNetwork: allowNetwork)
-                    guard !isCancelled else { continue }
-                    let target = Self.readConcurrency(thermal: thermalState(), isLowPowerMode: isLowPowerMode())
-                    var toSpawn = Self.refillCount(
-                        inFlight: inFlight, target: target, remaining: assets.count - nextIndex
-                    )
-                    while toSpawn > 0 {
-                        let index = nextIndex
-                        let asset = assets[index]
-                        group.addTask { await read(index, asset) }
-                        nextIndex += 1
-                        inFlight += 1
-                        toSpawn -= 1
-                    }
-                }
             }
         }
 
-        // Save only the contiguous prefix in batch order: after a cancel the
-        // result array can have holes, and the cursor must never point past
-        // an unread asset. Dropped out-of-order results are re-read next run.
-        var records: [PhotoMetadata] = []
-        records.reserveCapacity(assets.count)
-        for record in results {
-            guard let record else { break }
-            records.append(record)
-        }
+        // A cancelled cloud queue can leave gaps before hundreds of finished
+        // local reads. Persist those too, but never advance the cursor past a gap.
+        let cursor = Self.completedPrefixCursor(results)
+        let records = results.compactMap { $0 }
 
         guard !records.isEmpty else { return doneCount }
         let mark = batchClock.now
         let signpostState = Self.signposter.beginInterval("dbWrite")
         try metadataStore.saveBatch(
-            records, unreadAssetIds: unreadAssetIds, cursorAssetId: records.last?.assetId
+            records, unreadAssetIds: unreadAssetIds, cursorAssetId: cursor
         )
         Self.signposter.endInterval("dbWrite", signpostState)
         timings.withLock { $0.dbWrite += batchClock.now - mark }
         if let sharedIndex {
-            await sharedIndex.share(sharedReads.prefix(records.count).compactMap { $0 })
+            let reads = sharedReads.compactMap { $0 }
+            if !reads.isEmpty { await sharedIndex.share(reads) }
         }
         Self.logBatch(
-            assets.count, elapsed: batchClock.now - batchStart,
+            records.count, sharedHits: shared.count, resourceHits: cachedFacts.count,
+            elapsed: batchClock.now - batchStart,
             before: timingsBefore, after: timings.withLock { $0 },
             exif: ExifReader.currentMetrics - exifBefore,
             networkReads: (monitor?.networkReadsStarted ?? 0) - networkBefore.reads,
@@ -1368,6 +1428,15 @@ actor IndexPipeline {
             outcomes: summary
         )
         return doneCount
+    }
+
+    static func completedPrefixCursor(_ results: [PhotoMetadata?]) -> String? {
+        var cursor: String?
+        for record in results {
+            guard let record else { break }
+            cursor = record.assetId
+        }
+        return cursor
     }
 
     private static func sharedKey(for asset: PHAsset) -> SharedIndexKey {
@@ -1422,7 +1491,7 @@ actor IndexPipeline {
     /// which hides a stage degrading partway through — a thermal step-down, or
     /// iCloud starting to stall).
     private static func logBatch(
-        _ count: Int, elapsed: Duration, before: StageTotals, after: StageTotals,
+        _ count: Int, sharedHits: Int, resourceHits: Int, elapsed: Duration, before: StageTotals, after: StageTotals,
         exif: ExifReadMetrics,
         networkReads: Int, networkStalls: Int, networkSkips: Int, networkBytes: Int64,
         outcomes: IndexRunSummary
@@ -1438,6 +1507,7 @@ actor IndexPipeline {
         IndexTrafficMonitor.health(
             "batch: \(count) assets in \(milliseconds(elapsed))ms"
                 + String(format: " (%.1f/s)", Double(count) / max(seconds(elapsed), 0.001))
+                + "; shared EXIF \(sharedHits), cached resources \(resourceHits)"
                 + "; ms/asset — resources \(averageMilliseconds(after.resources - before.resources, over: assets))"
                 + ", fileSize \(averageMilliseconds(after.fileSize - before.fileSize, over: assets))"
                 + ", exif \(averageMilliseconds(after.exif - before.exif, over: reads))"

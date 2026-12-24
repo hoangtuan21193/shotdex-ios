@@ -79,7 +79,7 @@
 - **Cửa sổ trượt chứ không đếm liên tiếp**: iCloud nghẹt vẫn rỉ ra vài byte lẻ, và một lượt may mắn **không
   được phép bảo lãnh cho cả đường ống đã chết**. Bản đếm-liên-tiếp không bao giờ mở, nên lượt chạy treo ở
   0 KB/s vô hạn mà không tạm dừng, không báo gì.
-- Mở cầu dao thì lượt đọc iCloud tiếp theo **trả lời ngay là chưa tải được**. Pipeline **chờ hết 30 giây**
+- Mở cầu dao thì lượt đọc iCloud tiếp theo **trả lời ngay là chưa tải được**. Pipeline tiếp tục đọc ảnh trên máy trong lô, giữ yêu cầu mạng trong hàng đợi và **chờ hết kỳ nghỉ 30 giây** trước khi thử lại
   thay vì đi tiếp: đi tiếp thì trong 30 giây đó mỗi ảnh chỉ tốn một lần đọc-trên-máy-thất-bại cộng một lần
   bị từ chối tức thì, tức là **~300 ảnh mỗi giây** — nên **một** kỳ chờ đủ để dán nhãn "chờ iCloud" cho
   ~9.000 dòng **mà chưa hề gửi một yêu cầu nào**.
