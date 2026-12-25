@@ -1234,6 +1234,20 @@
    "x": 17834,
    "y": 4834,
    "radius": 44
+  },
+  "PH_WidgetLibrary.dc.html": {
+   "h": 874,
+   "title": "iPhone · Tiện ích › Widgets (25/12): danh sách widget đã lưu, mỗi dòng có mặt widget thu nhỏ; + tạo mới; hướng dẫn đặt ra Home Screen",
+   "w": 402,
+   "x": 47672,
+   "y": 560
+  },
+  "PH_WidgetNew.dc.html": {
+   "h": 874,
+   "title": "iPhone · Tạo widget (25/12): chọn thành phần — Photo, Time, Date, Calendar, Weather, Music — xem trước ở trên; ✓ mở màn sửa",
+   "w": 402,
+   "x": 48154,
+   "y": 560
   }
  },
  "createdOnFiles": {
@@ -1477,7 +1491,9 @@
   "PH_ExternalDisplay.dc.html",
   "PH_QV_Playing.dc.html",
   "PH_QV_Chrome.dc.html",
-  "PH_MusicCredits.dc.html"
+  "PH_MusicCredits.dc.html",
+  "PH_WidgetLibrary.dc.html",
+  "PH_WidgetNew.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",

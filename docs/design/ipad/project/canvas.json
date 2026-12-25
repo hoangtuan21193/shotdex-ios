@@ -1153,6 +1153,20 @@
    "w": 1376,
    "x": 29664,
    "y": 6620
+  },
+  "IP_WidgetLibrary.dc.html": {
+   "h": 1032,
+   "title": "iPad · Tiện ích › Widgets (25/12): danh sách widget đã lưu, mỗi dòng có mặt widget thu nhỏ; + tạo mới; hướng dẫn đặt ra Home Screen",
+   "w": 1376,
+   "x": 127256,
+   "y": 560
+  },
+  "IP_WidgetNew.dc.html": {
+   "h": 1032,
+   "title": "iPad · Tạo widget (25/12): chọn thành phần — Photo, Time, Date, Calendar, Weather, Music — xem trước ở trên; ✓ mở màn sửa",
+   "w": 1376,
+   "x": 128712,
+   "y": 560
   }
  },
  "order": [
@@ -1314,7 +1328,9 @@
   "IP_QV_Playing.dc.html",
   "IP_QV_Chrome.dc.html",
   "IP_QV_External.dc.html",
-  "IP_MusicCredits.dc.html"
+  "IP_MusicCredits.dc.html",
+  "IP_WidgetLibrary.dc.html",
+  "IP_WidgetNew.dc.html"
  ],
  "notes": {
   "sec_app": {
