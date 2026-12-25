@@ -13,7 +13,7 @@ các nhóm mà **mỗi hàng nói giá trị hiện tại của nó**, không ph
 | Tiêu đề | **Settings** cỡ lớn, dưới là một dòng phụ: "How ShotDex reads, shows and shares your photos" |
 | Tìm kiếm | ô Search ngay dưới dòng phụ (luật tìm theo hàng giữ nguyên, [01 §5](01-layout-and-search.md)) |
 | ~~Thẻ **Your library**~~ — **bỏ** (FS-21 task 54, AC-53, 2026-11-25) | trang gốc không còn thẻ; số ảnh và quyền nằm trên hàng Photos Library của Sources, còn "55,231 photos · 1,204 videos · indexed · Up to date · 2 min ago" + nút **Re-index** là **một hàng** Indexed Photos and Videos trong trang Sources (nhóm Access and indexing) |
-| Nhóm | tên viết thường như câu: Library and viewing · Sharing and export · Widgets and notifications · Help |
+| Nhóm | tên viết thường như câu: Library and viewing · Sharing and export · Notifications · Help |
 | Chân trang | "ShotDex 1.0 (24)" giữa + một câu nói những thứ khác nằm ở đâu (Collections, Statistics) |
 
 - Ở bố cục **hẹp** trang gốc là danh sách **mục**: chạm một hàng mở trang của mục đó (chồng lên). Thay luật cũ
@@ -32,15 +32,14 @@ các nhóm mà **mỗi hàng nói giá trị hiện tại của nó**, không ph
 | Sharing and export | Metadata When Sharing | mức mặc định + "each share can change it" |
 | | Resize Presets | "4 built-in · 3 custom" |
 | | File Servers | tên 2 kết nối đầu + "and N more" / "None yet" |
-| Widgets and notifications | Widgets | "Photo widget · 3 designs" |
-| | Notifications | "On This Day reminder at 9:00 AM" / "Off" |
+| Notifications | Notifications | "On This Day reminder at 9:00 AM" / "Off" |
 | Help | Support | "No account needed" — không đếm reply chưa đọc: đếm cần gọi server support mỗi lần mở Settings, trái NF-03 |
 
 ## 2. Kiểu hàng
 
 - Mỗi hàng: **ô biểu tượng** bo 10 · tiêu đề `.body` · **một** dòng giá trị `.subheadline` màu phụ · chevron. Ô
   36pt ở hàng trang gốc và trang mục, **28pt** ở cột mục của bố cục rộng (hàng 44pt, giá trị ngắn đặt bên phải:
-  "76%", "6 unknown", "3 designs", "9:00 AM", "1 reply").
+  "76%", "6 unknown", "9:00 AM", "1 reply").
 - Màu ô theo **từng mục** (mỗi mục một màu hệ thống, như board), glyph màu đó bản tương phản cao, nền cùng màu 14% (sáng) /
   24% (tối). Không dùng accent amber — accent chỉ cho trạng thái do ShotDex vẽ (DESIGN §10.6).
 - Thay luật cũ "chỉ cột mục mới có biểu tượng, không có nền bo tròn": dòng giá trị là phần làm hàng có ích, ô

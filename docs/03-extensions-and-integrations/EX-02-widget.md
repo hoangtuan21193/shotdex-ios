@@ -27,7 +27,7 @@
 | Widget | Cỡ | Nội dung |
 |---|---|---|
 | **On This Day** | nhỏ / vừa / lớn / **cao** (v3) / **Extra Large** iPad (v3) / dải Lock Screen | ảnh nền + "N years ago" + số ảnh; cỡ lớn là lưới tối đa 4 ô, mỗi ô một năm; **cỡ cao và Extra Large: lưới tối đa 6 ô**, mỗi ô một năm (D11) |
-| **Photo Widget** | nhỏ / vừa / lớn / **cao** `systemExtraLargePortrait` (iOS 27+, Duo trong 334×550, iPad) / **Extra Large** (iPad) + cả ba dạng Lock Screen | vẽ chữ **trên ảnh hoặc album người dùng chọn**; định dạng, font, màu, cỡ, vị trí và độ tối đều lấy từ **design** nó đang mặc ([FS-08.04](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md)) |
+| **Custom Widget** (trước là Photo Widget) | nhỏ / vừa / lớn / **cao** `systemExtraLargePortrait` (iOS 27+, Duo trong 334×550, iPad) / **Extra Large** (iPad) + cả ba dạng Lock Screen | vẽ chữ **trên ảnh hoặc album người dùng chọn**; định dạng, font, màu, cỡ, vị trí và độ tối đều lấy từ **design** nó đang mặc ([FS-08.04](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md)) |
 
 - **Một widget, nhiều design** — không phải bốn loại cứng. Bốn loại cũ khác nhau **đúng ở giá trị mặc
   định**, mà lại lấy mất năng lực: một widget "đồng hồ" không thể thêm thời tiết dù mặt widget vẽ được.
@@ -43,33 +43,19 @@
 
 ## 3. Cấu hình ngay trên màn hình chính
 
-Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
+Chạm-giữ widget có mục **Edit Widget**, với **đúng một** tham số: **Widget** — chọn cái nào trong thư viện
+([FS-08.04 §2](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md)). Mỗi dòng có tên, các phần nó mang
+và ảnh thu nhỏ của mặt widget.
 
-| Tham số | Ghi chú |
-|---|---|
-| **Design** (đầu tiên) | **đây là chỗ hai widget cạnh nhau trông khác nhau được** — hệ thống lưu câu trả lời này **theo từng widget đã đặt**, còn design nó trỏ tới nằm trong một file dùng chung. Để trống thì rơi về design đầu tiên, nên widget vừa thả xuống đã vẽ được |
-| **Photo** | 100 ảnh mới nhất, mỗi mục có ngày giờ và **một thumbnail 180px** để menu vẽ thành hàng có ảnh. **Thắng Album** khi cả hai cùng được đặt |
-| **Album** | danh mục album do app ghi ra (id, tên, số ảnh) — phần hỏi đáp này chạy trong tiến trình widget nên **không được đụng thư viện ảnh**, chỉ đọc file |
-| **Change Photo**, **Dim Photo** (đặt Brightness âm — FS-08.04 §5d) | có lựa chọn "As Set in ShotDex" để **không** ghi đè cấu hình trong app. Change Photo có đủ **7 mức** như trong app (v3, FS-08.04 §5b) |
-
-- Menu chỉ là **một danh sách**, không phải lưới, nên phần ảnh lẻ đúng nghĩa là "ảnh chụp gần đây" chứ
-  không phải cả thư viện.
-- Tìm album **bỏ dấu, bỏ hoa thường, và đổi `đ` thành `d` bằng bảng riêng** — `Đ` là một chữ riêng trong
-  bảng mã, phép bỏ dấu của hệ thống không bỏ được gạch ngang của nó.
-- **Widget chọn album thì app mới render được ảnh**: widget ghi một yêu cầu vào **file duy nhất mà widget
-  ghi và app đọc** (ngược chiều mọi dữ liệu khác) và hiện một dải "Open ShotDex to copy these photos";
-  trong lúc chờ thì lịch làm mới đặt sau **15 phút** thay vì hết giờ. Mở app là yêu cầu được xử lý và widget
-  được nạp lại.
-- **Đồng bộ hai chiều, ai sửa sau thắng**: menu ngoài màn hình chính và màn Settings sửa **cùng một bộ cấu
-  hình**. Widget **ghi ngược** câu trả lời của menu vào file dùng chung.
-  - Menu không xoá được từ phía app, nên mỗi câu trả lời **chỉ áp dụng một lần**: app nhớ lại **chữ ký** của
-    câu trả lời đã nhận; chữ ký không đổi thì không áp lại, và thay đổi sau đó trong app đứng vững.
-  - **Menu để trống không phải là một câu trả lời**: không đặt gì và cả hai lựa chọn ở "As Set in ShotDex"
-    thì widget **không ghi gì**, kể cả chữ ký. Nếu không, widget thứ hai với menu trống sẽ liên tục ghi đè
-    lựa chọn của widget thứ nhất và hai bên thay nhau viết file vô tận.
-  - **Hệ quả cần biết**: hai widget cùng design dùng chung một bộ cấu hình.
-- App phải **làm mới khi trở lại foreground**: tác vụ khởi tạo chỉ chạy một lần, nên mở lại một app đang
-  chạy nền sẽ không xử lý yêu cầu nào.
+- Hệ thống lưu câu trả lời này **theo từng widget đã đặt**, nên hai widget cạnh nhau hiện hai thứ khác nhau. Để
+  trống thì rơi về widget đầu tiên trong thư viện, nên cái vừa thả xuống đã vẽ được.
+- Widget đã xoá hiện "Deleted Widget" trong menu và vẽ cái đầu tiên.
+- **Mọi cài đặt khác nằm trong app** (2026-12-25). Trước đây menu này còn Photo, Album, Change Photo và Dim Photo,
+  ghi ngược vào thiết lập dùng chung, nên sửa một widget ngoài Home Screen đổi luôn widget khác dùng cùng thiết
+  lập. Giờ widget **không ghi gì** vào cấu hình. Muốn cùng kiểu mà khác ảnh thì nhân bản trong app.
+- Ảnh thu nhỏ do app ghi vào vùng chia sẻ, một file nhỏ cho mỗi widget (`widget-thumbnails/<id>.jpg`), viết lại khi
+  widget đổi và xoá cùng widget. Menu chạy trong tiến trình widget nên chỉ đọc file.
+- App phải **làm mới khi trở lại foreground**: tác vụ khởi tạo chỉ chạy một lần.
 
 ## 4. Phía app ghi gì
 
@@ -87,14 +73,14 @@ Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
 - **Chống ghi thừa**: chỉ ghi lại khi thiếu file, khi **dấu hiệu thư viện đổi** (số ảnh và ảnh mới nhất),
   hoặc khi file của hôm nay đã quá 6 giờ. App làm mới khi thư viện báo có thay đổi cấu trúc, ở **cả hai
   nhánh iOS**.
-- **Ảnh của album để trong thư mục theo album**, không theo widget → hai widget cùng album dùng chung một
-  bản. Giữ tối đa **6** thư mục, cũ nhất bị dọn.
+- **Mỗi widget đã lưu có thư mục ảnh riêng**, xoá cùng nó. Album làm mới 12 giờ một lần. (Thư mục chung theo album và
+  hàng chờ chép ảnh bỏ ngày 2026-12-25, cùng với Photo và Album trong Edit Widget.)
+- Mỗi lúc chỉ có **một** lượt làm mới ảnh chạy; lịch và thời tiết đi trước, không chờ ảnh và không cần quyền Ảnh.
 - Ảnh render ở **1600px** vì 1000px là thiếu và nhìn rõ: widget cỡ lớn là 329×345pt, trên màn 3× cần
   ~1035px **cạnh ngắn** — nên một khung ngang chặn ở 1000px cạnh dài đã bị phóng lên trước khi vẽ. App ghi
   lại cỡ đã render, và **tự render lại** nếu nó nhỏ hơn mức hiện tại.
-- **Tìm ảnh theo nguồn, không theo widget** (thuần, có test): ưu tiên thư mục riêng của widget khi nó còn
-  giữ đúng nguồn, nếu không thì thư mục theo album hoặc ảnh lẻ; thiếu cả hai thì coi như đang chờ. Bản xem
-  trước trong Settings **dùng đúng luật đó** nên không thể lệch với màn hình chính.
+- **Ảnh phải đúng nguồn**: thư mục còn giữ ảnh của nguồn cũ thì coi như đang chờ, widget hiện dải "Open ShotDex" chứ
+  không vẽ ảnh cũ. Bản xem trước trong app **dùng đúng luật đó** nên không thể lệch với màn hình chính.
 
 ## 5. Lưu trữ và dòng thời gian
 
@@ -103,11 +89,13 @@ Chạm-giữ widget có mục **Edit Widget**, với bốn tham số:
   nên đổi tên design **không làm mồ côi** widget đang mặc nó.
 - Bộ giải mã cấu hình phải **tự viết và đọc từng khoá một**: bộ giải mã tự sinh làm hỏng **cả file** khi
   thiếu một khoá, nên bản cũ sẽ mất sạch cấu hình.
-- **Dòng thời gian**: On This Day có một mốc cho mỗi ngày đã ghi sẵn (các mốc sau rơi đúng nửa đêm địa
-  phương). Photo Widget sinh **60 mốc mỗi phút khi có hiện giờ**, còn khi tắt giờ thì **8 mốc cách nhau 15
+- **Dòng thời gian**: On This Day có mốc hôm nay và ngày mai (rơi đúng nửa đêm địa phương), hết ngày mai thì tự dựng
+  lại và đọc file ngày kế. Photo Widget sinh **60 mốc mỗi phút khi có hiện giờ**, còn khi tắt giờ thì **8 mốc cách nhau 15
   phút** — thành phần hiển thị giờ của hệ thống **không nhận định dạng tuỳ chọn**, nên muốn tự chọn định
   dạng thì phải trả giá bằng một mốc mỗi phút, và đó cũng là lý do **giây bị loại khỏi định dạng khi lưu**.
-  Ảnh giải mã **một lần cho cả dòng thời gian** rồi dùng lại theo vị trí.
+  Ảnh giải mã **một lần cho cả dòng thời gian** rồi dùng lại theo vị trí, **vừa đúng cỡ widget** chứ không phải
+  1600px, và mỗi dòng thời gian chỉ mang tối đa **3 ảnh khác nhau** rồi dựng lại ở ảnh thứ tư: mọi mốc giữ ảnh của
+  mình tới khi giao xong, nên số ảnh khác nhau quyết định bộ nhớ (2026-12-25). Dạng Lock Screen không giải mã ảnh.
 - **Lịch trong dòng thời gian** (v3): mỗi lần dựng, widget đọc sự kiện 7 ngày; ngoài các mốc giờ, thêm một
   mốc ở **mỗi lúc một sự kiện kết thúc** và ở **nửa đêm**, để sự kiện xong rơi khỏi danh sách và ngày mới
   bắt đầu đúng giờ mà không cần nạp lại. Dòng thời gian không dài quá **30 phút** khi có lịch — đó là độ trễ

@@ -25,13 +25,12 @@
 thoại, trong khi Settings của chính iPadOS ở đúng bề rộng đó đang chạy hai cột. Đổi lại, iPad chia đôi màn
 (688pt) cũng vào hai cột — cũng đúng điều hệ thống làm.
 
-## 3. Cột mục — 10 mục
+## 3. Cột mục — 9 mục (Widgets sang Utilities, 2026-12-25)
 
 | # | Mục | Gom mục nào của bố cục hẹp |
 |---|---|---|
 | 1 | Sources (trước 2026-10-11: Photo Library) | Sources ([FS-19.01 §1](../FS-19-photo-sources/01-folders-and-drives.md): mọi nguồn + Add Folder or Drive… + Connect to Server…) + Photo Library + Library Size + Privacy |
 | 2 | Notifications | Notifications |
-| 3 | Widgets | Widgets |
 | 4 | Display | Thumbnail Metadata + Statistics (Show Insights, [FS-07.02 §6](../FS-07-statistics/02-insights.md)) |
 | 5 | Playback | Playback |
 | 5b | AI | AI ([07](07-ai-providers.md)) |
@@ -43,7 +42,7 @@ thoại, trong khi Settings của chính iPadOS ở đúng bề rộng đó đan
 - Mọi hàng mục có **ô biểu tượng màu theo nhóm** và một dòng giá trị, ở cả hai bố cục ([01b §2](01b-rows-and-root.md)).
 - Library Size và Privacy **không** là mục riêng: cái đầu là hai hàng số đọc xong là thôi, cái sau là một
   đoạn giải thích cộng một nút phá huỷ — cả hai nằm cuối **Photo Library**.
-- Mười mục; trên màn 669pt (Duo trong) cột mục **cuộn một hàng** — chấp nhận từ 2026-10-14 khi thêm AI.
+- Chín mục; trên màn 669pt (Duo trong) cột mục **cuộn một hàng** — chấp nhận từ 2026-10-14 khi thêm AI.
 
 ## 4. Số đo
 

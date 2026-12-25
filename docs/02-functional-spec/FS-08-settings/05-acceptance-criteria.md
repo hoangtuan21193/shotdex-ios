@@ -18,7 +18,7 @@
 | AC-5 | danh sách mục đầy đủ | dựng danh sách cho cả hai bố cục | hai danh sách **cùng một tập**, không mục nào chỉ có một bên | ✅ test: hai bố cục phủ cùng một tập mục |
 | AC-6 | Duo màn trong 951×669, mục Photo Library | chụp màn | sidebar hiện **cả 9 mục không phải cuộn** (mép dưới của Support ≤ 669 − safe area) | ⚠️ chưa có — `Tools/sim-shot` + một kịch bản cho Duo |
 | AC-7 | iPad 13" ngang | chọn Support rồi mở một thread | thread hiện **trong detail pane** (mép trái ≥ bề rộng sidebar), Back về danh sách Support chứ không về Photo Library | ⚠️ chưa có |
-| AC-8 | iPad 13" ngang, Widgets → một design | kéo dòng giờ trên preview 40pt | anchor **đúng dòng đó** đổi, ảnh nền dịch **0pt**, preview vẫn trong pane | ⚠️ chưa có |
+| AC-8 | iPad 13" ngang, Utilities › Widgets → một widget | kéo dòng giờ trên preview 40pt | anchor **đúng dòng đó** đổi, ảnh nền dịch **0pt**, preview vẫn trong pane | ⚠️ chưa có |
 | AC-9 | iPad 13" dọc, đang ở Camera Database | xoay sang ngang | vẫn split và **vẫn ở Camera Database** | ⚠️ chưa có |
 | AC-10 | Stage Manager ~1200pt, đang ở Display | thu cửa sổ về cỡ compact | rơi về một cột và **Display là màn đang hiện**; Back về danh sách 12 section | ⚠️ chưa có — driver không đổi được cỡ cửa sổ |
 | AC-11 | quyền `.limited`, iPad 13" ngang | mở Settings | detail hiện Access = "Limited Access" + nút Manage, không hàng nào tràn bề rộng detail | ⚠️ chưa có |
@@ -30,7 +30,7 @@
 | AC-17 | chỉ mục tìm kiếm của Settings và các section thật | đếm nhãn hàng ở hai nơi | mỗi section có số mục index **bằng** số hàng nó dựng | ✅ test mọi mục đều có chỉ mục + test mỗi mục khai đủ hàng nó vẽ (38 hàng) + test mỗi nhãn hàng cho đúng một mục chỉ mục |
 | AC-18 | Settings mở, bố cục bất kỳ | gõ `zzzz` | màn rỗng chuẩn của hệ thống, không phải danh sách rỗng | ✅ ảnh iPhone 17 Pro: gõ `zzzz` cho màn rỗng chuẩn của hệ thống — kính lúp, "No Results for “zzzz”", "Check the spelling or try a new search." |
 | AC-19 | iPad 13" ngang | chụp sidebar | 9 mục có đúng ký hiệu, mỗi hàng ≥ 44pt | ✅ kịch bản `ipad-settings-split` (hàng cao **53pt**) + test mỗi mục có biểu tượng riêng |
-| AC-20 | (Z4) Duo trong 951×669, Widgets → một design, cỡ Small | mở màn cài đặt design | bản xem trước ghim cao 158pt; ghi lại mép trên danh sách tuỳ chọn (y₀) | ⚠️ chưa có — `Tools/ui-drive` dump + `Tools/sim-shot inner` |
+| AC-20 | (Z4) Duo trong 951×669, Utilities › Widgets → một widget, cỡ Small | mở màn cài đặt design | bản xem trước ghim cao 158pt; ghi lại mép trên danh sách tuỳ chọn (y₀) | ⚠️ chưa có — `Tools/ui-drive` dump + `Tools/sim-shot inner` |
 | AC-21 | (Z4) như AC-20 | chạm Large ở dải chọn cỡ | popover mở neo vào ô Large, có bản xem trước Large và hàng chip; bản xem trước ghim vẫn 158pt, mép trên danh sách vẫn y₀ (dịch 0pt); không có sheet toàn màn | ⚠️ chưa có |
 | AC-22 | (Z4) popover Large đang mở | kéo dòng giờ 40pt trong popover | anchor của dòng giờ đổi; đóng popover thì bản xem trước Small cho thấy dòng giờ ở vị trí mới, dải chọn cỡ về Small | ⚠️ chưa có — script `widget-arrange.json` thêm biến thể Duo |
 | AC-23 | (Z4) Duo ngoài 466×678 | chạm Large | popover như AC-21, nằm trái rail 84pt, không bị cắt | ⚠️ chưa có |
@@ -105,6 +105,22 @@ Lỗi review đã sửa, viết thành AC để không quay lại.
 | AC-67 | thanh trượt widget | đọc số | Brightness "−10%", Blur "Off"/"50%", Zoom "100%"; cỡ chữ "34 pt" | ✅ `PhotoWidgetReviewFixTests.relativeValuesReadAsPercentages`, `textSizesReadInPoints`; `widget-review-fixes.json` → `build/verify/review-fixes/r3-effects`, `r4-text-sizes` |
 | AC-68 | chọn một dòng, tab Layout | đo cụm nút di chuyển | mỗi nút 44×44pt | ✅ `widget-review-fixes.json` → `review-fixes/r1-selected.json`: Move up 44×44 @179,578; Move left 44×44; Center 44×44 |
 
+## 1e. Thư viện widget (FS-08.04 §2, §2b · EX-02 §3 · 2026-12-25)
+
+| # | Cho | Khi | Thì | Chứng minh |
+|---|---|---|---|---|
+| AC-69 | có 3 widget đã lưu | mở Utilities | nhóm Create có hàng **Widgets**, số 3; chạm mở thư viện. Settings không còn hàng Widgets và tìm "widget" trong Settings không ra gì | ⚠️ chưa có |
+| AC-70 | thư viện có widget Calendar và Music | mở thư viện | mỗi hàng vẽ mặt thật của nó, tên, và các phần nó mang; dòng phụ trùng tên thì không vẽ | ⚠️ chưa có |
+| AC-71 | màn New Widget vừa mở | chưa chọn gì | ✓ tắt; chọn một phần thì ✓ bật và mặt widget hiện phần đó; ✕ không tạo gì | ⚠️ chưa có |
+| AC-72 | chọn Calendar và Music | bấm ✓ | widget mới có đúng hai phần đó, không giờ, không ngày, không ảnh, tên "Calendar and Music"; màn sửa mở ra | ⚠️ chưa có |
+| AC-73 | chọn Photo | bấm ✓ | màn sửa mở sẵn bộ chọn ảnh; đóng bộ chọn mà không lấy ảnh thì widget vẫn còn, nền đen | ⚠️ chưa có |
+| AC-74 | hai widget đã lưu | sửa cái này (phần, màu, nguồn ảnh) | cái kia không đổi một giá trị nào | ⚠️ chưa có |
+| AC-75 | giữ widget ngoài Home Screen | bấm Edit Widget | chỉ có một mục Widget, liệt kê mọi widget đã lưu theo thứ tự trong app, kèm ảnh thu nhỏ | ⚠️ chưa có |
+| AC-76 | đặt hai widget, chọn Calendar và Music | nhìn Home Screen | mỗi cái đúng nội dung của mình, cùng lúc | ⚠️ chưa có |
+| AC-77 | widget nhạc thiếu quyền | chạm "Tap to Allow" | app mở Utilities › Widgets, trên iPhone, iPad và Duo | ⚠️ chưa có |
+| AC-78 | xoá widget đang đặt ngoài Home Screen | xác nhận xoá | ngoài đó vẽ widget đầu tiên còn lại; ảnh và ảnh thu nhỏ của cái đã xoá bị dọn | ⚠️ chưa có |
+| AC-79 | từ chối quyền nhạc lúc bấm ✓ | widget Music được tạo | widget vẫn được lưu, mặt nói "Music Access Needed", màn sửa có nút Open Settings | ⚠️ chưa có |
+
 **Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
 kill (AC-36), quá nhiều sự kiện (AC-34), WeatherKit từ chối (AC-46). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi
 chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước code của phần ảnh (FS-08.04 §5b đã mô tả hành vi).
@@ -113,7 +129,7 @@ chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước 
 
 - **Đầy đủ:** AC-1, AC-2, AC-3, AC-3b, AC-5, AC-12, AC-15, AC-17, AC-19.
 - **Một phần:** AC-4, AC-16.
-- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; —. Widget v3 (AC-25–AC-68): 🟡 AC-38, 42, 46, 48, 49, 59; ⚠️ AC-30 (thiếu runtime 18.6), AC-36, AC-60 (máy thật).
+- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; —. Thư viện widget: AC-69–AC-79. Widget v3 (AC-25–AC-68): 🟡 AC-38, 42, 46, 48, 49, 59; ⚠️ AC-30 (thiếu runtime 18.6), AC-36, AC-60 (máy thật).
 - **Bị thay:** AC-20–AC-24 (Z4) — thay bởi AC-31 khi bản xem trước cuộn được (FS-08.04 §3, chốt bỏ popover 2026-12-09).
 - **Không có đường tự động:** AC-4b (Slide Over), AC-10 (Stage Manager), AC-14 (VoiceOver) — chứng minh
   bằng hàm thuần cộng một ảnh chụp tay.

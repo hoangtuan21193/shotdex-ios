@@ -12,7 +12,7 @@
 - **10 mục**, đúng thứ tự board `IP_Settings` và nhóm của [FS-08.01b](../FS-08-settings/01b-rows-and-root.md):
   **Sources** · Display · Playback · **AI** "Apple Intelligence" ([FS-08.07](../FS-08-settings/07-ai-providers.md), pane
   `IP_SettingsAI`, nhà cung cấp `IP_SettingsAIProvider`) · **People and Pets** (Scan for People and Pets, số đã quét) ·
-  Camera Database "6 unknown" · Sharing and Export · Widgets "3 designs" · Notifications "9:00 AM" · Support. Một danh
+  Camera Database "6 unknown" · Sharing and Export · Notifications "9:00 AM" · Support. Một danh
   sách mục cho mọi bố cục (FS-08 README). Thứ tự đánh số ở FS-08.01 §3 lệch với 01b và board — chủ FS-08 sửa 01 §3
   theo 01b (03 §4).
 - Pane **Sources**: danh sách nguồn (tên, nhãn loại, đường dẫn · số mục, chấm trạng thái) với Manage Access… /

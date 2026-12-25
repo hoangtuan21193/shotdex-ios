@@ -1,9 +1,13 @@
-# FS-08.04 — Photo Widget designs
+# FS-08.04 — Widgets (thư viện và màn sửa)
 
 `FS-08.04` · `Features/Settings/PhotoWidgetDesignsScreen.swift` · `PhotoWidgetSettingsScreen`
 · `WidgetShared/` · cập nhật 2026-12-09 (widget v3 — [intent](../../_intents/2026-12-09-widget-v3-ux.md), quyết định `.planboard/widget-v3/DECISIONS.md`)
 
-**Một câu:** màn sửa widget ảnh — danh sách design, bản xem trước kéo được, và **mỗi dòng chữ đặt riêng**.
+**Một câu:** Utilities › Widgets — thư viện widget đã lưu, màn chọn thành phần khi tạo mới, và màn sửa từng
+widget với bản xem trước kéo được, **mỗi dòng chữ đặt riêng**.
+
+Từ 2026-12-25 ([intent](../../_intents/2026-12-25-widget-library.md)): trên màn hình gọi là **widget**; "design"
+chỉ còn là tên trong code (`PhotoWidgetDesign`) và trong các đoạn cũ của tài liệu này.
 
 Phía widget (payload, dòng thời gian, quyền): [EX-02](../../03-extensions-and-integrations/EX-02-widget.md).
 
@@ -24,16 +28,40 @@ Phía widget (payload, dòng thời gian, quyền): [EX-02](../../03-extensions-
   cử chỉ nhưng để lại cho danh sách chưa tới nửa màn ở cỡ Large.*
 - Về đúng 100% thì **xoá khỏi file** thay vì lưu số 1.
 
-## 2. Danh sách design
+## 2. Thư viện widget (Utilities › Widgets)
 
-Mỗi hàng là tên + một dòng phụ "widget này mang những gì — lấy ảnh từ đâu".
+Board: `PH_/IP_/DI_/DC_WidgetLibrary`. **Lối vào duy nhất** là hàng **Widgets** ở nhóm Create của Utilities, số
+bên phải là số widget đã lưu. Settings không còn hàng Widgets.
 
-- **Add Design** đưa thẳng vào màn cài đặt của design vừa tạo, không bắt người dùng đi tìm hàng mới hiện ra.
-- Đổi tên và nhân bản qua menu giữ-lâu, xoá bằng vuốt.
+Mỗi hàng: **mặt widget thật thu nhỏ** (tỉ lệ cỡ Medium, vẽ bằng đúng code của widget), tên, và một dòng phụ kể
+các phần nó mang ("Photo · Time · Date"). Dòng phụ trùng với tên thì bỏ ("Calendar" không ghi "Calendar" hai lần).
+
+- Nút **+** mở màn New Widget (§2b). Chạm một hàng mở màn sửa (§3).
+- Đổi tên và nhân bản qua menu giữ-lâu, xoá bằng vuốt hoặc menu đó. **Xoá luôn hỏi lại** và nói rõ widget ngoài
+  Home Screen đang dùng nó sẽ chuyển sang cái nào: không có Undo, và ngoài đó đổi theo ngay.
+- Tên **không trùng nhau** — đặt trùng thì tự thêm số, vì Edit Widget liệt kê theo tên. Tên trống thì nút
+  Rename tắt.
 - **Xoá cái cuối cùng bị từ chối** — widget đã đặt trên màn hình phải có gì đó để đọc.
-- Mục Widgets ở Settings chỉ là **một hàng**: giá trị là tên design khi chỉ có một, "N designs" khi nhiều hơn.
+- Dưới danh sách là ba bước **Put on the Home Screen**: thêm widget ShotDex; thêm một lần cho mỗi widget muốn hiện;
+  giữ từng cái → Edit Widget → chọn. iOS không cho app tự đặt hay tự chọn hộ, nên app phải nói ra.
+- iPad: cột 720pt ở giữa. Màn này không có hàng riêng trong sidebar iPad (giống các công cụ khác của Utilities).
 
-## 3. Màn cài đặt một design
+## 2b. New Widget — chọn thành phần
+
+Board: `PH_/IP_/DI_/DC_WidgetNew`. Một sheet: trên là mặt widget cỡ Medium vẽ trực tiếp theo lựa chọn, dưới là sáu
+thành phần **Photo · Time · Date · Calendar · Weather · Music**, chọn một hay nhiều. Thay quyết định D2 ngày
+2026-12-09 ("không có gallery mẫu") ở bước tạo.
+
+- Lúc mở chưa chọn gì, nút ✓ **tắt** tới khi chọn ít nhất một phần. ✕ đóng, không tạo gì.
+- ✓ lưu widget có **đúng** các phần đã chọn rồi mở màn sửa của nó. Chọn Photo thì màn sửa mở sẵn bộ chọn ảnh;
+  đóng bộ chọn mà không lấy ảnh thì widget vẫn được giữ, nền đen, Source ở tab Photo để chọn sau.
+- Không có Photo → nền đen, trong app cũng như ngoài Home Screen.
+- Tên tự đặt: một phần → tên phần đó ("Calendar"); hai phần → "Calendar and Music"; từ ba trở lên → "My Widget";
+  trùng thì thêm số.
+- **Quyền không hỏi khi đang chọn.** Chọn Music mà quyền chưa hỏi thì hỏi lúc bấm ✓ (cùng luật "chính tay bật",
+  §5e). Lịch và vị trí vẫn nằm sau nút Allow trong màn sửa. Từ chối thì widget vẫn được tạo và nói quyền đang tắt.
+
+## 3. Màn sửa một widget
 
 Cấu trúc (v3): **một danh sách cuộn** — hàng đầu là bản xem trước (kèm một dòng nhắc chọn dòng), ngay dưới là
 hàng menu **Size**, rồi **dải 4 tab**, rồi các mục của tab đang chọn.
@@ -127,10 +155,13 @@ phóng để đổi cỡ **chính dòng đó**.
   dừng. Còn chỗ thì lấp đủ; đầy 48 thì đổi tối đa 12, bỏ những ảnh con trỏ đi qua lâu nhất. File khung đặt
   tên theo ảnh nên ảnh giữ lại không phải dựng lại. App làm mới album khi vào foreground, **cách nhau ít nhất
   12 giờ** cho mỗi design. Hạt giống của Random là tên thư mục khung, nên hai widget cùng design (và cùng album)
-  hiện cùng một ảnh. Mỗi khung 1600px ≈ 450 KB, nên 48 khung ≈ 22 MB; app chỉ giữ thêm **3** thư mục album
-  của widget đã gỡ.
+  hiện cùng một ảnh. Mỗi khung 1600px ≈ 450 KB, nên 48 khung ≈ 22 MB; thư mục
+  theo album hay ảnh lẻ được giữ chừng nào còn widget đọc, và dọn sau **14 ngày** không ai đọc (EX-02 §4).
 - Album rỗng / bị xoá / chỉ có video: hàng nguồn nói rõ ("No photos in this album") và widget giữ ảnh cũ
-  đã chép cho tới khi người dùng đổi nguồn.
+  đã chép cho tới khi người dùng đổi nguồn. Không có quyền, ảnh không còn, hoặc iCloud không tải được cũng có
+  một dòng riêng dưới Source, kèm việc cần làm (2026-12-25).
+- **Render hỏng không làm mất ảnh đang có**: giữ file cũ, lần làm mới sau thử lại. Chỉ tải được bản nhỏ thì tạm
+  dùng bản đó và cũng thử lại. **Remove Photo** là cách duy nhất xoá ảnh, và xoá ngay trên widget.
 
 ### 5c. Bố cục cỡ cao (v3, D10)
 
@@ -206,11 +237,10 @@ Nguồn: [intent](../../_intents/2026-12-12-widget-music-line.md), user nhận m
   - không có gì trong hàng đợi → "Not Playing" · dòng dưới "Apple Music" (nói rõ trình phát nào đang
     rảnh — Spotify có thể đang phát) + nút Phát (bấm thì phát tiếp hàng đợi của Music);
   - quyền bị từ chối hoặc chưa hỏi → "Music Access Needed" · "Tap to Allow" và **không** có nút; chạm
-    dòng đó (Medium trở lên, `Link`) mở app tới Settings, hàng **Photo Widget** (deep link
+    dòng đó (Medium trở lên, `Link`) mở app tới **Utilities › Widgets** (deep link
     `shotdex://widget-settings`); Small chạm cả widget, trừ khi widget đang hiện một ảnh đã chọn — chạm
-    ảnh vẫn mở ảnh. Đang có màn khác che (editor, một sheet) thì Settings không lên được: sau 3 s yêu cầu
-    tự huỷ — màn đang mở giữ nguyên, nút bánh răng vẫn bấm được, lần mở Settings sau bắt đầu từ đầu chứ không
-    nhảy vào Photo Widget;
+    ảnh vẫn mở ảnh. Đang có màn toàn màn hình khác che (editor, một sheet) thì màn đó giữ nguyên và Widgets đã
+    sẵn ở tab Utilities khi đóng nó;
   - bài phát trực tuyến không có tên trả về → "Apple Music" thay cho tên bài.
 - Không bìa đĩa, không Lock Screen ở v1.
 - Bản xem trước trong app: quyền chưa có → vẽ đúng dòng "Music Access Needed" như widget sẽ vẽ; quyền có

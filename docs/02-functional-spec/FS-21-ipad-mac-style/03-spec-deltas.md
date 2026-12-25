@@ -33,7 +33,7 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | FS-06.06 §7 · FS-06.06b §4 + AC-18 | ~~thẻ xếp gạch ≥ 400, thanh dưới giữa màn~~ | **không đổi nữa**: FS-06.06 màn rộng (người dùng 2026-11-16, một hàng, lọc 340 giữa) thắng bản "danh sách 360 + chi tiết" của FS-21; FS-21 chỉ đặt nó vào khung |
 | FS-07.01 §6 · FS-07.03 AC-12, AC-29, AC-30 | 3 cột ở iPad ngang 1344pt | 3 cột 328 ở 1016pt; `+` trên toolbar giữ hai mục |
 | FS-08.05 AC-3, AC-12 | detail mở ở "Photo Library"; Done "về tab trước đó" | mở ở Sources; Done về hàng sidebar trước đó |
-| FS-08.01 §3 | thứ tự 10 mục đánh số khác 01b | theo 01b + board `IP_Settings`: Sources · Display · Playback · AI · People and Pets · Camera Database · Sharing and Export · Widgets · Notifications · Support (mọi thiết bị) |
+| FS-08.01 §3 | thứ tự 10 mục đánh số khác 01b | theo 01b + board `IP_Settings`: Sources · Display · Playback · AI · People and Pets · Camera Database · Sharing and Export · Notifications · Support (Widgets sang Utilities 2026-12-25; mọi thiết bị) |
 | FS-24 (wide) · FS-25.03 §6 | màn riêng toàn cửa sổ trên iPad | Compress Videos tầng D (sidebar ẩn); Event Albums là nội dung của hàng sidebar, cột 420 + xem trước trong 1016 ([02b §6](02b-screens.md)) |
 | FS-09 §2–§3 + AC-2 | Continue mở hộp quyền Photos; Continue ≤ 480 | Continue → thư viện trống 3 thẻ; hộp quyền khi Add Photos Library; Continue 320 |
 | FS-11 §3 | inspector 320, tab trên, Export ghim đáy, ô mẫu 66 | inspector 360, Export… trên toolbar, ô mẫu 76; Before and After + ⋯ Discard trên toolbar; khay là panel trái |
