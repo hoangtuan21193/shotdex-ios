@@ -225,7 +225,7 @@ struct PhotoWidgetSettingsScreen: View {
             }
             calendarSnapshot = CalendarSnapshot.read()
         }
-        .task(id: PreviewLoadKey(source: settings.source, isRendering: store.isRendering(designId))) {
+        .task(id: PreviewLoadKey(source: settings.source, isRendering: store.isRendering(designId), outcome: store.renderOutcomes[designId])) {
             await loadPreviewImage()
         }
         // Back from iOS Settings after allowing Music: the row and the preview
@@ -242,6 +242,7 @@ struct PhotoWidgetSettingsScreen: View {
     private struct PreviewLoadKey: Equatable {
         let source: PhotoWidgetSettings.Source
         let isRendering: Bool
+        let outcome: PhotoWidgetSnapshotWriter.Outcome?
     }
 
     /// Loads the same file the widget reads, so the preview is framed against
@@ -352,6 +353,11 @@ struct PhotoWidgetSettingsScreen: View {
             },
             allowsPhotoGestures: tab == .photo && !isNoneSource
         )
+        .overlay {
+            if previewImage == nil, store.isRendering(designId) {
+                ProgressView().progressTint()
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Preview of \(designName)")
     }
@@ -989,6 +995,27 @@ struct PhotoWidgetSettingsScreen: View {
             }
         } header: {
             ListSectionHeader(Text("Source"))
+        } footer: {
+            if let sourceProblem { Text(sourceProblem) }
+        }
+    }
+
+    /// Why the photo chosen is not on the widget, and what to do about it.
+    /// Nil while a render runs and after one that went well.
+    private var sourceProblem: String? {
+        switch store.renderOutcomes[designId] {
+        case nil, .ready, .superseded:
+            nil
+        case .noAccess:
+            String(localized: "ShotDex can’t read your photos. Allow access in Settings › Apps › ShotDex › Photos.", comment: "Photo Widget settings: under Source, photo access is off")
+        case .notFound:
+            sourceKind == .album
+                ? String(localized: "ShotDex can’t find this album. Choose another one.", comment: "Photo Widget settings: under Source, the album was deleted or is not shared with ShotDex")
+                : String(localized: "ShotDex can’t open this photo. It was deleted, or it isn’t one of the photos you share with ShotDex.", comment: "Photo Widget settings: under Source, the photo is gone or outside limited access")
+        case .emptyAlbum:
+            String(localized: "No photos in this album.", comment: "Photo Widget settings: under Source, the album is empty or holds only videos")
+        case .notDownloaded:
+            String(localized: "Some photos didn’t download from iCloud. Check your connection, then tap Refresh Now.", comment: "Photo Widget settings: under Source, an iCloud original could not be fetched")
         }
     }
 

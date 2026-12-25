@@ -48,6 +48,10 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
     private static let quietStep = 15
     /// How long a widget listing events goes before reading them again.
     private static let calendarReloadMinutes = 30
+    /// How many different photos one timeline may hold. Its entries keep their
+    /// pictures until it is handed over, so eight quarter-hour photos were
+    /// eight decoded frames at once.
+    private static let maximumPhotos = 3
 
     func placeholder(in context: Context) -> PhotoWidgetEntry {
         PhotoWidgetEntry(
@@ -65,7 +69,7 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         in context: Context
     ) async -> PhotoWidgetEntry {
         let payload = Payload()
-        var entry = entry(for: .now, configuration: configuration, payload: payload)
+        var entry = entry(for: .now, configuration: configuration, payload: payload, slot: PhotoSlot(context))
         if entry.settings.showsMusic { entry.music = await MusicNowPlayingReader.read() }
         return entry
     }
@@ -92,6 +96,8 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             )
         }
 
+        PhotoWidgetSnapshot.markInUse(directoryName: resolved.frameDirectoryName)
+
         let showsClock = settings.showsTime
         let count = showsClock ? Self.clockEntries : Self.quietEntries
         let step = showsClock ? 1 : Self.quietStep
@@ -109,11 +115,24 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             )
             dates = Array(Set(dates)).sorted()
         }
+        let slot = PhotoSlot(context)
+        var firstDateLeftOut: Date?
+        if slot != nil {
+            let frameCount = payload.snapshot(named: resolved.frameDirectoryName).frames.count
+            let drawn = PhotoWidgetSnapshot.leadingDates(dates, showingAtMost: Self.maximumPhotos) {
+                PhotoWidgetSnapshot.frameIndex(
+                    at: $0, count: frameCount, rotation: settings.rotation,
+                    order: settings.photoOrder, seed: resolved.frameDirectoryName
+                )
+            }
+            if drawn.count < dates.count { firstDateLeftOut = dates[drawn.count] }
+            dates = drawn
+        }
         // Read once for the whole timeline: the song does not change with the
         // minute, and the player only answers on the main actor.
         let music = settings.showsMusic ? await MusicNowPlayingReader.read() : nil
         let entries = dates.map {
-            var entry = entry(for: $0, configuration: configuration, payload: payload, prepared: prepared)
+            var entry = entry(for: $0, configuration: configuration, payload: payload, slot: slot, prepared: prepared)
             entry.music = music
             return entry
         }
@@ -124,6 +143,7 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         // added in Calendar waits to appear (EX-02 §5).
         let soon = calendar.date(byAdding: .minute, value: Self.calendarReloadMinutes, to: start) ?? end
         var next = listsEvents ? min(soon, end) : end
+        if let firstDateLeftOut { next = min(next, firstDateLeftOut) }
         // The next song arrives when this one ends, not at the next quarter
         // hour (FS-08.04 §5e, AC-55).
         if let reload = music?.reloadDate(after: .now) { next = min(next, reload) }
@@ -174,12 +194,18 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
                 photoId: configuration.photo?.id,
                 photoLabel: configuration.photo?.label,
                 albumId: configuration.album?.id,
-                albumTitle: configuration.album?.title,
+                albumTitle: configuration.album.flatMap { $0.count > 0 ? $0.title : nil },
                 rotation: configuration.rotation.rotation,
                 dimming: configuration.dimming.dimming,
                 signature: signature
             )
-            if changed {
+            // A widget whose design was deleted draws the first design with its
+            // own photo laid over; writing that back would change the photo of
+            // every widget that really wears the first design.
+            let isDeletedDesign = configuration.design.map { chosen in
+                !self.settings.designs.contains { $0.id == chosen.id }
+            } ?? false
+            if changed, !isDeletedDesign {
                 // Written back so ShotDex's own Settings screen shows what was
                 // chosen out here, and its preview matches the widget.
                 var file = self.settings
@@ -206,7 +232,9 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             at date: Date,
             rotation: PhotoWidgetSettings.Rotation,
             order: PhotoWidgetSettings.PhotoOrder,
-            measuresLuma: Bool
+            measuresLuma: Bool,
+            slot: PhotoSlot,
+            zoom: Double
         ) -> LoadedImage? {
             let snapshot = snapshot(named: directoryName)
             guard let index = PhotoWidgetSnapshot.frameIndex(
@@ -216,7 +244,7 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             let key = "\(directoryName)-\(index)-\(measuresLuma)"
             if let cached = images[key] { return cached }
             guard let url = snapshot.imageURL(at: index, directoryName: directoryName),
-                  let cgImage = Self.decode(url)
+                  let cgImage = Self.decode(url, slot: slot, zoom: zoom)
             else { return nil }
             let aspect = cgImage.height > 0 ? Double(cgImage.width) / Double(cgImage.height) : 1
             // A timeline of fifteen-minute photos can name eight frames; only
@@ -236,15 +264,14 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         }
 
         private static let cachedImageLimit = 3
-        /// The size the app writes frames at (the long side). ImageIO never
-        /// upscales, so a smaller frame stays its own size; the saving is
-        /// that only three decoded frames stay cached, not one per entry.
-        private static let decodePixels = 1600
 
         /// Decodes straight to widget size: a 1600px frame decoded whole is
         /// about 7 MB, and the extension's ceiling is a few times that.
-        private static func decode(_ url: URL) -> CGImage? {
+        private static func decode(_ url: URL, slot: PhotoSlot, zoom: Double) -> CGImage? {
             guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+            let decodePixels = PhotoWidgetSnapshot.decodePixels(
+                image: source.uprightPixelSize, filling: slot.size, scale: slot.scale, zoom: zoom
+            )
             let options: [CFString: Any] = [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
                 kCGImageSourceCreateThumbnailWithTransform: true,
@@ -266,6 +293,7 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         for date: Date,
         configuration: ConfigurePhotoWidgetIntent,
         payload: Payload,
+        slot: PhotoSlot?,
         prepared: (
             design: PhotoWidgetDesign,
             settings: PhotoWidgetSettings,
@@ -273,13 +301,17 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         )? = nil
     ) -> PhotoWidgetEntry {
         let prepared = prepared ?? payload.resolve(configuration: configuration)
-        let loaded = payload.image(
-            directoryName: prepared.resolved.frameDirectoryName,
-            at: date,
-            rotation: prepared.settings.rotation,
-            order: prepared.settings.photoOrder,
-            measuresLuma: WidgetTextColor.isSmart(hex: prepared.settings.textColorHex)
-        )
+        let loaded = slot.flatMap {
+            payload.image(
+                directoryName: prepared.resolved.frameDirectoryName,
+                at: date,
+                rotation: prepared.settings.rotation,
+                order: prepared.settings.photoOrder,
+                measuresLuma: WidgetTextColor.isSmart(hex: prepared.settings.textColorHex),
+                slot: $0,
+                zoom: prepared.settings.photoScale
+            )
+        }
         return PhotoWidgetEntry(
             date: date,
             designName: prepared.design.name,
@@ -293,6 +325,34 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             imageAspectRatio: loaded?.aspectRatio ?? 1,
             lumaGrid: loaded?.lumaGrid
         )
+    }
+}
+
+/// The space a widget's photo has to fill. Nil on the Lock Screen, which
+/// draws no photo and should not pay for decoding one.
+struct PhotoSlot {
+    let size: CGSize
+    let scale: Double
+
+    init?(_ context: TimelineProviderContext) {
+        switch context.family {
+        case .accessoryRectangular, .accessoryInline, .accessoryCircular: return nil
+        default: break
+        }
+        size = context.displaySize
+        scale = context.environmentVariants.displayScale?.max().map(Double.init) ?? 3
+    }
+}
+
+extension CGImageSource {
+    /// Pixel size as displayed, read from the header without decoding.
+    var uprightPixelSize: CGSize {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(self, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Double,
+              let height = properties[kCGImagePropertyPixelHeight] as? Double
+        else { return .zero }
+        let orientation = properties[kCGImagePropertyOrientation] as? Int ?? 1
+        return orientation >= 5 ? CGSize(width: height, height: width) : CGSize(width: width, height: height)
     }
 }
 

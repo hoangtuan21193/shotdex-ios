@@ -11,6 +11,80 @@ import UIKit
 struct PhotoWidgetReviewFixTests {
     private let widget = CGSize(width: 338, height: 158)
 
+    // MARK: Many widgets at once
+
+    @Test func aTimelineStopsBeforeItsFourthPhoto() {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let dates = (0..<60).map { start.addingTimeInterval(Double($0) * 60) }
+        let quarter: (Date) -> Int? = { Int($0.timeIntervalSince(start)) / 900 }
+        let shown = PhotoWidgetSnapshot.leadingDates(dates, showingAtMost: 3, frameIndex: quarter)
+        #expect(shown.count == 45)
+        // One photo for the hour, or none at all, costs nothing extra.
+        #expect(PhotoWidgetSnapshot.leadingDates(dates, showingAtMost: 3) { _ in 0 }.count == 60)
+        #expect(PhotoWidgetSnapshot.leadingDates(dates, showingAtMost: 3) { _ in nil }.count == 60)
+    }
+
+    @Test func aFrameIsDecodedForTheWidgetItFills() {
+        let landscape = CGSize(width: 1600, height: 1200)
+        let small = CGSize(width: 160, height: 160)
+        // The short edge has to cover 160 pt at 3x: 480 px high, 640 wide.
+        #expect(PhotoWidgetSnapshot.decodePixels(image: landscape, filling: small, scale: 3) == 640)
+        #expect(PhotoWidgetSnapshot.decodePixels(image: landscape, filling: small, scale: 3, zoom: 2) == 1280)
+        #expect(PhotoWidgetSnapshot.decodePixels(image: landscape, filling: small, scale: 3, zoom: 9) == 1600)
+        #expect(PhotoWidgetSnapshot.decodePixels(image: .zero, filling: small, scale: 3) == 1600)
+    }
+
+    @Test func aSharedFolderIsAbandonedAfterTwoWeeksUnread() {
+        let now = Date(timeIntervalSinceReferenceDate: 0)
+        let day: TimeInterval = 24 * 3600
+        #expect(!PhotoWidgetSnapshot.isAbandoned(lastUsed: now.addingTimeInterval(-13 * day), now: now))
+        #expect(PhotoWidgetSnapshot.isAbandoned(lastUsed: now.addingTimeInterval(-15 * day), now: now))
+        // A design's own folder is never up for this.
+        #expect(!PhotoWidgetSnapshot.isSharedDirectory(named: PhotoWidgetDesign.directoryName(id: UUID().uuidString)))
+        #expect(PhotoWidgetSnapshot.isSharedDirectory(named: PhotoWidgetSnapshot.assetDirectoryName(assetId: "A/L0/001")))
+        #expect(PhotoWidgetSnapshot.isSharedDirectory(named: PhotoWidgetSnapshot.albumDirectoryName(albumId: "A/L0/040")))
+    }
+
+    @Test func tenWidgetsSetUpInOneGoAllStayQueued() {
+        var queue: [PhotoWidgetFrameRequest] = []
+        for index in 0..<10 {
+            queue = PhotoWidgetFrameRequests.merged(
+                queue, adding: PhotoWidgetFrameRequest(albumId: "\(index)", title: "", requestedAt: .distantPast)
+            )
+        }
+        #expect(queue.count == 10)
+    }
+
+    @Test func oneUnreadableDesignDoesNotTakeTheOthers() throws {
+        let file = PhotoWidgetSettingsFile(designs: [.makeDefault(name: "One"), .makeDefault(name: "Two")])
+        var json = try #require(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(file)) as? [String: Any]
+        )
+        var designs = try #require(json["designs"] as? [Any])
+        designs.insert("not a design", at: 1)
+        json["designs"] = designs
+        let decoded = try JSONDecoder().decode(
+            PhotoWidgetSettingsFile.self, from: JSONSerialization.data(withJSONObject: json)
+        )
+        #expect(decoded.designs.map(\.name) == ["One", "Two"])
+    }
+
+    @Test func anAlbumThatLeftTheCatalogueKeepsItsName() {
+        var settings = PhotoWidgetSettings()
+        settings.source = .album(collectionId: "A/L0/040", title: "Iceland")
+        PhotoWidgetIntentApplication.apply(
+            to: &settings, photoId: nil, photoLabel: nil, albumId: "A/L0/040", albumTitle: nil,
+            rotation: .daily, dimming: nil, signature: "s"
+        )
+        #expect(settings.source == .album(collectionId: "A/L0/040", title: "Iceland"))
+        #expect(settings.rotation == .daily)
+    }
+
+    @Test func aTakenNameGetsTheNextNumber() {
+        #expect(PhotoWidgetDesign.uniqueName("Beach", taken: []) == "Beach")
+        #expect(PhotoWidgetDesign.uniqueName("Beach", taken: ["Beach", "Beach 2"]) == "Beach 3")
+    }
+
     // MARK: Blocks kept apart
 
     @Test func blocksInDifferentColumnsAreLeftWhereTheyAre() {

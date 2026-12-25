@@ -796,11 +796,39 @@ final class AppDependencies {
     /// unless a day is missing or the library moved, the weather skips unless
     /// its last reading is half an hour old, and the calendar skips unless a
     /// widget lists events.
+    ///
+    /// One pass over the photos at a time. Launch, a return to the foreground and every library
+    /// change ask for one, and an import asked many times over: passes over
+    /// the same folders ran side by side. Asking during a pass runs one more
+    /// after it.
     func refreshWidgetSnapshot() async {
         // The widgets write these settings too, so whatever was chosen on the
         // Home Screen while the app was away is read back before anything acts
         // on the app's own copy.
         photoWidgetSettings.reloadFromDisk()
+        // Before the photos and not behind them: neither needs the library,
+        // and ten albums to copy could take minutes the app is not given.
+        await calendarWidgetWriter.write()
+        let weather = Task { await WeatherSnapshotWriter(location: widgetLocation).write() }
+        await refreshWidgetPhotosOnce()
+        _ = await weather.value
+    }
+
+    private func refreshWidgetPhotosOnce() async {
+        wantsWidgetRefresh = true
+        guard !isRefreshingWidgets else { return }
+        isRefreshingWidgets = true
+        defer { isRefreshingWidgets = false }
+        while wantsWidgetRefresh {
+            wantsWidgetRefresh = false
+            await refreshWidgetPhotos()
+        }
+    }
+
+    @ObservationIgnored private var isRefreshingWidgets = false
+    @ObservationIgnored private var wantsWidgetRefresh = false
+
+    private func refreshWidgetPhotos() async {
         guard photoLibrary.authorizationState.canReadLibrary else { return }
         await OnThisDaySnapshotWriter(photoLibrary: photoLibrary).write()
         // The Home Screen's own widget menu picks albums from this list, and
@@ -812,8 +840,6 @@ final class AppDependencies {
         await photoWidgetWriter.fulfilRequests()
         await photoWidgetWriter.refreshStaleFolders()
         photoWidgetSettings.refreshAlbums()
-        await calendarWidgetWriter.write()
-        await WeatherSnapshotWriter(location: widgetLocation).write()
     }
 
     /// Fills in the capture kind (screenshot, Live Photo, portrait, …) for

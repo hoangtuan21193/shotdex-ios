@@ -13,6 +13,8 @@ struct PhotoWidgetDesignsScreen: View {
     /// nil means no alert.
     @State private var renaming: PhotoWidgetDesign?
     @State private var draftName = ""
+    /// The design Delete was tapped on, while the alert asks.
+    @State private var deleting: PhotoWidgetDesign?
     /// Pushed after Add, so a new design opens on its own settings rather than
     /// leaving the user to find the row that just appeared.
     @State private var addedDesignId: String?
@@ -33,7 +35,7 @@ struct PhotoWidgetDesignsScreen: View {
                         // has to have something to read.
                         if store.designs.count > 1 {
                             Button("Delete", role: .destructive) {
-                                store.removeDesign(id: design.id)
+                                deleting = design
                             }
                         }
                     }
@@ -42,7 +44,7 @@ struct PhotoWidgetDesignsScreen: View {
                         Button("Duplicate") { store.duplicateDesign(id: design.id) }
                         if store.designs.count > 1 {
                             Button("Delete", role: .destructive) {
-                                store.removeDesign(id: design.id)
+                                deleting = design
                             }
                         }
                     }
@@ -51,7 +53,7 @@ struct PhotoWidgetDesignsScreen: View {
                     store.moveDesigns(fromOffsets: source, toOffset: destination)
                 }
             } footer: {
-                Text("Touch and hold the Home Screen, add a Photo Widget, then touch and hold the widget and choose Edit Widget to pick which design it wears.")
+                Text("Add one Photo Widget to the Home Screen for each design. Then touch and hold each widget, tap Edit Widget, and choose its design. Until you choose, a widget shows the first design in this list.")
             }
 
             Section {
@@ -75,6 +77,19 @@ struct PhotoWidgetDesignsScreen: View {
             Button("Rename") {
                 if let renaming { store.renameDesign(id: renaming.id, to: draftName) }
                 renaming = nil
+            }
+            .disabled(draftName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .alert(
+            "Delete Design?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            presenting: deleting
+        ) { design in
+            Button("Delete", role: .destructive) { store.removeDesign(id: design.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { design in
+            if let next = store.designs.first(where: { $0.id != design.id }) {
+                Text("Widgets that use “\(design.name)” will show “\(next.name)” instead. You can’t undo this.")
             }
         }
         .onDisappear { store.saveNow() }

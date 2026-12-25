@@ -700,3 +700,42 @@ Outside the acceptance criteria of plan `docs/_plans/2026-10-03-vs-wide-and-duo-
 - [ ] iPhone/iPad smart album editor: Save is a white glass pill, boards fill it accent (#EB9526) and give Cancel a grey fill; Match card 25pt taller than the board; iPad sheet 580 wide vs board 700 and still the stacked phone layout (board: one row per condition, 118pt label column) — predates FS-06.10 _(design-parity T12, iOS 26.5)_
 - [ ] iPhone Library Filter menu has no View group (Grid / List / Go to Date…) and puts Filter before Sort By; board `PH_LibraryMore` draws View first, 290 wide, anchored under the button — `Go to Date` does not exist in code _(design-parity T12)_
 - [ ] iPad boards `IP_SmartAlbum`/`IP_SmartAlbumEditor` are the Mac-style redesign (sidebar, inspector, Edit Smart Album button) the code does not have yet; `IP_SmartAlbumEditor` title says 700×640 but renders ~757 tall _(design-parity T12)_
+
+## Photo Widget sweep — many widgets at once (2026-12-25)
+
+Sources: `extension-boundary`, `photokit-guard`, `ux-reviewer`, all from source. Fixed items are proved by unit test or by reading, not on a Home Screen, unless they say so.
+
+### Blockers
+
+- [x] `ShotDexWidget/PhotoWidgetConfiguration.swift` — a photo chosen in Edit Widget resolved to nothing once 100 newer photos existed → every asked id gets an entity _(extension-boundary)_
+- [x] `ShotDexWidget/PhotoWidgets.swift` `resolve` — a widget whose design was deleted wrote its photo into the first design → drawn, never written _(extension-boundary)_
+- [x] `PhotoWidgetSnapshotWriter` — pruning kept 3 folders and deleted those of placed widgets → widgets stamp what they read, 14 days unread is pruned _(all three)_
+- [x] `PhotoWidgetSnapshotWriter` — Remove Photo left the photo on the widget → the design's folder is deleted _(photokit-guard, ux-reviewer)_
+- [x] `PhotoWidgetSnapshotWriter` — a cancelled render still wrote, over a newer choice or into a deleted design _(photokit-guard, ux-reviewer)_
+- [x] `PhotoWidgetSnapshotWriter` — a failed render replaced good pictures with an empty snapshot _(photokit-guard, ux-reviewer)_
+- [x] `WidgetImageRenderer` — the grid's download gate refused renders, and the small proxy was saved as final → own request, soft frames retried _(photokit-guard)_
+- [x] `PhotoWidgets.swift`, `OnThisDayWidget.swift` — up to 8 (or 18) decoded photos per timeline → decoded at widget size, 3 photos (or 2 days) at most. **Memory not measured on a device** _(extension-boundary)_
+
+### Should fix
+
+- [x] Frame-request queue 8 → 32 _(extension-boundary)_
+- [x] Albums chosen on the Home Screen never refreshed _(extension-boundary)_
+- [x] Overlapping `refreshWidgetSnapshot` passes; calendar and weather waited behind photos _(photokit-guard)_
+- [x] One `renderingDesignId` for several renders _(photokit-guard, ux-reviewer)_
+- [x] Failures under Source were silent; no spinner on an empty preview _(ux-reviewer)_
+- [x] Delete Design had no confirmation; the footer did not say how to place several widgets; blank and duplicate names _(ux-reviewer)_
+- [x] One unreadable design reset the whole file _(extension-boundary)_
+- [ ] Designs cannot be told apart in the list or in Edit Widget → a thumbnail; part of `docs/_intents/2026-12-25-widget-library.md` _(ux-reviewer, extension-boundary)_
+- [ ] `PhotoWidgetFrameRequests.request` — two widgets asking at the same instant can overwrite each other's ask; the 15-minute retry recovers it _(extension-boundary)_
+
+- [x] Re-review of the fixes above found eight defects, all fixed: abandoned folders never pruned, a choice made offline never retried, calendar and weather waiting on downloads, "didn't download" staying after a good retry, an uncatalogued album renamed "Album", its "0 photos" subtitle, On This Day tiles decoded too wide, one bad file blanking Small and Medium _(photokit-guard, extension-boundary)_
+- [ ] Not observed yet: several widgets placed on a real Home Screen, and the extension's memory on a device
+
+### Needs a decision
+
+- Edit Widget's answer is written back into the shared design, so two widgets on one design with different photos overwrite each other, undo what is set in the app, and race with its saves (`PhotoWidgetIntentApplication`). Proposed: each widget keeps its own answer and never writes the file. Cost: the app's settings screen no longer shows what was picked in Edit Widget. Changes EX-02 §3.
+- A single photo deleted from the library stays on the widget. Keep, as for a deleted album, or clear it?
+
+### Closed by the docs
+
+- Source above Effects on the Photo tab — board `PH_WidgetPhoto` draws Effects first.

@@ -13,9 +13,12 @@ import WidgetKit
 final class PhotoWidgetSettingsStore {
     private(set) var file: PhotoWidgetSettingsFile
 
-    /// The widget whose pictures are being re-rendered, so Settings can say so
-    /// rather than looking as if nothing happened.
-    private(set) var renderingDesignId: String?
+    /// The designs whose pictures are being rendered, so Settings can say so
+    /// rather than looking as if nothing happened. Several at a time: each
+    /// keeps its own spinner, and its preview reloads when *it* is done.
+    private(set) var renderingDesignIds: Set<String> = []
+    /// How each design's last render went, for the line under Source.
+    private(set) var renderOutcomes: [String: PhotoWidgetSnapshotWriter.Outcome] = [:]
 
     private let photoLibrary: PhotoLibraryService
     /// Coalesces the writes a slider produces: a drag publishes on every
@@ -76,10 +79,20 @@ final class PhotoWidgetSettingsStore {
     /// leave, new ones come in, and a big album moves on by up to 12 photos.
     func refreshAlbums(now: Date = .now) {
         for design in file.designs {
-            guard case .album = design.settings.source else { continue }
+            // Already being rendered, at launch or by the user: a second pass
+            // would only cancel the first.
+            guard design.settings.source != .none, renderTasks[design.id] == nil else { continue }
             let snapshot = PhotoWidgetSnapshot.read(designId: design.id)
-            guard now.timeIntervalSince(snapshot.generatedAt) >= Self.albumRefreshInterval else { continue }
-            renderPhotos(for: design.id)
+            if case .album = design.settings.source,
+               now.timeIntervalSince(snapshot.generatedAt) >= Self.albumRefreshInterval {
+                renderPhotos(for: design.id)
+            } else if snapshot.sourceId != PhotoWidgetSnapshotWriter.sourceId(of: design.settings.source) {
+                // Chosen while photo access was off, or offline: the folder is
+                // empty, or still holds the picture from before.
+                renderPhotos(for: design.id)
+            } else if snapshot.hasSoftFrames {
+                sharpenPhotos(for: design.id)
+            }
         }
     }
 
@@ -100,7 +113,7 @@ final class PhotoWidgetSettingsStore {
         file = onDisk
     }
 
-    func isRendering(_ designId: String) -> Bool { renderingDesignId == designId }
+    func isRendering(_ designId: String) -> Bool { renderingDesignIds.contains(designId) }
 
     /// Applies a change and schedules the write. `rendersPhotos` is for the
     /// edits that change *which* picture is shown, not how it is labelled.
@@ -130,13 +143,31 @@ final class PhotoWidgetSettingsStore {
     /// the Settings row that offers it when an album has new photos in it.
     func renderPhotos(for designId: String) {
         renderTasks[designId]?.cancel()
-        renderingDesignId = designId
+        renderingDesignIds.insert(designId)
+        renderOutcomes[designId] = nil
         let settings = file[designId]
         let writer = PhotoWidgetSnapshotWriter(photoLibrary: photoLibrary)
         renderTasks[designId] = Task { [weak self] in
-            await writer.write(designId: designId, settings: settings)
-            guard !Task.isCancelled else { return }
-            if self?.renderingDesignId == designId { self?.renderingDesignId = nil }
+            let outcome = await writer.write(designId: designId, settings: settings)
+            // Cancelled means another render of this design has taken over,
+            // or the design is gone; either way the state is not ours.
+            guard !Task.isCancelled, let self else { return }
+            renderOutcomes[designId] = outcome
+            renderingDesignIds.remove(designId)
+            renderTasks[designId] = nil
+        }
+    }
+
+    /// Another try for pictures that would not download, in the background
+    /// and without a spinner: nobody asked for it just now.
+    private func sharpenPhotos(for designId: String) {
+        let writer = PhotoWidgetSnapshotWriter(photoLibrary: photoLibrary)
+        renderTasks[designId] = Task { [weak self] in
+            let outcome = await writer.sharpen(designId: designId)
+            guard !Task.isCancelled, let self else { return }
+            // Good news replaces "didn't download"; bad news is not news.
+            if outcome == .ready { renderOutcomes[designId] = .ready }
+            renderTasks[designId] = nil
         }
     }
 
@@ -171,7 +202,10 @@ final class PhotoWidgetSettingsStore {
               let index = file.designs.firstIndex(where: { $0.id == id }),
               file.designs[index].name != trimmed
         else { return }
-        file.designs[index].name = trimmed
+        // Edit Widget lists designs by name, so two of one name could not be
+        // told apart there.
+        let taken = Set(file.designs.lazy.filter { $0.id != id }.map(\.name))
+        file.designs[index].name = PhotoWidgetDesign.uniqueName(trimmed, taken: taken)
         scheduleSave()
     }
 
@@ -185,7 +219,8 @@ final class PhotoWidgetSettingsStore {
         let design = file.designs.remove(at: index)
         renderTasks[design.id]?.cancel()
         renderTasks[design.id] = nil
-        if renderingDesignId == design.id { renderingDesignId = nil }
+        renderingDesignIds.remove(design.id)
+        renderOutcomes[design.id] = nil
         if let container = WidgetSharedContainer.url {
             try? FileManager.default.removeItem(
                 at: container.appendingPathComponent(design.directoryName, isDirectory: true)
@@ -202,23 +237,11 @@ final class PhotoWidgetSettingsStore {
     /// "My Widget", then "My Widget 2" — the name is a starting point, not a
     /// question the user has to answer before they can see anything.
     private func nextUntitledName() -> String {
-        let base = "My Widget"
-        let taken = Set(file.designs.map(\.name))
-        guard taken.contains(base) else { return base }
-        var index = 2
-        while taken.contains("\(base) \(index)") { index += 1 }
-        return "\(base) \(index)"
+        PhotoWidgetDesign.uniqueName("My Widget", taken: Set(file.designs.map(\.name)))
     }
 
     private func copiedName(of name: String) -> String {
-        let taken = Set(file.designs.map(\.name))
-        var candidate = "\(name) Copy"
-        var index = 2
-        while taken.contains(candidate) {
-            candidate = "\(name) Copy \(index)"
-            index += 1
-        }
-        return candidate
+        PhotoWidgetDesign.uniqueName("\(name) Copy", taken: Set(file.designs.map(\.name)))
     }
 
     /// Writes the file the widgets read. Called on a debounce by `update`, and

@@ -638,6 +638,16 @@ struct PhotoWidgetSettings: Codable, Equatable {
     }
 }
 
+extension PhotoWidgetDesign {
+    /// `name`, or "name 2", "name 3"… when it is taken.
+    static func uniqueName(_ name: String, taken: Set<String>) -> String {
+        guard taken.contains(name) else { return name }
+        var index = 2
+        while taken.contains("\(name) \(index)") { index += 1 }
+        return "\(name) \(index)"
+    }
+}
+
 /// Every design the user has made, in one file, in the order the Settings
 /// list shows them.
 ///
@@ -711,6 +721,14 @@ struct PhotoWidgetSettingsFile: Codable, Equatable {
         read().design(id: id).settings
     }
 
+    private enum CodingKeys: String, CodingKey { case designs }
+
+    /// One design, or nil when it cannot be read.
+    private struct ReadableDesign: Decodable {
+        let design: PhotoWidgetDesign?
+        init(from decoder: Decoder) { design = try? PhotoWidgetDesign(from: decoder) }
+    }
+
     /// Both processes write this file: the app when its Settings change, and
     /// the widget when the Home Screen's menu says something new. Last writer
     /// wins, which is what "change it in either place" means.
@@ -756,6 +774,15 @@ struct PhotoWidgetSettingsFile: Codable, Equatable {
     /// the designs exist, and each design re-renders into its own.
     static var legacyDirectoryNames: [String] {
         PhotoWidgetSettings.LegacyKind.allCases.map(\.directoryName)
+    }
+}
+
+extension PhotoWidgetSettingsFile {
+    /// Design by design: one that cannot be read is left out, rather than
+    /// failing the file and taking every other design with it.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        designs = try container.decode([ReadableDesign].self, forKey: .designs).compactMap(\.design)
     }
 }
 
@@ -839,6 +866,9 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
     struct Frame: Codable, Equatable {
         var assetId: String
         var fileName: String
+        /// True when only a small on-device copy could be had (the original is
+        /// in iCloud and did not download), so the next refresh tries again.
+        var isSoft: Bool?
     }
 
     var frames: [Frame]
@@ -862,6 +892,7 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
     func isBelow(pixels: Int, rendererVersion current: Int = 0) -> Bool {
         (renderedPixels ?? 0) < pixels || (rendererVersion ?? 0) < current
     }
+    var hasSoftFrames: Bool { frames.contains { $0.isSoft == true } }
     static let fileName = "snapshot.json"
     /// How many album photos are kept on disk per widget: two days of hourly
     /// rotation, about 7 MB at the rendered size.
@@ -900,6 +931,64 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
             character.isLetter || character.isNumber || character == "-" ? character : "-"
         }
         return "photo-widget-asset-" + String(slug).prefix(80)
+    }
+
+    /// True for a folder keyed by its album or photo — one any number of
+    /// placed widgets may be reading, and which no design owns.
+    static func isSharedDirectory(named name: String) -> Bool {
+        name.hasPrefix("photo-widget-album-") || name.hasPrefix("photo-widget-asset-")
+    }
+
+    /// Written by a widget each time it draws from a shared folder. The file's
+    /// date is the message: it is how the app tells a folder a placed widget still reads from one
+    /// whose widget is gone. The app cannot ask WidgetKit, because the
+    /// widget's intent type lives in the extension.
+    static let usageFileName = "in-use"
+
+    static func markInUse(directoryName: String) {
+        guard isSharedDirectory(named: directoryName), let container = WidgetSharedContainer.url
+        else { return }
+        let directory = directoryURL(named: directoryName, in: container)
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        try? Data().write(to: directory.appendingPathComponent(usageFileName), options: .atomic)
+    }
+
+    /// How long a shared folder outlives the last widget that read it. A
+    /// placed widget rebuilds its timeline every couple of hours, so two weeks
+    /// of silence is a widget that was removed.
+    static let abandonedAfter: TimeInterval = 14 * 24 * 3600
+
+    static func isAbandoned(lastUsed: Date, now: Date = .now) -> Bool {
+        now.timeIntervalSince(lastUsed) > abandonedAfter
+    }
+
+    /// Longest edge, in pixels, a frame has to be decoded at to fill `target`
+    /// points without being enlarged. A Small widget needs a third of what a
+    /// Large one does, and the extension has about 30 MB for everything.
+    static func decodePixels(
+        image: CGSize, filling target: CGSize, scale: Double, zoom: Double = 1, cap: Double = 1_600
+    ) -> Double {
+        guard image.width > 0, image.height > 0, target.width > 0, target.height > 0 else { return cap }
+        let ratio = max(target.width / image.width, target.height / image.height)
+        let needed = max(image.width, image.height) * ratio * scale * max(1, zoom)
+        return min(cap, needed.rounded(.up))
+    }
+
+    /// The leading dates that between them show at most `limit` pictures.
+    ///
+    /// Every entry of a timeline holds on to its picture until the timeline is
+    /// handed over, so the number of *different* pictures is what decides the
+    /// extension's memory. The widget is rebuilt at the first date left out.
+    static func leadingDates(
+        _ dates: [Date], showingAtMost limit: Int, frameIndex: (Date) -> Int?
+    ) -> [Date] {
+        var shown: Set<Int> = []
+        for (position, date) in dates.enumerated() {
+            guard let index = frameIndex(date) else { continue }
+            shown.insert(index)
+            if shown.count > limit { return Array(dates.prefix(position)) }
+        }
+        return dates
     }
 
     static func read(directoryName: String) -> PhotoWidgetSnapshot {

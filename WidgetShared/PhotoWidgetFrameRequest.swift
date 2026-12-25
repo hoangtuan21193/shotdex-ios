@@ -52,10 +52,10 @@ struct PhotoWidgetFrameRequests: Codable, Equatable {
     var requests: [PhotoWidgetFrameRequest]
 
     static let fileName = "photo-widget-requests.json"
-    /// How many albums are kept waiting. Beyond this the oldest ask is
-    /// dropped: a user with six widgets pointed at six albums is served, and a
-    /// stale ask from a widget that was deleted months ago is not.
-    static let maximum = 8
+    /// How many asks are kept waiting. Beyond this the oldest is dropped.
+    /// Eight left the ninth and tenth widget of a Home Screen set up in one
+    /// go waiting for a second launch.
+    static let maximum = 32
 
     static let empty = PhotoWidgetFrameRequests(requests: [])
 

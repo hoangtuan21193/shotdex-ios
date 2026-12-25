@@ -20,27 +20,41 @@ struct OnThisDayProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (OnThisDayEntry) -> Void) {
-        completion(entry(for: .now))
+        completion(entry(for: .now, slot: PhotoSlot(context), family: context.family))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<OnThisDayEntry>) -> Void) {
         let calendar = Calendar.current
-        let days = (0...OnThisDaySnapshot.daysAhead).compactMap {
+        let slot = PhotoSlot(context)
+        // Today and tomorrow, not every day on file: each entry holds its
+        // decoded photos until the timeline is handed over. The rebuild after
+        // tomorrow reads the next file without the app being opened.
+        let days = (0...1).compactMap {
             calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: .now))
         }
         // The first entry is "now" so an installed widget draws immediately;
         // the rest land on each following midnight, which is when the day the
         // widget is describing actually changes.
-        var entries = [entry(for: .now)]
-        entries.append(contentsOf: days.dropFirst().map { entry(for: $0) })
-        // After the last precomputed day there is nothing left to show, so ask
-        // to be rebuilt then: the app will have written more days if it has
-        // been opened, and the invite state is honest if it has not.
+        var entries = [entry(for: .now, slot: slot, family: context.family)]
+        entries.append(contentsOf: days.dropFirst().map { entry(for: $0, slot: slot, family: context.family) })
+        // Rebuilt when tomorrow ends: the next day's file is read if there is
+        // one, and the invite state is honest if there is not.
         let end = days.last.flatMap { calendar.date(byAdding: .day, value: 1, to: $0) } ?? .now
         completion(Timeline(entries: entries, policy: .after(end)))
     }
 
-    private func entry(for date: Date) -> OnThisDayEntry {
+    /// How many photos a family draws, and into how many rows and columns.
+    private static func grid(for family: WidgetFamily) -> (photos: Int, columns: Int) {
+        switch family {
+        case .accessoryRectangular, .accessoryInline, .accessoryCircular: (0, 1)
+        case .systemSmall, .systemMedium: (1, 1)
+        case .systemLarge: (4, 2)
+        case .systemExtraLarge: (OnThisDaySnapshot.maxPhotos, 3)
+        default: (OnThisDaySnapshot.maxPhotos, 2)
+        }
+    }
+
+    private func entry(for date: Date, slot: PhotoSlot?, family: WidgetFamily) -> OnThisDayEntry {
         let key = WidgetSharedContainer.dayKey(for: date)
         var snapshot = OnThisDaySnapshot.read(dayKey: key)
         // A photo whose file will not decode is dropped from the snapshot as
@@ -48,9 +62,21 @@ struct OnThisDayProvider: TimelineProvider {
         // caption — stay the same photo.
         var images: [Image] = []
         var kept: [OnThisDaySnapshot.Photo] = []
-        for index in snapshot?.photos.indices ?? (0..<0) {
-            guard let url = snapshot?.imageURL(at: index),
-                  let image = Self.downsampled(url, maxPixels: OnThisDaySnapshot.tilePixels),
+        let grid = Self.grid(for: family)
+        let count = slot == nil ? 0 : min(grid.photos, snapshot?.photos.count ?? 0)
+        let rows = OnThisDaySnapshot.gridRows(count: count, columns: grid.columns)
+        for index in snapshot?.photos.indices ?? (0..<0) where images.count < count {
+            // Large draws its own grid, whose widest tile is two thirds.
+            let inRow = rows.first { $0.contains(images.count) }?.count ?? 1
+            let share = count == 1 ? 1 : family == .systemLarge ? 2.0 / 3 : 1 / Double(inRow)
+            guard let slot, let url = snapshot?.imageURL(at: index),
+                  let image = Self.downsampled(
+                      url,
+                      filling: CGSize(
+                          width: slot.size.width * share, height: slot.size.height / Double(max(1, rows.count))
+                      ),
+                      scale: slot.scale
+                  ),
                   let photo = snapshot?.photos[index]
             else { continue }
             images.append(Image(decorative: image, scale: 1))
@@ -62,8 +88,11 @@ struct OnThisDayProvider: TimelineProvider {
 
     /// Decodes straight to tile size: six 1600 px frames decoded whole would
     /// be about 40 MB, past what a widget extension is allowed.
-    private static func downsampled(_ url: URL, maxPixels: CGFloat) -> CGImage? {
+    private static func downsampled(_ url: URL, filling tile: CGSize, scale: Double) -> CGImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let maxPixels = PhotoWidgetSnapshot.decodePixels(
+            image: source.uprightPixelSize, filling: tile, scale: scale, cap: OnThisDaySnapshot.tilePixels
+        )
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,

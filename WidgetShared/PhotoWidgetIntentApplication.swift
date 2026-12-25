@@ -55,7 +55,11 @@ enum PhotoWidgetIntentApplication {
         if let photoId, !photoId.isEmpty {
             settings.source = .photo(assetId: photoId)
         } else if let albumId, !albumId.isEmpty {
-            settings.source = .album(collectionId: albumId, title: albumTitle ?? "Album")
+            // No title means the album has left the catalogue; the name it had
+            // is still its name.
+            var known: String?
+            if case .album(albumId, let title) = settings.source { known = title }
+            settings.source = .album(collectionId: albumId, title: albumTitle ?? known ?? "Album")
         }
         if let rotation { settings.rotation = rotation }
         if let dimming { settings.photoBrightness = -min(max(dimming, 0), 0.6) }

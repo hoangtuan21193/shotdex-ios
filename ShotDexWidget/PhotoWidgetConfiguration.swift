@@ -74,6 +74,14 @@ struct WidgetDesignEntity: AppEntity, Identifiable, Hashable {
             .map(\.title)
             .joined(separator: " · ")
     }
+
+    /// A design that has been deleted. It keeps its id, so the widget knows
+    /// it was wearing something that is gone — not that nobody ever chose.
+    init(deletedId: String) {
+        id = deletedId
+        name = String(localized: "Deleted Design", comment: "Edit Widget menu: the design this widget wore was deleted in ShotDex")
+        summary = ""
+    }
 }
 
 /// Answers the menu from the settings file the app wrote. Runs inside the
@@ -81,8 +89,8 @@ struct WidgetDesignEntity: AppEntity, Identifiable, Hashable {
 struct WidgetDesignQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [WidgetDesignEntity] {
         let designs = PhotoWidgetSettingsFile.read().designs
-        return identifiers.compactMap { id in
-            designs.first { $0.id == id }.map(WidgetDesignEntity.init)
+        return identifiers.map { id in
+            designs.first { $0.id == id }.map(WidgetDesignEntity.init) ?? WidgetDesignEntity(deletedId: id)
         }
     }
 
@@ -107,16 +115,22 @@ struct WidgetAlbumEntity: AppEntity, Identifiable, Hashable {
     var count: Int
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(
-            title: "\(title)",
-            subtitle: "\(count.formatted()) photos"
-        )
+        count > 0
+            ? DisplayRepresentation(title: "\(title)", subtitle: "\(count.formatted()) photos")
+            : DisplayRepresentation(title: "\(title)")
     }
 
     init(album: WidgetAlbumCatalog.Album) {
         id = album.id
         title = album.title
         count = album.count
+    }
+
+    /// An album that is no longer in the catalogue the app wrote.
+    init(uncataloguedId: String) {
+        id = uncataloguedId
+        title = String(localized: "Album")
+        count = 0
     }
 }
 
@@ -129,7 +143,11 @@ struct WidgetAlbumEntity: AppEntity, Identifiable, Hashable {
 struct WidgetAlbumQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [WidgetAlbumEntity] {
         let catalog = WidgetAlbumCatalog.read()
-        return identifiers.compactMap { catalog.album(id: $0).map(WidgetAlbumEntity.init) }
+        // Never dropped: WidgetKit asks this on every rebuild, and an answer
+        // left out reads as "nothing chosen".
+        return identifiers.map {
+            catalog.album(id: $0).map(WidgetAlbumEntity.init) ?? WidgetAlbumEntity(uncataloguedId: $0)
+        }
     }
 
     func suggestedEntities() async throws -> [WidgetAlbumEntity] {
@@ -171,6 +189,13 @@ struct WidgetPhotoEntity: AppEntity, Identifiable, Hashable {
         label = photo.label
         thumbnail = catalog.thumbnailData(for: photo)
     }
+
+    /// A photo that has aged out of the catalogue's hundred most recent.
+    init(uncataloguedId: String) {
+        id = uncataloguedId
+        label = String(localized: "Photo")
+        thumbnail = nil
+    }
 }
 
 /// Answers the photo picker from the catalogue the app wrote — again a file,
@@ -178,8 +203,11 @@ struct WidgetPhotoEntity: AppEntity, Identifiable, Hashable {
 struct WidgetPhotoQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [WidgetPhotoEntity] {
         let catalog = WidgetPhotoCatalog.read()
-        return identifiers.compactMap { identifier in
+        // The catalogue is the newest hundred photos, so a chosen one leaves it
+        // as more are taken. It is still the widget's photo.
+        return identifiers.map { identifier in
             catalog.photo(id: identifier).map { WidgetPhotoEntity(photo: $0, catalog: catalog) }
+                ?? WidgetPhotoEntity(uncataloguedId: identifier)
         }
     }
 
