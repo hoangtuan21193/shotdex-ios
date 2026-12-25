@@ -153,7 +153,7 @@ struct SettingsScreen: View {
                 notificationAuthorization = await dependencies.onThisDayNotifications.authorizationState()
             }
             .task { await refreshSummaries() }
-            // Already open when a widget asks for a row: go there as well.
+            // Already open when a row is asked for: go there as well.
             .onChange(of: appNavigation.settingsRowToken) {
                 guard layoutDecision != nil else { return }
                 openPendingRow()
@@ -400,8 +400,7 @@ struct SettingsScreen: View {
             // A stack per pane, keyed to the item. Keyed so a pushed screen
             // cannot survive into another item's pane; a real stack because
             // Save in the sensor mapping screen pops with `dismiss()` — with no
-            // stack here it would close Settings — and because the widget
-            // designs screen declares a `navigationDestination` that needs one.
+            // stack here it would close Settings.
             NavigationStack {
                 detailRoot(for: navigation.selection ?? .photoLibrary)
             }
@@ -612,7 +611,7 @@ struct SettingsScreen: View {
         .prefersVerticalBar()
     }
 
-    // MARK: The fourteen sections, addressed by name
+    // MARK: The sections, addressed by name
 
     /// One `Section`, picked by its case.
     ///
@@ -627,7 +626,6 @@ struct SettingsScreen: View {
         case .sources: sourcesSection
         case .photoLibrary: photoLibrarySection(showsHeader: showsHeader)
         case .notifications: notificationsSection(showsHeader: showsHeader)
-        case .widgets: widgetsSection(showsHeader: showsHeader)
         case .display: displaySection(showsHeader: showsHeader)
         case .statistics: statisticsSection(showsHeader: showsHeader)
         case .playback: playbackSection(showsHeader: showsHeader)
@@ -1152,34 +1150,6 @@ struct SettingsScreen: View {
         }
     }
 
-    // MARK: Widgets
-
-    private func widgetsSection(showsHeader: Bool) -> some View {
-        Section {
-            NavigationLink {
-                PhotoWidgetDesignsScreen()
-            } label: {
-                rowLabel(.photoWidget, value: photoWidgetSummary)
-            }
-            .settingsRow(.photoWidget)
-        } header: {
-            if showsHeader {
-                SettingsSectionHeader(SettingsSection.widgets.title)
-            }
-        } footer: {
-            Text("Add widgets by touching and holding the Home Screen. A photo widget draws the time, the date, the month, today's events or the weather over a photo you choose — make a design for each one you want. On This Day needs no setting up.")
-        }
-    }
-
-    /// How many designs there are, because the row leads to a list rather
-    /// than to one widget's settings.
-    private var photoWidgetSummary: String {
-        let designs = dependencies.photoWidgetSettings.designs
-        return designs.count == 1
-            ? designs[0].name
-            : SettingsSummary.widgetsShort(designCount: designs.count)
-    }
-
     // MARK: Display
 
     private func displaySection(showsHeader: Bool) -> some View {
@@ -1472,8 +1442,6 @@ struct SettingsScreen: View {
             resizePresetsSummary
         case .fileServers:
             SettingsSummary.fileServers(names: fileServerNames)
-        case .widgets:
-            SettingsSummary.widgets(designCount: dependencies.photoWidgetSettings.designs.count)
         case .notifications:
             SettingsSummary.notifications(
                 isReminderOn: isOnThisDayReminderEnabled,
@@ -1501,8 +1469,6 @@ struct SettingsScreen: View {
             )
         case .cameraDatabase:
             SettingsSummary.cameraDatabaseShort(unknownCameras: unknownCameraCount)
-        case .widgets:
-            SettingsSummary.widgetsShort(designCount: dependencies.photoWidgetSettings.designs.count)
         case .notifications:
             SettingsSummary.notificationsShort(
                 isReminderOn: isOnThisDayReminderEnabled,

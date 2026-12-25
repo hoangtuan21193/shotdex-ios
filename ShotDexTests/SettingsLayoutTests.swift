@@ -40,8 +40,8 @@ struct SettingsLayoutTests {
         let mapped = SettingsSection.allCases.flatMap(\.groups)
         #expect(Set(mapped) == Set(SettingsGroup.allCases))
         #expect(mapped.count == SettingsGroup.allCases.count)
-        #expect(SettingsSection.allCases.count == 10)
-        #expect(SettingsGroup.allCases.count == 16)
+        #expect(SettingsSection.allCases.count == 9)
+        #expect(SettingsGroup.allCases.count == 15)
     }
 
     /// The sidebar reads in the order of the four headings (FS-08.01b §1).
@@ -49,7 +49,7 @@ struct SettingsLayoutTests {
         #expect(SettingsSection.allCases == [
             .photoLibrary, .display, .playback, .ai, .subjectScan, .cameraDatabase,
             .sharingAndExport,
-            .widgets, .notifications,
+            .notifications,
             .support,
         ])
         #expect(SettingsCategory.allCases.flatMap(\.sections) == SettingsSection.allCases)
@@ -57,7 +57,7 @@ struct SettingsLayoutTests {
 
     // MARK: The compact root (FS-08.01b §1)
 
-    /// Four headings, twelve rows, in the table's order — Sharing and Export
+    /// Four headings, eleven rows, in the table's order — Sharing and Export
     /// split into its three settings.
     @Test func compactRootRowsMatchTheSpecTable() {
         #expect(SettingsCategory.libraryAndViewing.destinations == [
@@ -66,7 +66,7 @@ struct SettingsLayoutTests {
         #expect(SettingsCategory.sharingAndExport.destinations == [
             .metadataWhenSharing, .resizePresets, .fileServers,
         ])
-        #expect(SettingsCategory.widgetsAndNotifications.destinations == [.widgets, .notifications])
+        #expect(SettingsCategory.notifications.destinations == [.notifications])
         #expect(SettingsCategory.help.destinations == [.support])
         #expect(SettingsCategory.allCases.flatMap(\.destinations) == SettingsDestination.allCases)
     }
@@ -74,7 +74,7 @@ struct SettingsLayoutTests {
     /// The headings are sentence case, not title case.
     @Test func headingsAreSentenceCase() {
         #expect(SettingsCategory.allCases.map { String(localized: $0.title) } == [
-            "Library and viewing", "Sharing and export", "Widgets and notifications", "Help",
+            "Library and viewing", "Sharing and export", "Notifications", "Help",
         ])
     }
 
@@ -117,13 +117,13 @@ struct SettingsLayoutTests {
         }
     }
 
-    /// FS-21 AC-66 (plan task 62) and AC-53 (task 54): ten items in the board's
+    /// FS-21 AC-66 (plan task 62) and AC-53 (task 54): nine items in the board's
     /// order (`IP_Settings`, FS-08.01b), the sidebar and the phone's root the
     /// same list; the first is Sources and nothing is called Photo Library.
     @Test func orderMatchesBoard() {
         let titles = SettingsSection.allCases.map { String(localized: $0.title) }
         #expect(titles == ["Sources", "Display", "Playback", "AI", "People and Pets", "Camera Database",
-                           "Sharing and Export", "Widgets", "Notifications", "Support"])
+                           "Sharing and Export", "Notifications", "Support"])
         #expect(SettingsCategory.allCases.flatMap(\.sections) == SettingsSection.allCases)
         let rootTitles = SettingsDestination.allCases.map { String(localized: $0.title) }
         #expect(!rootTitles.contains("Photo Library"))

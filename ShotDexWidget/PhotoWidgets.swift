@@ -5,9 +5,9 @@ import WidgetKit
 
 /// The one widget that draws over a photo the user chose.
 ///
-/// Which design it wears is answered in the Home Screen's own Edit Widget
-/// menu, so two of them can sit side by side looking nothing alike. The
-/// settings file says what each design draws, and everything it draws — the
+/// Which saved widget it shows is answered in the Home Screen's own Edit
+/// Widget menu, so two of them can sit side by side looking nothing alike. The
+/// settings file says what each one draws, and everything it draws — the
 /// picture, the events, the weather — was written into the App Group by the
 /// app — except the events, which the extension reads from EventKit itself
 /// under the app's permission (EX-02 §5, v3). No PhotoKit, no network, no
@@ -21,9 +21,8 @@ struct PhotoWidgetEntry: TimelineEntry {
     let image: Image?
     let weather: WeatherSnapshot?
     let calendarSnapshot: CalendarSnapshot?
-    /// Set when this widget was pointed at an album on the Home Screen whose
-    /// photos the app has not rendered yet.
-    var pendingAlbum: WidgetAlbumCatalog.Album?
+    /// The album (or "Photo") whose pictures the app has not copied yet.
+    var pendingTitle: String?
     /// Width ÷ height of the picture, so a two-finger drag can reach the part
     /// the fill cropped away.
     var imageAspectRatio: Double = 1
@@ -84,19 +83,8 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         // distinct picture in it. Reading them per entry would decode the same
         // JPEG sixty times to draw sixty different minutes of the same photo.
         let payload = Payload()
-        let prepared = payload.resolve(configuration: configuration)
-        let (settings, resolved) = (prepared.settings, prepared.resolved)
-        // A source chosen on the Home Screen has no pictures until the app has
-        // rendered them, so the ask is left where the app will find it.
-        if let pending = resolved.pendingSource {
-            PhotoWidgetFrameRequests.request(
-                albumId: pending.id,
-                title: pending.title,
-                source: pending.kind == .photo ? .photo : .album
-            )
-        }
-
-        PhotoWidgetSnapshot.markInUse(directoryName: resolved.frameDirectoryName)
+        let prepared = payload.design(for: configuration)
+        let settings = prepared.settings
 
         let showsClock = settings.showsTime
         let count = showsClock ? Self.clockEntries : Self.quietEntries
@@ -118,11 +106,11 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         let slot = PhotoSlot(context)
         var firstDateLeftOut: Date?
         if slot != nil {
-            let frameCount = payload.snapshot(named: resolved.frameDirectoryName).frames.count
+            let frameCount = payload.snapshot(of: prepared).frames.count
             let drawn = PhotoWidgetSnapshot.leadingDates(dates, showingAtMost: Self.maximumPhotos) {
                 PhotoWidgetSnapshot.frameIndex(
                     at: $0, count: frameCount, rotation: settings.rotation,
-                    order: settings.photoOrder, seed: resolved.frameDirectoryName
+                    order: settings.photoOrder, seed: prepared.directoryName
                 )
             }
             if drawn.count < dates.count { firstDateLeftOut = dates[drawn.count] }
@@ -147,7 +135,7 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         // The next song arrives when this one ends, not at the next quarter
         // hour (FS-08.04 §5e, AC-55).
         if let reload = music?.reloadDate(after: .now) { next = min(next, reload) }
-        if resolved.pendingSource != nil {
+        if payload.pendingTitle(for: prepared) != nil {
             next = min(next, calendar.date(byAdding: .minute, value: 15, to: start) ?? end)
         }
         let policy: TimelineReloadPolicy = .after(next)
@@ -157,7 +145,7 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
     /// Everything read off disk once per timeline build, with the pictures
     /// decoded lazily and kept.
     private final class Payload {
-        var settings = PhotoWidgetSettingsFile.read()
+        let file = PhotoWidgetSettingsFile.read()
         let weather = WeatherSnapshot.read()
         /// Read here, under the app's calendar permission, so an event added
         /// in Calendar shows without ShotDex being opened (EX-02 §5, AC-36).
@@ -169,56 +157,29 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         private var images: [String: LoadedImage] = [:]
         private var snapshots: [String: PhotoWidgetSnapshot] = [:]
 
-        /// Folds the Home Screen menu's answer into the shared settings — once
-        /// per change — then says where this widget's pictures live.
-        func resolve(
-            configuration: ConfigurePhotoWidgetIntent
-        ) -> (
-            design: PhotoWidgetDesign,
-            settings: PhotoWidgetSettings,
-            resolved: PhotoWidgetResolvedConfiguration
-        ) {
-            // A widget placed before it was configured, or one whose design
-            // the user deleted, falls back to the first design rather than
-            // drawing nothing.
-            let design = self.settings.design(id: configuration.design?.id)
-            var settings = design.settings
-            let signature = PhotoWidgetIntentApplication.signature(
-                photoId: configuration.photo?.id,
-                albumId: configuration.album?.id,
-                rotationRawValue: configuration.rotation.rotation?.rawValue,
-                dimming: configuration.dimming.dimming
-            )
-            let changed = PhotoWidgetIntentApplication.apply(
-                to: &settings,
-                photoId: configuration.photo?.id,
-                photoLabel: configuration.photo?.label,
-                albumId: configuration.album?.id,
-                albumTitle: configuration.album.flatMap { $0.count > 0 ? $0.title : nil },
-                rotation: configuration.rotation.rotation,
-                dimming: configuration.dimming.dimming,
-                signature: signature
-            )
-            // A widget whose design was deleted draws the first design with its
-            // own photo laid over; writing that back would change the photo of
-            // every widget that really wears the first design.
-            let isDeletedDesign = configuration.design.map { chosen in
-                !self.settings.designs.contains { $0.id == chosen.id }
-            } ?? false
-            if changed, !isDeletedDesign {
-                // Written back so ShotDex's own Settings screen shows what was
-                // chosen out here, and its preview matches the widget.
-                var file = self.settings
-                file[design.id] = settings
-                file.write()
-                self.settings = file
+        /// The saved widget this one shows. One placed before it was ever
+        /// configured, or whose choice was deleted, shows the first.
+        func design(for configuration: ConfigurePhotoWidgetIntent) -> PhotoWidgetDesign {
+            file.design(id: configuration.design?.id)
+        }
+
+        /// The frames copied for this widget, if they are of the photo or
+        /// album it names now.
+        func snapshot(of design: PhotoWidgetDesign) -> PhotoWidgetSnapshot {
+            if let cached = snapshots[design.id] { return cached }
+            let snapshot = PhotoWidgetSnapshot.read(designId: design.id).matching(design.settings.source)
+            snapshots[design.id] = snapshot
+            return snapshot
+        }
+
+        /// What the app still has to copy, in words. Nil when nothing.
+        func pendingTitle(for design: PhotoWidgetDesign) -> String? {
+            guard snapshot(of: design).frames.isEmpty else { return nil }
+            return switch design.settings.source {
+            case .none: nil
+            case .photo: PhotoWidgetPart.photo.title
+            case .album(_, let title): title
             }
-            let resolved = PhotoWidgetResolvedConfiguration.resolve(
-                designId: design.id,
-                source: settings.source,
-                snapshot: { self.snapshot(named: $0) }
-            )
-            return (design, settings, resolved)
         }
 
         struct LoadedImage {
@@ -227,24 +188,18 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             let lumaGrid: PhotoWidgetLumaGrid?
         }
 
-        func image(
-            directoryName: String,
-            at date: Date,
-            rotation: PhotoWidgetSettings.Rotation,
-            order: PhotoWidgetSettings.PhotoOrder,
-            measuresLuma: Bool,
-            slot: PhotoSlot,
-            zoom: Double
-        ) -> LoadedImage? {
-            let snapshot = snapshot(named: directoryName)
+        func image(for design: PhotoWidgetDesign, at date: Date, slot: PhotoSlot) -> LoadedImage? {
+            let settings = design.settings
+            let snapshot = snapshot(of: design)
             guard let index = PhotoWidgetSnapshot.frameIndex(
-                at: date, count: snapshot.frames.count, rotation: rotation,
-                order: order, seed: directoryName
+                at: date, count: snapshot.frames.count, rotation: settings.rotation,
+                order: settings.photoOrder, seed: design.directoryName
             ) else { return nil }
-            let key = "\(directoryName)-\(index)-\(measuresLuma)"
+            let measuresLuma = WidgetTextColor.isSmart(hex: settings.textColorHex)
+            let key = "\(design.id)-\(index)"
             if let cached = images[key] { return cached }
-            guard let url = snapshot.imageURL(at: index, directoryName: directoryName),
-                  let cgImage = Self.decode(url, slot: slot, zoom: zoom)
+            guard let url = snapshot.imageURL(at: index, designId: design.id),
+                  let cgImage = Self.decode(url, slot: slot, zoom: settings.photoScale)
             else { return nil }
             let aspect = cgImage.height > 0 ? Double(cgImage.width) / Double(cgImage.height) : 1
             // A timeline of fifteen-minute photos can name eight frames; only
@@ -280,13 +235,6 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
             ]
             return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
         }
-
-        func snapshot(named directoryName: String) -> PhotoWidgetSnapshot {
-            if let cached = snapshots[directoryName] { return cached }
-            let snapshot = PhotoWidgetSnapshot.read(directoryName: directoryName)
-            snapshots[directoryName] = snapshot
-            return snapshot
-        }
     }
 
     private func entry(
@@ -294,34 +242,18 @@ struct PhotoWidgetProvider: AppIntentTimelineProvider {
         configuration: ConfigurePhotoWidgetIntent,
         payload: Payload,
         slot: PhotoSlot?,
-        prepared: (
-            design: PhotoWidgetDesign,
-            settings: PhotoWidgetSettings,
-            resolved: PhotoWidgetResolvedConfiguration
-        )? = nil
+        prepared: PhotoWidgetDesign? = nil
     ) -> PhotoWidgetEntry {
-        let prepared = prepared ?? payload.resolve(configuration: configuration)
-        let loaded = slot.flatMap {
-            payload.image(
-                directoryName: prepared.resolved.frameDirectoryName,
-                at: date,
-                rotation: prepared.settings.rotation,
-                order: prepared.settings.photoOrder,
-                measuresLuma: WidgetTextColor.isSmart(hex: prepared.settings.textColorHex),
-                slot: $0,
-                zoom: prepared.settings.photoScale
-            )
-        }
+        let design = prepared ?? payload.design(for: configuration)
+        let loaded = slot.flatMap { payload.image(for: design, at: date, slot: $0) }
         return PhotoWidgetEntry(
             date: date,
-            designName: prepared.design.name,
-            settings: prepared.settings,
+            designName: design.name,
+            settings: design.settings,
             image: loaded?.image,
             weather: payload.weather,
-            calendarSnapshot: prepared.settings.showsCalendar ? payload.calendarSnapshot : nil,
-            pendingAlbum: prepared.resolved.pendingSource.map {
-                WidgetAlbumCatalog.Album(id: $0.id, title: $0.title, count: 0)
-            },
+            calendarSnapshot: design.settings.showsCalendar ? payload.calendarSnapshot : nil,
+            pendingTitle: payload.pendingTitle(for: design),
             imageAspectRatio: loaded?.aspectRatio ?? 1,
             lumaGrid: loaded?.lumaGrid
         )
@@ -356,9 +288,8 @@ extension CGImageSource {
     }
 }
 
-/// The one photo widget. Which design it wears is a per-instance answer given
-/// in the Home Screen's Edit Widget menu, so two of them can look nothing
-/// alike — which is the thing four fixed kinds could never do.
+/// The one widget that shows what the user made in ShotDex. Which saved widget
+/// it shows is answered per placed widget in Edit Widget.
 struct PhotoWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
@@ -371,9 +302,9 @@ struct PhotoWidget: Widget {
             // painting one there would show as a grey block.
             PhotoWidgetView(entry: entry)
         }
-        .configurationDisplayName("Photo Widget")
+        .configurationDisplayName("Custom Widget")
         .description(
-            "The time, the date, the month, today's events or the weather — over a photo or album you choose. Pick which of your designs this one wears."
+            "A widget you made in ShotDex. Add one for each, then touch and hold it, tap Edit Widget, and choose which to show."
         )
         .supportedFamilies(PhotoWidgetFamilies.home + [
             .accessoryRectangular, .accessoryInline, .accessoryCircular,
@@ -440,11 +371,10 @@ struct PhotoWidgetView: View {
                         size: proxy.size,
                         isCompact: family == .systemSmall
                     )
-                    if let pending = entry.pendingAlbum {
-                        // The album was chosen here on the Home Screen, so the
-                        // app has not had a chance to copy its photos yet. Say
-                        // so rather than showing black and looking broken.
-                        PhotoWidgetPendingBanner(albumTitle: pending.title)
+                    if let pending = entry.pendingTitle {
+                        // The photos are not copied yet: say so rather than
+                        // showing black and looking broken.
+                        PhotoWidgetPendingBanner(title: pending)
                     }
                 }
             }
@@ -456,7 +386,7 @@ struct PhotoWidgetView: View {
 
     /// A tap opens what the widget is showing: the photo itself when the user
     /// picked one. Otherwise, when the Music line is asking for access, the
-    /// tap goes to Settings, where it can be given — on Medium and up the
+    /// tap goes to the widget list in ShotDex, where it can be given — on Medium and up the
     /// line carries its own link as well, so a picked photo keeps its tap.
     private var widgetURL: URL? {
         if case .photo(let assetId) = entry.settings.source {
@@ -509,15 +439,15 @@ struct PhotoWidgetPositionedFace: View {
 }
 
 
-/// Shown while an album picked in "Edit Widget" is waiting for the app to copy
-/// its photos across.
+/// Shown while the photo or album chosen is waiting for the app to copy it
+/// across.
 struct PhotoWidgetPendingBanner: View {
-    let albumTitle: String
+    let title: String
 
     var body: some View {
         VStack(spacing: 2) {
             Image(systemName: "photo.badge.arrow.down")
-            Text(albumTitle)
+            Text(title)
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
             Text("Open ShotDex to copy these photos")

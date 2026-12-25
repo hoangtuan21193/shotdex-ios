@@ -1,0 +1,322 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-onboarding.hasContinued",
+    "YES"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "home"
+  },
+  {
+   "action": "switchApp",
+   "text": "com.apple.springboard"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "longPress",
+   "x": 0.5,
+   "y": 0.72,
+   "seconds": 2
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Edit",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Add Widget"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Search Widgets",
+   "type": "searchField"
+  },
+  {
+   "action": "typeText",
+   "text": "ShotDex"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.23,
+   "y": 0.29
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "s1"
+  },
+  {
+   "action": "dump",
+   "name": "s1",
+   "text": "snapshot"
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.904
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Done",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "home1"
+  },
+  {
+   "action": "dump",
+   "name": "home1",
+   "text": "snapshot"
+  },
+  {
+   "action": "longPress",
+   "x": 0.5,
+   "y": 0.72,
+   "seconds": 2
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Edit",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Add Widget"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "Search Widgets",
+   "type": "searchField"
+  },
+  {
+   "action": "typeText",
+   "text": "ShotDex"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.23,
+   "y": 0.29
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "swipe",
+   "x": 0.75,
+   "y": 0.6,
+   "direction": "left",
+   "distance": 0.55
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "s2"
+  },
+  {
+   "action": "dump",
+   "name": "s2",
+   "text": "snapshot"
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.904
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Done",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "home2"
+  },
+  {
+   "action": "dump",
+   "name": "home2",
+   "text": "snapshot"
+  }
+ ]
+}

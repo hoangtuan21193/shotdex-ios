@@ -58,6 +58,15 @@ struct PhotoWidgetSettings: Codable, Equatable {
         case album(collectionId: String, title: String)
         /// No picture — the widget on a plain background.
         case none
+
+        /// What a snapshot records its frames as being of.
+        var id: String? {
+            switch self {
+            case .none: nil
+            case .photo(let assetId): assetId
+            case .album(let collectionId, _): collectionId
+            }
+        }
     }
 
     /// How often an album source moves to the next photo. Every period is
@@ -318,15 +327,6 @@ struct PhotoWidgetSettings: Codable, Equatable {
     var photoOffsetX: Double = 0
     var photoOffsetY: Double = 0
 
-    /// The Home Screen answer this widget has already taken in.
-    ///
-    /// The menu out there cannot be cleared by the app, so without this a
-    /// photo picked once would go on overriding every later change made in
-    /// ShotDex. Recorded when the menu's answer is applied, and compared on
-    /// every timeline build: an answer that has not changed is not applied
-    /// again, which leaves the app free to be the newer word.
-    var appliedIntentSignature: String?
-
     init() {}
 
     /// Decoded field by field, with every value falling back to its default.
@@ -373,7 +373,6 @@ struct PhotoWidgetSettings: Codable, Equatable {
         photoBrightness = min(max(value(.photoBrightness, defaults.photoBrightness), -0.6), 0.4)
         photoBlur = min(max(value(.photoBlur, defaults.photoBlur), 0), 1)
         effectArea = value(.effectArea, defaults.effectArea)
-        appliedIntentSignature = try? container.decodeIfPresent(String.self, forKey: .appliedIntentSignature)
         photoScale = max(1, min(value(.photoScale, defaults.photoScale), PhotoWidgetSettings.maximumPhotoScale))
         photoOffsetX = value(.photoOffsetX, defaults.photoOffsetX).clampedToSigned
         photoOffsetY = value(.photoOffsetY, defaults.photoOffsetY).clampedToSigned
@@ -426,7 +425,6 @@ struct PhotoWidgetSettings: Codable, Equatable {
         try container.encode(photoScale, forKey: .photoScale)
         try container.encode(photoOffsetX, forKey: .photoOffsetX)
         try container.encode(photoOffsetY, forKey: .photoOffsetY)
-        try container.encodeIfPresent(appliedIntentSignature, forKey: .appliedIntentSignature)
     }
 
     /// The keys, spelled out because one of them is only ever read: a file
@@ -442,7 +440,6 @@ struct PhotoWidgetSettings: Codable, Equatable {
         case anchor, componentAnchors, componentScales, lineStyles, legibility
         case photoBrightness, photoBlur, effectArea
         case photoScale, photoOffsetX, photoOffsetY
-        case appliedIntentSignature
         case placement
     }
 
@@ -691,12 +688,8 @@ struct PhotoWidgetSettingsFile: Codable, Equatable {
     ///
     /// Persisting the migration here is not tidiness, it is correctness: a
     /// design's `id` is a fresh UUID, so a migration that stayed in memory
-    /// would mint different ids on every read. The store compares what it
-    /// holds against what is on disk to pick up edits made in the Home
-    /// Screen's menu, and two reads that never agree made that comparison
-    /// always true — an observable change on every pass, an app that never
-    /// went idle, and frames rendered into a folder named after an id that
-    /// was already stale.
+    /// would mint different ids on every read — frames rendered into a folder
+    /// named after an id that was already stale.
     static func read() -> PhotoWidgetSettingsFile {
         guard let container = WidgetSharedContainer.url else { return .default }
         let url = container.appendingPathComponent(fileName)
@@ -729,9 +722,8 @@ struct PhotoWidgetSettingsFile: Codable, Equatable {
         init(from decoder: Decoder) { design = try? PhotoWidgetDesign(from: decoder) }
     }
 
-    /// Both processes write this file: the app when its Settings change, and
-    /// the widget when the Home Screen's menu says something new. Last writer
-    /// wins, which is what "change it in either place" means.
+    /// The app's file: the widget only reads it, apart from filling in a
+    /// missing one (`read`).
     func write() {
         guard let container = WidgetSharedContainer.url else { return }
         try? WidgetSharedContainer.encode(
@@ -879,9 +871,8 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
     /// Which renderer wrote them. A frame from an older renderer is redone
     /// even when its size is right — version 1 wrote the blurred preview.
     var rendererVersion: Int?
-    /// The album or photo these frames are of. A widget's own folder is reused
-    /// only while it still holds the source the settings name; otherwise the
-    /// per-album or per-photo folder is the one to read.
+    /// The album or photo these frames are of: they are only drawn while the
+    /// widget still names that source (`matching`).
     var sourceId: String?
     /// Where the walk through a big album has got to (`albumSelection`).
     var cursorAssetId: String?
@@ -907,59 +898,6 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
 
     static func directoryURL(for design: PhotoWidgetDesign, in container: URL) -> URL {
         directoryURL(named: design.directoryName, in: container)
-    }
-
-    /// Where an album's frames live when a widget was pointed at it from the
-    /// Home Screen. Keyed by album rather than by widget, because two widgets
-    /// can be set to the same album and neither should pay for the other's
-    /// copy — and because the identifier is what the widget carries.
-    ///
-    /// PhotoKit identifiers hold slashes (`ABCD-1234/L0/040`), which are path
-    /// separators, so everything outside letters, digits and dashes becomes a
-    /// dash.
-    static func albumDirectoryName(albumId: String) -> String {
-        let slug = albumId.map { character -> Character in
-            character.isLetter || character.isNumber || character == "-" ? character : "-"
-        }
-        return "photo-widget-album-" + String(slug).prefix(80)
-    }
-
-    /// Where one chosen photo's frame lives. Same slug rule as an album's
-    /// folder, and a different prefix so the two can never collide.
-    static func assetDirectoryName(assetId: String) -> String {
-        let slug = assetId.map { character -> Character in
-            character.isLetter || character.isNumber || character == "-" ? character : "-"
-        }
-        return "photo-widget-asset-" + String(slug).prefix(80)
-    }
-
-    /// True for a folder keyed by its album or photo — one any number of
-    /// placed widgets may be reading, and which no design owns.
-    static func isSharedDirectory(named name: String) -> Bool {
-        name.hasPrefix("photo-widget-album-") || name.hasPrefix("photo-widget-asset-")
-    }
-
-    /// Written by a widget each time it draws from a shared folder. The file's
-    /// date is the message: it is how the app tells a folder a placed widget still reads from one
-    /// whose widget is gone. The app cannot ask WidgetKit, because the
-    /// widget's intent type lives in the extension.
-    static let usageFileName = "in-use"
-
-    static func markInUse(directoryName: String) {
-        guard isSharedDirectory(named: directoryName), let container = WidgetSharedContainer.url
-        else { return }
-        let directory = directoryURL(named: directoryName, in: container)
-        guard FileManager.default.fileExists(atPath: directory.path) else { return }
-        try? Data().write(to: directory.appendingPathComponent(usageFileName), options: .atomic)
-    }
-
-    /// How long a shared folder outlives the last widget that read it. A
-    /// placed widget rebuilds its timeline every couple of hours, so two weeks
-    /// of silence is a widget that was removed.
-    static let abandonedAfter: TimeInterval = 14 * 24 * 3600
-
-    static func isAbandoned(lastUsed: Date, now: Date = .now) -> Bool {
-        now.timeIntervalSince(lastUsed) > abandonedAfter
     }
 
     /// Longest edge, in pixels, a frame has to be decoded at to fill `target`
@@ -989,6 +927,13 @@ struct PhotoWidgetSnapshot: Codable, Equatable {
             if shown.count > limit { return Array(dates.prefix(position)) }
         }
         return dates
+    }
+
+    /// These frames if they are of `source`, or nothing. A folder still
+    /// holding the photo chosen before is not this widget's picture yet.
+    func matching(_ source: PhotoWidgetSettings.Source) -> PhotoWidgetSnapshot {
+        guard let id = source.id, sourceId == nil || sourceId == id else { return .empty }
+        return self
     }
 
     static func read(directoryName: String) -> PhotoWidgetSnapshot {

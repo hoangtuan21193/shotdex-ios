@@ -24,6 +24,9 @@ final class PhotoWidgetSettingsStore {
     /// Coalesces the writes a slider produces: a drag publishes on every
     /// frame, and each save is a file write plus a widget reload.
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var thumbnailTask: Task<Void, Never>?
+    /// What each picture in Edit Widget was last drawn from.
+    @ObservationIgnored private var thumbnailSettings: [String: PhotoWidgetSettings] = [:]
     @ObservationIgnored private var renderTasks: [String: Task<Void, Never>] = [:]
 
     init(photoLibrary: PhotoLibraryService) {
@@ -48,6 +51,15 @@ final class PhotoWidgetSettingsStore {
         }
         // The clock's pictures moved to a per-widget folder.
         try? manager.removeItem(at: container.appendingPathComponent("clock", isDirectory: true))
+        // Edit Widget used to choose photos and albums itself (until
+        // 2026-12-25), through these lists and folders shared by source.
+        for name in ["album-catalog.json", "widget-photo-catalog", "photo-widget-requests.json"] {
+            try? manager.removeItem(at: container.appendingPathComponent(name))
+        }
+        let folders = (try? manager.contentsOfDirectory(atPath: container.path)) ?? []
+        for name in folders where name.hasPrefix("photo-widget-album-") || name.hasPrefix("photo-widget-asset-") {
+            try? manager.removeItem(at: container.appendingPathComponent(name, isDirectory: true))
+        }
         // The four fixed kinds rendered into four folders. Designs render into
         // their own, and the loop below brings the pictures back.
         for name in PhotoWidgetSettingsFile.legacyDirectoryNames {
@@ -86,7 +98,7 @@ final class PhotoWidgetSettingsStore {
             if case .album = design.settings.source,
                now.timeIntervalSince(snapshot.generatedAt) >= Self.albumRefreshInterval {
                 renderPhotos(for: design.id)
-            } else if snapshot.sourceId != PhotoWidgetSnapshotWriter.sourceId(of: design.settings.source) {
+            } else if snapshot.sourceId != design.settings.source.id {
                 // Chosen while photo access was off, or offline: the folder is
                 // empty, or still holds the picture from before.
                 renderPhotos(for: design.id)
@@ -99,19 +111,6 @@ final class PhotoWidgetSettingsStore {
     func settings(for designId: String) -> PhotoWidgetSettings { file[designId] }
 
     func design(id: String) -> PhotoWidgetDesign { file.design(id: id) }
-
-    /// Picks up what the Home Screen's widget menu wrote while the app was
-    /// away. The menu and this screen edit one set of settings, so the app has
-    /// to re-read them rather than trust the copy it loaded at launch.
-    ///
-    /// Anything being edited here right now wins: a pending save is the newer
-    /// word, and reloading over it would undo a slider mid-drag.
-    func reloadFromDisk() {
-        guard saveTask == nil else { return }
-        let onDisk = PhotoWidgetSettingsFile.read()
-        guard onDisk != file else { return }
-        file = onDisk
-    }
 
     func isRendering(_ designId: String) -> Bool { renderingDesignIds.contains(designId) }
 
@@ -155,6 +154,7 @@ final class PhotoWidgetSettingsStore {
             renderOutcomes[designId] = outcome
             renderingDesignIds.remove(designId)
             renderTasks[designId] = nil
+            refreshThumbnails()
         }
     }
 
@@ -173,12 +173,13 @@ final class PhotoWidgetSettingsStore {
 
     // MARK: Designs
 
-    /// Adds a design and returns it, so the caller can push straight into it.
+    /// Saves a new widget of exactly these parts and returns it, so the caller
+    /// can open its editor.
     @discardableResult
-    func addDesign(name: String? = nil) -> PhotoWidgetDesign {
-        let design = PhotoWidgetDesign.makeDefault(name: name ?? nextUntitledName())
+    func addDesign(parts: Set<PhotoWidgetPart>) -> PhotoWidgetDesign {
+        let design = PhotoWidgetDesign.make(parts: parts, taken: Set(file.designs.map(\.name)))
         file.designs.append(design)
-        scheduleSave()
+        saveNow()
         return design
     }
 
@@ -221,23 +222,22 @@ final class PhotoWidgetSettingsStore {
         renderTasks[design.id] = nil
         renderingDesignIds.remove(design.id)
         renderOutcomes[design.id] = nil
-        if let container = WidgetSharedContainer.url {
-            try? FileManager.default.removeItem(
-                at: container.appendingPathComponent(design.directoryName, isDirectory: true)
-            )
-        }
-        scheduleSave()
+        if let container = WidgetSharedContainer.url { Self.removeFiles(of: design.id, in: container) }
+        // At once: the Home Screen still names this one until it is told.
+        saveNow()
+    }
+
+    /// The pictures copied for one widget, and the small one Edit Widget shows.
+    nonisolated static func removeFiles(of id: String, in container: URL) {
+        try? FileManager.default.removeItem(
+            at: container.appendingPathComponent(PhotoWidgetDesign.directoryName(id: id), isDirectory: true)
+        )
+        try? FileManager.default.removeItem(at: PhotoWidgetThumbnail.url(id: id, in: container))
     }
 
     func moveDesigns(fromOffsets source: IndexSet, toOffset destination: Int) {
         file.designs.move(fromOffsets: source, toOffset: destination)
         scheduleSave()
-    }
-
-    /// "My Widget", then "My Widget 2" — the name is a starting point, not a
-    /// question the user has to answer before they can see anything.
-    private func nextUntitledName() -> String {
-        PhotoWidgetDesign.uniqueName("My Widget", taken: Set(file.designs.map(\.name)))
     }
 
     private func copiedName(of name: String) -> String {
@@ -255,6 +255,29 @@ final class PhotoWidgetSettingsStore {
             to: container.appendingPathComponent(PhotoWidgetSettingsFile.fileName)
         )
         WidgetCenter.shared.reloadTimelines(ofKind: PhotoWidgetIdentity.widgetKind)
+        refreshThumbnails(onlyChanged: true)
+    }
+
+    /// Redraws the small pictures Edit Widget shows, one after another; asking
+    /// again starts over with what is saved now. `onlyChanged` leaves out the
+    /// widgets whose settings are the ones their picture was drawn from.
+    func refreshThumbnails(onlyChanged: Bool = false) {
+        if !onlyChanged { thumbnailSettings = [:] }
+        thumbnailTask?.cancel()
+        thumbnailTask = Task { [weak self] in
+            guard let container = WidgetSharedContainer.url, let designs = self?.file.designs else { return }
+            for design in designs where self?.thumbnailSettings[design.id] != design.settings {
+                let content = await WidgetFaceContent.load(for: design)
+                guard !Task.isCancelled, let data = WidgetFaceThumbnail.jpegData(for: design, content: content)
+                else { continue }
+                // Deleted while its picture was loading: do not bring it back.
+                guard self?.file.designs.contains(where: { $0.id == design.id }) == true else { continue }
+                let url = PhotoWidgetThumbnail.url(id: design.id, in: container)
+                try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? data.write(to: url, options: .atomic)
+                self?.thumbnailSettings[design.id] = design.settings
+            }
+        }
     }
 
     private func scheduleSave() {

@@ -112,9 +112,9 @@ struct PhotoWidgetAlbumPicker: View {
     /// Accent-blind matching, the same rule the Home Screen's own album picker
     /// uses, so typing "da lat" finds "Đà Lạt" in both places.
     private func matching(_ albums: [AlbumItem]) -> [AlbumItem] {
-        let query = WidgetAlbumCatalog.normalized(search)
+        let query = SearchText.normalized(search)
         guard !query.isEmpty else { return albums }
-        return albums.filter { WidgetAlbumCatalog.normalized($0.title).contains(query) }
+        return albums.filter { SearchText.normalized($0.title).contains(query) }
     }
 
     @ViewBuilder

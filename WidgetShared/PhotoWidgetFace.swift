@@ -232,7 +232,7 @@ struct PhotoWidgetFace: View {
             words
             ForEach(line.controls, id: \.self) { musicButton($0, size: size) }
         }
-        // On the Home Screen a line asking for access opens Settings by
+        // On the Home Screen a line asking for access opens ShotDex by
         // itself, so the rest of the widget keeps its own tap (a picked
         // photo). Small widgets ignore links; their whole-widget tap does it.
         if isMusicLive, music.map({ $0.access != .allowed }) ?? false {

@@ -15,8 +15,8 @@ enum WidgetDeepLink: Equatable {
     /// **Edit in ShotDex** action, which means "take me straight to the editor"
     /// rather than "show me this photo" — the widget's own taps leave it false.
     case photo(assetId: String, opensEditor: Bool = false)
-    /// Open Settings at the Photo Widget row: a line on the widget needs an
-    /// access only the app can ask for (the Music line, FS-08.04 §5e).
+    /// Open Utilities › Widgets: a line on the widget needs an access only the
+    /// app can ask for (the Music line, FS-08.04 §5e).
     case widgetSettings
 
     static let scheme = "shotdex"

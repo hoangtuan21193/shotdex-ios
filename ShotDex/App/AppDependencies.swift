@@ -802,16 +802,13 @@ final class AppDependencies {
     /// the same folders ran side by side. Asking during a pass runs one more
     /// after it.
     func refreshWidgetSnapshot() async {
-        // The widgets write these settings too, so whatever was chosen on the
-        // Home Screen while the app was away is read back before anything acts
-        // on the app's own copy.
-        photoWidgetSettings.reloadFromDisk()
         // Before the photos and not behind them: neither needs the library,
         // and ten albums to copy could take minutes the app is not given.
         await calendarWidgetWriter.write()
         let weather = Task { await WeatherSnapshotWriter(location: widgetLocation).write() }
         await refreshWidgetPhotosOnce()
         _ = await weather.value
+        photoWidgetSettings.refreshThumbnails()
     }
 
     private func refreshWidgetPhotosOnce() async {
@@ -831,14 +828,6 @@ final class AppDependencies {
     private func refreshWidgetPhotos() async {
         guard photoLibrary.authorizationState.canReadLibrary else { return }
         await OnThisDaySnapshotWriter(photoLibrary: photoLibrary).write()
-        // The Home Screen's own widget menu picks albums from this list, and
-        // the widgets that were pointed at one there are waiting for its
-        // photos to be copied across.
-        await WidgetAlbumCatalogWriter().write()
-        await WidgetPhotoCatalogWriter(photoLibrary: photoLibrary).write()
-        let photoWidgetWriter = PhotoWidgetSnapshotWriter(photoLibrary: photoLibrary)
-        await photoWidgetWriter.fulfilRequests()
-        await photoWidgetWriter.refreshStaleFolders()
         photoWidgetSettings.refreshAlbums()
     }
 

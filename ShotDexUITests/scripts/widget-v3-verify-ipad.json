@@ -9,24 +9,20 @@
   },
   {
    "action": "tap",
-   "label": "Settings",
+   "label": "Utilities",
    "type": "button"
   },
   {
    "action": "wait",
-   "seconds": 3
+   "seconds": 2
+  },
+  {
+   "action": "scrollTo",
+   "label": "Widgets,"
   },
   {
    "action": "tap",
-   "label": "Widgets"
-  },
-  {
-   "action": "wait",
-   "seconds": 3
-  },
-  {
-   "action": "tap",
-   "label": "Photo Widget"
+   "label": "Widgets,"
   },
   {
    "action": "wait",

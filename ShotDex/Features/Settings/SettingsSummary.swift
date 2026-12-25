@@ -165,21 +165,7 @@ enum SettingsSummary {
         }
     }
 
-    // MARK: Widgets and notifications
-
-    /// "Photo widget · 3 designs".
-    static func widgets(designCount: Int) -> String {
-        joined(
-            String(localized: "Photo widget", comment: "Settings root, Widgets value: the widget kind"),
-            widgetsShort(designCount: designCount)
-        )
-    }
-
-    static func widgetsShort(designCount: Int) -> String {
-        designCount == 1
-            ? String(localized: "1 design", comment: "Settings, Widgets value: one photo widget design")
-            : String(localized: "\(designCount) designs", comment: "Settings, Widgets value: number of photo widget designs")
-    }
+    // MARK: Notifications
 
     /// "On This Day reminder at 9:00 AM" / "Off". `time` comes in formatted,
     /// so the line follows the device's 12/24-hour setting.

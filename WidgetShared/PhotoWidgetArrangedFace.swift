@@ -38,9 +38,10 @@ struct PhotoWidgetArrangedFace<Overlay: View>: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // A widget with nothing turned on still draws its "ShotDex" line,
-            // and that line has no group of its own.
-            if groups.isEmpty {
+            // A widget with nothing at all on it still draws its "ShotDex"
+            // line, and that line has no group of its own. A photo on its own
+            // is something: nothing is written over it.
+            if groups.isEmpty, settings.source == .none {
                 PhotoWidgetFace(
                     date: date, settings: settings, width: size.width, height: size.height,
                     weather: weather, calendarSnapshot: calendarSnapshot,

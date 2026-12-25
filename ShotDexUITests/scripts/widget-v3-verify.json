@@ -13,56 +13,20 @@
   },
   {
    "action": "tap",
-   "label": "Settings",
+   "label": "Utilities",
    "type": "button"
-  },
-  {
-   "action": "wait",
-   "seconds": 3
-  },
-  {
-   "action": "swipe",
-   "direction": "up",
-   "x": 0.5,
-   "y": 0.6
-  },
-  {
-   "action": "wait",
-   "seconds": 1
-  },
-  {
-   "action": "swipe",
-   "direction": "up",
-   "x": 0.5,
-   "y": 0.6
-  },
-  {
-   "action": "wait",
-   "seconds": 1
-  },
-  {
-   "action": "swipe",
-   "direction": "up",
-   "x": 0.5,
-   "y": 0.6
   },
   {
    "action": "wait",
    "seconds": 2
   },
   {
-   "action": "tap",
-   "label": "Widgets",
-   "type": "button"
-  },
-  {
-   "action": "wait",
-   "seconds": 3
+   "action": "scrollTo",
+   "label": "Widgets,"
   },
   {
    "action": "tap",
-   "label": "Photo Widget",
-   "type": "button"
+   "label": "Widgets,"
   },
   {
    "action": "wait",

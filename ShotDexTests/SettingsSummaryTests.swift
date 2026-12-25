@@ -104,12 +104,7 @@ struct SettingsSummaryTests {
             == "Studio NAS, MacBook Pro and 2 more")
     }
 
-    // MARK: Widgets and notifications
-
-    @Test func widgetsLineCountsDesigns() {
-        #expect(SettingsSummary.widgets(designCount: 3) == "Photo widget · 3 designs")
-        #expect(SettingsSummary.widgetsShort(designCount: 1) == "1 design")
-    }
+    // MARK: Notifications
 
     @Test func notificationsLineSaysWhenTheReminderFires() {
         #expect(SettingsSummary.notifications(isReminderOn: true, isDenied: false, time: "9:00 AM")

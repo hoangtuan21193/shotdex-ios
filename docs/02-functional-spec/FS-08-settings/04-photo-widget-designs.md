@@ -56,6 +56,10 @@ thành phần **Photo · Time · Date · Calendar · Weather · Music**, chọn 
 - ✓ lưu widget có **đúng** các phần đã chọn rồi mở màn sửa của nó. Chọn Photo thì màn sửa mở sẵn bộ chọn ảnh;
   đóng bộ chọn mà không lấy ảnh thì widget vẫn được giữ, nền đen, Source ở tab Photo để chọn sau.
 - Không có Photo → nền đen, trong app cũng như ngoài Home Screen.
+- Lịch đặt ở góc trên trái, các dòng khác ở góc dưới trái. Có từ hai dòng khác trở lên thì chúng cao gần hết cỡ
+  Medium, nên lịch sang góc trên phải.
+- Widget chỉ có ảnh thì không viết gì lên ảnh; dòng "ShotDex" chỉ hiện khi widget không có gì cả.
+- iPad: form sheet 580×720 (cỡ hệ thống 640 cắt mất dòng cuối).
 - Tên tự đặt: một phần → tên phần đó ("Calendar"); hai phần → "Calendar and Music"; từ ba trở lên → "My Widget";
   trùng thì thêm số.
 - **Quyền không hỏi khi đang chọn.** Chọn Music mà quyền chưa hỏi thì hỏi lúc bấm ✓ (cùng luật "chính tay bật",
@@ -102,9 +106,9 @@ dính trên cùng.
   xem trước cuộn đi cùng danh sách (D1) thì Large và Tall vẽ thẳng trong danh sách như mọi máy. AC-20…24
   (chưa làm) bị thay bằng AC-31.
   Chốt 2026-12-09: bỏ hẳn popover — một đường cho mọi máy; trên Duo phải cuộn mới tới dải tab.
-- Calendar và Weather **không bị khoá theo loại widget** — design mới bật sẵn **giờ và ngày** (giữ nguyên).
+- Calendar và Weather **không bị khoá theo loại widget** — widget mới bật đúng các phần đã chọn ở New Widget (§2b); widget có sẵn lúc đầu bật giờ và ngày.
 - "Stack Everything Together" và "Reset Photo Framing" **không hỏi lại** (giữ nguyên).
-- **Không có bước chọn mẫu** khi tạo design (D2 đã bỏ gallery mẫu): Add Design vẫn vào thẳng màn cài đặt.
+- **Không có gallery mẫu** khi tạo widget (D2): New Widget chỉ hỏi các thành phần (§2b), rồi mở màn cài đặt của widget đó.
 
 ## 4. Đặt từng thành phần
 

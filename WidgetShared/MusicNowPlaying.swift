@@ -47,7 +47,7 @@ struct MusicNowPlaying: Equatable, Sendable {
     func line(isCompact: Bool) -> Line {
         guard access == .allowed else {
             // Denied or never asked: either way the fix is in ShotDex, which
-            // the widget's tap opens at the Photo Widget row.
+            // the widget's tap opens at the widget list.
             return Line(
                 title: String(localized: "Music Access Needed"),
                 subtitle: String(localized: "Tap to Allow"),

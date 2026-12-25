@@ -109,17 +109,17 @@ Lỗi review đã sửa, viết thành AC để không quay lại.
 
 | # | Cho | Khi | Thì | Chứng minh |
 |---|---|---|---|---|
-| AC-69 | có 3 widget đã lưu | mở Utilities | nhóm Create có hàng **Widgets**, số 3; chạm mở thư viện. Settings không còn hàng Widgets và tìm "widget" trong Settings không ra gì | ⚠️ chưa có |
-| AC-70 | thư viện có widget Calendar và Music | mở thư viện | mỗi hàng vẽ mặt thật của nó, tên, và các phần nó mang; dòng phụ trùng tên thì không vẽ | ⚠️ chưa có |
-| AC-71 | màn New Widget vừa mở | chưa chọn gì | ✓ tắt; chọn một phần thì ✓ bật và mặt widget hiện phần đó; ✕ không tạo gì | ⚠️ chưa có |
-| AC-72 | chọn Calendar và Music | bấm ✓ | widget mới có đúng hai phần đó, không giờ, không ngày, không ảnh, tên "Calendar and Music"; màn sửa mở ra | ⚠️ chưa có |
-| AC-73 | chọn Photo | bấm ✓ | màn sửa mở sẵn bộ chọn ảnh; đóng bộ chọn mà không lấy ảnh thì widget vẫn còn, nền đen | ⚠️ chưa có |
-| AC-74 | hai widget đã lưu | sửa cái này (phần, màu, nguồn ảnh) | cái kia không đổi một giá trị nào | ⚠️ chưa có |
-| AC-75 | giữ widget ngoài Home Screen | bấm Edit Widget | chỉ có một mục Widget, liệt kê mọi widget đã lưu theo thứ tự trong app, kèm ảnh thu nhỏ | ⚠️ chưa có |
-| AC-76 | đặt hai widget, chọn Calendar và Music | nhìn Home Screen | mỗi cái đúng nội dung của mình, cùng lúc | ⚠️ chưa có |
-| AC-77 | widget nhạc thiếu quyền | chạm "Tap to Allow" | app mở Utilities › Widgets, trên iPhone, iPad và Duo | ⚠️ chưa có |
-| AC-78 | xoá widget đang đặt ngoài Home Screen | xác nhận xoá | ngoài đó vẽ widget đầu tiên còn lại; ảnh và ảnh thu nhỏ của cái đã xoá bị dọn | ⚠️ chưa có |
-| AC-79 | từ chối quyền nhạc lúc bấm ✓ | widget Music được tạo | widget vẫn được lưu, mặt nói "Music Access Needed", màn sửa có nút Open Settings | ⚠️ chưa có |
+| AC-69 | có 3 widget đã lưu | mở Utilities | nhóm Create có hàng **Widgets**, số 3; chạm mở thư viện. Settings không còn hàng Widgets và tìm "widget" trong Settings không ra gì | ✅ `SettingsSearchTests.settingsHasNothingAboutWidgets`, `SettingsLayoutTests`; `widget-library.json` trên iPhone |
+| AC-70 | thư viện có widget Calendar và Music | mở thư viện | mỗi hàng vẽ mặt thật của nó, tên, và các phần nó mang; dòng phụ trùng tên thì không vẽ | ✅ `WidgetLibraryTests.theSecondLineListsThePartsUnlessItRepeatsTheName`; `widget-library.json` trên iPhone, ảnh iPad và Duo màn ngoài |
+| AC-71 | màn New Widget vừa mở | chưa chọn gì | ✓ tắt; chọn một phần thì ✓ bật và mặt widget hiện phần đó; ✕ không tạo gì | ✅ `widget-library.json` trên iPhone, ảnh iPad và Duo màn ngoài |
+| AC-72 | chọn Calendar và Music | bấm ✓ | widget mới có đúng hai phần đó, không giờ, không ngày, không ảnh, tên "Calendar and Music"; màn sửa mở ra | ✅ `WidgetLibraryTests.aNewWidgetCarriesExactlyTheChosenParts`; `widget-library.json` |
+| AC-73 | chọn Photo | bấm ✓ | màn sửa mở sẵn bộ chọn ảnh; đóng bộ chọn mà không lấy ảnh thì widget vẫn còn, nền đen | ✅ `widget-library.json` (bước 6 và 7) |
+| AC-74 | hai widget đã lưu | sửa cái này (phần, màu, nguồn ảnh) | cái kia không đổi một giá trị nào | ✅ `WidgetLibraryTests.editingOneWidgetLeavesTheOthersAlone` |
+| AC-75 | giữ widget ngoài Home Screen | bấm Edit Widget | chỉ có một mục Widget, liệt kê mọi widget đã lưu theo thứ tự trong app, kèm ảnh thu nhỏ | ✅ `widget-home-choose.json` trên Home Screen của iPhone 17 (iOS 27.0) |
+| AC-76 | đặt hai widget, chọn Calendar và Music | nhìn Home Screen | mỗi cái đúng nội dung của mình, cùng lúc | ✅ `widget-home-place-two.json` rồi `widget-home-choose.json`: Calendar ở trên, Calendar and Music ở dưới |
+| AC-77 | widget nhạc thiếu quyền | chạm "Tap to Allow" | app mở Utilities › Widgets, trên iPhone, iPad và Duo | ✅ `IntentRoutingTests.aWidgetAskingForMusicOpensTheWidgetList`; iPhone: chạm widget thật (`widget-home-tap-delete.json`); iPad và Duo màn ngoài: mở link `shotdex://widget-settings` |
+| AC-78 | xoá widget đang đặt ngoài Home Screen | xác nhận xoá | ngoài đó vẽ widget đầu tiên còn lại; ảnh và ảnh thu nhỏ của cái đã xoá bị dọn | ✅ `WidgetLibraryTests.deletingAWidgetTakesItsPicturesWithIt`, `aPlacedWidgetFallsBackToTheFirstOneLeft`; `widget-home-tap-delete.json` |
+| AC-79 | từ chối quyền nhạc lúc bấm ✓ | widget Music được tạo | widget vẫn được lưu, mặt nói "Music Access Needed", màn sửa có nút Open Settings | ✅ thu hồi quyền nhạc rồi tạo Calendar and Music trên iPad: widget được lưu, màn sửa có Open Settings |
 
 **Đường hỏng có trong bảng:** quyền lịch bị từ chối (AC-38), qua nửa đêm khi app không chạy (AC-37), app bị
 kill (AC-36), quá nhiều sự kiện (AC-34), WeatherKit từ chối (AC-46). **Chưa có AC**: album bị xoá giữa chừng, quyền ảnh `.limited` khi
@@ -129,7 +129,7 @@ chọn album, đầy bộ nhớ khi chép 48 ảnh — viết khi tới bước 
 
 - **Đầy đủ:** AC-1, AC-2, AC-3, AC-3b, AC-5, AC-12, AC-15, AC-17, AC-19.
 - **Một phần:** AC-4, AC-16.
-- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; —. Thư viện widget: AC-69–AC-79. Widget v3 (AC-25–AC-68): 🟡 AC-38, 42, 46, 48, 49, 59; ⚠️ AC-30 (thiếu runtime 18.6), AC-36, AC-60 (máy thật).
+- **Chưa chạm:** AC-6, AC-7, AC-8, AC-9, AC-11, AC-13, AC-18; —. Thư viện widget (AC-69–AC-79): đủ, trừ màn trong Duo chưa nhìn trên máy (simulator đang gập, không mở được bằng lệnh). Widget v3 (AC-25–AC-68): 🟡 AC-38, 42, 46, 48, 49, 59; ⚠️ AC-30 (thiếu runtime 18.6), AC-36, AC-60 (máy thật).
 - **Bị thay:** AC-20–AC-24 (Z4) — thay bởi AC-31 khi bản xem trước cuộn được (FS-08.04 §3, chốt bỏ popover 2026-12-09).
 - **Không có đường tự động:** AC-4b (Slide Over), AC-10 (Stage Manager), AC-14 (VoiceOver) — chứng minh
   bằng hàm thuần cộng một ảnh chụp tay.

@@ -1,0 +1,299 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-onboarding.hasContinued",
+    "YES"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Utilities",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "scrollTo",
+   "label": "Widgets,"
+  },
+  {
+   "action": "tap",
+   "label": "Widgets,"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "1-library"
+  },
+  {
+   "action": "dump",
+   "name": "1-library"
+  },
+  {
+   "action": "tap",
+   "label": "New Widget",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Calendar,"
+  },
+  {
+   "action": "tap",
+   "label": "Time"
+  },
+  {
+   "action": "tap",
+   "label": "Weather,"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "2-three-parts"
+  },
+  {
+   "action": "dump",
+   "name": "2-three-parts"
+  },
+  {
+   "action": "tap",
+   "label": "Time"
+  },
+  {
+   "action": "tap",
+   "label": "Weather,"
+  },
+  {
+   "action": "tap",
+   "label": "Music,"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "3-calendar-music"
+  },
+  {
+   "action": "dump",
+   "name": "3-calendar-music"
+  },
+  {
+   "action": "tap",
+   "label": "Create",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "4-editor"
+  },
+  {
+   "action": "dump",
+   "name": "4-editor"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-onboarding.hasContinued",
+    "YES"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Utilities",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "scrollTo",
+   "label": "Widgets,"
+  },
+  {
+   "action": "tap",
+   "label": "Widgets,"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "label": "New Widget",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Photo,"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "5-photo-chosen"
+  },
+  {
+   "action": "tap",
+   "label": "Create",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "6-photo-picker"
+  },
+  {
+   "action": "dump",
+   "name": "6-photo-picker"
+  },
+  {
+   "action": "tap",
+   "label": "Cancel",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "7-editor-no-photo"
+  },
+  {
+   "action": "dump",
+   "name": "7-editor-no-photo"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-onboarding.hasContinued",
+    "YES"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "label": "Utilities",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "scrollTo",
+   "label": "Widgets,"
+  },
+  {
+   "action": "tap",
+   "label": "Widgets,"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "longPress",
+   "label": "Photo"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "8-menu"
+  },
+  {
+   "action": "dump",
+   "name": "8-menu"
+  },
+  {
+   "action": "tap",
+   "label": "Delete",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "9-delete"
+  },
+  {
+   "action": "dump",
+   "name": "9-delete"
+  },
+  {
+   "action": "tap",
+   "label": "Delete",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "10-after"
+  },
+  {
+   "action": "dump",
+   "name": "10-after"
+  }
+ ]
+}

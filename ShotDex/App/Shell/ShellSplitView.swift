@@ -407,6 +407,16 @@ struct ShellSplitView: View {
             // not come along to Favorites and act on photos it does not show.
             libraryModel?.endSelection()
         }
+        // A widget's "Tap to Allow": Utilities is the row by now, the list
+        // goes on top of it.
+        .task(id: navigation.widgetLibraryToken) {
+            guard navigation.wantsWidgetLibraryInFrame else { return }
+            navigation.wantsWidgetLibraryInFrame = false
+            if viewer.isOpen { closeViewer() }
+            // One turn later: the row change above empties the stack first.
+            try? await Task.sleep(for: .milliseconds(50))
+            detailPath = NavigationPath([WidgetLibraryDestination()])
+        }
         // The target's closures hold this view's state, which holds the
         // target: let go when the window's frame goes, and take them again
         // when it is back (a cover over the frame also counts as gone).

@@ -70,75 +70,6 @@ struct PhotoWidgetSnapshotWriter {
         return frames.compactMap { byId[$0.assetId] }
     }
 
-    /// Redoes the album and single-photo folders that were rendered at the old
-    /// size, so a widget pointed at an album from the Home Screen gets the
-    /// same sharpness as one set up in the app — and brings those albums up to
-    /// date on the same clock as a design's (`refreshAlbums`), which nothing
-    /// did: once copied, an album chosen on the Home Screen never changed.
-    func refreshStaleFolders() async {
-        guard let container = WidgetSharedContainer.url else { return }
-        let target = Int(WidgetImageRenderer.maxPixels)
-        let manager = FileManager.default
-        guard let entries = try? manager.contentsOfDirectory(
-            at: container, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]
-        ) else { return }
-
-        for folder in entries {
-            let name = folder.lastPathComponent
-            guard PhotoWidgetSnapshot.isSharedDirectory(named: name) else { continue }
-            let snapshot = PhotoWidgetSnapshot.read(directoryName: name)
-            guard !snapshot.frames.isEmpty else { continue }
-            guard snapshot.isBelow(pixels: target, rendererVersion: WidgetImageRenderer.version) else {
-                let isDue = Date.now.timeIntervalSince(snapshot.generatedAt)
-                    >= PhotoWidgetSettingsStore.albumRefreshInterval
-                if name.hasPrefix("photo-widget-album-"), isDue, let albumId = snapshot.sourceId {
-                    await write(source: .album(collectionId: albumId, title: ""), to: folder)
-                } else if snapshot.hasSoftFrames {
-                    await sharpen(snapshot, in: folder)
-                }
-                continue
-            }
-            // The identifier is not recoverable from the folder name (it was
-            // slugged), so the assets are found from the frames themselves.
-            let assets = Self.assets(inOrderOf: snapshot.frames)
-            guard !assets.isEmpty else { continue }
-            await write(assets: assets, to: folder, sourceId: snapshot.sourceId, cursor: snapshot.cursorAssetId, rendersAll: true)
-        }
-        WidgetCenter.shared.reloadTimelines(ofKind: PhotoWidgetIdentity.widgetKind)
-    }
-
-    /// Renders the albums that widgets asked for from the Home Screen.
-    ///
-    /// The widget can point itself at an album but cannot copy its photos, so
-    /// it leaves the ask in the App Group and shows "Open ShotDex" until this
-    /// runs. Each album's frames live in a folder of their own, keyed by the
-    /// album, so two widgets on the same album share one copy.
-    @discardableResult
-    func fulfilRequests(now: Date = .now) async -> Int {
-        guard let container = WidgetSharedContainer.url else { return 0 }
-        Self.pruneAbandonedFolders(in: container, now: now)
-        let requests = PhotoWidgetFrameRequests.read().requests
-        guard !requests.isEmpty else { return 0 }
-
-        var fulfilled: Set<String> = []
-        for request in requests {
-            let directoryName = request.frameDirectoryName
-            let directory = PhotoWidgetSnapshot.directoryURL(named: directoryName, in: container)
-            let source: PhotoWidgetSettings.Source = switch request.source {
-            case .album: .album(collectionId: request.albumId, title: request.title)
-            case .photo: .photo(assetId: request.albumId)
-            }
-            // An album that no longer exists still counts as answered: leaving
-            // the ask queued would have the widget re-request it for ever.
-            await write(source: source, to: directory)
-            fulfilled.insert(request.albumId)
-        }
-
-        PhotoWidgetFrameRequests.clear(albumIds: fulfilled)
-        WidgetCenter.shared.reloadTimelines(ofKind: PhotoWidgetIdentity.widgetKind)
-        return fulfilled.count
-    }
-
     /// Renders a source into one folder. An album keeps what it already has
     /// and swaps in at most `maxNewFramesPerRefresh` photos it has not shown
     /// (`PhotoWidgetSnapshot.albumSelection`), so a refresh renders a handful
@@ -152,7 +83,7 @@ struct PhotoWidgetSnapshotWriter {
             return .ready
         }
         guard photoLibrary.authorizationState.canReadLibrary else { return .noAccess }
-        let sourceId = Self.sourceId(of: source)
+        let sourceId = source.id
         guard case .album(let collectionId, _) = source else {
             let assets = Self.assets(for: source)
             guard !assets.isEmpty else { return .notFound }
@@ -279,16 +210,10 @@ struct PhotoWidgetSnapshotWriter {
             snapshot,
             to: directory.appendingPathComponent(PhotoWidgetSnapshot.fileName)
         )
-        // A folder no widget has read yet counts from now, once.
-        let stamp = directory.appendingPathComponent(PhotoWidgetSnapshot.usageFileName)
-        if PhotoWidgetSnapshot.isSharedDirectory(named: directory.lastPathComponent),
-           !manager.fileExists(atPath: stamp.path) {
-            try? Data().write(to: stamp, options: .atomic)
-        }
         WidgetImageRenderer.prune(
             directory: directory,
             keeping: Set(frames.map(\.fileName) + [
-                PhotoWidgetSnapshot.fileName, PhotoWidgetSnapshot.seenFileName, PhotoWidgetSnapshot.usageFileName,
+                PhotoWidgetSnapshot.fileName, PhotoWidgetSnapshot.seenFileName,
             ])
         )
         return snapshot.hasSoftFrames || frames.count < assets.count ? .notDownloaded : .ready
@@ -300,40 +225,6 @@ struct PhotoWidgetSnapshotWriter {
             character.isLetter || character.isNumber || character == "-" ? character : "-"
         }
         return "frame-" + String(slug).prefix(80) + ".jpg"
-    }
-
-    /// Album and photo folders belong to no design, so nothing removes them
-    /// when a widget is deleted. The ones no widget has read for two weeks go
-    /// (`PhotoWidgetSnapshot.markInUse`). It used to be all but the newest
-    /// few, which on a Home Screen with six such widgets deleted pictures the
-    /// other widgets were still drawing.
-    private static func pruneAbandonedFolders(in container: URL, now: Date) {
-        let manager = FileManager.default
-        guard let entries = try? manager.contentsOfDirectory(
-            at: container,
-            includingPropertiesForKeys: [.contentModificationDateKey],
-            options: [.skipsHiddenFiles]
-        ) else { return }
-        for folder in entries where PhotoWidgetSnapshot.isSharedDirectory(named: folder.lastPathComponent) {
-            // The stamp's own date: the folder's moves with every refresh the
-            // app does, and would keep a removed widget's album for ever.
-            let stamp = folder.appendingPathComponent(PhotoWidgetSnapshot.usageFileName)
-            let dated = manager.fileExists(atPath: stamp.path) ? stamp : folder
-            guard let lastUsed = try? dated.resourceValues(forKeys: [.contentModificationDateKey])
-                .contentModificationDate,
-                PhotoWidgetSnapshot.isAbandoned(lastUsed: lastUsed, now: now)
-            else { continue }
-            try? manager.removeItem(at: folder)
-        }
-    }
-
-    /// What a source is, as the one identifier a snapshot records.
-    static func sourceId(of source: PhotoWidgetSettings.Source) -> String? {
-        switch source {
-        case .none: nil
-        case .photo(let assetId): assetId
-        case .album(let collectionId, _): collectionId
-        }
     }
 
     /// The assets a source resolves to, newest first, capped at the number of

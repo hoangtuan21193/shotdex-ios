@@ -725,8 +725,9 @@ Sources: `extension-boundary`, `photokit-guard`, `ux-reviewer`, all from source.
 - [x] Failures under Source were silent; no spinner on an empty preview _(ux-reviewer)_
 - [x] Delete Design had no confirmation; the footer did not say how to place several widgets; blank and duplicate names _(ux-reviewer)_
 - [x] One unreadable design reset the whole file _(extension-boundary)_
-- [ ] Designs cannot be told apart in the list or in Edit Widget → a thumbnail; part of `docs/_intents/2026-12-25-widget-library.md` _(ux-reviewer, extension-boundary)_
-- [ ] `PhotoWidgetFrameRequests.request` — two widgets asking at the same instant can overwrite each other's ask; the 15-minute retry recovers it _(extension-boundary)_
+- [x] A widget tapped while the app was in the background opened the app but not the place it asked for: the request was dropped until the scene was active and never read again → `RootTabView` reads it when the scene becomes active _(found placing real widgets)_
+- [x] Designs cannot be told apart in the list or in Edit Widget → a thumbnail; done with `docs/_intents/2026-12-25-widget-library.md` _(ux-reviewer, extension-boundary)_
+- [x] (gone: the widget no longer asks for photos) `PhotoWidgetFrameRequests.request` — two widgets asking at the same instant can overwrite each other's ask; the 15-minute retry recovers it _(extension-boundary)_
 
 - [x] Re-review of the fixes above found eight defects, all fixed: abandoned folders never pruned, a choice made offline never retried, calendar and weather waiting on downloads, "didn't download" staying after a good retry, an uncatalogued album renamed "Album", its "0 photos" subtitle, On This Day tiles decoded too wide, one bad file blanking Small and Medium _(photokit-guard, extension-boundary)_
 - [ ] Not observed yet: several widgets placed on a real Home Screen, and the extension's memory on a device

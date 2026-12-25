@@ -12,12 +12,11 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
     case photoLibrary
     case display
     case playback
-    /// Settings › AI (FS-08.07): the tenth item, after Playback.
+    /// Settings › AI (FS-08.07): its own item, after Playback.
     case ai
     case subjectScan
     case cameraDatabase
     case sharingAndExport
-    case widgets
     case notifications
     case support
 
@@ -33,7 +32,6 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
         // follow on the same page.
         case .photoLibrary: "Sources"
         case .notifications: "Notifications"
-        case .widgets: "Widgets"
         case .display: "Display"
         case .playback: "Playback"
         case .ai: "AI"
@@ -50,7 +48,6 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .photoLibrary: "photo.stack"
         case .notifications: "bell"
-        case .widgets: "square.grid.2x2"
         case .display: "text.below.photo"
         case .playback: "play.rectangle"
         case .ai: "sparkles"
@@ -74,7 +71,6 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .subjectScan: .teal
         case .cameraDatabase: .brown
         case .sharingAndExport: .green
-        case .widgets: .mint
         case .notifications: .red
         case .support: .gray
         }
@@ -85,7 +81,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .photoLibrary, .display, .playback, .ai, .subjectScan, .cameraDatabase: .libraryAndViewing
         case .sharingAndExport: .sharingAndExport
-        case .widgets, .notifications: .widgetsAndNotifications
+        case .notifications: .notifications
         case .support: .help
         }
     }
@@ -107,7 +103,6 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .photoLibrary: [.sources, .photoLibrary, .libraryStorage, .privacy]
         case .notifications: [.notifications]
-        case .widgets: [.widgets]
         case .display: [.display, .statistics]
         case .playback: [.playback]
         case .ai: [.ai]
@@ -128,7 +123,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
 enum SettingsCategory: String, CaseIterable, Identifiable, Hashable, Sendable {
     case libraryAndViewing
     case sharingAndExport
-    case widgetsAndNotifications
+    case notifications
     case help
 
     var id: String { rawValue }
@@ -137,7 +132,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .libraryAndViewing: LocalizedStringResource("Library and viewing", comment: "Settings heading over Photo Library, Display, Playback, People and Pets, Camera Database")
         case .sharingAndExport: LocalizedStringResource("Sharing and export", comment: "Settings heading over Metadata When Sharing, Resize Presets, File Servers")
-        case .widgetsAndNotifications: LocalizedStringResource("Widgets and notifications", comment: "Settings heading over Widgets and Notifications")
+        case .notifications: LocalizedStringResource("Notifications", comment: "Settings heading over Notifications")
         case .help: LocalizedStringResource("Help", comment: "Settings heading over Support")
         }
     }
@@ -169,7 +164,6 @@ enum SettingsDestination: String, CaseIterable, Identifiable, Hashable, Sendable
     case metadataWhenSharing
     case resizePresets
     case fileServers
-    case widgets
     case notifications
     case support
 
@@ -184,7 +178,6 @@ enum SettingsDestination: String, CaseIterable, Identifiable, Hashable, Sendable
         case .subjectScan: .subjectScan
         case .cameraDatabase: .cameraDatabase
         case .metadataWhenSharing, .resizePresets, .fileServers: .sharingAndExport
-        case .widgets: .widgets
         case .notifications: .notifications
         case .support: .support
         }
@@ -247,7 +240,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable, Hashable, Sendable
     }
 }
 
-/// One `Section` of the Settings list — the fourteen the screen draws.
+/// One `Section` of the Settings list — every one the screen draws.
 ///
 /// The sidebar groups Library Size and Privacy under Photo Library, and the
 /// phone's root splits Sharing and Export in three; both are mappings onto this
@@ -258,7 +251,6 @@ enum SettingsGroup: String, CaseIterable, Identifiable, Hashable, Sendable {
     case sources
     case photoLibrary
     case notifications
-    case widgets
     case display
     /// Show Insights (FS-07.02 §6) — drawn under Thumbnail Metadata, in the
     /// sidebar's Display item.

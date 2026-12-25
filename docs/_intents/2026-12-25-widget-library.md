@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (lời người dùng), Claude soạn |
 | Ngày | 2026-12-25 |
 | Trạng thái | accepted (người dùng 2026-12-25: "ok đồng ý, commit rồi làm luôn đi") |
-| Tiến độ | **đang làm** (2026-12-25) — spec và board xong, 0/11 AC xanh |
+| Tiến độ | **gần xong** (2026-12-25) — 11/11 AC xanh trên simulator; còn màn trong Duo chưa nhìn và chưa thử máy thật |
 | Nguồn | người dùng 2026-12-25: "tạo và lưu nhiều widget như kiểu Widgy… một widget calendar và một widget player nhạc… set được 2 widget đó lên màn hình một lúc… bỏ lối vào trong setting luôn. Mỗi widget có một setting riêng" |
 | Spec sinh ra từ đây | [FS-08.04 §2, §2b](../02-functional-spec/FS-08-settings/04-photo-widget-designs.md), [EX-02 §3](../03-extensions-and-integrations/EX-02-widget.md), [FS-08.05 AC-69–AC-79](../02-functional-spec/FS-08-settings/05-acceptance-criteria.md) |
 

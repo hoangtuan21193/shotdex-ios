@@ -188,9 +188,11 @@ struct RootTabView: View {
     /// once in Stage Manager, and the intent carries no scene of its own to
     /// route by — but it removes the case where the window that wins is not
     /// even visible.
-    private func drainPendingIntent(_ request: IntentRouter.Request?) {
-        guard let request, scenePhase == .active else { return }
+    private func drainPendingIntent(_ request: IntentRouter.Request?, phase: ScenePhase) {
+        guard let request, phase == .active else { return }
         navigation.handle(request, albumsPath: &albumsPath, utilitiesPath: &utilitiesPath)
+        // The tab's own stack has it; widening the window later must not.
+        if shellLayout == .phone { navigation.wantsWidgetLibraryInFrame = false }
         IntentRouter.shared.pending = nil
     }
 
@@ -408,6 +410,9 @@ struct RootTabView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
+            // A widget tap while the app was in the background asks before the
+            // scene is active, and nothing else would ask again.
+            drainPendingIntent(IntentRouter.shared.pending, phase: phase)
             guard phase == .active, hasPassedInitialIndexDelay else { return }
             autoIndex()
             refreshOnThisDayNotifications()
@@ -433,12 +438,12 @@ struct RootTabView: View {
             navigation.pendingSearchQuery = nil
         }
         .onChange(of: IntentRouter.shared.pending) { _, request in
-            drainPendingIntent(request)
+            drainPendingIntent(request, phase: scenePhase)
         }
         .task(id: IntentRouter.shared.pending) {
             // Also drain on appear: an intent that launched the app set its
             // request before this view existed, so no change would ever fire.
-            drainPendingIntent(IntentRouter.shared.pending)
+            drainPendingIntent(IntentRouter.shared.pending, phase: scenePhase)
         }
         // Same as the legacy path: keep the On This Day widget in step with
         // the library.
@@ -524,6 +529,9 @@ struct RootTabView: View {
                 }
             }
             .onChange(of: scenePhase) { _, phase in
+                // A widget tap while the app was in the background asks before the
+                // scene is active, and nothing else would ask again.
+                drainPendingIntent(IntentRouter.shared.pending, phase: phase)
                 guard phase == .active, hasPassedInitialIndexDelay else { return }
                 autoIndex()
                 refreshOnThisDayNotifications()

@@ -284,7 +284,7 @@ struct UtilitiesScreen: View {
             return items
         // The Combine Photos tools, in the selection menu's order, so the
         // merges can start from here and not only from a selection.
-        case .create: return [.tool(.collages), .tool(.videoProjects)] + CombinePurpose.menuRows.map(UtilityItem.combine)
+        case .create: return [.tool(.collages), .tool(.videoProjects)] + CombinePurpose.menuRows.map(UtilityItem.combine) + [.tool(.widgets)]
         case .elsewhere: return [.tool(.localNetwork), .tool(.cloud)]
         }
     }
@@ -369,6 +369,14 @@ struct UtilitiesScreen: View {
             link(CreationsDestination(kind: .collage), String(localized: "Collages"), "square.grid.2x2", count: collageCount)
         case .videoProjects:
             link(CreationsDestination(kind: .video), String(localized: "Video Projects", comment: "Utilities row: videos made in the Video Studio"), "film", count: videoProjectCount)
+        case .widgets:
+            link(
+                WidgetLibraryDestination(),
+                String(localized: "Widgets", comment: "Title of the list of widgets the user made"),
+                "square.grid.3x1.below.line.grid.1x2",
+                count: widgetCount,
+                spokenDetail: String(localized: "\(widgetCount) saved. Make widgets for the Home Screen", comment: "VoiceOver detail on the Widgets utilities row")
+            )
         case .localNetwork:
             link(
                 OnServerDestination(),
@@ -420,6 +428,8 @@ struct UtilitiesScreen: View {
         videoProjectCount = projects.flatMap { $0 > 0 ? $0 : nil }
     }
 
+    private var widgetCount: Int { dependencies.photoWidgetSettings.designs.count }
+
     /// Off the main thread: three aggregates over the whole index.
     private func loadOverview() async {
         let queries = dependencies.statisticsQueries
@@ -466,7 +476,7 @@ private enum UtilityGroup: Int, CaseIterable {
 /// The tools drawn every time. Hidden and the system utility albums join the
 /// Library group only while they have something in them.
 private enum UtilityRow {
-    case backup, onThisIPhone, duplicates, eventAlbums, collages, videoProjects, localNetwork, cloud
+    case backup, onThisIPhone, duplicates, eventAlbums, collages, videoProjects, widgets, localNetwork, cloud
 }
 
 private enum UtilityItem: Identifiable {

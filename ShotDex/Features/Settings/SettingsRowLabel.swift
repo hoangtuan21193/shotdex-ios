@@ -45,9 +45,6 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
     case notificationsDenied
     case openNotificationSettings
 
-    // Widgets
-    case photoWidget
-
     // Thumbnail Metadata
     case fileTypeBadge
     case iso
@@ -126,7 +123,6 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .dailyOnThisDayReminder: "Daily On This Day Reminder"
         case .remindMeAt: "Remind Me At"
         case .notificationsDenied: "Notifications"
-        case .photoWidget: "Photo Widget"
         case .fileTypeBadge: "File Type"
         case .iso: "ISO"
         case .aperture: "Aperture"
@@ -173,8 +169,6 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
             .photoLibrary
         case .dailyOnThisDayReminder, .remindMeAt, .notificationsDenied, .openNotificationSettings:
             .notifications
-        case .photoWidget:
-            .widgets
         case .fileTypeBadge, .iso, .aperture, .shutterSpeed, .focalLength,
              .focalLengthStyle, .megapixels, .fileSize:
             .display
@@ -224,7 +218,6 @@ enum SettingsRowLabel: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .dailyOnThisDayReminder: "bell"
         case .remindMeAt: "clock"
         case .notificationsDenied: "bell.slash"
-        case .photoWidget: "square.grid.2x2"
         case .fileTypeBadge: "doc"
         case .iso: "camera.aperture"
         case .aperture: "circle.circle"

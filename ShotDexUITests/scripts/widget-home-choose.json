@@ -1,0 +1,137 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-onboarding.hasContinued",
+    "YES"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "home"
+  },
+  {
+   "action": "switchApp",
+   "text": "com.apple.springboard"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "longPress",
+   "x": 0.5,
+   "y": 0.4,
+   "seconds": 1.2
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Edit Widget"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "tap",
+   "x": 0.75,
+   "y": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.52,
+   "y": 0.46
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.93
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "1-second"
+  },
+  {
+   "action": "longPress",
+   "x": 0.5,
+   "y": 0.17,
+   "seconds": 1.2
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Edit Widget"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "tap",
+   "x": 0.75,
+   "y": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.52,
+   "y": 0.385
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.93
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "2-both"
+  },
+  {
+   "action": "dump",
+   "name": "2-both",
+   "text": "snapshot"
+  }
+ ]
+}

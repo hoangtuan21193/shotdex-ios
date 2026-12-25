@@ -34,27 +34,6 @@ struct PhotoWidgetReviewFixTests {
         #expect(PhotoWidgetSnapshot.decodePixels(image: .zero, filling: small, scale: 3) == 1600)
     }
 
-    @Test func aSharedFolderIsAbandonedAfterTwoWeeksUnread() {
-        let now = Date(timeIntervalSinceReferenceDate: 0)
-        let day: TimeInterval = 24 * 3600
-        #expect(!PhotoWidgetSnapshot.isAbandoned(lastUsed: now.addingTimeInterval(-13 * day), now: now))
-        #expect(PhotoWidgetSnapshot.isAbandoned(lastUsed: now.addingTimeInterval(-15 * day), now: now))
-        // A design's own folder is never up for this.
-        #expect(!PhotoWidgetSnapshot.isSharedDirectory(named: PhotoWidgetDesign.directoryName(id: UUID().uuidString)))
-        #expect(PhotoWidgetSnapshot.isSharedDirectory(named: PhotoWidgetSnapshot.assetDirectoryName(assetId: "A/L0/001")))
-        #expect(PhotoWidgetSnapshot.isSharedDirectory(named: PhotoWidgetSnapshot.albumDirectoryName(albumId: "A/L0/040")))
-    }
-
-    @Test func tenWidgetsSetUpInOneGoAllStayQueued() {
-        var queue: [PhotoWidgetFrameRequest] = []
-        for index in 0..<10 {
-            queue = PhotoWidgetFrameRequests.merged(
-                queue, adding: PhotoWidgetFrameRequest(albumId: "\(index)", title: "", requestedAt: .distantPast)
-            )
-        }
-        #expect(queue.count == 10)
-    }
-
     @Test func oneUnreadableDesignDoesNotTakeTheOthers() throws {
         let file = PhotoWidgetSettingsFile(designs: [.makeDefault(name: "One"), .makeDefault(name: "Two")])
         var json = try #require(
@@ -67,17 +46,6 @@ struct PhotoWidgetReviewFixTests {
             PhotoWidgetSettingsFile.self, from: JSONSerialization.data(withJSONObject: json)
         )
         #expect(decoded.designs.map(\.name) == ["One", "Two"])
-    }
-
-    @Test func anAlbumThatLeftTheCatalogueKeepsItsName() {
-        var settings = PhotoWidgetSettings()
-        settings.source = .album(collectionId: "A/L0/040", title: "Iceland")
-        PhotoWidgetIntentApplication.apply(
-            to: &settings, photoId: nil, photoLabel: nil, albumId: "A/L0/040", albumTitle: nil,
-            rotation: .daily, dimming: nil, signature: "s"
-        )
-        #expect(settings.source == .album(collectionId: "A/L0/040", title: "Iceland"))
-        #expect(settings.rotation == .daily)
     }
 
     @Test func aTakenNameGetsTheNextNumber() {

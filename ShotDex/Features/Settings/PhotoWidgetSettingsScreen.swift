@@ -13,10 +13,14 @@ struct PhotoWidgetSettingsScreen: View {
     @Environment(\.theme) private var theme
     @Environment(\.scenePhase) private var scenePhase
     let designId: String
+    /// Opens the photo picker with the editor, for a widget just made with a
+    /// Photo on it (FS-08.04 §2b).
+    var picksPhotoAtFirst = false
 
     @Environment(AppDependencies.self) private var dependencies
 
     @State private var isPhotoPickerPresented = false
+    @State private var hasOfferedPhoto = false
     @State private var isAlbumPickerPresented = false
     @State private var isFontPickerPresented = false
     @State private var isCustomTimeFormatPresented = false
@@ -57,25 +61,13 @@ struct PhotoWidgetSettingsScreen: View {
     /// second.
     @State private var previewBottom: CGFloat = .infinity
     @State private var listTopInset: CGFloat = 0
-    @State private var listFrame = ListFrame()
     private var isPreviewHidden: Bool { previewBottom < listTopInset + AppTheme.Spacing.xl }
 
     private var isRegularWidth: Bool { horizontalSizeClass == .regular }
-    private static let regularColumnWidth = AppTheme.Size.settingsEditorColumnWidth
     /// Where a row under a Content switch starts on the phone: under the
     /// switch's title — the 16 inset, the label's icon column and its gap,
     /// as the system lays out a `Label` in a list row (PH_WidgetSettings).
     private static let compactSubRowLeading: CGFloat = 54
-
-    /// `nil` keeps the inset-grouped list's own margins — the phone's. The
-    /// list scrolls under the iPad's floating sidebar, so its content margins
-    /// count from the screen edge: the sidebar's safe-area inset is added to
-    /// centre the column in what is left.
-    private var columnMargins: (leading: CGFloat, trailing: CGFloat)? {
-        guard isRegularWidth, listFrame.width > Self.regularColumnWidth else { return nil }
-        let side = (listFrame.width - Self.regularColumnWidth) / 2
-        return (listFrame.leadingInset + side, listFrame.trailingInset + side)
-    }
 
     private var rowInsets: EdgeInsets {
         EdgeInsets(top: AppTheme.Spacing.sm, leading: AppTheme.Spacing.lg, bottom: AppTheme.Spacing.sm, trailing: AppTheme.Spacing.lg)
@@ -125,10 +117,7 @@ struct PhotoWidgetSettingsScreen: View {
             // (PH_/IP_WidgetSettings). The rows' own vertical inset is 8, so
             // a one-line row is this tall and a two-line row still breathes.
             .environment(\.defaultMinListRowHeight, isRegularWidth ? AppTheme.Size.minTouch : AppTheme.Size.rowMinHeight)
-            .modifier(ColumnMargins(margins: columnMargins))
-            .onGeometryChange(for: ListFrame.self) { proxy in
-                ListFrame(width: proxy.size.width, leadingInset: proxy.safeAreaInsets.leading, trailingInset: proxy.safeAreaInsets.trailing)
-            } action: { listFrame = $0 }
+            .widgetEditorColumn()
             // The board's rhythm (PH_WidgetSettings): 8 under the preview's
             // line, 16 between the size, the tabs and the first card — the
             // default 35 pushed the tabs a card lower.
@@ -155,6 +144,14 @@ struct PhotoWidgetSettingsScreen: View {
         // An editor of its own: the board draws no tab bar under it.
         .toolbar(.hidden, for: .tabBar)
         .onAppear { tab = PhotoWidgetSettingsTab.remembered(for: designId) }
+        .task {
+            guard picksPhotoAtFirst, !hasOfferedPhoto else { return }
+            hasOfferedPhoto = true
+            tab = .photo
+            // After the push: a sheet asked for during it is dropped.
+            try? await Task.sleep(for: .milliseconds(500))
+            isPhotoPickerPresented = true
+        }
         .onChange(of: tab) { _, tab in PhotoWidgetSettingsTab.remember(tab, for: designId) }
         .onChange(of: selectedComponent) { previous, current in
             // Picking a line is a request to go where it is edited — Layout,
@@ -209,10 +206,6 @@ struct PhotoWidgetSettingsScreen: View {
             previewDate = date
         }
         .task {
-            // The Home Screen's own menu writes the same settings, so the
-            // screen re-reads them on the way in rather than showing a copy
-            // from launch.
-            store.reloadFromDisk()
             weather = WeatherSnapshot.read()
             calendarAccess = dependencies.calendarWidgetWriter.access
             readMusic()
@@ -223,7 +216,7 @@ struct PhotoWidgetSettingsScreen: View {
             if settings.showsCalendar, calendarAccess == .granted {
                 await dependencies.calendarWidgetWriter.write(force: true)
             }
-            calendarSnapshot = CalendarSnapshot.read()
+            calendarSnapshot = WidgetFaceContent.events()
         }
         .task(id: PreviewLoadKey(source: settings.source, isRendering: store.isRendering(designId), outcome: store.renderOutcomes[designId])) {
             await loadPreviewImage()
@@ -248,39 +241,13 @@ struct PhotoWidgetSettingsScreen: View {
     /// Loads the same file the widget reads, so the preview is framed against
     /// the picture the widget will actually show.
     private func loadPreviewImage() async {
-        // The same rule the widget uses to find its frames, so the preview
-        // cannot show one picture while the Home Screen shows another.
-        let resolved = PhotoWidgetResolvedConfiguration.resolve(
-            designId: designId,
-            source: settings.source,
-            snapshot: { PhotoWidgetSnapshot.read(directoryName: $0) }
+        let content = await WidgetFaceContent.load(
+            for: store.design(id: designId), maxPixels: Int(WidgetImageRenderer.maxPixels)
         )
-        let snapshot = PhotoWidgetSnapshot.read(directoryName: resolved.frameDirectoryName)
-        let index = PhotoWidgetSnapshot.frameIndex(
-            at: .now, count: snapshot.frames.count, rotation: settings.rotation,
-            order: settings.photoOrder, seed: resolved.frameDirectoryName
-        )
-        guard let index,
-              let url = snapshot.imageURL(at: index, directoryName: resolved.frameDirectoryName)
-        else {
-            previewImage = nil
-            previewLuma = nil
-            return
-        }
-        // Decoded and measured off the main actor: the brightness grid is one
-        // 16×16 draw, but the decode that feeds it is not.
-        let loaded = await Task.detached(priority: .userInitiated) {
-            () -> (image: UIImage, luma: PhotoWidgetLumaGrid?)? in
-            guard let data = try? Data(contentsOf: url),
-                  let image = UIImage(data: data)
-            else { return nil }
-            return (image, image.cgImage.flatMap(PhotoWidgetLumaGrid.make(from:)))
-        }.value
-        previewImage = loaded.map { Image(uiImage: $0.image) }
-        previewImageAspect = loaded.map {
-            $0.image.size.height > 0 ? Double($0.image.size.width / $0.image.size.height) : 1
-        } ?? 1
-        previewLuma = loaded?.luma
+        guard !Task.isCancelled else { return }
+        previewImage = content.image
+        previewImageAspect = content.imageAspectRatio
+        previewLuma = content.lumaGrid
     }
 
     // MARK: Preview, size and tabs
@@ -455,50 +422,18 @@ struct PhotoWidgetSettingsScreen: View {
     private static let miniStripHeight: CGFloat = 60
     private static let miniFaceHeight: CGFloat = 44
 
-    /// The widget's own face at its own point size, scaled to 44pt tall —
-    /// a picture of the widget, not of a generic icon.
     private var miniFace: some View {
         let size = previewFamily.pointSize
-        let margin = previewFamily.contentMargin
-        let face = CGSize(width: max(0, size.width - margin * 2), height: max(0, size.height - margin * 2))
-        let scale = Self.miniFaceHeight / size.height
-        return ZStack {
-            if let previewImage {
-                PhotoWidgetImageLayer(image: previewImage, settings: settings, aspectRatio: previewImageAspect)
-            } else {
-                theme.fillStrong
-            }
-            if settings.effectArea == .wholePhoto {
-                PhotoWidgetEffectLayer(image: previewImage, settings: settings, aspectRatio: previewImageAspect)
-            }
-            // Inside the same margin the Home Screen keeps, as the big
-            // preview does, so both place the lines the same way.
-            PhotoWidgetArrangedFace(
-                date: previewDate,
-                settings: settings,
-                size: face,
-                weather: weather,
-                calendarSnapshot: calendarSnapshot,
-                isCompact: previewFamily.isCompact,
-                lumaGrid: previewLuma,
-                imageAspectRatio: previewImageAspect,
-                overlay: { _, _ in EmptyView() }
-            )
-            .photoWidgetBehindTextEffect(
-                image: previewImage, settings: settings, aspectRatio: previewImageAspect, size: face,
-                margins: EdgeInsets(top: margin, leading: margin, bottom: margin, trailing: margin)
-            )
-            .frame(width: face.width, height: face.height)
-            .padding(margin)
-        }
-        .frame(width: size.width, height: size.height)
-        .clipped()
-        .scaleEffect(scale, anchor: .topLeading)
-        .frame(width: size.width * scale, height: Self.miniFaceHeight, alignment: .topLeading)
-        .clipShape(RoundedRectangle.app(AppTheme.Radius.sm))
-        .environment(\.photoWidgetMusic, previewMusic)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        return WidgetFaceThumbnail(
+            settings: settings,
+            content: WidgetFaceContent(
+                image: previewImage, imageAspectRatio: previewImageAspect, lumaGrid: previewLuma,
+                weather: weather, calendar: calendarSnapshot, music: previewMusic
+            ),
+            date: previewDate,
+            family: previewFamily,
+            width: size.width * Self.miniFaceHeight / size.height
+        )
     }
 
     // MARK: Menu rows
@@ -699,7 +634,7 @@ struct PhotoWidgetSettingsScreen: View {
                                         _ = await dependencies.calendarWidgetWriter.requestAccess()
                                         calendarAccess = dependencies.calendarWidgetWriter.access
                                         await dependencies.calendarWidgetWriter.write(force: true)
-                                        calendarSnapshot = CalendarSnapshot.read()
+                                        calendarSnapshot = WidgetFaceContent.events()
                                     }
                                 }
                             }
@@ -1495,27 +1430,36 @@ enum PhotoWidgetSettingsTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// Narrows a list to a centred column; with no margin it leaves the list's
-/// own, since `contentMargins` of zero would flatten the inset cards.
-private struct ColumnMargins: ViewModifier {
-    let margins: (leading: CGFloat, trailing: CGFloat)?
+/// The widget list's and the widget editor's one centred column at regular
+/// width; the phone keeps the inset-grouped list's own margins. The list
+/// scrolls under the iPad's floating sidebar, so its content margins count
+/// from the screen edge: the sidebar's safe-area inset is added to centre the
+/// column in what is left.
+private struct WidgetEditorColumn: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var frame = Frame()
+
+    /// The list's width inside its safe area, and the insets around it.
+    private struct Frame: Equatable {
+        var width: CGFloat = 0
+        var leadingInset: CGFloat = 0
+        var trailingInset: CGFloat = 0
+    }
 
     func body(content: Content) -> some View {
-        if let margins {
-            content
-                .contentMargins(.leading, margins.leading, for: .scrollContent)
-                .contentMargins(.trailing, margins.trailing, for: .scrollContent)
-        } else {
-            content
-        }
+        let side = (frame.width - AppTheme.Size.settingsEditorColumnWidth) / 2
+        let isCentred = horizontalSizeClass == .regular && side > 0
+        content
+            .contentMargins(.leading, isCentred ? frame.leadingInset + side : nil, for: .scrollContent)
+            .contentMargins(.trailing, isCentred ? frame.trailingInset + side : nil, for: .scrollContent)
+            .onGeometryChange(for: Frame.self) { proxy in
+                Frame(width: proxy.size.width, leadingInset: proxy.safeAreaInsets.leading, trailingInset: proxy.safeAreaInsets.trailing)
+            } action: { frame = $0 }
     }
 }
 
-/// The list's width inside its safe area, and the insets around it.
-private struct ListFrame: Equatable {
-    var width: CGFloat = 0
-    var leadingInset: CGFloat = 0
-    var trailingInset: CGFloat = 0
+extension View {
+    func widgetEditorColumn() -> some View { modifier(WidgetEditorColumn()) }
 }
 
 /// How a slider's value is said on this screen: anything relative is a

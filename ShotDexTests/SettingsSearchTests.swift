@@ -60,6 +60,11 @@ struct SettingsSearchTests {
         #expect(hits.count > 5)
     }
 
+    /// AC-69: widgets live in Utilities, so Settings finds nothing for them.
+    @Test func settingsHasNothingAboutWidgets() {
+        #expect(SettingsSearchIndex.results(for: "widget").isEmpty)
+    }
+
     // MARK: The index covers the screen
 
     @Test func everySectionIsIndexed() {
@@ -75,7 +80,6 @@ struct SettingsSearchTests {
         let expected: [SettingsSection: Int] = [
             .photoLibrary: 18,      // SettingsScreen.swift:127 (10) + :463 (2) + :543 (1); Import gone (FS-10); Sources (2, FS-19) + Share Index / Index on This Device (2) + Read and Write .xmp Sidecars (1, FS-19.02 §5)
             .notifications: 4,      // :346
-            .widgets: 1,            // :413
             .display: 9,            // :429 (8) + Statistics → Show Insights (1, FS-07)
             .playback: 2,           // :449 (2)
             .subjectScan: 4,        // :279
@@ -90,7 +94,7 @@ struct SettingsSearchTests {
                 "\(section) indexes \(SettingsSearchIndex.entries(in: section).count) rows"
             )
         }
-        #expect(SettingsSearchIndex.entries.count == 46)
+        #expect(SettingsSearchIndex.entries.count == 45)
     }
 
     /// One case, one entry — a copy-pasted case that forgot to change its text

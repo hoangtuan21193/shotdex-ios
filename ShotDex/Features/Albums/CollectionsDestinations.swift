@@ -102,6 +102,16 @@ struct CollectionsDestinations: ViewModifier {
                     OnThisIPhoneScreen()
                 }
             }
+            .navigationDestination(for: WidgetLibraryDestination.self) { _ in
+                framed {
+                    WidgetLibraryScreen()
+                }
+            }
+            .navigationDestination(for: WidgetEditorDestination.self) { destination in
+                framed {
+                    PhotoWidgetSettingsScreen(designId: destination.id, picksPhotoAtFirst: destination.picksPhoto)
+                }
+            }
     }
 
     /// A pushed screen, told it is in the iPad frame when the page is. Only

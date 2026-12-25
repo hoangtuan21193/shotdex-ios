@@ -157,11 +157,8 @@ struct PhotoWidgetPreview: View {
                     image: image, settings: live, aspectRatio: imageAspectRatio
                 )
             } else {
-                LinearGradient(
-                    colors: [.gray.opacity(0.55), .gray.opacity(0.25)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                // As on the Home Screen: a widget with no photo is black.
+                Color.black
             }
             if live.effectArea == .wholePhoto {
                 PhotoWidgetEffectLayer(image: image, settings: live, aspectRatio: imageAspectRatio)

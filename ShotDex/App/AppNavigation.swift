@@ -246,6 +246,11 @@ final class AppNavigation {
         sidebarItem = .onThisDay
     }
 
+    /// Set by a widget tap that needs Utilities › Widgets; the iPad frame,
+    /// whose stack is its own, pushes the list and clears it.
+    var wantsWidgetLibraryInFrame = false
+    private(set) var widgetLibraryToken = 0
+
     /// Opens Settings scrolled to `row`, the way a search result lands on it.
     func openSettings(at row: SettingsRowLabel) {
         pendingSettingsRow = row
@@ -316,7 +321,14 @@ final class AppNavigation {
         case .onThisDay(let date):
             openOnThisDay(date: date)
         case .widgetSettings:
-            openSettings(at: .photoWidget)
+            // Settings would cover it, and the list is not in there.
+            isSettingsSheetPresented = false
+            utilitiesPath = NavigationPath([WidgetLibraryDestination()])
+            selectedTab = .utilities
+            // The iPad frame pushes it on its own stack.
+            sidebarItem = .utilities
+            wantsWidgetLibraryInFrame = true
+            widgetLibraryToken &+= 1
         }
     }
 }

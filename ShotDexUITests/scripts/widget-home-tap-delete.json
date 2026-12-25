@@ -1,0 +1,96 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-onboarding.hasContinued",
+    "YES"
+   ]
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "home"
+  },
+  {
+   "action": "switchApp",
+   "text": "com.apple.springboard"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "tap",
+   "x": 0.2,
+   "y": 0.47
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "1-tap-to-allow"
+  },
+  {
+   "action": "switchApp",
+   "text": "com.hoangtuan.shotdex"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "longPress",
+   "label": "Calendar and Music"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "tap",
+   "label": "Delete",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "2-ask"
+  },
+  {
+   "action": "tap",
+   "label": "Delete",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "3-list"
+  },
+  {
+   "action": "home"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "screenshot",
+   "name": "4-home-after"
+  }
+ ]
+}

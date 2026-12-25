@@ -117,22 +117,36 @@ struct IntentRoutingTests {
         #expect(await HandoffActivity.localIdentifier(from: noPayload) == nil)
     }
 
-    // MARK: Settings from a widget (FS-08.04 §5e)
+    // MARK: The widget list from a widget (FS-08.04 §5e, AC-77)
 
-    @Test func aWidgetAskingForMusicOpensSettingsAtPhotoWidget() {
+    @Test func aWidgetAskingForMusicOpensTheWidgetList() {
         let navigation = AppNavigation()
         var path = NavigationPath()
         var utilities = NavigationPath()
 
         navigation.handle(.widgetSettings, albumsPath: &path, utilitiesPath: &utilities)
 
-        #expect(navigation.isSettingsSheetPresented)
-        #expect(navigation.consumePendingSettingsRow() == .photoWidget)
+        // The phone's tab and its stack, and the iPad frame's row and push.
+        #expect(navigation.selectedTab == .utilities)
+        #expect(utilities.count == 1)
+        #expect(navigation.sidebarItem == .utilities)
+        #expect(navigation.wantsWidgetLibraryInFrame)
     }
+
+    @Test func aWidgetTapClosesSettingsOverTheList() {
+        let navigation = AppNavigation()
+        navigation.isSettingsSheetPresented = true
+        var path = NavigationPath()
+        var utilities = NavigationPath()
+        navigation.handle(.widgetSettings, albumsPath: &path, utilitiesPath: &utilities)
+        #expect(!navigation.isSettingsSheetPresented)
+    }
+
+    // MARK: Settings at a row
 
     @Test func closingSettingsDropsARowNobodyLandedOn() {
         let navigation = AppNavigation()
-        navigation.openSettings(at: .photoWidget)
+        navigation.openSettings(at: .unknownCameras)
         navigation.isSettingsSheetPresented = false
         #expect(navigation.consumePendingSettingsRow() == nil)
     }
@@ -141,7 +155,7 @@ struct IntentRoutingTests {
         // The editor covers the root, so Settings never appears.
         let navigation = AppNavigation()
         navigation.settingsAppearTimeout = .milliseconds(50)
-        navigation.openSettings(at: .photoWidget)
+        navigation.openSettings(at: .unknownCameras)
         try await Task.sleep(for: .milliseconds(400))
         #expect(!navigation.isSettingsSheetPresented)
         // The next plain open starts at the top, and the gear works again.
@@ -151,7 +165,7 @@ struct IntentRoutingTests {
     @Test func aSettingsRequestThatShowsIsKept() async throws {
         let navigation = AppNavigation()
         navigation.settingsAppearTimeout = .milliseconds(50)
-        navigation.openSettings(at: .photoWidget)
+        navigation.openSettings(at: .unknownCameras)
         navigation.isSettingsScreenShown = true
         try await Task.sleep(for: .milliseconds(400))
         #expect(navigation.isSettingsSheetPresented)
@@ -162,7 +176,7 @@ struct IntentRoutingTests {
         navigation.isSettingsSheetPresented = true
         navigation.isSettingsScreenShown = true
         let before = navigation.settingsRowToken
-        navigation.openSettings(at: .photoWidget)
+        navigation.openSettings(at: .unknownCameras)
         #expect(navigation.settingsRowToken == before + 1)
         #expect(navigation.isSettingsSheetPresented)
     }

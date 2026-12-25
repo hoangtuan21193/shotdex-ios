@@ -53,7 +53,7 @@ enum SettingsSearchIndex {
     /// blank query finds nothing, so the caller keeps showing the settings
     /// themselves instead of dumping all 38 rows as "results".
     static func results(for query: String) -> [SettingsSearchEntry] {
-        let needle = WidgetAlbumCatalog.normalized(query)
+        let needle = SearchText.normalized(query)
         guard !needle.isEmpty else { return [] }
         return table.filter { $0.normalized.contains(needle) }.map(\.entry)
     }
@@ -76,7 +76,7 @@ enum SettingsSearchIndex {
     private static let table: [(normalized: String, entry: SettingsSearchEntry)] =
         entries.map { entry in
             let words = ([entry.text] + entry.label.searchAliases).joined(separator: " ")
-            return (WidgetAlbumCatalog.normalized(words), entry)
+            return (SearchText.normalized(words), entry)
         }
 
     static func entry(for label: SettingsRowLabel) -> SettingsSearchEntry {
