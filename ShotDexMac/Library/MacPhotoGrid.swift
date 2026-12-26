@@ -13,7 +13,7 @@ struct MacPhotoGrid: NSViewRepresentable {
     var picture: ((String) -> CGImage?)? = nil
     /// The quarter turns of recipe edits (Image › Rotate, AC-20); a new
     /// generation redraws the tiles on screen.
-    var rotations: MacRotations? = nil
+    var rotations: PhotoTurns? = nil
     var rotationGeneration = 0
     /// Photos dragged out to Finder or another app (AC-27); nil keeps drags inside the app.
     var finderDrag: MacFinderDrag? = nil
@@ -148,7 +148,7 @@ struct MacPhotoGrid: NSViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateFlowLayout {
         var finderDrag: MacFinderDrag?
-        var rotations: MacRotations?
+        var rotations: PhotoTurns?
         private var lastRotationGeneration = 0
 
         /// A photo turned (or turned back): the tiles on screen draw again.
@@ -714,7 +714,7 @@ final class MacPhotoTile: NSCollectionViewItem {
             ? String(localized: "\(name), On server", comment: "Mac grid: VoiceOver label of a photo that is on a server")
             : name)
         if let picture {
-            photo.layer?.contents = MacQuarterTurn.image(picture, turns: turns)
+            photo.layer?.contents = QuarterTurn.image(picture, turns: turns)
             return
         }
         guard let asset, let photoLibrary else { return }
@@ -723,7 +723,7 @@ final class MacPhotoTile: NSCollectionViewItem {
         let id = row.assetId
         requestId = photoLibrary.requestThumbnail(for: asset, targetSize: pixels, allowNetwork: false) { [weak self] image, _ in
             guard let self, self.assetId == id, let image, let cgImage = image.cgImage else { return }
-            self.photo.layer?.contents = MacQuarterTurn.image(cgImage, turns: turns)
+            self.photo.layer?.contents = QuarterTurn.image(cgImage, turns: turns)
         }
     }
 

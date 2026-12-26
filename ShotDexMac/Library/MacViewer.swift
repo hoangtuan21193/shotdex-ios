@@ -193,7 +193,7 @@ struct MacViewerPhoto: View {
             }
             #endif
             cloud = nil
-            image = picture(id).map { MacQuarterTurn.image($0, turns: dependencies.rotations.turns(of: id)) }
+            image = picture(id).map { QuarterTurn.image($0, turns: dependencies.rotations.turns(of: id)) }
             return
         }
         let pixels = zoom == .actual
@@ -208,7 +208,7 @@ struct MacViewerPhoto: View {
                 guard loadingFor == wanted else { return }
                 // Nothing came (no network slot, an error): say so rather than spin.
                 guard let cg = result?.cgImage else { failed = image == nil; return }
-                image = MacQuarterTurn.image(cg, turns: dependencies.rotations.turns(of: wanted))
+                image = QuarterTurn.image(cg, turns: dependencies.rotations.turns(of: wanted))
             }
             return
         }
@@ -223,7 +223,7 @@ struct MacViewerPhoto: View {
         let maxPixel = zoom == .actual ? 0 : Int(max(pixels.width, pixels.height))
         let turns = dependencies.rotations.turns(of: wanted)
         let read = await Task.detached(priority: .userInitiated) {
-            MacViewerPhoto.read(url, maxPixel: maxPixel).map { MacQuarterTurn.image($0, turns: turns) }
+            MacViewerPhoto.read(url, maxPixel: maxPixel).map { QuarterTurn.image($0, turns: turns) }
         }.value
         guard !Task.isCancelled else { return }
         if let read { image = read } else { failed = image == nil }
@@ -335,7 +335,7 @@ struct MacFilmstripTile: View {
             .task(id: "\(id)-\(dependencies.cloudDownloads.finished.contains(id))-\(dependencies.rotations.drawKey(of: id))") {
                 isCloud = false
                 await MacThumbnail.load(id, side: 64, picture: picture, asset: asset, dependencies: dependencies,
-                                        received: { image = MacQuarterTurn.image($0, turns: dependencies.rotations.turns(of: id)) },
+                                        received: { image = QuarterTurn.image($0, turns: dependencies.rotations.turns(of: id)) },
                                         inCloud: { isCloud = true })
             }
     }

@@ -31,6 +31,25 @@ struct ShareSource: Sendable, Equatable {
     /// The type of the file that would be handed over — the edited
     /// rendering's for an edited photo. `nil` when unknown.
     var uniformType: String?
+    /// The clockwise quarter turns of an edit kept in ShotDex, which the
+    /// file's own bytes do not carry (FS-02.04 §9d).
+    private(set) var quarterTurns = 0
+    /// The file read is a RAW; what leaves is the JPEG of it, turned.
+    private(set) var isTurnedRAW = false
+
+    /// The same item leaving turned. A RAW's file cannot carry the turn, so
+    /// it is a JPEG photo from here on: its name, its type, every question.
+    func turned(_ turns: Int) -> ShareSource {
+        guard kind != .video, QuarterTurn.normalized(turns) != 0 else { return self }
+        var source = self
+        if kind == .raw {
+            source = ShareSource(id: id, kind: .photo, filename: (filename as NSString).deletingPathExtension + ".jpg",
+                                 hasLocation: hasLocation, isReadable: isReadable, uniformType: UTType.jpeg.identifier)
+            source.isTurnedRAW = true
+        }
+        source.quarterTurns = QuarterTurn.normalized(turns)
+        return source
+    }
 }
 
 /// Where the share pipeline reads the bytes it hands over. `PhotoKitShareReader`
@@ -127,7 +146,7 @@ struct ShareExportPipeline: Sendable {
             case .shareRAWWithLocation:
                 // The user's answer: the RAW as it is, byte for byte.
                 let file = try slotFile(for: source, index: index)
-                try await reader.writePhoto(source, to: file)
+                try await read(source, to: file)
                 return file
             case .shareAsJPEG:
                 // A full-size JPEG of the RAW at the share's level, under the
@@ -135,7 +154,7 @@ struct ShareExportPipeline: Sendable {
                 let slot = try slotFile(for: source, index: index).deletingLastPathComponent()
                 let original = slot.appendingPathComponent("original-" + source.filename)
                 defer { try? FileManager.default.removeItem(at: original) }
-                try await reader.writePhoto(source, to: original)
+                try await read(source, to: original)
                 let name = (source.filename as NSString).deletingPathExtension + ".jpg"
                 let file = slot.appendingPathComponent(name)
                 try ShareRAWRenderer.renderJPEG(from: original, to: file, level: level)
@@ -145,7 +164,7 @@ struct ShareExportPipeline: Sendable {
             let file = try slotFile(for: source, index: index)
             let slot = file.deletingLastPathComponent()
             if level == .all && source.hasLocation {
-                try await reader.writePhoto(source, to: file)
+                try await read(source, to: file)
                 return file
             }
             // The original lands under a name of its own and is gone once the
@@ -153,7 +172,7 @@ struct ShareExportPipeline: Sendable {
             // cannot be removed is left out, never handed over as it was.
             let original = slot.appendingPathComponent("original-" + source.filename)
             defer { try? FileManager.default.removeItem(at: original) }
-            try await reader.writePhoto(source, to: original)
+            try await read(source, to: original)
             let effective = effectiveLevel(for: source, file: original)
             // A HEIC at No Metadata leaves as a JPEG, under the photo's name.
             let type = CGImageSourceCreateWithURL(original as CFURL, nil).flatMap(CGImageSourceGetType) as String?
@@ -162,6 +181,20 @@ struct ShareExportPipeline: Sendable {
                 : file
             try MetadataRewriter.rewrite(original, to: destination, level: effective)
             return destination
+        }
+    }
+
+    /// The photo's current version at `url`, with its turn in it when the edit
+    /// kept in ShotDex has one.
+    private func read(_ source: ShareSource, to url: URL) async throws {
+        guard source.quarterTurns != 0 else { return try await reader.writePhoto(source, to: url) }
+        let unturned = url.deletingLastPathComponent().appendingPathComponent("unturned-" + url.lastPathComponent)
+        defer { try? FileManager.default.removeItem(at: unturned) }
+        try await reader.writePhoto(source, to: unturned)
+        if source.isTurnedRAW {
+            try ShareRAWRenderer.renderJPEG(from: unturned, to: url, level: .all, turns: source.quarterTurns)
+        } else if try !TurnedPhotoFile.turnLosslessly(unturned, turns: source.quarterTurns, to: url) {
+            throw ShareRAWRenderer.Failure.cannotWrite
         }
     }
 
@@ -174,7 +207,7 @@ struct ShareExportPipeline: Sendable {
         let slot = try slotFile(for: source, index: index).deletingLastPathComponent()
         let original = slot.appendingPathComponent("original-" + source.filename)
         defer { try? FileManager.default.removeItem(at: original) }
-        try await reader.writePhoto(source, to: original)
+        try await read(source, to: original)
         let fileType = CGImageSourceCreateWithURL(original as CFURL, nil).flatMap(CGImageSourceGetType) as String?
         let effective = effectiveLevel(for: source, file: original)
         let type = ShareWatermarkRenderer.outputType(sourceType: fileType ?? source.uniformType, level: effective)
@@ -225,7 +258,7 @@ struct ShareExportPipeline: Sendable {
                 }
             } catch is Skipped {
                 result.skipped.append(source.filename)
-            } catch is MetadataRewriter.Failure, is ShareRAWRenderer.Failure, is ShareWatermarkRenderer.Failure {
+            } catch is MetadataRewriter.Failure, is ShareRAWRenderer.Failure, is ShareWatermarkRenderer.Failure, is TurnedPhotoFile.Failure {
                 result.failed.append(source.filename)
             } catch {
                 result.failed.append(source.filename)

@@ -4,8 +4,8 @@ import ShotDexKit
 import UniformTypeIdentifiers
 
 /// Current Version through the kit's renderer, as Resize renders
-/// (FS-03.07 §3–4): the source as it is (`.identity` — an edit made in
-/// Photos is already in the file), once, at the preset, Fill cropped from
+/// (FS-03.07 §3–4): the source as it is (an edit made in Photos is already
+/// in the file) with the turn of an edit kept in ShotDex, once, at the preset, Fill cropped from
 /// the centre; then the stamp; then the Color Space; then written with the
 /// **source's** metadata at the level, so a stamp never changes what the
 /// file says about itself.
@@ -27,7 +27,9 @@ struct KitExportRenderer: ExportRendering {
         item: FileExportItem,
         to url: URL
     ) async throws {
-        var result = try await renderer.render(source: source, recipe: .identity)
+        var recipe = PhotoEditRecipe.identity
+        recipe.crop.quarterTurns = item.quarterTurns
+        var result = try await renderer.render(source: source, recipe: recipe)
         if options.preset.kind != .original {
             result = await renderer.resize(result, preset: options.preset, cropAnchor: .center)
         }

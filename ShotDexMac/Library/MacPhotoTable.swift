@@ -21,7 +21,7 @@ struct MacPhotoTable: NSViewRepresentable {
     var assetGeneration = 0
     var picture: ((String) -> CGImage?)? = nil
     /// The quarter turns of recipe edits (AC-20); a new generation redraws the rows on screen.
-    var rotations: MacRotations? = nil
+    var rotations: PhotoTurns? = nil
     var rotationGeneration = 0
     /// Rows dragged out to Finder or another app, and onto a sidebar album (AC-26, AC-27).
     var finderDrag: MacFinderDrag? = nil
@@ -125,7 +125,7 @@ struct MacPhotoTable: NSViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         var finderDrag: MacFinderDrag?
-        var rotations: MacRotations?
+        var rotations: PhotoTurns?
         private var lastRotationGeneration = 0
 
         /// A photo turned: the thumbnails on screen draw again.
@@ -743,7 +743,7 @@ final class MacTableCell: NSTableCellView {
         setAccessibilityLabel(item.originalFilename)
         hasPicture = picture != nil || asset != nil
         if let picture {
-            thumb.layer?.contents = MacQuarterTurn.image(picture, turns: turns)
+            thumb.layer?.contents = QuarterTurn.image(picture, turns: turns)
             return
         }
         guard let asset, let photoLibrary else { return }
@@ -752,7 +752,7 @@ final class MacTableCell: NSTableCellView {
         requestId = photoLibrary.requestThumbnail(for: asset, targetSize: CGSize(width: 20 * scale, height: 20 * scale),
                                                   allowNetwork: false) { [weak self] image, _ in
             guard let self, self.assetId == id, let image, let cgImage = image.cgImage else { return }
-            self.thumb.layer?.contents = MacQuarterTurn.image(cgImage, turns: turns)
+            self.thumb.layer?.contents = QuarterTurn.image(cgImage, turns: turns)
         }
     }
 }

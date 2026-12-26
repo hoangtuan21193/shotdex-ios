@@ -42,7 +42,7 @@ Sheet là **một Form**: iPhone detent large 402pt; iPad canh giữa, rộng t�
 | Destination | **Folder** | tên folder + vị trí (`T7 › Exports`); chạm → menu: tối đa 5 folder gần đây, các connection server đã lưu (§7), rồi **Choose Folder…** (trình chọn của hệ thống) |
 | | **Date Folders** | công tắc; bật thì ghi vào `năm/năm-tháng-ngày` theo ngày chụp, cùng luật FS-15.02 §3 |
 | Export | **Export As** | segmented **Current Version** · **Unmodified Original** (chữ của Photos) |
-| | Version | chỉ khi có ảnh đã chỉnh, chỉ ở Current Version: **Edited** (mặc định) · **Original** |
+| | Version | chỉ khi có ảnh đã chỉnh (kể cả ảnh có bản trong thư mục được xoay trong ShotDex, [FS-02.04 §9d](../FS-02-photo-detail/04-actions-and-extras.md)), chỉ ở Current Version: **Edited** (mặc định, đã quay) · **Original** (như lúc chụp) |
 | | **Size** | chỉ ở Current Version: danh sách preset của Resize, kể cả preset tự tạo; đầu danh sách là **Original**, mặc định lần đầu (không phải 2048 px) |
 | | **Format** | chỉ ở Current Version: **Same as Original** (mặc định) · **JPEG** · **HEIC**, như màn Resize |
 | | **Color Space** | chỉ ở Current Version: **Original** (mặc định) · **sRGB** · **Display P3** · **Adobe RGB** (§3a) |

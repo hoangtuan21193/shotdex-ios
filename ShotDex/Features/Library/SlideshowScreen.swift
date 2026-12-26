@@ -697,6 +697,7 @@ struct SlideshowScreen: View {
                     for: asset,
                     targetSize: targetSize,
                     allowNetwork: true,
+                    showsTurn: true,
                     progress: { _ in }
                 ) { result, isDegraded in
                     // The Bool is PhotoKit's degraded flag, not "is final".

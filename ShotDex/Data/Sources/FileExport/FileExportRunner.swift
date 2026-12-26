@@ -240,8 +240,12 @@ actor FileExportRunner {
         onEvent(.step(id: id, .converting))
         let options = job.render
         let stamp = job.stamp
+        // Original is the file as shot: without the turn.
+        var shown = item
+        if job.version == .original { shown.quarterTurns = 0 }
+        let rendered = shown
         let written = try await writer.write(name: output.name, in: entry.folder, replacing: output.replaces) { url in
-            try await rendering.render(info, options: options, stamp: stamp, item: item, to: url)
+            try await rendering.render(info, options: options, stamp: stamp, item: rendered, to: url)
             onEvent(.step(id: id, .writing))
         }
         report.bytesWritten += written.bytes

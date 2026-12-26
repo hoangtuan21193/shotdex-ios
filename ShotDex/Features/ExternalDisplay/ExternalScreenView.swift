@@ -109,7 +109,7 @@ struct ExternalScreenView: View {
             .onChange(of: request(in: proxy.size), initial: true) { _, request in
                 configureFiles()
                 if let request {
-                    loader.load(assetId: request.assetId, pixelSize: request.pixelSize)
+                    loader.load(assetId: request.assetId, pixelSize: request.pixelSize, turns: request.turns)
                 } else {
                     // Black (Blank, Hidden, nothing yet): the decoded image
                     // goes too, it is never kept behind the black.
@@ -197,7 +197,7 @@ struct ExternalScreenView: View {
         case .drop: loader.dropAhead()
         case .fetch(let id):
             guard pixels.width > 0 else { return }
-            loader.prefetch(assetId: id, pixelSize: pixels)
+            loader.prefetch(assetId: id, pixelSize: pixels, turns: photoLibrary.turns.turns(of: id))
         }
     }
 
@@ -387,7 +387,7 @@ struct ExternalScreenView: View {
         // The editor's frame replaces the photo: no second display-sized
         // decode held under it (FS-26 §7, two at most).
         guard let assetId, model.editFrame(for: assetId) == nil else { return nil }
-        return .init(assetId: assetId, pixelSize: pixels(for: size))
+        return .init(assetId: assetId, pixelSize: pixels(for: size), turns: photoLibrary.turns.turns(of: assetId))
     }
 
     private func withdrawGonePhotos() {
@@ -506,7 +506,7 @@ private struct ExternalComparePair: View {
             let file = photoLibrary.filePhotoURL
             for side in 0..<2 {
                 loaders[side].fileURL = { id in kept(id) ?? file(id) }
-                loaders[side].load(assetId: ids[side], pixelSize: half)
+                loaders[side].load(assetId: ids[side], pixelSize: half, turns: photoLibrary.turns.turns(of: ids[side]))
             }
         }
         .onDisappear { loaders.forEach { $0.clear() } }
@@ -517,7 +517,10 @@ private struct ExternalComparePair: View {
     private struct RequestKey: Equatable {
         var ids: [String]
         var pixels: CGSize
+        var turns: [Int]
     }
 
-    private var requestKey: RequestKey { RequestKey(ids: ids, pixels: pixels) }
+    private var requestKey: RequestKey {
+        RequestKey(ids: ids, pixels: pixels, turns: ids.map { photoLibrary.turns.turns(of: $0) })
+    }
 }

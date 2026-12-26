@@ -64,7 +64,7 @@ struct PhotoRotationLayersTests {
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         CIContext(options: [.useSoftwareRenderer: true]).render(
             image, toBitmap: &bytes, rowBytes: width * 4, bounds: image.extent, format: .RGBA8,
-            colorSpace: try #require(CGColorSpace(name: CGColorSpace.sRGB)))
+            colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
         return bytes
     }
 

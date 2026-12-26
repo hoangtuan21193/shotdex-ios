@@ -1424,7 +1424,7 @@ struct DuplicateThumbnail: View {
     /// answers the degraded pass synchronously, before the id is stored.
     private func loadThumbnail() {
         guard let asset else {
-            if image == nil, let photoId { image = photoLibrary.fileThumbnails.image(for: photoId) }
+            if image == nil, let photoId { image = photoLibrary.fileThumbnails.image(for: photoId).map { photoLibrary.turned($0, of: photoId) } }
             return
         }
         guard side > requestedSide + 1 || image == nil else { return }

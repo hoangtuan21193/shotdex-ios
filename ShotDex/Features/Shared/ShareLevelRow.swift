@@ -88,12 +88,16 @@ final class ShareHeaderItem: NSObject, UIActivityItemSource {
     /// Whether the file is a still the header can show; a video gets the
     /// system's icon.
     let showsImage: Bool
+    /// A small upright picture of the file: the header draws a file's stored
+    /// pixels and ignores its orientation tag.
+    let imageFile: URL?
 
-    init(file: URL, title: String, note: String? = nil, showsImage: Bool = true) {
+    init(file: URL, title: String, note: String? = nil, showsImage: Bool = true, imageFile: URL? = nil) {
         self.file = file
         self.title = title
         self.note = note
         self.showsImage = showsImage
+        self.imageFile = imageFile
     }
 
     func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any { file }
@@ -110,7 +114,7 @@ final class ShareHeaderItem: NSObject, UIActivityItemSource {
         metadata.originalURL = shown
         metadata.url = shown
         if showsImage {
-            let provider = NSItemProvider(contentsOf: file)
+            let provider = NSItemProvider(contentsOf: imageFile ?? file)
             metadata.imageProvider = provider
             metadata.iconProvider = provider
         }

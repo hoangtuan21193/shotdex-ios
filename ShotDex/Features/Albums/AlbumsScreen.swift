@@ -1346,7 +1346,7 @@ struct ShotDexAlbumToken: View {
         // A file or server photo: its cached thumbnail, read off the main actor.
         let index = photoLibrary.fileThumbnails
         let image = await Task.detached(priority: .utility) { index.image(for: id) }.value
-        guard !Task.isCancelled, let image else { return }
+        guard !Task.isCancelled, let image = image.map({ photoLibrary.turned($0, of: id) }) else { return }
         cover = image
         needsScrim = CoverTitleScrim.isNeeded(for: image)
     }

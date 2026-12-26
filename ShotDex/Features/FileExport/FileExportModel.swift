@@ -12,8 +12,8 @@ final class FileExportModel: Identifiable {
     struct Selection: Equatable, Sendable {
         var photoCount = 0
         var videoCount = 0
-        /// Photos with an edit made in Photos — the Version row shows only
-        /// when there is one.
+        /// Photos with an edit made in Photos, or turned in ShotDex — the
+        /// Version row shows only when there is one.
         var editedCount = 0
         /// Indexed bytes of the originals; nil while unknown.
         var byteCount: Int64?
@@ -168,13 +168,14 @@ final class FileExportModel: Identifiable {
         let rows = (try? queries?.metadata(assetIds: assets.map(\.localIdentifier))) ?? [:]
         let preset = preset
         let pages = assets.map { asset in
-            WatermarkPreviewPage(
+            let turns = photoLibrary.turns.turns(of: asset.localIdentifier)
+            return WatermarkPreviewPage(
                 id: asset.localIdentifier,
                 filename: Self.filename(asset),
-                exportSize: preset.outputPixelSize(source: CGSize(width: asset.pixelWidth, height: asset.pixelHeight)),
+                exportSize: preset.outputPixelSize(source: QuarterTurn.size(CGSize(width: asset.pixelWidth, height: asset.pixelHeight), turns: turns)),
                 tokens: OverlayTokenValues(metadata: rows[asset.localIdentifier]),
-                load: { await photoLibrary.detailCGImage(for: asset, longEdge: 1_200) },
-                loadDetail: { await photoLibrary.detailCGImage(for: asset, longEdge: $0) }
+                load: { await photoLibrary.detailCGImage(for: asset, longEdge: 1_200).map { QuarterTurn.image($0, turns: turns) } },
+                loadDetail: { await photoLibrary.detailCGImage(for: asset, longEdge: $0).map { QuarterTurn.image($0, turns: turns) } }
             )
         }
         return WatermarkModel(
@@ -508,13 +509,14 @@ extension FileExportModel {
     /// index.
     static func make(assetIds: [String], dependencies: AppDependencies) -> FileExportModel {
         let queries = dependencies.libraryQueries
+        let turns = dependencies.photoLibrary.turns.turns
         let folders = ExportFolderStore()
         #if DEBUG
         rememberFixtureFolder(in: folders)
         #endif
         return FileExportModel(
             assetIds: assetIds,
-            selection: selection(of: assetIds, queries: queries),
+            selection: selection(of: assetIds, queries: queries, turned: Set(turns.keys)),
             presets: dependencies.compressionPresets.allPresets,
             folders: folders,
             environment: FileExportEnvironment(
@@ -522,7 +524,7 @@ extension FileExportModel {
                 rendering: KitExportRenderer(renderer: dependencies.photoRenderer),
                 items: { ids in
                     let metadata = (try? queries.metadata(assetIds: ids)) ?? [:]
-                    return PhotoKitExportSource.items(for: ids, metadata: metadata)
+                    return PhotoKitExportSource.items(for: ids, metadata: metadata, turns: turns)
                 },
                 holdScreen: { holds in
                     if holds { ScreenAwakeCoordinator.shared.beginHold() } else { ScreenAwakeCoordinator.shared.endHold() }
@@ -579,12 +581,13 @@ extension FileExportModel {
     }
     #endif
 
-    static func selection(of assetIds: [String], queries: LibraryQueries) -> Selection {
+    /// `turned`: the photos whose edit is kept in ShotDex and turns them.
+    static func selection(of assetIds: [String], queries: LibraryQueries, turned: Set<String> = []) -> Selection {
         let assets = PhotoLibraryService.fetchAssets(ids: assetIds)
         var selection = Selection()
         for asset in assets {
             if asset.mediaType == .video { selection.videoCount += 1 } else { selection.photoCount += 1 }
-            if asset.hasAdjustments, asset.mediaType == .image { selection.editedCount += 1 }
+            if asset.mediaType == .image, asset.hasAdjustments || turned.contains(asset.localIdentifier) { selection.editedCount += 1 }
         }
         let metadata = (try? queries.metadata(assetIds: assetIds)) ?? [:]
         let sizes = assetIds.map { metadata[$0]?.fileSize.map(Int64.init) }

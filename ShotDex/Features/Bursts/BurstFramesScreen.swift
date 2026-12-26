@@ -745,7 +745,7 @@ struct BurstBigFrame: View {
                 image = result
             }
         }
-        _ = photoLibrary.requestDetailImage(for: asset, targetSize: target, allowNetwork: true, progress: { _ in }) { result, isDegraded in
+        _ = photoLibrary.requestDetailImage(for: asset, targetSize: target, allowNetwork: true, showsTurn: true, progress: { _ in }) { result, isDegraded in
             if let result, !isDegraded { image = result }
         }
     }

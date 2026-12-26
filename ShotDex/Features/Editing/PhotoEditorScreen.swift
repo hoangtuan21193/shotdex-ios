@@ -4407,6 +4407,7 @@ struct PhotoEditorScreen: View {
         do {
             try PhotoRecipeStore(database: dependencies.database).save(recipe, photoId: file.photoId)
             autosavedRecipe = recipe
+            dependencies.photoLibrary.turns.set(file.photoId, recipe: recipe)
         } catch {
             controller?.showError(error.localizedDescription)
             return

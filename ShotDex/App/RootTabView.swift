@@ -420,6 +420,8 @@ struct RootTabView: View {
         // A folder or drive read added or changed photos (FS-19.01 §4).
         .onChange(of: dependencies.sources.readCount) { _, _ in
             Task {
+                // Its sidecars may have brought turns in.
+                await dependencies.photoLibrary.turns.reload(dependencies.database)
                 await dependencies.photoLibrary.fileThumbnails.reloadInBackground(dependencies.database)
                 libraryModel?.reload()
             }

@@ -263,9 +263,10 @@ final class AssetActionsCoordinator {
     func share(ids: [String]) {
         let assets = PhotoLibraryService.fetchAssets(ids: ids)
         guard !assets.isEmpty else {
-            // Only folder and server photos: each shares its file as it is,
-            // the way the viewer shares one.
-            PhotoShareSheet.present(items: ids.compactMap { photoLibrary.filePhotoURL($0) })
+            // Only folder and server photos: each shares its file, the way
+            // the viewer shares one.
+            let library = photoLibrary
+            Task { await PhotoShareSheet.shareFiles(of: ids, photoLibrary: library) }
             return
         }
         recentActivity?.recordShared(ids)

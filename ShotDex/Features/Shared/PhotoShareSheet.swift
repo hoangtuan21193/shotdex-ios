@@ -1,3 +1,4 @@
+import ImageIO
 import os
 import Photos
 import ShotDexKit
@@ -123,11 +124,13 @@ enum PhotoShareSheet {
         watermarkOverride: Bool? = nil,
         onFinished: (@MainActor () -> Void)? = nil
     ) async {
+        let turns = downloads?.turns
         // A RAW iOS can't decode has no JPEG to offer (FS-03.04b AC-8).
         var sources = assets.map { asset in
             var source = ShareSource(asset: asset)
             if source.kind == .raw, unreadableRAW.contains(source.id) { source.isReadable = false }
-            return source
+            // An edit kept in ShotDex is not in the file Photos hands over.
+            return source.turned(turns?.turns(of: source.id) ?? 0)
         }
         // The watermark first (FS-05.04 §4): Settings' preset, or the share
         // sheet's one-off row.
@@ -166,6 +169,10 @@ enum PhotoShareSheet {
         }.count
         let first = sources[0]
         let image = await localThumbnail(for: byID[first.id], isPhoto: first.kind != .video)
+            .flatMap { image in
+                // Turned pixels, not a tag: the header ignores a file's orientation.
+                first.quarterTurns == 0 ? image : image.cgImage.map { UIImage(cgImage: QuarterTurn.image($0, turns: first.quarterTurns)) }
+            }
         let imageFile = image?.jpegData(compressionQuality: 0.8).flatMap { data -> URL? in
             let url = FileManager.default.temporaryDirectory
                 .appendingPathComponent(ShareExportPipeline.prefix + "header-" + UUID().uuidString + ".jpg")
@@ -213,6 +220,39 @@ enum PhotoShareSheet {
             }
         }
         batch.onCancel = { [weak activity] in activity?.dismiss(animated: true) }
+    }
+
+    /// Shares folder, drive and server photos: each its file as it is, or a
+    /// turned copy when its edit turns it (FS-02.04 §9d). A turn that cannot
+    /// be written leaves the photo out and names it.
+    @MainActor
+    static func shareFiles(of ids: [String], photoLibrary: PhotoLibraryService) async {
+        let resolve = photoLibrary.filePhotoURL
+        let turns = ids.map { photoLibrary.turns.turns(of: $0) }
+        let prepared = await Task.detached(priority: .userInitiated) { gatherFiles(zip(ids.map(resolve), turns).map { ($0, $1) }) }.value
+        present(prepared)
+    }
+
+    nonisolated static func gatherFiles(_ files: [(url: URL?, turns: Int)]) -> Prepared {
+        var prepared = Prepared(items: [], failed: [])
+        for (index, file) in files.enumerated() {
+            guard let url = file.url else { continue }
+            guard file.turns != 0 else {
+                prepared.items.append(url)
+                continue
+            }
+            do {
+                let folder = try prepared.folder ?? ShareExportPipeline.makeFolder()
+                prepared.folder = folder
+                // A slot each: two photos with one name both arrive.
+                let slot = folder.appendingPathComponent(String(index), isDirectory: true)
+                try FileManager.default.createDirectory(at: slot, withIntermediateDirectories: true)
+                prepared.items.append(try TurnedPhotoFile.write(url, turns: file.turns, in: slot))
+            } catch {
+                prepared.failed.append(url.lastPathComponent)
+            }
+        }
+        return prepared
     }
 
     /// The header's first line: the photo's name and the level for one
@@ -340,7 +380,8 @@ enum PhotoShareSheet {
             // below it, where the file name would be.
             let note = headerNote(plan: plan)
             let isPhoto = prepared.folder.map { first.path.hasPrefix($0.path) } ?? false
-            items[0] = ShareHeaderItem(file: first, title: title, note: note, showsImage: isPhoto)
+            let imageFile = isPhoto ? prepared.folder.flatMap { uprightThumbnail(of: first, in: $0) } : nil
+            items[0] = ShareHeaderItem(file: first, title: title, note: note, showsImage: isPhoto, imageFile: imageFile)
         }
         var rows: [UIActivity] = prepared.regather == nil ? [] : plan.rows.map(ShareLevelRow.init(level:))
         if let row = plan.watermarkRow { rows.append(ShareWatermarkRow(row: row)) }
@@ -365,6 +406,23 @@ enum PhotoShareSheet {
                 present(again)
             }
         }
+    }
+
+    /// The header's picture of a gathered photo, or nil when the file is
+    /// stored upright and stands for itself.
+    private static func uprightThumbnail(of file: URL, in folder: URL) -> URL? {
+        guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let orientation = properties[kCGImagePropertyOrientation] as? Int, orientation != 1,
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                  kCGImageSourceCreateThumbnailFromImageAlways: true,
+                  kCGImageSourceCreateThumbnailWithTransform: true,
+                  kCGImageSourceThumbnailMaxPixelSize: 600,
+              ] as CFDictionary)
+        else { return nil }
+        let url = folder.appendingPathComponent("header-\(UUID().uuidString).jpg")
+        guard (try? UIImage(cgImage: image).jpegData(compressionQuality: 0.8)?.write(to: url)) != nil else { return nil }
+        return url
     }
 
     /// Waits, briefly, for the share sheet that just closed to finish leaving

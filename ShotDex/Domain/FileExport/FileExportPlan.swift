@@ -51,6 +51,9 @@ struct FileExportItem: Sendable, Hashable, Identifiable {
     let files: [FileExportSourceFile]
     var pixelWidth = 0
     var pixelHeight = 0
+    /// The clockwise quarter turns of an edit kept in ShotDex: Current Version
+    /// is rendered turned (FS-02.04 §9d).
+    var quarterTurns = 0
 
     var originals: [FileExportSourceFile] { files.filter(\.role.isOriginal) }
     var hasEdit: Bool { files.contains { $0.role == .editedPhoto || $0.role == .editedVideo } }

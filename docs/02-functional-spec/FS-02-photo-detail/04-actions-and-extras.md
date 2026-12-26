@@ -174,7 +174,23 @@ Edit › Revert to Original… (viewer trả lời khi mở trong khung). Miễn
   cũng vậy. Một câu báo cho cả lượt, ưu tiên: không đọc được ("…Revert to Original first.") → sửa ở app khác → ghi hỏng
   ("Try again.") → video bị bỏ qua.
 - Ảnh trong Photos: xong là trang đang xem, dải ảnh nhỏ và ô lưới vẽ lại ngay.
+- Ảnh có bản trong thư mục hay server: vẽ quay theo §9d.
 - Chưa quay theo: vùng mask, điểm Heal và Red Eye của bản sửa làm trong editor cũ.
+
+## 9d. Ảnh có bản sửa nằm trong ShotDex
+
+Ảnh trong thư mục hay trên server, kể cả ảnh **cũng** có trong Photos, giữ chiều quay trong recipe; Photos không biết. Nên
+app tự quay hình mỗi khi đưa ra (`PhotoTurns` đọc một lần lúc mở app và sau mỗi lần đọc nguồn; Mac dùng chung). Chỉ phần
+**quay 90°** được áp: màu, crop và các lớp của recipe chưa vẽ ở đây.
+
+- **Trên màn hình:** ô lưới (cả lưới giữ tỉ lệ), List, viewer, dải ảnh nhỏ, bìa album, Duplicates, Burst, Slideshow, màn ngoài.
+  Rotate, Undo và Revert vẽ lại ngay.
+- **Share, kéo thả:** JPEG, HEIC, PNG, TIFF chỉ đổi thẻ hướng, không nén lại, metadata theo mức đang chọn; ảnh chỉ có trong thư mục
+  thì giữ hết metadata, như khi chưa xoay. RAW không mang được chiều quay nên đi thành **JPEG** cỡ đầy đủ. Không quay được thì
+  ảnh đó bị báo tên và không gửi. File gốc không đổi.
+- **Export to Files:** [FS-03.07b](../FS-03-photo-editor/07b-export-to-files.md) §3. Ảnh **chỉ** có trong thư mục không có
+  Export…; đường ra là Share → Save to Files.
+- Chưa quay theo (ảnh có ở cả hai nơi): Copy, Resize, Print, Duplicate, Collage, Panorama, ghép phơi sáng.
 
 ## 10. Tiêu chí nghiệm thu
 
@@ -201,3 +217,6 @@ Các luật khác của file chưa có AC — xem [README — Việc còn nợ](
 | AC-16 | ảnh có chữ hai dòng, mũi tên nghiêng, khung, nét vẽ; thường và đã lật ngang | Rotate mỗi chiều; rồi 4 lần | hình ra đúng bằng hình cũ quay 90°, từng lớp và cả chồng; 4 lần thì recipe như cũ | ✅ `PhotoRotationLayersTests.theWholePictureTurns`, `fourTurnsKeepEveryLayer`, `aCaptionKeepsItsBoxWidth`; 2026-12-26 iPhone 26.5 `build/a4/iphone-before-cw-back-ccw-grid.png`, iPad 26.5 `build/a4/ipad-save-cw-ccw.png` |
 | AC-17 | dòng `photo_recipes` không giải mã được | Rotate | dòng không đổi một byte; báo "1 photo has an edit ShotDex can’t read and wasn’t rotated. Revert to Original first." | ✅ `PhotoRotationLayersTests.anUnreadableEditIsLeftAsItIs`, `theReasonThatNeedsTheUserComesFirst`; iPhone 26.5 `build/a4/iphone-unreadable-toast.png` |
 | AC-18 | ảnh Photos có chữ "Shot on {camera}" | Rotate | hình hiện tên máy thật; bản sửa vẫn giữ `{camera}` | ✅ `PhotoRotationLayersTests.textFieldsAreFilledInOnlyForThePicture`; iPhone 26.5 `build/a4/iphone-before-cw-back-ccw-grid.png` ("Shot on D800E", còn đúng sau 3 lần quay) |
+| AC-19 | ảnh chỉ có trong thư mục; ảnh vừa trong Photos vừa trong thư mục | Rotate Clockwise; về lưới; mở lại app; Revert | viewer vẽ lại ngay, ô lưới và hàng List cũng quay; mở lại app vẫn quay; Revert thì về như cũ | ✅ `PhotoTurnsTests.thePictureTurnsClockwise`, `turnsAreReadAndFollowed`; 2026-12-26 iPhone 26.5 `build/a5/r2a.png`, `r2b.png`, iPad 26.5 `build/a5/ip1a.png`, `ip1b.png`, `ip2.png` (mở lại app: iPad) |
+| AC-20 | ảnh đã xoay | Share | file nhận được đã quay, EXIF còn, file gốc không đổi một byte; RAW ra JPEG; ảnh không quay được thì báo tên, không gửi bản chưa quay | ✅ `PhotoTurnsTests.aFileLeavesTurnedAndWhole`, `folderPhotosAreGathered`, `aLibraryShareIsTurnedAtEveryLevel`, `aTurnedRAWIsAJPEG`; iPhone 26.5: Save to Files ra file 3000×2000 có hướng 6, mở ra 2000×3000 |
+| AC-21 | ảnh vừa trong Photos vừa trong thư mục, đã xoay | Export… Current Version, Edited rồi Original; Unmodified Original | Edited: file đã quay; hai lựa chọn kia: như lúc chụp | ✅ `PhotoTurnsTests.anExportIsTurned`; iPhone và iPad 26.5: ảnh 4288×2848 xuất ra 2848×4288 (Edited) |

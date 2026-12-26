@@ -29,6 +29,8 @@ final class ExternalPhotoLoader {
     struct Request: Equatable {
         let assetId: String
         let pixelSize: CGSize
+        /// The turn of an edit kept in ShotDex, drawn as the Viewer draws it.
+        var turns = 0
     }
 
     /// A sharper decode of one region of the photo on screen.
@@ -49,6 +51,8 @@ final class ExternalPhotoLoader {
     private(set) var imageAssetId: String?
     /// The photo's own pixels (for the zoom region's sharpen decode).
     private(set) var photoPixels: CGSize = .zero
+    /// The turn `image` is drawn with.
+    @ObservationIgnored private var shownTurns = 0
     /// `image` is the sharp final of `imageAssetId`.
     private(set) var isFinal = false
     private(set) var crop: Crop?
@@ -77,8 +81,8 @@ final class ExternalPhotoLoader {
     /// Starts decoding the photo unless it is already the one loading or
     /// shown. The image on screen stays until the new one arrives — or, when
     /// it was decoded ahead (a slideshow's next photo), goes up at once.
-    func load(assetId: String, pixelSize: CGSize) {
-        let request = Request(assetId: assetId, pixelSize: pixelSize)
+    func load(assetId: String, pixelSize: CGSize, turns: Int = 0) {
+        let request = Request(assetId: assetId, pixelSize: pixelSize, turns: turns)
         guard request != current else { return }
         if let ahead, ahead.request == request, let image = ahead.image, !Self.isHiddenNow(assetId) {
             // Taken over, not copied: the slot empties as the photo goes up,
@@ -131,8 +135,8 @@ final class ExternalPhotoLoader {
     /// Decodes `assetId` ahead at the display's size, PhotoKit's final only
     /// (a preview is never kept ahead). A file photo is not decoded ahead —
     /// it is read when it comes up.
-    func prefetch(assetId: String, pixelSize: CGSize) {
-        let request = Request(assetId: assetId, pixelSize: pixelSize)
+    func prefetch(assetId: String, pixelSize: CGSize, turns: Int = 0) {
+        let request = Request(assetId: assetId, pixelSize: pixelSize, turns: turns)
         // A decode the current photo took over is not the slot's to give up.
         guard ahead?.request != request, request != current, ahead?.promotes != true else { return }
         dropAhead()
@@ -337,7 +341,8 @@ final class ExternalPhotoLoader {
     /// `image` has fewer pixels than what is drawn of the same photo now.
     private func isSmallerThanShown(_ image: UIImage, assetId: String) -> Bool {
         guard imageAssetId == assetId, let shown = self.image else { return false }
-        return image.size.width * image.scale < shown.size.width * shown.scale
+        // The long side: what is shown may be turned, a fresh rendition is not.
+        return max(image.size.width, image.size.height) * image.scale < max(shown.size.width, shown.size.height) * shown.scale
     }
 
     /// Draws a preview of the current photo: at once, or after the grace
@@ -362,10 +367,12 @@ final class ExternalPhotoLoader {
 
     private func show(_ image: UIImage, assetId: String, pixels: CGSize, isFinal: Bool) {
         if isFinal { pendingPreview = nil }
-        self.image = image
-        if imageAssetId != assetId { crop = nil }
+        let turns = current?.turns ?? 0
+        self.image = QuarterTurn.image(image, turns: turns)
+        if imageAssetId != assetId || turns != shownTurns { crop = nil }
         imageAssetId = assetId
-        photoPixels = pixels
+        shownTurns = turns
+        photoPixels = QuarterTurn.size(pixels, turns: turns)
         self.isFinal = isFinal
     }
 
@@ -397,15 +404,16 @@ final class ExternalPhotoLoader {
         options.resizeMode = .exact
         options.isNetworkAccessAllowed = true
         // Unit rect, origin top-left of the photo as displayed.
-        options.normalizedCropRect = region
+        let turns = shownTurns
+        options.normalizedCropRect = QuarterTurn.unturned(region, turns: turns)
         let generation = cropGeneration
         cropRequestId = PHImageManager.default().requestImage(
-            for: asset, targetSize: target, contentMode: .aspectFit, options: options,
+            for: asset, targetSize: QuarterTurn.size(target, turns: turns), contentMode: .aspectFit, options: options,
             resultHandler: Self.handler(for: self, generation: generation, slot: .crop) { loader, image, isDegraded, _ in
                 guard !isDegraded else { return }
                 loader.cropRequestId = PHInvalidImageRequestID
-                guard let image, loader.imageAssetId == assetId else { return }
-                loader.crop = Crop(assetId: assetId, region: region, image: image)
+                guard let image, loader.imageAssetId == assetId, loader.shownTurns == turns else { return }
+                loader.crop = Crop(assetId: assetId, region: region, image: QuarterTurn.image(image, turns: turns))
             }
         )
     }

@@ -967,6 +967,8 @@ private final class LibraryListCell: UICollectionViewCell {
     private let separator = UIView()
     private var requestId: PHImageRequestID?
     private var requestedId: String?
+    /// What the row shows, to draw it again when its picture changes.
+    private var shown: (item: LibraryGridItem, asset: PHAsset?)?
     private var requestedSide: Double = 0
     /// A folder, drive or server photo's cached preview being decoded.
     private var fileThumbnailTask: Task<Void, Never>?
@@ -987,6 +989,7 @@ private final class LibraryListCell: UICollectionViewCell {
         thumbnailView.layer.cornerRadius = 4
         thumbnailView.layer.cornerCurve = .continuous
         contentView.addSubview(thumbnailView)
+        NotificationCenter.default.addObserver(self, selector: #selector(pictureChanged), name: .photoPictureChanged, object: nil)
         tickView.contentMode = .center
         contentView.addSubview(tickView)
         for column in LibraryListColumn.touchColumns {
@@ -1088,6 +1091,7 @@ private final class LibraryListCell: UICollectionViewCell {
         if let requestId { photoLibrary?.cancelThumbnailRequest(requestId) }
         requestId = nil
         requestedId = nil
+        shown = nil
         fileThumbnailTask?.cancel()
         fileThumbnailTask = nil
         thumbnailView.image = nil
@@ -1144,7 +1148,15 @@ private final class LibraryListCell: UICollectionViewCell {
         loadThumbnail(item: item, asset: asset, photoLibrary: photoLibrary)
     }
 
+    /// Same photo, new picture (Rotate, Revert to Original).
+    @objc private func pictureChanged(_ note: Notification) {
+        guard let shown, let photoLibrary, note.object as? String == shown.item.assetId else { return }
+        requestedId = nil
+        loadThumbnail(item: shown.item, asset: shown.asset, photoLibrary: photoLibrary)
+    }
+
     private func loadThumbnail(item: LibraryGridItem, asset: PHAsset?, photoLibrary: PhotoLibraryService) {
+        shown = (item, asset)
         guard let asset else {
             // A photo only in a folder, on a drive or a server: its cached
             // preview, decoded off the main thread once per row.
@@ -1160,7 +1172,7 @@ private final class LibraryListCell: UICollectionViewCell {
             fileThumbnailTask = Task { [weak self] in
                 let image = await Task.detached(priority: .userInitiated) { index.image(for: photoId) }.value
                 guard let self, !Task.isCancelled, self.requestedId == id else { return }
-                self.thumbnailView.image = image
+                self.thumbnailView.image = image.map { photoLibrary.turned($0, of: photoId) }
             }
             return
         }

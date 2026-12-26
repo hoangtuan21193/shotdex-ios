@@ -14,6 +14,8 @@ final class OriginalDownloadModel {
     let availableBytes: @Sendable () -> Int64?
     /// What shares stamp (FS-05.04); nil in previews and tests.
     @ObservationIgnored var watermark: ShareWatermarkContext?
+    /// The turns of edits kept in ShotDex, which a share writes into its copies.
+    @ObservationIgnored var turns: PhotoTurns?
     private(set) var activeShare: LazyShareBatch?
     @ObservationIgnored private var window: UIWindow?
     /// The app's theme: the modal's window is not under the app root, so it

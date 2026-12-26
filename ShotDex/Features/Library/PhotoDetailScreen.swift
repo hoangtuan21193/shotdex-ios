@@ -2320,6 +2320,7 @@ struct PhotoDetailScreen: View {
             case .reverted:
                 // Decoded copies are kept by id, and would show the edit again.
                 photoLibrary.clearDecodedImageCaches()
+                photoLibrary.turns.set(request.id, recipe: nil)
                 NotificationCenter.default.post(name: .photoPictureChanged, object: request.id)
                 dependencies.banner.show(String(localized: "Reverted to original", comment: "Viewer: Revert to Original finished"))
             }
@@ -2384,8 +2385,8 @@ struct PhotoDetailScreen: View {
     /// Share modal once a destination asks. A video goes as it is.
     private func share(_ metadata: PhotoMetadata) {
         guard let asset = model.asset(for: metadata.assetId) else {
-            // A folder photo shares its file as it is.
-            if let url = photoLibrary.filePhotoURL(metadata.assetId) { PhotoShareSheet.present(items: [url]) }
+            let library = photoLibrary
+            Task { await PhotoShareSheet.shareFiles(of: [metadata.assetId], photoLibrary: library) }
             return
         }
         let downloads = dependencies.originalDownloads
@@ -3662,7 +3663,7 @@ struct PhotoDetailPage: View {
     /// big enough, never a full decode — with the cached tile first.
     private func loadFilePhoto(_ id: String, at fixedURL: URL? = nil) {
         if image == nil, let tile = photoLibrary.fileThumbnails.image(for: id) {
-            image = tile
+            image = photoLibrary.turned(tile, of: id)
             imageQuality = .thumbnail
         }
         let fallback = photoLibrary.filePhotoURL
@@ -3681,7 +3682,7 @@ struct PhotoDetailPage: View {
                 return UIImage(cgImage: cgImage)
             }.value
             guard let loaded, source.photoId(at: index) == id else { return }
-            image = loaded
+            image = photoLibrary.turned(loaded, of: id)
             imageQuality = .displayFinal
         }
     }
@@ -3766,6 +3767,7 @@ struct PhotoDetailPage: View {
             for: asset,
             targetSize: targetSize,
             allowNetwork: true,
+            showsTurn: true,
             progress: { value in
                 // The local image remains visible. Show network progress only
                 // after bytes actually move, never an indeterminate spinner on
@@ -3817,6 +3819,7 @@ struct PhotoDetailPage: View {
             for: asset,
             targetSize: requestTargetSize,
             allowNetwork: true,
+            showsTurn: true,
             progress: { value in
                 if loadState.isActive, !hasRequestedFullResolution, value > 0 {
                     onDownloadStateChange?(index, value, true)
@@ -3916,6 +3919,7 @@ struct PhotoDetailPage: View {
             for: asset,
             targetSize: PHImageManagerMaximumSize,
             allowNetwork: true,
+            showsTurn: true,
             progress: { value in
                 guard loadState.isActive else { return }
                 onDownloadStateChange?(index, value, true)

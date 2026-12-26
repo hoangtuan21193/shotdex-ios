@@ -21,6 +21,9 @@ enum PhotoDragItem {
     /// weak, so a drag never keeps the app's stores alive.
     @MainActor static weak var watermarkContext: ShareWatermarkContext?
 
+    /// The turns of edits kept in ShotDex, set beside it.
+    @MainActor static weak var turns: PhotoTurns?
+
     static func provider(for asset: PHAsset) -> NSItemProvider {
         let provider = NSItemProvider()
         let id = asset.localIdentifier
@@ -38,7 +41,8 @@ enum PhotoDragItem {
         // what the level removes. A file that cannot be cleaned fails the
         // drag; it is never handed over as it was.
         let level = MetadataLevel.sharingDefault()
-        let source = ShareSource(asset: asset)
+        let turn = Thread.isMainThread ? MainActor.assumeIsolated { turns?.turns(of: id) ?? 0 } : 0
+        let source = ShareSource(asset: asset).turned(turn)
         // A drag starts on the main thread; whether it stamps decides the
         // type it offers (a stamped RAW is a JPEG).
         let stamps = Thread.isMainThread && MainActor.assumeIsolated { watermarkContext?.settingsPreset != nil }

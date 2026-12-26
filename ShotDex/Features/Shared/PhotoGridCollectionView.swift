@@ -355,6 +355,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         /// defaults notification also makes Settings toggles apply live.
         private var displayOptions = GridMetadataDisplayOptions.load()
         private var defaultsObserver: NSObjectProtocol?
+        private var pictureObserver: NSObjectProtocol?
 
         init(_ parent: PhotoGridCollectionView) {
             self.parent = parent
@@ -374,6 +375,16 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                     }
                 }
             }
+            // A turned photo has another shape: one-up and aspect rows are laid out again.
+            pictureObserver = NotificationCenter.default.addObserver(
+                forName: .photoPictureChanged, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let layout = self?.collectionView?.collectionViewLayout as? PhotoGridLayout,
+                          layout.columns == 1 || layout.showsAspectTiles else { return }
+                    layout.invalidateGeometry()
+                }
+            }
         }
 
         deinit {
@@ -387,6 +398,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
             if let defaultsObserver {
                 NotificationCenter.default.removeObserver(defaultsObserver)
             }
+            if let pictureObserver { NotificationCenter.default.removeObserver(pictureObserver) }
         }
 
         // MARK: Input diffing
@@ -1246,12 +1258,20 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
         /// Falls back to square when pixel dimensions are unknown.
         /// Width ÷ height of a photo, or 1 until the index has measured it.
         func photoAspectRatio(_ flatIndex: Int) -> CGFloat {
+            guard let size = shownPixels(flatIndex) else { return 1 }
+            return size.width / size.height
+        }
+
+        /// The photo's pixels as it is drawn: a turn kept in ShotDex swaps
+        /// the sides the index read from the file.
+        private func shownPixels(_ flatIndex: Int) -> CGSize? {
             guard parent.photos.indices.contains(flatIndex),
                   let pixelWidth = parent.photos[flatIndex].pixelWidth,
                   let pixelHeight = parent.photos[flatIndex].pixelHeight,
                   pixelWidth > 0, pixelHeight > 0
-            else { return 1 }
-            return CGFloat(pixelWidth) / CGFloat(pixelHeight)
+            else { return nil }
+            return QuarterTurn.size(CGSize(width: pixelWidth, height: pixelHeight),
+                                    turns: parent.photoLibrary.turns.turns(of: parent.photos[flatIndex].assetId))
         }
 
         func itemSize(width: CGFloat, columns: Int, flatIndex: Int) -> CGSize {
@@ -1264,12 +1284,8 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
                 return CGSize(width: max(1, side * aspect), height: side)
             }
             guard columns == 1 else { return Self.cellSize(width: width, columns: columns) }
-            guard parent.photos.indices.contains(flatIndex),
-                  let pixelWidth = parent.photos[flatIndex].pixelWidth,
-                  let pixelHeight = parent.photos[flatIndex].pixelHeight,
-                  pixelWidth > 0, pixelHeight > 0
-            else { return CGSize(width: width, height: width) }
-            let aspect = min(CGFloat(pixelHeight) / CGFloat(pixelWidth), Self.oneColumnMaxAspect)
+            guard let pixels = shownPixels(flatIndex) else { return CGSize(width: width, height: width) }
+            let aspect = min(pixels.height / pixels.width, Self.oneColumnMaxAspect)
             let scale = ActiveDisplay.scale
             let height = max(1, (width * aspect * scale).rounded(.down) / scale)
             return CGSize(width: width, height: height)
@@ -3107,14 +3123,15 @@ final class PhotoGridCell: UICollectionViewCell {
         Task { [weak self] in
             let image = await Task.detached(priority: .userInitiated) { index.image(for: id) }.value
             guard let self, self.configuredAssetId == id else { return }
-            self.imageView.image = image
+            self.imageView.image = image.map { photoLibrary.turned($0, of: id) }
         }
     }
 
-    /// Same photo, new picture (Revert to Original): the tile's id did not
+    /// Same photo, new picture (Rotate, Revert to Original): the tile's id did not
     /// change, so nothing else would ask for it again.
     @objc private func pictureChanged(_ note: Notification) {
-        guard let requestedAsset, note.object as? String == requestedAssetId else { return }
+        guard let id = note.object as? String, id == configuredAssetId else { return }
+        guard let requestedAsset, id == requestedAssetId else { return paintFileThumbnail() }
         let size = requestedTargetSize
         requestedAssetId = nil
         requestThumbnail(asset: requestedAsset, targetSize: size)

@@ -92,6 +92,21 @@ final class PhotoLibraryService: NSObject {
     /// server (FS-19.01b §5): a grid cell with no asset paints from here.
     @ObservationIgnored
     let fileThumbnails = FileThumbnailIndex()
+    #if os(iOS)
+    /// The turn of every photo whose edit is kept in ShotDex (FS-02.04 §9d).
+    /// The pictures below come out turned; what is cached stays as PhotoKit
+    /// gave it, so a turn never needs the caches dropped.
+    @ObservationIgnored
+    let turns = PhotoTurns()
+
+    /// The picture of photo `id` as the app shows it.
+    func turned(_ image: PlatformImage, of id: String) -> PlatformImage {
+        QuarterTurn.image(image, turns: turns.turns(of: id))
+    }
+    #else
+    /// The Mac turns pictures where it draws them (`MacDependencies.rotations`).
+    func turned(_ image: PlatformImage, of id: String) -> PlatformImage { image }
+    #endif
     /// The file a photo with no asset opens from — its first reachable copy
     /// in a folder or on a drive (FS-19.02 §3); nil when none is reachable.
     @ObservationIgnored
@@ -456,7 +471,8 @@ final class PhotoLibraryService: NSObject {
                         cost: cost
                     )
                 }
-                completion(image, ThumbnailDelivery(isDegraded: isDegraded, isSharp: isSharp))
+                completion(image.map { self?.turned($0, of: asset.localIdentifier) ?? $0 },
+                           ThumbnailDelivery(isDegraded: isDegraded, isSharp: isSharp))
             }
         }
     }
@@ -577,7 +593,7 @@ final class PhotoLibraryService: NSObject {
     /// delivered. Lets a cell paint on its first frame instead of clearing to
     /// grey and waiting for an opportunistic preview.
     func cachedThumbnail(for assetId: String, width: CGFloat) -> PlatformImage? {
-        gridThumbnailCache.object(forKey: Self.gridThumbnailKey(assetId, width: width))
+        gridThumbnailCache.object(forKey: Self.gridThumbnailKey(assetId, width: width)).map { turned($0, of: assetId) }
     }
 
     /// Width is part of the key: a rendition from a different column count is
@@ -603,7 +619,7 @@ final class PhotoLibraryService: NSObject {
     ) -> PHImageRequestID {
         let cacheKey = albumCoverCacheKey(for: asset, targetSize: targetSize)
         if let cached = albumCoverImageCache.object(forKey: cacheKey) {
-            Task { @MainActor in completion(cached) }
+            Task { @MainActor in completion(self.turned(cached, of: asset.localIdentifier)) }
             return PHInvalidImageRequestID
         }
 
@@ -630,7 +646,7 @@ final class PhotoLibraryService: NSObject {
                     cost: pixelWidth * pixelHeight * 4
                 )
             }
-            Task { @MainActor in completion(image) }
+            Task { @MainActor in completion(image.map { self.turned($0, of: asset.localIdentifier) }) }
         }
     }
 
@@ -670,13 +686,22 @@ final class PhotoLibraryService: NSObject {
     /// `progress` reports iCloud download 0…1. The completion Bool remains the
     /// PhotoKit degraded flag lets callers distinguish the temporary and final
     /// callbacks.
+    ///
+    /// `showsTurn`: the picture comes turned by an edit kept in ShotDex, for
+    /// a screen that shows the photo. Tools that work on the pixels
+    /// (Collage, Panorama, Resize) get them as Photos has them.
     func requestDetailImage(
         for asset: PHAsset,
         targetSize: CGSize,
         allowNetwork: Bool = true,
+        showsTurn: Bool = false,
         progress: @escaping (Double) -> Void,
         completion: @escaping (PlatformImage?, Bool) -> Void
     ) -> PHImageRequestID {
+        let id = asset.localIdentifier
+        let deliver: @MainActor (PlatformImage?, Bool) -> Void = { [weak self] image, isDegraded in
+            completion(showsTurn ? image.map { self?.turned($0, of: id) ?? $0 } : image, isDegraded)
+        }
         let cacheKey = detailCacheKey(
             for: asset,
             targetSize: targetSize,
@@ -686,7 +711,7 @@ final class PhotoLibraryService: NSObject {
         if let cacheKey, let cached = detailImageCache.object(forKey: cacheKey) {
             // Keep the completion asynchronous like PhotoKit. This also lets
             // the caller store PHInvalidImageRequestID before clearing it.
-            Task { @MainActor in completion(cached, false) }
+            Task { @MainActor in deliver(cached, false) }
             return PHInvalidImageRequestID
         }
 
@@ -716,7 +741,7 @@ final class PhotoLibraryService: NSObject {
                 Self.hasDisplayResolution($0, for: asset, targetSize: targetSize)
             } ?? false
             guard let image, !degraded else {
-                Task { @MainActor in completion(image, degraded) }
+                Task { @MainActor in deliver(image, degraded) }
                 return
             }
             // The final is decoded before it reaches the view, never at draw
@@ -725,7 +750,7 @@ final class PhotoLibraryService: NSObject {
                 if hasDisplayPixels, let cacheKey {
                     self.detailImageCache.setObject(decoded, forKey: cacheKey, cost: Self.decodedCost(decoded))
                 }
-                Task { @MainActor in completion(decoded, false) }
+                Task { @MainActor in deliver(decoded, false) }
             }
         }
     }
@@ -829,7 +854,7 @@ final class PhotoLibraryService: NSObject {
             tier: .local
         )
         if let cacheKey, let cached = detailImageCache.object(forKey: cacheKey) {
-            Task { @MainActor in completion(cached) }
+            Task { @MainActor in completion(self.turned(cached, of: asset.localIdentifier)) }
             return PHInvalidImageRequestID
         }
         let options = PHImageRequestOptions()
@@ -844,14 +869,14 @@ final class PhotoLibraryService: NSObject {
         ) { image, info in
             let degraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
             guard let image, !degraded else {
-                Task { @MainActor in completion(image) }
+                Task { @MainActor in completion(image.map { self.turned($0, of: asset.localIdentifier) }) }
                 return
             }
             Self.decodedForDisplay(image) { decoded in
                 if let cacheKey {
                     self.detailImageCache.setObject(decoded, forKey: cacheKey, cost: Self.decodedCost(decoded))
                 }
-                Task { @MainActor in completion(decoded) }
+                Task { @MainActor in completion(self.turned(decoded, of: asset.localIdentifier)) }
             }
         }
     }
@@ -872,7 +897,7 @@ final class PhotoLibraryService: NSObject {
             tier: .localOriginal
         )
         if let cacheKey, let cached = detailImageCache.object(forKey: cacheKey) {
-            Task { @MainActor in completion(cached) }
+            Task { @MainActor in completion(self.turned(cached, of: asset.localIdentifier)) }
             return PHInvalidImageRequestID
         }
 
@@ -901,7 +926,7 @@ final class PhotoLibraryService: NSObject {
                     cost: pixelWidth * pixelHeight * 4
                 )
             }
-            Task { @MainActor in completion(image) }
+            Task { @MainActor in completion(self.turned(image, of: asset.localIdentifier)) }
         }
     }
 

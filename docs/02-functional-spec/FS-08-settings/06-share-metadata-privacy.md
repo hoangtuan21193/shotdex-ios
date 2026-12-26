@@ -57,6 +57,8 @@ khác (iPad, Split View).
 - No Metadata giữ Copyright và Artist, giống mức "Copyright Only" của Lightroom. Vì đó là quyền tác giả của người
   chụp, không phải dấu vết về họ. Hai trường này giữ ở mọi nơi chúng nằm (EXIF, TIFF, IPTC, XMP).
 - Video không bị ghi lại ở mức nào (§2).
+- **Ảnh xoay trong ShotDex** (bản sửa nằm trong app, [FS-02.04 §9d](../FS-02-photo-detail/04-actions-and-extras.md)): file gửi đi đổi
+  thẻ hướng ở mọi mức, kể cả All Metadata; pixel và các trường khác vẫn theo bảng. RAW đi thành JPEG.
 
 ## 4. Chọn ở đâu
 

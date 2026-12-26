@@ -16,8 +16,10 @@ enum ShareRAWRenderer {
 
     /// Renders `raw` to a JPEG at `destination`. Full size: no scale factor,
     /// the decoder's native output, upright.
-    static func renderJPEG(from raw: URL, to destination: URL, level: MetadataLevel) throws {
-        guard let filter = CIRAWFilter(imageURL: raw), let image = filter.outputImage else {
+    /// `turns`: the quarter turns of the photo's edit, on top of the RAW's own orientation.
+    static func renderJPEG(from raw: URL, to destination: URL, level: MetadataLevel, turns: Int = 0) throws {
+        guard let filter = CIRAWFilter(imageURL: raw),
+              let image = filter.outputImage?.oriented(forExifOrientation: Int32(QuarterTurn.orientation(1, turns: turns))) else {
             throw Failure.unreadable
         }
         let space = CGColorSpace(name: CGColorSpace.displayP3) ?? CGColorSpaceCreateDeviceRGB()

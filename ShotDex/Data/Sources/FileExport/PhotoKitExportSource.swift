@@ -32,7 +32,8 @@ struct PhotoKitExportSource: ExportAssetSource {
 
     /// The picked assets as export items, with the camera and lens the
     /// filter chips use. A PhotoKit round trip per asset: off the main actor.
-    static func items(for assetIds: [String], metadata: [String: PhotoMetadata]) -> [FileExportItem] {
+    /// `turns`: the quarter turns of the photos edited in ShotDex.
+    static func items(for assetIds: [String], metadata: [String: PhotoMetadata], turns: [String: Int] = [:]) -> [FileExportItem] {
         PhotoLibraryService.fetchAssets(ids: assetIds).map { asset in
             let resources = PHAssetResource.assetResources(for: asset)
             let files: [FileExportSourceFile] = resources.compactMap { resource in
@@ -59,7 +60,8 @@ struct PhotoKitExportSource: ExportAssetSource {
                 kind: kind,
                 files: files,
                 pixelWidth: asset.pixelWidth,
-                pixelHeight: asset.pixelHeight
+                pixelHeight: asset.pixelHeight,
+                quarterTurns: turns[asset.localIdentifier] ?? 0
             )
         }
     }

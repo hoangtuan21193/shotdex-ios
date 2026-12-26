@@ -435,6 +435,12 @@ final class AppDependencies {
         )
         originalDownloads.watermark = shareWatermark
         PhotoDragItem.watermarkContext = shareWatermark
+        // They also carry the turn of an edit kept in ShotDex (FS-02.04 §9d).
+        originalDownloads.turns = photoLibrary.turns
+        PhotoDragItem.turns = photoLibrary.turns
+        photoLibrary.turns.onChange = { ids in
+            for id in ids { NotificationCenter.default.post(name: .photoPictureChanged, object: id) }
+        }
         self.shareWatermark = shareWatermark
         let unsupportedRAWIndex = UnsupportedRAWIndex(store: RAWVerdictStore(database: database))
         self.unsupportedRAWIndex = unsupportedRAWIndex
@@ -757,6 +763,7 @@ final class AppDependencies {
             actions.onPhotosWithdrawn = { [externalDisplay] ids in externalDisplay.withdraw(ids) }
         }
         Task { [photoLibrary, database, sources] in
+            await photoLibrary.turns.reload(database)
             await photoLibrary.fileThumbnails.reloadInBackground(database)
             sources.fileThumbnailsReloaded()
         }

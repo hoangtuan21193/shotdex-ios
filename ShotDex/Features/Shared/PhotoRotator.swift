@@ -65,12 +65,11 @@ final class PhotoRotator {
         var turned = 0, skipped = PhotoRotation.Skipped()
         if !plan.recipeIds.isEmpty {
             let store = PhotoRecipeStore(database: database), ids = plan.recipeIds
-            let (saved, unreadable) = await Task.detached(priority: .userInitiated) { () -> ([String], Int) in
-                var saved: [String] = [], unreadable = 0
+            let (saved, unreadable) = await Task.detached(priority: .userInitiated) { () -> ([(String, PhotoEditRecipe)], Int) in
+                var saved: [(String, PhotoEditRecipe)] = [], unreadable = 0
                 for id in ids {
                     do {
-                        _ = try store.turn(photoId: id, direction)
-                        saved.append(id)
+                        saved.append((id, try store.turn(photoId: id, direction)))
                     } catch is PhotoRecipeStore.UnreadableRecipe {
                         unreadable += 1
                     } catch {
@@ -81,8 +80,10 @@ final class PhotoRotator {
             }.value
             turned += saved.count
             skipped.unreadable = unreadable
+            // The grid, the viewer and every way out draw the turn from here on.
+            for (id, recipe) in saved { photoLibrary.turns.set(id, recipe: recipe) }
             // The sidecars carry the turn on to the folder, as an editor save does (FS-19).
-            if !saved.isEmpty { await sidecarQueue.schedule(saved) }
+            if !saved.isEmpty { await sidecarQueue.schedule(saved.map(\.0)) }
         }
         var photoKitIds = plan.photoKitIds
         let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)

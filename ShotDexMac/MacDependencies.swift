@@ -450,7 +450,7 @@ final class MacDependencies: LibraryServices {
     /// Show in Photos App and Event Albums write to Photos one change at a time.
     let photoLibraryWrites = PhotoLibraryWriteQueue()
     /// The quarter turns of recipe edits, for the pictures drawn before an edit renders (AC-20).
-    let rotations = MacRotations()
+    let rotations = PhotoTurns()
 
     /// A photo's picture is another one now (an edit written into Photos, a
     /// revert): decoded copies are kept by id and would show the old one, so
