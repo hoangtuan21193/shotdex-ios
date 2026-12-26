@@ -57,7 +57,8 @@ phần theo ngữ cảnh.
 - **Không có** New Window và Open in New Window ⌥⌘O (user 2026-11-23, luật ít cửa sổ — 01 §5).
 - **Rotate (2026-11-23, row 24h2, AC-20):** Rotate Counterclockwise ⌘R · Rotate Clockwise ⌥⌘R tác động lên ảnh đang mở
   trong Viewer, không thì vùng chọn của lưới/danh sách. Ảnh có file (hoặc không có bản Photos) đổi **recipe** (`quarterTurns`,
-  khung crop xoay theo — đúng phép xoay của Editor); ảnh chỉ có trong Photos là **một lần sửa PhotoKit** (qua Done của Editor,
+  khung crop và mọi lớp chữ, hình, nét vẽ xoay theo — đúng phép xoay của Editor, luật ở
+  [FS-02.04 §9c](../FS-02-photo-detail/04-actions-and-extras.md#9c-rotate)); recipe không đọc được để nguyên và báo; ảnh chỉ có trong Photos là **một lần sửa PhotoKit** (qua Done của Editor,
   cần quyền ghi Photos; ảnh đã sửa bằng app khác không xoay để khỏi ghi đè). Video bỏ qua và nói số. Edit › Undo Rotate /
   Redo Rotate chỉ xoay lại những ảnh đã xoay được. Lưới, danh sách, Viewer, filmstrip vẽ ảnh xoay theo recipe trước khi có bản
   render. Resize… không còn phím (board).

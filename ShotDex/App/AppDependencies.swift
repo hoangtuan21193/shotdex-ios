@@ -582,7 +582,7 @@ final class AppDependencies {
             Task { await indexShare.setPaidWorkGate { await access.allowsWork(.sharedIndex) } }
         }
         self.photoRotator = PhotoRotator(database: database, sidecarQueue: sidecarQueue,
-                                         photoEditing: photoEditing, banner: banner)
+                                         photoEditing: photoEditing, photoLibrary: photoLibrary, banner: banner)
         self.photoReverter = PhotoReverter(database: database, sidecarQueue: sidecarQueue)
         // A star Photos refused goes back on the tile and says so, with the
         // same command one tap away (FS-01.12 AC-10, NF-04).

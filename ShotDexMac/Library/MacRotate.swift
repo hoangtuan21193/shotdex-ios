@@ -1,5 +1,6 @@
 import AppKit
 import GRDB
+import os
 import Photos
 import ShotDexKit
 
@@ -180,17 +181,23 @@ final class MacPhotoRotator {
 
     /// Turns the photos; returns the plan of those that did turn.
     private func apply(_ plan: PhotoRotation.Plan, _ direction: PhotoRotationDirection) async -> PhotoRotation.Plan {
-        var done = PhotoRotation.Plan(skippedVideos: plan.skippedVideos)
+        var done = PhotoRotation.Plan(skippedVideos: plan.skippedVideos), skipped = PhotoRotation.Skipped()
         if !plan.recipeIds.isEmpty {
             let store = PhotoRecipeStore(database: dependencies.database), ids = plan.recipeIds
-            let saved = await Task.detached(priority: .userInitiated) { () -> [(String, PhotoEditRecipe)] in
-                ids.compactMap { id in
-                    // A recipe that does not read is not turned: saving over it would lose the edit.
-                    guard let current = try? store.recipe(photoId: id) ?? .identity else { return nil }
-                    let next = PhotoRotation.rotated(current, direction)
-                    return (try? store.save(next, photoId: id)) != nil ? (id, next) : nil
+            let (saved, unreadable) = await Task.detached(priority: .userInitiated) { () -> ([(String, PhotoEditRecipe)], Int) in
+                var saved: [(String, PhotoEditRecipe)] = [], unreadable = 0
+                for id in ids {
+                    do {
+                        saved.append((id, try store.turn(photoId: id, direction)))
+                    } catch is PhotoRecipeStore.UnreadableRecipe {
+                        unreadable += 1
+                    } catch {
+                        Self.log.error("rotate: recipe write failed: \(error.localizedDescription, privacy: .public)")
+                    }
                 }
+                return (saved, unreadable)
             }.value
+            skipped.unreadable = unreadable
             for (id, recipe) in saved { dependencies.rotations.set(id, recipe: recipe) }
             done.recipeIds = saved.map(\.0)
             // The sidecars carry the turn on to the folder, as an editor save does (FS-19).
@@ -208,10 +215,16 @@ final class MacPhotoRotator {
             do {
                 let opened = try await editor.open(id)
                 // An edit made in Photos or another app has no recipe here: a bare turn would
-                // replace it, so that photo is left (and counted as not rotated).
-                if opened.committed == nil, await Self.hasForeignEdit(id) { throw PhotoEditingError.unavailable }
+                // replace it, so that photo is left.
+                if opened.committed == nil, await Self.hasForeignEdit(id) {
+                    skipped.editedElsewhere += 1
+                    editor.close(id)
+                    continue
+                }
                 let next = PhotoRotation.rotated(opened.committed ?? .identity, direction)
-                _ = try await editor.done(id, recipe: next)
+                let queries = LibraryQueries(database: dependencies.database)
+                let metadata = await Task.detached(priority: .userInitiated) { try? queries.metadata(assetId: id) }.value
+                _ = try await editor.done(id, recipe: next, renderRecipe: next.expandingTokens(OverlayTokenValues(metadata: metadata)))
                 editor.close(id)
                 done.photoKitIds.append(id)
                 dependencies.pictureChanged(id)
@@ -220,26 +233,19 @@ final class MacPhotoRotator {
                 if MacDemoLibrary.isOn { dependencies.rotations.set(id, recipe: next) }
                 #endif
             } catch {
+                Self.log.error("rotate: Photos edit failed: \(error.localizedDescription, privacy: .public)")
                 editor.close(id)
             }
         }
-        let failed = plan.recipeIds.count + photoKitIds.count - done.recipeIds.count - done.photoKitIds.count
-        if failed > 0 {
-            report(failed == 1
-                   ? String(localized: "1 photo couldn’t be rotated. Open it in the editor to try again.",
-                            comment: "Mac: Image › Rotate failed for one photo")
-                   : String(localized: "\(failed) photos couldn’t be rotated. Open them in the editor to try again.",
-                            comment: "Mac: Image › Rotate failed for several photos (more than 1)"))
-        } else if plan.skippedVideos > 0, !(done.recipeIds.isEmpty && done.photoKitIds.isEmpty) {
-            // A mixed selection: say the videos stayed as they were.
-            report(plan.skippedVideos == 1
-                   ? String(localized: "1 video wasn’t rotated. Only photos turn with Rotate.",
-                            comment: "Mac: Image › Rotate on photos and one video")
-                   : String(localized: "\(plan.skippedVideos) videos weren’t rotated. Only photos turn with Rotate.",
-                            comment: "Mac: Image › Rotate on photos and several videos (more than 1)"))
-        }
+        let turned = done.recipeIds.count + done.photoKitIds.count
+        skipped.failed = plan.recipeIds.count + photoKitIds.count - turned - skipped.unreadable - skipped.editedElsewhere
+        // A mixed selection: say the videos stayed as they were.
+        if turned > 0 { skipped.videos = plan.skippedVideos }
+        if let message = skipped.message { report(message) }
         return done
     }
+
+    private nonisolated static let log = Logger(subsystem: "com.hoangtuan.shotdex", category: "rotate")
 
     private func makePhotosEditor() -> any MacPhotosEditing {
         #if DEBUG

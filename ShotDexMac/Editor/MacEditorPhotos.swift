@@ -23,10 +23,11 @@ struct MacPhotosOpened: Sendable {
 @MainActor
 protocol MacPhotosEditing: AnyObject {
     func open(_ assetId: String) async throws -> MacPhotosOpened
-    /// Writes `recipe` into the asset. Once Photos took it, it does not
+    /// Writes `recipe` into the asset, its picture drawn from `renderRecipe`
+    /// (the same edit, its text fields filled in). Once Photos took it, it does not
     /// throw: the picture is opened again for the next Done, best effort —
     /// the new file when that went, nil when it did not (the next Done opens it).
-    func done(_ assetId: String, recipe: PhotoEditRecipe) async throws -> URL?
+    func done(_ assetId: String, recipe: PhotoEditRecipe, renderRecipe: PhotoEditRecipe) async throws -> URL?
     func close(_ assetId: String)
     /// The editor went: every session and its temporary original goes too.
     func releaseAll()
@@ -59,11 +60,11 @@ final class MacPhotosLibraryEditor: MacPhotosEditing {
         return MacPhotosOpened(url: source.info.url, committed: session.recalledRecipe, modified: asset.modificationDate)
     }
 
-    func done(_ assetId: String, recipe: PhotoEditRecipe) async throws -> URL? {
+    func done(_ assetId: String, recipe: PhotoEditRecipe, renderRecipe: PhotoEditRecipe) async throws -> URL? {
         // A Done whose reopen failed left no session: open it now.
         if sessions[assetId] == nil { _ = try await open(assetId) }
         guard let open = sessions[assetId] else { throw PhotoEditingError.unavailable }
-        _ = try await service.saveChanges(session: open.session, source: open.source, recipe: recipe, requestedFormat: .preserve)
+        _ = try await service.saveChanges(session: open.session, source: open.source, recipe: recipe, renderRecipe: renderRecipe, requestedFormat: .preserve)
         // The write retired that session; the canvas still reads its file
         // until the new one is in, so it is not released here.
         sessions[assetId] = nil
@@ -108,7 +109,7 @@ final class MacDemoPhotosEditor: MacPhotosEditing {
         return MacPhotosOpened(url: url, committed: Self.committed[assetId])
     }
 
-    func done(_ assetId: String, recipe: PhotoEditRecipe) async throws -> URL? {
+    func done(_ assetId: String, recipe: PhotoEditRecipe, renderRecipe: PhotoEditRecipe) async throws -> URL? {
         // About what a Photos write takes, so the spinner on Done is seen.
         try await Task.sleep(for: .milliseconds(600))
         if ProcessInfo.processInfo.arguments.contains("-ShotDexDemoDoneFails") { throw PhotoEditingError.cannotEncode }
@@ -205,7 +206,7 @@ extension MacEditorModel {
         doneState = .writing
         let task = Task { () -> Bool in
             do {
-                let url = try await photosEditor.done(id, recipe: recipe)
+                let url = try await photosEditor.done(id, recipe: recipe, renderRecipe: recipe)
                 guard currentId == id else { return true }
                 committedRecipe = recipe
                 doneState = .idle

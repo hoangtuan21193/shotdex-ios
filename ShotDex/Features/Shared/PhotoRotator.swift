@@ -19,6 +19,7 @@ final class PhotoRotator {
     @ObservationIgnored private let database: AppDatabase
     @ObservationIgnored private let sidecarQueue: SidecarWriteQueue
     @ObservationIgnored private let photoEditing: PhotoEditingService
+    @ObservationIgnored private let photoLibrary: PhotoLibraryService
     @ObservationIgnored private let banner: AppBannerModel
     @ObservationIgnored private var chain: Task<Void, Never>?
     /// Turns are being written: the Rotate rows wait, so taps do not stack
@@ -26,10 +27,12 @@ final class PhotoRotator {
     private(set) var isBusy = false
     @ObservationIgnored private var pending = 0
 
-    init(database: AppDatabase, sidecarQueue: SidecarWriteQueue, photoEditing: PhotoEditingService, banner: AppBannerModel) {
+    init(database: AppDatabase, sidecarQueue: SidecarWriteQueue, photoEditing: PhotoEditingService,
+         photoLibrary: PhotoLibraryService, banner: AppBannerModel) {
         self.database = database
         self.sidecarQueue = sidecarQueue
         self.photoEditing = photoEditing
+        self.photoLibrary = photoLibrary
         self.banner = banner
     }
 
@@ -59,17 +62,25 @@ final class PhotoRotator {
     func settle() async { await chain?.value }
 
     private func apply(_ plan: PhotoRotation.Plan, _ direction: PhotoRotationDirection) async {
-        var turned = 0
+        var turned = 0, skipped = PhotoRotation.Skipped()
         if !plan.recipeIds.isEmpty {
             let store = PhotoRecipeStore(database: database), ids = plan.recipeIds
-            let saved = await Task.detached(priority: .userInitiated) { () -> [String] in
-                ids.filter { id in
-                    // A recipe that does not read is not turned: saving over it would lose the edit.
-                    guard let current = try? store.recipe(photoId: id) ?? .identity else { return false }
-                    return (try? store.save(PhotoRotation.rotated(current, direction), photoId: id)) != nil
+            let (saved, unreadable) = await Task.detached(priority: .userInitiated) { () -> ([String], Int) in
+                var saved: [String] = [], unreadable = 0
+                for id in ids {
+                    do {
+                        _ = try store.turn(photoId: id, direction)
+                        saved.append(id)
+                    } catch is PhotoRecipeStore.UnreadableRecipe {
+                        unreadable += 1
+                    } catch {
+                        Self.log.error("rotate: recipe write failed: \(error.localizedDescription, privacy: .public)")
+                    }
                 }
+                return (saved, unreadable)
             }.value
             turned += saved.count
+            skipped.unreadable = unreadable
             // The sidecars carry the turn on to the folder, as an editor save does (FS-19).
             if !saved.isEmpty { await sidecarQueue.schedule(saved) }
         }
@@ -87,43 +98,30 @@ final class PhotoRotator {
         } else if !photoKitIds.isEmpty {
             report(String(localized: "Rotating…", comment: "Rotate on one photo in Photos: shown while Photos writes it"))
         }
-        var foreignEdits = 0
         for id in photoKitIds {
             guard !Task.isCancelled else { break }
             switch await turnInPhotos(id, direction) {
-            case .turned: turned += 1
-            case .editedElsewhere: foreignEdits += 1
+            case .turned:
+                turned += 1
+                // Decoded copies are kept by id, and would show the photo unturned.
+                photoLibrary.clearDecodedImageCaches()
+                NotificationCenter.default.post(name: .photoPictureChanged, object: id)
+            case .editedElsewhere: skipped.editedElsewhere += 1
             case .failed: break
             }
         }
-        let failed = plan.recipeIds.count + photoKitIds.count - turned - foreignEdits
-        if foreignEdits > 0 {
-            report(foreignEdits == 1
-                   ? String(localized: "1 photo was edited in another app and wasn’t rotated. Rotate it in Photos.",
-                            comment: "Rotate skipped a photo whose edit ShotDex did not make")
-                   : String(localized: "\(foreignEdits) photos were edited in another app and weren’t rotated. Rotate them in Photos.",
-                            comment: "Rotate skipped photos whose edits ShotDex did not make (plural)"))
-        } else if failed > 0 {
-            report(failed == 1
-                   ? String(localized: "1 photo couldn’t be rotated. Open it in the editor to try again.",
-                            comment: "Mac: Image › Rotate failed for one photo")
-                   : String(localized: "\(failed) photos couldn’t be rotated. Open them in the editor to try again.",
-                            comment: "Mac: Image › Rotate failed for several photos (more than 1)"))
-        } else if plan.skippedVideos > 0, turned > 0 {
-            report(plan.skippedVideos == 1
-                   ? String(localized: "1 video wasn’t rotated. Only photos turn with Rotate.",
-                            comment: "Mac: Image › Rotate on photos and one video")
-                   : String(localized: "\(plan.skippedVideos) videos weren’t rotated. Only photos turn with Rotate.",
-                            comment: "Mac: Image › Rotate on photos and several videos (more than 1)"))
-        }
+        skipped.failed = plan.recipeIds.count + photoKitIds.count - turned - skipped.unreadable - skipped.editedElsewhere
+        // A selection of videos only was already answered.
+        if turned > 0 { skipped.videos = plan.skippedVideos }
+        if let message = skipped.message { report(message) }
     }
+
+    private enum Outcome { case turned, editedElsewhere, failed }
 
     /// The editor's save of the recipe Photos holds, turned. An edit made in
     /// Photos or another app has no recipe here — a bare turn would replace
-    /// it — and a recipe with text in it renders its fields only in the
-    /// editor: both are left, and counted as not rotated.
-    private enum Outcome { case turned, editedElsewhere, failed }
-
+    /// it — so it is left, and said so. What is saved keeps the text
+    /// fields as typed; the picture shows them filled in.
     private func turnInPhotos(_ id: String, _ direction: PhotoRotationDirection) async -> Outcome {
         guard let asset = PhotoLibraryService.fetchAssets(ids: [id]).first else { return .failed }
         let service = photoEditing
@@ -136,15 +134,17 @@ final class PhotoRotator {
             session = opened
             if opened.recalledRecipe == nil, asset.hasAdjustments { return .editedElsewhere }
             let current = opened.recalledRecipe ?? .identity
-            // Text renders its fields only in the editor.
-            guard !current.overlays.contains(where: { $0.kind == .text }) else { return .failed }
             let next = PhotoRotation.rotated(current, direction)
             guard let option = opened.preferredSource(for: next) else { return .failed }
             // A RAW this iOS cannot read turns on its JPEG twin (FS-03.04b §4).
             let source = try await ReadableSource.load(preferred: option, among: opened.sourceOptions, isRAW: \.isRAW) {
                 try await service.loadSource($0, in: opened)
             }
-            _ = try await service.saveChanges(session: opened, source: source, recipe: next, requestedFormat: .preserve)
+            let queries = LibraryQueries(database: database)
+            let metadata = await Task.detached(priority: .userInitiated) { try? queries.metadata(assetId: id) }.value
+            _ = try await service.saveChanges(session: opened, source: source, recipe: next,
+                                              renderRecipe: next.expandingTokens(OverlayTokenValues(metadata: metadata)),
+                                              requestedFormat: .preserve)
             return .turned
         } catch {
             Self.log.error("rotate: Photos edit failed: \(error.localizedDescription, privacy: .public)")
@@ -152,7 +152,7 @@ final class PhotoRotator {
         }
     }
 
-    private static let log = Logger(subsystem: "com.hoangtuan.shotdex", category: "rotate")
+    private nonisolated static let log = Logger(subsystem: "com.hoangtuan.shotdex", category: "rotate")
 
     private func report(_ text: String) {
         banner.show(text, readingTime: AddToCollectionSheet.toastReadingTime)

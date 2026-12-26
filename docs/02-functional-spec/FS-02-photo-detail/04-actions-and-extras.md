@@ -159,6 +159,23 @@ Edit › Revert to Original… (viewer trả lời khi mở trong khung). Miễn
   từ chối hộp thoại của hệ thống thì không báo gì.
 - Bản dựng Debug: `-ShotDexFailRevert` giả lỗi của Photos để chụp cảnh báo.
 
+## 9c. Rotate
+
+⋯ → **Rotate Clockwise / Counterclockwise** quay một phần tư vòng **bản sửa** của ảnh, không đụng file gốc. Ghi ở đâu:
+[FS-21.01b §5](../FS-21-ipad-mac-style/01b-windows-and-access.md). Mac dùng chung phép quay và chung câu báo
+([FS-18.01b §2](../FS-18-mac-app/01b-menus-shortcuts-and-drag.md)). Code: `PhotoRotation`, `PhotoRotator`.
+
+- **Mọi lớp quay cùng ảnh**: chữ, hình, mũi tên, ảnh dán, kính lúp, nét vẽ giữ nguyên chỗ trên ảnh, đủ bốn lần quay là như
+  cũ. Chữ giữ nguyên chỗ xuống dòng: bề rộng khung chữ tính theo cạnh ảnh mà dòng chữ chạy dọc theo (lớp nghiêng 45–135°
+  tính theo chiều cao). Bóng đổ của chữ vẫn đổ xuống dưới.
+- Ảnh đã lật ngang vẫn quay đúng chiều người dùng bấm.
+- Chữ có trường (`{camera}`…): hình lưu ra có giá trị thật, bản sửa lưu lại vẫn giữ trường.
+- **Không ghi đè bản sửa không đọc được**: recipe hỏng hoặc của phiên bản sau được để nguyên từng byte, và ảnh sửa bằng app khác
+  cũng vậy. Một câu báo cho cả lượt, ưu tiên: không đọc được ("…Revert to Original first.") → sửa ở app khác → ghi hỏng
+  ("Try again.") → video bị bỏ qua.
+- Ảnh trong Photos: xong là trang đang xem, dải ảnh nhỏ và ô lưới vẽ lại ngay.
+- Chưa quay theo: vùng mask, điểm Heal và Red Eye của bản sửa làm trong editor cũ.
+
 ## 10. Tiêu chí nghiệm thu
 
 Board: `PH_Viewer`, `IP_Viewer`, `DI_Viewer`, `DC_Viewer` (cảnh báo, toast Hide); `*_VideoTrim` không đổi.
@@ -181,3 +198,6 @@ Các luật khác của file chưa có AC — xem [README — Việc còn nợ](
 | AC-13 | ảnh Photos đã xoay; video 4 s đã Trim còn 2 s | ⋯ → Revert to Original… → Revert | ảnh về khung gốc trong viewer và trong lưới; video dài lại 4 s; hàng Revert biến mất | ✅ `PhotoReverterTests.photosEditAndRecipeBothGo`; iPhone 26.5 (2026-12-26) `build/a2/s7.png` (ảnh, lưới), `build/a2/s4.png` (video); iPad 26.5 `build/a2/s11.png` (ảnh, dải ảnh nhỏ) |
 | AC-14 | ảnh chỉ có trong thư mục, đã xoay, sidecar mang recipe | Revert | dòng recipe mất, sidecar không còn recipe, file ảnh không đổi | ✅ `PhotoReverterTests.folderPhotoLosesItsRecipeAndItsSidecar`; iPhone 26.5 `build/a2/s5.png` |
 | AC-15 | Photos từ chối; hoặc ghi thư viện hỏng; hoặc người dùng từ chối hộp thoại hệ thống | Revert | hai trường hợp đầu: cảnh báo có lý do, OK, Try Again, chỉnh sửa còn nguyên; trường hợp ba: không báo gì | ✅ `PhotoReverterTests.refusalIsToldAndCancelIsQuiet`, `failedLibraryWriteIsTold`; iPhone 26.5 `build/a2/s1.png` (lỗi giả lập, Try Again hiện lại cảnh báo) |
+| AC-16 | ảnh có chữ hai dòng, mũi tên nghiêng, khung, nét vẽ; thường và đã lật ngang | Rotate mỗi chiều; rồi 4 lần | hình ra đúng bằng hình cũ quay 90°, từng lớp và cả chồng; 4 lần thì recipe như cũ | ✅ `PhotoRotationLayersTests.theWholePictureTurns`, `fourTurnsKeepEveryLayer`, `aCaptionKeepsItsBoxWidth`; 2026-12-26 iPhone 26.5 `build/a4/iphone-before-cw-back-ccw-grid.png`, iPad 26.5 `build/a4/ipad-save-cw-ccw.png` |
+| AC-17 | dòng `photo_recipes` không giải mã được | Rotate | dòng không đổi một byte; báo "1 photo has an edit ShotDex can’t read and wasn’t rotated. Revert to Original first." | ✅ `PhotoRotationLayersTests.anUnreadableEditIsLeftAsItIs`, `theReasonThatNeedsTheUserComesFirst`; iPhone 26.5 `build/a4/iphone-unreadable-toast.png` |
+| AC-18 | ảnh Photos có chữ "Shot on {camera}" | Rotate | hình hiện tên máy thật; bản sửa vẫn giữ `{camera}` | ✅ `PhotoRotationLayersTests.textFieldsAreFilledInOnlyForThePicture`; iPhone 26.5 `build/a4/iphone-before-cw-back-ccw-grid.png` ("Shot on D800E", còn đúng sau 3 lần quay) |

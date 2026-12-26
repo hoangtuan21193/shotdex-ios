@@ -8,23 +8,40 @@ import ShotDexKit
 struct PhotoRecipeStore: Sendable {
     let database: AppDatabase
 
+    /// The photo has an edit this version cannot read.
+    struct UnreadableRecipe: Error {}
+
+    /// Rotate: turns the photo's edit a quarter turn and returns it as saved.
+    /// Throws `UnreadableRecipe`, and writes nothing, when the row does not
+    /// decode — saving over it would lose the edit.
+    func turn(photoId: String, _ direction: PhotoRotationDirection, now: Date = Date()) throws -> PhotoEditRecipe {
+        var current = PhotoEditRecipe.identity
+        if let data = try storedData(photoId: photoId) {
+            guard let stored = try? JSONDecoder().decode(PhotoEditRecipe.self, from: data) else { throw UnreadableRecipe() }
+            current = stored
+        }
+        let turned = PhotoRotation.rotated(current, direction)
+        try save(turned, photoId: photoId, now: now)
+        return turned
+    }
+
     /// Nil when the photo was never edited, or its row does not decode.
     func recipe(photoId: String) throws -> PhotoEditRecipe? {
-        let data = try database.reader.read { db in
-            try Data.fetchOne(db, sql: "SELECT recipe FROM photo_recipes WHERE photoId = ?", arguments: [photoId])
-        }
-        return data.flatMap { try? JSONDecoder().decode(PhotoEditRecipe.self, from: $0) }
+        try storedData(photoId: photoId).flatMap { try? JSONDecoder().decode(PhotoEditRecipe.self, from: $0) }
     }
 
     /// Whether the photo has an edit to revert. A row that does not decode
     /// counts — it is an edit, just not one this version reads; an identity
     /// recipe (one brought in by a sidecar) does not.
     func hasEdit(photoId: String) throws -> Bool {
-        let data = try database.reader.read { db in
+        guard let data = try storedData(photoId: photoId) else { return false }
+        return (try? JSONDecoder().decode(PhotoEditRecipe.self, from: data))?.isIdentity != true
+    }
+
+    private func storedData(photoId: String) throws -> Data? {
+        try database.reader.read { db in
             try Data.fetchOne(db, sql: "SELECT recipe FROM photo_recipes WHERE photoId = ?", arguments: [photoId])
         }
-        guard let data else { return false }
-        return (try? JSONDecoder().decode(PhotoEditRecipe.self, from: data))?.isIdentity != true
     }
 
     /// Saves `recipe`; an identity recipe removes the row, so the photo

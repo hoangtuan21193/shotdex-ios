@@ -92,9 +92,19 @@ public enum TextOverlayLayout {
     }
 
     /// Width of the text box in pixels. Against the *width* rather than the short
-    /// edge: a wrap limit is about how far across the frame a line may run.
+    /// edge: a wrap limit is about how far across the frame a line may run. A
+    /// layer turned on its side runs along the height, so it is measured against
+    /// that — and a caption keeps its line breaks when the photo is rotated.
     public static func maximumWidth(for overlay: PhotoOverlay, extent: CGRect) -> CGFloat {
-        max(1, extent.width * CGFloat(min(max(overlay.maximumWidth, 0.05), 1)))
+        let edge = runsAlongHeight(overlay.rotationDegrees) ? extent.height : extent.width
+        return max(1, edge * CGFloat(min(max(overlay.maximumWidth, 0.05), 1)))
+    }
+
+    /// 45°…135° and the half turn from it. Half-open, so a quarter turn always
+    /// answers the other way, at 45° too.
+    private static func runsAlongHeight(_ degrees: Double) -> Bool {
+        let angle = degrees.truncatingRemainder(dividingBy: 180)
+        return (45..<135).contains(angle < 0 ? angle + 180 : angle)
     }
 
     // MARK: Font

@@ -701,6 +701,12 @@ struct PhotoDetailScreen: View {
         .onChange(of: photoLibrary.libraryChangeToken) { _, _ in probeEdits() }
         .onChange(of: dependencies.photoRotator.isBusy) { _, busy in if !busy { probeEdits() } }
         .onChange(of: fileEditorTarget?.id) { _, target in if target == nil { probeEdits() } }
+        // Same photo, new picture (Rotate, Revert to Original): draw its page again.
+        .onReceive(NotificationCenter.default.publisher(for: .photoPictureChanged)) { note in
+            guard let id = model.photoId(at: currentIndex), note.object as? String == id else { return }
+            reseatToken += 1
+            refreshCurrentPhoto()
+        }
         .onChange(of: currentIndex) { _, newIndex in
             dependencies.indexInteractionGate.touch()
             model.loadNextPageIfNeeded(currentIndex: newIndex)
@@ -2315,8 +2321,6 @@ struct PhotoDetailScreen: View {
                 // Decoded copies are kept by id, and would show the edit again.
                 photoLibrary.clearDecodedImageCaches()
                 NotificationCenter.default.post(name: .photoPictureChanged, object: request.id)
-                reseatToken += 1
-                refreshCurrentPhoto()
                 dependencies.banner.show(String(localized: "Reverted to original", comment: "Viewer: Revert to Original finished"))
             }
         }

@@ -2198,7 +2198,10 @@ struct MacRootWindow: View {
                         // Nothing edited yet: Done lights with the first change.
                     } else if let id {
                         let store = PhotoRecipeStore(database: dependencies.database)
-                        await Task.detached { try? store.save(MacDemoLibrary.viewerRecipe, photoId: id) }.value
+                        await Task.detached {
+                            try? store.save(MacDemoLibrary.viewerRecipe, photoId: id)
+                            MacDemoLibrary.spoilEditsIfAsked(store.database)
+                        }.value
                     }
                     viewerId = id
                     // `viewerFullScreen` (board `MAC_ViewerFullScreen`): the window goes full screen too.

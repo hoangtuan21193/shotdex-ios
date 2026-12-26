@@ -250,3 +250,15 @@ public enum OverlayTokenResolver {
         return (leadingSpaces + String(character) + trailingSpaces, afterSpaces)
     }
 }
+
+public extension PhotoEditRecipe {
+    /// The recipe to render: text layers say what their `{camera}` templates
+    /// stand for. The recipe to save keeps the templates.
+    func expandingTokens(_ values: OverlayTokenValues) -> PhotoEditRecipe {
+        var expanded = self
+        for index in expanded.overlays.indices where expanded.overlays[index].kind == .text {
+            expanded.overlays[index].text = OverlayTokenResolver.resolve(expanded.overlays[index].text, values: values)
+        }
+        return expanded
+    }
+}

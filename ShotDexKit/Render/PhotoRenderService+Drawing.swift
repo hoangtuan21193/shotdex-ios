@@ -21,13 +21,21 @@ import AppKit
 private final class DrawingLayerCache: @unchecked Sendable {
     static let shared = DrawingLayerCache()
 
+    /// The strokes themselves, not `data.hashValue`: `Data` hashes only its
+    /// first bytes, which a drawing and the same drawing turned share.
+    struct Key: Hashable {
+        var data: Data
+        var width: Int
+        var height: Int
+    }
+
     private static let costLimit = 192 * 1024 * 1024
     private let lock = NSLock()
-    private var entries: [String: (image: CGImage, cost: Int)] = [:]
-    private var order: [String] = []
+    private var entries: [Key: (image: CGImage, cost: Int)] = [:]
+    private var order: [Key] = []
     private var totalCost = 0
 
-    func image(forKey key: String, build: () -> CGImage?) -> CGImage? {
+    func image(forKey key: Key, build: () -> CGImage?) -> CGImage? {
         lock.lock()
         if let cached = entries[key] {
             lock.unlock()
@@ -79,8 +87,7 @@ extension PhotoRenderService {
         guard !bounds.isNull, bounds.width > 0, bounds.height > 0 else { return nil }
         let scale = CGFloat(pixelWidth) / CGFloat(drawing.canvasWidth)
 
-        // In-process cache only, so the data hash need not be stable across launches.
-        let key = "\(drawing.data.hashValue)|\(pixelWidth)x\(pixelHeight)"
+        let key = DrawingLayerCache.Key(data: drawing.data, width: pixelWidth, height: pixelHeight)
         // `PKDrawing.image(from:scale:)` renders the vector at any scale — this is
         // what keeps the marks sharp on a full-resolution export instead of
         // upscaling a bitmap.

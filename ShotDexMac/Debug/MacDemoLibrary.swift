@@ -86,6 +86,10 @@ enum MacDemoLibrary {
             recipe.adjustments.contrast = 0.15
             let store = PhotoRecipeStore(database: dependencies.database)
             for row in rows().enumerated() where row.offset % 4 == 0 { try? store.save(recipe, photoId: row.element.assetId) }
+            // Every photo a file: its edit is a recipe here, as a folder photo's is.
+            if ProcessInfo.processInfo.arguments.contains("-ShotDexFilePhotos") {
+                try? dependencies.database.writer.write { try $0.execute(sql: "UPDATE photo_copies SET kind = 'file', relativePath = photoId || '.HEIC', relativePathKey = photoId || '.heic'") }
+            }
         }
         // `hidden` (board `MAC_Hidden`): four photos of Sep 28, two of Sep 27.
         if section == "hidden" {
@@ -125,6 +129,12 @@ enum MacDemoLibrary {
         recipe.adjustments.highlights = -0.4
         recipe.adjustments.contrast = 0.15
         return recipe
+    }
+
+    /// `-ShotDexUnreadableEdits`: every edit as a later version might leave it, to see Rotate leave it be.
+    nonisolated static func spoilEditsIfAsked(_ database: AppDatabase) {
+        guard ProcessInfo.processInfo.arguments.contains("-ShotDexUnreadableEdits") else { return }
+        try? database.writer.write { try $0.execute(sql: "UPDATE photo_recipes SET recipe = ?", arguments: [Data("unreadable".utf8)]) }
     }
 
     static let originalAlbumId = "demo-original"

@@ -205,7 +205,7 @@ final class EditorBatchSaver {
         let url = folder.appendingPathComponent(name)
         try await service.writeRender(
             source: source,
-            recipe: tokensExpanded(recipe, values: OverlayTokenValues(metadata: nil)),
+            recipe: recipe.expandingTokens(OverlayTokenValues(metadata: nil)),
             format: written,
             metadata: metadata,
             resize: resize,
@@ -225,19 +225,7 @@ final class EditorBatchSaver {
     ) -> PhotoEditRecipe {
         guard recipe.overlays.contains(where: { $0.kind == .text }) else { return recipe }
         let metadata = try? libraryQueries.metadata(assetId: asset.localIdentifier)
-        return Self.tokensExpanded(recipe, values: OverlayTokenValues(metadata: metadata))
-    }
-
-    private static func tokensExpanded(_ recipe: PhotoEditRecipe, values: OverlayTokenValues) -> PhotoEditRecipe {
-        guard recipe.overlays.contains(where: { $0.kind == .text }) else { return recipe }
-        var resolved = recipe
-        resolved.overlays = recipe.overlays.map { overlay in
-            guard overlay.kind == .text else { return overlay }
-            var copy = overlay
-            copy.text = OverlayTokenResolver.resolve(overlay.text, values: values)
-            return copy
-        }
-        return resolved
+        return recipe.expandingTokens(OverlayTokenValues(metadata: metadata))
     }
 
     private static func name(of asset: PHAsset) -> String {
