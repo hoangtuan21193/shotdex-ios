@@ -261,7 +261,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .copyEdits: EditorShortcut.copyEdits.title
         case .pasteEdits: EditorShortcut.pasteEdits.title
         case .syncEdits: String(localized: "Sync Edits", comment: "Mac editor filmstrip: Sync N… (⇧⌘S)")
-        case .revertToOriginal: String(localized: "Revert to Original…", comment: "Mac editor toolbar: drop every edit of this photo")
+        case .revertToOriginal: String(localized: "Revert to Original…", comment: "Viewer menu and Mac editor toolbar: drop every edit of this photo or video")
         case .search: String(localized: "Search", comment: "Mac menu: Edit › Search")
         case .advancedSearch: String(localized: "Advanced Search…", comment: "Mac menu: Edit › Advanced Search…")
         case .asGrid: String(localized: "as Grid", comment: "Mac menu: View › as Grid")
@@ -401,7 +401,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .shareMenu, .newVideoProject: return .list(.selectionMenu)
         case .saveToPhotos: return .screen("server selection ⋯")
         case .selectAll, .deselectAll: return .list(.selectionMenu)
-        case .copyEdits, .pasteEdits, .syncEdits, .revertToOriginal, .showOriginal: return .screen("editor")
+        case .copyEdits, .pasteEdits, .syncEdits, .showOriginal: return .screen("editor")
         case .search, .advancedSearch: return .screen("Search tab")
         case .asGrid, .asList: return .screen("Library filter menu")
         case .goToDate: return .screen("Library filter menu")
@@ -468,7 +468,8 @@ enum CommandCatalog {
             [
                 [.marks, .cullFromHere],
                 // Board `PH_ViewerMore`: the turns after Copy, Print… above Slideshow.
-                [.addToCollection, .captionKeywords, .duplicate, .copy, .rotateCounterclockwise, .rotateClockwise, .liveText, .saveAsVideo],
+                [.addToCollection, .captionKeywords, .duplicate, .copy, .rotateCounterclockwise, .rotateClockwise, .revertToOriginal,
+                 .liveText, .saveAsVideo],
                 [.trim, .resize, .exportPhotos, .adjustDate, .adjustLocation, .keepOnDevice, .showOnMap],
                 [.showInAllPhotos, .viewPanorama, .chooseFrames, .print, .slideshow],
                 [.hide],
@@ -491,7 +492,7 @@ enum CommandCatalog {
     /// row is off while it is open.
     static let viewerMenuBar: Set<AppCommand> = [
         .back, .toggleInspector, .getInfo, .edit,
-        .rotateCounterclockwise, .rotateClockwise,
+        .rotateCounterclockwise, .rotateClockwise, .revertToOriginal,
         .favorite, .rating, .pick, .reject, .clearFlag,
         .adjustDate, .adjustLocation, .duplicate, .print, .delete,
     ]

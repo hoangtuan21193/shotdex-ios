@@ -131,6 +131,12 @@ struct PhotoDetailScreen: View {
     /// The Hide rows for the photo on screen (FS-19.04 §3), read on each
     /// page change rather than on every redraw.
     @State private var hideCommands: [HideCommand] = [.hide]
+    /// Where the edits of the photo on screen are; nil until read. Revert to
+    /// Original… shows only for an edited one (FS-02.04 §9b).
+    @State private var currentEdits: (id: String, edits: PhotoReverter.Edits)?
+    @State private var editsProbeTask: Task<Void, Never>?
+    @State private var pendingRevert: PendingRevert?
+    @State private var revertFailure: RevertFailure?
     @State private var editorTarget: PhotoDetailActionTarget?
     /// A file photo's copy open in the editor (FS-19.02 §3).
     @State private var fileEditorTarget: FileCopyPhoto?
@@ -689,6 +695,12 @@ struct PhotoDetailScreen: View {
                 afterSourceDeletion([pending.id])
             }
         )
+        .revertAlerts(pending: $pendingRevert, failure: $revertFailure, onRevert: revert)
+        // An edit made while the viewer is up: a turn, a file photo's
+        // editor, a change from Photos.
+        .onChange(of: photoLibrary.libraryChangeToken) { _, _ in probeEdits() }
+        .onChange(of: dependencies.photoRotator.isBusy) { _, busy in if !busy { probeEdits() } }
+        .onChange(of: fileEditorTarget?.id) { _, target in if target == nil { probeEdits() } }
         .onChange(of: currentIndex) { _, newIndex in
             dependencies.indexInteractionGate.touch()
             model.loadNextPageIfNeeded(currentIndex: newIndex)
@@ -716,6 +728,8 @@ struct PhotoDetailScreen: View {
             videoChromeHideTask = nil
             revealSavedTask?.cancel()
             revealSavedTask = nil
+            editsProbeTask?.cancel()
+            editsProbeTask = nil
             // Closing the viewer withdraws the offer: nothing is on screen to
             // hand over any more.
             handoffTask?.cancel()
@@ -804,6 +818,7 @@ struct PhotoDetailScreen: View {
         fileEditURL = currentAsset == nil ? photoLibrary.filePhotoURL(assetId) : nil
         hideCommands = dependencies.viewerAssetActions.hideCommands(ids: [assetId])
         updateFilename(assetId: assetId)
+        probeEdits()
         probeOriginal()
         publishHandoffActivity()
         projectCurrentPhoto(assetId: assetId)
@@ -1375,7 +1390,7 @@ struct PhotoDetailScreen: View {
             || panoramaTarget != nil || editorTarget != nil || fileEditorTarget != nil
             || compressionTarget != nil || videoStudioTarget != nil || cullRequest != nil
             || keepRequest != nil || fileExportRequest != nil || sourceDeletion != nil
-            || pendingHide != nil || liveVideoErrorMessage != nil || unsupportedRAWMessage != nil
+            || pendingHide != nil || pendingRevert != nil || revertFailure != nil || liveVideoErrorMessage != nil || unsupportedRAWMessage != nil
             || hasAssetActionPresentation
     }
 
@@ -1420,6 +1435,7 @@ struct PhotoDetailScreen: View {
         if canEditCurrent { rows.insert(.edit) }
         if !filePhotoIsOffline { rows.insert(.delete) }
         if !isCurrentVideo { rows.formUnion([.rotateCounterclockwise, .rotateClockwise]) }
+        if isCurrentEdited, !dependencies.photoReverter.isBusy { rows.insert(.revertToOriginal) }
         if !isFilePhoto {
             rows.formUnion([.adjustDate, .adjustLocation, .duplicate])
             if !isCurrentVideo { rows.insert(.print) }
@@ -1459,6 +1475,7 @@ struct PhotoDetailScreen: View {
         case .clearFlag: Task { await marks.apply(.flag(nil), to: [id]) }
         case .rotateCounterclockwise: rotate([id], .counterclockwise)
         case .rotateClockwise: rotate([id], .clockwise)
+        case .revertToOriginal: askToRevert(id)
         case .print: PhotoPrinter.print([id], photoLibrary: dependencies.photoLibrary, banner: dependencies.banner)
         case .duplicate: actions.duplicate(ids: [id])
         case .adjustDate: actions.presentAdjustDate(ids: [id])
@@ -1634,7 +1651,7 @@ struct PhotoDetailScreen: View {
     /// `CommandCatalogTests`).
     static let overflowCommands: Set<AppCommand> = [
         .marks, .cullFromHere, .addToCollection, .captionKeywords, .duplicate, .copy, .liveText, .saveAsVideo,
-        .rotateCounterclockwise, .rotateClockwise,
+        .rotateCounterclockwise, .rotateClockwise, .revertToOriginal,
         .trim, .resize, .exportPhotos, .adjustDate, .adjustLocation, .keepOnDevice, .showOnMap, .print,
         .showInAllPhotos, .viewPanorama, .chooseFrames, .slideshow, .hide,
     ]
@@ -1724,6 +1741,15 @@ struct PhotoDetailScreen: View {
                     Label(command.title, systemImage: command == .rotateClockwise ? "rotate.right" : "rotate.left")
                 }
                 .disabled(dependencies.photoRotator.isBusy)
+            }
+        case .revertToOriginal:
+            if isCurrentEdited {
+                Button(role: .destructive) {
+                    askToRevert(id)
+                } label: {
+                    Label(command.title, systemImage: "arrow.uturn.backward")
+                }
+                .disabled(dependencies.photoReverter.isBusy)
             }
         case .print:
             if !isCurrentVideo, !isFilePhoto {
@@ -2251,6 +2277,47 @@ struct PhotoDetailScreen: View {
                 currentMetadata?.isFavorite = newValue
             } catch {
                 // PhotoKit change failed (e.g. user denied) — leave state as is.
+            }
+        }
+    }
+
+    // MARK: Revert to Original (FS-02.04 §9b)
+
+    private var isCurrentEdited: Bool {
+        guard let currentEdits, currentEdits.id == currentMetadata?.assetId else { return false }
+        return currentEdits.edits.isEdited
+    }
+
+    private func probeEdits() {
+        editsProbeTask?.cancel()
+        guard let id = model.photoId(at: currentIndex) else { return }
+        let reverter = dependencies.photoReverter
+        editsProbeTask = Task {
+            let edits = await reverter.edits(of: id)
+            guard !Task.isCancelled else { return }
+            currentEdits = (id, edits)
+        }
+    }
+
+    private func askToRevert(_ id: String) {
+        guard let currentEdits, currentEdits.id == id else { return }
+        pendingRevert = PendingRevert(id: id, isVideo: isCurrentVideo, isInPhotos: currentEdits.edits.inPhotos)
+    }
+
+    private func revert(_ request: PendingRevert) {
+        Task {
+            switch await dependencies.photoReverter.revert(request.id) {
+            case .cancelled:
+                break
+            case .failed(let message):
+                revertFailure = RevertFailure(request: request, message: message)
+            case .reverted:
+                // Decoded copies are kept by id, and would show the edit again.
+                photoLibrary.clearDecodedImageCaches()
+                NotificationCenter.default.post(name: .photoPictureChanged, object: request.id)
+                reseatToken += 1
+                refreshCurrentPhoto()
+                dependencies.banner.show(String(localized: "Reverted to original", comment: "Viewer: Revert to Original finished"))
             }
         }
     }
@@ -4330,6 +4397,63 @@ private extension View {
     }
 }
 
+/// Revert to Original's question and its failure, out of the viewer's body
+/// for the same reason as `viewerAlerts`.
+private extension View {
+    func revertAlerts(
+        pending: Binding<PendingRevert?>,
+        failure: Binding<RevertFailure?>,
+        onRevert: @escaping (PendingRevert) -> Void
+    ) -> some View {
+        self
+            .alert(
+                "Revert to Original?",
+                isPresented: Binding(
+                    get: { pending.wrappedValue != nil },
+                    set: { if !$0 { pending.wrappedValue = nil } }
+                ),
+                presenting: pending.wrappedValue
+            ) { request in
+                Button("Cancel", role: .cancel) {}
+                Button("Revert", role: .destructive) { onRevert(request) }
+            } message: { request in
+                if request.isVideo {
+                    Text("This throws away the trim and every other edit saved to this video, including edits made in Photos.")
+                } else if request.isInPhotos {
+                    Text("This throws away every edit saved to this photo, including edits made in Photos.")
+                } else {
+                    Text("This throws away every edit saved to this photo. The file itself was never changed.")
+                }
+            }
+            .alert(
+                "Couldn't Revert to Original",
+                isPresented: Binding(
+                    get: { failure.wrappedValue != nil },
+                    set: { if !$0 { failure.wrappedValue = nil } }
+                ),
+                presenting: failure.wrappedValue
+            ) { failed in
+                Button("OK", role: .cancel) {}
+                Button("Try Again") { onRevert(failed.request) }
+            } message: { failed in
+                Text(failed.message)
+            }
+    }
+}
+
+/// A Revert to Original waiting on the viewer's confirmation.
+struct PendingRevert: Equatable {
+    let id: String
+    let isVideo: Bool
+    let isInPhotos: Bool
+}
+
+/// A Revert to Original that did not go through, and what to run again.
+struct RevertFailure: Equatable {
+    let request: PendingRevert
+    let message: String
+}
+
 /// The navigation bar of a viewer pushed in the iPad frame (FS-21.02 §3):
 /// its toolbar, inline, and gone with the rest of the chrome on a tap
 /// (FS-02 §8 D1 in the frame, AC-62). On a cover, nothing.
@@ -4362,6 +4486,9 @@ struct PendingHide: Equatable {
 }
 
 extension Notification.Name {
+    /// The picture of the photo whose id is the object changed under the
+    /// same id: tiles showing it ask for it again.
+    static let photoPictureChanged = Notification.Name("ShotDexPhotoPictureChanged")
     /// The viewer's ← → on a paused video: step the active page's player.
     static let viewerStepFrame = Notification.Name("ShotDexViewerStepFrame")
     /// The frame toolbar's Zoom › Zoom In: the page on screen zooms as a

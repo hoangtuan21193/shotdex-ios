@@ -2675,6 +2675,7 @@ final class PhotoGridCell: UICollectionViewCell {
         if #available(iOS 17.0, *) {
             hoverStyle = .init(effect: .highlight)
         }
+        NotificationCenter.default.addObserver(self, selector: #selector(pictureChanged), name: .photoPictureChanged, object: nil)
 
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
@@ -3108,6 +3109,15 @@ final class PhotoGridCell: UICollectionViewCell {
             guard let self, self.configuredAssetId == id else { return }
             self.imageView.image = image
         }
+    }
+
+    /// Same photo, new picture (Revert to Original): the tile's id did not
+    /// change, so nothing else would ask for it again.
+    @objc private func pictureChanged(_ note: Notification) {
+        guard let requestedAsset, note.object as? String == requestedAssetId else { return }
+        let size = requestedTargetSize
+        requestedAssetId = nil
+        requestThumbnail(asset: requestedAsset, targetSize: size)
     }
 
     private func requestThumbnail(asset: PHAsset?, targetSize: CGSize) {

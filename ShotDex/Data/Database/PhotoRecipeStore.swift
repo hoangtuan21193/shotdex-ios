@@ -16,6 +16,17 @@ struct PhotoRecipeStore: Sendable {
         return data.flatMap { try? JSONDecoder().decode(PhotoEditRecipe.self, from: $0) }
     }
 
+    /// Whether the photo has an edit to revert. A row that does not decode
+    /// counts — it is an edit, just not one this version reads; an identity
+    /// recipe (one brought in by a sidecar) does not.
+    func hasEdit(photoId: String) throws -> Bool {
+        let data = try database.reader.read { db in
+            try Data.fetchOne(db, sql: "SELECT recipe FROM photo_recipes WHERE photoId = ?", arguments: [photoId])
+        }
+        guard let data else { return false }
+        return (try? JSONDecoder().decode(PhotoEditRecipe.self, from: data))?.isIdentity != true
+    }
+
     /// Saves `recipe`; an identity recipe removes the row, so the photo
     /// reads as unedited again.
     func save(_ recipe: PhotoEditRecipe, photoId: String, now: Date = Date()) throws {

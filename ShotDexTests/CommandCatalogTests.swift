@@ -85,6 +85,25 @@ import Testing
         #expect(!videosOnly.contains(.print))
     }
 
+    /// FS-02.04 AC-12: Revert to Original… is in the viewer's ⋯ on every
+    /// device, and in the iPad menu bar the viewer answers it only for an
+    /// edited photo; the grid's selection never does.
+    @Test func viewerOffersRevertToOriginal() {
+        #expect(CommandCatalog.commands(on: .viewerMenu).contains(.revertToOriginal))
+        #expect(!CommandCatalog.commands(on: .selectionMenu).contains(.revertToOriginal))
+        #expect(AppCommand.revertToOriginal.phonePath == .list(.viewerMenu))
+        #expect(CommandCatalog.viewerMenuBar.contains(.revertToOriginal))
+        func enabled(_ viewer: Set<AppCommand>?) -> Set<AppCommand> {
+            ShellCommandPublisher.enabled(
+                selection: .init(count: 1, imageCount: 1, offered: [.delete]),
+                inspectorShown: nil, canGoBack: false, canSearch: true, viewerCommands: viewer
+            )
+        }
+        #expect(enabled([.revertToOriginal]).contains(.revertToOriginal))
+        #expect(!enabled([.delete]).contains(.revertToOriginal), "an unedited photo has nothing to revert")
+        #expect(!enabled(nil).contains(.revertToOriginal))
+    }
+
     /// Each view draws every row its list holds: a catalog row with no case
     /// in the view's switch would vanish into `default` (R1 review). The
     /// sets are written beside each switch, so a case deleted from a switch

@@ -121,6 +121,10 @@ private struct ViewerFilmstripCell: View {
         .accessibilityLabel(Text("\(index + 1) of \(count)", comment: "iPad viewer filmstrip: which photo of the grid a thumbnail is, e.g. 12 of 112"))
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .task(id: photoId) { load() }
+        // Same photo, new picture (Revert to Original).
+        .onReceive(NotificationCenter.default.publisher(for: .photoPictureChanged)) { note in
+            if note.object as? String == photoId { load() }
+        }
         .onDisappear { cancel() }
     }
 

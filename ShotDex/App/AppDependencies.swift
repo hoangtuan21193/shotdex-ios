@@ -143,6 +143,8 @@ final class AppDependencies {
     /// Rotate Counterclockwise / Clockwise from the viewer's ⋯ and the menu
     /// bar (FS-21.01b §5): one turn at a time, in order.
     let photoRotator: PhotoRotator
+    /// Revert to Original from the viewer (FS-02.04 §9b).
+    let photoReverter: PhotoReverter
     /// Looks opened from AirDrop, Files, Messages or Mail (FS-03.14c §4).
     let lookInbox: LookInbox
     /// The order and visibility of the Collections tab's sections.
@@ -581,6 +583,7 @@ final class AppDependencies {
         }
         self.photoRotator = PhotoRotator(database: database, sidecarQueue: sidecarQueue,
                                          photoEditing: photoEditing, banner: banner)
+        self.photoReverter = PhotoReverter(database: database, sidecarQueue: sidecarQueue)
         // A star Photos refused goes back on the tile and says so, with the
         // same command one tap away (FS-01.12 AC-10, NF-04).
         let readPhotosRatings: @Sendable ([String]) -> [String: Int] = { ids in

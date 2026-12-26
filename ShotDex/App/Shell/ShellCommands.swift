@@ -151,8 +151,9 @@ struct ShellCommands: Commands {
 
     @ViewBuilder
     private func button(_ command: AppCommand, state: ShellCommandState?) -> some View {
-        if CommandCatalog.editorMenuBar.contains(command) {
-            // The editor's rows answer for the photo on its canvas.
+        if CommandCatalog.editorMenuBar.contains(command), editor != nil || !CommandCatalog.viewerMenuBar.contains(command) {
+            // The editor's rows answer for the photo on its canvas; with no
+            // editor up, Revert to Original… is the viewer's.
             Button(command.title) { editor?.target.perform(command) }
                 .menuKey(command.menuKey)
                 .disabled(editor?.enabled.contains(command) != true)

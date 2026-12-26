@@ -1,7 +1,7 @@
 # FS-02.04 — Hành động và phụ trợ
 
 `FS-02.04` · `Features/Library/SlideshowScreen.swift` · `LivePhotoPlayerView` · `PanoramaScreen`
-· `VideoTrimScreen` · cập nhật 2026-10-02
+· `VideoTrimScreen` · cập nhật 2026-12-26
 
 **Một câu:** mọi thứ làm được với tấm ảnh đang xem — menu ⋯, và bốn màn phụ.
 
@@ -29,6 +29,7 @@
   nhất cho burst, không có mục chỉ-xem-khung riêng.
 - **Show in All Photos** hiện khi ảnh **không** mở từ Library (album, chuyến đi, memory, kết quả tìm): đóng
   viewer, về tab Library, mở lại đúng ảnh đó giữa toàn thư viện — đi chung đường với Handoff.
+- **Revert to Original…** (đỏ, ngay dưới Rotate) chỉ hiện khi ảnh hoặc video **đã có chỉnh sửa** — §9b.
 - **Resize** (trước gọi là Compress) đã rời thanh đáy vào menu này; màn đích không đổi.
 - **Hide hỏi trước** — từ iOS 16 hệ thống lấy album ảnh ẩn khỏi mọi app trừ Photos, nên app ghi được cờ mà
   không bao giờ thấy lại ảnh để bỏ ẩn ([BD-04](../../01-basic-design/BD-04-design-language.md)). Ẩn xong thì
@@ -140,6 +141,24 @@ crop 21:9 không phải panorama.
   ProRes hay Dolby Vision xuống H.264 chỉ để bỏ hai giây là phá hoại ngầm.
 - Phần toán (kẹp hai tay nắm, tối thiểu **0,3 giây**, mốc khung xem trước) là hàm thuần, có test.
 
+## 9b. Revert to Original
+
+⋯ → **Revert to Original…** bỏ mọi chỉnh sửa của đúng ảnh hay video đang xem. iPad còn có ở thanh menu:
+Edit › Revert to Original… (viewer trả lời khi mở trong khung). Miễn phí (FS-27 §3.1). Code: `PhotoReverter`.
+
+| Nằm ở đâu | Coi là "đã chỉnh" khi | Revert làm gì |
+|---|---|---|
+| Photos (ảnh, video đã Trim) | hệ thống có dữ liệu chỉnh sửa, kể cả sửa trong app Photos | hệ thống đưa về bản gốc |
+| Thư mục, ổ, server | có recipe khác identity; recipe không đọc được cũng tính là có | xoá recipe rồi ghi lại sidecar `.xmp`, để lần đọc thư mục sau không mang bản sửa về |
+| Cả hai | một trong hai | bỏ cả hai, Photos trước |
+
+- **Hỏi trước** bằng cảnh báo "Revert to Original?" (Cancel · Revert đỏ): không hoàn tác được. Lời khác nhau cho ảnh
+  Photos, video (nhắc tới đoạn đã cắt) và ảnh file (file chưa từng bị đổi).
+- Xong: viewer dựng lại trang bằng bản gốc, ô trong lưới phía sau xin lại hình, toast "Reverted to original", hàng menu biến mất.
+- **Hỏng không im lặng**: cảnh báo "Couldn't Revert to Original" + lý do + OK + Try Again; ảnh giữ nguyên. Người dùng
+  từ chối hộp thoại của hệ thống thì không báo gì.
+- Bản dựng Debug: `-ShotDexFailRevert` giả lỗi của Photos để chụp cảnh báo.
+
 ## 10. Tiêu chí nghiệm thu
 
 Board: `PH_Viewer`, `IP_Viewer`, `DI_Viewer`, `DC_Viewer` (cảnh báo, toast Hide); `*_VideoTrim` không đổi.
@@ -158,3 +177,7 @@ Các luật khác của file chưa có AC — xem [README — Việc còn nợ](
 | AC-9 | (Z5) Trim đang lưu (vòng *Saving…*) | bấm Esc | màn không đóng; lưu chạy tới xong rồi màn tự đóng | ⚠️ chưa có |
 | AC-10 | (K12) như AC-1, lỗi giả lập chỉ ở lần ghi đầu | bấm Try Again | lệnh favorite chạy lại đúng 1 lần cho đúng ảnh đó; tim đầy; không còn cảnh báo | ⚠️ chưa có |
 | AC-11 | (K12) như AC-3, lỗi giả lập ở mọi lần ghi | bấm Try Again | hộp xác nhận xoá của hệ thống hiện lại; xác nhận thì cảnh báo hiện lại; ảnh 12 vẫn hiện | ⚠️ chưa có |
+| AC-12 | ảnh chưa sửa, rồi chính ảnh đó sau Rotate; ảnh file có recipe identity | mở ⋯ (iPad: thêm menu Edit) | chưa sửa hoặc identity: không có Revert to Original…; đã sửa: có, màu đỏ | ✅ `PhotoReverterTests.onlyAnEditCountsAsEdited`, `CommandCatalogTests.viewerOffersRevertToOriginal`; iPhone 26.5 (2026-12-26) `build/a2/photo1.png`.iPad 26.5 `build/a2/s8.png` (⋯), `build/a2/s10.png` (menu Edit: bật khi đã sửa, mờ sau khi Revert) |
+| AC-13 | ảnh Photos đã xoay; video 4 s đã Trim còn 2 s | ⋯ → Revert to Original… → Revert | ảnh về khung gốc trong viewer và trong lưới; video dài lại 4 s; hàng Revert biến mất | ✅ `PhotoReverterTests.photosEditAndRecipeBothGo`; iPhone 26.5 (2026-12-26) `build/a2/s7.png` (ảnh, lưới), `build/a2/s4.png` (video); iPad 26.5 `build/a2/s11.png` (ảnh, dải ảnh nhỏ) |
+| AC-14 | ảnh chỉ có trong thư mục, đã xoay, sidecar mang recipe | Revert | dòng recipe mất, sidecar không còn recipe, file ảnh không đổi | ✅ `PhotoReverterTests.folderPhotoLosesItsRecipeAndItsSidecar`; iPhone 26.5 `build/a2/s5.png` |
+| AC-15 | Photos từ chối; hoặc ghi thư viện hỏng; hoặc người dùng từ chối hộp thoại hệ thống | Revert | hai trường hợp đầu: cảnh báo có lý do, OK, Try Again, chỉnh sửa còn nguyên; trường hợp ba: không báo gì | ✅ `PhotoReverterTests.refusalIsToldAndCancelIsQuiet`, `failedLibraryWriteIsTold`; iPhone 26.5 `build/a2/s1.png` (lỗi giả lập, Try Again hiện lại cảnh báo) |
