@@ -62,14 +62,4 @@ struct MacEditSave: Sendable {
         sidecars.writeNow([photoId])
         return true
     }
-
-    /// The editor toolbar's word once a write of `written` came back `ok`,
-    /// with `current` on screen by then: "Edited · Saved" for an edit,
-    /// nothing for a photo back at its original, "Saving…" while a newer
-    /// change still waits, "Couldn't Save" for a failed write.
-    static func state(ok: Bool, written: PhotoEditRecipe, current: PhotoEditRecipe) -> MacEditorModel.SaveState {
-        guard ok else { return .failed }
-        guard current == written else { return .saving }
-        return written == .identity ? .unchanged : .saved
-    }
 }

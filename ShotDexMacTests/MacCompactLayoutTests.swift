@@ -41,7 +41,7 @@ struct MacCompactLayoutTests {
     /// what Hide Inspector, Revert to Original… and Done need to stay out of ».
     @Test func compactToolsAreNarrower() {
         #expect(MacEditorMetrics.compactToolsWidth <= MacEditorMetrics.toolsWidth - 130)
-        #expect(MacEditorMetrics.compactToolsWidth == 5 * MacEditorMetrics.glyphCell.width + 12)
+        #expect(MacEditorMetrics.compactToolsWidth == 5 * MacTheme.Editor.glyphCell.width + 12)
     }
 
     /// A narrow toolbar's words are the row's own, shorter, and keep the

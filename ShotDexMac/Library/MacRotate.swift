@@ -154,7 +154,7 @@ final class MacPhotoRotator {
         #if DEBUG
         if MacDemoLibrary.isOn { return MacDemoPhotosEditor() }
         #endif
-        return MacPhotosLibraryEditor(renderer: PhotoRenderService())
+        return MacPhotosLibraryEditor(renderer: PhotoRenderService(), prefersJPEG: { MacEditingDefaults.editsJPEG })
     }
 
     /// Photos holds an edit of the asset (`PHAsset.hasAdjustments`). Never in the demo.

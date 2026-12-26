@@ -54,7 +54,7 @@ enum PhotoRotation {
 
     static func route(copyKinds: [String], isVideo: Bool) -> Route {
         if isVideo { return .video }
-        // The editor's own test (`MacEditorModel.isPhotosOnly`): Photos only when every copy is.
+        // The Mac's own test (`MacPhotoFiles.isPhotosOnly`): Photos only when every copy is.
         return !copyKinds.isEmpty && copyKinds.allSatisfy { $0 == "photos" } ? .photoKit : .recipe
     }
 

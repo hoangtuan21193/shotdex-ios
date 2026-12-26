@@ -859,9 +859,9 @@ private struct MacCullViewSwitch: View {
         let isOn = isGrid == grid
         return Button { isGrid = grid } label: {
             Image(systemName: symbol)
-                .font(.system(size: MacEditorMetrics.glyphSize, weight: isOn ? .semibold : .regular))
+                .font(.system(size: MacTheme.Editor.glyphSize, weight: isOn ? .semibold : .regular))
                 .foregroundStyle(isOn ? MacTheme.Editor.label : MacTheme.Editor.secondaryText)
-                .frame(width: MacEditorMetrics.glyphCell.width, height: MacEditorMetrics.glyphCell.height)
+                .frame(width: MacTheme.Editor.glyphCell.width, height: MacTheme.Editor.glyphCell.height)
                 .background(isOn ? MacTheme.Editor.pressed : Color.clear, in: Capsule())
                 .contentShape(Capsule())
         }

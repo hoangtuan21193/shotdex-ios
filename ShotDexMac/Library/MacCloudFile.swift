@@ -23,6 +23,16 @@ struct MacPhotoFile: Equatable, Sendable {
 }
 
 enum MacPhotoFiles {
+    /// The photo has no copy but the Photos library's.
+    static func isPhotosOnly(_ id: String, database: AppDatabase) async -> Bool {
+        await Task.detached(priority: .userInitiated) {
+            let kinds = (try? database.reader.read { db in
+                try String.fetchAll(db, sql: "SELECT kind FROM photo_copies WHERE photoId = ? AND missingSince IS NULL", arguments: [id])
+            }) ?? []
+            return !kinds.isEmpty && kinds.allSatisfy { $0 == "photos" }
+        }.value
+    }
+
     /// The photo's file copy — one on this Mac when it has one, else the
     /// placeholder — resolved against its source's folder and looked at
     /// without opening it; nil for a Photos or server photo. Off the main

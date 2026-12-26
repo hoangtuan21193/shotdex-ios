@@ -289,12 +289,8 @@ enum MacEditorMetrics {
     static let inspectorWidth: CGFloat = 320
     /// The tool switcher: five words, or five icons under 1100pt (FS-18.01 §4).
     static let toolsWidth: CGFloat = 316
-    /// A glyph's cell in a narrow toolbar capsule (editor tools, Cull's Loupe · Grid)
-    /// and the glyph in it.
-    static let glyphCell = CGSize(width: 34, height: 32)
-    static let glyphSize: CGFloat = 14
     /// Five cells, the capsule's 2pt between them and 2pt inset.
-    static let compactToolsWidth: CGFloat = 5 * glyphCell.width + 4 * 2 + 2 * 2
+    static let compactToolsWidth: CGFloat = 5 * MacTheme.Editor.glyphCell.width + 4 * 2 + 2 * 2
 }
 
 /// Adjust · Crop · Mask · Heal · Markup (316); five icons (182) under 1100pt.
@@ -324,7 +320,7 @@ private struct MacEditorTools: View {
             Group {
                 if isCompact {
                     Image(systemName: Self.symbol(tool))
-                        .font(.system(size: MacEditorMetrics.glyphSize, weight: isOn ? .semibold : .regular))
+                        .font(.system(size: MacTheme.Editor.glyphSize, weight: isOn ? .semibold : .regular))
                 } else {
                     // command: editorAdjust editorCrop editorMask editorHeal editorMarkup
                     Text(title)
@@ -332,7 +328,7 @@ private struct MacEditorTools: View {
                 }
             }
             .foregroundStyle(isOn ? MacTheme.Editor.label : MacTheme.Editor.secondaryText)
-            .frame(maxWidth: .infinity, minHeight: MacEditorMetrics.glyphCell.height)
+            .frame(maxWidth: .infinity, minHeight: MacTheme.Editor.glyphCell.height)
             .background(isOn ? MacTheme.Editor.pressed : Color.clear, in: Capsule())
             .contentShape(Capsule())
         }

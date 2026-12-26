@@ -103,7 +103,7 @@ enum MacPhotoOrigins {
             guard let row = byId[id], row.isImage else { continue }
             guard photos.count < limit else { overLimit += 1; continue }
             let origin: PhotoEditOrigin?
-            if await MacEditorModel.isPhotosOnly(id, database: database) {
+            if await MacPhotoFiles.isPhotosOnly(id, database: database) {
                 let asset = await Task.detached { MacOriginAssetBox(PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject) }.value
                 origin = asset.asset.map { .asset($0) }
             } else if let file = await MacPhotoFiles.resolve(id, dependencies: dependencies), !file.isPlaceholder {

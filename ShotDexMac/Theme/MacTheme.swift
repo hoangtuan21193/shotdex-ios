@@ -112,6 +112,10 @@ extension MacTheme {
     /// Tier D, pixel surfaces (Compare): always dark, the values of the
     /// editor's `EditorTheme` (iOS target) — MAC_STYLE "Mac mindset".
     enum Editor {
+        /// A glyph's cell in a narrow toolbar capsule (editor tools, Cull's Loupe · Grid)
+        /// and the glyph in it.
+        static let glyphCell = CGSize(width: 34, height: 32)
+        static let glyphSize: CGFloat = 14
         static let background = Color.black
         static let panel = Color(white: 0.055)
         static let hairline = Color.white.opacity(0.09)

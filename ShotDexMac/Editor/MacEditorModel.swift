@@ -211,9 +211,9 @@ final class MacEditorModel {
         self.dependencies = dependencies
         gateSession = GateSession(startedWith: dependencies.access.state)
         #if DEBUG
-        photosEditor = MacDemoLibrary.isOn ? MacDemoPhotosEditor() : MacPhotosLibraryEditor(renderer: PhotoRenderService())
+        photosEditor = MacDemoLibrary.isOn ? MacDemoPhotosEditor() : MacPhotosLibraryEditor(renderer: PhotoRenderService(), prefersJPEG: { MacEditingDefaults.editsJPEG })
         #else
-        photosEditor = MacPhotosLibraryEditor(renderer: PhotoRenderService())
+        photosEditor = MacPhotosLibraryEditor(renderer: PhotoRenderService(), prefersJPEG: { MacEditingDefaults.editsJPEG })
         #endif
         Self.live.add(self)
     }
@@ -344,7 +344,7 @@ final class MacEditorModel {
                 self.saveState = .held
             }
             var opened: URL?
-            if await Self.isPhotosOnly(id, database: database) {
+            if await MacPhotoFiles.isPhotosOnly(id, database: database) {
                 // A Photos library picture: its original out of Photos, and the edit Photos holds.
                 do {
                     let picture = try await self.photosEditor.open(id)
@@ -431,22 +431,12 @@ final class MacEditorModel {
             return String(localized: "This photo is in iCloud Drive and not on this Mac yet. Download it in Finder, then edit it.",
                           comment: "Mac editor: the original is not on this Mac")
         }
-        if await isPhotosOnly(id, database: dependencies.database) {
+        if await MacPhotoFiles.isPhotosOnly(id, database: dependencies.database) {
             return String(localized: "Photos library pictures can't be edited here yet. Photos in your folders and drives can.",
                           comment: "Mac editor: a Photos library picture")
         }
         return String(localized: "The file isn't reachable. Connect its drive or server, then edit it.",
                       comment: "Mac editor: a file photo whose drive or server is away")
-    }
-
-    /// The photo has no copy but the Photos library's.
-    static func isPhotosOnly(_ id: String, database: AppDatabase) async -> Bool {
-        await Task.detached(priority: .userInitiated) {
-            let kinds = (try? database.reader.read { db in
-                try String.fetchAll(db, sql: "SELECT kind FROM photo_copies WHERE photoId = ? AND missingSince IS NULL", arguments: [id])
-            }) ?? []
-            return !kinds.isEmpty && kinds.allSatisfy { $0 == "photos" }
-        }.value
     }
 
     nonisolated private static func readDetails(_ id: String, database: AppDatabase) -> Details {
@@ -2313,6 +2303,17 @@ private struct ImageBox: @unchecked Sendable {
 }
 
 
+extension MacEditSave {
+    /// The editor toolbar's word once a write of `written` came back `ok`,
+    /// with `current` on screen by then: "Edited · Saved" for an edit,
+    /// nothing for a photo back at its original, "Saving…" while a newer
+    /// change still waits, "Couldn't Save" for a failed write.
+    static func state(ok: Bool, written: PhotoEditRecipe, current: PhotoEditRecipe) -> MacEditorModel.SaveState {
+        guard ok else { return .failed }
+        guard current == written else { return .saving }
+        return written == .identity ? .unchanged : .saved
+    }
+}
 
 private extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }

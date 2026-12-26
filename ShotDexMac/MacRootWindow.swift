@@ -1564,7 +1564,7 @@ struct MacRootWindow: View {
                     #if DEBUG
                     if MacDemoLibrary.isOn { viewerEditable = true; return }
                     #endif
-                    viewerEditable = !(await MacEditorModel.isPhotosOnly(id, database: dependencies.database))
+                    viewerEditable = !(await MacPhotoFiles.isPhotosOnly(id, database: dependencies.database))
                 }
                 .onChange(of: viewerId != nil && isFullScreen) { _, isFullScreenViewer in
                     if isFullScreenViewer {
