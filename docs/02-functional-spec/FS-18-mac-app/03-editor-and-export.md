@@ -326,7 +326,8 @@ Dùng chung với iPhone: `LookPresetStore` (file Looks/looks.json), `PhotoFilte
 
 ## 4. Sheet Save and Export (D16, D17)
 
-Mở bằng nút Export trên toolbar editor hoặc File › Export ▸ Export N Photos… ⇧⌘E. Sheet ≤ **640×560**, thân cuộn.
+Mở bằng **File › Save and Export… ⇧⌘E** cho ảnh đang mở trong viewer hoặc **một** ảnh đang chọn (không ảnh nào hay nhiều
+ảnh: dòng menu mờ), không cần vào editor; nút Export trên toolbar editor mở cùng sheet đó. Sheet ≤ **640×560**, thân cuộn.
 
 | Khối | Ô |
 |---|---|
@@ -341,8 +342,8 @@ Mở bằng nút Export trên toolbar editor hoặc File › Export ▸ Export N
 
 - **Save as Copy**: ảnh thư mục, ổ, NAS → file **`‹tên› (edited).jpg`** cạnh ảnh gốc (đuôi theo Format); ảnh Photos →
   asset mới trong Photos (như Save Copy của iOS).
-- **Export Files**: ghi vào folder đã chọn. Câu dưới segmented: "Edits already save on their own. … ShotDex never
-  edits the original."
+- **Export Files**: ghi vào folder đã chọn. Câu dưới segmented: "Export Files writes to the folder you
+  choose; the original stays as it is."
 - **Color Space** (D17): popup **Original · sRGB · Display P3 · Adobe RGB**, mặc định **Original** ("keeps the photo’s
   profile"). Theo NF-05 việc này cũng làm được trên iPhone/iPad: luật "không có picker color space" của
   [FS-03.04](../FS-03-photo-editor/04-raw-and-render-graph.md) bỏ ở mọi thiết bị.
@@ -353,15 +354,22 @@ Mở bằng nút Export trên toolbar editor hoặc File › Export ▸ Export N
 
 ### 4a. Đã dựng (row 39, 2026-11-17, board `MAC_Export`)
 
-- **Lối vào:** nút **Save and Export** (`square.and.arrow.up`) trên toolbar editor, giữa Fit và Inspector; **⇧⌘E**. Sheet
+- **Không cần editor (2026-12-27):** mã nằm ở `ShotDexMac/Export/`. `MacExportModel` nhận id ảnh, tìm ảnh người dùng đang
+  thấy (`MacPictureSource`, dùng chung với Resize) và bản sửa đã lưu, render bằng `PhotoRenderService` riêng; editor đưa
+  thẳng ảnh và bản sửa đang mở. Version Original và Unmodified Original đọc file gốc chưa sửa. Không xuất được thì chân
+  sheet nói lý do: bản sửa không đọc được (bản gốc vẫn xuất được), ảnh chỉ ở server, ảnh còn trên cloud, ổ rút, Photos
+  không trả ảnh. Video: báo "Save and Export works on photos. Videos can’t be exported here."
+- **Lối vào:** File › **Save and Export… ⇧⌘E** (viewer, hoặc một ảnh chọn trong lưới); nút **Save and Export**
+  (`square.and.arrow.up`) trên toolbar editor, giữa Fit và Inspector. Sheet
   640×560, tối như editor; thân cuộn, hai cột 286pt (trái Destination + Photo, phải File Name + Watermark).
 - **Đầu:** "Save and Export", dòng `tên · máy · in “nguồn”`, popup **Preset** (Custom khi lựa chọn không khớp preset nào).
   Segmented **Save as Copy · Export Files** (`MacEditorSegments`), câu giải thích đổi theo lựa chọn — Save as Copy ghi
   luôn tên sẽ ra (`DSCF4127 (edited).jpg`).
-- **Save as Copy:** Destination chỉ một dòng "Beside the original"; không có File Name, Export As, Version (bản copy
-  luôn là bản đã sửa, đúng tên `(edited)`). Photo (Size · Format · Color Space · Quality · Metadata) và Watermark vẫn áp dụng. Ghi bằng
-  `OutputNaming.editedCopy` cạnh file gốc (` (2)` khi trùng). Ảnh chỉ có trong Photos chưa mở được trong editor, nên
-  nhánh "asset mới trong Photos" chưa có (row 40).
+- **Save as Copy:** Destination chỉ một dòng — "Beside the original", hay "Photos Library" khi ảnh chỉ có trong Photos;
+  không có File Name, Export As, Version (bản copy luôn là bản đã sửa, đúng tên `(edited)`). Photo (Size · Format · Color
+  Space · Quality · Metadata) và Watermark vẫn áp dụng. Ghi bằng `OutputNaming.editedCopy` cạnh file trong thư mục (` (2)`
+  khi trùng), kể cả khi ảnh đó cũng có trong Photos; ảnh chỉ có trong Photos → ảnh mới trong Photos
+  (`PhotoLibraryService.saveImageFile`), không file nào ghi cạnh bản tạm.
 - **Export Files:** Save To (≤ 5 folder gần đây, `ExportFolderStore`), dòng Folder (`Ổ › Folder`, ổ trong máy cũng gọi
   bằng tên ổ, ví dụ `Macintosh HD › Exports`) + **Choose…** (trình chọn folder của hệ thống), Date Folders (ví dụ
   `2026/2026-09-28` bên cạnh), If a File Exists. Photo thêm **Export As** (Unmodified Original ẩn các hàng render, ghi
@@ -369,7 +377,7 @@ Mở bằng nút Export trên toolbar editor hoặc File › Export ▸ Export N
   `{date}`), 8 chip `FileNameChip.all` xếp theo dòng, dòng "Example:". Tên, trùng tên, Date Folders đi qua
   `FileExportPlan.make` như iPhone; Replace hỏi một lần ("Replace 1 file in “Exports”?") trước byte đầu, và thay file
   cũ bằng `replaceItemAt` (file cũ chỉ mất khi file mới đã đủ). **Ảnh gốc không bao giờ bị ghi đè:** xuất vào chính
-  folder của ảnh mà tên trùng tên gốc thì luôn đánh số (Keep Both), so theo định danh file (symlink, hai đường mount
+  folder của ảnh mà tên trùng tên gốc, hay trùng JPEG máy ghi cạnh RAW, thì luôn đánh số (Keep Both), so theo định danh file (symlink, hai đường mount
   cùng một folder vẫn nhận ra), và lần ghi nào trỏ đúng vào file gốc đều bị chặn. Chân sheet nói trước: Skip sẽ bỏ ảnh
   này, hay tên sẽ được đánh số để giữ tên gốc.
 - **Bookmark trên Mac:** `ExportFolderStore` tạo và mở bookmark `.withSecurityScope` (sandbox); iOS giữ như cũ.
@@ -383,17 +391,19 @@ Mở bằng nút Export trên toolbar editor hoặc File › Export ▸ Export N
   nào cho ảnh này, một lần export trước còn đang ghi.
 - **Chạy:** sheet đóng ngay; render (`render` → `resize` → dấu → Color Space → `write`) chạy ngoài main actor trên một
   renderer riêng (preview của editor không phải xếp hàng sau nó), ghi tên tạm `.‹tên›.‹số›.shotdex-part` rồi đổi tên;
-  Date Folders chỉ được tạo lúc ghi. Toolbar (gọn, để "Edited · Saved" và Revert không bị đẩy vào menu tràn): "Saving…" + **Stop** (huỷ,
+  Date Folders chỉ được tạo lúc ghi. Toolbar của editor, viewer và lưới (toàn màn hình: toast) (gọn, để "Edited · Saved" và Revert không bị đẩy vào menu tràn): "Saving…" + **Stop** (huỷ,
   xoá file tạm, ghi "Stopped — nothing was written."); xong thì "✓ Saved" + nút folder (Show in Finder; tên file ở
   tooltip, tự ẩn sau 20 s), hoặc **Not Written** / **Not Exported** (đỏ) — bấm vào mở popover lý do bằng lời có việc
   cần làm (Skip, ổ đầy, folder chỉ đọc, ổ rút, không render được, tên là ảnh gốc) — ở lại tới khi bấm ✕. Ghi chú thuộc về lần
   export, đổi ảnh không làm mất. Activity › Background: "Exporting DSCF4127.RAF" khi đang ghi; lỗi thì thành "Couldn't
   export DSCF4127.RAF" kèm lý do, ở lại tới lần export sau — đóng editor giữa chừng vẫn thấy.
+- Ảnh chỉ trong Photos: xong thì "✓ Saved to Photos". Một lần export một lúc.
+- **Mở khoá (FS-27):** có bản sửa của ShotDex thì cả hai lối ra qua `PaidAction.photoExport`; ảnh chưa sửa và bản gốc miễn phí.
 - **Nhớ:** lựa chọn của sheet (`mac.export.choices`) và preset (`mac.export.presets`) trong UserDefaults; Metadata luôn
   bắt đầu từ mức của Settings, Version luôn Edited (như iPhone).
 - **Chưa dựng:** watchdog cho ổ rút giữa lúc ghi (iPhone bỏ sau 2 s; Mac chờ hệ thống báo lỗi — Stop vẫn bấm được),
-  xuất nhiều ảnh (sheet là của ảnh đang mở; File › Export N Photos… từ lưới chưa có), connection server
-  trong Save To, Save as Copy cho ảnh Photos, editor watermark đầy đủ (logo, nhiều lớp — Edit… chỉ sửa chữ), chip token
+  xuất nhiều ảnh (sheet là của một ảnh), connection server
+  trong Save To, editor watermark đầy đủ (logo, nhiều lớp — Edit… chỉ sửa chữ), chip token
   nằm trong ô như board (ô là chữ `{date}`), lựa chọn Live Photo Video.
 
 ## 5. File sinh ra: chỗ và tên

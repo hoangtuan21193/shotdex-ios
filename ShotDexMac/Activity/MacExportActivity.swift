@@ -6,6 +6,8 @@ enum MacExportNote: Equatable {
     /// Writing now: the toolbar offers Stop.
     case running(String)
     case written(URL)
+    /// Save as Copy of a photo that is only in Photos: a new picture there.
+    case addedToPhotos(String)
     case skipped(String)
     case failed(String)
 
@@ -38,8 +40,37 @@ final class MacExportActivity {
 
     private(set) var runs: [Run] = []
 
+    /// The last Save and Export: what the window's toolbar says of it until
+    /// it is dismissed. It outlives the sheet and the photo it was opened on.
+    private(set) var photoNote: MacExportNote?
+    @ObservationIgnored private var photoTask: Task<Void, Never>?
+    /// One Save and Export at a time.
+    var isExportingPhoto: Bool { photoNote?.isRunning == true }
+
     /// A Resize run is still writing or removing.
     var isResizing: Bool { runs.contains { $0.isResize && !$0.failed && !$0.finished } }
+
+    /// Runs one Save and Export. False when one is still writing.
+    func exportPhoto(title: String, detail: String, name: String, work: @escaping () async -> MacExportNote) -> Bool {
+        guard !isExportingPhoto else { return false }
+        photoNote = .running(name)
+        let id = begin(title: title, detail: detail, name: name)
+        photoTask = Task {
+            let note = await work()
+            end(id, note: note)
+            photoNote = note
+            photoTask = nil
+        }
+        return true
+    }
+
+    /// Stop in the toolbar: the part file is removed, nothing is written.
+    func stopPhotoExport() { photoTask?.cancel() }
+
+    func dismissPhotoNote() {
+        guard !isExportingPhoto else { return }
+        photoNote = nil
+    }
 
     func begin(title: String, detail: String, name: String, isResize: Bool = false) -> UUID {
         // A new run: older endings have been seen or are moot.

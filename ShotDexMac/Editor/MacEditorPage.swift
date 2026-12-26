@@ -57,12 +57,12 @@ struct MacEditorPage: View {
         // The page's own toolbar: the window's is the grid's, not drawn while the editor is up.
         .toolbar {
             MacEditorToolbar(model: model, showsInspector: $showsInspector, zoom: $zoom, close: close, asksRevert: $asksRevert,
-                             isCompact: isCompact)
+                             exports: dependencies.exports, isCompact: isCompact)
         }
         // In Crop, Esc puts the frame down and go back to Adjust;
         // nothing is undone — ⌘Z is there for that.
         .sheet(isPresented: $model.asksSync) { MacEditorSyncSheet(model: model, isPresented: $model.asksSync) }
-        .sheet(isPresented: $model.asksExport) { MacEditorExportSheet(model: model, isPresented: $model.asksExport) }
+        .sheet(item: $model.exportSheet) { MacExportSheet(model: $0) }
         // FS-27 §5 (row 29f): the Unlock sheet for Done, Sync and Not Saved;
         // the session keeps an allowed state; the pill once.
         .macUnlockSheet(item: $model.unlockRequest, access: dependencies.access)
@@ -84,7 +84,7 @@ struct MacEditorPage: View {
         // menu just closed): the eyedropper goes away, Crop gives way to Adjust,
         // and from Adjust the editor is left (Done first for a Photos picture).
         .background {
-            if !model.asksSync && !model.asksExport {
+            if !model.asksSync && model.exportSheet == nil {
                 Button("") {
                     if model.isPickingColor { model.isPickingColor = false } else if !model.syncTargets.isEmpty { model.syncTargets = [] }
                     else if model.tool != .adjust { model.tool = .adjust } else { leave() }
@@ -174,6 +174,7 @@ struct MacEditorToolbar: ToolbarContent {
     @Binding var zoom: MacViewerZoom
     let close: (String) -> Void
     @Binding var asksRevert: Bool
+    let exports: MacExportActivity
     /// Under 1100pt the five tools are icons with their names as tooltips.
     var isCompact = false
 
@@ -234,7 +235,7 @@ struct MacEditorToolbar: ToolbarContent {
             .fixedSize()
             .help(String(localized: "Zoom", comment: "Mac viewer toolbar: the zoom popup"))
             // ⇧⌘E is File › Save and Export…'s, ⌥⌘I View › Show Inspector's (`MacLibraryCommands`).
-            Button { model.asksExport = true } label: {
+            Button { model.openExport() } label: {
                 Label(MacCommand.saveAndExport.toolbarTitle, systemImage: "square.and.arrow.up")
             }
             .disabled(model.load != .ready)
@@ -247,9 +248,7 @@ struct MacEditorToolbar: ToolbarContent {
             .accessibilityIdentifier("editor.inspector")
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            if let note = model.exportNote {
-                MacEditorExportNoteView(note: note, stop: model.cancelExport) { model.exportNote = nil }
-            }
+            MacExportNoteView(exports: exports)
             if model.isPhotosLibrary {
                 // Nothing is in Photos until Done (board `MAC_EditPhotos`): no "Saved".
                 MacEditorDoneFailure(model: model)
@@ -352,97 +351,6 @@ private struct MacEditorTools: View {
         }
     }
 
-}
-
-/// The last export, in the toolbar: Saving… with Stop, then "Saved
-/// DSCF4127 (edited).jpg · Show in Finder" (gone after a while), or why not
-/// (stays until closed). It belongs to the export, not to the photo open.
-private struct MacEditorExportNoteView: View {
-    let note: MacExportNote
-    let stop: () -> Void
-    let dismiss: () -> Void
-
-    /// The whole line, for the tooltip of the clipped one.
-    static func words(_ note: MacExportNote) -> String {
-        switch note {
-        case .running(let name): String(localized: "Saving \(name)…", comment: "Mac editor toolbar: an export is writing")
-        case .written(let url): url.path
-        case .skipped(let words), .failed(let words): words
-        }
-    }
-
-    @State private var showsWords = false
-
-    var body: some View {
-        // Compact, so Saved status and Revert keep their places in the toolbar:
-        // a word and an icon; the file name and the reason are one click away.
-        HStack(spacing: 6) {
-            switch note {
-            case .running:
-                ProgressView().controlSize(.mini)
-                Text("Saving…", comment: "Mac editor toolbar: an export is writing").foregroundStyle(.secondary)
-                Button(String(localized: "Stop", comment: "Mac editor toolbar: stop the export"), action: stop)
-                    .buttonStyle(.link)
-                    .accessibilityIdentifier("editor.exportStop")
-            case .written(let url):
-                Label(String(localized: "Saved", comment: "Mac editor toolbar: an export was written"), systemImage: "checkmark.circle")
-                    .labelStyle(.titleAndIcon)
-                    .foregroundStyle(.secondary)
-                    .accessibilityLabel(String(localized: "Saved \(url.lastPathComponent)", comment: "Mac editor toolbar: an export was written"))
-                Button {
-                    NSWorkspace.shared.activateFileViewerSelecting([url])
-                    dismiss()
-                } label: {
-                    Image(systemName: "folder")
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .help(String(localized: "Show \(url.lastPathComponent) in Finder", comment: "Mac editor toolbar: reveal the exported file"))
-                .accessibilityLabel(String(localized: "Show in Finder", comment: "Mac editor toolbar: reveal the exported file"))
-                .accessibilityIdentifier("editor.exportReveal")
-            case .skipped, .failed:
-                Button { showsWords = true } label: {
-                    if case .failed = note {
-                        Label(String(localized: "Not Exported", comment: "Mac editor toolbar: the export failed; a click says why"),
-                              systemImage: "exclamationmark.triangle")
-                            .labelStyle(.titleAndIcon)
-                            .foregroundStyle(MacTheme.redText)
-                    } else {
-                        Label(String(localized: "Not Written", comment: "Mac editor toolbar: the export wrote nothing (Skip, Stop); a click says why"),
-                              systemImage: "info.circle")
-                            .labelStyle(.titleAndIcon)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("editor.exportWhy")
-                .popover(isPresented: $showsWords, arrowEdge: .bottom) {
-                    Text(Self.words(note))
-                        .font(.system(size: 12))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(width: 260, alignment: .leading)
-                        .padding(12)
-                }
-            }
-            if !note.isRunning {
-                Button(action: dismiss) {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Dismiss", comment: "Mac editor toolbar: hide the export note"))
-                .accessibilityIdentifier("editor.exportDismiss")
-            }
-        }
-        .font(.system(size: 12))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("editor.exportNote")
-        // A saved file is said for a while; a skip or a failure waits to be read.
-        .task(id: note) {
-            guard case .written = note else { return }
-            try? await Task.sleep(for: .seconds(20))
-            if !Task.isCancelled { dismiss() }
-        }
-    }
 }
 
 private struct MacEditorSaveStatus: View {
@@ -809,7 +717,7 @@ enum MacEditorWords {
     /// The lens, or — a phone's built-in camera, whose lens name is the phone
     /// over again ("iPhone 16 Pro back triple camera 6.765mm f/1.78") — the
     /// focal length: "24 mm" (board `MAC_EditPhotos`).
-    static func lensWords(_ details: MacEditorModel.Details) -> String? {
+    static func lensWords(_ details: MacPhotoDetails) -> String? {
         let focal = details.equivalentFocalLength ?? details.focalLength
         guard let lens = details.lens, !lens.isEmpty else {
             return focal.map { "\(Int($0.rounded())) mm" }

@@ -1,344 +1,12 @@
-import AppKit
 import ShotDexKit
 import SwiftUI
 
-/// One export the editor runs: everything worked out on the main actor,
-/// so the file work needs nothing else.
-struct MacExportRequest: Sendable {
-    var output: MacExportOutput
-    var mode: FileExportMode
-    var version: FileExportVersion
-    var preset: ResizePreset
-    var format: PhotoOutputFormat
-    var quality: Double
-    var colorSpace: ExportColorSpace
-    var metadata: MetadataLevel
-    var template: FileNameTemplate
-    var policy: FileExportConflictPolicy
-    var dateFolders: Bool
-    /// Export Files: the folder, resolved and reachable.
-    var folder: URL?
-    var folderTitle: String
-    var watermark: WatermarkStamp?
-}
-
-// MARK: - Running
-
-extension MacEditorModel {
-    /// The names this export would write over (Replace asks first, FS-03.07b §6).
-    func exportClashes(_ request: MacExportRequest) async -> Int {
-        guard request.output == .files, request.policy == .replace, let folder = request.folder,
-              let source = exportSource, let item = exportItem(request) else { return 0 }
-        return await Task.detached(priority: .userInitiated) {
-            let isAccessing = folder.startAccessingSecurityScopedResource()
-            defer { if isAccessing { folder.stopAccessingSecurityScopedResource() } }
-            return Self.plan(request, item: Self.dated(item, source: source), source: source, folder: folder).plan.replaceCount
-        }.value
-    }
-
-    /// What the folder will do to this export's name, said before the click:
-    /// Skip leaves it out; a name that is the original's own is numbered.
-    func exportOutcome(_ request: MacExportRequest) async -> String? {
-        guard request.output == .files, let folder = request.folder,
-              let source = exportSource, let item = exportItem(request) else { return nil }
-        return await Task.detached(priority: .utility) { () -> String? in
-            let isAccessing = folder.startAccessingSecurityScopedResource()
-            defer { if isAccessing { folder.stopAccessingSecurityScopedResource() } }
-            let dated = Self.dated(item, source: source)
-            let (plan, _, keepsOriginal) = Self.plan(request, item: dated, source: source, folder: folder)
-            guard let entry = plan.entries.first else { return nil }
-            let name = entry.outputs.first?.name ?? dated.filename
-            if entry.isSkipped {
-                return String(localized: "“\(name)” is already in the folder: Skip leaves this photo out.",
-                              comment: "Mac export footer: If a File Exists is Skip and the name is taken")
-            }
-            if keepsOriginal {
-                return String(localized: "Saved as “\(name)”: the original keeps its name.",
-                              comment: "Mac export footer: numbered so the original is never replaced")
-            }
-            return nil
-        }.value
-    }
-
-    /// Renders and writes the open photo, off the main actor and on the
-    /// export's own renderer, so the editor's previews never queue behind it.
-    /// The run outlives the sheet and a photo change; its result stays in the
-    /// toolbar, and a failure in Activity too. Returns false when nothing started.
-    @discardableResult
-    func export(_ request: MacExportRequest, activity: MacExportActivity) -> Bool {
-        guard !isExporting, let source = exportSource, let item = exportItem(request) else { return false }
-        flushSave()
-        isExporting = true
-        exportNote = .running(item.filename)
-        let recipe = request.version == .original ? PhotoEditRecipe.identity : recipe
-        let renderer = exportRenderer
-        let runId = activity.begin(
-            title: request.output == .copy
-                ? String(localized: "Saving a copy of \(item.filename)", comment: "Mac Activity › Background: Save as Copy is writing")
-                : String(localized: "Exporting \(item.filename)", comment: "Mac Activity › Background: Export Files is writing"),
-            detail: request.output == .copy
-                ? String(localized: "Beside the original", comment: "Mac Activity › Background: where Save as Copy writes")
-                : request.folderTitle,
-            name: item.filename)
-        exportTask = Task { [weak self] in
-            // `write` is nonisolated: it runs off the main actor, and Stop
-            // (this task's cancel) reaches its cancellation checks.
-            let note = await Self.write(request, item: Self.dated(item, source: source), source: source, recipe: recipe, renderer: renderer)
-            activity.end(runId, note: note)
-            guard let self else { return }
-            self.isExporting = false
-            self.exportNote = note
-        }
-        return true
-    }
-
-    /// Stop in the toolbar: the part file is removed, nothing is written.
-    func cancelExport() { exportTask?.cancel() }
-
-    /// The open photo as the plan sees it. No file stat here: this runs on
-    /// the main actor, and a slow mount must not hold it.
-    private func exportItem(_ request: MacExportRequest) -> FileExportItem? {
-        guard let source = exportSource else { return nil }
-        let name = details.fileName.isEmpty ? source.url.lastPathComponent : details.fileName
-        return FileExportItem(
-            id: currentId, filename: name, captureDate: details.captureDate ?? .distantPast,
-            camera: details.camera, lens: details.lens, kind: .photo,
-            // The bytes are the file the editor reads: its own name and extension.
-            files: [FileExportSourceFile(key: "photo", filename: source.url.lastPathComponent, role: .photo, isRAW: source.isRAW)],
-            pixelWidth: source.pixelWidth, pixelHeight: source.pixelHeight)
-    }
-
-    /// A photo the index has no date for is dated by its file, never by today.
-    nonisolated private static func dated(_ item: FileExportItem, source: PhotoRenderSourceInfo) -> FileExportItem {
-        guard item.captureDate == .distantPast else { return item }
-        let values = try? source.url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
-        return FileExportItem(id: item.id, filename: item.filename,
-                              captureDate: values?.creationDate ?? values?.contentModificationDate ?? Date(),
-                              camera: item.camera, lens: item.lens, kind: item.kind, files: item.files,
-                              pixelWidth: item.pixelWidth, pixelHeight: item.pixelHeight)
-    }
-
-    nonisolated private static func renderExtension(_ item: FileExportItem, _ request: MacExportRequest) -> String {
-        KitExportRenderer.format(for: item, requested: request.format).fileExtension
-    }
-
-    /// The names, worked out against the folder as it is now. The original
-    /// itself is never a name to replace: in its own folder a clash with it
-    /// is always numbered (Keep Both), whatever the sheet says.
-    nonisolated private static func plan(_ request: MacExportRequest, item: FileExportItem, source: PhotoRenderSourceInfo,
-                                         folder: URL) -> (plan: FileExportPlan, directory: URL, keepsOriginal: Bool) {
-        let sub = FileExportPlan.folder(for: item, dateFolders: request.dateFolders)
-        let directory = sub.isEmpty ? folder : folder.appendingPathComponent(sub, isDirectory: true)
-        let existing = Set((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
-        let renderExtension = renderExtension(item, request)
-        func make(_ policy: FileExportConflictPolicy) -> FileExportPlan {
-            FileExportPlan.make(items: [item], mode: request.mode, template: request.template, policy: policy,
-                                dateFolders: request.dateFolders, includesLivePhotoVideo: false,
-                                renderExtension: { _ in renderExtension }, existing: [sub: existing])
-        }
-        let original = source.url.lastPathComponent.lowercased()
-        let isOriginalsFolder = sameItem(directory, source.url.deletingLastPathComponent())
-        let plan = make(request.policy)
-        if isOriginalsFolder, plan.entries.contains(where: { entry in entry.outputs.contains { $0.name.lowercased() == original } }) {
-            return (make(.keepBoth), directory, true)
-        }
-        return (plan, directory, false)
-    }
-
-    nonisolated private static func write(_ request: MacExportRequest, item: FileExportItem, source: PhotoRenderSourceInfo,
-                                          recipe: PhotoEditRecipe, renderer: PhotoRenderService) async -> MacExportNote {
-        let manager = FileManager.default
-        do {
-            switch request.output {
-            case .copy:
-                let folder = source.url.deletingLastPathComponent()
-                let existing = Set((try? manager.contentsOfDirectory(atPath: folder.path)) ?? [])
-                let fileExtension = OutputNaming.copyExtension(of: item.filename, format: request.format,
-                                                               encodesHEIC: KitExportRenderer.supportsHEICEncoding)
-                let name = OutputNaming.editedCopy(of: item.filename, fileExtension: fileExtension, existing: existing)
-                let target = folder.appendingPathComponent(name)
-                try await place(target, replacing: false, original: source.url) { part in
-                    try await render(request, source: source, recipe: recipe, renderer: renderer,
-                                     format: fileExtension == "heic" ? .heic : .jpeg, to: part)
-                }
-                return .written(target)
-            case .files:
-                guard let folder = request.folder else {
-                    return .failed(String(localized: "Choose a folder to export to.", comment: "Mac export: no folder"))
-                }
-                let isAccessing = folder.startAccessingSecurityScopedResource()
-                defer { if isAccessing { folder.stopAccessingSecurityScopedResource() } }
-                let (plan, directory, _) = plan(request, item: item, source: source, folder: folder)
-                guard let entry = plan.entries.first else { return .failed(cantWrite) }
-                if entry.isSkipped {
-                    return .skipped(String(localized: "Skipped — \(item.filename) is already in the folder.",
-                                           comment: "Mac export: If a File Exists is Skip and the name is taken"))
-                }
-                let renderExtension = renderExtension(item, request)
-                var last: URL?
-                for output in entry.outputs {
-                    let target = directory.appendingPathComponent(output.name)
-                    try await place(target, replacing: output.replaces, original: source.url) { part in
-                        if output.source != nil {
-                            // Unmodified Original: the bytes as they are.
-                            try manager.copyItem(at: source.url, to: part)
-                        } else {
-                            try await render(request, source: source, recipe: recipe, renderer: renderer,
-                                             format: renderExtension == "heic" ? .heic : .jpeg, to: part)
-                        }
-                    }
-                    last = target
-                }
-                return last.map(MacExportNote.written) ?? .failed(cantWrite)
-            }
-        } catch is CancellationError {
-            return .skipped(String(localized: "Stopped — nothing was written.", comment: "Mac export: Stop was clicked"))
-        } catch {
-            return .failed(failure(error, output: request.output))
-        }
-    }
-
-    nonisolated private static var cantWrite: String {
-        String(localized: "ShotDex couldn't write the file. Check the folder and try again.", comment: "Mac export: the write failed")
-    }
-
-    /// What went wrong, in words that say what to do.
-    nonisolated private static func failure(_ error: Error, output: MacExportOutput) -> String {
-        if error is WouldTouchOriginal {
-            return String(localized: "Not written: that name is the original photo. Pick another name or folder.",
-                          comment: "Mac export: the export would have written over the original")
-        }
-        if error is PhotoEditingError {
-            return String(localized: "ShotDex couldn't render this photo. Undo the last change or try another format.",
-                          comment: "Mac export: the render or encode failed")
-        }
-        switch (error as? CocoaError)?.code {
-        case .fileWriteOutOfSpace?:
-            return String(localized: "The disk is full. Free some space or choose another folder.", comment: "Mac export: no space")
-        case .fileWriteNoPermission?, .fileWriteVolumeReadOnly?:
-            return output == .copy
-                ? String(localized: "The original's folder is read-only. Use Export Files to write somewhere else.",
-                         comment: "Mac export: Save as Copy cannot write beside the original")
-                : String(localized: "This folder is read-only. Choose another folder.", comment: "Mac export: no permission")
-        case .fileNoSuchFile?, .fileWriteUnknown?:
-            return output == .copy
-                ? String(localized: "The original's folder isn't reachable. Connect its drive and try again.",
-                         comment: "Mac export: Save as Copy, the drive went away")
-                : String(localized: "The folder isn't reachable. Connect its drive or choose another folder.",
-                         comment: "Mac export: the destination went away")
-        default:
-            return cantWrite
-        }
-    }
-
-    /// One file or folder, however it is reached — a symlink, a second mount
-    /// path — by its file-system identity; by path when that is unreadable.
-    nonisolated static func sameItem(_ a: URL, _ b: URL) -> Bool {
-        let key: Set<URLResourceKey> = [.fileResourceIdentifierKey]
-        if let left = try? a.resourceValues(forKeys: key).fileResourceIdentifier,
-           let right = try? b.resourceValues(forKeys: key).fileResourceIdentifier {
-            return left.isEqual(right)
-        }
-        return a.resolvingSymlinksInPath().standardizedFileURL.path == b.resolvingSymlinksInPath().standardizedFileURL.path
-    }
-
-    fileprivate struct WouldTouchOriginal: Error {}
-
-    /// Written under a hidden part name of its own and moved into place, so a
-    /// failure never leaves half a file under the real name. Replace swaps
-    /// the new file in whole (`replaceItemAt`): the old one goes only once
-    /// the new one is there (FS-03.07b §6). The original is never a target.
-    nonisolated private static func place(_ target: URL, replacing: Bool, original: URL,
-                                          write: (URL) async throws -> Void) async throws {
-        let manager = FileManager.default
-        guard !sameItem(target, original) else { throw WouldTouchOriginal() }
-        // Date Folders: made only now, so a skip or a failed render leaves no empty folder.
-        try manager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let part = target.deletingLastPathComponent()
-            .appendingPathComponent(".\(target.lastPathComponent).\(UUID().uuidString.prefix(8)).shotdex-part")
-        do {
-            try await write(part)
-            try Task.checkCancellation()
-            if replacing, manager.fileExists(atPath: target.path) {
-                _ = try manager.replaceItemAt(target, withItemAt: part)
-            } else {
-                try manager.moveItem(at: part, to: target)
-            }
-        } catch {
-            try? manager.removeItem(at: part)
-            throw error
-        }
-    }
-
-    /// The edit, then the size, the stamp and the Color Space — last, so the
-    /// stamp is drawn in the profile written (FS-03.07b §3a).
-    nonisolated private static func render(_ request: MacExportRequest, source: PhotoRenderSourceInfo, recipe: PhotoEditRecipe,
-                                           renderer: PhotoRenderService, format: PhotoOutputFormat, to url: URL) async throws {
-        var result = try await renderer.render(source: source, recipe: recipe)
-        if request.preset.kind != .original {
-            result = await renderer.resize(result, preset: request.preset, cropAnchor: .center)
-        }
-        result.watermark = request.watermark
-        if let space = request.colorSpace.cgColorSpace { result = result.converted(to: space) }
-        try Task.checkCancellation()
-        try await renderer.write(result, to: url, format: format, quality: request.quality, metadata: request.metadata)
-    }
-
-    /// The pixel size a choice writes: the cropped photo at the preset.
-    func exportPixelSize(_ preset: ResizePreset) -> CGSize? {
-        guard let source = exportSource else { return nil }
-        var width = Double(source.pixelWidth), height = Double(source.pixelHeight)
-        switch source.orientation {
-        case .left, .leftMirrored, .right, .rightMirrored: swap(&width, &height)
-        default: break
-        }
-        width *= recipe.crop.rect.width
-        height *= recipe.crop.rect.height
-        guard width >= 1, height >= 1 else { return nil }
-        let target = preset.targetPixelSize(sourceWidth: Int(width.rounded()), sourceHeight: Int(height.rounded()))
-        return target.width > 0 && target.height > 0 ? target : CGSize(width: width.rounded(), height: height.rounded())
-    }
-
-    /// About how many bytes the file will be.
-    func estimatedExportBytes(_ request: MacExportRequest) async -> Int64? {
-        guard let source = exportSource else { return nil }
-        if request.output == .files, request.mode == .unmodifiedOriginal {
-            let url = source.url
-            return await Task.detached(priority: .utility) {
-                (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
-            }.value
-        }
-        let options = PhotoExportOptions(format: request.format == .preserve ? .jpeg : request.format, quality: request.quality,
-                                         preset: request.preset, metadata: request.metadata, cropAnchor: .center)
-        let recipe = request.version == .original ? PhotoEditRecipe.identity : recipe
-        return (try? await exportRenderer.estimatedEncodedByteCount(source: source, recipe: recipe, options: options)).map(Int64.init)
-    }
-
-    /// The words a watermark's tokens are filled with for this photo.
-    var exportTokenValues: OverlayTokenValues {
-        let date = details.captureDate.map { $0.formatted(date: .abbreviated, time: .omitted) }
-        return OverlayTokenValues(
-            camera: details.camera, lens: details.lens,
-            focal: details.focalLength.map { "\(Int($0.rounded())) mm" },
-            aperture: details.aperture.map { "f/\($0.formatted(.number.precision(.fractionLength(0...1))))" },
-            shutter: details.shutter.map { "\($0) s" },
-            iso: details.iso.map { "ISO \($0)" },
-            date: date,
-            filename: details.fileName)
-    }
-
-    /// The photo the editor shows, for the watermark card.
-    var exportPreview: CGImage? { preview }
-}
-
-// MARK: - Sheet
-
 /// "Save and Export" (board `MAC_Export`, FS-18.03 §4): one sheet of
-/// 640×560 over the editor, its body scrolling. Opened by Export in the
-/// toolbar and ⇧⌘E.
-struct MacEditorExportSheet: View {
-    @Bindable var model: MacEditorModel
-    @Binding var isPresented: Bool
+/// 640×560, its body scrolling. File › Save and Export… (⇧⌘E) opens it over
+/// the viewer or the grid; the editor's Export opens the same one.
+struct MacExportSheet: View {
+    let model: MacExportModel
+    @Environment(\.dismiss) private var dismiss
     @Environment(MacDependencies.self) private var dependencies
 
     @State private var choices = MacExportChoices.remembered()
@@ -385,6 +53,8 @@ struct MacEditorExportSheet: View {
     private var settings: FileExportSettings { choices.files }
     private var isCopy: Bool { choices.output == .copy }
     private var rendersPhoto: Bool { isCopy || settings.mode == .currentVersion }
+    private var source: FileExportVersion { isCopy ? .edited : settings.mode == .unmodifiedOriginal ? .original : version }
+    private var isExporting: Bool { dependencies.exports.isExportingPhoto }
     private var sizePreset: ResizePreset { sizes.allPresets.first { $0.id == settings.presetId } ?? .original }
 
     var body: some View {
@@ -434,9 +104,15 @@ struct MacEditorExportSheet: View {
         .onChange(of: version) { _, _ in refresh() }
         // Edit… rewrote the text of the preset in use: the card and Export follow.
         .onChange(of: signatures.presets) { _, _ in refresh() }
+        // The picture asked for: the edit, or the untouched original once that is chosen.
+        .task(id: source) {
+            await model.open(source)
+            if !Task.isCancelled { refresh() }
+        }
         .onDisappear {
             refreshTask?.cancel()
             resolveTask?.cancel()
+            model.close()
         }
         .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
         .onDisappear { gateTask?.cancel() }
@@ -510,9 +186,12 @@ struct MacEditorExportSheet: View {
                 }
                 .frame(width: 236)
                 Text(isCopy
-                     ? String(localized: "Edits already save on their own. Save as Copy adds \(copyName) beside the photo; ShotDex never edits the original.",
-                              comment: "Mac export: what Save as Copy does")
-                     : String(localized: "Edits already save on their own. Export Files writes to the folder you choose; ShotDex never edits the original.",
+                     ? model.savesToPhotos
+                         ? String(localized: "Save as Copy adds \(copyName) to Photos; the original stays as it is.",
+                                  comment: "Mac export: what Save as Copy does to a photo that is only in Photos")
+                         : String(localized: "Save as Copy adds \(copyName) beside the photo; the original stays as it is.",
+                                  comment: "Mac export: what Save as Copy does")
+                     : String(localized: "Export Files writes to the folder you choose; the original stays as it is.",
                               comment: "Mac export: what Export Files does"))
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -542,7 +221,14 @@ struct MacEditorExportSheet: View {
     private var besideOriginal: some View {
         section(String(localized: "Destination", comment: "Mac export section")) {
             row(String(localized: "Save To", comment: "Mac export row")) {
-                Text("Beside the original", comment: "Mac export: Save as Copy writes next to the photo").font(.system(size: 12))
+                Group {
+                    if model.savesToPhotos {
+                        Text("Photos Library", comment: "Mac Resize: the Photos library as a source")
+                    } else {
+                        Text("Beside the original", comment: "Mac export: Save as Copy writes next to the photo")
+                    }
+                }
+                .font(.system(size: 12))
             }
         }
     }
@@ -871,7 +557,7 @@ struct MacEditorExportSheet: View {
     /// "2048 × 1365 px · JPEG 80% · about 1.1 MB".
     private var fileLine: String {
         var parts: [String] = []
-        if let size = model.exportPixelSize(sizePreset) {
+        if let size = model.pixelSize(sizePreset, version: source) {
             parts.append("\(Int(size.width).formatted()) × \(Int(size.height).formatted()) px")
         }
         let format = KitExportRenderer.format(for: FileExportItem(id: "", filename: model.details.fileName, captureDate: Date(),
@@ -894,7 +580,7 @@ struct MacEditorExportSheet: View {
             }
             .accessibilityIdentifier("export.savePreset")
             VStack(alignment: .leading, spacing: 1) {
-                Text(summary).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(summary).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.85)
                 if let line = disabledReason ?? outcomeLine {
                     Text(line).foregroundStyle(disabledReason != nil ? MacTheme.redText : .secondary).lineLimit(2)
                         .accessibilityIdentifier("export.reason")
@@ -902,7 +588,7 @@ struct MacEditorExportSheet: View {
             }
             .font(.system(size: 11))
             Spacer(minLength: 8)
-            Button(String(localized: "Cancel", comment: "Mac export")) { isPresented = false }
+            Button(String(localized: "Cancel", comment: "Mac export")) { dismiss() }
                 .keyboardShortcut(.cancelAction)
                 .accessibilityIdentifier("export.cancel")
             Button {
@@ -913,7 +599,7 @@ struct MacEditorExportSheet: View {
             }
             .keyboardShortcut(.defaultAction)
             .buttonStyle(MacPushButtonStyle(isDefault: true, defaultWeight: .medium))
-            .disabled(!canExport || isStarting || model.isExporting)
+            .disabled(!canExport || isStarting)
             .accessibilityIdentifier("export.go")
         }
     }
@@ -937,11 +623,15 @@ struct MacEditorExportSheet: View {
 
     /// Why Export is off, said in the footer instead of a silent grey button.
     private var disabledReason: String? {
-        if model.isExporting {
+        if isExporting {
             return String(localized: "Still saving the last export — Export is back when it finishes.",
-                          comment: "Mac export footer: an export of this editor is running")
+                          comment: "Mac export footer: an earlier export is still running")
         }
-        guard model.load == .ready else { return String(localized: "The photo is still opening.", comment: "Mac export footer") }
+        switch model.load(source) {
+        case .loading: return String(localized: "The photo is still opening.", comment: "Mac export footer")
+        case .unavailable(let reason): return reason
+        case .ready: break
+        }
         if choices.watermark.isEnabled && rendersPhoto && request.watermark == nil {
             return stampTemplate == nil
                 ? String(localized: "Write the watermark with Edit…, or turn it off.", comment: "Mac export footer: no watermark text")
@@ -972,7 +662,7 @@ struct MacEditorExportSheet: View {
         var folderURL: URL?
         if case .available(let url) = folderState { folderURL = url }
         let stamp = choices.watermark.isEnabled && rendersPhoto ? stampTemplate.flatMap { template -> WatermarkStamp? in
-            guard case .stamp(let stamp) = WatermarkPlan.decide(template, values: model.exportTokenValues) else { return nil }
+            guard case .stamp(let stamp) = WatermarkPlan.decide(template, values: model.tokenValues) else { return nil }
             return stamp
         } : nil
         return MacExportRequest(
@@ -1031,14 +721,14 @@ struct MacEditorExportSheet: View {
         refreshTask?.cancel()
         let request = request
         let isCopy = isCopy
-        let place = isCopy ? model.exportSource?.url.deletingLastPathComponent() : request.folder
+        let place = isCopy ? model.copyFolder(source) : request.folder
         let stamp = request.watermark
-        let preview = model.exportPreview
+        let preview = model.preview(source)
         refreshTask = Task {
             // A slider drag or a typed name sends many changes: only the last is measured.
             try? await Task.sleep(for: .milliseconds(150))
             guard !Task.isCancelled else { return }
-            let bytes = await model.estimatedExportBytes(request)
+            let bytes = await model.estimatedBytes(request)
             guard !Task.isCancelled else { return }
             estimate = bytes
             let free = await Task.detached(priority: .utility) { () -> String? in
@@ -1051,7 +741,7 @@ struct MacEditorExportSheet: View {
             }.value
             guard !Task.isCancelled else { return }
             freeLine = free
-            let outcome = await model.exportOutcome(request)
+            let outcome = await model.outcome(request)
             guard !Task.isCancelled else { return }
             outcomeLine = outcome
             let card = await Task.detached(priority: .utility) { MacExportWords.card(preview, stamp: stamp) }.value
@@ -1083,7 +773,7 @@ struct MacEditorExportSheet: View {
         isStarting = true
         defer { isStarting = false }
         let request = request
-        if await model.exportClashes(request) > 0 {
+        if await model.clashes(request) > 0 {
             pendingRequest = request
             asksReplace = true
         } else {
@@ -1095,10 +785,9 @@ struct MacEditorExportSheet: View {
         refreshTask?.cancel()
         // FS-27 §3.2: Save as Copy and Export of the edit need ShotDex
         // Unlock after the free week; the untouched original is free (§3.1).
-        guard request.version != .original, model.recipe != .identity else { start(request); return }
-        let paid: PaidAction = request.output == .copy ? .editorSaveAsCopy : .editorExport
+        guard model.needsUnlock(request) else { start(request); return }
         gateTask = Task {
-            await dependencies.access.runPaid(paid, session: model.gateSession, present: { unlockRequest = $0 }) {
+            await dependencies.access.runPaid(.photoExport, session: model.session, present: { unlockRequest = $0 }) {
                 // The sheet went while the purchase was read: nothing starts.
                 guard !Task.isCancelled else { return }
                 start(request)
@@ -1108,7 +797,7 @@ struct MacEditorExportSheet: View {
 
     /// Closes only when the export started.
     private func start(_ request: MacExportRequest) {
-        if model.export(request, activity: dependencies.exports) { isPresented = false }
+        if model.run(request) { dismiss() }
     }
 
     // MARK: Pieces
@@ -1127,163 +816,4 @@ struct MacEditorExportSheet: View {
     }
 
     private var rowDivider: some View { Divider().padding(.leading, 10) }
-}
-
-/// The watermark's words, written here (Mac has no signature editor yet):
-/// one text layer, its name the text itself.
-private struct MacExportWatermarkEditor: View {
-    let store: SignaturePresetStore
-    @Binding var presetID: UUID?
-    /// Saving words turns the stamp on: that is why they were written.
-    @Binding var isEnabled: Bool
-    @Binding var isPresented: Bool
-    @State private var text = ""
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Watermark Text", comment: "Mac export: the watermark editor's title").font(.system(size: 13, weight: .semibold))
-            TextField(String(localized: "© 2026 Your Name", comment: "Mac export: watermark text placeholder"), text: $text)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 260)
-                .accessibilityIdentifier("export.watermarkField")
-                .onSubmit(save)
-            Text("Tokens like {camera} or {date} are filled in for each photo.", comment: "Mac export: the watermark text takes tokens")
-                .font(.system(size: 11)).foregroundStyle(.secondary)
-            HStack {
-                Spacer()
-                Button(String(localized: "Save", comment: "Mac export: keep the watermark text"), action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
-                    .accessibilityIdentifier("export.watermarkSave")
-            }
-        }
-        .padding(16)
-        .onAppear {
-            text = store.presets.first { $0.id == presetID }?.layers.first { $0.kind == .text }?.text ?? ""
-        }
-    }
-
-    private func save() {
-        let words = text.trimmingCharacters(in: .whitespaces)
-        guard !words.isEmpty else { return }
-        // Settings may have changed the presets since this sheet read them.
-        store.reload()
-        if var preset = store.presets.first(where: { $0.id == presetID }),
-           let index = preset.layers.firstIndex(where: { $0.kind == .text }) {
-            preset.layers[index].text = words
-            if preset.layers.count == 1 { preset.name = words }
-            store.upsert(preset)
-        } else {
-            var layer = PhotoOverlay(kind: .text)
-            layer.text = words
-            let preset = SignaturePreset(name: words, createdAt: Date(), layers: [layer])
-            store.upsert(preset)
-            presetID = preset.id
-        }
-        isEnabled = true
-        isPresented = false
-    }
-}
-
-/// The token chips: as many to a line as fit.
-private struct MacExportChipFlow: Layout {
-    var spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 260
-        var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > 0, x + size.width > width { x = 0; y += line + spacing; line = 0 }
-            x += size.width + spacing
-            widest = max(widest, x - spacing)
-            line = max(line, size.height)
-        }
-        return CGSize(width: min(width, widest), height: y + line)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, line: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > bounds.minX, x + size.width > bounds.maxX { x = bounds.minX; y += line + spacing; line = 0 }
-            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            line = max(line, size.height)
-        }
-    }
-}
-
-private struct MacExportChipStyle: ButtonStyle {
-    /// The board's token pill.
-    static let radius: CGFloat = 6
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 12))
-            .foregroundStyle(MacTheme.Editor.label)
-            .padding(.horizontal, 8)
-            .frame(height: 22)
-            .background(configuration.isPressed ? MacTheme.Editor.pressed : MacTheme.Editor.fill,
-                        in: RoundedRectangle(cornerRadius: Self.radius))
-            .contentShape(RoundedRectangle(cornerRadius: Self.radius))
-    }
-}
-
-enum MacExportWords {
-    #if DEBUG
-    /// `-ShotDexExportTest` cleared the remembered choices this launch.
-    @MainActor static var testWasReset = false
-    #endif
-
-    static func anchor(_ anchor: WatermarkAnchor) -> String {
-        switch anchor {
-        case .topLeft: String(localized: "Top Left", comment: "Watermark placement")
-        case .top: String(localized: "Top", comment: "Watermark placement")
-        case .topRight: String(localized: "Top Right", comment: "Watermark placement")
-        case .left: String(localized: "Left", comment: "Watermark placement")
-        case .center: String(localized: "Center", comment: "Watermark placement")
-        case .right: String(localized: "Right", comment: "Watermark placement")
-        case .bottomLeft: String(localized: "Bottom Left", comment: "Watermark placement")
-        case .bottom: String(localized: "Bottom", comment: "Watermark placement")
-        case .bottomRight: String(localized: "Bottom Right", comment: "Watermark placement")
-        }
-    }
-
-    /// The watermark card's picture: the editor's frame, small, stamped.
-    nonisolated static func card(_ preview: CGImage?, stamp: WatermarkStamp?) -> CGImage? {
-        guard let preview else { return nil }
-        var image = CIImage(cgImage: preview)
-        let scale = min(1, 240 / max(image.extent.width, image.extent.height))
-        image = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
-        image = image.transformed(by: CGAffineTransform(translationX: -image.extent.minX, y: -image.extent.minY))
-        if let stamp { image = PhotoRenderService.applyWatermark(stamp, to: image) }
-        return CIContext().createCGImage(image, from: image.extent.integral)
-    }
-}
-
-/// One row of a section card (board: 30pt, label 13pt). A row with no title
-/// gives its whole width to the control — a checkbox under the labels.
-private struct MacExportRow<Content: View>: View {
-    let title: String
-    let content: Content
-    @Environment(\.macExportLabelWidth) private var labelWidth
-
-    var body: some View {
-        HStack(spacing: 8) {
-            if !title.isEmpty {
-                Text(title).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1)
-                    .frame(width: labelWidth, alignment: .leading)
-            }
-            content.frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .font(.system(size: 13))
-        .padding(.horizontal, 10)
-        .frame(minHeight: 30)
-    }
-}
-
-extension EnvironmentValues {
-    /// The label column of the export sheet's rows: 100 left, 72 right.
-    @Entry var macExportLabelWidth: CGFloat = 100
 }

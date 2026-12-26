@@ -191,7 +191,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         case .showInFinder: String(localized: "Show in Finder", comment: "Mac menu: File › Show in Finder")
         case .uploadToServer: String(localized: "Upload to Server…", comment: "Mac menu: File › Upload to Server…")
         case .share: String(localized: "Share", comment: "Mac toolbar")
-        case .saveAndExport: String(localized: "Save and Export…", comment: "Mac menu: File › Save and Export… (the editor's Save and Export sheet)")
+        case .saveAndExport: String(localized: "Save and Export…", comment: "Mac menu: File › Save and Export… (one photo: a copy, or a file in a folder)")
         case .close: String(localized: "Close", comment: "Mac menu: File › Close")
         case .undo: String(localized: "Undo", comment: "Mac editor toolbar")
         case .redo: String(localized: "Redo", comment: "Mac editor toolbar")

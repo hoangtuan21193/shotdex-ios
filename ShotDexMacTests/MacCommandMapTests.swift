@@ -119,6 +119,16 @@ struct MacCommandMapTests {
         #expect(studio == [VideoStudioCopy.shortcutName(.export)])
     }
 
+    /// Save and Export… is of one photo: the viewer's, else the one selected.
+    /// With none or several it is dimmed (01b §1).
+    @Test func saveAndExportIsOfOnePhoto() {
+        #expect(MacCommand.saveAndExport.menu == .file && MacCommand.saveAndExport.keyLabel == "⇧⌘E")
+        #expect(MacLibraryTarget.exportedPhoto(viewer: "v", selection: ["a", "b"]) == "v")
+        #expect(MacLibraryTarget.exportedPhoto(viewer: nil, selection: ["a"]) == "a")
+        #expect(MacLibraryTarget.exportedPhoto(viewer: nil, selection: []) == nil)
+        #expect(MacLibraryTarget.exportedPhoto(viewer: nil, selection: ["a", "b"]) == nil)
+    }
+
     /// The menu-bar rows the 01b map gives a key keep it: a key moved by hand
     /// in one place and not in the map would fail here.
     @Test func theStandardMapsKeys() {

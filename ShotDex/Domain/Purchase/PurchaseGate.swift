@@ -9,7 +9,6 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     // Editor (FS-03): output of an edit.
     case editorSave
     case editorSaveAsCopy
-    case editorExport
     case editorShare
     /// Copy/Paste Edits onto other photos — saving into another photo.
     case pasteEdits
@@ -22,6 +21,9 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     /// Save an edit of a photo on a server (FS-17.06).
     case serverEditSave
     // Other tools' output.
+    /// Save and Export of an edited photo, Mac (FS-18.03 §4). The original
+    /// and an unedited photo are free.
+    case photoExport
     case videoStudioExport
     case videoStudioShare
     case collageSave
@@ -60,7 +62,7 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     /// The sentence the Unlock sheet opens with (FS-27 §3.2, second column).
     var reason: GateReason {
         switch self {
-        case .editorSave, .editorSaveAsCopy, .editorExport, .editorShare, .pasteEdits, .batchEdit,
+        case .editorSave, .editorSaveAsCopy, .editorShare, .photoExport, .pasteEdits, .batchEdit,
              .viewerRotate, .viewerTrim, .serverEditSave:
             .savingEdits
         case .videoStudioExport, .videoStudioShare: .exportingVideo
@@ -80,8 +82,8 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     /// chặn": nothing is lost by closing the sheet).
     var followUp: GateFollowUp {
         switch self {
-        case .editorSave, .editorSaveAsCopy, .editorExport, .editorShare, .serverEditSave: .editsStayOpen
-        case .pasteEdits, .batchEdit, .viewerRotate, .viewerTrim: .photosUnchanged
+        case .editorSave, .editorSaveAsCopy, .editorShare, .serverEditSave: .editsStayOpen
+        case .photoExport, .pasteEdits, .batchEdit, .viewerRotate, .viewerTrim: .photosUnchanged
         case .videoStudioExport, .videoStudioShare: .draftKept
         case .collageSave, .markupSave, .combineSave, .resizeSave: .workStaysOpen
         case .compressVideos: .originalsKept

@@ -302,9 +302,9 @@ final class MacResizeModel: Identifiable {
         previewTask = Task {
             try? await Task.sleep(for: .milliseconds(120))
             guard !Task.isCancelled else { return }
-            let source: MacResizeSource
+            let source: MacPictureSource
             do {
-                source = try await MacResizeSource.open(row, dependencies: dependencies)
+                source = try await MacPictureSource.open(row, dependencies: dependencies)
             } catch {
                 guard !Task.isCancelled, previewId == row.id else { return }
                 before = nil
@@ -520,106 +520,6 @@ struct MacResizeFolder: Equatable, Sendable {
     }
 }
 
-// MARK: - Reading originals
-
-/// The picture one photo is resized from: a file, and what is still to be drawn on it.
-struct MacResizeSource: Sendable {
-    let url: URL
-    let recipe: PhotoEditRecipe
-    /// Written for this run or preview: removed after use.
-    let isTemporary: Bool
-    /// The folder the photo lives in, which no copy is ever written to.
-    let homeFolder: URL?
-
-    nonisolated func discard() {
-        guard isTemporary else { return }
-        try? FileManager.default.removeItem(at: url)
-    }
-
-    /// The picture the user sees (FS-18.04 §4a): Photos' own picture of the
-    /// photo when it is there with an edit, or is only there; else its folder
-    /// or drive file. Throws when that picture cannot be had — the photo then
-    /// fails and keeps its original.
-    @MainActor
-    static func open(_ row: MacResizeModel.Row, dependencies: MacDependencies) async throws -> MacResizeSource {
-        let id = row.id, database = dependencies.database
-        let turns = dependencies.rotations.turns(of: id)
-        #if DEBUG
-        if MacDemoLibrary.isOn {
-            return try await Task.detached(priority: .userInitiated) {
-                guard let url = MacDemoLibrary.pictureFiles(for: [id]).first else { throw PhotoEditingError.missingSource }
-                return MacResizeSource(url: url, recipe: try recipe(id, fromPhotos: row.kind == .photos, turns: turns, database: database),
-                                       isTemporary: false, homeFolder: url.deletingLastPathComponent())
-            }.value
-        }
-        #endif
-        guard row.kind != .server else { throw PhotoEditingError.missingSource }
-        if let url = try await photosPicture(row.photosId ?? id, onlyEdited: row.kind != .photos) {
-            let file = row.kind == .photos ? nil : await MacPhotoFiles.resolve(id, dependencies: dependencies)
-            do {
-                return MacResizeSource(url: url, recipe: try recipe(id, fromPhotos: true, turns: turns, database: database),
-                                       isTemporary: true, homeFolder: file?.url.deletingLastPathComponent())
-            } catch {
-                try? FileManager.default.removeItem(at: url)
-                throw error
-            }
-        }
-        guard row.kind != .photos, let file = await MacPhotoFiles.resolve(id, dependencies: dependencies), !file.isPlaceholder else {
-            throw PhotoEditingError.missingSource
-        }
-        return try await Task.detached(priority: .userInitiated) {
-            MacResizeSource(url: file.url, recipe: try recipe(id, fromPhotos: false, turns: turns, database: database),
-                            isTemporary: false, homeFolder: file.url.deletingLastPathComponent())
-        }.value
-    }
-
-    /// What is drawn on the file. Photos' picture has its edit in it already,
-    /// so it takes only the turn the app shows; a folder file takes the whole
-    /// edit kept in ShotDex, its text fields filled in.
-    nonisolated static func recipe(_ id: String, fromPhotos: Bool, turns: Int, database: AppDatabase) throws -> PhotoEditRecipe {
-        guard !fromPhotos else {
-            var recipe = PhotoEditRecipe.identity
-            recipe.crop.quarterTurns = QuarterTurn.normalized(turns)
-            return recipe
-        }
-        guard let recipe = try PhotoRecipeStore(database: database).wholeRecipe(photoId: id) else { return .identity }
-        guard !recipe.overlays.isEmpty else { return recipe }
-        return recipe.expandingTokens(OverlayTokenValues(metadata: try? LibraryQueries(database: database).metadata(assetId: id)))
-    }
-
-    /// The Photos picture written to a temporary file: the edited one when it
-    /// is edited, else its original. Nil when the photo is not in Photos, or
-    /// is not edited there and only an edit was asked for.
-    nonisolated private static func photosPicture(_ assetId: String, onlyEdited: Bool) async throws -> URL? {
-        let resource = try await Task.detached(priority: .userInitiated) { () -> PhotosResource? in
-            guard let asset = PhotoLibraryService.fetchAssets(ids: [assetId]).first else { return nil }
-            let resources = PHAssetResource.assetResources(for: asset)
-            let isEdited = try ResizeSource.startsFromEdit(resources: resources.map(\.type), hasAdjustments: asset.hasAdjustments)
-            guard isEdited || !onlyEdited else { return nil }
-            return resources.first { $0.type == (isEdited ? .fullSizePhoto : .photo) }.map(PhotosResource.init)
-        }.value
-        guard let resource else { return nil }
-        let folder = MacPhotosExport.folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let url = folder.appendingPathComponent(resource.resource.originalFilename)
-        let options = PHAssetResourceRequestOptions()
-        options.isNetworkAccessAllowed = true
-        do {
-            try await PHAssetResourceManager.default().writeData(for: resource.resource, toFile: url, options: options)
-        } catch {
-            try? FileManager.default.removeItem(at: folder)
-            try Task.checkCancellation()
-            throw PhotoEditingError.missingSource
-        }
-        return url
-    }
-
-    /// `@unchecked`: PHAssetResource never changes.
-    private struct PhotosResource: @unchecked Sendable {
-        let resource: PHAssetResource
-    }
-}
-
 // MARK: - Preview pictures
 
 enum MacResizePreview {
@@ -709,9 +609,9 @@ struct MacResizeWriter {
     @MainActor
     func write(_ row: MacResizeModel.Row, preset: ResizePreset, quality: Double, format: PhotoOutputFormat,
                metadata: MetadataLevel) async throws -> Written {
-        let source: MacResizeSource
+        let source: MacPictureSource
         do {
-            source = try await MacResizeSource.open(row, dependencies: dependencies)
+            source = try await MacPictureSource.open(row, dependencies: dependencies)
         } catch {
             // Stop during an iCloud download reads as Stop, not as an unreadable photo.
             try Task.checkCancellation()

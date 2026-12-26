@@ -61,6 +61,8 @@ struct MacPhotoMenuHost: ViewModifier {
             .sheet(item: $menu.keepRequest) { request in
                 MacKeepSheet(request: request) { menu.keepRequest = nil }
             }
+            // File › Save and Export… (board `MAC_Export`).
+            .sheet(item: $menu.exportRequest) { MacExportSheet(model: $0) }
             .alert(String(localized: "Couldn't Delete", comment: "Mac: a delete failed"),
                    isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
                 Button(String(localized: "OK", comment: "Delete: dismiss"), role: .cancel) {}

@@ -38,28 +38,12 @@ final class MacEditorModel {
         case held
     }
 
-    /// What the toolbar's subtitle says of the photo open.
-    struct Details: Equatable, Sendable {
-        var fileName = ""
-        var sourceName: String?
-        var camera: String?
-        var lens: String?
-        var iso: Int?
-        var focalLength: Double?
-        var aperture: Double?
-        var shutter: String?
-        /// Full-frame equivalent, for a phone's built-in camera ("24 mm").
-        var equivalentFocalLength: Double?
-        /// When it was taken: Export's file names and Date Folders.
-        var captureDate: Date?
-    }
-
     let ids: [String]
     private(set) var index: Int
     var currentId: String { ids[index] }
 
     private(set) var load = Load.loading
-    private(set) var details = Details()
+    private(set) var details = MacPhotoDetails()
     private(set) var recipe = PhotoEditRecipe.identity
     private(set) var history = PhotoEditHistory()
     private(set) var preview: CGImage?
@@ -326,9 +310,9 @@ final class MacEditorModel {
         let renderer = self.renderer
         openTask?.cancel()
         openTask = Task { [weak self] in
-            let read = await Task.detached(priority: .userInitiated) { () -> (PhotoEditRecipe?, Details) in
+            let read = await Task.detached(priority: .userInitiated) { () -> (PhotoEditRecipe?, MacPhotoDetails) in
                 let recipe = try? PhotoRecipeStore(database: database).recipe(photoId: id)
-                return (recipe, Self.readDetails(id, database: database))
+                return (recipe, MacPhotoDetails.read(id, database: database))
             }.value
             guard let self, !Task.isCancelled, generation == self.generation else { return }
             self.details = read.1
@@ -437,33 +421,6 @@ final class MacEditorModel {
         }
         return String(localized: "The file isn't reachable. Connect its drive or server, then edit it.",
                       comment: "Mac editor: a file photo whose drive or server is away")
-    }
-
-    nonisolated private static func readDetails(_ id: String, database: AppDatabase) -> Details {
-        (try? database.reader.read { db -> Details in
-            var details = Details()
-            if let row = try Row.fetchOne(db, sql: """
-                SELECT originalFilename, COALESCE(normalizedCameraModel, cameraModel) AS camera,
-                       COALESCE(normalizedLensModel, lensModel) AS lens, iso, focalLength, aperture, shutterSpeedDisplay, creationDate,
-                       COALESCE(equivalentFocalLength, focalLengthIn35mm) AS equivalentFocal
-                FROM photo_metadata WHERE assetId = ?
-                """, arguments: [id]) {
-                details.fileName = row["originalFilename"] ?? ""
-                details.camera = row["camera"]
-                details.lens = row["lens"]
-                details.iso = row["iso"]
-                details.focalLength = row["focalLength"]
-                details.aperture = row["aperture"]
-                details.shutter = row["shutterSpeedDisplay"]
-                details.equivalentFocalLength = row["equivalentFocal"]
-                details.captureDate = (row["creationDate"] as Int64?).map { Date(timeIntervalSince1970: TimeInterval($0)) }
-            }
-            details.sourceName = try String.fetchOne(db, sql: """
-                SELECT s.name FROM photo_copies c JOIN sources s ON s.id = c.sourceId
-                WHERE c.photoId = ? AND c.missingSince IS NULL ORDER BY c.kind = 'photos' LIMIT 1
-                """, arguments: [id])
-            return details
-        }) ?? Details()
     }
 
     private func loadEditedIds() {
@@ -623,19 +580,18 @@ final class MacEditorModel {
 
     // MARK: Export (FS-18.03 §4)
 
-    /// The Save and Export sheet is up.
-    var asksExport = false
-    /// What the last export of this photo came to, said in the toolbar.
-    var exportNote: MacExportNote?
-    @ObservationIgnored var exportTask: Task<Void, Never>?
-    /// An export is writing: a second click on Export does not start another.
-    var isExporting = false
-    /// The file the editor renders, for the export.
-    var exportSource: PhotoRenderSourceInfo? { source }
-    /// The export's own renderer: a full-size render and its estimates never
-    /// queue in front of the editor's previews.
-    var exportRenderer: PhotoRenderService { exportService }
-    @ObservationIgnored private let exportService = PhotoRenderService()
+    /// The Save and Export sheet, while it is up.
+    var exportSheet: MacExportModel?
+
+    func openExport() {
+        guard exportSheet == nil, load == .ready, let source else { return }
+        flushSave()
+        exportSheet = MacExportModel(photoId: currentId, dependencies: dependencies, details: details, source: source, recipe: recipe,
+                                     isPhotosLibrary: isPhotosLibrary, preview: preview, session: gateSession)
+    }
+
+    /// Done's own renderer, so reading the new file never queues behind the previews.
+    @ObservationIgnored let doneRenderer = PhotoRenderService()
     /// A photo the sync cannot write, and why — said in the sheet before anything is written.
     struct SyncSkip: Identifiable, Equatable {
         let id: String
@@ -698,7 +654,7 @@ final class MacEditorModel {
         checkTask = Task { [weak self] in
             var skips: [SyncSkip] = []
             for id in targets {
-                let name = await Task.detached(priority: .userInitiated) { Self.readDetails(id, database: dependencies.database).fileName }.value
+                let name = await Task.detached(priority: .userInitiated) { MacPhotoDetails.read(id, database: dependencies.database).fileName }.value
                 guard let url = await Self.sourceURL(id, dependencies: dependencies) else {
                     skips.append(SyncSkip(id: id, name: name, reason: await Self.unavailableReason(id, dependencies: dependencies)))
                     continue

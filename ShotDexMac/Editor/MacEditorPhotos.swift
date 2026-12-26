@@ -78,7 +78,7 @@ extension MacEditorModel {
                 guard currentId == id else { return true }
                 committedRecipe = recipe
                 doneState = .idle
-                if let url, let info = try? await exportRenderer.inspectSource(at: url), generationForDone == generation {
+                if let url, let info = try? await doneRenderer.inspectSource(at: url), generationForDone == generation {
                     replaceSource(info)
                 }
                 return true

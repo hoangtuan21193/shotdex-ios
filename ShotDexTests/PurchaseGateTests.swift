@@ -66,7 +66,7 @@ final class PurchaseGateTests {
     @Test func gateTableMatchesTheSpec() {
         let expected: [PaidAction: (GateReason, GateKind)] = [
             .editorSave: (.savingEdits, .save), .editorSaveAsCopy: (.savingEdits, .save),
-            .editorExport: (.savingEdits, .save), .editorShare: (.savingEdits, .save),
+            .photoExport: (.savingEdits, .save), .editorShare: (.savingEdits, .save),
             .pasteEdits: (.savingEdits, .save), .batchEdit: (.savingEdits, .save),
             .viewerRotate: (.savingEdits, .save), .viewerTrim: (.savingEdits, .save),
             .serverEditSave: (.savingEdits, .save),

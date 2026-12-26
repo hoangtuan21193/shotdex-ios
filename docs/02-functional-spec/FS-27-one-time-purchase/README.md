@@ -102,7 +102,7 @@ màn biến mất trong lúc đọc quyền mua → không bắt đầu gì; exp
 mua xong tự mở bảng Save; Save as Copy của ảnh file → `.editorSaveAsCopy`; Paste Edits nhiều ảnh (nút `Paste onto N Photos`,
 đọc lại ảnh sau màn mua); xoay (Viewer, thanh menu iPad); cắt video (`Save` của Trim, đọc lại video); Video Studio
 `Export`; Collage Save/Share/Retry; Combine (Panorama, HDR, Focus Stack); Resize; Compress Videos. Mac: Done (`.editorSave`,
-chỉ chạy lại cho đúng ảnh đã bấm), sheet Save and Export (`.editorSaveAsCopy` / `.editorExport`; bản gốc, ảnh chưa sửa
+chỉ chạy lại cho đúng ảnh đã bấm), sheet Save and Export, mở từ File, viewer hay Editor (`.photoExport`; bản gốc, ảnh chưa sửa
 miễn phí), Paste Edits trong Viewer, Sync N (`.batchEdit`), xoay ⌘R/⌥⌘R (Undo của lần xoay vừa làm không hỏi), Video
 Studio Export, Collage, Combine, Resize, Compress. **Ảnh file** (recipe tự lưu, FS-19.02): sau tuần, bản sửa **giữ trong
 Editor**, không ghi (`GateSession.holdsWrites` — cả lúc còn đọc quyền mua, ghi ngay khi đọc xong mà được phép); thanh

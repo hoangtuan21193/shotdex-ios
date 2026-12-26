@@ -435,6 +435,11 @@ struct MacRootWindow: View {
                      comment: "Mac editor: what Revert to Original does")
             }
         }
+        // The full-screen viewer has no toolbar to say how an export ended.
+        .onChange(of: dependencies.exports.photoNote) { _, note in
+            guard isFullScreen, viewerId != nil, let note, !note.isRunning else { return }
+            MacDependencies.showToast(MacExportNoteLine.words(note))
+        }
         .modifier(MacSupportSheetHost())
         .modifier(MacCommonPhotosRunHost(runId: $commonPhotosRunId))
         .modifier(MacIngestHost(selection: $selection))
@@ -1872,6 +1877,8 @@ struct MacRootWindow: View {
                 || burstFrames != nil || commonPhotosRunId != nil ? nil
                 : viewerId != nil ? { viewerId = nil } : canGoBack ? { goBack() } : nil,
             edit: viewerId != nil && viewerEditable && editor == nil ? { openEditor() } : nil,
+            export: showsPhotos && MacLibraryTarget.exportedPhoto(viewer: viewerId, selection: ids) != nil
+                ? { MacLibraryTarget.exportedPhoto(viewer: viewerId, selection: ids).map(photoMenu.export) } : nil,
             share: showsPhotos && !(viewerId.map { [$0] } ?? ids).isEmpty
                 ? { service in photoMenu.share(viewerId.map { [$0] } ?? ids, with: service) } : nil,
             showsSidebar: columnVisibility != .detailOnly,
@@ -2542,6 +2549,7 @@ struct MacRootWindow: View {
             Button { viewerId = nil } label: { Label(MacCommand.back.title, systemImage: "chevron.left") }
                 .help(String(localized: "Back to \(selection?.title ?? "Library") (\(MacCommand.back.keyLabel) or Esc)", comment: "Mac viewer toolbar: Back tooltip (place, then Go › Back's key)"))
         }
+        exportNote
         ToolbarItemGroup(placement: .primaryAction) {
             // "Fit ▾" hugging its word (board), in the same capsule as the photo's actions.
             Menu {
@@ -2610,6 +2618,7 @@ struct MacRootWindow: View {
         if isAlbumOpen {
             if #available(macOS 26, *) { ToolbarSpacer(.flexible) }
         }
+        exportNote
         if selection == .onThisDay {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button { showsDatePicker.toggle() } label: {
@@ -2662,6 +2671,16 @@ struct MacRootWindow: View {
             }
         }
         shareAndInspector
+    }
+
+    /// How the last Save and Export went, in a capsule of its own before the
+    /// commands. No item without one: an empty group would leave an empty capsule.
+    @ToolbarContentBuilder
+    private var exportNote: some ToolbarContent {
+        if dependencies.exports.photoNote != nil {
+            ToolbarItemGroup(placement: .primaryAction) { MacExportNoteView(exports: dependencies.exports) }
+            if #available(macOS 26, *) { ToolbarSpacer(.fixed, placement: .primaryAction) }
+        }
     }
 
     /// Share and the panel's toggle.

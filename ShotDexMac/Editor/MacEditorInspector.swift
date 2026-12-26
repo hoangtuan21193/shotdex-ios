@@ -355,11 +355,11 @@ private struct MacEditorHistogramCard: View {
 }
 
 enum MacEditorExposure {
-    static func iso(_ details: MacEditorModel.Details) -> String { details.iso.map { "ISO \($0)" } ?? "—" }
-    static func focal(_ details: MacEditorModel.Details) -> String {
+    static func iso(_ details: MacPhotoDetails) -> String { details.iso.map { "ISO \($0)" } ?? "—" }
+    static func focal(_ details: MacPhotoDetails) -> String {
         details.focalLength.map { "\(Int($0.rounded())) mm" } ?? "—"
     }
-    static func aperture(_ details: MacEditorModel.Details) -> String {
+    static func aperture(_ details: MacPhotoDetails) -> String {
         details.aperture.flatMap { MetadataFormatter.aperture($0) } ?? "—"
     }
 }

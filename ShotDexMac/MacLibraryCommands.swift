@@ -5,6 +5,11 @@ import SwiftUI
 /// FS-18.01b §2): the window publishes it as a focused scene value, so with
 /// two library windows each menu command acts on the front one.
 struct MacLibraryTarget {
+    /// The one photo Save and Export… is of: the viewer's, else the only one selected.
+    static func exportedPhoto(viewer: String?, selection: [String]) -> String? {
+        viewer ?? (selection.count == 1 ? selection[0] : nil)
+    }
+
     var hasSelection: Bool
     /// On Duplicates: ⌘⌫ deletes its marked photos (nil elsewhere, or with none marked).
     var deleteMarkedDuplicates: (() -> Void)? = nil
@@ -51,6 +56,9 @@ struct MacLibraryTarget {
     var back: (() -> Void)? = nil
     /// Image › Edit ⌘E (the viewer's Edit): nil without a viewer, or for a photo it cannot edit.
     var edit: (() -> Void)? = nil
+    /// File › Save and Export… ⇧⌘E: the viewer's photo, else the one photo
+    /// selected; nil with none or several.
+    var export: (() -> Void)? = nil
     /// File › Share ▸ (the toolbar's Share): the viewer's photo, else the selection; nil with neither.
     var share: ((NSSharingService) -> Void)? = nil
     /// View › Show Sidebar / Hide Sidebar ⌃⌘S (the toolbar's sidebar button).
@@ -255,10 +263,12 @@ struct MacLibraryCommands: Commands {
             }
             .disabled(library?.hasSelection != true)
             Divider()
-            // The editor's Save and Export sheet (board `MAC_Edit`).
-            Button(MacCommand.saveAndExport.title) { editor?.model.asksExport = true }
-                .macKey(.saveAndExport)
-                .disabled(editor?.model.load != .ready)
+            // The viewer's photo or the one selected (board `MAC_Export`); in the editor, the photo open there.
+            Button(MacCommand.saveAndExport.title) {
+                if let editor { editor.model.openExport() } else { library?.export?() }
+            }
+            .macKey(.saveAndExport)
+            .disabled(editor.map { $0.model.load != .ready } ?? (library?.export == nil))
         }
     }
 }

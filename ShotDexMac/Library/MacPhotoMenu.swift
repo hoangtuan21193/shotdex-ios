@@ -24,6 +24,25 @@ final class MacPhotoMenu: NSObject {
     var failure: String?
     /// Keep on This Mac… asked for these: the window shows its sheet (`MacPhotoMenuHost`).
     var keepRequest: MacKeepRequest?
+    /// File › Save and Export… asked for a photo: the window shows its sheet (`MacPhotoMenuHost`).
+    var exportRequest: MacExportModel?
+    @ObservationIgnored private var isOpeningExport = false
+
+    /// Save and Export… on one photo. A video has nothing it can write, and says so.
+    func export(_ id: String) {
+        guard exportRequest == nil, !isOpeningExport else { NSSound.beep(); return }
+        isOpeningExport = true
+        Task {
+            defer { isOpeningExport = false }
+            guard let model = await MacExportModel.make(photoId: id, dependencies: dependencies) else {
+                failure = String(localized: "Save and Export works on photos. Videos can’t be exported here.",
+                                 comment: "Mac: File › Save and Export… on a video")
+                return
+            }
+            exportRequest = model
+        }
+    }
+
     /// Bumped when stars, flags or favorites changed: the list reads its
     /// details again.
     private(set) var marksGeneration = 0

@@ -6,6 +6,7 @@
     "-ShotDexDemoLibrary",
     "-ShotDexSection",
     "viewer",
+    "-ShotDexFilePhotos",
     "-ShotDexExportTest"
    ]
   },
@@ -634,7 +635,7 @@
   },
   {
    "action": "click",
-   "label": "editor.exportWhy"
+   "label": "export.note.why"
   },
   {
    "action": "wait",
@@ -650,7 +651,7 @@
   },
   {
    "action": "click",
-   "label": "editor.exportWhy"
+   "label": "export.note.why"
   },
   {
    "action": "wait",
@@ -722,7 +723,7 @@
   },
   {
    "action": "click",
-   "label": "editor.exportDismiss"
+   "label": "export.note.dismiss"
   },
   {
    "action": "wait",
@@ -794,7 +795,7 @@
   },
   {
    "action": "click",
-   "label": "editor.exportReveal"
+   "label": "export.note.reveal"
   },
   {
    "action": "wait",

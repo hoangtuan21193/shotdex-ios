@@ -1,0 +1,464 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "viewer",
+    "-ShotDexFilePhotos",
+    "-ShotDexExportTest"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "resize",
+   "width": 1440,
+   "height": 860
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "menu",
+   "text": "Image>Rotate Clockwise"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "menu",
+   "text": "File>Save and Export…"
+  },
+  {
+   "action": "waitFor",
+   "label": "export.go",
+   "seconds": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "01-folder-copy"
+  },
+  {
+   "action": "dump",
+   "name": "01-folder-copy"
+  },
+  {
+   "action": "click",
+   "label": "Export Files"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.2
+  },
+  {
+   "action": "click",
+   "label": "export.addWatermark"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.8
+  },
+  {
+   "action": "click",
+   "label": "export.editWatermark"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "export.watermarkField"
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "© 2026 Test Studio"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.4
+  },
+  {
+   "action": "click",
+   "label": "export.watermarkSave"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.6
+  },
+  {
+   "action": "screenshot",
+   "name": "02-folder-watermark"
+  },
+  {
+   "action": "dump",
+   "name": "02-folder-watermark"
+  },
+  {
+   "action": "click",
+   "label": "export.go"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "03-folder-saved"
+  },
+  {
+   "action": "dump",
+   "name": "03-folder-saved"
+  },
+  {
+   "action": "key",
+   "text": "e",
+   "modifiers": "cmd,shift"
+  },
+  {
+   "action": "waitFor",
+   "label": "export.go",
+   "seconds": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "click",
+   "label": "Save as Copy"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.2
+  },
+  {
+   "action": "click",
+   "label": "export.go"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "04-folder-copy-saved"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexExportTest"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "All Photos",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "click",
+   "label": "Grid View",
+   "type": "radioButton"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "menu",
+   "text": "File"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.8
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Save and Export…",
+   "type": "menuItem"
+  },
+  {
+   "action": "screenshot",
+   "name": "05-menu-none"
+  },
+  {
+   "action": "dump",
+   "name": "05-menu-none"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "x": 0.33,
+   "y": 0.2
+  },
+  {
+   "action": "wait",
+   "seconds": 1.2
+  },
+  {
+   "action": "key",
+   "text": "e",
+   "modifiers": "cmd,shift"
+  },
+  {
+   "action": "waitFor",
+   "label": "export.go",
+   "seconds": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "export.addWatermark"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.8
+  },
+  {
+   "action": "click",
+   "label": "export.editWatermark"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "export.watermarkField"
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "typeText",
+   "text": "© 2026 Test Studio"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.4
+  },
+  {
+   "action": "click",
+   "label": "export.watermarkSave"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.6
+  },
+  {
+   "action": "screenshot",
+   "name": "06-photos-copy"
+  },
+  {
+   "action": "dump",
+   "name": "06-photos-copy"
+  },
+  {
+   "action": "click",
+   "label": "export.go"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "07-photos-saved"
+  },
+  {
+   "action": "dump",
+   "name": "07-photos-saved"
+  },
+  {
+   "action": "key",
+   "text": "e",
+   "modifiers": "cmd,shift"
+  },
+  {
+   "action": "waitFor",
+   "label": "export.go",
+   "seconds": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Export Files"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.2
+  },
+  {
+   "action": "click",
+   "label": "export.go"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "dump",
+   "name": "08-photos-file-saved"
+  },
+  {
+   "action": "key",
+   "text": "a",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "menu",
+   "text": "File"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.8
+  },
+  {
+   "action": "assertDisabled",
+   "label": "Save and Export…",
+   "type": "menuItem"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "viewer",
+    "-ShotDexFilePhotos",
+    "-ShotDexUnreadableEdits",
+    "-ShotDexExportTest"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "e",
+   "modifiers": "cmd,shift"
+  },
+  {
+   "action": "waitFor",
+   "label": "export.go",
+   "seconds": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertDisabled",
+   "label": "export.go"
+  },
+  {
+   "action": "screenshot",
+   "name": "09-unreadable"
+  },
+  {
+   "action": "dump",
+   "name": "09-unreadable"
+  },
+  {
+   "action": "click",
+   "label": "Export Files"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "export.version"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.6
+  },
+  {
+   "action": "click",
+   "label": "Original",
+   "type": "menuItem"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertEnabled",
+   "label": "export.go"
+  },
+  {
+   "action": "screenshot",
+   "name": "10-unreadable-original"
+  },
+  {
+   "action": "dump",
+   "name": "10-unreadable-original"
+  }
+ ]
+}

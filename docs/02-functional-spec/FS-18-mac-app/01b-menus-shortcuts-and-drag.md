@@ -53,6 +53,8 @@ phần theo ngữ cảnh.
   Presets and History — trước là ⌥⌘P, trùng Start Culling Pass), Show Original, as Loupe + Show ▸ (Cull), File › Share ▸, Save and
   Export… ⇧⌘E, Edit › Copy Edits ⇧⌘C / Paste Edits ⇧⌘V / Revert to Original…, Image › Edit ⌘E, Image › Editor ▸ (5 công cụ, chưa
   phím chữ) + Done ⌘↩, View › Play Slideshow (tắt). Z ở Editor Mac chưa gắn (chưa có 1:1).
+- **Save and Export… ⇧⌘E (2026-12-27, AC-296):** của **một** ảnh — ảnh trong Viewer, không thì ảnh duy nhất đang chọn; trong
+  Editor là ảnh đang sửa. Không chọn ảnh nào hoặc chọn nhiều: dòng mờ ([03 §4a](03-editor-and-export.md)).
 - Không phím: Rescan, Merge N Groups…, Show in Library, Advanced Search…, Go to Date…, Window › ShotDex.
 - **Không có** New Window và Open in New Window ⌥⌘O (user 2026-11-23, luật ít cửa sổ — 01 §5).
 - **Rotate (2026-11-23, row 24h2, AC-20):** Rotate Counterclockwise ⌘R · Rotate Clockwise ⌥⌘R tác động lên ảnh đang mở

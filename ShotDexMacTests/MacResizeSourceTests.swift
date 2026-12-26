@@ -18,9 +18,9 @@ import Testing
         var edit = Self.recipe(turns: 1)
         edit.adjustments.exposure = 0.3
         try PhotoRecipeStore(database: database).save(edit, photoId: "p")
-        let drawn = try MacResizeSource.recipe("p", fromPhotos: false, turns: 1, database: database)
+        let drawn = try MacPictureSource.recipe("p", fromPhotos: false, turns: 1, database: database)
         #expect(drawn.crop.quarterTurns == 1 && drawn.adjustments.exposure == 0.3)
-        #expect(try MacResizeSource.recipe("other", fromPhotos: false, turns: 0, database: database).isIdentity)
+        #expect(try MacPictureSource.recipe("other", fromPhotos: false, turns: 0, database: database).isIdentity)
     }
 
     /// An edit this version cannot read fails the photo, so its original
@@ -31,7 +31,7 @@ import Testing
             try db.execute(sql: "INSERT INTO photo_recipes (photoId, recipe, updatedAt) VALUES ('p', ?, 1)", arguments: [Data("unreadable".utf8)])
         }
         #expect(throws: PhotoRecipeStore.UnreadableRecipe.self) {
-            try MacResizeSource.recipe("p", fromPhotos: false, turns: 0, database: database)
+            try MacPictureSource.recipe("p", fromPhotos: false, turns: 0, database: database)
         }
     }
 
@@ -42,7 +42,7 @@ import Testing
         var edit = Self.recipe(turns: 1)
         edit.adjustments.exposure = 0.3
         try PhotoRecipeStore(database: database).save(edit, photoId: "p")
-        #expect(try MacResizeSource.recipe("p", fromPhotos: true, turns: 0, database: database).isIdentity)
-        #expect(try MacResizeSource.recipe("p", fromPhotos: true, turns: 1, database: database) == Self.recipe(turns: 1))
+        #expect(try MacPictureSource.recipe("p", fromPhotos: true, turns: 0, database: database).isIdentity)
+        #expect(try MacPictureSource.recipe("p", fromPhotos: true, turns: 1, database: database) == Self.recipe(turns: 1))
     }
 }

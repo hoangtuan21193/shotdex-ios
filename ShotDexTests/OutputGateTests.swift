@@ -40,9 +40,9 @@ final class OutputGateTests {
         #expect(EditorUnlockPill.duration == .seconds(4))
         #expect(UnlockCopy.editorPill == "Editing is free. Saving needs ShotDex Unlock.")
         #expect(UnlockCopy.editedNotSaved == "Edited · Not Saved")
-        // Save, Save as Copy, Export, a server photo's Export…: the sheet
+        // Save, Save as Copy, a server photo's Export…: the sheet
         // with `gateSave` and "your edits stay open"; nothing written.
-        for action in [PaidAction.editorSave, .editorSaveAsCopy, .editorExport, .serverEditSave] {
+        for action in [PaidAction.editorSave, .editorSaveAsCopy, .serverEditSave] {
             var saved = 0
             var request: UnlockRequest?
             await store.runPaid(action, session: session, present: { request = $0 }) { saved += 1 }
@@ -97,6 +97,7 @@ final class OutputGateTests {
             (.combineSave, .savingCombinedPhotos, .workStaysOpen),
             (.resizeSave, .savingResizedCopies, .workStaysOpen),
             (.compressVideos, .compressingVideos, .originalsKept),
+            (.photoExport, .savingEdits, .photosUnchanged),
             (.pasteEdits, .savingEdits, .photosUnchanged),
             (.batchEdit, .savingEdits, .photosUnchanged),
             (.viewerRotate, .savingEdits, .photosUnchanged),
@@ -278,9 +279,9 @@ final class OutputGateTests {
         #expect(GateCallSites.asked(in: """
             let action: PaidAction? = isCopy
                 ? .editorSaveAsCopy
-                : .editorExport
+                : .photoExport
             runPaid(action) { start() }
-            """) == [.editorSaveAsCopy, .editorExport])
+            """) == [.editorSaveAsCopy, .photoExport])
         #expect(GateCallSites.asked(in: """
             controller.pasteEdits(from: clip)
             let a = 1
@@ -344,12 +345,13 @@ enum GateCallSites {
     ]
     /// Outputs the iOS app does not have.
     static let notOnIOS: [PaidAction: String] = [
-        .editorExport: "the iOS editor saves (Save, Save as Copy); file export is the Mac's Save and Export sheet",
+        .photoExport: "Save and Export is the Mac's sheet; iOS writes an edit through Save and Save as Copy",
         .batchEdit: "Sync, Auto Sync and Apply Previous park drafts in the run; the gated Save writes them",
     ]
     /// Outputs the Mac app does not have.
     static let notOnMac: [PaidAction: String] = [
         .viewerTrim: "no video trim on the Mac",
+        .editorSaveAsCopy: "Save as Copy is in the Save and Export sheet (.photoExport)",
         .markupSave: "no Markup screen on the Mac yet (FS-05, plan task 12)",
         .serverEditSave: "no editing of server photos on the Mac (FS-17.06 is iOS)",
     ]
