@@ -112,15 +112,15 @@ final class MacPhotoRotator {
             photosEditor = editor
             do {
                 let opened = try await editor.open(id)
+                guard opened.isWhole else {
+                    skipped.unreadable += 1
+                    editor.close(id)
+                    continue
+                }
                 // An edit made in Photos or another app has no recipe here: a bare turn would
                 // replace it, so that photo is left.
                 if opened.committed == nil, await Self.hasForeignEdit(id) {
                     skipped.editedElsewhere += 1
-                    editor.close(id)
-                    continue
-                }
-                guard opened.isWhole else {
-                    skipped.unreadable += 1
                     editor.close(id)
                     continue
                 }

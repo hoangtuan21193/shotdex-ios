@@ -111,14 +111,15 @@ Danh sách trống ghi *No presets yet*; mỗi preset có Apply · Rename · Del
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-60 | lớp chữ chưa chọn | kéo nó 100pt sang phải | được chọn và dời đúng 100pt trong một cú kéo; một bước Undo | `MarkupModelTests` + ui-drive |
-| AC-61 | lớp chữ đang chọn | kéo một góc ra | to lên quanh tâm, tâm không đổi | `MarkupModelTests` |
-| AC-62 | lớp chữ đang chọn | kéo nút xoay tới 88° | hút về 90°, hiện số độ, có haptic | `MarkupModelTests` + máy thật |
+| AC-60 | lớp chữ chưa chọn | kéo nó 100pt sang phải | được chọn và dời đúng 100pt trong một cú kéo; một bước Undo | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (một bước Undo, tâm mới); cú kéo trên màn: chờ màn Markup |
+| AC-61 | lớp chữ đang chọn | kéo một góc ra | to lên quanh tâm, tâm không đổi | `MarkupModelTests.aGestureIsOneStepAndRendersNothing`; kéo góc trên màn: chờ màn Markup |
+| AC-62 | lớp chữ đang chọn | kéo nút xoay tới 88° | hút về 90°, hiện số độ, có haptic | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (hút 88° → 90°); số độ và haptic: chờ màn Markup |
 | AC-63 | lớp nghiêng 30° | kéo sang phải | đi sang phải trên màn hình | `MarkupModelTests` |
-| AC-64 | lớp chữ hẹp | hai ngón ngoài khung, phóng và xoay | đổi cỡ và xoay; một bước Undo cho cả cử chỉ | `MarkupModelTests` |
-| AC-65 | lớp đang chọn | kéo liên tục 2 giây | không có lượt render ảnh nào | bộ đếm render trong test |
-| AC-66 | chữ + logo trên ảnh | `⋯` → Save as Preset, mở ảnh khác, Presets → Apply | thêm đủ hai lớp, token theo ảnh mới, lớp có sẵn còn nguyên | `MarkupModelTests` + ảnh |
+| AC-64 | lớp chữ hẹp | hai ngón ngoài khung, phóng và xoay | đổi cỡ và xoay; một bước Undo cho cả cử chỉ | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (một bước Undo); hai ngón trên màn: chờ màn Markup |
+| AC-65 | lớp đang chọn | kéo liên tục 2 giây | không có lượt render ảnh nào | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (`renderCount` không đổi) |
+| AC-66 | chữ + logo trên ảnh | `⋯` → Save as Preset, mở ảnh khác, Presets → Apply | thêm đủ hai lớp, token theo ảnh mới, lớp có sẵn còn nguyên | `MarkupModelTests.aPresetIsAddedOnTop`; ảnh: chờ màn Markup |
 | AC-67 | preset vừa lưu | Resize → Watermark | preset có trong danh sách và đóng được | `ResizeWatermarkTests` |
 | AC-68 | lớp đang chọn rồi bỏ chọn | so hai bản | chữ không nhảy quá 1px | test so bản vẽ sống với renderer |
 
-**Chưa chứng minh được:** AC-60…AC-68 — chưa có code của màn Markup.
+**Chưa chứng minh được:** AC-63, AC-67, AC-68 và nửa màn hình của AC-60…AC-62, AC-64, AC-66 — chưa có màn Markup, mới
+có `MarkupModel` (2026-12-27).

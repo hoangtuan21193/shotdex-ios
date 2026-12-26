@@ -14,7 +14,7 @@ struct EditedCopyWriter: Sendable {
 
     /// - Returns: the new file.
     func write(_ recipe: PhotoEditRecipe, of original: URL, format: PhotoOutputFormat,
-               quality: Double = FileExportQuality.defaultValue) async throws -> URL {
+               quality: Double = FileExportQuality.defaultValue, metadata: MetadataLevel = .all) async throws -> URL {
         let folder = original.deletingLastPathComponent()
         let existing = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
         let fileExtension = OutputNaming.copyExtension(of: original.lastPathComponent, format: format,
@@ -27,7 +27,7 @@ struct EditedCopyWriter: Sendable {
         try Task.checkCancellation()
         do {
             try await renderer.write(result, to: part, format: fileExtension == "heic" ? .heic : .jpeg,
-                               quality: quality, metadata: .all)
+                               quality: quality, metadata: metadata)
             try FileManager.default.moveItem(at: part, to: target)
         } catch {
             try? FileManager.default.removeItem(at: part)

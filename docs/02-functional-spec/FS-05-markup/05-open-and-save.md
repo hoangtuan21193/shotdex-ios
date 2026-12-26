@@ -1,6 +1,6 @@
 # FS-05.05 — Mở và lưu Markup
 
-`FS-05.05` · `Features/Markup/` · `ShotDexMac/Markup/` · cập nhật 2026-12-26
+`FS-05.05` · `Features/Markup/` · `ShotDexMac/Markup/` · cập nhật 2026-12-27
 
 **Một câu:** mở Markup từ đâu, và lưu ra gì với từng loại ảnh.
 
@@ -55,12 +55,22 @@ có lớp nào.
 | Lớp | đã nướng vào ảnh | còn sửa được khi mở lại |
 | Sau khi lưu | đóng, mở tới ảnh mới | đóng, ảnh cập nhật tại chỗ |
 
-HEIC không mã hoá được thì lưu JPEG và báo cho người dùng. Ảnh mới vào album ShotDex như mọi ảnh app tạo ra.
+HEIC không mã hoá được thì lưu JPEG và báo cho người dùng. Ảnh mới vào thư viện như mọi ảnh app tạo ra; mở từ một
+album thì nó vào cả album đó.
+
+- **Ảnh có cả trong Photos lẫn trong thư mục**: Save Changes ghi vào **bản Photos**, file trong thư mục không đổi. Hướng
+  xoay ShotDex giữ riêng cho ảnh đó (FS-02.04 §9d) hiện trong Markup nhưng không ghi vào Photos, vì trình xem vẫn cộng
+  nó vào; Save as Copy thì có.
+- **Ảnh đã sửa ở Photos hoặc app khác**: Markup mở từ ảnh đang thấy, bản sửa đó nằm dưới các lớp.
+- **Bản sửa ShotDex không đọc được hết** thì không mở Markup, báo phải Revert to Original trước: lưu đè sẽ mất phần không
+  đọc được.
+- Lưu xong, trình xem và lưới phải bỏ ảnh đã giải mã của ảnh đó: chúng nhớ theo mã ảnh, không theo ngày sửa.
 
 ## 6. RAW
 
 - RAW mở được như ảnh thường; bản lưu ra là JPEG hoặc HEIC, không bao giờ là RAW.
-- Cặp RAW+JPEG hỏi mở bản nào trước khi vào, cùng câu hỏi với các công cụ khác.
+- Cặp RAW+JPEG hỏi mở bản nào trước khi vào, cùng câu hỏi với các công cụ khác. Bản sửa trước
+  đó giữ nguyên trên bản nào cũng vậy.
 - RAW iOS không đọc được thì báo tên file và lý do, không mở màn Markup.
 - Save Changes trên RAW: Photos giữ file RAW gốc, ảnh hiển thị thành bản đã markup.
 
@@ -85,24 +95,25 @@ HEIC không mã hoá được thì lưu JPEG và báo cho người dùng. Ảnh 
 | AC-71 | video đang xem | mở menu | không có Markup | `CommandCatalogTests` |
 | AC-72 | chọn 0, 1, 2 ảnh, rồi 1 video | mở menu của lựa chọn | Markup chỉ bật với đúng 1 ảnh | `CommandCatalogTests` |
 | AC-73 | Utilities › Create | chạm Markup, chọn 1 ảnh | ô chọn ảnh rồi màn Markup | kịch bản ui-drive + ảnh |
-| AC-74 | ảnh đã cắt 1:1 từ trước | thêm chữ, Save Changes | ảnh vẫn 1:1 và có chữ | `MarkupModelTests` |
+| AC-74 | ảnh đã cắt 1:1 từ trước | thêm chữ, Save Changes | ảnh vẫn 1:1 và có chữ | `MarkupSaveTests.anEarlierCropSurvivesSaveChanges` (ảnh Photos), `MarkupModelTests.anEarlierEditSurvivesASave` (ảnh thư mục) |
 | AC-75 | 1 lớp vừa thêm | Close | hỏi Discard Changes / Keep Editing; Keep Editing giữ lớp | `MarkupModelTests` + ảnh |
-| AC-76 | chưa đổi gì | Close | đóng ngay, không hỏi | `MarkupModelTests` |
-| AC-77 | ảnh Photos 24MP | Save as Copy, JPEG | thư viện thêm 1 ảnh cùng kích thước, ngày, vị trí; ảnh cũ y nguyên | `OutputGateTests` + máy thật |
-| AC-78 | như AC-77, No Location | Save as Copy | ảnh mới không có GPS, còn ngày và máy | test đọc lại metadata |
-| AC-79 | như AC-77, No Metadata | Save as Copy | ảnh mới không có EXIF máy, lens, GPS | test đọc lại metadata |
-| AC-80 | ảnh Photos | Save Changes | cùng một ảnh, ngày và vị trí không đổi, Revert bật | `MarkupModelTests` + ảnh |
-| AC-81 | ảnh vừa Save Changes | mở lại Markup | các lớp còn đó và sửa được, chữ là token | `MarkupModelTests` |
-| AC-82 | ảnh vừa Save Changes | Revert | ảnh gốc trở lại, không còn lớp | `PhotoReverterTests` |
+| AC-76 | chưa đổi gì | Close | đóng ngay, không hỏi | `MarkupModelTests.opensWithNothingChanged` (không có gì để hỏi); nút Close: chờ màn Markup |
+| AC-77 | ảnh Photos 24MP | Save as Copy, JPEG | thư viện thêm 1 ảnh cùng kích thước, ngày, vị trí; ảnh cũ y nguyên | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto` (ảnh nhỏ trên máy ảo); 24MP: máy thật |
+| AC-78 | như AC-77, No Location | Save as Copy | ảnh mới không có GPS, còn ngày và máy | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto(.noLocation)`, `MarkupModelTests.aFolderPhotoGetsNewFiles` |
+| AC-79 | như AC-77, No Metadata | Save as Copy | ảnh mới không có EXIF máy, lens, GPS | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto(.noMetadata)`, `MarkupModelTests.aFolderPhotoGetsNewFiles` |
+| AC-80 | ảnh Photos | Save Changes | cùng một ảnh, ngày và vị trí không đổi, Revert bật | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers`, `theViewerShowsTheNewLayersAtOnce` |
+| AC-81 | ảnh vừa Save Changes | mở lại Markup | các lớp còn đó và sửa được, chữ là token | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers` |
+| AC-82 | ảnh vừa Save Changes | Revert | ảnh gốc trở lại, không còn lớp | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers`, `PhotoReverterTests` |
 | AC-83 | Live Photo | Save as Copy | ảnh tĩnh mới có lớp | test + máy thật |
-| AC-84 | Live Photo | Save Changes | vẫn là Live Photo, lớp có ở mọi khung | test + máy thật |
+| AC-84 | Live Photo | Save Changes | vẫn là Live Photo, lớp có ở mọi khung | `MarkupSaveTests.everyLiveFrameHasTheLayers` (vẽ từng khung); lưu cả Live Photo: máy thật |
 | AC-85 | ảnh RAW đọc được | thêm chữ, Save as Copy | ra JPEG đủ độ phân giải, RAW không đổi | test với RAW mẫu |
 | AC-86 | cặp RAW+JPEG | chạm Markup | hỏi mở bản nào, mở đúng bản đã chọn | `MarkupModelTests` + ảnh |
 | AC-87 | RAW iOS không đọc được | chạm Markup | báo tên file, không vào màn Markup | `MarkupModelTests` + ảnh |
-| AC-88 | ảnh trong thư mục | Save as Copy hai lần | `‹tên› (edited)` và bản đánh số; gốc cùng mã băm; không có Save Changes | `OutputGateTests` |
+| AC-88 | ảnh trong thư mục | Save as Copy hai lần | `‹tên› (edited)` và bản đánh số; gốc cùng mã băm; không có Save Changes | `MarkupModelTests.aFolderPhotoGetsNewFiles` |
 | AC-89 | ảnh trên server | Export… → Original Folder | file `_edited` cạnh file gốc, gốc không đổi | `ServerEditMenuTests` + server thử |
 | AC-90 | hết lượt miễn phí, chưa mở khoá | chạm Save as Copy | màn mở khoá với câu của Markup; đóng lại thì lớp còn nguyên | `PurchaseGateTests` |
-| AC-91 | thư mục chỉ đọc | Save as Copy | báo lỗi, vẫn ở Markup, lớp còn nguyên | `OutputGateTests` |
+| AC-91 | thư mục chỉ đọc | Save as Copy | báo lỗi, vẫn ở Markup, lớp còn nguyên | `MarkupModelTests.aReadOnlyFolderKeepsTheLayers` |
 | AC-92 | Mac, chọn 1 ảnh | Image › Create › Markup | màn Markup có 8 loại lớp; không có nút Pen, Marker, Sign, Presets | `MacCommandMapTests` + ảnh |
 
-**Chưa chứng minh được:** AC-70…AC-92 — chưa có code; cột cuối là cách sẽ chứng minh.
+**Chưa chứng minh được:** AC-70…AC-73, AC-75, AC-83, AC-85…AC-87, AC-89, AC-90, AC-92, nút Close của AC-76, bản 24MP của
+AC-77 và lưu cả Live Photo của AC-84 — chưa có màn Markup, mới có `MarkupModel` (2026-12-27); cột cuối là cách sẽ chứng minh.

@@ -33,8 +33,8 @@ final class PhotoEditingSession {
     let contentInput: PHContentEditingInput?
     let sourceOptions: [PhotoEditSourceOption]
     let recalledRecipe: PhotoEditRecipe?
-    /// `recalledRecipe` is all of the edit: no layer in it was dropped as
-    /// unreadable. Saving it back otherwise would lose that layer.
+    /// `recalledRecipe` is all of the photo's ShotDex edit: it reads, and no
+    /// layer in it was dropped. Saving over it otherwise would lose the rest.
     let recallsWholeEdit: Bool
     let temporaryDirectory: URL
 
@@ -148,6 +148,9 @@ final class PhotoEditingService {
     let renderer: PhotoRenderService
     private let indexNewAsset: (@Sendable (String) async -> Void)?
     private let publishCreatedAsset: (@MainActor @Sendable (String) -> Void)?
+    /// Told of a photo whose picture Save Changes replaced: decoded copies are
+    /// kept by id, and would go on showing the old one.
+    private let publishChangedAsset: (@MainActor @Sendable (String) -> Void)?
     private let filenameIndexes: PhotoOutputFilenameIndexStore
     /// Plays a scripted iCloud download before PhotoKit's own request, so
     /// the simulator shows the editor's download card (FS-02.06). PhotoKit's
@@ -155,6 +158,8 @@ final class PhotoEditingService {
     var originalFetcher: (any OriginalFetching)?
     /// The recipe a file copy was left with (FS-19.02 §8), by photo id.
     var savedFileRecipe: @Sendable (String) -> PhotoEditRecipe? = { _ in nil }
+    /// Whether all of that recipe reads.
+    var readsWholeFileRecipe: @Sendable (String) -> Bool = { _ in true }
     /// Where sessions put their `ShotDexPhoto-` folders: the temporary
     /// directory, or a test's own.
     private let temporaryRoot: URL
@@ -163,6 +168,7 @@ final class PhotoEditingService {
         renderer: PhotoRenderService = PhotoRenderService(),
         indexNewAsset: (@Sendable (String) async -> Void)? = nil,
         publishCreatedAsset: (@MainActor @Sendable (String) -> Void)? = nil,
+        publishChangedAsset: (@MainActor @Sendable (String) -> Void)? = nil,
         filenameIndexes: PhotoOutputFilenameIndexStore? = nil,
         temporaryRoot: URL = FileManager.default.temporaryDirectory
     ) {
@@ -170,6 +176,7 @@ final class PhotoEditingService {
         self.renderer = renderer
         self.indexNewAsset = indexNewAsset
         self.publishCreatedAsset = publishCreatedAsset
+        self.publishChangedAsset = publishChangedAsset
         self.filenameIndexes = filenameIndexes ?? PhotoOutputFilenameIndexStore()
     }
 
@@ -307,6 +314,7 @@ final class PhotoEditingService {
             contentInput: nil,
             sourceOptions: [option],
             recalledRecipe: savedFileRecipe(file.photoId),
+            recallsWholeEdit: readsWholeFileRecipe(file.photoId),
             temporaryDirectory: try makeTemporaryDirectory()
         )
     }
@@ -382,7 +390,7 @@ final class PhotoEditingService {
             contentInput: input,
             sourceOptions: options,
             recalledRecipe: recalledRecipe,
-            recallsWholeEdit: recalledRecipe == nil || input.adjustmentData.map { PhotoEditRecipe.whole(from: $0.data) != nil } ?? true,
+            recallsWholeEdit: input.adjustmentData.map { !Self.isOurs($0) || PhotoEditRecipe.whole(from: $0.data) != nil } ?? true,
             temporaryDirectory: temporaryDirectory
         )
     }
@@ -551,6 +559,45 @@ final class PhotoEditingService {
             format: actualFormat,
             fellBackToJPEG: actualFormat != resolvedRequested
         )
+    }
+
+    /// Markup's Save as Copy (FS-05.05 §5): the picture as drawn, a new photo
+    /// with no edit to reopen or revert. A Live Photo comes out as a still.
+    func saveFlatCopy(
+        session: PhotoEditingSession,
+        source: LoadedPhotoEditSource,
+        renderRecipe: PhotoEditRecipe,
+        requestedFormat: PhotoOutputFormat,
+        metadata: MetadataLevel,
+        album: PHAssetCollection?
+    ) async throws -> PhotoSaveResult {
+        let (asset, _) = try session.library()
+        let requested = await renderer.resolvedOutputFormat(
+            requested: requestedFormat, sourceType: source.info.type, sourceIsRAW: source.info.isRAW
+        )
+        let format = requested == .heic && !Self.supportsHEICEncoding ? .jpeg : requested
+        let url = session.temporaryDirectory.appendingPathComponent("flat-copy.\(format.fileExtension)")
+        let rendered = try await renderer.render(source: source.info, recipe: renderRecipe)
+        try await renderer.write(rendered, to: url, format: format, quality: 1, metadata: metadata)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let reservation = filenameIndexes.reserve(
+            sourceAssetIdentifier: session.recalledRecipe?.sourceAssetIdentifier ?? asset.localIdentifier,
+            suffix: "SHOTDEX_EDITED"
+        )
+        let filename = PhotoOutputFilename.make(
+            original: session.sourceOptions.first { $0.id == source.optionID }?.filename,
+            suffix: "SHOTDEX_EDITED", index: reservation.index, format: format
+        )
+        let id: String
+        do {
+            id = try await createFlatAsset(fileURL: url, filename: filename, sourceAsset: asset, metadata: metadata, album: album)
+        } catch {
+            filenameIndexes.release(reservation)
+            throw error
+        }
+        await indexNewAsset?(id)
+        publishCreatedAsset?(id)
+        return PhotoSaveResult(assetID: id, format: format, fellBackToJPEG: format != requested)
     }
 
     /// See `saveCopy` for why the attached and the rendered recipe can differ.
@@ -922,10 +969,7 @@ final class PhotoEditingService {
                 request.continuation = continuation
                 let options = PHContentEditingInputRequestOptions()
                 options.isNetworkAccessAllowed = true
-                options.canHandleAdjustmentData = { adjustmentData in
-                    adjustmentData.formatIdentifier == PhotoEditRecipe.formatIdentifier
-                        && adjustmentData.formatVersion == PhotoEditRecipe.formatVersion
-                }
+                options.canHandleAdjustmentData = { Self.isOurs($0) }
                 if let progress {
                     options.progressHandler = { value, _ in progress(value) }
                 }
@@ -1075,11 +1119,12 @@ final class PhotoEditingService {
         )
     }
 
+    private nonisolated static func isOurs(_ data: PHAdjustmentData) -> Bool {
+        data.formatIdentifier == PhotoEditRecipe.formatIdentifier && data.formatVersion == PhotoEditRecipe.formatVersion
+    }
+
     private func decodeRecipe(_ adjustmentData: PHAdjustmentData?) -> PhotoEditRecipe? {
-        guard let adjustmentData,
-              adjustmentData.formatIdentifier == PhotoEditRecipe.formatIdentifier,
-              adjustmentData.formatVersion == PhotoEditRecipe.formatVersion
-        else { return nil }
+        guard let adjustmentData, Self.isOurs(adjustmentData) else { return nil }
         return try? JSONDecoder().decode(PhotoEditRecipe.self, from: adjustmentData.data)
     }
 
@@ -1089,6 +1134,7 @@ final class PhotoEditingService {
             let request = PHAssetChangeRequest(for: asset)
             request.contentEditingOutput = output
         }
+        publishChangedAsset?(asset.localIdentifier)
     }
 
     private func createFlatAsset(
@@ -1211,8 +1257,10 @@ final class LivePhotoFrameRenderer: @unchecked Sendable {
     private func applyOverlays(to input: CIImage) -> CIImage {
         guard !recipe.overlays.isEmpty else { return input }
         let extent = input.extent
-        guard let layer = cachedOverlayLayer(for: extent) else { return input }
-        return layer.composited(over: input).cropped(to: extent)
+        // A magnifier shows what is under it, so each frame has its own.
+        let image = PhotoRenderService.applyMagnifiers(recipe.overlays, to: input)
+        guard let layer = cachedOverlayLayer(for: extent) else { return image }
+        return layer.composited(over: image).cropped(to: extent)
     }
 
     private func cachedOverlayLayer(for extent: CGRect) -> CIImage? {

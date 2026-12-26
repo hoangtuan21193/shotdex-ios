@@ -320,11 +320,19 @@ final class AppDependencies {
             },
             publishCreatedAsset: { _ in
                 photoLibrary.publishAppCreatedAsset()
+            },
+            publishChangedAsset: { assetID in
+                photoLibrary.pictureChanged(assetID)
+                NotificationCenter.default.post(name: .photoPictureChanged, object: assetID)
             }
         )
         photoEditing.originalFetcher = originalFetcher
         let photoRecipes = PhotoRecipeStore(database: database)
         photoEditing.savedFileRecipe = { photoId in (try? photoRecipes.recipe(photoId: photoId)) ?? nil }
+        photoEditing.readsWholeFileRecipe = { photoId in
+            do { _ = try photoRecipes.wholeRecipe(photoId: photoId) } catch { return false }
+            return true
+        }
         let placeStore = PlaceStore(database: database)
         let placeGeocoding = PlaceGeocodingService(store: placeStore)
         self.placeStore = placeStore

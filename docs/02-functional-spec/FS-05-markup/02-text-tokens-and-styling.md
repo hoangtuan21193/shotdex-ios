@@ -82,12 +82,12 @@ Hàng màu: 6 ô màu · vạch ngăn · ô **custom** (vòng hue, lõi là màu
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-50 | ảnh X-T5, 56mm, f/1.4; chữ `{camera} · {focal} · {aperture}` | nhìn ảnh và Save as Copy | cả hai đọc *X-T5 · 56mm · f/1.4* | `MarkupModelTests` + ảnh |
-| AC-51 | như AC-50 | Save Changes | pixel có giá trị, công thức gắn vào ảnh vẫn là token | `MarkupModelTests` |
+| AC-50 | ảnh X-T5, 56mm, f/1.4; chữ `{camera} · {focal} · {aperture}` | nhìn ảnh và Save as Copy | cả hai đọc *X-T5 · 56mm · f/1.4* | `MarkupModelTests.tokensStayInTheEdit`; ảnh: chờ màn Markup |
+| AC-51 | như AC-50 | Save Changes | pixel có giá trị, công thức gắn vào ảnh vẫn là token | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers` (công thức gắn vào ảnh), `MarkupModelTests.tokensStayInTheEdit` (công thức để vẽ) |
 | AC-52 | ảnh không có ống kính; `{camera} · {lens} · {iso}` | render | không có dấu `·` thừa, không có cụm ống kính | test token |
 | AC-53 | ô gõ đang mở | chạm chip token | token vào đúng chỗ con trỏ, dòng ON THIS PHOTO hiện giá trị | `MarkupModelTests` + ảnh |
-| AC-54 | lớp chữ vừa tạo, chưa gõ | Cancel | không còn lớp, không có bước Undo thừa | `MarkupModelTests` |
+| AC-54 | lớp chữ vừa tạo, chưa gõ | Cancel | không còn lớp, không có bước Undo thừa | `MarkupModelTests.cancellingNewTextLeavesNothing` |
 | AC-55 | lớp dùng font không có trên máy | mở Markup | nhãn **Unavailable**, chữ hiện bằng font thay thế | test font |
 | AC-56 | Mac, chữ có token | gõ `{camera}` rồi lưu | ảnh trên màn và bản lưu hiện tên máy | test Mac + ảnh |
 
-**Chưa chứng minh được:** AC-50…AC-56 — chưa chạy trên màn Markup mới.
+**Chưa chứng minh được:** ảnh của AC-50; AC-52, AC-53, AC-55, AC-56 — chưa chạy trên màn Markup mới (2026-12-27).

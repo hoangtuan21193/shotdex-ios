@@ -57,6 +57,8 @@ Features/VideoStudio/VideoKeyboardRouter.swift
 Features/VideoStudio/VideoClipPanelSections.swift
 # Event Albums model + auto-update, shared with the Mac (FS-25).
 Features/EventAlbums/EventAlbumsModel.swift
+# Markup's model: one for iPhone, iPad and the Mac (FS-05).
+Features/Markup/MarkupModel.swift
 # People and Pets scan, shared with the Mac (Settings › Sources, INTENTS_LOOP row 5).
 Features/Settings/SubjectScanModel.swift
 # The shared lists' keys as SwiftUI's (FS-18.01b, AC-23): the Mac editor and menu bar use them too.

@@ -106,10 +106,7 @@ final class PhotoRotator {
         for id in photoKitIds {
             guard !Task.isCancelled else { break }
             switch await turnInPhotos(id, direction) {
-            case .turned:
-                turned += 1
-                photoLibrary.pictureChanged(id)
-                NotificationCenter.default.post(name: .photoPictureChanged, object: id)
+            case .turned: turned += 1
             case .editedElsewhere: skipped.editedElsewhere += 1
             case .unreadable: skipped.unreadable += 1
             case .failed: break
@@ -137,8 +134,8 @@ final class PhotoRotator {
             // push the editor's own photos out of it.
             let opened = try await service.preloadSession(for: .asset(asset), keeps: false)
             session = opened
-            if opened.recalledRecipe == nil, asset.hasAdjustments { return .editedElsewhere }
             guard opened.recallsWholeEdit else { return .unreadable }
+            if opened.recalledRecipe == nil, asset.hasAdjustments { return .editedElsewhere }
             let current = opened.recalledRecipe ?? .identity
             let next = PhotoRotation.rotated(current, direction)
             guard let option = opened.preferredSource(for: next) else { return .failed }

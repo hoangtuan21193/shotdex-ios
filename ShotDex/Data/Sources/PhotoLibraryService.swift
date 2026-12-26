@@ -241,7 +241,7 @@ final class PhotoLibraryService: NSObject {
         detailPrefetches.removeAll()
     }
 
-    /// The photo's picture changed under the same id (Rotate, Revert to
+    /// The photo's picture changed under the same id (Save Changes, Rotate, Revert to
     /// Original). Decoded copies are kept by id and would show the old one;
     /// so would the `PHAsset` a list fetched before the change, which
     /// PhotoKit answers with the picture of that time.

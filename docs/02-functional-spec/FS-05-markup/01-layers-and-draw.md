@@ -118,15 +118,16 @@ AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn g
 | AC-36 | 1 lớp | chạm `+` rồi `‹` | vẫn 1 lớp, lớp cũ vẫn chọn | `MarkupPhonePanelTests.plusThenBackMakesNothing` |
 | AC-37 | 1 lớp | `⋯` → Delete | 0 lớp, panel về "Add a layer", không có `‹` | `MarkupPhonePanelTests.deletingTheLastLayerShowsTheChooser` |
 | AC-38 | ảnh 48MP, 10 lớp nét vẽ, mỗi lớp 50 nét | lưu bản full-res | lưu xong; bộ nhớ đỉnh của lượt render nét vẽ < 400MB | `PhotoDrawingModelsTests.tenFullFrameLayersAt48MPStayUnder400MB` — iPhone 17 26.5, 2026-09-25: đỉnh footprint tăng 213MB (84 → 298MB; bitmap lớp phủ ~195MB + một dải); `aFullFrameDrawingIsPlannedInBoundedBands`, `bandedDrawingHasNoSeams`, `aDrawingRastersOnlyItsBoundingBox` |
-| AC-40 | ảnh chưa có lớp | thêm lần lượt 11 loại | mỗi lần thêm đúng 1 lớp, lớp mới được chọn, Undo bỏ đúng lớp đó | `MarkupModelTests` |
+| AC-40 | ảnh chưa có lớp | thêm lần lượt 11 loại | mỗi lần thêm đúng 1 lớp, lớp mới được chọn, Undo bỏ đúng lớp đó | `MarkupModelTests.eachKindAddsOneSelectedLayer` (với Pen/Marker: Undo đầu bỏ nét, Undo sau bỏ lớp) |
 | AC-41 | lớp mũi tên | mở thuộc tính | không có Filled; đổi sang Rectangle thì có | `MarkupModelTests` |
 | AC-42 | kính lúp 2×, lớp khác đang chọn | nhìn ảnh | phần phóng vẫn hiện, chỉ một vành | test render + ảnh |
-| AC-43 | 3 lớp | kéo lớp dưới lên đầu | bản lưu ghép đúng thứ tự mới; một Undo trả lại | `MarkupModelTests` |
-| AC-44 | 1 lớp ẩn, 1 lớp hiện | Save as Copy | bản lưu chỉ có lớp hiện | `MarkupModelTests` |
-| AC-45 | 3 lớp | Remove All Layers → xác nhận → Undo | 0 lớp, rồi đủ 3 lớp | `MarkupModelTests` |
+| AC-43 | 3 lớp | kéo lớp dưới lên đầu | bản lưu ghép đúng thứ tự mới; một Undo trả lại | `MarkupModelTests.reorderAndRemoveAllUndo` (thứ tự và Undo); ghép ở bản xuất: `PhotoDrawingModelsTests.aDrawingLayerComposesInStackOrder` |
+| AC-44 | 1 lớp ẩn, 1 lớp hiện | Save as Copy | bản lưu chỉ có lớp hiện | `MarkupModelTests.aFolderPhotoGetsNewFiles` (lớp ẩn không vào bản lưu) |
+| AC-45 | 3 lớp | Remove All Layers → xác nhận → Undo | 0 lớp, rồi đủ 3 lớp | `MarkupModelTests.reorderAndRemoveAllUndo`; hộp xác nhận: chờ màn Markup |
 | AC-46 | có 1 chữ ký đã lưu | Sign → chọn | thêm lớp chữ ký, tô và đổi cỡ được | `MarkupModelTests` + ảnh |
 | AC-47 | logo PNG nền trong | Image → chọn | nền vẫn trong ở bản lưu | `MarkupModelTests` |
 | AC-48 | Duo mở, đang ở lớp chữ | gập rồi mở máy | lớp, lựa chọn và Undo còn nguyên | máy ảo Duo + ảnh |
 | AC-49 | iPhone, iPad, Duo trong, Duo ngoài, Mac | so màn Markup với board | mọi thứ board vẽ đều có, lệch ≤ 2pt; thứ thừa chỉ được là hàng thuộc tính ở §6 mà board không vẽ | `Tools/design-board compare` |
 
-**Chưa chứng minh được:** AC-40…AC-49 — chưa có code. Ảnh của AC-26…AC-37 phải chụp lại trên màn Markup.
+**Chưa chứng minh được:** AC-41, AC-42, AC-46…AC-49 và nửa màn hình của AC-45 — chưa có màn Markup, mới có
+`MarkupModel` (2026-12-27). Ảnh của AC-26…AC-37 phải chụp lại trên màn Markup.
