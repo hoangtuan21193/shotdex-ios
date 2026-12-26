@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 @testable import ShotDex
 
 /// The turn of a photo whose edit is kept in ShotDex, on screen and on the
-/// way out (FS-02.04 §9d, AC-19…AC-22).
+/// way out (FS-02.04 §9d, AC-19…AC-21).
 @Suite(.serialized)
 struct PhotoTurnsTests {
     /// Corner colours clockwise from the top left, 40×20: a turn moves them round.
@@ -98,6 +98,14 @@ struct PhotoTurnsTests {
         #expect(Self.corners(try #require(twiceDrawn.cgImage)) == Self.corners(QuarterTurn.image(try #require(flat.cgImage), turns: turns)))
     }
 
+    /// A black-and-white scan turns too: its grey colour space does not fit an RGB bitmap.
+    @Test func aGreyPictureTurns() throws {
+        let context = try #require(CGContext(data: nil, width: 40, height: 20, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        let turned = QuarterTurn.image(try #require(context.makeImage()), turns: 1)
+        #expect(turned.width == 20 && turned.height == 40)
+    }
+
     /// Match iPad Zoom asks PhotoKit for the region of the photo before its turn.
     @Test func aRegionIsFoundInTheUnturnedPicture() {
         // The top right of the picture turned clockwise was its top left.
@@ -155,21 +163,21 @@ struct PhotoTurnsTests {
         #expect(try Data(contentsOf: file) == before, "the original is only read")
     }
 
-    /// Folder photos: as they are, or the turned copy; one that cannot be turned is named, never sent unturned.
+    /// Folder photos: as they are, or the turned copy; one that cannot be turned or reached is named, never sent unturned.
     @Test func folderPhotosAreGathered() throws {
         let folder = try Self.folder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let plain = folder.appendingPathComponent("A.jpg"), broken = folder.appendingPathComponent("B.jpg")
         try Self.write(.jpeg, to: plain)
         try Data("not a photo".utf8).write(to: broken)
-        let prepared = PhotoShareSheet.gatherFiles([(plain, 0), (plain, 3), (broken, 1), (nil, 1)])
+        let prepared = PhotoShareSheet.gatherFiles([(plain, "A.jpg", 0), (plain, "A.jpg", 3), (broken, "B.jpg", 1), (nil, "Unplugged.jpg", 0)])
         defer { prepared.removeFiles() }
         #expect(prepared.items.count == 2)
         #expect(prepared.items.first as? URL == plain)
         let turned = try #require(prepared.items.last as? URL)
         #expect(turned != plain && turned.lastPathComponent == "A.jpg")
         #expect(Self.corners(try Self.shown(turned)) == Self.turned(3))
-        #expect(prepared.failed == ["B.jpg"])
+        #expect(prepared.failed == ["B.jpg", "Unplugged.jpg"])
     }
 
     /// A photo also in Photos: turned at every level, what the level removes gone.

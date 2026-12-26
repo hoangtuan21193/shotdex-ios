@@ -265,8 +265,8 @@ final class AssetActionsCoordinator {
         guard !assets.isEmpty else {
             // Only folder and server photos: each shares its file, the way
             // the viewer shares one.
-            let library = photoLibrary
-            Task { await PhotoShareSheet.shareFiles(of: ids, photoLibrary: library) }
+            let library = photoLibrary, queries = LibraryQueries(database: metadataStore.database)
+            Task { await PhotoShareSheet.shareFiles(of: ids, photoLibrary: library, queries: queries) }
             return
         }
         recentActivity?.recordShared(ids)

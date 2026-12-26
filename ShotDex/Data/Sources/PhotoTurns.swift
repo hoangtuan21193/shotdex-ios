@@ -149,8 +149,10 @@ enum QuarterTurn {
         guard turns != 0 else { return image }
         let width = image.width, height = image.height
         let (outWidth, outHeight) = turns == 2 ? (width, height) : (height, width)
+        // The bitmap is RGB: a grey or CMYK picture's own space does not fit it.
+        let space = image.colorSpace.flatMap { $0.model == .rgb && $0.supportsOutput ? $0 : nil } ?? CGColorSpace(name: CGColorSpace.sRGB)!
         guard let context = CGContext(data: nil, width: outWidth, height: outHeight, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!,
+                                      space: space,
                                       bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
         else { return image }
         context.interpolationQuality = .high

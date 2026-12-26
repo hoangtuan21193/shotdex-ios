@@ -2385,8 +2385,8 @@ struct PhotoDetailScreen: View {
     /// Share modal once a destination asks. A video goes as it is.
     private func share(_ metadata: PhotoMetadata) {
         guard let asset = model.asset(for: metadata.assetId) else {
-            let library = photoLibrary
-            Task { await PhotoShareSheet.shareFiles(of: [metadata.assetId], photoLibrary: library) }
+            let library = photoLibrary, queries = dependencies.libraryQueries
+            Task { await PhotoShareSheet.shareFiles(of: [metadata.assetId], photoLibrary: library, queries: queries) }
             return
         }
         let downloads = dependencies.originalDownloads

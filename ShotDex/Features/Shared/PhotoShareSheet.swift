@@ -223,20 +223,27 @@ enum PhotoShareSheet {
     }
 
     /// Shares folder, drive and server photos: each its file as it is, or a
-    /// turned copy when its edit turns it (FS-02.04 §9d). A turn that cannot
-    /// be written leaves the photo out and names it.
+    /// turned copy when its edit turns it (FS-02.04 §9d). A photo whose file
+    /// cannot be reached (an unplugged drive, a server) or turned is left out
+    /// and named.
     @MainActor
-    static func shareFiles(of ids: [String], photoLibrary: PhotoLibraryService) async {
+    static func shareFiles(of ids: [String], photoLibrary: PhotoLibraryService, queries: LibraryQueries) async {
         let resolve = photoLibrary.filePhotoURL
         let turns = ids.map { photoLibrary.turns.turns(of: $0) }
-        let prepared = await Task.detached(priority: .userInitiated) { gatherFiles(zip(ids.map(resolve), turns).map { ($0, $1) }) }.value
+        let prepared = await Task.detached(priority: .userInitiated) {
+            let rows = (try? queries.metadata(assetIds: ids)) ?? [:]
+            return gatherFiles(zip(ids, turns).map { (resolve($0), rows[$0]?.originalFilename ?? $0, $1) })
+        }.value
         present(prepared)
     }
 
-    nonisolated static func gatherFiles(_ files: [(url: URL?, turns: Int)]) -> Prepared {
+    nonisolated static func gatherFiles(_ files: [(url: URL?, name: String, turns: Int)]) -> Prepared {
         var prepared = Prepared(items: [], failed: [])
         for (index, file) in files.enumerated() {
-            guard let url = file.url else { continue }
+            guard let url = file.url else {
+                prepared.failed.append(file.name)
+                continue
+            }
             guard file.turns != 0 else {
                 prepared.items.append(url)
                 continue
