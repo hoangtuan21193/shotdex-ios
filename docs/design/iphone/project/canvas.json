@@ -1248,6 +1248,41 @@
    "w": 402,
    "x": 48154,
    "y": 560
+  },
+  "PH_Markup.dc.html": {
+   "x": 48636,
+   "y": 560,
+   "w": 402,
+   "h": 874,
+   "title": "iPhone · Markup chưa có lớp: Undo, Redo trên trái; panel “Add a layer” 11 loại lớp + Presets; ✕ và Save ở hàng đáy, không thanh công cụ editor"
+  },
+  "PH_MarkupText.dc.html": {
+   "x": 49118,
+   "y": 560,
+   "w": 402,
+   "h": 874,
+   "title": "iPhone · Markup › Text: dòng chữ thay token máy, tiêu cự, khẩu; Font · Color · Content · B I U | căn lề | Size px"
+  },
+  "PH_MarkupLayerMenu.dc.html": {
+   "x": 49600,
+   "y": 560,
+   "w": 402,
+   "h": 874,
+   "title": "iPhone · Markup › ⋯ của lớp: Rename · Duplicate · Hide · Bring Forward · Send Backward · Save as Preset (watermark) · Delete · Remove All Layers"
+  },
+  "PH_MarkupDraw.dc.html": {
+   "x": 50082,
+   "y": 560,
+   "w": 402,
+   "h": 874,
+   "title": "iPhone · Markup › Draw: Pen một lớp nét vẽ; Draw | Erase, Size · Opacity, mực và màu, Select, Ruler, Rotate"
+  },
+  "PH_MarkupSave.dc.html": {
+   "x": 50564,
+   "y": 560,
+   "w": 402,
+   "h": 874,
+   "title": "iPhone · Markup › Save: Save as Copy là nút chính (cam), Save Changes là lựa chọn hai; ảnh thư mục chỉ có Save as Copy"
   }
  },
  "createdOnFiles": {
@@ -1493,7 +1528,12 @@
   "PH_QV_Chrome.dc.html",
   "PH_MusicCredits.dc.html",
   "PH_WidgetLibrary.dc.html",
-  "PH_WidgetNew.dc.html"
+  "PH_WidgetNew.dc.html",
+  "PH_Markup.dc.html",
+  "PH_MarkupText.dc.html",
+  "PH_MarkupLayerMenu.dc.html",
+  "PH_MarkupDraw.dc.html",
+  "PH_MarkupSave.dc.html"
  ],
  "pages": [],
  "title": "ShotDex · iPhone",

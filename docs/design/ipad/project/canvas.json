@@ -1167,6 +1167,41 @@
    "w": 1376,
    "x": 128712,
    "y": 560
+  },
+  "IP_Markup.dc.html": {
+   "x": 130168,
+   "y": 560,
+   "w": 1376,
+   "h": 1032,
+   "title": "iPad · Markup chưa có lớp (tầng D): ✕ · Undo · Redo · Markup + tên ảnh; inspector 360 Layers, Add Layer 11 loại + Presets; không thanh công cụ editor, không filmstrip"
+  },
+  "IP_MarkupText.dc.html": {
+   "x": 131624,
+   "y": 560,
+   "w": 1376,
+   "h": 1032,
+   "title": "iPad · Markup › Text: Layers, thuộc tính lớp chữ, Add Layer; ⋯ có Save as Preset"
+  },
+  "IP_MarkupDraw.dc.html": {
+   "x": 133080,
+   "y": 560,
+   "w": 1376,
+   "h": 1032,
+   "title": "iPad · Markup › Draw: Draw | Erase, loại mực, màu, Size, Opacity, Select, Ruler"
+  },
+  "IP_MarkupSave.dc.html": {
+   "x": 134536,
+   "y": 560,
+   "w": 1376,
+   "h": 1032,
+   "title": "iPad · Markup › Save: thẻ 600, Save as Copy cam, Save Changes xám"
+  },
+  "IPP_Markup.dc.html": {
+   "x": 135992,
+   "y": 560,
+   "w": 1032,
+   "h": 1376,
+   "title": "iPad dọc · Markup › Text: inspector 360 giữ bên phải, ảnh 640 bên trái"
   }
  },
  "order": [
@@ -1330,7 +1365,12 @@
   "IP_QV_External.dc.html",
   "IP_MusicCredits.dc.html",
   "IP_WidgetLibrary.dc.html",
-  "IP_WidgetNew.dc.html"
+  "IP_WidgetNew.dc.html",
+  "IP_Markup.dc.html",
+  "IP_MarkupText.dc.html",
+  "IP_MarkupDraw.dc.html",
+  "IP_MarkupSave.dc.html",
+  "IPP_Markup.dc.html"
  ],
  "notes": {
   "sec_app": {

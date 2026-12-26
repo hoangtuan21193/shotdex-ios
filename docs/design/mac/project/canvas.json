@@ -673,6 +673,30 @@
    "x": 16700,
    "y": 6710,
    "radius": 16
+  },
+  "MAC_Markup.dc.html": {
+   "radius": 16,
+   "x": 27100,
+   "y": 5410,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Markup chưa có lớp: 8 loại lớp Mac có hôm nay (Text, Image, hình, Arrow, Line, Magnifier), không nút Pen, Marker, Signature, Presets"
+  },
+  "MAC_MarkupText.dc.html": {
+   "radius": 16,
+   "x": 28620,
+   "y": 5410,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Markup › Text: Layers, thuộc tính lớp, Add Layer; token thay bằng thông số ảnh; Save… cam"
+  },
+  "MAC_MarkupSave.dc.html": {
+   "radius": 16,
+   "x": 30140,
+   "y": 5410,
+   "w": 1440,
+   "h": 900,
+   "title": "Mac · Markup › Save…: sheet 480 trượt từ toolbar, Save as Copy cam, Save Changes phụ"
   }
  },
  "order": [
@@ -757,7 +781,10 @@
   "MAC_EventAlbumsWriting.dc.html",
   "MAC_EventAlbumsDone.dc.html",
   "MAC_EventAlbumsReturn.dc.html",
-  "MAC_Unlock.dc.html"
+  "MAC_Unlock.dc.html",
+  "MAC_Markup.dc.html",
+  "MAC_MarkupText.dc.html",
+  "MAC_MarkupSave.dc.html"
  ],
  "notes": {
   "row_lib": {

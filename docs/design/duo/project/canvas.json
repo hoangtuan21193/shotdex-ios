@@ -1813,6 +1813,69 @@
       "w": 466,
       "x": 43598,
       "y": 1609
+    },
+    "DC_Markup.dc.html": {
+      "x": 44144,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Markup chưa có lớp: lưới 4 cột 11 loại lớp + Presets, ✕ và Save ở hàng đáy, dải 84 để trống"
+    },
+    "DC_MarkupText.dc.html": {
+      "x": 44690,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Markup › Text: cùng các hàng với iPhone trong 382pt"
+    },
+    "DC_MarkupDraw.dc.html": {
+      "x": 45236,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Markup › Draw: Draw | Erase, Size · Opacity, mực và màu, Select, Ruler, Rotate"
+    },
+    "DC_MarkupSave.dc.html": {
+      "x": 45782,
+      "y": 1609,
+      "w": 466,
+      "h": 678,
+      "title": "Duo màn ngoài · Markup › Save: Save as Copy chính, Save Changes phụ"
+    },
+    "DI_Markup.dc.html": {
+      "x": 95147,
+      "y": 560,
+      "w": 951,
+      "h": 669,
+      "title": "Duo mở · ngang · Markup chưa có lớp: rail phải Save | Add Layer · Layers · Layer Settings | Presets; panel Add Layer lưới 3 cột sát rail"
+    },
+    "DI_MarkupText.dc.html": {
+      "x": 96178,
+      "y": 560,
+      "w": 951,
+      "h": 669,
+      "title": "Duo mở · ngang · Markup › Text: panel Layer Settings 284 cao đúng nội dung, ảnh sát panel"
+    },
+    "DI_MarkupDraw.dc.html": {
+      "x": 97209,
+      "y": 560,
+      "w": 951,
+      "h": 669,
+      "title": "Duo mở · ngang · Markup › Draw: panel mực và màu, nét vẽ một lớp"
+    },
+    "DI_MarkupSave.dc.html": {
+      "x": 98240,
+      "y": 560,
+      "w": 951,
+      "h": 669,
+      "title": "Duo mở · Markup › Save: thẻ 560 giữa màn, Save as Copy cam, Save Changes xám"
+    },
+    "DIP_Markup.dc.html": {
+      "x": 99271,
+      "y": 560,
+      "w": 669,
+      "h": 951,
+      "title": "Duo mở · dọc · Markup › Text: thanh trên ✕ · Undo · Redo · Markup · Save; panel đáy gồm Layers và thuộc tính lớp"
     }
   },
   "createdOnFiles": {
@@ -2203,7 +2266,16 @@
     "DI_WidgetLibrary.dc.html",
     "DI_WidgetNew.dc.html",
     "DC_WidgetLibrary.dc.html",
-    "DC_WidgetNew.dc.html"
+    "DC_WidgetNew.dc.html",
+    "DC_Markup.dc.html",
+    "DC_MarkupText.dc.html",
+    "DC_MarkupDraw.dc.html",
+    "DC_MarkupSave.dc.html",
+    "DI_Markup.dc.html",
+    "DI_MarkupText.dc.html",
+    "DI_MarkupDraw.dc.html",
+    "DI_MarkupSave.dc.html",
+    "DIP_Markup.dc.html"
   ],
   "pages": [],
   "title": "ShotDex · iPhone Duo"
