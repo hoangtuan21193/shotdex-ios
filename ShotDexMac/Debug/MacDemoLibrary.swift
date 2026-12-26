@@ -671,6 +671,15 @@ enum MacDemoLibrary {
                 }
             }
         }
+        // `-ShotDexEditedResize`: the folder and drive photos are turned and
+        // brighter, to see that Resize starts from the edit.
+        guard ProcessInfo.processInfo.arguments.contains("-ShotDexEditedResize") else { return }
+        var recipe = PhotoEditRecipe.identity
+        recipe.crop.quarterTurns = 1
+        recipe.adjustments.exposure = 0.3
+        let ids = (try? dependencies.database.reader.read { try String.fetchAll($0, sql: "SELECT photoId FROM photo_copies WHERE id LIKE 'demo-rs:%' AND kind = 'file'") }) ?? []
+        for id in ids { try? PhotoRecipeStore(database: dependencies.database).save(recipe, photoId: id) }
+        spoilEditsIfAsked(dependencies.database)
     }
 
     /// The photos `-ShotDexSection addToAlbum` selects: only on the T7 drive,

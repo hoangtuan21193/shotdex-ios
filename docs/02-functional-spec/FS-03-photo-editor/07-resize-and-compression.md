@@ -1,6 +1,6 @@
 # FS-03.07 — Resize
 
-`FS-03.07` · `Features/Editing/CompressionScreen.swift` · `CompressionPresetStore` · cập nhật 2026-10-02
+`FS-03.07` · `Features/Editing/CompressionScreen.swift` · `CompressionPresetStore` · cập nhật 2026-12-26
 
 Nguồn intent: [2026-10-02-ui-review-1002](../../_intents/2026-10-02-ui-review-1002.md) — D4, H1, Z1, Q8.
 
@@ -14,6 +14,12 @@ Nguồn intent: [2026-10-02-ui-review-1002](../../_intents/2026-10-02-ui-review-
 - **Lối vào**: menu chọn ảnh (Library, album, smart album, On This Day), viewer, và từ 2026-11-20 dòng **Resize**
   ở tab Utilities, nhóm Library ([FS-06.01 §5b](../FS-06-collections/01-tabs-tokens-and-album-management.md)):
   chạm → bộ chọn của hệ thống chỉ ảnh → màn Resize trên các ảnh đã chọn, không có album nguồn.
+- **Bản copy làm từ hình người dùng đang thấy, không phải ảnh gốc bên dưới**, vì Delete Originals có thể để lại mỗi bản copy.
+  Ảnh đã sửa (ShotDex, Photos hay app khác): từ hình Photos dựng cho bản sửa đó. Ảnh có thêm bản trong thư mục và đã xoay
+  trong ShotDex: quay thêm ([FS-02.04 §9d](../FS-02-photo-detail/04-actions-and-extras.md)). Ảnh chưa sửa: từ bản gốc như trước.
+  Preview, carousel, màn Watermark và số ước lượng theo cùng hình đó.
+  - Photos báo ảnh có bản sửa mà không đưa được hình của nó: ảnh đó vào danh sách lỗi và **giữ bản gốc**, không lấy ảnh gốc thay.
+  - RAW đã sửa ra JPEG hay HEIC như hình Photos dựng. Mac: [FS-18.04 §4a](../FS-18-mac-app/04-other-screens.md).
 - **Màn không nhớ lựa chọn phiên trước.**
   Ngoại lệ: watermark (cấu hình và bật/tắt) được nhớ, chung với mọi lối xuất ([FS-05.04 §5](../FS-05-markup/04-watermark-on-export.md)).
 - **Không có ô nhập dung lượng đích** — chỉ chất lượng và kích thước pixel.
@@ -110,7 +116,7 @@ Board: `PH_Compress` · `IP_Compress` · `DI_Compress` · `DC_Compress` · `*_Co
 
 ## 6. Tiêu chí nghiệm thu
 
-Chỉ phủ phần D4 · H1 · Z1 · Q8 (2026-10-02); các luật khác của file này chưa có AC.
+Chỉ phủ phần D4 · H1 · Z1 · Q8 (2026-10-02) và nguồn của bản copy (2026-12-26); các luật khác của file này chưa có AC.
 Mẻ mẫu **M** = 8 HEIC 24MP, mỗi ảnh 6,0 MB đã index, preset 2048px, Quality 80%, ước lượng mỗi bản copy 0,9 MB.
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
@@ -131,5 +137,8 @@ Mẻ mẫu **M** = 8 HEIC 24MP, mỗi ảnh 6,0 MB đã index, preset 2048px, Qu
 | AC-14 | (Z1) Duo trong, Resize đang mở hai pane | gập sang Duo ngoài | còn một cột, nút ghim đáy, preset và Quality đã chọn không đổi | ⚠️ chưa có — simctl không có lệnh gập, chụp tay |
 | AC-15 | (Q8) VoiceOver bật, Settings → Export → Resize Presets → sửa một preset 80% | đưa con trỏ tới slider Quality | VoiceOver đọc *Quality, 80%* | ⚠️ chưa có — `Tools/ui-drive` dump nhãn slider = Quality |
 | AC-16 | (D4, K25) lượt chạy sạch của AC-3, Share 8 Photos + Done đang hiện | chạm Done | màn Resize đóng, về lưới nơi mở nó; không còn toast hay nút Share nào | ⚠️ chưa có |
+| AC-17 | ảnh Photos đã sửa trong ShotDex (xoay), hoặc bằng app khác | Resize, Delete Originals bật | preview và bản copy là hình đã sửa; bản gốc bị xoá mà không mất bản sửa | ✅ `ResizeShownPictureTests.anEditedPhotoIsResizedAsEdited`, `anUntouchedPhotoIsResizedFromItsOriginal`; 2026-12-26 iPhone 26.5 `resize-edited-iphone.json` (3 ảnh, xoá bản gốc), iPad 26.5 `resize-edited-ipad.json` (preview) |
+| AC-18 | ảnh vừa trong Photos vừa trong thư mục, đã Rotate; có hoặc không có bản sửa trong Photos; bản gốc phải tải từ iCloud hay không | Resize | preview, trang carousel và bản copy đã quay, rộng cao đổi chỗ | ✅ `ResizeShownPictureTests.aTurnKeptInShotDexIsInTheCopy`, `aDownloadedPhotoIsTurnedToo`, `theFormShowsTheTurnedSize`; iPhone 26.5 |
+| AC-19 | Photos báo ảnh có bản sửa nhưng không có hình của nó | Resize, Delete Originals bật | ảnh vào danh sách lỗi, không có bản copy, bản gốc còn | ✅ một phần: `ResizeShownPictureTests.anEditWithNoPictureIsNotReplacedByTheOriginal`, `CompressionRAWPairTests.batchListsTheRAWAndCarriesOn` (ảnh lỗi không bị xoá); chưa gặp ảnh thật như vậy |
 
 Mọi AC Z1 và H1 chạy trên cả iOS 26.5 và 18.6.

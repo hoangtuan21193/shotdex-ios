@@ -625,6 +625,12 @@ extension MacResizeWords {
         if error is MacResizeWriter.SameFolder {
             return String(localized: "the Save To folder is where this photo lives. Choose another folder.", comment: "Mac Resize: a failure reason")
         }
+        if error is PhotoRecipeStore.UnreadableRecipe {
+            return String(localized: "it has an edit ShotDex can’t read. Revert to Original first.", comment: "Mac Resize: a failure reason")
+        }
+        if error is ResizeSource.EditUnavailable {
+            return String(localized: "Photos couldn’t provide its edited picture.", comment: "Mac Resize: a failure reason")
+        }
         if let editing = error as? PhotoEditingError, editing == .missingSource || editing == .unavailable {
             return String(localized: "its original isn’t readable on this Mac.", comment: "Mac Resize: a failure reason")
         }

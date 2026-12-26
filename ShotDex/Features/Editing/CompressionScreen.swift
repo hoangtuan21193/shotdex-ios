@@ -171,6 +171,7 @@ struct CompressionScreen: View {
                 availableBytes: dependencies.originalDownloads.availableBytes,
                 watermarkSettings: dependencies.watermarkSettings,
                 signaturePresets: dependencies.signaturePresets,
+                quarterTurns: { [turns = dependencies.photoLibrary.turns] in turns.turns(of: $0) },
                 tokenValues: { [libraryQueries = dependencies.libraryQueries] id in
                     OverlayTokenValues(metadata: try? libraryQueries.metadata(assetId: id))
                 },
@@ -293,6 +294,7 @@ struct CompressionScreen: View {
                 assets: assets,
                 photoLibrary: dependencies.photoLibrary,
                 stamp: { controller.watermarkStamp(for: $0) },
+                quarterTurns: controller.quarterTurns,
                 isFlush: isFlush
             )
             .frame(height: height)
@@ -688,13 +690,16 @@ struct CompressionScreen: View {
 
     private func makeWatermarkModel(_ controller: CompressionController) -> WatermarkModel {
         let library = dependencies.photoLibrary
+        let turns = controller.quarterTurns
         let pages: [WatermarkPreviewPage] = controller.photos.enumerated().map { index, photo in
             let asset = assets.first { $0.localIdentifier == photo.id }
             // Zoom re-reads a batch page sharper; the one photo's preview is
             // already the form's 2000px render, cropped as the file is.
             var detail: (@MainActor (CGFloat) async -> CGImage?)?
             if assets.count > 1, let asset {
-                detail = { longEdge in await library.detailCGImage(for: asset, longEdge: longEdge) }
+                detail = { longEdge in
+                    await library.detailCGImage(for: asset, longEdge: longEdge).map { QuarterTurn.image($0, turns: turns(photo.id)) }
+                }
             }
             return WatermarkPreviewPage(
                 id: photo.id,
@@ -711,7 +716,7 @@ struct CompressionScreen: View {
                         return controller.previewBase
                     }
                     guard let asset else { return nil }
-                    return await library.detailCGImage(for: asset, longEdge: 1_200)
+                    return await library.detailCGImage(for: asset, longEdge: 1_200).map { QuarterTurn.image($0, turns: turns(photo.id)) }
                 },
                 loadDetail: detail
             )
@@ -973,6 +978,7 @@ private struct CompressionGallery: View {
     let photoLibrary: PhotoLibraryService
     /// Each page's watermark, tokens filled for that photo (FS-05.04 §5).
     let stamp: (String) -> WatermarkStamp?
+    let quarterTurns: @MainActor (String) -> Int
     var isFlush = false
 
     @State private var currentIndex: Int?
@@ -988,6 +994,7 @@ private struct CompressionGallery: View {
                             asset: asset,
                             photoLibrary: photoLibrary,
                             stamp: stamp(asset.localIdentifier),
+                            turns: quarterTurns(asset.localIdentifier),
                             isFlush: isFlush
                         )
                             .frame(width: proxy.size.width)
@@ -1016,6 +1023,8 @@ private struct CompressionGalleryPage: View {
     let asset: PHAsset
     let photoLibrary: PhotoLibraryService
     let stamp: WatermarkStamp?
+    /// Clockwise turns drawn into the picture, so the stamp goes on it turned.
+    let turns: Int
     var isFlush = false
 
     @State private var image: UIImage?
@@ -1067,7 +1076,8 @@ private struct CompressionGalleryPage: View {
             allowNetwork: true,
             progress: { _ in }
         ) { result, _ in
-            if let result { image = result }
+            guard let result else { return }
+            image = turns == 0 ? result : result.cgImage.map { UIImage(cgImage: QuarterTurn.image($0, turns: turns)) }
         }
     }
 

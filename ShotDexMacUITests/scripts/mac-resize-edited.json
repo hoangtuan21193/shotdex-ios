@@ -1,0 +1,100 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "resize",
+    "-ShotDexResizeTest",
+    "-ShotDexEditedResize"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "resize.go",
+   "seconds": 25
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "click",
+   "label": "resize.zoom"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Whole Photo"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "01-turned"
+  },
+  {
+   "action": "dump",
+   "name": "01-turned"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "resize",
+    "-ShotDexResizeTest",
+    "-ShotDexEditedResize",
+    "-ShotDexUnreadableEdits"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "resize.go",
+   "seconds": 25
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "02-unreadable"
+  },
+  {
+   "action": "click",
+   "label": "resize.removeOriginals"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "resize.go"
+  },
+  {
+   "action": "waitFor",
+   "label": "resize.done",
+   "seconds": 60
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "03-kept"
+  },
+  {
+   "action": "dump",
+   "name": "03-kept"
+  }
+ ]
+}

@@ -100,6 +100,44 @@ struct PhotoSaveResult: Sendable {
     var watermarkWasAlreadyThere = false
 }
 
+/// The picture Resize starts from (`openResizeSource`): a file, and the
+/// quarter turns the app draws it with.
+@MainActor
+struct ResizeSource {
+    /// Photos holds an edit of the photo but not the picture of it: starting
+    /// from the original would drop the edit without a word.
+    struct EditUnavailable: LocalizedError {
+        var errorDescription: String? {
+            String(localized: "Photos couldn’t provide the edited picture.", comment: "Resize: why one edited photo was left as it is")
+        }
+    }
+
+    let info: PhotoRenderSourceInfo
+    let filename: String?
+    /// Whose copies the new one is numbered among.
+    let sourceAssetIdentifier: String
+    /// The ShotDex edit already in the picture.
+    let savedRecipe: PhotoEditRecipe?
+    let quarterTurns: Int
+    fileprivate let directory: URL
+    fileprivate let session: PhotoEditingSession?
+
+    /// What is still to be drawn: the turn. Any other edit is in the file.
+    var recipe: PhotoEditRecipe {
+        var recipe = PhotoEditRecipe.identity
+        recipe.crop.quarterTurns = QuarterTurn.normalized(quarterTurns)
+        return recipe
+    }
+
+    /// Whether the photo starts from the picture of its edit; throws when it
+    /// has an edit and Photos lists no picture of it.
+    nonisolated static func startsFromEdit(resources: [PHAssetResourceType], hasAdjustments: Bool) throws -> Bool {
+        if resources.contains(.fullSizePhoto) { return true }
+        if hasAdjustments { throw EditUnavailable() }
+        return false
+    }
+}
+
 /// Coordinates PhotoKit content-editing sessions and the Core Image renderer.
 /// PhotoKit objects stay on MainActor; expensive decode/render work lives in
 /// `PhotoRenderService`.
@@ -584,69 +622,111 @@ final class PhotoEditingService {
         )
     }
 
-    /// `preparedOriginal`: the photo's original, already downloaded by the
-    /// Resize preparation (FS-02.06 §5). Read from there, so nothing comes
-    /// from iCloud mid-batch; otherwise the session reads Photos as before.
+    /// Opens the picture Resize starts from: the one the user sees
+    /// (FS-03.07 §1). A photo edited in Photos, here or in another app starts
+    /// from the picture Photos made of that edit, never from the original
+    /// under it: Delete Originals makes the copy the only one left.
+    /// `quarterTurns` are those of an edit kept in ShotDex (FS-02.04 §9d),
+    /// which Photos does not know of. End it with `closeResizeSource`.
+    ///
+    /// `preparedOriginal`: the photo's current version, already downloaded by
+    /// the Resize preparation (FS-02.06 §5). Read from there, so nothing comes
+    /// from iCloud mid-batch.
+    func openResizeSource(
+        for asset: PHAsset,
+        quarterTurns: Int,
+        preparedOriginal: URL? = nil
+    ) async throws -> ResizeSource {
+        // As it is now: the caller's may be from before an edit.
+        let asset = PHAsset.fetchAssets(withLocalIdentifiers: [asset.localIdentifier], options: nil).firstObject ?? asset
+        let resources = PHAssetResource.assetResources(for: asset)
+        let isEdited = try ResizeSource.startsFromEdit(resources: resources.map(\.type), hasAdjustments: asset.hasAdjustments)
+        guard isEdited || preparedOriginal != nil else {
+            let session = try await beginSession(for: asset)
+            do {
+                guard let option = session.preferredSource(for: nil) else {
+                    throw PhotoEditingError.missingSource
+                }
+                // A pair whose RAW the decoder can't read is resized from its
+                // JPEG (FS-03.04b §4).
+                let source = try await ReadableSource.load(
+                    preferred: option, among: session.sourceOptions, isRAW: \.isRAW
+                ) { try await loadSource($0, in: session) }
+                return ResizeSource(
+                    info: source.info,
+                    filename: session.sourceOptions.first(where: { $0.id == source.optionID })?.filename,
+                    sourceAssetIdentifier: asset.localIdentifier, savedRecipe: nil, quarterTurns: quarterTurns,
+                    directory: session.temporaryDirectory, session: session
+                )
+            } catch {
+                endSession(session)
+                throw error
+            }
+        }
+        let directory = try makeTemporaryDirectory()
+        do {
+            let filename = resources.first { $0.type == .photo }?.originalFilename ?? resources.first?.originalFilename
+            var url = preparedOriginal
+            var typeHint = url.flatMap { UTType(filenameExtension: $0.pathExtension) } ?? .image
+            if url == nil, let edit = resources.first(where: { $0.type == .fullSizePhoto }) {
+                typeHint = UTType(edit.uniformTypeIdentifier) ?? .image
+                let file = directory.appendingPathComponent("edited")
+                    .appendingPathExtension(typeHint.preferredFilenameExtension ?? "image")
+                try await write(resource: edit, to: file)
+                url = file
+            }
+            guard let url else { throw PhotoEditingError.missingSource }
+            let info = try await inspect(url, typeHint: typeHint, filename: filename)
+            // The edit's own data, a few kilobytes: its layers for the
+            // watermark, its source for the copy's number.
+            let saved = isEdited ? await savedRecipe(of: asset) : nil
+            return ResizeSource(
+                info: info, filename: filename,
+                sourceAssetIdentifier: saved?.sourceAssetIdentifier ?? asset.localIdentifier,
+                savedRecipe: saved, quarterTurns: quarterTurns, directory: directory, session: nil
+            )
+        } catch {
+            try? FileManager.default.removeItem(at: directory)
+            throw error
+        }
+    }
+
+    func closeResizeSource(_ source: ResizeSource) {
+        if let session = source.session {
+            endSession(session)
+        } else {
+            try? FileManager.default.removeItem(at: source.directory)
+        }
+    }
+
+    /// Makes the resized copy of `asset`, from `openResizeSource`'s picture.
     func compress(
         asset: PHAsset,
+        quarterTurns: Int,
         options: PhotoExportOptions,
         album: PHAssetCollection?,
         cropAnchor: NormalizedPoint? = nil,
         preparedOriginal: URL? = nil
     ) async throws -> PhotoSaveResult {
-        if let preparedOriginal {
-            let directory = try makeTemporaryDirectory()
-            defer { try? FileManager.default.removeItem(at: directory) }
-            let type = UTType(filenameExtension: preparedOriginal.pathExtension) ?? .image
-            let resources = PHAssetResource.assetResources(for: asset)
-            let name = resources.first { $0.type == .photo }?.originalFilename ?? resources.first?.originalFilename
-            let info = try await inspect(preparedOriginal, typeHint: type, filename: name)
-            // No session on this path: the saved edit comes from the asset's
-            // adjustment resource, a few kilobytes.
-            let saved = options.watermark == nil ? nil : await savedRecipe(of: asset)
-            return try await compress(
-                source: info, sourceName: name, sourceAssetIdentifier: asset.localIdentifier,
-                asset: asset, directory: directory, options: options, album: album, cropAnchor: cropAnchor,
-                savedRecipe: saved
-            )
-        }
-        let session = try await beginSession(for: asset)
-        defer { endSession(session) }
-        guard let option = session.preferredSource(for: nil) else {
-            throw PhotoEditingError.missingSource
-        }
-        // A pair whose RAW the decoder can't read is resized from its JPEG
-        // (FS-03.04b §4).
-        let source = try await ReadableSource.load(
-            preferred: option, among: session.sourceOptions, isRAW: \.isRAW
-        ) { try await loadSource($0, in: session) }
-        return try await compress(
-            source: source.info,
-            sourceName: session.sourceOptions.first(where: { $0.id == source.optionID })?.filename,
-            sourceAssetIdentifier: session.recalledRecipe?.sourceAssetIdentifier ?? asset.localIdentifier,
-            asset: asset, directory: session.temporaryDirectory, options: options, album: album, cropAnchor: cropAnchor,
-            savedRecipe: session.recalledRecipe
-        )
+        let source = try await openResizeSource(for: asset, quarterTurns: quarterTurns, preparedOriginal: preparedOriginal)
+        defer { closeResizeSource(source) }
+        return try await compress(source, asset: asset, options: options, album: album, cropAnchor: cropAnchor)
     }
 
     private func compress(
-        source: PhotoRenderSourceInfo,
-        sourceName: String?,
-        sourceAssetIdentifier: String,
+        _ picture: ResizeSource,
         asset: PHAsset,
-        directory: URL,
         options: PhotoExportOptions,
         album: PHAssetCollection?,
-        cropAnchor: NormalizedPoint?,
-        savedRecipe: PhotoEditRecipe?
+        cropAnchor: NormalizedPoint?
     ) async throws -> PhotoSaveResult {
-        let recipe = PhotoEditRecipe.identity
+        let source = picture.info
         // The file already carries the edit — a layer pasted from this very
         // preset included — so it is not stamped twice (FS-05.04 §5).
         let wasAlreadyThere = options.watermark.map {
-            WatermarkPlan.alreadyStamped(savedLayers: savedRecipe?.overlays, presetID: $0.presetID)
+            WatermarkPlan.alreadyStamped(savedLayers: picture.savedRecipe?.overlays, presetID: $0.presetID)
         } ?? false
-        let rendered = try await renderer.render(source: source, recipe: recipe)
+        let rendered = try await renderer.render(source: source, recipe: picture.recipe)
         let resized = await renderer.resize(
             rendered,
             preset: options.preset,
@@ -662,7 +742,7 @@ final class PhotoEditingService {
         let format = requestedFormat == .heic && !Self.supportsHEICEncoding
             ? .jpeg
             : requestedFormat
-        let outputURL = directory.appendingPathComponent(
+        let outputURL = picture.directory.appendingPathComponent(
             "compressed.\(format.fileExtension)"
         )
         try await renderer.write(
@@ -673,11 +753,11 @@ final class PhotoEditingService {
             metadata: options.metadata
         )
         let filenameReservation = filenameIndexes.reserve(
-            sourceAssetIdentifier: sourceAssetIdentifier,
+            sourceAssetIdentifier: picture.sourceAssetIdentifier,
             suffix: "SHOTDEX_COMPRESSED"
         )
         let filename = PhotoOutputFilename.make(
-            original: sourceName,
+            original: picture.filename,
             suffix: "SHOTDEX_COMPRESSED",
             index: filenameReservation.index,
             format: format
@@ -789,8 +869,7 @@ final class PhotoEditingService {
     }
 
     func estimateCompressedSize(
-        session: PhotoEditingSession,
-        source: LoadedPhotoEditSource,
+        source: ResizeSource,
         options: PhotoExportOptions
     ) async throws -> Int {
         var resolvedOptions = options
@@ -804,7 +883,7 @@ final class PhotoEditingService {
         }
         return try await renderer.estimatedEncodedByteCount(
             source: source.info,
-            recipe: .identity,
+            recipe: source.recipe,
             options: resolvedOptions
         )
     }

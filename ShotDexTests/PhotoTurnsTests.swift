@@ -16,7 +16,7 @@ struct PhotoTurnsTests {
     /// Corner colours clockwise from the top left, 40×20: a turn moves them round.
     private static let corners = ["red", "green", "blue", "white"]
 
-    private static func picture() -> CGImage {
+    static func picture() -> CGImage {
         let context = CGContext(data: nil, width: 40, height: 20, bitsPerComponent: 8, bytesPerRow: 0,
                                 space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
         let colors: [(CGFloat, CGFloat, CGFloat)] = [(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 1)]
@@ -29,7 +29,7 @@ struct PhotoTurnsTests {
     }
 
     /// The corners as drawn, clockwise from the top left.
-    private static func corners(_ image: CGImage) -> [String] {
+    static func corners(_ image: CGImage) -> [String] {
         let width = image.width, height = image.height
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         let context = CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
@@ -48,19 +48,19 @@ struct PhotoTurnsTests {
         }
     }
 
-    private static func turned(_ turns: Int) -> [String] { (0..<4).map { corners[($0 - turns + 4) % 4] } }
+    static func turned(_ turns: Int) -> [String] { (0..<4).map { corners[($0 - turns + 4) % 4] } }
 
     /// A file as any app shows it: its orientation tag applied.
-    private static func shown(_ url: URL) throws -> CGImage {
+    static func shown(_ url: URL) throws -> CGImage {
         let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
         return try #require(CGImageSourceCreateThumbnailAtIndex(source, 0, [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
         ] as CFDictionary))
     }
 
-    private static func write(_ type: UTType, to url: URL, orientation: Int = 1) throws {
+    static func write(_ type: UTType, to url: URL, orientation: Int = 1, picture: CGImage = picture()) throws {
         let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, type.identifier as CFString, 1, nil))
-        CGImageDestinationAddImage(destination, picture(), [
+        CGImageDestinationAddImage(destination, picture, [
             kCGImagePropertyOrientation: orientation, kCGImageDestinationLossyCompressionQuality: 1,
             kCGImagePropertyExifDictionary: [kCGImagePropertyExifISOSpeedRatings: [400]],
             kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 35.6, kCGImagePropertyGPSLatitudeRef: "N",
@@ -69,13 +69,13 @@ struct PhotoTurnsTests {
         #expect(CGImageDestinationFinalize(destination))
     }
 
-    private static func folder() throws -> URL {
+    static func folder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Turns-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
 
-    private static func recipe(_ turns: Int) -> PhotoEditRecipe {
+    static func recipe(_ turns: Int) -> PhotoEditRecipe {
         var recipe = PhotoEditRecipe.identity
         recipe.crop.quarterTurns = turns
         return recipe

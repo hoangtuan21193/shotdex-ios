@@ -756,12 +756,15 @@ public actor PhotoRenderService {
     ) throws -> Int {
         let encodedWidth = max(1, source.pixelWidth)
         let encodedHeight = max(1, source.pixelHeight)
-        let originalSize: (width: Int, height: Int)
+        var originalSize: (width: Int, height: Int)
         switch source.orientation {
         case .left, .leftMirrored, .right, .rightMirrored:
             originalSize = (encodedHeight, encodedWidth)
         default:
             originalSize = (encodedWidth, encodedHeight)
+        }
+        if !recipe.crop.quarterTurns.isMultiple(of: 2) {
+            originalSize = (originalSize.height, originalSize.width)
         }
         let presetTarget = options.preset.targetPixelSize(
             sourceWidth: originalSize.width,

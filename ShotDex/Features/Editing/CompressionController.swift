@@ -13,7 +13,7 @@ struct CompressionFailure: Identifiable {
 /// from `PhotoEditingService`; a test's counts what would have been created
 /// and deleted.
 struct ResizeOperations {
-    /// Makes the resized copy of a photo; `prepared` is its original when
+    /// Makes the resized copy of a photo; `prepared` is its current version when
     /// the preparation downloaded it (FS-02.06 §5); `watermark` is that
     /// photo's stamp, tokens filled (FS-05.04).
     var compress: @MainActor (OriginalItem, _ prepared: URL?, _ watermark: WatermarkStamp?) async throws -> PhotoSaveResult
@@ -44,8 +44,9 @@ final class CompressionController {
     /// Whether a logo file is still there (FS-05.04 §5).
     @ObservationIgnored let imageExists: (UUID) -> Bool
     @ObservationIgnored private var operations: ResizeOperations!
-    private var previewSession: PhotoEditingSession?
-    private var previewSource: LoadedPhotoEditSource?
+    /// The clockwise turns the app draws a photo with (FS-02.04 §9d).
+    @ObservationIgnored let quarterTurns: @MainActor (String) -> Int
+    private var previewSource: ResizeSource?
 
     var selectedPresetID = ResizePreset.original.id
     var quality = 0.8
@@ -97,6 +98,8 @@ final class CompressionController {
 
     @ObservationIgnored private var previewTask: Task<Void, Never>?
     @ObservationIgnored private var exportTask: Task<Void, Never>?
+    /// The screen went while its preview was still opening.
+    @ObservationIgnored private var isClosed = false
 
     init(
         assets: [PHAsset],
@@ -108,6 +111,7 @@ final class CompressionController {
         availableBytes: @escaping @Sendable () -> Int64? = { DiskSpace.availableBytes() },
         watermarkSettings: WatermarkSettingsStore? = nil,
         signaturePresets: SignaturePresetStore? = nil,
+        quarterTurns: @escaping @MainActor (String) -> Int,
         tokenValues: @escaping @MainActor (String) -> OverlayTokenValues = { _ in .empty },
         imageExists: @escaping (UUID) -> Bool = { OverlayImageStore().imageExists(id: $0) }
     ) {
@@ -121,6 +125,7 @@ final class CompressionController {
         self.availableBytes = availableBytes
         self.watermarkSettings = watermarkSettings
         self.signaturePresets = signaturePresets
+        self.quarterTurns = quarterTurns
         self.tokenValues = tokenValues
         self.imageExists = imageExists
         let byID = Dictionary(assets.map { ($0.localIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
@@ -131,6 +136,7 @@ final class CompressionController {
                 options.watermark = watermark
                 return try await service.compress(
                     asset: asset,
+                    quarterTurns: quarterTurns(photo.id),
                     options: options,
                     album: self.sourceAlbum,
                     cropAnchor: self.photos.count > 1 ? .center : self.cropAnchor,
@@ -151,6 +157,7 @@ final class CompressionController {
         availableBytes: @escaping @Sendable () -> Int64? = { nil },
         watermarkSettings: WatermarkSettingsStore? = nil,
         signaturePresets: SignaturePresetStore? = nil,
+        quarterTurns: @escaping @MainActor (String) -> Int = { _ in 0 },
         tokenValues: @escaping @MainActor (String) -> OverlayTokenValues = { _ in .empty },
         imageExists: @escaping (UUID) -> Bool = { OverlayImageStore().imageExists(id: $0) }
     ) {
@@ -164,6 +171,7 @@ final class CompressionController {
         self.availableBytes = availableBytes
         self.watermarkSettings = watermarkSettings
         self.signaturePresets = signaturePresets
+        self.quarterTurns = quarterTurns
         self.tokenValues = tokenValues
         self.imageExists = imageExists
         self.operations = operations
@@ -198,7 +206,9 @@ final class CompressionController {
 
     /// The pixel size a photo is written at with the form's current preset.
     func exportPixelSize(of photo: OriginalItem) -> CGSize {
-        selectedPreset.outputPixelSize(source: CGSize(width: photo.photo.width, height: photo.photo.height))
+        selectedPreset.outputPixelSize(source: QuarterTurn.size(
+            CGSize(width: photo.photo.width, height: photo.photo.height), turns: quarterTurns(photo.id)
+        ))
     }
 
     /// What the watermark does to one photo; nil when it is off.
@@ -272,22 +282,13 @@ final class CompressionController {
             // The preview is the first photo the decoder can read: a RAW it
             // can't open fails in the run's list, not the whole sheet
             // (FS-03.04b AC-14).
-            let (session, source) = try await ReadableSource.firstLoadable(assets) { asset in
-                let session = try await service.beginSession(for: asset)
-                do {
-                    guard let option = session.preferredSource(for: nil) else {
-                        throw PhotoEditingError.missingSource
-                    }
-                    let source = try await ReadableSource.load(
-                        preferred: option, among: session.sourceOptions, isRAW: \.isRAW
-                    ) { try await service.loadSource($0, in: session) }
-                    return (session, source)
-                } catch {
-                    service.endSession(session)
-                    throw error
-                }
+            let source = try await ReadableSource.firstLoadable(assets) { asset in
+                try await service.openResizeSource(for: asset, quarterTurns: quarterTurns(asset.localIdentifier))
             }.loaded
-            previewSession = session
+            guard !isClosed else {
+                service.closeResizeSource(source)
+                return
+            }
             previewSource = source
             format = source.info.isRAW ? .jpeg : .preserve
             await updatePreviewAndEstimate()
@@ -300,9 +301,11 @@ final class CompressionController {
         previewTask?.cancel()
         exportTask?.cancel()
         preparation?.cancel()
-        if let previewSession {
-            service?.endSession(previewSession)
+        isClosed = true
+        if let previewSource {
+            service?.closeResizeSource(previewSource)
         }
+        previewSource = nil
     }
 
     func choosePreset(_ id: UUID) {
@@ -433,7 +436,7 @@ final class CompressionController {
         do {
             let rendered = try await service.renderer.render(
                 source: previewSource.info,
-                recipe: .identity,
+                recipe: previewSource.recipe,
                 maximumDimension: 2_000
             )
             let resized = await service.renderer.resize(
@@ -457,12 +460,11 @@ final class CompressionController {
     }
 
     private func updateEstimate() async {
-        guard let service, let previewSession, let previewSource else { return }
+        guard let service, let previewSource else { return }
         isEstimating = true
         defer { isEstimating = false }
         do {
             estimatedBytes = try await service.estimateCompressedSize(
-                session: previewSession,
                 source: previewSource,
                 options: exportOptions
             )

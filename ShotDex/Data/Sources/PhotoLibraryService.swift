@@ -710,7 +710,8 @@ final class PhotoLibraryService: NSObject {
     ///
     /// `showsTurn`: the picture comes turned by an edit kept in ShotDex, for
     /// a screen that shows the photo. Tools that work on the pixels
-    /// (Collage, Panorama, Resize) get them as Photos has them.
+    /// (Collage, Panorama, Resize) get them as Photos has them; Resize turns
+    /// them itself.
     func requestDetailImage(
         for asset: PHAsset,
         targetSize: CGSize,

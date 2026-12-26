@@ -469,12 +469,17 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   None), Save To (popup: ShotDex Resized · Choose Folder…; câu "Library photos go back to Photos. Folder and NAS photos go
   to Pictures › ShotDex Resized, never into the folder they came from."), **Remove originals after resizing** (mặc định
   tắt; câu kể theo nguồn: Recently Deleted / Trash / bị ẩn trên NAS), thẻ "194.3 MB → ~9.4 MB" có thanh.
-- **Chạy:** từng ảnh một ngoài main actor (bộ nhớ một ảnh): bản gốc + bản sửa ShotDex của nó → preset → định dạng
+- **Chạy:** từng ảnh một ngoài main actor (bộ nhớ một ảnh): hình đang thấy → preset → định dạng
   (RAW và PNG/TIFF ra JPEG, HEIC giữ HEIC ở Same as Original) → ghi. Ảnh Photos thành ảnh mới trong Photos; ảnh thư mục,
   ổ, NAS vào Pictures › ShotDex Resized (entitlement `assets.pictures.read-write`) hoặc folder đã chọn (bookmark), tên
   gốc + đuôi mới, trùng thì " (2)". Không bao giờ ghi vào thư mục nguồn (folder đã chọn trùng thư mục ảnh thì ảnh đó báo
   lỗi), không đụng bản gốc. Toolbar: "Resizing 3 of 8" + Stop (Stop tới được cả lúc đang render); Activity › Background có
   dòng. Một ảnh lỗi thì sang ảnh sau và được kể tên kèm lý do.
+- **Hình đang thấy** (2026-12-26, vì Remove originals có thể để lại mỗi bản nhỏ): file thư mục hay ổ + cả bản sửa ShotDex, trường
+  chữ (`{camera}`) đã điền. Ảnh Photos: hình Photos dựng cho bản sửa, không chồng thêm recipe còn sót của một bản thư mục đã mất.
+  Ảnh ở cả hai nơi mà Photos giữ bản sửa: hình của Photos + chiều quay của ShotDex, vẫn ghi vào Save To. Bảng ghi rộng × cao đã quay.
+  Bản sửa không đọc được, hoặc Photos không đưa được hình đã sửa: ảnh đó không resize, kể tên kèm lý do ("it has an edit ShotDex
+  can’t read. Revert to Original first."), bản gốc **không bị xoá**.
 - **Remove originals** chỉ xoá **bản đã dùng để resize** của ảnh đã ghi được, qua đường Move to Trash (bản Photos: Photos
   hỏi rồi vào Recently Deleted; file: vào Trash); các bản sao khác của ảnh giữ nguyên (FS-19.04 §1). Ổ không có Trash:
   giữ bản gốc, không bao giờ xoá hẳn từ đây. Dừng giữa chừng: không xoá gì ("Originals kept because the run was

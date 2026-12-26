@@ -15,14 +15,18 @@ struct PhotoRecipeStore: Sendable {
     /// Throws `UnreadableRecipe`, and writes nothing, when the row does not
     /// decode, or decodes without one of its layers — saving over it would lose that.
     func turn(photoId: String, _ direction: PhotoRotationDirection, now: Date = Date()) throws -> PhotoEditRecipe {
-        var current = PhotoEditRecipe.identity
-        if let data = try storedData(photoId: photoId) {
-            guard let stored = PhotoEditRecipe.whole(from: data) else { throw UnreadableRecipe() }
-            current = stored
-        }
-        let turned = PhotoRotation.rotated(current, direction)
+        let turned = PhotoRotation.rotated(try wholeRecipe(photoId: photoId) ?? .identity, direction)
         try save(turned, photoId: photoId, now: now)
         return turned
+    }
+
+    /// Nil when the photo was never edited. Throws `UnreadableRecipe` when it
+    /// was and any part of the edit does not read: for a command that writes
+    /// over the edit, or a copy that may outlive the photo.
+    func wholeRecipe(photoId: String) throws -> PhotoEditRecipe? {
+        guard let data = try storedData(photoId: photoId) else { return nil }
+        guard let recipe = PhotoEditRecipe.whole(from: data) else { throw UnreadableRecipe() }
+        return recipe
     }
 
     /// Nil when the photo was never edited, or its row does not decode.
