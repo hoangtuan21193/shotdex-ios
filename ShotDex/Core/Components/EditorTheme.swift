@@ -1,6 +1,9 @@
 import SwiftUI
 import ShotDexKit
 
+// iOS only: the Mac has its own tier-D tokens.
+#if os(iOS)
+
 /// Type, motion and fixed values for tier D (the photo editor, collage,
 /// video studio). **No colours**: chrome colours are the theme's
 /// (`@Environment(\.theme)` → `theme.tools.*`, `theme.accent`) and data
@@ -279,3 +282,5 @@ struct EditorPillLabel: View {
             .minimumHitTarget(drawnHeight: 28)
     }
 }
+
+#endif

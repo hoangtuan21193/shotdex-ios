@@ -414,7 +414,7 @@ extension ServerExportModel {
                 let stamp = watermark.flatMap {
                     WatermarkPlan.alreadyStamped(savedLayers: recipe.overlays, presetID: $0.presetID) ? nil : $0
                 }
-                return try await EditorBatchSaver.renderToFile(
+                return try await ServerPhotoRenderer.renderToFile(
                     photo,
                     recipe: recipe,
                     service: service,

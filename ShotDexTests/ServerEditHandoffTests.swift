@@ -184,7 +184,7 @@ import ShotDexKit
         let service = PhotoEditingService()
         defer { service.releaseCachedSessions() }
         let preset = ResizePreset(name: "300 px", kind: .longEdge, longEdge: 300)
-        let render = try await EditorBatchSaver.renderToFile(
+        let render = try await ServerPhotoRenderer.renderToFile(
             photo, recipe: .identity, service: service, format: .jpeg, metadata: .all,
             resize: preset, into: try #require(run.fetch.workDirectory)
         )

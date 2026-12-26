@@ -26,9 +26,9 @@ import Testing
         let preloader = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/EditorPreviewPreloader.swift")
             .joined(separator: "\n")
         #expect(preloader.contains("run?.reportOriginalDownload(photo.id, fraction: fraction)"))
-        let cell = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/EditorSession.swift")
+        let cell = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Core/Components/EditorFilmstripThumbnail.swift")
             .joined(separator: "\n")
         #expect(cell.contains("ICloudDownloadRing(progress: fraction)"))
-        #expect(cell.contains("Image(systemName: \"icloud\")"))
+        #expect(cell.contains("IconDisc(\"icloud\""))
     }
 }

@@ -76,7 +76,7 @@ import ShotDexKit
         let resizes = ResizeBox()
         services.render = { photo, format, resize, _, folder in
             resizes.add(resize)
-            return try await EditorBatchSaver.renderToFile(
+            return try await ServerPhotoRenderer.renderToFile(
                 photo, recipe: .identity, service: service, format: format == .heic ? .heic : .jpeg,
                 metadata: .all, resize: resize, into: folder
             )
