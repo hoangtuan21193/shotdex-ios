@@ -11,6 +11,8 @@ Features/Albums/SmartAlbumDetailModel.swift
 Features/Albums/AlbumSortOrder.swift
 Features/Albums/SmartAlbumRuleRow.swift
 Features/Shared/PhotoDeletionFlow.swift
+# Revert to Original, shared with the Mac viewer (FS-18.02 §6).
+Features/Shared/PhotoReverter.swift
 Features/Shared/SourceDeletionFlow.swift
 Features/Library/LibraryPlace.swift
 Features/Support/SupportModel.swift

@@ -82,8 +82,17 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
 - Inspector 300: Rating and Flag · Histogram · Caption and Keywords · Camera and Lens (4 ô ISO/Focal/Aperture/Shutter
   + "−0.3 EV · Aperture Priority · Multi-segment") · Edits · Location (bản đồ, Show on Map) · File (nguồn, đường dẫn,
   Size, Dimensions, Format).
-- Edits của ảnh thư mục: "Edited in ShotDex · 7 adjustments", "Saved automatically · image file never edited",
-  nút **Revert to Original** · **Copy Edits**.
+- Edits chỉ hiện khi ảnh **đã có chỉnh sửa** (recipe identity không tính), không đếm số thông số:
+  - Ảnh có bản file: "Edited in ShotDex", "Saved automatically · image file never edited", nút **Revert to Original** ·
+    **Copy Edits**.
+  - Ảnh thư viện Photos: "Edited" (Photos không cho biết app nào đã sửa), "Saved in Photos · original kept", nút **Revert
+    to Original**. Recipe của ảnh chỉ có trong Photos là bản nháp chưa Done, không tính là chỉnh sửa.
+  - Ảnh có ở cả hai nơi và được sửa ở cả hai: "Edited in ShotDex", "Saved in Photos · original kept", cả hai nút.
+- **Revert to Original** hỏi trước, không hoàn tác được, miễn phí (FS-27 §3.1). Bỏ bản sửa ở mọi nơi nó nằm, chung
+  `PhotoReverter` với iPhone ([FS-02.04](../FS-02-photo-detail/04-actions-and-extras.md) §9b): trong Photos thì về bản gốc,
+  kể cả sửa trong app Photos; recipe thì xoá và ghi lại sidecar. Xong: ảnh, filmstrip, lưới và histogram vẽ lại,
+  "Reverted to original" thay chỗ mục Edits. Hỏng: "Couldn’t revert." + lý do bằng chữ đỏ, chỉnh sửa còn nguyên. Edit ›
+  Undo của một Rotate trước đó không xoay lại ảnh đã revert.
 - Caption và keyword lưu khi gõ: ảnh Photos theo [FS-02.07](../FS-02-photo-detail/07-caption-and-keywords.md), ảnh
   thư mục/server vào sidecar (FS-19).
 - Ảnh trên ổ offline: hiện preview đã lưu; Edit, Export, Show in Finder mờ, inspector ghi nguồn đang offline (FS-19).
@@ -110,10 +119,7 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
   256 px đọc ngoài luồng chính; đổi ảnh thì xoá ngay, request bị huỷ, chỉ dùng bản không mờ) · **Caption and Keywords**
   (caption lưu 600 ms sau phím cuối, khi đổi ảnh, khi thoát/đóng cửa sổ; các lần ghi nối tiếp; "Saved" thoáng hiện; Esc
   trong ô trả ← → về viewer; chip keyword ×, "+ Add Keyword" 22 cao thành ô gõ, Return thêm, Esc huỷ, chữ đang gõ được thêm
-  khi đổi ảnh; ảnh chỉ trong Photos dưới macOS 27: ô tắt + câu giải thích) · **Edits** (ảnh có bản file: "Edited in
-  ShotDex · N adjustments" — đếm thanh trượt khác 0, +1 cho crop/mask/lớp, không tính nguồn gốc —, "Saved automatically ·
-  image file never edited", **Revert to Original** hỏi trước "N adjustments will be removed. This can't be undone." rồi
-  xoá recipe + ghi lại sidecar, "Reverted to original"; **Copy Edits** → "Copied" 2 s; ảnh chưa sửa khi đã copy: **Paste
+  khi đổi ảnh; ảnh chỉ trong Photos dưới macOS 27: ô tắt + câu giải thích) · **Edits** (như trên; **Copy Edits** → "Copied" 2 s; ảnh chưa sửa khi đã copy: **Paste
   Edits** đặt look lên recipe của ảnh) · **Location** (bản đồ 56, ghim amber, ↗ và nhấp bản đồ mở Apple Maps). Menu View ›
   **Zoom to Fit ⌘0** / **Actual Size ⌘9** (như Photos), chỉ bật khi đang xem. Nhấp vào ảnh lấy lại phím từ ô trong
   inspector.

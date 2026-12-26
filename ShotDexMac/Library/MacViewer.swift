@@ -154,8 +154,8 @@ struct MacViewerPhoto: View {
                 }
             }
             // Again once its file has come down from the cloud.
-            // …and again once Image › Rotate turned it (AC-20).
-            .task(id: "\(id)-\(zoom.rawValue)-\(Int(proxy.size.width))x\(Int(proxy.size.height))-\(dependencies.cloudDownloads.finished.contains(id))-\(dependencies.rotations.turns(of: id))") {
+            // …and again once Image › Rotate turned it (AC-20) or Revert to Original brought another picture.
+            .task(id: "\(id)-\(zoom.rawValue)-\(Int(proxy.size.width))x\(Int(proxy.size.height))-\(dependencies.cloudDownloads.finished.contains(id))-\(dependencies.rotations.drawKey(of: id))") {
                 await withTaskCancellationHandler {
                     await load(fitting: proxy.size)
                 } onCancel: {
@@ -332,7 +332,7 @@ struct MacFilmstripTile: View {
                     .allowsHitTesting(false)
                 }
             }
-            .task(id: "\(id)-\(dependencies.cloudDownloads.finished.contains(id))-\(dependencies.rotations.turns(of: id))") {
+            .task(id: "\(id)-\(dependencies.cloudDownloads.finished.contains(id))-\(dependencies.rotations.drawKey(of: id))") {
                 isCloud = false
                 await MacThumbnail.load(id, side: 64, picture: picture, asset: asset, dependencies: dependencies,
                                         received: { image = MacQuarterTurn.image($0, turns: dependencies.rotations.turns(of: id)) },
@@ -411,7 +411,7 @@ struct MacViewerInspector: View {
                         }
                     }
                     section(String(localized: "Camera and Lens", comment: "Mac viewer inspector section")) { camera(info) }
-                    MacViewerEdits(photoId: photoId, reloads: reloads + (menu?.marksGeneration ?? 0), hasFileCopy: loadedId == photoId && info.hasFileCopy)
+                    MacViewerEdits(photoId: photoId, menu: menu, reloads: reloads + (menu?.marksGeneration ?? 0), hasFileCopy: loadedId == photoId && info.hasFileCopy)
                     if isInCloud {
                         section(String(localized: "Location", comment: "Mac viewer inspector section")) {
                             Text(verbatim: "—").font(.system(size: 13)).foregroundStyle(.tertiary)

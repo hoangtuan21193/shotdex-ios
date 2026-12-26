@@ -20,6 +20,18 @@ final class MacRotations {
 
     func turns(of id: String) -> Int { turns[id] ?? 0 }
 
+    /// Times each photo's picture was replaced since launch (`pictureChanged`).
+    private var pictures: [String: Int] = [:]
+
+    /// Changes whenever the photo must be drawn again: turned, or its picture replaced.
+    func drawKey(of id: String) -> String { "\(turns(of: id)).\(pictures[id] ?? 0)" }
+
+    /// Photos holds another picture for `id` now: draw it again.
+    func pictureChanged(_ id: String) {
+        pictures[id, default: 0] += 1
+        generation &+= 1
+    }
+
     /// Every turned recipe, read once off the main actor (edited photos are few).
     func loadIfNeeded(_ database: AppDatabase) {
         guard !hasLoaded else { return }
@@ -109,6 +121,10 @@ final class MacPhotoRotator {
     /// The Photos editor, made on the first Photos-only photo — never in the
     /// demo, whose photos are recipes and which never writes to Photos.
     private var photosEditor: (any MacPhotosEditing)?
+    /// Counts the rotates and reverts, to tell which came first.
+    private var step = 0
+    /// When each photo was last reverted: a Rotate from before it has nothing left to undo.
+    private var revertedAt: [String: Int] = [:]
 
     init(dependencies: MacDependencies) {
         self.dependencies = dependencies
@@ -129,10 +145,34 @@ final class MacPhotoRotator {
             }
             // Registered before the write, so ⌘Z right after ⌘R is this Rotate even while
             // Photos still writes; it turns back only what turned, once that is known.
-            let record = MacRotationUndo(direction: direction)
+            let record = MacRotationUndo(direction: direction, step: self.nextStep())
             Self.registerUndo(undoManager, rotator: self, record: record)
             record.plan = await self.apply(plan, direction)
         }
+    }
+
+    /// Revert to Original in the viewer: after the rotates asked so far, and
+    /// before those asked while it runs.
+    func revert(_ id: String) async -> PhotoReverter.Outcome {
+        let previous = chain
+        let work = Task { () -> PhotoReverter.Outcome in
+            await previous?.value
+            let outcome = await dependencies.photoReverter.revert(id)
+            guard outcome == .reverted else { return outcome }
+            // An open Photos session still holds the edit just dropped: the next Rotate would write it back.
+            photosEditor?.releaseAll()
+            revertedAt[id] = nextStep()
+            dependencies.rotations.set(id, recipe: nil)
+            dependencies.pictureChanged(id)
+            return outcome
+        }
+        chain = Task { _ = await work.value }
+        return await work.value
+    }
+
+    private func nextStep() -> Int {
+        step += 1
+        return step
     }
 
     /// Waits for the rotates asked so far (the probe, tests).
@@ -174,6 +214,7 @@ final class MacPhotoRotator {
                 _ = try await editor.done(id, recipe: next)
                 editor.close(id)
                 done.photoKitIds.append(id)
+                dependencies.pictureChanged(id)
                 #if DEBUG
                 // The demo's Photos stand-in has no PhotoKit render to redraw from: draw the turn.
                 if MacDemoLibrary.isOn { dependencies.rotations.set(id, recipe: next) }
@@ -235,7 +276,7 @@ final class MacPhotoRotator {
         undoManager.registerUndo(withTarget: rotator) { rotator in
             // AppKit runs Edit › Undo / Redo on the main thread.
             MainActor.assumeIsolated {
-                let back = MacRotationUndo(direction: record.direction.inverse)
+                let back = MacRotationUndo(direction: record.direction.inverse, step: rotator.nextStep())
                 let previous = rotator.chain
                 rotator.chain = Task { [weak rotator] in
                     await previous?.value
@@ -243,6 +284,11 @@ final class MacPhotoRotator {
                     // The videos were reported by the Rotate itself, not again by its Undo.
                     var plan = record.plan
                     plan.skippedVideos = 0
+                    // A photo reverted since has no turn left to take back.
+                    if let reverted = rotator?.revertedAt {
+                        plan.recipeIds.removeAll { reverted[$0, default: 0] > record.step }
+                        plan.photoKitIds.removeAll { reverted[$0, default: 0] > record.step }
+                    }
                     back.plan = await rotator?.apply(plan, record.direction.inverse) ?? PhotoRotation.Plan()
                 }
                 // Registered while Undo runs, so it lands on the Redo stack.
@@ -259,8 +305,11 @@ final class MacPhotoRotator {
 final class MacRotationUndo {
     let direction: PhotoRotationDirection
     var plan = PhotoRotation.Plan()
+    /// Its place among the rotates and reverts.
+    let step: Int
 
-    init(direction: PhotoRotationDirection) {
+    init(direction: PhotoRotationDirection, step: Int) {
         self.direction = direction
+        self.step = step
     }
 }

@@ -1,3 +1,4 @@
+import os
 import Photos
 import ShotDexKit
 import SwiftUI
@@ -92,7 +93,13 @@ private struct MacAssetBox: @unchecked Sendable {
 /// makes Done fail, to see the error and that the edit stays.
 @MainActor
 final class MacDemoPhotosEditor: MacPhotosEditing {
-    private(set) static var committed: [String: PhotoEditRecipe] = [:]
+    /// Behind a lock: `PhotoReverter` reads it off the main actor.
+    private nonisolated static let store = OSAllocatedUnfairLock<[String: PhotoEditRecipe]>(initialState: [:])
+    nonisolated static var committed: [String: PhotoEditRecipe] { store.withLock { $0 } }
+
+    nonisolated static func commit(_ recipe: PhotoEditRecipe?, for assetId: String) {
+        store.withLock { $0[assetId] = recipe }
+    }
 
     func open(_ assetId: String) async throws -> MacPhotosOpened {
         guard let url = await Task.detached(operation: { MacDemoLibrary.pictureFiles(for: [assetId]).first }).value else {
@@ -105,12 +112,24 @@ final class MacDemoPhotosEditor: MacPhotosEditing {
         // About what a Photos write takes, so the spinner on Done is seen.
         try await Task.sleep(for: .milliseconds(600))
         if ProcessInfo.processInfo.arguments.contains("-ShotDexDemoDoneFails") { throw PhotoEditingError.cannotEncode }
-        Self.committed[assetId] = recipe
+        Self.commit(recipe, for: assetId)
         return try? await open(assetId).url
     }
 
     func close(_ assetId: String) {}
     func releaseAll() {}
+}
+
+extension PhotoReverter.PhotosEdits {
+    /// The demo's Photos edits. `-ShotDexFailRevert` makes the revert fail,
+    /// as on the iPhone, to see the reason in the inspector.
+    static let macDemo = Self(
+        isEdited: { id in MacDemoPhotosEditor.committed[id].map { !$0.isIdentity } ?? false },
+        revert: { id in
+            if ProcessInfo.processInfo.arguments.contains("-ShotDexFailRevert") { throw PhotoReverter.Failure.notAllowed }
+            MacDemoPhotosEditor.commit(nil, for: id)
+        }
+    )
 }
 #endif
 

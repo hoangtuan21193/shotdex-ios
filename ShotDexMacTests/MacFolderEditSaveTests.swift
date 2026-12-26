@@ -245,17 +245,26 @@ import UniformTypeIdentifiers
     /// viewer's "Edited in ShotDex" has nothing to show); the sidecar holds
     /// no recipe any more, so the edit cannot come back from it; the image
     /// file is the same bytes.
-    @Test func revertClearsRecipe() async throws {
+    @MainActor @Test func revertClearsRecipe() async throws {
         let fixture = try Fixture.make()
         defer { fixture.remove() }
         let before = try Self.sha256(fixture.file)
         let recipe = Self.sevenSettings
-        #expect(MacEditCount.count(recipe) == 7)
         #expect(await fixture.save.write(recipe, photoId: fixture.photoId))
         await fixture.queue.flush()
         #expect(try Self.recipeInSidecar(of: fixture.folder) == recipe)
 
-        // Revert to Original… → Revert to Original (the viewer's, and the editor's `revert()` saving `.identity`).
+        // The viewer's Revert to Original: `PhotoReverter`, never PhotoKit in a test.
+        let reverter = PhotoReverter(database: fixture.database, sidecarQueue: fixture.queue,
+                                     photos: .init(isEdited: { _ in false }, revert: { _ in Issue.record("asked Photos") }))
+        #expect(MacViewerEditState(await reverter.edits(of: fixture.photoId), keepsRecipe: true) != nil)
+        #expect(await reverter.revert(fixture.photoId) == .reverted)
+        #expect(MacViewerEditState(await reverter.edits(of: fixture.photoId), keepsRecipe: true) == nil)
+        await fixture.queue.flush()
+        #expect(try Self.recipeInSidecar(of: fixture.folder) == nil)
+
+        // The editor's `revert()`, saving `.identity`.
+        #expect(await fixture.save.write(recipe, photoId: fixture.photoId))
         let ok = await fixture.save.write(.identity, photoId: fixture.photoId)
         #expect(ok)
         #expect(MacEditSave.state(ok: ok, written: .identity, current: .identity) == .unchanged)

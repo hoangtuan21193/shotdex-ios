@@ -1,0 +1,460 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "editPhotos"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Edits",
+   "type": "staticText"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Revert to Original",
+   "type": "button"
+  },
+  {
+   "action": "screenshot",
+   "name": "01-as-it-came"
+  },
+  {
+   "action": "dump",
+   "name": "01-as-it-came"
+  },
+  {
+   "action": "menu",
+   "text": "Image>Rotate Clockwise"
+  },
+  {
+   "action": "waitFor",
+   "label": "Edited",
+   "type": "staticText",
+   "seconds": 8
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Edited",
+   "type": "staticText"
+  },
+  {
+   "action": "menu",
+   "text": "Image>Rotate Clockwise"
+  },
+  {
+   "action": "waitFor",
+   "label": "Edited",
+   "type": "staticText",
+   "seconds": 8
+  },
+  {
+   "action": "assertExists",
+   "label": "Saved in Photos · original kept",
+   "type": "staticText"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Copy Edits",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "02-rotated"
+  },
+  {
+   "action": "dump",
+   "name": "02-rotated"
+  },
+  {
+   "action": "click",
+   "label": "Revert to Original",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "03-asks"
+  },
+  {
+   "action": "dump",
+   "name": "03-asks"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Edited",
+   "type": "staticText"
+  },
+  {
+   "action": "click",
+   "label": "Revert to Original",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "action-button-1",
+   "type": "button"
+  },
+  {
+   "action": "waitFor",
+   "label": "Reverted to original",
+   "type": "staticText",
+   "seconds": 8
+  },
+  {
+   "action": "assertMissing",
+   "label": "Edited",
+   "type": "staticText"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "04-reverted"
+  },
+  {
+   "action": "dump",
+   "name": "04-reverted"
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertMissing",
+   "label": "Edited",
+   "type": "staticText"
+  },
+  {
+   "action": "screenshot",
+   "name": "05-undo-does-nothing"
+  },
+  {
+   "action": "dump",
+   "name": "05-undo-does-nothing"
+  },
+  {
+   "action": "menu",
+   "text": "Image>Rotate Clockwise"
+  },
+  {
+   "action": "waitFor",
+   "label": "Edited",
+   "type": "staticText",
+   "seconds": 8
+  },
+  {
+   "action": "assertMissing",
+   "label": "Reverted to original",
+   "type": "staticText"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "06-rotated-again"
+  },
+  {
+   "action": "dump",
+   "name": "06-rotated-again"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "editPhotos",
+    "-ShotDexFailRevert"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "menu",
+   "text": "Image>Rotate Clockwise"
+  },
+  {
+   "action": "waitFor",
+   "label": "Edited",
+   "type": "staticText",
+   "seconds": 8
+  },
+  {
+   "action": "click",
+   "label": "Revert to Original",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "action-button-1",
+   "type": "button"
+  },
+  {
+   "action": "waitFor",
+   "label": "Couldn’t revert. Photos doesn’t let ShotDex change this item.",
+   "type": "staticText",
+   "seconds": 8
+  },
+  {
+   "action": "assertExists",
+   "label": "Edited",
+   "type": "staticText"
+  },
+  {
+   "action": "screenshot",
+   "name": "07-failed"
+  },
+  {
+   "action": "dump",
+   "name": "07-failed"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "viewer"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "Edited in ShotDex",
+   "type": "staticText"
+  },
+  {
+   "action": "assertExists",
+   "label": "Saved automatically · image file never edited",
+   "type": "staticText"
+  },
+  {
+   "action": "assertExists",
+   "label": "Copy Edits",
+   "type": "button"
+  },
+  {
+   "action": "menu",
+   "text": "Image>Rotate Clockwise"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "08-recipe-rotated"
+  },
+  {
+   "action": "dump",
+   "name": "08-recipe-rotated"
+  },
+  {
+   "action": "click",
+   "label": "Revert to Original",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "09-recipe-asks"
+  },
+  {
+   "action": "dump",
+   "name": "09-recipe-asks"
+  },
+  {
+   "action": "click",
+   "label": "action-button-1",
+   "type": "button"
+  },
+  {
+   "action": "waitFor",
+   "label": "Reverted to original",
+   "type": "staticText",
+   "seconds": 8
+  },
+  {
+   "action": "assertMissing",
+   "label": "Edited in ShotDex",
+   "type": "staticText"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "10-recipe-reverted"
+  },
+  {
+   "action": "dump",
+   "name": "10-recipe-reverted"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "viewer"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "Revert to Original",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "11-file-asks"
+  },
+  {
+   "action": "dump",
+   "name": "11-file-asks"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "editPhotos",
+    "-ShotDexFailRevert",
+    "-ShotDexAppearance",
+    "dark"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "menu",
+   "text": "Image>Rotate Clockwise"
+  },
+  {
+   "action": "waitFor",
+   "label": "Edited",
+   "type": "staticText",
+   "seconds": 8
+  },
+  {
+   "action": "click",
+   "label": "Revert to Original",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "action-button-1",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "12-failed-dark"
+  }
+ ]
+}

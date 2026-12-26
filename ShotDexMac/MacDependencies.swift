@@ -31,6 +31,8 @@ final class MacDependencies: LibraryServices {
     let captionKeywords: CaptionKeywordService?
     /// File photos' stars and keywords on their way to the sidecars.
     let sidecarQueue: SidecarWriteQueue
+    /// Revert to Original in the viewer (FS-18.02 §6): the iPhone's.
+    let photoReverter: PhotoReverter
     let unsupportedRAWIndex: UnsupportedRAWIndex
     let indexRunAssertion: any IndexRunAssertion = MacIndexActivity()
     let photoLibrary: PhotoLibraryService
@@ -290,6 +292,12 @@ final class MacDependencies: LibraryServices {
             folderRoots.fileURL(sourceId: sourceId, relativePath: path)
         })
         self.sidecarQueue = sidecarQueue
+        #if DEBUG
+        // The demo's Photos edits are its own: a revert never reaches PhotoKit.
+        photoReverter = PhotoReverter(database: database, sidecarQueue: sidecarQueue, photos: isDemo ? .macDemo : .live)
+        #else
+        photoReverter = PhotoReverter(database: database, sidecarQueue: sidecarQueue)
+        #endif
         // A drive plugged back in writes the sidecars that waited for it
         // (FS-19.02 §7) — the window only: the helper shares the database
         // and would write the same files a second time.
@@ -443,6 +451,14 @@ final class MacDependencies: LibraryServices {
     let photoLibraryWrites = PhotoLibraryWriteQueue()
     /// The quarter turns of recipe edits, for the pictures drawn before an edit renders (AC-20).
     let rotations = MacRotations()
+
+    /// A photo's picture is another one now (an edit written into Photos, a
+    /// revert): decoded copies are kept by id and would show the old one, so
+    /// they go, and the viewer, the filmstrip and the grid ask again.
+    func pictureChanged(_ id: String) {
+        photoLibrary.clearDecodedImageCaches()
+        rotations.pictureChanged(id)
+    }
 
     /// Starts Show in Photos App in the app, once: albums follow the library,
     /// each batch of the On Server check (the helper's, seen through its
