@@ -446,6 +446,7 @@
 				Features/Markup/MarkupDrawRows.swift,
 				Features/Markup/MarkupLayerSettings.swift,
 				Features/Markup/MarkupPanels.swift,
+				Features/Markup/MarkupRequest.swift,
 				Features/Markup/MarkupRows.swift,
 				Features/Markup/MarkupSaveSheet.swift,
 				Features/Markup/MarkupScreen.swift,

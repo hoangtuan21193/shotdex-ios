@@ -133,10 +133,6 @@
       "comment": "Watermark screen on iPad: hide the controls column",
       "extractionState": "manual"
     },
-    "In the editor, open Markup, set up a caption or a logo, then choose Save as Preset.": {
-      "comment": "Watermark screen with no preset: where watermarks are made",
-      "extractionState": "manual"
-    },
     "Larger": {
       "comment": "Watermark Size stepper: plus",
       "extractionState": "manual"
@@ -167,6 +163,10 @@
     },
     "Opacity": {
       "comment": "Watermark screen slider",
+      "extractionState": "manual"
+    },
+    "Open a photo in Markup, set up a caption or a logo, then choose Save as Preset.": {
+      "comment": "Watermark screen with no preset: where watermarks are made",
       "extractionState": "manual"
     },
     "Originals are kept when you add a watermark.": {

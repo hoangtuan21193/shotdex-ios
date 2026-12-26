@@ -61,6 +61,8 @@ struct UtilitiesScreen: View {
     @State private var combineRepick: CombinePurpose?
     /// Resize or Compress Videos, while its picker is up.
     @State private var spacePicking: SpaceTool?
+    @State private var isPickingForMarkup = false
+    @State private var pickedForMarkup: String?
     @State private var compressionPresentation: CompressionPresentation?
     @State private var videoCompressionRequest: VideoCompressionRequest?
 
@@ -146,6 +148,14 @@ struct UtilitiesScreen: View {
             }
             .mediaPickerPresentation()
         }
+        // Opened once the picker is gone: RAW + JPEG asks first.
+        .sheet(isPresented: $isPickingForMarkup, onDismiss: startMarkup) {
+            VideoMediaPicker(selectionLimit: 1, filter: .images) { picks in
+                pickedForMarkup = picks.first?.assetID
+                isPickingForMarkup = false
+            }
+            .mediaPickerPresentation()
+        }
         .fullScreenCover(item: $compressionPresentation) { presentation in
             CompressionScreen(assets: presentation.assets, sourceAlbum: nil)
         }
@@ -209,6 +219,14 @@ struct UtilitiesScreen: View {
             stackPresentation = PhotoStackPresentation(assets: assets, purpose: purpose)
         case .panorama:
             panoramaPresentation = PanoramaMergePresentation(assets: assets)
+        }
+    }
+
+    private func startMarkup() {
+        let picked = pickedForMarkup
+        pickedForMarkup = nil
+        navigation.openMarkup(picked, dependencies: dependencies) { [navigation] saved in
+            if case .copy(let assetID) = saved { navigation.openPhoto(assetId: assetID) }
         }
     }
 
@@ -284,7 +302,7 @@ struct UtilitiesScreen: View {
             return items
         // The Combine Photos tools, in the selection menu's order, so the
         // merges can start from here and not only from a selection.
-        case .create: return [.tool(.collages), .tool(.videoProjects)] + CombinePurpose.menuRows.map(UtilityItem.combine) + [.tool(.widgets)]
+        case .create: return [.tool(.collages), .tool(.videoProjects), .markup] + CombinePurpose.menuRows.map(UtilityItem.combine) + [.tool(.widgets)]
         case .elsewhere: return [.tool(.localNetwork), .tool(.cloud)]
         }
     }
@@ -306,6 +324,11 @@ struct UtilitiesScreen: View {
                 combinePicking = purpose
             } label: {
                 UtilityRowLabel(title: purpose.title, systemImage: purpose.systemImage)
+            }
+            .buttonStyle(.plain)
+        case .markup:
+            Button { isPickingForMarkup = true } label: {
+                UtilityRowLabel(title: PhotoCommand.markup.title, systemImage: PhotoCommand.markup.systemImage)
             }
             .buttonStyle(.plain)
         case .hidden:
@@ -486,6 +509,8 @@ private enum UtilityItem: Identifiable {
     case combine(CombinePurpose)
     /// Resize or Compress Videos: a picker, then the tool.
     case space(SpaceTool)
+    /// Markup: one photo picked, then the tool.
+    case markup
     case hidden
     case album(AlbumItem)
 
@@ -494,6 +519,7 @@ private enum UtilityItem: Identifiable {
         case .tool(let tool): "tool.\(tool)"
         case .combine(let purpose): "combine.\(purpose)"
         case .space(let tool): "space.\(tool)"
+        case .markup: "markup"
         case .hidden: "hidden"
         case .album(let album): "album.\(album.id)"
         }

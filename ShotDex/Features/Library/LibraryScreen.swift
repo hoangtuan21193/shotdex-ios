@@ -854,6 +854,12 @@ struct LibraryScreen: View {
             onDeselectAll: { selectedIds = [] },
             onCollage: { presentCollage(model) },
             onVideo: { presentVideoStudio(model) },
+            onMarkup: {
+                navigation.openMarkup(selectedIds.first, dependencies: dependencies) { saved in
+                    stopSelecting()
+                    if case .copy(let assetID) = saved { openSavedPhoto(assetID) }
+                }
+            },
             onCompare: {
                 compareRequest = CompareRequest(selection: selectedIds)
             },

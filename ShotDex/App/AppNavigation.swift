@@ -137,6 +137,9 @@ final class AppNavigation {
     /// The selection's *Export…* (FS-03.07b §3); the root presents it.
     var fileExportRequest: FileExportRequest?
 
+    /// Markup on a chosen photo (FS-05.05 §2); the root presents it.
+    var markupRequest: MarkupRequest?
+
     /// Bottom inset a grid adds to its content while selecting. The selection
     /// chrome is now a floating `SelectionOverlay` on both tiers (not system safe
     /// area), so the grid gets no automatic clearance — this reserves room for the

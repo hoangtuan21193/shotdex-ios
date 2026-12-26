@@ -89,6 +89,8 @@ final class ServerExportModel {
     let signaturePresets: SignaturePresetStore?
     @ObservationIgnored let imageExists: (UUID) -> Bool
 
+    /// The tool never writes over the original (FS-05.05 §1).
+    let keepsOriginals: Bool
     private let services: ServerExportServices
     private let renderDirectory: URL
     private var exporter: ServerEditExporter?
@@ -103,6 +105,7 @@ final class ServerExportModel {
         sizePresets: [ResizePreset] = ResizePreset.builtIns,
         startingSize: ResizePreset = .original,
         composed: ComposedSource? = nil,
+        keepsOriginals: Bool = false,
         watermarkSettings: WatermarkSettingsStore? = nil,
         signaturePresets: SignaturePresetStore? = nil,
         imageExists: @escaping (UUID) -> Bool = { OverlayImageStore().imageExists(id: $0) }
@@ -112,6 +115,7 @@ final class ServerExportModel {
         self.imageExists = imageExists
         self.photos = photos
         self.composed = composed
+        self.keepsOriginals = keepsOriginals
         self.name = composed.map { ServerComposedName.defaultBase(firstFilename: $0.firstFilename, tool: $0.tool) } ?? ""
         self.sizePresets = composed == nil ? ServerExportSizes.offered(sizePresets) : []
         self.sizePreset = ServerExportSizes.offered(sizePresets).first { $0.id == startingSize.id } ?? .original
@@ -126,7 +130,7 @@ final class ServerExportModel {
     /// stamped copy must not take the place of the only clean one
     /// (FS-05.04 §5).
     var canReplaceOriginals: Bool {
-        composed == nil && photos.allSatisfy { ServerExportRules.canReplaceOriginal($0.photo) } && watermarkTemplate == nil
+        !keepsOriginals && composed == nil && photos.allSatisfy { ServerExportRules.canReplaceOriginal($0.photo) } && watermarkTemplate == nil
     }
 
     // MARK: Watermark (FS-05.04)
@@ -400,7 +404,8 @@ extension ServerExportModel {
         recipes: [String: PhotoEditRecipe],
         context: ServerExportContext,
         dependencies: AppDependencies,
-        isResize: Bool = false
+        isResize: Bool = false,
+        keepsOriginals: Bool = false
     ) -> ServerExportModel {
         let service = dependencies.photoEditing
         return ServerExportModel(
@@ -429,6 +434,7 @@ extension ServerExportModel {
             },
             sizePresets: dependencies.compressionPresets.allPresets,
             startingSize: isResize ? .twoK : .original,
+            keepsOriginals: keepsOriginals,
             watermarkSettings: dependencies.watermarkSettings,
             signaturePresets: dependencies.signaturePresets,
             imageExists: { [images = dependencies.overlayImages] in images.imageExists(id: $0) }

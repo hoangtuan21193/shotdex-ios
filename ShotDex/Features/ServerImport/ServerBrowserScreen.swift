@@ -498,7 +498,8 @@ struct ServerBrowserScreen: View {
                 } else if command != .pasteEdits || dependencies.editClipboard.recipe != nil {
                     Button { perform(command, on: folder.selectedPhotos) } label: { command.label }
                         .disabled(folder.selected.isEmpty || model.isWorking
-                                  || (command == .collage && !CollageTemplateCatalog.supportedCounts.contains(folder.selected.count)))
+                                  || (command == .collage && !CollageTemplateCatalog.supportedCounts.contains(folder.selected.count))
+                                  || (command == .markup && folder.selected.count != 1))
                 }
             }
             // Last, in its own group, where the album keeps it.
@@ -693,6 +694,7 @@ struct ServerBrowserScreen: View {
         case .saveToPhotos: presentDownload(photos)
         case .collage: run(.collage, on: photos)
         case .video: run(.video, on: photos)
+        case .markup: run(.markup, on: photos)
         // Combine needs its purpose, which the submenu passes to `run`.
         // Cull works on library photos only (marks are kept by asset id);
         // caption, keywords, date and place live in Photos (FS-02.07); Export… writes

@@ -591,6 +591,7 @@ struct ShellSplitView: View {
         case .compare: bar.onCompare?()
         case .createCollage: bar.onCollage?()
         case .createVideo, .newVideoProject: bar.onVideo?()
+        case .markup: bar.onMarkup?()
         case .resize: bar.onCompress?()
         case .duplicate: bar.onDuplicate?()
         case .exportEXIF: bar.onExportEXIF?()

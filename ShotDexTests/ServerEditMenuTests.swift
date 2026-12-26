@@ -17,13 +17,13 @@ import Testing
         }
         // AC-76 (phase 2): every row the album has that works on a file.
         #expect(PhotoCommand.serverSelectionMenu == [
-            .pasteEdits, .combine, .collage, .video, .resize, .exportEXIF, .saveToPhotos,
+            .pasteEdits, .combine, .collage, .video, .markup, .resize, .exportEXIF, .saveToPhotos,
         ])
     }
 
-    /// AC-52: the long-press menu is Edit, Share, Copy, Save to Photos (FS-19.03 §4: no Import to Library).
+    /// AC-52: the long-press menu is Edit, Markup, Share, Copy, Save to Photos (FS-19.03 §4: no Import to Library).
     @Test func longPressMenu() {
-        #expect(PhotoCommand.serverPhotoMenu == [.edit, .share, .copy, .saveToPhotos])
+        #expect(PhotoCommand.serverPhotoMenu == [.edit, .markup, .share, .copy, .saveToPhotos])
     }
 
     /// Every command has a name and a glyph — a row that draws empty is a

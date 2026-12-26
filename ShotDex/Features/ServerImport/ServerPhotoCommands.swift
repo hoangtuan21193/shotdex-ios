@@ -15,6 +15,8 @@ enum ServerPhotoCommand: Equatable {
     /// (FS-17.06 §5b).
     case collage
     case video
+    /// Text, shapes and drawings on one photo (FS-05.05 §8).
+    case markup
     case combine(CombinePurpose)
 }
 
@@ -116,6 +118,7 @@ struct ServerPhotoCommandHost: ViewModifier {
     /// The tools that make one file from all the photos (FS-17.06 §5b).
     @State private var collaging: ServerPhotoCommandRun?
     @State private var videoRun: ServerPhotoCommandRun?
+    @State private var marking: ServerMarkup?
     @State private var stacking: PhotoStackPresentation?
     @State private var panorama: PanoramaMergePresentation?
 
@@ -141,6 +144,9 @@ struct ServerPhotoCommandHost: ViewModifier {
                     assets: [], mode: .multiClip, onSaved: { _ in },
                     server: run.exportContext.map { ServerVideoStudioLaunch(photos: run.photos, export: $0) }
                 )
+            }
+            .fullScreenCover(item: $marking, onDismiss: closeTool) { markup in
+                MarkupScreen(origin: .serverFile(markup.photo), requestedSource: markup.source, export: markup.run.exportContext)
             }
             .fullScreenCover(item: $stacking, onDismiss: closeTool) { presentation in
                 PhotoStackScreen(presentation: presentation)
@@ -203,6 +209,12 @@ struct ServerPhotoCommandHost: ViewModifier {
             collaging = finished
         case .video:
             videoRun = finished
+        case .markup:
+            guard finished.photos.count == 1, let photo = finished.photos.first else { return closeTool() }
+            Task { @MainActor in
+                guard let picked = await MarkupRequest.source(of: photo) else { return closeTool() }
+                marking = ServerMarkup(run: finished, photo: photo, source: picked.value)
+            }
         case .combine(let purpose):
             guard finished.photos.count >= CombinePurpose.minimumPhotoCount else { return closeTool() }
             switch purpose {
@@ -242,6 +254,13 @@ struct ServerExportContext {
     let workDirectory: URL
     /// Called once everything arrived.
     var onExported: () -> Void = {}
+}
+
+private struct ServerMarkup: Identifiable {
+    let run: ServerPhotoCommandRun
+    let photo: FetchedServerPhoto
+    let source: PhotoEditSource?
+    var id: UUID { run.id }
 }
 
 private struct ExportPresentation: Identifiable {

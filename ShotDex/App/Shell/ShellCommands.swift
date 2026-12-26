@@ -212,7 +212,7 @@ struct ShellCommandPublisher: View {
     /// selection (Export, Caption & Keywords, a culling pass) is up.
     private var isCovered: Bool {
         navigation.isSettingsSheetPresented || isSheetOpen || navigation.fileExportRequest != nil
-            || navigation.captionKeywordsRequest != nil || navigation.cullRequest != nil
+            || navigation.captionKeywordsRequest != nil || navigation.cullRequest != nil || navigation.markupRequest != nil
     }
 
     private var state: ShellCommandState {
@@ -264,6 +264,7 @@ struct ShellCommandPublisher: View {
             if bar.onCompare != nil { offered.insert(.compare) }
             if bar.onCollage != nil { offered.insert(.createCollage) }
             if bar.onVideo != nil { offered.formUnion([.createVideo, .newVideoProject]) }
+            if bar.onMarkup != nil { offered.insert(.markup) }
             if bar.onCombine != nil { offered.insert(.combine) }
             if bar.onCompress != nil { offered.insert(.resize) }
             if bar.onDuplicate != nil { offered.insert(.duplicate) }
@@ -307,12 +308,13 @@ struct ShellCommandPublisher: View {
             case .edit, .resize, .exportEXIF, .rotateCounterclockwise, .rotateClockwise, .print: selection.imageCount >= 1
             case .compare: selection.count >= CompareSession.minimumCount
             case .createCollage: CollageTemplateCatalog.supportedCounts.contains(selection.imageCount)
+            case .markup: selection.count == 1 && selection.imageCount == 1
             default: true
             }
             if usable { enabled.insert(command) }
         }
         if enabled.contains(.exportPhotos) || enabled.contains(.exportEXIF) { enabled.insert(.exportMenu) }
-        if enabled.contains(.createCollage) || enabled.contains(.createVideo) { enabled.insert(.create) }
+        if !enabled.isDisjoint(with: [.createCollage, .createVideo, .markup]) { enabled.insert(.create) }
         return enabled
     }
 }

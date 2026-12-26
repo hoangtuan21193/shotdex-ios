@@ -261,6 +261,6 @@ enum WatermarkCopy {
     }
 
     static func howToMakeOne(locale: Locale = .current) -> String {
-        String(localized: "In the editor, open Markup, set up a caption or a logo, then choose Save as Preset.", table: table, locale: locale, comment: "Watermark screen with no preset: where watermarks are made")
+        String(localized: "Open a photo in Markup, set up a caption or a logo, then choose Save as Preset.", table: table, locale: locale, comment: "Watermark screen with no preset: where watermarks are made")
     }
 }

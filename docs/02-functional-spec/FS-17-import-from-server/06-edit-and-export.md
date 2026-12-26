@@ -34,9 +34,9 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 
 | Lối vào | Lệnh |
 |---|---|
-| Nhấn giữ một ảnh | Edit · Share · Copy · Import to Library — rồi nhóm Files: Rename · Delete |
+| Nhấn giữ một ảnh | Edit · Markup · Share · Copy · Import to Library — rồi nhóm Files: Rename · Delete |
 | Chế độ chọn, thanh trên | nút chữ **Edit** cạnh ⋯, như chế độ chọn của album |
-| Chế độ chọn, ⋯ | Paste Edits · Combine Photos · Create Collage · Create Video · Resize · Export EXIF (CSV) · Import to Library |
+| Chế độ chọn, ⋯ | Paste Edits · Combine Photos · Create Collage · Create Video · Markup (đúng một ảnh) · Resize · Export EXIF (CSV) · Import to Library |
 | Chế độ chọn, thanh dưới | Share · Delete (xoá trên server, hỏi như hiện nay) |
 | Màn xem một ảnh | Edit · Share · Import to Library |
 
@@ -92,7 +92,7 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 | **Photos Library** | asset mới **chỉ gồm bản render** JPEG/HEIC, như kết quả Resize — bản gốc không vào library; ngày chụp, vị trí lấy từ EXIF gốc; `.limited` vẫn tạo được |
 | **Other Folder…** | chọn connection đã lưu rồi duyệt tới folder, dùng bộ chọn folder của sheet upload (FS-15.02 §2). Dòng đầu **Folder in Files…**: trình chọn folder của hệ thống, cùng bookmark và danh sách gần đây của sheet Export… (FS-03.07b §8); bản render ghi qua tên tạm rồi đổi tên, tên `<gốc>_edited` |
 | **Share…** | share sheet, mở sau khi các đích khác đã xong |
-| Khi trùng bản gốc | chỉ hiện khi chọn Original Folder: **Save as New File** (mặc định) · **Replace Original** |
+| Khi trùng bản gốc | chỉ hiện khi chọn Original Folder: **Save as New File** (mặc định) · **Replace Original** (Markup không có Replace Original) |
 | Định dạng | JPEG / HEIC; Replace Original luôn giữ định dạng của bản gốc |
 | Size | mọi lần xuất không gộp: preset của Resize **kể cả preset tự tạo**, mặc định Original (Resize: 2048 px); preset có Format riêng đặt Format theo nó (FS-03.07b §8) |
 | Tóm tắt | `3 photos · JPEG` — cỡ file chỉ biết sau khi render nên không ước |
@@ -141,7 +141,7 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-52 | folder NAS có `a.JPG` | nhấn giữ `a.JPG` | menu có Edit, Share, Copy, Import to Library, Rename, Delete; không có Adjust Date, Add to Collection, Duplicate, Favorite, Hide | `ServerEditMenuTests.longPressMenu` + ảnh `assets/2026-09-30-fs1706-ios26-11-long-press-menu.png` |
+| AC-52 | folder NAS có `a.JPG` | nhấn giữ `a.JPG` | menu có Edit, Markup, Share, Copy, Import to Library, Rename, Delete; không có Adjust Date, Add to Collection, Duplicate, Favorite, Hide | `ServerEditMenuTests.longPressMenu` + ảnh `assets/2026-09-30-fs1706-ios26-11-long-press-menu.png` |
 | AC-53 | chọn 3 ảnh | nhìn thanh trên, mở ⋯ | nút Edit cạnh ⋯; ⋯ có các lệnh §3 của đợt này theo đúng thứ tự, tên + glyph trùng menu album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-20-selecting.png`, `…-ios26-21-selection-menu.png`, `…-ios18-20-selecting.png` |
 | AC-54 | `a.JPG` 12 MB, máy còn 2 GB | Edit | tải 1 file, editor mở, server không có thay đổi nào (không ghi, không đổi tên) | `ServerEditSessionTests.downloadsOriginalOnly` |
 | AC-55 | 3 RAW × 60 MB, máy còn 1.1 GB | Edit | không tải byte nào, báo "about 80 MB more needed" (cần 1.18 GB) | `ServerEditSessionTests.spaceCheckBeforeDownload` |
@@ -164,7 +164,7 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 | AC-73 | 1 ảnh 600×400 | Resize, cạnh dài 300 → Export tới Original Folder | `a_edited.jpg` 300×200; `a.JPG` giữ nguyên | `ServerEditHandoffTests.resizeExportsThroughSheet` |
 | AC-74 | `a.JPG` có GPS, Share bỏ vị trí đang bật | Share | share sheet nhận file bản gốc đã bỏ GPS; đóng share sheet thì bản tạm bị xoá | `ServerEditHandoffTests.shareHandsOriginalAndCleansUp` |
 | AC-75 | `b.CR3` 6000×4000 | Copy | pasteboard có ảnh cạnh dài ≤ 4096 px; bản tạm bị xoá | `ServerEditHandoffTests.copyBoundsAndCleansUp` |
-| AC-76 | (đợt 2) chọn 3 ảnh | mở ⋯ | Paste Edits · Combine Photos (Focus Stack, Panorama, Stack Exposures) · Create Collage · Create Video · Resize · Export EXIF (CSV) · Import to Library, tên + glyph trùng album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-60-selection-menu-phase2.png`, `…-ios26-68-combine-submenu.png`, `…-ios18-60-selection-menu-phase2.png`, `…-ipad-21-selection-menu.png` |
+| AC-76 | (đợt 2) chọn 3 ảnh | mở ⋯ | Paste Edits · Combine Photos (Focus Stack, Panorama, Stack Exposures) · Create Collage · Create Video · Markup · Resize · Export EXIF (CSV) · Import to Library, tên + glyph trùng album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-60-selection-menu-phase2.png`, `…-ios26-68-combine-submenu.png`, `…-ios18-60-selection-menu-phase2.png`, `…-ipad-21-selection-menu.png` |
 | AC-77 | (đợt 2) collage từ `DSCF1000.JPG` + 3 ảnh | Export… | sheet có Name = `DSCF1000_collage`, không có Replace/Format/Size; Original Folder ghi `DSCF1000_collage.jpg`, lần hai `DSCF1000_collage (2).jpg`; đổi tên thành `Trip` thì ghi `Trip.jpg` | `ServerComposedExportTests.composedNamesFromFirstPhoto` + `composedWritesUnderTypedNameAndNeverReplaces` + `composedCarriesItsNameToPhotosAndShare` + ảnh `…-ios26-63-composed-sheet.png`, `…-ios18-63-composed-sheet.png` |
 | AC-78 | (đợt 2) sheet gộp | xoá hết ô Name, hoặc nhập `/` | nút Export mờ | `ServerComposedExportTests.composedNameIsCleaned` + `composedEmptyNameDisablesExport` |
 | AC-79 | (đợt 2) 3 JPEG server, ngày EXIF ngược thứ tự tên file | Combine → Focus Stack → Export… | khung xếp theo DateTimeOriginal; sheet mở với Name `…_focus-stack` | `ServerComposeToolTests.focusStackOrdersByEXIF` + `stackExposuresSavesAFileForTheSheet` + ảnh `…-ios26-69-focus-stack.png`, `…-ios26-70-focus-stack-sheet.png` |

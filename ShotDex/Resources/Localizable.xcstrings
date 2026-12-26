@@ -4962,6 +4962,9 @@
     "Can't Edit This RAW" : {
       "comment" : "Alert title: iOS can't decode this RAW photo (FS-03.04b)"
     },
+    "Can't Open %@" : {
+      "comment" : "Markup: alert title, the argument is a file name"
+    },
     "Can't Open This Photo" : {
       "comment" : "Editor load error title: no access to the photo"
     },
@@ -7673,9 +7676,6 @@
     "In Progress" : {
 
     },
-    "In the editor, open Markup, set up a caption or a logo, then choose Save as Preset." : {
-      "comment" : "Watermark screen with no preset: where watermarks are made"
-    },
     "In the folder ShotDex Events" : {
       "comment" : "Event Albums done: where the albums are"
     },
@@ -8488,6 +8488,9 @@
     },
     "Markup Layers" : {
       "comment" : "Sync sheet group"
+    },
+    "Markup opens photos in Photos and in folders you can reach now. Connect the drive or folder and try again." : {
+      "comment" : "Markup: why a photo kept only on a drive, in a folder or on a server did not open"
     },
     "Mask actions" : {
 
@@ -9618,6 +9621,9 @@
     },
     "Open" : {
 
+    },
+    "Open a photo in Markup, set up a caption or a logo, then choose Save as Preset." : {
+      "comment" : "Watermark screen with no preset: where watermarks are made"
     },
     "Open Group" : {
       "comment" : "Duplicates keyboard shortcut: open the selected group in Compare or Choose frames"

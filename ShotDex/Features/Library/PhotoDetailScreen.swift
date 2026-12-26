@@ -159,6 +159,7 @@ struct PhotoDetailScreen: View {
     @State private var keepRequest: KeepRequest?
     /// Export… of the photo on screen (FS-03.07b §3).
     @State private var fileExportRequest: FileExportRequest?
+    @State private var markupRequest: MarkupRequest?
     @State private var compressionTarget: PhotoDetailActionTarget?
     @State private var videoStudioTarget: PhotoDetailActionTarget?
     /// Asset saved by the editor, waiting for its cover to finish dismissing —
@@ -655,6 +656,7 @@ struct PhotoDetailScreen: View {
         .fullScreenCover(item: $fileEditorTarget) { file in
             PhotoEditorScreen(fileCopy: file, metadata: currentMetadata)
         }
+        .markupPresenter($markupRequest)
         // Reveal only once the cover is gone — paging the viewer underneath a
         // dismissing full-screen cover just flashes.
         .onChange(of: editorTarget?.id) { _, targetID in
@@ -1084,6 +1086,7 @@ struct PhotoDetailScreen: View {
             if isNarrowFrame {
                 frameToolbarButton(.favorite)
                 frameInfoButton
+                frameToolbarButton(.markup)
                 frameToolbarButton(.share)
                 frameMoreMenu
                 frameExternalDisplayButton
@@ -1130,7 +1133,7 @@ struct PhotoDetailScreen: View {
     private var hasCover: Bool {
         slideshow != nil || editorTarget != nil || fileEditorTarget != nil || burstFrames != nil
             || compressionTarget != nil || videoStudioTarget != nil || panoramaTarget != nil || trimTarget != nil
-            || cullRequest != nil
+            || cullRequest != nil || markupRequest != nil
     }
 
     /// The status pill, the announcement and key B: while a display shows
@@ -1276,6 +1279,17 @@ struct PhotoDetailScreen: View {
             .disabled(!menuBarRows.contains(.rotateCounterclockwise) || dependencies.photoRotator.isBusy)
             .accessibilityLabel(command.title)
             .help(command.title)
+        case .markup:
+            Button {
+                performMenuBar(.markup)
+            } label: {
+                Image(systemName: PhotoCommand.markup.systemImage)
+                    .frame(minWidth: Self.toolbarGlyphWidth)
+            }
+            .tint(.primary)
+            .disabled(!menuBarRows.contains(.markup))
+            .accessibilityLabel(command.title)
+            .help(command.title)
         case .share:
             Button {
                 if let current = currentMetadata { share(current) }
@@ -1395,7 +1409,7 @@ struct PhotoDetailScreen: View {
         isMetadataPresented || (inspector.isSheetOpen && frameLayout?.inspectorIsColumn == false) || slideshow != nil || burstFrames != nil || trimTarget != nil
             || panoramaTarget != nil || editorTarget != nil || fileEditorTarget != nil
             || compressionTarget != nil || videoStudioTarget != nil || cullRequest != nil
-            || keepRequest != nil || fileExportRequest != nil || sourceDeletion != nil
+            || keepRequest != nil || fileExportRequest != nil || markupRequest != nil || sourceDeletion != nil
             || pendingHide != nil || pendingRevert != nil || revertFailure != nil || liveVideoErrorMessage != nil || unsupportedRAWMessage != nil
             || hasAssetActionPresentation
     }
@@ -1439,6 +1453,7 @@ struct PhotoDetailScreen: View {
         guard isInFrame, currentMetadata != nil else { return [] }
         var rows: Set<AppCommand> = [.back, .toggleInspector, .getInfo, .favorite, .rating, .pick, .reject, .clearFlag]
         if canEditCurrent { rows.insert(.edit) }
+        if canMarkUpCurrent { rows.insert(.markup) }
         if !filePhotoIsOffline { rows.insert(.delete) }
         if !isCurrentVideo, !dependencies.photoRotator.isBusy, !dependencies.photoReverter.isBusy {
             rows.formUnion([.rotateCounterclockwise, .rotateClockwise])
@@ -1477,6 +1492,7 @@ struct PhotoDetailScreen: View {
         case .toggleInspector: runInspector(.toggle)
         case .getInfo: runInspector(.getInfo)
         case .edit: editCurrent()
+        case .markup: openMarkup()
         case .favorite: toggleFavorite(metadata)
         case .pick: Task { await marks.apply(.flag(.pick), to: [id]) }
         case .reject: Task { await marks.apply(.flag(.reject), to: [id]) }
@@ -1498,6 +1514,24 @@ struct PhotoDetailScreen: View {
     private var canEditCurrent: Bool {
         if isCurrentVideo { return currentAsset != nil }
         return currentAsset != nil || (isFilePhoto && fileEditURL != nil && !filePhotoIsOffline)
+    }
+
+    /// A photo only: a turn or a revert still being written would be lost
+    /// under the layers.
+    private var canMarkUpCurrent: Bool {
+        !isCurrentVideo && canEditCurrent && !dependencies.photoRotator.isBusy && !dependencies.photoReverter.isBusy
+    }
+
+    private func openMarkup() {
+        guard let id = currentMetadata?.assetId else { return }
+        let album = model.sourceAlbum
+        Task { @MainActor in
+            markupRequest = await .make(photoId: id, album: album, dependencies: dependencies) { saved in
+                guard case .copy(let assetID) = saved else { return }
+                pendingSavedAssetID = assetID
+                revealSavedAssetIfNeeded()
+            }
+        }
     }
 
     private func editCurrent() {
@@ -1578,6 +1612,14 @@ struct PhotoDetailScreen: View {
                             openFileEditor()
                         }
                         .disabled(filePhotoIsOffline)
+                    }
+                    if !isCurrentVideo, currentAsset != nil || (isFilePhoto && fileEditURL != nil) {
+                        actionBarCenterButton(
+                            systemImage: PhotoCommand.markup.systemImage,
+                            accessibilityLabel: "Markup",
+                            action: openMarkup
+                        )
+                        .disabled(!canMarkUpCurrent)
                     }
                     if isCurrentVideo, let currentAsset {
                         actionBarCenterButton(

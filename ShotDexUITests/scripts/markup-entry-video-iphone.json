@@ -1,0 +1,57 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 10
+  },
+  {
+   "action": "tap",
+   "label": "Search"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "typeText",
+   "label": "",
+   "type": "searchField",
+   "index": 0,
+   "text": "CompressTest_B"
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "tap",
+   "x": 0.17,
+   "y": 0.2
+  },
+  {
+   "action": "wait",
+   "seconds": 6
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.5
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "40-video"
+  },
+  {
+   "action": "dump",
+   "name": "40-video",
+   "type": "button"
+  }
+ ]
+}

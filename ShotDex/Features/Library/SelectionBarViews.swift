@@ -209,7 +209,7 @@ struct SelectionToolbarItems: ToolbarContent {
     var isInFrame = false
 
     private var hasMenu: Bool {
-        model.onCollage != nil || model.onVideo != nil || model.onCompress != nil || model.onCompressVideos != nil || model.onCombine != nil
+        model.onCollage != nil || model.onVideo != nil || model.onMarkup != nil || model.onCompress != nil || model.onCompressVideos != nil || model.onCombine != nil
             || model.onAddToCollection != nil || model.onExportEXIF != nil
             || model.onDuplicate != nil || model.onUploadToServer != nil || model.assetActions != nil
             || model.offersFileExport
@@ -422,7 +422,7 @@ extension SelectionToolbarItems {
     /// to `CommandCatalog.commands(on: .selectionMenu)`, so a row added to
     /// the catalog cannot fall into `default` unseen.
     static let handledCommands: Set<AppCommand> = [
-        .pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .resize, .compressVideos, .exportPhotos,
+        .pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .markup, .resize, .compressVideos, .exportPhotos,
         .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .duplicate, .keepOnDevice,
         .selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy, .print, .hide, .removeFromAlbum,
     ]
@@ -478,6 +478,13 @@ private extension SelectionToolbarItems {
                     PhotoCommand.video.label
                 }
                 .disabled(model.selectionCount < 1)
+            }
+        case .markup:
+            if let onMarkup = model.onMarkup {
+                Button(action: onMarkup) {
+                    PhotoCommand.markup.label
+                }
+                .disabled(model.selectionCount != 1 || model.imageSelectionCount != 1)
             }
         case .resize:
             if let onCompress = model.onCompress {
@@ -704,6 +711,7 @@ struct BottomScrim: View {
             onDeselectAll: {},
             onCollage: {},
             onVideo: {},
+            onMarkup: {},
             onCompare: {},
             onCompress: {},
             onDelete: {},

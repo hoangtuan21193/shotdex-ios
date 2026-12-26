@@ -421,8 +421,6 @@ struct AlbumDetailScreen: View {
     private func showSavedCombine(_ assetID: String) {
         stopSelecting()
         let album = model?.sourceAlbum
-        var opensHere = album != nil
-        if case .allPhotos = self.album.kind { opensHere = true }
         Task { @MainActor in
             if let album, let asset = PhotoLibraryService.fetchAssets(ids: [assetID]).first {
                 do {
@@ -436,10 +434,19 @@ struct AlbumDetailScreen: View {
                     return
                 }
             }
-            guard opensHere else {
-                navigation.openPhoto(assetId: assetID)
-                return
-            }
+            openSaved(assetID, opensHere: showsNewPhotos)
+        }
+    }
+
+    /// A user album takes a new photo in; All Photos shows every one.
+    private var showsNewPhotos: Bool {
+        if case .allPhotos = album.kind { return true }
+        return model?.sourceAlbum != nil
+    }
+
+    private func openSaved(_ assetID: String, opensHere: Bool) {
+        guard opensHere else { return navigation.openPhoto(assetId: assetID) }
+        Task { @MainActor in
             // The album reloads on the library change the save and the add
             // caused; wait for the new photo to be in it before opening.
             for _ in 0..<25 {
@@ -547,6 +554,13 @@ struct AlbumDetailScreen: View {
             onDeselectAll: { selectedIds = [] },
             onCollage: { presentCollage(model) },
             onVideo: { presentVideoStudio(model) },
+            onMarkup: {
+                navigation.openMarkup(selectedIds.first, album: model.sourceAlbum, dependencies: dependencies) { saved in
+                    stopSelecting()
+                    // Markup put the copy in this album already.
+                    if case .copy(let assetID) = saved { openSaved(assetID, opensHere: showsNewPhotos) }
+                }
+            },
             onCompare: {
                 compareRequest = CompareRequest(selection: selectedIds)
             },

@@ -1,0 +1,67 @@
+{
+ "steps": [
+  {
+   "action": "launch"
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "tap",
+   "label": "Utilities"
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "scrollTo",
+   "label": "Markup"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "20-utilities"
+  },
+  {
+   "action": "dump",
+   "name": "20-utilities",
+   "type": "button"
+  },
+  {
+   "action": "tap",
+   "label": "Markup",
+   "type": "button"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "21-picker"
+  },
+  {
+   "action": "tap",
+   "x": 0.5,
+   "y": 0.25
+  },
+  {
+   "action": "wait",
+   "seconds": 8
+  },
+  {
+   "action": "screenshot",
+   "name": "23-markup"
+  },
+  {
+   "action": "dump",
+   "name": "23-markup",
+   "type": "button"
+  }
+ ]
+}

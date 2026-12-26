@@ -17,6 +17,8 @@ struct MarkupScreen: View {
     /// The album it was opened from: a copy goes there too.
     var sourceAlbum: PHAssetCollection?
     var requestedSource: PhotoEditSource?
+    /// A server photo: Save becomes Export… (FS-05.05 §8).
+    var export: ServerExportContext?
     var onSaved: (MarkupModel.Saved) -> Void = { _ in }
 
     private let isPad = UIDevice.current.userInterfaceIdiom == .pad
@@ -32,6 +34,7 @@ struct MarkupScreen: View {
     @State private var savedAsJPEG: MarkupModel.Saved?
 
     @State private var isSaveShown = false
+    @State private var exportModel: ServerExportModel?
     @State private var isDiscardShown = false
     @State private var isFontPickerShown = false
     @State private var isPresetListShown = false
@@ -275,8 +278,8 @@ struct MarkupScreen: View {
                 .padding(.leading, AppTheme.Spacing.xs)
             }
             DuoToolRail {
-                DuoRailButton(systemImage: "square.and.arrow.down", accessibilityLabel: String(localized: "Save"),
-                              isProminent: true, isEnabled: model.hasChanges && !model.isSaving) { isSaveShown = true }
+                DuoRailButton(systemImage: saveGlyph, accessibilityLabel: saveTitle,
+                              isProminent: true, isEnabled: model.hasChanges && !model.isSaving) { askToSave(model) }
             } panels: {
                 DuoRailGroup {
                     railCell(.add, "plus", String(localized: "Add Layer", comment: "Markup: adds a layer"), panel)
@@ -579,7 +582,7 @@ struct MarkupScreen: View {
         ToolbarItemGroup(placement: .primaryAction) {
             ToolInspectorToggle(isShown: $showsInspector)
                 .disabled(model.isEditingText)
-            ToolPrimaryToolbarButton(title: String(localized: "Save"), isEnabled: model.hasChanges && !model.isSaving && !model.isEditingText) { isSaveShown = true }
+            ToolPrimaryToolbarButton(title: saveTitle, isEnabled: model.hasChanges && !model.isSaving && !model.isEditingText) { askToSave(model) }
         }
     }
 
@@ -601,9 +604,9 @@ struct MarkupScreen: View {
 
     /// "DSCF4127.RAF · Photos Library".
     private var source: String {
-        let place = origin.asset == nil
+        let place = export.map(\.server.name) ?? (origin.asset == nil
             ? origin.localFileURL?.deletingLastPathComponent().lastPathComponent
-            : String(localized: "Photos Library")
+            : String(localized: "Photos Library"))
         return [fileName, place].compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -652,15 +655,15 @@ struct MarkupScreen: View {
 
     private func saveDisc(_ model: MarkupModel, side: CGFloat) -> some View {
         let isEnabled = model.hasChanges && !model.isSaving
-        return Button { isSaveShown = true } label: {
-            IconDisc("square.and.arrow.down", side: side, font: EditorTheme.font(.button, weight: .semibold),
+        return Button { askToSave(model) } label: {
+            IconDisc(saveGlyph, side: side, font: EditorTheme.font(.button, weight: .semibold),
                      glyph: isEnabled ? theme.onAccentFill : theme.tools.glyphDisabled,
                      fill: isEnabled ? theme.accentFill : theme.tools.control)
                 .minimumHitTarget(drawnHeight: side)
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
-        .accessibilityLabel(Text("Save"))
+        .accessibilityLabel(Text(verbatim: saveTitle))
     }
 
     private func shortcuts(_ model: MarkupModel) -> some View {
@@ -677,7 +680,7 @@ struct MarkupScreen: View {
         .frame(width: 0, height: 0)
         .accessibilityHidden(true)
         // Typing has its own Undo and Escape.
-        .disabled(model.isEditingText || isSaveShown)
+        .disabled(model.isEditingText || isSaveShown || exportModel != nil)
     }
 
     // MARK: Actions
@@ -770,6 +773,19 @@ struct MarkupScreen: View {
         }
     }
 
+    private var saveTitle: String { export == nil ? String(localized: "Save") : ExportCopy.command }
+    private var saveGlyph: String { export == nil ? "square.and.arrow.down" : "square.and.arrow.up.on.square" }
+
+    private func askToSave(_ model: MarkupModel) {
+        guard let export, let photo = origin.serverFile else { return isSaveShown = true }
+        Task {
+            await dependencies.access.runPaid(.markupSave, session: gateSession, present: { unlockRequest = $0 }) {
+                exportModel = .make(photos: [photo], recipes: [photo.id: model.exportRecipe], context: export,
+                                    dependencies: dependencies, keepsOriginals: true)
+            }
+        }
+    }
+
     private func finish(_ saved: MarkupModel.Saved) {
         onSaved(saved)
         dismiss()
@@ -797,6 +813,15 @@ struct MarkupScreen: View {
                 .markupCard(layout == .panel ? nil : layout == .inspector ? MarkupSaveMetrics.padCard : MarkupSaveMetrics.duoCard)
                 .unlockSheet(item: $unlockRequest)
             }
+            .sheet(item: $exportModel) { exporting in
+                ServerExportSheet(model: exporting) {
+                    export?.onExported()
+                    exportModel = nil
+                    dismiss()
+                }
+            }
+            // The save sheet shows its own.
+            .unlockSheet(item: Binding(get: { isSaveShown ? nil : unlockRequest }, set: { unlockRequest = $0 }))
             .sheet(isPresented: $isFontPickerShown) {
                 EditorFontPickerSheet(
                     recents: dependencies.overlayFontRecents.recents,

@@ -243,19 +243,23 @@ struct ServerExportSheet: View {
 
             if model.destinations.contains(.originalFolder) {
                 Section {
-                    Picker(String(localized: "Original", comment: "Server export: what happens to the original"), selection: $model.placement) {
-                        Text("Save as New File", comment: "Server export: keep the original, write _edited").tag(ServerEditPlacement.newFile)
-                        Text("Replace Original", comment: "Server export: overwrite the original").tag(ServerEditPlacement.replaceOriginal)
+                    if model.keepsOriginals {
+                        Text("Save as New File", comment: "Server export: keep the original, write _edited")
+                    } else {
+                        Picker(String(localized: "Original", comment: "Server export: what happens to the original"), selection: $model.placement) {
+                            Text("Save as New File", comment: "Server export: keep the original, write _edited").tag(ServerEditPlacement.newFile)
+                            Text("Replace Original", comment: "Server export: overwrite the original").tag(ServerEditPlacement.replaceOriginal)
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                        .disabled(!model.canReplaceOriginals)
                     }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                    .disabled(!model.canReplaceOriginals)
                 } header: {
                     ListSectionHeader(Text("In the Original Folder", comment: "Server export: placement section"))
                 } footer: {
                     if model.watermarkTemplate != nil {
                         Text(WatermarkCopy.watermarkedCopiesAreNew())
-                    } else if model.hasRAWOriginal {
+                    } else if model.hasRAWOriginal, !model.keepsOriginals {
                         Text("Originals in RAW stay — edits are saved as JPEG or HEIC.", comment: "Server export: why Replace Original is off")
                     } else if model.placement == .newFile {
                         Text("Saved next to the original with “_edited” added to the name.", comment: "Server export: new file naming")

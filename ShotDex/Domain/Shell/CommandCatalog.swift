@@ -36,7 +36,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     case adjustDate, adjustLocation, create, combine, resize
     case deleteRejected, duplicate, hide, delete
     // Image › Create
-    case createCollage, createVideo
+    case createCollage, createVideo, markup
     // Go
     case back, forward, goAllPhotos, goFavorites, goVideos, goRAW, goRecentlyAdded
     case goOnThisDay, goAlbums, goStatistics, goDuplicates, goCollages, goVideoProjects, goOnServer, goToDate
@@ -92,7 +92,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .settings, .newSmartAlbum, .newVideoProject, .connectToServer, .exportMenu, .exportPhotos, .exportEXIF,
              .search, .advancedSearch, .toggleSidebar, .toggleInspector, .getInfo,
              .edit, .compare, .favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords,
-             .adjustDate, .adjustLocation, .create, .createCollage, .createVideo, .combine, .resize,
+             .adjustDate, .adjustLocation, .create, .createCollage, .createVideo, .markup, .combine, .resize,
              .duplicate, .hide, .delete,
              // The phone's ⋯ rows (FS-21.01b §5, row 22e, tasks 40–41).
              .rotateCounterclockwise, .rotateClockwise, .print, .goToDate,
@@ -145,7 +145,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
             .view
         case .edit, .compare, .quickLook, .getInfo, .rotateCounterclockwise, .rotateClockwise, .favorite, .rating,
              .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords, .adjustDate, .adjustLocation,
-             .create, .createCollage, .createVideo, .combine, .resize, .deleteRejected, .duplicate, .hide, .delete:
+             .create, .createCollage, .createVideo, .markup, .combine, .resize, .deleteRejected, .duplicate, .hide, .delete:
             .image
         case .back, .forward, .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded, .goOnThisDay,
              .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer, .goToDate:
@@ -294,9 +294,10 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .captionKeywords: String(localized: "Caption & Keywords…", table: KeywordCopy.table, comment: "Photo command: edit Photos caption and keywords of the selection (iOS 27)")
         case .adjustDate: String(localized: "Adjust Date & Time…", comment: "Photo command: opens the Adjust Date & Time sheet")
         case .adjustLocation: String(localized: "Adjust Location…", comment: "Photo command: opens the Adjust Location sheet")
-        case .create: String(localized: "Create", comment: "iPad menu bar: Image › Create (Collage, Video)")
+        case .create: String(localized: "Create", comment: "iPad menu bar: Image › Create (Collage, Video, Markup)")
         case .createCollage: String(localized: "Create Collage", comment: "Photo command")
         case .createVideo: String(localized: "Create Video", comment: "Photo command")
+        case .markup: String(localized: "Markup", comment: "Photo command: put text, shapes and drawings on one photo")
         case .combine: String(localized: "Combine Photos", comment: "Photo command")
         // The menu bar's row opens the Resize screen: an ellipsis (HIG), as
         // the board writes it; the touch lists say "Resize".
@@ -414,7 +415,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .compare, .edit: return .screen("selection toolbar")
         case .favorite, .rating, .pick, .reject, .clearFlag: return .list(.selectionMenu)
         case .startCullingPass: return .list(.selectionMenu)
-        case .create, .createCollage, .createVideo, .combine, .resize, .duplicate, .hide: return .list(.selectionMenu)
+        case .create, .createCollage, .createVideo, .markup, .combine, .resize, .duplicate, .hide: return .list(.selectionMenu)
         case .delete: return .screen("selection bar Delete")
         case .deleteRejected: return .screen("culling summary")
         case .back: return .screen("navigation bar Back")
@@ -453,7 +454,7 @@ enum CommandCatalog {
         switch surface {
         case .selectionMenu:
             [
-                [.pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .resize, .compressVideos, .exportPhotos,
+                [.pasteEdits, .combine, .startCullingPass, .createCollage, .createVideo, .markup, .resize, .compressVideos, .exportPhotos,
                  .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .print, .duplicate, .keepOnDevice],
                 [.selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy],
                 [.hide, .removeFromAlbum],
@@ -484,7 +485,7 @@ enum CommandCatalog {
     /// The viewer's toolbar in the iPad frame (FS-21.02 §3, board
     /// `IP_Viewer`): the capsule between the Zoom popup and the ⋯, in the
     /// board's order. Info, the ⋯ (`viewerMenu`) and Edit stand apart.
-    static let viewerToolbar: [AppCommand] = [.favorite, .rotateCounterclockwise, .share, .delete]
+    static let viewerToolbar: [AppCommand] = [.favorite, .rotateCounterclockwise, .markup, .share, .delete]
 
     /// The menu-bar rows a viewer pushed in the frame answers for the photo
     /// on screen (FS-21.01 §7): Go › Back closes it, Image's rows act on that
@@ -494,7 +495,7 @@ enum CommandCatalog {
         .back, .toggleInspector, .getInfo, .edit,
         .rotateCounterclockwise, .rotateClockwise, .revertToOriginal,
         .favorite, .rating, .pick, .reject, .clearFlag,
-        .adjustDate, .adjustLocation, .duplicate, .print, .delete,
+        .markup, .adjustDate, .adjustLocation, .duplicate, .print, .delete,
     ]
 
     /// The menu-bar rows the photo editor answers while it is up (FS-21.02
@@ -574,7 +575,7 @@ enum CommandCatalog {
                 rows(.rotateCounterclockwise, .rotateClockwise),
                 rows(.favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords),
                 rows(.adjustDate, .adjustLocation),
-                [MenuRow(command: .create, children: [.createCollage, .createVideo]), MenuRow(command: .combine), MenuRow(command: .resize)],
+                [MenuRow(command: .create, children: [.createCollage, .createVideo, .markup]), MenuRow(command: .combine), MenuRow(command: .resize)],
                 rows(.deleteRejected, .duplicate, .hide, .delete),
             ]
         case .go:

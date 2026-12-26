@@ -316,8 +316,8 @@ struct OnThisDayScreen: View {
     }
 
     /// The model the floating `SelectionOverlay` renders. On This Day stays
-    /// action-lean — Share, Compare (2–4), Resize/Compress, Combine Photos and
-    /// Delete; Collage, Video and the collection actions are left `nil`.
+    /// action-lean — Share, Compare (2–4), Resize/Compress, Combine Photos,
+    /// Markup and Delete; Collage, Video and the collection actions are left `nil`.
     private func selectionBarModel() -> SelectionBarModel {
         let imageCount = selectedIds.filter { model?.assetsById[$0]?.mediaType == .image }.count
         return SelectionBarModel(
@@ -331,6 +331,12 @@ struct OnThisDayScreen: View {
             onClose: { withAnimation { stopSelecting() } },
             onDeselect: { toggleSelection(of: $0) },
             onDeselectAll: { selectedIds = [] },
+            onMarkup: {
+                navigation.openMarkup(selectedIds.first, dependencies: dependencies) { saved in
+                    stopSelecting()
+                    if case .copy(let assetID) = saved { navigation.openPhoto(assetId: assetID) }
+                }
+            },
             onCompare: {
                 compareRequest = CompareRequest(selection: selectedIds)
             },

@@ -18,7 +18,15 @@
 | Menu của lựa chọn: **Markup** | bật khi chọn **đúng một** ảnh, không phải video |
 | Utilities › Create: hàng **Markup** | mở ô chọn ảnh trước, chọn xong vào Markup |
 | Menu bar iPad và Mac: **Image › Create › Markup** | như menu của lựa chọn |
-| Ảnh server: menu của ảnh | tải bản gốc về rồi mở |
+| Ảnh server: menu của ảnh, menu của lựa chọn | tải bản gốc về rồi mở |
+
+- Nút Markup ở trình xem đứng cạnh Edit trên iPhone và Duo (Favorite · Info · Edit · Markup · ⋯), cạnh Rotate trên
+  thanh công cụ iPad. Nó mờ khi ảnh chưa sửa được hoặc đang có lượt Rotate/Revert ghi dở.
+- Ảnh trong thư mục hay ổ đang không nối thì báo *Markup opens photos in Photos and in folders you can reach now.
+  Connect the drive or folder and try again.* và ở nguyên chỗ cũ.
+- Cặp RAW+JPEG hỏi *Edit which version?* khi ảnh ở trong Photos và ở trên server. Ảnh trong thư mục mở thẳng file đang xem.
+- Save as Copy trong Photos: màn trước mở ra ảnh mới. Bản lưu cạnh file gốc trong thư mục: hiện *Saved ‹tên› next to
+  the original.* và thư mục được đọc lại để ảnh mới vào Library.
 
 Mở lại một ảnh đã Save Changes thì các lớp cũ còn sửa được. Bản lưu bằng Save as Copy là ảnh phẳng, mở ra không
 có lớp nào.
@@ -85,6 +93,8 @@ album thì nó vào cả album đó.
 ## 8. Ảnh trên server
 
 - Nút lưu là **Export…**, mở sheet xuất như Collage: Original Folder · Photos Library · Other Folder · Share.
+- Sheet không có Replace Original: Markup trên server luôn ra file mới.
+- Ảnh server chưa có thông số trong Library nên token chữ (máy, ống kính, phơi sáng) để trống.
 - Tên `‹tên›_edited.‹đuôi›`, trùng thì thêm `(2)`. File gốc trên server không đổi.
 - Mất kết nối lúc gửi thì ở lại Markup và cho thử lại.
 
@@ -92,13 +102,13 @@ album thì nó vào cả album đó.
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-70 | ảnh JPEG đang xem | chạm Markup | màn Markup mở, "Add a layer", Save mờ | `MarkupModelTests` + ảnh từng máy |
-| AC-71 | video đang xem | mở menu | không có Markup | `CommandCatalogTests` |
-| AC-72 | chọn 0, 1, 2 ảnh, rồi 1 video | mở menu của lựa chọn | Markup chỉ bật với đúng 1 ảnh | `CommandCatalogTests` |
-| AC-73 | Utilities › Create | chạm Markup, chọn 1 ảnh | ô chọn ảnh rồi màn Markup | kịch bản ui-drive + ảnh |
+| AC-70 | ảnh JPEG đang xem | chạm Markup | màn Markup mở, "Add a layer", Save mờ | `MarkupModelTests` + ảnh iPhone 17 26.5, iPad Pro 13 26.5 (ngang, dọc), Duo 27.1 màn ngoài, 2026-12-27 |
+| AC-71 | video đang xem | mở menu | không có Markup | `CommandCatalogTests.viewerOffersMarkupForItsPhotoOnly` + ảnh iPhone: viên kính của video không có nút |
+| AC-72 | chọn 0, 1, 2 ảnh, rồi 1 video | mở menu của lựa chọn | Markup chỉ bật với đúng 1 ảnh | `CommandCatalogTests.markupTakesExactlyOnePhoto` (0, 1, 2 ảnh, 1 video) + ảnh iPhone 0/1/2 ảnh |
+| AC-73 | Utilities › Create | chạm Markup, chọn 1 ảnh | ô chọn ảnh rồi màn Markup | ui-drive `markup-entry-utilities-iphone`, `…-ipad` + ảnh; hàng có trên Duo |
 | AC-74 | ảnh đã cắt 1:1 từ trước | thêm chữ, Save Changes | ảnh vẫn 1:1 và có chữ | `MarkupSaveTests.anEarlierCropSurvivesSaveChanges` (ảnh Photos), `MarkupModelTests.anEarlierEditSurvivesASave` (ảnh thư mục) |
 | AC-75 | 1 lớp vừa thêm | Close | hỏi Discard Changes / Keep Editing; Keep Editing giữ lớp | ảnh iPhone 17 26.5, 2026-12-27: hộp hỏi, Keep Editing giữ lớp, Discard Changes đóng |
-| AC-76 | chưa đổi gì | Close | đóng ngay, không hỏi | `MarkupModelTests.opensWithNothingChanged` (không có gì để hỏi); nút Close: chờ màn Markup |
+| AC-76 | chưa đổi gì | Close | đóng ngay, không hỏi | `MarkupModelTests.opensWithNothingChanged` + ui-drive `markup-entry-iphone`: Close đóng ngay |
 | AC-77 | ảnh Photos 24MP | Save as Copy, JPEG | thư viện thêm 1 ảnh cùng kích thước, ngày, vị trí; ảnh cũ y nguyên | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto` (ảnh nhỏ trên máy ảo); 24MP: máy thật |
 | AC-78 | như AC-77, No Location | Save as Copy | ảnh mới không có GPS, còn ngày và máy | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto(.noLocation)`, `MarkupModelTests.aFolderPhotoGetsNewFiles` |
 | AC-79 | như AC-77, No Metadata | Save as Copy | ảnh mới không có EXIF máy, lens, GPS | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto(.noMetadata)`, `MarkupModelTests.aFolderPhotoGetsNewFiles` |
@@ -107,14 +117,14 @@ album thì nó vào cả album đó.
 | AC-82 | ảnh vừa Save Changes | Revert | ảnh gốc trở lại, không còn lớp | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers`, `PhotoReverterTests` |
 | AC-83 | Live Photo | Save as Copy | ảnh tĩnh mới có lớp | test + máy thật |
 | AC-84 | Live Photo | Save Changes | vẫn là Live Photo, lớp có ở mọi khung | `MarkupSaveTests.everyLiveFrameHasTheLayers` (vẽ từng khung); lưu cả Live Photo: máy thật |
-| AC-85 | ảnh RAW đọc được | thêm chữ, Save as Copy | ra JPEG đủ độ phân giải, RAW không đổi | test với RAW mẫu |
-| AC-86 | cặp RAW+JPEG | chạm Markup | hỏi mở bản nào, mở đúng bản đã chọn | `MarkupModelTests` + ảnh |
-| AC-87 | RAW iOS không đọc được | chạm Markup | báo tên file, không vào màn Markup | `MarkupModelTests` + ảnh |
+| AC-85 | ảnh RAW đọc được | thêm chữ, Save as Copy | ra JPEG đủ độ phân giải, RAW không đổi | `MarkupEntryTests.aRAWSavesAsAJPEG` với RAW mẫu X-T4 (bỏ qua khi máy không có file mẫu) |
+| AC-86 | cặp RAW+JPEG | chạm Markup | hỏi mở bản nào, mở đúng bản đã chọn | `MarkupEntryTests.thePairOpensTheFileChosen` + ảnh hộp hỏi iPhone, iPad |
+| AC-87 | RAW iOS không đọc được | chạm Markup | báo tên file, không vào màn Markup | `MarkupEntryTests.anUnreadableRAWIsNamed` + ảnh iPhone |
 | AC-88 | ảnh trong thư mục | Save as Copy hai lần | `‹tên› (edited)` và bản đánh số; gốc cùng mã băm; không có Save Changes | `MarkupModelTests.aFolderPhotoGetsNewFiles` |
-| AC-89 | ảnh trên server | Export… → Original Folder | file `_edited` cạnh file gốc, gốc không đổi | `ServerEditMenuTests` + server thử |
-| AC-90 | hết lượt miễn phí, chưa mở khoá | chạm Save as Copy | màn mở khoá với câu của Markup; đóng lại thì lớp còn nguyên | `PurchaseGateTests`, `OutputGateTests.outputsAreGatedDraftsAreKept` (câu riêng, việc đang làm còn mở); màn mở khoá trên máy: chưa |
+| AC-89 | ảnh trên server | Export… → Original Folder | file `_edited` cạnh file gốc, gốc không đổi | `ServerEditMenuTests`, `MarkupEntryTests.aServerPhotoGetsAnEditedCopyBesideIt` + server WebDAV thử trên iPhone và iPad 2026-12-27: `DSC04101_edited.jpg` cạnh gốc, gốc cùng mã băm |
+| AC-90 | hết lượt miễn phí, chưa mở khoá | chạm Save as Copy | màn mở khoá với câu của Markup; đóng lại thì lớp còn nguyên | `PurchaseGateTests`, `OutputGateTests.outputsAreGatedDraftsAreKept` + ảnh iPhone: "Saving Markup needs ShotDex Unlock.", đóng lại lớp còn nguyên |
 | AC-91 | thư mục chỉ đọc | Save as Copy | báo lỗi, vẫn ở Markup, lớp còn nguyên | `MarkupModelTests.aReadOnlyFolderKeepsTheLayers` |
 | AC-92 | Mac, chọn 1 ảnh | Image › Create › Markup | màn Markup có 8 loại lớp; không có nút Pen, Marker, Sign, Presets | `MacCommandMapTests` + ảnh |
 
-**Chưa chứng minh được:** AC-70…AC-73, AC-83, AC-85…AC-87, AC-89, AC-92, nút Close của AC-76, màn mở khoá của AC-90, bản 24MP của
-AC-77 và lưu cả Live Photo của AC-84 — màn Markup đã có nhưng chưa có lối vào (2026-12-27).
+**Chưa chứng minh được:** AC-83, AC-92 (Mac, việc 12), bản 24MP của AC-77 và lưu cả Live Photo của AC-84. Trình xem
+trên Duo mới chụp ở màn ngoài và cửa sổ 501×669, chưa chụp ở 951×669; chưa chạy trên iOS trước 26 vì máy không có runtime (2026-12-27).

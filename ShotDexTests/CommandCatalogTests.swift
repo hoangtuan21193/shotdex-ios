@@ -51,7 +51,7 @@ import Testing
         }
         // The album's rows and the Photos block keep their order (FS-01.09 §2, AC-11).
         #expect(PhotoCommand.albumSelectionMenu == [
-            .pasteEdits, .combine, .cull, .collage, .video, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
+            .pasteEdits, .combine, .cull, .collage, .video, .markup, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
         ])
         #expect(PhotoCommand.selectionLibraryMenu == [.adjustDate, .adjustLocation, .copy])
     }
@@ -102,6 +102,33 @@ import Testing
         #expect(enabled([.revertToOriginal]).contains(.revertToOriginal))
         #expect(!enabled([.delete]).contains(.revertToOriginal), "an unedited photo has nothing to revert")
         #expect(!enabled(nil).contains(.revertToOriginal))
+    }
+
+    /// FS-05.05 AC-71: the viewer answers Markup only when its photo offers
+    /// it (never a video), whatever the grid behind it has selected.
+    @Test func viewerOffersMarkupForItsPhotoOnly() {
+        #expect(CommandCatalog.viewerMenuBar.contains(.markup))
+        #expect(!CommandCatalog.commands(on: .viewerMenu).contains(.markup), "the viewer has a button")
+        func enabled(_ viewer: Set<AppCommand>) -> Set<AppCommand> {
+            ShellCommandPublisher.enabled(
+                selection: .init(count: 1, imageCount: 1, offered: [.markup]),
+                inspectorShown: nil, canGoBack: false, canSearch: true, viewerCommands: viewer
+            )
+        }
+        #expect(enabled([.edit, .markup]).contains(.markup))
+        #expect(!enabled([.edit]).contains(.markup), "a video on screen")
+    }
+
+    /// FS-05.05 AC-72: Markup takes exactly one photo. Image › Create opens
+    /// for it alone too.
+    @Test(arguments: [(0, 0, false), (1, 1, true), (2, 2, false), (1, 0, false), (2, 1, false)])
+    func markupTakesExactlyOnePhoto(count: Int, images: Int, isEnabled: Bool) {
+        let enabled = ShellCommandPublisher.enabled(
+            selection: .init(count: count, imageCount: images, offered: [.markup]),
+            inspectorShown: nil, canGoBack: false, canSearch: true
+        )
+        #expect(enabled.contains(.markup) == isEnabled)
+        #expect(enabled.contains(.create) == isEnabled)
     }
 
     /// Each view draws every row its list holds: a catalog row with no case
@@ -172,7 +199,7 @@ import Testing
         }
         // Submenus: File › Export, Image › Create.
         #expect(CommandCatalog.menuBar(.file)[3][0].children == [.exportPhotos, .exportUnmodifiedOriginals, .exportEXIF, .saveToPhotos])
-        #expect(CommandCatalog.menuBar(.image)[4][0].children == [.createCollage, .createVideo])
+        #expect(CommandCatalog.menuBar(.image)[4][0].children == [.createCollage, .createVideo, .markup])
     }
 
     /// The board's keys (IP_MenuBar, MAC_STYLE §Shortcuts), one command per
@@ -219,7 +246,7 @@ import Testing
     /// menu bar answers for its photo — Back closes it, Image's rows act on
     /// the photo on screen, and the grid's selection behind it answers nothing.
     @Test func viewerInTheFrameAnswersTheMenuBar() {
-        #expect(CommandCatalog.viewerToolbar == [.favorite, .rotateCounterclockwise, .share, .delete])
+        #expect(CommandCatalog.viewerToolbar == [.favorite, .rotateCounterclockwise, .markup, .share, .delete])
         let menuBar = Set(AppCommand.Menu.allCases.flatMap { CommandCatalog.builtMenuBar($0).flatMap { $0 }.flatMap { [$0.command] + $0.children } })
         for command in CommandCatalog.viewerMenuBar {
             #expect(command.isBuilt, "\(command) is answered by the viewer but not built")
