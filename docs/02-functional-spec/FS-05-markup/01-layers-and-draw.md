@@ -1,6 +1,6 @@
 # FS-05.01 — Loại lớp, vẽ tay và panel
 
-`FS-05.01` · `Features/Markup/` · `ShotDexKit` (hình học của hình, raster nét vẽ) · cập nhật 2026-12-26
+`FS-05.01` · `Features/Markup/` · `ShotDexKit` (hình học của hình, raster nét vẽ) · cập nhật 2026-12-27
 
 **Một câu:** hình và kính lúp hoạt động thế nào, vẽ tay ra sao, và panel sắp xếp mọi thứ trên từng máy.
 
@@ -82,6 +82,7 @@ Pen · Marker · Rectangle · Oval · Bubble · Arrow · Line · Magnifier, cộ
 
 - Danh sách lớp xếp **trước ra sau**: kéo để đổi thứ tự, mắt để ẩn. Mỗi lần đổi là một bước Undo.
 - Tên lớp chữ là **chữ đã thay giá trị**; lớp ảnh mất file thì kèm **"Missing file"**.
+- Tên mặc định đánh số theo loại: *Arrow 1*, *Arrow 2*, *Drawing 1*. Đổi thứ tự lớp không đổi tên.
 - `⋯`: Rename · Duplicate · Hide / Show · Bring Forward · Send Backward · Save as Preset · Delete · Remove All Layers
   (+ Clear Strokes với nét vẽ, Replace Image với ảnh). Remove All Layers hỏi *Remove all N layers?*
 - Menu chuột phải trên Mac: Bring to Front · Send to Back · Delete Layer; **Reset Style** ở đầu mục thuộc tính.
@@ -96,6 +97,7 @@ Pen · Marker · Rectangle · Oval · Bubble · Arrow · Line · Magnifier, cộ
 
 - Bảng là danh sách đủ cho iPhone, iPad và Duo. Board chỉ vẽ các hàng nằm trong khung nhìn; hàng còn lại ở dưới, cuộn tới,
   xếp theo thứ tự của bảng.
+- Duo trong dọc: Opacity và Rotate đứng ngay dưới hàng kiểu chữ, Content sau chúng, vì panel chỉ cao 319pt.
 - Mac gọn hơn, đúng như board. Chữ: Font · Weight · B · I · căn lề · Size · Color · Rotate · Opacity · Shadow. Không có U,
   Outline, Width, Leading, Tracking, Across, Down; ảnh mở từ máy khác có sẵn các giá trị đó thì giữ nguyên.
 
@@ -105,8 +107,8 @@ AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn g
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-26 | ảnh chưa có lớp | mở Markup | "Add a layer" + lưới 11 ô; Save mờ | `MarkupPhonePanelTests.noLayerShowsTheChooser` + ảnh iPhone 17 26.5, 2026-09-24 |
-| AC-27 | như AC-26 | chạm Text | có 1 lớp chữ, bàn phím mở, panel là hàng của lớp chữ | `MarkupPhonePanelTests.textMakesOneSelectedLayer` + ảnh iPhone 17 26.5, 2026-09-24 |
+| AC-26 | ảnh chưa có lớp | mở Markup | "Add a layer" + lưới 11 ô; Save mờ | `MarkupScreenTests.withoutLayersThereIsOnlyTheGrid` + ảnh iPhone 17, iPad Pro 13, Duo trong và ngoài, 2026-12-27 |
+| AC-27 | như AC-26 | chạm Text | có 1 lớp chữ, bàn phím mở, panel là hàng của lớp chữ | `MarkupModelTests.eachKindAddsOneSelectedLayer` + ảnh iPhone 17, iPad Pro 13, Duo ngoài, 2026-12-27 |
 | AC-28 | ảnh chưa có lớp | chạm Pen, vẽ 1 nét, chạm `+`, chạm Pen, vẽ 1 nét | 2 lớp nét vẽ, mỗi lớp 1 nét; bảng công cụ hệ thống không hiện lần nào | `EditorDrawLayerTests.twoPenSessionsMakeTwoLayers` + ảnh iPhone 17 26.5, 2026-09-24 (không có bảng công cụ hệ thống) |
 | AC-29 | lớp nét vẽ, Marker, Size 20, Opacity 50% | vẽ 1 nét | nét ghi loại mực marker, bề rộng 20, alpha 0,5 | `EditorDrawLayerTests.thePanelBuildsTheInkingTool` |
 | AC-30 | lớp nét vẽ có 3 nét | Undo một lần | còn 2 nét, lớp vẫn còn và vẫn chọn | `EditorDrawLayerTests.eachStrokeIsOneUndoStep` + ảnh iPhone 17 26.5, 2026-09-24 |
@@ -119,15 +121,26 @@ AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn g
 | AC-37 | 1 lớp | `⋯` → Delete | 0 lớp, panel về "Add a layer", không có `‹` | `MarkupPhonePanelTests.deletingTheLastLayerShowsTheChooser` |
 | AC-38 | ảnh 48MP, 10 lớp nét vẽ, mỗi lớp 50 nét | lưu bản full-res | lưu xong; bộ nhớ đỉnh của lượt render nét vẽ < 400MB | `PhotoDrawingModelsTests.tenFullFrameLayersAt48MPStayUnder400MB` — iPhone 17 26.5, 2026-09-25: đỉnh footprint tăng 213MB (84 → 298MB; bitmap lớp phủ ~195MB + một dải); `aFullFrameDrawingIsPlannedInBoundedBands`, `bandedDrawingHasNoSeams`, `aDrawingRastersOnlyItsBoundingBox` |
 | AC-40 | ảnh chưa có lớp | thêm lần lượt 11 loại | mỗi lần thêm đúng 1 lớp, lớp mới được chọn, Undo bỏ đúng lớp đó | `MarkupModelTests.eachKindAddsOneSelectedLayer` (với Pen/Marker: Undo đầu bỏ nét, Undo sau bỏ lớp) |
-| AC-41 | lớp mũi tên | mở thuộc tính | không có Filled; đổi sang Rectangle thì có | `MarkupModelTests` |
-| AC-42 | kính lúp 2×, lớp khác đang chọn | nhìn ảnh | phần phóng vẫn hiện, chỉ một vành | test render + ảnh |
+| AC-41 | lớp mũi tên | mở thuộc tính | không có Filled; đổi sang Rectangle thì có | `MarkupScreenTests.onlyClosedShapesOfferFilled` |
+| AC-42 | kính lúp 2×, lớp khác đang chọn | nhìn ảnh | phần phóng vẫn hiện, chỉ một vành | ảnh iPhone 17 26.5, 2026-12-27: kính lúp dưới, lớp chữ đang chọn — phần phóng còn, một vành |
 | AC-43 | 3 lớp | kéo lớp dưới lên đầu | bản lưu ghép đúng thứ tự mới; một Undo trả lại | `MarkupModelTests.reorderAndRemoveAllUndo` (thứ tự và Undo); ghép ở bản xuất: `PhotoDrawingModelsTests.aDrawingLayerComposesInStackOrder` |
 | AC-44 | 1 lớp ẩn, 1 lớp hiện | Save as Copy | bản lưu chỉ có lớp hiện | `MarkupModelTests.aFolderPhotoGetsNewFiles` (lớp ẩn không vào bản lưu) |
-| AC-45 | 3 lớp | Remove All Layers → xác nhận → Undo | 0 lớp, rồi đủ 3 lớp | `MarkupModelTests.reorderAndRemoveAllUndo`; hộp xác nhận: chờ màn Markup |
+| AC-45 | 3 lớp | Remove All Layers → xác nhận → Undo | 0 lớp, rồi đủ 3 lớp | `MarkupModelTests.reorderAndRemoveAllUndo` + ảnh iPhone 17 26.5, 2026-12-27 (hộp *Remove all 2 layers?*, xoá, Undo) |
 | AC-46 | có 1 chữ ký đã lưu | Sign → chọn | thêm lớp chữ ký, tô và đổi cỡ được | `MarkupModelTests` + ảnh |
 | AC-47 | logo PNG nền trong | Image → chọn | nền vẫn trong ở bản lưu | `MarkupModelTests` |
-| AC-48 | Duo mở, đang ở lớp chữ | gập rồi mở máy | lớp, lựa chọn và Undo còn nguyên | máy ảo Duo + ảnh |
-| AC-49 | iPhone, iPad, Duo trong, Duo ngoài, Mac | so màn Markup với board | mọi thứ board vẽ đều có, lệch ≤ 2pt; thứ thừa chỉ được là hàng thuộc tính ở §6 mà board không vẽ | `Tools/design-board compare` |
+| AC-48 | Duo mở, đang ở lớp chữ | gập rồi mở máy | lớp, lựa chọn và Undo còn nguyên | máy ảo iPhone Duo 27.1, 2026-12-27: đang sửa ở màn ngoài rồi đổi cửa sổ sang 951×669 và 669×951 (`devicectl appResize`): lớp, lựa chọn, Undo còn nguyên. Bản lề thật: chưa |
+| AC-49 | iPhone, iPad, Duo trong, Duo ngoài, Mac | so màn Markup với board | mọi thứ board vẽ đều có, lệch ≤ 2pt; thứ thừa chỉ được là hàng thuộc tính ở §6 mà board không vẽ | `Tools/design-board compare`, 2026-12-27: iPhone, iPad ngang và dọc, Duo ngoài, Duo trong ngang và dọc; phần còn lệch ở dưới. Mac: chưa |
 
-**Chưa chứng minh được:** AC-41, AC-42, AC-46…AC-49 và nửa màn hình của AC-45 — chưa có màn Markup, mới có
-`MarkupModel` (2026-12-27). Ảnh của AC-26…AC-37 phải chụp lại trên màn Markup.
+**Còn lệch board quá 2pt**, giữ có chủ ý (2026-12-27; vùng chạm 44pt lớn hơn hình vẽ thì không tính):
+
+| Màn | Lệch | Vì sao |
+|---|---|---|
+| iPad | nút trên toolbar thấp hơn 8pt, lệch ngang ≤ 8pt | toolbar của iPadOS |
+| iPad, lớp chữ | mục Add Layer thấp hơn 253pt | sáu hàng thuộc tính board không vẽ nằm trên nó |
+| iPad | thẻ Save thấp hơn 14pt; ảnh cao hơn 11pt | thẻ canh giữa theo hệ thống; ảnh canh giữa dưới toolbar |
+| Duo ngoài | sheet Save lệch 5–14pt, trải hết bề ngang | sheet của hệ thống |
+| iPhone | menu `⋯`: lệch 8pt ngang, 50–70pt dọc, hàng 42pt; ảnh thấp hơn 5pt | menu của hệ thống |
+| Duo trong, ngang | nút Presets thấp hơn 33pt | đo trong cửa sổ không có vùng an toàn dưới |
+
+**Chưa chứng minh được:** AC-46, AC-47, AC-49 trên Mac, bản lề thật của AC-48. Ảnh của AC-28…AC-37 trên màn Markup mới có
+AC-28, AC-30, AC-32…AC-34, AC-36 (iPhone 17 26.5, 2026-12-27).

@@ -25,6 +25,8 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     case videoStudioExport
     case videoStudioShare
     case collageSave
+    /// Save as Copy and Save Changes in Markup (FS-05.05).
+    case markupSave
     case combineSave
     case resizeSave
     case compressVideos
@@ -63,6 +65,7 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
             .savingEdits
         case .videoStudioExport, .videoStudioShare: .exportingVideo
         case .collageSave: .savingCollages
+        case .markupSave: .savingMarkup
         case .combineSave: .savingCombinedPhotos
         case .resizeSave: .savingResizedCopies
         case .compressVideos: .compressingVideos
@@ -80,7 +83,7 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
         case .editorSave, .editorSaveAsCopy, .editorExport, .editorShare, .serverEditSave: .editsStayOpen
         case .pasteEdits, .batchEdit, .viewerRotate, .viewerTrim: .photosUnchanged
         case .videoStudioExport, .videoStudioShare: .draftKept
-        case .collageSave, .combineSave, .resizeSave: .workStaysOpen
+        case .collageSave, .markupSave, .combineSave, .resizeSave: .workStaysOpen
         case .compressVideos: .originalsKept
         case .backupNow, .backupContinue: .backupPaused
         // Nothing was running yet: no backup to call paused (row 29g).
@@ -99,6 +102,7 @@ enum GateReason: String, CaseIterable, Sendable, Hashable {
     case savingEdits
     case exportingVideo
     case savingCollages
+    case savingMarkup
     case savingCombinedPhotos
     case savingResizedCopies
     case compressingVideos
@@ -110,7 +114,7 @@ enum GateReason: String, CaseIterable, Sendable, Hashable {
     /// The board state the sheet draws (`PH_Unlock` `state`).
     var kind: GateKind {
         switch self {
-        case .savingEdits, .exportingVideo, .savingCollages, .savingCombinedPhotos, .savingResizedCopies,
+        case .savingEdits, .exportingVideo, .savingCollages, .savingMarkup, .savingCombinedPhotos, .savingResizedCopies,
              .compressingVideos:
             .save
         case .backingUp: .backup

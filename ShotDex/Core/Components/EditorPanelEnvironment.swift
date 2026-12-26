@@ -86,6 +86,28 @@ extension EnvironmentValues {
     }
 }
 
+/// The columns of a panel-style row: the name, the control, the number. The
+/// photo editor's grid is the default; a panel of another width sets its own.
+struct EditorPanelRowMetrics {
+    var inset: CGFloat = AppTheme.Spacing.lg
+    var labelWidth: CGFloat = EditorLayoutMetrics.editorPanelRowLabelWidth
+    var valueWidth: CGFloat = EditorLayoutMetrics.editorPanelRowValueWidth
+    var height: CGFloat = EditorLayoutMetrics.editorPanelRowHeight
+    var labelFont: Font = EditorTheme.rowLabel
+    var valueFont: Font = EditorTheme.rowValue
+}
+
+private struct EditorPanelRowMetricsKey: EnvironmentKey {
+    static let defaultValue = EditorPanelRowMetrics()
+}
+
+extension EnvironmentValues {
+    var editorPanelRowMetrics: EditorPanelRowMetrics {
+        get { self[EditorPanelRowMetricsKey.self] }
+        set { self[EditorPanelRowMetricsKey.self] = newValue }
+    }
+}
+
 extension View {
     /// Wraps this content in a vertical `ScrollView` only where panels are
     /// allowed to scroll. Where they are not, the content keeps its intrinsic

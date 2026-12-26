@@ -82,6 +82,7 @@ final class MarkupModel {
     private var pending: (id: UUID, before: PhotoEditRecipe, selection: UUID?)?
     @ObservationIgnored private var gestures: Set<Gesture> = []
     @ObservationIgnored private var beforeGestures: PhotoEditRecipe?
+    @ObservationIgnored private var numbers: [UUID: (kind: String, number: Int)] = [:]
 
     @ObservationIgnored private var session: PhotoEditingSession?
     private var source: LoadedPhotoEditSource?
@@ -407,11 +408,29 @@ final class MarkupModel {
         case .text:
             let text = resolved(layer.text).replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
             return text.isEmpty ? String(localized: "Empty text", comment: "Markup: name of a text layer with nothing in it") : text
-        case .image: return String(localized: "Image", comment: "Markup: name of an image layer")
-        case .shape: return layer.shapeStyle.displayName
-        case .magnifier: return String(localized: "Magnifier", comment: "Markup: name of a magnifier layer")
-        case .drawing: return String(localized: "Drawing", comment: "Markup: name of a hand-drawn layer")
+        case .image, .shape, .magnifier, .drawing: return "\(Self.kindName(of: layer)) \(number(of: layer))"
         }
+    }
+
+    /// What the layer is, whatever the user called it.
+    static func kindName(of layer: PhotoOverlay) -> String {
+        switch layer.kind {
+        case .text: String(localized: "Text", comment: "Markup: kind of layer")
+        case .image: String(localized: "Image", comment: "Markup: kind of layer")
+        case .shape: layer.shapeStyle.displayName
+        case .magnifier: String(localized: "Magnifier", comment: "Markup: kind of layer")
+        case .drawing: String(localized: "Drawing", comment: "Markup: kind of layer, drawn by hand")
+        }
+    }
+
+    /// Arrow 1, Arrow 2: given once, so restacking does not rename a layer.
+    private func number(of layer: PhotoOverlay) -> Int {
+        let kind = Self.kindName(of: layer)
+        if let known = numbers[layer.id], known.kind == kind { return known.number }
+        let taken = recipe.overlays.compactMap { $0.id == layer.id ? nil : numbers[$0.id] }
+        let next = (taken.filter { $0.kind == kind }.map(\.number).max() ?? 0) + 1
+        numbers[layer.id] = (kind, next)
+        return next
     }
 
     // MARK: Drawing
@@ -480,8 +499,45 @@ final class MarkupModel {
     @discardableResult
     func rotateSelectedLayer(to degrees: Double) -> Bool {
         let snapped = OverlayHandleMath.snapped(degrees)
-        updateSelectedLayer { $0.rotationDegrees = snapped.degrees }
+        // A drawing has no box to turn: its strokes turn about the middle of
+        // the photo, always from where the gesture found them.
+        let start = beforeGestures?.overlays.first { $0.id == selectedLayerID } ?? selectedLayer
+        updateSelectedLayer {
+            $0.rotationDegrees = snapped.degrees
+            guard $0.kind == .drawing, let start, let drawing = start.drawing else { return }
+            $0.drawing = Self.turned(drawing, by: snapped.degrees - start.rotationDegrees)
+        }
         return snapped.isSnapped
+    }
+
+    private static func turned(_ drawing: PhotoDrawing, by degrees: Double) -> PhotoDrawing {
+        guard degrees != 0, var strokes = try? PKDrawing(data: drawing.data) else { return drawing }
+        let middle = CGPoint(x: drawing.canvasWidth / 2, y: drawing.canvasHeight / 2)
+        strokes.transform(using: CGAffineTransform(translationX: middle.x, y: middle.y)
+            .rotated(by: degrees * .pi / 180)
+            .translatedBy(x: -middle.x, y: -middle.y))
+        return PhotoDrawing(data: strokes.dataRepresentation(), canvasWidth: drawing.canvasWidth,
+                            canvasHeight: drawing.canvasHeight, isVisible: drawing.isVisible)
+    }
+
+    /// The look a new layer of this kind has. What it says or shows, its
+    /// place, size and turn stay.
+    func resetStyle(_ id: UUID) {
+        change(id) { layer in
+            var plain = layer.kind == .shape ? PhotoOverlay.shape(layer.shapeStyle) : PhotoOverlay(kind: layer.kind)
+            plain.id = layer.id
+            plain.name = layer.name
+            plain.isVisible = layer.isVisible
+            plain.center = layer.center
+            plain.size = layer.size
+            plain.rotationDegrees = layer.rotationDegrees
+            plain.text = layer.text
+            plain.imageID = layer.imageID
+            plain.imageAssetIdentifier = layer.imageAssetIdentifier
+            plain.signaturePresetID = layer.signaturePresetID
+            plain.drawing = layer.drawing
+            layer = plain
+        }
     }
 
     func rename(_ id: UUID, to name: String) {

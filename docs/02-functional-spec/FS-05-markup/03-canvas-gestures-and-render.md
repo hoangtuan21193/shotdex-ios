@@ -1,6 +1,6 @@
 # FS-05.03 — Cử chỉ, render và preset
 
-`FS-05.03` · `Features/Markup/` · `ShotDexKit` (ghép lớp) · cập nhật 2026-12-26
+`FS-05.03` · `Features/Markup/` · `ShotDexKit` (ghép lớp) · cập nhật 2026-12-27
 
 **Một câu:** khi có lớp đang chọn, chính khung dựng vẽ nó live — và đó là điều kiện để kéo một dòng chữ
 không phải chạy lại cả chuỗi xử lý ảnh.
@@ -111,15 +111,14 @@ Danh sách trống ghi *No presets yet*; mỗi preset có Apply · Rename · Del
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-60 | lớp chữ chưa chọn | kéo nó 100pt sang phải | được chọn và dời đúng 100pt trong một cú kéo; một bước Undo | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (một bước Undo, tâm mới); cú kéo trên màn: chờ màn Markup |
-| AC-61 | lớp chữ đang chọn | kéo một góc ra | to lên quanh tâm, tâm không đổi | `MarkupModelTests.aGestureIsOneStepAndRendersNothing`; kéo góc trên màn: chờ màn Markup |
-| AC-62 | lớp chữ đang chọn | kéo nút xoay tới 88° | hút về 90°, hiện số độ, có haptic | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (hút 88° → 90°); số độ và haptic: chờ màn Markup |
-| AC-63 | lớp nghiêng 30° | kéo sang phải | đi sang phải trên màn hình | `MarkupModelTests` |
-| AC-64 | lớp chữ hẹp | hai ngón ngoài khung, phóng và xoay | đổi cỡ và xoay; một bước Undo cho cả cử chỉ | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (một bước Undo); hai ngón trên màn: chờ màn Markup |
+| AC-60 | lớp chữ chưa chọn | kéo nó 100pt sang phải | được chọn và dời đúng 100pt trong một cú kéo; một bước Undo | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` + ảnh iPhone 17 26.5, 2026-12-27: mũi tên kéo 100pt, một Undo trả lại (kéo lớp **chưa** chọn: chưa) |
+| AC-61 | lớp chữ đang chọn | kéo một góc ra | to lên quanh tâm, tâm không đổi | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` + ảnh iPhone 17 26.5, 2026-12-27 |
+| AC-62 | lớp chữ đang chọn | kéo nút xoay tới 88° | hút về 90°, hiện số độ, có haptic | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (hút 88° → 90°) + ảnh iPhone 17 26.5, 2026-12-27 (nút xoay quay lớp); số độ lúc kéo và haptic: chưa |
+| AC-63 | lớp nghiêng 30° | kéo sang phải | đi sang phải trên màn hình | ảnh iPhone 17 26.5, 2026-12-27: lớp nghiêng 86° kéo 40pt sang phải thì đi sang phải |
+| AC-64 | lớp chữ hẹp | hai ngón ngoài khung, phóng và xoay | đổi cỡ và xoay; một bước Undo cho cả cử chỉ | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` + ảnh iPhone 17 26.5, 2026-12-27 (chụm hai ngón ngoài khung); xoay hai ngón trên màn: chưa |
 | AC-65 | lớp đang chọn | kéo liên tục 2 giây | không có lượt render ảnh nào | `MarkupModelTests.aGestureIsOneStepAndRendersNothing` (`renderCount` không đổi) |
-| AC-66 | chữ + logo trên ảnh | `⋯` → Save as Preset, mở ảnh khác, Presets → Apply | thêm đủ hai lớp, token theo ảnh mới, lớp có sẵn còn nguyên | `MarkupModelTests.aPresetIsAddedOnTop`; ảnh: chờ màn Markup |
-| AC-67 | preset vừa lưu | Resize → Watermark | preset có trong danh sách và đóng được | `ResizeWatermarkTests` |
+| AC-66 | chữ + logo trên ảnh | `⋯` → Save as Preset, mở ảnh khác, Presets → Apply | thêm đủ hai lớp, token theo ảnh mới, lớp có sẵn còn nguyên | `MarkupModelTests.aPresetIsAddedOnTop` + ảnh iPhone 17 26.5, 2026-12-27: Save as Preset, rồi áp vào ảnh khác đã có một lớp |
+| AC-67 | preset vừa lưu | Resize → Watermark | preset có trong danh sách và đóng được | ảnh iPhone 17 26.5, 2026-12-27: preset vừa lưu có trong Resize → Watermark, chọn thì hiện dấu trên xem trước |
 | AC-68 | lớp đang chọn rồi bỏ chọn | so hai bản | chữ không nhảy quá 1px | test so bản vẽ sống với renderer |
 
-**Chưa chứng minh được:** AC-63, AC-67, AC-68 và nửa màn hình của AC-60…AC-62, AC-64, AC-66 — chưa có màn Markup, mới
-có `MarkupModel` (2026-12-27).
+**Chưa chứng minh được:** AC-68; phần ghi "chưa" ở AC-60, AC-62, AC-64 (2026-12-27).

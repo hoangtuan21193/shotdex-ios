@@ -1,6 +1,6 @@
 # FS-05.02 — Chữ, token và kiểu
 
-`FS-05.02` · `Features/Markup/` · `ShotDexKit` (thay token, đặt chữ) · cập nhật 2026-12-26
+`FS-05.02` · `Features/Markup/` · `ShotDexKit` (thay token, đặt chữ) · cập nhật 2026-12-27
 
 **Một câu:** token EXIF thay giá trị theo từng ảnh, gõ chữ ngay trên ảnh, và toán đặt chữ nằm ở **một** hàm.
 
@@ -82,12 +82,12 @@ Hàng màu: 6 ô màu · vạch ngăn · ô **custom** (vòng hue, lõi là màu
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-50 | ảnh X-T5, 56mm, f/1.4; chữ `{camera} · {focal} · {aperture}` | nhìn ảnh và Save as Copy | cả hai đọc *X-T5 · 56mm · f/1.4* | `MarkupModelTests.tokensStayInTheEdit`; ảnh: chờ màn Markup |
+| AC-50 | ảnh X-T5, 56mm, f/1.4; chữ `{camera} · {focal} · {aperture}` | nhìn ảnh và Save as Copy | cả hai đọc *X-T5 · 56mm · f/1.4* | `MarkupModelTests.tokensStayInTheEdit` + ảnh iPhone 17, iPad Pro 13, Duo, 2026-12-27 (trên màn) |
 | AC-51 | như AC-50 | Save Changes | pixel có giá trị, công thức gắn vào ảnh vẫn là token | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers` (công thức gắn vào ảnh), `MarkupModelTests.tokensStayInTheEdit` (công thức để vẽ) |
-| AC-52 | ảnh không có ống kính; `{camera} · {lens} · {iso}` | render | không có dấu `·` thừa, không có cụm ống kính | test token |
-| AC-53 | ô gõ đang mở | chạm chip token | token vào đúng chỗ con trỏ, dòng ON THIS PHOTO hiện giá trị | `MarkupModelTests` + ảnh |
+| AC-52 | ảnh không có ống kính; `{camera} · {lens} · {iso}` | render | không có dấu `·` thừa, không có cụm ống kính | `OverlayTokenResolverTests.aMissingTokenTakesItsSeparatorWithIt` + ảnh iPad Pro 13, 2026-12-27 |
+| AC-53 | ô gõ đang mở | chạm chip token | token vào đúng chỗ con trỏ, dòng ON THIS PHOTO hiện giá trị | `MarkupScreenTests.aTokenGoesInAtTheCaret` + ảnh iPad Pro 13 ngang, 2026-12-27 |
 | AC-54 | lớp chữ vừa tạo, chưa gõ | Cancel | không còn lớp, không có bước Undo thừa | `MarkupModelTests.cancellingNewTextLeavesNothing` |
 | AC-55 | lớp dùng font không có trên máy | mở Markup | nhãn **Unavailable**, chữ hiện bằng font thay thế | test font |
 | AC-56 | Mac, chữ có token | gõ `{camera}` rồi lưu | ảnh trên màn và bản lưu hiện tên máy | test Mac + ảnh |
 
-**Chưa chứng minh được:** ảnh của AC-50; AC-52, AC-53, AC-55, AC-56 — chưa chạy trên màn Markup mới (2026-12-27).
+**Chưa chứng minh được:** AC-55 trên màn Markup; AC-56 (2026-12-27).

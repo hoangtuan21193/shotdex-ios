@@ -29,6 +29,7 @@ có lớp nào.
   Duo dọc; Duo ngang có Save đầu rail phải.
 - Không có thanh công cụ của editor, histogram hay dải ảnh. Tiêu đề là **Markup**, iPad và Mac thêm tên file.
 - **Save mờ khi chưa có gì đổi** so với lúc mở.
+- Đang gõ chữ thì Close, Undo, Redo và Save tắt; Cancel và Done của ô gõ thay chỗ.
 - Close khi đã đổi: hộp hỏi **Discard Changes** (đỏ) và **Keep Editing**. Chưa đổi thì đóng luôn.
 
 ## 4. Màn Save Markup
@@ -96,7 +97,7 @@ album thì nó vào cả album đó.
 | AC-72 | chọn 0, 1, 2 ảnh, rồi 1 video | mở menu của lựa chọn | Markup chỉ bật với đúng 1 ảnh | `CommandCatalogTests` |
 | AC-73 | Utilities › Create | chạm Markup, chọn 1 ảnh | ô chọn ảnh rồi màn Markup | kịch bản ui-drive + ảnh |
 | AC-74 | ảnh đã cắt 1:1 từ trước | thêm chữ, Save Changes | ảnh vẫn 1:1 và có chữ | `MarkupSaveTests.anEarlierCropSurvivesSaveChanges` (ảnh Photos), `MarkupModelTests.anEarlierEditSurvivesASave` (ảnh thư mục) |
-| AC-75 | 1 lớp vừa thêm | Close | hỏi Discard Changes / Keep Editing; Keep Editing giữ lớp | `MarkupModelTests` + ảnh |
+| AC-75 | 1 lớp vừa thêm | Close | hỏi Discard Changes / Keep Editing; Keep Editing giữ lớp | ảnh iPhone 17 26.5, 2026-12-27: hộp hỏi, Keep Editing giữ lớp, Discard Changes đóng |
 | AC-76 | chưa đổi gì | Close | đóng ngay, không hỏi | `MarkupModelTests.opensWithNothingChanged` (không có gì để hỏi); nút Close: chờ màn Markup |
 | AC-77 | ảnh Photos 24MP | Save as Copy, JPEG | thư viện thêm 1 ảnh cùng kích thước, ngày, vị trí; ảnh cũ y nguyên | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto` (ảnh nhỏ trên máy ảo); 24MP: máy thật |
 | AC-78 | như AC-77, No Location | Save as Copy | ảnh mới không có GPS, còn ngày và máy | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto(.noLocation)`, `MarkupModelTests.aFolderPhotoGetsNewFiles` |
@@ -111,9 +112,9 @@ album thì nó vào cả album đó.
 | AC-87 | RAW iOS không đọc được | chạm Markup | báo tên file, không vào màn Markup | `MarkupModelTests` + ảnh |
 | AC-88 | ảnh trong thư mục | Save as Copy hai lần | `‹tên› (edited)` và bản đánh số; gốc cùng mã băm; không có Save Changes | `MarkupModelTests.aFolderPhotoGetsNewFiles` |
 | AC-89 | ảnh trên server | Export… → Original Folder | file `_edited` cạnh file gốc, gốc không đổi | `ServerEditMenuTests` + server thử |
-| AC-90 | hết lượt miễn phí, chưa mở khoá | chạm Save as Copy | màn mở khoá với câu của Markup; đóng lại thì lớp còn nguyên | `PurchaseGateTests` |
+| AC-90 | hết lượt miễn phí, chưa mở khoá | chạm Save as Copy | màn mở khoá với câu của Markup; đóng lại thì lớp còn nguyên | `PurchaseGateTests`, `OutputGateTests.outputsAreGatedDraftsAreKept` (câu riêng, việc đang làm còn mở); màn mở khoá trên máy: chưa |
 | AC-91 | thư mục chỉ đọc | Save as Copy | báo lỗi, vẫn ở Markup, lớp còn nguyên | `MarkupModelTests.aReadOnlyFolderKeepsTheLayers` |
 | AC-92 | Mac, chọn 1 ảnh | Image › Create › Markup | màn Markup có 8 loại lớp; không có nút Pen, Marker, Sign, Presets | `MacCommandMapTests` + ảnh |
 
-**Chưa chứng minh được:** AC-70…AC-73, AC-75, AC-83, AC-85…AC-87, AC-89, AC-90, AC-92, nút Close của AC-76, bản 24MP của
-AC-77 và lưu cả Live Photo của AC-84 — chưa có màn Markup, mới có `MarkupModel` (2026-12-27); cột cuối là cách sẽ chứng minh.
+**Chưa chứng minh được:** AC-70…AC-73, AC-83, AC-85…AC-87, AC-89, AC-92, nút Close của AC-76, màn mở khoá của AC-90, bản 24MP của
+AC-77 và lưu cả Live Photo của AC-84 — màn Markup đã có nhưng chưa có lối vào (2026-12-27).

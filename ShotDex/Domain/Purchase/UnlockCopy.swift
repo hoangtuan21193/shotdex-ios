@@ -82,6 +82,7 @@ enum UnlockCopy {
         case .savingEdits: String(localized: "Saving edits needs ShotDex Unlock.", comment: "Unlock sheet card: Save, Export or Share in the editor, Paste Edits, rotate or trim in the viewer")
         case .exportingVideo: String(localized: "Exporting video needs ShotDex Unlock.", comment: "Unlock sheet card: Export or Share in Video Studio")
         case .savingCollages: String(localized: "Saving collages needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Collage")
+        case .savingMarkup: String(localized: "Saving Markup needs ShotDex Unlock.", comment: "Unlock sheet card: Save as Copy or Save Changes in Markup, the tool that puts text, shapes and drawings on a photo")
         case .savingCombinedPhotos: String(localized: "Saving combined photos needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Combine (Panorama, HDR, Focus Stack)")
         case .savingResizedCopies: String(localized: "Saving resized copies needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Resize")
         case .compressingVideos: String(localized: "Compressing videos needs ShotDex Unlock.", comment: "Unlock sheet card: Compress in Compress Videos")

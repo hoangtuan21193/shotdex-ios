@@ -95,7 +95,10 @@ final class EditorDrawSession {
     }
 
     /// Loads an existing drawing (or a blank one) at the start of a session.
-    func load(data: Data?) {
+    /// `canvasSize` is the canvas it was drawn on; the canvas scales it to
+    /// its own when it lays out.
+    func load(data: Data?, canvasSize: CGSize? = nil) {
+        if let canvasSize { self.canvasSize = canvasSize }
         drawing = data.flatMap { try? PKDrawing(data: $0) } ?? PKDrawing()
         clearToken += 1
     }
@@ -240,6 +243,9 @@ struct EditorDrawingCanvas: UIViewRepresentable {
         }
 
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+            // Also called for strokes the session just gave the canvas (a
+            // load, an Undo, a new canvas size): nobody drew those.
+            guard canvasView.drawing != session.drawing else { return }
             session.adopt(from: canvasView.drawing)
             let size = canvasView.bounds.size
             if size != .zero { session.canvasSize = size }

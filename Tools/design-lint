@@ -64,7 +64,7 @@ SKIP_DIRS = ["ShotDex/Core/Theme/", "ShotDex/Core/Components/", "ShotDex/App/The
 SYSTEM_NAMES = (r"(?:systemGray\w*|system(?:Blue|Indigo|Teal|Pink|Purple|Cyan|Mint|Brown)"
                 r"|\w*[Ll]abel|\w*[Bb]ackground\w*|separator|opaqueSeparator|placeholderText|link|lightText|darkText)")
 LITERAL = r"[-+]?(?:0x[0-9A-Fa-f]+|\.?[0-9])"
-TIER_D = re.compile(r"^ShotDex/Features/(?:Editing|Collage|VideoStudio|Watermark|Compression)/")
+TIER_D = re.compile(r"^ShotDex/Features/(?:Editing|Collage|VideoStudio|Watermark|Compression|Markup)/")
 RULES = [
     ("system-color",
      re.compile(r"\b(?:Color|UIColor)\(\s*(?:uiColor:\s*)?(?:UIColor)?\." + SYSTEM_NAMES + r"\b"

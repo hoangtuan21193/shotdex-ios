@@ -1314,7 +1314,7 @@ struct EditorImageStage: View {
 /// chrome floating over the stage, so at the picture's edges it hangs over the
 /// letterbox instead of being shoved back inside — pinning it to the photo
 /// dragged the glass out from under the hand exactly where aiming is hardest.
-private struct EditorColorLoupe: View {
+struct EditorColorLoupe: View {
     @Environment(\.theme) private var theme
     /// The fingertip, unpinned — where the glass and the crosshair go.
     let point: CGPoint

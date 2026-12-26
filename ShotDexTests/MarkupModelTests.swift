@@ -212,7 +212,7 @@ import Testing
         model.rename(arrow.id, to: "  Pointer ")
         #expect(model.displayName(of: model.recipe.overlays[0]) == "Pointer")
         model.rename(arrow.id, to: "")
-        #expect(model.displayName(of: model.recipe.overlays[0]) == "Arrow")
+        #expect(model.displayName(of: model.recipe.overlays[0]) == "Arrow 1")
         model.toggleVisibility(arrow.id)
         #expect(!model.recipe.overlays[0].isVisible)
         model.delete(arrow.id)

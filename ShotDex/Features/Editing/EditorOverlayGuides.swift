@@ -56,6 +56,33 @@ struct EditorOverlayFrame {
     }
 }
 
+/// What the on-photo layer views read and change: the photo editor's
+/// controller and Markup's model.
+@MainActor
+protocol OverlayLayerEditing: AnyObject {
+    /// Back to front, as they are drawn.
+    var overlayLayers: [PhotoOverlay] { get }
+    var pickedLayerID: UUID? { get }
+    func pickLayer(_ id: UUID)
+    /// A gesture is one Undo step. A pinch and a twist open and close on their
+    /// own; the step closes with the last of them.
+    func beginLayerGesture(_ gesture: OverlayLayerGesture)
+    func endLayerGesture(_ gesture: OverlayLayerGesture)
+    func changePickedLayer(_ edit: (inout PhotoOverlay) -> Void)
+    func resolvedText(for overlay: PhotoOverlay) -> String
+}
+
+enum OverlayLayerGesture { case move, resize, rotate }
+
+extension PhotoEditorController: OverlayLayerEditing {
+    var overlayLayers: [PhotoOverlay] { recipe.overlays }
+    var pickedLayerID: UUID? { selectedOverlayID }
+    func pickLayer(_ id: UUID) { selectOverlay(id) }
+    func beginLayerGesture(_ gesture: OverlayLayerGesture) { beginOverlayGesture() }
+    func endLayerGesture(_ gesture: OverlayLayerGesture) { endOverlayGesture() }
+    func changePickedLayer(_ edit: (inout PhotoOverlay) -> Void) { updateSelectedOverlay(edit) }
+}
+
 /// Draws the overlay layers live while one of them is selected.
 ///
 /// A `Canvas` running the *renderer's own* rasterizer rather than SwiftUI `Text`:
@@ -63,7 +90,7 @@ struct EditorOverlayFrame {
 /// SwiftUI modifiers, and a proxy that lays out even slightly differently would
 /// make the caption jump the moment it is deselected and the bake takes over.
 struct EditorOverlayProxyLayer: View {
-    let controller: PhotoEditorController
+    let controller: any OverlayLayerEditing
     let imageRect: CGRect
     /// Decoded signature images, loaded by the parent — a `Canvas` body cannot
     /// read files.
@@ -93,7 +120,7 @@ struct EditorOverlayProxyLayer: View {
         let point: (NormalizedPoint) -> CGPoint = { normalized in
             CGPoint(x: size.width * normalized.x, y: size.height * (1 - normalized.y))
         }
-        for overlay in controller.recipe.overlays where overlay.hasVisibleEffect {
+        for overlay in controller.overlayLayers where overlay.hasVisibleEffect {
             switch overlay.kind {
             case .text:
                 let text = controller.resolvedText(for: overlay)
@@ -151,7 +178,7 @@ struct EditorOverlayProxyLayer: View {
 /// what the first, removed handles got wrong. Two fingers anywhere on the photo
 /// still scale and rotate (`EditorOverlayPinchLayer`).
 struct EditorOverlayMoveTarget: View {
-    @Bindable var controller: PhotoEditorController
+    let controller: any OverlayLayerEditing
     let overlay: PhotoOverlay
     let frame: EditorOverlayFrame
     let imageRect: CGRect
@@ -159,6 +186,8 @@ struct EditorOverlayMoveTarget: View {
     /// Reports which centre axes are currently snapped, so the parent can draw the
     /// guide lines across the whole photo rather than inside this small target.
     let onSnap: (Set<String>) -> Void
+    /// Two taps on the layer: Markup opens a caption to type in it.
+    var onDoubleTap: (() -> Void)?
 
     /// Normalized centre at the moment a *move* began, so every frame positions from
     /// one fixed origin instead of accumulating rounding error. Nil until the finger
@@ -178,6 +207,7 @@ struct EditorOverlayMoveTarget: View {
             .frame(width: touchSize.width, height: touchSize.height)
             .position(frame.center)
             .gesture(dragGesture)
+            .simultaneousGesture(TapGesture(count: 2).onEnded { onDoubleTap?() }, including: onDoubleTap == nil ? .subviews : .all)
             // An invisible drag target on the canvas: there is nothing here
             // for VoiceOver to read, and stopping on a blank rectangle over
             // the photo tells a blind user nothing. The overlay itself is
@@ -203,13 +233,13 @@ struct EditorOverlayMoveTarget: View {
             .onChanged { value in
                 // Touch-down selects at once: the box appears the instant a finger
                 // lands on the layer, before it has moved.
-                if controller.selectedOverlayID != overlay.id {
-                    controller.selectOverlay(overlay.id)
+                if controller.pickedLayerID != overlay.id {
+                    controller.pickLayer(overlay.id)
                 }
                 let travelled = hypot(value.translation.width, value.translation.height)
                 if dragStartCenter == nil {
                     guard travelled >= Self.moveThreshold else { return }
-                    controller.beginOverlayGesture()
+                    controller.beginLayerGesture(.move)
                     dragStartCenter = overlay.center
                 }
                 guard let start = dragStartCenter else { return }
@@ -232,14 +262,12 @@ struct EditorOverlayMoveTarget: View {
                     UISelectionFeedbackGenerator().selectionChanged()
                 }
                 setSnapped(axes)
-                controller.moveSelectedOverlay(toCenter: NormalizedPoint(
-                    x: min(1, max(0, x)),
-                    y: min(1, max(0, y))
-                ))
+                let center = NormalizedPoint(x: min(1, max(0, x)), y: min(1, max(0, y)))
+                controller.changePickedLayer { $0.center = center }
             }
             .onEnded { _ in
                 if dragStartCenter != nil {
-                    controller.endOverlayGesture()
+                    controller.endLayerGesture(.move)
                 }
                 dragStartCenter = nil
                 setSnapped([])
@@ -294,7 +322,7 @@ struct EditorOverlaySnapGuides: View {
 /// picks a layer and a one-finger drag still moves the selected one — neither gesture
 /// here can begin with a single finger, so nothing is taken away from them.
 struct EditorOverlayPinchLayer: View {
-    @Bindable var controller: PhotoEditorController
+    let controller: any OverlayLayerEditing
     let overlay: PhotoOverlay
     let imageRect: CGRect
 
@@ -315,8 +343,8 @@ struct EditorOverlayPinchLayer: View {
     private var pinchGesture: some Gesture {
         MagnifyGesture(minimumScaleDelta: 0.01)
             .onChanged { value in
-                let start = begin(current: overlay.size, state: $startSize)
-                controller.updateSelectedOverlay {
+                let start = begin(.resize, current: overlay.size, state: $startSize)
+                controller.changePickedLayer {
                     $0.size = min(1, max(0.005, start * Double(value.magnification)))
                 }
             }
@@ -329,8 +357,8 @@ struct EditorOverlayPinchLayer: View {
     private var rotateGesture: some Gesture {
         RotateGesture(minimumAngleDelta: .degrees(1))
             .onChanged { value in
-                let start = begin(current: overlay.rotationDegrees, state: $startRotation)
-                controller.updateSelectedOverlay {
+                let start = begin(.rotate, current: overlay.rotationDegrees, state: $startRotation)
+                controller.changePickedLayer {
                     $0.rotationDegrees = detented(start + value.rotation.degrees)
                 }
             }
@@ -351,20 +379,21 @@ struct EditorOverlayPinchLayer: View {
         return result.degrees
     }
 
-    private func begin<Value>(current: Value, state: Binding<Value?>) -> Value {
+    private func begin<Value>(_ gesture: OverlayLayerGesture, current: Value, state: Binding<Value?>) -> Value {
         if let existing = state.wrappedValue { return existing }
-        controller.beginOverlayGesture()
+        controller.beginLayerGesture(gesture)
         state.wrappedValue = current
         return current
     }
 
-    /// A pinch and a rotation end independently, so the undo group only closes once
-    /// every finger is off — otherwise letting go of the pinch a frame before the
-    /// rotation would split one gesture into two history steps.
+    /// A pinch and a rotation end independently, so the undo step only closes
+    /// once every finger is off — otherwise letting go of the pinch a frame
+    /// before the rotation would split one gesture into two history steps.
     private func endIfIdle() {
         guard startSize == nil, startRotation == nil else { return }
         isSnappedToDetent = false
-        controller.endOverlayGesture()
+        controller.endLayerGesture(.resize)
+        controller.endLayerGesture(.rotate)
     }
 }
 
@@ -379,7 +408,7 @@ struct EditorOverlayPinchLayer: View {
 /// by `zoomScale`. The maths is `OverlayHandleMath`.
 struct EditorOverlaySelectionHandles: View {
     @Environment(\.theme) private var theme
-    @Bindable var controller: PhotoEditorController
+    let controller: any OverlayLayerEditing
     let overlay: PhotoOverlay
     let frame: EditorOverlayFrame
     let imageRect: CGRect
@@ -485,7 +514,7 @@ struct EditorOverlaySelectionHandles: View {
                     .onChanged { value in
                         if startSize == nil {
                             guard hasMoved(value) else { return }
-                            controller.beginOverlayGesture()
+                            controller.beginLayerGesture(.resize)
                             latchedBelow = isBelow
                             startSize = overlay.size
                         }
@@ -496,13 +525,13 @@ struct EditorOverlaySelectionHandles: View {
                             dragStart: value.startLocation,
                             dragCurrent: value.location
                         )
-                        controller.updateSelectedOverlay { $0.size = size }
+                        controller.changePickedLayer { $0.size = size }
                     }
                     .onEnded { _ in
                         guard startSize != nil else { return }
                         startSize = nil
                         latchedBelow = nil
-                        controller.endOverlayGesture()
+                        controller.endLayerGesture(.resize)
                     }
             )
     }
@@ -526,7 +555,7 @@ struct EditorOverlaySelectionHandles: View {
                     .onChanged { value in
                         if startRotation == nil {
                             guard hasMoved(value) else { return }
-                            controller.beginOverlayGesture()
+                            controller.beginLayerGesture(.rotate)
                             latchedBelow = isBelow
                             startRotation = overlay.rotationDegrees
                         }
@@ -541,14 +570,14 @@ struct EditorOverlaySelectionHandles: View {
                             UISelectionFeedbackGenerator().selectionChanged()
                         }
                         isSnapped = result.isSnapped
-                        controller.updateSelectedOverlay { $0.rotationDegrees = result.degrees }
+                        controller.changePickedLayer { $0.rotationDegrees = result.degrees }
                     }
                     .onEnded { _ in
                         guard startRotation != nil else { return }
                         startRotation = nil
                         isSnapped = false
                         latchedBelow = nil
-                        controller.endOverlayGesture()
+                        controller.endLayerGesture(.rotate)
                     }
             )
     }

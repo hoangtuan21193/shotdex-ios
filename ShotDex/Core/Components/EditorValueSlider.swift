@@ -67,6 +67,7 @@ struct EditorValueSlider: View {
     @State private var trackWidth: CGFloat = 1
     @Environment(\.editorSliderStacked) private var isStacked
     @Environment(\.editorUsesPanelStyle) private var usesPanelStyle
+    @Environment(\.editorPanelRowMetrics) private var metrics
 
     var body: some View {
         Group {
@@ -110,20 +111,20 @@ struct EditorValueSlider: View {
             valueTextView
                 .frame(width: inlineValueWidth, alignment: .trailing)
         }
-        .padding(.horizontal, usesPanelStyle ? AppTheme.Spacing.lg : 14)
+        .padding(.horizontal, usesPanelStyle ? metrics.inset : 14)
         .frame(height: inlineRowHeight)
     }
 
     private var inlineRowHeight: CGFloat {
-        usesPanelStyle ? EditorLayoutMetrics.editorPanelRowHeight : EditorLayoutMetrics.editorRowHeight
+        usesPanelStyle ? metrics.height : EditorLayoutMetrics.editorRowHeight
     }
 
     private var inlineLabelWidth: CGFloat {
-        usesPanelStyle ? EditorLayoutMetrics.editorPanelRowLabelWidth : EditorLayoutMetrics.editorRowLabelWidth
+        usesPanelStyle ? metrics.labelWidth : EditorLayoutMetrics.editorRowLabelWidth
     }
 
     private var inlineValueWidth: CGFloat {
-        usesPanelStyle ? EditorLayoutMetrics.editorPanelRowValueWidth : EditorLayoutMetrics.editorRowValueWidth
+        usesPanelStyle ? metrics.valueWidth : EditorLayoutMetrics.editorRowValueWidth
     }
 
     /// Wide sidebar: name and number on the first line, the track full width
@@ -175,7 +176,7 @@ struct EditorValueSlider: View {
     private var nameLabel: some View {
         if usesPanelStyle {
             Text(label)
-                .font(isEdited ? EditorTheme.rowLabelEdited : EditorTheme.rowLabel)
+                .font(isEdited ? metrics.labelFont.weight(.semibold) : metrics.labelFont)
                 .foregroundStyle(isEdited ? .white : theme.tools.panelText)
                 .lineLimit(1)
                 .minimumScaleFactor(EditorLayoutMetrics.editorPanelRowMinimumScale)
@@ -197,9 +198,10 @@ struct EditorValueSlider: View {
     private var valueTextView: some View {
         if usesPanelStyle {
             Text(valueText)
-                .font(isEdited ? EditorTheme.rowValueEdited : EditorTheme.rowValue)
+                .font(isEdited ? metrics.valueFont.weight(.semibold) : metrics.valueFont)
                 .foregroundStyle(isEdited ? .white : theme.tools.panelText)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
         } else {
             Text(valueText)
                 .font(EditorTheme.rowValueEdited)
@@ -257,7 +259,7 @@ struct EditorValueSlider: View {
             .onAppear { trackWidth = max(1, width) }
             .onChange(of: width) { _, newWidth in trackWidth = max(1, newWidth) }
         }
-        .frame(height: isStacked ? 20 : EditorLayoutMetrics.editorPanelRowHeight)
+        .frame(height: isStacked ? 20 : metrics.height)
     }
 
     private var neutralPanelTrack: LinearGradient {
@@ -313,7 +315,7 @@ struct EditorValueSlider: View {
 
     private var gestureCatcher: some View {
         EditorRowGestureCatcher(
-            valueColumnWidth: inlineValueWidth + (usesPanelStyle ? AppTheme.Spacing.lg : 14),
+            valueColumnWidth: inlineValueWidth + (usesPanelStyle ? metrics.inset : 14),
             // Stacked, the value is on the first line and the **track runs the
             // full width underneath it**, so an x-only test hands the trailing
             // 54pt of the row — the top 13% of every parameter's range — to the

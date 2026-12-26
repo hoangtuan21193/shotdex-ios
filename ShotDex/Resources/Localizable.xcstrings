@@ -631,6 +631,29 @@
     "%lld in cells" : {
       "comment" : "Collage toolbar subtitle: photos placed in a cell"
     },
+    "%lld layers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld layer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld layers"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld layouts for %lld–%lld photos. Saved presets come first." : {
       "comment" : "Collage, iPad inspector: under the layout tiles — how many layouts exist in all, and where saved presets go"
     },
@@ -768,6 +791,29 @@
     },
     "Shows every fact the file holds" : {
       "comment" : "VoiceOver hint: the viewer inspector's Get Info button"
+    },
+    "%lld strokes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stroke"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld strokes"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld × %lld · %@ MP" : {
       "comment" : "iPad viewer inspector: pixel dimensions, then megapixels"

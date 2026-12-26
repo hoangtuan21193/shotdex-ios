@@ -149,9 +149,7 @@ struct EditorInlineTextEditor: View {
     }
 
     /// Token chips above the keyboard: tapping one drops its placeholder into the
-    /// caption. Appended rather than inserted at the caret — `TextEditor` does not
-    /// expose a selection, and a token landing mid-word is worse than one at the end
-    /// where the finger already is.
+    /// caption at the caret.
     private var tokenBar: some View {
         VStack(spacing: 0) {
             ScrollView(.horizontal, showsIndicators: false) {
@@ -196,9 +194,35 @@ struct EditorInlineTextEditor: View {
     }
 
     private func insert(_ token: OverlayToken) {
-        if !text.isEmpty, !text.hasSuffix(" "), !text.hasSuffix("\n") {
-            text += " "
+        guard !TokenInsertion.atCaret(token.placeholder) else { return }
+        text += TokenInsertion.padded(token.placeholder, after: text.last)
+    }
+}
+
+/// Puts an EXIF token where the caret is, in whichever text field is focused.
+@MainActor
+enum TokenInsertion {
+    /// False when no text field has the focus.
+    static func atCaret(_ placeholder: String) -> Bool {
+        UIApplication.shared.sendAction(#selector(UIResponder.insertOverlayToken(_:)), to: nil, from: placeholder as NSString, for: nil)
+    }
+
+    /// A token never runs into the word before it.
+    nonisolated static func padded(_ placeholder: String, after previous: Character?) -> String {
+        guard let previous, !previous.isWhitespace else { return placeholder }
+        return " " + placeholder
+    }
+}
+
+extension UIResponder {
+    /// Through the field's own input, so its binding, caret and Undo follow.
+    @objc fileprivate func insertOverlayToken(_ placeholder: Any?) {
+        guard let placeholder = placeholder as? String, let input = self as? any UITextInput else { return }
+        var previous: Character?
+        if let caret = input.selectedTextRange?.start, let before = input.position(from: caret, offset: -1),
+           let range = input.textRange(from: before, to: caret) {
+            previous = input.text(in: range)?.last
         }
-        text += token.placeholder
+        input.insertText(TokenInsertion.padded(placeholder, after: previous))
     }
 }

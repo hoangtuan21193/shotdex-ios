@@ -2,6 +2,20 @@ import SwiftUI
 import UIKit
 import ShotDexKit
 
+/// What the colour controls keep while a colour is picked: the photo editor's
+/// chrome and Markup's.
+@MainActor
+protocol EditorColorPicking: AnyObject {
+    var colorPalette: EditorColorPaletteRequest? { get set }
+    /// The eyedropper is waiting for a tap on the photo.
+    var markupColorSampler: ((OverlayColor) -> Void)? { get set }
+    var activePlainSliderID: String? { get set }
+    var recentColors: [OverlayColor] { get }
+    func rememberRecentColor(_ color: OverlayColor)
+}
+
+extension EditorChromeModel: EditorColorPicking {}
+
 /// Colour control for an overlay layer: a swatch row for the colours a watermark
 /// actually uses, and the grading wheel behind a Custom toggle for everything else.
 ///
@@ -10,7 +24,7 @@ import ShotDexKit
 /// would cover the photo the colour is being judged against.
 struct EditorOverlayColorControl: View {
     @Environment(\.theme) private var theme
-    @Bindable var chrome: EditorChromeModel
+    let chrome: any EditorColorPicking
     /// Distinguishes this control's sliders from the other colour control in the
     /// same panel, so dragging the outline's brightness does not highlight the
     /// fill's row.
@@ -26,7 +40,7 @@ struct EditorOverlayColorControl: View {
 
     /// The greys a burnt-in credit line is nearly always one of, plus two tints
     /// for a coloured logo lockup.
-    private static let swatches: [OverlayColor] = [
+    static let swatches: [OverlayColor] = [
         .white,
         OverlayColor(white: 0.72),
         OverlayColor(white: 0.4),
@@ -261,7 +275,7 @@ struct EditorOverlayColorControl: View {
 /// each). The eyedropper arms a tap on the photo; the colour under it is taken.
 struct EditorColorPalettePanel: View {
     @Environment(\.theme) private var theme
-    @Bindable var chrome: EditorChromeModel
+    let chrome: any EditorColorPicking
     let request: EditorColorPaletteRequest
     /// What the palette shows. The request's getter is only the colour at the
     /// moment the palette opened, so every write also lands here.
@@ -281,17 +295,18 @@ struct EditorColorPalettePanel: View {
 
     @State private var shownInk: EditorDrawInk?
 
+    @Environment(\.editorPanelScrolls) private var panelScrolls
+
     var body: some View {
-        ScrollView(.vertical) {
-            VStack(spacing: 0) {
-                header
-                if let ink = request.ink {
-                    inkGrid(ink)
-                }
-                paletteRows
+        VStack(spacing: 0) {
+            header
+            if let ink = request.ink {
+                inkGrid(ink)
             }
-            .padding(.bottom, AppTheme.Spacing.lg)
+            paletteRows
         }
+        .padding(.bottom, AppTheme.Spacing.lg)
+        .editorPanelScroll(panelScrolls)
         .scrollIndicators(.hidden)
         .scrollDisabled(chrome.activePlainSliderID != nil)
     }
@@ -454,7 +469,7 @@ struct EditorColorPalettePanel: View {
 
     private var hex: String { Self.hex(of: color) }
 
-    private static func hex(of color: OverlayColor) -> String {
+    static func hex(of color: OverlayColor) -> String {
         let r = Int((color.red * 255).rounded()), g = Int((color.green * 255).rounded()), b = Int((color.blue * 255).rounded())
         return String(format: "%02X%02X%02X", r, g, b)
     }

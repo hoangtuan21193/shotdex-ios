@@ -253,12 +253,14 @@ struct EditorLayerThumbnail: View {
     @Environment(\.theme) private var theme
     let overlay: PhotoOverlay
     let side: CGFloat
+    /// The glyph's colour; nil is the text's own, or white.
+    var tint: Color?
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: AppTheme.Radius.sm, style: .continuous)
-        let glyphColor: Color = overlay.kind == .text
+        let glyphColor: Color = tint ?? (overlay.kind == .text
             ? Color(red: overlay.fill.red, green: overlay.fill.green, blue: overlay.fill.blue)
-            : .white
+            : .white)
         shape
             .fill(theme.tools.control)
             .frame(width: side, height: side)

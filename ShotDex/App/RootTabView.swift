@@ -388,6 +388,7 @@ struct RootTabView: View {
         .environment(\.presentServerUpload, PresentServerUploadAction { presentServerUpload($0, $1) })
         .environment(navigation)
         .task { presentUnlockDemo() }
+            .markupDemo()
         .task {
             if libraryModel == nil {
                 libraryModel = LibraryModel(dependencies: dependencies)
@@ -510,6 +511,7 @@ struct RootTabView: View {
             .environment(\.presentServerUpload, PresentServerUploadAction { presentServerUpload($0, $1) })
             .environment(navigation)
             .task { presentUnlockDemo() }
+            .markupDemo()
             .task {
                 if libraryModel == nil {
                     libraryModel = LibraryModel(dependencies: dependencies)

@@ -93,6 +93,7 @@ final class OutputGateTests {
         let outputs: [(PaidAction, GateReason, GateFollowUp)] = [
             (.videoStudioExport, .exportingVideo, .draftKept),
             (.collageSave, .savingCollages, .workStaysOpen),
+            (.markupSave, .savingMarkup, .workStaysOpen),
             (.combineSave, .savingCombinedPhotos, .workStaysOpen),
             (.resizeSave, .savingResizedCopies, .workStaysOpen),
             (.compressVideos, .compressingVideos, .originalsKept),
@@ -349,6 +350,7 @@ enum GateCallSites {
     /// Outputs the Mac app does not have.
     static let notOnMac: [PaidAction: String] = [
         .viewerTrim: "no video trim on the Mac",
+        .markupSave: "no Markup screen on the Mac yet (FS-05, plan task 12)",
         .serverEditSave: "no editing of server photos on the Mac (FS-17.06 is iOS)",
     ]
 

@@ -125,6 +125,9 @@ enum SettingsKeys {
     /// Metadata, like Photos: a photographer sharing with a client usually
     /// wants the camera, the lens and the place to go with the picture.
     static let shareMetadataLevel = "share.metadataLevel"
+
+    /// JPEG or HEIC, as Save Markup was left (`PhotoOutputFormat` raw value).
+    static let markupFormat = "markup.format"
     /// The on/off Include Location switch the level replaced. Read once at
     /// launch — off becomes No Location — and then removed.
     static let legacyShareIncludesLocation = "share.includeLocation"
