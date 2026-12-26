@@ -1,9 +1,8 @@
-# FS-05.01 — Các loại lớp, Draw và dải lớp
+# FS-05.01 — Loại lớp, vẽ tay và panel
 
-`FS-05.01` · `Domain/Editing/ShapeOverlayGeometry.swift` · `Features/Editing/EditorDrawingCanvas.swift`
-· cập nhật 2026-09-24
+`FS-05.01` · `Features/Markup/` · `ShotDexKit` (hình học của hình, raster nét vẽ) · cập nhật 2026-12-26
 
-**Một câu:** hình và kính lúp hoạt động thế nào, vẽ tay chạy trong panel ra sao, và dải lớp sắp xếp mọi thứ.
+**Một câu:** hình và kính lúp hoạt động thế nào, vẽ tay ra sao, và panel sắp xếp mọi thứ trên từng máy.
 
 ## 1. Quy tắc
 
@@ -32,80 +31,97 @@ Năm kiểu: **chữ nhật · elip · bong bóng thoại · mũi tên · đư�
 - Riêng kính lúp **đang chọn** thì nhường chỗ như mọi lớp khác, nếu không vành sẽ hiện **hai vòng** lúc kéo:
   một chỗ đã nướng, một dưới ngón tay. Đối xứng lại, bản vẽ sống chỉ vẽ vành của kính lúp đang chọn.
 
-## 4. Draw
+## 4. Vẽ tay và chữ ký
 
-Chip **Pen** hoặc **Marker** trong màn "Add a layer" tạo **một lớp nét vẽ mới** và bắt đầu vẽ ngay. Chọn lại
-một lớp nét vẽ rồi vẽ thì nét vào **chính lớp đó**.
+Ô **Pen** hoặc **Marker** tạo **một lớp nét vẽ mới** và bắt đầu vẽ ngay. Chọn lại một lớp nét vẽ rồi vẽ thì nét
+vào **chính lớp đó**. **Sign** mở thư viện chữ ký; chọn một cái thì nó thành lớp trên ảnh.
 
 | Hàng (thứ tự) | Nội dung |
 |---|---|
-| 1 | chip **Draw · Erase · Select** + nút **Ruler** |
-| 2 | chip loại mực, cuộn: Pen · Marker · Pencil · Fountain · Monoline · Watercolor · Crayon |
-| 3–5 | Size (trong khoảng cỡ của loại mực đó) · Opacity · Color |
-| cuối | Rotate · Across · Down như mọi lớp |
+| 1 | **Draw · Erase** · cỡ và độ mờ · loại mực: Pen · Marker · Pencil · Fountain · Monoline · Watercolor · Crayon |
+| 2 | Color: 6 ô màu + custom |
+| 3 | **Select** · **Ruler** |
+| cuối | Rotate như mọi lớp |
 
 - Erase có hai kiểu: xoá **cả nét** hoặc xoá **theo điểm**. Select là lasso: chọn · dời · xoá nét **trong lớp
   đang chọn**.
-- Double-tap / bóp Apple Pencil đổi sang Erase như ở app hệ thống. Nhận cả ngón tay lẫn Pencil như hôm nay.
-- Đang ở một lớp nét vẽ với Draw / Erase / Select: **một ngón trên ảnh là vẽ**; chọn lớp khác qua dải.
+- Double-tap / bóp Apple Pencil đổi sang Erase như ở app hệ thống. Nhận cả ngón tay lẫn Pencil.
+- Đang ở một lớp nét vẽ với Draw / Erase / Select: **một ngón trên ảnh là vẽ**; chọn lớp khác qua danh sách lớp.
   Khung vẽ vừa khít ảnh, không phóng (v1); chọn lớp nét vẽ là đặt lại mức phóng.
-- `⋯` của lớp nét vẽ có **Clear Strokes** (thay nút Clear của chế độ chiếm màn cũ).
-- **Mỗi nét là một bước hoàn tác**: Undo trên băng lùi từng nét, như Photos (thay "một phiên vẽ = một bước").
+- `⋯` của lớp nét vẽ có **Clear Strokes**.
+- **Mỗi nét là một bước hoàn tác**: Undo lùi từng nét, như Photos.
 - Lớp nét vẽ **không được chọn** hiển thị bằng bản raster đã cache; chỉ lớp đang chọn có khung vẽ sống.
-- Công thức lưu mỗi lớp nét vẽ một khối vector riêng. Công thức cũ chỉ có một khối nét vẽ không được đọc (app
-  chưa phát hành, không migration).
+- Công thức lưu mỗi lớp nét vẽ một khối vector riêng.
 
 ## 5. Render nét vẽ
 
-Mỗi lớp nét vẽ ghép **theo thứ tự của nó trong dải lớp**, như mọi lớp khác.
+Mỗi lớp nét vẽ ghép **theo thứ tự của nó trong danh sách lớp**, như mọi lớp khác.
 
-- Có trong đường render chính và trong **bản chỉ để hiển thị** của bản xem trước; bản sạch dùng cho ống hút
-  màu và histogram thì **bỏ qua nét** (như với mọi lớp khác); thumbnail và mặt nạ mask cũng sạch.
+- Có trong đường render chính và trong bản xem trước; bản sạch dùng cho ống hút màu thì **bỏ qua nét**, như với
+  mọi lớp khác.
 - Live Photo raster **một lần** rồi ghép cho mọi khung.
 - Raster theo đúng tỉ lệ giữa khung xuất và khung lúc vẽ, vẽ theo chiều bottom-up đúng quy ước của lớp ảnh,
   và **cache** theo từng lớp, theo nội dung + kích thước — lớp không đổi thì không raster lại.
 - Chỉ raster **khung bao của nét**, không cả khung ảnh. Khung bao lớn hơn 24MB ở kích thước xuất (nét phủ gần
   cả ảnh 48MP) thì raster **theo dải ngang** ≤ 24MB, vẽ xong dải nào bỏ dải đó — không bao giờ có bitmap thứ hai
   cỡ cả khung bên cạnh bitmap lớp phủ; dải không vào cache (cache 192MB tính theo byte).
-- Bản xem trước khi đang cắt ảnh **bỏ cả lớp markup lẫn nét vẽ**.
 
-## 6. Dải lớp trong panel
+## 6. Panel
 
-- **"Add a layer"** (chưa có lớp, hoặc vừa chạm `+`; có `‹` khi đã có lớp) — ba hàng chip, mỗi hàng cuộn ngang:
-  Text · Image · Sign / Pen · Marker / Rectangle · Oval · Speech bubble · Arrow · Line · Magnifier.
-  **Sign** mở thư viện chữ ký như hôm nay.
-- **Có lớp**: dải 40pt — thumbnail 40×30 mỗi lớp (nền tối + icon loại lớp, lớp chữ tô theo màu chữ; lớp ẩn mờ
-  35%) · `+` · tên lớp · `⋯`. Tên lớp không bao giờ hẹp dưới 72pt: từ lớp thứ 5 (402pt) dải thumbnail cuộn thay vì ép tên còn một chữ. **Giữ rồi kéo** thumbnail thả lên thumbnail khác để đổi thứ tự (lớp kéo lấy chỗ lớp bị thả lên; một bước Undo — `MarkupPhonePanelTests.dragOntoATileRestacksTheLayer`, ảnh iPhone 17 26.5, 2026-09-25).
-- `⋯`: Rename · Duplicate · Hide / Show · Bring Forward · Send Backward · Save as Preset · Delete · Remove All
-  Layers (+ Clear Strokes với lớp nét vẽ, Replace Image với lớp ảnh).
-- Hàng thuộc tính của từng loại, theo thứ tự:
+**"Add a layer"** hiện khi chưa có lớp hoặc vừa chạm `+`: lưới 11 ô, **một chạm tạo lớp** — Text · Image · Sign ·
+Pen · Marker · Rectangle · Oval · Bubble · Arrow · Line · Magnifier, cộng nút **Presets**.
 
-| Loại | Hàng |
+| Máy | Lớp và thuộc tính nằm ở đâu |
 |---|---|
-| chữ | Font · Size · Color · Bold / Italic / Align (một hàng chip) · Opacity · Outline · Shadow · Width · Leading · Tracking |
-| hình | chip kiểu hình · Color · Filled · Thickness · Height · Opacity |
-| ảnh | chip Choose Image · Opacity |
+| iPhone, Duo ngoài | panel đáy một lớp mỗi lúc: thumbnail · tên ▾ · `+` · `⋯`, dưới là thuộc tính. Tên ▾ mở danh sách lớp |
+| Duo ngoài | nội dung trong 382pt, dải 84pt bên phải là của hệ thống |
+| Duo trong, ngang | rail phải: Save · Add Layer · Layers · Layer Settings · Presets; mỗi nút mở **một** panel 284pt cao đúng nội dung |
+| Duo trong, dọc | panel đáy có danh sách lớp trên, thuộc tính dưới |
+| iPad | inspector 360pt: Layers · thuộc tính lớp · Add Layer. Hide Inspector trả hết chỗ cho ảnh |
+| Mac | inspector 320pt cùng ba mục, 8 loại lớp; danh sách lớp có menu chuột phải |
+
+- Danh sách lớp xếp **trước ra sau**: kéo để đổi thứ tự, mắt để ẩn. Mỗi lần đổi là một bước Undo.
+- Tên lớp chữ là **chữ đã thay giá trị**; lớp ảnh mất file thì kèm **"Missing file"**.
+- `⋯`: Rename · Duplicate · Hide / Show · Bring Forward · Send Backward · Save as Preset · Delete · Remove All Layers
+  (+ Clear Strokes với nét vẽ, Replace Image với ảnh). Remove All Layers hỏi *Remove all N layers?*
+- Menu chuột phải trên Mac: Bring to Front · Send to Back · Delete Layer; **Reset Style** ở đầu mục thuộc tính.
+
+| Loại | Thuộc tính |
+|---|---|
+| chữ | Font · Color · Content · B I U · căn lề · Size · Opacity · Outline · Shadow · Width · Leading · Tracking |
+| hình | kiểu hình · Color · Filled · Thickness · Height · Opacity |
+| ảnh | Choose Image · Opacity |
 | kính lúp | Zoom · Rim Color · Rim Width · Opacity |
 | mọi lớp | cuối cùng: Rotate · Across · Down |
 
-## 7. Tiêu chí nghiệm thu panel phone
+## 7. Tiêu chí nghiệm thu
 
-Tiếp số của [FS-03.12](../FS-03-photo-editor/12-phone-panel-grid.md). Máy: iPhone 17, iOS 26.5 và 18.6.
+AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn giá trị, ảnh phải chụp lại trên màn Markup.
 
 | # | Cho | Khi | Thì | Chứng minh bằng |
 |---|---|---|---|---|
-| AC-26 | ảnh chưa có lớp | mở Markup | "Add a layer" + ba hàng chip; panel 264 | `MarkupPhonePanelTests.noLayerShowsTheChooser` + ảnh iPhone 17 26.5, 2026-09-24 |
-| AC-27 | như AC-26 | chạm Text | có 1 lớp chữ, bàn phím mở, dải hiện 1 thumbnail | `MarkupPhonePanelTests.textMakesOneSelectedLayer` + ảnh iPhone 17 26.5, 2026-09-24 |
+| AC-26 | ảnh chưa có lớp | mở Markup | "Add a layer" + lưới 11 ô; Save mờ | `MarkupPhonePanelTests.noLayerShowsTheChooser` + ảnh iPhone 17 26.5, 2026-09-24 |
+| AC-27 | như AC-26 | chạm Text | có 1 lớp chữ, bàn phím mở, panel là hàng của lớp chữ | `MarkupPhonePanelTests.textMakesOneSelectedLayer` + ảnh iPhone 17 26.5, 2026-09-24 |
 | AC-28 | ảnh chưa có lớp | chạm Pen, vẽ 1 nét, chạm `+`, chạm Pen, vẽ 1 nét | 2 lớp nét vẽ, mỗi lớp 1 nét; bảng công cụ hệ thống không hiện lần nào | `EditorDrawLayerTests.twoPenSessionsMakeTwoLayers` + ảnh iPhone 17 26.5, 2026-09-24 (không có bảng công cụ hệ thống) |
 | AC-29 | lớp nét vẽ, Marker, Size 20, Opacity 50% | vẽ 1 nét | nét ghi loại mực marker, bề rộng 20, alpha 0,5 | `EditorDrawLayerTests.thePanelBuildsTheInkingTool` |
 | AC-30 | lớp nét vẽ có 3 nét | Undo một lần | còn 2 nét, lớp vẫn còn và vẫn chọn | `EditorDrawLayerTests.eachStrokeIsOneUndoStep` + ảnh iPhone 17 26.5, 2026-09-24 |
 | AC-31 | 2 lớp: chữ trên, nét vẽ dưới | `⋯` của nét vẽ → Bring Forward | nét vẽ ghép trên chữ ở bản xuất | `PhotoDrawingModelsTests.aDrawingLayerComposesInStackOrder` |
 | AC-32 | lớp chữ đang chọn | chạm vùng trống trên ảnh | khung chọn trên ảnh mất; panel vẫn là hàng của lớp chữ đó | `MarkupPhonePanelTests.tapOnEmptyPhotoKeepsThePanelLayer` |
-| AC-33 | lớp chữ, hàng Color | dump hàng | 6 ô màu = 4 mức xám + 2 màu như hôm nay, cộng ô custom | dump `iphone-panel-inventory.json` (text-1) iPhone 17 Pro 26.5, 2026-09-25: White · Grey 72 percent · Grey 40 percent · Black · Cream · Red + Custom color |
-| AC-34 | lớp chữ, hàng Color | chạm ô custom, rồi `‹` | bảng màu hiện rồi đóng; panel 264 suốt hai bước | ảnh iPhone 17 26.5, 2026-09-24 (bảng màu + ống hút); `MarkupPhonePanelTests.recentColorsAreNewestFirstAndCapped` |
-| AC-35 | 8 lớp, dải cuộn ở đầu | chạm lớp thứ 8 trên ảnh | lớp 8 được chọn, thumbnail của nó nằm trọn trong dải | ảnh iPhone 17 26.5, 2026-09-25: 8 lớp, lớp 1 kéo ra góc trên-trái, chạm nó trên ảnh → dải cuộn tới cuối, thumbnail có vòng chọn nằm trọn |
+| AC-33 | lớp chữ, hàng Color | dump hàng | 6 ô màu = 4 mức xám + 2 màu, cộng ô custom | dump `iphone-panel-inventory.json` (text-1) iPhone 17 Pro 26.5, 2026-09-25: White · Grey 72 percent · Grey 40 percent · Black · Cream · Red + Custom color |
+| AC-34 | lớp chữ, hàng Color | chạm ô custom, rồi `‹` | bảng màu hiện rồi đóng; panel không đổi chiều cao | ảnh iPhone 17 26.5, 2026-09-24 (bảng màu + ống hút); `MarkupPhonePanelTests.recentColorsAreNewestFirstAndCapped` |
+| AC-35 | 8 lớp, danh sách cuộn ở đầu | chạm lớp thứ 8 trên ảnh | lớp 8 được chọn, hàng của nó nằm trọn trong danh sách | ảnh iPhone 17 26.5, 2026-09-25: 8 lớp, lớp 1 kéo ra góc trên-trái, chạm nó trên ảnh → dải cuộn tới cuối, thumbnail có vòng chọn nằm trọn |
 | AC-36 | 1 lớp | chạm `+` rồi `‹` | vẫn 1 lớp, lớp cũ vẫn chọn | `MarkupPhonePanelTests.plusThenBackMakesNothing` |
 | AC-37 | 1 lớp | `⋯` → Delete | 0 lớp, panel về "Add a layer", không có `‹` | `MarkupPhonePanelTests.deletingTheLastLayerShowsTheChooser` |
 | AC-38 | ảnh 48MP, 10 lớp nét vẽ, mỗi lớp 50 nét | lưu bản full-res | lưu xong; bộ nhớ đỉnh của lượt render nét vẽ < 400MB | `PhotoDrawingModelsTests.tenFullFrameLayersAt48MPStayUnder400MB` — iPhone 17 26.5, 2026-09-25: đỉnh footprint tăng 213MB (84 → 298MB; bitmap lớp phủ ~195MB + một dải); `aFullFrameDrawingIsPlannedInBoundedBands`, `bandedDrawingHasNoSeams`, `aDrawingRastersOnlyItsBoundingBox` |
+| AC-40 | ảnh chưa có lớp | thêm lần lượt 11 loại | mỗi lần thêm đúng 1 lớp, lớp mới được chọn, Undo bỏ đúng lớp đó | `MarkupModelTests` |
+| AC-41 | lớp mũi tên | mở thuộc tính | không có Filled; đổi sang Rectangle thì có | `MarkupModelTests` |
+| AC-42 | kính lúp 2×, lớp khác đang chọn | nhìn ảnh | phần phóng vẫn hiện, chỉ một vành | test render + ảnh |
+| AC-43 | 3 lớp | kéo lớp dưới lên đầu | bản lưu ghép đúng thứ tự mới; một Undo trả lại | `MarkupModelTests` |
+| AC-44 | 1 lớp ẩn, 1 lớp hiện | Save as Copy | bản lưu chỉ có lớp hiện | `MarkupModelTests` |
+| AC-45 | 3 lớp | Remove All Layers → xác nhận → Undo | 0 lớp, rồi đủ 3 lớp | `MarkupModelTests` |
+| AC-46 | có 1 chữ ký đã lưu | Sign → chọn | thêm lớp chữ ký, tô và đổi cỡ được | `MarkupModelTests` + ảnh |
+| AC-47 | logo PNG nền trong | Image → chọn | nền vẫn trong ở bản lưu | `MarkupModelTests` |
+| AC-48 | Duo mở, đang ở lớp chữ | gập rồi mở máy | lớp, lựa chọn và Undo còn nguyên | máy ảo Duo + ảnh |
+| AC-49 | iPhone, iPad, Duo trong, Duo ngoài, Mac | so màn Markup với board | không thiếu, không thừa, lệch ≤ 2pt | `Tools/design-board compare` |
 
-**Chưa chứng minh được:** không còn — AC-26…AC-38 đều có test hoặc ảnh.
+**Chưa chứng minh được:** AC-40…AC-49 — chưa có code. Ảnh của AC-26…AC-37 phải chụp lại trên màn Markup.

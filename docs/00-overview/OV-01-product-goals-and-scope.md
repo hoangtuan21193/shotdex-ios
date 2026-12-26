@@ -1,8 +1,8 @@
 # OV-01 — Mục tiêu sản phẩm và phạm vi
 
-`OV-01` · cập nhật 2026-09-22
+`OV-01` · cập nhật 2026-12-26
 
-**Một câu:** vì sao app tồn tại, ai dùng, cái gì trong MVP và cái gì để sau.
+**Một câu:** vì sao app tồn tại, ai dùng, cái gì trong MVP, và hôm nay app dừng ở đâu.
 
 ## 1. Câu hỏi app trả lời
 
@@ -32,10 +32,26 @@ Trọng tâm: duyệt ảnh, đọc metadata, tìm/lọc, thống kê thói quen
 
 **Cố ý không có trong MVP:** đăng nhập, server, subscription, AI.
 
-## 3. Hướng mở rộng kiến trúc không được khoá
+## 3. Phạm vi hôm nay
+
+ShotDex là **app quản lý ảnh**, cộng một nhóm **Create** nhỏ làm ra ảnh mới từ ảnh có sẵn.
+
+| Nhóm | Có |
+|---|---|
+| Quản lý | thư viện, lọc, tìm, album, chấm sao, so sánh, trùng, backup, thống kê, thư mục, server, nhập từ thẻ |
+| Việc nhanh trên file | xoay · Trim · Revert · Resize · Compress Videos · xuất kèm watermark |
+| Create | Collage · Combine Photos (Focus Stack, HDR, Panorama, Stack Exposures) · Widgets · **Markup** ([FS-05](../02-functional-spec/FS-05-markup/README.md)) |
+
+**Cố ý không có:**
+
+- **Trình sửa ảnh**: chỉnh màu, cắt, mask, xoá vết, film look. Người chụp đã có app riêng cho việc đó.
+- **Mọi cách tạo video**: dựng video, video từ ảnh. Trim và Compress Videos chỉ làm việc trên video có sẵn.
+
+Mac có Collage, Panorama và Markup trong Create; các mục còn lại chưa có trên Mac.
+Vì sao: [intent 2026-12-26](../_intents/2026-12-26-library-focus.md).
+
+## 4. Hướng mở rộng kiến trúc không được khoá
 
 Statistics theo năm/chuyến đi · map · tổ hợp body+lens ưa dùng · so sánh RAW/JPEG · phát hiện trùng ·
 chấm sao · export thống kê · widget · layout iPad · so sánh hai khoảng thời gian · nhận xét cá nhân
 hoá (ví dụ *"RF100-500mm chiếm 62% ảnh động vật của bạn"*).
-
-Trạng thái hôm nay vượt xa MVP: editor, collage, video studio, extension — xem `FS-*` và `EX-*`.

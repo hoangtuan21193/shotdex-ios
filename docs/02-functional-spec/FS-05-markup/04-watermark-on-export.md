@@ -7,12 +7,12 @@
 
 **Một câu:** chữ ký đã lưu trong Markup ([FS-05.03 §8](03-canvas-gestures-and-render.md#8-preset-watermark)) được
 đóng lên ảnh ở mọi lối xuất ra file — Resize, Share, sheet xuất của ảnh server, xuất ra Files (đợt 2 mục 4) — mà
-không phải mở editor từng tấm.
+không phải mở Markup từng tấm.
 
 ## 1. Người dùng cần gì
 
 Giao 200 ảnh proof cho khách, hay đăng 10 ảnh lên mạng, người chụp muốn mỗi tấm có logo và dòng credit ở cùng một
-góc, cùng cỡ. Hôm nay chữ ký chỉ dán được trong editor, từng ảnh một, và còn đổi luôn bản trong thư viện.
+góc, cùng cỡ. Hôm nay chữ ký chỉ dán được trong Markup, từng ảnh một, và còn đổi luôn bản trong thư viện.
 Họ cần bật một lần lúc xuất, thấy trước dấu nằm đâu, và chắc chắn bản gốc không bị đóng dấu.
 
 ## 2. Phạm vi
@@ -24,11 +24,11 @@ Files (đợt 2 mục 4) · upload lên server **khi** lượt đó gửi bản 
 **Cố ý không có:**
 - Video — đóng dấu là mã hoá lại cả clip, cùng lý do FS-08.06 không ghi lại video. Video đi nguyên và có ghi chú.
 - Upload bản gốc (All Originals, Only RAW, FS-15.02) — đó là bản lưu trữ; bản gốc có dấu là hỏng bản gốc.
-- Save Copy của editor, Collage, Video Studio, Panorama — các màn này tự đặt chữ ký được bằng lớp của mình.
+- Save as Copy của Markup, Collage, Panorama — các màn này tự đặt chữ ký được bằng lớp của mình.
 - Copy lên clipboard — giữ như hôm nay, không đóng dấu.
-- Mọi extension. "Save to ShotDex" nhận ảnh **vào** thư viện, không gì rời máy; extension sửa ảnh là editor.
+- Mọi extension. "Save to ShotDex" nhận ảnh **vào** thư viện, không gì rời máy.
   Vì vậy không có đường đóng dấu nào chạy dưới trần ~120 MB.
-- Tạo chữ ký mới ngoài editor — vẫn làm ở Markup → `⋯` → Save as Preset.
+- Tạo chữ ký mới ngoài Markup — vẫn làm ở Markup → `⋯` → Save as Preset.
 - App tự đóng dấu của chính nó — không bao giờ, kể cả bản dùng thử (intent mục 13).
 
 ## 3. Dấu được dựng thế nào
@@ -37,9 +37,9 @@ Files (đợt 2 mục 4) · upload lên server **khi** lượt đó gửi bản 
   khung ảnh lúc lưu. Vì nếu theo khung, logo và dòng credit tách xa nhau trên ảnh dọc.
   - Preset lưu thêm tỉ lệ khung của ảnh lúc lưu; thiếu thì coi là 3:2.
 - Lớp kính lúp bị bỏ khỏi dấu, vì nó phóng một chỗ của một tấm ảnh cụ thể. Chữ, ảnh, hình và nét vẽ tay giữ nguyên.
-- Token (`{camera}`, `{lens}`…) thay **theo từng ảnh** của mẻ, cùng nguồn giá trị mà editor dùng cho ảnh đó, và cùng
+- Token (`{camera}`, `{lens}`…) thay **theo từng ảnh** của mẻ, cùng nguồn giá trị mà Markup dùng cho ảnh đó, và cùng
   luật bỏ cụm rỗng của [FS-05.02 §2](02-text-tokens-and-styling.md#2-token-exif).
-  - `{camera}` là model đã chuẩn hoá, **không có tên hãng**, như editor: `ILCE-7M4`, `X-T5`, `iPhone 17 Pro`
+  - `{camera}` là model đã chuẩn hoá, **không có tên hãng**, như Markup: `ILCE-7M4`, `X-T5`, `iPhone 17 Pro`
     (người dùng chốt 2026-10-03). Muốn có hãng thì là một token `{make}` riêng của FS-05.02, không đổi `{camera}`.
 - Dấu ghép **cuối cùng, ở kích thước xuất**, sau mọi chỉnh sửa và mọi lớp markup có sẵn của ảnh (FS-05.03 §7).
 - Chỉ raster **khung bao của dấu**, không raster cả khung ảnh. Mẻ không có token thì raster một lần cho mỗi cỡ xuất.
@@ -153,8 +153,8 @@ dấu, phóng to chỗ dấu, và trên iPad lấy hết bề ngang cho ảnh.
 - **Preset bị xoá** sau lần dùng trước: hàng về `Off`, không âm thầm lấy preset khác.
 - **Preset mất file ảnh logo**: chip ghi *"Missing file"*, không chọn được. Font không còn thì lùi như FS-05.02 §5
   và chip ghi *"Unavailable"*; xuất vẫn chạy.
-- **Chưa có preset nào**: hàng mờ, ghi `None`; màn Watermark nói *"No watermarks yet"* và *"In the editor, open
-  Markup, set up a caption or a logo, then choose Save as Preset."*
+- **Chưa có preset nào**: hàng mờ, ghi `None`; màn Watermark nói *"No watermarks yet"* và *"In Markup, set up a
+  caption or a logo, then choose Save as Preset."*
 - **Token rỗng hết** trên một ảnh (preset chỉ có `{lens}`, ảnh không có lens): ảnh đi không dấu và được nêu tên
   trong summary — không có gì để đóng, nhưng không im lặng.
 - **Huỷ giữa mẻ** và **hết chỗ trống**: như lối xuất đó hôm nay (FS-03.07 §5, FS-08.06 §5, FS-17.06 §4). Không có
@@ -173,7 +173,7 @@ dấu, phóng to chỗ dấu, và trên iPad lấy hết bề ngang cho ảnh.
 
 Design canvas: board trên canvas từng thiết bị ([design/README](../../design/README.md)), nối vào
 hàng của từng thiết bị: màn Watermark `PH31`/`IP22`/`IPP18`/`DI17`/`DIP17`/`DC18` `_Watermark` (2026-10-05: toolbar §4a trên `IP22`/`IPP18`, hai nút góc trên trên bốn board còn lại), Resize có hàng
-Watermark `PH32_ResizeWatermark`, share sheet có dòng watermark `PH37_ShareWatermark`. Canvas Video Studio không đổi.
+Watermark `PH32_ResizeWatermark`, share sheet có dòng watermark `PH37_ShareWatermark`.
 
 ## 7. Tiêu chí nghiệm thu
 
@@ -193,7 +193,7 @@ Size 4%, Opacity 100%.
 | AC-8 | 5 ảnh, Resize, Delete Originals đang bật | bật watermark | Delete Originals tắt và mờ, dòng phụ *Originals are kept when you add a watermark.*; chạy xong thư viện vẫn còn đủ 5 bản gốc | ✅ `ResizeWatermarkTests.watermarkKeepsOriginals` (5 ảnh, Delete Originals đang bật, watermark bật: công tắc đọc tắt và khoá, 5 bản tạo, 0 bản gốc bị xoá; tắt watermark → lựa chọn cũ quay lại) + ảnh iPhone 17 Pro 26.5: Delete Originals mờ, dòng *Originals are kept when you add a watermark.* (`build/proofs/fs0504/ac8-resize-form.png`) |
 | AC-9 | 2 JPEG trên NAS đã sửa; sheet xuất, đích Original Folder, cấu hình W | mở hàng Watermark rồi Done | Replace Original mờ, lý do *Watermarked copies are saved as new files.*; Export tạo `<tên>_edited.jpg` có dấu; 2 file gốc trên NAS giữ SHA-256 | ⚠️ logic đạt, chưa có ảnh: `ServerExportWatermarkTests.replaceIsOffAndOriginalsKeepTheirHash` (2 JPEG trên NAS giả `InMemoryRemoteFileClient`, Original Folder, cấu hình W: Replace Original tắt, chọn Replace vẫn ra `a_edited.jpg`/`b_edited.jpg` qua render có dấu Credit, 2 file gốc giữ SHA-256; lý do *Watermarked copies are saved as new files.*) + `.shareDestinationIsNotStampedTwice`. Chưa: ảnh sheet trên iPhone/iPad và một lượt SMB thật — máy server SMB cục bộ cần cài impacket (tải gói), không làm được trong phiên này |
 | AC-10 | ảnh dọc, Resize ra 1080×1920; dấu ở Size 4% có bề rộng tự nhiên 1200 px | Save to Photos | khối thu đều còn rộng 1080 − 2×32 = 1016 ±1 px; không lớp nào bị cắt; tỉ lệ khối giữ nguyên | ✅ `WatermarkLayoutTests.shrinksToFitPortrait` (1080×1920, khối tự nhiên 1200 px → 1016 ±1, tỉ lệ giữ, nằm trong hai Margin) + `WatermarkRenderTests.noLayerIsClipped` (qua renderer: chữ dài thu đều còn 1080 − 2×32,4 ±1, một dòng, cao theo đúng tỉ lệ ±1,5 px, mực từ đầu tới cuối khung); `.centreIgnoresMargin`, `.edgeAnchorsCentreTheOtherAxis` |
-| AC-11 | ảnh A đã có lớp dán từ Credit trong editor | Resize với cấu hình W | ảnh ra chỉ có **một** dấu Credit; summary ghi *1 photo already had this watermark* | ✅ `ResizeWatermarkTests.alreadyStampedIsCounted` (mẻ 2 ảnh: ảnh có lớp dán từ Credit không đóng thêm, ảnh kia đóng; summary *1 photo already had this watermark*) + `WatermarkAlreadyStampedTests` (`applySignatureRecordsPreset`, `.samePresetIsNotStampedTwice`, `.otherPresetStillStamps`, `.savedRecipeReadsTheAdjustmentResource` — đường ảnh đã tải từ iCloud đọc resource `.adjustmentData`); `compress` bỏ dấu khi công thức đã lưu có lớp cùng preset. Ảnh dán **trước** khi lớp mang id preset không nhận ra được (plan §6) |
+| AC-11 | ảnh A đã có lớp dán từ Credit trong Markup | Resize với cấu hình W | ảnh ra chỉ có **một** dấu Credit; summary ghi *1 photo already had this watermark* | ✅ `ResizeWatermarkTests.alreadyStampedIsCounted` (mẻ 2 ảnh: ảnh có lớp dán từ Credit không đóng thêm, ảnh kia đóng; summary *1 photo already had this watermark*) + `WatermarkAlreadyStampedTests` (`applySignatureRecordsPreset`, `.samePresetIsNotStampedTwice`, `.otherPresetStillStamps`, `.savedRecipeReadsTheAdjustmentResource` — đường ảnh đã tải từ iCloud đọc resource `.adjustmentData`); `compress` bỏ dấu khi công thức đã lưu có lớp cùng preset. Ảnh dán **trước** khi lớp mang id preset không nhận ra được (plan §6) |
 | AC-12 | Resize: Credit, trên-trái, Margin 5%, Opacity 60% rồi Save | mở Resize cho một ảnh khác, rồi sheet Export ra Files | ở cả hai form hàng Watermark ghi *Credit*; màn Watermark mở ở trên-trái, 5%, 60%, công tắc bật | ✅ `WatermarkSettingsStoreTests.resizeThenExportSheetSeeTheSame` (Credit, trên-trái, 5%, 60% đặt ở Resize → sheet Export ra Files ở lần mở sau: hàng *Credit*, màn Watermark mở ở trên-trái/5%/60%/bật; Unmodified Original ẩn hàng, lựa chọn đã nhớ giữ nguyên) + `.exportStampingSetsThePhotosStamp` (seam `ExportStamping`: token theo ảnh, ảnh đã có dấu không đóng thêm); ảnh iPhone 17 Pro 26.5: sheet Export có section Watermark ngay dưới Export với *© Tuan*, chạm → màn Watermark cùng cấu hình như Resize |
 | AC-13 | lần trước dùng preset **Logo**; file ảnh logo của nó đã bị xoá khỏi thư mục của app | mở Resize | hàng Watermark ghi `Off`; chip Logo trong màn Watermark ghi *Missing file* và không chọn được | ✅ `WatermarkAvailabilityTests.missingLogoFileIsOffAndNotSelectable` (lần trước dùng Logo, xoá file ảnh thật trong thư mục tạm: hàng đọc `Off`, không stamp, chip *Logo, Missing file* không chọn được, bật lại rơi về preset dùng được) + `.lostFontIsUnavailableButSelectable`, `.deletedPresetIsOff`, `.noPresetIsNone`; ảnh iPhone 17 Pro: chip mất file mờ, màn rỗng *No watermarks yet* (lưu preset: `PhotoOverlayModelsTests.signaturePresetRoundTrips`) |
 | AC-14 | HEIC 48MP 8064×6048, Resize Original, cấu hình W | Save to Photos | đỉnh RAM cao hơn cùng lượt không dấu ≤ 40 MB, đo trên iPhone 17 26.5 | ⚠️ sim đạt, máy thật chưa đo: `WatermarkMemoryTests.stampAt48MPAddsUnder40MB` (8064×6048 — JPEG sinh lúc chạy, không HEIC vì mã hoá HEVC trên sim treo khi chồng lượt; Resize Original; Size 4%: +0 MB, Size 25%: +3–6 MB so với lượt không dấu, sau khi `write` vẽ dấu theo dải ≤ 4 MB — một khối 25% từng đo +59 MB); `.bandsLeaveNoSeam` (dải chồng nhau theo độ lan của bóng, lệch ≤ 3 mức với bản ghép nguyên khối). Còn: đo trên iPhone 17 26.5 thật |
@@ -212,6 +212,6 @@ Size 4%, Opacity 100%.
 | Rủi ro | Xử lý |
 |---|---|
 | mã hoá lại HEIC/JPEG để đóng dấu làm mất gain map HDR và depth của ảnh Portrait | chấp nhận: file có dấu là SDR. **Đo lúc `/plan` (2026-10-02):** ghép kiểu thường mất gain map; ghép trên ảnh đọc `.expandToHDR` rồi ghi kèm `hdrImage` thì giữ được — chưa làm (tốn thêm một lượt render HDR, `REVIEW_QUEUE.md`). Share bỏ các thẻ XMP `hdrgm:` của file nguồn để file SDR không tự nhận là HDR |
-| tên trong editor là "Presets" / "Sign" / "Rename Signature", còn lối xuất gọi là "Watermark" | chạy `copy-consistency` sau khi làm; spec này dùng **Watermark** ở mọi lối xuất |
+| tên trong Markup là "Presets" / "Sign" / "Rename Signature", còn lối xuất gọi là "Watermark" | chạy `copy-consistency` sau khi làm; spec này dùng **Watermark** ở mọi lối xuất |
 | hai lối (Resize nhớ lựa chọn, Share theo Settings) có thể làm người dùng quên dấu đang bật | xem trước luôn vẽ dấu; đầu share sheet luôn nêu tên dấu |
-| dấu màu trắng trên trời trắng không đọc được | không tự đổi màu theo nền; người dùng chọn preset khác hoặc thêm viền/bóng trong editor |
+| dấu màu trắng trên trời trắng không đọc được | không tự đổi màu theo nền; người dùng chọn preset khác hoặc thêm viền/bóng trong Markup |

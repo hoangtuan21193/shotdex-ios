@@ -1,7 +1,6 @@
 # FS-05.02 — Chữ, token và kiểu
 
-`FS-05.02` · `Domain/Editing/OverlayTokenResolver.swift` · `TextOverlayLayout.swift`
-· `Features/Editing/EditorInlineTextEditor.swift` · cập nhật 2026-09-24
+`FS-05.02` · `Features/Markup/` · `ShotDexKit` (thay token, đặt chữ) · cập nhật 2026-12-26
 
 **Một câu:** token EXIF thay giá trị theo từng ảnh, gõ chữ ngay trên ảnh, và toán đặt chữ nằm ở **một** hàm.
 
@@ -10,7 +9,7 @@
 - Giá trị token lấy từ **metadata đã index** (đã qua chuẩn hoá tên máy) — **không** đọc lại EXIF.
 - Cụm nào mà **mọi** token trong đó đều rỗng thì **bỏ cả cụm**, kể cả chữ dẫn nhập.
 - Khi giải font phải **kiểm tra lại tên**: hệ thống không báo lỗi, nó **âm thầm trả về một font khác**.
-- **Không dùng ô chọn màu của hệ thống** — sheet của nó che đúng tấm ảnh đang cần soi để chọn màu.
+- **Trên iPhone, iPad và Duo không dùng ô chọn màu của hệ thống** — sheet của nó che đúng tấm ảnh đang cần soi để chọn màu.
 
 ## 2. Token EXIF
 
@@ -32,12 +31,12 @@ Phần khó không phải thay chữ, mà là **ảnh thiếu giá trị**:
 
 ## 3. Gõ chữ ngay trên ảnh
 
-Kiểu Snapseed — **không** phải một sheet trượt từ dưới che mất ảnh.
+Không phải một sheet trượt từ dưới che mất ảnh. Trên iPad và Mac, ô nội dung trong inspector gõ được trực tiếp.
 
-- ＋Text tạo một lớp rỗng rồi mở luôn ô gõ; mục nội dung trong phần chi tiết cũng mở ô này.
+- Ô Text tạo một lớp rỗng rồi mở luôn ô gõ; hàng Content và chạm hai lần vào chữ cũng mở ô này.
 - Một lớp phủ toàn khung: ảnh **mờ đi** phía sau, ô nhập lớn căn giữa (căn lề theo đúng lớp đang sửa), bàn
   phím bật sẵn.
-- **Cancel · Done** ngang tai thỏ, giống hàng trên của chế độ vẽ.
+- **Cancel · Done** ở hàng trên cùng.
 - Dải **chip token** ghim ngay trên bàn phím; khi chuỗi có token thì có dòng xem trước "ON THIS PHOTO" hiện
   giá trị thật.
 - Xác nhận thì ghi vào lớp và đóng ô (một bước hoàn tác). **Huỷ một lớp vừa tạo mà chưa gõ gì thì bỏ luôn
@@ -71,14 +70,24 @@ trong framework dùng chung không gọi được.
 
 ## 6. Màu
 
-Hàng màu 40pt: 6 ô màu · vạch ngăn · ô **custom** (vòng hue, lõi là màu custom hiện tại).
+Hàng màu: 6 ô màu · vạch ngăn · ô **custom** (vòng hue, lõi là màu custom hiện tại).
 
 - Chạm ô custom: vùng thông số đổi thành bảng màu **ngay trong panel, panel không đổi chiều cao** — hàng đầu
-  `‹ · Color · mã hex · ống hút`, hàng **Recent** (6 màu, chỉ sống trong phiên sửa), rồi ba slider **Hue ·
-  Saturation · Brightness** có rãnh màu. Bảng này miễn lưới 40pt (36 · 32 · 36×3). `‹` quay lại.
+  `‹ · Color · mã hex · ống hút`, hàng **Recent** (6 màu, chỉ sống trong lần mở Markup đó), rồi ba slider **Hue ·
+  Saturation · Brightness** có rãnh màu. `‹` quay lại.
 - Ống hút lấy màu từ **chính tấm ảnh đang sửa**.
-- 6 ô màu giữ bộ hôm nay: **4 mức xám + 2 màu** — màu hay dùng cho watermark.
+- 6 ô màu: **4 mức xám + 2 màu** — màu hay dùng cho watermark. Mac có trắng, đen, cam, đỏ và ô màu hệ thống.
 
 ## 7. Tiêu chí nghiệm thu
 
-**Chưa viết.** Xem [README — Việc còn nợ](../../README.md#6-việc-còn-nợ).
+| # | Cho | Khi | Thì | Chứng minh bằng |
+|---|---|---|---|---|
+| AC-50 | ảnh X-T5, 56mm, f/1.4; chữ `{camera} · {focal} · {aperture}` | nhìn ảnh và Save as Copy | cả hai đọc *X-T5 · 56mm · f/1.4* | `MarkupModelTests` + ảnh |
+| AC-51 | như AC-50 | Save Changes | pixel có giá trị, công thức gắn vào ảnh vẫn là token | `MarkupModelTests` |
+| AC-52 | ảnh không có ống kính; `{camera} · {lens} · {iso}` | render | không có dấu `·` thừa, không có cụm ống kính | test token |
+| AC-53 | ô gõ đang mở | chạm chip token | token vào đúng chỗ con trỏ, dòng ON THIS PHOTO hiện giá trị | `MarkupModelTests` + ảnh |
+| AC-54 | lớp chữ vừa tạo, chưa gõ | Cancel | không còn lớp, không có bước Undo thừa | `MarkupModelTests` |
+| AC-55 | lớp dùng font không có trên máy | mở Markup | nhãn **Unavailable**, chữ hiện bằng font thay thế | test font |
+| AC-56 | Mac, chữ có token | gõ `{camera}` rồi lưu | ảnh trên màn và bản lưu hiện tên máy | test Mac + ảnh |
+
+**Chưa chứng minh được:** AC-50…AC-56 — chưa chạy trên màn Markup mới.

@@ -1,81 +1,85 @@
 # FS-05 — Markup
 
-`FS-05` · tier D · `Features/Editing/EditorTextPanel.swift` · `EditorDrawingCanvas.swift`
-· `ShotDexKit` (render overlay và nét vẽ) · `Domain/Editing/TextOverlayLayout.swift` · cập nhật 2026-09-24
+`FS-05` · tier D · `Features/Markup/` · `ShotDexKit` (render lớp) · `ShotDexMac/Markup/` · cập nhật 2026-12-26
 
-**Một câu:** đặt chữ, ảnh, hình và nét vẽ lên trên ảnh — và **token EXIF** là lý do tab này thuộc về **app
-này** chứ không phải một app markup bất kỳ.
+**Một câu:** đặt chữ, hình, ảnh, kính lúp, nét vẽ và chữ ký lên một tấm ảnh rồi lưu ra ảnh mới — và **token
+EXIF** là lý do công cụ này thuộc về **app này** chứ không phải một app markup bất kỳ.
 
 ## Các phần
 
 | # | Phần | Trả lời |
 |---|---|---|
-| 01 | [Bốn loại lớp và Draw](01-layers-and-draw.md) | chữ · ảnh · hình · kính lúp · lớp vẽ tay |
-| 02 | [Chữ, token và kiểu](02-text-tokens-and-styling.md) | token EXIF, gõ trên ảnh, font, màu, toán đặt chữ |
-| 03 | [Cử chỉ, render và preset](03-canvas-gestures-and-render.md) | bản vẽ sống trên ảnh, một/hai ngón, thứ tự render, lưu preset |
-| 04 | [Watermark lúc xuất](04-watermark-on-export.md) | đóng preset chữ ký lên Resize/Share/Export/sheet xuất server, màn Watermark, dòng share sheet, nhớ lựa chọn |
+| 01 | [Loại lớp, vẽ tay và panel](01-layers-and-draw.md) | lớp nào có, vẽ tay ra sao, panel trên từng máy |
+| 02 | [Chữ, token và kiểu](02-text-tokens-and-styling.md) | token EXIF, gõ trên ảnh, font, màu |
+| 03 | [Cử chỉ, render và preset](03-canvas-gestures-and-render.md) | khung chọn, kéo, xoay, thứ tự render, Save as Preset |
+| 04 | [Watermark lúc xuất](04-watermark-on-export.md) | đóng preset lên Resize, Share, Export |
+| 05 | [Mở và lưu](05-open-and-save.md) | lối vào, Save as Copy, Save Changes, RAW, Live Photo, thư mục, server |
+
+## Người dùng cần gì
+
+- Ghi chú lên ảnh (mũi tên, khoanh tròn, chữ) để gửi cho người khác.
+- Đóng tên hoặc logo lên ảnh, dùng lại được cho ảnh sau.
+- Không phải mở một trình sửa ảnh, và không lo mất ảnh gốc.
+
+## Phạm vi
+
+| Có | iPhone · iPad · Duo | Mac |
+|---|---|---|
+| Chữ có token | ✓ | ✓ |
+| Hình: chữ nhật, elip, bong bóng, mũi tên, đường thẳng | ✓ | ✓ |
+| Ảnh · kính lúp | ✓ | ✓ |
+| Vẽ tay (Pen, Marker…) · chữ ký (Sign) | ✓ | — |
+| Presets · Save as Preset | ✓ | — |
+| Save as Copy · Save Changes | ✓ | ✓ |
+
+**Cố ý không có:** chỉnh màu, cắt, xoay ảnh, mask, xoá vết; markup nhiều ảnh một lúc (dùng watermark lúc
+xuất); markup video. Trên Mac thứ chưa có thì **không có nút**, không phải nút mờ.
+
+## Trạng thái màn hình
+
+| Trạng thái | iPhone | iPad | Duo trong | Duo ngoài | Mac |
+|---|---|---|---|---|---|
+| Chưa có lớp | `PH_Markup` | `IP_Markup` | `DI_Markup` | `DC_Markup` | `MAC_Markup` |
+| Chọn lớp chữ | `PH_MarkupText` | `IP_MarkupText`, `IPP_Markup` | `DI_MarkupText`, `DIP_Markup` | `DC_MarkupText` | `MAC_MarkupText` |
+| Menu của lớp | `PH_MarkupLayerMenu` | — | — | — | — |
+| Vẽ tay | `PH_MarkupDraw` | `IP_MarkupDraw` | `DI_MarkupDraw` | `DC_MarkupDraw` | — |
+| Lưu | `PH_MarkupSave` | `IP_MarkupSave` | `DI_MarkupSave` | `DC_MarkupSave` | `MAC_MarkupSave` |
+
+Markup luôn tối (tier D), không có bản sáng.
 
 ## Quy tắc
 
-- **Công thức giữ mẫu chữ, còn renderer nhận chuỗi đã thay giá trị.** Có **một** chỗ duy nhất làm phép thay
-  đó, và mọi đường render đều đi qua nó; công thức lưu vào ảnh vẫn là `{camera}`. Vì thế lệnh lưu nhận **hai
-  công thức**: một để gắn vào ảnh, một để vẽ pixel.
-- **Một bộ toán hình học, ba nơi dùng**: renderer nướng pixel, bản vẽ sống trên ảnh, và test. Bản vẽ sống
-  lệch dù chỉ một chút thì chữ sẽ **nhảy** đúng lúc bỏ chọn và bản nướng tiếp quản.
-- **Hình học theo cùng quy ước với nét cọ**: tâm tính theo tỉ lệ của ảnh **sau khi cắt**, còn kích thước là
-  phần trăm **cạnh ngắn** — nên một lớp hiện y hệt ở bản xem trước 768px và ở bản xuất đầy đủ.
-- **Không nâng phiên bản công thức**; khối markup bỏ hẳn khi rỗng, mọi khoá đều tuỳ chọn, và chỉ ghi phần
-  **khác mặc định của loại lớp đó**.
-- **Cử chỉ trên lớp markup không được chạy vòng render** — xem [03](03-canvas-gestures-and-render.md).
+- **Công thức giữ mẫu chữ, pixel nhận giá trị thật.** Có **một** chỗ thay token, mọi đường render đi qua nó;
+  công thức gắn vào ảnh vẫn là `{camera}`.
+- **Markup chỉ sửa lớp.** Ảnh đã có bản cắt, xoay hay chỉnh trước đó thì phần đó giữ nguyên khi lưu.
+- **Một bộ toán hình học, ba nơi dùng**: renderer, bản vẽ sống trên ảnh, và test. Lệch một chút thì chữ
+  **nhảy** đúng lúc bỏ chọn.
+- **Vị trí theo tỉ lệ ảnh sau khi cắt, kích thước theo phần trăm cạnh ngắn**, nên lớp hiện y hệt ở bản xem
+  trước và ở bản xuất đầy đủ.
+- **Một nút cam mỗi màn**: Save. Khung chọn trên ảnh màu trắng.
+- Font và màu vừa dùng là **trạng thái của công cụ**: lớp mới thừa hưởng, không ghi vào ảnh.
 
-## Bốn loại lớp + một lớp vẽ
+## Dữ liệu
 
-| Loại | Nội dung |
-|---|---|
-| **chữ** | nội dung, font bất kỳ đang cài, cỡ, màu, độ mờ, viền, bóng, nhiều dòng + căn lề, xoay, vị trí |
-| **ảnh** | một ảnh PNG trong suốt chọn từ thư viện, có độ mờ, cỡ, xoay, vị trí |
-| **hình** | chữ nhật · elip · bong bóng thoại · mũi tên · đường thẳng |
-| **kính lúp** | vòng tròn phóng chính ảnh bên dưới |
-| **nét vẽ** | mỗi lần vẽ một lớp, xếp thứ tự như mọi lớp khác |
-
-Tab tên **Markup** (cũ là "Text") — nó thêm được cả ảnh và nét vẽ, không chỉ chữ.
-
-## Model
-
-**Một** kiểu dữ liệu lớp + một nhãn loại, không phải một kiểu liệt kê hai dạng dữ liệu: danh sách xử lý hai
-loại như một, và thêm một trường là một dòng.
-
-- Hình dùng **bề ngang** (phần của cạnh ngắn) cộng **tỉ lệ cao trên rộng**, nên một con số mô tả được hộp
-  tỉ lệ bất kỳ; độ dày nét cũng theo cạnh ngắn nên hình giữ tỉ lệ khi đổi cỡ.
-- Bề rộng tối đa của khối chữ tính theo **chiều ngang** — giới hạn xuống dòng là "chạy ngang được bao xa".
-- Nét vẽ lưu ở **dạng vector** kèm kích thước khung lúc vẽ, không phải ảnh bẹt: mở lại vẽ tiếp được, và
-  renderer vẽ **sắc ở đúng độ phân giải xuất**.
-
-## Panel — dải lớp
-
-Cùng mẫu với mask ([FS-03.05 §2–3](../FS-03-photo-editor/05-local-masks.md#2-chọn-loại-mask)); khung panel và
-lưới 40pt: [FS-03.12](../FS-03-photo-editor/12-phone-panel-grid.md). Chi tiết: [FS-05.01 §6](01-layers-and-draw.md#6-dải-lớp-trong-panel).
-
-- Chưa có lớp, hoặc vừa chạm `+`: tiêu đề **"Add a layer"** + ba hàng chip, **một chạm tạo lớp**.
-- Có lớp: dải thumbnail · `+` · tên · `⋯`; các hàng dưới là thuộc tính của lớp đang chọn.
-- Dòng đặt tên bằng **chữ đã thay giá trị**; lớp ảnh mất file thì tên kèm **"Missing file"**.
-
-## Chi tiết một lớp — thứ tự mục
-
-**TEXT** (font → sheet · cỡ · màu · **một hàng** gộp đậm/nghiêng và căn lề · độ mờ) → **OUTLINE & SHADOW** (chung một mục vì cùng tồn tại cho một lý do: chữ trắng trên trời
-sáng) → **LAYOUT** (bề rộng, giãn dòng, giãn chữ) → **PLACEMENT** (xoay, dịch ngang, dịch dọc).
-Đổi thứ tự nằm trong `⋯` và kéo thumbnail. Nội dung chữ sửa bằng chạm vào chữ trên ảnh.
-
-Mọi slider lưu dạng phân số nhưng hiển thị ra phần trăm.
-
-## Lịch sử
-
-"Added Text" · "Added Image" · "Applied Preset" · "Deleted Text" · "Reordered Layers"; một lớp đổi thì đặt
-tên theo **chữ của chính nó** ("Shot on Canon · Color") — một lịch sử toàn bước "Text" thì không đọc được
-trên ảnh có ba dòng chữ. Nét vẽ có nhãn riêng.
-
-Font và màu vừa dùng là **trạng thái của công cụ** (lớp mới thừa hưởng), không phải một chỉnh sửa của ảnh.
+- Một kiểu dữ liệu lớp kèm nhãn loại. Hình dùng bề ngang cộng tỉ lệ cao trên rộng; bề rộng tối đa của khối chữ
+  tính theo chiều ngang ảnh.
+- Nét vẽ lưu dạng **vector** kèm kích thước khung lúc vẽ: mở lại vẽ tiếp được, xuất vẫn sắc.
+- Khối markup bỏ hẳn khi rỗng, chỉ ghi phần khác mặc định. Đọc từng lớp một: lớp hỏng không kéo theo lớp khác.
 
 ## Tiêu chí nghiệm thu
 
-**Chưa viết.** Xem [README — Việc còn nợ](../../README.md#6-việc-còn-nợ).
+| Phần | Mã | Ở đâu |
+|---|---|---|
+| Loại lớp, vẽ tay, panel | AC-26–AC-49 | [01 §7](01-layers-and-draw.md#7-tiêu-chí-nghiệm-thu) |
+| Chữ và token | AC-50–AC-56 | [02 §7](02-text-tokens-and-styling.md#7-tiêu-chí-nghiệm-thu) |
+| Cử chỉ và preset | AC-60–AC-68 | [03 §8](03-canvas-gestures-and-render.md#8-tiêu-chí-nghiệm-thu) |
+| Watermark lúc xuất | AC-1–AC-21 | [04](04-watermark-on-export.md) |
+| Mở và lưu | AC-70–AC-92 | [05 §9](05-open-and-save.md#9-tiêu-chí-nghiệm-thu) |
+
+## Rủi ro
+
+| Rủi ro | Cách giữ |
+|---|---|
+| Người dùng tưởng Save ghi đè ảnh gốc | Save as Copy là nút chính; dòng giải thích dưới mỗi nút |
+| Bản sửa cũ mất khi thêm chữ | test mở ảnh đã cắt, thêm chữ, kiểm khung cắt còn nguyên |
+| Nét vẽ phủ cả ảnh 48MP tốn bộ nhớ | raster theo dải, trần 400MB (AC-38) |
