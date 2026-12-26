@@ -186,6 +186,22 @@ struct PhotoRotationLayersTests {
         #expect(try store.recipe(photoId: "new")?.crop.quarterTurns == 1)
     }
 
+    /// AC-17: an edit that reads all but one layer is left as it is too: saving it turned would drop that layer.
+    @Test func anEditWithOneUnreadableLayerIsLeftAsItIs() throws {
+        let database = try AppDatabase.makeEmpty(), store = PhotoRecipeStore(database: database)
+        var json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(Self.recipe([.text(), .shape(.arrow)]))) as? [String: Any])
+        var layers = try #require(json["overlays"] as? [[String: Any]])
+        layers[1]["kind"] = "hologram"
+        json["overlays"] = layers
+        let stored = try JSONSerialization.data(withJSONObject: json)
+        try database.writer.write { db in
+            try db.execute(sql: "INSERT INTO photo_recipes (photoId, recipe, updatedAt) VALUES ('p', ?, 7)", arguments: [stored])
+        }
+        #expect(try store.recipe(photoId: "p")?.overlays.count == 1, "opening it still shows what reads")
+        #expect(throws: PhotoRecipeStore.UnreadableRecipe.self) { try store.turn(photoId: "p", .clockwise) }
+        #expect(try database.reader.read { try Data.fetchOne($0, sql: "SELECT recipe FROM photo_recipes") } == stored)
+    }
+
     /// AC-18: the picture shows the fields filled in, the saved edit keeps them as typed.
     @Test func textFieldsAreFilledInOnlyForThePicture() {
         var caption = PhotoOverlay.text()

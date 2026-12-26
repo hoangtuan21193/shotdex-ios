@@ -75,7 +75,7 @@ final class PhotoReverter {
             if edits.inShotDex {
                 let store = PhotoRecipeStore(database: database)
                 try await Task.detached(priority: .userInitiated) { try store.save(.identity, photoId: id) }.value
-                await sidecarQueue.schedule([id])
+                await sidecarQueue.schedule([id], dropsEdit: true)
             }
             return .reverted
         } catch {

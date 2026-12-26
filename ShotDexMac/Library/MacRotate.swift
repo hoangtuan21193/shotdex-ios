@@ -95,7 +95,11 @@ final class MacPhotoRotator {
             for (id, recipe) in saved { dependencies.rotations.set(id, recipe: recipe) }
             done.recipeIds = saved.map(\.0)
             // The sidecars carry the turn on to the folder, as an editor save does (FS-19).
-            if !saved.isEmpty { await dependencies.sidecarQueue.schedule(done.recipeIds) }
+            // A turn back to the original leaves no edit.
+            if !saved.isEmpty {
+                await dependencies.sidecarQueue.schedule(saved.filter(\.1.isIdentity).map(\.0), dropsEdit: true)
+                await dependencies.sidecarQueue.schedule(done.recipeIds)
+            }
         }
         var photoKitIds = plan.photoKitIds
         if !photoKitIds.isEmpty, !Self.canEditPhotos {
@@ -112,6 +116,11 @@ final class MacPhotoRotator {
                 // replace it, so that photo is left.
                 if opened.committed == nil, await Self.hasForeignEdit(id) {
                     skipped.editedElsewhere += 1
+                    editor.close(id)
+                    continue
+                }
+                guard opened.isWhole else {
+                    skipped.unreadable += 1
                     editor.close(id)
                     continue
                 }

@@ -20,12 +20,35 @@ public struct LossyArray<Element: Decodable>: Decodable {
             if let element = try? container.decode(Element.self) {
                 elements.append(element)
             } else {
+                (decoder.userInfo[.decodingLoss] as? DecodingLoss)?.hasDropped = true
                 // A failed decode does not advance an unkeyed container; read
                 // the element as nothing so the loop moves past it.
                 _ = try? container.decode(SkippedElement.self)
             }
         }
         self.elements = elements
+    }
+}
+
+/// Told when a `LossyArray` drops an element: reading may drop, but writing
+/// what was read back over the original must not.
+final class DecodingLoss: @unchecked Sendable {
+    var hasDropped = false
+}
+
+extension CodingUserInfoKey {
+    static let decodingLoss = CodingUserInfoKey(rawValue: "ShotDex.decodingLoss")!
+}
+
+public extension PhotoEditRecipe {
+    /// The recipe in `data`, or nil when any layer, mask or spot in it does
+    /// not read: for a command that saves the edit back (Rotate).
+    static func whole(from data: Data) -> PhotoEditRecipe? {
+        let loss = DecodingLoss()
+        let decoder = JSONDecoder()
+        decoder.userInfo[.decodingLoss] = loss
+        guard let recipe = try? decoder.decode(PhotoEditRecipe.self, from: data), !loss.hasDropped else { return nil }
+        return recipe
     }
 }
 

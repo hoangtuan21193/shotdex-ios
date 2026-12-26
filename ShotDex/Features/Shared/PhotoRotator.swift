@@ -83,7 +83,11 @@ final class PhotoRotator {
             // The grid, the viewer and every way out draw the turn from here on.
             for (id, recipe) in saved { photoLibrary.turns.set(id, recipe: recipe) }
             // The sidecars carry the turn on to the folder, as an editor save does (FS-19).
-            if !saved.isEmpty { await sidecarQueue.schedule(saved.map(\.0)) }
+            // A turn back to the original leaves no edit.
+            if !saved.isEmpty {
+                await sidecarQueue.schedule(saved.filter(\.1.isIdentity).map(\.0), dropsEdit: true)
+                await sidecarQueue.schedule(saved.map(\.0))
+            }
         }
         var photoKitIds = plan.photoKitIds
         let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
@@ -104,10 +108,10 @@ final class PhotoRotator {
             switch await turnInPhotos(id, direction) {
             case .turned:
                 turned += 1
-                // Decoded copies are kept by id, and would show the photo unturned.
-                photoLibrary.clearDecodedImageCaches()
+                photoLibrary.pictureChanged(id)
                 NotificationCenter.default.post(name: .photoPictureChanged, object: id)
             case .editedElsewhere: skipped.editedElsewhere += 1
+            case .unreadable: skipped.unreadable += 1
             case .failed: break
             }
         }
@@ -117,7 +121,7 @@ final class PhotoRotator {
         if let message = skipped.message { report(message) }
     }
 
-    private enum Outcome { case turned, editedElsewhere, failed }
+    private enum Outcome { case turned, editedElsewhere, unreadable, failed }
 
     /// The editor's save of the recipe Photos holds, turned. An edit made in
     /// Photos or another app has no recipe here — a bare turn would replace
@@ -134,6 +138,7 @@ final class PhotoRotator {
             let opened = try await service.preloadSession(for: .asset(asset), keeps: false)
             session = opened
             if opened.recalledRecipe == nil, asset.hasAdjustments { return .editedElsewhere }
+            guard opened.recallsWholeEdit else { return .unreadable }
             let current = opened.recalledRecipe ?? .identity
             let next = PhotoRotation.rotated(current, direction)
             guard let option = opened.preferredSource(for: next) else { return .failed }

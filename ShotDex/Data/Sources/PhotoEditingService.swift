@@ -33,6 +33,9 @@ final class PhotoEditingSession {
     let contentInput: PHContentEditingInput?
     let sourceOptions: [PhotoEditSourceOption]
     let recalledRecipe: PhotoEditRecipe?
+    /// `recalledRecipe` is all of the edit: no layer in it was dropped as
+    /// unreadable. Saving it back otherwise would lose that layer.
+    let recallsWholeEdit: Bool
     let temporaryDirectory: URL
 
     fileprivate init(
@@ -40,16 +43,22 @@ final class PhotoEditingSession {
         contentInput: PHContentEditingInput?,
         sourceOptions: [PhotoEditSourceOption],
         recalledRecipe: PhotoEditRecipe?,
+        recallsWholeEdit: Bool = true,
         temporaryDirectory: URL
     ) {
         self.origin = origin
+        self.openedStamp = origin.stamp
         self.contentInput = contentInput
         self.sourceOptions = sourceOptions
         self.recalledRecipe = recalledRecipe
+        self.recallsWholeEdit = recallsWholeEdit
         self.temporaryDirectory = temporaryDirectory
     }
 
     var asset: PHAsset? { origin.asset }
+
+    /// The photo's `stamp` when this session read it.
+    let openedStamp: Double
 
     var isLivePhoto: Bool { asset?.mediaSubtypes.contains(.photoLive) ?? false }
 
@@ -158,7 +167,7 @@ final class PhotoEditingService {
         progress: (@MainActor (Double) -> Void)? = nil
     ) async throws -> PhotoEditingSession {
         if isOnCanvas { sessions.activeID = origin.id }
-        if let cached = sessions.cached(origin.id) {
+        if let cached = cachedSession(for: origin) {
             return cached
         }
         let session = try await makeSession(for: origin, progress: progress)
@@ -183,7 +192,7 @@ final class PhotoEditingService {
         keeps: Bool,
         progress: (@MainActor (Double) -> Void)? = nil
     ) async throws -> PhotoEditingSession {
-        if let cached = sessions.cached(origin.id) {
+        if let cached = cachedSession(for: origin) {
             return cached
         }
         let session = try await makeSession(for: origin, progress: progress)
@@ -195,6 +204,19 @@ final class PhotoEditingService {
         }
         if keeps { remember(session, for: origin.id) }
         return session
+    }
+
+    /// The recent session of a photo that has not changed since it was
+    /// opened. One edited, reverted or changed in Photos meanwhile still holds
+    /// the old edit, and a save from it would bring that back; it is retired,
+    /// not deleted, as a canvas may be reading its files.
+    private func cachedSession(for origin: PhotoEditOrigin) -> PhotoEditingSession? {
+        guard let cached = sessions.cached(origin.id) else { return nil }
+        if case .asset = origin, cached.openedStamp != origin.stamp {
+            sessions.retire(origin.id)
+            return nil
+        }
+        return cached
     }
 
     private func remember(_ session: PhotoEditingSession, for id: String) {
@@ -322,6 +344,7 @@ final class PhotoEditingService {
             contentInput: input,
             sourceOptions: options,
             recalledRecipe: recalledRecipe,
+            recallsWholeEdit: recalledRecipe == nil || input.adjustmentData.map { PhotoEditRecipe.whole(from: $0.data) != nil } ?? true,
             temporaryDirectory: temporaryDirectory
         )
     }

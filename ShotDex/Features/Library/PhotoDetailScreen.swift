@@ -817,7 +817,7 @@ struct PhotoDetailScreen: View {
             return
         }
         currentMetadata = model.metadata(for: assetId)
-        currentAsset = model.asset(for: assetId)
+        currentAsset = model.asset(for: assetId).map(photoLibrary.current)
         fileReachability = currentAsset == nil
             ? try? CopyReachabilityQueries(database: dependencies.database).reachability(photoId: assetId)
             : nil
@@ -1440,7 +1440,9 @@ struct PhotoDetailScreen: View {
         var rows: Set<AppCommand> = [.back, .toggleInspector, .getInfo, .favorite, .rating, .pick, .reject, .clearFlag]
         if canEditCurrent { rows.insert(.edit) }
         if !filePhotoIsOffline { rows.insert(.delete) }
-        if !isCurrentVideo { rows.formUnion([.rotateCounterclockwise, .rotateClockwise]) }
+        if !isCurrentVideo, !dependencies.photoRotator.isBusy, !dependencies.photoReverter.isBusy {
+            rows.formUnion([.rotateCounterclockwise, .rotateClockwise])
+        }
         if isCurrentEdited, !dependencies.photoReverter.isBusy { rows.insert(.revertToOriginal) }
         if !isFilePhoto {
             rows.formUnion([.adjustDate, .adjustLocation, .duplicate])
@@ -1746,7 +1748,7 @@ struct PhotoDetailScreen: View {
                 } label: {
                     Label(command.title, systemImage: command == .rotateClockwise ? "rotate.right" : "rotate.left")
                 }
-                .disabled(dependencies.photoRotator.isBusy)
+                .disabled(dependencies.photoRotator.isBusy || dependencies.photoReverter.isBusy)
             }
         case .revertToOriginal:
             if isCurrentEdited {
@@ -2312,14 +2314,15 @@ struct PhotoDetailScreen: View {
 
     private func revert(_ request: PendingRevert) {
         Task {
+            // A turn still being written holds the edit, and would put it back.
+            await dependencies.photoRotator.settle()
             switch await dependencies.photoReverter.revert(request.id) {
             case .cancelled:
                 break
             case .failed(let message):
                 revertFailure = RevertFailure(request: request, message: message)
             case .reverted:
-                // Decoded copies are kept by id, and would show the edit again.
-                photoLibrary.clearDecodedImageCaches()
+                photoLibrary.pictureChanged(request.id)
                 photoLibrary.turns.set(request.id, recipe: nil)
                 NotificationCenter.default.post(name: .photoPictureChanged, object: request.id)
                 dependencies.banner.show(String(localized: "Reverted to original", comment: "Viewer: Revert to Original finished"))
@@ -2384,7 +2387,7 @@ struct PhotoDetailScreen: View {
     /// share sheet opens at once, and a photo only in iCloud downloads in the
     /// Share modal once a destination asks. A video goes as it is.
     private func share(_ metadata: PhotoMetadata) {
-        guard let asset = model.asset(for: metadata.assetId) else {
+        guard let asset = model.asset(for: metadata.assetId).map(photoLibrary.current) else {
             let library = photoLibrary, queries = dependencies.libraryQueries
             Task { await PhotoShareSheet.shareFiles(of: [metadata.assetId], photoLibrary: library, queries: queries) }
             return
@@ -3593,7 +3596,7 @@ struct PhotoDetailPage: View {
         guard let assetId = source.photoId(at: index) else { return }
         // Kept on This iPhone: the file here, before PhotoKit or a server is asked.
         let keptURL = photoLibrary.keptFileURL(assetId)
-        guard let asset = source.asset(for: assetId) else {
+        guard let asset = source.asset(for: assetId).map(photoLibrary.current) else {
             if let keptURL {
                 loadFilePhoto(assetId, at: keptURL)
             } else if photoLibrary.fileThumbnails.isCloudPlaceholder(assetId) {

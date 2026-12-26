@@ -63,6 +63,39 @@ struct PhotoReverterTests {
         #expect(!reverter.isBusy)
     }
 
+    /// AC-14: another app rated the photo in its sidecar since ShotDex wrote
+    /// it. The stars are taken; the edit still in there does not come back.
+    @Test func anEditInASidecarAnotherAppWroteDoesNotComeBack() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("Revert-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try MetadataFixture.encode(.tiff, options: MetadataFixture.Options()).write(to: root.appendingPathComponent("A.ARW"))
+        let database = try AppDatabase.makeEmpty()
+        let sourceId = try SourceStore(database: database).addFolder(name: "Trip", bookmark: Data(), includesSubfolders: true, pairsRawAndJpeg: true)
+        _ = try FolderSourceIndexer(database: database, composer: FolderSourceIndexTests.composer)
+            .index(sourceId: sourceId, root: root, includesSubfolders: true, pairsRawAndJpeg: true)
+        let id = try #require(try await database.reader.read { try String.fetchOne($0, sql: "SELECT photoId FROM photo_copies") })
+        let queue = SidecarWriteQueue(writer: SidecarWriter(database: database, fileURL: { _, path in root.appendingPathComponent(path) },
+                                                            isEnabled: { true }))
+        let sidecar = root.appendingPathComponent("A.xmp"), store = PhotoRecipeStore(database: database)
+        try store.save(Self.edited(), photoId: id)
+        await queue.schedule([id])
+        await queue.flush()
+        var patch = XMPPatch()
+        patch.rating = .set(4)
+        try SidecarWriter.write(patch, to: sidecar)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -5)], ofItemAtPath: sidecar.path)
+        #expect(SidecarReader.read(sidecarAt: sidecar)?.recipe != nil)
+
+        let reverter = PhotoReverter(database: database, sidecarQueue: queue, photos: Self.photos(edited: false))
+        #expect(await reverter.revert(id) == .reverted)
+        let summary = await queue.flush()
+        #expect(summary.reread == [id])
+        #expect(try !store.hasEdit(photoId: id))
+        #expect(SidecarReader.read(sidecarAt: sidecar)?.recipe == nil)
+        #expect(SidecarReader.read(sidecarAt: sidecar)?.rating == 4)
+    }
+
     /// AC-12: the row shows only for an edit; a recipe that does not decode
     /// is one, an identity recipe is not.
     @Test func onlyAnEditCountsAsEdited() async throws {

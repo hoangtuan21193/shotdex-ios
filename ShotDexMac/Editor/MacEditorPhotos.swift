@@ -10,6 +10,8 @@ import SwiftUI
 struct MacPhotosOpened: Sendable {
     let url: URL
     let committed: PhotoEditRecipe?
+    /// `committed` is all of the edit: no layer was dropped as unreadable.
+    var isWhole = true
     /// When Photos last changed the picture: a draft written after it is
     /// work the user did here and never got into Photos (a crash, a failed
     /// close); one written before it is older than Photos.
@@ -57,7 +59,7 @@ final class MacPhotosLibraryEditor: MacPhotosEditing {
         guard let option = preferred ?? session.preferredSource(for: session.recalledRecipe) else { throw PhotoEditingError.missingSource }
         let source = try await service.loadSource(option, in: session)
         sessions[assetId] = (session, source)
-        return MacPhotosOpened(url: source.info.url, committed: session.recalledRecipe, modified: asset.modificationDate)
+        return MacPhotosOpened(url: source.info.url, committed: session.recalledRecipe, isWhole: session.recallsWholeEdit, modified: asset.modificationDate)
     }
 
     func done(_ assetId: String, recipe: PhotoEditRecipe, renderRecipe: PhotoEditRecipe) async throws -> URL? {

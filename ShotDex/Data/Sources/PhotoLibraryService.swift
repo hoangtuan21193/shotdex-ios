@@ -171,6 +171,8 @@ final class PhotoLibraryService: NSObject {
     /// Decoded-neighbour requests in flight, by asset id (FS-02 §8 D6).
     @ObservationIgnored
     private var detailPrefetches: [String: PHImageRequestID] = [:]
+    /// Refetched after `pictureChanged`, by id.
+    @ObservationIgnored private var changedAssets: [String: PHAsset] = [:]
     /// Trailing-edge debounce shared by both tokens: iCloud downloads during an
     /// index run fire `photoLibraryDidChange` per asset; bumping a token each
     /// time would trigger a full-library reload per photo.
@@ -237,6 +239,23 @@ final class PhotoLibraryService: NSObject {
         albumCoverImageCache.removeAllObjects()
         for id in detailPrefetches.values { imageManager.cancelImageRequest(id) }
         detailPrefetches.removeAll()
+    }
+
+    /// The photo's picture changed under the same id (Rotate, Revert to
+    /// Original). Decoded copies are kept by id and would show the old one;
+    /// so would the `PHAsset` a list fetched before the change, which
+    /// PhotoKit answers with the picture of that time.
+    func pictureChanged(_ id: String) {
+        clearDecodedImageCaches()
+        changedAssets[id] = Self.fetchAssets(ids: [id]).first
+    }
+
+    /// `asset` as Photos has it now, when its picture changed since a list
+    /// fetched it.
+    func current(_ asset: PHAsset) -> PHAsset {
+        guard let changed = changedAssets[asset.localIdentifier],
+              (changed.modificationDate ?? .distantPast) > (asset.modificationDate ?? .distantPast) else { return asset }
+        return changed
     }
 
     deinit {
@@ -406,6 +425,7 @@ final class PhotoLibraryService: NSObject {
         allowNetwork: Bool = true,
         completion: @escaping (PlatformImage?, ThumbnailDelivery) -> Void
     ) -> PHImageRequestID {
+        let asset = current(asset)
         // A network pass is only started when few are already running. On a
         // library kept in iCloud, a screenful of Optimize-Storage proxies used
         // to start a download each the moment scrolling stopped — dozens at
@@ -617,6 +637,7 @@ final class PhotoLibraryService: NSObject {
         allowNetwork: Bool = true,
         completion: @escaping (PlatformImage?) -> Void
     ) -> PHImageRequestID {
+        let asset = current(asset)
         let cacheKey = albumCoverCacheKey(for: asset, targetSize: targetSize)
         if let cached = albumCoverImageCache.object(forKey: cacheKey) {
             Task { @MainActor in completion(self.turned(cached, of: asset.localIdentifier)) }
@@ -698,6 +719,7 @@ final class PhotoLibraryService: NSObject {
         progress: @escaping (Double) -> Void,
         completion: @escaping (PlatformImage?, Bool) -> Void
     ) -> PHImageRequestID {
+        let asset = current(asset)
         let id = asset.localIdentifier
         let deliver: @MainActor (PlatformImage?, Bool) -> Void = { [weak self] image, isDegraded in
             completion(showsTurn ? image.map { self?.turned($0, of: id) ?? $0 } : image, isDegraded)
@@ -790,7 +812,7 @@ final class PhotoLibraryService: NSObject {
             imageManager.cancelImageRequest(request)
             detailPrefetches[id] = nil
         }
-        for asset in assets where detailPrefetches[asset.localIdentifier] == nil {
+        for asset in assets.map(current) where detailPrefetches[asset.localIdentifier] == nil {
             guard let key = detailCacheKey(for: asset, targetSize: targetSize, contentMode: .aspectFit, tier: .local),
                   detailImageCache.object(forKey: key) == nil
             else { continue }
@@ -847,6 +869,7 @@ final class PhotoLibraryService: NSObject {
         contentMode: PHImageContentMode = .aspectFit,
         completion: @escaping (PlatformImage?) -> Void
     ) -> PHImageRequestID {
+        let asset = current(asset)
         let cacheKey = detailCacheKey(
             for: asset,
             targetSize: targetSize,
@@ -890,6 +913,7 @@ final class PhotoLibraryService: NSObject {
         targetSize: CGSize,
         completion: @escaping (PlatformImage?) -> Void
     ) -> PHImageRequestID {
+        let asset = current(asset)
         let cacheKey = detailCacheKey(
             for: asset,
             targetSize: targetSize,

@@ -27,7 +27,10 @@ struct SidecarWriter: Sendable {
         var reread: Set<String> = []
     }
 
-    func write(photoIds: [String]) throws -> Summary {
+    /// `withoutEdit`: photos whose edit was just dropped (Revert to
+    /// Original). The recipe still in a sidecar another app wrote since is
+    /// that edit, not a newer one, and must not come back.
+    func write(photoIds: [String], withoutEdit: Set<String> = []) throws -> Summary {
         var summary = Summary()
         guard isEnabled() else { return summary }
         for photoId in photoIds {
@@ -42,7 +45,7 @@ struct SidecarWriter: Sendable {
                     continue
                 }
                 let sidecar = Self.sidecarURL(forImageAt: image, isPaired: copy.isPaired)
-                if try rereadIfChanged(sidecar, since: copy.sidecarStamp, photoId: photoId) {
+                if try rereadIfChanged(sidecar, since: copy.sidecarStamp, photoId: photoId, takesRecipe: !withoutEdit.contains(photoId)) {
                     summary.reread.insert(photoId)
                 }
                 sidecars.append((copy.id, sidecar))
@@ -155,9 +158,10 @@ struct SidecarWriter: Sendable {
     /// wrote it: its stamp no longer matches. What it says comes in first —
     /// each field by the later change — so the write carries it along rather
     /// than over it (FS-19.02 §6).
-    private func rereadIfChanged(_ sidecar: URL, since known: String?, photoId: String) throws -> Bool {
+    private func rereadIfChanged(_ sidecar: URL, since known: String?, photoId: String, takesRecipe: Bool) throws -> Bool {
         guard let stamp = SidecarReader.stamp(of: sidecar), stamp != known,
-              let values = SidecarReader.read(sidecarAt: sidecar) else { return false }
+              var values = SidecarReader.read(sidecarAt: sidecar) else { return false }
+        if !takesRecipe { values.recipe = nil }
         let at = Int((SidecarReader.modified(sidecar) ?? Date()).timeIntervalSince1970)
         try database.writer.write { db in
             try PhotoUserMarksStore.applySidecar(db, values: values, photoId: photoId, at: at)
@@ -285,6 +289,8 @@ actor SidecarWriteQueue {
     private let writer: SidecarWriter
     private let delay: Duration
     private var pending: Set<String> = []
+    /// The pending photos whose edit was dropped.
+    private var withoutEdit: Set<String> = []
     private var timer: Task<Void, Never>?
     /// Told which photos took values from a sidecar another app wrote, so
     /// what is on screen follows (`PhotoMarks.reload`).
@@ -301,7 +307,9 @@ actor SidecarWriteQueue {
         onReread = handler
     }
 
-    func schedule(_ photoIds: some Sequence<String> & Sendable) {
+    /// `dropsEdit`: the photos went back to their originals (`write`).
+    func schedule(_ photoIds: some Sequence<String> & Sendable, dropsEdit: Bool = false) {
+        if dropsEdit { withoutEdit.formUnion(photoIds) }
         pending.formUnion(photoIds)
         timer?.cancel()
         timer = Task { [delay] in
@@ -336,7 +344,9 @@ actor SidecarWriteQueue {
         timer = nil
         let ids = pending.sorted()
         pending = []
-        let summary = (try? writer.write(photoIds: ids)) ?? SidecarWriter.Summary()
+        let dropped = withoutEdit
+        withoutEdit = []
+        let summary = (try? writer.write(photoIds: ids, withoutEdit: dropped)) ?? SidecarWriter.Summary()
         if !summary.reread.isEmpty, let onReread {
             Task { await onReread(summary.reread) }
         }

@@ -8,16 +8,16 @@ import ShotDexKit
 struct PhotoRecipeStore: Sendable {
     let database: AppDatabase
 
-    /// The photo has an edit this version cannot read.
+    /// The photo has an edit this version cannot read, or not all of it.
     struct UnreadableRecipe: Error {}
 
     /// Rotate: turns the photo's edit a quarter turn and returns it as saved.
     /// Throws `UnreadableRecipe`, and writes nothing, when the row does not
-    /// decode — saving over it would lose the edit.
+    /// decode, or decodes without one of its layers — saving over it would lose that.
     func turn(photoId: String, _ direction: PhotoRotationDirection, now: Date = Date()) throws -> PhotoEditRecipe {
         var current = PhotoEditRecipe.identity
         if let data = try storedData(photoId: photoId) {
-            guard let stored = try? JSONDecoder().decode(PhotoEditRecipe.self, from: data) else { throw UnreadableRecipe() }
+            guard let stored = PhotoEditRecipe.whole(from: data) else { throw UnreadableRecipe() }
             current = stored
         }
         let turned = PhotoRotation.rotated(current, direction)
