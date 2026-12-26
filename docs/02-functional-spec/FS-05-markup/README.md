@@ -62,7 +62,7 @@ Markup luôn tối (tier D), không có bản sáng.
 ## Dữ liệu
 
 - Một kiểu dữ liệu lớp kèm nhãn loại. Hình dùng bề ngang cộng tỉ lệ cao trên rộng; bề rộng tối đa của khối chữ
-  tính theo chiều ngang ảnh.
+  tính theo cạnh ảnh mà dòng chữ chạy dọc theo: chiều ngang, hoặc chiều cao khi lớp nghiêng 45–135°.
 - Nét vẽ lưu dạng **vector** kèm kích thước khung lúc vẽ: mở lại vẽ tiếp được, xuất vẫn sắc.
 - Khối markup bỏ hẳn khi rỗng, chỉ ghi phần khác mặc định. Đọc từng lớp một: lớp hỏng không kéo theo lớp khác.
 

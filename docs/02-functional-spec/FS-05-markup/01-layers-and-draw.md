@@ -94,6 +94,11 @@ Pen · Marker · Rectangle · Oval · Bubble · Arrow · Line · Magnifier, cộ
 | kính lúp | Zoom · Rim Color · Rim Width · Opacity |
 | mọi lớp | cuối cùng: Rotate · Across · Down |
 
+- Bảng là danh sách đủ cho iPhone, iPad và Duo. Board chỉ vẽ các hàng nằm trong khung nhìn; hàng còn lại ở dưới, cuộn tới,
+  xếp theo thứ tự của bảng.
+- Mac gọn hơn, đúng như board. Chữ: Font · Weight · B · I · căn lề · Size · Color · Rotate · Opacity · Shadow. Không có U,
+  Outline, Width, Leading, Tracking, Across, Down; ảnh mở từ máy khác có sẵn các giá trị đó thì giữ nguyên.
+
 ## 7. Tiêu chí nghiệm thu
 
 AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn giá trị, ảnh phải chụp lại trên màn Markup.
@@ -122,6 +127,6 @@ AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn g
 | AC-46 | có 1 chữ ký đã lưu | Sign → chọn | thêm lớp chữ ký, tô và đổi cỡ được | `MarkupModelTests` + ảnh |
 | AC-47 | logo PNG nền trong | Image → chọn | nền vẫn trong ở bản lưu | `MarkupModelTests` |
 | AC-48 | Duo mở, đang ở lớp chữ | gập rồi mở máy | lớp, lựa chọn và Undo còn nguyên | máy ảo Duo + ảnh |
-| AC-49 | iPhone, iPad, Duo trong, Duo ngoài, Mac | so màn Markup với board | không thiếu, không thừa, lệch ≤ 2pt | `Tools/design-board compare` |
+| AC-49 | iPhone, iPad, Duo trong, Duo ngoài, Mac | so màn Markup với board | mọi thứ board vẽ đều có, lệch ≤ 2pt; thứ thừa chỉ được là hàng thuộc tính ở §6 mà board không vẽ | `Tools/design-board compare` |
 
 **Chưa chứng minh được:** AC-40…AC-49 — chưa có code. Ảnh của AC-26…AC-37 phải chụp lại trên màn Markup.
