@@ -1,7 +1,7 @@
 import ShotDexKit
 import SwiftUI
 
-/// Settings › Editing (board `MAC_SettingsEditing`, FS-18.04 §3c): what the
+/// Settings › Export (board `MAC_SettingsEditing`, FS-18.04 §3c): what the
 /// Save and Export sheet starts with, and the presets it offers.
 struct MacEditingSettings: View {
     @AppStorage(SettingsKeys.shareMetadataLevel) private var metadataLevel = MetadataLevel.all.rawValue
@@ -177,7 +177,7 @@ enum MacEditingDefaults {
 }
 
 extension MacExportChoices {
-    /// Settings › Editing › Export Defaults: what the sheet starts with
+    /// Settings › Export › Export Defaults: what the sheet starts with
     /// before it has remembered anything.
     static let defaultsKey = "mac.export.defaults"
 

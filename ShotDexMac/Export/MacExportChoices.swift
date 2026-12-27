@@ -32,7 +32,7 @@ struct MacExportChoices: Codable, Equatable, Sendable {
     static let key = "mac.export.choices"
 
     static func remembered(_ defaults: UserDefaults = .standard) -> MacExportChoices {
-        // Nothing remembered yet: Settings › Editing › Export Defaults.
+        // Nothing remembered yet: Settings › Export › Export Defaults.
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(MacExportChoices.self, from: $0) } ?? defaultChoices(defaults)
     }
 

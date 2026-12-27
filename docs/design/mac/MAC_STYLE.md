@@ -147,7 +147,7 @@ In a table's button bar, + and − are borderless; Test and Edit… are push but
 - No iOS controls: no `− n +` steppers (use field + NSStepper arrows), no 40–50pt tile pickers for >5 choices (pop-up
   button), no round floating buttons over photos.
 - Secondary windows (Settings, Get Info, Onboarding, Support): minimize/zoom lights drawn disabled (grey `#D0D0D3`
-  light / `#4A4A4E` dark). Settings: one fixed width **720**, panes General · Sources · Editing · Servers · Cameras
+  light / `#4A4A4E` dark). Settings: one fixed width **720**, panes General · Sources · Export · Servers · Cameras
   (5 tabs on every Settings board), height ≤ 640 (content scrolls), no Save button.
 - Menu bar order: ShotDex, File, Edit, View, Image, Go, Window, Help (Tools items live in Go/Window as needed).
 

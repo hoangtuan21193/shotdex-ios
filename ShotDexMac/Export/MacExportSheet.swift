@@ -95,7 +95,7 @@ struct MacExportSheet: View {
             if new != openedWith || UserDefaults.standard.data(forKey: MacExportChoices.key) != nil { new.remember() }
             refresh()
         }
-        // Settings › Editing (another window) changed the presets: read them again.
+        // Settings › Export (another window) changed the presets: read them again.
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
             signatures.reload()
             sizes.reload()

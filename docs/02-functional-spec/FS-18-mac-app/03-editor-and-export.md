@@ -350,7 +350,7 @@ Mở bằng **File › Save and Export… ⇧⌘E** cho ảnh đang mở trong v
 - **Color Space** (D17): popup **Original · sRGB · Display P3 · Adobe RGB**, mặc định **Original** ("keeps the photo’s
   profile"). Theo NF-05 việc này cũng làm được trên iPhone/iPad: luật "không có picker color space" của
   [FS-03.04](../FS-03-photo-editor/04-raw-and-render-graph.md) bỏ ở mọi thiết bị.
-- Settings › Editing ghi: "Exports keep the original’s color profile unless you pick sRGB, Display P3 or Adobe RGB
+- Settings › Export ghi: "Exports keep the original’s color profile unless you pick sRGB, Display P3 or Adobe RGB
   in the Export sheet."
 - Chạy, Cancel, trùng tên, đích đầy, đích mất kết nối: luật của [FS-03.07b](../FS-03-photo-editor/07b-export-to-files.md)
   và [FS-03.07c](../FS-03-photo-editor/07c-export-acceptance-criteria.md). Tiến độ nằm trong Activity, không modal.

@@ -40,7 +40,7 @@ enum MacSettingsPane: String, CaseIterable, Identifiable {
         case .general: String(localized: "General", comment: "Mac Settings pane")
         case .ai: String(localized: "AI", comment: "Mac Settings pane")
         case .sources: String(localized: "Sources", comment: "Mac Settings pane")
-        case .editing: String(localized: "Editing", comment: "Mac Settings pane")
+        case .editing: String(localized: "Export", comment: "Mac Settings pane: export defaults, size and signature presets")
         case .servers: String(localized: "Servers", comment: "Mac Settings pane")
         case .cameras: String(localized: "Cameras", comment: "Mac Settings pane")
         }
@@ -51,7 +51,7 @@ enum MacSettingsPane: String, CaseIterable, Identifiable {
         case .general: "gearshape"
         case .ai: "sparkles"
         case .sources: "rectangle.on.rectangle"
-        case .editing: "slider.horizontal.3"
+        case .editing: "square.and.arrow.up"
         case .servers: "server.rack"
         case .cameras: "camera"
         }
