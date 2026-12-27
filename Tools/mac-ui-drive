@@ -9,12 +9,14 @@
 # (`sudo automationmodetool enable-automationmode-without-authentication`,
 # done 2026-11-06). Always launch with -ShotDexDemoLibrary or a fixed section:
 # a plain launch shows the user's real library.
+# It drives a copy with its own preferences (Tools/mac-demo-app), never the
+# user's: a script may change or reset any setting.
 #
 # Output in out-dir (default build/mac-ui/<script name>): <name>.png (front
 # window only), <name>.json (element dump, frames in window points),
 # report.json (each step, and the one that failed).
 set -euo pipefail
-if [ $# -lt 1 ]; then sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 64; fi
+if [ $# -lt 1 ]; then sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 64; fi
 SCRIPT="$1"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 NAME="$(basename "${SCRIPT%.json}")"
@@ -29,14 +31,23 @@ BUNDLE="$OUT/result.xcresult"
 # tell the app's own work from XCTest's accessibility reads (mac-ui-sample.py).
 if [ "${MAC_UI_SAMPLE:-0}" = 1 ]; then
     ( for i in $(seq 1 180); do
-          PID=$(pgrep -f "build/mac/Build/Products/Debug/ShotDex.app/Contents/MacOS/ShotDex -" | head -1 || true)
+          PID=$(pgrep -f "build/mac-demo/ShotDex.app/Contents/MacOS/ShotDex -" | head -1 || true)
           [ -n "$PID" ] && break; sleep 1
       done
       [ -n "$PID" ] && sample "$PID" 600 1 -mayDie -file "$OUT/sample.txt" >/dev/null 2>&1 ) &
     SAMPLER=$!
 fi
+if ! xcodebuild build-for-testing \
+    -project "$ROOT/ShotDex.xcodeproj" \
+    -scheme ShotDexMacUIDriver \
+    -destination 'platform=macOS,arch=arm64' \
+    -derivedDataPath "$ROOT/build/mac" > "$OUT/build.log" 2>&1; then
+    grep -E "error:|BUILD FAILED" "$OUT/build.log"; exit 1
+fi
+rm -f "$OUT/build.log"
+DEMO_APP="$("$ROOT/Tools/mac-demo-app")"
 START="$(date '+%Y-%m-%d %H:%M:%S')"
-xcodebuild test \
+TEST_RUNNER_SHOTDEX_DEMO_APP="$DEMO_APP" xcodebuild test-without-building \
     -project "$ROOT/ShotDex.xcodeproj" \
     -scheme ShotDexMacUIDriver \
     -destination 'platform=macOS,arch=arm64' \
@@ -50,8 +61,8 @@ if [ -d "$BUNDLE" ]; then
     rm -rf "$BUNDLE"
 fi
 # XCTest's own screen recording and hierarchy dumps: big, and the script's
-# shots and dumps already say it.
-rm -rf "$OUT"/*.mp4 "$OUT"/"UI Snapshot"* "$OUT"/"App UI hierarchy"* "$OUT"/"Debug description"* "$OUT"/"Synthesized Event"* 2>/dev/null || true
+# shots and dumps already say it. Its automatic shots show the whole screen.
+rm -rf "$OUT"/*.mp4 "$OUT"/"Screenshot "*.heic "$OUT"/"UI Snapshot"* "$OUT"/"App UI hierarchy"* "$OUT"/"Debug description"* "$OUT"/"Synthesized Event"* 2>/dev/null || true
 # Main-thread hangs the Debug build logged during the run (MacHangWatchdog).
 /usr/bin/log show --start "$START" --style compact \
     --predicate 'subsystem == "com.hoangtuan.shotdex" AND category == "hang"' 2>/dev/null \

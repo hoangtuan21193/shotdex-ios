@@ -47,7 +47,9 @@ final class MacUIDriverTests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
-        app = XCUIApplication()
+        // The copy with its own preferences (`Tools/mac-demo-app`), never the user's app.
+        let copy = try XCTUnwrap(ProcessInfo.processInfo.environment["SHOTDEX_DEMO_APP"], "run through Tools/mac-ui-drive")
+        app = XCUIApplication(url: URL(fileURLWithPath: copy))
     }
 
     func testRunScript() throws {
