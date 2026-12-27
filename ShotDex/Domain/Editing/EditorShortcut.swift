@@ -21,7 +21,7 @@ enum EditorShortcut: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    typealias Key = VideoShortcut.Key
+    typealias Key = ShortcutKey
 
     var key: Key {
         switch self {
@@ -55,5 +55,5 @@ enum EditorShortcut: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// The keycaps a list draws: "⇧⌘C", "\\", "Z", "Esc".
-    var keyLabel: String { VideoShortcut.label(key) }
+    var keyLabel: String { key.label }
 }

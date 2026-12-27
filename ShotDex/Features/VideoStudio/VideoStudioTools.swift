@@ -40,7 +40,7 @@ enum VideoAddTool: String, CaseIterable, Identifiable {
         case bottomRow, coverRail, poolTab, dockButton, defaultPanel
     }
 
-    static func placement(of tool: VideoAddTool, in windowClass: VideoStudioWindowClass) -> Placement {
+    static func placement(of tool: VideoAddTool, in windowClass: WindowLayoutClass) -> Placement {
         switch windowClass {
         case .phone, .duoInner: .bottomRow
         case .duoCover: .coverRail
@@ -50,7 +50,7 @@ enum VideoAddTool: String, CaseIterable, Identifiable {
     }
 
     /// The tools a window of `windowClass` offers — always all five.
-    static func addTools(for windowClass: VideoStudioWindowClass) -> [VideoAddTool] {
+    static func addTools(for windowClass: WindowLayoutClass) -> [VideoAddTool] {
         allCases.filter { tool in
             switch placement(of: tool, in: windowClass) {
             case .bottomRow, .coverRail, .poolTab, .dockButton, .defaultPanel: true
@@ -72,7 +72,7 @@ enum VideoAddTool: String, CaseIterable, Identifiable {
         case yieldsToCommands
     }
 
-    static func selectionBehaviour(in windowClass: VideoStudioWindowClass) -> SelectionBehaviour {
+    static func selectionBehaviour(in windowClass: WindowLayoutClass) -> SelectionBehaviour {
         switch windowClass {
         case .phone: .replacedBySessionFooter
         case .duoInner, .duoCover: .inert
@@ -82,7 +82,7 @@ enum VideoAddTool: String, CaseIterable, Identifiable {
     }
 
     /// Whether the tools refuse touches right now.
-    static func toolsAreInert(in windowClass: VideoStudioWindowClass, isSelecting: Bool) -> Bool {
+    static func toolsAreInert(in windowClass: WindowLayoutClass, isSelecting: Bool) -> Bool {
         isSelecting && selectionBehaviour(in: windowClass) == .inert
     }
 
@@ -323,13 +323,13 @@ extension VideoItemCommand {
     /// (FS-12.04b §1).
     enum RowShape: Equatable { case scrollingRow }
 
-    static func rowShape(in _: VideoStudioWindowClass) -> RowShape { .scrollingRow }
+    static func rowShape(in _: WindowLayoutClass) -> RowShape { .scrollingRow }
 
     /// The row a window of `windowClass` shows for `kind`: the same list on
     /// every layout — the iPad has no command the phone lacks.
     static func commands(
         for kind: VideoItemKind,
-        in _: VideoStudioWindowClass,
+        in _: WindowLayoutClass,
         singleVideo: Bool = false
     ) -> [VideoItemCommand] {
         commands(for: kind, singleVideo: singleVideo)

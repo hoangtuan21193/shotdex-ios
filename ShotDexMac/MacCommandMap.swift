@@ -30,7 +30,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    typealias Key = VideoShortcut.Key
+    typealias Key = ShortcutKey
 
     /// Where the row is.
     var menu: Menu {
@@ -240,18 +240,18 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
 
     /// The key as a menu draws it (`⌘[`, `⇧⌘E`, `.`), for a tooltip that adds
     /// words of its own; empty for a command with no key.
-    var keyLabel: String { key.map(VideoShortcut.label) ?? "" }
+    var keyLabel: String { key.map(\.label) ?? "" }
 
     /// `Favorite (.)`, `Save and Export (⇧⌘E)`: a tooltip that says the key.
     var help: String {
         guard let key else { return toolbarTitle }
-        return "\(toolbarTitle) (\(VideoShortcut.label(key)))"
+        return "\(toolbarTitle) (\(key.label))"
     }
 
     /// A Show ⇄ Hide button's tooltip: `Hide Inspector (⌥⌘I)`.
     func help(shown: Bool) -> String {
         guard let key else { return title(shown: shown) }
-        return "\(title(shown: shown)) (\(VideoShortcut.label(key)))"
+        return "\(title(shown: shown)) (\(key.label))"
     }
 
     /// Go's first six places, in the sidebar's order.
@@ -274,10 +274,10 @@ enum MacPageKey: String, CaseIterable, Sendable {
     /// ⌘S: Combine's Save (the panorama is written only then).
     case save
 
-    var key: VideoShortcut.Key {
+    var key: ShortcutKey {
         switch self {
-        case .commit: VideoShortcut.Key(input: .returnKey, modifiers: [.command])
-        case .save: VideoShortcut.Key(input: .character("s"), modifiers: [.command])
+        case .commit: ShortcutKey(input: .returnKey, modifiers: [.command])
+        case .save: ShortcutKey(input: .character("s"), modifiers: [.command])
         }
     }
 }

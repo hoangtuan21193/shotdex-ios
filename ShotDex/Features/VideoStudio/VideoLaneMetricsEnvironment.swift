@@ -21,11 +21,11 @@ extension EnvironmentValues {
 /// The window class the studio is laid out for, for the panels whose rows
 /// differ on one device only — the Duo cover's Beats (FS-12.12 §3).
 private struct VideoStudioWindowClassKey: EnvironmentKey {
-    static let defaultValue: VideoStudioWindowClass? = nil
+    static let defaultValue: WindowLayoutClass? = nil
 }
 
 extension EnvironmentValues {
-    var videoStudioWindowClass: VideoStudioWindowClass? {
+    var videoStudioWindowClass: WindowLayoutClass? {
         get { self[VideoStudioWindowClassKey.self] }
         set { self[VideoStudioWindowClassKey.self] = newValue }
     }

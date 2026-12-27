@@ -168,12 +168,12 @@ extension VideoStudioMetrics {
         static let buttonHeight: CGFloat = 48
         static let fontRowHeight: CGFloat = 44
         /// Side insets: the phone 16, the Duo 14.
-        static func inset(_ windowClass: VideoStudioWindowClass?) -> CGFloat {
+        static func inset(_ windowClass: WindowLayoutClass?) -> CGFloat {
             windowClass == .duoCover || windowClass == .duoInner ? 14 : 16
         }
         /// Over Add Text: the phone 6, the cover 4, the inner column 14 (its
         /// content starts at the column top, the board's 4 + 10).
-        static func topGap(_ windowClass: VideoStudioWindowClass?) -> CGFloat {
+        static func topGap(_ windowClass: WindowLayoutClass?) -> CGFloat {
             switch windowClass {
             case .duoCover: 4
             case .duoInner: 14

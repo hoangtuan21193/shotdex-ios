@@ -1,23 +1,21 @@
 import CoreGraphics
 
-/// Which of the Video Studio's five layouts a window gets (FS-12.03 §1,
-/// FS-12.07b §1). Chosen by the **window** — its size and the inset the
-/// system keeps on its trailing edge — never by the device's name, so an
-/// iPad in Slide Over gets the phone layout and a Stage Manager window that
-/// is wide but short gets the Duo's inner one.
+/// The kind of window a screen is laid out for, chosen by the **window** — its
+/// size and the inset the system keeps on its trailing edge — never by the
+/// device's name, so an iPad in Slide Over is a phone and a Stage Manager
+/// window that is wide but short is the Duo's inner display.
 ///
-/// One classifier for every layout decision in the studio; no screen writes
-/// its own width test.
-enum VideoStudioWindowClass: CaseIterable, Equatable, Sendable {
-    /// Compact, no trailing rail: an iPhone (FS-12.07), or any narrow window.
+/// One classifier for every such decision; no screen writes its own test.
+enum WindowLayoutClass: CaseIterable, Equatable, Sendable {
+    /// Compact, no trailing rail: an iPhone, or any narrow window.
     case phone
-    /// Compact with an 84pt trailing rail: the Duo's cover display (FS-12.07b).
+    /// Compact with an 84pt trailing rail: the Duo's cover display.
     case duoCover
-    /// Wide but short: the Duo's inner display (FS-12.03 §4).
+    /// Wide but short: the Duo's inner display.
     case duoInner
-    /// Wide, not short, wider than tall: the three-column desk (FS-12.03 §2).
+    /// Wide, not short, wider than tall (an iPad on its side).
     case iPadLandscape
-    /// Wide, not short, at least as tall as wide: the dock (FS-12.03 §3).
+    /// Wide, not short, at least as tall as wide (an iPad upright).
     case iPadPortrait
 
     /// Narrower than this is compact.
@@ -28,7 +26,7 @@ enum VideoStudioWindowClass: CaseIterable, Equatable, Sendable {
     /// Shorter than this is a short window (NF-05 §4).
     static let shortWindowHeight: CGFloat = 720
 
-    static func resolve(window: CGSize, trailingInset: CGFloat) -> VideoStudioWindowClass {
+    static func resolve(window: CGSize, trailingInset: CGFloat) -> WindowLayoutClass {
         guard window.width >= wideWindowWidth else {
             return trailingInset >= coverRailInset ? .duoCover : .phone
         }
@@ -44,15 +42,14 @@ enum VideoStudioWindowClass: CaseIterable, Equatable, Sendable {
     /// rail. So a compact window with no inset yet has no class: the screen
     /// draws nothing until it does. A wide window does not wait; its inset
     /// changes nothing.
-    static func resolve(window: CGSize, knownTrailingInset: CGFloat?) -> VideoStudioWindowClass? {
+    static func resolve(window: CGSize, knownTrailingInset: CGFloat?) -> WindowLayoutClass? {
         if let knownTrailingInset { return resolve(window: window, trailingInset: knownTrailingInset) }
         return window.width >= wideWindowWidth ? resolve(window: window, trailingInset: 0) : nil
     }
 
-    /// The window the studio is drawn in, from a reader inside the safe area:
-    /// its own size plus the four insets around it. The studio runs past the
-    /// top and bottom insets, so the window — not the safe area — is what the
-    /// layout tables are written against.
+    /// The window, from a reader inside the safe area: the reader's own size
+    /// plus the four insets around it. The thresholds are written against the
+    /// window, not the safe area.
     static func windowSize(
         content: CGSize,
         top: CGFloat,

@@ -46,8 +46,8 @@ struct MacGridDensityTests {
     @Test func theRowsAreViewZoomInAndOut() {
         #expect(MacCommand.gridZoomIn.menu == .view)
         #expect(MacCommand.gridZoomOut.menu == .view)
-        #expect(MacCommand.gridZoomIn.key.map(VideoShortcut.label) == "⌘+")
-        #expect(MacCommand.gridZoomOut.key.map(VideoShortcut.label) == "⌘−")
+        #expect(MacCommand.gridZoomIn.key.map(\.label) == "⌘+")
+        #expect(MacCommand.gridZoomOut.key.map(\.label) == "⌘−")
         #expect(MacCommand.gridZoomIn.title == "Zoom In")
         #expect(MacCommand.gridZoomOut.title == "Zoom Out")
     }

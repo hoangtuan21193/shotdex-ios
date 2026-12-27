@@ -52,7 +52,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    typealias Key = VideoShortcut.Key
+    typealias Key = ShortcutKey
 
     /// The menu-bar menus, left to right (board `IP_MenuBar`, FS-21.01 §7).
     enum Menu: String, CaseIterable, Sendable {

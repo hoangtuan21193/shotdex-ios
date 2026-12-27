@@ -138,7 +138,7 @@ struct ShellCommands: Commands {
 
 private extension View {
     @ViewBuilder
-    func menuKey(_ key: VideoShortcut.Key?) -> some View {
+    func menuKey(_ key: ShortcutKey?) -> some View {
         if let key {
             keyboardShortcut(key)
         } else {

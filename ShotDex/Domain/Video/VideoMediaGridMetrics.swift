@@ -13,7 +13,7 @@ struct VideoMediaGridMetrics: Equatable {
     /// shape, so without it `== .cover` was true on the phone too and the
     /// phone's Video Settings took the cover's 14pt inset and dropped the
     /// project's length (row 20c).
-    let window: VideoStudioWindowClass
+    let window: WindowLayoutClass
 
     /// Phone: four columns of 99 with 2pt gaps, edge to edge.
     static let phone = VideoMediaGridMetrics(columns: 4, gap: 2, inset: 0, window: .phone)
@@ -26,7 +26,7 @@ struct VideoMediaGridMetrics: Equatable {
     /// The Duo cover's 382pt panel: four of 94, 2pt gaps, edge to edge.
     static let cover = VideoMediaGridMetrics(columns: 4, gap: 2, inset: 0, window: .duoCover)
 
-    static func `for`(_ windowClass: VideoStudioWindowClass) -> VideoMediaGridMetrics {
+    static func `for`(_ windowClass: WindowLayoutClass) -> VideoMediaGridMetrics {
         switch windowClass {
         case .phone: .phone
         case .iPadLandscape: .pool

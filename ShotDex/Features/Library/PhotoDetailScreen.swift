@@ -429,14 +429,14 @@ struct PhotoDetailScreen: View {
         #endif
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
-            let window = VideoStudioWindowClass.windowSize(
+            let window = WindowLayoutClass.windowSize(
                 content: proxy.size,
                 top: insets.top,
                 bottom: insets.bottom,
                 leading: insets.leading,
                 trailing: insets.trailing
             )
-            return VideoStudioWindowClass.resolve(window: window, trailingInset: insets.trailing) == .duoInner
+            return WindowLayoutClass.resolve(window: window, trailingInset: insets.trailing) == .duoInner
         } action: { isDuoInner = $0 }
         .background(
             // A GeometryReader that ignores the safe area reports the inset it

@@ -69,9 +69,9 @@ import Testing
         #expect(CommandCatalog.commands(on: .selectionMenu).contains(.print))
         #expect(AppCommand.goToDate.isBuilt)
         #expect(AppCommand.goToDate.phonePath == .screen("Library filter menu"))
-        #expect(AppCommand.rotateCounterclockwise.key.map(VideoShortcut.label) == "⌘R")
-        #expect(AppCommand.rotateClockwise.key.map(VideoShortcut.label) == "⌥⌘R")
-        #expect(AppCommand.print.key.map(VideoShortcut.label) == "⌘P")
+        #expect(AppCommand.rotateCounterclockwise.key.map(\.label) == "⌘R")
+        #expect(AppCommand.rotateClockwise.key.map(\.label) == "⌥⌘R")
+        #expect(AppCommand.print.key.map(\.label) == "⌘P")
         let enabled = ShellCommandPublisher.enabled(
             selection: .init(count: 1, imageCount: 1, offered: [.rotateClockwise, .print]),
             inspectorShown: nil, canGoBack: false, canSearch: true
@@ -204,21 +204,21 @@ import Testing
     /// The board's keys (IP_MenuBar, MAC_STYLE §Shortcuts), one command per
     /// key; undo, redo and the sidebar from `EditorShortcut` (shared with the Mac).
     @Test func keysAreTheBoardsAndUnique() {
-        typealias Key = VideoShortcut.Key
+        typealias Key = ShortcutKey
         let commandKeys = AppCommand.allCases.compactMap { command in command.key.map { (command, $0) } }
         var seen: [Key: AppCommand] = [:]
         for (command, key) in commandKeys {
-            #expect(seen[key] == nil, "\(command) and \(seen[key].map(String.init(describing:)) ?? "") share \(VideoShortcut.label(key))")
+            #expect(seen[key] == nil, "\(command) and \(seen[key].map(String.init(describing:)) ?? "") share \(key.label)")
             seen[key] = command
         }
-        #expect(AppCommand.search.key.map(VideoShortcut.label) == "⌘F")
+        #expect(AppCommand.search.key.map(\.label) == "⌘F")
         #expect(AppCommand.toggleSidebar.key == EditorShortcut.toggleSidebar.key)
-        #expect(AppCommand.toggleInspector.key.map(VideoShortcut.label) == "⌥⌘I")
-        #expect(AppCommand.compare.key.map(VideoShortcut.label) == "⌥⌘C")
-        #expect(AppCommand.getInfo.key.map(VideoShortcut.label) == "⌘I")
-        #expect(AppCommand.delete.key.map(VideoShortcut.label) == "⌘⌫")
-        #expect(AppCommand.goAllPhotos.key.map(VideoShortcut.label) == "⌥⌘1")
-        #expect(AppCommand.goStatistics.key.map(VideoShortcut.label) == "⌥⌘6")
+        #expect(AppCommand.toggleInspector.key.map(\.label) == "⌥⌘I")
+        #expect(AppCommand.compare.key.map(\.label) == "⌥⌘C")
+        #expect(AppCommand.getInfo.key.map(\.label) == "⌘I")
+        #expect(AppCommand.delete.key.map(\.label) == "⌘⌫")
+        #expect(AppCommand.goAllPhotos.key.map(\.label) == "⌥⌘1")
+        #expect(AppCommand.goStatistics.key.map(\.label) == "⌥⌘6")
         // Bare keys (. P X U, Space) stay on the screens' hidden buttons (K7).
         for command in [AppCommand.favorite, .pick, .reject, .clearFlag, .quickLook] {
             #expect(command.key != nil)
@@ -343,7 +343,7 @@ import Testing
         let titles = Set((menuBar + lists + CommandCatalog.viewerToolbar).map(\.title))
             .union((PhotoCommand.serverPhotoMenu + PhotoCommand.serverSelectionMenu).map(\.title))
         #expect(titles.isDisjoint(with: ["Edit", "Copy Edits", "Paste Edits", "Sync Edits", "Show Original"]))
-        let keys = Set(AppCommand.allCases.compactMap { $0.key.map(VideoShortcut.label) })
+        let keys = Set(AppCommand.allCases.compactMap { $0.key.map(\.label) })
         #expect(keys.isDisjoint(with: ["⌘E", "⇧⌘C", "⇧⌘V"]))
         #expect(menuBar.contains(.revertToOriginal))
     }

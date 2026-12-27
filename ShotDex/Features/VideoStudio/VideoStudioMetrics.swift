@@ -95,7 +95,7 @@ enum VideoStudioMetrics {
         static let standard = CornerPanelHead(top: 0, trailing: 10)
         static let duoInner = CornerPanelHead(top: 11, trailing: 20)
 
-        static func `for`(_ windowClass: VideoStudioWindowClass?) -> CornerPanelHead {
+        static func `for`(_ windowClass: WindowLayoutClass?) -> CornerPanelHead {
             windowClass == .duoInner ? .duoInner : .standard
         }
     }
@@ -571,7 +571,7 @@ enum VideoStudioMetrics {
         static var badgeMuteX: CGFloat { badgeLockX + badgeDisc + badgeGap }
 
         /// The tier a window of `windowClass` draws its lanes at.
-        static func `for`(_ windowClass: VideoStudioWindowClass) -> Lanes {
+        static func `for`(_ windowClass: WindowLayoutClass) -> Lanes {
             switch windowClass {
             case .phone:
                 return .phone

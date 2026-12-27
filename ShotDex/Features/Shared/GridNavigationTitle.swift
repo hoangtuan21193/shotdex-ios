@@ -35,7 +35,7 @@ struct GridNavigationTitle: View {
 }
 
 extension EnvironmentValues {
-    /// The window is the Duo's inner display (`VideoStudioWindowClass.duoInner`),
+    /// The window is the Duo's inner display (`WindowLayoutClass.duoInner`),
     /// set once at the root by `resolvesDuoInner()`.
     @Entry var isDuoInner = false
 }
@@ -56,14 +56,14 @@ private struct DuoInnerResolver: ViewModifier {
             .environment(\.isDuoInner, isDuoInner)
             .onGeometryChange(for: Bool.self) { proxy in
                 let insets = proxy.safeAreaInsets
-                let window = VideoStudioWindowClass.windowSize(
+                let window = WindowLayoutClass.windowSize(
                     content: proxy.size,
                     top: insets.top,
                     bottom: insets.bottom,
                     leading: insets.leading,
                     trailing: insets.trailing
                 )
-                return VideoStudioWindowClass.resolve(window: window, trailingInset: insets.trailing) == .duoInner
+                return WindowLayoutClass.resolve(window: window, trailingInset: insets.trailing) == .duoInner
             } action: { isDuoInner = $0 }
     }
 }

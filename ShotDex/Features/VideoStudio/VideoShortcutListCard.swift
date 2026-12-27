@@ -233,7 +233,7 @@ extension VideoStudioMetrics {
         static let overlayRowHeight: CGFloat = 34
 
         /// The rows' side inset: 16 on the phone, 14 on the Duo's cover.
-        static func rowInset(_ windowClass: VideoStudioWindowClass?) -> CGFloat {
+        static func rowInset(_ windowClass: WindowLayoutClass?) -> CGFloat {
             windowClass == .duoCover ? 14 : 16
         }
     }

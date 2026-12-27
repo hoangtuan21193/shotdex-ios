@@ -230,7 +230,7 @@ struct VideoStudioReviewFollowUpTests {
     /// keep the plain head.
     @Test func onlyTheDuoInnerHeadClearsTheCorner() {
         typealias Head = VideoStudioMetrics.CornerPanelHead
-        let windowClasses: [VideoStudioWindowClass?] = VideoStudioWindowClass.allCases + [nil]
+        let windowClasses: [WindowLayoutClass?] = WindowLayoutClass.allCases + [nil]
         for windowClass in windowClasses {
             let expected = windowClass == .duoInner ? Head(top: 11, trailing: 20) : Head(top: 0, trailing: 10)
             #expect(Head.for(windowClass) == expected, "\(String(describing: windowClass))")

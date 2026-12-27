@@ -15,7 +15,7 @@ struct VideoBeforeAfterStage: View {
     let contentRect: CGRect
     /// The stage, for Side by Side's two frames.
     let stage: CGRect
-    let windowClass: VideoStudioWindowClass?
+    let windowClass: WindowLayoutClass?
 
     var body: some View {
         switch compare.mode {
@@ -36,7 +36,7 @@ struct VideoBeforeAfterStage: View {
 
     /// The two frames: centred on the Duo; on the iPad placed as the boards
     /// draw them, under Side by Side · Split (`deskSideBySideFrames`).
-    static func frames(in stage: CGRect, aspect: CGFloat, inset: CGFloat, gap: CGFloat, windowClass: VideoStudioWindowClass?) -> (left: CGRect, right: CGRect) {
+    static func frames(in stage: CGRect, aspect: CGFloat, inset: CGFloat, gap: CGFloat, windowClass: WindowLayoutClass?) -> (left: CGRect, right: CGRect) {
         switch windowClass {
         case .iPadLandscape, .iPadPortrait:
             VideoBeforeAfter.deskSideBySideFrames(inBox: stage, aspect: aspect, isPortrait: windowClass == .iPadPortrait)

@@ -206,14 +206,14 @@ struct LibraryScreen: View {
         .background(theme.page)
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
-            let window = VideoStudioWindowClass.windowSize(
+            let window = WindowLayoutClass.windowSize(
                 content: proxy.size,
                 top: insets.top,
                 bottom: insets.bottom,
                 leading: insets.leading,
                 trailing: insets.trailing
             )
-            return VideoStudioWindowClass.resolve(window: window, trailingInset: insets.trailing) == .duoInner
+            return WindowLayoutClass.resolve(window: window, trailingInset: insets.trailing) == .duoInner
         } action: { isDuoInner = $0 }
         // Selection keeps the navigation bar: its ⋯ and × live there (Photos
         // does the same), so the title, the date under it and the grid's pinned

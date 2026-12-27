@@ -109,7 +109,7 @@ extension VideoStudioSettingsTests {
     /// length and take the 14pt inset — the phone must not answer yes.
     @Test func thePhoneIsNotTheDuoCover() {
         #expect(VideoMediaGridMetrics.phone != .cover)
-        for windowClass in VideoStudioWindowClass.allCases {
+        for windowClass in WindowLayoutClass.allCases {
             #expect(VideoMediaGridMetrics.for(windowClass).window == windowClass)
         }
     }

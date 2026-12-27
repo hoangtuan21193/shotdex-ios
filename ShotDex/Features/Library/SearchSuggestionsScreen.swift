@@ -53,7 +53,7 @@ struct SearchSuggestionsScreen: View {
         .background(theme.page)
         .onGeometryChange(for: Bool.self) { proxy in
             let insets = proxy.safeAreaInsets
-            let window = VideoStudioWindowClass.windowSize(
+            let window = WindowLayoutClass.windowSize(
                 content: proxy.size,
                 top: insets.top,
                 bottom: insets.bottom,
@@ -61,7 +61,7 @@ struct SearchSuggestionsScreen: View {
                 trailing: insets.trailing
             )
             return proxy.size.width >= WideLayout.minimumWidth
-                || VideoStudioWindowClass.resolve(window: window, trailingInset: insets.trailing) == .duoInner
+                || WindowLayoutClass.resolve(window: window, trailingInset: insets.trailing) == .duoInner
         } action: { isWide = $0 }
         .onAppear {
             model.refreshFilterOptions()

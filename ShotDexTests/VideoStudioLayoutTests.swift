@@ -14,7 +14,7 @@ struct VideoStudioLayoutTests {
     /// stack (tools plan task 43); the Duo's cover keeps the Duo's.
     @Test func eachWindowClassGetsItsLaneTier() {
         typealias Lanes = VideoStudioMetrics.Lanes
-        for windowClass in VideoStudioWindowClass.allCases {
+        for windowClass in WindowLayoutClass.allCases {
             let lanes = Lanes.for(windowClass)
             switch windowClass {
             case .phone:

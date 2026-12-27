@@ -34,7 +34,7 @@ struct EditorShortcutTests {
 
     /// Z is zoom on every viewing surface; Space never is (01b §3).
     @Test func zoomIsZNeverSpace() {
-        #expect(EditorShortcut.zoomFitActual.key == VideoShortcut.Key(input: .character("z")))
+        #expect(EditorShortcut.zoomFitActual.key == ShortcutKey(input: .character("z")))
         #expect(!EditorShortcut.allCases.contains { $0.key.input == .space })
     }
 }

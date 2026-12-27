@@ -44,7 +44,7 @@ struct MacCommandMapTests {
 
     /// AC-18: no key runs two commands.
     @Test func noKeyBoundTwice() {
-        let bound = Dictionary(grouping: MacCommand.allCases.filter { $0.key != nil }, by: { VideoShortcut.label($0.key!) })
+        let bound = Dictionary(grouping: MacCommand.allCases.filter { $0.key != nil }, by: { $0.key!.label })
         for (key, commands) in bound where commands.count > 1 {
             Issue.record("\(key) runs \(commands)")
         }
@@ -55,7 +55,7 @@ struct MacCommandMapTests {
     @Test func pageKeysTakeNoMenuKey() {
         for page in MacPageKey.allCases {
             let clashes = MacCommand.allCases.filter { $0.key == page.key }
-            #expect(clashes.isEmpty, "\(page) (\(VideoShortcut.label(page.key))) is also \(clashes)")
+            #expect(clashes.isEmpty, "\(page) (\(page.key.label)) is also \(clashes)")
         }
         let keys = MacPageKey.allCases.map(\.key)
         #expect(Set(keys).count == keys.count)
@@ -65,7 +65,7 @@ struct MacCommandMapTests {
     /// takes the key from `keyLabel`; every command those tooltips use has one.
     @Test func keyLabelIsTheMenusKey() {
         for command in MacCommand.allCases {
-            #expect(command.keyLabel == (command.key.map(VideoShortcut.label) ?? ""), "\(command)")
+            #expect(command.keyLabel == (command.key.map(\.label) ?? ""), "\(command)")
             if !command.keyLabel.isEmpty { #expect(command.help.hasSuffix("(\(command.keyLabel))"), "\(command)") }
         }
         #expect(MacCommand.toggleSidebar.keyLabel == "⌃⌘S")
@@ -77,7 +77,7 @@ struct MacCommandMapTests {
 
     /// The shared conversion to SwiftUI's key keeps the key and every modifier.
     @Test func keyboardShortcutKeepsKeyAndModifiers() {
-        let all = VideoShortcut.Key(input: .character("s"), modifiers: [.command, .option, .control, .shift])
+        let all = ShortcutKey(input: .character("s"), modifiers: [.command, .option, .control, .shift])
         #expect(all.keyboardShortcut.key == KeyEquivalent("s"))
         #expect(all.keyboardShortcut.modifiers == [.command, .option, .control, .shift])
         #expect(MacPageKey.commit.key.keyboardShortcut.key == .return)
@@ -87,7 +87,7 @@ struct MacCommandMapTests {
 
     /// The page keys the map took over from the pages (row 24i4): ⌘↩ and ⌘S.
     @Test func pageKeysAreTheBoards() {
-        #expect(MacPageKey.allCases.map { VideoShortcut.label($0.key) } == ["⌘↩", "⌘S"])
+        #expect(MacPageKey.allCases.map { $0.key.label } == ["⌘↩", "⌘S"])
     }
 
     /// The photo editor and the Video Studio left the menu bar (intent
@@ -97,7 +97,7 @@ struct MacCommandMapTests {
         for gone in ["Edit", "Copy Edits", "Paste Edits", "Show Original", "New Video Project", "Video Studio", "Done"] {
             #expect(!titles.contains(gone), "\(gone)")
         }
-        let keys = Set(MacCommand.allCases.compactMap { $0.key.map(VideoShortcut.label) })
+        let keys = Set(MacCommand.allCases.compactMap { $0.key.map(\.label) })
         for gone in ["⌘E", "⇧⌘C", "⇧⌘V", "⇧⌘S", "⌥⌘V", "⌘↩", "\\"] { #expect(!keys.contains(gone), "\(gone)") }
         #expect(MacCommand.revertToOriginal.menu == .edit)
         #expect(!MacSidebarItem.utilities.map(\.title).contains("Video Projects"))
@@ -127,7 +127,7 @@ struct MacCommandMapTests {
             (.goAllPhotos, "⌥⌘1"), (.goStatistics, "⌥⌘6"), (.goBackup, "⌥⌘B"), (.activity, "⌥⌘0"),
         ]
         for (command, label) in expected {
-            #expect(command.key.map(VideoShortcut.label) == label, "\(command)")
+            #expect(command.key.map(\.label) == label, "\(command)")
         }
     }
 
@@ -144,7 +144,7 @@ struct MacCommandMapTests {
         #expect(MacCommand.goPlaces.map(\.item) == MacSidebarItem.library + [.statistics])
         for (index, entry) in MacCommand.goPlaces.enumerated() {
             #expect(entry.command.title == entry.item.title)
-            #expect(entry.command.key == VideoShortcut.Key(input: .character(Character("\(index + 1)")), modifiers: [.option, .command]))
+            #expect(entry.command.key == ShortcutKey(input: .character(Character("\(index + 1)")), modifiers: [.option, .command]))
         }
     }
 
@@ -154,7 +154,7 @@ struct MacCommandMapTests {
             let key = try #require(command.key)
             #expect(command.title(shown: false) == command.title)
             #expect(command.title(shown: true).hasPrefix("Hide"))
-            #expect(command.help(shown: true).hasSuffix("(\(VideoShortcut.label(key)))"))
+            #expect(command.help(shown: true).hasSuffix("(\(key.label))"))
         }
     }
 
@@ -162,7 +162,7 @@ struct MacCommandMapTests {
     @Test func helpNamesTheKey() {
         for command in MacCommand.allCases {
             guard let key = command.key else { continue }
-            #expect(command.help.hasSuffix("(\(VideoShortcut.label(key)))"), "\(command)")
+            #expect(command.help.hasSuffix("(\(key.label))"), "\(command)")
         }
     }
 }

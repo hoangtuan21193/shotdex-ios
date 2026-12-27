@@ -64,7 +64,7 @@ extension VideoItemCommandsTests {
     @Test func everyLayoutGetsTheSameCommands() {
         for kind in VideoItemKind.allCases {
             let phone = VideoItemCommand.commands(for: kind, in: .phone)
-            for windowClass in VideoStudioWindowClass.allCases {
+            for windowClass in WindowLayoutClass.allCases {
                 #expect(VideoItemCommand.commands(for: kind, in: windowClass) == phone, "\(kind) on \(windowClass)")
                 #expect(VideoItemCommand.rowShape(in: windowClass) == .scrollingRow)
             }

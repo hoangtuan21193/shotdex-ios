@@ -58,7 +58,7 @@ enum VideoExportPreset: String, CaseIterable, Identifiable, Sendable {
 
     /// Whether a window lists Custom (§3): the phone and the iPad do; the
     /// Duo's Video Settings button is its Custom.
-    static func listsCustom(on windowClass: VideoStudioWindowClass) -> Bool {
+    static func listsCustom(on windowClass: WindowLayoutClass) -> Bool {
         windowClass != .duoInner && windowClass != .duoCover
     }
 }

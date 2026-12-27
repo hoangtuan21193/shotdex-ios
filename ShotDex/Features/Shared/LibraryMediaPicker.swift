@@ -2,26 +2,25 @@ import Photos
 import PhotosUI
 import SwiftUI
 
-/// Picks the photos and/or videos a new video or collage starts from
-/// (Creations). Inside Video Studio, adding, replacing and choosing a
-/// background go through the Media panel instead. `PHPickerViewController` with
-/// `photoLibrary: .shared()` so each result carries an `assetIdentifier` — the
-/// same identity the rest of the studio keys on.
-struct VideoMediaPicker: UIViewControllerRepresentable {
-    /// 0 = unlimited (a new video); the collage's slot count for a new collage.
+/// Picks photos or videos from the library for a tool that was opened with
+/// nothing selected: Resize, Compress Videos, Markup, Combine Photos and a new
+/// collage. `PHPickerViewController` with `photoLibrary: .shared()`, so each
+/// result carries an `assetIdentifier` — the identity the rest of the app
+/// keys on.
+struct LibraryMediaPicker: UIViewControllerRepresentable {
+    /// 0 = unlimited; the collage's slot count for a new collage.
     var selectionLimit = 0
-    /// What may be picked. Photos and videos by default; the collage side of
-    /// Creations narrows it to images. Kept as one picker rather than a
-    /// second wrapper around `PHPickerViewController` — the identity
-    /// handling (`assetIdentifier` from a `.shared()` library) is the part
-    /// that is easy to get wrong, and it should exist once.
-    var filter: PHPickerFilter = .any(of: [.images, .videos])
+    /// What may be picked. One picker for every tool: the identity handling
+    /// (`assetIdentifier` from a `.shared()` library) is the part that is
+    /// easy to get wrong, and it should exist once.
+    let filter: PHPickerFilter
     /// Photos already ticked when the picker opens — a Combine tool sent
     /// back for a second photo keeps the first one it was given.
     var preselected: [String] = []
     /// Numbers the picks, so a tool that runs in pick order shows it.
     var isOrdered = false
-    let onPick: ([VideoMediaPick]) -> Void
+    /// The picked items' library identifiers, in pick order; none for a cancel.
+    let onPick: ([String]) -> Void
 
     @Environment(\.dismiss) private var dismiss
 
@@ -53,10 +52,10 @@ struct VideoMediaPicker: UIViewControllerRepresentable {
     func updateUIViewController(_: UIViewController, context: Context) {}
 
     final class Coordinator: NSObject, PHPickerViewControllerDelegate {
-        let onPick: ([VideoMediaPick]) -> Void
+        let onPick: ([String]) -> Void
         let dismiss: () -> Void
 
-        init(onPick: @escaping ([VideoMediaPick]) -> Void, dismiss: @escaping () -> Void) {
+        init(onPick: @escaping ([String]) -> Void, dismiss: @escaping () -> Void) {
             self.onPick = onPick
             self.dismiss = dismiss
         }
@@ -66,23 +65,17 @@ struct VideoMediaPicker: UIViewControllerRepresentable {
             didFinishPicking results: [PHPickerResult]
         ) {
             let identifiers = results.compactMap(\.assetIdentifier)
-            let picks: [VideoMediaPick] = identifiers.compactMap { id in
-                guard let asset = PHAsset.fetchAssets(
-                    withLocalIdentifiers: [id], options: nil
-                ).firstObject else { return nil }
-                return VideoMediaPick(
-                    assetID: id,
-                    kind: asset.mediaType == .video ? .video : .photo
-                )
-            }
-            onPick(picks)
+            // Only what the app can read: under limited access the picker
+            // still shows, and returns, items outside the user's choice.
+            let readable = Set(PhotoLibraryService.fetchAssets(ids: identifiers).map(\.localIdentifier))
+            onPick(identifiers.filter(readable.contains))
             dismiss()
         }
     }
 }
 
 extension View {
-    /// How every `VideoMediaPicker` sheet sits. Only the bottom edge is
+    /// How every `LibraryMediaPicker` sheet sits. Only the bottom edge is
     /// given up (the picker's own toolbar handles the home indicator): with
     /// every edge ignored, the Duo cover's 84pt system rail sat over the
     /// third column and the ✕/✓. On iPad (iOS 18+) the sheet asks for the

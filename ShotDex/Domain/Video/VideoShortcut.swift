@@ -20,24 +20,7 @@ enum VideoShortcut: String, CaseIterable, Identifiable, Sendable {
         case playback, edit, view
     }
 
-    /// A key and its modifiers — the Domain's own type, not SwiftUI's.
-    struct Key: Equatable, Hashable, Sendable {
-        enum Input: Equatable, Hashable, Sendable {
-            case character(Character)
-            case space, escape, delete, returnKey, leftArrow, rightArrow, home, end
-        }
-
-        enum Modifier: Equatable, Hashable, Sendable, Comparable {
-            case control, option, shift, command
-        }
-
-        var input: Input
-        var modifiers: Set<Modifier> = []
-
-        /// A key with no modifier answers only while nobody is typing
-        /// (§3): Space, J, K, L, I, O, M, \, ⌫.
-        var isBare: Bool { modifiers.isEmpty }
-    }
+    typealias Key = ShortcutKey
 
     var group: Group {
         switch self {
@@ -89,34 +72,7 @@ enum VideoShortcut: String, CaseIterable, Identifiable, Sendable {
     /// The keycaps a list draws: "⌘B", "⇧←", "L L", "Space".
     var keyLabel: String {
         guard let key else { return "L L" }
-        return Self.label(key)
-    }
-
-    static func symbol(_ modifier: Key.Modifier) -> String {
-        switch modifier {
-        case .control: "⌃"
-        case .option: "⌥"
-        case .shift: "⇧"
-        case .command: "⌘"
-        }
-    }
-
-    static func label(_ key: Key) -> String {
-        let modifiers = key.modifiers.sorted().map(symbol).joined()
-        let input: String = switch key.input {
-        case .character("="): "+"
-        case .character("-"): "−"
-        case .character(let character): String(character).uppercased()
-        case .space: "Space"
-        case .escape: "Esc"
-        case .delete: "⌫"
-        case .returnKey: "↩"
-        case .leftArrow: "←"
-        case .rightArrow: "→"
-        case .home: "Home"
-        case .end: "End"
-        }
-        return modifiers + input
+        return key.label
     }
 
     /// The shortcuts that run, in the list's order — all 28 since the
@@ -136,9 +92,9 @@ enum VideoShortcut: String, CaseIterable, Identifiable, Sendable {
         let keys = row.compactMap(\.key)
         guard let first = keys.first else { return [] }
         let shared = keys.dropFirst().reduce(first.modifiers) { $0.intersection($1.modifiers) }
-        let modifierCaps = shared.sorted().map(symbol)
+        let modifierCaps = shared.sorted().map(\.symbol)
         let keyCaps = keys.map { key in
-            key.modifiers == shared ? label(Key(input: key.input)) : label(key)
+            key.modifiers == shared ? Key(input: key.input).label : key.label
         }
         return modifierCaps + keyCaps
     }

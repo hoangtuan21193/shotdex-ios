@@ -727,7 +727,7 @@ struct VideoLookPanelStyle: Equatable {
 }
 
 extension VideoLookPanelStyle {
-    static func `for`(_ windowClass: VideoStudioWindowClass) -> VideoLookPanelStyle {
+    static func `for`(_ windowClass: WindowLayoutClass) -> VideoLookPanelStyle {
         switch windowClass {
         case .phone: .phone
         case .duoCover: .duoCover

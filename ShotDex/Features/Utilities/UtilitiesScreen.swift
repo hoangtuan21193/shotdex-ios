@@ -142,15 +142,15 @@ struct UtilitiesScreen: View {
         .task { await loadCollageCount() }
         .collectionsDestinations(model: model, isLibraryIndexing: isLibraryIndexing)
         .sheet(item: $spacePicking) { tool in
-            VideoMediaPicker(filter: tool == .resize ? .images : .videos) { picks in
-                startSpaceTool(tool, with: picks.map(\.assetID))
+            LibraryMediaPicker(filter: tool == .resize ? .images : .videos) { picks in
+                startSpaceTool(tool, with: picks)
             }
             .mediaPickerPresentation()
         }
         // Opened once the picker is gone: RAW + JPEG asks first.
         .sheet(isPresented: $isPickingForMarkup, onDismiss: startMarkup) {
-            VideoMediaPicker(selectionLimit: 1, filter: .images) { picks in
-                pickedForMarkup = picks.first?.assetID
+            LibraryMediaPicker(selectionLimit: 1, filter: .images) { picks in
+                pickedForMarkup = picks.first
                 isPickingForMarkup = false
             }
             .mediaPickerPresentation()
@@ -162,8 +162,8 @@ struct UtilitiesScreen: View {
             VideoCompressionScreen(request: request)
         }
         .sheet(item: $combinePicking) { purpose in
-            VideoMediaPicker(filter: .images, preselected: combinePreselected, isOrdered: true) { picks in
-                startCombine(purpose, with: picks.map(\.assetID))
+            LibraryMediaPicker(filter: .images, preselected: combinePreselected, isOrdered: true) { picks in
+                startCombine(purpose, with: picks)
             }
             .mediaPickerPresentation()
         }

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The Domain's key (`VideoShortcut.Key`, also `EditorShortcut.Key` and the
+/// The Domain's key (`ShortcutKey`, also `EditorShortcut.Key` and the
 /// Mac's `MacCommand` keys) as SwiftUI's — one conversion for the iPad's and
 /// the Mac's keyboard, so a list of keys and the keys that run never differ.
-extension VideoShortcut.Key {
+extension ShortcutKey {
     var keyEquivalent: KeyEquivalent {
         switch input {
         case .character(let character): KeyEquivalent(character)
@@ -35,7 +35,7 @@ extension VideoShortcut.Key {
 
 extension View {
     /// `.keyboardShortcut` from a key of one of the shared lists.
-    func keyboardShortcut(_ key: VideoShortcut.Key) -> some View {
+    func keyboardShortcut(_ key: ShortcutKey) -> some View {
         keyboardShortcut(key.keyEquivalent, modifiers: key.eventModifiers)
     }
 }

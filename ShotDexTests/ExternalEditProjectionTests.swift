@@ -142,7 +142,7 @@ struct ExternalEditProjectionTests {
         for shortcut in EditorShortcut.allCases {
             #expect(shortcut.key != ExternalEditProjection.blankKey, "\(shortcut) already takes ⇧B")
         }
-        #expect(VideoShortcut.label(ExternalEditProjection.blankKey) == "⇧B")
+        #expect(ExternalEditProjection.blankKey.label == "⇧B")
     }
 }
 

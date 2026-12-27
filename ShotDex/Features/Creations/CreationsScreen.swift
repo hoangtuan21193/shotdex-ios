@@ -76,11 +76,11 @@ struct CreationsScreen: View {
             CollageScreen(assets: project.assets, onSaved: { navigation.openPhoto(assetId: $0) })
         }
         .sheet(isPresented: $isPickerPresented) {
-            VideoMediaPicker(
+            LibraryMediaPicker(
                 selectionLimit: CollageEditorModel.slotRange.upperBound,
                 filter: .images
             ) { picks in
-                start(with: picks.map(\.assetID))
+                start(with: picks)
             }
             .mediaPickerPresentation()
         }

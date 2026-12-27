@@ -21,7 +21,7 @@ Checks
   coverage  every command the map puts on a toolbar is on it: named in that
             toolbar's code (`MacCommand.<case>` or a `// command:` marker).
   help      a toolbar tooltip that spells a key — "(⌘I)", "(X)" — builds it
-            from the map (`.help`, `keyLabel`, `VideoShortcut.label`), so the
+            from the map (`.help`, `keyLabel`, `ShortcutKey.label`), so the
             words cannot drift from the key; `// keymap:` marks a key the map
             does not hold (the pass's G, the viewer's Esc).
 
@@ -50,7 +50,7 @@ SYSTEM_PROVIDED = {("toggleSidebar", "library")}
 MAPPED_KEY = re.compile(r"\b(MacCommand|MacPageKey)\.|\.(defaultAction|cancelAction)\b")
 MAPPED_WORDS = re.compile(r"^\s*(MacCommand|MarkCopy)\.")
 KEY_IN_WORDS = re.compile(r"\((?:[^()]*[⌘⇧⌥⌃][^()]*|[A-Z0-9.\\\\]|Esc|Space)\)")
-FROM_MAP = re.compile(r"MacCommand\.|VideoShortcut\.label|keyLabel|\.help\b")
+FROM_MAP = re.compile(r"MacCommand\.|\bkey\.label\b|keyLabel|\.help\b")
 
 
 def read(path):
@@ -279,7 +279,7 @@ def check_toolbars(report, cases, toolbars_of):
                     report.exception(path, line_index + 1, f"{bar} tooltip {argument.strip()[:60]} — {why}")
                 else:
                     report.finding(path, line_index + 1, f"{bar} tooltip {argument.strip()[:70]} spells a key by hand "
-                                   "(use MacCommand.<case>.help or VideoShortcut.label, or mark // keymap: <why>)")
+                                   "(use MacCommand.<case>.help or key.label, or mark // keymap: <why>)")
     return named, checked
 
 

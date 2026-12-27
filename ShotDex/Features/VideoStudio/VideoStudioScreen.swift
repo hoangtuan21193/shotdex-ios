@@ -44,7 +44,7 @@ struct VideoStudioScreen: View {
     /// The layout drawn last, for the commands that differ by window — Add
     /// Media opens the pool on an iPad in landscape and the Media panel
     /// everywhere else.
-    @State var currentWindowClass: VideoStudioWindowClass?
+    @State var currentWindowClass: WindowLayoutClass?
     /// The menu bar's way to this studio (FS-12.17b §4) — one object, so
     /// the scene's focused value does not change with every render.
     @State var keyboardTarget = VideoStudioKeyboardTarget()
@@ -360,7 +360,7 @@ struct VideoStudioScreen: View {
     private func content(_ model: VideoStudioModel) -> some View {
         GeometryReader { proxy in
             let insets = proxy.safeAreaInsets
-            let window = VideoStudioWindowClass.windowSize(
+            let window = WindowLayoutClass.windowSize(
                 content: proxy.size,
                 top: insets.top,
                 bottom: insets.bottom,
@@ -380,14 +380,14 @@ struct VideoStudioScreen: View {
                     .clipped()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .ignoresSafeArea()
-            } else if let windowClass = VideoStudioWindowClass.resolve(window: window, knownTrailingInset: knownInset) {
+            } else if let windowClass = WindowLayoutClass.resolve(window: window, knownTrailingInset: knownInset) {
                 layout(model, proxy: proxy, window: window, windowClass: windowClass)
                     .onChange(of: windowClass) { _, _ in model.sceneDidChange() }
             } else {
                 Color.clear
             }
             #else
-            if let windowClass = VideoStudioWindowClass.resolve(window: window, knownTrailingInset: knownInset) {
+            if let windowClass = WindowLayoutClass.resolve(window: window, knownTrailingInset: knownInset) {
                 layout(model, proxy: proxy, window: window, windowClass: windowClass)
                     // A new class is a new scene shape — the Duo folding or
                     // opening, a Stage Manager window crossing a line: the
@@ -414,7 +414,7 @@ struct VideoStudioScreen: View {
     /// `-VideoStudioStandIn duoInner` draws the Duo inner layout at 951×669
     /// in the top-left corner of whatever window the studio is in;
     /// `duoCover` the cover's 466×678.
-    static var debugStandInWindow: (windowClass: VideoStudioWindowClass, size: CGSize)? {
+    static var debugStandInWindow: (windowClass: WindowLayoutClass, size: CGSize)? {
         switch UserDefaults.standard.string(forKey: "VideoStudioStandIn") {
         case "duoInner": (.duoInner, CGSize(width: 951, height: 669))
         case "duoCover": (.duoCover, CGSize(width: 466, height: 678))
@@ -431,7 +431,7 @@ struct VideoStudioScreen: View {
         _ model: VideoStudioModel,
         proxy: GeometryProxy,
         window: CGSize,
-        windowClass: VideoStudioWindowClass
+        windowClass: WindowLayoutClass
     ) -> some View {
         Group {
         switch windowClass {

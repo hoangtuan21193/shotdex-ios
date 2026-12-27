@@ -630,7 +630,7 @@ struct VideoStudioSheetHost: View {
     /// the Duo's inner display (no chips there, FS-12.04b §4) and the iPad
     /// (chips and Pencil side by side, FS-12.17 §4).
     private var trimCellOpensFrameTrim: Bool {
-        let opensTrim: [VideoStudioWindowClass] = [.duoInner, .iPadLandscape, .iPadPortrait]
+        let opensTrim: [WindowLayoutClass] = [.duoInner, .iPadLandscape, .iPadPortrait]
         return windowClass.map(opensTrim.contains) == true && model.inspectorTarget == .clip
     }
 

@@ -22,7 +22,7 @@ struct VideoExportPresetTests {
     }
 
     @Test func rowsPerDevice() {
-        for windowClass in VideoStudioWindowClass.allCases {
+        for windowClass in WindowLayoutClass.allCases {
             let rows = VideoExportPreset.allCases.count + (VideoExportPreset.listsCustom(on: windowClass) ? 1 : 0)
             switch windowClass {
             case .duoInner, .duoCover: #expect(rows == 5)
