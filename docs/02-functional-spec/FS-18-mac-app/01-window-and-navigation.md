@@ -67,9 +67,8 @@ sổ riêng là tuỳ chọn.
 | Library / cửa sổ chính | **1024×700** | sidebar tự ẩn dưới **1100** rộng (**1280** khi inspector mở); nút sidebar vẫn ở toolbar |
 | Culling | như cửa sổ chính, **1024×700** | dưới **1100**: Loupe · Grid và Show ▾ thành icon (lựa chọn đang giữ ở tooltip; icon đặc khi Show ≠ All), Move N Rejected… giữ nguyên chữ |
 
-- Cỡ tối thiểu là **khung cửa sổ** — thanh tiêu đề và toolbar tính vào, như board vẽ cả cửa sổ (`MAC_VideoStudioCompact`
-  1180×760 có toolbar ở trong). Chốt 2026-11-24 (row 24i5): SwiftUI đặt tối thiểu cho *nội dung*, nên code lấy phần
-  chrome đo được trên cửa sổ (toolbar 52, thanh tiêu đề ẩn của Studio 32) trừ ra (`macWindowFrameMinimum`,
+- Cỡ tối thiểu là **khung cửa sổ** — thanh tiêu đề và toolbar tính vào, như board vẽ cả cửa sổ. Chốt 2026-11-24 (row 24i5): SwiftUI đặt tối thiểu cho *nội dung*, nên code lấy phần
+  chrome đo được trên cửa sổ (toolbar 52) trừ ra (`macWindowFrameMinimum`,
   `ShotDexMac/MacCompactLayout.swift`).
 - Culling không có nút sidebar của hệ thống ở toolbar (board `MAC_Cull`): trang tự ẩn sidebar,
   nút trái là của trang (Back). Toolbar ở 1024 vì thế vừa hết, không control nào vào ».
@@ -120,8 +119,8 @@ sổ riêng là tuỳ chọn.
 - Mac không còn lối nào vào trình sửa ảnh, Video Studio, New Video Project hay Video Projects: không dòng menu, phím, hàng
   sidebar, nút hay cửa sổ nào ([intent](../../_intents/2026-12-26-library-focus.md)). Return trong Viewer không làm gì.
 - Ảnh đã sửa vẫn hiện, xuất và Revert như cũ; hàng video project đã lưu trong thư viện để nguyên.
-- Mã của hai phần còn trong repo tới khi xoá; tài liệu của chúng ([03](03-editor-and-export.md) §1–§3a,
-  [04](04-other-screens.md) §5) ở lại cùng mã.
+- Mã và tài liệu của hai phần trên Mac đã xoá 2026-12-27 (`ShotDexMac/Editor`, `ShotDexMac/VideoStudio`, trang Video
+  Projects); bản cũ ở tag `before-library-focus-delete`.
 
 ### 5b. Thoát app khi còn việc (AC-301)
 

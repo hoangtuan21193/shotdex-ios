@@ -17,10 +17,9 @@ struct MacCompactLayoutTests {
     }
 
     /// The main window's unified toolbar is 52pt: content 648 gives the 700 frame
-    /// the boards draw; the studio's hidden title bar is 32: 728 gives 760.
+    /// the boards draw.
     @Test func contentMinimumLeavesRoomForTheChrome() {
         #expect(MacWindowMinimum.contentHeight(frameHeight: MacWindowMetrics.minimumSize.height, chrome: 52) == 648)
-        #expect(MacWindowMinimum.contentHeight(frameHeight: MacVideoStudioWindow.minimumSize.height, chrome: 32) == 728)
     }
 
     /// Before the window is read (and in full screen, where the toolbar lies over
@@ -31,29 +30,8 @@ struct MacCompactLayoutTests {
         #expect(MacWindowMinimum.contentHeight(frameHeight: 700, chrome: 900) == 0)
     }
 
-    /// The minimums the spec names (01 §4 table).
-    @Test func minimumsAreTheSpecs() {
+    /// The minimum the spec names (01 §4 table).
+    @Test func minimumIsTheSpecs() {
         #expect(MacWindowMetrics.minimumSize == CGSize(width: 1024, height: 700))
-        #expect(MacVideoStudioWindow.minimumSize == CGSize(width: 1180, height: 760))
-    }
-
-    /// The editor's toolbar at 1024: five icons take 130pt less than five words,
-    /// what Hide Inspector, Revert to Original… and Done need to stay out of ».
-    @Test func compactToolsAreNarrower() {
-        #expect(MacEditorMetrics.compactToolsWidth <= MacEditorMetrics.toolsWidth - 130)
-        #expect(MacEditorMetrics.compactToolsWidth == 5 * MacTheme.Editor.glyphCell.width + 12)
-    }
-
-    /// Adjust keeps the photo under the overlaid inspector (AC-4); a tool that
-    /// clicks on the photo fits it beside; a wide window or a closed inspector never pads.
-    @Test(arguments: [
-        (true, true, false, false),   // narrow, Adjust: overlay, photo keeps its width
-        (true, true, true, true),     // narrow, Crop/Mask/Heal/Markup/eyedropper: photo beside
-        (true, false, true, false),   // inspector closed: whole canvas
-        (false, true, true, false),   // wide: the inspector is docked, nothing overlays
-    ])
-    func photoFitsBesideOnlyWhenAToolNeedsIt(_ compact: Bool, _ inspector: Bool, _ tool: Bool, _ expected: Bool) {
-        #expect(MacCompactLayout.editorPhotoFitsBesideInspector(isCompact: compact, showsInspector: inspector,
-                                                                 toolWorksOnPhoto: tool) == expected)
     }
 }

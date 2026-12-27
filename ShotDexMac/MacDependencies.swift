@@ -174,8 +174,6 @@ final class MacDependencies: LibraryServices {
             }
         )
     }()
-    /// The Video Studio window's project. No window opens it any more; it goes with its sources.
-    @ObservationIgnored private(set) lazy var videoStudio = MacVideoStudioController(dependencies: self)
 
     /// `originalCheck`: the demo library's stand-in for the PhotoKit probe;
     /// nil everywhere else.

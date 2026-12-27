@@ -9,16 +9,7 @@ struct MacMarkupTextGlyph: View {
     var body: some View { Text("T").font(.system(size: 15, weight: .regular, design: .serif)) }
 }
 
-/// A layer's mark: the serif T for text, the shape's or kind's symbol otherwise.
-struct MacMarkupGlyph: View {
-    let overlay: PhotoOverlay
-    var body: some View {
-        if overlay.kind == .text { MacMarkupTextGlyph() } else { Image(systemName: MacMarkupWords.symbol(overlay)) }
-    }
-}
-
-/// The words, colours and fonts of a Markup layer on the Mac, for the Markup
-/// page and the old editor's Markup tool.
+/// The words, colours and fonts of a Markup layer on the Mac.
 enum MacMarkupWords {
     struct Swatch { let name: String; let color: OverlayColor }
 
@@ -79,23 +70,6 @@ enum MacMarkupWords {
             layer.fontPostScriptName = postScriptName(family: layer.fontFamilyName, weight: weight)
             layer.isBold = false
         }
-    }
-
-    /// Width over height of an image layer's picture, read once from its file's header.
-    @MainActor private static var aspects: [UUID: CGFloat] = [:]
-    @MainActor static func imageAspect(_ id: UUID?) -> CGFloat {
-        guard let id else { return 2 }
-        if let known = aspects[id] { return known }
-        let url = MacMarkupImages.store.url(for: id)
-        var aspect: CGFloat = 2
-        if let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-           let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-           let width = properties[kCGImagePropertyPixelWidth] as? CGFloat, let height = properties[kCGImagePropertyPixelHeight] as? CGFloat,
-           height > 0 {
-            aspect = width / height
-        }
-        aspects[id] = aspect
-        return aspect
     }
 
     /// The weight the layer's face is, read back from its PostScript name (Regular when unknown).

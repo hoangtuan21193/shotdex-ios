@@ -99,7 +99,6 @@ final class OutputGateTests {
             (.compressVideos, .compressingVideos, .originalsKept),
             (.photoExport, .exportingEditedPhotos, .photosUnchanged),
             (.pasteEdits, .savingEdits, .photosUnchanged),
-            (.batchEdit, .savingEdits, .photosUnchanged),
             (.viewerRotate, .savingRotatedPhotos, .photosUnchanged),
             (.viewerTrim, .savingTrimmedVideos, .originalsKept),
         ]
@@ -340,18 +339,19 @@ enum GateCallSites {
     /// Rows of the table no screen offers yet, so nothing can ask them.
     static let noEntryPoint: [PaidAction: String] = [
         .editorShare: "no Share of the edited photo in the editor on any device (FS-03)",
-        .videoStudioShare: "Video Studio has Export only, no Share (iOS and Mac)",
+        .videoStudioShare: "Video Studio has Export only, no Share",
         .importFromServer: "no Import from Server screen; a server photo comes in through Save to Photos (row 29g)",
     ]
     /// Outputs the iOS app does not have.
     static let notOnIOS: [PaidAction: String] = [
         .photoExport: "Save and Export is the Mac's sheet; iOS writes an edit through Save and Save as Copy",
-        .batchEdit: "Sync, Auto Sync and Apply Previous park drafts in the run; the gated Save writes them",
     ]
     /// Outputs the Mac app does not have.
     static let notOnMac: [PaidAction: String] = [
         .viewerTrim: "no video trim on the Mac",
-        .editorSaveAsCopy: "Save as Copy is in the Save and Export sheet (.photoExport)",
+        .editorSave: "no photo editor on the Mac (FS-18 AC-299); Markup saves through .markupSave",
+        .editorSaveAsCopy: "no photo editor on the Mac; Save as Copy is in the Save and Export sheet (.photoExport)",
+        .videoStudioExport: "no Video Studio on the Mac (FS-18 AC-299)",
         .serverEditSave: "no editing of server photos on the Mac (FS-17.06 is iOS)",
         .pasteEdits: "no Copy or Paste Edits on the Mac since the photo editor left it (FS-18 AC-299)",
     ]

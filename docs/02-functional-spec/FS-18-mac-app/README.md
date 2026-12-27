@@ -20,8 +20,8 @@ Nguồn: [intent](../../_intents/2026-10-04-macos-app.md) · 19 quyết định:
 | 01 | [Cửa sổ và điều hướng](01-window-and-navigation.md) | sidebar 228, toolbar, inspector, cỡ tối thiểu và thu gọn, nhiều cửa sổ, toàn màn, lần mở đầu, accent, vùng bấm |
 | 01b | [Menu, phím tắt, kéo thả](01b-menus-shortcuts-and-drag.md) | thứ tự menu bar, bản đồ phím chuẩn, tên lệnh xoá Reject, menu chuột phải, kéo thả ra Finder và file lẻ vào |
 | 02 | [Thư viện, Viewer, Cull](02-library-viewer-cull.md) | lưới/bảng, đầu nhóm ngày, chọn bằng chuột, search token, popover Filter, Viewer, Cull, Get Info nhiều ảnh |
-| 03 | [Editor và xuất](03-editor-and-export.md) | sheet Save and Export; bố cục và cách lưu của trình sửa ảnh (không còn lối vào từ 2026-12-27), Color Space (D17), chỗ và tên file sinh ra |
-| 04 | [Các màn còn lại](04-other-screens.md) | Albums, Statistics (D18), cửa sổ Settings, Collage/Resize/Combine, Support; Video Studio (không còn lối vào từ 2026-12-27) |
+| 03 | [Bản sửa đã lưu và xuất](03-editor-and-export.md) | bản sửa nằm ở đâu; sheet Save and Export, Color Space (D17), chỗ và tên file sinh ra |
+| 04 | [Các màn còn lại](04-other-screens.md) | Albums, Statistics (D18), cửa sổ Settings, Collage/Resize/Combine, Support |
 | 05 | [Nền tảng và phát hành](05-platform-and-distribution.md) | macOS 15+ Apple silicon, sandbox + bookmark, một lần phát hành, chức năng giữa thiết bị, hạ tầng test |
 | 06 | [Tiêu chí nghiệm thu](06-acceptance-criteria.md) | AC-1…302 |
 | 07 | [Tài liệu khác phải sửa theo](07-spec-deltas.md) | DESIGN, BD, FS liền kề, công cụ, board |
@@ -34,7 +34,6 @@ Nguồn: [intent](../../_intents/2026-10-04-macos-app.md) · 19 quyết định:
 | Nhập từ thẻ nhớ (File › Import from Card…) | FS-20 |
 | Compare = màn A/B của Duplicates, mở từ chế độ chọn (Single · 2-Up · Survey của FS-01.08c đã gỡ 2026-10-24/25, `27b5ffc5`) | [FS-01.08](../FS-01-library/08-compare.md) |
 | iPad theo cùng canvas | FS-21 |
-| Bên trong Video Studio (timeline, inspector, xuất) | [FS-12](../FS-12-video-studio/README.md) |
 
 ## Tầng bề mặt trên Mac
 

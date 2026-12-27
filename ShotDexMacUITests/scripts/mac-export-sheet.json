@@ -21,39 +21,25 @@
    "seconds": 2
   },
   {
-   "action": "key",
-   "text": "e",
-   "modifiers": "cmd"
+   "action": "resize",
+   "width": 1440,
+   "height": 860
   },
   {
-   "action": "waitFor",
-   "label": "editor.slider.exposure",
-   "seconds": 20
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "menu",
+   "text": "Image>Rotate Clockwise"
   },
   {
    "action": "wait",
    "seconds": 2
   },
   {
-   "action": "click",
-   "label": "Exposure value"
-  },
-  {
-   "action": "key",
-   "text": "a",
-   "modifiers": "cmd"
-  },
-  {
-   "action": "typeText",
-   "text": "0.4\r"
-  },
-  {
-   "action": "wait",
-   "seconds": 1.2
-  },
-  {
-   "action": "click",
-   "label": "editor.export"
+   "action": "menu",
+   "text": "File>Save and Export…"
   },
   {
    "action": "waitFor",
@@ -380,7 +366,7 @@
   },
   {
    "action": "wait",
-   "seconds": 0.3
+   "seconds": 0.8
   },
   {
    "action": "click",
@@ -388,7 +374,7 @@
   },
   {
    "action": "wait",
-   "seconds": 0.3
+   "seconds": 0.8
   },
   {
    "action": "click",
@@ -396,7 +382,7 @@
   },
   {
    "action": "wait",
-   "seconds": 0.3
+   "seconds": 0.8
   },
   {
    "action": "click",
@@ -404,7 +390,7 @@
   },
   {
    "action": "wait",
-   "seconds": 0.3
+   "seconds": 0.8
   },
   {
    "action": "click",
@@ -412,7 +398,7 @@
   },
   {
    "action": "wait",
-   "seconds": 0.3
+   "seconds": 0.8
   },
   {
    "action": "click",
@@ -420,7 +406,7 @@
   },
   {
    "action": "wait",
-   "seconds": 0.3
+   "seconds": 0.8
   },
   {
    "action": "click",
@@ -428,7 +414,7 @@
   },
   {
    "action": "wait",
-   "seconds": 0.3
+   "seconds": 0.8
   },
   {
    "action": "click",
@@ -436,7 +422,11 @@
   },
   {
    "action": "wait",
-   "seconds": 0.3
+   "seconds": 0.8
+  },
+  {
+   "action": "screenshot",
+   "name": "export-chips"
   },
   {
    "action": "click",
@@ -461,7 +451,7 @@
   },
   {
    "action": "wait",
-   "seconds": 0.8
+   "seconds": 3
   },
   {
    "action": "click",
@@ -487,6 +477,10 @@
   {
    "action": "wait",
    "seconds": 0.4
+  },
+  {
+   "action": "screenshot",
+   "name": "export-watermark-edit"
   },
   {
    "action": "click",
@@ -706,8 +700,8 @@
   },
   {
    "action": "click",
-   "x": 0.5415,
-   "y": 0.537
+   "label": "action-button-1",
+   "type": "button"
   },
   {
    "action": "wait",
@@ -800,6 +794,9 @@
   {
    "action": "wait",
    "seconds": 2
+  },
+  {
+   "action": "quit"
   }
  ]
 }

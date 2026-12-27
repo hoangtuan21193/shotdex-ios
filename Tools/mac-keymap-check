@@ -25,9 +25,6 @@ Checks
             words cannot drift from the key; `// keymap:` marks a key the map
             does not hold (the pass's G, the viewer's Esc).
 
-The photo editor's and the Video Studio's folders are left out: nothing opens
-them, and they wait to be deleted (intent library-focus).
-
 A plain-text scan, not a compiler: it reads the files as they are, so it
 runs anywhere (the sandboxed Mac test host cannot read the source tree).
 """
@@ -39,8 +36,6 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MAC = os.path.join(ROOT, "ShotDexMac")
 MAP = os.path.join(MAC, "MacCommandMap.swift")
-# No way in: not part of the app's keys any more.
-UNREACHABLE = {os.path.join(MAC, "Editor"), os.path.join(MAC, "VideoStudio")}
 
 # Where each toolbar is written: (file, declaration regex). A toolbar may span several.
 TOOLBARS = {
@@ -179,8 +174,6 @@ class Report:
 def check_keys(report):
     count = 0
     for folder, _, files in os.walk(MAC):
-        if folder in UNREACHABLE:
-            continue
         for name in sorted(files):
             if not name.endswith(".swift"):
                 continue

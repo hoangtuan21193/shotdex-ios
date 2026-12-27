@@ -2,10 +2,8 @@ import AppKit
 import SwiftUI
 
 /// What a narrow main window changes (FS-18.01 §4): under **1100pt** the
-/// editor's tools turn into icons and its inspector lies over the photo's
-/// right edge instead of taking width from it; the culling pass shows its
-/// Loupe · Grid picker and Show ▾ as icons, so Move N Rejected… keeps its
-/// place in the toolbar at the 1024 minimum.
+/// culling pass shows its Loupe · Grid picker and Show ▾ as icons, so Move N
+/// Rejected… keeps its place in the toolbar at the 1024 minimum.
 enum MacCompactLayout {
     /// Under this window width (frame, not view) the pages fold.
     static let width: Double = 1100
@@ -14,22 +12,11 @@ enum MacCompactLayout {
     static func isCompact(windowWidth: Double) -> Bool {
         windowWidth > 0 && windowWidth < width
     }
-
-    /// The editor's photo fits beside the overlaid inspector (instead of
-    /// keeping the canvas's whole width under it) when a narrow window has the
-    /// inspector open and the tool works on the photo itself — Crop's handles,
-    /// a mask brush, a heal spot, a stroke, the eyedropper. Adjust only reads
-    /// the photo: it keeps its width (AC-4).
-    static func editorPhotoFitsBesideInspector(isCompact: Bool, showsInspector: Bool,
-                                               toolWorksOnPhoto: Bool) -> Bool {
-        isCompact && showsInspector && toolWorksOnPhoto
-    }
 }
 
 /// The smallest a window goes, as a **frame** — title bar and toolbar
-/// included, the way the boards draw the window (FS-18.01 §4: Library and
-/// Editor 1024×700, `MAC_VideoStudioCompact` 1180×760). SwiftUI's minimum
-/// is the content's, so the chrome above the content is taken off it.
+/// included, the way the boards draw the window (FS-18.01 §4: 1024×700).
+/// SwiftUI's minimum is the content's, so the chrome above it is taken off.
 enum MacWindowMinimum {
     /// The content height that gives a frame `frameHeight` tall over `chrome`
     /// points of title bar and toolbar (0 before the window is measured: the

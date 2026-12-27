@@ -7,9 +7,10 @@ import ShotDexKit
 import Testing
 import UniformTypeIdentifiers
 
-/// FS-18.03 §2 — an edit of a folder photo on the Mac: saved as it is made
-/// (no Done), kept in the library and in the sidecar beside the file, never
-/// in the file (AC-43); Revert to Original takes it out of both (AC-46).
+/// FS-18.03 §2 — an edit of a folder photo on the Mac (Rotate, or a look made
+/// before the photo editor went): kept in the library and in the sidecar
+/// beside the file, never in the file (AC-43); Revert to Original takes it
+/// out of both (AC-46).
 ///
 /// Everything runs in a temporary folder on a database file of its own: no
 /// real photo, no user folder, no Photos library. The "RAW" is a small TIFF
@@ -28,7 +29,7 @@ import UniformTypeIdentifiers
 
         var file: URL { folder.appending(path: "DSCF4127.RAF") }
         var sidecar: URL { folder.appending(path: "DSCF4127.xmp") }
-        var save: MacEditSave { MacEditSave(database: database, sidecars: queue) }
+        var store: PhotoRecipeStore { PhotoRecipeStore(database: database) }
 
         /// The sidecar writer the Mac app builds (`MacDependencies`), with
         /// the folder resolved here instead of through a bookmark. On
@@ -111,12 +112,6 @@ import UniformTypeIdentifiers
         }
     }
 
-    static var exposure065: PhotoEditRecipe {
-        var recipe = PhotoEditRecipe()
-        recipe.adjustments.exposure = 0.65
-        return recipe
-    }
-
     /// Seven sliders moved: the viewer's "Edited in ShotDex · 7 adjustments".
     static var sevenSettings: PhotoEditRecipe {
         var recipe = PhotoEditRecipe()
@@ -132,110 +127,45 @@ import UniformTypeIdentifiers
 
     // MARK: AC-43
 
-    /// AC-43: Exposure to +0.65 and let go. The write lands with "Edited ·
-    /// Saved" (no Done on a folder photo); after ⌘Q and a new launch the
-    /// library opens it at +0.65; the sidecar carries the same recipe to any
-    /// other Mac; the RAF's SHA-256 is what it was, and nothing but the
-    /// `.xmp` was added beside it.
-    @Test func anEditIsSavedWithoutDoneAndTheRawIsUntouched() async throws {
+    /// Rotate on a folder photo edited earlier, as `MacPhotoRotator` writes it:
+    /// the look stays with the turn, in the library after a relaunch and in the
+    /// sidecar another Mac reads; the RAF's SHA-256 is what it was, and nothing
+    /// but the `.xmp` was added beside it.
+    @Test func aTurnKeepsTheLookAndTheRawIsUntouched() async throws {
         let fixture = try Fixture.make()
         defer { fixture.remove() }
         let before = try Self.sha256(fixture.file)
-        let recipe = Self.exposure065
+        try fixture.store.save(Self.sevenSettings, photoId: fixture.photoId)
 
-        let ok = await fixture.save.write(recipe, photoId: fixture.photoId)
-        #expect(ok)
-        #expect(MacEditSave.state(ok: ok, written: recipe, current: recipe) == .saved)
+        let turned = try fixture.store.turn(photoId: fixture.photoId, .clockwise)
+        await fixture.queue.schedule([fixture.photoId])
         await fixture.queue.flush()
 
+        #expect(turned != Self.sevenSettings)
+        #expect(turned.adjustments == Self.sevenSettings.adjustments)
         // ⌘Q, open again: the recipe is read back from the database file.
-        let reopened = try fixture.reopened()
-        let stored = try #require(try PhotoRecipeStore(database: reopened).recipe(photoId: fixture.photoId))
-        #expect(stored.adjustments.exposure == 0.65)
-        #expect(stored == recipe)
-        #expect(try Self.recipeInSidecar(of: fixture.folder) == recipe)
+        #expect(try PhotoRecipeStore(database: try fixture.reopened()).recipe(photoId: fixture.photoId) == turned)
+        #expect(try Self.recipeInSidecar(of: fixture.folder) == turned)
 
         #expect(try Self.sha256(fixture.file) == before)
         let names = try FileManager.default.contentsOfDirectory(atPath: fixture.folder.path).sorted()
         #expect(names == ["DSCF4127.RAF", "DSCF4127.xmp"])
     }
 
-    /// ⌘Q right after the change, before the queue's one-second beat: the
-    /// editor's `flushNow` path writes the row and the sidecar before it
-    /// returns — no task or timer of a quitting app is waited on.
-    @Test func quittingAtOnceStillWritesTheSidecar() async throws {
-        let fixture = try Fixture.make()
-        defer { fixture.remove() }
-        let before = try Self.sha256(fixture.file)
-        // A queue whose beat never comes during the test: only writeNow can write.
-        let slow = Fixture.queue(database: fixture.database, folder: fixture.folder, delay: .seconds(3600))
-        let save = MacEditSave(database: fixture.database, sidecars: slow)
-
-        #expect(save.writeNow(Self.exposure065, photoId: fixture.photoId))
-
-        #expect(FileManager.default.fileExists(atPath: fixture.sidecar.path))
-        #expect(try Self.recipeInSidecar(of: fixture.folder) == Self.exposure065)
-        #expect(try PhotoRecipeStore(database: try fixture.reopened()).recipe(photoId: fixture.photoId) == Self.exposure065)
-        #expect(try Self.sha256(fixture.file) == before)
-    }
-
-    /// Revert to Original, then ⌘Q at once: the sidecar loses the recipe
-    /// before the app goes, so the edit cannot come back from it (AC-46).
-    @Test func quittingRightAfterARevertClearsTheSidecar() async throws {
-        let fixture = try Fixture.make()
-        defer { fixture.remove() }
-        #expect(await fixture.save.write(Self.sevenSettings, photoId: fixture.photoId))
-        await fixture.queue.flush()
-        #expect(try Self.recipeInSidecar(of: fixture.folder) == Self.sevenSettings)
-
-        #expect(fixture.save.writeNow(.identity, photoId: fixture.photoId))
-        #expect(try Self.recipeInSidecar(of: fixture.folder) == nil)
-        #expect(try PhotoRecipeStore(database: try fixture.reopened()).recipe(photoId: fixture.photoId) == nil)
-    }
-
-    /// ⌘Q closes the editor's gate: a save queued behind it (an older
-    /// recipe) is dropped instead of landing after the quit's write.
-    @Test func aWriteQueuedBehindTheQuitIsDropped() async throws {
-        let fixture = try Fixture.make()
-        defer { fixture.remove() }
-        let gate = MacEditSave.QuitGate()
-        let save = MacEditSave(database: fixture.database, sidecars: fixture.queue, gate: gate)
-        var newest = Self.exposure065
-        newest.adjustments.exposure = 0.7
-
-        #expect(save.writeNowAndClose(newest, photoId: fixture.photoId))
-        #expect(await save.write(Self.exposure065, photoId: fixture.photoId) == false)
-        #expect(try PhotoRecipeStore(database: fixture.database).recipe(photoId: fixture.photoId) == newest)
-        #expect(try Self.recipeInSidecar(of: fixture.folder) == newest)
-    }
-
-    /// Read and Write .xmp Sidecars off: ⌘Q still keeps the edit in the
-    /// library, and nothing is written beside the file.
-    @Test func quittingWithSidecarsOffWritesOnlyTheLibrary() throws {
+    /// Read and Write .xmp Sidecars off: the edit stays in the library, and
+    /// nothing is written beside the file.
+    @Test func sidecarsOffWritesOnlyTheLibrary() async throws {
         let fixture = try Fixture.make()
         defer { fixture.remove() }
         var writer = SidecarWriter(database: fixture.database) { _, path in fixture.folder.appending(path: path) }
         writer.isEnabled = { false }
-        let save = MacEditSave(database: fixture.database, sidecars: SidecarWriteQueue(writer: writer, delay: .seconds(3600)))
+        let queue = SidecarWriteQueue(writer: writer, delay: .seconds(3600))
 
-        #expect(save.writeNow(Self.exposure065, photoId: fixture.photoId))
+        let turned = try fixture.store.turn(photoId: fixture.photoId, .clockwise)
+        await queue.schedule([fixture.photoId])
+        await queue.flush()
         #expect(!FileManager.default.fileExists(atPath: fixture.sidecar.path))
-        #expect(try PhotoRecipeStore(database: fixture.database).recipe(photoId: fixture.photoId) == Self.exposure065)
-    }
-
-    /// The toolbar's words through a save: "Saving…" while a newer change
-    /// waits, "Edited · Saved" once the last one landed, nothing at the
-    /// original, "Couldn't Save" when the write failed.
-    @Test func theToolbarSaysWhatTheWriteDid() {
-        let edit = Self.exposure065
-        var newer = edit
-        newer.adjustments.exposure = 0.7
-        #expect(MacEditSave.state(ok: true, written: edit, current: edit) == .saved)
-        #expect(MacEditSave.state(ok: true, written: edit, current: newer) == .saving)
-        #expect(MacEditSave.state(ok: true, written: .identity, current: .identity) == .unchanged)
-        #expect(MacEditSave.state(ok: false, written: edit, current: edit) == .failed)
-        #expect(MacEditSave.state(ok: false, written: edit, current: newer) == .failed)
-        #expect(MacEditSave.state(ok: true, written: .identity, current: edit) == .saving)
+        #expect(try fixture.store.recipe(photoId: fixture.photoId) == turned)
     }
 
     // MARK: AC-46
@@ -250,7 +180,8 @@ import UniformTypeIdentifiers
         defer { fixture.remove() }
         let before = try Self.sha256(fixture.file)
         let recipe = Self.sevenSettings
-        #expect(await fixture.save.write(recipe, photoId: fixture.photoId))
+        try fixture.store.save(recipe, photoId: fixture.photoId)
+        await fixture.queue.schedule([fixture.photoId])
         await fixture.queue.flush()
         #expect(try Self.recipeInSidecar(of: fixture.folder) == recipe)
 
@@ -260,14 +191,6 @@ import UniformTypeIdentifiers
         #expect(MacViewerEditState(await reverter.edits(of: fixture.photoId), keepsRecipe: true) != nil)
         #expect(await reverter.revert(fixture.photoId) == .reverted)
         #expect(MacViewerEditState(await reverter.edits(of: fixture.photoId), keepsRecipe: true) == nil)
-        await fixture.queue.flush()
-        #expect(try Self.recipeInSidecar(of: fixture.folder) == nil)
-
-        // The editor's `revert()`, saving `.identity`.
-        #expect(await fixture.save.write(recipe, photoId: fixture.photoId))
-        let ok = await fixture.save.write(.identity, photoId: fixture.photoId)
-        #expect(ok)
-        #expect(MacEditSave.state(ok: ok, written: .identity, current: .identity) == .unchanged)
         await fixture.queue.flush()
 
         let store = PhotoRecipeStore(database: try fixture.reopened())

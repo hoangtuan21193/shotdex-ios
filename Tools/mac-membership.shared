@@ -21,46 +21,13 @@ Features/ServerUpload/ServerUploadIndex.swift
 Features/Ingest/IngestModel.swift
 Features/Duplicates/DuplicatesModel.swift
 Features/Duplicates/DuplicateReviewSession.swift
-# Video Studio model, shared with the Mac (MAC_LOOP row 49): one model for every device.
-Features/VideoStudio/VideoStudioPlatform.swift
-Features/VideoStudio/VideoStudioModel.swift
-Features/VideoStudio/VideoStudioModel+Captions.swift
-Features/VideoStudio/VideoStudioModel+Ducking.swift
-Features/VideoStudio/VideoStudioModel+ExportPresets.swift
-Features/VideoStudio/VideoStudioModel+FrameTrim.swift
-Features/VideoStudio/VideoStudioModel+InOut.swift
-Features/VideoStudio/VideoStudioModel+SaveLook.swift
-Features/VideoStudio/VideoStudioModel+Skim.swift
-Features/VideoStudio/VideoDuckingModel.swift
-Features/VideoStudio/VideoDraftAutosave.swift
-Features/VideoStudio/VideoCaptionSession.swift
-Features/VideoStudio/VideoBeatsModel.swift
-Features/VideoStudio/VideoScopeModel.swift
-Features/Editing/EditorPresetSource.swift
-Features/VideoStudio/VideoStudioCopy+Beats.swift
-Features/VideoStudio/VideoStudioCopy+Captions.swift
-Features/VideoStudio/VideoStudioCopy+Compare.swift
-Features/VideoStudio/VideoStudioCopy+Ducking.swift
-Features/VideoStudio/VideoStudioCopy+FrameTrim.swift
-Features/VideoStudio/VideoStudioCopy+Group.swift
-Features/VideoStudio/VideoStudioCopy+Keyboard.swift
-Features/VideoStudio/VideoStudioCopy+Look.swift
-Features/VideoStudio/VideoStudioCopy+Presets.swift
-Features/VideoStudio/VideoStudioTools.swift
-Features/VideoStudio/VideoStudioMetrics.swift
-Features/VideoStudio/VideoStudioModelTypes.swift
 Features/Library/VideoAudioSession.swift
-Features/VideoStudio/VideoWaveform.swift
-Features/VideoStudio/VideoLookTile.swift
-Features/VideoStudio/VideoLookThumbnails.swift
-Features/VideoStudio/VideoKeyboardRouter.swift
-Features/VideoStudio/VideoClipPanelSections.swift
 # Event Albums model + auto-update, shared with the Mac (FS-25).
 Features/EventAlbums/EventAlbumsModel.swift
 # Markup's model: one for iPhone, iPad and the Mac (FS-05).
 Features/Markup/MarkupModel.swift
 # People and Pets scan, shared with the Mac (Settings › Sources, INTENTS_LOOP row 5).
 Features/Settings/SubjectScanModel.swift
-# The shared lists' keys as SwiftUI's (FS-18.01b, AC-23): the Mac editor and menu bar use them too.
+# The shared lists' keys as SwiftUI's (FS-18.01b, AC-23): the Mac menu bar uses them too.
 Features/Shared/ShortcutKeyEquivalent.swift
 Features/Shared/MetadataLevel+Labels.swift

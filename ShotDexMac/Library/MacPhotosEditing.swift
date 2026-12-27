@@ -3,21 +3,17 @@ import os
 import Photos
 import ShotDexKit
 
-/// A Photos library picture opened for editing: the file the editor renders
+/// A Photos library picture opened for editing: the file an edit is drawn from
 /// and the edit Photos holds for it (ShotDex's adjustment data), if any.
 struct MacPhotosOpened: Sendable {
     let url: URL
     let committed: PhotoEditRecipe?
     /// `committed` is all of the edit: no layer was dropped as unreadable.
     var isWhole = true
-    /// When Photos last changed the picture: a draft written after it is
-    /// work the user did here and never got into Photos (a crash, a failed
-    /// close); one written before it is older than Photos.
-    var modified: Date?
 }
 
-/// How a Photos library picture is read and written back. Done writes the
-/// edit into the asset (FS-03.06 §2 Save Changes): Photos and the iPhone see
+/// How a Photos library picture is read and written back (Rotate). `done` writes
+/// the edit into the asset (FS-03.06 §2 Save Changes): Photos and the iPhone see
 /// it, Photos' own Revert still works. The demo has its own, which never
 /// reaches PhotoKit.
 @MainActor
@@ -29,7 +25,7 @@ protocol MacPhotosEditing: AnyObject {
     /// the new file when that went, nil when it did not (the next Done opens it).
     func done(_ assetId: String, recipe: PhotoEditRecipe, renderRecipe: PhotoEditRecipe) async throws -> URL?
     func close(_ assetId: String)
-    /// The editor went: every session and its temporary original goes too.
+    /// The caller is done: every session and its temporary original goes too.
     func releaseAll()
 }
 
@@ -58,7 +54,7 @@ final class MacPhotosLibraryEditor: MacPhotosEditing {
             try await service.loadSource($0, in: session)
         }
         sessions[assetId] = (session, source)
-        return MacPhotosOpened(url: source.info.url, committed: session.recalledRecipe, isWhole: session.recallsWholeEdit, modified: asset.modificationDate)
+        return MacPhotosOpened(url: source.info.url, committed: session.recalledRecipe, isWhole: session.recallsWholeEdit)
     }
 
     func done(_ assetId: String, recipe: PhotoEditRecipe, renderRecipe: PhotoEditRecipe) async throws -> URL? {

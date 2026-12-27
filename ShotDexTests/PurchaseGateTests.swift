@@ -67,7 +67,7 @@ final class PurchaseGateTests {
         let expected: [PaidAction: (GateReason, GateKind)] = [
             .editorSave: (.savingEdits, .save), .editorSaveAsCopy: (.savingEdits, .save),
             .photoExport: (.exportingEditedPhotos, .save), .editorShare: (.savingEdits, .save),
-            .pasteEdits: (.savingEdits, .save), .batchEdit: (.savingEdits, .save),
+            .pasteEdits: (.savingEdits, .save),
             .viewerRotate: (.savingRotatedPhotos, .save), .viewerTrim: (.savingTrimmedVideos, .save),
             .serverEditSave: (.savingEdits, .save),
             .videoStudioExport: (.exportingVideo, .save), .videoStudioShare: (.exportingVideo, .save),

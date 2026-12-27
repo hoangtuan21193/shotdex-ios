@@ -112,7 +112,7 @@ extension MacTheme {
     /// Tier D, pixel surfaces (Compare): always dark, the values of the
     /// editor's `EditorTheme` (iOS target) — MAC_STYLE "Mac mindset".
     enum Editor {
-        /// A glyph's cell in a narrow toolbar capsule (editor tools, Cull's Loupe · Grid)
+        /// A glyph's cell in a narrow toolbar capsule (Cull's Loupe · Grid)
         /// and the glyph in it.
         static let glyphCell = CGSize(width: 34, height: 32)
         static let glyphSize: CGFloat = 14
@@ -129,18 +129,16 @@ extension MacTheme {
         static let keycapStroke = Color.white.opacity(0.28)
         /// Over a Rejected photo's tile: it reads as set aside.
         static let rejectedShade = Color.black.opacity(0.55)
-        /// A chip over the picture (the trim HUD): black at 62 %.
-        static let hud = Color.black.opacity(0.62)
         /// The dashed line down the frame's middle while a title sits on it
-        /// (board `MAC_VideoText`, `t.yellow`).
+        /// (`t.yellow`).
         static let centerGuide = Color(red: 0xFF / 255, green: 0xD6 / 255, blue: 0x0A / 255)
         /// `#EB9526`.
         static let accent = Color(red: 0xEB / 255, green: 0x95 / 255, blue: 0x26 / 255)
 
-        // The photo editor (board `MAC_Edit`).
+        // Inspectors and toolbars.
         /// `#0E0E0E`: the inspector's ground.
         static let inspector = Color(red: 0x0E / 255, green: 0x0E / 255, blue: 0x0E / 255)
-        /// `#1C1C1C`: a card in the inspector (the histogram).
+        /// `#1C1C1C`: a card in the inspector.
         static let control = Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1C / 255)
         /// A value field: its ground and its edge.
         static let field = Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255)
@@ -149,33 +147,23 @@ extension MacTheme {
         static let sliderTrack = Color(red: 0x2A / 255, green: 0x2A / 255, blue: 0x2A / 255)
         /// A pressed or on control.
         static let pressed = Color.white.opacity(0.12)
-        /// The inspector lying over the photo in a narrow window (FS-18.01 §4):
-        /// the shadow that lifts it off the picture (board `MAC_Edit` compact).
-        static let overlayShadow = Color.black.opacity(0.55)
-        static let overlayShadowRadius: CGFloat = 12
         /// The toolbar's glass capsule.
         static let glass = Color(red: 30 / 255, green: 30 / 255, blue: 32 / 255).opacity(0.74)
         static let glassStroke = Color.white.opacity(0.10)
-        /// The histogram's channels, screened over each other.
+        /// The system's red, green and blue on a dark ground.
         static let channelRed = Color(red: 255 / 255, green: 69 / 255, blue: 58 / 255)
         static let channelGreen = Color(red: 48 / 255, green: 209 / 255, blue: 88 / 255)
         static let channelBlue = Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255)
-        static let histogramRed = channelRed.opacity(0.6)
-        static let histogramGreen = channelGreen.opacity(0.55)
-        static let histogramBlue = channelBlue.opacity(0.6)
 
-        // Inspector controls (board `MAC_EditColor`).
+        // Inspector controls.
         /// `fill2`: a segmented control's track, with a hairline edge.
         static let segmentTrack = Color(red: 0x2C / 255, green: 0x2C / 255, blue: 0x2E / 255)
         /// `segOn`: the chosen segment, an on button.
         static let segmentOn = Color.white.opacity(0.20)
         static let segmentRadius: CGFloat = 4
-        /// A card drawn on the inspector (the curve).
+        /// A card drawn on the inspector.
         static let cardRadius: CGFloat = 8
         static let cardFill = Color.white.opacity(0.03)
-        static let curveGrid = Color.white.opacity(0.08)
-        static let curveHistogram = Color.white.opacity(0.10)
-        static let curveGuide = Color.white.opacity(0.28)
         /// `t.fill`: a push button or pill on the inspector.
         static let fill = Color.white.opacity(0.07)
         /// `rowSel`: the picked row of an inspector list.
@@ -184,67 +172,17 @@ extension MacTheme {
         static let buttonRadius: CGFloat = 8
         /// An Add Layer tile (board `MAC_Markup`).
         static let tileRadius: CGFloat = 10
-        /// The mask overlay's red (the renderer's tint, as a swatch).
-        static let maskOverlay = Color(red: 1, green: 0.23, blue: 0.19)
         /// A list row's little picture: corner and edge.
         static let thumbnailRadius: CGFloat = 3
         static let thumbnailStroke = Color.white.opacity(0.18)
-        /// The ± / ∩ badge on a mask's area row.
-        static let badgeFill = Color.white.opacity(0.16)
-        /// `t.dim`: what is there but not in force (a history step past the one shown).
-        static let dim = Color.white.opacity(0.35)
         /// A layer's turn knob over the photo.
         static let knobFill = Color(red: 20 / 255, green: 20 / 255, blue: 22 / 255).opacity(0.85)
-        /// A text layer's tile in the layer list (shapes tint it with their colour).
-        static let layerTile = Color.white.opacity(0.14)
         /// Over the photo: a tool's lines in white with a dark halo.
         static let overlayHalo = Color.black.opacity(0.55)
-        /// Under small text laid over a picture (the curve readout, the loupe's hex).
+        /// Under small text laid over a picture (a loupe's hex).
         static let readoutShade = Color.black.opacity(0.72)
 
-        // The crop frame (board `MAC_EditCrop`).
-        /// Over the photo outside the frame.
-        static let cropDim = Color.black.opacity(0.62)
-        /// The thirds; brighter while a handle is held.
-        static let cropGrid = Color.white.opacity(0.38)
-        static let cropGridActive = Color.white.opacity(0.55)
-        static let cropOutline = Color.white.opacity(0.9)
         /// Icon buttons and wide buttons in the inspector.
         static let controlRadius: CGFloat = 6
-    }
-}
-
-extension MacTheme {
-    /// The Video Studio timeline (board `MAC_VideoStudio`, tier D). `#57BFD1`
-    /// is the timeline's own selection colour and lives nowhere else
-    /// (MAC_STYLE "Accent").
-    enum Timeline {
-        static let selection = Color(red: 0x57 / 255, green: 0xBF / 255, blue: 0xD1 / 255)
-        static let selectionFill = selection.opacity(0.16)
-        static let destructive = Color(red: 0xFF / 255, green: 0x6B / 255, blue: 0x5E / 255)
-        /// `t.trackBorder`: a block's edge, the drop row's dashes.
-        static let trackBorder = Color.white.opacity(0.12)
-        /// `t.trackChip`: a lane's header and the name chip on a block.
-        static let trackChip = Color.white.opacity(0.08)
-        /// `t.emptyLane`: a lane's ground where nothing is.
-        static let emptyLane = Color.white.opacity(0.04)
-        /// `t.divider`: ruler ticks and the lines between rows.
-        static let divider = Color.white.opacity(0.07)
-        /// `#2A2B30`: a text or sticker block.
-        static let textBlock = Color(red: 0x2A / 255, green: 0x2B / 255, blue: 0x30 / 255)
-        /// `#1B2026`: a music block, under its waveform.
-        static let musicBlock = Color(red: 0x1B / 255, green: 0x20 / 255, blue: 0x26 / 255)
-        /// `t.wave`: the waveform's bars.
-        static let wave = Color.white.opacity(0.42)
-        /// The playhead and the handles on blocks.
-        static let playhead = Color.white
-        /// The ✓ / ×2 badge on a media item the project uses.
-        static let badge = Color.white
-        /// A picked item in the media browser (MAC_STYLE: white ring on tier D).
-        static let itemRing = Color.white
-        /// A music block's fade line.
-        static let fadeLine = Color.white.opacity(0.7)
-        /// A label laid over a picture (a clip's name, its length).
-        static let overPicture = Color.black.opacity(0.55)
     }
 }

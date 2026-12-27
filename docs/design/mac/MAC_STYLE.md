@@ -222,7 +222,7 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
 
 - The minimum is the window's **frame** (toolbar in): 1024×700 (`macWindowFrameMinimum`).
 - Under **1100pt** (`MacCompactLayout.width`): Cull's Loupe · Grid become glyphs in the tier-D tool
-  capsule — cell **34×32**, glyph **14pt** (`MacEditorMetrics.glyphCell/glyphSize`), name in the tooltip and for
+  capsule — cell **34×32**, glyph **14pt** (`MacTheme.Editor.glyphCell/glyphSize`), name in the tooltip and for
   VoiceOver; Show ▾ becomes its filter glyph (filled when not All).
 - Cull carries no system sidebar toggle (its own Back is the left button).
 - The photo editor and Video Studio have no way in on the Mac since 2026-12-27 (FS-18.01 §5a); their boards (`MAC_Edit*`,

@@ -12,8 +12,6 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     case editorShare
     /// Copy/Paste Edits onto other photos — saving into another photo.
     case pasteEdits
-    /// A Look or preset applied to several photos, any batch edit.
-    case batchEdit
     /// Rotate in the Viewer or on a selection (intent question 2).
     case viewerRotate
     /// Trim a video in the Viewer (intent question 2).
@@ -62,7 +60,7 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     /// The sentence the Unlock sheet opens with (FS-27 §3.2, second column).
     var reason: GateReason {
         switch self {
-        case .editorSave, .editorSaveAsCopy, .editorShare, .pasteEdits, .batchEdit, .serverEditSave: .savingEdits
+        case .editorSave, .editorSaveAsCopy, .editorShare, .pasteEdits, .serverEditSave: .savingEdits
         case .photoExport: .exportingEditedPhotos
         case .viewerRotate: .savingRotatedPhotos
         case .viewerTrim: .savingTrimmedVideos
@@ -84,7 +82,7 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     var followUp: GateFollowUp {
         switch self {
         case .editorSave, .editorSaveAsCopy, .editorShare, .serverEditSave: .editsStayOpen
-        case .photoExport, .pasteEdits, .batchEdit, .viewerRotate: .photosUnchanged
+        case .photoExport, .pasteEdits, .viewerRotate: .photosUnchanged
         case .videoStudioExport, .videoStudioShare: .draftKept
         case .collageSave, .markupSave, .combineSave, .resizeSave: .workStaysOpen
         case .viewerTrim, .compressVideos: .originalsKept

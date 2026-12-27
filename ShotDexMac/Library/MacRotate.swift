@@ -94,7 +94,7 @@ final class MacPhotoRotator {
             skipped.unreadable = unreadable
             for (id, recipe) in saved { dependencies.rotations.set(id, recipe: recipe) }
             done.recipeIds = saved.map(\.0)
-            // The sidecars carry the turn on to the folder, as an editor save does (FS-19).
+            // The sidecars carry the turn on to the folder, as a revert does (FS-19).
             // A turn back to the original leaves no edit.
             if !saved.isEmpty {
                 await dependencies.sidecarQueue.schedule(saved.filter(\.1.isIdentity).map(\.0), dropsEdit: true)
