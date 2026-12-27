@@ -151,6 +151,47 @@ import UniformTypeIdentifiers
         #expect(PhotoTurnsTests.corners(shown) == ["white", "white", "green", "green"])
     }
 
+    /// A look made in the photo editor before it was removed: Photos hands
+    /// back the original and the recipe, so Save Changes and Rotate draw the
+    /// look again and keep it, and Revert still brings the original back.
+    @Test func anEarlierLookSurvivesSaveChangesRotateAndRevert() async throws {
+        var earlier = PhotoEditRecipe.identity
+        earlier.adjustments.blackAndWhite = 1
+        earlier.filter = .mono
+        let photo = try await Self.makePhoto(edit: PhotoEditRecipe.formatIdentifier, data: JSONEncoder().encode(earlier))
+        let id = photo.localIdentifier, dependencies = AppDependencies.preview()
+        try MetadataStore(database: dependencies.database).saveBatch([PhotoMarksStoreTests.record(id)], cursorAssetId: nil)
+
+        let model = await Self.open(photo, dependencies.photoEditing)
+        #expect(model.loadFailure == nil && model.recipe.adjustments == earlier.adjustments && model.recipe.filter == .mono)
+        Self.addBox(model)
+        #expect(await model.saveChanges() != nil, "\(model.errorMessage ?? "-")")
+        model.close()
+        let marked = try await Self.shown(id)
+        #expect(Self.colorfulness(marked) < 24 && marked.width == 40)
+        #expect(PhotoTurnsTests.corners(marked).first == "white")
+
+        dependencies.photoRotator.rotate([id], .clockwise)
+        await dependencies.photoRotator.settle()
+        let turned = try await Self.shown(id)
+        #expect(Self.colorfulness(turned) < 24 && turned.width == 20 && turned.height == 40)
+        #expect(PhotoTurnsTests.corners(turned)[1] == "white")
+        let saved = try #require(await dependencies.photoEditing.savedRecipe(of: try Self.asset(id)))
+        #expect(saved.adjustments == earlier.adjustments && saved.filter == .mono && saved.overlays.count == 1)
+        #expect(saved.crop.quarterTurns == 1)
+
+        #expect(await dependencies.photoReverter.revert(id) == .reverted)
+        #expect(try await Self.corners(id) == PhotoTurnsTests.turned(0))
+    }
+
+    /// How far the most coloured pixel is from grey, 0…255.
+    private static func colorfulness(_ image: CGImage) -> Int {
+        let bytes = KeptOriginalTests.bytes(of: image)
+        return stride(from: 0, to: bytes.count, by: 4).map { i in
+            Int(max(bytes[i], bytes[i + 1], bytes[i + 2])) - Int(min(bytes[i], bytes[i + 1], bytes[i + 2]))
+        }.max() ?? 0
+    }
+
     /// The viewer asked for a photo again after Save Changes and got the
     /// picture it had: decoded copies are kept by the photo's id, and nothing
     /// told the library this one had changed. Through the app's own wiring,
