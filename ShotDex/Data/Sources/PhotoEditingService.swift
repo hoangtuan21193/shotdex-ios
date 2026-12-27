@@ -600,6 +600,34 @@ final class PhotoEditingService {
         return PhotoSaveResult(assetID: id, format: format, fellBackToJPEG: format != requested)
     }
 
+    /// The photo carries an edit made in Photos or another app: a picture, with
+    /// nothing ShotDex could draw again on another of its files.
+    func isEditedElsewhere(_ asset: PHAsset) async -> Bool {
+        guard asset.hasAdjustments else { return false }
+        return await savedRecipe(of: asset) == nil
+    }
+
+    /// The photo was edited, or its edit removed, after it was opened.
+    struct ChangedMeanwhile: LocalizedError {
+        var errorDescription: String? {
+            String(localized: "This photo was edited somewhere else while Markup was open. Save as Copy to keep your layers without replacing that edit.",
+                   comment: "Markup: why Save Changes did not write")
+        }
+    }
+
+    /// Throws when the photo's edit is no longer the one `session` opened: a
+    /// save would put that one back over it. The date alone does not tell — a
+    /// heart or a sync moves it too — so the edit itself is read again.
+    func checkUnchanged(_ session: PhotoEditingSession) async throws {
+        guard let asset = session.asset, let opened = session.contentInput,
+              let now = PHAsset.fetchAssets(withLocalIdentifiers: [asset.localIdentifier], options: nil).firstObject,
+              now.modificationDate != asset.modificationDate else { return }
+        guard now.hasAdjustments == asset.hasAdjustments else { throw ChangedMeanwhile() }
+        guard now.hasAdjustments else { return }
+        let edits = [opened.adjustmentData, try await requestContentEditingInput(for: now).adjustmentData]
+        guard edits[0]?.formatIdentifier == edits[1]?.formatIdentifier, edits[0]?.data == edits[1]?.data else { throw ChangedMeanwhile() }
+    }
+
     /// See `saveCopy` for why the attached and the rendered recipe can differ.
     ///
     /// No metadata choice: the photo stays in the library, so its date and

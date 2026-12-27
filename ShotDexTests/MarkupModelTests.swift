@@ -6,7 +6,9 @@ import ImageIO
 import PencilKit
 import Photos
 import ShotDexKit
+import SwiftUI
 import Testing
+import UIKit
 @testable import ShotDex
 
 /// FS-05 — Markup's own model, on photos in a folder (no photo library).
@@ -83,6 +85,29 @@ import Testing
         #expect(bench.model.preview != nil)
         #expect(bench.model.aspect == 1.5)
         #expect(bench.model.shortEdgePixels == 400)
+    }
+
+    /// AC-93: a photo still opening (an iCloud download can take a minute)
+    /// takes no layers: the edit read after them would replace them, and a
+    /// save would then have written the photo without its earlier edit.
+    @Test func aPhotoStillOpeningTakesNoLayers() async throws {
+        var earlier = PhotoEditRecipe.identity
+        earlier.crop.quarterTurns = 1
+        let bench = try await bench(earlier)
+        defer { bench.clean() }
+        let model = MarkupModel(origin: bench.model.origin, service: bench.service, metadata: Self.metadata)
+        let opening = Task { await model.load() }
+        while !model.isLoading { await Task.yield() }
+        model.addText()
+        model.addDrawing()
+        model.addShape(.oval)
+        model.apply(SignaturePreset(name: "Me", createdAt: Date(), layers: [.shape(.line)]))
+        #expect(model.recipe.overlays.isEmpty && !model.isEditingText)
+        await opening.value
+        #expect(!model.hasChanges && !model.canUndo && model.recipe.crop == earlier.crop)
+        model.addShape(.oval)
+        #expect(model.recipe.overlays.count == 1)
+        model.close()
     }
 
     /// AC-40: each kind adds one layer, selected, and Undo takes that one away.
@@ -454,6 +479,137 @@ import Testing
             return pixel
         }
         #expect(zip(middle[0], middle[1]).allSatisfy { abs(Int($0) - Int($1)) <= 1 })
+    }
+
+    /// AC-47: a logo with a clear background leaves the photo seen around it.
+    @Test func aClearLogoStaysClearInTheCopy() async throws {
+        let bench = try await bench()
+        defer { bench.clean() }
+        let store = OverlayImageStore()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let logo = UIGraphicsImageRenderer(size: CGSize(width: 90, height: 90), format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 30, y: 30, width: 30, height: 30))
+        }
+        let id = try store.store(pngData: try #require(logo.pngData()))
+        defer { store.remove(id: id) }
+        guard case .file(let plain) = await bench.model.saveCopy(format: .jpeg, metadata: .all)?.result else {
+            Issue.record("not saved: \(bench.model.errorMessage ?? "-")")
+            return
+        }
+        bench.model.addImage(id: id, assetIdentifier: nil)
+        bench.model.updateSelectedLayer {
+            $0.size = 0.5
+            $0.center = .center
+        }
+        guard case .file(let marked) = await bench.model.saveCopy(format: .jpeg, metadata: .all)?.result else {
+            Issue.record("not saved: \(bench.model.errorMessage ?? "-")")
+            return
+        }
+        let context = CIContext()
+        func pixel(_ url: URL, _ x: Int, _ y: Int) throws -> [Int] {
+            var bytes = [UInt8](repeating: 0, count: 4)
+            context.render(try #require(CIImage(contentsOf: url)), toBitmap: &bytes, rowBytes: 4, bounds: CGRect(x: x, y: y, width: 1, height: 1),
+                           format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+            return bytes.prefix(3).map(Int.init)
+        }
+        let middle = try pixel(marked, 300, 200)
+        #expect(middle[0] > 200 && middle[1] < 60 && middle[2] < 60, "\(middle)")
+        // Inside the logo's box, on its clear part.
+        let clear = try zip(pixel(marked, 300 - 60, 200 - 60), pixel(plain, 300 - 60, 200 - 60)).map { abs($0 - $1) }
+        #expect(clear.allSatisfy { $0 <= 6 }, "\(clear)")
+    }
+
+    /// AC-55: a font this device does not have draws in another one, and is said to.
+    @Test func aFontThatIsNotHereIsSubstituted() {
+        let model = model()
+        model.addText()
+        model.commitText("Kyoto")
+        model.updateSelectedLayer {
+            $0.fontPostScriptName = "NoSuchFont-Bold"
+            $0.fontFamilyName = "No Such Font"
+        }
+        #expect(TextOverlayLayout.resolvedFont(for: model.selectedLayer!, pointSize: 20).didSubstitute)
+        #expect(PhotoRenderService.rasterizedOverlayImage(model.exportRecipe.overlays, extent: CGRect(x: 0, y: 0, width: 600, height: 400)) != nil)
+    }
+
+    /// AC-68: the caption drawn live over the photo and the one in the
+    /// picture sit on the same pixels, so it does not jump when let go of.
+    @Test(arguments: [0.0, 30]) func letGoOfTheCaptionStaysWhereItIs(_ degrees: Double) throws {
+        let model = model()
+        model.addText()
+        model.commitText("{camera} · Kyoto\nsecond line")
+        model.updateSelectedLayer {
+            $0.size = 0.09
+            $0.center = NormalizedPoint(x: 0.42, y: 0.61)
+        }
+        model.rotateSelectedLayer(to: degrees)
+        let rect = CGRect(x: 0, y: 0, width: 600, height: 400)
+        let live = ImageRenderer(content: EditorOverlayProxyLayer(controller: model, imageRect: rect, images: [:], selectedID: model.selectedLayerID)
+            .frame(width: rect.width, height: rect.height))
+        live.scale = 1
+        let baked = PhotoRenderService.applyOverlays(model.exportRecipe.overlays, to: CIImage(color: .clear).cropped(to: rect))
+        let boxes = try [try #require(live.cgImage), try #require(CIContext().createCGImage(baked, from: rect))].map(Self.inkBox)
+        for (a, b) in zip(boxes[0], boxes[1]) { #expect(abs(a - b) <= 1, "\(boxes)") }
+        #expect(boxes[0][2] - boxes[0][0] > 100)
+    }
+
+    /// The least and most x and y with anything drawn on them.
+    private static func inkBox(_ image: CGImage) throws -> [Int] {
+        let width = image.width, height = image.height
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        let context = try #require(CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                             space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var box = [width, height, -1, -1]
+        for y in 0..<height {
+            for x in 0..<width where bytes[(y * width + x) * 4 + 3] > 100 {
+                box = [min(box[0], x), min(box[1], y), max(box[2], x), max(box[3], y)]
+            }
+        }
+        return box
+    }
+
+    /// AC-95: a 48MP photo with a stroke across it, a caption and a loupe
+    /// saves at full size; how far the app's memory rises is bounded.
+    @Test func a48MPSaveStaysInMemory() async throws {
+        let bench = try await bench(width: 8064, height: 6048)
+        defer { bench.clean() }
+        let model = bench.model
+        model.addMagnifier()
+        model.addText()
+        model.commitText("{camera} · 48MP")
+        model.addDrawing()
+        model.setStrokes(Self.strokes(8), canvasSize: Self.canvas, in: try #require(model.selectedLayerID))
+        await model.settlePreview()
+        _ = await FootprintSampler.waitForQuietProcess()
+        let before = FootprintSampler.current(), sampler = FootprintSampler()
+        sampler.start()
+        let saved = await model.saveCopy(format: .jpeg, metadata: .all)
+        let peak = sampler.stop()
+        guard case .file(let url) = saved?.result else {
+            Issue.record("not saved: \(model.errorMessage ?? "-")")
+            return
+        }
+        let size = try Self.pixels(url)
+        #expect(size.width == 8064 && size.height == 6048)
+        let rise = Int64(peak) - Int64(before)
+        print("FOOTPRINT 48MP Markup save: +\(rise / 1_048_576) MB over \(before / 1_048_576) MB")
+        #expect(rise < 900 << 20)
+    }
+
+    /// AC-60: a tap beside a layer hides its frame; touching the layer brings it back.
+    @Test func touchingALayerBringsItsFrameBack() throws {
+        let model = model()
+        model.addShape(.oval)
+        let id = try #require(model.selectedLayerID)
+        #expect(model.pickedLayerID == id)
+        model.isSelectionBoxHidden = true
+        #expect(model.pickedLayerID == nil && model.selectedLayerID == id)
+        model.pickLayer(id)
+        #expect(!model.isSelectionBoxHidden && model.pickedLayerID == id)
     }
 
     /// AC-91: a folder that cannot be written says so; the layers stay.

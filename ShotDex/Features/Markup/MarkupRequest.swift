@@ -45,6 +45,10 @@ struct MarkupRequest: Identifiable {
         let choice = EditSourceChoice(
             resources: EditSourcePrompt.resources(of: asset), rawIsReadable: !index.isCameraUnreadable(assetId: photoId)
         )
+        // Only the picture has another app's edit: no file to choose (AC-94).
+        if choice.isPair, await dependencies.photoEditing.isEditedElsewhere(asset) {
+            return MarkupRequest(origin: .asset(asset), metadata: metadata, album: album, onSaved: onSaved)
+        }
         guard let source = await pick(choice) else { return nil }
         return MarkupRequest(origin: .asset(asset), metadata: metadata, album: album, source: source.value, onSaved: onSaved)
     }

@@ -41,10 +41,10 @@ struct MarkupScreen: View {
     @State private var isRemoveAllShown = false
     @State private var isRenameShown = false
     @State private var isPresetNameShown = false
-    @State private var isReplacePresetShown = false
     @State private var isImagePickerShown = false
     @State private var replacesImage = false
     @State private var isAddingImage = false
+    @State private var isImageFailureShown = false
     @State private var name = ""
 
     var body: some View {
@@ -180,7 +180,7 @@ struct MarkupScreen: View {
                 panelTop(model, metrics)
                 ScrollView {
                     if shownPanel(model) == .add {
-                        MarkupTiles(metrics: metrics, add: { add($0, to: model) })
+                        tiles(model, metrics)
                     } else if shownPanel(model) == .layers {
                         layerList(model, metrics)
                     } else {
@@ -242,6 +242,7 @@ struct MarkupScreen: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             MarkupPresetsButton(height: MarkupPanelMetrics.rowHeight) { isPresetListShown = true }
+                .modifier(OnceOpen(model: model))
         }
     }
 
@@ -293,6 +294,7 @@ struct MarkupScreen: View {
                     DuoRailCell(systemImage: "signature", accessibilityLabel: String(localized: "Presets", comment: "Markup: opens the saved sets of layers")) {
                         isPresetListShown = true
                     }
+                    .modifier(OnceOpen(model: model))
                 }
             }
             .frame(width: DuoRail.width(trailingInset: proxy.safeAreaInsets.trailing))
@@ -315,7 +317,7 @@ struct MarkupScreen: View {
             switch panel {
             case .add:
                 railTitle(Text("Add Layer", comment: "Markup: adds a layer"))
-                MarkupTiles(metrics: metrics, add: { add($0, to: model) })
+                tiles(model, metrics)
             case .layers:
                 railTitle(Text("Layers", comment: "Markup: the list of layers"))
                 layerList(model, metrics)
@@ -366,7 +368,7 @@ struct MarkupScreen: View {
                 .padding(.top, AppTheme.Spacing.xs)
                 ScrollView {
                     if shownPanel(model) == .add {
-                        MarkupTiles(metrics: metrics, add: { add($0, to: model) })
+                        tiles(model, metrics)
                             .padding(.top, AppTheme.Spacing.xs)
                     } else {
                         VStack(spacing: 0) {
@@ -481,9 +483,10 @@ struct MarkupScreen: View {
                 }
                 section(.add, String(localized: "Add Layer", comment: "Markup: adds a layer")) {
                     MarkupPresetsButton(height: AppTheme.Size.minTouch, width: MarkupLayoutMetrics.widePresetsWidth) { isPresetListShown = true }
+                        .modifier(OnceOpen(model: model))
                         .padding(.trailing, AppTheme.Spacing.sm)
                 } content: {
-                    MarkupTiles(metrics: metrics, add: { add($0, to: model) })
+                    tiles(model, metrics)
                         .padding(.top, AppTheme.Spacing.xs + 2)
                 }
                 .id(MarkupChrome.Section.add)
@@ -616,6 +619,10 @@ struct MarkupScreen: View {
         MarkupChrome.shown(chrome.panel, hasLayers: !model.recipe.overlays.isEmpty)
     }
 
+    private func tiles(_ model: MarkupModel, _ metrics: MarkupMetrics) -> some View {
+        MarkupTiles(metrics: metrics, add: { add($0, to: model) }).modifier(OnceOpen(model: model))
+    }
+
     private func settings(_ model: MarkupModel, _ metrics: MarkupMetrics) -> some View {
         MarkupLayerSettings(model: model, chrome: chrome, metrics: metrics, actions: actions(model))
     }
@@ -742,7 +749,7 @@ struct MarkupScreen: View {
     private func place(_ png: Data, _ assetIdentifier: String?, on model: MarkupModel) {
         isAddingImage = false
         guard let id = try? dependencies.overlayImages.store(pngData: png) else {
-            model.errorMessage = String(localized: "The picture couldn't be added.", comment: "Markup: adding an image layer failed")
+            isImageFailureShown = true
             return
         }
         if replacesImage, model.selectedLayer?.kind == .image {
@@ -853,7 +860,7 @@ struct MarkupScreen: View {
                     onPick: { png, assetIdentifier in place(png, assetIdentifier, on: model) },
                     onFailure: {
                         isAddingImage = false
-                        model.errorMessage = String(localized: "The picture couldn't be added.", comment: "Markup: adding an image layer failed")
+                        isImageFailureShown = true
                     },
                     onBegin: { isAddingImage = true }
                 )
@@ -878,9 +885,12 @@ struct MarkupScreen: View {
                     Button("OK", role: .cancel) { dismiss() }
                 }
             } message: { Text(verbatim: $0.message) }
-            // The save sheet says its own failures.
+            .alert(Text("Couldn't Add Image", comment: "Markup: alert title"), isPresented: $isImageFailureShown) {
+                Button("OK", role: .cancel) {}
+            } message: { Text("The picture couldn't be added.", comment: "Markup: adding an image layer failed") }
+            // A picture that would not draw; the save sheet says its own failures.
             .alert(
-                Text("Couldn't Add Image", comment: "Markup: alert title"),
+                Text("Markup", comment: "Title of the tool that puts text, shapes and drawings on a photo"),
                 isPresented: Binding(get: { model.errorMessage != nil && !isSaveShown }, set: { if !$0 { model.errorMessage = nil } })
             ) {
                 Button("OK", role: .cancel) {}
@@ -928,6 +938,18 @@ private struct MarkupDialogs: ViewModifier {
 
     func body(content: Content) -> some View {
         questions(alerts(sheets(AnyView(content))))
+    }
+}
+
+/// Adding a layer waits for the photo: until its edit is read there is
+/// nothing to add to (FS-05.05 AC-93).
+private struct OnceOpen: ViewModifier {
+    let model: MarkupModel
+
+    func body(content: Content) -> some View {
+        content
+            .disabled(model.isLoading)
+            .opacity(model.isLoading ? EditorTheme.rowDisabled : 1)
     }
 }
 

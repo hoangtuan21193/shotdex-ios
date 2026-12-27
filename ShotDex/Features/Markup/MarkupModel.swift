@@ -146,11 +146,11 @@ final class MarkupModel {
         self.session = session
         let saved = session.recalledRecipe
         // An edit made in Photos or another app: start from its picture, not
-        // from the RAW under it.
+        // from the RAW under it, whichever file was asked for (AC-94).
         let isEditedElsewhere = saved == nil && origin.asset?.hasAdjustments == true
         let options = session.sourceOptions
-        guard let preferred = options.first(where: { $0.source == requestedSource })
-            ?? (isEditedElsewhere ? options.first { !$0.isRAW } : nil)
+        guard let preferred = (isEditedElsewhere ? options.first { !$0.isRAW } : nil)
+            ?? options.first(where: { $0.source == requestedSource })
             ?? session.preferredSource(for: saved)
         else { throw PhotoEditingError.missingSource }
         let loaded = try await ReadableSource.load(preferred: preferred, among: options, isRAW: \.isRAW) {
@@ -315,7 +315,7 @@ final class MarkupModel {
         layer.fontFamilyName = nextFont.familyName
         layer.fill = nextFill
         addEmpty(layer)
-        isEditingText = true
+        isEditingText = selectedLayerID == layer.id
     }
 
     /// Pen or Marker: strokes land in this new layer.
@@ -356,12 +356,14 @@ final class MarkupModel {
     }
 
     private func add(_ layers: [PhotoOverlay]) {
-        guard let last = layers.last else { return }
+        // The edit still being read would replace them (AC-93).
+        guard !isLoading, let last = layers.last else { return }
         change { $0.overlays += layers }
         show(last.id)
     }
 
     private func addEmpty(_ layer: PhotoOverlay) {
+        guard !isLoading else { return }
         endAllGestures()
         dropPendingLayer()
         pending = (layer.id, recipe, selectedLayerID)
@@ -750,6 +752,7 @@ final class MarkupModel {
             // The viewer adds the turn ShotDex keeps to what Photos holds:
             // take it out here, layers with it, or it would be there twice.
             let recipe = Self.turned(recipe, -self.shotDexTurns)
+            try await self.service.checkUnchanged(session)
             let saved = try await self.service.saveChanges(
                 session: session, source: source, recipe: recipe,
                 renderRecipe: recipe.expandingTokens(self.tokens), requestedFormat: .preserve

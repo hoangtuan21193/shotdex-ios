@@ -76,7 +76,7 @@ enum OverlayLayerGesture { case move, resize, rotate }
 
 extension PhotoEditorController: OverlayLayerEditing {
     var overlayLayers: [PhotoOverlay] { recipe.overlays }
-    var pickedLayerID: UUID? { selectedOverlayID }
+    var pickedLayerID: UUID? { isOverlayBoxHidden ? nil : selectedOverlayID }
     func pickLayer(_ id: UUID) { selectOverlay(id) }
     func beginLayerGesture(_ gesture: OverlayLayerGesture) { beginOverlayGesture() }
     func endLayerGesture(_ gesture: OverlayLayerGesture) { endOverlayGesture() }

@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreGraphics
 import CoreImage
 import Foundation
@@ -20,17 +21,20 @@ import UniformTypeIdentifiers
 
     /// A photo in Photos in four corner colours, dated and placed; with
     /// `edit`, its picture turned half round as the edit of that app.
-    private static func makePhoto(edit identifier: String? = nil, data: Data? = nil) async throws -> PHAsset {
+    private static func makePhoto(edit identifier: String? = nil, data: Data? = nil, original bytes: Data? = nil,
+                                  raw: URL? = nil) async throws -> PHAsset {
         try #require(PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized, "no photo access on this simulator")
         let folder = try PhotoTurnsTests.folder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let original = folder.appendingPathComponent("IMG_MARKUP.jpg"), edited = folder.appendingPathComponent("edited.jpg")
         try PhotoTurnsTests.write(.jpeg, to: original)
+        try bytes?.write(to: original)
         try PhotoTurnsTests.write(.jpeg, to: edited, picture: QuarterTurn.image(PhotoTurnsTests.picture(), turns: 2))
         var id: String?, failure: Error?
         try await PHPhotoLibrary.shared().performChanges {
             let creation = PHAssetCreationRequest.forAsset()
             creation.addResource(with: .photo, fileURL: original, options: nil)
+            if let raw { creation.addResource(with: .alternatePhoto, fileURL: raw, options: nil) }
             creation.creationDate = taken
             creation.location = CLLocation(latitude: 35.6, longitude: 139.7)
             guard let placeholder = creation.placeholderForCreatedAsset else { return }
@@ -247,6 +251,197 @@ import UniformTypeIdentifiers
             model.close()
             #expect(try await Self.corners(photo.localIdentifier) == expected)
         }
+    }
+
+    /// AC-94: a RAW + JPEG pair edited in Photos: its edit is a picture, which
+    /// the RAW does not have. Markup starts from it whichever file was asked
+    /// for, and nobody is asked.
+    @Test(.enabled(if: RAWFixtures.has(RAWFixtures.fuji))) func anotherAppsEditOfAPairStaysUnderTheLayers() async throws {
+        let raw = try #require(RAWFixtures.available(RAWFixtures.fuji))
+        let photo = try await Self.makePhoto(edit: "com.example.otherapp", raw: raw), service = PhotoEditingService()
+        #expect(PHAssetResource.assetResources(for: photo).contains { $0.type == .alternatePhoto })
+        #expect(await service.isEditedElsewhere(photo))
+        let request = await MarkupRequest.make(photoId: photo.localIdentifier, dependencies: AppDependencies.preview()) { _ in }
+        #expect(request != nil && request?.source == nil)
+        let model = MarkupModel(origin: .asset(photo), service: service, requestedSource: .raw)
+        await model.load()
+        #expect(model.recipe.source == .rendered)
+        Self.addBox(model)
+        #expect(await model.saveChanges() != nil, "\(model.errorMessage ?? "-")")
+        model.close()
+        #expect(try await Self.corners(photo.localIdentifier) == ["white", "white", "red", "green"])
+        // Now the edit is ShotDex's: the pair is asked about again.
+        #expect(await service.isEditedElsewhere(try Self.asset(photo.localIdentifier)) == false)
+        #expect(await service.isEditedElsewhere(try await Self.makePhoto()) == false)
+    }
+
+    /// AC-96: edited again while Markup was open — in Photos beside it, or in
+    /// another window. Save Changes would put the photo back to what Markup
+    /// opened: it says so instead, and Save as Copy still works.
+    @Test func anEditMadeMeanwhileIsNotWrittenOver() async throws {
+        let photo = try await Self.makePhoto()
+        let model = await Self.open(photo, PhotoEditingService()), other = await Self.open(photo, PhotoEditingService())
+        other.addShape(.rectangle)
+        other.updateSelectedLayer {
+            $0.center = NormalizedPoint(x: 0.75, y: 0.75)
+            $0.size = 1
+            $0.heightRatio = 0.5
+            $0.isFilled = true
+            $0.fill = .white
+        }
+        #expect(await other.saveChanges() != nil)
+        other.close()
+        let theirs = try await Self.corners(photo.localIdentifier)
+        #expect(theirs.last == "white")
+
+        Self.addBox(model)
+        #expect(await model.saveChanges() == nil)
+        #expect(model.errorMessage == PhotoEditingService.ChangedMeanwhile().localizedDescription)
+        #expect(model.recipe.overlays.count == 1 && model.hasChanges)
+        #expect(try await Self.corners(photo.localIdentifier) == theirs)
+        #expect(await model.saveCopy(format: .jpeg, metadata: .all) != nil)
+        model.close()
+
+        // A heart is no edit: that photo still saves.
+        let hearted = try await Self.makePhoto(), again = await Self.open(hearted, PhotoEditingService())
+        try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest(for: hearted).isFavorite = true }
+        Self.addBox(again)
+        #expect(await again.saveChanges() != nil, "\(again.errorMessage ?? "-")")
+        again.close()
+    }
+
+    /// AC-77 at 24MP: the copy has every pixel.
+    @Test func a24MPCopyKeepsItsSize() async throws {
+        let photo = try await Self.makePhoto(original: ServerEditHandoffTests.jpeg(width: 6000, height: 4000, gps: true))
+        let model = await Self.open(photo, PhotoEditingService())
+        Self.addBox(model)
+        guard case .copy(let id) = await model.saveCopy(format: .jpeg, metadata: .all)?.result else {
+            Issue.record("not saved: \(model.errorMessage ?? "-")")
+            return
+        }
+        model.close()
+        let copy = try Self.asset(id)
+        #expect(copy.pixelWidth == 6000 && copy.pixelHeight == 4000)
+        #expect(copy.creationDate == Self.taken && copy.location != nil)
+        #expect(try Self.asset(photo.localIdentifier).hasAdjustments == false)
+    }
+
+    /// AC-83, AC-84: a Live Photo's copy is a still with the layer; Save
+    /// Changes leaves it a Live Photo whose moving picture has the layer.
+    @Test func aLivePhotoIsCopiedStillAndChangedMoving() async throws {
+        let photo = try await Self.makeLivePhoto()
+        #expect(photo.mediaSubtypes.contains(.photoLive))
+        let model = await Self.open(photo, PhotoEditingService())
+        #expect(model.loadFailure == nil)
+        model.addShape(.rectangle)
+        model.updateSelectedLayer {
+            $0.center = NormalizedPoint(x: 0.25, y: 0.25)
+            $0.size = 1
+            $0.heightRatio = 0.5
+            $0.isFilled = true
+            $0.fill = .white
+        }
+        guard case .copy(let id) = await model.saveCopy(format: .jpeg, metadata: .all)?.result else {
+            Issue.record("not saved: \(model.errorMessage ?? "-")")
+            return
+        }
+        let copy = try Self.asset(id)
+        #expect(!copy.mediaSubtypes.contains(.photoLive))
+        #expect(PHAssetResource.assetResources(for: copy).map(\.type) == [.photo])
+        #expect(try await Self.corners(id)[0] == "white")
+        #expect(try Self.asset(photo.localIdentifier).hasAdjustments == false)
+
+        #expect(await model.saveChanges() != nil, "\(model.errorMessage ?? "-")")
+        model.close()
+        let changed = try Self.asset(photo.localIdentifier)
+        #expect(changed.mediaSubtypes.contains(.photoLive) && changed.hasAdjustments)
+        #expect(try await Self.corners(photo.localIdentifier)[0] == "white")
+        let video = try #require(PHAssetResource.assetResources(for: changed).first { $0.type == .fullSizePairedVideo })
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try await PHAssetResourceManager.default().writeData(for: video, toFile: file, options: nil)
+        let frames = AVAssetImageGenerator(asset: AVURLAsset(url: file))
+        frames.requestedTimeToleranceBefore = .zero
+        frames.requestedTimeToleranceAfter = .zero
+        for time in [0.1, 0.8] {
+            let frame = try await frames.image(at: CMTime(seconds: time, preferredTimescale: 600)).image
+            #expect(PhotoTurnsTests.corners(frame)[0] == "white")
+        }
+    }
+
+    /// One second of the four corner colours, paired as a Live Photo is: one
+    /// content identifier in the still's maker note and in the movie.
+    private static func makeLivePhoto() async throws -> PHAsset {
+        try #require(PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized, "no photo access on this simulator")
+        let folder = try PhotoTurnsTests.folder(), pair = UUID().uuidString
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let still = folder.appendingPathComponent("IMG_LIVE.jpg"), movie = folder.appendingPathComponent("IMG_LIVE.mov")
+        let size = CGSize(width: 640, height: 480), context = CIContext()
+        let small = CIImage(cgImage: PhotoTurnsTests.picture())
+        let picture = small.samplingNearest().transformed(by: CGAffineTransform(
+            scaleX: size.width / small.extent.width, y: size.height / small.extent.height
+        ))
+        let image = try #require(context.createCGImage(picture, from: CGRect(origin: .zero, size: size)))
+        let destination = try #require(CGImageDestinationCreateWithURL(still as CFURL, UTType.jpeg.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, [kCGImagePropertyMakerAppleDictionary: ["17": pair]] as CFDictionary)
+        try #require(CGImageDestinationFinalize(destination))
+
+        let writer = try AVAssetWriter(outputURL: movie, fileType: .mov)
+        let identifier = AVMutableMetadataItem()
+        identifier.identifier = .quickTimeMetadataContentIdentifier
+        identifier.dataType = kCMMetadataBaseDataType_UTF8 as String
+        identifier.value = pair as NSString
+        writer.metadata = [identifier]
+        let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: size.width, AVVideoHeightKey: size.height,
+        ])
+        let frames = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: video, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: size.width, kCVPixelBufferHeightKey as String: size.height,
+        ])
+        var format: CMFormatDescription?
+        let key = "mdta/com.apple.quicktime.still-image-time"
+        CMMetadataFormatDescriptionCreateWithMetadataSpecifications(
+            allocator: nil, metadataType: kCMMetadataFormatType_Boxed,
+            metadataSpecifications: [[kCMMetadataFormatDescriptionMetadataSpecificationKey_Identifier: key,
+                                      kCMMetadataFormatDescriptionMetadataSpecificationKey_DataType: kCMMetadataBaseDataType_SInt8]] as CFArray,
+            formatDescriptionOut: &format
+        )
+        let marks = AVAssetWriterInput(mediaType: .metadata, outputSettings: nil, sourceFormatHint: format)
+        let markTrack = AVAssetWriterInputMetadataAdaptor(assetWriterInput: marks)
+        writer.add(video)
+        writer.add(marks)
+        try #require(writer.startWriting())
+        writer.startSession(atSourceTime: .zero)
+        let mark = AVMutableMetadataItem()
+        mark.identifier = AVMetadataIdentifier(key)
+        mark.dataType = kCMMetadataBaseDataType_SInt8 as String
+        mark.value = 0 as NSNumber
+        markTrack.append(AVTimedMetadataGroup(items: [mark], timeRange: CMTimeRange(
+            start: CMTime(value: 15, timescale: 30), duration: CMTime(value: 1, timescale: 30)
+        )))
+        marks.markAsFinished()
+        for index in 0..<30 {
+            while !video.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(5)) }
+            var buffer: CVPixelBuffer?
+            CVPixelBufferPoolCreatePixelBuffer(nil, try #require(frames.pixelBufferPool), &buffer)
+            let frame = try #require(buffer)
+            context.render(picture, to: frame)
+            frames.append(frame, withPresentationTime: CMTime(value: CMTimeValue(index), timescale: 30))
+        }
+        video.markAsFinished()
+        await writer.finishWriting()
+        try #require(writer.status == .completed, "\(String(describing: writer.error))")
+
+        var id: String?
+        try await PHPhotoLibrary.shared().performChanges {
+            let creation = PHAssetCreationRequest.forAsset()
+            creation.addResource(with: .photo, fileURL: still, options: nil)
+            creation.addResource(with: .pairedVideo, fileURL: movie, options: nil)
+            creation.creationDate = taken
+            id = creation.placeholderForCreatedAsset?.localIdentifier
+        }
+        return try asset(try #require(id))
     }
 
     /// A ShotDex edit that does not read is not opened: the picture would

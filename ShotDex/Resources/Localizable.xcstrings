@@ -12675,6 +12675,9 @@
     "This photo is not available anymore." : {
       "comment" : "Keep on This iPhone: the photo's source no longer has it"
     },
+    "This photo was edited somewhere else while Markup was open. Save as Copy to keep your layers without replacing that edit." : {
+      "comment" : "Markup: why Save Changes did not write"
+    },
     "This photo's original is in iCloud and couldn't be downloaded. Check your connection and try again." : {
       "comment" : "Editor load error: iCloud download failed"
     },

@@ -99,7 +99,8 @@ enum MarkupPalette {
 
 extension MarkupModel: OverlayLayerEditing {
     var overlayLayers: [PhotoOverlay] { recipe.overlays }
-    var pickedLayerID: UUID? { selectedLayerID }
+    /// Its frame hidden by a tap beside it, a layer is picked again by touching it.
+    var pickedLayerID: UUID? { isSelectionBoxHidden ? nil : selectedLayerID }
     func pickLayer(_ id: UUID) { select(id) }
     func beginLayerGesture(_ gesture: OverlayLayerGesture) { beginGesture(Gesture(gesture)) }
     func endLayerGesture(_ gesture: OverlayLayerGesture) { endGesture(Gesture(gesture)) }

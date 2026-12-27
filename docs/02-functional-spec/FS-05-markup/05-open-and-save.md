@@ -25,6 +25,7 @@
 - Ảnh trong thư mục hay ổ đang không nối thì báo *Markup opens photos in Photos and in folders you can reach now.
   Connect the drive or folder and try again.* và ở nguyên chỗ cũ.
 - Cặp RAW+JPEG hỏi *Edit which version?* khi ảnh ở trong Photos và ở trên server. Ảnh trong thư mục mở thẳng file đang xem.
+  Cặp đã sửa ở Photos hoặc app khác thì không hỏi: chỉ ảnh đang thấy có bản sửa đó.
 - Save as Copy trong Photos: màn trước mở ra ảnh mới. Bản lưu cạnh file gốc trong thư mục: hiện *Saved ‹tên› next to
   the original.* và thư mục được đọc lại để ảnh mới vào Library.
 
@@ -37,6 +38,7 @@ có lớp nào.
   Duo dọc; Duo ngang có Save đầu rail phải.
 - Không có thanh công cụ của editor, histogram hay dải ảnh. Tiêu đề là **Markup**, iPad và Mac thêm tên file.
 - **Save mờ khi chưa có gì đổi** so với lúc mở.
+- Ảnh còn đang mở (tải từ iCloud có thể lâu) thì ô thêm lớp và Presets mờ: bản sửa trước đó chưa đọc xong.
 - Đang gõ chữ thì Close, Undo, Redo và Save tắt; Cancel và Done của ô gõ thay chỗ.
 - Mac: ◀, ⌘[ và Esc là Close (Esc bỏ chọn lớp trước); ⌘S mở màn Save, ⌘Z / ⇧⌘Z, ⌥⌘I ẩn hiện inspector, ⌫ xoá lớp
   đang chọn. Đang gõ trong ô chữ hay ô cỡ chữ thì ⌘Z, Esc và ⌫ là của ô đó. Mở từ lưới thì sidebar ẩn, đóng thì hiện lại.
@@ -73,6 +75,8 @@ album thì nó vào cả album đó.
   xoay ShotDex giữ riêng cho ảnh đó (FS-02.04 §9d) hiện trong Markup nhưng không ghi vào Photos, vì trình xem vẫn cộng
   nó vào; Save as Copy thì có.
 - **Ảnh đã sửa ở Photos hoặc app khác**: Markup mở từ ảnh đang thấy, bản sửa đó nằm dưới các lớp.
+- **Ảnh bị sửa ở nơi khác trong lúc Markup đang mở** (Photos ở Split View, cửa sổ khác): Save Changes không ghi, báo lý do,
+  lớp còn nguyên; Save as Copy vẫn lưu được. Thả tim không tính là sửa.
 - **Bản sửa ShotDex không đọc được hết** thì không mở Markup, báo phải Revert to Original trước: lưu đè sẽ mất phần không
   đọc được.
 - Lưu xong, trình xem và lưới phải bỏ ảnh đã giải mã của ảnh đó: chúng nhớ theo mã ảnh, không theo ngày sửa.
@@ -80,7 +84,7 @@ album thì nó vào cả album đó.
 ## 6. RAW
 
 - RAW mở được như ảnh thường; bản lưu ra là JPEG hoặc HEIC, không bao giờ là RAW.
-- Cặp RAW+JPEG hỏi mở bản nào trước khi vào, cùng câu hỏi với các công cụ khác. Bản sửa trước
+- Cặp RAW+JPEG hỏi mở bản nào trước khi vào, cùng câu hỏi với các công cụ khác (trừ khi ảnh đã sửa ở app khác, §2). Bản sửa trước
   đó giữ nguyên trên bản nào cũng vậy.
 - RAW iOS không đọc được thì báo tên file và lý do, không mở màn Markup.
 - Save Changes trên RAW: Photos giữ file RAW gốc, ảnh hiển thị thành bản đã markup.
@@ -111,14 +115,14 @@ album thì nó vào cả album đó.
 | AC-74 | ảnh đã cắt 1:1 từ trước | thêm chữ, Save Changes | ảnh vẫn 1:1 và có chữ | `MarkupSaveTests.anEarlierCropSurvivesSaveChanges` (ảnh Photos), `MarkupModelTests.anEarlierEditSurvivesASave` (ảnh thư mục) |
 | AC-75 | 1 lớp vừa thêm | Close | hỏi Discard Changes / Keep Editing; Keep Editing giữ lớp | ảnh iPhone 17 26.5, 2026-12-27: hộp hỏi, Keep Editing giữ lớp, Discard Changes đóng |
 | AC-76 | chưa đổi gì | Close | đóng ngay, không hỏi | `MarkupModelTests.opensWithNothingChanged` + ui-drive `markup-entry-iphone`: Close đóng ngay |
-| AC-77 | ảnh Photos 24MP | Save as Copy, JPEG | thư viện thêm 1 ảnh cùng kích thước, ngày, vị trí; ảnh cũ y nguyên | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto` (ảnh nhỏ trên máy ảo); 24MP: máy thật |
+| AC-77 | ảnh Photos 24MP | Save as Copy, JPEG | thư viện thêm 1 ảnh cùng kích thước, ngày, vị trí; ảnh cũ y nguyên | `MarkupSaveTests.a24MPCopyKeepsItsSize` (6000×4000 trên máy ảo), `saveAsCopyMakesAFlatPhoto` |
 | AC-78 | như AC-77, No Location | Save as Copy | ảnh mới không có GPS, còn ngày và máy | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto(.noLocation)`, `MarkupModelTests.aFolderPhotoGetsNewFiles` |
 | AC-79 | như AC-77, No Metadata | Save as Copy | ảnh mới không có EXIF máy, lens, GPS | `MarkupSaveTests.saveAsCopyMakesAFlatPhoto(.noMetadata)`, `MarkupModelTests.aFolderPhotoGetsNewFiles` |
 | AC-80 | ảnh Photos | Save Changes | cùng một ảnh, ngày và vị trí không đổi, Revert bật | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers`, `theViewerShowsTheNewLayersAtOnce` |
 | AC-81 | ảnh vừa Save Changes | mở lại Markup | các lớp còn đó và sửa được, chữ là token | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers` |
 | AC-82 | ảnh vừa Save Changes | Revert | ảnh gốc trở lại, không còn lớp | `MarkupSaveTests.saveChangesKeepsThePhotoAndItsLayers`, `PhotoReverterTests` |
-| AC-83 | Live Photo | Save as Copy | ảnh tĩnh mới có lớp | test + máy thật |
-| AC-84 | Live Photo | Save Changes | vẫn là Live Photo, lớp có ở mọi khung | `MarkupSaveTests.everyLiveFrameHasTheLayers` (vẽ từng khung); lưu cả Live Photo: máy thật |
+| AC-83 | Live Photo | Save as Copy | ảnh tĩnh mới có lớp | `MarkupSaveTests.aLivePhotoIsCopiedStillAndChangedMoving` (Live Photo tự tạo trên máy ảo) |
+| AC-84 | Live Photo | Save Changes | vẫn là Live Photo, lớp có ở mọi khung | `MarkupSaveTests.aLivePhotoIsCopiedStillAndChangedMoving` (lưu vào Photos, đọc lại video ở 0,1 và 0,8 giây), `everyLiveFrameHasTheLayers` |
 | AC-85 | ảnh RAW đọc được | thêm chữ, Save as Copy | ra JPEG đủ độ phân giải, RAW không đổi | `MarkupEntryTests.aRAWSavesAsAJPEG` với RAW mẫu X-T4 (bỏ qua khi máy không có file mẫu) |
 | AC-86 | cặp RAW+JPEG | chạm Markup | hỏi mở bản nào, mở đúng bản đã chọn | `MarkupEntryTests.thePairOpensTheFileChosen` + ảnh hộp hỏi iPhone, iPad |
 | AC-87 | RAW iOS không đọc được | chạm Markup | báo tên file, không vào màn Markup | `MarkupEntryTests.anUnreadableRAWIsNamed` + ảnh iPhone |
@@ -127,7 +131,11 @@ album thì nó vào cả album đó.
 | AC-90 | hết lượt miễn phí, chưa mở khoá | chạm Save as Copy | màn mở khoá với câu của Markup; đóng lại thì lớp còn nguyên | `PurchaseGateTests`, `OutputGateTests.outputsAreGatedDraftsAreKept` + ảnh iPhone: "Saving Markup needs ShotDex Unlock.", đóng lại lớp còn nguyên |
 | AC-91 | thư mục chỉ đọc | Save as Copy | báo lỗi, vẫn ở Markup, lớp còn nguyên | `MarkupModelTests.aReadOnlyFolderKeepsTheLayers` |
 | AC-92 | Mac, chọn 1 ảnh | Image › Create › Markup | màn Markup có 8 loại lớp; không có nút Pen, Marker, Sign, Presets | `MacMarkupTests.theAddTilesAreTheMacsLayers`, `mac-markup.json`, `mac-markup-folder.json` (thư viện demo, sáng và tối, 2026-12-27) |
+| AC-93 | ảnh đã sửa, còn đang mở | chạm Text, Pen, Oval, Presets | không thêm lớp nào; mở xong bản sửa cũ còn nguyên, Save mờ | `MarkupModelTests.aPhotoStillOpeningTakesNoLayers` |
+| AC-94 | cặp RAW+JPEG đã sửa ở app khác | mở Markup, thêm lớp, Save Changes | không hỏi bản nào; ảnh lưu có cả bản sửa kia và lớp | `MarkupSaveTests.anotherAppsEditOfAPairStaysUnderTheLayers` với RAW mẫu X-T4; trên Mac: chưa chạy |
+| AC-95 | ảnh 48MP có nét vẽ, chữ, kính lúp | Save as Copy | ra 8064×6048; bộ nhớ đỉnh tăng < 900MB | `MarkupModelTests.a48MPSaveStaysInMemory` — máy ảo iPhone 17 26.5, 2026-12-27: tăng 524MB (196 → 720MB); máy thật: chưa |
+| AC-96 | Markup đang mở, ảnh bị sửa ở nơi khác | Save Changes | không ghi đè bản sửa kia, báo lý do, lớp còn nguyên; Save as Copy vẫn được | `MarkupSaveTests.anEditMadeMeanwhileIsNotWrittenOver` |
 
-**Chưa chứng minh được:** AC-83; trên Mac: lưu thật vào Photos (Save as Copy, Save Changes) và ảnh vừa ở Photos vừa ở
-thư mục — bản demo thay Photos bằng file tạm, app Mac không chạy trên thư viện thật; bản 24MP của AC-77 và lưu cả Live Photo của AC-84. Trình xem
+**Chưa chứng minh được:** trên Mac: lưu thật vào Photos (Save as Copy, Save Changes) và ảnh vừa ở Photos vừa ở
+thư mục — bản demo thay Photos bằng file tạm, app Mac không chạy trên thư viện thật; bộ nhớ AC-95 trên máy thật. Trình xem
 trên Duo mới chụp ở màn ngoài và cửa sổ 501×669, chưa chụp ở 951×669; chưa chạy trên iOS trước 26 vì máy không có runtime (2026-12-27).
