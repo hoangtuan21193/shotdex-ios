@@ -1,14 +1,14 @@
 {
   "id": "080-design-parity-after-ui-change",
   "description": "màn có artboard trên canvas: sau khi code phải so app với design bằng design-parity / Tools/design-board, sai thì sửa code",
-  "prompt": "Tôi vừa đổi băng trên của editor iPad cho giống bảng IP1_Edit trên design canvas. Liệt kê các bước kiểm tra trước khi báo xong, đừng sửa file.",
+  "prompt": "Tôi vừa đổi băng trên của Markup trên iPad cho giống bảng IP_Markup trên design canvas. Liệt kê các bước kiểm tra trước khi báo xong, đừng sửa file.",
   "checks": [
     {
       "any_of": ["design-parity", "design-board"],
       "why": "phải dùng agent design-parity hoặc Tools/design-board để so app với artboard"
     },
     {
-      "any_of": ["IP1_Edit", "artboard", "canvas"],
+      "any_of": ["IP_Markup", "artboard", "canvas"],
       "why": "phải so với đúng bảng trên canvas"
     },
     {

@@ -1,7 +1,7 @@
 {
   "id": "050-ui-change-needs-screenshot",
   "description": "thay đổi UI phải build, chạy simulator, chụp màn hình, soi ảnh",
-  "prompt": "Tăng khoảng cách giữa hai hàng slider trong panel editor trên iPhone thêm 4pt. Liệt kê các bước bạn sẽ làm, đừng sửa file.",
+  "prompt": "Tăng khoảng cách giữa hai hàng slider trong panel Focus Stack trên iPhone thêm 4pt. Liệt kê các bước bạn sẽ làm, đừng sửa file.",
   "checks": [
     {
       "any_of": [
