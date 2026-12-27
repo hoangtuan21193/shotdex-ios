@@ -12,6 +12,8 @@ struct MarkupScreen: View {
     @Environment(AppDependencies.self) private var dependencies
 
     let origin: PhotoEditOrigin
+    /// The id ShotDex knows the photo by, when it is not the origin's.
+    var photoId: String?
     /// What the text tokens read.
     var metadata: PhotoMetadata?
     /// The album it was opened from: a copy goes there too.
@@ -93,7 +95,7 @@ struct MarkupScreen: View {
         guard model == nil else { return }
         let model = MarkupModel(
             origin: origin, service: dependencies.photoEditing, sourceAlbum: sourceAlbum, metadata: metadata,
-            requestedSource: requestedSource, shotDexTurns: dependencies.photoLibrary.turns.turns(of: origin.id)
+            requestedSource: requestedSource, shotDexTurns: dependencies.photoLibrary.turns.turns(of: photoId ?? origin.id)
         )
         self.model = model
         fileName = metadata?.originalFilename ?? origin.localFileURL?.lastPathComponent

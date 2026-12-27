@@ -111,6 +111,19 @@ final class PhotoLibraryService: NSObject {
     /// in a folder or on a drive (FS-19.02 §3); nil when none is reachable.
     @ObservationIgnored
     var filePhotoURL: @Sendable (String) -> URL? = { _ in nil }
+    /// The Photos asset of a photo, whichever id the photo goes by; nil when
+    /// it is only in folders.
+    @ObservationIgnored
+    var libraryAssetId: @Sendable (String) -> String? = { _ in nil }
+
+    /// The Photos copy to draw for a photo that goes by a folder's id: when
+    /// it carries an edit, which the file does not have, or no file can be read.
+    func photosCopyToShow(of id: String) -> PHAsset? {
+        guard let assetId = libraryAssetId(id), assetId != id,
+              let asset = Self.fetchAssets(ids: [assetId]).first, asset.mediaType == .image,
+              asset.hasAdjustments || filePhotoURL(id) == nil else { return nil }
+        return asset
+    }
 
     /// Originals of server photos while their viewer page is open
     /// (FS-19.03 §5); its loader is set by the composition root.

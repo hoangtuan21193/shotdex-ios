@@ -34,6 +34,14 @@ struct PhotoAliasResolver: Sendable {
         }
     }
 
+    /// The photo a Photos asset is a copy of: another id when the photo was
+    /// first met in a folder. Nil when the asset is not in the library yet.
+    func photoId(ofAsset assetId: String) throws -> String? {
+        try database.reader.read { db in
+            try String.fetchOne(db, sql: "SELECT photoId FROM photo_copies WHERE photoKitId = ? LIMIT 1", arguments: [assetId])
+        }
+    }
+
     static func photoId(_ db: Database, for id: String) throws -> String {
         var current = id
         for _ in 0..<maxHops {

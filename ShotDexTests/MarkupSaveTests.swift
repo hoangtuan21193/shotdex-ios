@@ -240,6 +240,51 @@ import UniformTypeIdentifiers
         again.close()
     }
 
+    /// AC-98: first met in a folder, matched to its Photos copy later — one
+    /// photo that keeps the folder's id. Markup still opens the Photos copy
+    /// and Save Changes writes there; the viewer, which knows the photo by the
+    /// folder's id, is told to draw it again and can revert it.
+    @Test func aFolderPhotoAlsoInPhotosSavesToItsPhotosCopy() async throws {
+        let photo = try await Self.makePhoto(), dependencies = AppDependencies.preview(), id = photo.localIdentifier
+        let folder = try PhotoTurnsTests.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("F.JPG")
+        try PhotoTurnsTests.write(.jpeg, to: file)
+        let before = try Data(contentsOf: file)
+        try MetadataStore(database: dependencies.database).saveBatch([PhotoMarksStoreTests.record(id)], cursorAssetId: nil)
+        try await dependencies.database.writer.write { db in
+            try db.execute(sql: "INSERT INTO photos (id, createdAt) VALUES ('F', 1)")
+            try db.execute(sql: "INSERT INTO photo_copies (id, photoId, sourceId, kind, relativePath, relativePathKey) VALUES ('c-F', 'F', 's', 'file', 'F.JPG', 'f.jpg')")
+        }
+        #expect(try PhotoIdentityStore(database: dependencies.database).merge("F", id).winnerId == "F")
+        dependencies.photoLibrary.filePhotoURL = { $0 == "F" ? file : nil }
+
+        let request = try #require(await MarkupRequest.make(photoId: "F", dependencies: dependencies) { _ in })
+        #expect(request.origin.asset?.localIdentifier == id)
+        var told: Set<String> = []
+        let observer = NotificationCenter.default.addObserver(forName: .photoPictureChanged, object: nil, queue: nil) { note in
+            if let id = note.object as? String { told.insert(id) }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let model = MarkupModel(origin: request.origin, service: dependencies.photoEditing)
+        await model.load()
+        #expect(model.canChangePhoto)
+        Self.addBox(model)
+        #expect(await model.saveChanges()?.result == .changed(assetID: id), "\(model.errorMessage ?? "-")")
+        model.close()
+        #expect(try await Self.corners(id) == ["white", "green", "blue", "white"])
+        #expect(try Data(contentsOf: file) == before)
+        #expect(told == [id, "F"])
+        #expect(dependencies.photoLibrary.photosCopyToShow(of: "F")?.localIdentifier == id, "the file has no layers")
+
+        #expect(await dependencies.photoReverter.edits(of: "F") == .init(inPhotos: true, inShotDex: false))
+        #expect(await dependencies.photoReverter.revert("F") == .reverted)
+        #expect(try await Self.corners(id) == PhotoTurnsTests.turned(0))
+        #expect(dependencies.photoLibrary.photosCopyToShow(of: "F") == nil)
+        dependencies.photoLibrary.filePhotoURL = { _ in nil }
+        #expect(dependencies.photoLibrary.photosCopyToShow(of: "F")?.localIdentifier == id, "the drive is away")
+    }
+
     /// Edited in Photos or another app: Markup starts from that picture, and
     /// it is still under the layers after a second save.
     @Test func anotherAppsEditStaysUnderTheLayers() async throws {

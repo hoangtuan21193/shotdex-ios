@@ -7,6 +7,9 @@ import SwiftUI
 struct MarkupRequest: Identifiable {
     let id = UUID()
     let origin: PhotoEditOrigin
+    /// The id ShotDex keeps the photo's own turn under: not the asset's when
+    /// the photo was first met in a folder.
+    var photoId: String?
     var metadata: PhotoMetadata?
     var album: PHAssetCollection?
     var source: PhotoEditSource?
@@ -21,7 +24,10 @@ struct MarkupRequest: Identifiable {
         onSaved: @escaping (MarkupModel.Saved.Result) -> Void
     ) async -> MarkupRequest? {
         let metadata = try? dependencies.libraryQueries.metadata(assetId: photoId)
-        guard let asset = PhotoLibraryService.fetchAssets(ids: [photoId]).first else {
+        // In both places: the Photos copy, so Save Changes has a photo to
+        // change (§5). Such a photo can go by the id of its folder copy.
+        let assetId = dependencies.photoLibrary.libraryAssetId(photoId) ?? photoId
+        guard let asset = PhotoLibraryService.fetchAssets(ids: [assetId]).first else {
             let url = dependencies.photoLibrary.filePhotoURL(photoId)
             guard let url, await Task.detached(operation: { FileManager.default.isReadableFile(atPath: url.path) }).value else {
                 await MarkupPrompt.say(.fileIsAway(name: metadata?.originalFilename))
@@ -35,22 +41,22 @@ struct MarkupRequest: Identifiable {
         }
         guard asset.mediaType == .image else { return nil }
         let index = dependencies.unsupportedRAWIndex
-        if let message = index.message(for: photoId) {
+        if let message = index.message(for: assetId) {
             let downloads = dependencies.originalDownloads
             await MarkupPrompt.say(.unreadableRAW(name: metadata?.originalFilename, message)) {
-                Task { await PhotoShareSheet.share(assets: [asset], downloads: downloads, unreadableRAW: [photoId]) }
+                Task { await PhotoShareSheet.share(assets: [asset], downloads: downloads, unreadableRAW: [assetId]) }
             }
             return nil
         }
         let choice = EditSourceChoice(
-            resources: EditSourcePrompt.resources(of: asset), rawIsReadable: !index.isCameraUnreadable(assetId: photoId)
+            resources: EditSourcePrompt.resources(of: asset), rawIsReadable: !index.isCameraUnreadable(assetId: assetId)
         )
         // Only the picture has another app's edit: no file to choose (AC-94).
         if choice.isPair, await dependencies.photoEditing.isEditedElsewhere(asset) {
-            return MarkupRequest(origin: .asset(asset), metadata: metadata, album: album, onSaved: onSaved)
+            return MarkupRequest(origin: .asset(asset), photoId: photoId, metadata: metadata, album: album, onSaved: onSaved)
         }
         guard let source = await pick(choice) else { return nil }
-        return MarkupRequest(origin: .asset(asset), metadata: metadata, album: album, source: source.value, onSaved: onSaved)
+        return MarkupRequest(origin: .asset(asset), photoId: photoId, metadata: metadata, album: album, source: source.value, onSaved: onSaved)
     }
 
     /// The same two questions of a server original already on this device.
@@ -171,7 +177,7 @@ private struct MarkupPresenter: ViewModifier {
     func body(content: Content) -> some View {
         content.fullScreenCover(item: $request, onDismiss: finish) { request in
             MarkupScreen(
-                origin: request.origin, metadata: request.metadata, sourceAlbum: request.album, requestedSource: request.source,
+                origin: request.origin, photoId: request.photoId, metadata: request.metadata, sourceAlbum: request.album, requestedSource: request.source,
                 onSaved: { finished = Finished(request: request, result: $0.result) }
             )
         }

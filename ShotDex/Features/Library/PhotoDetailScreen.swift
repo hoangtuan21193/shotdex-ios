@@ -140,6 +140,8 @@ struct PhotoDetailScreen: View {
     @State private var editorTarget: PhotoDetailActionTarget?
     /// A file photo's copy open in the editor (FS-19.02 §3).
     @State private var fileEditorTarget: FileCopyPhoto?
+    /// A photo that goes by a folder's id is in Photos too.
+    @State private var hasPhotosCopy = false
     /// The folder or drive file Edit opens for a photo with no asset; nil
     /// when its only copies are on a server, whose originals come down
     /// through the server editor (FS-17.06) instead.
@@ -824,6 +826,7 @@ struct PhotoDetailScreen: View {
             ? try? CopyReachabilityQueries(database: dependencies.database).reachability(photoId: assetId)
             : nil
         fileEditURL = currentAsset == nil ? photoLibrary.filePhotoURL(assetId) : nil
+        hasPhotosCopy = currentAsset == nil && photoLibrary.libraryAssetId(assetId) != nil
         hideCommands = dependencies.viewerAssetActions.hideCommands(ids: [assetId])
         updateFilename(assetId: assetId)
         probeEdits()
@@ -1516,10 +1519,13 @@ struct PhotoDetailScreen: View {
         return currentAsset != nil || (isFilePhoto && fileEditURL != nil && !filePhotoIsOffline)
     }
 
+    /// The photo has a picture Markup can open: in Photos, or a file.
+    private var offersMarkup: Bool { !isCurrentVideo && (currentAsset != nil || hasPhotosCopy || fileEditURL != nil) }
+
     /// A photo only: a turn or a revert still being written would be lost
     /// under the layers.
     private var canMarkUpCurrent: Bool {
-        !isCurrentVideo && canEditCurrent && !dependencies.photoRotator.isBusy && !dependencies.photoReverter.isBusy
+        offersMarkup && (hasPhotosCopy || !filePhotoIsOffline) && !dependencies.photoRotator.isBusy && !dependencies.photoReverter.isBusy
     }
 
     private func openMarkup() {
@@ -1613,7 +1619,7 @@ struct PhotoDetailScreen: View {
                         }
                         .disabled(filePhotoIsOffline)
                     }
-                    if !isCurrentVideo, currentAsset != nil || (isFilePhoto && fileEditURL != nil) {
+                    if offersMarkup {
                         actionBarCenterButton(
                             systemImage: PhotoCommand.markup.systemImage,
                             accessibilityLabel: "Markup",
@@ -2364,7 +2370,7 @@ struct PhotoDetailScreen: View {
             case .failed(let message):
                 revertFailure = RevertFailure(request: request, message: message)
             case .reverted:
-                photoLibrary.pictureChanged(request.id)
+                photoLibrary.pictureChanged(photoLibrary.libraryAssetId(request.id) ?? request.id)
                 photoLibrary.turns.set(request.id, recipe: nil)
                 NotificationCenter.default.post(name: .photoPictureChanged, object: request.id)
                 dependencies.banner.show(String(localized: "Reverted to original", comment: "Viewer: Revert to Original finished"))
@@ -3328,6 +3334,9 @@ struct PhotoDetailPage: View {
     @AppStorage(SettingsKeys.viewFullHDR) private var showsFullHDR = false
     @State private var isVideo = false
     @State private var asset: PHAsset?
+    /// The turn ShotDex keeps for a photo drawn from its Photos copy, which
+    /// does not have it.
+    @State private var copyTurns = 0
     /// Whether this page's asset carries a motion track.
     @State private var isLivePhoto = false
     /// Non-nil only for the length of one playback, then cleared by the
@@ -3611,7 +3620,7 @@ struct PhotoDetailPage: View {
         ) { image in
             originalRequestId = nil
             guard let image else { return }
-            originalImage = image
+            originalImage = QuarterTurn.image(image, turns: copyTurns)
         }
     }
 
@@ -3641,6 +3650,13 @@ struct PhotoDetailPage: View {
         guard let asset = source.asset(for: assetId).map(photoLibrary.current) else {
             if let keptURL {
                 loadFilePhoto(assetId, at: keptURL)
+            } else if let copy = photoLibrary.photosCopyToShow(of: assetId) {
+                self.asset = copy
+                copyTurns = photoLibrary.turns.turns(of: assetId)
+                hasEdits = copy.hasAdjustments
+                isLivePhoto = copy.mediaSubtypes.contains(.photoLive)
+                scheduleLoadingIndicator()
+                loadDisplayImage(copy)
             } else if photoLibrary.fileThumbnails.isCloudPlaceholder(assetId) {
                 isCloudPlaceholder = true
             } else {
@@ -3996,7 +4012,7 @@ struct PhotoDetailPage: View {
                 candidate.size.width * candidate.scale * candidate.size.height * candidate.scale
             guard candidatePixels > currentPixels else { return }
         }
-        image = candidate
+        image = QuarterTurn.image(candidate, turns: copyTurns)
         imageQuality = quality
         showLoadingIndicator = false
         loadingIndicatorTask?.cancel()

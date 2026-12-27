@@ -56,11 +56,17 @@ final class PhotoReverter {
         self.photos = photos
     }
 
+    /// The Photos item behind `id`: its own, or the Photos copy of a photo
+    /// that goes by a folder's id.
+    private nonisolated static func assetId(of id: String, _ database: AppDatabase) -> String {
+        ((try? PhotoAliasResolver(database: database).libraryAssetId(for: id)) ?? nil) ?? id
+    }
+
     /// Off the main actor: listing an asset's resources can wait on PhotoKit.
     func edits(of id: String) async -> Edits {
-        let store = PhotoRecipeStore(database: database), photos = photos
+        let store = PhotoRecipeStore(database: database), photos = photos, database = database
         return await Task.detached(priority: .utility) {
-            Edits(inPhotos: photos.isEdited(id), inShotDex: (try? store.hasEdit(photoId: id)) ?? false)
+            Edits(inPhotos: photos.isEdited(Self.assetId(of: id, database)), inShotDex: (try? store.hasEdit(photoId: id)) ?? false)
         }.value
     }
 
@@ -71,7 +77,7 @@ final class PhotoReverter {
         let edits = await edits(of: id)
         do {
             // Photos first: it may ask and be declined, and then nothing changed.
-            if edits.inPhotos { try await photos.revert(id) }
+            if edits.inPhotos { try await photos.revert(Self.assetId(of: id, database)) }
             if edits.inShotDex {
                 let store = PhotoRecipeStore(database: database)
                 try await Task.detached(priority: .userInitiated) { try store.save(.identity, photoId: id) }.value

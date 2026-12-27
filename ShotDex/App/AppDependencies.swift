@@ -324,6 +324,10 @@ final class AppDependencies {
             publishChangedAsset: { assetID in
                 photoLibrary.pictureChanged(assetID)
                 NotificationCenter.default.post(name: .photoPictureChanged, object: assetID)
+                // The grid and the viewer know a photo first met in a folder by that id.
+                if let photoId = try? PhotoAliasResolver(database: database).photoId(ofAsset: assetID), photoId != assetID {
+                    NotificationCenter.default.post(name: .photoPictureChanged, object: photoId)
+                }
             }
         )
         photoEditing.originalFetcher = originalFetcher
@@ -779,6 +783,9 @@ final class AppDependencies {
         photoLibrary.filePhotoURL = { [folderRoots] id in
             guard let copy = try? openCopies.openCopy(photoId: id), copy.kind == "file", let path = copy.relativePath else { return nil }
             return folderRoots.fileURL(sourceId: copy.sourceId, relativePath: path)
+        }
+        photoLibrary.libraryAssetId = { [database] id in
+            (try? PhotoAliasResolver(database: database).libraryAssetId(for: id)) ?? nil
         }
         // A server photo's original, while its viewer page is open (FS-19.03 §5, AC-34).
         let serverLoader = ServerOriginalLoader(database: database, servers: fileServers)
