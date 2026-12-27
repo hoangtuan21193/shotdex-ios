@@ -25,7 +25,7 @@ input{font-family:inherit}
 </div>
 <!-- PANE (scrolls; overlay scroller at the right edge shows position) -->
 <div style="position:absolute;left:0;right:0;top:85px;bottom:0;overflow:hidden">
-<!-- FS-18.04 §3c (2026-11-17, row 41): the pane is live — the editor and Save and Export reached the Mac --><div data-pane-content style="padding:12px 24px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<!-- FS-18.04 §3c (2026-11-17, row 41): the pane is live — Save and Export uses these presets --><div data-pane-content style="padding:12px 24px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
 <sc-for list="{{editing}}" as="s" hint-placeholder-count="3">
 <div style="display:flex;flex-direction:column;gap:6px">
 <sc-if value="{{s.title}}" hint-placeholder-val="{{true}}"><div style="display:flex;align-items:baseline;justify-content:space-between;padding:0 4px"><span style="font-size:13px;font-weight:600;line-height:16px;color:{{t.label}}">{{s.title}}</span><sc-if value="{{s.aside}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;color:{{t.label2}};font-variant-numeric:tabular-nums">{{s.aside}}</span></sc-if></div></sc-if>
@@ -73,7 +73,7 @@ input{font-family:inherit}
 <button aria-label="Edit Preset" style="height:22px;padding:0 10px;border-radius:6px;border:none;background:{{t.fill}};color:{{t.label}};font-size:12px">Edit…</button>
 </div>
 </div>
-<div style="font-size:11px;line-height:14px;color:{{t.label2}};padding:0 4px">Built-in presets can’t be removed. Watermark presets come from the editor’s Markup tools. Custom presets stay on this Mac.</div>
+<div style="font-size:11px;line-height:14px;color:{{t.label2}};padding:0 4px">Built-in presets can’t be removed. Watermark presets come from the Save and Export sheet. Custom presets stay on this Mac.</div>
 </div>
 </div>
 </div>
