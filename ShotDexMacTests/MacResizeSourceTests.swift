@@ -35,6 +35,19 @@ import Testing
         }
     }
 
+    /// Dragged to Finder it is refused too, with what to do (FS-18.01b §5, AC-298).
+    @Test func anUnreadableEditIsNotDraggedOut() async throws {
+        let database = try AppDatabase.makeEmpty()
+        try await database.writer.write { db in
+            try db.execute(sql: "INSERT INTO photo_recipes (photoId, recipe, updatedAt) VALUES ('p', ?, 1)", arguments: [Data("unreadable".utf8)])
+        }
+        let error = #expect(throws: (any Error).self) { try MacFinderDrag.recipe("p", database: database) }
+        #expect(error?.localizedDescription.contains("Revert to Original") == true)
+        try PhotoRecipeStore(database: database).save(Self.recipe(turns: 1), photoId: "q")
+        #expect(try MacFinderDrag.recipe("q", database: database).crop.quarterTurns == 1)
+        #expect(try MacFinderDrag.recipe("never edited", database: database).isIdentity)
+    }
+
     /// Photos' own picture already has its edit: only the turn the app draws
     /// goes on it, not a recipe left from a folder copy since gone.
     @Test func aPhotosPictureTakesOnlyTheTurnShown() throws {

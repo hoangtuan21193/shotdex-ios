@@ -52,13 +52,15 @@ enum MacInteractionProbes {
     /// Finder would get into `tmp/ShotDexFinderDrag`: that photo (render),
     /// again with ⌥ (original), the second photo (unedited) twice (the
     /// second numbered). Logs names, SHA-256 against the source, brightness,
-    /// the promise's pasteboard types and the count of `.xmp` files.
+    /// the promise's pasteboard types and the count of `.xmp` files. With
+    /// `-ShotDexUnreadableEdits` the edited photo's drop fails and says why.
     static func finderDrag(rows: [LibraryGridItem], dependencies: MacDependencies, menu: MacPhotoMenu) async {
         guard rows.count >= 2 else { return }
         let edited = rows[0], plain = rows[1]
         var recipe = PhotoEditRecipe.identity
         recipe.adjustments.exposure = 0.65
         try? PhotoRecipeStore(database: dependencies.database).save(recipe, photoId: edited.assetId)
+        MacDemoLibrary.spoilEditsIfAsked(dependencies.database)
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ShotDexFinderDrag", isDirectory: true)
         try? FileManager.default.removeItem(at: folder)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -82,6 +84,8 @@ enum MacInteractionProbes {
                 MacAgentProbe.log.notice("finder drag \(label, privacy: .public): \(String(describing: plan.output), privacy: .public) → \(url.lastPathComponent, privacy: .public) sameBytesAsOriginal \(same) brightness \(brightness(url)) original \(source(row.assetId).map(brightness) ?? -1)")
             } catch {
                 MacAgentProbe.log.notice("finder drag \(label, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+                // Said in the window as a real drop's failure is.
+                drag.reportFailure(row.originalFilename ?? "", error)
             }
         }
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []

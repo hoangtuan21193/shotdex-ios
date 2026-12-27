@@ -88,6 +88,11 @@ final class MacFinderDrag: NSObject, NSFilePromiseProviderDelegate {
     /// Says why a drop wrote nothing (the window shows it).
     var report: (String) -> Void = { _ in }
 
+    func reportFailure(_ name: String, _ error: Error) {
+        report(String(localized: "“\(name)” couldn’t be dragged out. \(error.localizedDescription)",
+                      comment: "Mac: a photo dragged to Finder or another app could not be written; the argument is the reason"))
+    }
+
     // MARK: NSFilePromiseProviderDelegate
 
     /// Asked on the main thread at the drop: the plan is made here, with ⌥ as it is now.
@@ -126,8 +131,7 @@ final class MacFinderDrag: NSObject, NSFilePromiseProviderDelegate {
             } catch {
                 result.error = error
                 if !(error is CancellationError) {
-                    self.report(String(localized: "“\(promise.originalFilename)” couldn’t be dragged out. \(error.localizedDescription)",
-                                       comment: "Mac: a photo dragged to Finder or another app could not be written; the argument is the reason"))
+                    self.reportFailure(promise.originalFilename, error)
                 }
             }
         }
@@ -177,9 +181,7 @@ final class MacFinderDrag: NSObject, NSFilePromiseProviderDelegate {
             // Throws rather than hand back the original: never a leaked location (FS-08.06 §5).
             try await Task.detached(priority: .userInitiated) { try MetadataRewriter.rewrite(source, to: part, level: level) }.value
         case .render(let format, let level):
-            let recipe = await Task.detached(priority: .userInitiated) {
-                (try? PhotoRecipeStore(database: database).recipe(photoId: id)) ?? .identity
-            }.value
+            let recipe = try await Task.detached(priority: .userInitiated) { try Self.recipe(id, database: database) }.value
             let renderer = PhotoRenderService()
             do {
                 let info = try await renderer.inspectSource(at: source)
@@ -201,6 +203,19 @@ final class MacFinderDrag: NSObject, NSFilePromiseProviderDelegate {
             try FileManager.default.moveItem(at: part, to: target)
             return target
         }.value
+    }
+
+    /// The whole edit the drop draws, as Resize and Save and Export draw it.
+    /// An edit ShotDex cannot read fails the drop with the way out: the
+    /// original must never land as if it were the edited picture.
+    nonisolated static func recipe(_ id: String, database: AppDatabase) throws -> PhotoEditRecipe {
+        do {
+            return try MacPictureSource.recipe(id, fromPhotos: false, turns: 0, database: database)
+        } catch is PhotoRecipeStore.UnreadableRecipe {
+            throw NSError(domain: "ShotDex", code: 2, userInfo: [NSLocalizedDescriptionKey: String(
+                localized: "It has an edit ShotDex can’t read. Hold Option as you drop to take the original, or Revert to Original first.",
+                comment: "Mac: why a photo dragged to Finder was not written; follows “X couldn’t be dragged out.”")])
+        }
     }
 
     /// The bytes the drop starts from: the file copy (or its kept copy), the
