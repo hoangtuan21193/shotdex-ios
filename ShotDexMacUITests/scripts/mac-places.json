@@ -18,6 +18,15 @@
    "seconds": 4
   },
   {
+   "action": "resize",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
    "action": "dump",
    "name": "00-all"
   },
@@ -176,10 +185,8 @@
    "name": "21-Albums"
   },
   {
-   "action": "click",
-   "label": "Statistics",
-   "type": "staticText",
-   "index": 0
+   "action": "menu",
+   "text": "Go>Statistics"
   },
   {
    "action": "wait",
@@ -190,10 +197,8 @@
    "name": "22-Statistics"
   },
   {
-   "action": "click",
-   "label": "Duplicates",
-   "type": "staticText",
-   "index": 0
+   "action": "menu",
+   "text": "Go>Duplicates"
   },
   {
    "action": "wait",
@@ -204,10 +209,8 @@
    "name": "23-Duplicates"
   },
   {
-   "action": "click",
-   "label": "Collages",
-   "type": "staticText",
-   "index": 0
+   "action": "menu",
+   "text": "Go>Collages"
   },
   {
    "action": "wait",
@@ -218,24 +221,13 @@
    "name": "24-Collages"
   },
   {
-   "action": "click",
+   "action": "assertMissing",
    "label": "Video Projects",
-   "type": "staticText",
-   "index": 0
+   "type": "staticText"
   },
   {
-   "action": "wait",
-   "seconds": 0.8
-  },
-  {
-   "action": "dump",
-   "name": "25-VideoProjects"
-  },
-  {
-   "action": "click",
-   "label": "On Server",
-   "type": "staticText",
-   "index": 0
+   "action": "menu",
+   "text": "Go>On Server"
   },
   {
    "action": "wait",
@@ -320,7 +312,7 @@
   },
   {
    "action": "waitFor",
-   "label": "Favorites \u2013 21 photos",
+   "label": "Favorites – 21 photos",
    "seconds": 3
   },
   {

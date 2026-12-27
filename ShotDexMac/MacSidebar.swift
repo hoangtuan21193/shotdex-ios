@@ -178,7 +178,7 @@ struct MacSidebar: View {
                         MacOnThisMacRow(ground: ground(item))
                     } else {
                         // Collages counts its exported collages (board `MAC_Creations`).
-                        row(item, count: item == .collages || item == .videoProjects ? counts[item] : nil,
+                        row(item, count: item == .collages ? counts[item] : nil,
                             badge: item == .eventAlbums ? eventAlbumsBadge : nil)
                     }
                 }
@@ -487,7 +487,7 @@ enum MacSidebarItem: Hashable, Identifiable {
     case shotDexAlbum(String)
     case people, pets
     case smartAlbum(String)
-    case backup, statistics, duplicates, eventAlbums, collages, videoProjects, onServer
+    case backup, statistics, duplicates, eventAlbums, collages, onServer
     /// Keep on This Mac's page (board `MAC_OnThisMac`, intent keep-offline Q7).
     case onThisMac
     /// A memory card's Import from Card page (FS-20, board `MAC_Ingest`).
@@ -504,7 +504,7 @@ enum MacSidebarItem: Hashable, Identifiable {
 
     static let library: [MacSidebarItem] = [.allPhotos, .favorites, .videos, .raw, .recentlyAdded]
     static let collections: [MacSidebarItem] = [.onThisDay, .albums]
-    static let utilities: [MacSidebarItem] = [.backup, .statistics, .duplicates, .eventAlbums, .collages, .videoProjects, .onServer, .onThisMac]
+    static let utilities: [MacSidebarItem] = [.backup, .statistics, .duplicates, .eventAlbums, .collages, .onServer, .onThisMac]
 
     var title: String {
         switch self {
@@ -527,7 +527,6 @@ enum MacSidebarItem: Hashable, Identifiable {
         case .duplicates: String(localized: "Duplicates", comment: "Mac sidebar")
         case .eventAlbums: String(localized: "Event Albums", comment: "Mac sidebar: sort trips and events into albums in Photos (FS-25)")
         case .collages: String(localized: "Collages", comment: "Mac sidebar")
-        case .videoProjects: String(localized: "Video Projects", comment: "Mac sidebar")
         case .onServer: String(localized: "On Server", comment: "Mac sidebar")
         case .onThisMac: String(localized: "On This Mac", comment: "Mac sidebar: photos on a drive or server kept on this Mac for offline use")
         case .card: String(localized: "Memory Card", comment: "Mac sidebar: a memory card to import from")
@@ -581,7 +580,6 @@ enum MacSidebarItem: Hashable, Identifiable {
         case .duplicates: "square.on.square"
         case .eventAlbums: "mappin.and.ellipse"
         case .collages: "square.grid.2x2"
-        case .videoProjects: "film"
         case .onServer: "externaldrive.connected.to.line.below"
         case .onThisMac: "arrow.down.circle"
         case .card: "sdcard"

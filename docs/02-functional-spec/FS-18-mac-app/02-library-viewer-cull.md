@@ -27,7 +27,7 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
 - Nhấp chọn một · ⌘-nhấp thêm/bớt · ⇧-nhấp chọn dải · kéo từ khe hoặc lề thành khung chọn · kéo từ ô là kéo ảnh đi.
 - Không có chế độ Select và không có huy hiệu tick: ô chọn có **vòng amber 3**. ⌘A chọn hết, ⇧⌘A bỏ chọn.
 - Có chọn thì inspector (`MAC_LibrarySelected`) tóm tắt: "6 Photos", khoảng ngày · dung lượng; nút
-  **Edit · Compare · Sync Edits…** rồi **Add to Album · Export… · Share**.
+  **Compare** rồi **Add to Album · Export… · Share**.
 - Inspector còn: Selection (Taken, Formats, số ảnh mỗi nguồn) · Gear (máy, ống, số ảnh) · Exposure Range (ISO, tiêu cự).
 - Compare cần ≥ 2 mục; dưới 2 thì nút mờ, không ẩn.
 - Inspector còn Keywords (chip đặc = cả lựa chọn có, chip viền đứt "temple 4 of 6" = một phần) và Rating and Flags:
@@ -36,7 +36,7 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
 - Lựa chọn có cả video: tiêu đề "N Items"; chỉ video: "N Videos". Thanh tiêu đề: "6 selected · 214.8 MB".
 - Ô lưới vẽ dấu ở góc dưới trái: cờ (⚑ Pick, ✕ Reject) · ♥ · ★n — cùng nguồn với cột Rating của bảng.
 - Lựa chọn giữ qua sắp xếp, đổi Grid/List, nạp lại; ảnh đã xoá rời lựa chọn.
-- Tình trạng 2026-11-07 (Mac loop hàng 8): Edit, Compare, Sync Edits…, Export… chưa có (đến cùng màn của chúng);
+- Tình trạng 2026-11-07 (Mac loop hàng 8): Compare, Export… chưa có (đến cùng màn của chúng);
   thêm/gỡ keyword cho cả lựa chọn có từ hàng 8b (ô "Add keyword to all N", × trên chip đặc, bấm chip viền đứt = thêm cho cả N;
   ảnh trong Photos qua Photos trên macOS 27, ảnh file vào sidecar). Mac đọc keyword của Photos vào index (mirror) như iOS 27. Inspector mở bằng nút trên toolbar; ⌘I là Get Info (§8, hàng 9–10).
 
@@ -77,25 +77,24 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
 
 - Toolbar: sidebar · ◀ ▶ · tên file + huy hiệu định dạng, dòng phụ "Sunday, September 27, 2026 at 5:42 PM · 12 of 112"
   · nhóm Fit ▾ · Favorite · Rotate Counterclockwise · Share ·
-  inspector · **Edit** (nút viền, không nổi bật — Edit là điều hướng, không phải lệnh chốt).
+  inspector.
 - Vùng ảnh nằm trên **nền cửa sổ**, không giếng tối. Filmstrip đáy, ảnh hiện tại vòng amber 2.
 - Inspector 300: Rating and Flag · Histogram · Caption and Keywords · Camera and Lens (4 ô ISO/Focal/Aperture/Shutter
   + "−0.3 EV · Aperture Priority · Multi-segment") · Edits · Location (bản đồ, Show on Map) · File (nguồn, đường dẫn,
   Size, Dimensions, Format).
 - Edits chỉ hiện khi ảnh **đã có chỉnh sửa** (recipe identity không tính), không đếm số thông số:
-  - Ảnh có bản file: "Edited in ShotDex", "Saved automatically · image file never edited", nút **Revert to Original** ·
-    **Copy Edits**.
+  - Ảnh có bản file: "Edited in ShotDex", "Saved automatically · image file never edited", nút **Revert to Original**.
   - Ảnh thư viện Photos: "Edited" (Photos không cho biết app nào đã sửa), "Saved in Photos · original kept", nút **Revert
     to Original**. Recipe của ảnh chỉ có trong Photos là bản nháp chưa Done, không tính là chỉnh sửa.
-  - Ảnh có ở cả hai nơi và được sửa ở cả hai: "Edited in ShotDex", "Saved in Photos · original kept", cả hai nút.
-- **Revert to Original** hỏi trước, không hoàn tác được, miễn phí (FS-27 §3.1). Bỏ bản sửa ở mọi nơi nó nằm, chung
+  - Ảnh có ở cả hai nơi và được sửa ở cả hai: "Edited in ShotDex", "Saved in Photos · original kept".
+- **Revert to Original** (cũng ở **Edit › Revert to Original…**, [01b](01b-menus-shortcuts-and-drag.md) §2) hỏi trước, không hoàn tác được, miễn phí (FS-27 §3.1). Bỏ bản sửa ở mọi nơi nó nằm, chung
   `PhotoReverter` với iPhone ([FS-02.04](../FS-02-photo-detail/04-actions-and-extras.md) §9b): trong Photos thì về bản gốc,
   kể cả sửa trong app Photos; recipe thì xoá và ghi lại sidecar. Xong: ảnh, filmstrip, lưới và histogram vẽ lại,
   "Reverted to original" thay chỗ mục Edits. Hỏng: "Couldn’t revert." + lý do bằng chữ đỏ, chỉnh sửa còn nguyên. Edit ›
   Undo của một Rotate trước đó không xoay lại ảnh đã revert.
 - Caption và keyword lưu khi gõ: ảnh Photos theo [FS-02.07](../FS-02-photo-detail/07-caption-and-keywords.md), ảnh
   thư mục/server vào sidecar (FS-19).
-- Ảnh trên ổ offline: hiện preview đã lưu; Edit, Export, Show in Finder mờ, inspector ghi nguồn đang offline (FS-19).
+- Ảnh trên ổ offline: hiện preview đã lưu; Export, Show in Finder mờ, inspector ghi nguồn đang offline (FS-19).
 - Phím: "." Favorite; video đang dừng thì ← → bước một khung ([01b](01b-menus-shortcuts-and-drag.md) §3).
 - Đã làm (2026-11-07, `MacViewer.swift`): mở bằng nhấp đúp ảnh trong lưới/bảng, Return hoặc ⌘↓ (ảnh chọn đầu tiên);
   sidebar ẩn khi xem, hiện lại khi đóng; lưới vẫn nằm dưới viewer (không reload khi bị che) nên đóng (‹ Back, ⌘[, Esc)
@@ -103,8 +102,7 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
   thì đóng giữ nguyên lựa chọn. Gõ vào ô tìm thì rời viewer sang kết quả. Tiêu đề = tên
   file, dòng phụ = ngày giờ đầy đủ + "12 of 226" theo thứ tự lưới (mới nhất trước; On This Day cũ nhất trước — thứ tự dựng
   ngoài luồng chính khi hàng đổi, chỉ khi có ảnh chọn/đang xem). Toolbar: Zoom "Fit ▾" (Fit / Actual Size) · Favorite/
-  Unfavorite · Markup (FS-05.05; video thì mờ) · Share (ảnh đang xem) · Show/Hide Inspector; **Edit** riêng ở mép phải (tắt, chờ editor Mac). Rotate ẩn tới khi
-  có editor. Ảnh: Fit vừa khung (lề 42/28), Actual Size cuộn
+  Unfavorite · Markup (FS-05.05; video thì mờ) · Share (ảnh đang xem) · Show/Hide Inspector. Không có nút Edit (01 §5a). Ảnh: Fit vừa khung (lề 42/28), Actual Size cuộn
   hai chiều; PhotoKit theo cỡ vẽ (iCloud được tải), ảnh thư mục đọc file ngoài luồng chính, demo dùng ảnh demo.
   Filmstrip 88 cao, ô 64 r4, ảnh đang xem viền amber 2, chỉ dựng ±40 ảnh quanh ảnh mở; nhấp mở ảnh đó. Phím khi viewer
   giữ bàn phím: ← → ảnh trước/sau (đầu/cuối bíp một lần, không bíp khi giữ phím), Esc đóng, "." Favorite, 0–5 sao, P/X/U
@@ -119,8 +117,7 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
   256 px đọc ngoài luồng chính; đổi ảnh thì xoá ngay, request bị huỷ, chỉ dùng bản không mờ) · **Caption and Keywords**
   (caption lưu 600 ms sau phím cuối, khi đổi ảnh, khi thoát/đóng cửa sổ; các lần ghi nối tiếp; "Saved" thoáng hiện; Esc
   trong ô trả ← → về viewer; chip keyword ×, "+ Add Keyword" 22 cao thành ô gõ, Return thêm, Esc huỷ, chữ đang gõ được thêm
-  khi đổi ảnh; ảnh chỉ trong Photos dưới macOS 27: ô tắt + câu giải thích) · **Edits** (như trên; **Copy Edits** → "Copied" 2 s; ảnh chưa sửa khi đã copy: **Paste
-  Edits** đặt look lên recipe của ảnh) · **Location** (bản đồ 56, ghim amber, ↗ và nhấp bản đồ mở Apple Maps). Menu View ›
+  khi đổi ảnh; ảnh chỉ trong Photos dưới macOS 27: ô tắt + câu giải thích) · **Edits** (như trên) · **Location** (bản đồ 56, ghim amber, ↗ và nhấp bản đồ mở Apple Maps). Menu View ›
   **Zoom to Fit ⌘0** / **Actual Size ⌘9** (như Photos), chỉ bật khi đang xem. Nhấp vào ảnh lấy lại phím từ ô trong
   inspector.
 - **Toàn màn hình** (2026-11-07, board `MAC_ViewerFullScreen`, `MacViewerFullScreen.swift`): cửa sổ vào toàn màn (⌃⌘F,
@@ -149,7 +146,7 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
   File luôn được tìm từ thư mục gốc của nguồn (bookmark), không phải đường dẫn tương đối. Demo `-ShotDexSection viewerCloud`.
 - Còn: dòng "−0.3 EV · Aperture Priority · Multi-segment" (đọc từ file), huy hiệu định dạng cạnh tên, bỏ ô tìm khi xem ảnh
   (`toolbar(removing: .search)` không có tác dụng trên cửa sổ này), offline (preview đã lưu + nút mờ), viewer chưa vẽ ảnh
-  theo recipe (ảnh gốc), Rotate/Edit khi có editor Mac, nút ảnh trước/sau cho chuột, thứ tự theo cột đang sắp của bảng.
+  theo recipe (ảnh gốc), nút ảnh trước/sau cho chuột, thứ tự theo cột đang sắp của bảng.
   Rủi ro đã biết: caption gõ < 600 ms trước ⌘Q có thể mất; một lần ghi treo chặn các lần sau trong inspector đó.
 
 ## 7. Cull (D12)

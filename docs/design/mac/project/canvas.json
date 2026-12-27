@@ -61,9 +61,9 @@
   "MAC_MenuBar.dc.html": {
    "x": 9120,
    "y": 0,
-   "w": 1716,
+   "w": 1430,
    "h": 1110,
-   "title": "Mac · Menu bar đủ lệnh: ShotDex File Edit View Image Go Window Help + menu Clip khi Video Studio là cửa sổ chính",
+   "title": "Mac · Menu bar đủ lệnh: ShotDex File Edit View Image Go Window Help",
    "radius": 16
   },
   "MAC_AddSource.dc.html": {

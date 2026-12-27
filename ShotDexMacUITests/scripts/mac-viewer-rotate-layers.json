@@ -6,7 +6,8 @@
     "-ShotDexDemoLibrary",
     "-ShotDexSection",
     "viewer",
-    "-ShotDexFilePhotos"
+    "-ShotDexFilePhotos",
+    "-ShotDexEditedLayers"
    ]
   },
   {
@@ -20,60 +21,17 @@
    "seconds": 2
   },
   {
-   "action": "key",
-   "text": "e",
-   "modifiers": "cmd"
+   "action": "menu",
+   "text": "File>Save and Export…"
   },
   {
    "action": "waitFor",
-   "label": "editor.slider.exposure",
-   "seconds": 20
+   "label": "export.go",
+   "seconds": 10
   },
   {
    "action": "wait",
-   "seconds": 2
-  },
-  {
-   "action": "click",
-   "label": "editor.tool.markup"
-  },
-  {
-   "action": "wait",
-   "seconds": 1.5
-  },
-  {
-   "action": "click",
-   "label": "editor.markup.add.arrow"
-  },
-  {
-   "action": "wait",
-   "seconds": 2
-  },
-  {
-   "action": "click",
-   "label": "editor.markup.add.text"
-  },
-  {
-   "action": "waitFor",
-   "label": "editor.markup.text",
-   "seconds": 20
-  },
-  {
-   "action": "click",
-   "label": "editor.markup.text"
-  },
-  {
-   "action": "key",
-   "text": "a",
-   "modifiers": "cmd"
-  },
-  {
-   "action": "typeText",
-   "text": "Above the falls\r"
-  },
-  {
-   "action": "wait",
-   "seconds": 2
+   "seconds": 3
   },
   {
    "action": "screenshot",
@@ -85,15 +43,7 @@
   },
   {
    "action": "wait",
-   "seconds": 2
-  },
-  {
-   "action": "key",
-   "text": "escape"
-  },
-  {
-   "action": "wait",
-   "seconds": 3
+   "seconds": 1
   },
   {
    "action": "screenshot",
@@ -112,30 +62,29 @@
    "name": "03-rotated"
   },
   {
-   "action": "key",
-   "text": "e",
-   "modifiers": "cmd"
+   "action": "menu",
+   "text": "File>Save and Export…"
   },
   {
    "action": "waitFor",
-   "label": "editor.slider.exposure",
-   "seconds": 20
+   "label": "export.go",
+   "seconds": 10
   },
   {
    "action": "wait",
-   "seconds": 2
-  },
-  {
-   "action": "click",
-   "label": "editor.tool.markup"
-  },
-  {
-   "action": "wait",
-   "seconds": 2
+   "seconds": 3
   },
   {
    "action": "screenshot",
    "name": "04-layers-turned"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
   },
   {
    "action": "launch",
@@ -174,6 +123,9 @@
   {
    "action": "screenshot",
    "name": "06-unreadable-left"
+  },
+  {
+   "action": "quit"
   }
  ]
 }

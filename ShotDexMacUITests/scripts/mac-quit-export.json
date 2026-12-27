@@ -1,0 +1,23 @@
+{
+ "steps": [
+  {"action": "launch", "arguments": ["-ShotDexDemoLibrary", "-ShotDexSection", "resize", "-ShotDexResizeTest"]},
+  {"action": "waitFor", "label": "resize.go", "seconds": 25},
+  {"action": "wait", "seconds": 5},
+  {"action": "key", "text": "return", "modifiers": "cmd"},
+  {"action": "key", "text": "q", "modifiers": "cmd"},
+  {"action": "wait", "seconds": 1},
+  {"action": "screenshot", "name": "01-asks"},
+  {"action": "click", "label": "Keep Exporting", "type": "button"},
+  {"action": "wait", "seconds": 0.4},
+  {"action": "wait", "seconds": 3},
+  {"action": "screenshot", "name": "02-kept"},
+  {"action": "launch", "arguments": ["-ShotDexDemoLibrary", "-ShotDexSection", "resize", "-ShotDexResizeTest"]},
+  {"action": "waitFor", "label": "resize.go", "seconds": 25},
+  {"action": "wait", "seconds": 5},
+  {"action": "key", "text": "return", "modifiers": "cmd"},
+  {"action": "key", "text": "q", "modifiers": "cmd"},
+  {"action": "wait", "seconds": 0.6},
+  {"action": "click", "label": "Stop and Quit", "type": "button"},
+  {"action": "wait", "seconds": 3}
+ ]
+}

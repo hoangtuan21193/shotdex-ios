@@ -744,7 +744,7 @@ Token của app macOS native (FS-18). Số lấy từ `docs/design/mac/MAC_STYLE
 - **Accent luôn là amber của ShotDex**, không theo accent hệ thống, không có hàng Accent Color trong Settings. Bản đậm (`accentFill`) cho mảng tô; accent thường cho nét và glyph. Tầng D: highlight menu `#EB9526` chữ đen.
 - **Luật chọn**: vòng amber (ô lưới) · nền `accentFill` (menu, hàng bảng đang focus) · nền xám `rowSel` (sidebar, bảng không focus) · vòng `.selectionRing` amber 2pt (thẻ, ô, swatch, filmstrip — mọi tầng, kể cả tầng D; D4 2026-12-05) · `#57BFD1` chỉ trên timeline Video Studio · đỏ = đánh dấu xoá.
 
-**Tầng D trên Mac**: cùng các công cụ của iOS — Compare (§2), Editor, Cull, Resize, Collage, Combine Photos, Video Studio. Luôn tối **kể cả chrome cửa sổ** (sidebar, toolbar kính chuyển tối), bảng màu `theme.tools` của §3.3; accent chỉ trên lệnh chốt (Done, Export). Viewer **không** phải tầng D: vùng ảnh dùng nền cửa sổ, theo sáng/tối.
+**Tầng D trên Mac**: cùng các công cụ của iOS — Compare (§2), Markup, Cull, Resize, Collage, Combine Photos. Luôn tối **kể cả chrome cửa sổ** (sidebar, toolbar kính chuyển tối), bảng màu `theme.tools` của §3.3; accent chỉ trên lệnh chốt (Done, Export). Viewer **không** phải tầng D: vùng ảnh dùng nền cửa sổ, theo sáng/tối.
 
 **Chữ**: thân 13, phụ 11–12, tiêu đề mục 15 đậm vừa, tiêu đề lớn tối đa 22 đậm; **sàn 10** ở mọi chỗ (badge, trục biểu đồ, số khung hình). Monospace chỉ cho timecode; số thay đổi dùng chữ số đều bề rộng.
 

@@ -1450,9 +1450,6 @@
     "Swipe up or down to turn the photo a tenth of a degree" : {
       "comment" : "Transform ruler (VoiceOver hint)"
     },
-    "Sync Edits" : {
-      "comment" : "Mac editor filmstrip: Sync N… (⇧⌘S)"
-    },
     "Taken" : {
       "comment" : "Selection inspector: date range of the selection"
     },
@@ -1485,9 +1482,6 @@
     },
     "Up to date · indexed just now" : {
       "comment" : "Mac sidebar foot: indexed less than a minute ago"
-    },
-    "Video Studio" : {
-      "comment" : "Mac menu: Window › Video Studio"
     },
     "Videos can’t be rotated. Only photos turn with Rotate." : {
       "comment" : "Mac: Image › Rotate on a selection of videos only"

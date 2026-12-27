@@ -368,7 +368,7 @@ final class MacResizeModel: Identifiable {
         let runId = activity.begin(title: String(localized: "Resizing \(todo.count) photos", comment: "Mac Activity › Background: a Resize run"),
                                    detail: String(localized: "0 of \(todo.count)", comment: "Mac Activity › Background: progress"),
                                    name: String(localized: "\(todo.count) photos", comment: "Mac Activity: what a resize run is of"),
-                                   isResize: true)
+                                   isResize: true) { [weak self] in self?.stop() }
         stage = .running(done: 0, total: todo.count)
         runTask = Task {
             var summary = Summary(skipped: rows.count - todo.count)

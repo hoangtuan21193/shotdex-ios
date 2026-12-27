@@ -94,8 +94,6 @@ final class MacDependencies: LibraryServices {
     /// Help › ShotDex Support… (FS-13, FS-18.04 §6): this install's threads
     /// and the public roadmap.
     let support: SupportModel
-    /// Copy Edits in the viewer (the look, never the crop): shared with iOS's.
-    let editClipboard = EditClipboard()
     /// iCloud Drive files the viewer is bringing down (board `MAC_ViewerCloudDownload`).
     let cloudDownloads: MacCloudDownloads
     /// Find Common Photos runs (FS-19.08 §6): the run window and Activity
@@ -125,7 +123,7 @@ final class MacDependencies: LibraryServices {
     /// Tells Backup, sources, the On Server check and gathering when work
     /// held for ShotDex Unlock may run (FS-27 §5, row 29g).
     @ObservationIgnored private(set) lazy var paidWorkLock = PaidWorkLock(access: access)
-    /// Exports from the editor while they write (FS-18.03 §4: in Activity, not modal).
+    /// Save and Export and Resize while they write (FS-18.03 §4: in Activity, not modal).
     let exports = MacExportActivity()
     /// Memory cards and their imports (FS-20, board `MAC_Ingest`). Declared
     /// after `uploads`, whose demo run clears the demo's defaults first.
@@ -176,7 +174,7 @@ final class MacDependencies: LibraryServices {
             }
         )
     }()
-    /// The Video Studio window's project (FS-18.04 §5a): one for the app.
+    /// The Video Studio window's project. No window opens it any more; it goes with its sources.
     @ObservationIgnored private(set) lazy var videoStudio = MacVideoStudioController(dependencies: self)
 
     /// `originalCheck`: the demo library's stand-in for the PhotoKit probe;

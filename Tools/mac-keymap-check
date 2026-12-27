@@ -8,27 +8,25 @@ iterate the map; nothing there notices a button or key written beside it).
 
 Checks
   keys      every `.keyboardShortcut(` under ShotDexMac/ takes its key from a
-            list — `MacCommand` (`.macKey(…)`), `MacPageKey`, `EditorShortcut`,
-            `VideoShortcut` — or is a sheet's default/cancel button. A key
+            list — `MacCommand` (`.macKey(…)`) or `MacPageKey` — or is a sheet's default/cancel button. A key
             typed by hand needs `// keymap: <why>` on its line or the three
             above (a page-local arrow key, a compare window's own keys).
-  toolbars  in the Library, Viewer, Editor and Cull toolbars, every
-            Label/Button/Toggle/Text/Picker title comes from `MacCommand`,
-            `EditorShortcut` or `MarkCopy`. A control whose words flip or
+  toolbars  in the Library, Viewer and Cull toolbars, every
+            Label/Button/Toggle/Text/Picker title comes from `MacCommand`
+            or `MarkCopy`. A control whose words flip or
             count (Unfavorite, "4 Stars", "Move 3 Rejected…") names its
             command with `// command: <case>` above it; the case must exist
             and list that toolbar. Rows inside a Menu's popup are menu rows,
             not toolbar controls, and are not checked.
   coverage  every command the map puts on a toolbar is on it: named in that
-            toolbar's code (`MacCommand.<case>`, `MacCommand.editorTools`, or
-            a `// command:` marker).
-  help      a toolbar tooltip that spells a key — "(⌘E)", "(X)" — builds it
+            toolbar's code (`MacCommand.<case>` or a `// command:` marker).
+  help      a toolbar tooltip that spells a key — "(⌘I)", "(X)" — builds it
             from the map (`.help`, `keyLabel`, `VideoShortcut.label`), so the
             words cannot drift from the key; `// keymap:` marks a key the map
             does not hold (the pass's G, the viewer's Esc).
-  ipad      the iPad editor's key layer (`PhotoEditorScreen.editorKeyboardShortcuts`)
-            binds exactly the `EditorShortcut` list, each by its own `.key`
-            (AC-23: one list for both editors).
+
+The photo editor's and the Video Studio's folders are left out: nothing opens
+them, and they wait to be deleted (intent library-focus).
 
 A plain-text scan, not a compiler: it reads the files as they are, so it
 runs anywhere (the sandboxed Mac test host cannot read the source tree).
@@ -41,26 +39,23 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MAC = os.path.join(ROOT, "ShotDexMac")
 MAP = os.path.join(MAC, "MacCommandMap.swift")
-EDITOR_SHORTCUT = os.path.join(ROOT, "ShotDex", "Domain", "Editing", "EditorShortcut.swift")
-IPAD_EDITOR = os.path.join(ROOT, "ShotDex", "Features", "Editing", "PhotoEditorScreen.swift")
+# No way in: not part of the app's keys any more.
+UNREACHABLE = {os.path.join(MAC, "Editor"), os.path.join(MAC, "VideoStudio")}
 
 # Where each toolbar is written: (file, declaration regex). A toolbar may span several.
 TOOLBARS = {
     "library": [("MacRootWindow.swift", r"private var libraryToolbar\b"),
                 ("MacRootWindow.swift", r"private var shareAndInspector\b")],
     "viewer": [("MacRootWindow.swift", r"private var viewerToolbar\b")],
-    "editor": [("Editor/MacEditorPage.swift", r"struct MacEditorToolbar\b"),
-               ("Editor/MacEditorPage.swift", r"private struct MacEditorTools\b"),
-               ("Editor/MacEditorPhotos.swift", r"struct MacEditorDoneButton\b")],
     "cull": [("Library/MacCull.swift", r"private func toolbar\(")],
 }
 # On a toolbar without code of ours: the split view draws the Library's sidebar button.
 SYSTEM_PROVIDED = {("toggleSidebar", "library")}
 
-MAPPED_KEY = re.compile(r"\b(MacCommand|MacPageKey|EditorShortcut|VideoShortcut)\.|\.(defaultAction|cancelAction)\b")
-MAPPED_WORDS = re.compile(r"^\s*(MacCommand|EditorShortcut|MarkCopy)\.")
+MAPPED_KEY = re.compile(r"\b(MacCommand|MacPageKey)\.|\.(defaultAction|cancelAction)\b")
+MAPPED_WORDS = re.compile(r"^\s*(MacCommand|MarkCopy)\.")
 KEY_IN_WORDS = re.compile(r"\((?:[^()]*[⌘⇧⌥⌃][^()]*|[A-Z0-9.\\\\]|Esc|Space)\)")
-FROM_MAP = re.compile(r"MacCommand\.|EditorShortcut\.|VideoShortcut\.label|keyLabel|\.help\b")
+FROM_MAP = re.compile(r"MacCommand\.|VideoShortcut\.label|keyLabel|\.help\b")
 
 
 def read(path):
@@ -160,20 +155,6 @@ def map_toolbars():
     return out
 
 
-def editor_tools():
-    """The commands `MacCommand.editorTools` lists: `(.editorAdjust, .adjust), …`."""
-    text = read(MAP)
-    start = text.index("static let editorTools")
-    block = text[start:matching(text, text.index("[", text.index("=", start)), "[", "]")]
-    return set(re.findall(r"\(\.(\w+),", block))
-
-
-def editor_shortcut_cases():
-    text = read(EDITOR_SHORTCUT)
-    found = re.search(r"enum EditorShortcut[^{]*\{\s*case ([a-zA-Z, ]+)\n", text)
-    return [c.strip() for c in found.group(1).split(",")]
-
-
 def block_of(path, declaration):
     text = read(path)
     found = re.search(declaration, text)
@@ -198,6 +179,8 @@ class Report:
 def check_keys(report):
     count = 0
     for folder, _, files in os.walk(MAC):
+        if folder in UNREACHABLE:
+            continue
         for name in sorted(files):
             if not name.endswith(".swift"):
                 continue
@@ -224,7 +207,7 @@ def check_keys(report):
                     report.exception(path, line_index + 1, f"key {argument.strip()} — {why}")
                 else:
                     report.finding(path, line_index + 1, f"key {argument.strip()} is not from the map "
-                                   "(use .macKey(…), MacPageKey, EditorShortcut or VideoShortcut, or mark it // keymap: <why>)")
+                                   "(use .macKey(…) or MacPageKey, or mark it // keymap: <why>)")
     return count
 
 
@@ -258,8 +241,6 @@ def check_toolbars(report, cases, toolbars_of):
 
             for command in re.findall(r"MacCommand\.(\w+)", block):
                 named[bar].add(command)
-            if "MacCommand.editorTools" in block:
-                named[bar] |= editor_tools()
             # Markers anywhere in the block name the commands drawn there.
             for offset_line, raw in enumerate(block.splitlines()):
                 found = re.search(r"//\s*command:\s*(.+)$", raw)
@@ -317,34 +298,6 @@ def check_coverage(report, toolbars_of, named):
             report.finding(MAP, 1, f"MacCommand.{command} is listed on the {bar} toolbar, but the {bar} toolbar's code never names it")
 
 
-def check_ipad(report):
-    text, span = block_of(IPAD_EDITOR, r"private func editorKeyboardShortcuts\(")
-    if span is None:
-        report.finding(IPAD_EDITOR, 1, "editorKeyboardShortcuts not found — the iPad editor's key layer moved; update the check")
-        return 0
-    _, start, end = span
-    block = text[start:end]
-    bound = []
-    for found in re.finditer(r"\.keyboardShortcut\(", block):
-        argument = first_argument(block, found.end() - 1).strip()
-        line = text.count("\n", 0, start + found.start()) + 1
-        mapped = re.fullmatch(r"EditorShortcut\.(\w+)\.key", argument)
-        if not mapped:
-            report.finding(IPAD_EDITOR, line, f"iPad editor key {argument} is not EditorShortcut.<case>.key")
-            continue
-        bound.append(mapped.group(1))
-    cases = editor_shortcut_cases()
-    for case in cases:
-        if case not in bound:
-            report.finding(IPAD_EDITOR, 1, f"iPad editor binds no key for EditorShortcut.{case}")
-    for case in set(bound):
-        if bound.count(case) > 1:
-            report.finding(IPAD_EDITOR, 1, f"iPad editor binds EditorShortcut.{case} {bound.count(case)} times")
-        if case not in cases:
-            report.finding(IPAD_EDITOR, 1, f"iPad editor binds EditorShortcut.{case}, which is not a case")
-    return len(bound)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--list", action="store_true", help="print every marked exception too")
@@ -356,7 +309,6 @@ def main():
     keys = check_keys(report)
     named, titles = check_toolbars(report, cases, toolbars_of)
     check_coverage(report, toolbars_of, named)
-    ipad = check_ipad(report)
 
     if args.list and report.exceptions:
         print("Marked exceptions:")
@@ -366,7 +318,7 @@ def main():
     for line in report.findings:
         print(line)
     print(f"mac-keymap-check: {keys} keys, {titles} toolbar titles, "
-          f"{sum(len(b) for b in toolbars_of.values())} toolbar commands, {ipad} iPad editor keys; "
+          f"{sum(len(b) for b in toolbars_of.values())} toolbar commands; "
           f"{len(report.exceptions)} marked exceptions, {len(report.findings)} findings")
     return 1 if report.findings else 0
 

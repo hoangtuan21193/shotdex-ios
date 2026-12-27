@@ -100,10 +100,8 @@ màn biến mất trong lúc đọc quyền mua → không bắt đầu gì; exp
 (`runPaid(_:session:)`); chỉ Editor có phiên, công cụ khác chặn lúc bấm. iOS: Save/⌘↩ → `.editorSave` (server: `.serverEditSave`),
 mua xong tự mở bảng Save; Save as Copy của ảnh file → `.editorSaveAsCopy`; (iOS bỏ Paste Edits 2026-12-27) Paste Edits nhiều ảnh (nút `Paste onto N Photos`,
 đọc lại ảnh sau màn mua); xoay (Viewer, thanh menu iPad); cắt video (`Save` của Trim, đọc lại video); Video Studio
-`Export`; Collage Save/Share/Retry; Combine (Panorama, HDR, Focus Stack); Resize; Compress Videos. Mac: Done (`.editorSave`,
-chỉ chạy lại cho đúng ảnh đã bấm), sheet Save and Export, mở từ File, viewer hay Editor (`.photoExport`; bản gốc, ảnh chưa sửa
-miễn phí), Paste Edits trong Viewer, Sync N (`.batchEdit`), xoay ⌘R/⌥⌘R (Undo của lần xoay vừa làm không hỏi), Video
-Studio Export, Collage, Combine, Resize, Compress. **Ảnh file** (recipe tự lưu, FS-19.02): sau tuần, bản sửa **giữ trong
+`Export`; Collage Save/Share/Retry; Combine (Panorama, HDR, Focus Stack); Resize; Compress Videos. Mac: sheet Save and Export (`.photoExport`; bản gốc, ảnh chưa sửa
+miễn phí), xoay ⌘R/⌥⌘R (Undo của lần xoay vừa làm không hỏi), Collage, Combine, Resize, Compress. (Trình sửa ảnh và Video Studio của Mac không còn lối vào từ 2026-12-27, FS-18.01 §5a.) **Ảnh file** (recipe tự lưu, FS-19.02): sau tuần, bản sửa **giữ trong
 Editor**, không ghi (`GateSession.holdsWrites` — cả lúc còn đọc quyền mua, ghi ngay khi đọc xong mà được phép); thanh
 ghi `Edited · Not Saved` + khoá, menu có câu chặn và `Save`; rời Editor → `Discard Changes` / `Unlock ShotDex…` / `Keep
 Editing` với câu `Your edits haven't been saved, and saving needs ShotDex Unlock. Discarding them can't be undone.`

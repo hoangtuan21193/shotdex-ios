@@ -93,17 +93,9 @@ struct MacRootWindow: View {
     @State private var collagesRevision = 0
     /// The collage last opened from Collages: back there, its card is ringed.
     @State private var collagesFocus: String?
-    /// The editor (board `MAC_Edit`): opened from the viewer, Back returns there.
-    @State private var editor: MacEditorModel?
-    @State private var editorZoom = MacViewerZoom.fit
-    @State private var editorShowsInspector = true
-    @State private var asksEditorRevert = false
-    /// The viewer's photo can be edited here (a file photo, or the demo's):
-    /// a Photos library picture waits for row 40.
-    @State private var viewerEditable = false
     /// The sidebar as it was before the pass hid it; put back when it closes.
     @State private var columnsBeforeCull: NavigationSplitViewVisibility?
-    /// Resize has the window as the editor does (board `MAC_Compress`): no sidebar; given back on leaving.
+    /// Resize has the window to itself (board `MAC_Compress`): no sidebar; given back on leaving.
     @State private var columnsBeforeResize: NavigationSplitViewVisibility?
     /// The pass being ordered off the main actor: a second ⌥⌘P waits for it.
     @State private var cullBuild: Task<Void, Never>?
@@ -246,8 +238,7 @@ struct MacRootWindow: View {
                                                       chooseDate: selection == .onThisDay ? { showsDatePicker = true } : nil))
             // A photo in full screen has the screen (board `MAC_ViewerFullScreen`): no toolbar
             // over it — the HUD carries its commands, the menu bar comes at the top edge.
-            // The editor keeps its toolbar in full screen (Back, Undo, Revert).
-            .toolbar(viewerId != nil && editor == nil && isFullScreen ? .hidden : .automatic, for: .windowToolbar)
+            .toolbar(viewerId != nil && isFullScreen ? .hidden : .automatic, for: .windowToolbar)
             // Too narrow for the sidebar (FS-18.01 §4): it hides, and comes back when widened.
             .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { width in
                 // The window's own width: the view's runs a column wider while one slides in.
@@ -276,9 +267,9 @@ struct MacRootWindow: View {
             }
     }
 
-    /// A page has the window and hides the sidebar itself (viewer, editor, a tool, a culling pass).
+    /// A page has the window and hides the sidebar itself (viewer, a tool, a culling pass).
     private var pageOwnsWindow: Bool {
-        viewerId != nil || editor != nil || resize != nil || videoCompress != nil || burstFrames != nil
+        viewerId != nil || resize != nil || videoCompress != nil || burstFrames != nil
             || collage != nil || combine != nil || markup != nil || cullRequest != nil
     }
 
@@ -318,22 +309,14 @@ struct MacRootWindow: View {
     private var root: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar
-                // The editor, Markup and a culling pass hide the sidebar for themselves and draw
-                // their own left-hand buttons (boards `MAC_Edit`, `MAC_Markup`, `MAC_Cull`): no sidebar
+                // Markup and a culling pass hide the sidebar for themselves and draw
+                // their own left-hand buttons (boards `MAC_Markup`, `MAC_Cull`): no sidebar
                 // toggle there — it would bring the Library's sidebar over the page, and
                 // its 44pt is what Move N Rejected… needs at 1024 (AC-1, AC-4). On the
                 // sidebar column: that is where the split view looks for the removal.
-                .toolbar(removing: editor != nil || cullRequest != nil || markup != nil ? .sidebarToggle : nil)
+                .toolbar(removing: cullRequest != nil || markup != nil ? .sidebarToggle : nil)
         } detail: {
-            if let editor {
-                MacEditorPage(model: editor, showsInspector: $editorShowsInspector, zoom: $editorZoom, asksRevert: $asksEditorRevert,
-                              isCompact: MacCompactLayout.isCompact(windowWidth: windowWidth)) { id in
-                    // Back on the photo the editor ended on.
-                    viewerId = id
-                    self.editor = nil
-                }
-                .id(ObjectIdentifier(editor))
-            } else if let resize {
+            if let resize {
                 MacResizePage(model: resize) { self.resize = nil }
                     .id(resize.id)
             } else if let videoCompress {
@@ -419,12 +402,6 @@ struct MacRootWindow: View {
                 }
             } else if selection == .collages {
                 collagesDetail
-            } else if selection == .videoProjects {
-                // Utilities › Video Projects (board `MAC_VideoProjects`).
-                MacVideoProjectsPage(dependencies: dependencies, newProject: {
-                    // The library's selection is what a project starts from (FS-18.04 §5a).
-                    MacVideoStudioRequest.askToSelectFirst { selection = .allPhotos }
-                }) { collagesRevision += 1 }
             } else if let selection, selection.isPendingScreen {
                 MacPendingPlace(item: selection)
             } else {
@@ -432,24 +409,9 @@ struct MacRootWindow: View {
             }
         }
         .tint(MacTheme.accent)
-        .modifier(MacWindowLook(isDarkPage: editor != nil || resize != nil || videoCompress != nil || collage != nil
+        .modifier(MacWindowLook(isDarkPage: resize != nil || videoCompress != nil || collage != nil
                                     || markup != nil || combine != nil || cullRequest != nil))
         .modifier(MacActivityToolbar())
-        .confirmationDialog(String(localized: "Revert to the original?", comment: "Mac editor: confirm Revert to Original"),
-                            isPresented: $asksEditorRevert) {
-            Button(String(localized: "Revert to Original", comment: "Mac editor: drop every edit of this photo"), role: .destructive) {
-                editor?.revert()
-            }
-            Button(String(localized: "Cancel", comment: "Mac sheet: cancel"), role: .cancel) {}
-        } message: {
-            if editor?.isPhotosLibrary == true {
-                Text("Every edit of this photo goes. Done (or leaving the editor) writes the original back into Photos; until then ⌘Z brings the edits back.",
-                     comment: "Mac editor: what Revert to Original does to a Photos library picture")
-            } else {
-                Text("Every edit of this photo goes. ⌘Z brings it back while the editor is open; the original file was never changed.",
-                     comment: "Mac editor: what Revert to Original does")
-            }
-        }
         // The full-screen viewer has no toolbar to say how an export ended.
         .onChange(of: dependencies.exports.photoNote) { _, note in
             guard isFullScreen, viewerId != nil, let note, !note.isRunning else { return }
@@ -531,11 +493,6 @@ struct MacRootWindow: View {
             combineToken += 1
             if new?.isOpenedFromAlbums == true, old?.isOpenedFromAlbums != true { backTarget = old }
             if new != .allPhotos { drilledFromStatistics = false }
-            // Another place: the editor saves and goes with the viewer it came from.
-            if let editor {
-                editor.flushSave()
-                self.editor = nil
-            }
             // Statistics opened any way but Back from its photos: the dashboard, not a camera page.
             if new != .allPhotos, !(new == .statistics && returnsToStatisticsPage) { statisticsCamera = nil }
             returnsToStatisticsPage = false
@@ -668,6 +625,7 @@ struct MacRootWindow: View {
         .onChange(of: dependencies.commonPhotos.runAgainRequest?.id, initial: true) {
             openRunAgainRequest()
         }
+        .modifier(MacViewerRevertHost(menu: photoMenu, viewerId: viewerId, showsInspector: showsInspector))
         .modifier(MacRootRequests(root: self))
     }
 
@@ -1184,9 +1142,6 @@ struct MacRootWindow: View {
             // No "0" on the row: an empty place has no count (as Albums).
             counts[.collages] = collages
         }
-        if let projects = await Task.detached(priority: .utility, operation: { try? creations.count(kind: .video) }).value, projects > 0 {
-            counts[.videoProjects] = projects
-        }
         guard !Task.isCancelled else { return }
         placeCounts = counts
     }
@@ -1602,14 +1557,6 @@ struct MacRootWindow: View {
                 // The viewer moved on or closed: a download for the photo it left stops (it
                 // restarts on the way back). Here, not in the photo view, which full screen swaps.
                 .onChange(of: viewerId) { old, _ in if let old { dependencies.cloudDownloads.leave(old) } }
-                // Edit is offered where the editor can save: file photos (and the demo's).
-                .task(id: viewerId) {
-                    guard let id = viewerId else { viewerEditable = false; return }
-                    #if DEBUG
-                    if MacDemoLibrary.isOn { viewerEditable = true; return }
-                    #endif
-                    viewerEditable = !(await MacPhotoFiles.isPhotosOnly(id, database: dependencies.database))
-                }
                 .onChange(of: viewerId != nil && isFullScreen) { _, isFullScreenViewer in
                     if isFullScreenViewer {
                         inspectorBeforeFullScreen = showsInspector
@@ -1724,7 +1671,7 @@ struct MacRootWindow: View {
         // A selection counts only where the grid or the viewer is on screen: on
         // Duplicates, Collages, a tool page… a selection kept from the grid must
         // not be trashed, hidden or shared by a menu key (review row 46).
-        let showsPhotos = editor == nil && resize == nil && combine == nil && collage == nil && markup == nil
+        let showsPhotos = resize == nil && combine == nil && collage == nil && markup == nil
             && videoCompress == nil && burstFrames == nil && commonPhotosRunId == nil
             && (viewerId != nil || (self.selection.map(isGridPlace) ?? false))
         let duplicates = dependencies.duplicates
@@ -1762,7 +1709,7 @@ struct MacRootWindow: View {
             resize: {
                 // The photo on screen in the viewer, else the selection.
                 let chosen = viewerId.map { [$0] } ?? ids
-                guard !chosen.isEmpty, resize == nil, editor == nil else { NSSound.beep(); return }
+                guard !chosen.isEmpty, resize == nil else { NSSound.beep(); return }
                 // One run at a time: a second one would race the first for the folder's names.
                 if dependencies.exports.isResizing {
                     let alert = NSAlert()
@@ -1780,12 +1727,12 @@ struct MacRootWindow: View {
                 let videos = PhotoLibraryService.fetchAssets(ids: chosen)
                     .filter { $0.mediaType == .video }
                     .map(\.localIdentifier)
-                guard !videos.isEmpty, videoCompress == nil, resize == nil, editor == nil else { NSSound.beep(); return }
+                guard !videos.isEmpty, videoCompress == nil, resize == nil else { NSSound.beep(); return }
                 videoCompress = MacVideoCompressPage.makeBatch(ids: videos, photoLibrary: dependencies.photoLibrary)
             },
             chooseFrames: {
                 // The photo on screen in the viewer, else the first selected.
-                guard let id = viewerId ?? ids.first, burstFrames == nil, editor == nil, resize == nil, combine == nil, collage == nil
+                guard let id = viewerId ?? ids.first, burstFrames == nil, resize == nil, combine == nil, collage == nil
                 else { NSSound.beep(); return }
                 let bursts = dependencies.bursts
                 Task {
@@ -1807,13 +1754,13 @@ struct MacRootWindow: View {
                         alert.runModal()
                         return
                     }
-                    guard burstFrames == nil, editor == nil, resize == nil, combine == nil, collage == nil else { return }
+                    guard burstFrames == nil, resize == nil, combine == nil, collage == nil else { return }
                     viewerId = nil
                     burstFrames = makeBurstFrames(MacBurstRequest(burstId: burst, startFrameId: id))
                 }
             },
             collage: {
-                guard resize == nil, combine == nil, collage == nil, editor == nil, !isOpeningCombine else { NSSound.beep(); return }
+                guard resize == nil, combine == nil, collage == nil, !isOpeningCombine else { NSSound.beep(); return }
                 guard ids.count >= 2 else {
                     let alert = NSAlert()
                     alert.messageText = String(localized: "Select two or more photos", comment: "Mac Collage: one photo chosen")
@@ -1828,7 +1775,7 @@ struct MacRootWindow: View {
                     defer { isOpeningCombine = false }
                     // Up to 9 in cells; the rest of the selection waits in Set Aside (FS-11 §3).
                     let found = await MacPhotoOrigins.resolve(ids: ids, limit: 30, dependencies: dependencies)
-                    guard token == combineToken, resize == nil, editor == nil, combine == nil, collage == nil else { return }
+                    guard token == combineToken, resize == nil, combine == nil, collage == nil else { return }
                     guard found.photos.count >= 2 else {
                         let alert = NSAlert()
                         alert.messageText = String(localized: "Choose at least two photos for a collage", comment: "Mac Collage: too few usable photos")
@@ -1859,11 +1806,8 @@ struct MacRootWindow: View {
             markup: showsPhotos ? MacLibraryTarget.exportedPhoto(viewer: viewerId, selection: ids).flatMap { id in
                 isVideo(id) ? nil : { openMarkup(id) }
             } : nil,
-            videoProject: {
-                MacVideoStudioRequest.newProject(ids: ids, dependencies: dependencies, openWindow: openWindow)
-            },
             panorama: {
-                guard resize == nil, combine == nil, collage == nil, editor == nil, !isOpeningCombine else { NSSound.beep(); return }
+                guard resize == nil, combine == nil, collage == nil, !isOpeningCombine else { NSSound.beep(); return }
                 guard ids.count >= 2 else {
                     let alert = NSAlert()
                     alert.messageText = String(localized: "Select two or more photos", comment: "Mac Combine: one photo chosen")
@@ -1878,7 +1822,7 @@ struct MacRootWindow: View {
                     defer { isOpeningCombine = false }
                     let session = await MacCombineSession.make(ids: ids, dependencies: dependencies)
                     // Somewhere else by now, or another page took the window: it does not open over it.
-                    guard token == combineToken, resize == nil, editor == nil, combine == nil else { return }
+                    guard token == combineToken, resize == nil, combine == nil else { return }
                     guard let session else {
                         let alert = NSAlert()
                         alert.messageText = String(localized: "Choose at least two photos to join", comment: "Mac Combine: too few usable photos")
@@ -1901,12 +1845,13 @@ struct MacRootWindow: View {
                 guard !ids.isEmpty, photoMenu.keepRequest == nil else { NSSound.beep(); return }
                 photoMenu.keepRequest = MacKeepRequest(ids: ids)
             },
-            // The toolbars' ◀, Edit, Share and sidebar button, as menu rows (AC-17).
+            // The toolbars' ◀, Share and sidebar button, as menu rows (AC-17).
             // A tool page (Resize, Combine, a burst…) has its own ◀ and ⌘[: the menu row stays out of its way.
-            back: editor != nil || resize != nil || combine != nil || collage != nil || markup != nil || videoCompress != nil
+            back: resize != nil || combine != nil || collage != nil || markup != nil || videoCompress != nil
                 || burstFrames != nil || commonPhotosRunId != nil ? nil
                 : viewerId != nil ? { viewerId = nil } : canGoBack ? { goBack() } : nil,
-            edit: viewerId != nil && viewerEditable && editor == nil && markup == nil ? { openEditor() } : nil,
+            // The inspector's Revert to Original, there with the inspector hidden too.
+            revert: showsPhotos && photoMenu.revert.canRevert(viewerId) ? { photoMenu.revert.asks = true } : nil,
             export: showsPhotos && MacLibraryTarget.exportedPhoto(viewer: viewerId, selection: ids) != nil
                 ? { MacLibraryTarget.exportedPhoto(viewer: viewerId, selection: ids).map(photoMenu.export) } : nil,
             share: showsPhotos && !(viewerId.map { [$0] } ?? ids).isEmpty
@@ -2160,17 +2105,6 @@ struct MacRootWindow: View {
                             batch.start()
                         }
                     }
-                }
-            }
-            // `-ShotDexSection videoStudio` (board `MAC_VideoStudio`): the board's
-            // 5-clip draft of Oct 3 in the Video Studio window.
-            Color.clear.task(id: library.items.count) {
-                if MacDemoLibrary.section == "videoStudio", !library.items.isEmpty, !hasOpenedDemoViewer {
-                    hasOpenedDemoViewer = true
-                    selection = .videoProjects
-                    let store = CreationStore(database: dependencies.database)
-                    let draft = await Task.detached { try? store.fetch(id: "demo-project-0") }.value
-                    if let draft { _ = MacVideoStudioRequest.open(draft, dependencies: dependencies, openWindow: openWindow) }
                 }
             }
             // `-ShotDexSection resize` (board `MAC_Compress`): the 8 newest photos in Resize.
@@ -2561,19 +2495,10 @@ struct MacRootWindow: View {
         }
     }
 
-    /// ⌘E / Edit in the viewer (FS-18.03 §1): the editor over the window,
-    /// stepping through the photos the viewer steps through.
-    private func openEditor() {
-        guard let viewerId, editor == nil else { return }
-        let model = MacEditorModel(ids: viewerOrder, start: viewerId, dependencies: dependencies)
-        editorZoom = .fit
-        editor = model
-    }
-
     /// Markup on one photo (FS-05.05 §2). What cannot open is said, and
     /// everything stays where it was.
     private func openMarkup(_ id: String) {
-        guard markup == nil, editor == nil, !isOpeningMarkup else { NSSound.beep(); return }
+        guard markup == nil, !isOpeningMarkup else { NSSound.beep(); return }
         isOpeningMarkup = true
         let token = combineToken
         Task {
@@ -2581,7 +2506,7 @@ struct MacRootWindow: View {
             do throws(MacMarkupSession.Refusal) {
                 let session = try await MacMarkupSession.make(photoId: id, dependencies: dependencies)
                 // Somewhere else by now: it does not open over it.
-                guard token == combineToken, !pageOwnsWindow || viewerId == id, editor == nil else { return }
+                guard token == combineToken, !pageOwnsWindow || viewerId == id else { return }
                 markup = session
             } catch {
                 MacMarkupSession.say(error)
@@ -2655,7 +2580,7 @@ struct MacRootWindow: View {
     }
 
     /// The viewer's toolbar (board `MAC_Viewer`): back to the grid, then
-    /// Fit ▾ · Favorite · Rotate · Share · inspector · Edit.
+    /// Fit ▾ · Favorite · Markup · Share · inspector.
     @ToolbarContentBuilder
     private var viewerToolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
@@ -2691,7 +2616,6 @@ struct MacRootWindow: View {
             .disabled(viewerId.map(isVideo) ?? true)
             .help(MacCommand.markup.help)
             .accessibilityIdentifier("viewer.markup")
-            // Rotate comes with the Mac editor; a dead icon would weaken the live ones beside it.
             Menu {
                 ForEach(MacPhotoMenu.shareServices, id: \.title) { service in
                     Button(service.menuItemTitle) { if let viewerId { photoMenu?.share([viewerId], with: service) } }
@@ -2705,18 +2629,6 @@ struct MacRootWindow: View {
                 Label(MacCommand.toggleInspector.title(shown: showsInspector), systemImage: "sidebar.right")
             }
             .help(MacCommand.toggleInspector.help(shown: showsInspector))
-        }
-        // Edit on its own at the right edge (board): navigation, not a command.
-        ToolbarItemGroup(placement: .primaryAction) {
-            // ⌘E is Image › Edit's (`MacImageCommands`).
-            Button { openEditor() } label: {
-                Label(MacCommand.edit.title, systemImage: "slider.horizontal.3")
-                    .labelStyle(.titleAndIcon)
-            }
-            .disabled(!viewerEditable)
-            .help(viewerEditable ? String(localized: "Edit this photo (\(MacCommand.edit.keyLabel))", comment: "Mac viewer toolbar: open the editor (Image › Edit's key)")
-                                 : String(localized: "Photos library pictures can't be edited here yet", comment: "Mac viewer toolbar: Edit is off for a Photos picture"))
-            .accessibilityIdentifier("viewer.edit")
         }
     }
 
@@ -2878,7 +2790,6 @@ struct MacRootWindow: View {
         // `-ShotDexSection duplicates` (board `MAC_Duplicates`).
         if MacDemoLibrary.section == "duplicates" { selection = .duplicates }
         if MacDemoLibrary.section == "collages" { selection = .collages }
-        if MacDemoLibrary.section == "videoProjects" { selection = .videoProjects }
         // `-ShotDexSection eventAlbums` (board `MAC_EventAlbums`): the demo days carry a city each.
         if MacDemoLibrary.section == "eventAlbums" { selection = .eventAlbums }
         if MacDemoLibrary.section == "statistics" {
@@ -3341,7 +3252,7 @@ private struct MacUnlockHost: ViewModifier {
     @Binding var unlockRequest: UnlockRequest?
     let access: AccessStore
     let backupControl: MacBackupControl
-    /// A page owns the window (viewer, editor, a tool, a culling pass): the
+    /// A page owns the window (viewer, a tool, a culling pass): the
     /// trial reminders wait until the person is back on the library.
     let isOnPage: Bool
     @Environment(\.appearsActive) private var appearsActive
@@ -3373,7 +3284,7 @@ private struct MacUnlockHost: ViewModifier {
             // iOS rules and marks: `Your free trial ends tomorrow.` as the
             // window's toast once, and the Unlock sheet's `offer` once after
             // the week — only while this window is key with nothing over it
-            // and no page (editor, viewer, a tool) owns it.
+            // and no page (viewer, a tool) owns it.
             // The helper has no window, so it never shows either.
             .background(MacWindowReader(box: window))
             .task(id: MacTrialReminderTrigger(state: access.state,
@@ -3430,7 +3341,7 @@ extension MacUnlockHost {
 
     /// The app in front; this window key with no sheet, modal alert or
     /// popover over it (a sheet takes the key away from its window) and on
-    /// its own screens — not the editor, the viewer or another page that owns
+    /// its own screens — not the viewer or another page that owns
     /// the window; nothing being typed, no mouse button held (a drag); its own
     /// Unlock sheet not asked for; and no other toast up.
     private var isIdle: Bool {

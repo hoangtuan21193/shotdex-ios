@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 
@@ -29,7 +30,7 @@ final class MacExportActivity {
         /// The photo's file name, for the line a failure leaves.
         var name = ""
         /// Ended without a file: kept, so a failure on a photo the user has
-        /// left (or an editor since closed) is still said somewhere.
+        /// left is still said somewhere.
         var failed = false
         /// Finished and kept, so a run the user walked away from still says
         /// how it went (Resize).
@@ -50,11 +51,27 @@ final class MacExportActivity {
     /// A Resize run is still writing or removing.
     var isResizing: Bool { runs.contains { $0.isResize && !$0.failed && !$0.finished } }
 
+    /// Save and Export or Resize has a file under way: Quit asks (FS-18.03 §4).
+    var isWriting: Bool { runs.contains { !$0.failed && !$0.finished } }
+
+    /// How each run under way is stopped, by run.
+    @ObservationIgnored private var stops: [UUID: () -> Void] = [:]
+
+    /// Stop and Quit: every run is told to stop, then waited for so its part
+    /// file is gone — `limit` at most, so Quit always answers.
+    func stopAll(limit: Duration = .seconds(10)) async {
+        let deadline = ContinuousClock.now + limit
+        for run in runs { stops[run.id]?() }
+        while isWriting, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(50)) }
+        // Timed out: they no longer hold the quit.
+        runs.removeAll { !$0.failed && !$0.finished }
+    }
+
     /// Runs one Save and Export. False when one is still writing.
     func exportPhoto(title: String, detail: String, name: String, work: @escaping () async -> MacExportNote) -> Bool {
         guard !isExportingPhoto else { return false }
         photoNote = .running(name)
-        let id = begin(title: title, detail: detail, name: name)
+        let id = begin(title: title, detail: detail, name: name) { [weak self] in self?.stopPhotoExport() }
         photoTask = Task {
             let note = await work()
             end(id, note: note)
@@ -72,12 +89,13 @@ final class MacExportActivity {
         photoNote = nil
     }
 
-    func begin(title: String, detail: String, name: String, isResize: Bool = false) -> UUID {
+    func begin(title: String, detail: String, name: String, isResize: Bool = false, stop: @escaping () -> Void) -> UUID {
         // A new run: older endings have been seen or are moot.
         runs.removeAll { $0.failed || $0.finished }
         var run = Run(title: title, detail: detail, name: name)
         run.isResize = isResize
         runs.append(run)
+        stops[run.id] = stop
         return run.id
     }
 
@@ -94,9 +112,11 @@ final class MacExportActivity {
         runs[index].detail = detail
         runs[index].failed = failed
         runs[index].finished = !failed
+        stops[id] = nil
     }
 
     func end(_ id: UUID, note: MacExportNote) {
+        stops[id] = nil
         guard let index = runs.firstIndex(where: { $0.id == id }) else { return }
         if case .failed(let words) = note {
             runs[index].failed = true
@@ -105,5 +125,20 @@ final class MacExportActivity {
         } else {
             runs.remove(at: index)
         }
+    }
+}
+
+/// ⌘Q while a photo is being written.
+@MainActor
+enum MacExportQuit {
+    /// True: Stop and Quit.
+    static func confirms() -> Bool {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Photos are still being saved", comment: "Mac quit: Save and Export or Resize is writing")
+        alert.informativeText = String(localized: "Quit now and the photo being written is not saved. Copies already saved stay. Keep Exporting to let it finish.",
+                                       comment: "Mac quit: what quitting does to Save and Export or Resize")
+        alert.addButton(withTitle: String(localized: "Keep Exporting", comment: "Mac quit: don't quit"))
+        alert.addButton(withTitle: String(localized: "Stop and Quit", comment: "Mac quit: stop the export and quit"))
+        return alert.runModal() == .alertSecondButtonReturn
     }
 }

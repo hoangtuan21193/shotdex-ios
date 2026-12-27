@@ -106,14 +106,13 @@
    "type": "button"
   },
   {
-   "action": "click",
+   "action": "assertMissing",
    "label": "Copy Edits",
    "type": "button"
   },
   {
-   "action": "assertExists",
-   "label": "Copied",
-   "type": "button"
+   "action": "assertMissing",
+   "label": "viewer.edit"
   },
   {
    "action": "click",

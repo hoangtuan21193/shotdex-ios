@@ -42,7 +42,7 @@ tính năng qua Mac App Store, trong sandbox.
 
 ## 3. Một lần phát hành đủ tính năng (D2)
 
-- Bản 1.0 có mọi màn của FS-18, FS-19, FS-20, cộng Video Studio, server, Collage, Combine Photos, Resize,
+- Bản 1.0 có mọi màn của FS-18, FS-19, FS-20, cộng server, Collage, Combine Photos, Resize,
   Duplicates. Không ẩn tính năng sau cờ, không "coming soon".
 - Thứ tự làm do `/plan` chốt; tiêu chí phát hành là mọi AC ở [06](06-acceptance-criteria.md) và các FS kia có chứng minh.
 
@@ -95,10 +95,10 @@ vẫn làm được trên iPhone và iPad. Vì vậy các phần Mac thêm đi s
 |---|---|
 | Hiệu năng | ngân sách [NF-01](../../04-non-functional-design/NF-01-performance.md) trên thư viện 55,231 mục, mọi nguồn cộng lại |
 | Bộ nhớ | [NF-02](../../04-non-functional-design/NF-02-memory-and-resources.md); preview cache trên đĩa, chỗ đặt đổi được (FS-19) |
-| Cỡ cửa sổ | khung cửa sổ (thanh tiêu đề + toolbar tính vào) — cửa sổ chính (Library, Editor, công cụ) ≥ 1024×700 · Video Studio ≥ 1180×760 ([01](01-window-and-navigation.md) §4) |
+| Cỡ cửa sổ | khung cửa sổ (thanh tiêu đề + toolbar tính vào) — cửa sổ chính (Library, công cụ) ≥ 1024×700 ([01](01-window-and-navigation.md) §4) |
 | Bàn phím | mọi lệnh tới được không cần chuột; Full Keyboard Access của macOS đi được hết toolbar và sidebar |
 | Vùng bấm | ≥ 20×16 theo chuẩn con trỏ — ngoại lệ Mac của NF-06 §1 ([01](01-window-and-navigation.md) §9) |
-| Truy cập | VoiceOver đọc mọi control tự vẽ (ô lưới, slider editor, timeline) với trạng thái hiện tại ([NF-06](../../04-non-functional-design/NF-06-accessibility-and-localization.md)) |
+| Truy cập | VoiceOver đọc mọi control tự vẽ (ô lưới, thanh trượt) với trạng thái hiện tại ([NF-06](../../04-non-functional-design/NF-06-accessibility-and-localization.md)) |
 | Ngôn ngữ | cùng String Catalog; số, ngày, đơn vị qua bộ định dạng hệ thống; đồng hồ 12 giờ ở en-US |
 | iOS | không đổi hành vi iPhone/iPad/Duo ngoài các phần §5 đưa sang; cả nhánh iOS 26 và trước 26 vẫn build |
 | macOS | 15 trở lên, Apple silicon; nhánh 26 và trước 26 cùng lệnh (§1) |

@@ -43,9 +43,6 @@ struct MacLibraryTarget {
     /// Image › Create › Markup and the viewer's Markup (FS-05.05 §2): the
     /// viewer's photo, else the one photo selected; nil with none, several or a video.
     var markup: (() -> Void)? = nil
-    /// File › New Video Project and Image › Create › Video Project…
-    /// (FS-18.04 §5a): the selection, in grid order.
-    var videoProject: () -> Void
     /// Image › Combine Photos › Panorama… (FS-18.04 §4b).
     var panorama: () -> Void
     /// File › Upload to Server… ⇧⌘U (FS-15.02).
@@ -55,8 +52,9 @@ struct MacLibraryTarget {
     /// Go › Back ⌘[ (the toolbar's ◀): the viewer closes, an album goes back to
     /// where it was opened. Nil: nowhere to go back to.
     var back: (() -> Void)? = nil
-    /// Image › Edit ⌘E (the viewer's Edit): nil without a viewer, or for a photo it cannot edit.
-    var edit: (() -> Void)? = nil
+    /// Edit › Revert to Original…: asks first, for the photo open in the viewer;
+    /// nil without a viewer, or when that photo has no edit.
+    var revert: (() -> Void)? = nil
     /// File › Save and Export… ⇧⌘E: the viewer's photo, else the one photo
     /// selected; nil with none or several.
     var export: (() -> Void)? = nil
@@ -72,20 +70,6 @@ struct MacLibraryTarget {
     var zoomGridOut: (() -> Void)? = nil
 }
 
-/// The editor's way into the menu bar (board `MAC_Edit`, FS-18.01b §2): every
-/// button of its toolbar has its row — File › Save and Export…, Edit › Copy
-/// Edits / Paste Edits / Revert to Original…, View › Show Sidebar / Show
-/// Original / Show Inspector / Zoom to Fit, Image › Editor ▸, Go › Back.
-struct MacEditorTarget {
-    let model: MacEditorModel
-    var showsInspector: Binding<Bool>
-    var zoom: Binding<MacViewerZoom>
-    var asksRevert: Binding<Bool>
-    /// Back to the photo (Done first for a Photos picture).
-    var back: () -> Void
-    var clipboard: EditClipboard
-}
-
 /// Go's way into the front window, whatever it shows (Backup, a server).
 struct MacGoTarget {
     var go: (MacSidebarItem) -> Void
@@ -94,7 +78,6 @@ struct MacGoTarget {
 }
 
 extension FocusedValues {
-    @Entry var macEditor: MacEditorTarget?
     @Entry var macLibrary: MacLibraryTarget?
     @Entry var macGo: MacGoTarget?
     /// The viewer's zoom while a photo is open (View › Zoom to Fit / Actual Size).
@@ -103,8 +86,8 @@ extension FocusedValues {
 
 extension View {
     /// The command's key from the map (`MacCommand.key`). A key with no
-    /// modifier is the grid's, the pass's or the editor's own, never a menu
-    /// row's: it would take letters typed in a field.
+    /// modifier is the grid's or the pass's own, never a menu row's: it would
+    /// take letters typed in a field.
     @ViewBuilder
     func macKey(_ command: MacCommand) -> some View {
         if let key = command.key, !key.isBare { keyboardShortcut(key) } else { self }
@@ -126,7 +109,6 @@ struct MacLibraryCommands: Commands {
     @FocusedValue(\.macLibrary) private var library
     @FocusedValue(\.macViewerZoom) private var viewerZoom
     @FocusedValue(\.macCull) private var cull
-    @FocusedValue(\.macEditor) private var editor
 
     var body: some Commands {
         CommandGroup(after: .pasteboard) {
@@ -137,18 +119,9 @@ struct MacLibraryCommands: Commands {
             .macKey(.deselectAll)
             .disabled(library?.hasSelection != true)
             Divider()
-            // The editor's look, as Photos for the Mac: ⇧⌘C / ⇧⌘V (⌘C/⌘V stay the text's) — `EditorShortcut`.
-            Button(MacCommand.copyEdits.title) { if let editor { editor.clipboard.copy(from: editor.model.recipe) } }
-                .macKey(.copyEdits)
-                .disabled(editor == nil || editor?.model.recipe.isIdentity != false)
-            Button(MacCommand.pasteEdits.title) {
-                guard let editor else { return }
-                editor.model.apply { $0 = editor.clipboard.paste(onto: $0) }
-            }
-            .macKey(.pasteEdits)
-            .disabled(editor?.model.load != .ready || editor?.clipboard.hasContent != true)
-            Button(MacCommand.revertToOriginal.title) { editor?.asksRevert.wrappedValue = true }
-                .disabled(editor == nil || editor?.model.recipe == .identity || editor?.model.load != .ready)
+            // The viewer's photo, as its inspector's Revert to Original (FS-18.01b §2).
+            Button(MacCommand.revertToOriginal.title) { library?.revert?() }
+                .disabled(library?.revert == nil)
             Divider()
             Button(MacCommand.advancedSearch.title) { library?.advancedSearch() }
                 .disabled(library == nil)
@@ -180,31 +153,19 @@ struct MacLibraryCommands: Commands {
                     Text(option.displayName).tag(option)
                 }
             }
-            .disabled(library == nil || editor != nil)
+            .disabled(library == nil)
             if let cull {
                 Picker(MacCommand.cullShow.title, selection: cull.show) {
                     ForEach(MacCullShow.allCases) { Text($0.title).tag($0) }
                 }
             }
             Divider()
-            // The library's sidebar, or the editor's (Presets and History) — one key, ⌃⌘S.
-            Button(editor.map { MacCommand.toggleSidebar.title(shown: $0.model.showsPresets) }
-                   ?? MacCommand.toggleSidebar.title(shown: library?.showsSidebar ?? true)) {
-                if let editor { editor.model.showsPresets.toggle() } else { library?.toggleSidebar?() }
-            }
-            .macKey(.toggleSidebar)
-            .disabled(editor == nil && library?.toggleSidebar == nil)
-            Button(editor.map { MacCommand.toggleInspector.title(shown: $0.showsInspector.wrappedValue) }
-                   ?? MacCommand.toggleInspector.title(shown: library?.showsInspector == true)) {
-                if let editor { editor.showsInspector.wrappedValue.toggle() } else { library?.toggleInspector() }
-            }
-            .macKey(.toggleInspector)
-            .disabled(editor == nil && library == nil)
-            // \ is the editor's own key (the toolbar's toggle): a bare key is never a menu row's.
-            Toggle(MacCommand.showOriginal.title, isOn: Binding(
-                get: { editor?.model.showsBefore ?? false },
-                set: { editor?.model.showsBefore = $0 }))
-                .disabled(editor == nil)
+            Button(MacCommand.toggleSidebar.title(shown: library?.showsSidebar ?? true)) { library?.toggleSidebar?() }
+                .macKey(.toggleSidebar)
+                .disabled(library?.toggleSidebar == nil)
+            Button(MacCommand.toggleInspector.title(shown: library?.showsInspector == true)) { library?.toggleInspector() }
+                .macKey(.toggleInspector)
+                .disabled(library == nil)
             Divider()
             // The culling pass's key legend: hidden with its Hide, brought back here (FS-18.02 §7).
             Button(cull?.showsShortcuts.wrappedValue == false ? String(localized: "Show Shortcut Strip", comment: "Mac menu: View › Show Shortcut Strip (culling)")
@@ -214,15 +175,12 @@ struct MacLibraryCommands: Commands {
             .disabled(cull == nil)
             Divider()
             // The viewer's zoom, as Photos: ⌘0 fits, ⌘9 is one pixel per pixel; off while the grid shows.
-            // The editor fits only (1:1 needs a full-resolution render of the visible part: not yet).
-            Button(MacCommand.zoomToFit.title) {
-                if let editor { editor.zoom.wrappedValue = .fit } else { viewerZoom?.wrappedValue = .fit }
-            }
-            .macKey(.zoomToFit)
-            .disabled(viewerZoom == nil && editor == nil)
+            Button(MacCommand.zoomToFit.title) { viewerZoom?.wrappedValue = .fit }
+                .macKey(.zoomToFit)
+                .disabled(viewerZoom == nil)
             Button(MacCommand.actualSize.title) { viewerZoom?.wrappedValue = .actual }
                 .macKey(.actualSize)
-                .disabled(viewerZoom == nil || editor != nil)
+                .disabled(viewerZoom == nil)
             // The grid's tiles (FS-18.02 §1): one column fewer or more; off over the viewer, the list and a page.
             Button(MacCommand.gridZoomIn.title) { library?.zoomGridIn?() }
                 .macKey(.gridZoomIn)
@@ -237,11 +195,6 @@ struct MacLibraryCommands: Commands {
                 .disabled(true)
         }
         CommandGroup(after: .newItem) {
-            Button(MacCommand.newVideoProject.title) {
-                library?.videoProject()
-            }
-            .disabled(library == nil)
-            Divider()
             Button(MacCommand.showInFinder.title) { library?.showInFinder() }
                 .macKey(.showInFinder)
                 .disabled(library?.hasSelection != true)
@@ -251,7 +204,7 @@ struct MacLibraryCommands: Commands {
                     Button(service.menuItemTitle) { library?.share?(service) }
                 }
             }
-            .disabled(library?.share == nil || editor != nil)
+            .disabled(library?.share == nil)
             Button(MacCommand.uploadToServer.title) { library?.upload() }
                 .macKey(.uploadToServer)
                 .disabled(library?.hasSelection != true)
@@ -259,12 +212,10 @@ struct MacLibraryCommands: Commands {
             Button(MacKeepRequest.menuTitle) { library?.keep() }
                 .disabled(library?.hasSelection != true)
             Divider()
-            // The viewer's photo or the one selected (board `MAC_Export`); in the editor, the photo open there.
-            Button(MacCommand.saveAndExport.title) {
-                if let editor { editor.model.openExport() } else { library?.export?() }
-            }
-            .macKey(.saveAndExport)
-            .disabled(editor.map { $0.model.load != .ready } ?? (library?.export == nil))
+            // The viewer's photo or the one selected (board `MAC_Export`).
+            Button(MacCommand.saveAndExport.title) { library?.export?() }
+                .macKey(.saveAndExport)
+                .disabled(library?.export == nil)
         }
     }
 }
@@ -280,8 +231,6 @@ struct MacImageCommands: Commands {
     @FocusedValue(\.macOnThisMac) private var onThisMac
     /// A culling pass on screen: the marks and ⌘⌫ act on it (board `MAC_Cull`).
     @FocusedValue(\.macCull) private var cull
-    /// The editor on screen: Image › Editor ▸ is its tools and Done.
-    @FocusedValue(\.macEditor) private var editor
 
     /// The marks act on the selection, or in a pass on the photo on screen.
     private var canMark: Bool { cull != nil || library?.hasSelection == true }
@@ -294,38 +243,8 @@ struct MacImageCommands: Commands {
         }
     }
 
-    /// The Video Studio while it is the key window: this menu is Clip then.
-    @FocusedValue(\.macVideoStudio) private var videoStudio
-
     var body: some Commands {
-        CommandMenu(videoStudio == nil ? String(localized: "Image", comment: "Mac menu bar: Image menu")
-                                       : String(localized: "Clip", comment: "Mac menu bar: the Clip menu, in Image's place while Video Studio is in front")) {
-          if let videoStudio {
-            MacVideoClipMenu(model: videoStudio)
-          } else {
-            // The viewer's Edit (⌘E): the photo on screen into the editor.
-            Button(MacCommand.edit.title) { library?.edit?() }
-                .macKey(.edit)
-                .disabled(library?.edit == nil || editor != nil)
-            Menu(String(localized: "Editor", comment: "Mac menu: Image › Editor (submenu: the editor's tools and Done)")) {
-                Picker(String(localized: "Tool", comment: "Mac menu: Image › Editor › the tool in use"), selection: Binding(
-                    get: { editor?.model.tool ?? .adjust },
-                    set: { editor?.model.tool = $0 })) {
-                    ForEach(MacCommand.editorTools.indices, id: \.self) { index in
-                        Text(MacCommand.editorTools[index].command.title).tag(MacCommand.editorTools[index].tool)
-                    }
-                }
-                .pickerStyle(.inline)
-                .disabled(editor?.model.load != .ready)
-                Divider()
-                // Done writes a Photos library picture's edit (board `MAC_EditPhotos`).
-                Button(MacCommand.editorDone.title) { if let editor { Task { _ = await editor.model.done() } } }
-                    .macKey(.editorDone)
-                    .disabled(editor?.model.isPhotosLibrary != true || editor?.model.needsDone != true
-                              || editor?.model.doneState == .writing)
-            }
-            .disabled(editor == nil)
-            Divider()
+        CommandMenu(String(localized: "Image", comment: "Mac menu bar: Image menu")) {
             Button(MacCommand.quickLook.title) { library?.quickLook() }
                 .macKey(.quickLook)
                 .disabled(library?.hasSelection != true)
@@ -333,20 +252,19 @@ struct MacImageCommands: Commands {
                 NotificationCenter.default.post(name: .macGetInfo, object: nil)
             }
             .macKey(.getInfo)
-            // Not under the editor: its own rotation is Crop's, and the photo there is the one being edited.
             Button(MacCommand.rotateCounterclockwise.title) {
                 library?.rotate(.counterclockwise)
             }
             .macKey(.rotateCounterclockwise)
-            .disabled(editor != nil || (library?.hasSelection != true && library?.viewerOpen != true))
+            .disabled(library?.hasSelection != true && library?.viewerOpen != true)
             Button(MacCommand.rotateClockwise.title) {
                 library?.rotate(.clockwise)
             }
             .macKey(.rotateClockwise)
-            .disabled(editor != nil || (library?.hasSelection != true && library?.viewerOpen != true))
+            .disabled(library?.hasSelection != true && library?.viewerOpen != true)
             Divider()
             Button(MacCommand.favorite.title) { library?.toggleFavorite() }
-                .disabled(editor != nil || (library?.hasSelection != true && library?.viewerOpen != true))
+                .disabled(library?.hasSelection != true && library?.viewerOpen != true)
             Menu(MacCommand.rating.title) {
                 ForEach(0...5, id: \.self) { stars in
                     Button(PhotoMarkMenuTitles.rating(stars)) { mark(.rate(stars)) }
@@ -374,8 +292,6 @@ struct MacImageCommands: Commands {
                     .disabled(library?.hasSelection != true)
                 Button(MacCommand.markup.title) { library?.markup?() }
                     .disabled(library?.markup == nil)
-                // With nothing selected it says what to select (FS-18.04 §5a).
-                Button(String(localized: "Video Project…", comment: "Mac menu: Image › Create › Video Project…")) { library?.videoProject() }
             }
             .disabled(library == nil)
             Menu(String(localized: "Combine Photos", comment: "Mac menu: Image › Combine Photos (submenu)")) {
@@ -402,13 +318,6 @@ struct MacImageCommands: Commands {
                 // ⌘⌫ in a text field is its own: delete to the line's start.
                 if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
                     text.deleteToBeginningOfLine(nil)
-                } else if let editor {
-                    // Under the editor ⌘⌫ deletes the picked spot or mask part — never the photo being edited.
-                    switch editor.model.tool {
-                    case .heal: editor.model.deleteSelectedSpot()
-                    case .mask: editor.model.deleteSelectedMaskPart()
-                    default: NSSound.beep()
-                    }
                 } else if let onThisMac {
                     // On This Mac: the kept copies go, the photos stay (board `MAC_OnThisMac`).
                     if onThisMac.count > 0 { onThisMac.remove() } else { NSSound.beep() }
@@ -426,7 +335,6 @@ struct MacImageCommands: Commands {
             }
                 .macKey(.moveToTrash)
                 // Never off: a disabled item still claims ⌘⌫ from a text field.
-          }
         }
     }
 }
@@ -437,13 +345,12 @@ struct MacGoCommands: Commands {
     @FocusedValue(\.macGo) private var target
     @FocusedValue(\.macLibrary) private var library
     @FocusedValue(\.macCull) private var cull
-    @FocusedValue(\.macEditor) private var editor
 
-    private static let more: [MacSidebarItem] = [.onThisDay, .albums, .duplicates, .collages, .videoProjects, .onServer, .onThisMac]
+    private static let more: [MacSidebarItem] = [.onThisDay, .albums, .duplicates, .collages, .onServer, .onThisMac]
 
-    /// The page in front goes back first: the editor to its photo, a pass to
-    /// its place, the viewer to the grid, an album to where it was opened.
-    private var back: (() -> Void)? { editor?.back ?? cull?.back ?? library?.back }
+    /// The page in front goes back first: a pass to its place, the viewer to
+    /// the grid, an album to where it was opened.
+    private var back: (() -> Void)? { cull?.back ?? library?.back }
 
     var body: some Commands {
         CommandMenu(String(localized: "Go", comment: "Mac menu bar: Go menu")) {

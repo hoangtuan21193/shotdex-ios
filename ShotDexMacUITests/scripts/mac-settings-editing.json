@@ -41,21 +41,8 @@
    "name": "settings-editing"
   },
   {
-   "action": "click",
-   "label": "settings.editing.pairs"
-  },
-  {
-   "action": "wait",
-   "seconds": 0.7
-  },
-  {
-   "action": "click",
-   "label": "Edit the JPEG",
-   "type": "menuItem"
-  },
-  {
-   "action": "wait",
-   "seconds": 1
+   "action": "assertMissing",
+   "label": "RAW + JPEG Pairs"
   },
   {
    "action": "click",

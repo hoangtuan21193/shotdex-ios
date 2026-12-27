@@ -44,18 +44,6 @@ struct MacCompactLayoutTests {
         #expect(MacEditorMetrics.compactToolsWidth == 5 * MacTheme.Editor.glyphCell.width + 12)
     }
 
-    /// A narrow toolbar's words are the row's own, shorter, and keep the
-    /// ellipsis that says a confirmation follows; others keep their toolbar words.
-    @Test func narrowTitlesAreTheRowsFirstWords() {
-        let narrow = MacCommand.revertToOriginal.narrowToolbarTitle
-        #expect(narrow.count < MacCommand.revertToOriginal.title.count)
-        #expect(MacCommand.revertToOriginal.title.hasPrefix(String(narrow.dropLast())))
-        #expect(narrow.hasSuffix("…"))
-        for command in MacCommand.allCases where command != .revertToOriginal {
-            #expect(command.narrowToolbarTitle == command.toolbarTitle)
-        }
-    }
-
     /// Adjust keeps the photo under the overlaid inspector (AC-4); a tool that
     /// clicks on the photo fits it beside; a wide window or a closed inspector never pads.
     @Test(arguments: [

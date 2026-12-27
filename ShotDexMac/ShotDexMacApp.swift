@@ -73,6 +73,7 @@ struct ShotDexMacApp: App {
             MacRootWindow()
                 .environment(dependencies)
                 .onAppear {
+                    appDelegate.exports = dependencies.exports
                     appDelegate.runs = dependencies.commonPhotos
                     appDelegate.uploads = dependencies.uploads
                     appDelegate.access = dependencies.access
@@ -123,20 +124,7 @@ struct ShotDexMacApp: App {
             MacGoCommands()
             MacAboutCommands()
             MacLibraryWindowCommands()
-            MacVideoStudioCommands(dependencies: dependencies)
         }
-        // Window › Video Studio ⌥⌘V (FS-18.04 §5a): one window, tier D.
-        Window(String(localized: "Video Studio", comment: "Mac: the Video Studio window's title"), id: MacVideoStudioWindow.id) {
-            MacVideoStudioWindow()
-                .environment(dependencies)
-        }
-        .defaultSize(width: 1440, height: 900)
-        .windowStyle(.hiddenTitleBar)
-        .windowResizability(.contentMinSize)
-        // Reopened at launch it would come up empty: it opens from a project.
-        .restorationBehavior(.disabled)
-        // Its Window menu item is `MacVideoStudioCommands` (which opens the latest draft).
-        .commandsRemoved()
         Settings {
             MacSettingsWindow()
                 .environment(dependencies)
@@ -223,6 +211,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     /// The free week's clock, written on Quit (FS-27 §5): Cmd-Q from the
     /// front skips resign-active.
     @MainActor weak var access: AccessStore?
+    @MainActor weak var exports: MacExportActivity?
     @MainActor weak var runs: MacCommonPhotosRuns? {
         didSet { notices.runs = runs }
     }
@@ -248,8 +237,17 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        // A video exporting: asked first; Keep Exporting keeps the app open.
-        guard MacVideoStudioController.confirmQuitDuringExport() else { return .terminateCancel }
+        // Save and Export or Resize still writing: asked first; Keep Exporting keeps the app open.
+        if let exports, exports.isWriting {
+            guard MacExportQuit.confirms() else { return .terminateCancel }
+            // Its half-written file goes first, then Quit is asked again: the
+            // questions below still get their turn.
+            Task { @MainActor in
+                await exports.stopAll()
+                sender.terminate(nil)
+            }
+            return .terminateCancel
+        }
         if let markup = MacMarkupSession.open, markup.holdsThePage {
             MacMainWindow.bringForward()
             guard markup.confirmLeaving() else { return .terminateCancel }
@@ -407,22 +405,6 @@ struct MacLibraryWindowCommands: Commands {
             } label: {
                 Text(verbatim: "ShotDex")
             }
-        }
-    }
-}
-
-/// Window › Video Studio ⌥⌘V (FS-18.04 §5a): the studio window if a
-/// project is open, else the latest draft, else Video Projects.
-struct MacVideoStudioCommands: Commands {
-    let dependencies: MacDependencies
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some Commands {
-        CommandGroup(before: .windowArrangement) {
-            Button(MacCommand.videoStudio.title) {
-                MacVideoStudioRequest.showStudio(dependencies: dependencies, openWindow: openWindow)
-            }
-            .macKey(.videoStudio)
         }
     }
 }

@@ -37,8 +37,8 @@ enum MacPhotoFiles {
     /// placeholder — resolved against its source's folder and looked at
     /// without opening it; nil for a Photos or server photo. Off the main
     /// actor: a database read and a bookmark.
-    /// `prefersPairedJPEG`: a RAW + JPEG pair gives its JPEG (Settings ›
-    /// Editing › RAW + JPEG Pairs › Edit the JPEG); everything else its RAW.
+    /// `prefersPairedJPEG`: a RAW + JPEG pair gives its JPEG (its edit was made
+    /// on it, `MacEditingDefaults.editsTwin`); everything else its RAW.
     @MainActor
     static func resolve(_ id: String, dependencies: MacDependencies, prefersPairedJPEG: Bool = false) async -> MacPhotoFile? {
         #if DEBUG

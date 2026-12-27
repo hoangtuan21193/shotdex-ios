@@ -14,7 +14,7 @@ button{font-family:inherit;padding:0;margin:0;cursor:default}
 input{font-family:inherit}
 </style>
 </helmet>
-<div style="width: 1716px; height: 1110px; position: relative; overflow: hidden; border-radius: 16px; background: {{t.content}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; font-size: 13px">
+<div style="width: 1430px; height: 1110px; position: relative; overflow: hidden; border-radius: 16px; background: {{t.content}}; color: {{t.label}}; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; font-size: 13px">
 <!-- Desktop wallpaper (plain gradient) -->
 <div style="position:absolute;inset:0;background:{{wall.bg}}"></div>
 <!-- MENU BAR: ShotDex · File · Edit · View · Image · Go · Window · Help -->
@@ -46,18 +46,9 @@ input{font-family:inherit}
 </div>
 </div>
 </sc-for>
-<!-- When Video Studio is the key window: the Image slot becomes Clip, File › Export… takes ⌘E -->
-<div role="group" aria-label="When Video Studio is the key window" style="position:absolute;left:{{vs.x}};top:{{vs.y}};width:{{vs.w}};height:{{vs.h}};border-radius:16px;border:1px dashed {{wall.line}};box-sizing:border-box"></div>
-<div style="position:absolute;left:{{vs.tx}};top:{{vs.ty}};width:{{vs.tw}};display:flex;flex-direction:column;gap:8px">
-<div style="font-size:13px;font-weight:600;color:{{wall.text}};text-shadow:{{wall.shadow}}">When Video Studio is the key window</div>
-<div aria-label="Menu bar while Video Studio is key" style="height:24px;border-radius:7px;background:{{bar.bg}};display:flex;align-items:center;padding:0 6px;font-size:13px;color:{{bar.fg}};gap:2px;align-self:flex-start">
-<sc-for list="{{vsBar}}" as="b" hint-placeholder-count="6"><span style="height:20px;padding:0 6px;font-size:12px;border-radius:5px;display:flex;align-items:center;font-weight:{{b.fw}};background:{{b.bg}};color:{{b.fg}}">{{b.l}}</span></sc-for>
-</div>
-<sc-for list="{{vsNotes}}" as="n" hint-placeholder-count="4"><div style="font-size:12px;line-height:16px;color:{{wall.text}};text-shadow:{{wall.shadow}}">{{n}}</div></sc-for>
-</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1716,"height":1110}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1430,"height":1110}}'>
 // v2 tokens (MAC_STYLE v2 rules): accentFill/onAccentFill for every filled control with text, opaque menu,
 // one sheet grey, scrim drawn above sidebar and toolbar, rowAlt zebra, field = content + 1px sep.
 const LIGHT = { content:'#FFFFFF', label:'rgba(0,0,0,0.88)', label2:'rgba(0,0,0,0.56)', label3:'rgba(0,0,0,0.28)',
@@ -150,7 +141,7 @@ function sidebar(t, o){
     {hasTitle:false, rows:[row('All Photos',I.all,o.allCount||'55,231'),row('Favorites',I.fav,'1,862'),row('Videos',I.video,'1,204'),row('RAW',I.raw,'31,540'),row('Recently Added',I.recent)]},
     {hasTitle:true, title:'Sources', addable:true, addLabel:'Add Source', rows:sources},
     {hasTitle:true, title:'Collections', addable:true, addLabel:'New Album', rows:[row('On This Day',I.onthisday),row('Albums',I.album,'38',{chev:true}),row('Night ISO 3200+',I.smart,'2,411'),row('85mm Portraits',I.smart,'986')]},
-    {hasTitle:true, title:'Utilities', addable:false, rows:[row('Backup',I.backup,'2'),row('Statistics',I.stats),row('Duplicates',I.dup,'53'),row('Collages',I.collage,'12'),row('Video Projects',I.film,'7'),row('On Server',I.onserver,'712')]}
+    {hasTitle:true, title:'Utilities', addable:false, rows:[row('Backup',I.backup,'2'),row('Statistics',I.stats),row('Duplicates',I.dup,'53'),row('Collages',I.collage,'12'),row('On Server',I.onserver,'712')]}
   ];
 }
 const IDLE_FOOT = {idle:true, busy:false, label:'Up to date · indexed 2 min ago', pct:'0%'};
@@ -187,7 +178,7 @@ class Component extends DCLogic {
     const M=(arr)=>menu(t,arr);
     const mApp=M([['About ShotDex'],'-',['Settings…','⌘,'],['Services','','s'],'-',['Hide ShotDex','⌘H'],['Hide Others','⌥⌘H'],['Show All'],'-',['Quit ShotDex','⌘Q']]);
     const mFile=M([
-      ['New Album','⌘N'],['New Album with Selection','⇧⌘N'],['New Smart Album…','⌥⌘N'],['New Video Project'],['New Chart…'],['New Backup…'],'-',
+      ['New Album','⌘N'],['New Album with Selection','⇧⌘N'],['New Smart Album…','⌥⌘N'],['New Chart…'],['New Backup…'],'-',
       ['Add Folder…','⇧⌘O'],['Add Photos Library','','d'],['Connect to Server…','⌘K'],['Import from Card…'],'-',
       ['Open','⌘O'],['Show in Finder','⇧⌘R'],['Reveal in Photos'],'-',
       ['Export','','s'],['Upload to Server…','⇧⌘U'],['Keep on This Mac…'],['Share','','s'],['Save Preset…'],'-',
@@ -196,58 +187,38 @@ class Component extends DCLogic {
     const sExport=M([['Export 3 Photos…','⇧⌘E'],['Export Unmodified Originals…','⌥⇧⌘E'],['Export EXIF as CSV…']]);
     const sShare=M([['AirDrop'],['Mail'],['Messages'],['Notes'],'-',['More…']]);
     const mEdit=M([['Undo Rotate','⌘Z'],['Redo','⇧⌘Z'],'-',['Cut','⌘X'],['Copy','⌘C'],['Paste','⌘V'],['Select All','⌘A'],['Deselect All','⇧⌘A'],'-',
-      ['Copy Edits','⇧⌘C'],['Paste Edits','⇧⌘V'],['Sync Edits','','s'],['Revert to Original…'],'-',['Search','⌘F'],['Advanced Search…'],'-',['Emoji & Symbols']]);
-    const sSync=M([['Sync Look…'],['Sync Everything…'],['Apply Previous'],'-',['Auto Sync','','c']]);
+      ['Revert to Original…'],'-',['Search','⌘F'],['Advanced Search…'],'-',['Emoji & Symbols']]);
     const mView=M([['as Grid','⌘1','c'],['as List','⌘2'],'-',
       ['Sort By','','s'],['Filter','','s'],['Filter and Sort…','⇧⌘L'],['Show Filter Bar','','c'],'-',
       ['Zoom In','⌘+'],['Zoom Out','⌘−'],['Show Info on Thumbnails','⇧⌘M','c'],['Show File Type Badges','','c'],['Group by Day','','c'],'-',
-      ['Show Original','\\'],['Show Clipping'],'-',
       ['Hide Sidebar','⌃⌘S'],['Show Inspector','⌥⌘I'],['Hide Toolbar','⌥⌘T'],['Customize Toolbar…'],'-',
       ['Play Slideshow','⌥⌘S'],['Enter Full Screen','⌃⌘F']]);
     const sSort=M([['Date Taken (Newest)','','c'],['Date Taken (Oldest)'],['Date Modified (Newest)'],['Date Modified (Oldest)'],['File Size (Largest)'],['File Size (Smallest)']]);
     const sFilter=M([['All Items','','c'],['Favorites'],['Picks'],['Rejected'],['Rating','','s'],'-',['Photos Only'],['Videos Only'],['Capture Kind','','s'],['Camera','','s'],['Lens','','s'],'-',['Advanced Filter…']]);
-    const mImage=M([['Edit','⌘E'],['Compare','⌥⌘C'],['Quick Look','Space'],['Get Info','⌘I'],'-',
+    const mImage=M([['Compare','⌥⌘C'],['Quick Look','Space'],['Get Info','⌘I'],'-',
       ['Rotate Counterclockwise','⌘R'],['Rotate Clockwise','⌥⌘R'],'-',
       ['Favorite','.'],['Rating','','s'],['Pick','P'],['Reject','X'],['Clear Flag','U'],['Start Culling Pass','⌥⌘P'],['Keywords…','⇧⌘K'],'-',
       ['Adjust Date and Time…'],['Adjust Location…'],'-',
-      ['Editor','','s'],['Create','','s'],['Combine Photos','','s'],['Resize…'],'-',
+      ['Create','','s'],['Combine Photos','','s'],['Resize…'],'-',
       ['Keep Only This'],['Merge 12 Groups…'],['Rescan Duplicates'],['Move 120 Rejected…'],'-',
       ['Duplicate','⌘D'],['Hide','⌘L'],['Move to Trash','⌘⌫']]);
     const sRating=M([['None','0'],['★','1'],['★★','2'],['★★★','3'],['★★★★','4'],['★★★★★','5']]);
-    const sEditor=M([['Adjust','A','c'],['Crop','C'],['Mask','M'],['Heal','H'],['Markup','K'],'-',
-      ['Invert Mask','⇧I'],['Show Mask Overlay','O'],['Visualize Spots','Y'],'-',['Flip Horizontal'],['Flip Vertical'],'-',['New Snapshot'],'-',['Done','⌘↩']]);
-    const sCreate=M([['Collage…'],['Markup'],['Video Project…']]);
+    const sCreate=M([['Collage…'],['Markup']]);
     const sCombine=M([['Focus Stack…'],['Panorama…'],['HDR…'],['Stack Exposures…']]);
     const mGo=M([['Back','⌘['],['Forward','⌘]'],['Enclosing Album','⌘↑'],'-',
       ['All Photos','⌥⌘1','c'],['Favorites','⌥⌘2'],['Videos','⌥⌘3'],['RAW','⌥⌘4'],['Recently Added','⌥⌘5'],'-',
       ['On This Day'],['Albums'],'-',
-      ['Backup','⌥⌘B'],['Statistics','⌥⌘6'],['Duplicates'],['Collages'],['Video Projects'],['On Server'],['On This Mac'],'-',['Go to Date…']]);
-    const mWindow=M([['Minimize','⌘M'],['Zoom'],['Fill'],'-',['Video Studio','⌥⌘V'],['ShotDex'],['Activity','⌥⌘0'],'-',['Bring All to Front'],'-',['All Photos','','c']]);
+      ['Backup','⌥⌘B'],['Statistics','⌥⌘6'],['Duplicates'],['Collages'],['On Server'],['On This Mac'],'-',['Go to Date…']]);
+    const mWindow=M([['Minimize','⌘M'],['Zoom'],['Fill'],'-',['ShotDex'],['Activity','⌥⌘0'],'-',['Bring All to Front'],'-',['All Photos','','c']]);
     const mHelp=M([['ShotDex Help'],['Search Syntax'],['Keyboard Shortcuts','⌘/'],'-',['ShotDex Support…']]);
-    const vClip=M([['Split at Playhead','⌘B'],['Trim Start to Playhead','⌥['],['Trim End to Playhead','⌥]'],['Delete','⌫'],'-',
-      ['Add Text','T'],['Add Music…'],['Add Sticker…'],['Add Marker','M'],'-',
-      ['Speed','','s'],['Freeze Frame'],['Duplicate','⌘D'],['Replace…'],'-',
-      ['Select Tool','A','c'],['Blade Tool','B'],['Snapping','N','c'],'-',['Video Settings…']]);
-    const vView=M([['Play','Space'],['Loop Playback'],['Go to Start','↖'],['Go to End','↘'],['Back a Frame','←'],['Forward a Frame','→'],'-',
-      ['Zoom In','⌘+'],['Zoom Out','⌘−'],['Fit Timeline','⇧Z'],'-',['Hide Sidebar','⌃⌘S'],['Hide Inspector','⌥⌘I'],['Show Original','\\']]);
-    const vFile=M([['New Video Project'],'-',['Export…','⌘E'],['Save to Photos Library'],'-',['Close','⌘W']]);
     const W=270, X=[16,298,580,862,1144], Y=36;
     const c1=column(X[0],Y,W,[{title:'File',rows:mFile},{title:'File ▸ Export',rows:sExport,small:true},{title:'File ▸ Share',rows:sShare,small:true}]);
-    const c2=column(X[1],Y,W,[{title:'ShotDex',rows:mApp},{title:'Edit',rows:mEdit},{title:'Edit ▸ Sync Edits',rows:sSync,small:true},{title:'Help',rows:mHelp}]);
+    const c2=column(X[1],Y,W,[{title:'ShotDex',rows:mApp},{title:'Edit',rows:mEdit},{title:'Help',rows:mHelp}]);
     const c3=column(X[2],Y,W,[{title:'View',rows:mView},{title:'View ▸ Sort By',rows:sSort,small:true},{title:'View ▸ Filter',rows:sFilter,small:true}]);
     const c4=column(X[3],Y,W,[{title:'Image',rows:mImage},{title:'Image ▸ Rating',rows:sRating,small:true},{title:'Image ▸ Create',rows:sCreate,small:true},{title:'Image ▸ Combine Photos',rows:sCombine,small:true}]);
-    const c5=column(X[4],Y,W,[{title:'Go',rows:mGo},{title:'Window',rows:mWindow},{title:'Image ▸ Editor (editor window key)',rows:sEditor,small:true}]);
-    // Video Studio band: its own column on the right
-    const vx=1426, vy=36;
-    const vsTop=vy+104;
-    const v1=column(vx+12,vsTop,250,[{title:'Clip (in place of Image)',rows:vClip,small:true},{title:'View (Video Studio additions)',rows:vView,small:true},{title:'File (Video Studio)',rows:vFile,small:true}]);
-    const vsBottom=v1.bottom;
-    const v2={panels:[]};
-    const vs={x:vx+'px', y:vy+'px', w:'274px', h:(vsBottom-vy-2)+'px', tx:(vx+12)+'px', ty:(vy+12)+'px', tw:'250px'};
-    const vsBar=['File','Edit','View','Clip','Go','Window'].map((l,i)=>({l, fw:'400', bg:l==='Clip'?t.accentFill:'transparent', fg:l==='Clip'?t.onAccentFill:bar.fg}));
-    const vsNotes=['The Image menu is replaced by Clip, and ⌘E means Export… in the File menu.'];
-    const panels=[].concat(c1.panels,c2.panels,c3.panels,c4.panels,c5.panels,v1.panels,v2.panels);
-    return { t, wall, bar, barItems, panels, vs, vsBar, vsNotes, H: Math.max(c3.bottom,c4.bottom,c5.bottom,vsBottom) };
+    const c5=column(X[4],Y,W,[{title:'Go',rows:mGo},{title:'Window',rows:mWindow}]);
+    const panels=[].concat(c1.panels,c2.panels,c3.panels,c4.panels,c5.panels);
+    return { t, wall, bar, barItems, panels, H: Math.max(c3.bottom,c4.bottom,c5.bottom) };
   }
 }
 </script>

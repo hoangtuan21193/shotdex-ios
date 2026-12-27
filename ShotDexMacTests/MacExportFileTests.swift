@@ -192,4 +192,36 @@ import UniformTypeIdentifiers
         exports.dismissPhotoNote()
         #expect(exports.photoNote == nil)
     }
+
+    /// Quit's question is about a file under way: Save and Export or Resize
+    /// (FS-18.03 §4). Stop and Quit stops both and waits until they are out.
+    @MainActor @Test func quitWaitsForTheExportsItStops() async throws {
+        let exports = MacExportActivity()
+        #expect(!exports.isWriting)
+        var isCleanedUp = false
+        #expect(exports.exportPhoto(title: "", detail: "", name: "A") {
+            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)) }
+            isCleanedUp = true
+            return .skipped("A")
+        })
+        var stopsResize = false
+        let resize = exports.begin(title: "", detail: "", name: "", isResize: true) { stopsResize = true }
+        let ending = Task {
+            while !stopsResize { try? await Task.sleep(for: .milliseconds(5)) }
+            exports.finish(resize, title: "", detail: "", failed: false)
+        }
+        #expect(exports.isWriting && exports.isResizing)
+        await exports.stopAll()
+        await ending.value
+        #expect(isCleanedUp && stopsResize)
+        #expect(!exports.isWriting)
+    }
+
+    /// A run that never answers does not hold the quit for good.
+    @MainActor @Test func quitDoesNotWaitForever() async {
+        let exports = MacExportActivity()
+        _ = exports.begin(title: "", detail: "", name: "") {}
+        await exports.stopAll(limit: .milliseconds(60))
+        #expect(!exports.isWriting)
+    }
 }

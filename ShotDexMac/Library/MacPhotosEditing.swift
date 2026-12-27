@@ -37,13 +37,9 @@ protocol MacPhotosEditing: AnyObject {
 @MainActor
 final class MacPhotosLibraryEditor: MacPhotosEditing {
     private let service: PhotoEditingService
-    /// The first edit of a RAW + JPEG pair opens its JPEG. Off unless the
-    /// owner says so: the session's own choice, the RAW. Asked at each open.
-    private let prefersJPEG: () -> Bool
     private var sessions: [String: (session: PhotoEditingSession, source: LoadedPhotoEditSource)] = [:]
 
-    init(renderer: PhotoRenderService, prefersJPEG: @escaping () -> Bool = { false }) {
-        self.prefersJPEG = prefersJPEG
+    init(renderer: PhotoRenderService) {
         service = PhotoEditingService(renderer: renderer)
     }
 
@@ -54,11 +50,13 @@ final class MacPhotosLibraryEditor: MacPhotosEditing {
         }.value
         guard let asset = box.asset else { throw PhotoEditingError.unavailable }
         let session = try await service.beginSession(for: asset, isOnCanvas: true)
-        // An edit already made keeps its file.
-        let preferred = session.recalledRecipe == nil && prefersJPEG()
-            ? session.sourceOptions.first { !$0.isRAW } : nil
-        guard let option = preferred ?? session.preferredSource(for: session.recalledRecipe) else { throw PhotoEditingError.missingSource }
-        let source = try await service.loadSource(option, in: session)
+        // A RAW + JPEG pair, as the iPhone's Rotate (FS-18.01b §2): an edit already made
+        // keeps its file, a first one is made on the RAW — or on the JPEG where this
+        // macOS cannot read the RAW (FS-03.04b §4).
+        guard let option = session.preferredSource(for: session.recalledRecipe) else { throw PhotoEditingError.missingSource }
+        let source = try await ReadableSource.load(preferred: option, among: session.sourceOptions, isRAW: \.isRAW) {
+            try await service.loadSource($0, in: session)
+        }
         sessions[assetId] = (session, source)
         return MacPhotosOpened(url: source.info.url, committed: session.recalledRecipe, isWhole: session.recallsWholeEdit, modified: asset.modificationDate)
     }

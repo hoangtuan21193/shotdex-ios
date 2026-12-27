@@ -3,7 +3,7 @@
 `FS-18.01` · board `Main` · `MAC_EmptyLibrary` · `MAC_VideoStudioCompact` · luật vẽ ở
 [MAC_STYLE.md](../../design/mac/MAC_STYLE.md) · cập nhật 2026-10-04
 
-**Một câu:** một cửa sổ chính gồm sidebar nguồn ảnh, toolbar và inspector; Viewer và Editor mở ngay trong nó, cửa
+**Một câu:** một cửa sổ chính gồm sidebar nguồn ảnh, toolbar và inspector; Viewer và Markup mở ngay trong nó, cửa
 sổ riêng là tuỳ chọn.
 
 ## 1. Cấu trúc cửa sổ chính
@@ -13,7 +13,7 @@ sổ riêng là tuỳ chọn.
 | Sidebar | panel kính nổi, cách mép cửa sổ 8, rộng **228**, bo 18; đèn giao thông ở (14, 16) bên trong nó |
 | Toolbar | không có thanh tiêu đề; một hàng 44 ở y 8, từ x 256 tới mép phải trừ 16; capsule kính cao **36** |
 | Nội dung | bắt đầu ở x 244, cuộn **dưới** toolbar, vùng mờ mép trên 64 |
-| Inspector | **300** (Library, Viewer), **320** (Editor); cao hết cửa sổ, nét 1 bên trái |
+| Inspector | **300** (Library, Viewer); cao hết cửa sổ, nét 1 bên trái |
 | Chữ | thân 13, phụ 11–12, tiêu đề mục 15 đậm vừa, tiêu đề lớn tối đa 22; **sàn 10** ở mọi chỗ |
 
 - Không có tab bar, không có chế độ Select, không có nút tròn nổi trên ảnh. Hover có trạng thái riêng.
@@ -31,9 +31,9 @@ sổ riêng là tuỳ chọn.
 
 - Bốn nhóm, tối đa 2 cấp: (không tiêu đề) All Photos · Favorites · Videos · RAW · Recently Added ·
   **Sources** `[+]` · **Collections** `[+]` (On This Day, Albums ›, smart album, Hidden — FS-19) · **Utilities**.
-- Utilities: Backup ([FS-22.06](../FS-22-backup/06-mac.md) §5.1, thêm 2026-11-02) · Statistics · Duplicates · Collages · Video Projects · On Server (Places và Trips gỡ khỏi app 2026-10-24).
+- Utilities: Backup ([FS-22.06](../FS-22-backup/06-mac.md) §5.1, thêm 2026-11-02) · Statistics · Duplicates · Collages · On Server (Places và Trips gỡ khỏi app 2026-10-24; Video Projects gỡ 2026-12-27, §5a).
 - Albums luôn có chevron, đóng mặc định; mở ra là danh sách phẳng, không thư mục (D19).
-- Đếm có ở Library, Sources, Collections, Duplicates (số nhóm), Collages, Video Projects, On Server;
+- Đếm có ở Library, Sources, Collections, Duplicates (số nhóm), Collages, On Server;
   Statistics, On This Day, Recently Added không có số.
 - Hàng chọn = nền xám, icon accent. Icon hàng luôn amber (D11).
 - Chân sidebar: nghỉ thì "Up to date · indexed 2 min ago" (tuổi theo định dạng tương đối của hệ thống — en_US ghi "2 min. ago", dưới 1 phút "just now"; tự cập nhật mỗi phút; chưa index lần nào thì chỉ "Up to date"); đang index thì "Indexing ‹nguồn› 41%" + thanh tiến độ.
@@ -46,7 +46,7 @@ sổ riêng là tuỳ chọn.
   ô với Advanced Filter: Return thay điều kiện bằng điều search hiểu được, xoá chữ thì bỏ; chữ gõ mà chưa Return
   không theo sang chỗ khác. Chỗ rỗng nói thẳng ("No Videos", "No RAW Photos", "Nothing Added Recently"),
   spinner chỉ khi đang tải. Edit › Search ⌘F từ Backup/server mở All Photos rồi đặt con trỏ vào ô search.
-- Hàng chưa có màn riêng (On This Day, Albums, Statistics, Duplicates, Collages, Video Projects, On Server) không
+- Hàng chưa có màn riêng (On This Day, Albums, Statistics, Duplicates, Collages, On Server) không
   được hiện cả thư viện dưới tên của nó; tới lượt màn đó trong `docs/design/mac/MAC_LOOP.md` thì thay.
 
 ## 3. Toolbar
@@ -65,39 +65,36 @@ sổ riêng là tuỳ chọn.
 | Cửa sổ | Tối thiểu | Thu gọn |
 |---|---|---|
 | Library / cửa sổ chính | **1024×700** | sidebar tự ẩn dưới **1100** rộng (**1280** khi inspector mở); nút sidebar vẫn ở toolbar |
-| Editor | như cửa sổ chính, **1024×700** | dưới **1100**: segmented công cụ thành icon + tooltip; inspector 320 mở ra thì **đè lên mép phải ảnh** (chỉ vùng canvas — filmstrip và "12 of 226" vẫn nguyên), ảnh không co; công cụ bấm lên ảnh (Crop, Mask, Heal, Markup, ống hút) thì ảnh fit cạnh inspector để tay cầm/cọ tới được hết; Revert to Original… thành **Revert…** (tên đủ ở tooltip và VoiceOver), "Edited · Saved" thành dấu ✓ có tooltip |
 | Culling | như cửa sổ chính, **1024×700** | dưới **1100**: Loupe · Grid và Show ▾ thành icon (lựa chọn đang giữ ở tooltip; icon đặc khi Show ≠ All), Move N Rejected… giữ nguyên chữ |
-| Video Studio | **1180×760** | media browser và inspector tự ẩn dưới 1280; timeline cao ≥ 180, kéo đổi được |
 
 - Cỡ tối thiểu là **khung cửa sổ** — thanh tiêu đề và toolbar tính vào, như board vẽ cả cửa sổ (`MAC_VideoStudioCompact`
   1180×760 có toolbar ở trong). Chốt 2026-11-24 (row 24i5): SwiftUI đặt tối thiểu cho *nội dung*, nên code lấy phần
   chrome đo được trên cửa sổ (toolbar 52, thanh tiêu đề ẩn của Studio 32) trừ ra (`macWindowFrameMinimum`,
   `ShotDexMac/MacCompactLayout.swift`).
-- Editor và Culling không có nút sidebar của hệ thống ở toolbar (board `MAC_Edit`, `MAC_Cull`): trang tự ẩn sidebar,
-  nút trái là của trang (Presets, Back). Toolbar ở 1024 vì thế vừa hết, không control nào vào ».
+- Culling không có nút sidebar của hệ thống ở toolbar (board `MAC_Cull`): trang tự ẩn sidebar,
+  nút trái là của trang (Back). Toolbar ở 1024 vì thế vừa hết, không control nào vào ».
 
 - Toolbar Library tràn thì bỏ theo thứ tự: thanh zoom → Share → ô search thu thành nút.
 - Sidebar tự ẩn rồi cửa sổ rộng lại qua ngưỡng thì sidebar tự hiện lại — trừ khi người dùng đã tự ẩn nó.
   Chỉ xét khi bề rộng **vượt qua** ngưỡng: người dùng tự hiện lại sidebar trong cửa sổ hẹp thì nó ở đó tới lần vượt
-  ngưỡng sau. Trang chiếm cửa sổ (Viewer, Editor, Collage, Resize, Combine, Cull) tự ẩn sidebar riêng; trả cửa sổ về
+  ngưỡng sau. Trang chiếm cửa sổ (Viewer, Markup, Collage, Resize, Combine, Cull) tự ẩn sidebar riêng; trả cửa sổ về
   thì xét lại bề rộng — sidebar đã hẹp thì trả về ở trạng thái ẩn luôn, không trượt ra rồi vào. Ngưỡng theo inspector
   **của màn đang xem**: sang chỗ không có inspector thì ngưỡng về 1100 và sidebar có thể hiện lại. Hiện/ẩn dùng hoạt
   ảnh cột mặc định của hệ thống. Đo bề rộng **cửa sổ** (không phải view — view rộng thêm một cột trong lúc cột trượt vào).
   Code `MacSidebarAutoHide` (Domain) + `MacRootWindow.applySidebarAutoHide`.
-- Mở Editor (hay Collage, Resize, Combine Photos) **không bao giờ tự nới cửa sổ**; dưới 1100 là bố cục thu gọn ở trên.
+- Mở Markup, Collage, Resize hay Combine Photos **không bao giờ tự nới cửa sổ**; dưới 1100 là bố cục thu gọn ở trên.
 
-## 5. Viewer, Editor và một cửa sổ (D9, D14)
+## 5. Viewer, Markup và một cửa sổ (D9, D14)
 
 - Return (hoặc nhấp đúp) mở Viewer **trong cửa sổ chính**: sidebar ẩn, ◀ quay về. Esc hoặc ◀ về lưới đúng chỗ
   cuộn và đúng lựa chọn cũ ([FS-02.01b](../FS-02-photo-detail/01b-closing-and-keyboard.md) §1).
-- ⌘E từ lưới hay Viewer mở Editor cũng trong cửa sổ đó; Esc/◀ về nơi đã mở nó.
 - **Một cửa sổ Library, không bao giờ hai** (user 2026-11-23, luật ít cửa sổ): không có Open in New Window ⌥⌘O, không
   File › New Window, không Settings › Open Photos In a New Window — *đã bỏ*. Scene là `Window` (không `WindowGroup`),
   nên thanh tab cũng không có +. Đóng rồi thì **Window › ShotDex** hay bấm icon Dock mở lại đúng cửa sổ đó.
-- **Collage, Resize, Combine Photos** mở trong cửa sổ chính như Editor: panel trái của công cụ thế chỗ sidebar,
+- **Collage, Resize, Combine Photos** mở trong cửa sổ chính: panel trái của công cụ thế chỗ sidebar,
   ◀ hoặc Cancel về nơi đã mở nó.
 - **Ít cửa sổ** (user 2026-11-07): chi tiết vào panel phải, danh sách việc vào popover, form vào sheet, một luồng vào một
-  trang của cửa sổ chính; cửa sổ riêng chỉ khi bắt buộc (Settings ⌘, ; Video Studio ⌥⌘V). Get Info ⌘I là panel phải của
+  trang của cửa sổ chính; cửa sổ riêng chỉ khi bắt buộc (Settings ⌘,). Get Info ⌘I là panel phải của
   Library (FS-18.02 §8). Cửa sổ phụ vẽ nút thu nhỏ/phóng to tắt.
 - **Activity** (board `MAC_Activity`, 2026-11-07) gom mọi việc chạy lâu (index, upload, nhập thẻ, xuất, ghép ảnh): một
   **popover 680×520** từ nút **Activity** (đồng hồ vòng) ở đầu toolbar, trước ◀ ▶, có trên mọi màn của cửa sổ; Window ›
@@ -118,6 +115,21 @@ sổ riêng là tuỳ chọn.
     đó, trạng thái lấy từ DB, và lượt đang được helper giữ (claim) hiện là đang chạy.
 - Không có màn hình thứ hai / Secondary Viewer (D14).
 
+### 5a. Không còn trình sửa ảnh và Video Studio (2026-12-27, AC-299)
+
+- Mac không còn lối nào vào trình sửa ảnh, Video Studio, New Video Project hay Video Projects: không dòng menu, phím, hàng
+  sidebar, nút hay cửa sổ nào ([intent](../../_intents/2026-12-26-library-focus.md)). Return trong Viewer không làm gì.
+- Ảnh đã sửa vẫn hiện, xuất và Revert như cũ; hàng video project đã lưu trong thư viện để nguyên.
+- Mã của hai phần còn trong repo tới khi xoá; tài liệu của chúng ([03](03-editor-and-export.md) §1–§3a,
+  [04](04-other-screens.md) §5) ở lại cùng mã.
+
+### 5b. Thoát app khi còn việc (AC-301)
+
+- ⌘Q khi Save and Export hoặc Resize **đang ghi** hỏi "Photos are still being saved": **Keep Exporting** (mặc định) ở
+  lại · **Stop and Quit** dừng, chờ file đang ghi dọn xong rồi thoát. File đã ghi xong thì giữ, file dở bị xoá.
+  Compress Videos chưa có câu hỏi này.
+- Markup còn lớp chưa lưu, upload và Find Common Photos đang chạy vẫn hỏi như trước.
+
 ## 6. Toàn màn hình
 
 - ⌃⌘F cho mọi cửa sổ chính. Viewer toàn màn (`MAC_ViewerFullScreen`): góc bo 0, toolbar và sidebar ẩn,
@@ -137,11 +149,11 @@ sổ riêng là tuỳ chọn.
 ## 8. Accent (D11)
 
 - Accent luôn là amber của ShotDex, không theo accent hệ thống. Không có hàng Accent Color trong Settings.
-- Trang luôn tối (editor, Markup, Collage, Resize, Combine, Cull) đóng lại thì cửa sổ về đúng giao diện sáng/tối của máy ngay.
+- Trang luôn tối (Markup, Collage, Resize, Combine, Cull) đóng lại thì cửa sổ về đúng giao diện sáng/tối của máy ngay.
 - Nút mặc định và highlight menu dùng bản đậm (#A35E0A sáng / #EB9526 tối, chữ trắng / đen); glyph, vòng chọn,
   tiến độ dùng accent thường. Tầng D: highlight menu #EB9526 chữ đen.
 - Luật chọn: vòng amber (ô lưới) · nền amber (menu, hàng bảng đang focus) · nền xám (sidebar, bảng không focus) ·
-  vòng trắng (filmstrip tầng D) · #57BFD1 chỉ trên timeline Video Studio · đỏ = đánh dấu xoá.
+  vòng trắng (filmstrip tầng D) · đỏ = đánh dấu xoá.
 
 ## 9. Vùng bấm
 

@@ -22,7 +22,7 @@ Support là sheet trên cửa sổ Library (2026-11-07: ít cửa sổ); Setting
   nhau, Rescan, **Merge N Groups…**; chỉ gom trong một nguồn (D7, FS-19,
   [FS-06.06](../FS-06-collections/06-duplicates.md)).
 - Collages (`MAC_Creations`): thẻ theo tháng; chuột phải Open in Collage · Show in Library · Export… · Share… ·
-  Remove from Collages…. Video Projects: thẻ project, New Video Project, xác nhận xoá bằng alert.
+  Remove from Collages…. (Video Projects gỡ 2026-12-27, 01 §5a.)
 
 ### 1.0 Màn Albums (board `MAC_Collections`) — trạng thái 2026-11-07
 
@@ -328,7 +328,7 @@ Group Photos By và Open Photos (nhóm ảnh và cách mở ảnh chỉnh ở me
 | General | `MAC_SettingsGeneral` | câu Thumbnail size (chỉ chữ) · File Type Badge · Info on Thumbnails (File Name, Capture Time, ISO, Aperture, Shutter Speed, Focal Length, Megapixels, File Size) · Focal Length (Actual · Full-Frame Equivalent) · **Indexing** (đã có) · **Background** (đã có, [FS-22.06](../FS-22-backup/06-mac.md) §5.4) | View Full HDR · Autoplay Videos · On This Day Reminder (Show Insights in Statistics chạy thật từ row 28) | Display, Playback, Notifications |
 | AI | `MAC_SettingsAI`, `MAC_SettingsAIProvider` | cả pane — §3d: Use For › AI Search, On This Mac, bảng Providers (+, −, Test, Edit…) và sheet sửa provider | — | AI ([FS-08.07](../FS-08-settings/07-ai-providers.md)) |
 | Sources | `MAC_SettingsSources`, `MAC_SettingsSourcesCache` | bảng Photo Sources (Manage Access…, Re-index, Remove…, Grant Access…, Add Folder…, Connect to Server…, thả folder vào bảng) · When a Drive Is Disconnected · Pause Indexing on Battery Power · Prevent Sleep While Indexing · Look Up Place Names · Scan for People and Pets (công tắc, mặc định tắt; kèm "N of M photos scanned" + thanh khi đang chạy; bật = quét phần còn lại, lại lúc mở app sau 60 s nếu không giữ pin, và khi hàng hiện; tắt = dừng, giữ kết quả; ảnh folder/ổ đọc từ file, ảnh server không quét — "· K can’t be opened here") · Preview Cache (dung lượng, Clear Cache, Cache Size Limit 2/5/10/25/50 GB) · **Index** (đếm, dung lượng, tiến độ, Re-index Library) · Camera Database (số máy chưa rõ, Review Unknown Cameras) · Clear Local Metadata Index | Index New and Changed Files · Preview Cache › Change Location… · Keep Full-Size Previews · Keep Previews of Disconnected Drives | Sources (FS-21), People and Pets, Library Size, Privacy |
-| Editing | `MAC_SettingsEditing` | RAW + JPEG Pairs · Export Defaults (Size, Format and Quality, File Names, If a File Exists, Metadata When Sharing) · bảng Presets (+, −, Edit…) — §3c | Watermark When Sharing (Share trên Mac gửi file nguyên trạng, chưa đóng dấu) | Export, Sharing |
+| Editing | `MAC_SettingsEditing` | Export Defaults (Size, Format and Quality, File Names, If a File Exists, Metadata When Sharing) · bảng Presets (+, −, Edit…) — §3c | Watermark When Sharing (Share trên Mac gửi file nguyên trạng, chưa đóng dấu) | Export, Sharing |
 | Servers | `MAC_SettingsServers` | bảng Connections (Name · Host · Protocol · Folder · Status; Add Connection…, Edit, Test, Delete) · Local Network Access + Open Privacy Settings… · Server Thumbnails (phần của server trong Preview Cache, Clear Cache — không có limit riêng) | — | File Servers ([FS-15.01](../FS-15-server-upload/01-servers-and-settings.md)) |
 | Cameras | `MAC_CameraDatabase` | bảng máy (tìm, Sensor Format sửa tại chỗ, Crop Factor, lọc Unknown); "Review Unknown Cameras" ở Sources nhảy tới đây | — | Camera Database (FS-08.03 §7) |
 
@@ -369,11 +369,7 @@ Group Photos By và Open Photos (nhóm ảnh và cách mở ảnh chỉnh ở me
 
 - Bỏ dòng "Editing and Export come to the Mac in a later version." — editor (row 31–40) và Save and Export (row 39) đã
   có. Board sửa theo.
-- **RAW + JPEG Pairs** — Edit the RAW (mặc định) · Edit the JPEG: file editor mở cho ảnh **chưa sửa** có cặp
-  (`photo_copies.pairedPath` khi file chính là RAW và bạn đi kèm không phải phim — Live Photo không bao giờ mở .MOV;
-  trạng thái iCloud của file đi kèm đọc từ chính file đó). Ảnh đã sửa giữ file nó được sửa trên: sửa trên JPEG thì được
-  ghi lại (`mac.editing.editedOnJPEG`) và lần sau vẫn mở JPEG, kể cả khi đổi lại Edit the RAW; Revert về gốc thì bỏ
-  ghi. Ảnh Photos: lần sửa đầu mở bản không-RAW của phiên. Chỉ editor đổi; viewer, Quick Look, Share vẫn dùng RAW.
+- **RAW + JPEG Pairs** đã gỡ (2026-12-27) cùng trình sửa ảnh; Rotate chọn bên theo [01b](01b-menus-shortcuts-and-drag.md) §2.
 - **Export Defaults** — là thứ sheet Save and Export mở ra (`mac.export.defaults`); sheet rồi nhớ lựa chọn của chính
   nó (FS-03.07b §3) — **cho tới khi người dùng đổi một mục ở đây**: đổi là xoá trí nhớ của sheet, lần mở sau theo
   Settings. Mở sheet mà không đổi gì không tính là nhớ. Chọn preset tự tạo ở Size lấy luôn định dạng và chất lượng của
@@ -387,7 +383,7 @@ Group Photos By và Open Photos (nhóm ảnh và cách mở ảnh chỉnh ở me
   preset tự tạo; preset watermark sửa Name và chữ. **−** hỏi "Delete “Client 2400”?" (nói rõ: lựa chọn export đang dùng nó về Original; watermark thì rời danh sách
   Text của sheet) rồi xoá. − mờ cho preset dựng sẵn và cho watermark có ảnh (ảnh đó các ảnh đã đóng dấu trong editor
   còn dùng — xoá ở Markup). Settings và sheet Export đọc lại preset mỗi khi bên kia ghi. Đếm "7 resize · 3 watermark"
-  cạnh tiêu đề. Preset watermark được tạo trong editor (Markup, Edit… của sheet Export).
+  cạnh tiêu đề. Preset watermark được tạo ở Edit… của sheet Export.
 - Preset bị xoá mà Export Defaults hay sheet Export đang trỏ tới thì sheet về Original (FS-03.07b §3a).
 
 ### 3d. AI (rows 54–55, 2026-11-17, boards `MAC_SettingsAI`, `MAC_SettingsAIProvider`)
@@ -431,7 +427,7 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
 
 ## 4. Collage, Resize, Combine Photos (tầng D, D10)
 
-- Mở **trong cửa sổ chính** như Editor: panel trái thế chỗ sidebar, ◀ hoặc Cancel về nơi đã mở; không có cửa sổ riêng
+- Mở **trong cửa sổ chính**: panel trái thế chỗ sidebar, ◀ hoặc Cancel về nơi đã mở; không có cửa sổ riêng
   (⌥⌘O đã bỏ, [01](01-window-and-navigation.md) §5). File sinh ra: [03](03-editor-and-export.md) §5.
 - Luôn tối kể cả chrome; long-running chạy không modal, tiến độ trong màn và Activity.
 - **Collage** ([FS-11](../FS-11-collage.md)): panel trái (Photos có stepper, Presets, Layouts for N Photos, khay Set Aside),
@@ -580,6 +576,9 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   mở lại một collage đã lưu.
 
 ## 5. Video Studio
+
+> **Mac không còn mở được Video Studio và Video Projects** từ 2026-12-27 ([01](01-window-and-navigation.md) §5a, AC-299). Mục này ở
+> lại cùng mã tới khi xoá.
 
 - Cửa sổ riêng (Window › Video Studio ⌥⌘V), tối thiểu **1180×760** ([01](01-window-and-navigation.md) §4).
 - 1440×900: media browser trái (chỗ sidebar, "Hide Sidebar"), viewer, inspector 300, timeline trải hết bề ngang.

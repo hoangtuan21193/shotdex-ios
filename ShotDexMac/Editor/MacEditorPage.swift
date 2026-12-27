@@ -62,7 +62,6 @@ struct MacEditorPage: View {
         // In Crop, Esc puts the frame down and go back to Adjust;
         // nothing is undone — ⌘Z is there for that.
         .sheet(isPresented: $model.asksSync) { MacEditorSyncSheet(model: model, isPresented: $model.asksSync) }
-        .sheet(item: $model.exportSheet) { MacExportSheet(model: $0) }
         // FS-27 §5 (row 29f): the Unlock sheet for Done, Sync and Not Saved;
         // the session keeps an allowed state; the pill once.
         .macUnlockSheet(item: $model.unlockRequest, access: dependencies.access)
@@ -84,7 +83,7 @@ struct MacEditorPage: View {
         // menu just closed): the eyedropper goes away, Crop gives way to Adjust,
         // and from Adjust the editor is left (Done first for a Photos picture).
         .background {
-            if !model.asksSync && model.exportSheet == nil {
+            if !model.asksSync {
                 Button("") {
                     if model.isPickingColor { model.isPickingColor = false } else if !model.syncTargets.isEmpty { model.syncTargets = [] }
                     else if model.tool != .adjust { model.tool = .adjust } else { leave() }
@@ -99,9 +98,6 @@ struct MacEditorPage: View {
         .onDeleteCommand {
             if model.tool == .heal { model.deleteSelectedSpot() } else if model.tool == .mask { model.deleteSelectedMaskPart() }
         }
-        // Its toolbar's buttons as menu rows (AC-17): Save and Export…, Copy/Paste Edits, Image › Editor ▸ …
-        .focusedSceneValue(\.macEditor, MacEditorTarget(model: model, showsInspector: $showsInspector, zoom: $zoom,
-                                                         asksRevert: $asksRevert, back: leave, clipboard: dependencies.editClipboard))
         .task { model.open() }
         // The frame is drawn over the fitted photo.
         .onChange(of: model.tool) { _, tool in if tool == .crop { zoom = .fit } }
@@ -216,10 +212,10 @@ struct MacEditorToolbar: ToolbarContent {
             Toggle(isOn: Binding(get: { model.showsBefore }, set: { shows in
                 if !MacBareKey.forwardIfTyping(EditorShortcut.showOriginal.key) { model.showsBefore = shows }
             })) {
-                Label(MacCommand.showOriginal.title, systemImage: "square.split.2x1")
+                Label(MacEditorCommand.showOriginal.title, systemImage: "square.split.2x1")
             }
             .keyboardShortcut(EditorShortcut.showOriginal.key)
-            .help(MacCommand.showOriginal.help)
+            .help(MacEditorCommand.showOriginal.title)
             .accessibilityIdentifier("editor.before")
             Menu {
                 Picker(String(localized: "Zoom", comment: "Mac viewer toolbar: the zoom popup"), selection: $zoom) {
@@ -234,13 +230,6 @@ struct MacEditorToolbar: ToolbarContent {
             }
             .fixedSize()
             .help(String(localized: "Zoom", comment: "Mac viewer toolbar: the zoom popup"))
-            // ⇧⌘E is File › Save and Export…'s, ⌥⌘I View › Show Inspector's (`MacLibraryCommands`).
-            Button { model.openExport() } label: {
-                Label(MacCommand.saveAndExport.toolbarTitle, systemImage: "square.and.arrow.up")
-            }
-            .disabled(model.load != .ready)
-            .help(MacCommand.saveAndExport.help)
-            .accessibilityIdentifier("editor.export")
             Button { showsInspector.toggle() } label: {
                 Label(MacCommand.toggleInspector.title(shown: showsInspector), systemImage: "sidebar.right")
             }
@@ -261,7 +250,7 @@ struct MacEditorToolbar: ToolbarContent {
             } label: {
                 // command: revertToOriginal — under 1100pt the short word keeps Done out of » (AC-4);
                 // the row's whole name is the tooltip and what VoiceOver reads.
-                Text(isCompact ? MacCommand.revertToOriginal.narrowToolbarTitle : MacCommand.revertToOriginal.title)
+                Text(isCompact ? MacEditorCommand.narrowRevertTitle : MacCommand.revertToOriginal.title)
             }
             .disabled(model.recipe == .identity || model.load != .ready)
             .help(MacCommand.revertToOriginal.title)
@@ -300,8 +289,8 @@ private struct MacEditorTools: View {
     var body: some View {
         HStack(spacing: 2) {
             // Image › Editor ▸ has the same five rows (AC-17).
-            ForEach(MacCommand.editorTools.indices, id: \.self) { index in
-                live(MacCommand.editorTools[index].tool, MacCommand.editorTools[index].command.title)
+            ForEach(MacEditorCommand.tools.indices, id: \.self) { index in
+                live(MacEditorCommand.tools[index].tool, MacEditorCommand.tools[index].command.title)
             }
         }
         .padding(2)
@@ -315,7 +304,7 @@ private struct MacEditorTools: View {
     private func live(_ tool: MacEditorModel.Tool, _ title: String) -> some View {
         let isOn = model.tool == tool
         return Button { model.tool = tool } label: {
-            // command: editorAdjust editorCrop editorMask editorHeal editorMarkup — `title` is the tool's row (`MacCommand.editorTools`).
+            // command: editorAdjust editorCrop editorMask editorHeal editorMarkup — `title` is the tool's row (`MacEditorCommand.tools`).
             Group {
                 if isCompact {
                     Image(systemName: Self.symbol(tool))
@@ -647,7 +636,6 @@ private struct MacEditorFilmstrip: View {
                         }
                             .disabled(model.isSyncing)
                             .controlSize(.small)
-                            .macKey(.syncEdits)
                             .help(String(localized: "Sync this photo's edit to the selected photos (⇧⌘S)", comment: "Mac editor filmstrip"))
                             .accessibilityIdentifier("editor.sync.open")
                     }

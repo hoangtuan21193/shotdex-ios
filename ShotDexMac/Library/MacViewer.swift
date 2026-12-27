@@ -424,7 +424,7 @@ struct MacViewerInspector: View {
                         }
                     }
                     section(String(localized: "Camera and Lens", comment: "Mac viewer inspector section")) { camera(info) }
-                    MacViewerEdits(photoId: photoId, menu: menu, reloads: reloads + (menu?.marksGeneration ?? 0), hasFileCopy: loadedId == photoId && info.hasFileCopy)
+                    MacViewerEdits(photoId: photoId, menu: menu)
                     if isInCloud {
                         section(String(localized: "Location", comment: "Mac viewer inspector section")) {
                             Text(verbatim: "—").font(.system(size: 13)).foregroundStyle(.tertiary)

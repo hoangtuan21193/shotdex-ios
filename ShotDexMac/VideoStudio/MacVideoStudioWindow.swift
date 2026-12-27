@@ -197,7 +197,6 @@ enum MacVideoStudioRequest {
 
     static func showVideoProjects(_ openWindow: OpenWindowAction) {
         MacMainWindow.bringForward(openWindow)
-        NotificationCenter.default.post(name: .macGoTo, object: MacSidebarItem.videoProjects)
     }
 }
 

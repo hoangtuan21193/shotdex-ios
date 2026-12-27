@@ -5,7 +5,7 @@ not an iPad app blown up). Repo: `/Users/hoangtuan/Project/shotdex-ios`. Product
 `DESIGN.md`, `docs/02-functional-spec/FS-*`. Decisions already taken by the user:
 
 - Native macOS app with the **whole** iOS feature set (Library, viewer, search, compare, collections,
-  statistics, settings, editor, Video Studio, collage, compress, duplicates, places, servers…).
+  statistics, settings, Markup, collage, compress, duplicates, places, servers…).
 - Three photo sources in one library: **Photos Library** (PhotoKit), **folders on disk / external volumes**,
   **servers/NAS** (SMB/WebDAV/SFTP… as on iOS). An unplugged volume's photos stay in the library, marked offline.
 - Edits never overwrite originals in a folder; same edit recipe as iOS (rendered by ShotDexKit).
@@ -48,13 +48,13 @@ Spacing scale 4/8/12/16/20/24. Radii 8/12/16/22/28 (+18 sidebar, 16 window, 10 m
 - **Every command lives in the menu bar** with a shortcut; toolbar holds the frequent subset; right-click
   gives the contextual subset. Draw shortcuts in menus and tooltips.
 - **Sidebar + content + inspector**, not pushed full-screen pages. Navigation back/forward in the toolbar.
-- **Multiple windows** where it helps (viewer, editor or Video Studio may open in their own window; Settings is
+- **Multiple windows** where it helps (Settings is
   its own window with a toolbar of panes; Get Info is a utility panel).
-- **Drag and drop**: drag photos to albums in the sidebar, to Finder, into Video Studio's timeline; drop folders
+- **Drag and drop**: drag photos to albums in the sidebar, to Finder; drop folders
   onto the sidebar to add a source.
 - Density: a Mac user expects more on screen — 7+ grid columns, tables with sortable columns, inspectors open.
-- Tier rule from DESIGN.md still holds: **pixel-editing surfaces (Editor, Compare, Compress, Collage, Video
-  Studio) are tier D — always dark**, from `ShotDex/Features/Editing/EditorTheme.swift`: background `#000000`,
+- Tier rule from DESIGN.md still holds: **pixel-editing surfaces (Markup, Compare, Compress,
+  Collage) are tier D — always dark**, from `ShotDex/Features/Editing/EditorTheme.swift`: background `#000000`,
   panel `#0E0E0E`, panelSolid `#0F1012`, control `#1C1C1C`, sliderTrack `#2A2A2A`, hairline
   `rgba(255,255,255,0.09)`, secondaryText `rgba(255,255,255,0.55)`, dimText `rgba(255,255,255,0.35)`,
   accent `#EB9526`, timelineSelection `#57BFD1`. Their window chrome (sidebar/toolbar glass) goes dark too.
@@ -105,7 +105,7 @@ Review reports: `review/hig.md`, `review/pro.md`, `review/consistency.md`, `revi
 ## Canonical sidebar (every main-window board)
 Exactly the drawing in `review/consistency.md` §1 "Canonical sidebar": groups (Library, no header) · **Sources**
 `[+]` · **Collections** `[+]` (On This Day, Albums ›, smart albums) · **Utilities** (Statistics,
-Duplicates 53, Collages 12, Video Projects 7, On Server 712). No "Memories", no "Tools", no "Creations", no
+Duplicates 53, Collages 12, On Server 712). No "Memories", no "Tools", no "Creations", no
 "Uploaded to Server", no "Client Proofs" (use **Client Shoots 2026** when a 5th source is needed). Albums row
 always has a disclosure chevron; expanded = flat list, no folders. Source row states drawn one way each (§1 rules).
 Foot: idle "Up to date · indexed 2 min ago"; progress only on boards about a running task. Toggle labels
@@ -120,7 +120,7 @@ Foot: idle "Up to date · indexed 2 min ago"; progress only on boards about a ru
   `rgba(255,255,255,0.04)`; `field` = `t.content` with 1px `t.sep`.
 - Tier D menu highlight = `#EB9526` with black text.
 - Selection rule: amber ring (grid tiles) · `accentFill` (menus, filled rows when focused) · grey `rowSel` (sidebar,
-  unfocused tables) · white ring (tier D filmstrip/presets) · `#57BFD1` **only on the Video Studio timeline** ·
+  unfocused tables) · white ring (tier D filmstrip/presets) ·
   red = marked for deletion.
 - Checkbox on = `accentFill` box + white/black check, in every tier. Destructive button = bordered, red text.
 
@@ -177,9 +177,9 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
 # v3 — user decisions 2026-10-04 (`.planboard/macos-app/DECISIONS.md`). Override everything above.
 
 - **Accent: always ShotDex amber** (not the system accent). No Accent Color setting.
-- **Tier D exactly as DESIGN.md**: Editor, Compare, Resize, Collage, Combine Photos, Video Studio always dark. The
+- **Tier D exactly as DESIGN.md**: Markup, Compare, Resize, Collage, Combine Photos always dark. The
   Viewer is NOT tier D: its image area uses the window background (no dark well).
-- **Viewer and Editor open inside the main window** (Return opens, Esc/Back returns to the grid at the same scroll
+- **Viewer and Markup open inside the main window** (Return opens, Esc/Back returns to the grid at the same scroll
   and selection; sidebar hides). One Library window only: no Open in New Window ⌥⌘O, no File › New Window (user
   2026-11-23); Window › ShotDex brings it back when closed. The sidebar auto-hides below 1100pt (1280pt with the
   inspector) with the system's default column animation — no custom curve. No second-display viewer.
@@ -220,12 +220,11 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
 
 ## Narrow window (row 24i5, 2026-11-24, FS-18.01 §4)
 
-- The minimum is the window's **frame** (toolbar in): 1024×700, Video Studio 1180×760 (`macWindowFrameMinimum`).
-- Under **1100pt** (`MacCompactLayout.width`): Editor tools and Cull's Loupe · Grid become glyphs in the tier-D tool
+- The minimum is the window's **frame** (toolbar in): 1024×700 (`macWindowFrameMinimum`).
+- Under **1100pt** (`MacCompactLayout.width`): Cull's Loupe · Grid become glyphs in the tier-D tool
   capsule — cell **34×32**, glyph **14pt** (`MacEditorMetrics.glyphCell/glyphSize`), name in the tooltip and for
-  VoiceOver; Show ▾ becomes its filter glyph (filled when not All); toolbar words that would push a control into »
-  take `MacCommand.narrowToolbarTitle` (`Revert…`), whole name in tooltip/VoiceOver; Edited · Saved becomes its ✓
-  (≥20×16 hover area). The Editor's inspector lies over the canvas (not the filmstrip) with
-  `MacTheme.Editor.overlayShadow` (black 55 %, radius 12); tools that click on the photo fit it beside the panel.
-- Editor and Cull carry no system sidebar toggle (their own Presets/Back are the left buttons).
+  VoiceOver; Show ▾ becomes its filter glyph (filled when not All).
+- Cull carries no system sidebar toggle (its own Back is the left button).
+- The photo editor and Video Studio have no way in on the Mac since 2026-12-27 (FS-18.01 §5a); `MAC_Edit*`, `MAC_Video*Studio*`,
+  `MAC_VideoClipSelected`, `MAC_VideoText`, `MAC_VideoExport` and `MAC_VideoProjects` stay until their code is deleted.
 

@@ -4,7 +4,7 @@
 · test `Video{Timeline,Geometry,Effect,Split,Trim,Transport,Scope,LUTRenderer}Tests`
 · `VideoStudio{Layout,DeskLayout}Tests` · cập nhật 2026-10-03
 
-**Không còn mở được trên iPhone, iPad, Duo** từ 2026-12-27 ([FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations),
+**Không còn mở được trên thiết bị nào** từ 2026-12-27 (Mac: [FS-18.01 §5a](../FS-18-mac-app/01-window-and-navigation.md); iPhone, iPad, Duo: [FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations),
 [intent](../../_intents/2026-12-26-library-focus.md)): cả Video Studio lẫn Quick Video. Code và tài liệu này ở lại tới khi xoá.
 
 **Một câu:** dựng một cuốn phim ngắn từ ảnh và video của chính mình — timeline nhiều lane, chuyển cảnh,

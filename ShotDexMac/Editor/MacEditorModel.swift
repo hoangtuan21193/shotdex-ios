@@ -194,9 +194,9 @@ final class MacEditorModel {
         self.dependencies = dependencies
         gateSession = GateSession(startedWith: dependencies.access.state)
         #if DEBUG
-        photosEditor = MacDemoLibrary.isOn ? MacDemoPhotosEditor() : MacPhotosLibraryEditor(renderer: PhotoRenderService(), prefersJPEG: { MacEditingDefaults.editsJPEG })
+        photosEditor = MacDemoLibrary.isOn ? MacDemoPhotosEditor() : MacPhotosLibraryEditor(renderer: PhotoRenderService())
         #else
-        photosEditor = MacPhotosLibraryEditor(renderer: PhotoRenderService(), prefersJPEG: { MacEditingDefaults.editsJPEG })
+        photosEditor = MacPhotosLibraryEditor(renderer: PhotoRenderService())
         #endif
         Self.live.add(self)
     }
@@ -366,7 +366,7 @@ final class MacEditorModel {
                 }
             } else {
                 // A photo already edited keeps the file its edit was made on.
-                let twin = MacEditingDefaults.editsTwin(id) || (MacEditingDefaults.editsJPEG && pending == nil && read.0 == nil)
+                let twin = MacEditingDefaults.editsTwin(id)
                 opened = await Self.sourceURL(id, dependencies: dependencies, prefersPairedJPEG: twin)
                 if twin, let opened, !PairingRule.isRaw(opened.lastPathComponent) { self.twinIds.insert(id) }
             }
@@ -578,16 +578,6 @@ final class MacEditorModel {
     var asksSync = false
 
     // MARK: Export (FS-18.03 §4)
-
-    /// The Save and Export sheet, while it is up.
-    var exportSheet: MacExportModel?
-
-    func openExport() {
-        guard exportSheet == nil, load == .ready, let source else { return }
-        flushSave()
-        exportSheet = MacExportModel(photoId: currentId, dependencies: dependencies, details: details, source: source, recipe: recipe,
-                                     isPhotosLibrary: isPhotosLibrary, preview: preview, session: gateSession)
-    }
 
     /// Done's own renderer, so reading the new file never queues behind the previews.
     @ObservationIgnored let doneRenderer = PhotoRenderService()

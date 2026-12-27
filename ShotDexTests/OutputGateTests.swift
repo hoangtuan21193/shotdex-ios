@@ -353,6 +353,7 @@ enum GateCallSites {
         .viewerTrim: "no video trim on the Mac",
         .editorSaveAsCopy: "Save as Copy is in the Save and Export sheet (.photoExport)",
         .serverEditSave: "no editing of server photos on the Mac (FS-17.06 is iOS)",
+        .pasteEdits: "no Copy or Paste Edits on the Mac since the photo editor left it (FS-18 AC-299)",
     ]
 
     /// A gate call: the tap gate, the work gate, or a sheet opened for a

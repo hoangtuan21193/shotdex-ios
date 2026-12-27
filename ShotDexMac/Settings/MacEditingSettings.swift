@@ -1,11 +1,9 @@
 import ShotDexKit
 import SwiftUI
 
-/// Settings › Editing (board `MAC_SettingsEditing`, FS-18.04 §3c): which file
-/// of a RAW + JPEG pair the editor opens, what the Save and Export sheet
-/// starts with, and the presets it offers.
+/// Settings › Editing (board `MAC_SettingsEditing`, FS-18.04 §3c): what the
+/// Save and Export sheet starts with, and the presets it offers.
 struct MacEditingSettings: View {
-    @AppStorage(MacEditingDefaults.editsJPEGKey) private var editsJPEG = false
     @AppStorage(SettingsKeys.shareMetadataLevel) private var metadataLevel = MetadataLevel.all.rawValue
     @State private var defaults = MacExportChoices.defaultChoices()
     @State private var sizes = CompressionPresetStore()
@@ -18,25 +16,6 @@ struct MacEditingSettings: View {
 
     var body: some View {
         Form {
-            Section {
-                LabeledContent {
-                    Picker(String(localized: "RAW + JPEG Pairs", comment: "Mac Settings › Editing row"), selection: $editsJPEG) {
-                        Text("Edit the RAW", comment: "Mac Settings › Editing: RAW + JPEG pair choice").tag(false)
-                        Text("Edit the JPEG", comment: "Mac Settings › Editing: RAW + JPEG pair choice").tag(true)
-                    }
-                    .popup()
-                    .accessibilityIdentifier("settings.editing.pairs")
-                } label: {
-                    Text("RAW + JPEG Pairs", comment: "Mac Settings › Editing row")
-                    Text("Which file the editor opens for a photo not edited yet. Edited photos keep the file they were edited on.",
-                         comment: "Mac Settings › Editing row explanation")
-                }
-            } header: {
-                Text("RAW", comment: "Mac Settings › Editing group")
-            } footer: {
-                Text("Exports keep the original’s color profile unless you pick sRGB, Display P3 or Adobe RGB in the Export sheet.",
-                     comment: "Mac Settings › Editing footer")
-            }
             Section {
                 LabeledContent(String(localized: "Size", comment: "Mac Settings › Export Defaults row")) {
                     Picker(String(localized: "Size", comment: "Mac Settings › Export Defaults row"), selection: Binding(
@@ -103,8 +82,12 @@ struct MacEditingSettings: View {
             } header: {
                 Text("Export Defaults", comment: "Mac Settings › Editing group")
             } footer: {
-                Text("The Export sheet starts with these, then remembers your last choices there — until you change one here. Metadata always starts here.",
-                     comment: "Mac Settings › Editing footer")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("The Export sheet starts with these, then remembers your last choices there — until you change one here. Metadata always starts here.",
+                         comment: "Mac Settings › Editing footer")
+                    Text("Exports keep the original’s color profile unless you pick sRGB, Display P3 or Adobe RGB in the Export sheet.",
+                         comment: "Mac Settings › Editing footer")
+                }
             }
             MacPresetsSection(sizes: sizes, signatures: signatures)
         }
@@ -121,11 +104,10 @@ struct MacEditingSettings: View {
             if ProcessInfo.processInfo.arguments.contains("-ShotDexEditingSettingsTest"), !MacEditingDefaults.testWasReset {
                 MacEditingDefaults.testWasReset = true
                 for key in [SettingsKeys.compressionPresets, MacExportChoices.defaultsKey, MacExportChoices.key,
-                            MacEditingDefaults.editsJPEGKey, SettingsKeys.shareMetadataLevel] {
+                            SettingsKeys.shareMetadataLevel] {
                     UserDefaults.standard.removeObject(forKey: key)
                 }
                 defaults = MacExportChoices()
-                editsJPEG = false
                 metadataLevel = MetadataLevel.all.rawValue
             }
             #endif
@@ -157,18 +139,12 @@ extension MacEditingSettings {
 
 /// The Mac's own editing choices (FS-18.04 §3c).
 enum MacEditingDefaults {
-    /// A RAW + JPEG pair opens its JPEG in the editor (off: the RAW).
-    static let editsJPEGKey = "mac.editing.pairsEditJPEG"
-
-    static var editsJPEG: Bool { UserDefaults.standard.bool(forKey: editsJPEGKey) }
-
     #if DEBUG
     @MainActor static var testWasReset = false
     #endif
 
     /// Photos whose edit was made on the JPEG of their pair: they keep
-    /// opening it whatever the setting says later, so the edit stays on the
-    /// file it was made for.
+    /// opening it, so the edit stays on the file it was made for.
     static let twinEditedKey = "mac.editing.editedOnJPEG"
 
     static func editsTwin(_ photoId: String) -> Bool {
@@ -283,7 +259,7 @@ private struct MacPresetsSection: View {
                     .font(.caption).foregroundStyle(.secondary).monospacedDigit()
             }
         } footer: {
-            Text("Built-in presets can’t be removed. Watermark presets come from the editor’s Markup tools. Custom presets stay on this Mac.",
+            Text("Built-in presets can’t be removed. Watermark presets come from the Save and Export sheet. Custom presets stay on this Mac.",
                  comment: "Mac Settings › Editing: presets footer")
         }
         .sheet(item: $editing) { edit in
@@ -364,7 +340,7 @@ private struct MacPresetsSection: View {
                 .buttonStyle(.borderless)
                 .disabled(selected == nil || selected?.isBuiltIn == true || selected?.keepsImages == true)
                 .help(selected?.keepsImages == true
-                      ? String(localized: "This watermark has a picture that edited photos still use; remove it in the editor’s Markup tools", comment: "Mac Settings › Editing: − is off for a watermark with an image")
+                      ? String(localized: "This watermark has a picture that edited photos still use, so it can’t be removed", comment: "Mac Settings › Editing: − is off for a watermark with an image")
                       : String(localized: "Delete the selected preset", comment: "Mac Settings › Editing: − under the presets"))
                 .accessibilityLabel(String(localized: "Remove Preset", comment: "Mac Settings › Editing"))
                 .accessibilityIdentifier("settings.preset.remove")

@@ -2,20 +2,10 @@ import Foundation
 @testable import ShotDex
 import Testing
 
-/// AC-23 (FS-18.01b §3): the photo editor's keys are one list,
-/// `EditorShortcut`, for the Mac and for the iPad with a keyboard — the Mac
-/// menu bar's editor rows take their keys from it, and so does the iPad's
-/// `editorKeyboardShortcuts` layer (`PhotoEditorScreen`).
+/// The photo editor's keys, `EditorShortcut`. Nothing opens the editor any
+/// more (intent library-focus); the list goes with its sources.
 struct EditorShortcutTests {
-    @Test func macAndIPadShareOneMap() {
-        // The Mac's rows for the editor: each is the shared list's key, not one of its own.
-        let macRows: [(MacCommand, EditorShortcut)] = [
-            (.undo, .undo), (.redo, .redo), (.copyEdits, .copyEdits), (.pasteEdits, .pasteEdits),
-            (.showOriginal, .showOriginal), (.toggleSidebar, .toggleSidebar), (.editorDone, .done),
-        ]
-        for (command, shortcut) in macRows {
-            #expect(command.key == shortcut.key, "\(command) on the Mac is not \(shortcut)'s key")
-        }
+    @Test func theBoardsTable() {
         // The board's table, key for key.
         let table = Dictionary(uniqueKeysWithValues: EditorShortcut.allCases.map { ($0, $0.keyLabel) })
         #expect(table == [
@@ -33,7 +23,6 @@ struct EditorShortcutTests {
         }
     }
 
-    /// Nine keys: a new one is a change to both editors — this count makes it a reviewed one.
     @Test func nineKeys() {
         #expect(EditorShortcut.allCases.count == 9)
     }

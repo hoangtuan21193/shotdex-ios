@@ -3,7 +3,7 @@ import SwiftUI
 
 /// "Save and Export" (board `MAC_Export`, FS-18.03 §4): one sheet of
 /// 640×560, its body scrolling. File › Save and Export… (⇧⌘E) opens it over
-/// the viewer or the grid; the editor's Export opens the same one.
+/// the viewer or the grid.
 struct MacExportSheet: View {
     let model: MacExportModel
     @Environment(\.dismiss) private var dismiss
@@ -787,7 +787,7 @@ struct MacExportSheet: View {
         // Unlock after the free week; the untouched original is free (§3.1).
         guard model.needsUnlock(request) else { start(request); return }
         gateTask = Task {
-            await dependencies.access.runPaid(.photoExport, session: model.session, present: { unlockRequest = $0 }) {
+            await dependencies.access.runPaid(.photoExport, present: { unlockRequest = $0 }) {
                 // The sheet went while the purchase was read: nothing starts.
                 guard !Task.isCancelled else { return }
                 start(request)

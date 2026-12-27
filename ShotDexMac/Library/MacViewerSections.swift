@@ -320,193 +320,53 @@ struct MacViewerCaptionKeywords: View {
     }
 }
 
-/// Where the edits the viewer names are; nil shows no Edits section.
-struct MacViewerEditState: Equatable {
-    /// A recipe here, over a file that is never written.
-    var inShotDex: Bool
-    /// An edit saved into the Photos library, ShotDex's or another app's.
-    var inPhotos: Bool
-
-    /// A recipe of a Photos-only picture is the editor's unfinished draft,
-    /// not an edit anyone sees: it does not count.
-    init?(_ edits: PhotoReverter.Edits, keepsRecipe: Bool) {
-        inShotDex = edits.inShotDex && keepsRecipe
-        inPhotos = edits.inPhotos
-        guard inShotDex || inPhotos else { return nil }
-    }
-}
-
 /// Edits (board): a photo edited in ShotDex, or in the Photos library, with
-/// Revert to Original (asks first) and, for a recipe here, Copy Edits.
-/// Nothing for a photo as it came.
+/// Revert to Original (asks first). Nothing for a photo as it came. The
+/// state is `MacPhotoMenu.revert`, shared with Edit › Revert to Original….
 struct MacViewerEdits: View {
     let photoId: String
     let menu: MacPhotoMenu?
-    /// Bumped by the inspector when the photo changed elsewhere: read again.
-    var reloads = 0
-    /// The recipe store holds edits of file copies; a Photos item keeps its own in Photos.
-    let hasFileCopy: Bool
     @Environment(MacDependencies.self) private var dependencies
-    @State private var edits = PhotoReverter.Edits()
-    @State private var recipe: PhotoEditRecipe?
-    @State private var loadedFor: String?
-    /// Why the last revert or paste did not go.
-    @State private var failure: String?
-    /// "Reverted to original" where the section was, until the photo changes.
-    @State private var reverted = false
-    @State private var asksRevert = false
-    @State private var copied = false
-    @State private var unlockRequest: UnlockRequest?
-
-    private var state: MacViewerEditState? {
-        loadedFor == photoId ? MacViewerEditState(edits, keepsRecipe: keepsRecipe) : nil
-    }
 
     var body: some View {
-        // A VStack, not a Group: an empty Group is no view, and its .task never runs.
         VStack(spacing: 0) {
-            if let state {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Edits", comment: "Mac viewer inspector section")
-                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
-                        .accessibilityAddTraits(.isHeader)
-                    HStack(spacing: 6) {
-                        Circle().fill(MacTheme.accent).frame(width: 7, height: 7)
-                        // Photos does not say which app made its edit: not ours to claim.
-                        Text(state.inShotDex
-                             ? String(localized: "Edited in ShotDex", comment: "Mac viewer: a photo with a ShotDex edit")
-                             : String(localized: "Edited", comment: "Mac viewer: a Photos library photo with an edit, made in any app"))
-                            .font(.system(size: 13))
-                    }
-                    Text(state.inPhotos
-                         ? String(localized: "Saved in Photos · original kept", comment: "Mac viewer: the edit is in the Photos library, which keeps the original")
-                         : String(localized: "Saved automatically · image file never edited", comment: "Mac viewer: ShotDex edits are a recipe beside the file"))
-                        .font(.system(size: 11)).foregroundStyle(.secondary).padding(.leading, 14)
-                    // Push buttons 28 on `fill` with label words (board, MAC_STYLE).
-                    HStack(spacing: 8) {
-                        Button(String(localized: "Revert to Original", comment: "Mac viewer: drop the ShotDex edit")) { asksRevert = true }
-                            .disabled(menu == nil || dependencies.photoReverter.isBusy)
-                        if state.inShotDex, let recipe {
-                            Button(copied ? String(localized: "Copied", comment: "Mac viewer: the edits are on the clipboard")
-                                          : String(localized: "Copy Edits", comment: "Mac viewer: copy the look to paste on other photos")) {
-                                dependencies.editClipboard.copy(from: recipe)
-                                copied = true
-                                Task {
-                                    try? await Task.sleep(for: .seconds(2))
-                                    copied = false
-                                }
-                            }
+            if let revert = menu?.revert, revert.loadedFor == photoId {
+                if let state = revert.state {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Edits", comment: "Mac viewer inspector section")
+                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.isHeader)
+                        HStack(spacing: 6) {
+                            Circle().fill(MacTheme.accent).frame(width: 7, height: 7)
+                            // Photos does not say which app made its edit: not ours to claim.
+                            Text(state.inShotDex
+                                 ? String(localized: "Edited in ShotDex", comment: "Mac viewer: a photo with a ShotDex edit")
+                                 : String(localized: "Edited", comment: "Mac viewer: a Photos library photo with an edit, made in any app"))
+                                .font(.system(size: 13))
+                        }
+                        Text(state.inPhotos
+                             ? String(localized: "Saved in Photos · original kept", comment: "Mac viewer: the edit is in the Photos library, which keeps the original")
+                             : String(localized: "Saved automatically · image file never edited", comment: "Mac viewer: ShotDex edits are a recipe beside the file"))
+                            .font(.system(size: 11)).foregroundStyle(.secondary).padding(.leading, 14)
+                        // Push button 28 on `fill` with label words (board, MAC_STYLE).
+                        Button(String(localized: "Revert to Original", comment: "Mac viewer: drop the ShotDex edit")) { revert.asks = true }
+                            .disabled(dependencies.photoReverter.isBusy)
+                            .buttonStyle(MacPushButtonStyle(isDefault: false))
+                        if let failure = revert.failure {
+                            Text(failure)
+                                .font(.system(size: 11)).foregroundStyle(MacTheme.redText)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .buttonStyle(MacPushButtonStyle(isDefault: false))
-                    failureText
-                }
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .bottom) { Divider() }
-            } else if reverted, loadedFor == photoId {
-                Text("Reverted to original", comment: "Mac viewer: Revert to Original finished")
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
                     .padding(.vertical, 12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if loadedFor == photoId, keepsRecipe, !edits.inShotDex, dependencies.editClipboard.hasContent {
-                VStack(alignment: .leading, spacing: 8) {
-                    // Copied from another photo: where the copy goes.
-                    Button(String(localized: "Paste Edits", comment: "Mac viewer: lay the copied look on this photo")) {
-                        // Saved straight into the photo: needs ShotDex Unlock after the free week (FS-27 §3.2).
-                        Task { await dependencies.access.runPaid(.pasteEdits, present: { unlockRequest = $0 }) { paste() } }
-                    }
-                    .buttonStyle(MacPushButtonStyle(isDefault: false))
-                    if state == nil { failureText }
+                    .overlay(alignment: .bottom) { Divider() }
+                } else if revert.reverted {
+                    Text("Reverted to original", comment: "Mac viewer: Revert to Original finished")
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .bottom) { Divider() }
-            }
-        }
-        .macUnlockSheet(item: $unlockRequest, access: dependencies.access)
-        // Again when Rotate or a revert changed the photo under the inspector.
-        .task(id: "\(photoId)-\(reloads)-\(dependencies.rotations.drawKey(of: photoId))") {
-            let id = photoId, store = PhotoRecipeStore(database: dependencies.database)
-            if loadedFor != id {
-                copied = false
-                reverted = false
-                failure = nil
-            }
-            let found = await dependencies.photoReverter.edits(of: id)
-            let read = found.inShotDex ? await Task.detached(priority: .utility) { try? store.recipe(photoId: id) }.value : nil
-            guard !Task.isCancelled else { return }
-            (edits, recipe, loadedFor) = (found, read, id)
-            if found.isEdited { reverted = false }
-        }
-        .confirmationDialog(String(localized: "Revert to the Original?", comment: "Mac viewer: Revert to Original confirmation title"),
-                            isPresented: $asksRevert) {
-            Button(String(localized: "Revert to Original", comment: "Mac viewer: drop the ShotDex edit"), role: .destructive) { revert() }
-            Button(String(localized: "Cancel", comment: "Mac sheet: cancel"), role: .cancel) {}
-        } message: {
-            if edits.inPhotos {
-                Text("This throws away every edit saved to this photo, including edits made in Photos. This can’t be undone.",
-                     comment: "Mac viewer: what Revert to Original does to a Photos library photo")
-            } else {
-                Text("This throws away every edit saved to this photo. This can’t be undone. The image file itself was never changed.",
-                     comment: "Mac viewer: what Revert to Original does to a folder photo")
-            }
-        }
-    }
-
-    @ViewBuilder private var failureText: some View {
-        if let failure {
-            Text(failure)
-                .font(.system(size: 11)).foregroundStyle(MacTheme.redText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// The demo's photos have no copies and keep recipes, except where they stand in for Photos pictures.
-    private var keepsRecipe: Bool {
-        #if DEBUG
-        if MacDemoLibrary.isOn { return MacDemoLibrary.section != "editPhotos" }
-        #endif
-        return hasFileCopy
-    }
-
-    private func revert() {
-        guard let rotator = menu?.rotator else { return }
-        let id = photoId
-        failure = nil
-        Task {
-            let outcome = await rotator.revert(id)
-            guard id == loadedFor else { return }
-            switch outcome {
-            case .reverted:
-                (edits, recipe) = (PhotoReverter.Edits(), nil)
-                reverted = true
-            case .cancelled:
-                break
-            case .failed(let reason):
-                failure = String(localized: "Couldn’t revert. \(reason)", comment: "Mac viewer: Revert to Original failed; the reason, a full sentence")
-            }
-        }
-    }
-
-    /// The copied look over this photo's recipe (its crop and layers kept), saved like an edit.
-    private func paste() {
-        let store = PhotoRecipeStore(database: dependencies.database), id = photoId
-        let save = MacEditSave(database: dependencies.database, sidecars: dependencies.sidecarQueue)
-        let clipboard = dependencies.editClipboard
-        failure = nil
-        Task {
-            let current = await Task.detached(priority: .userInitiated) { (try? store.recipe(photoId: id)) ?? .identity }.value
-            let pasted = clipboard.paste(onto: current)
-            let ok = await save.write(pasted, photoId: id)
-            guard id == loadedFor else { return }
-            if ok {
-                recipe = pasted
-                edits.inShotDex = !pasted.isIdentity
-                reverted = false
-            } else {
-                failure = String(localized: "Couldn’t paste the edits. Try again.", comment: "Mac viewer: Paste Edits failed")
             }
         }
     }

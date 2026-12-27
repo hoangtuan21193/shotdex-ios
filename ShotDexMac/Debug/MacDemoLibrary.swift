@@ -1,6 +1,5 @@
 #if DEBUG
 import ShotDexKit
-import AVFoundation
 import CoreGraphics
 import Photos
 import Foundation
@@ -48,7 +47,7 @@ enum MacDemoLibrary {
         // The demo's albums are slices of its photos (no PhotoKit).
         LibraryPlace.albumAssetIds = { albumPhotoIds($0) }
         let dependencies = MacDependencies(database: database, photoLibrary: PhotoLibraryService(),
-                                           originalCheck: originalCheckState.map { _ in originalCheckEnvironment(database) })
+                                           originalCheck: originalCheckEnvironment(database))
         readsFiles(of: dependencies)
         // A database file kept from an earlier launch is seeded once.
         guard isNewFile else { return dependencies }
@@ -69,7 +68,6 @@ enum MacDemoLibrary {
         if ["shotDexAlbums", "addToAlbum", "shotDexAlbum"].contains(section) { seedShotDexAlbums(dependencies) }
         if section == "duplicates" { seedDuplicates(dependencies) }
         if section == "collages" { seedCollages(dependencies) }
-        if section == "videoProjects" || section == "videoStudio" { seedVideoProjects(dependencies) }
         // `aiSettings` (board `MAC_SettingsAI`): one home server, on this
         // Mac's loopback so Test never reaches a real machine. `aiProviderForm`:
         // the same server, its Edit sheet open (row 29o screenshots).
@@ -129,6 +127,14 @@ enum MacDemoLibrary {
         recipe.adjustments.exposure = 0.3
         recipe.adjustments.highlights = -0.4
         recipe.adjustments.contrast = 0.15
+        // `-ShotDexEditedLayers`: with a caption and an arrow on it, to see Rotate turn them too (AC-290).
+        if ProcessInfo.processInfo.arguments.contains("-ShotDexEditedLayers") {
+            var caption = PhotoOverlay.text(), arrow = PhotoOverlay.shape(.arrow)
+            caption.text = "Above the falls"
+            caption.center = NormalizedPoint(x: 0.4, y: 0.25)
+            arrow.center = NormalizedPoint(x: 0.7, y: 0.6)
+            recipe.overlays = [caption, arrow]
+        }
         return recipe
     }
 
@@ -166,10 +172,13 @@ enum MacDemoLibrary {
         return arguments[index + 1]
     }
 
-    /// Answers nothing, ever: the seeded state stays on screen.
+    /// Never PhotoKit: it knows none of the demo's ids, and asking makes macOS
+    /// ask for the photo library. With a seeded state it answers nothing, ever,
+    /// so that state stays on screen.
     private static func originalCheckEnvironment(_ database: AppDatabase) -> OriginalPresenceCheck.Environment {
-        OriginalPresenceCheck.Environment(store: OriginalPresenceStore(database: database), check: { _ in
-            try? await Task.sleep(for: .seconds(3600))
+        let keepsSeed = originalCheckState != nil
+        return OriginalPresenceCheck.Environment(store: OriginalPresenceStore(database: database), check: { _ in
+            if keepsSeed { try? await Task.sleep(for: .seconds(3600)) }
             return [:]
         })
     }
@@ -504,99 +513,6 @@ enum MacDemoLibrary {
             else { continue }
             try? store.upsert(creation)
         }
-    }
-
-    /// `videoProjects` (board `MAC_VideoProjects`): seven projects of demo
-    /// photos, three of them drafts, edited minutes to weeks ago.
-    private static func seedVideoProjects(_ dependencies: MacDependencies) {
-        let store = CreationStore(database: dependencies.database)
-        // The board's dates, fixed (so the cards' names never move between runs).
-        let shapes: [(clips: Int, aspect: VideoAspect, draft: Bool, date: DateComponents, still: Double)] = [
-            (5, .r16x9, true, DateComponents(month: 10, day: 3, hour: 14, minute: 10), 4.8),
-            (12, .r16x9, false, DateComponents(month: 10, day: 2, hour: 11, minute: 20), 6),
-            (3, .r9x16, true, DateComponents(month: 9, day: 30, hour: 9, minute: 41), 6),
-            (8, .r9x16, false, DateComponents(month: 9, day: 28, hour: 18, minute: 42), 5.9),
-            (15, .r16x9, false, DateComponents(month: 9, day: 21, hour: 9, minute: 15), 6.4),
-            (2, .r16x9, true, DateComponents(month: 9, day: 14, hour: 20, minute: 3), 5.5),
-            (6, .r16x9, false, DateComponents(month: 9, day: 2, hour: 19, minute: 30), 6.3),
-        ]
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
-        for (index, shape) in shapes.enumerated() {
-            var components = shape.date
-            components.year = 2026
-            let now = Int(calendar.date(from: components)!.timeIntervalSince1970)
-            var recipe = VideoProjectRecipe(clips: (0..<shape.clips).map { n in
-                var clip = VideoClip(assetID: "demo-\(index % 3)-\(n * 2 + index)", kind: .photo)
-                clip.photoDuration = shape.still
-                return clip
-            })
-            recipe.aspect = shape.aspect
-            // The board's project (`MAC_VideoStudio`): two titles, two
-            // pieces of music, three dissolves and two markers.
-            if index == 0 { decorateBoardProject(&recipe) }
-            let stamp = now
-            guard let creation = try? Creation.video(recipe: recipe, assetId: nil, id: "demo-project-\(index)", createdAt: stamp - 3600,
-                                                     now: stamp, exportedAt: shape.draft ? nil : stamp) else { continue }
-            try? store.upsert(creation)
-        }
-    }
-
-    /// Board `MAC_VideoStudio`'s timeline on the demo's first project.
-    private static func decorateBoardProject(_ recipe: inout VideoProjectRecipe) {
-        recipe.syncTransitionsWithClips()
-        for seam in [0, 1, 3] where seam < recipe.transitions.count {
-            recipe.transitions[seam] = VideoBoundaryTransition(kind: .crossfade, duration: 0.5)
-        }
-        recipe.markers = [TimedMarker(time: 3.4), TimedMarker(time: 13.8)]
-        for (text, start, length) in [("GOLDEN HOUR", 1.0, 4.0), ("Day 3 · Vík", 14.0, 4.0)] {
-            var overlay = PhotoOverlay.text()
-            overlay.text = text
-            // Board `MAC_VideoText`: a bold 12% title, centred just below the
-            // middle, with a soft shadow; it fades in and slides up out.
-            overlay.size = 0.12
-            overlay.isBold = true
-            overlay.center = NormalizedPoint(x: 0.5, y: 0.53)
-            overlay.shadowOpacity = 0.45
-            overlay.shadowRadius = 0.06
-            overlay.shadowOffsetY = 0.02
-            var timed = TimedOverlay(overlay: overlay, start: start, duration: length)
-            timed.animateIn = .fade
-            timed.animateOut = .slideUp
-            recipe.overlays.append(timed)
-        }
-        if let morning = demoMusicFile(named: "Morning Drive", seconds: 24, pulse: 1.6) {
-            var track = MusicTrack(source: .imported(url: morning, displayName: "Morning Drive"))
-            track.sourceDuration = 24
-            recipe.musicTracks.append(track)
-        }
-        if let waves = demoMusicFile(named: "Waves", seconds: 8, pulse: 0.5) {
-            var track = MusicTrack(source: .imported(url: waves, displayName: "Waves"))
-            track.start = 16
-            track.sourceDuration = 8
-            track.fadeIn = 0
-            recipe.musicTracks.append(track)
-        }
-    }
-
-    /// A tone that swells `pulse` times a second, as a .caf in the temporary
-    /// folder — music for the demo with no recording in the repo.
-    private static func demoMusicFile(named name: String, seconds: Double, pulse: Double) -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ShotDexDemo-\(name).caf")
-        if FileManager.default.fileExists(atPath: url.path) { return url }
-        let rate = 22_050.0
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1),
-              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(seconds * rate)),
-              let file = try? AVAudioFile(forWriting: url, settings: format.settings) else { return nil }
-        buffer.frameLength = buffer.frameCapacity
-        let samples = buffer.floatChannelData![0]
-        for frame in 0..<Int(buffer.frameLength) {
-            let t = Double(frame) / rate
-            let swell = 0.35 + 0.65 * abs(sin(.pi * pulse * t)) * (0.6 + 0.4 * sin(t * 0.7))
-            samples[frame] = Float(0.5 * swell * sin(2 * .pi * 220 * t))
-        }
-        do { try file.write(from: buffer) } catch { return nil }
-        return url
     }
 
     private static func seedDuplicates(_ dependencies: MacDependencies) {

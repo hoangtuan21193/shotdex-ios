@@ -299,7 +299,7 @@
    "type": "staticText"
   },
   {
-   "action": "assertExists",
+   "action": "assertMissing",
    "label": "Copy Edits",
    "type": "button"
   },

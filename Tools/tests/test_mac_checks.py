@@ -98,10 +98,9 @@ class KeymapCheckTests(unittest.TestCase):
         cases = self.check.map_cases()
         self.assertIn("toggleInspector", cases)
         toolbars = self.check.map_toolbars()
-        self.assertEqual(toolbars["back"], {"library", "viewer", "editor", "cull"})
-        self.assertEqual(self.check.editor_tools(),
-                         {"editorAdjust", "editorCrop", "editorMask", "editorHeal", "editorMarkup"})
-        self.assertEqual(len(self.check.editor_shortcut_cases()), 9)
+        self.assertEqual(toolbars["back"], {"library", "viewer", "cull"})
+        self.assertNotIn("copyEdits", cases)
+        self.assertNotIn("videoStudio", cases)
 
     def test_a_marker_is_found_up_to_three_lines_above(self):
         lines = ["// keymap: page's own", "a", "b", "c", "x.keyboardShortcut(.space)"]
@@ -110,13 +109,13 @@ class KeymapCheckTests(unittest.TestCase):
 
     def test_a_typed_key_is_flagged_and_a_mapped_one_is_not(self):
         self.assertIsNone(self.check.MAPPED_KEY.search('("t", modifiers: .command)'))
-        self.assertIsNotNone(self.check.MAPPED_KEY.search("(EditorShortcut.undo.key)"))
+        self.assertIsNotNone(self.check.MAPPED_KEY.search("(MacPageKey.commit.key)"))
         self.assertIsNotNone(self.check.MAPPED_KEY.search("(.defaultAction)"))
 
     def test_a_tooltip_that_spells_a_key(self):
         spells = self.check.KEY_IN_WORDS.search
         self.assertTrue(spells('"Favorite (.)"'))
-        self.assertTrue(spells('"Edit this photo (⌘E)"'))
+        self.assertTrue(spells('"Show the inspector (⌥⌘I)"'))
         self.assertTrue(spells('"Reject (X)"'))
         self.assertFalse(spells('"Show the photos without border"'))
         self.assertTrue(self.check.FROM_MAP.search("MacCommand.favorite.help"))

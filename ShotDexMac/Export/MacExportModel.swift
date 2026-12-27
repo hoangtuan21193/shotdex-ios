@@ -4,8 +4,7 @@ import ShotDexKit
 
 /// Save and Export of one photo (FS-18.03 §4): opened with a photo id from
 /// the viewer or the grid, it finds the picture the user sees — or the
-/// untouched original, once that is chosen — and writes it. The editor hands
-/// it the picture it already has open.
+/// untouched original, once that is chosen — and writes it.
 @MainActor
 @Observable
 final class MacExportModel: Identifiable {
@@ -21,15 +20,13 @@ final class MacExportModel: Identifiable {
     private(set) var details = MacPhotoDetails()
     /// Save as Copy adds a new picture to Photos: the photo has no file of its own.
     let savesToPhotos: Bool
-    /// The editor's session, which keeps saving once it could (FS-27 AC-27).
-    let session: GateSession?
 
     private var loads: [FileExportVersion: Load] = [:]
     private var previews: [FileExportVersion: CGImage] = [:]
     @ObservationIgnored private var pictures: [FileExportVersion: MacExportPicture] = [:]
     @ObservationIgnored private var sources: [MacPictureSource] = []
-    /// Where the photo is; nil when the editor handed the picture over.
-    @ObservationIgnored private let row: MacResizeModel.Row?
+    /// Where the photo is.
+    @ObservationIgnored private let row: MacResizeModel.Row
     @ObservationIgnored private let dependencies: MacDependencies
     /// Its own renderer: a full-size render never queues in front of another page's previews.
     @ObservationIgnored private let renderer = PhotoRenderService()
@@ -51,23 +48,6 @@ final class MacExportModel: Identifiable {
         self.details = details
         self.dependencies = dependencies
         savesToPhotos = row.kind == .photos
-        session = nil
-    }
-
-    /// The editor's photo, with the edit on its canvas.
-    init(photoId: String, dependencies: MacDependencies, details: MacPhotoDetails, source: PhotoRenderSourceInfo,
-         recipe: PhotoEditRecipe, isPhotosLibrary: Bool, preview: CGImage?, session: GateSession) {
-        self.photoId = photoId
-        row = nil
-        self.details = details
-        self.dependencies = dependencies
-        savesToPhotos = isPhotosLibrary
-        self.session = session
-        let home = isPhotosLibrary ? nil : source.url
-        pictures = [.edited: MacExportPicture(info: source, recipe: recipe, homeFile: home),
-                    .original: MacExportPicture(info: source, recipe: .identity, homeFile: home)]
-        loads = [.edited: .ready, .original: .ready]
-        previews[.edited] = preview
     }
 
     func load(_ version: FileExportVersion) -> Load { loads[version] ?? .loading }
@@ -78,7 +58,7 @@ final class MacExportModel: Identifiable {
     /// Finds the picture for `version`. The sheet's `.task` cancels it when
     /// another version is chosen; asked again, it starts over.
     func open(_ version: FileExportVersion) async {
-        if pictures[version] == nil, let row {
+        if pictures[version] == nil {
             loads[version] = .loading
             do {
                 let source = try await version == .edited ? MacPictureSource.open(row, dependencies: dependencies)

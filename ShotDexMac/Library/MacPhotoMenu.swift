@@ -8,8 +8,8 @@ import Quartz
 /// apply are left out. Built from one small read of where the photos live
 /// (Photos, a folder, a server) and acts on the ids it was opened for.
 ///
-/// Open, Edit, Get Info and Export come with their own screens (the viewer,
-/// the editor, the inspector, the export sheet) and are not on it yet.
+/// Open, Get Info and Export come with their own screens (the viewer, the
+/// inspector, the export sheet) and are not on it yet.
 @MainActor
 @Observable
 final class MacPhotoMenu: NSObject {
@@ -69,6 +69,8 @@ final class MacPhotoMenu: NSObject {
         rotator.report = { [weak self] in self?.failure = $0 }
         return rotator
     }()
+    /// Revert to Original on the viewer's photo: the inspector's and Edit's.
+    @ObservationIgnored let revert = MacViewerRevert()
     /// Drags to Finder and other apps (AC-27).
     @ObservationIgnored private(set) lazy var finderDrag: MacFinderDrag = {
         let drag = MacFinderDrag(dependencies: dependencies)
