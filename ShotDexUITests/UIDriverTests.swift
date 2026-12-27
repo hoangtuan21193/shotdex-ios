@@ -115,14 +115,7 @@ final class UIDriverTests: XCTestCase {
     private func perform(_ step: UIDriverStep) throws -> String {
         switch step.action {
         case "launch":
-            var arguments = step.arguments ?? []
-            // Create Video opens Quick Video since FS-12.19; the routes
-            // written against the Studio expect the Studio. A Quick Video
-            // route opts out.
-            if !arguments.contains("-ShotDexCreateVideoOpensQuickVideo") {
-                arguments.append("-ShotDexCreateVideoOpensStudio")
-            }
-            app.launchArguments = arguments
+            app.launchArguments = step.arguments ?? []
             app.launch()
             _ = app.wait(for: .runningForeground, timeout: 30)
         case "activate":

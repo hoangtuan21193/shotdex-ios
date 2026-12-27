@@ -134,7 +134,7 @@ extension AlbumItem {
 
 extension SidebarItem {
     /// The sidebar row a page destination stands for, when there is one: the
-    /// Utilities page's seven tools that are also rows, and the Collections
+    /// Utilities page's six tools that are also rows, and the Collections
     /// page's On This Day, smart albums and ShotDex albums. A Photos album's
     /// id is a plain `String` that also names system albums (Media Types,
     /// Recents), so its row is passed by the page, which knows the album.
@@ -145,8 +145,7 @@ extension SidebarItem {
         case is DuplicatesDestination: self = .duplicates
         case is EventAlbumsDestination: self = .eventAlbums
         case is OnServerDestination: self = .onServer
-        case let creations as CreationsDestination:
-            self = creations.kind == .collage ? .collages : .videoProjects
+        case is CreationsDestination: self = .collages
         // A reminder's day is a route, not the row (`openOnThisDay`).
         case let day as OnThisDayDestination where day.date == nil: self = .onThisDay
         case let smart as SmartAlbumDestination: self = .smartAlbum(smart.id)
@@ -573,7 +572,7 @@ struct ShellSplitView: View {
         }
     }
 
-    /// Image's rows (and File's New Video Project, Export): the grid's
+    /// Image's rows (and File's Export): the grid's
     /// selection, through the same closures its ⋯ runs.
     /// FS-27 §3.2 (row 29f): a quarter turn writes an edit — the Unlock
     /// sheet after the free week (the root presents it), then the turn.
@@ -589,7 +588,6 @@ struct ShellSplitView: View {
         switch command {
         case .compare: bar.onCompare?()
         case .createCollage: bar.onCollage?()
-        case .createVideo, .newVideoProject: bar.onVideo?()
         case .markup: bar.onMarkup?()
         case .resize: bar.onCompress?()
         case .duplicate: bar.onDuplicate?()
@@ -797,9 +795,7 @@ struct ShellSplitView: View {
         case .eventAlbums:
             EventAlbumsScreen()
         case .collages:
-            CreationsScreen(kind: .collage)
-        case .videoProjects:
-            CreationsScreen(kind: .video)
+            CreationsScreen()
         case .onServer:
             OnServerScreen()
         default:
@@ -1247,9 +1243,6 @@ struct ShellSidebar: View {
         }).value, collages > 0 {
             next[.collages] = collages
         }
-        if let projects = await Task.detached(priority: .utility, operation: { try? creations.count(kind: .video) }).value, projects > 0 {
-            next[.videoProjects] = projects
-        }
         guard !Task.isCancelled else { return }
         counts = next
     }
@@ -1276,7 +1269,6 @@ struct ShellSidebar: View {
         case .duplicates: String(localized: "Duplicates")
         case .eventAlbums: String(localized: "Event Albums", comment: "Utilities row: sort trips and events into albums in Photos (FS-25)")
         case .collages: String(localized: "Collages")
-        case .videoProjects: String(localized: "Video Projects", comment: "Utilities row: videos made in the Video Studio")
         case .onServer: String(localized: "On Server", comment: "iPad sidebar: photos uploaded to a server (FS-15.02c)")
         }
     }
@@ -1305,7 +1297,6 @@ struct ShellSidebar: View {
         case .duplicates: "square.on.square"
         case .eventAlbums: "mappin.and.ellipse"
         case .collages: "square.grid.2x2"
-        case .videoProjects: "film"
         case .onServer: "server.rack"
         }
     }

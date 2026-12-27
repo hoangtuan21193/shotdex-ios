@@ -12,9 +12,6 @@ struct PhotoListScreen: View {
     let title: String
     var subtitle: String?
     let assetIds: [String]
-    /// The film button. Off where a video is not what the list is for —
-    /// Uploaded to Server is about where copies are (FS-15.02 §8).
-    var showsMakeVideo = true
 
     @Environment(AppDependencies.self) private var dependencies
     /// The coordinator whose sheets are attached above this screen — the
@@ -30,7 +27,6 @@ struct PhotoListScreen: View {
     @State private var viewerLink = PhotoViewerLink()
     /// Date of the photos under the top of the grid, shown under the title.
     @State private var visibleDate: String?
-    @State private var quickVideoLaunch: QuickVideoLaunch?
 
     var body: some View {
         Group {
@@ -45,17 +41,6 @@ struct PhotoListScreen: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if showsMakeVideo, let model, !model.items.isEmpty {
-                    Button {
-                        makeVideo(model)
-                    } label: {
-                        Image(systemName: "film")
-                    }
-                    .tint(.primary)
-                    .accessibilityLabel("Make a video from these photos")
-                }
-            }
             ToolbarItem(placement: .principal) {
                 // The date of what is on screen once there is one; the
                 // caller's own subtitle (a photo count, a trip's dates) holds
@@ -76,29 +61,6 @@ struct PhotoListScreen: View {
                     currentIndex: model.index(of: target.id) ?? target.startIndex
                 )
             }
-        }
-        .fullScreenCover(item: $quickVideoLaunch) { launch in
-            QuickVideoScreen(launch: launch)
-                .focusedSceneValue(\.shellIsCovered, true)
-        }
-    }
-
-    /// Opens this list in Quick Video (FS-12.19), in the order it is shown.
-    ///
-    /// A memory or a trip is already a chosen, ordered run of photos, the hard
-    /// part of making a video out of them. Quick Video plays it at once, and
-    /// Edit in Studio is one tap away for anyone who wants the timeline. The
-    /// generator caps the run itself, so the whole list goes in.
-    private func makeVideo(_ model: PhotoListModel) {
-        // The list already holds its assets; no second PhotoKit fetch on main.
-        let assets = model.items.compactMap { model.assetsById[$0.assetId] }
-        guard !assets.isEmpty else { return }
-        // RAWs iOS can't read: asked once, before the screen opens (FS-03.04b AC-18).
-        let unreadable = dependencies.unsupportedRAWIndex.assetIds
-        Task { @MainActor in
-            guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable),
-                  !kept.isEmpty else { return }
-            quickVideoLaunch = QuickVideoLaunch(assets: kept, title: title)
         }
     }
 

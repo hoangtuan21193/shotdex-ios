@@ -48,29 +48,25 @@ Bố cục tab: [FS-06.01](01-tabs-tokens-and-album-management.md).
 
 ## 5. Creations
 
-Hai hàng riêng trong Utilities: **Collages** và **Video Projects**, kèm số lượng. **Luôn hiện kể cả khi
-rỗng** — chúng cũng là chỗ *bắt đầu* một cái mới.
+Một hàng trong Utilities: **Collages**, kèm số lượng. **Luôn hiện kể cả khi rỗng** — nó cũng là chỗ *bắt đầu*
+một cái mới.
 
-- Gộp thành một hàng "Creations" đã thử và bỏ: cái tên không nói trong đó có gì, mà collage và video xuất
-  phát khác chỗ và sửa bằng hai công cụ khác nhau.
-- Tên là **"Video Projects" chứ không phải "Videos"**: Media Types đã có album `Videos` nghĩa là *cảnh quay
-  người dùng tự quay* — tên đó do hệ thống đặt, không đổi được — còn đây là thứ Video Studio làm ra và mở
-  lại sửa được. `Collages` không cần định ngữ vì không có gì khác trong tab trùng tên.
-- Mỗi hàng mở một màn danh sách: nút `+` trên thanh trên và nút **New Collage / New Video Project** ở màn
-  rỗng → ô chọn ảnh → mở thẳng công cụ với ảnh vừa chọn.
+- Tên là "Collages", không phải "Creations": cái tên chung không nói trong đó có gì.
+- Hàng mở một màn danh sách: nút `+` trên thanh trên và nút **New Collage** ở màn rỗng → ô chọn ảnh → mở thẳng
+  công cụ với ảnh vừa chọn.
 - Mỗi dòng: ảnh bìa của bản đã xuất · **ngày sửa gần nhất làm tiêu đề** (không lặp chữ "Collage" ở mọi dòng
-  của một danh sách vốn đã chỉ một loại) · số ảnh nguồn ở dòng phụ. Chạm mở lại **đúng công cụ đã làm ra
-  nó**; giữ để gỡ khỏi danh sách.
-- **Video Projects có cả nháp** ([FS-12.18](../FS-12-video-studio/18-drafts.md), chốt 2026-10-03): Video Studio tự
-  lưu project thành nháp, nên danh sách là **một** danh sách nháp lẫn bản đã xuất, mới sửa nhất ở trên. Dòng nháp:
-  bìa là thumbnail clip đầu · nhãn **Draft** · dòng phụ **"Edited 5 min ago"**; giữ → **Delete Draft** có xác nhận
-  ("The photos and videos stay in your library."). Bản đã xuất mở ra vẫn sửa được. Xoá dòng không bao giờ đụng ảnh
-  hay video trong thư viện. Collages vẫn chỉ có bản đã xuất.
+  của một danh sách vốn đã chỉ một loại) · số ảnh nguồn ở dòng phụ. Chạm mở lại công cụ Collage; giữ để gỡ khỏi
+  danh sách. Xoá dòng không bao giờ đụng ảnh trong thư viện.
+- **Không có Video Projects** (2026-12-27, [intent](../../_intents/2026-12-26-library-focus.md)): app không dựng video,
+  nên iPhone, iPad và Duo không còn lối nào vào Video Studio hay Quick Video — không ở Utilities, sidebar, menu bar,
+  menu chọn ảnh, album, ảnh server hay trình xem. Không có hàng thay thế. Project video đã lưu còn nằm trong bảng
+  (bản nâng cấp database sau này mới xoá) nhưng không danh sách nào hiện nó. Cửa sổ iPad lưu ở hàng Video Projects
+  mở lại ở màn đầu của tab: All Photos, hoặc trang Utilities.
 
 ## 6. Bảng riêng cho Creations
 
 Mỗi dòng giữ: id · loại · id ảnh đã xuất (rỗng khi người dùng xoá ảnh đó) · ngày tạo · ngày sửa · **ngày xuất**
-(rỗng = nháp video chưa xuất lần nào — [FS-12.18 §5](../FS-12-video-studio/18-drafts.md)) · **công thức dạng
+(rỗng = nháp video cũ, chưa xuất lần nào) · **công thức dạng
 JSON**; có chỉ mục theo ngày sửa. Id ảnh đã xuất rỗng không có nghĩa là nháp.
 
 Bảng riêng vì hai lý do:
@@ -83,9 +79,8 @@ Bảng riêng vì hai lý do:
 - Công thức lưu thành **chuỗi JSON phẳng**: nếu để thư viện database tự lồng, nó sẽ đưa cả **dòng database**
   cho kiểu lồng bên trong, khiến bộ giải mã đi tìm tên cột và cho ra một công thức rỗng — smart album đã
   dính đúng bẫy này.
-- **Mở lại**: màn collage và Video Studio nhận một sản phẩm đã lưu và dùng **công thức đó** thay cho công
-  thức dựng từ danh sách ảnh. Với video, việc nạp vốn đã đi theo công thức nên cắt, tốc độ, chữ và nhạc về
-  đúng như lần lưu cuối (nháp tự lưu hoặc lúc xuất).
+- **Mở lại**: màn collage nhận một sản phẩm đã lưu và dùng **công thức đó** thay cho công
+  thức dựng từ danh sách ảnh.
 - Ảnh nguồn **lấy lại theo id** chứ không lưu (ảnh của hệ thống không lưu được). Thiếu một ảnh thì báo thẳng
   *"Some of the photos this was made from are no longer in your library."* chứ không mở ra một collage
   thiếu ô.
@@ -111,4 +106,10 @@ Mỗi ảnh được gói **hai cách** khi kéo:
 
 ## 8. Tiêu chí nghiệm thu
 
-**Chưa viết.** Xem [README — Việc còn nợ](../../README.md#6-việc-còn-nợ).
+Chỉ phủ §5 (Creations); các phần khác **chưa viết**, xem [README — Việc còn nợ](../../README.md#6-việc-còn-nợ).
+
+| # | Khi có | Khi làm | Thì | Chứng minh |
+|---|---|---|---|---|
+| AC-1 | iPhone, iPad, Duo | mở Utilities, sidebar, menu bar, menu chọn ảnh, ⋯ của album, ảnh server, trình xem một video | không có Video Projects, Create Video, Make Video, New Video Project, Video Studio hay nút Edit của video; Trim và Compress Videos còn đó | `CommandCatalogTests`, `ServerEditMenuTests`, `ShellLayoutTests` + ảnh: iPhone 17 (Utilities, menu chọn ảnh, ⋯ smart album, ảnh server, trình xem video), iPad 13 ngang (Utilities, sidebar, menu chọn ảnh, menu bar File/Go/Window), Duo ngoài (Utilities, menu chọn ảnh), 2026-12-27; Duo trong và iOS trước 26: chưa |
+| AC-2 | bảng có cả collage và project video | mở Collages | chỉ collage hiện, chạm thì mở công cụ Collage; dòng video vẫn còn trong bảng | `CreationStoreTests.aStoredVideoRowStaysOutOfCollages` + iPhone 17 với 29 project video cũ và 1 collage: chỉ collage hiện và mở lại được (2026-12-27) |
+| AC-3 | cửa sổ iPad lưu ở hàng Video Projects | mở lại app | về All Photos, hoặc trang Utilities nếu tab là Utilities | `ShellLayoutTests.aWindowSavedOnVideoProjectsFallsBack`; mở lại thật từ một bản cũ: chưa |

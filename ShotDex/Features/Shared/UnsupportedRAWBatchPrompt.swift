@@ -39,7 +39,7 @@ enum UnsupportedRAWBatchPrompt {
     }
 }
 
-/// Create Collage / Create Video from a selection (row 22i9): never a silent
+/// Create Collage from a selection (row 22i9): never a silent
 /// no-op. Too few Photos Library photos: it says why. Otherwise the RAW
 /// question above first, then one question with the final count when picks
 /// from folders, drives or servers are left out — the number confirmed is
@@ -50,7 +50,6 @@ enum SelectionCreatePrompt {
     /// (the user cancelled or was told why).
     @MainActor
     static func resolve(
-        _ kind: SelectionCreateGate.Kind,
         pickedIds: [String],
         assets: [PHAsset],
         unreadable: Set<String>
@@ -59,14 +58,14 @@ enum SelectionCreatePrompt {
             pickedIds: pickedIds, usableIds: Set(assets.map(\.localIdentifier))
         )
         // Too few before anything is asked: say so now, not after the RAW question.
-        if assets.count < SelectionCreateGate.range(of: kind).lowerBound,
-           let notice = SelectionCreateGate.notice(kind, picked: assets.count + fromOtherSources, usable: assets.count) {
+        if assets.count < SelectionCreateGate.range.lowerBound,
+           let notice = SelectionCreateGate.notice(picked: assets.count + fromOtherSources, usable: assets.count) {
             _ = await show(notice)
             return nil
         }
         guard let kept = await UnsupportedRAWBatchPrompt.resolve(assets, unreadable: unreadable) else { return nil }
         if let notice = SelectionCreateGate.notice(
-            kind, picked: kept.count + fromOtherSources, usable: kept.count, skippedUnreadable: assets.count - kept.count
+            picked: kept.count + fromOtherSources, usable: kept.count, skippedUnreadable: assets.count - kept.count
         ) {
             guard notice.continueTitle != nil else {
                 _ = await show(notice)
@@ -76,7 +75,7 @@ enum SelectionCreatePrompt {
         }
         // The alerts can sit open while Photos changes: open what is still there.
         let fresh = PhotoLibraryService.fetchAssets(ids: kept.map(\.localIdentifier))
-        if fresh.count < kept.count, let notice = SelectionCreateGate.notice(kind, picked: fresh.count, usable: fresh.count) {
+        if fresh.count < kept.count, let notice = SelectionCreateGate.notice(picked: fresh.count, usable: fresh.count) {
             _ = await show(notice)
             return nil
         }

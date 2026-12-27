@@ -5,7 +5,7 @@
 | Tác giả | Hoang Tuan (quyết định), Claude soạn |
 | Ngày | 2026-12-26 |
 | Trạng thái | accepted (người dùng duyệt plan và chọn từng quyết định D1–D6) |
-| Tiến độ | **đang làm** — spec và board Markup có trước, code theo sau; `MarkupModel` và lưu ảnh đã có, màn Markup trên iPhone, iPad, Duo đã có (2026-12-27); lối vào trên iOS đã có (2026-12-27); màn Markup trên Mac đã có (2026-12-27), lưu thật vào Photos trên Mac chưa chạy; đã soát cả đợt Markup, sửa các lỗi ghi đè và mất lớp (AC-93…AC-98, 2026-12-27); iPhone, iPad, Duo không còn lối vào trình sửa ảnh (AC-99, 2026-12-27), Duo màn trong chưa chụp; AC còn thiếu ghi ở cuối mỗi phần FS-05 |
+| Tiến độ | **đang làm** — spec và board Markup có trước, code theo sau; `MarkupModel` và lưu ảnh đã có, màn Markup trên iPhone, iPad, Duo đã có (2026-12-27); lối vào trên iOS đã có (2026-12-27); màn Markup trên Mac đã có (2026-12-27), lưu thật vào Photos trên Mac chưa chạy; đã soát cả đợt Markup, sửa các lỗi ghi đè và mất lớp (AC-93…AC-98, 2026-12-27); iPhone, iPad, Duo không còn lối vào trình sửa ảnh (AC-99, 2026-12-27) hay vào Video Studio, Quick Video, Video Projects ([FS-06.01b §8](../02-functional-spec/FS-06-collections/01b-album-management-and-creations.md#8-tiêu-chí-nghiệm-thu), 2026-12-27), Duo màn trong chưa chụp; AC còn thiếu ghi ở cuối mỗi phần FS-05 |
 | Nguồn | plan "ShotDex tập trung quản lý ảnh", các câu trả lời D1–D6 của người dùng |
 | Spec sinh ra từ đây | [FS-05](../02-functional-spec/FS-05-markup/README.md), [OV-01 §3](../00-overview/OV-01-product-goals-and-scope.md#3-phạm-vi-hôm-nay) |
 

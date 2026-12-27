@@ -111,6 +111,8 @@ không thành sheet. Board dọc vẽ trước `/plan`: Collage, Xuất collage,
 
 ## 5. Video Studio iPad (khối M) — `IL*`, `IP1_Main` …
 
+*2026-12-27:* không còn lối nào mở màn này ([FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations)); mục này chỉ còn mô tả code chưa xoá.
+
 **FS-21 thay bố cục iPad của Video Studio** (người dùng 2026-11-22: "khối M" của plan
 [vs-wide-and-duo-layout](../../_plans/2026-10-03-vs-wide-and-duo-layout.md) §Khối M chuyển sang FS-21). Số đo vẫn
 sống ở một chỗ — FS-12.03 §2–§3, §6 · 03b §1–§4 · 04b §2/§4–§6 · 09 §3 · 10 §3–§4 · 10b · 11–17 (hàng iPad) — FS-21

@@ -209,7 +209,7 @@ struct SelectionToolbarItems: ToolbarContent {
     var isInFrame = false
 
     private var hasMenu: Bool {
-        model.onCollage != nil || model.onVideo != nil || model.onMarkup != nil || model.onCompress != nil || model.onCompressVideos != nil || model.onCombine != nil
+        model.onCollage != nil || model.onMarkup != nil || model.onCompress != nil || model.onCompressVideos != nil || model.onCombine != nil
             || model.onAddToCollection != nil || model.onExportEXIF != nil
             || model.onDuplicate != nil || model.onUploadToServer != nil || model.assetActions != nil
             || model.offersFileExport
@@ -393,7 +393,7 @@ extension SelectionToolbarItems {
     /// to `CommandCatalog.commands(on: .selectionMenu)`, so a row added to
     /// the catalog cannot fall into `default` unseen.
     static let handledCommands: Set<AppCommand> = [
-        .combine, .startCullingPass, .createCollage, .createVideo, .markup, .resize, .compressVideos, .exportPhotos,
+        .combine, .startCullingPass, .createCollage, .markup, .resize, .compressVideos, .exportPhotos,
         .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .duplicate, .keepOnDevice,
         .selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy, .print, .hide, .removeFromAlbum,
     ]
@@ -435,13 +435,6 @@ private extension SelectionToolbarItems {
                     PhotoCommand.collage.label
                 }
                 .disabled(!CollageTemplateCatalog.supportedCounts.contains(model.imageSelectionCount))
-            }
-        case .createVideo:
-            if let onVideo = model.onVideo {
-                Button(action: onVideo) {
-                    PhotoCommand.video.label
-                }
-                .disabled(model.selectionCount < 1)
             }
         case .markup:
             if let onMarkup = model.onMarkup {
@@ -674,7 +667,6 @@ struct BottomScrim: View {
             onDeselect: { _ in },
             onDeselectAll: {},
             onCollage: {},
-            onVideo: {},
             onMarkup: {},
             onCompare: {},
             onCompress: {},

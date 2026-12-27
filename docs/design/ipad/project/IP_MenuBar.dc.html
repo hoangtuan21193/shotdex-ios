@@ -208,7 +208,7 @@ function tiles(n, seed, o){
 // Canonical sidebar, iPad source set = Mac source set (user decision 2026-10-04: Files folders and USB-C drives on
 // iPad too). Counts sum to All Photos: 23,904 + 4,118 + 26,107 + 1,102 = 55,231 (content-hash identity, one photo once).
 // o.sel = selected row name; o.offline = T7 RAW Archive unplugged; o.newFolder adds a folder still indexing; o.empty = first run.
-// Nine sources-plus-collections rows overflow the 900pt list by 88pt: the sidebar scrolls (Video Projects, On Server below).
+// Nine sources-plus-collections rows overflow the 900pt list by 44pt: the sidebar scrolls (On Server below).
 function sidebar(t, o){
   o=o||{};
   const row=(name,d,count,x)=>{x=x||{};const s=(o.sel===name);const dim=!!(x.off||x.access);
@@ -219,7 +219,7 @@ function sidebar(t, o){
     {hasTitle:false, note:'', rows:[row('All Photos',I.all),row('Favorites',I.fav),row('Videos',I.video),row('RAW',I.raw),row('Recently Added',I.recent)]},
     {hasTitle:true, title:'Sources', addable:true, addLabel:'Add Source', note:'No sources yet', rows:[]},
     {hasTitle:true, title:'Collections', addable:true, addLabel:'New Album', note:'', rows:[row('On This Day',I.onthisday),row('Albums',I.album,'',{chev:true})]},
-    {hasTitle:true, title:'Utilities', addable:false, note:'', rows:[row('On This iPad','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5v8 M8.5 12.5l3.5 3.5 3.5-3.5'),row('Statistics',I.stats),row('Duplicates',I.dup),row('Collages',I.collage),row('Video Projects',I.film),row('On Server',I.onserver)]}
+    {hasTitle:true, title:'Utilities', addable:false, note:'', rows:[row('On This iPad','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5v8 M8.5 12.5l3.5 3.5 3.5-3.5'),row('Statistics',I.stats),row('Duplicates',I.dup),row('Collages',I.collage),row('On Server',I.onserver)]}
   ];
   const t7 = o.offline ? row('T7 RAW Archive',I.drive,'',{off:true}) : row('T7 RAW Archive',I.drive,'26,107',{eject:true});
   const sources=[row('Photos Library',I.library,'23,904'),row('2026 Japan',I.folder,'4,118'),t7,row('NAS Home',I.server,'1,102')];
@@ -228,7 +228,7 @@ function sidebar(t, o){
     {hasTitle:false, note:'', rows:[row('All Photos',I.all,o.allCount||'55,231'),row('Favorites',I.fav,'1,862'),row('Videos',I.video,'1,204'),row('RAW',I.raw,'31,540'),row('Recently Added',I.recent)]},
     {hasTitle:true, title:'Sources', addable:true, addLabel:'Add Source', note:'', rows:sources},
     {hasTitle:true, title:'Collections', addable:true, addLabel:'New Album', note:'', rows:[row('On This Day',I.onthisday),row('Albums',I.album,'38',{chev:true}),row('Night ISO 3200+',I.smart,'2,411'),row('85mm Portraits',I.smart,'986')]},
-    {hasTitle:true, title:'Utilities', addable:false, note:'', rows:[row('On This iPad','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5v8 M8.5 12.5l3.5 3.5 3.5-3.5'),row('Statistics',I.stats),row('Duplicates',I.dup,'53'),row('Collages',I.collage,'12'),row('Video Projects',I.film,'7'),row('On Server',I.onserver,'712')]}
+    {hasTitle:true, title:'Utilities', addable:false, note:'', rows:[row('On This iPad','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5v8 M8.5 12.5l3.5 3.5 3.5-3.5'),row('Statistics',I.stats),row('Duplicates',I.dup,'53'),row('Collages',I.collage,'12'),row('On Server',I.onserver,'712')]}
   ];
 }
 const IDLE_FOOT = {idle:true, busy:false, label:'Up to date · indexed 2 min ago', pct:'0%'};
@@ -263,7 +263,7 @@ class Component extends DCLogic {
     const barItems=order.map((l,i)=>({l, fw:i===0?'700':'500', bg:l==='View'?t.accentFill:'transparent', fg:l==='View'?t.onAccentFill:t.label}));
     const M=(arr)=>menu(t,arr);
     const mApp=M([['About ShotDex'],'-',['Settings…','⌘,']]);
-    const mFile=M([['New Album','⌘N'],['New Album with Selection','⇧⌘N'],['New Smart Album…','⌥⌘N'],['New Video Project'],['New Chart…'],'-',
+    const mFile=M([['New Album','⌘N'],['New Album with Selection','⇧⌘N'],['New Smart Album…','⌥⌘N'],['New Chart…'],'-',
       ['Connect to Server…','⌘K'],'-',['Open','⌘O'],'-',
       ['Export','','s'],['Upload to Server…','⇧⌘U'],['Share','','s'],'-',['Close Window','⌘W'],['Print…','⌘P']]);
     // Servers are indexed sources (FS-19): no Import from Server; a copy in Photos is an export, Save to Photos.
@@ -281,11 +281,11 @@ class Component extends DCLogic {
       ['Adjust Date & Time…'],['Adjust Location…'],'-',['Create','','s'],['Combine Photos','','s'],['Resize…'],'-',
       ['Delete Rejected…'],['Duplicate','⌘D'],['Hide','⌘L'],['Delete','⌘⌫']]);
     const sRating=M([['None','0'],['★','1'],['★★','2'],['★★★','3'],['★★★★','4'],['★★★★★','5']]);
-    const sCreate=M([['Create Collage'],['Create Video'],['Markup','','d']]);
+    const sCreate=M([['Create Collage'],['Markup','','d']]);
     const mGo=M([['Back','⌘['],['Forward','⌘]'],'-',['All Photos','⌥⌘1','c'],['Favorites','⌥⌘2'],['Videos','⌥⌘3'],['RAW','⌥⌘4'],['Recently Added','⌥⌘5'],'-',
-      ['On This Day'],['Albums'],'-',['Statistics','⌥⌘6'],['Duplicates'],['Collages'],['Video Projects'],['On Server'],'-',['Go to Date…']]);
+      ['On This Day'],['Albums'],'-',['Statistics','⌥⌘6'],['Duplicates'],['Collages'],['On Server'],'-',['Go to Date…']]);
     // Few-windows rule (user 2026-11-23): no New Window, Open in New Window or Activity window — Activity is a popover.
-    const mWindow=M([['Video Studio','⌥⌘V'],'-',['All Photos','','c']]);
+    const mWindow=M([['All Photos','','c']]);
     const mHelp=M([['ShotDex Help'],['Search Syntax'],['Keyboard Shortcuts','⌘/'],'-',['ShotDex Support…']]);
     const W=264, X=[16,286,556,826,1096], Y=54;
     const c1=column(X[0],Y,W,[{title:'File',rows:mFile},{title:'Image ▸ Rating',rows:sRating}]);

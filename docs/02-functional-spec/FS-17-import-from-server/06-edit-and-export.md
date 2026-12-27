@@ -17,11 +17,11 @@ Photos trước, không để lại bản sao trong library, và biết chắc b
 
 ## 2. Phạm vi
 
-**Có:** Markup (một tấm) · Share · Copy · Combine Photos · Create Collage · Create Video ·
+**Có:** Markup (một tấm) · Share · Copy · Combine Photos · Create Collage ·
 Resize · Export EXIF (CSV) · Import to Library (đã có). Lối vào: nhấn giữ ô, chế độ chọn, màn xem một ảnh.
 
-**Hai đợt** (plan 2026-09-30): đợt 1 là mọi lệnh trừ Combine Photos, Create Collage, Create Video; đợt 2 thêm ba
-lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong menu, chứ không hiện rồi mờ. Combine Photos có
+**Hai đợt** (plan 2026-09-30): đợt 1 là mọi lệnh trừ Combine Photos và Create Collage; đợt 2 thêm hai
+lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong menu, chứ không hiện rồi mờ. Combine Photos có
 đủ ba hàng như album: Focus Stack, Panorama, Stack Exposures.
 
 **Cố ý không có:**
@@ -39,7 +39,7 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 |---|---|
 | Nhấn giữ một ảnh | Markup · Share · Copy · Import to Library — rồi nhóm Files: Rename · Delete |
 | Chế độ chọn, thanh trên | ⋯ · Done |
-| Chế độ chọn, ⋯ | Combine Photos · Create Collage · Create Video · Markup (đúng một ảnh) · Resize · Export EXIF (CSV) · Import to Library |
+| Chế độ chọn, ⋯ | Combine Photos · Create Collage · Markup (đúng một ảnh) · Resize · Export EXIF (CSV) · Import to Library |
 | Chế độ chọn, thanh dưới | Share · Delete (xoá trên server, hỏi như hiện nay) |
 | Màn xem một ảnh | Markup · Share · Import to Library |
 
@@ -66,21 +66,22 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
   Discard thì xoá bản tạm và recipe. Editor che toàn màn hình nên không vuốt đóng được.
 - Rời mà chưa sửa gì thì không hỏi, chỉ xoá bản tạm. App bị giết thì bản tạm được dọn ở lần khởi động sau.
 - Recipe chỉ sống trong phiên và không bao giờ vào kho recipe của ảnh Photos.
-- Collage, Video, Combine Photos, Resize và Markup cũng dùng bản tạm. Nút lưu của các màn đó mở cùng sheet xuất.
+- Collage, Combine Photos, Resize và Markup cũng dùng bản tạm. Nút lưu của các màn đó mở cùng sheet xuất.
 
-### 5b. Collage, Combine Photos, Create Video (đợt 2)
+### 5b. Collage, Combine Photos (đợt 2)
+
+*2026-12-27:* Create Video đã bỏ khỏi ảnh server ([FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations)).
 
 - Màn công cụ mở như với ảnh library, với các ảnh server đã tải. Nút lưu đổi thành **Export…**: công cụ render ra một
   file trong thư mục tạm, rồi mở sheet xuất ở chế độ **một file gộp** (§6b).
-- **Được trộn ảnh library** (người dùng chốt 2026-09-30): picker thêm ảnh trong Collage và Video Studio vẫn còn, và
+- **Được trộn ảnh library** (người dùng chốt 2026-09-30): picker thêm ảnh trong Collage vẫn còn, và
   ảnh library thêm vào không bị đổi gì. **Kéo thả** file từ app khác thì tắt trong lượt này, vì nó import file vào
   Photos trước.
 - Không lưu gì vào Photos lúc bấm Export…, không tạo album "ShotDex Collages", không ghi dòng Creations: recipe chỉ
   sống trong phiên (§5).
 - Focus Stack xếp khung theo ngày chụp EXIF trong file, rồi theo tên file, như với ảnh library.
-- Rời công cụ khi đã làm gì đó thì hỏi "Discard?", như công cụ đó vẫn hỏi với ảnh library: Collage và Video khi có
+- Rời công cụ khi đã làm gì đó thì hỏi "Discard?", như công cụ đó vẫn hỏi với ảnh library: Collage khi có
   bước undo nào, Combine khi đã có nét retouch. Chưa làm gì thì không hỏi. Cả hai đường đều xoá bản tạm.
-- Video Studio đọc ảnh server ở cỡ render, không giải mã full-res cho mỗi khung (NF-02).
 - Resize không mở màn sửa: tải xong là vào thẳng sheet xuất. Mọi lần xuất không gộp (Markup, Resize) có mục **Size**: preset của Resize **kể cả preset tự tạo**, Original đầu và mặc định, Resize mặc định
   2048 px; preset có Format riêng thì đặt Format theo nó ([FS-03.07b](../FS-03-photo-editor/07b-export-to-files.md) §8,
   chốt 2026-10-03, làm 2026-10-04 — `ServerExportSizes`, `ServerExportSizeTests`).
@@ -165,12 +166,12 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 ba lệnh này không có trong 
 | AC-73 | 1 ảnh 600×400 | Resize, cạnh dài 300 → Export tới Original Folder | `a_edited.jpg` 300×200; `a.JPG` giữ nguyên | `ServerEditHandoffTests.resizeExportsThroughSheet` |
 | AC-74 | `a.JPG` có GPS, Share bỏ vị trí đang bật | Share | share sheet nhận file bản gốc đã bỏ GPS; đóng share sheet thì bản tạm bị xoá | `ServerEditHandoffTests.shareHandsOriginalAndCleansUp` |
 | AC-75 | `b.CR3` 6000×4000 | Copy | pasteboard có ảnh cạnh dài ≤ 4096 px; bản tạm bị xoá | `ServerEditHandoffTests.copyBoundsAndCleansUp` |
-| AC-76 | (đợt 2) chọn 3 ảnh | mở ⋯ | Combine Photos (Focus Stack, Panorama, Stack Exposures) · Create Collage · Create Video · Markup · Resize · Export EXIF (CSV) · Import to Library, tên + glyph trùng album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-60-selection-menu-phase2.png`, `…-ios26-68-combine-submenu.png`, `…-ios18-60-selection-menu-phase2.png`, `…-ipad-21-selection-menu.png` |
+| AC-76 | (đợt 2) chọn 3 ảnh | mở ⋯ | Combine Photos (Focus Stack, Panorama, Stack Exposures) · Create Collage · Markup · Resize · Export EXIF (CSV) · Import to Library, tên + glyph trùng album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-60-selection-menu-phase2.png`, `…-ios26-68-combine-submenu.png`, `…-ios18-60-selection-menu-phase2.png`, `…-ipad-21-selection-menu.png` |
 | AC-77 | (đợt 2) collage từ `DSCF1000.JPG` + 3 ảnh | Export… | sheet có Name = `DSCF1000_collage`, không có Replace/Format/Size; Original Folder ghi `DSCF1000_collage.jpg`, lần hai `DSCF1000_collage (2).jpg`; đổi tên thành `Trip` thì ghi `Trip.jpg` | `ServerComposedExportTests.composedNamesFromFirstPhoto` + `composedWritesUnderTypedNameAndNeverReplaces` + `composedCarriesItsNameToPhotosAndShare` + ảnh `…-ios26-63-composed-sheet.png`, `…-ios18-63-composed-sheet.png` |
 | AC-78 | (đợt 2) sheet gộp | xoá hết ô Name, hoặc nhập `/` | nút Export mờ | `ServerComposedExportTests.composedNameIsCleaned` + `composedEmptyNameDisablesExport` |
 | AC-79 | (đợt 2) 3 JPEG server, ngày EXIF ngược thứ tự tên file | Combine → Focus Stack → Export… | khung xếp theo DateTimeOriginal; sheet mở với Name `…_focus-stack` | `ServerComposeToolTests.focusStackOrdersByEXIF` + `stackExposuresSavesAFileForTheSheet` + ảnh `…-ios26-69-focus-stack.png`, `…-ios26-70-focus-stack-sheet.png` |
 | AC-80 | (đợt 2) 2 khung server chồng nhau | Combine → Panorama → Export… | khung đọc từ file, không gọi PhotoKit; sheet mở với Name `…_panorama` | `ServerComposeToolTests.panoramaReadsFilesAndKeepsTheResultInTheRun` + ảnh `…-ios26-71-panorama.png`, `…-ios26-72-panorama-sheet.png` (ảnh mẫu không chồng nhau thật nên bản ghép là một dải) |
-| AC-81 | (đợt 2) 3 ảnh server | Create Video → Export… → Photos Library + Original Folder | sheet không có Format/Size/Replace; Photos có 1 video mới; `DSCF1000_video.mp4` cạnh ảnh gốc, SHA khớp | `ServerComposeToolTests.videoOfServerPhotosExportsToAFile` + `ServerComposedExportTests.moviesAreRecognisedByExtension` + ảnh `…-ios26-65-video-studio.png`, `…-ios26-66-video-sheet.png`, `…-ios26-67-library-after-video.png`; chạy thật: `DSCF1000_video.mp4` lên share, Photos thêm 1 video 0:09 |
+| ~~AC-81~~ | *(bỏ 2026-12-27: không còn Create Video)* 3 ảnh server | Create Video → Export… → Photos Library + Original Folder | sheet không có Format/Size/Replace; Photos có 1 video mới; `DSCF1000_video.mp4` cạnh ảnh gốc, SHA khớp | `ServerComposeToolTests.videoOfServerPhotosExportsToAFile` + `ServerComposedExportTests.moviesAreRecognisedByExtension` + ảnh `…-ios26-65-video-studio.png`, `…-ios26-66-video-sheet.png`, `…-ios26-67-library-after-video.png`; chạy thật: `DSCF1000_video.mp4` lên share, Photos thêm 1 video 0:09 |
 | AC-82 | (đợt 2) collage 2 ảnh server + 1 ảnh library thêm qua picker | Export… → Original Folder | file ghi đúng; asset library không đổi; kéo thả file từ app khác không nhận | ảnh `…-ios26-73-collage-mixed.png`; chạy thật 2026-09-30: 2 ảnh server + 1 ảnh mây từ Recents → Original Folder ghi `DSCF1000_collage (2).jpg` 2048 px, Photos không thêm asset; kéo thả file ngoài bị từ chối: `ServerComposeToolTests.serverRunsRefuseFilesFromOtherApps` |
 | AC-83 | (đợt 2) collage đã đổi layout | Close | hỏi Discard; Discard thì thư mục tạm mất. Chưa làm gì thì Close không hỏi | `ServerComposeToolTests.collageAsksBeforeDiscardingOnlyAfterAChange` + ảnh `…-ios18-61-collage-discard.png`; chạy thật: Discard, Cancel không sửa và Close đều để lại 0 thư mục `ShotDexServerEdit-*` (iPhone 17 Pro, iPhone 16 Pro, iPad) |
 | AC-84 | (đợt 2) video 20 ảnh server 6000×4000 | dựng preview và xuất | mỗi khung đọc từ file ở cạnh dài ≤ cỡ render, không giải mã full-res | `ServerComposeSourceTests.decodesAtTheSizeAsked` + `ServerComposeToolTests.videoStillsDecodeAtTheRenderSize` |

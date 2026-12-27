@@ -17,7 +17,7 @@ import Testing
         }
         // AC-76 (phase 2): every row the album has that works on a file.
         #expect(PhotoCommand.serverSelectionMenu == [
-            .combine, .collage, .video, .markup, .resize, .exportEXIF, .saveToPhotos,
+            .combine, .collage, .markup, .resize, .exportEXIF, .saveToPhotos,
         ])
     }
 

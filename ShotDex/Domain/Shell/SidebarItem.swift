@@ -5,7 +5,7 @@ import Foundation
 /// no push, no Back — so the selection is the place the window is in.
 ///
 /// Four groups: Library (five fixed rows), Sources (one row per source),
-/// Collections (On This Day, Albums, the smart albums) and Utilities (seven
+/// Collections (On This Day, Albums, the smart albums) and Utilities (six
 /// fixed rows; the group's title opens the Utilities page). Platform-neutral:
 /// titles, glyphs and screens are the view layer's.
 enum SidebarItem: Hashable, Sendable {
@@ -22,7 +22,7 @@ enum SidebarItem: Hashable, Sendable {
     case smartAlbum(String)
     /// The Utilities page: the group title, not a row (`IP_Utilities`).
     case utilities
-    case onThisDevice, statistics, duplicates, eventAlbums, collages, videoProjects, onServer
+    case onThisDevice, statistics, duplicates, eventAlbums, collages, onServer
 
     /// The groups, top to bottom.
     enum Group: CaseIterable, Sendable {
@@ -33,8 +33,8 @@ enum SidebarItem: Hashable, Sendable {
     static let libraryRows: [SidebarItem] = [.allPhotos, .favorites, .videos, .raw, .recentlyAdded]
     /// Collections' fixed rows; the smart albums follow them.
     static let collectionRows: [SidebarItem] = [.onThisDay, .albums]
-    /// Utilities' seven rows, in the board's order (FS-21.01 §2, AC-1).
-    static let utilityRows: [SidebarItem] = [.onThisDevice, .statistics, .duplicates, .eventAlbums, .collages, .videoProjects, .onServer]
+    /// Utilities' six rows, in the board's order (FS-21.01 §2, AC-1).
+    static let utilityRows: [SidebarItem] = [.onThisDevice, .statistics, .duplicates, .eventAlbums, .collages, .onServer]
 
     /// The rows of `group`, given the sources and smart albums that exist.
     static func rows(in group: Group, sourceIds: [String], smartAlbumIds: [String]) -> [SidebarItem] {
@@ -70,7 +70,7 @@ enum SidebarItem: Hashable, Sendable {
         case .allPhotos, .favorites, .videos, .raw, .recentlyAdded: .library
         case .source: .sources
         case .onThisDay, .albums, .album, .smartAlbum: .collections
-        case .utilities, .onThisDevice, .statistics, .duplicates, .eventAlbums, .collages, .videoProjects, .onServer: .utilities
+        case .utilities, .onThisDevice, .statistics, .duplicates, .eventAlbums, .collages, .onServer: .utilities
         }
     }
 
@@ -121,6 +121,8 @@ enum SidebarItem: Hashable, Sendable {
         }
     }
 
+    /// Nil for a row this version no longer has (a window saved on Video
+    /// Projects): the window then opens on its tab's first place.
     init?(storageKey: String) {
         if storageKey.hasPrefix("source:") {
             let id = String(storageKey.dropFirst("source:".count))

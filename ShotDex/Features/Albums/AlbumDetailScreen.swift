@@ -38,7 +38,6 @@ struct AlbumDetailScreen: View {
     @State private var collagePresentation: CollagePresentation?
     @State private var stackPresentation: PhotoStackPresentation?
     @State private var panoramaPresentation: PanoramaMergePresentation?
-    @State private var quickVideoLaunch: QuickVideoLaunch?
     @State private var addToCollectionPresentation: AddToCollectionPresentation?
     @State private var swipeBaseline: [String] = []
     @State private var isDeleting = false
@@ -72,10 +71,6 @@ struct AlbumDetailScreen: View {
         }
         .photoStackCover($stackPresentation, onSaved: showSavedCombine)
         .panoramaMergeCover($panoramaPresentation, onSaved: showSavedCombine)
-        .fullScreenCover(item: $quickVideoLaunch) { launch in
-            QuickVideoScreen(launch: launch)
-                .focusedSceneValue(\.shellIsCovered, true)
-        }
         .sheet(item: $addToCollectionPresentation) { presentation in
             AddToCollectionSheet(
                 photoIds: presentation.photoIds,
@@ -383,7 +378,7 @@ struct AlbumDetailScreen: View {
         // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await SelectionCreatePrompt.resolve(.collage, pickedIds: imageIDs, assets: assets, unreadable: unreadable)
+            guard let kept = await SelectionCreatePrompt.resolve(pickedIds: imageIDs, assets: assets, unreadable: unreadable)
             else { return }
             collagePresentation = CollagePresentation(assets: kept)
         }
@@ -445,19 +440,6 @@ struct AlbumDetailScreen: View {
             }
             // Not on a loaded page yet (a long album): open it in Library.
             navigation.openPhoto(assetId: assetID)
-        }
-    }
-
-    private func presentVideoStudio(_ model: AlbumDetailModel) {
-        let picked = selectedIds
-        let assets = selectedIds.compactMap { model.assetsById[$0] }
-        // RAWs iOS can't read: asked once, before the studio opens (FS-03.04b AC-18).
-        let unreadable = dependencies.unsupportedRAWIndex.assetIds
-        Task { @MainActor in
-            guard let kept = await SelectionCreatePrompt.resolve(.video, pickedIds: picked, assets: assets, unreadable: unreadable)
-            else { return }
-            // FS-12.19: a selection gets the quick screen, never the bare studio.
-            quickVideoLaunch = QuickVideoLaunch(assets: kept, title: album.title)
         }
     }
 
@@ -540,7 +522,6 @@ struct AlbumDetailScreen: View {
             onDeselect: { toggleSelection(of: $0) },
             onDeselectAll: { selectedIds = [] },
             onCollage: { presentCollage(model) },
-            onVideo: { presentVideoStudio(model) },
             onMarkup: {
                 navigation.openMarkup(selectedIds.first, album: model.sourceAlbum, dependencies: dependencies) { saved in
                     stopSelecting()
@@ -740,20 +721,6 @@ struct AlbumDetailScreen: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if model?.photos.isEmpty == false {
                     SelectPhotosButton { isSelecting = true }
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                if let model, model.unfilteredCount > 0 {
-                    Menu {
-                        Button {
-                            quickVideoLaunch = QuickVideoLaunch(title: album.title, loadAssets: model.allAssetsLoader())
-                        } label: {
-                            Label(String(localized: "Make Video", comment: "Album ⋯ menu (FS-12.19)"), systemImage: "play.rectangle.on.rectangle")
-                        }
-                        .disabled(model.totalCount < 2 || !model.isFilterSettled)
-                    } label: {
-                        Label(String(localized: "More", comment: "Album ⋯ menu button"), systemImage: "ellipsis")
-                    }
                 }
             }
         }

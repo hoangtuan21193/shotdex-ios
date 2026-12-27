@@ -11,7 +11,7 @@ nơi chụp — FS-01.04)
 | # | Phần | Trả lời |
 |---|---|---|
 | 01 | [Bố cục tab](01-tabs-tokens-and-album-management.md) | hàng hero, tile cover, Media Types, Utilities, Customize, Pinned |
-| 01b | [Album Detail, quản lý và Creations](01b-album-management-and-creations.md) | paging, sort theo album, rename/delete, Collages + Video Projects, kéo thả |
+| 01b | [Album Detail, quản lý và Creations](01b-album-management-and-creations.md) | paging, sort theo album, rename/delete, Collages, kéo thả |
 | 02 | Places — **đã gỡ 2026-10-24** | màn bản đồ bỏ khỏi app; tìm theo nơi chụp vẫn ở FS-01.04 |
 | 03 | [Danh sách ảnh và dựng phim](03-photo-list-and-movie-builder.md) | màn danh sách ảnh, nút film; Memories đã bỏ |
 | 04 | [People and Pets](04-people-and-pets.md) | pass Vision opt-in — chỉ đếm, không nhận diện |

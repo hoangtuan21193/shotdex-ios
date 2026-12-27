@@ -225,11 +225,9 @@ struct ShotDexApp: App {
                 }
         }
         // The iPad frame's menu bar (FS-21.01 §7): ShotDex · File · Edit ·
-        // View · Image · Go · Window · Help. Then the Video Studio's keys,
-        // while the studio is open (FS-12.17b §4).
+        // View · Image · Go · Window · Help.
         .commands {
             ShellCommands()
-            VideoStudioCommands()
         }
     }
 }

@@ -317,7 +317,6 @@
 				Features/Collage/CollagePanelViews.swift,
 				Features/Collage/CollageScreen.swift,
 				Features/Collage/CollageTheme.swift,
-				Features/Creations/CreationCardCopy.swift,
 				Features/Creations/CreationsScreen.swift,
 				Features/DesignTrial/DesignTrialScreen.swift,
 				Features/DesignTrial/DesignTrialStyles.swift,

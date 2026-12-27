@@ -59,8 +59,8 @@ Shortcuts đều đọc cùng bảng.
 | Copy/Paste Edits, áp Look/preset cho nhiều ảnh, sửa hàng loạt | như trên | lưu vào ảnh khác cũng là lưu |
 | Xoay ảnh, cắt video ngay trong Viewer | như trên | ⚠️ CẦN QUYẾT (intent câu 2), mặc định cần mua |
 | Sửa ảnh trên server rồi lưu (FS-17.06) | như trên | |
-| Video Studio: Export, Share video | `Exporting video needs ShotDex Unlock.` (`gateSave`) | project vẫn tự lưu nháp |
-| Quick Video (FS-12.19): Export | như Video Studio (`runPaid(.videoStudioExport)`) | xem trước, đổi nhạc/độ dài/tỉ lệ, chiếu TV, Edit in Studio vẫn miễn phí |
+| Video Studio: Export, Share video *(không còn lối vào trên iPhone, iPad, Duo từ 2026-12-27)* | `Exporting video needs ShotDex Unlock.` (`gateSave`) | project vẫn tự lưu nháp |
+| Quick Video (FS-12.19): Export *(không còn lối vào từ 2026-12-27)* | như Video Studio (`runPaid(.videoStudioExport)`) | xem trước, đổi nhạc/độ dài/tỉ lệ, chiếu TV, Edit in Studio vẫn miễn phí |
 | Collage: Save / Export | `Saving collages needs ShotDex Unlock.` (`gateSave`) | |
 | Combine (Panorama, HDR, Focus Stack): Save | `Saving combined photos needs ShotDex Unlock.` (`gateSave`) | ghép và xem trước miễn phí |
 | Resize: Save | `Saving resized copies needs ShotDex Unlock.` (`gateSave`) | |

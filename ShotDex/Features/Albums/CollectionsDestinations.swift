@@ -92,9 +92,9 @@ struct CollectionsDestinations: ViewModifier {
                     StatisticsScreen(isIndexing: isLibraryIndexing)
                 }
             }
-            .navigationDestination(for: CreationsDestination.self) { destination in
+            .navigationDestination(for: CreationsDestination.self) { _ in
                 framed {
-                    CreationsScreen(kind: destination.kind)
+                    CreationsScreen()
                 }
             }
             .navigationDestination(for: OnThisIPhoneDestination.self) { _ in

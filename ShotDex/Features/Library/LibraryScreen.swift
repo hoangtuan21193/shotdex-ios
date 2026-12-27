@@ -72,7 +72,6 @@ struct LibraryScreen: View {
     @MainActor private static var hasOpenedVideoCompressDemo = false
     #endif
     @State private var collagePresentation: CollagePresentation?
-    @State private var quickVideoLaunch: QuickVideoLaunch?
     @State private var addToCollectionPresentation: AddToCollectionPresentation?
     /// Selection snapshot at swipe-drag start; each move re-applies the
     /// dragged range on top of it so backtracking un-does.
@@ -379,10 +378,6 @@ struct LibraryScreen: View {
             CollageScreen(assets: presentation.assets, onSaved: openSavedPhoto)
                 .focusedSceneValue(\.shellIsCovered, true)
         }
-        .fullScreenCover(item: $quickVideoLaunch) { launch in
-            QuickVideoScreen(launch: launch)
-                .focusedSceneValue(\.shellIsCovered, true)
-        }
         .sheet(item: $addToCollectionPresentation) { presentation in
             AddToCollectionSheet(
                 photoIds: presentation.photoIds,
@@ -502,7 +497,7 @@ struct LibraryScreen: View {
         // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await SelectionCreatePrompt.resolve(.collage, pickedIds: imageIDs, assets: assets, unreadable: unreadable)
+            guard let kept = await SelectionCreatePrompt.resolve(pickedIds: imageIDs, assets: assets, unreadable: unreadable)
             else { return }
             collagePresentation = CollagePresentation(assets: kept)
         }
@@ -521,19 +516,6 @@ struct LibraryScreen: View {
                 }
                 try? await Task.sleep(for: .seconds(0.12))
             }
-        }
-    }
-
-    private func presentVideoStudio(_ model: LibraryModel) {
-        let picked = selectedIds
-        let assets = PhotoLibraryService.fetchAssets(ids: selectedIds)
-        // RAWs iOS can't read: asked once, before the studio opens (FS-03.04b AC-18).
-        let unreadable = dependencies.unsupportedRAWIndex.assetIds
-        Task { @MainActor in
-            guard let kept = await SelectionCreatePrompt.resolve(.video, pickedIds: picked, assets: assets, unreadable: unreadable)
-            else { return }
-            // FS-12.19: a selection gets the quick screen, never the bare studio.
-            quickVideoLaunch = QuickVideoLaunch(assets: kept, title: "")
         }
     }
 
@@ -802,7 +784,7 @@ struct LibraryScreen: View {
     }
 
     /// The model the root tab view's floating `SelectionOverlay` renders: the full
-    /// action set (Share, Close, Compare, Compress, Collage, Video, Delete, plus
+    /// action set (Share, Close, Compare, Compress, Collage, Delete, plus
     /// the ⋯ menu) with the selection thumbnail tray.
     private func selectionBarModel() -> SelectionBarModel? {
         guard let model else { return nil }
@@ -818,7 +800,6 @@ struct LibraryScreen: View {
             onDeselect: { toggleSelection(of: $0) },
             onDeselectAll: { selectedIds = [] },
             onCollage: { presentCollage(model) },
-            onVideo: { presentVideoStudio(model) },
             onMarkup: {
                 navigation.openMarkup(selectedIds.first, dependencies: dependencies) { saved in
                     stopSelecting()

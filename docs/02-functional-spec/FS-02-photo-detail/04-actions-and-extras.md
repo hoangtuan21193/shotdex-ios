@@ -94,8 +94,8 @@ Mở từ menu ⋯ (mờ khi nguồn < 2 ảnh), toàn màn nền đen.
 
 - Chuyển ảnh bằng mờ chồng 0,6 giây (tắt khi bật giảm chuyển động); điều khiển tự ẩn sau 3 giây.
 - Đóng · chọn **2/3/5/8/12 giây mỗi ảnh** (nhớ lại lần sau) · Trước/Tạm dừng/Sau · dòng "N of M".
-- **Bỏ qua video** — slideshow dừng lại phát clip là tính năng khác, và Video Studio đã lo phần đó. Cố ý
-  không có chủ đề hay nhạc: phần dựng phim thật là Video Studio, đây chỉ là bản "xem lướt".
+- **Bỏ qua video** — slideshow dừng lại phát clip là tính năng khác. Cố ý không có chủ đề hay nhạc: đây chỉ là bản "xem lướt",
+  và app không dựng phim (2026-12-27).
 - **Phím** (row 28h, FS-26 §5): ← → đổi ảnh, Space dừng/chạy, Esc kết thúc — cả toàn màn lẫn bàn trình chiếu
   (`SlideshowCommand`, Domain `ExternalDisplay/ExternalSlideshow.swift`); `B` chỉ khi có màn ngoài.
 - **Có màn ngoài** (FS-26 §5–§6, row 28h): slideshow chạy trên màn ngoài, máy thành **bàn trình chiếu** (ảnh đang chiếu,

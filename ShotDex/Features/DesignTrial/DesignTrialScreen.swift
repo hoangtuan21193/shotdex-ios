@@ -260,7 +260,6 @@ private struct DesignTrialUtilities: View {
                            ("iphone", "On This iPhone", "6"),
                            ("arrow.down.right.and.arrow.up.left", "Compress Videos", "")]
     private let create = [("rectangle.split.2x2", "Collages", "Make one"),
-                          ("film", "Video Projects", "None yet"),
                           ("circle.lefthalf.filled", "HDR", "Merge brackets"),
                           ("square.3.layers.3d.down.right", "Focus Stack", "Sharp front to back"),
                           ("pano", "Panorama", "Stitch a row"),

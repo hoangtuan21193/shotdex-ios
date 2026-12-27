@@ -154,7 +154,6 @@ struct PhotoDetailScreen: View {
     @State private var fileExportRequest: FileExportRequest?
     @State private var markupRequest: MarkupRequest?
     @State private var compressionTarget: PhotoDetailActionTarget?
-    @State private var videoStudioTarget: PhotoDetailActionTarget?
     /// The new photo a tool saved, waiting for its cover to finish
     /// dismissing — then the viewer pages to it, once the library change lands.
     @State private var pendingSavedAssetID: String?
@@ -524,9 +523,6 @@ struct PhotoDetailScreen: View {
         // pill only changes in place.
         .onChange(of: dependencies.externalDisplay.isBlank) { _, blank in
             guard showsExternalDisplayControls else { return }
-            // The Video Studio (its B) over the Viewer says it itself; the
-            // slideshow leaves it to this line.
-            guard videoStudioTarget == nil else { return }
             // Blank off with a clip held: the clip's own line below says it.
             guard blank || !currentVideoPlaysExternally else { return }
             AccessibilityNotification.Announcement(ExternalDisplayStatusPill.statusText(isBlank: blank)).post()
@@ -633,18 +629,6 @@ struct PhotoDetailScreen: View {
                 assets: [target.asset],
                 sourceAlbum: target.sourceAlbum
             )
-        }
-        .fullScreenCover(item: $videoStudioTarget) { target in
-            VideoStudioScreen(
-                assets: [target.asset],
-                mode: .singleVideo,
-                onSaved: { pendingSavedAssetID = $0 }
-            )
-        }
-        // Reveal only once the cover is gone — paging the viewer underneath a
-        // dismissing full-screen cover just flashes.
-        .onChange(of: videoStudioTarget?.id) { _, targetID in
-            if targetID == nil { revealSavedAssetIfNeeded() }
         }
         .fullScreenCover(item: $panoramaTarget) { target in
             PanoramaScreen(asset: target.asset)
@@ -1087,11 +1071,11 @@ struct PhotoDetailScreen: View {
         }
     }
 
-    /// A full-screen cover is up over the Viewer (Markup, slideshow, Video
-    /// Studio, Cull…): the Viewer's hidden keys go quiet under it.
+    /// A full-screen cover is up over the Viewer (Markup, slideshow,
+    /// Trim, Cull…): the Viewer's hidden keys go quiet under it.
     private var hasCover: Bool {
         slideshow != nil || burstFrames != nil
-            || compressionTarget != nil || videoStudioTarget != nil || panoramaTarget != nil || trimTarget != nil
+            || compressionTarget != nil || panoramaTarget != nil || trimTarget != nil
             || cullRequest != nil || markupRequest != nil
     }
 
@@ -1340,7 +1324,7 @@ struct PhotoDetailScreen: View {
     private var hasOwnPresentation: Bool {
         isMetadataPresented || (inspector.isSheetOpen && frameLayout?.inspectorIsColumn == false) || slideshow != nil || burstFrames != nil || trimTarget != nil
             || panoramaTarget != nil
-            || compressionTarget != nil || videoStudioTarget != nil || cullRequest != nil
+            || compressionTarget != nil || cullRequest != nil
             || keepRequest != nil || fileExportRequest != nil || markupRequest != nil || sourceDeletion != nil
             || pendingHide != nil || pendingRevert != nil || revertFailure != nil || liveVideoErrorMessage != nil
             || hasAssetActionPresentation
@@ -1519,19 +1503,6 @@ struct PhotoDetailScreen: View {
                             action: openMarkup
                         )
                         .disabled(!canMarkUpCurrent)
-                    }
-                    if isCurrentVideo, let currentAsset {
-                        actionBarCenterButton(
-                            systemImage: "slider.horizontal.3",
-                            accessibilityLabel: "Edit"
-                        ) {
-                            showVideoChrome()
-                            videoStudioTarget = PhotoDetailActionTarget(
-                                id: currentAsset.localIdentifier,
-                                asset: currentAsset,
-                                sourceAlbum: model.sourceAlbum
-                            )
-                        }
                     }
                     overflowMenu(metadata)
                 }

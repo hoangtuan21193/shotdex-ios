@@ -682,7 +682,6 @@ struct ServerBrowserScreen: View {
         case .exportEXIF: exportEXIF(photos)
         case .saveToPhotos: presentDownload(photos)
         case .collage: run(.collage, on: photos)
-        case .video: run(.video, on: photos)
         case .markup: run(.markup, on: photos)
         // Combine needs its purpose, which the submenu passes to `run`.
         // Cull works on library photos only (marks are kept by asset id);

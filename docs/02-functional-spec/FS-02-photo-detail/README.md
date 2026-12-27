@@ -38,7 +38,7 @@
 | Trên-trái | nút **X** cao 52pt, **không có gì bên cạnh** — bảng thông tin hai dòng đã bỏ (người dùng 2026-11-20): ngày, máy, phơi sáng nằm trong Info, hàng trên nhường chỗ cho ảnh |
 | Trên-phải | **cụm trạng thái**, chỉ khi có điều cần nói ngay: vòng tải / glyph iCloud đứng im, tam giác RAW không đọc được (chạm ra thẻ), ổ server offline (chạm ra ghi chú). Mỗi thứ một hình tròn kính 28pt, vùng chạm 44pt, căn giữa hàng X, lề phải 16pt |
 | Đáy | ba vùng kiểu Photos: **Share** tròn trái · viên kính giữa · **Delete** tròn phải |
-| Viên kính giữa | Favorite · Info · (ảnh: Markup) · ⋯ — video ẩn Markup và Resize; còn nút Edit mở Video Studio cho tới khi lối vào đó bị bỏ |
+| Viên kính giữa | Favorite · Info · (ảnh: Markup) · ⋯ — video ẩn Markup và Resize, không có nút Edit; cắt video bằng Trim trong ⋯ |
 
 - Toàn bộ chrome ẩn khi: **chạm 1 lần** (§8), đang phóng, video đang xem toàn màn, hoặc video đang phát và đã 3 giây không chạm.
 - **Một hàng ngang, không phải viên kính căn giữa bằng cách xếp chồng**: viên kính nở theo số hành động của

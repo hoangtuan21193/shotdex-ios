@@ -44,8 +44,6 @@ struct SelectionBarModel {
     // Bottom clusters (`nil` = screen doesn't offer it).
     /// Create cluster — combine the picked images into a collage.
     var onCollage: (() -> Void)? = nil
-    /// Create cluster — build a video from the picked photos/videos.
-    var onVideo: (() -> Void)? = nil
     /// Create cluster — Markup, for exactly one photo.
     var onMarkup: (() -> Void)? = nil
     /// Middle cluster — side-by-side compare (valid from `CompareSession.minimumCount` up).

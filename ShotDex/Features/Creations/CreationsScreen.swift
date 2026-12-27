@@ -2,24 +2,20 @@ import Photos
 import SwiftUI
 import UIKit
 
-/// Route to one kind of creation, pushed from the Collections tab. Collages
-/// and videos are separate destinations: "Creations" as a single row said
-/// nothing about what was in it, and the two are made by different editors
-/// from different starting points.
-struct CreationsDestination: Hashable {
-    let kind: Creation.Kind
-}
+/// Route to the collages ShotDex has made, pushed from Utilities.
+struct CreationsDestination: Hashable {}
 
-/// Everything ShotDex has made — collages and videos — most recently edited
-/// first, and each one openable back into the editor that made it.
+/// The collages ShotDex has made, most recently edited first, and each one
+/// openable back into the editor that made it.
 ///
 /// The exported photo already sits in the library, so this list is not another
 /// way to look at it. It is the only way back to the *recipe*: which photos
-/// went in, where the caption sat, how long the clip ran. Without it a collage
-/// you want to change by one photo is a collage you make again from the start.
+/// went in and where the caption sat. Without it a collage you want to change
+/// by one photo is a collage you make again from the start.
+///
+/// Video projects saved by an older version are not listed: nothing opens
+/// them any more.
 struct CreationsScreen: View {
-    let kind: Creation.Kind
-
     @Environment(AppDependencies.self) private var dependencies
     @Environment(PhotoLibraryService.self) private var photoLibrary
     @Environment(AppNavigation.self) private var navigation
@@ -27,17 +23,12 @@ struct CreationsScreen: View {
     @State private var creations: [Creation] = []
     @State private var isLoading = true
     @State private var reopening: ReopenRequest?
-    /// A brand-new collage or video, opened on the photos just picked.
+    /// A brand-new collage, opened on the photos just picked.
     @State private var starting: NewProject?
     @State private var isPickerPresented = false
     /// A creation whose recipe no longer decodes, or whose source photos are
     /// all gone — named in an alert rather than failing silently on tap.
     @State private var unopenableMessage: String?
-    /// The draft waiting on "Delete Draft?" (FS-12.18 §4). An `.alert`, not a
-    /// confirmation dialog: on iOS 26 a dialog anchored to a row hides its
-    /// Cancel, and this question needs both answers on screen.
-    @State private var draftPendingDelete: Creation?
-
     /// The photos a new project starts from, wrapped so `fullScreenCover`
     /// has something identifiable to present on.
     private struct NewProject: Identifiable {
@@ -62,7 +53,7 @@ struct CreationsScreen: View {
                 list
             }
         }
-        .navigationTitle(listTitle)
+        .navigationTitle(String(localized: "Collages", comment: "Title of the list of collages this app made"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -77,32 +68,21 @@ struct CreationsScreen: View {
         }
         .task(id: photoLibrary.assetChangeToken) { load() }
         .fullScreenCover(item: $reopening) { request in
-            editor(for: request)
+            // The export promises "Opens the new photo when done": it does,
+            // from here as from a selection.
+            CollageScreen(assets: request.assets, onSaved: { navigation.openPhoto(assetId: $0) }, restoring: request.creation)
         }
         .fullScreenCover(item: $starting) { project in
-            newEditor(with: project.assets)
+            CollageScreen(assets: project.assets, onSaved: { navigation.openPhoto(assetId: $0) })
         }
         .sheet(isPresented: $isPickerPresented) {
             VideoMediaPicker(
-                selectionLimit: kind == .collage ? CollageEditorModel.slotRange.upperBound : 0,
-                filter: kind == .collage ? .images : .any(of: [.images, .videos])
+                selectionLimit: CollageEditorModel.slotRange.upperBound,
+                filter: .images
             ) { picks in
                 start(with: picks.map(\.assetID))
             }
             .mediaPickerPresentation()
-        }
-        .alert(
-            CreationCardCopy.deleteDraftTitle(),
-            isPresented: Binding(
-                get: { draftPendingDelete != nil },
-                set: { if !$0 { draftPendingDelete = nil } }
-            ),
-            presenting: draftPendingDelete
-        ) { draft in
-            Button("Delete", role: .destructive) { delete(draft) }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text(CreationCardCopy.deleteDraftMessage())
         }
         .alert(
             "Can't Reopen This",
@@ -114,25 +94,6 @@ struct CreationsScreen: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(unopenableMessage ?? "")
-        }
-    }
-
-    @ViewBuilder
-    private func editor(for request: ReopenRequest) -> some View {
-        switch request.creation.kind {
-        case .collage:
-            // The export promises "Opens the new photo when done": it does,
-            // from here as from a selection.
-            CollageScreen(assets: request.assets, onSaved: { navigation.openPhoto(assetId: $0) }, restoring: request.creation)
-        case .video:
-            VideoStudioScreen(
-                assets: request.assets,
-                mode: request.assets.count == 1 && request.assets[0].mediaType == .video
-                    ? .singleVideo
-                    : .multiClip,
-                onSaved: { _ in },
-                restoring: request.creation
-            )
         }
     }
 
@@ -154,18 +115,15 @@ struct CreationsScreen: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        if creation.kind == .video, creation.isDraft {
-                            Button(role: .destructive) {
-                                draftPendingDelete = creation
-                            } label: {
-                                Label(CreationCardCopy.deleteDraftLabel(), systemImage: "trash")
-                            }
-                        } else {
-                            Button(role: .destructive) {
-                                delete(creation)
-                            } label: {
-                                Label(removeLabel, systemImage: "trash")
-                            }
+                        // Named after the list it removes from: the
+                        // exported photo stays in the library.
+                        Button(role: .destructive) {
+                            delete(creation)
+                        } label: {
+                            Label(
+                                String(localized: "Remove from Collages", comment: "Removes a saved collage from the Collages list — the exported photo stays in the library"),
+                                systemImage: "trash"
+                            )
                         }
                     }
                 }
@@ -177,9 +135,9 @@ struct CreationsScreen: View {
 
     private var emptyState: some View {
         ThemeEmptyState {
-            Label(emptyTitle, systemImage: kind == .collage ? "square.grid.2x2" : "film")
+            Label(String(localized: "No Collages Yet"), systemImage: "square.grid.2x2")
         } description: {
-            Text(emptyDescription)
+            Text(String(localized: "Collages you export show up here, with the photos and layout that made them — so you can open one again and change it."))
         } actions: {
             Button(newLabel) { isPickerPresented = true }
                 .buttonStyle(.borderedProminent)
@@ -187,68 +145,8 @@ struct CreationsScreen: View {
         }
     }
 
-    /// **"Video Projects", not "Videos".** Media Types already has a Videos
-    /// album and it means the footage the user shot — PhotoKit names that one
-    /// and we cannot rename it. These are the things the Video Studio made,
-    /// and "project" is the word every video editor uses for the thing you
-    /// reopen and keep working on, which is exactly what this row leads to.
-    /// Collages needs no such qualifier: nothing else in the tab is called
-    /// that.
-    private var listTitle: String {
-        switch kind {
-        case .collage: String(localized: "Collages", comment: "Title of the list of collages this app made")
-        case .video: String(localized: "Video Projects", comment: "Title of the list of videos this app made, distinct from the Videos media-type album of footage the user shot")
-        }
-    }
-
-    /// Named after the list it removes from, not after the type. "Creations"
-    /// was rejected as a word the user would recognise, so the one
-    /// destructive action here must not be the place it comes back.
-    private var removeLabel: String {
-        switch kind {
-        case .collage: String(localized: "Remove from Collages", comment: "Removes a saved collage from the Collages list — the exported photo stays in the library")
-        case .video: String(localized: "Remove from Video Projects", comment: "Removes a saved video project from the Video Projects list — the exported video stays in the library")
-        }
-    }
-
     private var newLabel: String {
-        switch kind {
-        case .collage: String(localized: "New Collage", comment: "Button that starts a new collage")
-        case .video: String(localized: "New Video Project", comment: "Button that starts a new video in the Video Studio")
-        }
-    }
-
-    private var emptyTitle: String {
-        switch kind {
-        case .collage: String(localized: "No Collages Yet")
-        case .video: String(localized: "No Video Projects Yet")
-        }
-    }
-
-    private var emptyDescription: String {
-        switch kind {
-        case .collage:
-            String(localized: "Collages you export show up here, with the photos and layout that made them — so you can open one again and change it.")
-        case .video:
-            String(localized: "Videos you make in the Video Studio show up here, with the clips and edits behind them — so you can open one again and change it.")
-        }
-    }
-
-    /// A brand-new project on the photos just picked. Same editors the
-    /// selection bar opens, entered from the list of what they have made
-    /// rather than from a selection in the library.
-    @ViewBuilder
-    private func newEditor(with assets: [PHAsset]) -> some View {
-        switch kind {
-        case .collage:
-            CollageScreen(assets: assets, onSaved: { navigation.openPhoto(assetId: $0) })
-        case .video:
-            VideoStudioScreen(
-                assets: assets,
-                mode: assets.count == 1 && assets[0].mediaType == .video ? .singleVideo : .multiClip,
-                onSaved: { _ in }
-            )
-        }
+        String(localized: "New Collage", comment: "Button that starts a new collage")
     }
 
     private func start(with ids: [String]) {
@@ -261,7 +159,7 @@ struct CreationsScreen: View {
     }
 
     private func load() {
-        creations = (try? dependencies.creations.fetchOrdered(kind: kind)) ?? []
+        creations = (try? dependencies.creations.fetchOrdered(kind: .collage)) ?? []
         isLoading = false
     }
 
@@ -296,8 +194,8 @@ struct CreationsScreen: View {
         )
     }
 
-    /// Removes the row only. A draft's photos and videos, and an exported
-    /// project's video, stay in the library: this list holds recipes.
+    /// Removes the row only: this list holds recipes, and the exported photo
+    /// stays in the library.
     private func delete(_ creation: Creation) {
         try? dependencies.creations.delete(id: creation.id)
         load()
@@ -314,26 +212,8 @@ private struct CreationCard: View {
 
     @State private var thumbnail: UIImage?
 
-    private var kindLabel: String {
-        switch creation.kind {
-        case .collage: String(localized: "Collage", comment: "Kind of thing in the Creations list")
-        case .video: String(localized: "Video Project", comment: "Kind of thing in the Creations list — said out loud by VoiceOver, so it must not collide with the Videos album of footage the user shot")
-        }
-    }
-
-    private var kindSymbol: String {
-        switch creation.kind {
-        case .collage: "square.grid.2x2"
-        case .video: "film"
-        }
-    }
-
-    /// The date is the title here, not the kind: the list is already one
-    /// kind, and a column of rows all saying "Collage" says nothing.
-    ///
-    /// No year this year: "Nov 27, 2026 at 9:41 PM" ran out of room beside
-    /// the Draft badge on the iPad and every row read "Nov 27, 2026 at…",
-    /// which told them apart by nothing.
+    /// The date is the title: a column of rows all saying "Collage" says
+    /// nothing. No year this year, to leave the row room.
     private var dateLabel: String {
         let date = Date(timeIntervalSince1970: TimeInterval(creation.updatedAt))
         let isThisYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
@@ -341,26 +221,16 @@ private struct CreationCard: View {
         return date.formatted(isThisYear ? style : style.year())
     }
 
-    /// "Edited 5 min. ago · 5 clips" on a draft, "12 clips" on an exported
-    /// video project, "4 photos" on a collage (FS-12.18 §4).
     private var subtitle: String {
-        CreationCardCopy.subtitle(for: creation)
-    }
-
-    private var isDraft: Bool { creation.kind == .video && creation.isDraft }
-
-    /// The asset the cover shows: a draft has no export yet, so its first
-    /// clip stands in for it (FS-12.18 §4).
-    private var coverAssetId: String? {
-        isDraft ? creation.sourceAssetIds.first : creation.assetId
+        String(
+            localized: "\(creation.sourceAssetIds.count) photos",
+            comment: "How many photos a saved collage or video was made from"
+        )
     }
 
     private var accessibilityText: String {
-        guard isDraft else { return "\(kindLabel), \(dateLabel), \(subtitle)" }
-        return String(
-            localized: "Video Project, Draft, \(dateLabel), \(subtitle)", table: VideoStudioCopy.table,
-            comment: "VoiceOver: a draft row in Video Projects — date, then the subtitle"
-        )
+        let kind = String(localized: "Collage", comment: "Kind of thing in the Creations list")
+        return "\(kind), \(dateLabel), \(subtitle)"
     }
 
     var body: some View {
@@ -368,13 +238,10 @@ private struct CreationCard: View {
             cover
 
             VStack(alignment: .leading, spacing: AppTheme.Spacing.xs) {
-                HStack(spacing: AppTheme.Spacing.xs) {
-                    if isDraft { draftPill }
-                    Text(dateLabel)
-                        .font(.headline)
-                        .foregroundStyle(theme.textPrimary)
-                        .lineLimit(1)
-                }
+                Text(dateLabel)
+                    .font(.headline)
+                    .foregroundStyle(theme.textPrimary)
+                    .lineLimit(1)
                 Text(subtitle)
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(theme.textSecondary)
@@ -387,16 +254,11 @@ private struct CreationCard: View {
         }
         .padding(AppTheme.Spacing.md)
         .panelBox()
-        .task(id: coverAssetId) { await loadThumbnail() }
+        .task(id: creation.assetId) { await loadThumbnail() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityHint(Text("Opens in the editor", comment: "VoiceOver hint on a row in the Creations list"))
         .accessibilityAddTraits(.isButton)
-    }
-
-    /// "Draft": a state, so the shared status badge (D3).
-    private var draftPill: some View {
-        StatusBadge(CreationCardMetrics.draftLabel)
     }
 
     private var cover: some View {
@@ -412,7 +274,7 @@ private struct CreationCard: View {
                     // No cover once the export has been deleted from Photos —
                     // the recipe is still here, and that is what the row is
                     // for, so it shows what it is rather than an error.
-                    Image(systemName: kindSymbol)
+                    Image(systemName: "square.grid.2x2")
                         .font(.title3)
                         .foregroundStyle(theme.textSecondary)
                 }
@@ -421,7 +283,7 @@ private struct CreationCard: View {
     }
 
     private func loadThumbnail() async {
-        guard let assetId = coverAssetId,
+        guard let assetId = creation.assetId,
               let asset = PhotoLibraryService.fetchAssets(ids: [assetId]).first
         else {
             thumbnail = nil
@@ -453,5 +315,4 @@ enum CreationCardMetrics {
     /// gets its own column" (`DESIGN.md` §10.1c). One number for one
     /// question, rather than a second one that reads like a typo later.
     static let minimumWidth: CGFloat = 320
-    static var draftLabel: String { CreationCardCopy.draftLabel() }
 }

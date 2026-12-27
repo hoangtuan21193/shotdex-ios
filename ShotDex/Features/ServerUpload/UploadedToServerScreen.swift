@@ -180,8 +180,7 @@ struct UploadedToServerScreen: View {
         PhotoListScreen(
             title: destination.connectionName,
             subtitle: destination.folder.isEmpty ? "/" : destination.folder,
-            assetIds: destination.assetIds,
-            showsMakeVideo: false
+            assetIds: destination.assetIds
         )
     }
 
@@ -189,8 +188,7 @@ struct UploadedToServerScreen: View {
         PhotoListScreen(
             title: String(localized: "Uploaded to Server"),
             subtitle: String(AttributedString(localized: "^[\(assetIds.count) photo](inflect: true)", comment: "Uploaded to Server subtitle: how many photos have a copy on a server").characters),
-            assetIds: assetIds,
-            showsMakeVideo: false
+            assetIds: assetIds
         )
     }
 

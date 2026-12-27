@@ -11,7 +11,6 @@ enum ServerPhotoCommand: Equatable {
     /// One file made from all the photos, through the export sheet
     /// (FS-17.06 §5b).
     case collage
-    case video
     /// Text, shapes and drawings on one photo (FS-05.05 §8).
     case markup
     case combine(CombinePurpose)
@@ -106,7 +105,6 @@ struct ServerPhotoCommandHost: ViewModifier {
     @State private var exporting: ExportPresentation?
     /// The tools that make one file from all the photos (FS-17.06 §5b).
     @State private var collaging: ServerPhotoCommandRun?
-    @State private var videoRun: ServerPhotoCommandRun?
     @State private var marking: ServerMarkup?
     @State private var stacking: PhotoStackPresentation?
     @State private var panorama: PanoramaMergePresentation?
@@ -124,12 +122,6 @@ struct ServerPhotoCommandHost: ViewModifier {
             }
             .fullScreenCover(item: $collaging, onDismiss: closeTool) { run in
                 CollageScreen(serverPhotos: run.photos, export: run.exportContext)
-            }
-            .fullScreenCover(item: $videoRun, onDismiss: closeTool) { run in
-                VideoStudioScreen(
-                    assets: [], mode: .multiClip, onSaved: { _ in },
-                    server: run.exportContext.map { ServerVideoStudioLaunch(photos: run.photos, export: $0) }
-                )
             }
             .fullScreenCover(item: $marking, onDismiss: closeTool) { markup in
                 MarkupScreen(origin: .serverFile(markup.photo), requestedSource: markup.source, export: markup.run.exportContext)
@@ -185,8 +177,6 @@ struct ServerPhotoCommandHost: ViewModifier {
         case .collage:
             guard CollageTemplateCatalog.supportedCounts.contains(finished.photos.count) else { return closeTool() }
             collaging = finished
-        case .video:
-            videoRun = finished
         case .markup:
             guard finished.photos.count == 1, let photo = finished.photos.first else { return closeTool() }
             Task { @MainActor in

@@ -38,10 +38,9 @@ struct UtilitiesScreen: View {
     /// zero; the iPad frame always, count and all (board `IP_Utilities`,
     /// row 22c8).
     @State private var hiddenCount = 0
-    /// Saved collages and video projects, as the iPad sidebar counts them;
+    /// Saved collages, as the iPad sidebar counts them;
     /// nil until loaded or when there are none.
     @State private var collageCount: Int?
-    @State private var videoProjectCount: Int?
     @State private var contentWidth: CGFloat = 0
 
     /// The Statistics card's numbers; nil until the first load.
@@ -140,7 +139,7 @@ struct UtilitiesScreen: View {
         .task(id: dependencies.sources.readCount) { await refreshHiddenCount() }
         .task(id: photoLibrary.assetChangeToken) { await loadOverview() }
         // On every appearance: a collage saved in Creations is new here.
-        .task { await loadCreationCounts() }
+        .task { await loadCollageCount() }
         .collectionsDestinations(model: model, isLibraryIndexing: isLibraryIndexing)
         .sheet(item: $spacePicking) { tool in
             VideoMediaPicker(filter: tool == .resize ? .images : .videos) { picks in
@@ -302,7 +301,7 @@ struct UtilitiesScreen: View {
             return items
         // The Combine Photos tools, in the selection menu's order, so the
         // merges can start from here and not only from a selection.
-        case .create: return [.tool(.collages), .tool(.videoProjects), .markup] + CombinePurpose.menuRows.map(UtilityItem.combine) + [.tool(.widgets)]
+        case .create: return [.tool(.collages), .markup] + CombinePurpose.menuRows.map(UtilityItem.combine) + [.tool(.widgets)]
         case .elsewhere: return [.tool(.localNetwork), .tool(.cloud)]
         }
     }
@@ -386,12 +385,8 @@ struct UtilitiesScreen: View {
                 spokenDetail: eventAlbumsWaiting.map { String(localized: "\($0) new events", comment: "VoiceOver detail on the Event Albums row") }
                     ?? String(localized: "Sort trips and events into albums in Photos", comment: "VoiceOver detail on the Event Albums row")
             )
-        // "Video Projects", because Media Types already has a Videos album
-        // and that one means the footage the user shot.
         case .collages:
-            link(CreationsDestination(kind: .collage), String(localized: "Collages"), "square.grid.2x2", count: collageCount)
-        case .videoProjects:
-            link(CreationsDestination(kind: .video), String(localized: "Video Projects", comment: "Utilities row: videos made in the Video Studio"), "film", count: videoProjectCount)
+            link(CreationsDestination(), String(localized: "Collages"), "square.grid.2x2", count: collageCount)
         case .widgets:
             link(
                 WidgetLibraryDestination(),
@@ -439,16 +434,13 @@ struct UtilitiesScreen: View {
         }
     }
 
-    /// The same numbers as the iPad sidebar's Collages and Video Projects
-    /// rows, so the page and the sidebar beside it agree.
-    private func loadCreationCounts() async {
+    /// The same numbers as the iPad sidebar's Collages row, so the page and the sidebar beside it agree.
+    private func loadCollageCount() async {
         let creations = CreationStore(database: dependencies.database)
         let collages = await Task.detached(priority: .utility) {
             try? creations.fetchOrdered(kind: .collage).filter { $0.collageRecipe != nil }.count
         }.value
-        let projects = await Task.detached(priority: .utility) { try? creations.count(kind: .video) }.value
         collageCount = collages.flatMap { $0 > 0 ? $0 : nil }
-        videoProjectCount = projects.flatMap { $0 > 0 ? $0 : nil }
     }
 
     private var widgetCount: Int { dependencies.photoWidgetSettings.designs.count }
@@ -499,7 +491,7 @@ private enum UtilityGroup: Int, CaseIterable {
 /// The tools drawn every time. Hidden and the system utility albums join the
 /// Library group only while they have something in them.
 private enum UtilityRow {
-    case backup, onThisIPhone, duplicates, eventAlbums, collages, videoProjects, widgets, localNetwork, cloud
+    case backup, onThisIPhone, duplicates, eventAlbums, collages, widgets, localNetwork, cloud
 }
 
 private enum UtilityItem: Identifiable {

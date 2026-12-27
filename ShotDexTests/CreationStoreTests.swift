@@ -173,9 +173,20 @@ import Testing
         #expect(all.first(where: { $0.id == gone.id })?.assetId == nil)
         #expect(all.first(where: { $0.id == gone.id })?.collageRecipe == sampleCollage())
     }
+
+    /// FS-06.01b §5: the Collages list and its count skip a stored video row,
+    /// and the row itself is left alone.
+    @Test func aStoredVideoRowStaysOutOfCollages() throws {
+        let store = try makeStore()
+        try store.upsert(Creation(kind: .video, assetId: nil, createdAt: 50, updatedAt: 300, recipeJSON: "{}"))
+        try store.upsert(Creation(kind: .collage, assetId: nil, createdAt: 10, updatedAt: 100, recipeJSON: "{}"))
+        #expect(try store.fetchOrdered(kind: .collage).map(\.kind) == [.collage])
+        #expect(try store.count(kind: .collage) == 1)
+        #expect(try store.count() == 2)
+    }
 }
 
-/// FS-12.18 §4: Video Projects is one list of drafts and exported projects.
+/// FS-12.18 §4: how the store keeps drafts and exported projects.
 @Suite @MainActor struct VideoProjectsListTests {
     private func row(_ id: String, updatedAt: Int, exportedAt: Int?, clips: Int = 2) throws -> Creation {
         try Creation.video(
@@ -198,21 +209,6 @@ import Testing
         #expect(rows.map(\.isDraft) == [true, false, false])
         #expect(try store.count(kind: .video) == 3)
     }
-
-    /// FS-12.18 AC-6: a draft edited five minutes ago reads "Edited 5 min.
-    /// ago · 5 clips"; an exported project only its clip count; a video
-    /// project counts clips, not photos.
-    @Test func rowsSayDraftAgeAndClipCount() throws {
-        let locale = Locale(identifier: "en_US")
-        let now = Date(timeIntervalSince1970: 10_000)
-        let draft = try row("d", updatedAt: 10_000 - 300, exportedAt: nil, clips: 5)
-        let exported = try row("e", updatedAt: 2_000, exportedAt: 2_000, clips: 12)
-        let one = try row("o", updatedAt: 2_000, exportedAt: 2_000, clips: 1)
-        #expect(CreationCardCopy.subtitle(for: draft, now: now, locale: locale) == "Edited 5 min. ago · 5 clips")
-        #expect(CreationCardCopy.subtitle(for: exported, now: now, locale: locale) == "12 clips")
-        #expect(CreationCardCopy.subtitle(for: one, now: now, locale: locale) == "1 clip")
-        #expect(CreationCardCopy.draftLabel(locale: locale) == "Draft")
-    }
 }
 
 /// FS-12.18 §4: deleting a draft removes the row and nothing else.
@@ -231,11 +227,5 @@ import Testing
         try store.delete(id: "draft")
 
         #expect(try store.fetchOrdered(kind: .video).map(\.id) == ["exported"])
-        #expect(CreationCardCopy.deleteDraftLabel(locale: Locale(identifier: "en_US")) == "Delete Draft")
-        #expect(CreationCardCopy.deleteDraftTitle(locale: Locale(identifier: "en_US")) == "Delete Draft?")
-        #expect(
-            CreationCardCopy.deleteDraftMessage(locale: Locale(identifier: "en_US"))
-                == "The photos and videos stay in your library."
-        )
     }
 }

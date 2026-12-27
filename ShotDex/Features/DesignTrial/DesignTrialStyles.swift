@@ -11,7 +11,6 @@ private let trialLibraryRows = [("clock.arrow.circlepath", "Backup", "Up to date
                                 ("iphone", "On This iPhone", "6 photos"),
                                 ("arrow.down.right.and.arrow.up.left", "Compress Videos", "")]
 private let trialCreateRows = [("rectangle.split.2x2", "Collages", "Make one"),
-                               ("film", "Video Projects", "None yet"),
                                ("circle.lefthalf.filled", "HDR", "Merge brackets"),
                                ("square.3.layers.3d.down.right", "Focus Stack", "Sharp front to back"),
                                ("pano", "Panorama", "Stitch a row"),

@@ -82,7 +82,7 @@ menu ⋯. Hệ quả đã chấp nhận: trên một thư viện **chưa index x
 mục cạnh nó do PhotoKit cấp đã có số.
 
 **Utilities** = **Statistics** (card trên đầu tab Utilities từ 2026-10-24, mở dashboard [FS-07](../FS-07-statistics/README.md)) · Duplicates (kèm số nhóm của lần gom cuối, **số nhiều dịch đúng trong bộ
-chuỗi**) · **Collages** · **Video Projects** · **On Server** (luôn hiện; mở ra danh sách connection để duyệt và tải ảnh về —
+chuỗi**) · **Collages** · **On Server** (luôn hiện; mở ra danh sách connection để duyệt và tải ảnh về —
 [FS-17.01](../FS-17-import-from-server/01-browse.md) — và hàng ảnh đã upload, [FS-15.02 §8](../FS-15-server-upload/02-upload-flow.md)) · và các smart album nhóm tiện ích (hiện chỉ
 Unable to Upload) · **Hidden** cuối cùng, chỉ khi ShotDex đang ẩn ≥ 1 ảnh: lưới các ảnh ShotDex đã ẩn,
 chọn → **Unhide N Photos** ở chỗ nút Delete ([FS-19.04 §3](../FS-19-photo-sources/04-deleting-and-duplicates.md), board `PH_Hidden`).
@@ -111,7 +111,7 @@ mỗi nhóm theo thứ tự vào cột đang ít hàng nhất — iPad 13" dọc
   bộ chọn của hệ thống, chỉ ảnh cho Resize, chỉ video cho Compress Videos → mở đúng màn mà menu chọn ảnh mở,
   [FS-03.07](../FS-03-photo-editor/07-resize-and-compression.md), [FS-24](../FS-24-video-compress.md); huỷ bộ chọn
   thì không mở gì; tên và glyph giống menu) · Hidden (chỉ khi ShotDex đang ẩn ≥ 1 ảnh) · các smart album nhóm tiện ích (Unable to Upload).
-- **Create**: Collages · Video Projects · **Markup** (2026-12-27, mở ô chọn một ảnh trước, [FS-05.05](../FS-05-markup/05-open-and-save.md)) · Focus Stack · Panorama · HDR · Stack Exposures (2026-10-24) · **Widgets** (2026-12-25, [FS-08.04 §2](../FS-08-settings/04-photo-widget-designs.md)). Bốn dòng sau
+- **Create**: Collages · **Markup** (2026-12-27, mở ô chọn một ảnh trước, [FS-05.05](../FS-05-markup/05-open-and-save.md)) · Focus Stack · Panorama · HDR · Stack Exposures (2026-10-24) · **Widgets** (2026-12-25, [FS-08.04 §2](../FS-08-settings/04-photo-widget-designs.md)). Bốn dòng sau
   là các công cụ Combine Photos ([FS-01.09](../FS-01-library/09-photo-stacking.md) §2), cùng thứ tự với menu: chạm →
   bộ chọn ảnh của hệ thống (chỉ ảnh) → đủ ≥ 2 ảnh thì mở đúng màn của công cụ, ít hơn thì alert *Choose at least 2
   photos* (Choose Photos · Cancel). Save xong chuyển sang Library và mở ảnh mới, như khi gọi từ album.

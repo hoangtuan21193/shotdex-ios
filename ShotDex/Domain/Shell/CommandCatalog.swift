@@ -19,7 +19,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     // ShotDex
     case about, settings
     // File
-    case newAlbum, newAlbumWithSelection, newSmartAlbum, newVideoProject, newChart
+    case newAlbum, newAlbumWithSelection, newSmartAlbum, newChart
     case connectToServer, open, exportMenu, uploadToServer, shareMenu, closeWindow, print
     // File › Export
     case exportPhotos, exportUnmodifiedOriginals, exportEXIF, saveToPhotos
@@ -36,12 +36,10 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     case adjustDate, adjustLocation, create, combine, resize
     case deleteRejected, duplicate, hide, delete
     // Image › Create
-    case createCollage, createVideo, markup
+    case createCollage, markup
     // Go
     case back, forward, goAllPhotos, goFavorites, goVideos, goRAW, goRecentlyAdded
-    case goOnThisDay, goAlbums, goStatistics, goDuplicates, goCollages, goVideoProjects, goOnServer, goToDate
-    // Window
-    case videoStudio
+    case goOnThisDay, goAlbums, goStatistics, goDuplicates, goCollages, goOnServer, goToDate
     // Help
     case help, searchSyntax, keyboardShortcuts, support
 
@@ -89,17 +87,17 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     var origin: Origin {
         switch self {
         case .about, .undo, .redo, .cut, .copy, .paste, .closeWindow: .system
-        case .settings, .newSmartAlbum, .newVideoProject, .connectToServer, .exportMenu, .exportPhotos, .exportEXIF,
+        case .settings, .newSmartAlbum, .connectToServer, .exportMenu, .exportPhotos, .exportEXIF,
              .search, .advancedSearch, .toggleSidebar, .toggleInspector, .getInfo,
              .compare, .favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords,
-             .adjustDate, .adjustLocation, .create, .createCollage, .createVideo, .markup, .combine, .resize,
+             .adjustDate, .adjustLocation, .create, .createCollage, .markup, .combine, .resize,
              .duplicate, .hide, .delete,
              // The phone's ⋯ rows (FS-21.01b §5, row 22e, tasks 40–41).
              .rotateCounterclockwise, .rotateClockwise, .print, .goToDate,
              // Grid / List (row 22e2, task 39).
              .asGrid, .asList,
              .back, .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded,
-             .goOnThisDay, .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer,
+             .goOnThisDay, .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goOnServer,
              .revertToOriginal:
             .app
         // The touch lists' own rows are all built.
@@ -119,7 +117,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .playSlideshow, .quickLook: .pending(task: 43)
         case .deleteRejected: .pending(task: 32)
         case .forward: .pending(task: 43)
-        case .videoStudio: .pending(task: 71)
         case .help, .searchSyntax, .keyboardShortcuts, .support: .pending(task: 62)
         }
     }
@@ -130,7 +127,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     var menu: Menu? {
         switch self {
         case .about, .settings: .app
-        case .newAlbum, .newAlbumWithSelection, .newSmartAlbum, .newVideoProject, .newChart, .connectToServer, .open,
+        case .newAlbum, .newAlbumWithSelection, .newSmartAlbum, .newChart, .connectToServer, .open,
              .exportMenu, .uploadToServer, .shareMenu, .closeWindow, .print,
              .exportPhotos, .exportUnmodifiedOriginals, .exportEXIF, .saveToPhotos:
             .file
@@ -143,12 +140,11 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
             .view
         case .compare, .quickLook, .getInfo, .rotateCounterclockwise, .rotateClockwise, .favorite, .rating,
              .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords, .adjustDate, .adjustLocation,
-             .create, .createCollage, .createVideo, .markup, .combine, .resize, .deleteRejected, .duplicate, .hide, .delete:
+             .create, .createCollage, .markup, .combine, .resize, .deleteRejected, .duplicate, .hide, .delete:
             .image
         case .back, .forward, .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded, .goOnThisDay,
-             .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer, .goToDate:
+             .goAlbums, .goStatistics, .goDuplicates, .goCollages, .goOnServer, .goToDate:
             .go
-        case .videoStudio: .window
         case .help, .searchSyntax, .keyboardShortcuts, .support: .help
         case .marks, .share, .compressVideos, .addToCollection, .lightroomEdits, .keepOnDevice,
              .removeFromAlbum, .showInLibrary, .cullFromHere, .liveText, .saveAsVideo, .trim,
@@ -211,7 +207,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .goRAW: Key(input: .character("4"), modifiers: [.option, .command])
         case .goRecentlyAdded: Key(input: .character("5"), modifiers: [.option, .command])
         case .goStatistics: Key(input: .character("6"), modifiers: [.option, .command])
-        case .videoStudio: Key(input: .character("v"), modifiers: [.option, .command])
         case .keyboardShortcuts: Key(input: .character("/"), modifiers: [.command])
         default: nil
         }
@@ -232,7 +227,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .newAlbum: String(localized: "New Album", comment: "iPad menu bar: File › New Album")
         case .newAlbumWithSelection: String(localized: "New Album with Selection", comment: "iPad menu bar: File › New Album with Selection")
         case .newSmartAlbum: String(localized: "New Smart Album…", comment: "Mac menu: File › New Smart Album…")
-        case .newVideoProject: String(localized: "New Video Project", comment: "Mac menu: File › New Video Project (from the selected photos and videos)")
         case .newChart: String(localized: "New Chart…", comment: "iPad menu bar: File › New Chart… (Statistics)")
         case .connectToServer: String(localized: "Connect to Server…", comment: "Mac menu: File › Connect to Server…")
         case .open: String(localized: "Open", comment: "iPad menu bar: File › Open (the selected photo)")
@@ -283,9 +277,8 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .captionKeywords: String(localized: "Caption & Keywords…", table: KeywordCopy.table, comment: "Photo command: edit Photos caption and keywords of the selection (iOS 27)")
         case .adjustDate: String(localized: "Adjust Date & Time…", comment: "Photo command: opens the Adjust Date & Time sheet")
         case .adjustLocation: String(localized: "Adjust Location…", comment: "Photo command: opens the Adjust Location sheet")
-        case .create: String(localized: "Create", comment: "iPad menu bar: Image › Create (Collage, Video, Markup)")
+        case .create: String(localized: "Create", comment: "iPad menu bar: Image › Create (Collage, Markup)")
         case .createCollage: String(localized: "Create Collage", comment: "Photo command")
-        case .createVideo: String(localized: "Create Video", comment: "Photo command")
         case .markup: String(localized: "Markup", comment: "Photo command: put text, shapes and drawings on one photo")
         case .combine: String(localized: "Combine Photos", comment: "Photo command")
         // The menu bar's row opens the Resize screen: an ellipsis (HIG), as
@@ -307,10 +300,8 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .goStatistics: String(localized: "Statistics", comment: "iPad sidebar")
         case .goDuplicates: String(localized: "Duplicates")
         case .goCollages: String(localized: "Collages")
-        case .goVideoProjects: String(localized: "Video Projects", comment: "Utilities row: videos made in the Video Studio")
         case .goOnServer: String(localized: "On Server", comment: "iPad sidebar: photos uploaded to a server (FS-15.02c)")
         case .goToDate: String(localized: "Go to Date…", comment: "iPad menu bar: Go › Go to Date…")
-        case .videoStudio: String(localized: "Video Studio", comment: "Mac menu: Window › Video Studio")
         case .help: String(localized: "ShotDex Help", comment: "iPad menu bar: Help › ShotDex Help")
         case .searchSyntax: String(localized: "Search Syntax", comment: "iPad menu bar: Help › Search Syntax")
         case .keyboardShortcuts: String(localized: "Keyboard Shortcuts", comment: "iPad menu bar: Help › Keyboard Shortcuts")
@@ -359,7 +350,6 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .goStatistics: .statistics
         case .goDuplicates: .duplicates
         case .goCollages: .collages
-        case .goVideoProjects: .videoProjects
         case .goOnServer: .onServer
         default: nil
         }
@@ -369,7 +359,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
     var needsSelection: Bool {
         switch menu {
         case .image: true
-        default: self == .newVideoProject || self == .exportMenu || self == .exportPhotos || self == .exportEXIF || self == .print
+        default: self == .exportMenu || self == .exportPhotos || self == .exportEXIF || self == .print
         }
     }
 
@@ -388,7 +378,7 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .open: return .screen("tap a tile")
         case .exportMenu, .exportPhotos, .exportUnmodifiedOriginals: return .list(.selectionMenu)
         case .uploadToServer: return .list(.selectionMenu)
-        case .shareMenu, .newVideoProject: return .list(.selectionMenu)
+        case .shareMenu: return .list(.selectionMenu)
         case .saveToPhotos: return .screen("server selection ⋯")
         case .selectAll, .deselectAll: return .list(.selectionMenu)
         case .search, .advancedSearch: return .screen("Search tab")
@@ -403,15 +393,14 @@ enum AppCommand: String, CaseIterable, Identifiable, Sendable {
         case .compare: return .screen("selection toolbar")
         case .favorite, .rating, .pick, .reject, .clearFlag: return .list(.selectionMenu)
         case .startCullingPass: return .list(.selectionMenu)
-        case .create, .createCollage, .createVideo, .markup, .combine, .resize, .duplicate, .hide: return .list(.selectionMenu)
+        case .create, .createCollage, .markup, .combine, .resize, .duplicate, .hide: return .list(.selectionMenu)
         case .delete: return .screen("selection bar Delete")
         case .deleteRejected: return .screen("culling summary")
         case .back: return .screen("navigation bar Back")
         case .forward: return .frameChrome
         case .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded: return .screen("Library tab")
         case .goOnThisDay, .goAlbums: return .screen("Collections tab")
-        case .goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer: return .screen("Utilities tab")
-        case .videoStudio: return .screen("Utilities › Video Projects")
+        case .goStatistics, .goDuplicates, .goCollages, .goOnServer: return .screen("Utilities tab")
         case .help, .searchSyntax, .keyboardShortcuts, .support: return .screen("Settings › Help")
         default: return .system
         }
@@ -442,7 +431,7 @@ enum CommandCatalog {
         switch surface {
         case .selectionMenu:
             [
-                [.combine, .startCullingPass, .createCollage, .createVideo, .markup, .resize, .compressVideos, .exportPhotos,
+                [.combine, .startCullingPass, .createCollage, .markup, .resize, .compressVideos, .exportPhotos,
                  .addToCollection, .captionKeywords, .exportEXIF, .lightroomEdits, .uploadToServer, .print, .duplicate, .keepOnDevice],
                 [.selectAll, .favorite, .marks, .adjustDate, .adjustLocation, .copy],
                 [.hide, .removeFromAlbum],
@@ -502,7 +491,7 @@ enum CommandCatalog {
             return [rows(.about), rows(.settings)]
         case .file:
             return [
-                rows(.newAlbum, .newAlbumWithSelection, .newSmartAlbum, .newVideoProject, .newChart),
+                rows(.newAlbum, .newAlbumWithSelection, .newSmartAlbum, .newChart),
                 rows(.connectToServer),
                 rows(.open),
                 [MenuRow(command: .exportMenu, children: [.exportPhotos, .exportUnmodifiedOriginals, .exportEXIF, .saveToPhotos]),
@@ -530,7 +519,7 @@ enum CommandCatalog {
                 rows(.rotateCounterclockwise, .rotateClockwise),
                 rows(.favorite, .rating, .pick, .reject, .clearFlag, .startCullingPass, .captionKeywords),
                 rows(.adjustDate, .adjustLocation),
-                [MenuRow(command: .create, children: [.createCollage, .createVideo, .markup]), MenuRow(command: .combine), MenuRow(command: .resize)],
+                [MenuRow(command: .create, children: [.createCollage, .markup]), MenuRow(command: .combine), MenuRow(command: .resize)],
                 rows(.deleteRejected, .duplicate, .hide, .delete),
             ]
         case .go:
@@ -538,11 +527,12 @@ enum CommandCatalog {
                 rows(.back, .forward),
                 rows(.goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded),
                 rows(.goOnThisDay, .goAlbums),
-                rows(.goStatistics, .goDuplicates, .goCollages, .goVideoProjects, .goOnServer),
+                rows(.goStatistics, .goDuplicates, .goCollages, .goOnServer),
                 rows(.goToDate),
             ]
         case .window:
-            return [rows(.videoStudio)]
+            // The system's own rows only.
+            return []
         case .help:
             return [rows(.help, .searchSyntax, .keyboardShortcuts), rows(.support)]
         }

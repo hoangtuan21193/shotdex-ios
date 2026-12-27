@@ -140,7 +140,7 @@ function tiles(n, seed, o){
 // Canonical sidebar, iPad source set = Mac source set (user decision 2026-10-04: Files folders and USB-C drives on
 // iPad too). Counts sum to All Photos: 23,904 + 4,118 + 26,107 + 1,102 = 55,231 (content-hash identity, one photo once).
 // o.sel = selected row name; o.offline = T7 RAW Archive unplugged; o.newFolder adds a folder still indexing; o.empty = first run.
-// Nine sources-plus-collections rows overflow the 900pt list by 88pt: the sidebar scrolls (Video Projects, On Server below).
+// Nine sources-plus-collections rows overflow the 900pt list by 44pt: the sidebar scrolls (On Server below).
 function sidebar(t, o){
   o=o||{};
   const row=(name,d,count,x)=>{x=x||{};const s=(o.sel===name);const dim=!!(x.off||x.access);
@@ -151,7 +151,7 @@ function sidebar(t, o){
     {hasTitle:false, note:'', rows:[row('All Photos',I.all),row('Favorites',I.fav),row('Videos',I.video),row('RAW',I.raw),row('Recently Added',I.recent)]},
     {hasTitle:true, title:'Sources', addable:true, addLabel:'Add Source', note:'No sources yet', rows:[]},
     {hasTitle:true, title:'Collections', addable:true, addLabel:'New Album', note:'', rows:[row('On This Day',I.onthisday),row('Albums',I.album,'',{chev:true})]},
-    {hasTitle:true, title:'Utilities', addable:false, note:'', rows:[row('On This iPad','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5v8 M8.5 12.5l3.5 3.5 3.5-3.5'),row('Statistics',I.stats),row('Duplicates',I.dup),row('Collages',I.collage),row('Video Projects',I.film),row('On Server',I.onserver)]}
+    {hasTitle:true, title:'Utilities', addable:false, note:'', rows:[row('On This iPad','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5v8 M8.5 12.5l3.5 3.5 3.5-3.5'),row('Statistics',I.stats),row('Duplicates',I.dup),row('Collages',I.collage),row('On Server',I.onserver)]}
   ];
   const t7 = o.offline ? row('T7 RAW Archive',I.drive,'',{off:true}) : row('T7 RAW Archive',I.drive,'26,107',{eject:true});
   const sources=[row('Photos Library',I.library,'23,904'),row('2026 Japan',I.folder,'4,118'),t7,row('NAS Home',I.server,'1,102')];
@@ -160,7 +160,7 @@ function sidebar(t, o){
     {hasTitle:false, note:'', rows:[row('All Photos',I.all,o.allCount||'55,231'),row('Favorites',I.fav,'1,862'),row('Videos',I.video,'1,204'),row('RAW',I.raw,'31,540'),row('Recently Added',I.recent)]},
     {hasTitle:true, title:'Sources', addable:true, addLabel:'Add Source', note:'', rows:sources},
     {hasTitle:true, title:'Collections', addable:true, addLabel:'New Album', note:'', rows:[row('On This Day',I.onthisday),row('Albums',I.album,'38',{chev:true}),row('Night ISO 3200+',I.smart,'2,411'),row('85mm Portraits',I.smart,'986')]},
-    {hasTitle:true, title:'Utilities', addable:false, note:'', rows:[row('On This iPad','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5v8 M8.5 12.5l3.5 3.5 3.5-3.5'),row('Statistics',I.stats),row('Duplicates',I.dup,'53'),row('Collages',I.collage,'12'),row('Video Projects',I.film,'7'),row('On Server',I.onserver,'712')]}
+    {hasTitle:true, title:'Utilities', addable:false, note:'', rows:[row('On This iPad','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5v8 M8.5 12.5l3.5 3.5 3.5-3.5'),row('Statistics',I.stats),row('Duplicates',I.dup,'53'),row('Collages',I.collage,'12'),row('On Server',I.onserver,'712')]}
   ];
 }
 const IDLE_FOOT = {idle:true, busy:false, label:'Up to date · indexed 2 min ago', pct:'0%'};

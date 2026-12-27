@@ -29,7 +29,7 @@ import Testing
             case .list(let surface):
                 if CommandCatalog.commands(on: surface).contains(command) == false {
                     // Reached through a row of that list (Export ▸ through Export…).
-                    #expect([.exportMenu, .exportUnmodifiedOriginals, .uploadToServer, .shareMenu, .newVideoProject,
+                    #expect([.exportMenu, .exportUnmodifiedOriginals, .uploadToServer, .shareMenu,
                              .selectAll, .deselectAll, .favorite, .rating, .pick, .reject, .clearFlag, .create, .playSlideshow]
                         .contains(command), "\(command) names \(surface) but is not in it")
                 }
@@ -51,7 +51,7 @@ import Testing
         }
         // The album's rows and the Photos block keep their order (FS-01.09 §2, AC-11).
         #expect(PhotoCommand.albumSelectionMenu == [
-            .combine, .cull, .collage, .video, .markup, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
+            .combine, .cull, .collage, .markup, .resize, .export, .addToCollection, .captionKeywords, .exportEXIF, .duplicate,
         ])
         #expect(PhotoCommand.selectionLibraryMenu == [.adjustDate, .adjustLocation, .copy])
     }
@@ -151,7 +151,7 @@ import Testing
         let board: [AppCommand.Menu: [[String]]] = [
             .app: [["About ShotDex"], ["Settings…"]],
             .file: [
-                ["New Album", "New Album with Selection", "New Smart Album…", "New Video Project", "New Chart…"],
+                ["New Album", "New Album with Selection", "New Smart Album…", "New Chart…"],
                 ["Connect to Server…"],
                 ["Open"],
                 ["Export", "Upload to Server…", "Share"],
@@ -182,10 +182,10 @@ import Testing
                 ["Back", "Forward"],
                 ["All Photos", "Favorites", "Videos", "RAW", "Recently Added"],
                 ["On This Day", "Albums"],
-                ["Statistics", "Duplicates", "Collages", "Video Projects", "On Server"],
+                ["Statistics", "Duplicates", "Collages", "On Server"],
                 ["Go to Date…"],
             ],
-            .window: [["Video Studio"]],
+            .window: [],
             .help: [["ShotDex Help", "Search Syntax", "Keyboard Shortcuts"], ["ShotDex Support…"]],
         ]
         for menu in AppCommand.Menu.allCases {
@@ -198,7 +198,7 @@ import Testing
         }
         // Submenus: File › Export, Image › Create.
         #expect(CommandCatalog.menuBar(.file)[3][0].children == [.exportPhotos, .exportUnmodifiedOriginals, .exportEXIF, .saveToPhotos])
-        #expect(CommandCatalog.menuBar(.image)[4][0].children == [.createCollage, .createVideo, .markup])
+        #expect(CommandCatalog.menuBar(.image)[4][0].children == [.createCollage, .markup])
     }
 
     /// The board's keys (IP_MenuBar, MAC_STYLE §Shortcuts), one command per

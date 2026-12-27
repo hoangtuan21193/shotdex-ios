@@ -61,13 +61,13 @@ import Testing
 
 /// FS-21.01 §2 — the sidebar's groups and rows: AC-1, AC-2, AC-61.
 @Suite struct SidebarItemTests {
-    /// AC-1: four groups, Library's five rows, Utilities' seven in the board's order.
+    /// AC-1: four groups, Library's five rows, Utilities' six in the board's order.
     @Test func groupsAndRows() {
         #expect(SidebarItem.Group.allCases == [.library, .sources, .collections, .utilities])
         #expect(SidebarItem.rows(in: .library, sourceIds: [], smartAlbumIds: [])
             == [.allPhotos, .favorites, .videos, .raw, .recentlyAdded])
         #expect(SidebarItem.rows(in: .utilities, sourceIds: [], smartAlbumIds: [])
-            == [.onThisDevice, .statistics, .duplicates, .eventAlbums, .collages, .videoProjects, .onServer])
+            == [.onThisDevice, .statistics, .duplicates, .eventAlbums, .collages, .onServer])
         #expect(SidebarItem.rows(in: .sources, sourceIds: ["photos", "t7"], smartAlbumIds: [])
             == [.source("photos"), .source("t7")])
         #expect(SidebarItem.rows(in: .collections, sourceIds: [], smartAlbumIds: ["night"])
@@ -118,6 +118,13 @@ import Testing
         #expect(SidebarItem(storageKey: "") == nil)
         #expect(SidebarItem(storageKey: "source:") == nil)
         #expect(SidebarItem(storageKey: "places") == nil)
+    }
+
+    /// FS-21.01 AC-1: a window saved on the removed Video Projects row has no
+    /// row to restore, and its tab gives a page that exists.
+    @Test func aWindowSavedOnVideoProjectsFallsBack() {
+        #expect(SidebarItem(storageKey: "videoProjects") == nil)
+        #expect(SidebarItem.item(for: .utilities, keeping: nil) == .utilities)
     }
 
     @Test func goneRowsAreNotAvailable() {
@@ -308,16 +315,15 @@ import Testing
         #expect(SidebarItem(pageDestination: OnThisIPhoneDestination()) == .onThisDevice)
         #expect(SidebarItem(pageDestination: DuplicatesDestination()) == .duplicates)
         #expect(SidebarItem(pageDestination: EventAlbumsDestination()) == .eventAlbums)
-        #expect(SidebarItem(pageDestination: CreationsDestination(kind: .collage)) == .collages)
-        #expect(SidebarItem(pageDestination: CreationsDestination(kind: .video)) == .videoProjects)
+        #expect(SidebarItem(pageDestination: CreationsDestination()) == .collages)
         #expect(SidebarItem(pageDestination: OnServerDestination()) == .onServer)
         #expect(SidebarItem(pageDestination: OnThisDayDestination()) == .onThisDay)
         #expect(SidebarItem(pageDestination: SmartAlbumDestination(id: "s")) == .smartAlbum("s"))
         #expect(SidebarItem(pageDestination: ShotDexAlbumDestination(id: "a")) == .album("a"))
-        // The seven Utilities rows are all reachable from the page.
+        // The six Utilities rows are all reachable from the page.
         let destinations: [any Hashable] = [
             StatisticsDestination(), OnThisIPhoneDestination(), DuplicatesDestination(), EventAlbumsDestination(),
-            CreationsDestination(kind: .collage), CreationsDestination(kind: .video), OnServerDestination(),
+            CreationsDestination(), OnServerDestination(),
         ]
         let mapped = destinations.map { SidebarItem(pageDestination: $0) }
         #expect(Set(mapped.compactMap { $0 }) == Set(SidebarItem.utilityRows))

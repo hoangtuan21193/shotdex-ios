@@ -60,7 +60,6 @@ struct SmartAlbumDetailScreen: View {
     @State private var stackPresentation: PhotoStackPresentation?
     @State private var panoramaPresentation: PanoramaMergePresentation?
     @State private var collagePresentation: CollagePresentation?
-    @State private var quickVideoLaunch: QuickVideoLaunch?
     @State private var addToCollectionPresentation: AddToCollectionPresentation?
     @State private var swipeBaseline: [String] = []
     @State private var isDeleting = false
@@ -205,10 +204,6 @@ struct SmartAlbumDetailScreen: View {
         .fullScreenCover(item: $collagePresentation) { presentation in
             CollageScreen(assets: presentation.assets)
         }
-        .fullScreenCover(item: $quickVideoLaunch) { launch in
-            QuickVideoScreen(launch: launch)
-                .focusedSceneValue(\.shellIsCovered, true)
-        }
         .sheet(item: $addToCollectionPresentation) { presentation in
             AddToCollectionSheet(
                 photoIds: presentation.photoIds,
@@ -341,13 +336,6 @@ struct SmartAlbumDetailScreen: View {
             } label: {
                 Label(String(localized: "Duplicate", comment: "Smart album ⋯ menu"), systemImage: "plus.square.on.square")
             }
-            Button {
-                let ids = model?.items.map(\.assetId) ?? []
-                quickVideoLaunch = QuickVideoLaunch(title: album.name) { PhotoLibraryService.fetchAssets(ids: ids) }
-            } label: {
-                Label(String(localized: "Make Video", comment: "Smart album ⋯ menu (FS-12.19)"), systemImage: "play.rectangle.on.rectangle")
-            }
-            .disabled((model?.items.count ?? 0) < 2)
             Divider()
             Button(role: .destructive) {
                 let links = SmartAlbumPhotosAlbumStore(database: dependencies.database)
@@ -685,7 +673,7 @@ struct SmartAlbumDetailScreen: View {
         // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
-            guard let kept = await SelectionCreatePrompt.resolve(.collage, pickedIds: picked, assets: assets, unreadable: unreadable)
+            guard let kept = await SelectionCreatePrompt.resolve(pickedIds: picked, assets: assets, unreadable: unreadable)
             else { return }
             collagePresentation = CollagePresentation(assets: kept)
         }
@@ -700,21 +688,6 @@ struct SmartAlbumDetailScreen: View {
             stackPresentation = PhotoStackPresentation(assets: assets, purpose: purpose)
         case .panorama:
             panoramaPresentation = PanoramaMergePresentation(assets: assets)
-        }
-    }
-
-    private func presentVideoStudio(_ model: SmartAlbumDetailModel) {
-        // Items from other sources count as picked and are said to be left
-        // out (row 22i9).
-        let picked = selectedIds
-        let assets = PhotoLibraryService.fetchAssets(ids: selectedIds)
-        // RAWs iOS can't read: asked once, before the studio opens (FS-03.04b AC-18).
-        let unreadable = dependencies.unsupportedRAWIndex.assetIds
-        Task { @MainActor in
-            guard let kept = await SelectionCreatePrompt.resolve(.video, pickedIds: picked, assets: assets, unreadable: unreadable)
-            else { return }
-            // FS-12.19: a selection gets the quick screen, never the bare studio.
-            quickVideoLaunch = QuickVideoLaunch(assets: kept, title: album.name)
         }
     }
 
@@ -802,7 +775,6 @@ struct SmartAlbumDetailScreen: View {
             onDeselect: { toggleSelection(of: $0) },
             onDeselectAll: { selectedIds = [] },
             onCollage: { presentCollage(model) },
-            onVideo: { presentVideoStudio(model) },
             onMarkup: {
                 navigation.openMarkup(selectedIds.first, dependencies: dependencies) { saved in
                     stopSelecting()

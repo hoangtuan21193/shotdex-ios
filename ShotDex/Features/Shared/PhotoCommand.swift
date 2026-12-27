@@ -9,7 +9,6 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
     case combine
     case cull
     case collage
-    case video
     case markup
     case resize
     /// Writes the selection to a folder in Files or a saved server (FS-03.07b).
@@ -33,7 +32,6 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
         case .combine: String(localized: "Combine Photos", comment: "Photo command")
         case .cull: MarkCopy.cull
         case .collage: String(localized: "Create Collage", comment: "Photo command")
-        case .video: String(localized: "Create Video", comment: "Photo command")
         case .markup: AppCommand.markup.title
         case .resize: String(localized: "Resize", comment: "Photo command")
         case .export: ExportCopy.command
@@ -56,7 +54,6 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
         case .combine: "square.3.layers.3d"
         case .cull: "flag.2.crossed"
         case .collage: "rectangle.split.2x2"
-        case .video: "film"
         case .markup: "pencil.tip.crop.circle"
         case .resize: "arrow.down.right.and.arrow.up.left"
         case .export: "square.and.arrow.up.on.square"
@@ -81,7 +78,6 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
         case .combine: .combine
         case .cull: .startCullingPass
         case .collage: .createCollage
-        case .video: .createVideo
         case .markup: .markup
         case .resize: .resize
         case .export: .exportPhotos
@@ -116,7 +112,7 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
     /// What works on a file: the album's rows minus the Photos-only ones,
     /// in the album's order, then the server's own Import (FS-17.06 §3).
     static let serverSelectionMenu: [PhotoCommand] = [
-        .combine, .collage, .video, .markup, .resize, .exportEXIF, .saveToPhotos,
+        .combine, .collage, .markup, .resize, .exportEXIF, .saveToPhotos,
     ]
 
     /// The long-press menu of a server photo, before the Files group.

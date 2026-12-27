@@ -34,16 +34,10 @@ dựng bằng `MemoryBuilder`). Bỏ vì:
 
 Đừng thêm lại dưới tên khác nếu nó vẫn chỉ là chuyến đi + nơi chụp + một năm.
 
-## 4. Nút dựng phim
+## 4. Nút dựng phim — đã bỏ
 
-màn danh sách ảnh có nút **film** ở toolbar, mở thẳng Video Studio với **đúng thứ tự
-đang hiện**.
-
-- Một chuyến đi vốn đã là một chuỗi ảnh được chọn và xếp sẵn — phần khó nhất của việc dựng
-  phim. Phần còn lại thuộc về timeline, nên nút này **giao ảnh qua** chứ không tự dựng sẵn một cuốn phim
-  không ai đặt.
-- Giới hạn **60 clip** (~2 phút ở thời lượng ảnh mặc định): project giữ mọi clip trong bộ nhớ, và một
-  chuyến đi 400 ảnh sẽ ra một timeline không ai thao tác nổi.
+Nút **film** ở toolbar của màn danh sách ảnh và hàng Make Video trong album đã bỏ 2026-12-27 cùng mọi lối vào
+Video Studio và Quick Video ([01b §5](01b-album-management-and-creations.md#5-creations)).
 
 ## 5. Tiêu chí nghiệm thu
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// The iPad frame's way into the menu bar (FS-21 K7): **one object per
 /// window**, its closures refreshed on every render of the frame — a
 /// focused value that changed with every render (a struct of closures) had
-/// the scene re-render forever (`VideoStudioKeyboardTarget`, measured).
+/// the scene re-render forever (measured).
 @MainActor
 final class ShellCommandTarget {
     var perform: (AppCommand) -> Void = { _ in }
@@ -44,11 +44,10 @@ extension FocusedValues {
 /// Window is replaced (few-windows rule, 2026-11-23), and the Window menu
 /// keeps only the system's rows. Every row is off while the window has no
 /// frame (a phone-sized window — the phone layout keeps its own buttons and
-/// tabs), while a cover with keys of its own is up (Video Studio, Markup,
+/// tabs), while a cover with keys of its own is up (Markup,
 /// viewer, Compare, burst frames, culling) or a sheet is open.
 struct ShellCommands: Commands {
     @FocusedValue(\.shellCommands) private var state: ShellCommandState?
-    @FocusedValue(\.videoStudioKeyboard) private var videoStudio: VideoStudioKeyboardState?
     @FocusedValue(\.shellIsCovered) private var shellIsCovered: Bool?
 
     var body: some Commands {
@@ -76,7 +75,7 @@ struct ShellCommands: Commands {
 
     /// The live state, or nil while nothing in the frame should answer.
     private var activeState: ShellCommandState? {
-        videoStudio == nil && shellIsCovered != true ? state : nil
+        shellIsCovered != true ? state : nil
     }
 
     @ViewBuilder
@@ -225,7 +224,6 @@ struct ShellCommandPublisher: View {
             var offered: Set<AppCommand> = [.delete]
             if bar.onCompare != nil { offered.insert(.compare) }
             if bar.onCollage != nil { offered.insert(.createCollage) }
-            if bar.onVideo != nil { offered.formUnion([.createVideo, .newVideoProject]) }
             if bar.onMarkup != nil { offered.insert(.markup) }
             if bar.onCombine != nil { offered.insert(.combine) }
             if bar.onCompress != nil { offered.insert(.resize) }
@@ -276,7 +274,7 @@ struct ShellCommandPublisher: View {
             if usable { enabled.insert(command) }
         }
         if enabled.contains(.exportPhotos) || enabled.contains(.exportEXIF) { enabled.insert(.exportMenu) }
-        if !enabled.isDisjoint(with: [.createCollage, .createVideo, .markup]) { enabled.insert(.create) }
+        if !enabled.isDisjoint(with: [.createCollage, .markup]) { enabled.insert(.create) }
         return enabled
     }
 }
