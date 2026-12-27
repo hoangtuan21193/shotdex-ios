@@ -96,7 +96,8 @@ final class MacMarkupSession: Identifiable {
         if let message = index.message(for: assetId) { throw .unreadableRAW(name: row.name, message) }
         let choice = EditSourceChoice(resources: found.resources, rawIsReadable: !index.isCameraUnreadable(assetId: assetId))
         var source: PhotoEditSource?
-        if choice.isPair {
+        // Only the picture has another app's edit: no file to choose (AC-94).
+        if choice.isPair, !(await service.isEditedElsewhere(asset)) {
             source = askVersion(choice)
             if source == nil { throw .cancelled }
         }
@@ -160,6 +161,30 @@ final class MacMarkupSession: Identifiable {
         case .alertSecondButtonReturn: return .rendered
         default: return nil
         }
+    }
+
+    // MARK: Leaving
+
+    /// The session on screen, for Quit to ask about.
+    static private(set) weak var open: MacMarkupSession?
+
+    func isShown(_ shown: Bool) {
+        if shown { Self.open = self } else if Self.open === self { Self.open = nil }
+    }
+
+    /// Layers not saved, or a save still writing: the page does not go by itself.
+    var holdsThePage: Bool { model.hasChanges || model.isSaving }
+
+    /// Asks before unsaved layers go (another place, or Quit). A save under
+    /// way is never cut off: false, without a question.
+    func confirmLeaving() -> Bool {
+        guard !model.isSaving else { NSSound.beep(); return false }
+        guard model.hasChanges else { return true }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Discard changes?")
+        alert.addButton(withTitle: String(localized: "Keep Editing"))
+        alert.addButton(withTitle: String(localized: "Discard Changes", comment: "Markup: close without saving")).hasDestructiveAction = true
+        return alert.runModal() == .alertSecondButtonReturn
     }
 
     static func say(_ refusal: Refusal) {

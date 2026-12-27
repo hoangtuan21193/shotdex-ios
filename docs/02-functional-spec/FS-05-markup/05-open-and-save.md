@@ -43,6 +43,8 @@ có lớp nào.
 - Mac: ◀, ⌘[ và Esc là Close (Esc bỏ chọn lớp trước); ⌘S mở màn Save, ⌘Z / ⇧⌘Z, ⌥⌘I ẩn hiện inspector, ⌫ xoá lớp
   đang chọn. Đang gõ trong ô chữ hay ô cỡ chữ thì ⌘Z, Esc và ⌫ là của ô đó. Mở từ lưới thì sidebar ẩn, đóng thì hiện lại.
 - Close khi đã đổi: hộp hỏi **Discard Changes** (đỏ) và **Keep Editing**. Chưa đổi thì đóng luôn.
+- Mac: còn lớp chưa lưu mà sang chỗ khác (menu Go, sidebar) hay thoát app (⌘Q) thì cũng hỏi câu đó; cửa sổ không đóng được
+  (⌘W, nút đỏ mờ). Đang lưu dở thì ở nguyên màn Markup.
 
 ## 4. Màn Save Markup
 
@@ -135,6 +137,7 @@ album thì nó vào cả album đó.
 | AC-94 | cặp RAW+JPEG đã sửa ở app khác | mở Markup, thêm lớp, Save Changes | không hỏi bản nào; ảnh lưu có cả bản sửa kia và lớp | `MarkupSaveTests.anotherAppsEditOfAPairStaysUnderTheLayers` với RAW mẫu X-T4; trên Mac: chưa chạy |
 | AC-95 | ảnh 48MP có nét vẽ, chữ, kính lúp | Save as Copy | ra 8064×6048; bộ nhớ đỉnh tăng < 900MB | `MarkupModelTests.a48MPSaveStaysInMemory` — máy ảo iPhone 17 26.5, 2026-12-27: tăng 524MB (196 → 720MB); máy thật: chưa |
 | AC-96 | Markup đang mở, ảnh bị sửa ở nơi khác | Save Changes | không ghi đè bản sửa kia, báo lý do, lớp còn nguyên; Save as Copy vẫn được | `MarkupSaveTests.anEditMadeMeanwhileIsNotWrittenOver` |
+| AC-97 | Mac, 1 lớp chưa lưu | Go › Albums, ⌘W, ⌘Q | hỏi Discard changes?; Keep Editing giữ lớp và ở lại; ⌘W không đóng; Discard Changes tới Albums | `mac-markup-leave.json` (thư viện demo) + ảnh, 2026-12-27; lúc đang lưu dở: chưa |
 
 **Chưa chứng minh được:** trên Mac: lưu thật vào Photos (Save as Copy, Save Changes) và ảnh vừa ở Photos vừa ở
 thư mục — bản demo thay Photos bằng file tạm, app Mac không chạy trên thư viện thật; bộ nhớ AC-95 trên máy thật. Trình xem

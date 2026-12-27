@@ -1,0 +1,157 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "viewer",
+    "-ShotDexExportTest",
+    "-ShotDexAppearance",
+    "light"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "resize",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "viewer.markup"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.add.text",
+   "seconds": 15
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "markup.add.rectangle"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "01-layer"
+  },
+  {
+   "action": "menu",
+   "text": "Go>Albums"
+  },
+  {
+   "action": "waitFor",
+   "label": "Discard changes?",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "02-asked"
+  },
+  {
+   "action": "click",
+   "label": "Keep Editing"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.add.text",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "03-kept"
+  },
+  {
+   "action": "dump",
+   "name": "03-kept"
+  },
+  {
+   "action": "key",
+   "text": "w",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.text"
+  },
+  {
+   "action": "key",
+   "text": "q",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "waitFor",
+   "label": "Discard changes?",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "03b-quit"
+  },
+  {
+   "action": "click",
+   "label": "Keep Editing"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.text"
+  },
+  {
+   "action": "menu",
+   "text": "Go>Albums"
+  },
+  {
+   "action": "waitFor",
+   "label": "Discard changes?",
+   "seconds": 5
+  },
+  {
+   "action": "click",
+   "label": "Discard Changes"
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "04-albums"
+  },
+  {
+   "action": "dump",
+   "name": "04-albums"
+  }
+ ]
+}

@@ -137,6 +137,7 @@ sổ riêng là tuỳ chọn.
 ## 8. Accent (D11)
 
 - Accent luôn là amber của ShotDex, không theo accent hệ thống. Không có hàng Accent Color trong Settings.
+- Trang luôn tối (editor, Markup, Collage, Resize, Combine, Cull) đóng lại thì cửa sổ về đúng giao diện sáng/tối của máy ngay.
 - Nút mặc định và highlight menu dùng bản đậm (#A35E0A sáng / #EB9526 tối, chữ trắng / đen); glyph, vòng chọn,
   tiến độ dùng accent thường. Tầng D: highlight menu #EB9526 chữ đen.
 - Luật chọn: vòng amber (ô lưới) · nền amber (menu, hàng bảng đang focus) · nền xám (sidebar, bảng không focus) ·

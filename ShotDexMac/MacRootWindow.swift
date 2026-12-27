@@ -79,6 +79,8 @@ struct MacRootWindow: View {
     /// Image › Create › Markup and the viewer's Markup open (board `MAC_Markup`).
     @State private var markup: MacMarkupSession?
     @State private var isOpeningMarkup = false
+    /// The place is being put back under Markup, not changed.
+    @State private var staysInMarkup = false
     /// The sidebar as it was before Markup over the grid hid it.
     @State private var columnsBeforeMarkup: NavigationSplitViewVisibility?
     /// Image › Choose Frames… open (board `MAC_BurstFrames`).
@@ -430,6 +432,8 @@ struct MacRootWindow: View {
             }
         }
         .tint(MacTheme.accent)
+        .modifier(MacWindowLook(isDarkPage: editor != nil || resize != nil || videoCompress != nil || collage != nil
+                                    || markup != nil || combine != nil || cullRequest != nil))
         .modifier(MacActivityToolbar())
         .confirmationDialog(String(localized: "Revert to the original?", comment: "Mac editor: confirm Revert to Original"),
                             isPresented: $asksEditorRevert) {
@@ -499,6 +503,18 @@ struct MacRootWindow: View {
         .onChange(of: dependencies.sourcesModel.rows) { reloadSources() }
         // Back from an album returns where it was opened from (Albums, or the sidebar's last place).
         .onChange(of: selection) { old, new in
+            if staysInMarkup { staysInMarkup = false; return }
+            // Unsaved layers: back to where they are, then asked (FS-05.05 AC-97).
+            if let markup, markup.holdsThePage {
+                staysInMarkup = true
+                selection = old
+                Task {
+                    guard markup.confirmLeaving() else { return }
+                    self.markup = nil
+                    selection = new
+                }
+                return
+            }
             // Another place: the viewer belongs to the one it was opened in,
             // and a run's log gives way to it.
             viewerId = nil
@@ -3481,4 +3497,20 @@ private struct MacRefundNoticeTrigger: Equatable {
     let state: AccessState
     let isChecked: Bool
     let isActive: Bool
+}
+
+/// The window's look, always said outright. A page that asks for dark and goes
+/// leaves dark behind it in a light window: white names on white, a toolbar
+/// with no icons to see.
+private struct MacWindowLook: ViewModifier {
+    let isDarkPage: Bool
+    @State private var isDarkApp = Self.isDark(NSApp.effectiveAppearance)
+
+    func body(content: Content) -> some View {
+        content
+            .preferredColorScheme(isDarkPage || isDarkApp ? .dark : .light)
+            .onReceive(NSApp.publisher(for: \.effectiveAppearance)) { isDarkApp = Self.isDark($0) }
+    }
+
+    private static func isDark(_ look: NSAppearance) -> Bool { look.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua }
 }

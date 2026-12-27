@@ -250,6 +250,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // A video exporting: asked first; Keep Exporting keeps the app open.
         guard MacVideoStudioController.confirmQuitDuringExport() else { return .terminateCancel }
+        if let markup = MacMarkupSession.open, markup.holdsThePage {
+            MacMainWindow.bringForward()
+            guard markup.confirmLeaving() else { return .terminateCancel }
+        }
         // Edits held because saving needs ShotDex Unlock (FS-27 §5): asked
         // first — Unlock in their editor, Discard Changes, or stay.
         // Saving allowed by now (bought, or the read answered): parked edits are written, no question.

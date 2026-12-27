@@ -36,7 +36,13 @@ struct MacMarkupPage: View {
         .navigationSubtitle(session.subtitle)
         .toolbar { toolbar }
         .task { await model.load() }
-        .onDisappear { model.close() }
+        .onAppear { session.isShown(true) }
+        .onDisappear {
+            session.isShown(false)
+            model.close()
+        }
+        // The window does not close over unsaved layers (FS-05.05 AC-97).
+        .windowDismissBehavior(session.holdsThePage ? .disabled : .automatic)
         .sheet(isPresented: $isSaveShown, onDismiss: { if let saved { close(saved) } }) {
             MacMarkupSaveSheet(session: session) { saved = $0 }
         }
