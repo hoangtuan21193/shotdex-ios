@@ -4,6 +4,8 @@
 · `Domain/Editing/ColorRenderMath.swift` · test `PhotoColorModelsTests` · `ColorRenderMathTests`
 · `ToneCurveMathTests` · cập nhật 2026-09-22
 
+> **Đã bỏ trên mọi thiết bị từ 2026-12-27** cùng trình sửa ảnh ([intent](../../_intents/2026-12-26-library-focus.md)). Tài liệu ở lại tới khi code bị xoá.
+
 **Một câu:** bốn khối chỉnh màu của editor — đủ ba khối màu của Lightroom cộng tone curve — và Depth Blur.
 
 ## Các phần

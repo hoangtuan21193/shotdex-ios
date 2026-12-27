@@ -1,7 +1,7 @@
 # FS-18.03 — Editor và xuất
 
-`FS-18.03` · tier D · board `MAC_Edit` · `MAC_EditPhotos` · `MAC_EditBatch` · `MAC_Export` · các `MAC_Edit*` theo công cụ
-· cập nhật 2026-10-04
+`FS-18.03` · tier D · board `MAC_Export` (vẽ trên màn xem ảnh; các board `MAC_Edit*` đã rời repo 2026-12-27)
+· cập nhật 2026-12-27
 
 **Một câu:** cùng editor và cùng recipe với iPhone, xếp như Lightroom trên desktop — công cụ trên toolbar, inspector
 320 bên phải, filmstrip ở đáy; ảnh thư mục tự lưu, ảnh Photos chốt bằng Done.

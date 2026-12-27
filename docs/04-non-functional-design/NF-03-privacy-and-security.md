@@ -85,7 +85,7 @@ extension widget — widget chỉ đọc bản ghi app để lại trong thư m�
 - **Ba mức cho mỗi lần chia sẻ hay xuất**: All Metadata · No Location · No Metadata. Mặc định nằm ở
   Settings → Sharing và là **All Metadata** (như Photos: toạ độ là một phần hồ sơ của tấm ảnh, và thợ ảnh gửi cho
   khách thường muốn có nó).
-- **Một mặc định cho mọi lối ra**: Share, Save Copy, Paste Edits, Resize và kéo sang app khác.
+- **Một mặc định cho mọi lối ra**: Share, Save Copy, Resize và kéo sang app khác.
 - **No Metadata giữ Copyright và Artist** — quyền tác giả của người chụp, không phải dấu vết về họ.
 - **Save Changes không bao giờ đổi ngày hay vị trí của asset** — ảnh không rời máy, nên nó bỏ qua lựa chọn
   metadata (lựa chọn chỉ nằm ở phần Save Copy của sheet Save).
@@ -118,7 +118,7 @@ extension widget — widget chỉ đọc bản ghi app để lại trong thư m�
 
 - Mọi target đều khai **không theo dõi người dùng**; ngoài phiếu hỗ trợ và thời tiết ở trên **không thu thập dữ liệu**: lời gọi mạng chỉ tới các dịch vụ nêu ở
   ngoại lệ §2–§2d và tới server/dịch vụ người dùng tự cài, không có thư viện phân tích hay báo lỗi nào, và việc nhận diện người/thú chạy **hoàn toàn trên máy**.
-- **Nhận dạng giọng nói chỉ chạy trên máy** (phụ đề Video Studio, [FS-12.14](../02-functional-spec/FS-12-video-studio/14-captions.md)):
+- **Nhận dạng giọng nói chỉ chạy trên máy** (phụ đề Video Studio, *đã bỏ 2026-12-27*, [FS-12.14](../02-functional-spec/FS-12-video-studio/14-captions.md)):
   không có model trên máy thì không chạy, không bao giờ rơi sang máy chủ.
 - Trình build tự đưa bản khai vào phần tài nguyên — đã kiểm bản build ra: **mọi bản khai (app, extension, ShotDexKit) nằm đúng chỗ**; bản khai row 29p trùng từng byte với bản trong gói build Debug 2026-11-27 — `ShotDex.app/PrivacyInfo.xcprivacy` (iOS, build/sim) và
   `ShotDex.app/Contents/Resources/PrivacyInfo.xcprivacy` (Mac, build/mac); iOS và Mac giờ khác nhau đúng một mục (Coarse Location chỉ ở iOS).

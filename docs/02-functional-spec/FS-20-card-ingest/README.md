@@ -31,7 +31,7 @@ Lý do FS-10 bị bỏ ("ShotDex không quản lý file") không còn đúng khi
 - Xoá hay format thẻ sau khi nhập — vì format phải làm trên máy ảnh; app xoá nhầm là mất bản duy nhất.
 - Nhập vào Photos — Photos có màn nhập riêng của hệ thống.
 - Sửa nội dung file ảnh — file chép nguyên byte; mọi thứ app ghi nằm trong `.xmp` (D3).
-- Áp preset chỉnh màu lúc nhập — chưa ai đòi; làm sau bằng Paste Edits.
+- Áp preset chỉnh màu lúc nhập — ShotDex không chỉnh màu.
 
 ## 4. Lối vào và nhận thẻ
 

@@ -20,5 +20,5 @@
 - Gặp giới hạn nền tảng (PhotoKit, iCloud) → **không âm thầm giả lập dữ liệu**; mô tả rõ giới hạn và
   làm phương án thực tế tốt nhất.
 
-Việc sau MVP (editor, collage, video studio, extension) không theo phase nữa mà theo quy trình sáu
+Việc sau MVP (collage, ghép ảnh, Markup, backup, extension) không theo phase nữa mà theo quy trình sáu
 giai đoạn của [PROCESS.md](../PROCESS.md).

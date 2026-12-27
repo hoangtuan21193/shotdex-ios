@@ -55,7 +55,7 @@ Mở ShotDex **ngay trong app Photos**.
   mở lại trong extension thì slider hiện nguyên trạng, mở trong ShotDex thì editor đầy đủ thấy cùng một bản sửa.
 - Giao diện là một view, **không dựng từ storyboard** — một file storyboard chỉ để khởi tạo một view là file
   chỉ có thể mục nát.
-- **Chỉ ảnh tĩnh**: renderer làm việc trên ảnh, còn video cần cả pipeline của Video Studio.
+- **Chỉ ảnh tĩnh**: renderer làm việc trên ảnh, còn video cần một pipeline riêng.
 
 ## 4. Hai luật bộ nhớ của extension — hồ sơ (đã bỏ 2026-09-22)
 

@@ -8,7 +8,7 @@ the Mac boards in `docs/design/mac/project/` (the visual source), and the CURREN
 ## What stays from the Mac
 Floating Liquid Glass sidebar (Library · Sources · Collections · Utilities groups), glass toolbar capsules on top,
 inspector column on the right, dense grid, tokens (LIGHT/DARK, accentFill, menu, sheet, scrim, rowAlt), amber
-accent always, tier D exactly as DESIGN.md (Editor, Compare, Resize, Collage, Combine, Video Studio dark), chart
+accent always, tier D exactly as DESIGN.md (Markup, Compare, Resize, Collage, Combine dark), chart
 style C, one prominent toolbar action, no destructive prominent action, 10px text floor → **iPad floor 11px**.
 
 ## What changes for iPad (touch first)

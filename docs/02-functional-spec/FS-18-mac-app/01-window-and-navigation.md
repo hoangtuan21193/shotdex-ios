@@ -1,6 +1,6 @@
 # FS-18.01 — Cửa sổ và điều hướng
 
-`FS-18.01` · board `Main` · `MAC_EmptyLibrary` · `MAC_VideoStudioCompact` · luật vẽ ở
+`FS-18.01` · board `Main` · `MAC_EmptyLibrary` · luật vẽ ở
 [MAC_STYLE.md](../../design/mac/MAC_STYLE.md) · cập nhật 2026-10-04
 
 **Một câu:** một cửa sổ chính gồm sidebar nguồn ảnh, toolbar và inspector; Viewer và Markup mở ngay trong nó, cửa

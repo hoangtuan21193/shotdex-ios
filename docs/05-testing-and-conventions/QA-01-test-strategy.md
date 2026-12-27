@@ -42,8 +42,6 @@ Chụp lại chỉ bằng file đánh dấu trong `build/`, và lần chụp nà
 
 | Vùng | Trạng thái |
 |---|---|
-| Model và các lớp dựng, ghép, xuất của Video Studio | **không có test** — đây là vùng lỗi đã được báo |
-| Tiêu chí nghiệm thu của Video Studio và của editor ảnh | chưa viết |
 | Hiệu năng, bộ nhớ | không có cổng chặn hồi quy ([NF-01](../04-non-functional-design/NF-01-performance.md)) |
 | Trợ năng | không có test tự động |
 

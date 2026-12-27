@@ -114,7 +114,7 @@ keyword, title, caption đi vào sidecar `.xmp` cạnh mọi bản sao file (D3)
   iPhone/iPad/Duo: chỗ nút Save là một nút tròn xám (không màu nhấn) ✓ "Edited · Saved" — "Original" khi chưa sửa;
   bấm mở menu "Saved as you edit. The file itself never changes." + **Revert to Original** (về recipe
   rỗng, editor vẫn mở). Recipe ghi sau khi chỉnh đứng yên 0,5 s và khi đóng editor (`PhotoRecipeStore`,
-  `PhotoEditOrigin.fileCopy`), rồi xếp hàng ghi sidecar. Board iPhone `PH38_EditFileCopy`.
+  `PhotoEditOrigin.fileCopy`), rồi xếp hàng ghi sidecar. Board `PH38_EditFileCopy` đã rời canvas 2026-12-27 cùng trình sửa ảnh.
   Chưa làm: bản sao chỉ ở server (cần tải về như FS-17.06) — Edit chưa hiện cho ảnh đó.
 - Recipe ở **database theo id ảnh** — bản làm việc, chung mọi bản sao — **và** trong vùng ShotDex của sidecar, để đi theo
   ổ giữa các máy. Lightroom bỏ qua vùng này.

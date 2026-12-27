@@ -28,7 +28,7 @@
 | Giao diện | SwiftUI; dùng UIKit ở chỗ cần hiệu năng và phân trang — lưới ảnh, khung phóng, và bộ lật trang của viewer |
 | Thư viện ảnh | PhotoKit: xin quyền, lấy ảnh, cache thumbnail, theo dõi thay đổi |
 | Đọc EXIF | ImageIO — đọc thuộc tính, **không giải mã ảnh** |
-| Render editor | Core Image, kernel tự viết bằng Metal ([FS-16](../02-functional-spec/FS-16-metal-kernels.md)); PencilKit cho phần vẽ tay ([FS-05](../02-functional-spec/FS-05-markup/README.md)) |
+| Render ảnh (Markup, xoay, resize, xuất, ghép ảnh) | Core Image, kernel tự viết bằng Metal ([FS-16](../02-functional-spec/FS-16-metal-kernels.md)); PencilKit cho phần vẽ tay ([FS-05](../02-functional-spec/FS-05-markup/README.md)) |
 | Database | GRDB trên SQLite — tổng hợp bằng SQL cho phần lọc và thống kê |
 | Biểu đồ | Swift Charts (cột, phân bố, vành khuyên) |
 | Trạng thái và tiêm phụ thuộc | cơ chế quan sát của Swift + môi trường của SwiftUI |

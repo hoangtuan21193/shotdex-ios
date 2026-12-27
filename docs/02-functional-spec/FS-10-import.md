@@ -35,7 +35,7 @@ Library và nút ở Collections đều đã bị bác).
 
 | Ở lại | Vì |
 |---|---|
-| `PhotoLibraryService.importFile(at:isVideo:)` | Video Studio, Photo Detail, kéo-thả (`PhotoDropImport`) cùng dùng để ghi file vào thư viện |
+| `PhotoLibraryService.importFile(at:isVideo:)` | Photo Detail, kéo-thả (`PhotoDropImport`) cùng dùng để ghi file vào thư viện |
 | Share extension (`ShotDexShare`, EX-03) | lối của hệ thống, không phải lối trong app; có model riêng, không gọi `ImportService` |
 | Shortcuts/Siri (EX-04) | không có intent nào gọi Import (đã kiểm) |
 | enum `PhotoFileType` | Library, bộ lọc, Search và SQL builder cùng dùng |
@@ -53,7 +53,7 @@ Library và nút ở Collections đều đã bị bác).
 | AC-3 | toàn bộ project | build scheme `ShotDex` (app + widget + share) | `BUILD SUCCEEDED`, không cảnh báo mới | ✅ `BUILD SUCCEEDED`; cảnh báo duy nhất là `usesToolRail` có sẵn ở `VideoStudioScreen.swift:276` |
 | AC-4 | bộ test đầy đủ | chạy `ShotDexTests` | xanh (trừ test đỏ có sẵn không liên quan) | ✅ 1224/1229 xanh sau khi gỡ; `SettingsSearchTests` cập nhật còn 37 hàng (Photo Library 13); 4 test panorama đỏ có sẵn (cần thư viện ảnh trên simulator), không liên quan. Suite phân loại đuôi file đi cùng code của nó |
 | AC-5 | một ảnh đã có trong thư viện (kể cả ảnh từng nhập bằng Import) | mở lại app sau bản build mới | ảnh vẫn trong lưới Library, metadata còn | ✅ dump `phone-settings.json`: lưới Library vẫn "19 Photos" sau bản build mới; Import không có bảng/cột riêng |
-| AC-6 | Video Studio xuất video, Photo Detail lưu khung video, kéo-thả ảnh vào Library | làm từng việc | vẫn ghi được asset mới (`importFile` còn nguyên) | ✅ ở mức code (chưa chạy lại từng luồng): build xanh, `importFile` còn nguyên, gọi từ `AppDependencies.swift:150` (Video Studio), `PhotoDetailScreen.swift:852`, `PhotoDropImport.swift:47` |
+| AC-6 | Photo Detail lưu khung video, kéo-thả ảnh vào Library | làm từng việc | vẫn ghi được asset mới (`importFile` còn nguyên) | ✅ ở mức code (chưa chạy lại từng luồng): build xanh, `importFile` còn nguyên, gọi từ `AppDependencies.swift:150` (Video Studio), `PhotoDetailScreen.swift:852`, `PhotoDropImport.swift:47` |
 | AC-7 | String Catalog | tìm các khoá chỉ Import dùng ("Import Photos", "Hide Photos Already Imported"…) | không còn khoá nào chỉ phục vụ Import | ✅ 24 khoá chỉ Import dùng gỡ khỏi `Localizable.xcstrings` (stage trên bản HEAD, gỡ cùng trong bản làm việc) — gồm `Import Photos`, `Hide Photos Already Imported`, `Choose Folder`… |
 
 **Chưa chứng minh được:** không còn.

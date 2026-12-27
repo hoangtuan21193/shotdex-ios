@@ -488,7 +488,7 @@ Immich: mỗi ảnh mới được kiểm ngay sau khi có vector; mỗi ảnh c
 - Không chặn index: lô index chỉ ghi "có thay đổi" rồi đi tiếp. Lượt tự kiểm bắt đầu sau **30 s yên** kể từ lô cuối — nhiều
   lô liền nhau tính một lượt; thay đổi đến khi đang chạy thì chạy thêm một lượt, không mất. Một lần gom lại một lúc cho cả
   app (nút Check, sửa cache khi mở, tự kiểm). Chạm **Check Library** thì lượt tự kiểm dừng và nhường.
-- Low Power / máy nóng / editor-Video Studio mở được kiểm lại trước mỗi lô 200 ảnh và trước khi gom; gặp thì dừng, lô index
+- Low Power / máy nóng / công cụ tầng D mở được kiểm lại trước mỗi lô 200 ảnh và trước khi gom; gặp thì dừng, lô index
   kế (hoặc nút Check) làm tiếp.
 - Không tự chạy khi: Low Power Mode, máy nóng (`.serious` trở lên), đang trong editor/video studio, chưa từng Check.
 - Mở Duplicates vẫn **chỉ đọc cache**; ảnh mới đã nằm sẵn trong nhóm. Màn đang mở thì đọc lại cache khi lượt tự kiểm xong

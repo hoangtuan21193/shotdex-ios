@@ -105,7 +105,7 @@
   (MAC_STYLE v3). Inspector và sheet Info đi theo; luật "luôn tối" của FS-02.03b §2 bỏ. **Đã ship** qua FS-02 §8 D2
   (chrome hiện → `systemBackground`, chrome ẩn → đen; AC-7 iPad sáng + tối ✅).
 
-## 4. Editor ngang — `IP1_Edit` … `IP24_FileName`
+## 4. Đã bỏ: Editor ngang — `IP1_Edit` … `IP24_FileName`
 
 *2026-12-27:* không còn lối vào Editor trên iPad ([FS-05.05 §2](../FS-05-markup/05-open-and-save.md)); §4–§5b còn đây tới khi code bị xoá.
 

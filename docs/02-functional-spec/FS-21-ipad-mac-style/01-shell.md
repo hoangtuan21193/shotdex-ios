@@ -132,5 +132,5 @@ dựng từ sidebar và toolbar của hệ thống.
 ## 8. Con trỏ và Pencil
 
 - Hover chỉ thêm vùng sáng; không lệnh nào cần hover. Nút icon có tooltip tên lệnh khi rê con trỏ.
-- Kéo bằng con trỏ trên lưới = chọn dải (như kéo hai ngón). Pencil = ngón tay, trừ trong Editor và Video Studio.
+- Kéo bằng con trỏ trên lưới = chọn dải (như kéo hai ngón). Pencil = ngón tay, trừ trong Markup.
 

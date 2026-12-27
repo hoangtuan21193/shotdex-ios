@@ -162,7 +162,7 @@ Zoom toggle = **Z** in Viewer, Full Screen, Compare, Cull · Space = Quick Look 
 
 ## Names and data
 "Resize" (not Compress) · "Combine Photos" for panorama/HDR/focus/stack exposures · "Merge" only in Duplicates ·
-"Copy Edits/Paste Edits" · "Rotate Counterclockwise/Clockwise" · "On Server" · US spelling, title case for
+"Rotate Counterclockwise/Clockwise" · "On Server" · US spelling, title case for
 commands/buttons, sentence case for descriptions. Camera names as in `ShotDex/Resources/sensor_database.json`
 ("Sony A7 IV"). Sample library is ONE library: Canon EOS R6 Mark II 18,240 is the top camera everywhere
 (Statistics too), then Sony A7 IV, Fujifilm X-T5, iPhone 16 Pro. Today = **Sunday, October 4, 2026**; Sep 28, 2026
@@ -225,6 +225,6 @@ photos, not Creations entries (FS-06.01b) · Duplicates has no "Keep Both" (FS s
   capsule — cell **34×32**, glyph **14pt** (`MacEditorMetrics.glyphCell/glyphSize`), name in the tooltip and for
   VoiceOver; Show ▾ becomes its filter glyph (filled when not All).
 - Cull carries no system sidebar toggle (its own Back is the left button).
-- The photo editor and Video Studio have no way in on the Mac since 2026-12-27 (FS-18.01 §5a); `MAC_Edit*`, `MAC_Video*Studio*`,
-  `MAC_VideoClipSelected`, `MAC_VideoText`, `MAC_VideoExport` and `MAC_VideoProjects` stay until their code is deleted.
+- The photo editor and Video Studio have no way in on the Mac since 2026-12-27 (FS-18.01 §5a); their boards (`MAC_Edit*`,
+  `MAC_VideoStudio*`, `MAC_VideoClipSelected`, `MAC_VideoText`, `MAC_VideoExport`, `MAC_VideoProjects`) left the repo the same day; git has them.
 

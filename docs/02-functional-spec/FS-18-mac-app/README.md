@@ -59,9 +59,9 @@ Mỗi màn cửa sổ chính là board 1440×900; cửa sổ phụ vẽ đúng c
 | Xem ảnh | `MAC_Viewer` · `MAC_ViewerFullScreen` · `MAC_GetInfo` (420×640) · `MAC_Cull` |
 | Collections | `MAC_Collections` · `MAC_AlbumDetail` · `MAC_SmartAlbumEditor` · `MAC_OnThisDay` · `MAC_Duplicates` · `MAC_Creations` |
 | Statistics | `MAC_Statistics` · `MAC_StatisticsCamera` · `MAC_ChartEditor` · `MAC_ChartStyle` |
-| Editor | `MAC_Edit` · `MAC_EditPhotos` · `MAC_EditColor` · `MAC_EditCrop` · `MAC_EditMask` · `MAC_EditHeal` · `MAC_EditMarkup` · `MAC_EditPresets` · `MAC_EditBatch` · `MAC_Export` |
+| Xuất | `MAC_Export` |
 | Công cụ tầng D | `MAC_Compress` (Resize) · `MAC_Collage` · `MAC_Merge` (Combine Photos) |
-| Video | `MAC_VideoStudio` · `MAC_VideoStudioCompact` (1180×760) · `MAC_VideoClipSelected` · `MAC_VideoText` · `MAC_VideoExport` · `MAC_VideoProjects` |
+| ~~Editor, Video~~ | đã bỏ 2026-12-27 (01 §5a): `MAC_Edit*`, `MAC_VideoStudio*`, `MAC_VideoClipSelected`, `MAC_VideoText`, `MAC_VideoExport`, `MAC_VideoProjects` |
 | Cửa sổ phụ | `MAC_SettingsGeneral` · `MAC_SettingsSources` · `MAC_SettingsEditing` · `MAC_SettingsServers` · `MAC_CameraDatabase` (720×640) · `MAC_Support` (760×600) |
 
 ## Quyết định nền
@@ -82,7 +82,7 @@ Mỗi màn cửa sổ chính là board 1440×900; cửa sổ phụ vẽ đúng c
 | Board | Lệch | Đúng là |
 |---|---|---|
 | `MAC_MenuBar` | File còn **Import from Server… ⇧⌘I**; thiếu **Import from Card…** | bỏ dòng server (D5); thêm dòng thẻ (D8, FS-20) |
-| `MAC_Edit`, `MAC_EditPhotos`, `MAC_Export` | nút chữ ghi "Revert" | "Revert to Original…" như menu Edit (một lệnh, một tên) |
+| `MAC_Edit`, `MAC_EditPhotos` *(đã bỏ)* | nút chữ ghi "Revert" | "Revert to Original…" như menu Edit (một lệnh, một tên) |
 | `MAC_Statistics`, `MAC_StatisticsCamera` | "Sony α7 IV", "iPhone 16 Pro", số máy khác bảng của Library | tên theo cơ sở dữ liệu cảm biến ("Sony A7 IV"); một bảng số cho cả canvas |
 | `MAC_ContextMenu` | album "Client Proofs" trong Add to Album | album có trong `MAC_Collections` |
 | `canvas.json` | tiêu đề `MAC_Export` còn nhắc "Save Edit" | D16 đã bỏ segment đó; board đã đúng |

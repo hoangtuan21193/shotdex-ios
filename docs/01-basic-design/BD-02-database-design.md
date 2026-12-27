@@ -72,7 +72,7 @@ Có chỉ mục trên: tên máy và tên ống kính đã chuẩn hoá · ISO �
 | Trạng thái index | điểm chạy tiếp · lần index cuối · mốc thay đổi của thư viện |
 | Smart album | truy vấn đã lưu |
 | Biểu đồ thống kê | id · đặc tả dạng JSON · vị trí |
-| Sản phẩm đã tạo | collage và project video mở lại được ([FS-06.01b](../02-functional-spec/FS-06-collections/01b-album-management-and-creations.md)); project video lưu thành **nháp** từ lần sửa đầu — cột "ngày xuất" rỗng = nháp, mọi dòng có trước `v29-creationDrafts` lấy ngày sửa làm ngày xuất ([FS-12.18 §5](../02-functional-spec/FS-12-video-studio/18-drafts.md)) |
+| Sản phẩm đã tạo | collage mở lại được; project video *(đã bỏ 2026-12-27, dòng cũ chờ migration xoá)* ([FS-06.01b](../02-functional-spec/FS-06-collections/01b-album-management-and-creations.md)); project video lưu thành **nháp** từ lần sửa đầu — cột "ngày xuất" rỗng = nháp, mọi dòng có trước `v29-creationDrafts` lấy ngày sửa làm ngày xuất ([FS-12.18 §5](../02-functional-spec/FS-12-video-studio/18-drafts.md)) |
 | File server | server người dùng khai: giao thức · host · cổng · user · share · thư mục · host key đã tin ([FS-15](../02-functional-spec/FS-15-server-upload/README.md)); mật khẩu ở Keychain |
 | Lịch sử upload | id ảnh · file nào của ảnh · server (id + **tên lúc đẩy**) · đường dẫn · số byte · SHA-256 · lúc nào |
 | Lô upload dở | một lô: id ảnh · connection · folder · Date Folders · loại file · các file đã khớp checksum ([FS-15.02b §4a](../02-functional-spec/FS-15-server-upload/02b-background-upload.md)) |

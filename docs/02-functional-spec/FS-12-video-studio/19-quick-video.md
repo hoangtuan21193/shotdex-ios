@@ -3,6 +3,9 @@
 `FS-12.19` · tier D · `ShotDex/Features/VideoStudio/QuickVideo/` (mới) · `Domain/Video/` (bộ sinh — mới)
 · `Data/Sources/ImportedMusicStore.swift` · test `QuickVideoGeneratorTests` (mới) · cập nhật 2026-12-11
 
+> **Đã bỏ trên mọi thiết bị từ 2026-12-27** (người dùng: "bỏ luôn quick video", [intent](../../_intents/2026-12-26-library-focus.md)). Không có lối vào và không có gì
+> thay thế: ShotDex không tạo video. Tài liệu ở lại tới khi code bị xoá.
+
 **Một câu:** từ một album, một chạm ra video phủ kín màn đang phát — ảnh chuyển động, có chuyển cảnh, đổi đúng nhịp
 nhạc nếu có nhạc — rồi Export ra Ảnh, chiếu lên TV, hoặc mở trong Studio để sửa tiếp.
 

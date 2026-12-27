@@ -109,7 +109,7 @@ không thành sheet. Board dọc vẽ trước `/plan`: Collage, Xuất collage,
 - iPad **không có Import to Library** từ server; muốn có bản trong Photos thì dùng **Save to Photos** — một lệnh xuất
   (FS-19). Board `IP_ServerBrowser` bỏ glyph "In Library"; `IP_MenuBar` bỏ "Import from Server… ⇧⌘I".
 
-## 5. Video Studio iPad (khối M) — `IL*`, `IP1_Main` …
+## 5. Đã bỏ: Video Studio iPad (khối M) — `IL*`, `IP1_Main` …
 
 *2026-12-27:* không còn lối nào mở màn này ([FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations)); mục này chỉ còn mô tả code chưa xoá.
 

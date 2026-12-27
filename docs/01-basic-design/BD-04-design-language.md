@@ -47,7 +47,7 @@ bốn tầng) nằm ở `DESIGN.md` — **không định nghĩa token ở đây*
 - **Accent là một hằng số, không phải một thiết lập**: màu hổ phách của mặt trời trong biểu tượng app, và
   bản dùng cho nền sáng đậm hơn (bản gốc trên nền trắng quá nhạt để đọc như màu của một control). Bộ chọn
   bốn màu accent và mục Appearance trong Settings **đã xoá**.
-- Accent **chỉ dành cho phần app tự vẽ** — nhãn chọn ảnh trên lưới, trạng thái đang bật của editor, biểu đồ.
+- Accent **chỉ dành cho phần app tự vẽ** — nhãn chọn ảnh trên lưới, trạng thái đang bật của công cụ, biểu đồ.
   Lớp giao diện đọc nó qua môi trường; lớp vẽ bằng UIKit (ô lưới) đọc trực tiếp.
 - Kiểu nút **không đọc được giá trị từ môi trường**, nên phải truyền accent vào cho nó.
 

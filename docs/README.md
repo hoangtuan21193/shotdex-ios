@@ -43,12 +43,12 @@ docs/
 ├── 00-overview/              OV-01 mục tiêu · OV-02 công nghệ · OV-03 lộ trình
 ├── 01-basic-design/          BD-01 kiến trúc · BD-02 database · BD-03 index (4 phần)
 │                             BD-04 ngôn ngữ thiết kế · BD-05 quy tắc nghiệp vụ
-├── 02-functional-spec/       FS-01 Library (14) · FS-02 Photo Detail (7) · FS-03 Editor (19)
-│                             FS-04 Màu (3) · FS-05 Markup (5) · FS-06 Collections (13)
+├── 02-functional-spec/       FS-01 Library (14) · FS-02 Photo Detail (7) · FS-03 Editor (19, đã bỏ; Resize và xuất còn dùng)
+│                             FS-04 Màu (3, đã bỏ) · FS-05 Markup (5) · FS-06 Collections (13)
 │                             FS-07 Statistics (3) · FS-08 Settings (7) · FS-09 Onboarding
-│                             FS-10 Import (đã bỏ) · FS-11 Collage (2) · FS-12 Video Studio (26) · FS-13 Support
+│                             FS-10 Import (đã bỏ) · FS-11 Collage (2) · FS-12 Video Studio, Quick Video (26, đã bỏ) · FS-13 Support
 │                             FS-14 Panorama (2) · FS-15 Upload lên file server (5)
-│                             FS-16 Kernel render bằng Metal · FS-17 Tải, sửa ảnh từ file server (6)
+│                             FS-16 Kernel render bằng Metal · FS-17 Tải, Markup ảnh từ file server (6)
 │                             FS-18 App Mac (9) · FS-19 Nguồn ảnh: thư mục, ổ ngoài, server (12)
 │                             FS-20 Nhập từ thẻ nhớ (2) · FS-21 iPad kiểu Mac (7)
 │                             FS-22 Backup lên ổ mạng (4) · FS-24 Nén video · FS-25 Event Albums (4)
@@ -97,9 +97,7 @@ Mục tiêu: **đọc hết một tài liệu trong 5 phút, và sửa một sec
 
 | # | Việc | Giai đoạn |
 |---|---|---|
-| 1 | Tiêu chí nghiệm thu cho `FS-12`, rồi `FS-03` | Design |
-| 2 | Test cho model Video Studio + smoke test export | Build/Test |
-| 3 | Nâng bộ eval từ 5 lên 20–50 ca | Test |
-| 4 | Đối chiếu số trong `NF-01`/`NF-02` với code, bỏ nhãn *(cần xác nhận)* | Design |
-| 5 | Chạy `Tools/gate` đủ 8 lần để `bands.yaml` có baseline | Maintain |
-| 6 | Viết `intent.md` cho việc đang làm dở | Plan |
+| 1 | Nâng bộ eval từ 5 lên 20–50 ca | Test |
+| 2 | Đối chiếu số trong `NF-01`/`NF-02` với code, bỏ nhãn *(cần xác nhận)* | Design |
+| 3 | Chạy `Tools/gate` đủ 8 lần để `bands.yaml` có baseline | Maintain |
+| 4 | Viết `intent.md` cho việc đang làm dở | Plan |

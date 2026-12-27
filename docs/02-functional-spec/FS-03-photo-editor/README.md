@@ -3,6 +3,10 @@
 `FS-03` · tier D · `ShotDex/Features/Editing/` · `Domain/Editing/` · render core ở `ShotDexKit`
 · cập nhật 2026-09-24
 
+> **Đã bỏ trên mọi thiết bị từ 2026-12-27** ([intent](../../_intents/2026-12-26-library-focus.md)). Không còn lối nào mở trình sửa ảnh. Đặt chữ, hình, nét vẽ lên ảnh:
+> [Markup (FS-05)](../FS-05-markup/README.md). Tài liệu này ở lại tới khi code bị xoá. **Vẫn dùng:** [07 Resize](07-resize-and-compression.md),
+> [07b](07b-export-to-files.md) và [07c Xuất ra folder](07c-export-acceptance-criteria.md), và luật RAW ở [04b](04b-unsupported-raw.md).
+
 **Một câu:** editor ảnh đầy đủ — tone, màu, curve, look phim, mask cục bộ, markup — chạy trên cùng một lõi
 render với extension sửa ảnh và các màn khác.
 

@@ -23,7 +23,7 @@ Spec này chỉ phủ các đường **ảnh tĩnh**.
 Resize · Collage.
 
 **Để đợt sau** (người dùng chốt 2026-10-01; mỗi việc một dòng ở `REVIEW_QUEUE.md`, mục *user-wishes wave 1
-follow-ups*): Save All của editor nhiều ảnh · Paste Edits từ lưới · phần trăm cho Combine Photos (Focus Stack,
+follow-ups*): ~~Save All của editor nhiều ảnh · Paste Edits từ lưới~~ (đã bỏ 2026-12-27) · phần trăm cho Combine Photos (Focus Stack,
 HDR, Panorama — hôm nay giữ *"N photos couldn't be downloaded"* + Retry) · luật đủ pixel cho Copy và kéo thả.
 Bảng AC không có dòng nào cho chúng, nên đợt này không làm.
 
@@ -33,7 +33,7 @@ Bảng AC không có dòng nào cho chúng, nên đợt này không làm.
 - Upload to Server: FS-15.02 đã có bước *Preparing* (iCloud) và chép nguyên file, nên không đổi gì.
 - **Dấu iCloud trên ô lưới.** Dấu chỉ có ở viewer, filmstrip và lúc bấm thao tác. Vì hỏi hệ thống cho từng ô
   đang hiện đụng [NF-01](../../04-non-functional-design/NF-01-performance.md) luật 1 và 4.
-- **Video Studio**, kể cả ảnh tĩnh đặt trên timeline: để trọn cho FS-12
+- *(đã bỏ 2026-12-27)* **Video Studio**, kể cả ảnh tĩnh đặt trên timeline: để trọn cho FS-12
   ([FS-12.08 §6](../FS-12-video-studio/08-model-and-v1-limits.md)).
 
 ## 3. Luật chung

@@ -1,7 +1,7 @@
 # FS-18.04 — Các màn còn lại
 
 `FS-18.04` · board `MAC_Collections` · `MAC_AlbumDetail` · `MAC_Statistics` · `MAC_Settings*` · `MAC_CameraDatabase` ·
-`MAC_Collage` · `MAC_Compress` · `MAC_Merge` · `MAC_VideoStudio*` · `MAC_Support` · cập nhật 2026-10-04
+`MAC_Collage` · `MAC_Compress` · `MAC_Merge` · `MAC_Support` · cập nhật 2026-10-04
 
 **Một câu:** mỗi màn của iOS có một chỗ trên Mac — điểm đến ở sidebar, công cụ tầng D trong cửa sổ, Settings và
 Support là sheet trên cửa sổ Library (2026-11-07: ít cửa sổ); Settings là cửa sổ riêng của hệ thống.
