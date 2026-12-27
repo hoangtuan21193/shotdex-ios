@@ -14,7 +14,7 @@ enum UnlockCopy {
     static let subtitle = String(localized: "One purchase. No subscription.", comment: "Unlock sheet: line under the title")
     static let withUnlock = String(localized: "With Unlock", comment: "Unlock sheet: heading over what the purchase adds")
     static let alwaysFree = String(localized: "Always Free", comment: "Unlock sheet: heading over what stays free without the purchase")
-    static let alwaysFreeLine = String(localized: "Browse your library, see every detail and try every editing tool.", comment: "Unlock sheet: the one line under Always Free")
+    static let alwaysFreeLine = String(localized: "Browse your library, see every detail and organize your photos.", comment: "Unlock sheet: the one line under Always Free")
     static let thankYou = String(localized: "Thank you!", comment: "Unlock sheet: headline after ShotDex Unlock is bought")
     static let thankYouLine = String(localized: "Every tool in ShotDex is now yours, on iPhone, iPad and Mac.", comment: "Unlock sheet: line under Thank you!")
     static let restore = String(localized: "Restore Purchases", comment: "Unlock sheet and Settings: ask the App Store for purchases made on this Apple Account")
@@ -30,8 +30,8 @@ enum UnlockCopy {
 
     /// The five rows of `With Unlock`, in the boards' order.
     static let paidRows: [(systemImage: String, text: String)] = [
-        ("slider.horizontal.3", String(localized: "Save edited photos", comment: "Unlock sheet, With Unlock row")),
-        ("film", String(localized: "Video, collage and combine exports", comment: "Unlock sheet, With Unlock row")),
+        ("pencil.tip.crop.circle", String(localized: "Save Markup, rotations and trims", comment: "Unlock sheet, With Unlock row")),
+        ("square.grid.2x2", String(localized: "Save collages and combined photos", comment: "Unlock sheet, With Unlock row")),
         ("arrow.up.left.and.arrow.down.right", String(localized: "Resize photos and compress videos", comment: "Unlock sheet, With Unlock row")),
         ("icloud.and.arrow.up", String(localized: "Back up to your NAS or server", comment: "Unlock sheet, With Unlock row")),
         ("server.rack", String(localized: "Server downloads and source syncing", comment: "Unlock sheet, With Unlock row")),
@@ -69,9 +69,9 @@ enum UnlockCopy {
     static func onboarding(_ line: OnboardingPurchaseLine) -> String {
         switch line {
         case .price(let price):
-            String(localized: "7-day free trial. Then \(price) once to keep saving, backing up and syncing — browsing and editing stay free.", comment: "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run; the price comes from the App Store, e.g. $9.99")
+            String(localized: "7-day free trial. Then \(price) once to keep saving, backing up and syncing — browsing and organizing stay free.", comment: "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run; the price comes from the App Store, e.g. $9.99")
         case .noPrice:
-            String(localized: "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free.", comment: "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run, while the App Store price is not loaded")
+            String(localized: "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and organizing stay free.", comment: "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run, while the App Store price is not loaded")
         }
     }
 
@@ -79,7 +79,10 @@ enum UnlockCopy {
 
     static func sentence(_ reason: GateReason, device: Device) -> String {
         switch reason {
-        case .savingEdits: String(localized: "Saving edits needs ShotDex Unlock.", comment: "Unlock sheet card: Save, Export or Share in the editor, Paste Edits, rotate or trim in the viewer")
+        case .savingEdits: String(localized: "Saving edits needs ShotDex Unlock.", comment: "Unlock sheet card: Save, Export or Share in the editor, Paste Edits")
+        case .savingRotatedPhotos: String(localized: "Saving rotated photos needs ShotDex Unlock.", comment: "Unlock sheet card: Rotate on photos, in the viewer or on a selection")
+        case .savingTrimmedVideos: String(localized: "Saving trimmed videos needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Trim, the viewer's video cutter")
+        case .exportingEditedPhotos: String(localized: "Exporting edited photos needs ShotDex Unlock.", comment: "Unlock sheet card, Mac: Save and Export of photos that carry changes such as Markup or a rotation; originals are free")
         case .exportingVideo: String(localized: "Exporting video needs ShotDex Unlock.", comment: "Unlock sheet card: Export or Share in Video Studio")
         case .savingCollages: String(localized: "Saving collages needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Collage")
         case .savingMarkup: String(localized: "Saving Markup needs ShotDex Unlock.", comment: "Unlock sheet card: Save as Copy or Save Changes in Markup, the tool that puts text, shapes and drawings on a photo")
@@ -101,10 +104,10 @@ enum UnlockCopy {
     static func followUp(_ followUp: GateFollowUp, subject: String?) -> String {
         switch followUp {
         case .editsStayOpen: return String(localized: "Your edits stay open in the editor.", comment: "Unlock sheet card, under the sentence: closing the sheet keeps the edits")
-        case .photosUnchanged: return String(localized: "Your photos weren't changed.", comment: "Unlock sheet card, under the sentence: Paste Edits, batch edit, rotate or trim did not touch the photos")
+        case .photosUnchanged: return String(localized: "Your photos weren't changed.", comment: "Unlock sheet card, under the sentence: Rotate or Save and Export did not touch the photos")
         case .draftKept: return String(localized: "Your project is saved as a draft.", comment: "Unlock sheet card, under the sentence: Video Studio project still saved")
         case .workStaysOpen: return String(localized: "Nothing you made is lost.", comment: "Unlock sheet card, under the sentence: Collage, Combine or Resize keeps what was made")
-        case .originalsKept: return String(localized: "Your videos weren't changed.", comment: "Unlock sheet card, under the sentence: Compress Videos did not start")
+        case .originalsKept: return String(localized: "Your videos weren't changed.", comment: "Unlock sheet card, under the sentence: Compress Videos or Trim did not start")
         case .nothingCopied: return String(localized: "Nothing was copied.", comment: "Unlock sheet card, under the sentence: copy to this device did not start")
         case .nothingTransferred: return String(localized: "Nothing was moved or copied.", comment: "Unlock sheet card, under the sentence: a Common Photos move or copy did not start")
         case .nothingUploaded: return String(localized: "Nothing was uploaded.", comment: "Unlock sheet card, under the sentence: Upload to Server did not start")

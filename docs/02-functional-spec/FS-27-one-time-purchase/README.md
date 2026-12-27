@@ -3,10 +3,10 @@
 `FS-27` · tier A (màn mua, hàng Settings) · Data: `PurchaseStore`, `AccessStore` (đồng hồ dùng thử) · Domain:
 `PurchaseEntitlement`, `TrialClock`, `AccessState`; bảng hành động cần mua `PaidAction`/`PurchaseGate` + trạng thái màn mua `UnlockSheetRules`, chữ `UnlockCopy` (row 29e) · Data `UnlockSheetModel` · màn `Features/Unlock/UnlockSheet.swift` (iOS), `ShotDexMac/Settings/MacUnlockSheet.swift` · `ShotDex.storekit` ·
 `Tools/ReleaseLocal.xcconfig`, `Tools/owner-flag-check` · `ShotDexTests/Purchase*Tests.swift`, `TrialClockTests.swift`,
-`AccessStateTests.swift` · cập nhật 2026-11-26
+`AccessStateTests.swift` · cập nhật 2026-12-27
 
-**Một câu:** tuần đầu ShotDex mở hết; sau đó ai chưa mua vẫn duyệt, xem thông tin và sửa ảnh bằng mọi công cụ, nhưng
-lưu, Backup, tải từ server và đồng bộ nguồn cần một lần mua `ShotDex Unlock` **$9.99** — mở khoá iPhone, iPad, Duo và
+**Một câu:** tuần đầu ShotDex mở hết; sau đó ai chưa mua vẫn duyệt, xem thông tin và sắp xếp ảnh, nhưng lưu (Markup,
+xoay, cắt, collage, ghép ảnh, resize, nén video), Backup, tải từ server và đồng bộ nguồn cần một lần mua `ShotDex Unlock` **$9.99** — mở khoá iPhone, iPad, Duo và
 Mac cùng Apple Account, chạy được khi mất mạng; hoàn tiền thì khoá lại nhưng không bao giờ đụng tới việc đã làm.
 
 Nguồn: [intent 2026-11-23-one-time-purchase](../../_intents/2026-11-23-one-time-purchase.md) (chốt 2026-11-26) · trả lời
@@ -14,12 +14,17 @@ người dùng 2026-11-26 ([INTENTS_LOOP](../../_plans/INTENTS_LOOP.md) "User 20
 `PH_Unlock` (iPhone), `IP_Unlock` (iPad), `DI_Unlock` (Duo trong), `MAC_Unlock` (Mac) — tweak `state` cho từng trạng
 thái · tiêu chí ở [01](01-acceptance-criteria.md).
 
+> **Đổi 2026-12-27 (library-focus):** trình sửa ảnh, Video Studio, Quick Video, Video Projects, Paste Edits và hai
+> extension Edit in ShotDex / Add to ShotDex **đã bỏ** trên mọi thiết bị. Lời mời mua không hứa sửa ảnh hay làm video
+> nữa: chữ mới ở §3.2, §6 và §9 (App Store Connect). Các câu `Saving edits…`, `Exporting video…` và pill `Editing is
+> free…` chỉ còn trong code chờ xoá (wave D), không còn đường nào hiện ra.
+
 ## 1. Người dùng cần gì
 
 Người chụp dùng đủ mọi thứ một tuần trên ảnh của chính mình, thấy đáng thì trả một lần, xong — không gia hạn, không bị
-nhắc mỗi ngày. Không mua thì ShotDex vẫn là một app xem ảnh và xem EXIF tốt, và họ vẫn thử được mọi công cụ sửa — chỉ
-không mang kết quả ra được. Mua trên iPhone thì iPad và Mac cũng mở. Mất mạng giữa buổi chụp không làm app khoá lại.
-Không bao giờ mất một bản sửa vì bấm Save đúng lúc hết hạn.
+nhắc mỗi ngày. Không mua thì ShotDex vẫn là một app xem, tìm và sắp xếp ảnh tốt, và họ vẫn mở được Markup, Collage và
+ghép ảnh để xem trước — chỉ không mang kết quả ra được. Mua trên iPhone thì iPad và Mac cũng mở. Mất mạng giữa buổi chụp không làm app khoá lại.
+Không bao giờ mất việc đang làm vì bấm Save đúng lúc hết hạn.
 
 ## 2. Phạm vi
 
@@ -43,8 +48,8 @@ Shortcuts đều đọc cùng bảng.
 | Nhóm | Hành động |
 |---|---|
 | Duyệt | thư viện, Search, lọc, Statistics, Viewer (ảnh, video, Live Photo), Info và mọi metadata, slideshow, màn hình ngoài (FS-26), widget |
-| Sửa (không lưu) | mở Editor, **mọi công cụ** (Adjust, Crop, Filters, Markup, Mask, Heal, Color, RAW…), Before/After, Undo; mở và sửa project Video Studio, collage, Combine — bản nháp tự lưu của project vẫn lưu (là chỗ làm việc, không phải đầu ra) |
-| Dữ liệu của mình | xoá, Recently Deleted, Hide; **Revert to Original** / bỏ bản sửa đã lưu; mở lại bản sửa, collage, project đã lưu |
+| Thử trước khi lưu | mở **Markup** (FS-05) và đặt lớp, Undo; mở và sửa collage, ghép và xem trước Combine — bản nháp collage tự lưu vẫn lưu (là chỗ làm việc, không phải đầu ra) |
+| Dữ liệu của mình | xoá, Recently Deleted, Hide; **Revert to Original** / bỏ bản sửa đã lưu; mở lại collage đã lưu |
 | Chia sẻ ảnh gốc | Share/Export **ảnh gốc chưa sửa** — ⚠️ CẦN QUYẾT (intent câu 3), mặc định miễn phí |
 | Sắp xếp | sao, cờ, yêu thích, album, smart album, Add to Collection, từ khoá, caption, sửa ngày/vị trí, Duplicates (xem, giữ, xoá), Event Albums, Show in Photos App — ⚠️ CẦN QUYẾT (intent câu 1), mặc định miễn phí |
 | Nguồn | **thêm** nguồn thư mục/ổ/server (lưu cấu hình, không index); index **Photos Library** luôn chạy (không có nó thì không có metadata để xem); duyệt hàng đã index trước khi hết hạn; mở ảnh cỡ lớn từ server — ⚠️ CẦN QUYẾT (intent câu 4), mặc định là "duyệt" |
@@ -54,12 +59,12 @@ Shortcuts đều đọc cùng bảng.
 
 | Lối vào | Câu trên màn mua (`state`) | Ghi chú |
 |---|---|---|
-| Editor: Save, Save as Copy, Export bản sửa, Share từ Editor | `Saving edits needs ShotDex Unlock.` (`gateSave`) | bản sửa nằm nguyên trong Editor khi đóng màn mua |
-| Copy/Paste Edits, áp Look/preset cho nhiều ảnh, sửa hàng loạt | như trên | lưu vào ảnh khác cũng là lưu |
-| Xoay ảnh, cắt video ngay trong Viewer | như trên | ⚠️ CẦN QUYẾT (intent câu 2), mặc định cần mua |
-| Sửa ảnh trên server rồi lưu (FS-17.06) | như trên | |
-| Video Studio: Export, Share video *(không còn lối vào trên iPhone, iPad, Duo từ 2026-12-27)* | `Exporting video needs ShotDex Unlock.` (`gateSave`) | project vẫn tự lưu nháp |
-| Quick Video (FS-12.19): Export *(không còn lối vào từ 2026-12-27)* | như Video Studio (`runPaid(.videoStudioExport)`) | xem trước, đổi nhạc/độ dài/tỉ lệ, chiếu TV, Edit in Studio vẫn miễn phí |
+| Markup (FS-05): Save, Save as Copy, cả ảnh thư mục và server | `Saving Markup needs ShotDex Unlock.` (`gateSave`) | lớp nằm nguyên trên ảnh khi đóng màn mua; dòng phụ `Nothing you made is lost.` |
+| Xoay ảnh (Viewer, thanh menu iPad và Mac) | `Saving rotated photos needs ShotDex Unlock.` (`gateSave`) | ⚠️ CẦN QUYẾT (intent câu 2), mặc định cần mua; dòng phụ `Your photos weren't changed.` |
+| Cắt video trong Viewer (Trim) | `Saving trimmed videos needs ShotDex Unlock.` (`gateSave`) | như trên; dòng phụ `Your videos weren't changed.` |
+| Mac Save and Export của ảnh đã sửa | `Exporting edited photos needs ShotDex Unlock.` (`gateSave`) | ảnh gốc và ảnh chưa sửa miễn phí |
+| ~~Editor, Paste Edits, áp Look, sửa hàng loạt, sửa ảnh server bằng Editor~~ | — | **đã bỏ 2026-12-27** |
+| ~~Video Studio, Quick Video: Export, Share~~ | — | **đã bỏ 2026-12-27**, không còn lệnh tạo video nào |
 | Collage: Save / Export | `Saving collages needs ShotDex Unlock.` (`gateSave`) | |
 | Combine (Panorama, HDR, Focus Stack): Save | `Saving combined photos needs ShotDex Unlock.` (`gateSave`) | ghép và xem trước miễn phí |
 | Resize: Save | `Saving resized copies needs ShotDex Unlock.` (`gateSave`) | |
@@ -76,9 +81,8 @@ Shortcuts đều đọc cùng bảng.
 nguồn truyền vào khi có). Chỗ chặn gọi `await access.decide(action)` → `.proceed` · `.needsUnlock(action)` (mở màn với
 `UnlockRequest(prompt: .gate(action, subject:), resume:)`) — chưa đọc được quyền mua lần mở này (`.checking` hoặc chỉ có
 câu trả lời nhớ từ lần trước) thì đọc StoreKit trước rồi mới quyết. `GateSession(startedWith:)` là luật "chặn lúc bắt
-đầu" (AC-8, AC-27) cho 29f/29g. Dòng phụ ngoài board: Paste/batch/xoay/cắt `Your photos weren't changed.`, Video Studio
-`Your project is saved as a draft.`, Collage/Combine/Resize `Nothing you made is lost.`, Compress `Your videos weren't
-changed.`, chép từ ổ/thẻ/Files `Nothing was copied.`, On-Server Check/index chung `It starts again as soon as you unlock.`
+đầu" (AC-8, AC-27) cho 29f/29g. Dòng phụ ngoài board: xoay `Your photos weren't changed.`, Markup/Collage/Combine/Resize `Nothing you made is lost.`,
+cắt video và Compress `Your videos weren't changed.`, chép từ ổ/thẻ/Files `Nothing was copied.`, On-Server Check/index chung `It starts again as soon as you unlock.`
 
 **Code (row 29g):** chạm (Back Up Now, New Backup, Resume, Retry, Unlock trên thẻ, Save to Photos từ server, Keep ảnh
 server/ổ, Upload to Server — ở hàng menu và ở nút Upload, nhập thẻ, Common Photos, Mac thả file → Copy to Photos Library,
@@ -95,30 +99,21 @@ Extension upload của Photos bị tắt khi khoá. Mac: helper dựng cổng tr
 New Backup, Common Photos: `Nothing was copied.`
 
 **Code (row 29f):** lối ra của bảng đi qua `AccessStore.runPaid` ở **nút bắt đầu** (chạm lại trong lúc đang hỏi bị bỏ qua;
-màn biến mất trong lúc đọc quyền mua → không bắt đầu gì; export đã chạy thì chạy hết). Editor giữ một `GateSession`
-(Domain): mở trong tuần/đã mua — hoặc thấy được phép lúc nào đó trong phiên — thì phiên đó lưu không hỏi
-(`runPaid(_:session:)`); chỉ Editor có phiên, công cụ khác chặn lúc bấm. iOS: Save/⌘↩ → `.editorSave` (server: `.serverEditSave`),
-mua xong tự mở bảng Save; Save as Copy của ảnh file → `.editorSaveAsCopy`; (iOS bỏ Paste Edits 2026-12-27) Paste Edits nhiều ảnh (nút `Paste onto N Photos`,
-đọc lại ảnh sau màn mua); xoay (Viewer, thanh menu iPad); cắt video (`Save` của Trim, đọc lại video); Video Studio
-`Export`; Collage Save/Share/Retry; Combine (Panorama, HDR, Focus Stack); Resize; Compress Videos. Mac: sheet Save and Export (`.photoExport`; bản gốc, ảnh chưa sửa
-miễn phí), xoay ⌘R/⌥⌘R (Undo của lần xoay vừa làm không hỏi), Collage, Combine, Resize, Compress. (Trình sửa ảnh và Video Studio của Mac không còn lối vào từ 2026-12-27, FS-18.01 §5a.) **Ảnh file** (recipe tự lưu, FS-19.02): sau tuần, bản sửa **giữ trong
-Editor**, không ghi (`GateSession.holdsWrites` — cả lúc còn đọc quyền mua, ghi ngay khi đọc xong mà được phép); thanh
-ghi `Edited · Not Saved` + khoá, menu có câu chặn và `Save`; rời Editor → `Discard Changes` / `Unlock ShotDex…` / `Keep
-Editing` với câu `Your edits haven't been saved, and saving needs ShotDex Unlock. Discarding them can't be undone.`
-Revert to Original (về recipe gốc) không bao giờ bị giữ. Ảnh Photos trên Mac: bản nháp vẫn ghi ở hàng draft (chỗ làm
-việc), chỉ Done mới ghi vào Photos. "Nói trước khi bấm": chấm khoá 14pt ở góc trên phải nút Save (Editor) và Export
-(Video Studio) khi `holdsPaidWork` (VoiceOver: giá trị `Requires ShotDex Unlock`); pill `Editing is free. Saving needs
-ShotDex Unlock.` (giữ chữ thường, câu của spec) 4 s một lần mỗi phiên, trên ảnh, giữa, tâm cách mép trên ảnh 24.
-Boards `locked`: `PH01_Edit`, `IP1_Edit`, `IPP1_Edit`, `DI1_Edit`, `DC1_Edit`, `MAC_Edit` (trạng thái `Edited · Not
-Saved`), `MAC_EditPhotos`, `P1_Main`, `IP1_Main`, `IL1_Main`, `DI1_Main`, `DC1_Main`, `MAC_VideoStudio`. Không có lối
-nào cho `editorShare`, `videoStudioShare` (không có Share trong Editor/Video Studio) và `importFromServer` (không có
-màn Import from Server — ảnh server vào máy bằng Save to Photos) — `GateCallSites.noEntryPoint`.
+màn biến mất trong lúc đọc quyền mua → không bắt đầu gì; việc đã chạy thì chạy hết). iOS: Markup Save (`.markupSave`);
+xoay (Viewer, thanh menu iPad, `.viewerRotate`); cắt video (`Save` của Trim, đọc lại video, `.viewerTrim`); Collage
+Save/Share/Retry; Combine (Panorama, HDR, Focus Stack); Resize; Compress Videos. Mac: Markup; sheet Save and Export
+(`.photoExport`; bản gốc, ảnh chưa sửa miễn phí), xoay ⌘R/⌥⌘R (Undo của lần xoay vừa làm không hỏi), Collage, Combine,
+Resize, Compress. Không có lối nào cho `importFromServer` (không có màn Import from Server — ảnh server vào máy bằng
+Save to Photos) — `GateCallSites.noEntryPoint`. Markup trên iOS giữ một `GateSession`: phiên mở
+khi được phép thì phiên đó lưu không hỏi; Markup trên Mac và các công cụ khác chặn lúc bấm. Phần của trình sửa ảnh và
+Video Studio (chấm khoá trên Save/Export, pill, `Edited · Not Saved`, các hàng `editor*`/`videoStudio*` của `PaidAction`) còn trong code nhưng không
+có đường tới; wave D xoá.
 
 ### 3.3 Câu còn treo — lý do của mặc định
 
 1. **Sắp xếp miễn phí**: không tạo ra file, không ra khỏi máy; khoá nó thì app chỉ còn là trình xem.
-2. **Xoay/cắt trong Viewer cần mua**: kết quả được ghi như một bản sửa (Photos edit hoặc recipe + `.xmp`); miễn phí thì
-   Viewer thành lối vòng qua Save.
+2. **Xoay/cắt trong Viewer cần mua**: kết quả được ghi như một bản sửa (Photos edit hoặc recipe + `.xmp`), cùng nhóm
+   với lưu Markup.
 3. **Ảnh gốc miễn phí**: luật cũ "không giữ dữ liệu làm con tin"; chia sẻ đúng file người dùng đã có.
 4. **Mở ảnh server là duyệt**: chặn nó thì nguồn server đã thêm không xem được gì ngoài thumbnail — trái với "duyệt
    miễn phí". "Tải" = chép file vào máy/thư viện để giữ.
@@ -195,7 +190,7 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
   Mac (row 29k):** banner `Your free trial ends tomorrow.` là toast của cửa sổ Library (như toast hoàn tiền, 5 s, bấm để
   đóng — bấm đi cũng tính đã thấy) và màn `offer` là sheet `MAC_Unlock` trên cửa sổ đó — cùng luật, cùng dấu "đã hiện"
   với iOS (§5 "Code nhắc"), cùng nhịp `TrialReminderPacing`. "Không bận" trên Mac: cửa sổ là key, app ở trước, không
-  sheet/alert/popover, không trang nào chiếm cửa sổ (viewer, Editor, Resize, Compress, Burst, Collage, Combine, Cull),
+  sheet/alert/popover, không trang nào chiếm cửa sổ (viewer, Markup, Resize, Compress, Burst, Collage, Combine, Cull),
   không đang gõ chữ hay giữ chuột, không toast khác, không sheet mua nào đã được hỏi (`MacUnlockHost`,
   `MacRootWindow.swift`). Mọi sheet mua trên Mac cũng gọi `unlockSheetShown()` như iOS. Helper `--agent` không có cửa
   sổ nên không bao giờ hiện nhắc. Board `Main` tweak `trialReminder`; `offer` = `MAC_Unlock` `state` `offer`.
@@ -254,7 +249,7 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
   từ StoreKit. Đã hiện thì nhớ trong `UserDefaults` (`purchase.reminder.endsTomorrowShown` / `…weekEndedShown`,
   `AccessStore.dueReminder` / `markReminderShown`) — đánh dấu đúng lúc hiện, không lúc hỏi. Màn hình: modifier
   `trialReminders` (Features/Unlock/UnlockSheet.swift) ở hai gốc của `RootTabView` (không ở Onboarding) — chờ lúc
-  **không bận**: cửa sổ của chính nó không có sheet/cover/alert nào (viewer và Editor là cover), không đang chọn, không
+  **không bận**: cửa sổ của chính nó không có sheet/cover/alert nào (viewer và Markup là cover), không đang chọn, không
   banner khác, không màn mua nào đang mở, không ở tab Search (iOS 26 bỏ sheet trên tab đó); yên 1,5 s rồi mới hiện; hỏi
   lại mỗi 2 s (nhịp chung iOS/Mac: `TrialReminderPacing`, row 29k). Banner 4 s, không nút (giống banner hoàn tiền);
   màn `offer` là `UnlockPrompt.reminder`. Mac: §4b. Một màn mua bất kỳ
@@ -279,12 +274,11 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
 
 - Chạm một lối của §3.2 khi chưa mua và hết tuần → mở `Unlock ShotDex` với thẻ ngữ cảnh (câu của bảng + dòng phụ nói việc
   đang làm còn nguyên); mua xong → hành động **tự chạy tiếp**, không phải chạm lại. Đóng màn mua → quay về đúng chỗ,
-  không mất gì (Editor giữ bản sửa và Undo).
+  không mất gì (Markup giữ các lớp và Undo).
 - **Nói trước khi bấm**: nút/lối cần mua không mờ đi (mờ = hỏng); trong menu có ký hiệu khoá 12pt cạnh chữ (VoiceOver
-  `Requires ShotDex Unlock`); nút Save tròn của Editor có chấm khoá nhỏ ở góc; mở Editor sau khi hết tuần → một lần mỗi
-  phiên `EditorPillLabel` `Editing is free. Saving needs ShotDex Unlock.` 4 s.
+  `Requires ShotDex Unlock`).
 - **Chặn ở lúc bắt đầu, không ở lúc kết thúc**: export/lưu/backup đã chạy trước khi hết tuần (hay trước khi bị hoàn tiền)
-  chạy xong; phiên Editor mở trong Free Trial (7 ngày) lưu được phiên đó.
+  chạy xong; phiên Markup trên iOS mở trong Free Trial (7 ngày) lưu được phiên đó.
 - **Backup khi hết hạn**: lượt backup đang chạy chạy xong, lượt kế không bắt đầu; job giữ nguyên cấu hình; màn Backup ghi
   `Paused — Backing up needs ShotDex Unlock.`; **không bao giờ xoá gì trên NAS**. Mua → job chạy tiếp từ chỗ dừng.
 - **Nguồn khi hết hạn**: thêm nguồn vẫn được, hàng nguồn ghi `Not Syncing` (chữ phụ, không đỏ); hàng đã index trước đó
@@ -298,7 +292,7 @@ màn Import from Server — ảnh server vào máy bằng Save to Photos) — `G
   Apple Account.`
 - **Mất mạng:** giao dịch đã ký StoreKit giữ trên máy là đủ; app mở khoá không cần mạng. Chưa từng tải được giá → nút
   mua mờ, `Can't reach the App Store. Check your connection.`
-- **Hoàn tiền, thu hồi:** giao dịch bị thu hồi → khoá lại từ lần chạm kế tiếp; ảnh, bản sửa, project, nguồn, bản backup
+- **Hoàn tiền, thu hồi:** giao dịch bị thu hồi → khoá lại từ lần chạm kế tiếp; ảnh, bản sửa, collage, nguồn, bản backup
   không bị xoá hay giấu; một banner một lần `ShotDex Unlock was refunded.`
 - **Giao dịch không xác minh được** (chữ ký sai) → coi như chưa mua.
 - **Thanh toán bị tắt** (Screen Time) → nút mua mờ, `Purchases are turned off on this device.`; Restore vẫn chạy.
@@ -311,11 +305,11 @@ thẻ sheet / Settings `Free Trial · N Days Left`, `Free Trial Ended`.
 
 | Màn | Nội dung |
 |---|---|
-| `Unlock ShotDex` iPhone (board `PH_Unlock`) | page sheet; biểu tượng app 56, tiêu đề, `One purchase. No subscription.`; thẻ ngữ cảnh (Free Trial còn N ngày / hết Free Trial / câu của lối bị chặn); nhóm `With Unlock` (5 hàng: lưu bản sửa · xuất video, collage, combine · resize và compress · backup · tải và đồng bộ) và `Always Free` (một câu); khối dưới ghim: `Unlock for $9.99` (nút accent duy nhất, `.primaryAction` capsule 50, nền `accentFill` — cùng ở Duo trong `DI_Unlock`; iPad 44) · `Restore Purchases` 44 · chân `Works on iPhone, iPad and Mac with the same Apple Account.` Không có nút dùng thử, không dòng Family Sharing |
+| `Unlock ShotDex` iPhone (board `PH_Unlock`) | page sheet; biểu tượng app 56, tiêu đề, `One purchase. No subscription.`; thẻ ngữ cảnh (Free Trial còn N ngày / hết Free Trial / câu của lối bị chặn); nhóm `With Unlock` (5 hàng: `Save Markup, rotations and trims` · `Save collages and combined photos` · `Resize photos and compress videos` · `Back up to your NAS or server` · `Server downloads and source syncing`) và `Always Free` (`Browse your library, see every detail and organize your photos.`); khối dưới ghim: `Unlock for $9.99` (nút accent duy nhất, `.primaryAction` capsule 50, nền `accentFill` — cùng ở Duo trong `DI_Unlock`; iPad 44) · `Restore Purchases` 44 · chân `Works on iPhone, iPad and Mac with the same Apple Account.` Không có nút dùng thử, không dòng Family Sharing |
 | iPad (board `IP_Unlock`), Duo trong (`DI_Unlock`) | form sheet **700×560** hai cột (vừa trần 700×640 của IPAD_STYLE và màn Duo cao 669): trái = đầu trang, thẻ ngữ cảnh, nút; phải = hai nhóm danh sách. Duo ngoài: page sheet toàn màn như iPhone, chừa rail 84 (không board riêng, dùng bố cục `PH_Unlock`) |
 | Mac (board `MAC_Unlock`) | sheet 480 trên cửa sổ Library (từ Settings: trên cửa sổ Settings), kiểu MAC_STYLE: hàng nút dưới phải `Close` · `Unlock for $9.99` (accentFill), `Restore Purchases` dưới trái; Settings › General có hàng trạng thái + `Unlock…` (§4b, board `MAC_SettingsGeneral`) |
 | Settings › hàng `ShotDex Unlock` | giá trị: `Free Trial · 5 Days Left` · `Unlocked` · `Unlocked · Developer Build` · `Not Unlocked` (`Checking…` thoáng qua khi chưa đọc quyền mua); hàng đầu tiên, không tiêu đề nhóm, không chevron (mở sheet, không đẩy trang); sidebar iPad/Duo trong: hàng đầu, giá trị ngắn `5 Days Left` · `Unlocked` · `Not Unlocked` (row 29e, board `PH_Settings`/`IP_Settings`/`DI_Settings`/`DC_Settings`); mở màn mua |
-| Onboarding (FS-09) | một dòng dưới nút cuối: `7-day free trial. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`; thử lại mỗi 2 s khi Onboarding đang mở). Footnote, chữ phụ, giữa, rộng tối đa 560: iPhone ngay dưới Continue (cách 12, đáy cách vùng home 24; `Next:` ở trên Continue), iPad/Duo dưới dòng `Next:` (cách 8, đáy 20). Chỉ hiện khi đúng: tuần mới nguyên vẹn (`daysLeft` 7, quyết từ khung hình đầu — Continue không nhảy khi StoreKit trả lời), hoặc bản chủ dự án/DEBUG; đã mua, giữa tuần (cài lại, máy thứ hai), hết tuần → không dòng nào (`OnboardingPurchaseLine`). Không màn mua nào mở từ Onboarding. Board `PH_Onboarding`, `IP_Onboarding`, `DI_Onboarding`, `DC_Onboarding` (row 29h); Mac: dưới dòng riêng tư của màn đầu tiên, 12pt, rộng tối đa 520, cách 8 (`MAC_EmptyLibrary`, row 29i) |
+| Onboarding (FS-09) | một dòng dưới nút cuối: `7-day free trial. Then $9.99 once to keep saving, backing up and syncing — browsing and organizing stay free.` (giá từ sản phẩm; chưa tải được giá → `a one-time purchase`; thử lại mỗi 2 s khi Onboarding đang mở). Footnote, chữ phụ, giữa, rộng tối đa 560: iPhone ngay dưới Continue (cách 12, đáy cách vùng home 24; `Next:` ở trên Continue), iPad/Duo dưới dòng `Next:` (cách 8, đáy 20). Chỉ hiện khi đúng: tuần mới nguyên vẹn (`daysLeft` 7, quyết từ khung hình đầu — Continue không nhảy khi StoreKit trả lời), hoặc bản chủ dự án/DEBUG; đã mua, giữa tuần (cài lại, máy thứ hai), hết tuần → không dòng nào (`OnboardingPurchaseLine`). Không màn mua nào mở từ Onboarding. Board `PH_Onboarding`, `IP_Onboarding`, `DI_Onboarding`, `DC_Onboarding` (row 29h); Mac: dưới dòng riêng tư của màn đầu tiên, 12pt, rộng tối đa 520, cách 8 (`MAC_EmptyLibrary`, row 29i) |
 
 ## 7. Dữ liệu và ràng buộc
 
@@ -336,4 +330,37 @@ thẻ sheet / Settings `Free Trial · N Days Left`, `Free Trial Ended`.
 | Chặn rải rác, quên một lối vào (menu, phím tắt, Shortcuts, kéo-thả, batch) | mọi lối vào đọc cùng một bảng; test duyệt cả bảng (AC-14) |
 | Giờ máy bị vặn lùi | giờ lớn nhất từng thấy + `signedDate` (AC-12) |
 | Hết hạn giữa một việc dài (export, backup) | chặn lúc bắt đầu, không lúc kết thúc (AC-27) |
-| Người dùng sửa 20 phút rồi mới biết không lưu được | pill một lần khi mở Editor + chấm khoá trên Save (§5) |
+| Người dùng đặt xong Markup hay collage rồi mới biết không lưu được | thẻ nói `Nothing you made is lost.`, đóng màn mua về đúng chỗ, mua xong tự lưu (§5) |
+| Chữ trên App Store Connect còn hứa sửa ảnh hay làm video | dán chữ ở §9; Guideline 2.3.1 và 3.1.1 đòi mô tả đúng thứ app có |
+
+## 9. Chữ dán vào App Store Connect
+
+App không tự đổi được phần này: người dùng dán tay ở **App Store Connect › ShotDex › Monetization › In-App Purchases ›
+ShotDex Unlock**. Chữ trong `ShotDex.storekit` giống hệt (tệp đó chỉ dùng khi chạy từ Xcode). Giới hạn theo trang trợ
+giúp In-App Purchase của Apple, đọc 2026-12-27.
+
+| Ô | Giới hạn | Dán nguyên văn |
+|---|---|---|
+| Reference Name (chỉ mình thấy) | 64 | `ShotDex Unlock` |
+| Product ID (không đổi được sau khi tạo) | — | `com.hoangtuan.shotdex.unlock` |
+| Display Name, English (U.S.) | 2–30 | `ShotDex Unlock` |
+| Description, English (U.S.) | 45 | `Save your work, back up and sync. Buy once.` |
+
+Review Notes (tối đa 4000 ký tự):
+
+```text
+ShotDex is a photo library manager. Everything is open for 7 days from the first download. After that, browsing, searching, viewing details and organizing photos stay free.
+
+ShotDex Unlock is a one-time, non-consumable purchase. It unlocks saving Markup, rotated photos, trimmed videos, collages and combined photos; resizing photos and compressing videos; backing up to a NAS or server; and server downloads and source syncing. There is no subscription and no account.
+
+To see the purchase screen: Settings > ShotDex Unlock (on Mac: ShotDex > Settings > General > Unlock). Restore Purchases is on the same screen.
+
+Markup adds text, shapes, pictures and drawing on top of a photo. There is no color or exposure editing, and ShotDex does not create videos.
+```
+
+Trang app (Promotional Text, Description, Keywords, ảnh chụp, What's New) cũng không được nhắc trình sửa ảnh, preset màu,
+Video Studio hay tạo video. Câu dùng được cho phần mua trong Description:
+
+```text
+Free for 7 days. After that, browsing and organizing stay free. One purchase unlocks saving Markup, rotations, trims, collages and combined photos, resizing photos, compressing videos, backing up to your NAS or server, server downloads and source syncing. No subscription. Works on iPhone, iPad and Mac with the same Apple Account.
+```

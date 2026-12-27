@@ -293,7 +293,7 @@ class Component extends DCLogic {
     groups[2].rows = groups[2].rows.filter(r => r.name === 'On This Day' || r.name === 'Albums');
     const p = this.props.purchase || 'price';
     const purchase = { show: p !== 'none', text: '7-day free trial. Then ' + (p === 'noPrice' ? 'a one-time purchase' : '$9.99 once')
-      + ' to keep saving, backing up and syncing — browsing and editing stay free.' };
+      + ' to keep saving, backing up and syncing — browsing and organizing stay free.' };
     return { t, S: k.S, groups, foot: {idle:false, busy:false, label:'', pct:'0%'}, purchase };
   }
 }

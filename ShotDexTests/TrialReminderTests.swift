@@ -365,9 +365,9 @@ final class TrialReminderTests {
     @Test func reminderWords() {
         #expect(UnlockCopy.endsTomorrow == "Your free trial ends tomorrow.")
         #expect(UnlockCopy.onboarding(.price("$9.99"))
-                == "7-day free trial. Then $9.99 once to keep saving, backing up and syncing — browsing and editing stay free.")
+                == "7-day free trial. Then $9.99 once to keep saving, backing up and syncing — browsing and organizing stay free.")
         #expect(UnlockCopy.onboarding(.noPrice)
-                == "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free.")
+                == "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and organizing stay free.")
     }
 
     /// Only after the week, and only the offer: a sheet in the week or for

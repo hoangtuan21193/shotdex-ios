@@ -97,11 +97,11 @@ final class OutputGateTests {
             (.combineSave, .savingCombinedPhotos, .workStaysOpen),
             (.resizeSave, .savingResizedCopies, .workStaysOpen),
             (.compressVideos, .compressingVideos, .originalsKept),
-            (.photoExport, .savingEdits, .photosUnchanged),
+            (.photoExport, .exportingEditedPhotos, .photosUnchanged),
             (.pasteEdits, .savingEdits, .photosUnchanged),
             (.batchEdit, .savingEdits, .photosUnchanged),
-            (.viewerRotate, .savingEdits, .photosUnchanged),
-            (.viewerTrim, .savingEdits, .photosUnchanged),
+            (.viewerRotate, .savingRotatedPhotos, .photosUnchanged),
+            (.viewerTrim, .savingTrimmedVideos, .originalsKept),
         ]
         for (action, reason, followUp) in outputs {
             let (ran, request) = await tap(action, on: store)

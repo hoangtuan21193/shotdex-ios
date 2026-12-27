@@ -174,7 +174,7 @@ struct UnlockDemo: Sendable, Equatable {
     /// and `Client Shoots`.
     var prompt: UnlockPrompt {
         switch state {
-        case .gateSave: .gate(.editorSave)
+        case .gateSave: .gate(.markupSave)
         case .gateBackup: .gate(.backupNow, subject: "NAS Home")
         case .gateDownload: .gate(.importFromServer, subject: "NAS Home")
         case .gateSync: .gate(.sourceSync, subject: "Client Shoots")

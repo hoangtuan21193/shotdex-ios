@@ -73,11 +73,11 @@
       "comment" : "Settings sidebar, ShotDex Unlock row value: the free week ends tomorrow",
       "extractionState" : "manual"
     },
-    "7-day free trial. Then %@ once to keep saving, backing up and syncing — browsing and editing stay free." : {
+    "7-day free trial. Then %@ once to keep saving, backing up and syncing — browsing and organizing stay free." : {
       "comment" : "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run; the price comes from the App Store, e.g. $9.99",
       "extractionState" : "manual"
     },
-    "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free." : {
+    "7-day free trial. Then a one-time purchase to keep saving, backing up and syncing — browsing and organizing stay free." : {
       "comment" : "Onboarding: line under Continue (iOS), under the privacy line of the Mac first run, while the App Store price is not loaded",
       "extractionState" : "manual"
     },
@@ -136,7 +136,7 @@
       "comment" : "External Display menu and key B: turn the external screen black, or show the photo again",
       "extractionState" : "manual"
     },
-    "Browse your library, see every detail and try every editing tool." : {
+    "Browse your library, see every detail and organize your photos." : {
       "comment" : "Unlock sheet: the one line under Always Free",
       "extractionState" : "manual"
     },
@@ -258,6 +258,10 @@
       "comment" : "Unlock sheet: line under Thank you!",
       "extractionState" : "manual"
     },
+    "Exporting edited photos needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card, Mac: Save and Export of photos that carry changes such as Markup or a rotation; originals are free",
+      "extractionState" : "manual"
+    },
     "Exporting video needs ShotDex Unlock." : {
       "comment" : "Unlock sheet card: Export or Share in Video Studio",
       "extractionState" : "manual"
@@ -296,14 +300,6 @@
     },
     "Free Trial · Ends Today" : {
       "comment" : "Unlock sheet card and Settings value: the free week ends today",
-      "extractionState" : "manual"
-    },
-    "Free for 7 days. Then %@ once to keep saving, backing up and syncing — browsing and editing stay free." : {
-      "comment" : "Onboarding: line under Continue; the price comes from the App Store, e.g. $9.99",
-      "extractionState" : "manual"
-    },
-    "Free for 7 days. Then a one-time purchase to keep saving, backing up and syncing — browsing and editing stay free." : {
-      "comment" : "Onboarding: line under Continue while the App Store price is not loaded",
       "extractionState" : "manual"
     },
     "Grouping can't be stopped; it takes a moment." : {
@@ -458,7 +454,11 @@
       "comment" : "Unlock sheet and Settings: ask the App Store for purchases made on this Apple Account",
       "extractionState" : "manual"
     },
-    "Save edited photos" : {
+    "Save collages and combined photos" : {
+      "comment" : "Unlock sheet, With Unlock row",
+      "extractionState" : "manual"
+    },
+    "Save Markup, rotations and trims" : {
       "comment" : "Unlock sheet, With Unlock row",
       "extractionState" : "manual"
     },
@@ -471,11 +471,23 @@
       "extractionState" : "manual"
     },
     "Saving edits needs ShotDex Unlock." : {
-      "comment" : "Unlock sheet card: Save, Export or Share in the editor, Paste Edits, rotate or trim in the viewer",
+      "comment" : "Unlock sheet card: Save, Export or Share in the editor, Paste Edits",
+      "extractionState" : "manual"
+    },
+    "Saving Markup needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Save as Copy or Save Changes in Markup, the tool that puts text, shapes and drawings on a photo",
       "extractionState" : "manual"
     },
     "Saving resized copies needs ShotDex Unlock." : {
       "comment" : "Unlock sheet card: Save in Resize",
+      "extractionState" : "manual"
+    },
+    "Saving rotated photos needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Rotate on photos, in the viewer or on a selection",
+      "extractionState" : "manual"
+    },
+    "Saving trimmed videos needs ShotDex Unlock." : {
+      "comment" : "Unlock sheet card: Save in Trim, the viewer's video cutter",
       "extractionState" : "manual"
     },
     "Server downloads and source syncing" : {
@@ -601,10 +613,6 @@
     },
     "Unlock…" : {
       "comment" : "Mac Settings › General, ShotDex Unlock row: button that opens the Unlock sheet",
-      "extractionState" : "manual"
-    },
-    "Video, collage and combine exports" : {
-      "comment" : "Unlock sheet, With Unlock row",
       "extractionState" : "manual"
     },
     "Waiting for Approval" : {
@@ -876,7 +884,7 @@
       "extractionState" : "manual"
     },
     "Your photos weren't changed." : {
-      "comment" : "Unlock sheet card, under the sentence: Paste Edits, batch edit, rotate or trim did not touch the photos",
+      "comment" : "Unlock sheet card, under the sentence: Rotate or Save and Export did not touch the photos",
       "extractionState" : "manual"
     },
     "Your project is saved as a draft." : {
@@ -888,7 +896,7 @@
       "extractionState" : "manual"
     },
     "Your videos weren't changed." : {
-      "comment" : "Unlock sheet card, under the sentence: Compress Videos did not start",
+      "comment" : "Unlock sheet card, under the sentence: Compress Videos or Trim did not start",
       "extractionState" : "manual"
     },
     "^[%lld album](inflect: true)" : {

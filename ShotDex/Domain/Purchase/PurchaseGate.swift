@@ -14,7 +14,7 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     case pasteEdits
     /// A Look or preset applied to several photos, any batch edit.
     case batchEdit
-    /// Rotate in the Viewer without opening the editor (intent question 2).
+    /// Rotate in the Viewer or on a selection (intent question 2).
     case viewerRotate
     /// Trim a video in the Viewer (intent question 2).
     case viewerTrim
@@ -62,9 +62,10 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     /// The sentence the Unlock sheet opens with (FS-27 §3.2, second column).
     var reason: GateReason {
         switch self {
-        case .editorSave, .editorSaveAsCopy, .editorShare, .photoExport, .pasteEdits, .batchEdit,
-             .viewerRotate, .viewerTrim, .serverEditSave:
-            .savingEdits
+        case .editorSave, .editorSaveAsCopy, .editorShare, .pasteEdits, .batchEdit, .serverEditSave: .savingEdits
+        case .photoExport: .exportingEditedPhotos
+        case .viewerRotate: .savingRotatedPhotos
+        case .viewerTrim: .savingTrimmedVideos
         case .videoStudioExport, .videoStudioShare: .exportingVideo
         case .collageSave: .savingCollages
         case .markupSave: .savingMarkup
@@ -83,10 +84,10 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     var followUp: GateFollowUp {
         switch self {
         case .editorSave, .editorSaveAsCopy, .editorShare, .serverEditSave: .editsStayOpen
-        case .photoExport, .pasteEdits, .batchEdit, .viewerRotate, .viewerTrim: .photosUnchanged
+        case .photoExport, .pasteEdits, .batchEdit, .viewerRotate: .photosUnchanged
         case .videoStudioExport, .videoStudioShare: .draftKept
         case .collageSave, .markupSave, .combineSave, .resizeSave: .workStaysOpen
-        case .compressVideos: .originalsKept
+        case .viewerTrim, .compressVideos: .originalsKept
         case .backupNow, .backupContinue: .backupPaused
         // Nothing was running yet: no backup to call paused (row 29g).
         case .uploadToServer: .nothingUploaded
@@ -102,6 +103,9 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
 /// The sentence on the Unlock sheet for a gated action — FS-27 §3.2.
 enum GateReason: String, CaseIterable, Sendable, Hashable {
     case savingEdits
+    case savingRotatedPhotos
+    case savingTrimmedVideos
+    case exportingEditedPhotos
     case exportingVideo
     case savingCollages
     case savingMarkup
@@ -116,7 +120,8 @@ enum GateReason: String, CaseIterable, Sendable, Hashable {
     /// The board state the sheet draws (`PH_Unlock` `state`).
     var kind: GateKind {
         switch self {
-        case .savingEdits, .exportingVideo, .savingCollages, .savingMarkup, .savingCombinedPhotos, .savingResizedCopies,
+        case .savingEdits, .savingRotatedPhotos, .savingTrimmedVideos, .exportingEditedPhotos,
+             .exportingVideo, .savingCollages, .savingMarkup, .savingCombinedPhotos, .savingResizedCopies,
              .compressingVideos:
             .save
         case .backingUp: .backup

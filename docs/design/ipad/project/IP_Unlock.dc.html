@@ -78,26 +78,26 @@ const DARK = { content:'#0B0B0C', label:'rgba(255,255,255,0.90)', label2:'rgba(2
   sep:'rgba(255,255,255,0.1)', fill:'rgba(118,118,128,0.24)', fill2:'#2C2C2E', glass:'rgba(50,50,54,0.72)', glassStroke:'rgba(255,255,255,0.10)', glassShadow:'0 2px 12px rgba(0,0,0,0.45)',
   accent:'#EB9526', tint:'#EB9526', green:'#7FC78E', accentFill:'#EB9526', onAccentFill:'#000000', sheet:'#0B0B0C', sheetShadow:'0 24px 60px rgba(0,0,0,0.60)',
   scrim:'rgba(0,0,0,0.5)', field:'#1C1C1E', disabledFill:'rgba(255,255,255,0.07)', disabledText:'rgba(255,255,255,0.28)', backdrop:'#0B0B0C' };
-// FS-27 One-time purchase — user's lock model 2026-11-26: first week free with everything; after it, browse + edit
+// FS-27 One-time purchase — user's lock model 2026-11-26: first week free with everything; after it, browsing and organizing
 // stay free, saving / backup / server downloads / source sync need ShotDex Unlock ($9.99, no Family Sharing, no trial
 // button: the week starts by itself from AppTransaction.originalPurchaseDate). One content block for every device.
 const IC = {
-  edit:'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M16 4v6 M10 14v6',
-  film:'M4 4h16v16H4z M8 4v16 M16 4v16 M4 9h4 M4 15h4 M16 9h4 M16 15h4',
+  markup:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M9 17.5l3-10 3 10 M10.2 13.5h3.6',
+  collage:'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
   resize:'M4 14v6h6 M20 10V4h-6 M4 20l7-7 M20 4l-7 7',
   backup:'M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.5 4.5 0 0 0 7 18z M12 16v-5 M9.5 13.5L12 11l2.5 2.5',
   server:'M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01',
   lock:'M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   clock:'M12 3a9 9 0 1 0 0.01 0z M12 7v5l3.5 2'
 };
-const PAID = [[IC.edit,'Save edited photos'],[IC.film,'Video, collage and combine exports'],[IC.resize,'Resize photos and compress videos'],
+const PAID = [[IC.markup,'Save Markup, rotations and trims'],[IC.collage,'Save collages and combined photos'],[IC.resize,'Resize photos and compress videos'],
   [IC.backup,'Back up to your NAS or server'],[IC.server,'Server downloads and source syncing']];
-const FREE = 'Browse your library, see every detail and try every editing tool.';
+const FREE = 'Browse your library, see every detail and organize your photos.';
 // Context card per state (FS-27 §3.2 sentence + what is still intact). trial: day 3 of 7 (2 used -> 29%).
 const CARDS = {
   offer:{icon:IC.clock, title:'Free Trial Ended', value:'Dec 8', sub:''},
   trial:{icon:IC.clock, title:'Free Trial · 5 Days Left', value:'Ends Dec 8', sub:'', bar:'29%'},
-  gateSave:{icon:IC.lock, title:'Saving edits needs ShotDex Unlock.', value:'', sub:'Your edits stay open in the editor.'},
+  gateSave:{icon:IC.lock, title:'Saving Markup needs ShotDex Unlock.', value:'', sub:'Nothing you made is lost.'},
   gateBackup:{icon:IC.lock, title:'Backing up needs ShotDex Unlock.', value:'', sub:'Backup to NAS Home is paused. Nothing on NAS Home was removed.'},
   gateDownload:{icon:IC.lock, title:'Downloading from servers needs ShotDex Unlock.', value:'', sub:'You can still browse NAS Home.'},
   gateSync:{icon:IC.lock, title:'Syncing sources needs ShotDex Unlock.', value:'', sub:'Client Shoots was added. It syncs as soon as you unlock.'}

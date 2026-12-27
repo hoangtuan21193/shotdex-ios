@@ -66,9 +66,9 @@ final class PurchaseGateTests {
     @Test func gateTableMatchesTheSpec() {
         let expected: [PaidAction: (GateReason, GateKind)] = [
             .editorSave: (.savingEdits, .save), .editorSaveAsCopy: (.savingEdits, .save),
-            .photoExport: (.savingEdits, .save), .editorShare: (.savingEdits, .save),
+            .photoExport: (.exportingEditedPhotos, .save), .editorShare: (.savingEdits, .save),
             .pasteEdits: (.savingEdits, .save), .batchEdit: (.savingEdits, .save),
-            .viewerRotate: (.savingEdits, .save), .viewerTrim: (.savingEdits, .save),
+            .viewerRotate: (.savingRotatedPhotos, .save), .viewerTrim: (.savingTrimmedVideos, .save),
             .serverEditSave: (.savingEdits, .save),
             .videoStudioExport: (.exportingVideo, .save), .videoStudioShare: (.exportingVideo, .save),
             .collageSave: (.savingCollages, .save), .markupSave: (.savingMarkup, .save),
@@ -96,9 +96,32 @@ final class PurchaseGateTests {
         #expect(Set(PaidAction.allCases.map(\.followUp)) == Set(GateFollowUp.allCases))
     }
 
+    /// What the sheet and Onboarding sell: nothing about an editor or making
+    /// videos, which the app no longer offers.
+    @Test func offerPromisesOnlyWhatTheAppDoes() {
+        #expect(UnlockCopy.paidRows.map(\.text) == [
+            "Save Markup, rotations and trims",
+            "Save collages and combined photos",
+            "Resize photos and compress videos",
+            "Back up to your NAS or server",
+            "Server downloads and source syncing",
+        ])
+        #expect(UnlockCopy.alwaysFreeLine == "Browse your library, see every detail and organize your photos.")
+        let words = UnlockCopy.paidRows.map(\.text)
+            + [UnlockCopy.alwaysFreeLine, UnlockCopy.onboarding(.noPrice), UnlockCopy.onboarding(.price("$9.99"))]
+        for text in words {
+            #expect(!text.localizedCaseInsensitiveContains("edit"), "\(text)")
+            #expect(!text.localizedCaseInsensitiveContains("video export"), "\(text)")
+        }
+    }
+
     /// One sentence per reason and device, each the spec's, none empty.
     @Test func everyReasonHasItsSentence() {
         #expect(UnlockCopy.sentence(.savingEdits, device: .iPhone) == "Saving edits needs ShotDex Unlock.")
+        #expect(UnlockCopy.sentence(.savingRotatedPhotos, device: .iPhone) == "Saving rotated photos needs ShotDex Unlock.")
+        #expect(UnlockCopy.sentence(.savingTrimmedVideos, device: .iPhone) == "Saving trimmed videos needs ShotDex Unlock.")
+        #expect(UnlockCopy.sentence(.exportingEditedPhotos, device: .mac) == "Exporting edited photos needs ShotDex Unlock.")
+        #expect(UnlockCopy.sentence(.savingMarkup, device: .iPhone) == "Saving Markup needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.backingUp, device: .iPad) == "Backing up needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.copyingToDevice, device: .iPhone) == "Copying photos to this iPhone needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.copyingToDevice, device: .mac) == "Copying photos to this Mac needs ShotDex Unlock.")
@@ -370,7 +393,7 @@ struct UnlockSheetMappingTests {
         switch state {
         case .offer: input()
         case .trial: input(access: .trial(daysLeft: 5, endsAt: endsAt), trial: .active(endsAt: endsAt, daysLeft: 5))
-        case .gateSave: input(.gate(.editorSave))
+        case .gateSave: input(.gate(.markupSave))
         case .gateBackup: input(.gate(.backupNow, subject: "NAS Home"))
         case .gateDownload: input(.gate(.importFromServer, subject: "NAS Home"))
         case .gateSync: input(.gate(.sourceSync, subject: "Client Shoots"))
@@ -398,7 +421,7 @@ struct UnlockSheetMappingTests {
         #expect(trial.card == .trial(daysLeft: 5, endsAt: Self.endsAt, fractionUsed: 2.0 / 7.0))
 
         let save = Self.content(Self.input(for: .gateSave))
-        #expect(save.card == .gate(.savingEdits, .editsStayOpen, subject: nil))
+        #expect(save.card == .gate(.savingMarkup, .workStaysOpen, subject: nil))
         let backup = Self.content(Self.input(for: .gateBackup))
         #expect(backup.card == .gate(.backingUp, .backupPaused, subject: "NAS Home"))
         let download = Self.content(Self.input(for: .gateDownload))
