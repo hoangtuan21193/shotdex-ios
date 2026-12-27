@@ -686,7 +686,7 @@ struct ServerBrowserScreen: View {
         // Combine needs its purpose, which the submenu passes to `run`.
         // Cull works on library photos only (marks are kept by asset id);
         // caption, keywords, date and place live in Photos (FS-02.07); Export… writes
-        // library assets — a server photo is already a file (FS-03.07b §2).
+        // library assets — a server photo is already a file (FS-28.02 §2).
         case .combine, .cull, .addToCollection, .captionKeywords, .duplicate, .export,
              .adjustDate, .adjustLocation: break
         }

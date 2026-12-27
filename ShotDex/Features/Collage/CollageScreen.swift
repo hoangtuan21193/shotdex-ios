@@ -184,7 +184,7 @@ struct CollageScreen: View {
                     slotCapacity: max(1, model.emptySlotCount)
                 ) { assetIDs in
                     // Picked RAWs iOS can't read: the same question as at the
-                    // door (FS-03.04b AC-15).
+                    // door (FS-28.04 AC-15).
                     let picked = PhotoLibraryService.fetchAssets(ids: assetIDs)
                     let unreadable = model.embeddedPreviewIds
                     Task { @MainActor in

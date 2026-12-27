@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-10: Markup's own attempt settles a camera the pass
+/// FS-28.04 AC-10: Markup's own attempt settles a camera the pass
 /// could not judge, and its tiles are marked without reopening the app.
 @MainActor
 struct UnsupportedRAWEditorVerdictTests {

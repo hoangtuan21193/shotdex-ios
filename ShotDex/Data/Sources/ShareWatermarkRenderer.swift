@@ -38,7 +38,7 @@ struct ShareWatermark: Sendable, Equatable {
     }
 }
 
-/// Export to Files' stamp step (FS-03.07b seam, FS-05.04 §4): the photo's
+/// Export to Files' stamp step (FS-28.02 seam, FS-05.04 §4): the photo's
 /// stamp rides on the render and `write` composites it inside its box.
 struct WatermarkExportStamping: ExportStamping {
     let watermark: ShareWatermark
@@ -68,7 +68,7 @@ enum ShareWatermarkDecision: Equatable, Sendable {
 enum ShareWatermarkRenderer {
     enum Failure: Error, Equatable {
         /// iOS cannot decode the file — a RAW from a camera newer than the
-        /// system (FS-03.04b). It is left out and named, never sent unstamped.
+        /// system (FS-28.04). It is left out and named, never sent unstamped.
         case unreadable
         case cannotWrite
     }

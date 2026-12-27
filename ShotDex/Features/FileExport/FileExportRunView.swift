@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The sheet while an export runs (`PH35_ExportRunning`): `Exporting k of n`,
 /// a bar, bytes and time left, the file being made and its step; Cancel
-/// asks first (FS-03.07c §2).
+/// asks first (FS-28.03 §2).
 struct FileExportRunningView: View {
     @Environment(\.theme) private var theme
     @Bindable var model: FileExportModel

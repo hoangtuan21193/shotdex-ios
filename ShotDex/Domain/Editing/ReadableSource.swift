@@ -2,7 +2,7 @@ import Foundation
 import ShotDexKit
 
 /// Which file of a photo to work from when the system RAW decoder may not
-/// read it (FS-03.04b §4). Generic over the option and what loading gives,
+/// read it (FS-28.04 §4). Generic over the option and what loading gives,
 /// so the rule is tested without PhotoKit.
 enum ReadableSource {
     /// Loads `preferred`. When that is the RAW of a RAW+JPEG pair and the

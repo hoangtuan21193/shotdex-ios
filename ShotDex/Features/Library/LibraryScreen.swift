@@ -494,7 +494,7 @@ struct LibraryScreen: View {
         // Only Photos Library assets come back: a photo in a folder or on a
         // server is asked about, not dropped in silence (row 22i9).
         let assets = PhotoLibraryService.fetchAssets(ids: imageIDs)
-        // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
+        // RAWs iOS can't read: asked once, before the collage opens (FS-28.04 AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
             guard let kept = await SelectionCreatePrompt.resolve(pickedIds: imageIDs, assets: assets, unreadable: unreadable)

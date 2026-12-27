@@ -2,7 +2,7 @@ import Photos
 import ShotDexKit
 import UIKit
 
-/// *Edit which version?* for a RAW + JPEG pair (FS-03.04b §3). UIKit, because
+/// *Edit which version?* for a RAW + JPEG pair (FS-28.04 §3). UIKit, because
 /// a SwiftUI confirmation dialog cannot show a dimmed row, and Edit RAW of a
 /// RAW iOS can't read is shown dimmed with the reason rather than left out.
 enum EditSourcePrompt {

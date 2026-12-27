@@ -15,7 +15,7 @@ enum PhotoMediaSubtype: String, CaseIterable, Codable, Identifiable, Sendable {
     case timelapse
     case slowMotion
     case cinematic
-    /// RAW-only photos of a camera this iOS build can't read (FS-03.04b §3):
+    /// RAW-only photos of a camera this iOS build can't read (FS-28.04 §3):
     /// the second kind after Panoramas the system does not define — it asks
     /// the verdict table, not the mask.
     case unsupportedRAW

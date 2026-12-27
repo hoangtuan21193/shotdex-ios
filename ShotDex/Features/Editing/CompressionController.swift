@@ -281,7 +281,7 @@ final class CompressionController {
         do {
             // The preview is the first photo the decoder can read: a RAW it
             // can't open fails in the run's list, not the whole sheet
-            // (FS-03.04b AC-14).
+            // (FS-28.04 AC-14).
             let source = try await ReadableSource.firstLoadable(assets) { asset in
                 try await service.openResizeSource(for: asset, quarterTurns: quarterTurns(asset.localIdentifier))
             }.loaded

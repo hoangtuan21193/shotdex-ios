@@ -175,7 +175,7 @@ Edit › Revert to Original… (viewer trả lời khi mở trong khung). Miễn
   cũng vậy. Một câu báo cho cả lượt, ưu tiên: không đọc được ("…Revert to Original first.") → sửa ở app khác → ghi hỏng
   ("Try again.") → video bị bỏ qua.
 - Ảnh trong Photos: xong là trang đang xem, dải ảnh nhỏ và ô lưới vẽ lại ngay, kể cả khi mở từ Search hay album.
-- Resize lấy đúng hình đang thấy, đã quay và mang mọi bản sửa ([FS-03.07 §1](../FS-03-photo-editor/07-resize-and-compression.md)).
+- Resize lấy đúng hình đang thấy, đã quay và mang mọi bản sửa ([FS-28.01 §1](../FS-28-resize-export-raw/01-resize.md)).
 - Ảnh có bản trong thư mục hay server: vẽ quay theo §9d.
 - Chưa quay theo: vùng mask, điểm Heal và Red Eye của bản sửa làm trong editor cũ.
 
@@ -190,7 +190,7 @@ app tự quay hình mỗi khi đưa ra (`PhotoTurns` đọc một lần lúc m�
 - **Share, kéo thả:** JPEG, HEIC, PNG, TIFF chỉ đổi thẻ hướng, không nén lại, metadata theo mức đang chọn; ảnh chỉ có trong thư mục
   thì giữ hết metadata, như khi chưa xoay. RAW không mang được chiều quay nên đi thành **JPEG** cỡ đầy đủ. Ảnh không quay
   được, hoặc file không tới được (ổ đã rút, server), bị báo tên và không gửi. File gốc không đổi.
-- **Export to Files:** [FS-03.07b](../FS-03-photo-editor/07b-export-to-files.md) §3. Ảnh **chỉ** có trong thư mục không có
+- **Export to Files:** [FS-28.02](../FS-28-resize-export-raw/02-export-to-files.md) §3. Ảnh **chỉ** có trong thư mục không có
   Export…; đường ra là Share → Save to Files.
 - **Resize:** bản copy và preview đã quay, chồng lên bản sửa Photos đang giữ nếu có. Ảnh **chỉ** có trong thư mục không có Resize trên iOS.
 - Chưa quay theo (ảnh có ở cả hai nơi): Copy, Print, Duplicate, Collage, Panorama, ghép phơi sáng.

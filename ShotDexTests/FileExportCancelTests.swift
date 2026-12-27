@@ -5,7 +5,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07c AC-10 / §2: Cancel stops within a second, leaves only whole
+/// FS-28.03 AC-10 / §2: Cancel stops within a second, leaves only whole
 /// files, and Export Remaining writes the rest under the names planned.
 extension FileExportRunnerTests {
     final class CancelBox: @unchecked Sendable {

@@ -3,7 +3,7 @@ import Photos
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-2: the second step (a file on the device) and the set of
+/// FS-28.04 AC-2: the second step (a file on the device) and the set of
 /// photos the grid marks.
 @MainActor
 struct UnsupportedRAWIndexTests {
@@ -96,7 +96,7 @@ struct SystemRAWDecoderProbeTests {
 
     nonisolated static let hasM3 = asset(named: "M3D.RAF") != nil
 
-    @Test(.enabled(if: hasM3, "needs the M3 photos in the simulator's library (FS-03.04b plan)"))
+    @Test(.enabled(if: hasM3, "needs the M3 photos in the simulator's library (FS-28.04 plan)"))
     func decodesOnlyWhatTheDecoderReads() async throws {
         let probe = SystemRAWDecoderProbe()
         let unsupported = try #require(Self.asset(named: "M3D.RAF"))
@@ -105,7 +105,7 @@ struct SystemRAWDecoderProbeTests {
         #expect(await probe.localFileDecodes(assetId: readable) == true)
     }
 
-    @Test(.enabled(if: hasM3, "needs the M3 photos in the simulator's library (FS-03.04b plan)"))
+    @Test(.enabled(if: hasM3, "needs the M3 photos in the simulator's library (FS-28.04 plan)"))
     func findsPairsWhicheverFileIsTheOriginal() async throws {
         let probe = SystemRAWDecoderProbe()
         let ids = try ["M3D.RAF", "M3B.ARW", "M3H.JPG", "M3C.ARW"].map { try #require(Self.asset(named: $0)) }

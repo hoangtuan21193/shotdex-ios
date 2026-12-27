@@ -125,7 +125,7 @@ enum PhotoShareSheet {
         onFinished: (@MainActor () -> Void)? = nil
     ) async {
         let turns = downloads?.turns
-        // A RAW iOS can't decode has no JPEG to offer (FS-03.04b AC-8).
+        // A RAW iOS can't decode has no JPEG to offer (FS-28.04 AC-8).
         var sources = assets.map { asset in
             var source = ShareSource(asset: asset)
             if source.kind == .raw, unreadableRAW.contains(source.id) { source.isReadable = false }

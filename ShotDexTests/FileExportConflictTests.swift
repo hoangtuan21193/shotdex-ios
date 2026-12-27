@@ -3,7 +3,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07b §6 / FS-03.07c AC-4, AC-5: a name already in the folder, or
+/// FS-28.02 §6 / FS-28.03 AC-4, AC-5: a name already in the folder, or
 /// twice in the batch.
 extension FileExportPlanTests {
     /// AC-4: the folder holds `img_0001.jpg`; two photos of the batch are both

@@ -109,7 +109,7 @@ mỗi nhóm theo thứ tự vào cột đang ít hàng nhất — iPad 13" dọc
 - **Library**: Backup · **On This iPhone** (ảnh/video giữ trên máy để xem offline, board `PH_OnThisIPhone`) ·
   Duplicates · **Resize** · **Compress Videos** (2026-11-20: ba dòng giải phóng dung lượng đứng liền nhau; chạm →
   bộ chọn của hệ thống, chỉ ảnh cho Resize, chỉ video cho Compress Videos → mở đúng màn mà menu chọn ảnh mở,
-  [FS-03.07](../FS-03-photo-editor/07-resize-and-compression.md), [FS-24](../FS-24-video-compress.md); huỷ bộ chọn
+  [FS-28.01](../FS-28-resize-export-raw/01-resize.md), [FS-24](../FS-24-video-compress.md); huỷ bộ chọn
   thì không mở gì; tên và glyph giống menu) · Hidden (chỉ khi ShotDex đang ẩn ≥ 1 ảnh) · các smart album nhóm tiện ích (Unable to Upload).
 - **Create**: Collages · **Markup** (2026-12-27, mở ô chọn một ảnh trước, [FS-05.05](../FS-05-markup/05-open-and-save.md)) · Focus Stack · Panorama · HDR · Stack Exposures (2026-10-24) · **Widgets** (2026-12-25, [FS-08.04 §2](../FS-08-settings/04-photo-widget-designs.md)). Bốn dòng sau
   là các công cụ Combine Photos ([FS-01.09](../FS-01-library/09-photo-stacking.md) §2), cùng thứ tự với menu: chạm →

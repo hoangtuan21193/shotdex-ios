@@ -1,6 +1,6 @@
 import Foundation
 
-/// What went wrong in an export, and how far it reaches (FS-03.07c §3): a
+/// What went wrong in an export, and how far it reaches (FS-28.03 §3): a
 /// problem with **one photo** leaves the batch running; a problem with the
 /// **destination** stops it, because every later photo would fail the same
 /// way — the rule of FS-15.02 §4.

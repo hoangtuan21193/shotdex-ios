@@ -3,7 +3,7 @@ import ImageIO
 import ShotDexKit
 
 /// The camera a RAW file names in its header, normalized as the index does
-/// (BD-05) — for a photo the index has not reached (FS-03.04b §3). Nil when
+/// (BD-05) — for a photo the index has not reached (FS-28.04 §3). Nil when
 /// ImageIO can't read the header at all (AC-9) or it names no model.
 enum RAWFileCamera {
     static func camera(at url: URL) -> RAWCamera? {

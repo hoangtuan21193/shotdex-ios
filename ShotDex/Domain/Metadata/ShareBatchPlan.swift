@@ -16,7 +16,7 @@ struct ShareBatchPlan: Equatable, Sendable {
     /// metadata cannot be removed (spec §5).
     var rawCount = 0
     /// Of those, the ones iOS on this device cannot decode at all
-    /// (FS-03.04b): there is no JPEG to make of them.
+    /// (FS-28.04): there is no JPEG to make of them.
     var unreadableRAWCount = 0
     /// RAW files the user chose to share as they are, location and all.
     var rawSharedAsIsCount = 0

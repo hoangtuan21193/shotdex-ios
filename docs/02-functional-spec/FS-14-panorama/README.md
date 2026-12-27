@@ -55,7 +55,7 @@ khi dò sai · không trần số khung, không trần kích thước (Size 25�
 |---|---|
 | Phụ thuộc | không thêm thư viện; chỉ Vision, Core Image, Accelerate, Metal, ImageIO |
 | Bộ nhớ | footprint **không tăng theo kích thước đầu ra** — render theo dải ([02 §6](02-stitching-pipeline.md)) |
-| Kit | phần ghép nằm trong ShotDexKit, không import SwiftUI/GRDB ([EX-01](../../03-extensions-and-integrations/EX-01-shotdexkit-and-edit-extension.md)) |
+| Kit | phần ghép nằm trong ShotDexKit, không import SwiftUI/GRDB ([EX-01](../../03-extensions-and-integrations/EX-01-shotdexkit.md)) |
 | Thiết bị | iPhone 402×874 · iPad 1376×1032 · Duo trong 951×669 · Duo ngoài 466×678 — cùng một bộ chức năng |
 | iOS 26 vs trước | hai nhánh làm được cùng một việc |
 | Riêng tư | local-only, không ảnh nào rời máy ([NF-03](../../04-non-functional-design/NF-03-privacy-and-security.md)) |

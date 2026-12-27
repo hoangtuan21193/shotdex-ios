@@ -42,7 +42,7 @@
 | Compare Videos (FS-24 §10) | Close · tên file · "Video 1 of 4" (`IP_VideoCompare`) | — (A/B cạnh nhau ≥ 700pt, Delete Original) |
 
 - Nút chính rời đáy cột lên **mép phải toolbar**, luôn thấy, không cần cuộn — kể cả ở cửa sổ thấp (NF-05 §4).
-- Chữ nút chính vẫn nói hết việc nó làm: "Resize 8 Photos and Delete Originals" khi bật xoá (FS-03.07 D4).
+- Chữ nút chính vẫn nói hết việc nó làm: "Resize 8 Photos and Delete Originals" khi bật xoá (FS-28.01 D4).
 - Xem trước lấy phần bên trái inspector; Collage khung dựng 800×800 ở 1016pt.
 - *Code 2026-11-25 (row 22g, task 50 phần khung + 52, 53, 65):* `ToolInspectorLayout` (Features/Shared) — nội dung trái,
   inspector 360 phải (cả dọc 1032/834, mọi cửa sổ iPad ≥ 700; iPhone và Duo giữ bố cục riêng, `ShellLayout.toolInspectorIsColumn`),
@@ -77,7 +77,7 @@
 Board `IP_VideoCompress*`, `IP_VideoCompare` vẽ khung tầng D riêng (vẽ 11-17/18, không sidebar) — đúng luật tầng D
 ở trên (sidebar ẩn); chỉ đo lại vị trí nút chính theo toolbar 44 ở y 24 khi code.
 
-**Công cụ tầng D khi dọc** (1032 và 834): giữ **cột inspector 360 bên phải** như Editor dọc, nút chính trên toolbar,
+**Công cụ tầng D khi dọc** (1032 và 834): giữ **cột inspector 360 bên phải**, nút chính trên toolbar,
 không thành sheet. Board dọc vẽ trước `/plan`: Collage, Xuất collage, Resize, Combine Photos (`IPP21…`, [03 §5](03-spec-deltas.md)).
 
 ## 3. Lần mở đầu — `IP_Onboarding`, `IP_EmptyLibrary`
@@ -108,26 +108,6 @@ không thành sheet. Board dọc vẽ trước `/plan`: Collage, Xuất collage,
 - On Server (Utilities): hàng Free Up Space "214 photos · about 4.2 GB" + All Uploaded Photos (FS-15.02c).
 - iPad **không có Import to Library** từ server; muốn có bản trong Photos thì dùng **Save to Photos** — một lệnh xuất
   (FS-19). Board `IP_ServerBrowser` bỏ glyph "In Library"; `IP_MenuBar` bỏ "Import from Server… ⇧⌘I".
-
-## 5. Đã bỏ: Video Studio iPad (khối M) — `IL*`, `IP1_Main` …
-
-*2026-12-27:* không còn lối nào mở màn này ([FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations)); mục này chỉ còn mô tả code chưa xoá.
-
-**FS-21 thay bố cục iPad của Video Studio** (người dùng 2026-11-22: "khối M" của plan
-[vs-wide-and-duo-layout](../../_plans/2026-10-03-vs-wide-and-duo-layout.md) §Khối M chuyển sang FS-21). Số đo vẫn
-sống ở một chỗ — FS-12.03 §2–§3, §6 · 03b §1–§4 · 04b §2/§4–§6 · 09 §3 · 10 §3–§4 · 10b · 11–17 (hàng iPad) — FS-21
-không chép lại, chỉ là chủ của việc làm cho iPad khớp.
-
-- Khung: toolbar capsule kính 44 ở y 24 (Back · Undo/Redo/Show original · Video Settings · Quick Adjust/Inspector ·
-  **Export** 124×44 mép phải), pool nổi 320×568, inspector 360 từ y 0, khung ngang 604×340, hàng phát dưới khung +
-  hàng công cụ timeline, đầu track 200, thước 28, meter 44; dọc: khung 932×524, dock 3 cột 312, nút dock 104×44.
-- Tầng D: sidebar app ẩn khi vào (như Editor); Back về chỗ mở. iPhone và Duo (trong, ngoài) **không đổi**.
-- Menu bar có lệnh Video (`F6_IL_Shortcuts`), skim bằng con trỏ chỉ là phần thêm (`F6_IL_HoverScrub`, đã có
-  `336b2df9`), Pencil cắt khi dọc (`F6_IP_PencilTrim`).
-- **Tình trạng 2026-11-23:** M1–M12 đã code (`64b592f6` … `1a7d45fa`). Còn: vòng `design-parity` đủ board iPad (task 18
-  của plan VS: IL1–IL5, IP1–IP3, IP_Export) + chạy lại xoay giữ chọn (FS-12.03 AC-9, AC-10); ba board sửa trước khi
-  so (`F5_IL_Looks` Use Video Look chữ trắng, `F8_IL`/`F8_IP` pill Export `fill` khi sheet mở, `F6_IP_PencilTrim`
-  "−4 frames"); phần iPad của F1–F7 (FS-12.11–17) đọc số mới từ spec. AC-71.
 
 ## 6. Màn ship sau 2026-10-04 — trong khung FS-21
 

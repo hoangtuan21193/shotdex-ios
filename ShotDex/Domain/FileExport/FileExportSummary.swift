@@ -1,6 +1,6 @@
 import Foundation
 
-/// The words of the summary (FS-03.07c §2–3): one headline, a detail line,
+/// The words of the summary (FS-28.03 §2–3): one headline, a detail line,
 /// the photos not exported with their reasons, and which way on it offers.
 struct FileExportSummary: Equatable {
     struct Failure: Equatable {

@@ -3,7 +3,7 @@ import Photos
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-4: once the verdict is in, Edit on such a photo answers from
+/// FS-28.04 AC-4: once the verdict is in, Edit on such a photo answers from
 /// the index — within a second, with no PhotoKit request (so nothing from
 /// iCloud) and no "Downloading" spinner.
 @MainActor

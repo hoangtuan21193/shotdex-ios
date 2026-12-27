@@ -13,7 +13,7 @@ enum EditorLoadFailure: Equatable {
     /// The original is only in iCloud and could not be downloaded.
     case iCloudDownload
     /// The system RAW decoder can't read this file on this iOS build
-    /// (FS-03.04b §3): the camera, the version, what to do.
+    /// (FS-28.04 §3): the camera, the version, what to do.
     case unsupportedRAW(UnsupportedRAWMessage)
     case other(String)
 
@@ -79,7 +79,7 @@ enum EditorLoadFailure: Equatable {
         return false
     }
 
-    /// A DNG the decoder refuses offers Share Original (FS-03.04b AC-7).
+    /// A DNG the decoder refuses offers Share Original (FS-28.04 AC-7).
     var offersShareOriginal: Bool {
         if case .unsupportedRAW(let raw) = self { return raw.offersShareOriginal }
         return false

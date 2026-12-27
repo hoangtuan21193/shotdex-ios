@@ -76,7 +76,7 @@ Có chỉ mục trên: tên máy và tên ống kính đã chuẩn hoá · ISO �
 | File server | server người dùng khai: giao thức · host · cổng · user · share · thư mục · host key đã tin ([FS-15](../02-functional-spec/FS-15-server-upload/README.md)); mật khẩu ở Keychain |
 | Lịch sử upload | id ảnh · file nào của ảnh · server (id + **tên lúc đẩy**) · đường dẫn · số byte · SHA-256 · lúc nào |
 | Lô upload dở | một lô: id ảnh · connection · folder · Date Folders · loại file · các file đã khớp checksum ([FS-15.02b §4a](../02-functional-spec/FS-15-server-upload/02b-background-upload.md)) |
-| Phán quyết bộ giải RAW | máy (hãng\|model đã chuẩn hoá) · bản build iOS · đọc được / chưa đọc được / chưa biết · nguồn (danh sách / thử file / editor) · lúc nào ([FS-03.04b §5](../02-functional-spec/FS-03-photo-editor/04b-unsupported-raw.md)) |
+| Phán quyết bộ giải RAW | máy (hãng\|model đã chuẩn hoá) · bản build iOS · đọc được / chưa đọc được / chưa biết · nguồn (danh sách / thử file / editor) · lúc nào ([FS-28.04 §5](../02-functional-spec/FS-28-resize-export-raw/04-unsupported-raw.md)) |
 | Cặp RAW giữ RAW làm bản gốc | id ảnh mang tên file RAW mà có kèm JPEG/HEIC — không bao giờ có dấu RAW chưa đọc được |
 | Sao chờ lên Photos | id ảnh · sao 1–5 · lúc đặt — sao chấm trên iOS 17–26, hoặc chưa ghi lên Photos được ([FS-01.12 §4–5](../02-functional-spec/FS-01-library/12-rating-and-flags.md)) |
 | Cờ | id ảnh · Pick hoặc Reject · lúc đặt — không dòng là không cờ; chỉ ShotDex có, không đồng bộ |

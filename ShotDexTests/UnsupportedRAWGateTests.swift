@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-15, AC-18: Collage and Video Studio ask once before taking
+/// FS-28.04 AC-15, AC-18: Collage and Video Studio ask once before taking
 /// in RAWs this iOS build can't read — Convert to JPEG · Skip These N · Cancel.
 struct UnsupportedRAWGateTests {
     static let batch = ["j1", "raw", "j2", "j3"]

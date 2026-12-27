@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-03.07b`](../02-functional-spec/FS-03-photo-editor/07b-export-to-files.md) + [`07c`](../02-functional-spec/FS-03-photo-editor/07c-export-acceptance-criteria.md) — 15 AC; chỗ chạm [FS-15.02 §2](../02-functional-spec/FS-15-server-upload/02-upload-flow.md), [FS-17.06 §5b/§6](../02-functional-spec/FS-17-import-from-server/06-edit-and-export.md) |
+| Đặc tả | [`FS-03.07b`](../02-functional-spec/FS-28-resize-export-raw/02-export-to-files.md) + [`07c`](../02-functional-spec/FS-28-resize-export-raw/03-export-acceptance-criteria.md) — 15 AC; chỗ chạm [FS-15.02 §2](../02-functional-spec/FS-15-server-upload/02-upload-flow.md), [FS-17.06 §5b/§6](../02-functional-spec/FS-17-import-from-server/06-edit-and-export.md) |
 | Intent | [2026-09-30-user-wishes-research](../_intents/2026-09-30-user-wishes-research.md) mục 4 |
 | Ngày | 2026-10-02 |
 | Trạng thái | **approved 2026-10-03** — 16 task (một AC một task; AC-14 tách hai vế), + T0 export board canvas, + M đo máy thật. Quyết định ở §7 |

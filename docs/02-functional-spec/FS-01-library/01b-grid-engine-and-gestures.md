@@ -94,7 +94,7 @@ cùng đổi theo một nguồn.
   sau mặc định tắt) → `ISO 400 · 85mm · f/1.8 · 1/500s · 24.2 MP · 12.4 MB`.
 - **Ẩn khi ô hẹp hơn ~90pt.**
 - Hàng glyph trạng thái (favorite, Live, panorama…, đã lên server) **không ẩn theo bề rộng ô**. Ảnh RAW-only mà
-  iOS trên máy chưa giải được có thêm một glyph ở hàng này ([FS-03.04b §3](../FS-03-photo-editor/04b-unsupported-raw.md)).
+  iOS trên máy chưa giải được có thêm một glyph ở hàng này ([FS-28.04 §3](../FS-28-resize-export-raw/04-unsupported-raw.md)).
 - Thumbnail xin theo bề rộng ô ở **độ phân giải thật của màn**; ô to lên quá 1,4 lần thì xin bản nét hơn và
   **giữ ảnh cũ tới khi bản mới về**.
 

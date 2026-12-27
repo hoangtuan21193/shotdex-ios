@@ -4,7 +4,7 @@ import ShotDexKit
 import UniformTypeIdentifiers
 
 /// Current Version through the kit's renderer, as Resize renders
-/// (FS-03.07 §3–4): the source as it is (an edit made in Photos is already
+/// (FS-28.01 §3–4): the source as it is (an edit made in Photos is already
 /// in the file) with the turn of an edit kept in ShotDex, once, at the preset, Fill cropped from
 /// the centre; then the stamp; then the Color Space; then written with the
 /// **source's** metadata at the level, so a stamp never changes what the
@@ -43,7 +43,7 @@ struct KitExportRenderer: ExportRendering {
             }
         }
         // Color Space last: the pixels, stamp included, are rendered into
-        // the profile the encoder embeds (FS-03.07b §3a).
+        // the profile the encoder embeds (FS-28.02 §3a).
         if let space = options.colorSpace.cgColorSpace {
             result = result.converted(to: space)
         }
@@ -58,7 +58,7 @@ struct KitExportRenderer: ExportRendering {
 
     /// The format a photo is written in: JPEG or HEIC as asked; Same as
     /// Original keeps HEIC as HEIC and turns everything else — RAW, PNG,
-    /// TIFF, JPEG — into JPEG (FS-03.07b §3). HEIC where the device can't
+    /// TIFF, JPEG — into JPEG (FS-28.02 §3). HEIC where the device can't
     /// encode it is JPEG.
     static func format(for item: FileExportItem, requested: PhotoOutputFormat) -> PhotoOutputFormat {
         let resolved: PhotoOutputFormat

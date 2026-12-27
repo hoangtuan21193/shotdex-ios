@@ -1,4 +1,4 @@
-# FS-21.02 — Từng màn iPad (1): Library, Search, Viewer, Editor, Collections, Statistics
+# FS-21.02 — Từng màn iPad (1): Library, Search, Viewer, Collections, Statistics
 
 `FS-21.02` · nhánh màn rộng của `Features/Library`, `Search`, `PhotoDetail`, `Editing`, `Collections`, `Statistics`
 · cập nhật 2026-10-04 · đối chiếu 2026-11-23
@@ -104,57 +104,6 @@
 - **Nền Viewer theo sáng/tối của hệ thống** ở mọi thiết bị (iPhone, iPad, Duo, Mac) — Viewer không phải tầng D
   (MAC_STYLE v3). Inspector và sheet Info đi theo; luật "luôn tối" của FS-02.03b §2 bỏ. **Đã ship** qua FS-02 §8 D2
   (chrome hiện → `systemBackground`, chrome ẩn → đen; AC-7 iPad sáng + tối ✅).
-
-## 4. Đã bỏ: Editor ngang — `IP1_Edit` … `IP24_FileName`
-
-*2026-12-27:* không còn lối vào Editor trên iPad ([FS-05.05 §2](../FS-05-markup/05-open-and-save.md)); §4–§5b còn đây tới khi code bị xoá.
-
-- Tầng D. Toolbar: `[Show Sidebar | Back]` · tên file (▾ Edit Version khi ảnh là cặp RAW + JPEG) + dòng phụ
-  "Photos Library · Fujifilm X-T5 · 3 of 48" · segmented **Adjust · Crop · Mask · Heal · Markup** · một capsule
-  `[Undo · Redo | History · Reset All · Revert · Recall | Fit · Hide Inspector | Compare]` · **Save** (code row 23a,
-  2026-11-25; board `IP*`/`IPP*` sửa theo). Hàng toolbar ở y 32 dù thanh trạng thái ẩn (giữ dải 24, nút góc tránh góc bo màn hình), cột tên file 279 để công cụ đứng ở x 408 như board (row 23b). Công cụ vào hàng thứ hai khi cửa sổ < ~1210 (dọc, Split View); cửa sổ hẹp tới mức tên file còn < 136 (Split View ~700–
-  800) thì tên file xuống đầu hàng thứ hai, công cụ ở cuối hàng (row 23b).
-  Trong công cụ Save vẫn ở cuối; Reset/Cancel/Apply ở chân inspector (36 vẽ / 44 chạm, chữ 15 — board `IP3`–`IP6`,
-  `IP10`/`IP11`, `IPP2`/`IPP5`–`IPP7`, `IPP10`/`IPP11` vẽ chân này từ row 23b).
-- **Compare** (◧, "Before and After" trên board) là lệnh cuối, **ngay trước Save** — luật "luôn" của
-  [FS-03.18 §6](../FS-03-photo-editor/18-editing-feel-like-lightroom.md) (người dùng 2026-11-22: băng theo board FS-03.17,
-  Compare cuối băng). Chạm = bật/tắt so sánh chia đôi, vạch kéo được, phím `B`; giữ ngón trên ảnh vẫn xem gốc. Board
-  `IP1_Edit`…`IP24`, `IPP*` vẽ Before and After giữa cụm — sửa board khi code.
-- **Không `⋯`** (người dùng 2026-11-23: "iPad editor band has no ⋯, same as iPhone"). History · Reset All · Revert ·
-  Recall nằm trong capsule toolbar (băng FS-03.17); Revert và Recall mờ khi không có gì để làm, không biến mất.
-  Copy/Paste Edits: phím ⇧⌘C/⇧⌘V và menu chuột phải trên ảnh. Source (RAW/JPEG) là menu trên tên file.
-  Bỏ khỏi màn hình (vẫn ở chỗ khác): Use as Reference (giữ lâu ô filmstrip), Show Mask Overlay/Invert/Reset Curve
-  (trong panel của công cụ). Ẩn inspector thì histogram ẩn theo (không có pill trên toolbar) — giữ nguyên ở row 23b:
-  histogram là một phần của inspector, Hide Inspector là để nhìn ảnh trọn khung.
-- Inspector 360: histogram có hai nút cảnh báo cháy sáng/tối và dòng EXIF dưới đồ thị (ISO · tiêu cự · khẩu · tốc độ,
-  chỉ phần dữ liệu có) · Look [tên look ▾ — mở Presets ở sidebar] + Amount (ô số 0–100, mờ khi ảnh không có look) · các nhóm Light · Tone Curve · Color ·
-  Color Mixer · Point Color · Grading · Effects · Lens Blur · Detail · Optics · Calibration, **mở/gập** từng nhóm, Auto, Reset.
-- Sidebar trái 320 (tối): Presets — My Looks · Presets · LUTs, và History (segmented Presets | History). Cửa sổ
-  hẹp (ảnh còn < 400 giữa hai cột, vd. dọc có inspector) thì sidebar **phủ** lên ảnh, ảnh tối 35% sau nó; chạm
-  ra ngoài (lên ảnh) hoặc Esc thì sidebar đóng. Esc đóng sidebar trước. Nhiều ảnh: filmstrip 100 dưới ảnh, ô 88×60.
-- **Lưu giữ kiểu iOS**: Save mở sheet Save Edit 600 (Save Changes · Save Copy, JPEG | HEIC, Metadata — FS-03.17 D6);
-  dòng phụ "DSCF4127.RAF · Photos Library · 9 adjustments" (đếm slider đã đổi, look, khung, từng mask, từng lớp markup…).
-- *(bỏ 2026-12-27 cùng `editorMenuBar`)* Thanh menu khi Editor mở: Edit › Copy Edits ⇧⌘C · Paste Edits ⇧⌘V · Sync Edits (nhiều ảnh) · Revert to Original…,
-  View › Show Original (`\`, cùng việc với B) — trả lời cho ảnh trên khung; mờ khi đang mở/lưu, đang gõ chữ, hay sheet/alert
-  của Editor đang mở (`CommandCatalog.editorMenuBar`, row 23b).
-  Không tự lưu như Mac; lưu ảnh nguồn thư mục/server theo FS-19.
-
-## 5. Editor dọc — `IPP1_Edit` … `IPP20_FileName`
-
-- Giữ **cột inspector** ~360 bên phải (ảnh 668 rộng), không thành sheet — chỉnh ảnh cần thấy cả ảnh lẫn slider.
-  Cột chạy lên tới ngay dưới hàng toolbar thứ nhất, cạnh hàng công cụ (hàng công cụ chỉ nằm trên ảnh, row 23b).
-- Toolbar một hàng (Back · Undo · Redo · Before and After · Zoom · ⋯ · Hide Inspector · Save), nút 44; segmented công
-  cụ là hàng thứ hai ở y 92. Presets mở sidebar **phủ** (`IPP4_Presets`).
-
-## 5b. Editor: iPad theo board, iPhone đổi tên
-
-- Editor iPad theo board, **thay FS-03.17a cả file** (người dùng 2026-11-22) và phần iPad của FS-03.17 §3 (cột 280,
-  băng đĩa nổi, dải 6 công cụ, danh sách phẳng). Phần chung của 17 §5 (thước Transform, tay nắm lớp, hàng chữ
-  B·I·U/px — row 19, 19c) giữ ở iPad; phần Duo (17b, 17c) không thuộc FS-21.
-- Một công cụ một tên ở mọi thiết bị: **Edit → Adjust**, **Transform → Crop** cả trên iPhone và Duo (người dùng
-  2026-10-04; code iPhone vẫn `Edit`/`Transform` ở `EditorToolBar.swift:14-15` — task 8). Row 19e (2026-11-23) sửa
-  board `PH07`/`PH08` thành "Transform" theo FS-03.13b bản cũ; task 8 đổi cả hai board về "Crop" cùng code.
-- iPhone và Duo **giữ bố cục** FS-03.13 (dải 6 công cụ, panel 246, danh sách phẳng); nhóm gập được chỉ ở iPad.
 
 ## 6. Collections — `IP_Collections`, `IP_AlbumDetail`, `IP_SmartAlbum*`, `IP_OnThisDay`, `IP_Duplicates`, `IP_Creations`, `IP_VideoProjects*`
 

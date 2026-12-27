@@ -1,7 +1,7 @@
 import Foundation
 import GRDB
 
-/// The decoder verdicts of FS-03.04b §5: one row per camera × iOS build.
+/// The decoder verdicts of FS-28.04 §5: one row per camera × iOS build.
 struct RAWVerdictStore: Sendable {
     let database: AppDatabase
 
@@ -14,7 +14,7 @@ struct RAWVerdictStore: Sendable {
     }
 
     /// `originalFilename` ends in one of the RAW extensions — the same
-    /// table as the tile's badge (FS-03.04b §2).
+    /// table as the tile's badge (FS-28.04 §2).
     static let rawFilenameSQL: String = {
         let ors = FileTypeBadge.rawExtensions.sorted().map { "originalFilename LIKE '%.\($0)' COLLATE NOCASE" }
         return "(" + ors.joined(separator: " OR ") + ")"

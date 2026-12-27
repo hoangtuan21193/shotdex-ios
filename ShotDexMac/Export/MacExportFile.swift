@@ -86,7 +86,7 @@ enum MacExportFile {
         return (plan, directory, false)
     }
 
-    /// How many files this export would write over (Replace asks first, FS-03.07b §6).
+    /// How many files this export would write over (Replace asks first, FS-28.02 §6).
     static func clashes(_ request: MacExportRequest, item: FileExportItem, picture: MacExportPicture) -> Int {
         guard request.output == .files, request.policy == .replace, let folder = request.folder else { return 0 }
         let isAccessing = folder.startAccessingSecurityScopedResource()
@@ -240,7 +240,7 @@ enum MacExportFile {
     /// Written under a hidden part name of its own and moved into place, so a
     /// failure never leaves half a file under the real name. Replace swaps
     /// the new file in whole (`replaceItemAt`): the old one goes only once
-    /// the new one is there (FS-03.07b §6). The original is never a target.
+    /// the new one is there (FS-28.02 §6). The original is never a target.
     private static func place(_ target: URL, replacing: Bool, original: URL,
                               write: (URL) async throws -> Void) async throws {
         let manager = FileManager.default
@@ -264,7 +264,7 @@ enum MacExportFile {
     }
 
     /// The edit, then the size, the stamp and the Color Space — last, so the
-    /// stamp is drawn in the profile written (FS-03.07b §3a).
+    /// stamp is drawn in the profile written (FS-28.02 §3a).
     private static func render(_ request: MacExportRequest, picture: MacExportPicture,
                        renderer: PhotoRenderService, format: PhotoOutputFormat, to url: URL) async throws {
         var result = try await renderer.render(source: picture.info, recipe: picture.recipe)

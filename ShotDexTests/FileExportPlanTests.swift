@@ -3,7 +3,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07b §5–6: the names of a whole batch, worked out before the first
+/// FS-28.02 §5–6: the names of a whole batch, worked out before the first
 /// byte.
 @Suite struct FileExportPlanTests {
     private func photo(_ id: String, _ name: String, day: Int = 20, minutes: Int, camera: String?, fixture: ExportFixture) throws -> FileExportItem {

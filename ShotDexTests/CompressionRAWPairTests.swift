@@ -3,7 +3,7 @@ import ShotDexKit
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-14: Resize over a batch holding RAWs the decoder can't read.
+/// FS-28.04 AC-14: Resize over a batch holding RAWs the decoder can't read.
 @MainActor
 @Suite(.serialized) struct CompressionRAWPairTests {
     struct Option: Equatable {

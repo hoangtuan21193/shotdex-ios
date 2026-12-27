@@ -2,7 +2,7 @@ import Foundation
 import os
 @testable import ShotDex
 
-/// Index rows and a scripted decoder for the FS-03.04b tests.
+/// Index rows and a scripted decoder for the FS-28.04 tests.
 enum RAWVerdictFixtures {
     /// A photo as the index has it: its file's name and the camera EXIF
     /// names, normalized the way `MetadataComposer` does.

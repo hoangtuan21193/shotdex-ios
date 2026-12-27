@@ -4,7 +4,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07b §8 / FS-03.07c AC-14 (first half): the server export sheet
+/// FS-28.02 §8 / FS-28.03 AC-14 (first half): the server export sheet
 /// offers the Resize presets — the user's own included, Original first — on
 /// every per-photo export, and a preset renders at its own size and format.
 @Suite @MainActor struct ServerExportSizeTests {

@@ -1,7 +1,7 @@
 import Foundation
 import ShotDexKit
 
-/// Room needed before the first byte (FS-03.07b §9): Unmodified Original is
+/// Room needed before the first byte (FS-28.02 §9): Unmodified Original is
 /// the originals' size; Current Version is the original's size times the
 /// preset's share of its pixels. A destination that does not say how much is
 /// free (some cloud providers) is not checked.

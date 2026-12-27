@@ -3,7 +3,7 @@ import GRDB
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b §5: the verdict table and the pass over the index.
+/// FS-28.04 §5: the verdict table and the pass over the index.
 struct RAWVerdictStoreTests {
     typealias F = RAWVerdictFixtures
 
@@ -49,7 +49,7 @@ struct RAWVerdictStoreTests {
     }
 }
 
-/// The launch pass (FS-03.04b §2).
+/// The launch pass (FS-28.04 §2).
 struct RAWVerdictPassTests {
     typealias F = RAWVerdictFixtures
 

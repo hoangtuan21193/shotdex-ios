@@ -1,7 +1,7 @@
 import Foundation
 import ShotDexKit
 
-/// The words of FS-03.07b and FS-03.07c. Every string lives in the `Export`
+/// The words of FS-28.02 and FS-28.03. Every string lives in the `Export`
 /// string table (`Resources/Export.xcstrings`); counts go through its plural
 /// variants. `locale` is injectable for tests.
 enum ExportCopy {

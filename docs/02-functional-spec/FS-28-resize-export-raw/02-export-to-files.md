@@ -1,11 +1,11 @@
-# FS-03.07b — Xuất ra folder (Files, ổ ngoài)
+# FS-28.02 — Xuất ra folder (Files, ổ ngoài)
 
-`FS-03.07b` · tier A (sheet Export) · `Data/Sources/CompressionPresetStore.swift` · `Data/Sources/ShareExportPipeline.swift`
+`FS-28.02` · tier A (sheet Export) · `Data/Sources/CompressionPresetStore.swift` · `Data/Sources/ShareExportPipeline.swift`
 · `Data/Sources/OriginalPreparation.swift` · `Data/Sources/FileServer/FilesFolderClient.swift` · `Domain/ServerUpload/ServerUploadPath.swift`
 · test `ShotDexTests/FileExport*Tests.swift` · cập nhật 2026-10-05
 
 Nguồn intent: [2026-09-30-user-wishes-research](../../_intents/2026-09-30-user-wishes-research.md) mục 4.
-Chạy mẻ, tiến độ, đường hỏng, tiêu chí nghiệm thu, rủi ro: [07c](07c-export-acceptance-criteria.md). Preset dùng chung: [07](07-resize-and-compression.md) §3.
+Chạy mẻ, tiến độ, đường hỏng, tiêu chí nghiệm thu, rủi ro: [03](03-export-acceptance-criteria.md). Preset dùng chung: [01](01-resize.md) §3.
 
 **Một câu:** chọn ảnh → **Export…** → ghi ra một folder bất kỳ trong Files (On My iPhone, iCloud Drive, Dropbox, SSD
 cắm cáp) hoặc một server đã lưu, với preset Resize sẵn có, tên file theo mẫu, nhớ folder lần trước; sheet xuất server
@@ -24,9 +24,8 @@ Photo, video · folder bất kỳ trình chọn folder của hệ thống cho ch
 Size của Resize ở sheet xuất server (§8).
 
 **Cố ý không có:**
-- Nút Export trong editor — vì Save Changes đã đưa bản sửa vào ảnh; Export từ viewer xuất bản đó.
 - Chuyển mã video (đổi cỡ, đổi codec) — vì là cả một pipeline AVFoundation; video luôn đi nguyên file.
-- Xuất từ Collage, Video Studio, Panorama ra Files — các công cụ đó lưu vào Photos; xuất từ ảnh kết quả.
+- Xuất từ Collage, Panorama ra Files — các công cụ đó lưu vào Photos; xuất từ ảnh kết quả.
 - Đồng bộ, xuất tự động theo lịch — vì không chạy nền được quá vài chục giây (FS-15 §2).
 - Chạy tiếp khi app ra nền — như Upload: ra nền là dừng, quay lại có **Export Remaining**.
 - Bản chuyển đổi trong sheet Upload — Upload chỉ chép bản gốc (§7).
@@ -35,7 +34,7 @@ Size của Resize ở sheet xuất server (§8).
 
 Lối vào: ⋯ của chế độ chọn và ⋯ của Photo Detail, dòng **Export…** ngay dưới Resize, glyph `square.and.arrow.up.on.square`.
 Sheet là **một Form**: iPhone detent large 402pt; iPad canh giữa, rộng tối đa 700pt như Resize; hàng 44pt
-([07c](07c-export-acceptance-criteria.md) §1 mục 1–2).
+([03](03-export-acceptance-criteria.md) §1 mục 1–2).
 
 | Section | Hàng | Luật |
 |---|---|---|
@@ -58,8 +57,8 @@ Sheet là **một Form**: iPhone detent large 402pt; iPad canh giữa, rộng t�
   mẫu tên, If a File Exists, Live Photo Video. **Không nhớ:** Metadata (luôn từ Settings, FS-08.06 §4) và Version.
   Khác Resize (không nhớ gì) vì xuất ra cùng một ổ là việc lặp lại sau mỗi buổi chụp.
 - Unmodified Original chép **nguyên byte**; footer ghi *"Original files are copied as they are, with all their
-  metadata. Edits aren't included."* Không có hàng Metadata: đây là bản lưu trữ, như Upload (07c §1 mục 6).
-- Bản Current Version: mỗi ảnh render một lần ở cỡ preset, như Resize ([07](07-resize-and-compression.md) §3–4).
+  metadata. Edits aren't included."* Không có hàng Metadata: đây là bản lưu trữ, như Upload (03 §1 mục 6).
+- Bản Current Version: mỗi ảnh render một lần ở cỡ preset, như Resize ([01](01-resize.md) §3–4).
   **Same as Original**: HEIC ra HEIC, JPEG ra JPEG, mọi thứ khác (RAW, PNG, TIFF) ra JPEG.
   Preset Fill dùng crop giữa cho mọi ảnh, như Resize cả mẻ.
 - Live Photo ở Current Version ra **ảnh tĩnh**, như Resize và Share.
@@ -73,7 +72,7 @@ Sheet là **một Form**: iPhone detent large 402pt; iPad canh giữa, rộng t�
 
   | Lựa chọn | File ra |
   |---|---|
-  | **Original** (mặc định) | giữ profile của ảnh như renderer làm hôm nay ([FS-03.04 §2](04-raw-and-render-graph.md)): Display P3 hay Adobe RGB khi file nguồn ghi vậy, RAW ra Display P3, mọi profile khác ra sRGB |
+  | **Original** (mặc định) | giữ profile của ảnh như renderer làm hôm nay ([05 §3](05-earlier-edits.md)): Display P3 hay Adobe RGB khi file nguồn ghi vậy, RAW ra Display P3, mọi profile khác ra sRGB |
   | **sRGB** | điểm ảnh đổi sang sRGB, file mang profile `sRGB IEC61966-2.1` |
   | **Display P3** | đổi sang Display P3, profile `Display P3` |
   | **Adobe RGB** | đổi sang Adobe RGB (1998), profile `Adobe RGB (1998)` |
@@ -157,7 +156,7 @@ thêm các connection đã lưu (SMB, SFTP, WebDAV, folder cloud) — chọn m�
 
 ## 8. Sheet xuất server (FS-17.06) dùng preset
 
-- Hàng **Size** hiện ở **mọi** lần xuất không gộp (Edit, Paste Edits, Resize), không chỉ Resize; danh sách là preset
+- Hàng **Size** hiện ở **mọi** lần xuất không gộp (Markup, Resize), không chỉ Resize; danh sách là preset
   của Resize **kể cả preset tự tạo**, đầu danh sách là preset Original (mặc định, trừ Resize mặc định 2048 px).
   Code hôm nay chỉ có Size ở Resize, chỉ cỡ dựng sẵn, mặc định 4K — **sửa code theo dòng này** (người dùng chốt
   2026-10-03).
@@ -170,7 +169,7 @@ thêm các connection đã lưu (SMB, SFTP, WebDAV, folder cloud) — chọn m�
 |---|---|
 | Lưu ở đâu | bookmark folder, danh sách gần đây (≤ 5), mẫu tên, lựa chọn của sheet: trong cài đặt của app. **Không** đụng database ([BD-02](../../01-basic-design/BD-02-database-design.md)) |
 | Bộ nhớ | một ảnh render mỗi lúc, như Resize; file gốc chép theo khối ≤ 1 MB. Đỉnh RAM không tăng theo số ảnh ([NF-02](../../04-non-functional-design/NF-02-memory-and-resources.md)) |
-| Đĩa | Current Version render **thẳng** vào tên tạm ở folder đích, không qua bản sao trên máy; đích là server thì render ra một file tạm mỗi lần, như FS-15 §5. Thư mục tạm còn chứa bản gốc iCloud (07c §1 mục 5) |
+| Đĩa | Current Version render **thẳng** vào tên tạm ở folder đích, không qua bản sao trên máy; đích là server thì render ra một file tạm mỗi lần, như FS-15 §5. Thư mục tạm còn chứa bản gốc iCloud (03 §1 mục 5) |
 | Chỗ trống | kiểm trước byte đầu: Unmodified Original = tổng dung lượng gốc; Current Version = dung lượng gốc × tỉ lệ pixel của preset. Đích không báo chỗ trống (một số dịch vụ cloud) thì bỏ qua bước này |
 | Thiết bị | iPhone 402×874 · iPad 1376×1032 · Duo trong 951×669 · Duo ngoài 466×678: sheet trong 382pt trước dải 84pt |
 | iOS 26 vs trước | cùng hàng, cùng chữ ở hai nhánh; menu ⋯ giống nhau |

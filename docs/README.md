@@ -34,6 +34,9 @@ Không nằm ở đây: **token thiết kế** (màu, bo góc, khoảng cách, 4
 Tên file và thư mục tiếng Anh, nội dung tiếng Việt. Tài liệu lớn chia phần (`FS-01.03`): phần nằm
 trong thư mục cùng tên, `README.md` làm mục lục.
 
+Mã FS-03, FS-04, FS-12 và EX-05 (trình sửa ảnh, màu, Video Studio, Edit in ShotDex) đã xoá 2026-12-27; bảng đổi mã và cách
+đọc lại bản cũ: [FS-28](02-functional-spec/FS-28-resize-export-raw/README.md#mã-cũ).
+
 ## 3. Cây tài liệu
 
 ```
@@ -43,18 +46,18 @@ docs/
 ├── 00-overview/              OV-01 mục tiêu · OV-02 công nghệ · OV-03 lộ trình
 ├── 01-basic-design/          BD-01 kiến trúc · BD-02 database · BD-03 index (4 phần)
 │                             BD-04 ngôn ngữ thiết kế · BD-05 quy tắc nghiệp vụ
-├── 02-functional-spec/       FS-01 Library (14) · FS-02 Photo Detail (7) · FS-03 Editor (19, đã bỏ; Resize và xuất còn dùng)
-│                             FS-04 Màu (3, đã bỏ) · FS-05 Markup (5) · FS-06 Collections (13)
+├── 02-functional-spec/       FS-01 Library (14) · FS-02 Photo Detail (7) · FS-05 Markup (5) · FS-06 Collections (13)
 │                             FS-07 Statistics (3) · FS-08 Settings (7) · FS-09 Onboarding
-│                             FS-10 Import (đã bỏ) · FS-11 Collage (2) · FS-12 Video Studio, Quick Video (26, đã bỏ) · FS-13 Support
+│                             FS-10 Import (đã bỏ) · FS-11 Collage (2) · FS-13 Support
 │                             FS-14 Panorama (2) · FS-15 Upload lên file server (5)
 │                             FS-16 Kernel render bằng Metal · FS-17 Tải, Markup ảnh từ file server (6)
 │                             FS-18 App Mac (9) · FS-19 Nguồn ảnh: thư mục, ổ ngoài, server (12)
 │                             FS-20 Nhập từ thẻ nhớ (2) · FS-21 iPad kiểu Mac (7)
 │                             FS-22 Backup lên ổ mạng (4) · FS-24 Nén video · FS-25 Event Albums (4)
 │                             FS-26 Màn hình ngoài (Q1/Q2 chờ mockup, row 30c) · FS-27 Mua một lần (2) — chốt 2026-11-26
+│                             FS-28 Resize, xuất, RAW, ảnh đã sửa từ trước (5)
 │                             (FS-23 Thư viện phim chuyển sang app Movik, repo movik-ios, 2026-10-16)
-├── 03-extensions-and-integrations/  EX-01 Kit · EX-02 Widget · EX-03 Share · EX-04 Shortcuts · EX-05 Edit action (đã bỏ)
+├── 03-extensions-and-integrations/  EX-01 Kit · EX-02 Widget · EX-03 Share · EX-04 Shortcuts
 ├── 04-non-functional-design/ NF-01 hiệu năng · NF-02 bộ nhớ · NF-03 riêng tư
 │                             NF-04 trạng thái lỗi · NF-05 thiết bị · NF-06 truy cập & ngôn ngữ
 ├── 05-testing-and-conventions/  QA-01 kiểm thử · QA-02 quy ước code

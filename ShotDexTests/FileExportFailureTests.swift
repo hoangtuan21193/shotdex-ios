@@ -3,7 +3,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07c §3: every way an export goes wrong — how far it reaches and
+/// FS-28.03 §3: every way an export goes wrong — how far it reaches and
 /// what the user reads.
 @Suite struct FileExportFailureTests {
     @Test func eachRowOfTheTable() {
@@ -58,7 +58,7 @@ import ShotDexKit
     }
 }
 
-/// FS-03.07c AC-11 (logic half): a drive pulled out stops the batch within
+/// FS-28.03 AC-11 (logic half): a drive pulled out stops the batch within
 /// two seconds, never hangs; parts left behind go the next time.
 @Suite struct LocalFolderWriterTests {
     @Test func disconnectStopsWithinTwoSeconds() async throws {

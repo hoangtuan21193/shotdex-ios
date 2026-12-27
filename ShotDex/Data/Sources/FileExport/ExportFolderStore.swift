@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// A folder Export… wrote to (FS-03.07b §4): a security-scoped bookmark and
+/// A folder Export… wrote to (FS-28.02 §4): a security-scoped bookmark and
 /// what the row says about it.
 struct ExportFolder: Codable, Equatable, Identifiable, Sendable {
     var id = UUID()
@@ -30,7 +30,7 @@ enum ExportFolderState: Equatable, Sendable {
 }
 
 /// The folders Export… remembers: the one in use first, at most five
-/// (FS-03.07b §4, §9). In the app's settings, never the database.
+/// (FS-28.02 §4, §9). In the app's settings, never the database.
 @MainActor
 @Observable
 final class ExportFolderStore {

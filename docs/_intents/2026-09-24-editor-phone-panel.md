@@ -7,7 +7,7 @@
 | Trạng thái | accepted |
 | Tiến độ | **xong** (2026-09-30) — 22/22 task, 38/38 AC xanh (AC-16: mục chip shape của mask nhiều shape bỏ khỏi AC theo người dùng — không có đường tạo); full suite 1703 test xanh 2026-09-30 |
 | Nguồn | phản hồi người dùng (chủ sở hữu sản phẩm) — bản bàn giao từ Claude Design |
-| Spec sinh ra từ đây | [FS-03.12](../02-functional-spec/FS-03-photo-editor/12-phone-panel-grid.md) (+ FS-03.01, 01b, 02, 05 · FS-04.01, 02 · FS-05 README, 01, 02, 03) |
+| Spec sinh ra từ đây | FS-03.12 (+ FS-03.01, 01b, 02, 05 · FS-04.01, 02 · FS-05 README, 01, 02, 03) |
 
 Tham chiếu: [bản bàn giao](assets/2026-09-24-editor-phone-panel/design-handoff.md) và
 [prototype](assets/2026-09-24-editor-phone-panel/ShotDex%20Editor%20Prototype.dc.html) (không chạy được vì thiếu
@@ -27,20 +27,20 @@ Panel editor trên phone trông như ghép từ nhiều lượt làm khác nhau,
 - **Hàng slider nhảy chỗ khi đổi nhóm.** Hàng thông số cao 34pt
   ([EditorLayoutMetrics.swift:284](ShotDex/Domain/Editing/EditorLayoutMetrics.swift:284)) nhưng dải chọn đối
   tượng cao 36pt ([EditorLayoutMetrics.swift:44](ShotDex/Domain/Editing/EditorLayoutMetrics.swift:44)) và chỉ
-  Grade có nó ([PhotoEditorScreen.swift:2382](ShotDex/Features/Editing/PhotoEditorScreen.swift:2382)). Đổi từ
+  Grade có nó (PhotoEditorScreen.swift:2382). Đổi từ
   Light sang Grade thì slider đầu tiên tụt 36pt.
 - **Accent ở khắp nơi, nên accent không còn nghĩa gì.** Vệt slider và `CursorGlow`
-  ([EditorSliderRow.swift:169,335](ShotDex/Features/Editing/EditorSliderRow.swift:169)), giá trị khi đang kéo, chip
-  chọn (`EditorChipButtonStyle`, [EditorToolPanels.swift:659](ShotDex/Features/Editing/EditorToolPanels.swift:659)),
-  chip giữa bánh xe nhóm ([PhotoEditorScreen.swift:3003](ShotDex/Features/Editing/PhotoEditorScreen.swift:3003)) —
+  (EditorSliderRow.swift:169,335), giá trị khi đang kéo, chip
+  chọn (`EditorChipButtonStyle`, EditorToolPanels.swift:659),
+  chip giữa bánh xe nhóm (PhotoEditorScreen.swift:3003) —
   cùng màu với Save.
 - **Một khái niệm, nhiều kiểu chip.** Kênh Curve, vùng Grade, chế độ Heal, tỉ lệ Crop, tool Markup mỗi nơi một kiểu.
-- **Tạo mask tốn một lớp sheet** ([PhotoEditorScreen.swift:735](ShotDex/Features/Editing/PhotoEditorScreen.swift:735))
+- **Tạo mask tốn một lớp sheet** (PhotoEditorScreen.swift:735)
   — sheet che tấm ảnh người ta đang định khoanh vùng.
 - **Draw nhường cả đáy màn cho `PKToolPicker`**
   ([EditorDrawingCanvas.swift:99](ShotDex/Features/Editing/EditorDrawingCanvas.swift:99)): panel ShotDex biến mất
   lúc vẽ. Thêm layer Markup phải qua menu lồng hai tầng
-  ([EditorTextPanel.swift:41-54](ShotDex/Features/Editing/EditorTextPanel.swift:41)); drawing là một lớp cố định
+  (EditorTextPanel.swift:41-54); drawing là một lớp cố định
   ở đáy, không đổi thứ tự được.
 - **Slider nhìn cũ**: nhãn VIẾT HOA 10.5pt, con trỏ vạch 4×14.
 

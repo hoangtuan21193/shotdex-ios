@@ -5,7 +5,7 @@ import Testing
 import UniformTypeIdentifiers
 @testable import ShotDex
 
-/// FS-03.07 AC-17…AC-19: the resized copy is the picture the user sees, not
+/// FS-28.01 AC-17…AC-19: the resized copy is the picture the user sees, not
 /// the original under it — Delete Originals makes that copy the only one.
 ///
 /// Against the simulator's own photo library: which file Photos hands over for

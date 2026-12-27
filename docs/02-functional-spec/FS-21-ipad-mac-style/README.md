@@ -19,7 +19,7 @@ v2 + v3 · canvas iPad `docs/design/ipad/project/` (vẽ lại cả bộ 2026-10
 màn rộng một hàng (FS-06.06, 11-16), Viewer giống Photos ([FS-02 §8](../FS-02-photo-detail/README.md), 11-13…23),
 Search giống Photos ([FS-01.03c](../FS-01-library/03c-search-like-photos.md), 11-14), Settings có AI và People and
 Pets ([FS-08.01b](../FS-08-settings/01b-rows-and-root.md)), Event Albums ([FS-25](../FS-25-event-albums/README.md)),
-Compress Videos ([FS-24](../FS-24-video-compress.md)), băng editor ([FS-03.18 §6](../FS-03-photo-editor/18-editing-feel-like-lightroom.md)).
+Compress Videos ([FS-24](../FS-24-video-compress.md)).
 Chỗ hai quyết định người dùng còn vênh nhau ghi `blocked-ask` ở [INTENTS_LOOP](../../_plans/INTENTS_LOOP.md) row 21 —
 không tự chốt.
 
@@ -29,7 +29,7 @@ không tự chốt.
 |---|---|---|
 | 01 | [Khung app](01-shell.md) | sidebar thay tab bar, toolbar, inspector, chọn nhiều, menu nhấn giữ, bàn phím, con trỏ |
 | 01b | [Cửa sổ, dọc, trước 26, truy cập](01b-windows-and-access.md) | mốc 700 / 1100, số cột, màn dọc, nhánh iOS trước 26, VoiceOver, Dynamic Type, lệnh iPhone thêm qua ⋯ |
-| 02 | [Từng màn (1)](02-screens.md) | Library, Search, lọc, Viewer, Editor ngang + dọc, Collections, Duplicates, Statistics |
+| 02 | [Từng màn (1)](02-screens.md) | Library, Search, lọc, Viewer, Collections, Duplicates, Statistics |
 | 02b | [Từng màn (2)](02b-screens.md) | Settings, Collage/Resize/Combine/Compress Videos, lần mở đầu, server, màn ship sau 10-04; Video Studio (đã bỏ 2026-12-27) |
 | 03 | [Sửa vào các FS khác](03-spec-deltas.md) | section nào của FS-01…17, DESIGN.md, NF-05 bị thay — trên iPad và trên mọi thiết bị; board phải vẽ trước `/plan` |
 | 04 | [Tiêu chí nghiệm thu](04-acceptance-criteria.md) | 76 AC: AC-1…AC-74 cùng AC-21b, AC-27b (AC-61…74 thêm 2026-11-23) |
@@ -53,8 +53,6 @@ Họ vẫn cầm máy bằng tay: mọi thứ chạm được, không gì đòi 
   [FS-19](../FS-19-photo-sources/README.md). FS-21 chỉ nói chúng **nằm ở đâu** trên màn iPad.
 - Nhập từ thẻ nhớ — [FS-20](../FS-20-card-ingest/README.md). Compare = màn A/B của Duplicates —
   [FS-01.08](../FS-01-library/08-compare.md) (08c bỏ 2026-10-24).
-- *(đã bỏ 2026-12-27)* Số đo Video Studio iPad (pool 320, inspector 360, đầu track 200, sheet xuất 700) nằm ở FS-12.03/03b/04b/09/10/10b/16;
-  **từ 2026-11-22 việc đó thuộc FS-21** (khối M, [02b §5](02b-screens.md)) — số không chép sang đây.
 - Màn hình ngoài (màn chiếu khi cắm cáp/AirPlay, bàn trình chiếu slideshow) — [FS-26](../FS-26-external-display.md);
   FS-21 chỉ thêm nút External Display vào toolbar Viewer (board `IP_ExternalDisplay`).
 - Bố cục iPhone và Duo không đổi. Đổi ở mọi thiết bị (chốt 2026-10-04): tên công cụ Adjust/Crop, Viewer theo sáng/tối,
@@ -69,8 +67,6 @@ Họ vẫn cầm máy bằng tay: mọi thứ chạm được, không gì đòi 
 | Chọn nhiều: thanh đáy Share · đếm · Delete | lệnh lên toolbar; inspector tóm tắt lựa chọn |
 | Photo Info: cột 360 trong Viewer, nền tối | inspector 360 ở Library, Viewer, Collage, Resize, Export… |
 | Viewer: pager toàn màn, nút X 52 | Viewer trong cửa sổ, Back, filmstrip 100; chạm ẩn chrome, vuốt xuống đóng như FS-02 §8 |
-| Editor: cột 280, băng đĩa nổi, dải 6 công cụ ở chân cột (FS-03.17a) | toolbar Adjust · Crop · Mask · Heal · Markup, inspector 360, Presets ở sidebar, filmstrip; Compare cuối, ngay trước Save |
-| *(đã bỏ 2026-12-27)* Video Studio iPad: băng 64, pool 236, inspector 280 | khối M: toolbar capsule 44, pool nổi 320, inspector 360, hai hàng dưới khung (code M1–M12 đã có) |
 | Collage/Resize/Collage Export: cột 320/400, nút chính ghim đáy | inspector 360, nút chính trên toolbar |
 | Settings: split view, mục Photo Library | split view sidebar 320, mục **Sources** (mọi thiết bị), tint hệ thống, Done accent |
 | Lần mở đầu: onboarding → hộp quyền Photos | onboarding → thư viện trống có 3 cách thêm nguồn |
@@ -82,15 +78,12 @@ Họ vẫn cầm máy bằng tay: mọi thứ chạm được, không gì đòi 
 | Khung | `Main`, `IP_LibrarySelect`, `IP_LibraryList`, `IP_MenuBar`, `IP_Share` |
 | Nguồn | `IP_AddSource`, `IP_SourceIndexing`, `IP_Ingest`, `IP_EmptyLibrary`, `IP_Onboarding` |
 | Tìm, xem | `IP_Search`, `IP_AdvancedSearch`, `IP_Viewer`, `IP_Metadata`, `IP_ViewerCloudDownload`, `IP_Compare`, `IP_VideoTrim`, `IP_BurstFrames` (`IP_CompareSurvey` đã xoá 10-24) |
-| Collections | `IP_Collections`, `IP_AlbumDetail`, `IP_SmartAlbum`, `IP_SmartAlbumEditor`, `IP_OnThisDay`, `IP_Creations`, `IP_VideoProjects`, `IP_VideoProjectsDelete`, `IP_Hidden` |
+| Collections | `IP_Collections`, `IP_AlbumDetail`, `IP_SmartAlbum`, `IP_SmartAlbumEditor`, `IP_OnThisDay`, `IP_Creations`, `IP_Hidden` |
 | Utilities | `IP_Utilities`, `IP_OnThisIPad`, `IP_KeepOnIPad`, `IP_Duplicates`, `IP_DuplicatesCompare`, `IP_EventAlbums`, `IP_EventAlbumsWriting`, `IP_EventAlbumsDone`, `IP_EventAlbumsReturn`, `IP_Backup`, `IP_BackupNew`, `IP_BackupOrganize`, `IP_BackupCustomDate`, `IP_BackupRunning` |
 | Thống kê | `IP_Statistics`, `IP_ChartEditor`, `IP_DateRange` |
 | Settings | `IP_Settings`, `IP_SettingsAI`, `IP_SettingsAIProvider`, `IP_WidgetSettings`, `IP_CompressionPresets`, `IP_CameraDatabase`, `IP_Support`, `IP_SupportThread`, `IP_ServerList`, `IP_ServerForm` |
 | Server, nguồn | `IP_ServerBrowser`, `IP_ServerUpload`, `IP_UploadedToServer`, `IP_DeleteCopies`, `IP_DeletePermanent` |
-| Tầng D | `IP_Collage`, `IP_CollageExport`, `IP_Compress`, `IP_FocusStack`, `IP_StackExposures`, `IP_Panorama`, `IP_VideoCompress`, `IP_VideoCompressRun`, `IP_VideoCompressDone`, `IP_VideoCompare` |
-| Editor ngang | `IP1_Edit` … `IP24_FileName` (24 board) |
-| Editor dọc | `IPP1_Edit` … `IPP20_FileName` (20 board) |
-| ~~Video Studio (khối M)~~ | đã bỏ 2026-12-27, board rời canvas: `IL*`, `F*_IL_*`, `F*_IP_*`, `MP_*`, `ES_IL_*`, `IP1_Main`, `IP2_ClipSelected`, `IP3_TextOverlay`, `IP_Export` — số ở FS-12 |
+| Tầng D | `IP_Markup*`, `IPP_Markup`, `IP_Collage`, `IP_CollageExport`, `IP_Compress`, `IP_FocusStack`, `IP_StackExposures`, `IP_Panorama`, `IP_VideoCompress`, `IP_VideoCompressRun`, `IP_VideoCompressDone`, `IP_VideoCompare` |
 
 Render: `Tools/design-board render docs/design/ipad/project/<Board>.dc.html -o build/design/render-fs21` (`--dark`
 cho bản tối). Board đã thay tại chỗ, cùng tên file — spec cũ trích board vẫn tìm thấy.

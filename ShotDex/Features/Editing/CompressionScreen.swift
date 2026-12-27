@@ -70,7 +70,7 @@ struct CompressionScreen: View {
         if #available(iOS 26.0, *) { return true } else { return false }
     }
 
-    /// What the main button says, wherever it is (FS-03.07 D4).
+    /// What the main button says, wherever it is (FS-28.01 D4).
     private func actionTitle(_ controller: CompressionController) -> String {
         ResizeActionTitle.title(photoCount: assets.count, deletesOriginals: controller.deletesOriginals)
     }
@@ -502,7 +502,7 @@ struct CompressionScreen: View {
         } label: {
             Label(actionTitle(controller), systemImage: "arrow.down.circle.fill")
             .font(EditorTheme.font(.button, weight: .semibold))
-            // Black on the amber (8.9:1), as tier D's active glyphs (FS-03.07 §4).
+            // Black on the amber (8.9:1), as tier D's active glyphs (FS-28.01 §4).
             .foregroundStyle(isDisabled ? theme.tools.dimText : AppAccent.onFill)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -1343,7 +1343,7 @@ struct CompressionChoiceStyle: ButtonStyle {
     }
 }
 
-/// The Duo rail's cells on Resize, in the form's order (FS-03.07 §4).
+/// The Duo rail's cells on Resize, in the form's order (FS-28.01 §4).
 private enum DuoResizePanel: CaseIterable {
     case size, quality, format, metadata, originals
 

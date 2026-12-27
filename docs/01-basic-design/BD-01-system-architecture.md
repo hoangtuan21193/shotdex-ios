@@ -44,7 +44,7 @@ ShotDex/
 ```
 
 Target `ShotDexKit` (framework, render core) nằm ngoài cây này —
-[EX-01](../03-extensions-and-integrations/EX-01-shotdexkit-and-edit-extension.md).
+[EX-01](../03-extensions-and-integrations/EX-01-shotdexkit.md).
 
 ## 3. Ai gọi ai
 

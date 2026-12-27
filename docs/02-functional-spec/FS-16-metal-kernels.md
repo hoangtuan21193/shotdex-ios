@@ -6,7 +6,7 @@ Nguồn intent: [2026-09-25-metal-ci-kernels](../_intents/2026-09-25-metal-ci-ke
 **Một câu:** 40 kernel Core Image tự viết chuyển từ Kernel Language dạng chuỗi (deprecated) sang Metal
 biên dịch lúc build, ảnh ra không đổi.
 
-*2026-12-27:* nhóm 4 (hai key video) đã xoá cùng Video Studio ([FS-12](FS-12-video-studio/README.md)), kèm golden và test của nó;
+*2026-12-27:* nhóm 4 (hai key video) đã xoá cùng Video Studio, kèm golden và test của nó;
 AC-10 không còn áp dụng. Mọi kernel còn lại nằm trong kit; target app không còn file Metal nào.
 
 ## 1. Người dùng cần gì
@@ -67,7 +67,7 @@ Người chụp không được thấy khác biệt nào sau khi chuyển.
 | Ảnh ra | ≤ 1/255 mỗi kênh so với golden, với cả 40 kernel |
 | Vùng con | kernel màu áp trên một vùng phải để yên pixel xa vùng đó, thử với ≥ 2 edit (memory `coreimage-color-kernel-region-trap`) |
 | Bộ nhớ | test footprint panorama / focus stack đang có giữ nguyên ngưỡng ([NF-02](../04-non-functional-design/NF-02-memory-and-resources.md)) |
-| Ranh giới kit | không SwiftUI/GRDB ([EX-01](../03-extensions-and-integrations/EX-01-shotdexkit-and-edit-extension.md)) |
+| Ranh giới kit | không SwiftUI/GRDB ([EX-01](../03-extensions-and-integrations/EX-01-shotdexkit.md)) |
 | Extension | widget, share, edit action **không** link kit renderer (grep 2026-09-25) — không có đường nạp metallib trong extension để lo |
 | Nền tảng | iOS 17 trở lên, không thêm dependency, chạy được trên simulator (test chạy ở đó) |
 | Dung lượng | tổng file golden ≤ 2 MB |
@@ -101,6 +101,6 @@ Người chụp không được thấy khác biệt nào sau khi chuyển.
 | Rủi ro | Xử lý |
 |---|---|
 | Cờ biên dịch Core Image áp cho **mọi** file Metal của target — sau này thêm shader compute thường vào kit sẽ vỡ | ghi vào EX-01 lúc làm nhóm 0; shader thường đặt target khác |
-| GPU thật làm tròn khác simulator, test chỉ chạy simulator | mở editor trên máy thật một lần sau nhóm 2 và 3c, so ảnh xuất với bản trên sim |
+| GPU thật làm tròn khác simulator, test chỉ chạy simulator | xuất một ảnh từng sửa trên máy thật sau nhóm 2 và 3c, so với bản trên sim |
 | Kernel dùng half-float trung gian ra lệch > 1/255 ở phép chia (resolve panorama, focus stack) | dùng float đầy đủ trong kernel; không nới ngưỡng |
 | Laplacian và warp biên panorama là kernel tổng quát có vùng quan tâm tự khai | giữ nguyên hàm vùng quan tâm; AC-3 và golden phủ biên ảnh |

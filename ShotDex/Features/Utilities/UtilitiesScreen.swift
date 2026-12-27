@@ -240,7 +240,7 @@ struct UtilitiesScreen: View {
 
     /// Opens Resize or Compress Videos on the picked items, in pick order —
     /// the same screens the selection menu opens, reached without selecting
-    /// first (FS-24 §2, FS-03.07).
+    /// first (FS-24 §2, FS-28.01).
     private func startSpaceTool(_ tool: SpaceTool, with ids: [String]) {
         spacePicking = nil
         guard !ids.isEmpty else { return }

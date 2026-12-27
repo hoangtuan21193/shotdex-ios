@@ -3,7 +3,7 @@ import ImageIO
 import Photos
 
 /// The JPEG preview a camera embeds in its RAW — what Convert to JPEG uses
-/// for a RAW this iOS build can't decode (FS-03.04b §4). Read with ImageIO
+/// for a RAW this iOS build can't decode (FS-28.04 §4). Read with ImageIO
 /// from the original file: Photos itself returns nothing for such a RAW
 /// (measured, M3).
 enum EmbeddedRAWPreview {

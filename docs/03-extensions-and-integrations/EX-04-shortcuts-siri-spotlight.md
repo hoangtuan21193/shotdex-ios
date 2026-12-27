@@ -45,6 +45,11 @@ App chỉ index **bộ sưu tập**: smart album, thân máy, ống kính.
   Spotlight; Library mở viewer bằng đúng hàm "mở một ảnh đã lưu" — cùng một bài toán: lưới phải có ảnh đó
   trước đã, mà lưới thì có thể còn đang tải.
 
+## 4b. Link cũ của "Edit in ShotDex"
+
+Link `shotdex://photo?id=<assetId>&edit=1` vẫn mở **trình xem** của ảnh đó; `edit` bị bỏ qua, vì không còn editor nào
+để mở. Test: `WidgetSharedTests.oldEditLinkOpensThePhoto`.
+
 ## 5. Ràng buộc còn treo
 
 - Handoff **chưa chạy thật**: máy ảo không đăng nhập iCloud nên không có định danh đám mây để đo.

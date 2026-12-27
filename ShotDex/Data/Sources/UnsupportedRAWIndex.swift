@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// The photos whose RAW this iOS build can't read (FS-03.04b §3), as a set
+/// The photos whose RAW this iOS build can't read (FS-28.04 §3), as a set
 /// the grid asks per cell without touching the database (NF-01): read once,
 /// then again whenever a verdict changes — after the launch pass, after an
 /// index run, after the editor is refused.
@@ -82,7 +82,7 @@ final class UnsupportedRAWIndex {
     }
 
     /// What Markup's own attempt at a photo's RAW says about its camera
-    /// (FS-03.04b §2): it settles an unknown camera either way, and marks
+    /// (FS-28.04 §2): it settles an unknown camera either way, and marks
     /// its tiles at once when refused (AC-10). A readable camera stays
     /// readable when one odd file fails — only that file reports it.
     func recordOpening(assetId: String, decoded: Bool) async {

@@ -7,7 +7,7 @@
 | Trạng thái | accepted |
 | Tiến độ | (2026-11-23, row 19 INTENTS_LOOP) FS-03.17 §5 dùng chung: lớp chọn khung trắng + 4 chấm góc + núm xoay (AC-12, AC-13 ✅) và hàng chữ B·I·U | căn lề | Size − N px + kèm gạch chân render ra ảnh (AC-14, AC-15 ✅) đã code, iPhone 17 26.5 chụp; còn thước Transform + khung cắt (AC-9…11, PH07) → row 19c · (2026-11-22) FS-03.17a bị FS-21 thay (người dùng 2026-11-22); top band editor theo board FS-03.17 (Compare cuối band, không `⋯`), không theo FS-03.18 §6 như code hiện tại · *ghi trước 2026-11-22:* **chưa làm** phần FS-03.17 (2026-10-01) — spec FS-03.17 + 17a + 17b, AC-1…AC-49 (60 bảng design canvas 30/9); trước đó: **gần xong** (2026-09-30, /verify) — FS-03.09: 33/37 AC xanh trên iPad Pro 13" M5 + iPad Pro 11"; 8 chỗ lệch đã chốt qua planboard `fs0309-divergences` (D1–D10, D12) và sửa xong: AC-1 (7 thẻ, test đọc đúng danh sách), 5 (đệm dưới), 9, 11 (kéo chỉ trên điểm curve), 13 (chip xuống hàng), 20 (mốc 832), 28/29 (một ↺, hỏi khi ≥ 2 layer), 30 (bảng cọ trong panel); full suite 1703 test xanh. Còn: AC-2 (Duo màn trong — sim gập), AC-14 (máy thật, iCloud), ảnh AC-15 (quyền `.limited` — code + test đã có), AC-24 (thuộc EX-05, chưa làm) |
 | Nguồn | phản hồi người dùng (chủ sở hữu sản phẩm) |
-| Spec sinh ra từ đây | [FS-03.09](../02-functional-spec/FS-03-photo-editor/09-wide-screen-and-batch-editing.md) · [FS-03.17](../02-functional-spec/FS-03-photo-editor/17-wide-design.md) |
+| Spec sinh ra từ đây | FS-03.09 · FS-03.17 |
 
 **Phạm vi thiết bị: iPad và iPhone Duo màn trong (lúc mở). iPhone nằm ngoài intent này** — panel 246pt và
 bánh xe chip của phone giữ nguyên, không đụng tới trong lượt này.
@@ -23,17 +23,17 @@ Bằng chứng trong code:
 - **Duo màn trong bị lấy mất histogram.** Ngưỡng `sidebarShortColumnHeight = 800`
   ([EditorLayoutMetrics.swift:105](ShotDex/Domain/Editing/EditorLayoutMetrics.swift:105)); Duo trong cao
   **669pt** nên luôn rơi vào nhánh "cột ngắn"
-  ([PhotoEditorScreen.swift:836](ShotDex/Features/Editing/PhotoEditorScreen.swift:836)), và nhánh đó **bỏ
-  luôn khối histogram** cùng hàng Look ([PhotoEditorScreen.swift:1187,1210](ShotDex/Features/Editing/PhotoEditorScreen.swift:1187)).
+  (PhotoEditorScreen.swift:836), và nhánh đó **bỏ
+  luôn khối histogram** cùng hàng Look (PhotoEditorScreen.swift:1187,1210).
   Histogram rơi ngược về viên thuốc trên băng lệnh — tức là **đúng thiết bị người dùng đang phàn nàn thì
   histogram lại không ở đầu panel**. Lập luận trong comment là đúng về mặt số học (fixed furniture chiếm 49%
   của 593pt), nhưng kết luận sai: thứ bị cắt phải là thứ khác, không phải cái đồ thị người ta đọc liên tục.
 - **Tool không "sổ hết ra từ đầu".** Sidebar có 8 nhóm dạng section gập được
-  ([PhotoEditorScreen.swift:1493](ShotDex/Features/Editing/PhotoEditorScreen.swift:1493)) nhưng mặc định
-  **chỉ `.light` mở** ([EditorChromeModel.swift:37](ShotDex/Features/Editing/EditorChromeModel.swift:37)).
+  (PhotoEditorScreen.swift:1493) nhưng mặc định
+  **chỉ `.light` mở** (EditorChromeModel.swift:37).
   Mở editor lên là một nhóm mở và bảy tiêu đề đóng — vẫn phải bấm từng cái mới biết bên trong có gì.
 - **Danh sách nhóm không phải là toàn bộ editor.** Mix và Point Color bị gộp làm segment bên trong Color
-  ([PhotoEditorScreen.swift:1499](ShotDex/Features/Editing/PhotoEditorScreen.swift:1499)); Crop · Mask ·
+  (PhotoEditorScreen.swift:1499); Crop · Mask ·
   Markup · Presets nằm trên rail. Nên "nhìn một phát thấy app làm được gì" vẫn không đạt: cùng một editor
   đang kể chuyện của mình ở ba chỗ khác nhau (rail · section · segment trong section).
 - **Trên cột ngắn, hàng Look cũng bị cắt** — Duo mở ra mất thêm một lối vào preset.

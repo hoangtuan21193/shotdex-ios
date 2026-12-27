@@ -3,7 +3,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07b §3, §3a / FS-03.07c AC-1, AC-16 → AC-18: Export… sits under
+/// FS-28.02 §3, §3a / FS-28.03 AC-1, AC-16 → AC-18: Export… sits under
 /// Resize, and the sheet remembers what the spec says — never Metadata,
 /// never Version; Size starts at Original; Quality is Resize's.
 @Suite @MainActor struct FileExportSettingsTests {

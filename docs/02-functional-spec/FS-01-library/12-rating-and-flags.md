@@ -103,7 +103,7 @@ việc này bằng P/X và 1–5. Trên ShotDex hôm nay phải mở Compare the
 Chốt 2026-10-02.
 
 - **Ô lưới:** sao và cờ nằm trong hàng glyph trạng thái ở **góc dưới-trái** (glyph 10pt, cách mép 5pt).
-  - Thứ tự: glyph RAW không đọc được ([FS-03.04b §3](../FS-03-photo-editor/04b-unsupported-raw.md)) đứng đầu, rồi
+  - Thứ tự: glyph RAW không đọc được ([FS-28.04 §3](../FS-28-resize-export-raw/04-unsupported-raw.md)) đứng đầu, rồi
     cờ, favorite, "★4" (sao 10pt + số caption2 semibold, chỉ khi ảnh có ≥ 1 sao), các glyph kiểu chụp, server cuối.
   - Ô Rejected mờ ảnh còn 45%. Hàng glyph không ẩn theo bề rộng ô ([FS-01.01b §6](01b-grid-engine-and-gestures.md)).
 - **Viewer:** không hiện thường trực (bảng thông tin trên-trái đã bỏ, người dùng 2026-11-20).

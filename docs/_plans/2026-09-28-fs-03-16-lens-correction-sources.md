@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-03.16`](../02-functional-spec/FS-03-photo-editor/16-lens-correction-sources.md) + [16a](../02-functional-spec/FS-03-photo-editor/16a-correction-sources-and-render.md) + [16b](../02-functional-spec/FS-03-photo-editor/16b-optics-panel-and-data-refresh.md) — 36 AC |
+| Đặc tả | `FS-03.16` + 16a + 16b — 36 AC |
 | Intent | [2026-09-27-lens-correction-sources](../_intents/2026-09-27-lens-correction-sources.md) |
 | Quyết định | D71–D77, [DECISIONS.md](../../.planboard/editor-specs-decisions/DECISIONS.md) |
 | Quyết định lệch | `.planboard/plans-deviations/DECISIONS.md` — E14, E16–E19 |

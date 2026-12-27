@@ -19,7 +19,7 @@ struct ServerExportSheet: View {
     @State private var folderPath: [FolderPickerRoute] = []
     /// Choose Another Folder after a refusal, rather than the first pick.
     @State private var picksAfterRefusal = false
-    /// Folder in Files…: the system picker, Export…'s recents (FS-03.07b §8).
+    /// Folder in Files…: the system picker, Export…'s recents (FS-28.02 §8).
     @State private var isPickingFilesFolder = false
     /// The Watermark screen, pushed from its row (FS-05.04 §4).
     @State private var watermarkModel: WatermarkModel?

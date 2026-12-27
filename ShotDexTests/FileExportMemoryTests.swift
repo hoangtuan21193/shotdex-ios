@@ -4,7 +4,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07c AC-13 / NF-02: one photo rendered at a time — the peak of a
+/// FS-28.03 AC-13 / NF-02: one photo rendered at a time — the peak of a
 /// batch is the peak of one photo, plus at most one original's size; and the
 /// scratch folder never holds more than one photo's source.
 @Suite(.serialized) struct FileExportMemoryTests {

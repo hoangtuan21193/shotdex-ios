@@ -24,7 +24,7 @@ Bố cục chọn theo **bề rộng cửa sổ, ba mốc cố định** — kh�
 
 - *Vì* sidebar ghim 320 + inspector 360 + nội dung đủ dùng cần ~1100pt; dưới 700 sidebar phủ che gần hết nội dung.
 - Đổi bố cục giữ trạng thái: hàng sidebar ↔ tab tương ứng, chỗ cuộn, lựa chọn, ảnh đang xem ([FS-01.07](../FS-01-library/07-state-restoration.md)).
-- Editor là ngoại lệ đã có: dọc vẫn giữ cột inspector ([02 §5](02-screens.md)); công cụ tầng D dọc cũng vậy ([02b §2](02b-screens.md)).
+- Công cụ tầng D là ngoại lệ: dọc vẫn giữ cột inspector ([02b §2](02b-screens.md)).
 
 **Số cột lưới** theo **mật độ đã lưu** như DESIGN §10.1c, pinch đổi mật độ như iPhone; không cố định theo bố cục.
 Board vẽ **mật độ mặc định**: 7 cột ở 1016pt (ô 143), 6 cột khi mở inspector ở 656pt (ô 107). Mở/đóng inspector
@@ -33,7 +33,7 @@ không đổi mật độ — chỉ chuyển giữa cặp số cột của mật
 ## 2. Dọc và cửa sổ 700–1099
 
 - Sidebar ẩn; Show Sidebar trên toolbar mở nó **phủ** lên nội dung (320, nền mờ sau, chạm ngoài để đóng).
-- Inspector thành **sheet dưới** có Done (board `IPP16_InfoKeywords`: cao 576, đáy màn), trừ Editor và công cụ tầng D giữ cột.
+- Inspector thành **sheet dưới** có Done (board `IPP16_InfoKeywords`: cao 576, đáy màn), trừ công cụ tầng D giữ cột.
 - Không mất lệnh nào: cụm toolbar có thể gom bớt vào ⋯ nhưng mọi lệnh còn đó.
 - Nút toolbar dọc **44×44**, như ngang — board `IPP*` sửa từ 36 về 44.
 - **Tiến độ index khi sidebar ẩn** (mọi bề rộng, kể cả ngang sau Hide Sidebar): đang index thì dòng phụ toolbar thay

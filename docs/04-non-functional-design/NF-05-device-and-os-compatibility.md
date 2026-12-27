@@ -76,7 +76,7 @@ tính một lần ở gốc app, tính lại khi cửa sổ đổi cỡ (xoay iP
 | Statistics — Insights | các câu xếp một hàng (tối đa 3, cột ≥ 280pt), thẻ ~120pt ở 669, không cắt chữ | FS-07.02 §6 |
 | Widget editor | preview cao ≤ 158pt, cỡ Large chọn qua popover; áp cả Duo ngoài (Z4) | EX-02 |
 | Sheet dựng điều kiện (Advanced Search, Smart Album editor, Chart editor) | phần ghim theo ngân sách trên; hàng Media Type + Match (S4) áp ở mọi cỡ | FS-01.03 · FS-06.08 · FS-07.01b §4 |
-| Compress, Collage Export | hai pane giữ ở regular (Z1); không preview cao cố định, nút chính ghim đáy pane phải | FS-03.07 · FS-11b |
+| Compress, Collage Export | hai pane giữ ở regular (Z1); không preview cao cố định, nút chính ghim đáy pane phải | FS-28.01 · FS-11b |
 
 - Chỗ mới chọn số đo theo size class phải đọc cả cờ này; test thuần cho cờ: 669 / 678 / 719,5 → thấp;
   720 / 812 / 874 / 1032 → không.

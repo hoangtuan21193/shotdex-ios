@@ -4907,7 +4907,7 @@
       "comment" : "Add a Source: the folder overlaps a source\nSources: the folder overlaps a source"
     },
     "Can't Edit This RAW" : {
-      "comment" : "Alert title: iOS can't decode this RAW photo (FS-03.04b)"
+      "comment" : "Alert title: iOS can't decode this RAW photo (FS-28.04)"
     },
     "Can't Open %@" : {
       "comment" : "Markup: alert title, the argument is a file name"

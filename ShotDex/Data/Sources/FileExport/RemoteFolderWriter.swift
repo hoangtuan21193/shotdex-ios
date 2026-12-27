@@ -1,6 +1,6 @@
 import Foundation
 
-/// A folder on a saved connection as Export…'s destination (FS-03.07b §7):
+/// A folder on a saved connection as Export…'s destination (FS-28.02 §7):
 /// each file is made in a scratch file on this device — one at a time, as
 /// FS-15 §5 — then sent with the upload's guarantees through
 /// `ServerEditWriter`: part name, SHA-256 read back, real name. No upload

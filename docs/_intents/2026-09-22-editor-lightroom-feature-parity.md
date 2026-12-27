@@ -7,7 +7,7 @@
 | Trạng thái | accepted |
 | Tiến độ | **xong phần FS-03.11** (2026-09-23) — 16/16 AC có test; câu 2 đã làm ở FS-03.14; câu 4 (HDR) chốt làm 2026-09-30 → intent `2026-09-30-hdr-merge` |
 | Nguồn | phản hồi người dùng (chủ sở hữu sản phẩm) · bảng đối chiếu từ agent `lightroom-parity` (2026-09-22) |
-| Spec sinh ra từ đây | [`FS-03.11`](../02-functional-spec/FS-03-photo-editor/11-parity-with-lightroom.md) — 16 AC, viết 2026-09-23 |
+| Spec sinh ra từ đây | `FS-03.11` — 16 AC, viết 2026-09-23 |
 
 ## Problem — vấn đề
 
@@ -17,8 +17,8 @@ bản nháp trước intent này:
 
 | Tưởng là thiếu | Thực tế |
 |---|---|
-| Mask chỉ có brush/linear/radial/subject/sky | **Đã có 7 loại** — thêm `luminanceRange` và `colorRange`, có kernel render và panel riêng ([PhotoEditingModels.swift:970](ShotDexKit/Models/PhotoEditingModels.swift:970), [EditorMaskPanels.swift:458](ShotDex/Features/Editing/EditorMaskPanels.swift:458)) |
-| Geo không có Upright tự động | **Đã có** — Hough-line detector đủ ba chế độ Level/Vertical/Full ([UprightAnalyzer.swift](ShotDexKit/Render/UprightAnalyzer.swift), [EditorToolPanels.swift:396](ShotDex/Features/Editing/EditorToolPanels.swift:396)) |
+| Mask chỉ có brush/linear/radial/subject/sky | **Đã có 7 loại** — thêm `luminanceRange` và `colorRange`, có kernel render và panel riêng ([PhotoEditingModels.swift:970](ShotDexKit/Models/PhotoEditingModels.swift:970), EditorMaskPanels.swift:458) |
+| Geo không có Upright tự động | **Đã có** — Hough-line detector đủ ba chế độ Level/Vertical/Full (UprightAnalyzer.swift, EditorToolPanels.swift:396) |
 | Màu/curve còn sơ sài | **Đã sát Lightroom** — mixer 8 dải, tới 8 point color, 4 bánh xe grade, curve 4 kênh + 6 preset |
 
 Cái **thật sự thiếu**, đã xác minh bằng grep:
@@ -31,9 +31,9 @@ Cái **thật sự thiếu**, đã xác minh bằng grep:
 - **Khử nhiễu vẫn là loại cổ điển** (`CINoiseReduction`), không có mô hình học — lý do chính người ta còn mở
   Lightroom cho ảnh ISO cao.
 - **Sửa ống kính chỉ chạy trên RAW**: `lensCorrection` đi thẳng qua `CIRAWFilter` nên ảnh JPEG không có hồ sơ
-  ống kính nào cả ([EditorAdjustmentCatalog.swift:148](ShotDex/Domain/Editing/EditorAdjustmentCatalog.swift:148)).
+  ống kính nào cả (EditorAdjustmentCatalog.swift:148).
 - **Preset mua sẵn không nhập được vào ảnh** — dù bộ đọc `.cube` **đã viết xong và đang chạy trong Video
-  Studio** ([CubeLUT.swift](ShotDex/Domain/Video/CubeLUT.swift), [ImportedLUTStore.swift](ShotDex/Data/Sources/ImportedLUTStore.swift)),
+  Studio** (CubeLUT.swift, ImportedLUTStore.swift),
   chỉ là chưa nối vào editor ảnh.
 - **Mask thiếu ba loại rẻ tiền**: Background (chỉ là subject đảo ngược, `PhotoMask.isInverted` đã có),
   Depth Range (`DepthImageReader` đã đọc bản đồ độ sâu cho `depthBlur`), và Object nhiều vật thể.

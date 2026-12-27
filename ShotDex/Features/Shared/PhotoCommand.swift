@@ -11,7 +11,7 @@ enum PhotoCommand: String, CaseIterable, Identifiable {
     case collage
     case markup
     case resize
-    /// Writes the selection to a folder in Files or a saved server (FS-03.07b).
+    /// Writes the selection to a folder in Files or a saved server (FS-28.02).
     case export
     case addToCollection
     case captionKeywords

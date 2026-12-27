@@ -3,7 +3,7 @@ import os
 import Photos
 import UniformTypeIdentifiers
 
-/// The library's side of Export… (FS-03.07b §3, §9): what each asset is made
+/// The library's side of Export… (FS-28.02 §3, §9): what each asset is made
 /// of, and its bytes, read with `PHAssetResourceManager` — the file as it was
 /// imported, EXIF untouched, never a rendition — in blocks straight into the
 /// destination. A resource only in iCloud downloads on the way.

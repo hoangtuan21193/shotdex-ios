@@ -45,7 +45,7 @@ trên toolbar.
   cột `isPanorama`, vì panorama do ShotDex ghép không mang cờ của hệ thống
   ([FS-14 §7](../FS-14-panorama/01-screen-and-flow.md)).
 - **Unsupported RAW** là mục thứ hai không do hệ thống định nghĩa: ảnh RAW-only của máy mà iOS trên máy "chưa
-  đọc được", tra trong bảng phán quyết ([FS-03.04b §2, §5](../FS-03-photo-editor/04b-unsupported-raw.md)). Máy
+  đọc được", tra trong bảng phán quyết ([FS-28.04 §2, §5](../FS-28-resize-export-raw/04-unsupported-raw.md)). Máy
   "chưa biết" không khớp. Mục này cũng có trong menu lọc của màn album: ở đó lọc bằng danh sách id ảnh từ index,
   giới hạn trong tập id của album, như Panoramas do ShotDex ghép (người dùng chốt 2026-10-01). Mọi kiểu chụp khác
   vẫn do hệ thống định nghĩa.
@@ -178,4 +178,4 @@ lớn hơn B), D video 210 MB (2025-12-24), E `fileSize` NULL (2026-06-10), F `f
 Menu Camera/Lens, dữ liệu thiếu, bố cục và nháp của sheet Advanced Search: [05b §5](05b-gear-menu-missing-data-and-sheet.md)
 AC-1…AC-27. **Chưa viết** cho phần cũ — xem [README — Việc còn nợ](../../README.md#6-việc-còn-nợ). Hai mục mới có AC ở spec
 sinh ra chúng: *trong tháng* ở [FS-07.03](../FS-07-statistics/03-acceptance-criteria.md) AC-17, AC-18;
-*Unsupported RAW* ở [FS-03.04b](../FS-03-photo-editor/04b-unsupported-raw.md) AC-13. Trục *sao* và *cờ*: [FS-01.12](12-rating-and-flags.md) AC-7.
+*Unsupported RAW* ở [FS-28.04](../FS-28-resize-export-raw/04-unsupported-raw.md) AC-13. Trục *sao* và *cờ*: [FS-01.12](12-rating-and-flags.md) AC-7.

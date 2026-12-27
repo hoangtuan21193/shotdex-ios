@@ -3,7 +3,7 @@ import Photos
 import ShotDexKit
 
 /// Where an asset's bytes come from: PhotoKit in the app, files on disk in
-/// the tests (FS-03.07b §9: copied in blocks, never whole in memory).
+/// the tests (FS-28.02 §9: copied in blocks, never whole in memory).
 protocol ExportAssetSource: Sendable {
     /// Writes one file of the asset to `url`, downloading it from iCloud when
     /// it is not on this device. `progress` gets 0…1 for a download.
@@ -29,7 +29,7 @@ struct FileExportRenderOptions: Sendable, Equatable {
     var format: PhotoOutputFormat = .jpeg
     var quality = 0.8
     var metadata: MetadataLevel = .all
-    /// Color Space (FS-03.07b §3a); Original keeps the photo's profile.
+    /// Color Space (FS-28.02 §3a); Original keeps the photo's profile.
     var colorSpace: ExportColorSpace = .original
 }
 
@@ -58,7 +58,7 @@ struct FileExportJob: Sendable {
     var stamp: (any ExportStamping)?
 }
 
-/// What the sheet shows while a file is made (FS-03.07c §2).
+/// What the sheet shows while a file is made (FS-28.03 §2).
 enum FileExportStep: Sendable, Equatable {
     /// Downloading from iCloud, with its fraction when known.
     case preparing(Double?)
@@ -89,7 +89,7 @@ struct FileExportReport: Sendable, Equatable {
     var failedIds: [String] { Array(failed.keys) }
 }
 
-/// Runs a planned export one asset at a time (FS-03.07c §2): prepare →
+/// Runs a planned export one asset at a time (FS-28.03 §2): prepare →
 /// copy, or render → stamp → metadata → write, each file under its part
 /// name until it is whole. A photo's problem leaves the batch running; the
 /// destination's stops it. Cancelling stops at the next block.
@@ -227,7 +227,7 @@ actor FileExportRunner {
         let onEvent = onEvent
         onEvent(.step(id: id, .preparing(nil)))
         // The RAW of a pair the decoder can't read falls back to its JPEG;
-        // a RAW alone stays an error (FS-03.04b §4). Never a preview.
+        // a RAW alone stays an error (FS-28.04 §4). Never a preview.
         let info = try await ReadableSource.load(preferred: preferred, among: candidates, isRAW: \.isRAW) { file in
             let url = folder.appendingPathComponent(file.filename.isEmpty ? "source" : file.filename)
             try? FileManager.default.removeItem(at: url)

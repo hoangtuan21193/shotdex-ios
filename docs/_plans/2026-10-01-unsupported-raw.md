@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-03.04b`](../02-functional-spec/FS-03-photo-editor/04b-unsupported-raw.md) — 18 AC · dòng thêm ở [FS-01.05 §3](../02-functional-spec/FS-01-library/05-filtering-and-sorting.md) và [FS-01.01b §6](../02-functional-spec/FS-01-library/01b-grid-engine-and-gestures.md) |
+| Đặc tả | [`FS-03.04b`](../02-functional-spec/FS-28-resize-export-raw/04-unsupported-raw.md) — 18 AC · dòng thêm ở [FS-01.05 §3](../02-functional-spec/FS-01-library/05-filtering-and-sorting.md) và [FS-01.01b §6](../02-functional-spec/FS-01-library/01b-grid-engine-and-gestures.md) |
 | Intent | [2026-09-30-user-wishes-research](../_intents/2026-09-30-user-wishes-research.md) mục 2 |
 | Ngày | 2026-10-01 |
 | Trạng thái | **đã duyệt 2026-10-01** — 21 task (3 đo + 18 AC). Quyết định ở §9 |

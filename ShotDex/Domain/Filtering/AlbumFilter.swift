@@ -74,7 +74,7 @@ enum AlbumFilterPredicate {
                 kinds.append(byId)
             }
             // Unsupported RAW has no system flag: the index's ids, cut to the
-            // album by the fetch itself (FS-03.04b AC-13). None → matches none.
+            // album by the fetch itself (FS-28.04 AC-13). None → matches none.
             if criteria.mediaSubtypes.contains(.unsupportedRAW) {
                 kinds.append(identifierPredicate(unsupportedRAWIds) ?? NSPredicate(value: false))
             }

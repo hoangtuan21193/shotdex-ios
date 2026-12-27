@@ -670,7 +670,7 @@ struct SmartAlbumDetailScreen: View {
         let picked = selectedIds.filter(model.imageIds.contains)
         // One fetch for the whole selection, not one per id (22i9 R1).
         let assets = PhotoLibraryService.fetchAssets(ids: selectedIds).filter { $0.mediaType == .image }
-        // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
+        // RAWs iOS can't read: asked once, before the collage opens (FS-28.04 AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
             guard let kept = await SelectionCreatePrompt.resolve(pickedIds: picked, assets: assets, unreadable: unreadable)

@@ -3,7 +3,7 @@ import ShotDexKit
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-5: every RAW + JPEG pair asks *Edit which version?*; a RAW
+/// FS-28.04 AC-5: every RAW + JPEG pair asks *Edit which version?*; a RAW
 /// iOS can't read is offered dimmed with the reason.
 @MainActor
 struct EditSourceChoiceTests {

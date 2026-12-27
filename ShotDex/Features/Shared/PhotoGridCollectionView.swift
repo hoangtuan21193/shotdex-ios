@@ -30,7 +30,7 @@ struct PhotoGridCollectionView<Item: PhotoGridDisplayable>: UIViewRepresentable 
     /// (FS-15.02 §8, meaning per FS-19.07 §8). Read from the environment so
     /// no screen has to thread it through; absent in previews.
     @Environment(ServerUploadIndex.self) private var uploadIndex: ServerUploadIndex?
-    /// RAWs this iOS build can't read get a warning glyph (FS-03.04b §3).
+    /// RAWs this iOS build can't read get a warning glyph (FS-28.04 §3).
     @Environment(UnsupportedRAWIndex.self) private var unsupportedRAWIndex: UnsupportedRAWIndex?
     /// Stars and Pick/Reject (FS-01.12 §7): glyphs in the status row, the
     /// Rejected tile dimmed. Read per cell from memory, never the database.
@@ -3005,7 +3005,7 @@ final class PhotoGridCell: UICollectionViewCell {
             return
         }
         var symbols: [String] = []
-        // First: the one glyph that says something is wrong (FS-03.04b §3).
+        // First: the one glyph that says something is wrong (FS-28.04 §3).
         // A mark only — the tile still opens the viewer.
         if isUnsupportedRAW { symbols.append("exclamationmark.triangle.fill") }
         // Then the user's own marks (FS-01.12 §7): flag, heart, ★N.

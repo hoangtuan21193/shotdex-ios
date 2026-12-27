@@ -1,7 +1,7 @@
 import Foundation
 import ShotDexKit
 
-/// Which file of a photo Edit opens (FS-03.04b §3). Every RAW+JPEG pair asks
+/// Which file of a photo Edit opens (FS-28.04 §3). Every RAW+JPEG pair asks
 /// first — *Edit which version?* — whether or not the decoder reads the RAW;
 /// a RAW it can't read is offered dimmed, with the reason. Never remembered:
 /// the next Edit asks again.

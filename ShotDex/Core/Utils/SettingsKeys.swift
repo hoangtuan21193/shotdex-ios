@@ -151,11 +151,11 @@ enum SettingsKeys {
     /// 4K, 2048 px and 1080 px presets are code-defined and never stored here.
     static let compressionPresets = "export.compressionPresets"
 
-    /// JSON-encoded `FileExportSettings`: what Export… remembers (FS-03.07b §3).
+    /// JSON-encoded `FileExportSettings`: what Export… remembers (FS-28.02 §3).
     static let fileExportSettings = "export.files.settings"
 
     /// JSON-encoded folders Export… wrote to: bookmarks and the recents list
-    /// (FS-03.07b §4).
+    /// (FS-28.02 §4).
     static let fileExportFolders = "export.files.folders"
     /// Memory cards shown once, by bookmark (FS-20 §4).
     static let ingestCards = "ingest.cards"

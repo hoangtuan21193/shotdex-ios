@@ -11,7 +11,7 @@ enum ServerExportDestination: Hashable, Sendable, Identifiable {
     /// A folder on any saved connection.
     case otherFolder(serverId: String, serverName: String, path: String)
     /// A folder in Files — On My iPhone, iCloud Drive, a drive — by its
-    /// bookmark in Export…'s recents (FS-03.07b §8).
+    /// bookmark in Export…'s recents (FS-28.02 §8).
     case filesFolder(id: UUID, title: String)
     case share
 

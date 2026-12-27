@@ -1,7 +1,7 @@
 import Foundation
 
 /// Whether the system RAW decoder on this iOS build reads a camera's files
-/// (FS-03.04b §2). Judged per camera × iOS build, never per photo.
+/// (FS-28.04 §2). Judged per camera × iOS build, never per photo.
 enum RAWDecoderVerdict: String, Codable, Sendable {
     case readable
     /// Two of the camera's files on the device were tried and both refused
@@ -13,7 +13,7 @@ enum RAWDecoderVerdict: String, Codable, Sendable {
     case unknown
 }
 
-/// Where a verdict came from (FS-03.04b §5).
+/// Where a verdict came from (FS-28.04 §5).
 enum RAWVerdictSource: String, Codable, Sendable {
     /// The camera is on the decoder's published list.
     case list
@@ -92,7 +92,7 @@ struct RAWCameraMatcher: Sendable {
     }
 }
 
-/// The three steps of FS-03.04b §2, stopping at the first that answers.
+/// The three steps of FS-28.04 §2, stopping at the first that answers.
 enum RAWVerdictRules {
     /// How many of a camera's files on the device are tried before it is
     /// called unreadable: one odd file must not mark a whole camera (Q5).

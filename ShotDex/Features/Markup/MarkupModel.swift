@@ -66,7 +66,7 @@ final class MarkupModel {
     private(set) var downloadFraction: Double?
     private(set) var loadFailure: EditorLoadFailure?
     /// Whether iOS read the RAW this opened, for the index of cameras it
-    /// can't read (FS-03.04b AC-10); nil when what opened was no RAW.
+    /// can't read (FS-28.04 AC-10); nil when what opened was no RAW.
     var openedRAW: Bool? {
         if loadFailure?.isUnsupportedRAW == true { return false }
         return source?.info.isRAW == true ? true : nil

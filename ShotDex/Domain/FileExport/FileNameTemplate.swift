@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a file name is built from: one photo's own facts (FS-03.07b §5).
+/// What a file name is built from: one photo's own facts (FS-28.02 §5).
 struct FileNameValues: Sendable, Equatable {
     /// The original file name without its extension: `DSCF1000`.
     var original: String
@@ -12,7 +12,7 @@ struct FileNameValues: Sendable, Equatable {
 }
 
 /// A file name template — `{date}_{camera}_{sequence}` — and how it becomes
-/// a name (FS-03.07b §5). Export and card import share it (FS-20 AC-25).
+/// a name (FS-28.02 §5). Export and card import share it (FS-20 AC-25).
 /// Pure, so every rule is a unit test.
 struct FileNameTemplate: Sendable, Equatable, Hashable {
     enum Token: String, CaseIterable, Sendable {

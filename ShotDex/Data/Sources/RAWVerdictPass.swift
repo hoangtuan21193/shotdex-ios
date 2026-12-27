@@ -1,6 +1,6 @@
 import Foundation
 
-/// The launch-time pass of FS-03.04b §2: every camera with RAW-named photos
+/// The launch-time pass of FS-28.04 §2: every camera with RAW-named photos
 /// in the index and no settled verdict for this iOS build is judged —
 /// decoder list, then up to two files on the device, else unknown.
 struct RAWVerdictPass: Sendable {

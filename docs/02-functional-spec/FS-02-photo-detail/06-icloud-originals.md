@@ -33,8 +33,6 @@ Bảng AC không có dòng nào cho chúng, nên đợt này không làm.
 - Upload to Server: FS-15.02 đã có bước *Preparing* (iCloud) và chép nguyên file, nên không đổi gì.
 - **Dấu iCloud trên ô lưới.** Dấu chỉ có ở viewer, filmstrip và lúc bấm thao tác. Vì hỏi hệ thống cho từng ô
   đang hiện đụng [NF-01](../../04-non-functional-design/NF-01-performance.md) luật 1 và 4.
-- *(đã bỏ 2026-12-27)* **Video Studio**, kể cả ảnh tĩnh đặt trên timeline: để trọn cho FS-12
-  ([FS-12.08 §6](../FS-12-video-studio/08-model-and-v1-limits.md)).
 
 ## 3. Luật chung
 
@@ -71,7 +69,7 @@ Pha này **tải hết cả mẻ rồi mới làm**: chưa ghi, chưa xoá gì c
 ở bước 4. Vì ảnh hỏng phải lộ ra trước khi Resize tạo bản nén hay xoá bản gốc. Cái giá là chỗ trống bằng tổng
 dung lượng gốc cả mẻ, nên bước 2 kiểm trước.
 
-- **Ngoại lệ — Export ra folder** ([FS-03.07c](../FS-03-photo-editor/07c-export-acceptance-criteria.md) §1 mục 5):
+- **Ngoại lệ — Export ra folder** ([FS-28.03](../FS-28-resize-export-raw/03-export-acceptance-criteria.md) §1 mục 5):
   tải cuốn chiếu, tối đa 20 ảnh hoặc 2 GB trước; ảnh hỏng nêu ở tổng kết + Retry Failed. Vì Export không xoá gì.
 
 1. **Hỏi với mạng tắt** từng ảnh, xem ảnh nào đã có bản gốc trên máy. Ảnh đã có đi qua ngay, không tính vào bộ đếm.

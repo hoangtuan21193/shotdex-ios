@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [FS-12.11](../02-functional-spec/FS-12-video-studio/11-multi-select-and-reorder.md) F1 (18 AC) · [FS-12.12](../02-functional-spec/FS-12-video-studio/12-beats.md) F2 (16 AC) · [FS-12.13](../02-functional-spec/FS-12-video-studio/13-audio-ducking.md) F3 (16 AC) — **50 AC** |
+| Đặc tả | FS-12.11 F1 (18 AC) · FS-12.12 F2 (16 AC) · FS-12.13 F3 (16 AC) — **50 AC** |
 | Intent | [2026-10-03-video-studio-canvas-chrome](../_intents/2026-10-03-video-studio-canvas-chrome.md) — F1, F2, F3 (mảng cuối của thứ tự: chrome → chọn → Media → Video Settings/Export → Look → kích thước → **F1–F8**) |
 | Design | board trong repo — `F*_P_*` ở [`docs/design/iphone/project/`](../design/iphone/project/) · `F1_IL_MultiSelect`, `F2_IL_BeatSnap`, `F3_IL_Ducking` ở [`docs/design/ipad/project/`](../design/ipad/project/) · `F*_DI_*`, `F*_DC_*` ở [`docs/design/duo/project/`](../design/duo/project/); board iPad vẽ lại kiểu Mac 2026-10-04 (commit `76df46d5`, xem khối M của [vs-wide-and-duo-layout](2026-10-03-vs-wide-and-duo-layout.md)). Hàng F1: `F1_P_MultiSelect` · `F1_IL_MultiSelect` · `F1_DI_Reorder` · `F1_DC_MultiSelect`; F2: `F2_P_BeatDetect` · `F2_P_BeatDuration` · `F2_IL_BeatSnap` · `F2_DI_CutToBeat` · `F2_DC_Beats`; F3: `F3_P_Ducking` · `F3_IL_Ducking` · `F3_DI_Ducking` · `F3_DC_Ducking`. Board F1–F3 có đủ trong repo; task 19, 34, 50 render thẳng board trong repo (`Tools/design-board render docs/design/<thiết bị>/project/<board>.dc.html`, shim `support.js` — [docs/design](../design/README.md)) |
 | Phụ thuộc | plan **vs-tools-selection-phone** (FS-12.04 / 04b / 07) và các plan khác của Video Studio — §8 |
@@ -26,7 +26,7 @@
   recipe phụ thuộc nó và chỉ thêm khoá, không viết bộ giải mã thứ hai.
 - **Lưu nháp (người dùng đổi 2026-10-03, thay câu trả lời "chỉ lưu khi Export"):** project video tự lưu thành nháp
   ~1 s sau mỗi thay đổi và ngay khi Back / xuống nền / đổi scene; Back không còn hỏi "Discard this video?"; Video
-  Projects hiện nháp lẫn bản đã xuất — spec mới [FS-12.18](../02-functional-spec/FS-12-video-studio/18-drafts.md)
+  Projects hiện nháp lẫn bản đã xuất — spec mới FS-12.18
   (12 AC), làm ở **khối N** của `vs-tools-selection-phone`, ngay sau task 4. FS-12.14 AC-12 và FS-12.16 AC-8 giữ
   nghĩa "rời rồi mở lại".
 - **Quyết định của plan này:** Q-a (chuyển cảnh theo cặp id, tài liệu đúng) và màu chọn #57BFD1 duyệt. Q-b → FS-12.11

@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-12.14`](../02-functional-spec/FS-12-video-studio/14-captions.md) (17 AC) · [`FS-12.15`](../02-functional-spec/FS-12-video-studio/15-before-after.md) (15 AC) · [`FS-12.16`](../02-functional-spec/FS-12-video-studio/16-export-presets.md) (17 AC) — **49 AC** |
+| Đặc tả | `FS-12.14` (17 AC) · `FS-12.15` (15 AC) · `FS-12.16` (17 AC) — **49 AC** |
 | Intent | [2026-10-03-video-studio-canvas-chrome](../_intents/2026-10-03-video-studio-canvas-chrome.md) — thứ tự build: chrome/thanh dưới → chọn item → Media → Video Settings/Export → Look (06c) → kích thước → **F1–F8**. Plan này là ba khúc F4, F7, F8 của bước cuối |
 | Design | board trong repo: `F4_P_Captions`, `F7_P_BeforeAfter`, `F8_P_ExportPresets` ở [`docs/design/iphone/project/`](../design/iphone/project/) · `F4_IL/IP_Captions`, `F7_IL/IP_BeforeAfter`, `F8_IL/IP_ExportPresets` ở [`docs/design/ipad/project/`](../design/ipad/project/) · `F4_DI/DC_Captions`, `F7_DI/DC_BeforeAfter`, `F8_DI/DC_ExportPresets` ở [`docs/design/duo/project/`](../design/duo/project/); board iPad vẽ lại kiểu Mac 2026-10-04 (commit `76df46d5`, xem khối M của [vs-wide-and-duo-layout](2026-10-03-vs-wide-and-duo-layout.md)). (Bản canvas cũ `1790981542-377a` đã gộp vào repo 2026-10-04.) **Ba board spec ghi "chưa có" nay đã có:** `F4_IP_Captions`, `F7_DC_BeforeAfter`, `F8_IP_ExportPresets` (xem Q4). Pill Before/After của `F7_P` đã ở y 70 như spec |
 | Phụ thuộc | xem §7 — plan chrome (FS-12.03/03b/07/07b), plan tools/chọn item (FS-12.04/04b), plan **vs-media-settings-export** (FS-12.09/10/10b), plan look [2026-10-02-video-photo-looks](2026-10-02-video-photo-looks.md) (FS-12.06c), plan F3 ducking (FS-12.13) |
@@ -26,7 +26,7 @@
   recipe phụ thuộc nó và chỉ thêm khoá, không viết bộ giải mã thứ hai.
 - **Lưu nháp (người dùng đổi 2026-10-03, thay câu trả lời "chỉ lưu khi Export"):** project video tự lưu thành nháp
   ~1 s sau mỗi thay đổi và ngay khi Back / xuống nền / đổi scene; Back không còn hỏi "Discard this video?"; Video
-  Projects hiện nháp lẫn bản đã xuất — spec mới [FS-12.18](../02-functional-spec/FS-12-video-studio/18-drafts.md)
+  Projects hiện nháp lẫn bản đã xuất — spec mới FS-12.18
   (12 AC), làm ở **khối N** của `vs-tools-selection-phone`, ngay sau task 4. FS-12.14 AC-12 và FS-12.16 AC-8 giữ
   nghĩa "rời rồi mở lại".
 - **Quyết định của plan này:**

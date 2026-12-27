@@ -688,7 +688,7 @@ final class AlbumDetailModel: PhotoBrowsingSource {
     private var originalOnDeviceIdSet: Set<String> = []
     /// Which `refreshOriginalOnDevice` read is the latest.
     private var originalReadToken = 0
-    /// The Unsupported RAW filter's ids, from the index (FS-03.04b AC-13).
+    /// The Unsupported RAW filter's ids, from the index (FS-28.04 AC-13).
     private let unsupportedRAWIndex: UnsupportedRAWIndex
     /// Stars and flags, answered by identifier in the album's fetch (FS-01.12 §7).
     private let photoMarks: PhotoMarks

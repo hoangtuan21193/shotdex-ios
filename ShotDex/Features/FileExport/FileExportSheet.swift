@@ -1,7 +1,7 @@
 import ShotDexKit
 import SwiftUI
 
-/// Export… (FS-03.07b §3): one Form of four sections — Destination, Export,
+/// Export… (FS-28.02 §3): one Form of four sections — Destination, Export,
 /// File Names and the summary — on a phone; on iPad the same rows in the
 /// two-column card of the Mac-style canvas (`IP23_Export`, `IPP19_Export`).
 /// Tier A.
@@ -28,7 +28,7 @@ struct FileExportSheet: View {
         case fileName
         /// The Watermark screen (FS-05.04 §4).
         case watermark(WatermarkModel)
-        /// Browsing a saved connection for the folder (FS-03.07b §7).
+        /// Browsing a saved connection for the folder (FS-28.02 §7).
         case serverFolder(FolderPickerRoute)
     }
 
@@ -69,7 +69,7 @@ struct FileExportSheet: View {
         .interactiveDismissDisabled(model.isRunning)
         .onChange(of: scenePhase) { _, phase in
             // Like Upload: leaving the app stops the run; Export Remaining
-            // picks it up (FS-03.07b §2).
+            // picks it up (FS-28.02 §2).
             if phase == .background, model.isRunning { model.cancel() }
             if phase == .active, model.stage == .choosing { model.refreshFolder() }
         }
@@ -370,7 +370,7 @@ struct FileExportSheet: View {
     }
 
     /// Quality: Resize's slider — 10…100% in steps of 1%, the value on the
-    /// right (FS-03.07b §3a). Every format the sheet writes is lossy, so it
+    /// right (FS-28.02 §3a). Every format the sheet writes is lossy, so it
     /// shows with the other render rows.
     private var qualityRow: some View {
         HStack(spacing: AppTheme.Spacing.md) {
@@ -542,7 +542,7 @@ private struct CardGroup<Content: View>: View {
 }
 
 /// The sheet's size: the phone's large detent, or the iPad card at the
-/// width the canvas draws it (FS-03.07c §1 item 2: at most 700pt, centred).
+/// width the canvas draws it (FS-28.03 §1 item 2: at most 700pt, centred).
 private struct FileExportSizing: ViewModifier {
     let layout: FileExportSheet.Layout
 

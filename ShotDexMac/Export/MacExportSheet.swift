@@ -331,7 +331,7 @@ struct MacExportSheet: View {
                             get: { sizePreset.id },
                             set: { id in
                                 choices.files.presetId = id
-                                // A preset of the user's carries its own quality (FS-03.07b §3a).
+                                // A preset of the user's carries its own quality (FS-28.02 §3a).
                                 if let preset = sizes.customPresets.first(where: { $0.id == id }) {
                                     choices.files.quality = FileExportQuality.clamped(preset.quality)
                                 }

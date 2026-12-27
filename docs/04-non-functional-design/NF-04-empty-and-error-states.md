@@ -27,6 +27,16 @@
 | Index bị lỗi | nói lỗi + nút thử lại |
 | Ảnh iCloud chưa tải về | trạng thái tải, và khi iCloud không phản hồi thì nói rõ ([BD-03.04](../01-basic-design/BD-03-metadata-indexing-flow/04-progress-and-background.md)) |
 
+## 2b. Banner cấp app
+
+`ShotDex/Core/Models/AppBannerModel.swift` · hình và chỗ đậu: `DESIGN.md` §10.
+
+- Một dòng chữ cho việc vừa xảy ra ở **bất kỳ màn nào** — lưới, trình xem, sheet phủ — có thể kèm **một** nút (Undo, Try Again).
+- Chỉ **bề mặt trên cùng**, tức màn xuất hiện sau cùng, vẽ banner. Đóng nó thì màn dưới vẽ tiếp.
+- Mỗi lúc một banner: cái mới thay cái đang hiện.
+- Không nút: 1,6 giây. Có nút: 4 giây. Câu dài phải đọc hết thì nơi gọi đặt thời gian riêng.
+- Đậu trên tab bar và panel, không đè lên chúng.
+
 ## 3. Limited, Denied, chờ iCloud trên Library và Statistics
 
 | Trạng thái | Library | Statistics |

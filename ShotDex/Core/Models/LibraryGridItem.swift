@@ -31,7 +31,7 @@ protocol PhotoGridDisplayable {
 /// badge and the Info panel's per-file sections — one dictionary, so RAW does
 /// not group one way on a tile and another way in a report.
 enum FileTypeBadge {
-    /// The app's one list of RAW extensions, uppercased (FS-03.04b §2): the
+    /// The app's one list of RAW extensions, uppercased (FS-28.04 §2): the
     /// tile's badge, the viewer's, the RAW smart album and the RAW-only rule
     /// all read it.
     static let rawExtensions: Set<String> = [

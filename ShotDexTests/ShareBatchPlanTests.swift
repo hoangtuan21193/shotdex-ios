@@ -135,7 +135,7 @@ struct ShareBatchPlanTests {
         #expect(!ShareBatchPlan(sources: [sources[2]], level: .noLocation).asksAboutRAW)
     }
 
-    /// FS-03.04b: a RAW this device cannot decode has no JPEG to offer.
+    /// FS-28.04: a RAW this device cannot decode has no JPEG to offer.
     @Test func unreadableRAWDimsShareAsJPEG() {
         let sources = [
             ShareSource(id: "1", kind: .raw, filename: "DSC00001.ARW", isReadable: false),

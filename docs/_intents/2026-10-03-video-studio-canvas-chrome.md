@@ -6,8 +6,8 @@
 | Ngày | 2026-10-03 |
 | Trạng thái | accepted — người dùng 2026-10-03: "Accepted, sang /spec" |
 | Tiến độ | **2026-11-25 (INTENTS_LOOP row 20a/20b):** khối E iPhone xây xong (`VideoPhoneLayout`: khung cố định theo tỉ lệ, panel theo tỉ lệ, thu 78, lát theo lane) — FS-12.07 AC-2/3/4/8/11/13 xanh, AC-5/12 một phần; reconcile task 23–38 + 09/10/10b/03/03b/17/17b ghi ở row 20; còn 20c (parity iPhone), 20d (Duo trong sim thật), 20e (Duo ngoài, cần gập tay), 20f (máy thật) · **dừng** (2026-11-22) — dừng khoảng 10-11 (`c998acb2`), ~205/280 AC xanh; khối M iPad (bố cục iPad) chuyển sang FS-21 (người dùng 2026-11-22) · *ghi trước 2026-11-22:* **đang làm** (2026-10-08) — task 257/265, 205/280 AC xanh; board Duo ngoài vẽ tay nắm 17 của panel, cột thông số dock iPad dọc ở y 1129 như board (người dùng chốt 2026-10-08); plan [vs-tools-selection-phone](../_plans/2026-10-03-vs-tools-selection-phone.md) tới task 17, plan [vs-wide-and-duo-layout](../_plans/2026-10-03-vs-wide-and-duo-layout.md) tới task 18 (xong), plan [vs-media-settings-export](../_plans/2026-10-03-vs-media-settings-export.md) tới task singlepick, plan [vs-multiselect-beats-ducking](../_plans/2026-10-03-vs-multiselect-beats-ducking.md) tới task 51, plan [vs-captions-compare-presets](../_plans/2026-10-03-vs-captions-compare-presets.md) tới task 48, plan [vs-precise-trim-input](../_plans/2026-10-03-vs-precise-trim-input.md) tới task 38 (thứ tự: công cụ/chọn + lưu nháp → bố cục rộng/Duo → Media/Settings/Export → Look → kích thước → F1–F8) · **2026-10-04: iPad chuyển sang canvas kiểu Mac** (`docs/design/ipad/`, commit `76df46d5`) — số iPad của FS-12 viết lại; 7 AC iPad đã xanh mở lại (03 AC-1·2·3·4·8·9, 09 AC-13; chưa trừ khỏi số trên) + 03b AC-3 (một phần); plan wide-duo thêm [khối M](../_plans/2026-10-03-vs-wide-and-duo-layout.md) (12 task) trước task 16–18; iPhone, Duo không đổi |
-| Nguồn | phản hồi người dùng — các comment trên canvas Video Studio 29/9–30/9, và quyết định 2026-10-03 "làm khung mới trước" (trước plan look ảnh cho video, [FS-12.06c](../02-functional-spec/FS-12-video-studio/06c-photo-looks.md)) |
-| Spec sinh ra từ đây | [FS-12](../02-functional-spec/FS-12-video-studio/README.md) .03 (11 AC) · .03b (9) · .04 (15) · .04b (11) · .05 (13) · .07 (13) · .07b (12) · .09 (19) · .10 (15) · .10b (14) · .11 F1 (20) · .12 F2 (16) · .13 F3 (16) · .14 F4 (17) · .15 F7 (15) · .16 F8 (17) · .17 F6 (17) · .17b F6 (18) · .18 lưu nháp (12) — **280 AC** (261 + 18 thêm lúc duyệt plan 2026-10-03); F5 là FS-12.06c (intent khác, không tính); sửa kèm FS-12.01, .02, .06, .08, NF-03 |
+| Nguồn | phản hồi người dùng — các comment trên canvas Video Studio 29/9–30/9, và quyết định 2026-10-03 "làm khung mới trước" (trước plan look ảnh cho video, FS-12.06c) |
+| Spec sinh ra từ đây | FS-12 .03 (11 AC) · .03b (9) · .04 (15) · .04b (11) · .05 (13) · .07 (13) · .07b (12) · .09 (19) · .10 (15) · .10b (14) · .11 F1 (20) · .12 F2 (16) · .13 F3 (16) · .14 F4 (17) · .15 F7 (15) · .16 F8 (17) · .17 F6 (17) · .17b F6 (18) · .18 lưu nháp (12) — **280 AC** (261 + 18 thêm lúc duyệt plan 2026-10-03); F5 là FS-12.06c (intent khác, không tính); sửa kèm FS-12.01, .02, .06, .08, NF-03 |
 
 ## Problem — vấn đề
 
@@ -94,7 +94,7 @@ Video Studio trên iPhone, iPad (ngang và dọc), Duo mở ra và Duo màn ngo�
 ### Đã chốt (người dùng 2026-10-03)
 
 1. **Phạm vi:** làm cả khung **lẫn** 8 tính năng mới vẽ ở cuối các hàng canvas: F1 chọn nhiều clip, F2 beat, F3 âm
-   thanh, F4 chữ động, F5 look (đã có spec riêng [FS-12.06c](../02-functional-spec/FS-12-video-studio/06c-photo-looks.md)),
+   thanh, F4 chữ động, F5 look (đã có spec riêng FS-12.06c),
    F6 cắt từng khung, F7 keyboard, F8 preset xuất. Một intent, chia thành nhiều spec FS-12.x khi sang Design.
 2. **Cắt clip:** theo canvas, bỏ lối cắt bằng ngón tay cũ (FS-12.07). Chỉ còn hai cách: kéo tay nắm ở mép clip, và
    lệnh Trim (Start/End to Playhead) trong panel.
@@ -102,7 +102,7 @@ Video Studio trên iPhone, iPad (ngang và dọc), Duo mở ra và Duo màn ngo�
    → từng tính năng F1–F8.
 4. **Lưu nháp** (2026-10-03, lúc duyệt plan): project video tự lưu thành nháp như CapCut/iMovie — ~1 s sau mỗi thay
    đổi, ngay khi Back / xuống nền / đổi scene; Back không hỏi Discard; Video Projects hiện nháp lẫn bản đã xuất
-   ([FS-12.18](../02-functional-spec/FS-12-video-studio/18-drafts.md)). *Vì sửa video mất thời gian, không được mất.*
+   (FS-12.18). *Vì sửa video mất thời gian, không được mất.*
 
 ---
 

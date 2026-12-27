@@ -1,18 +1,18 @@
-# FS-03.07c — Xuất ra folder: chỗ đã chốt, chạy mẻ, đường hỏng, tiêu chí nghiệm thu
+# FS-28.03 — Xuất ra folder: chỗ đã chốt, chạy mẻ, đường hỏng, tiêu chí nghiệm thu
 
-`FS-03.07c` · phần tiếp của [07b](07b-export-to-files.md) · test `ShotDexTests/FileExport*Tests.swift`
+`FS-28.03` · phần tiếp của [02](02-export-to-files.md) · test `ShotDexTests/FileExport*Tests.swift`
 · script `ShotDexUITests/scripts/file-export-*.json` · cập nhật 2026-10-05
 
 ## 1. Chỗ đã chốt
 
-Người dùng chốt cả sáu 2026-10-02. Bốn mục đầu là bố cục, vẽ trên canvas trước khi code (07b cuối file).
+Người dùng chốt cả sáu 2026-10-02. Bốn mục đầu là bố cục, vẽ trên canvas trước khi code (02 cuối file).
 
 | # | Mặt | Luật |
 |---|---|---|
 | 1 | Lệnh nằm ở đâu | ⋯ của chế độ chọn: **Export…** ngay dưới Resize; ⋯ của Photo Detail: ngay dưới Resize. Glyph `square.and.arrow.up.on.square`, thêm vào từ điển `DESIGN.md` §8. *Vì menu nhấn giữ đã 9 dòng, và `folder` đang là "folder trên server".* |
-| 2 | Bố cục sheet | một Form bốn section Destination · Export · File Names · tóm tắt (07b §3). iPhone detent large 402pt; iPad form canh giữa rộng tối đa 700pt (Resize ở iPad ngang đã là hai pane, [FS-03.07 §4](07-resize-and-compression.md)); hàng 44pt, segmented rộng hết hàng. Folder đã nhớ thì không qua trình chọn |
-| 3 | Sửa mẫu tên | hàng **Name** ghi mẫu đang dùng, ví dụ ở dòng phụ; chạm đẩy màn **File Name** (07b §5). *Vì sheet ngắn hơn ~120pt, mà Duo trong chỉ có 669pt.* |
-| 4 | Upload và preset | sheet Upload **không đổi**, vẫn chỉ bản gốc. Hàng Folder của sheet Export liệt kê thêm connection đã lưu (07b §7). *Vì lời hứa của Upload là "bản gốc đã kiểm, giờ xoá được".* |
+| 2 | Bố cục sheet | một Form bốn section Destination · Export · File Names · tóm tắt (02 §3). iPhone detent large 402pt; iPad form canh giữa rộng tối đa 700pt (Resize ở iPad ngang đã là hai pane, [FS-28.01 §4](01-resize.md)); hàng 44pt, segmented rộng hết hàng. Folder đã nhớ thì không qua trình chọn |
+| 3 | Sửa mẫu tên | hàng **Name** ghi mẫu đang dùng, ví dụ ở dòng phụ; chạm đẩy màn **File Name** (02 §5). *Vì sheet ngắn hơn ~120pt, mà Duo trong chỉ có 669pt.* |
+| 4 | Upload và preset | sheet Upload **không đổi**, vẫn chỉ bản gốc. Hàng Folder của sheet Export liệt kê thêm connection đã lưu (02 §7). *Vì lời hứa của Upload là "bản gốc đã kiểm, giờ xoá được".* |
 | 5 | Tải iCloud | **cuốn chiếu**: tải trước tối đa 20 ảnh hoặc 2 GB; ảnh hỏng nêu tên ở tổng kết + **Retry Failed**. Ngoại lệ của luật tải cả mẻ, ghi ở [FS-02.06](../FS-02-photo-detail/06-icloud-originals.md) §5. *Vì Export không xoá gì.* Không bao giờ xuất bản xem trước |
 | 6 | Metadata của Unmodified Original | như Upload ([NF-03](../../04-non-functional-design/NF-03-privacy-and-security.md) §2b): nguyên byte, **không** có hàng Metadata; ghi chú ở [FS-08.06](../FS-08-settings/06-share-metadata-privacy.md) §2. Cần bỏ vị trí thì dùng Current Version, Size Original |
 
@@ -35,7 +35,7 @@ Người dùng chốt cả sáu 2026-10-02. Bốn mục đầu là bố cục, v
 
 | Hỏng | Phạm vi | Câu báo + lối ra |
 |---|---|---|
-| ảnh không đọc được, RAW iOS chưa đọc (FS-03.04b) | một ảnh, mẻ chạy tiếp | tên ảnh + *"iOS can't read this RAW yet"*; cặp RAW+JPEG ở Current Version dùng JPEG của cặp |
+| ảnh không đọc được, RAW iOS chưa đọc (FS-28.04) | một ảnh, mẻ chạy tiếp | tên ảnh + *"iOS can't read this RAW yet"*; cặp RAW+JPEG ở Current Version dùng JPEG của cặp |
 | ảnh bị gỡ khỏi tập chọn `.limited` giữa mẻ | một ảnh | *"ShotDex can't read this photo anymore."* |
 | tải iCloud hỏng | một ảnh | như FS-02.06 §5 bước 4 |
 | file > 4 GB lên ổ FAT32 | một file | *"Too large for this drive's format."* |
@@ -80,9 +80,9 @@ Exports* thay SSD; phần cần ổ thật ghi rõ.
 
 | Rủi ro | Xử lý |
 |---|---|
-| bookmark folder trên ổ ngoài có mở lại được sau khi rút/cắm, sau khi khởi động lại máy hay không | đo trên iPhone USB-C + SSD exFAT và APFS ở `/plan`; không mở được thì hàng Folder rơi về *Choose it again* (07b §4) |
+| bookmark folder trên ổ ngoài có mở lại được sau khi rút/cắm, sau khi khởi động lại máy hay không | đo trên iPhone USB-C + SSD exFAT và APFS ở `/plan`; không mở được thì hàng Folder rơi về *Choose it again* (02 §4) |
 | hệ thống trả lỗi gì khi ổ bị rút giữa lúc ghi (mất file, lỗi I/O, treo điều phối file) | đo trên máy; mọi lỗi đọc/ghi của đích kèm folder không còn tới được thì gọi là *disconnected*, có trần 2 s |
-| dịch vụ cloud (Dropbox) không báo chỗ trống, nhận file rồi mới đồng bộ | bỏ bước kiểm chỗ (07b §9); file nằm trong folder của dịch vụ trên máy là xong, như FS-17.05 §4 |
+| dịch vụ cloud (Dropbox) không báo chỗ trống, nhận file rồi mới đồng bộ | bỏ bước kiểm chỗ (02 §9); file nằm trong folder của dịch vụ trên máy là xong, như FS-17.05 §4 |
 | ước lượng dung lượng Current Version lệch, nên kiểm chỗ trước vẫn có thể hết chỗ giữa mẻ | đích đầy dừng mẻ, xoá tên tạm, Export Remaining (§3) |
-| tên Keep Both / Replace trên đích không phân biệt hoa thường mà app so có phân biệt | luôn so không phân biệt hoa thường (07b §6) |
+| tên Keep Both / Replace trên đích không phân biệt hoa thường mà app so có phân biệt | luôn so không phân biệt hoa thường (02 §6) |
 | hai lối "Save to Files" (của share sheet, của Export) làm người dùng phân vân | chạy agent `copy-consistency` và `ux-reviewer` sau khi làm |

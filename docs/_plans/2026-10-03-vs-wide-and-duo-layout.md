@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-12.03`](../02-functional-spec/FS-12-video-studio/03-timeline-and-desk-layout.md) (11 AC) · [`FS-12.03b`](../02-functional-spec/FS-12-video-studio/03b-desk-bands-and-lanes.md) (9 AC) · [`FS-12.07b`](../02-functional-spec/FS-12-video-studio/07b-duo-cover-layout.md) (12 AC) — **32 AC** |
+| Đặc tả | `FS-12.03` (11 AC) · `FS-12.03b` (9 AC) · `FS-12.07b` (12 AC) — **32 AC** |
 | Intent | [2026-10-03-video-studio-canvas-chrome](../_intents/2026-10-03-video-studio-canvas-chrome.md) — thứ tự theo mảng, mọi thiết bị cùng lúc: thanh dưới → chọn item → Media → Video Settings/Export → Look → kích thước → F1–F8 |
 | Design | board trong repo: `IL1_Main`–`IL5_Export`, `IP1_Main`–`IP3_TextOverlay`, `IP_Export` ở [`docs/design/ipad/project/`](../design/ipad/project/) — **vẽ lại kiểu Mac 2026-10-04** (commit `76df46d5`; khối M) · `DI1_Main`–`DI6_Export`, `DC1_Main`–`DC4_Music`, `DC2_Collapsed` ở [`docs/design/duo/project/`](../design/duo/project/) (không đổi). Render thẳng từ repo (`Tools/design-board render`, shim `support.js`) |
 | Plan anh em | **`vs-tools-selection-phone`** (FS-12.04 · 04b · 07: 5 công cụ, mô hình chọn ✕ · tên · ✓, iPhone) · plan Media (FS-12.09) · plan Video Settings + Export (FS-12.10 · 10b) · [Look ảnh cho video](2026-10-02-video-photo-looks.md) (FS-12.06c, **đã duyệt**, chờ khung) · plan F1–F8 |
@@ -24,7 +24,7 @@
   recipe phụ thuộc nó và chỉ thêm khoá, không viết bộ giải mã thứ hai.
 - **Lưu nháp (người dùng đổi 2026-10-03, thay câu trả lời "chỉ lưu khi Export"):** project video tự lưu thành nháp
   ~1 s sau mỗi thay đổi và ngay khi Back / xuống nền / đổi scene; Back không còn hỏi "Discard this video?"; Video
-  Projects hiện nháp lẫn bản đã xuất — spec mới [FS-12.18](../02-functional-spec/FS-12-video-studio/18-drafts.md)
+  Projects hiện nháp lẫn bản đã xuất — spec mới FS-12.18
   (12 AC), làm ở **khối N** của `vs-tools-selection-phone`, ngay sau task 4. FS-12.14 AC-12 và FS-12.16 AC-8 giữ
   nghĩa "rời rồi mở lại".
 - **Quyết định của plan này:** mọi ⚠️ "tài liệu đúng, sửa code" duyệt; tên item "Clip 2" (code đúng — FS-12.03 AC-2,
@@ -213,8 +213,8 @@ dock, nút Settings) và các plan đó đổ nội dung vào.
 Người dùng cho vẽ lại cả canvas iPad theo ngôn ngữ bản Mac (commit `76df46d5`, intent
 [2026-10-04-ipad-mac-style](../_intents/2026-10-04-ipad-mac-style.md), brief
 [IPAD_STYLE.md](../design/ipad/IPAD_STYLE.md)) và chọn **đổi iPad Video Studio theo ngay**. Spec đã viết lại số iPad
-cùng ngày: [FS-12.03 §2–§3, §6](../02-functional-spec/FS-12-video-studio/03-timeline-and-desk-layout.md),
-[FS-12.03b §1–§4](../02-functional-spec/FS-12-video-studio/03b-desk-bands-and-lanes.md), FS-12.04b §2/§4–§6, FS-12.09 §3,
+cùng ngày: FS-12.03 §2–§3, §6,
+FS-12.03b §1–§4, FS-12.04b §2/§4–§6, FS-12.09 §3,
 FS-12.10 §3–§4, FS-12.10b, FS-12.11–17 (hàng iPad). Board: `docs/design/ipad/project/` `IL1_Main`…`IL5_Export`,
 `IP1_Main`…`IP3_TextOverlay`, `IP_Export`, `MP_IL_*`, `MP_IP_Media`, `ES_IL_ExportSettings`, `F*_IL_*`, `F*_IP_*`.
 

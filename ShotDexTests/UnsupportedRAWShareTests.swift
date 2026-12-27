@@ -3,7 +3,7 @@ import ShotDexKit
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-8: Share Original of a RAW iOS can't read hands over the
+/// FS-28.04 AC-8: Share Original of a RAW iOS can't read hands over the
 /// original byte for byte; below All Metadata it goes through FS-08.06's RAW
 /// question with Share as JPEG dimmed.
 struct UnsupportedRAWShareTests {

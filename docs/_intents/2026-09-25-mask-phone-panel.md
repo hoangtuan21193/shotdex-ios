@@ -34,18 +34,18 @@ y≈796, tức ~180pt:
 
 - **Chỉ ~58pt cho slider.** Cuộn xuống thì header LIGHT → COLOR vẫn dính, vẫn ăn 40pt; mỗi lần nhìn được một
   hàng ([ảnh 2](assets/2026-09-25-mask-phone-panel/3-brush-scrolled.jpg): Brightness một mình dưới LIGHT). Header
-  vẽ ở [EditorAdjustmentPanel.swift:58](ShotDex/Features/Editing/EditorAdjustmentPanel.swift:58) vì mask scope có
+  vẽ ở EditorAdjustmentPanel.swift:58 vì mask scope có
   hơn một nhóm; trên panel phone mỗi header là một hàng lưới 40pt
-  ([EditorAdjustmentPanel.swift:191](ShotDex/Features/Editing/EditorAdjustmentPanel.swift:191)).
+  (EditorAdjustmentPanel.swift:191).
 - **Size / Feather / Flow của cọ nằm ở hàng thứ 38.** Chúng ở footer "MASK · SHAPE"
-  ([EditorMaskPanels.swift:523](ShotDex/Features/Editing/EditorMaskPanels.swift:523)), sau 32 slider của Light (8) ·
+  (EditorMaskPanels.swift:523), sau 32 slider của Light (8) ·
   Color (5) · Detail (8) · Effects (11) và 5 header — ~1.480pt cuộn qua một khe 58pt. Vừa tạo Brush xong, người
   dùng thấy Exposure chứ không thấy cọ to bao nhiêu.
 - **Add / Subtract luôn hiện, và với 10/11 loại mask nó không làm gì.** Hàng
-  ([EditorMaskPanels.swift:355](ShotDex/Features/Editing/EditorMaskPanels.swift:355)) hiện cho cả Linear
+  (EditorMaskPanels.swift:355) hiện cho cả Linear
   ([ảnh 3](assets/2026-09-25-mask-phone-panel/4-linear-top.jpg)), Sky, Subject… `maskOperation` chỉ bật/tắt tẩy
-  cho cọ ([PhotoEditorController.swift:217](ShotDex/Features/Editing/PhotoEditorController.swift:217)); "hình kế
-  tiếp" mà spec nói tới ([05-local-masks.md:49](../02-functional-spec/FS-03-photo-editor/05-local-masks.md)) không
+  cho cọ (PhotoEditorController.swift:217); "hình kế
+  tiếp" mà spec nói tới (05-local-masks.md:49) không
   có đường tạo — FS-03.12 AC-16 đã ghi "photo editor không có đường nào tạo shape thứ hai trong một mask". Tức là
   một công tắc bấm được, đổi trạng thái được, và không đổi gì trên ảnh.
 - **Undo có hai chỗ.** Nút Undo cuối hàng Add/Subtract lặp nút Undo của băng lệnh trên cùng (góc trên-trái, cả ba
@@ -76,7 +76,7 @@ làm một lần, qua `+` hoặc qua menu.
 
 Cách của Snapseed (vuốt trên ảnh để đổi giá trị, pinch để đổi cỡ) không lấy được cho mask của ShotDex: trên ảnh,
 một ngón đang vẽ cọ hoặc kéo gradient, hai ngón đang zoom
-([05b-mask-painting-and-zoom.md](../02-functional-spec/FS-03-photo-editor/05b-mask-painting-and-zoom.md)).
+(05b-mask-painting-and-zoom.md).
 
 Mức độ: không crash, không mất dữ liệu; nhưng Mask là công cụ người chụp dùng lâu nhất sau Light, và trên phone
 hôm nay phải cuộn từng hàng một để chỉnh.
@@ -105,7 +105,7 @@ hôm nay phải cuộn từng hàng một để chỉnh.
   (`EditorMaskChooser`) và dải mask 40pt không thuộc phạm vi.
 - **Thiết bị**: iPhone 402pt và 375pt; Duo màn ngoài (cùng panel compact). iPad và Duo trong (sidebar) **ngoài
   phạm vi** (chốt #2) — kể cả hàng Add/Subtract vô nghĩa trên sidebar
-  ([EditorMaskPanels.swift:531](ShotDex/Features/Editing/EditorMaskPanels.swift:531)), để intent iPad sau.
+  (EditorMaskPanels.swift:531), để intent iPad sau.
 - **Code** (Features/Editing): `EditorMaskPanels.swift` (`phoneShapeRow`, `maskShapeSection`, `addSubtractRow`),
   `EditorMaskPhonePanel.swift`, `EditorAdjustmentPanel.swift` (`EditorAdjustmentGroupsView` + `EditorGroupHeader`
   khi scope mask), có thể `PhotoEditorController.swift` (`maskOperation` / `brushIsEraser`). Domain:

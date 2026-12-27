@@ -210,7 +210,7 @@ struct ShotDexApp: App {
                     await dependencies.backfillRatings()
                     // …and the stars set below iOS 27 move into Photos, once.
                     await dependencies.ratingMigration.runIfNeeded()
-                    // Cameras this iOS build has not judged yet (FS-03.04b §2).
+                    // Cameras this iOS build has not judged yet (FS-28.04 §2).
                     dependencies.unsupportedRAWIndex.runPass()
                     await dependencies.spotlight.reindex()
                     await dependencies.refreshWidgetSnapshot()

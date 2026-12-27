@@ -2,7 +2,7 @@ import Photos
 import UIKit
 
 /// The question Collage asks before taking in RAWs this iOS
-/// build can't read (FS-03.04b §4): Convert to JPEG · Skip These N · Cancel.
+/// build can't read (FS-28.04 §4): Convert to JPEG · Skip These N · Cancel.
 enum UnsupportedRAWBatchPrompt {
     /// The photos to add, in order — all of them after Convert, the rest
     /// after Skip — or nil after Cancel. Asks nothing when every photo reads.

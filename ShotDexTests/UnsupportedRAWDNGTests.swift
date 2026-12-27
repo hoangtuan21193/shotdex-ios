@@ -3,7 +3,7 @@ import ShotDexKit
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-7: a RAW-only DNG the decoder refuses says the file is at
+/// FS-28.04 AC-7: a RAW-only DNG the decoder refuses says the file is at
 /// fault, points at the latest DNG Converter, and offers Share Original · OK.
 @MainActor
 struct UnsupportedRAWDNGTests {

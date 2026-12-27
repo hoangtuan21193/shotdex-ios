@@ -30,7 +30,7 @@ enum RAWFixtures {
     static func has(_ name: String) -> Bool { available(name) != nil }
 }
 
-/// Files the system RAW decoder refuses (FS-03.04b M2), made from the samples
+/// Files the system RAW decoder refuses (FS-28.04 M2), made from the samples
 /// at test time — no real camera is unsupported on iOS 26.5, and nothing new
 /// is downloaded.
 extension RAWFixtures {

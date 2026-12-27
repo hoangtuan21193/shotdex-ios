@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07b §3a / FS-03.07c AC-17, AC-18: the Color Space row converts the
+/// FS-28.02 §3a / FS-28.03 AC-17, AC-18: the Color Space row converts the
 /// pixels and the file carries that profile; Quality reaches the encoder.
 @Suite struct FileExportColorSpaceTests {
     /// Photo P of AC-17: a Display P3 JPEG, the left half a colour inside

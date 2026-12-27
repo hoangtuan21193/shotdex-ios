@@ -48,7 +48,7 @@ public struct PhotoRenderResult {
     /// proportion at any size.
     public var watermark: WatermarkStamp?
 
-    /// The same picture written in another profile (FS-03.07b §3a): `write`
+    /// The same picture written in another profile (FS-28.02 §3a): `write`
     /// renders the pixels into `colorSpace` and the encoder embeds it, so
     /// this converts the colours, not just the label.
     public func converted(to colorSpace: CGColorSpace) -> PhotoRenderResult {
@@ -119,7 +119,7 @@ public actor PhotoRenderService {
                   as? [CFString: Any]
         else {
             // A RAW by its type or its name is still the decoder's refusal
-            // when ImageIO can't read even its header (FS-03.04b AC-9), never
+            // when ImageIO can't read even its header (FS-28.04 AC-9), never
             // the generic "couldn't be decoded".
             let namedType = UTType(filenameExtension: url.pathExtension)
             if typeHint?.conforms(to: .rawImage) == true || namedType?.conforms(to: .rawImage) == true {
@@ -850,7 +850,7 @@ public actor PhotoRenderService {
         )
     }
 
-    /// Whether the system RAW decoder reads this file (FS-03.04b §2).
+    /// Whether the system RAW decoder reads this file (FS-28.04 §2).
     /// `CIRAWFilter(imageURL:)` never returns nil — measured on iOS 18.6,
     /// 26.5 and 27.0, it hands back an object even for a junk file — so the
     /// answer is its output: nil for a camera the decoder does not know or a

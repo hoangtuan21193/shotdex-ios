@@ -20,7 +20,7 @@
 
 ## 2. Hiệu chỉnh ống kính
 
-- Có hồ sơ ống kính (Lensfun, [FS-03.11](../FS-03-photo-editor/11-parity-with-lightroom.md)) → sửa méo và vignette **trước khi căn**.
+- Có hồ sơ ống kính (Lensfun, [FS-28.05](../FS-28-resize-export-raw/05-earlier-edits.md)) → sửa méo và vignette **trước khi căn**.
 - Không có hồ sơ → ước lượng một hệ số méo trong bước giải camera. Spike: méo thùng không sửa làm tiêu
   cự sai 15% và xoay sai 15–29°; ước lượng thì còn 0,06°. Chỉ bật khi không có hồ sơ: bật trên ống kính
   không méo làm kết quả xấu đi (0,03° → 0,12°).

@@ -338,7 +338,7 @@ enum PhotoFileType: String, CaseIterable, Identifiable, Sendable {
         case .tiff: ["tif", "tiff"]
         case .gif: ["gif"]
         case .dng: ["dng"]
-        // The app's one RAW list (FS-03.04b §2).
+        // The app's one RAW list (FS-28.04 §2).
         case .raw: FileTypeBadge.rawExtensions.map { $0.lowercased() }.sorted()
         }
     }

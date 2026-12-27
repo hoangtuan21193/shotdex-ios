@@ -4,7 +4,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07b/07c: the export run — what lands in the folder, under which
+/// FS-28.02/07c: the export run — what lands in the folder, under which
 /// names, from which bytes.
 @Suite struct FileExportRunnerTests {
     /// The AC-7 batch: a RAF+JPG pair, a Live Photo, a 10 s video.

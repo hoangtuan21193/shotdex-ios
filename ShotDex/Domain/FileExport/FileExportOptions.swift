@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import ShotDexKit
 
-/// What Export… writes (FS-03.07b §3) — Photos' own two words.
+/// What Export… writes (FS-28.02 §3) — Photos' own two words.
 enum FileExportMode: String, Codable, CaseIterable, Sendable {
     /// Each photo rendered once at a Resize preset; videos as they are.
     case currentVersion
@@ -18,14 +18,14 @@ enum FileExportVersion: String, Codable, CaseIterable, Sendable {
     case original
 }
 
-/// If a File Exists (FS-03.07b §6).
+/// If a File Exists (FS-28.02 §6).
 enum FileExportConflictPolicy: String, Codable, CaseIterable, Sendable {
     case keepBoth
     case replace
     case skip
 }
 
-/// Color Space (FS-03.07b §3a): the profile Current Version writes. The
+/// Color Space (FS-28.02 §3a): the profile Current Version writes. The
 /// four the app's ImageIO writers carry in both JPEG and HEIC, under the Mac
 /// popup's names (FS-18 D17).
 enum ExportColorSpace: String, Codable, CaseIterable, Sendable {
@@ -47,7 +47,7 @@ enum ExportColorSpace: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// The choices the sheet remembers for next time (FS-03.07b §3). Metadata and
+/// The choices the sheet remembers for next time (FS-28.02 §3). Metadata and
 /// Version are deliberately not here: Metadata always starts at the Settings
 /// level (FS-08.06 §4), Version always at Edited.
 struct FileExportSettings: Codable, Equatable, Sendable {
@@ -59,7 +59,7 @@ struct FileExportSettings: Codable, Equatable, Sendable {
     var colorSpace: ExportColorSpace = .original
     /// 0.1…1, as Resize.
     var quality = FileExportQuality.defaultValue
-    /// The file name template, in tokens (FS-03.07b §5).
+    /// The file name template, in tokens (FS-28.02 §5).
     var nameTemplate = FileNameTemplate.originalName.pattern
     /// What was last typed under Custom, kept while a built-in is in use.
     var customNameTemplate = FileNameTemplate.dateCameraSequence.pattern
@@ -86,7 +86,7 @@ struct FileExportSettings: Codable, Equatable, Sendable {
     }
 }
 
-/// The Quality row (FS-03.07b §3a): Resize's slider and Settings → Resize
+/// The Quality row (FS-28.02 §3a): Resize's slider and Settings → Resize
 /// Presets' — 10…100% in steps of 1%, 80% to start.
 enum FileExportQuality {
     static let range: ClosedRange<Double> = 0.1...1

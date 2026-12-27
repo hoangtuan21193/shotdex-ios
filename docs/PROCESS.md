@@ -23,10 +23,10 @@ giấy tờ. Mỗi hiện vật là **một commit riêng**, để `git diff` n�
 | Lệnh | Gõ gì | Cần có sẵn | Ra file | Không đụng |
 |---|---|---|---|---|
 | `/intent` | kể vấn đề bằng lời thường | — | `docs/_intents/<ngày>-<slug>.md` — Problem · Outcome · Affected · Constraints · Open questions | `.swift`, spec, tiêu chí |
-| `/spec` | `/spec FS-12` hoặc `/spec <đường dẫn intent>` | intent đã `accepted` | `docs/02-functional-spec/FS-xx…` — quan trọng nhất là **bảng tiêu chí nghiệm thu** | `.swift` |
-| `/plan` | `/plan FS-12` | FS có bảng tiêu chí đã duyệt | `docs/_plans/<ngày>-<slug>.md` — bảng đối chiếu + thứ tự task + rủi ro | `.swift` |
-| *(làm thật)* | `làm AC-1` | kế hoạch đã duyệt | một commit `feat(FS-12): AC-1 …` kèm test; cột "Chứng minh bằng" được cập nhật | — |
-| `/verify` | `/verify FS-12` | — | bảng kết quả từng tiêu chí + ảnh chụp + **danh sách tiêu chí chưa chứng minh** | — |
+| `/spec` | `/spec FS-24` hoặc `/spec <đường dẫn intent>` | intent đã `accepted` | `docs/02-functional-spec/FS-xx…` — quan trọng nhất là **bảng tiêu chí nghiệm thu** | `.swift` |
+| `/plan` | `/plan FS-24` | FS có bảng tiêu chí đã duyệt | `docs/_plans/<ngày>-<slug>.md` — bảng đối chiếu + thứ tự task + rủi ro | `.swift` |
+| *(làm thật)* | `làm AC-1` | kế hoạch đã duyệt | một commit `feat(FS-24): AC-1 …` kèm test; cột "Chứng minh bằng" được cập nhật | — |
+| `/verify` | `/verify FS-24` | — | bảng kết quả từng tiêu chí + ảnh chụp + **danh sách tiêu chí chưa chứng minh** | — |
 
 - Mã FS mới: Claude tự cấp mã kế tiếp và tự đăng ký vào [README mục 3](README.md#3-cây-tài-liệu).
 - `/spec` đánh dấu **`⚠️ CẦN QUYẾT:`** ở mọi chỗ phải đoán; bạn trả lời từng cái trước khi commit.
@@ -66,15 +66,15 @@ Dạng ghi: `**<bậc>** (YYYY-MM-DD) — <bằng chứng>`. Bằng chứng là 
 ## 3. Một vòng, rút gọn
 
 ```
-/intent video studio hay lỗi, sửa chỗ này hỏng chỗ kia
-        → docs/_intents/2026-09-21-video-studio-khong-co-luoi-an-toan.md → bạn sửa, accepted, commit
-/spec FS-12
-        → FS-12 có bảng tiêu chí + 2 dòng ⚠️ CẦN QUYẾT → bạn trả lời, commit
-/plan FS-12
-        → AC-1 ✅ VideoStudioModel.swift:412 · AC-2 ⚠️ undo gộp 2 bước · AC-6 ❌
+/intent compress videos hay lỗi, sửa chỗ này hỏng chỗ kia
+        → docs/_intents/2026-09-21-compress-videos-khong-co-luoi-an-toan.md → bạn sửa, accepted, commit
+/spec FS-24
+        → FS-24 có bảng tiêu chí + 2 dòng ⚠️ CẦN QUYẾT → bạn trả lời, commit
+/plan FS-24
+        → AC-1 ✅ VideoCompressionBatch.swift:41 · AC-2 ⚠️ Cancel để sót file · AC-6 ❌
         → đến đây CHƯA có dòng code nào bị sửa → bạn duyệt, commit
 làm AC-1 → làm AC-2 → …   mỗi cái một commit kèm test
-/verify FS-12 → xanh hết thì git push
+/verify FS-24 → xanh hết thì git push
 ```
 
 ## 4. Khi nào **không** cần đi hết vòng

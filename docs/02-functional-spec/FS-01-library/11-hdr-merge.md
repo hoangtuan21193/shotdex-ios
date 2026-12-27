@@ -37,7 +37,7 @@ xuống:
 4. Dòng nhắc căn khung như Focus Stack; khi có khung bị loại, loạt không phải bracket hay loạt lẫn RAW thì thay
    bằng dòng báo (§4, §5).
 
-- **Không có Auto Tone** (chốt 2026-10-01). Nút Auto của editor đã bị gỡ ở FS-03.09 AC-27; chỉnh tone tiếp thì
+- **Không có Auto Tone** (chốt 2026-10-01). chỉnh tone tiếp thì
   mở ảnh ra trong editor.
 - Strength 60 là mặc định tạm; số cuối chốt bằng mắt trên loạt chụp thật ở `/verify`. *Vì* ở 100 spike thấy mây
   bị "HDR quá tay" (§2).
@@ -104,7 +104,7 @@ xuống:
   radiance full-res theo dải 256 hàng vào một bộ đệm half-float (192 MB ở 24 MP), mọi bộ giải mã cùng sống; rồi thả
   bộ giải mã, tone map từ bộ đệm theo dải 512 hàng, mỗi dải chỉ lấy các hàng radiance mà dải thô nhất với tới (3σ),
   ghi thẳng vào bộ ghi theo dải `StripImageWriter` (tách từ panorama). File lưu khớp render một mảnh 43,5 dB.
-- **Định dạng ra theo luật lưu của editor** ([FS-03.06](../FS-03-photo-editor/06-saving-recipe-and-live-photo.md)):
+- **Định dạng ra**:
   Save hỏi JPEG hay HEIC, **mặc định JPEG**; máy không ghi được HEIC thì báo trước là dùng JPEG. JPEG ở chất lượng
   0,95 như Focus Stack. Cả hai đường ghi phải đi **theo dải** (chốt 2026-10-01).
 - EXIF là của **khung tham chiếu**: máy, ống kính, ngày, vị trí. Bỏ thời gian phơi, ISO, khẩu độ và Exposure Bias —

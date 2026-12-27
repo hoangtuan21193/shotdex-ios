@@ -3,7 +3,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07b §9 / FS-03.07c AC-12: room is checked before the first byte.
+/// FS-28.02 §9 / FS-28.03 AC-12: room is checked before the first byte.
 @Suite struct FileExportSpaceEstimateTests {
     private func item(_ id: String, bytes: Int64, width: Int = 6_000, height: Int = 4_000) -> FileExportItem {
         FileExportItem(id: id, filename: "\(id).JPG", captureDate: ExportFixture.date(), kind: .photo,

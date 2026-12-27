@@ -4,7 +4,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07c AC-9 / §1 item 5: iCloud originals download rolling — at most
+/// FS-28.03 AC-9 / §1 item 5: iCloud originals download rolling — at most
 /// 20 photos or 2 GB ahead of the writer — and a failed one is that photo's
 /// problem alone.
 @Suite struct RollingOriginalPrefetcherTests {

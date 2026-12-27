@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-12.17`](../02-functional-spec/FS-12-video-studio/17-precise-trim-and-input.md) (17 AC) · [`FS-12.17b`](../02-functional-spec/FS-12-video-studio/17b-keyboard-and-pointer.md) (18 AC) — **35 AC**, cả hai là F6 |
+| Đặc tả | `FS-12.17` (17 AC) · `FS-12.17b` (18 AC) — **35 AC**, cả hai là F6 |
 | Intent | [video-studio-canvas-chrome](../_intents/2026-10-03-video-studio-canvas-chrome.md) — F6, thứ tự theo mảng: chrome → chọn item → Media → Video Settings → Look → kích thước → F1–F8 |
 | Design | board trong repo — `F6_P_*` ở [`docs/design/iphone/project/`](../design/iphone/project/) · `F6_IP_PencilTrim`, `F6_IL_HoverScrub`, `F6_IL_Shortcuts` ở [`docs/design/ipad/project/`](../design/ipad/project/) · `F6_DI_*`, `F6_DC_*` ở [`docs/design/duo/project/`](../design/duo/project/); board iPad vẽ lại kiểu Mac 2026-10-04 (commit `76df46d5`, xem khối M của [vs-wide-and-duo-layout](2026-10-03-vs-wide-and-duo-layout.md)). Hàng F6: `F6_P_PreciseTrim` · `F6_P_FineScrub` · `F6_DI_TouchTrim` · `F6_IP_PencilTrim` · `F6_DC_PreciseTrim` · `F6_P_Keyboard` · `F6_DI_Keyboard` · `F6_DC_Keyboard` · `F6_IL_HoverScrub` · `F6_IL_Shortcuts` — **đủ 10 board trên canvas** (đã liệt kê file 2026-10-03, kể cả hai board `F6_DC_*` spec §11 yêu cầu vẽ thêm). Mỗi task UI render thẳng board trong repo (`Tools/design-board render docs/design/<thiết bị>/project/<board>.dc.html`, shim `support.js` — [docs/design](../design/README.md)) trước khi chạy `design-parity` |
 | Phụ thuộc | xem §7 — chặn nhất là plan **chrome / chọn item / hàng lệnh / tay nắm mép** (FS-12.04 · 04b · 05 §3) |
@@ -26,7 +26,7 @@
   recipe phụ thuộc nó và chỉ thêm khoá, không viết bộ giải mã thứ hai.
 - **Lưu nháp (người dùng đổi 2026-10-03, thay câu trả lời "chỉ lưu khi Export"):** project video tự lưu thành nháp
   ~1 s sau mỗi thay đổi và ngay khi Back / xuống nền / đổi scene; Back không còn hỏi "Discard this video?"; Video
-  Projects hiện nháp lẫn bản đã xuất — spec mới [FS-12.18](../02-functional-spec/FS-12-video-studio/18-drafts.md)
+  Projects hiện nháp lẫn bản đã xuất — spec mới FS-12.18
   (12 AC), làm ở **khối N** của `vs-tools-selection-phone`, ngay sau task 4. FS-12.14 AC-12 và FS-12.16 AC-8 giữ
   nghĩa "rời rồi mở lại".
 - **Quyết định của plan này:** ⚠️-1 … ⚠️-4 "tài liệu đúng" duyệt. ⚠️-5 → câu "(đã thế)" ở FS-12.17 §13 đã sửa thành

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b §2 (Q2): one RAW extension list for the tile, the viewer, the
+/// FS-28.04 §2 (Q2): one RAW extension list for the tile, the viewer, the
 /// RAW smart album and the RAW-only rule.
 struct FileTypeBadgeTests {
     @Test func oneListEverywhere() {

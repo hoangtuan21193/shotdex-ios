@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Cho | FS-24 [README §4](../02-functional-spec/FS-24-media-hub/README.md) spike S-M1 · [05 §2](../02-functional-spec/FS-24-media-hub/05-music-library.md) "Đọc tag" · quyết định A9 trong `.planboard/fs24-media-hub/DECISIONS.md` (mặc định: tự đọc) |
+| Cho | FS-24 README §4 spike S-M1 · 05 §2 (`../02-functional-spec/FS-24-media-hub/05-music-library.md`) "Đọc tag" · quyết định A9 trong `.planboard/fs24-media-hub/DECISIONS.md` (mặc định: tự đọc) |
 | Ngày | 2026-10-16 |
 | Máy đo | MacBook Pro M1 Max, macOS 27.0.1, Xcode 27.1; simulator iPhone 17 **iOS 26.5** (CLI chạy bằng `xcrun simctl spawn`). **Chưa đo iOS 27 sim, chưa đo máy thật, chưa đo NAS thật** — macOS 27 dùng cùng bộ AVFoundation với iOS 27 nên coi là bằng chứng gần đúng cho iOS 27 |
 | File thử | tự tạo, CC0: sóng sin 5 s (ffmpeg `sine`), ảnh bìa là `testsrc2`/nhiễu màu (không có người). FLAC bằng `flac`/`metaflac` 1.5.0, MP3 bằng `lame` + ID3v2.3/2.4 tự ghi, M4A AAC/ALAC bằng ffmpeg và `afconvert`, WAV/AIFF có RIFF INFO / chunk `ID3`. 14 FLAC ca biên + 1 000 FLAC cho phép đo (782 MB) |
@@ -136,7 +136,7 @@ phải so với chuỗi gốc**, nếu không test xanh trên dữ liệu đã h
 
 ## 8. Spec nên viết gì
 
-Thay ô ⚠️ CẦN QUYẾT ở [05 §2](../02-functional-spec/FS-24-media-hub/05-music-library.md) bằng:
+Thay ô ⚠️ CẦN QUYẾT ở 05 §2 (`../02-functional-spec/FS-24-media-hub/05-music-library.md`) bằng:
 
 > - **FLAC: ShotDex tự đọc khối metadata** (STREAMINFO, VORBIS_COMMENT, PICTURE) — *vì AVFoundation đọc trọn ảnh bìa trước
 >   khi trả tag (đo: TB 734 KB/file qua mạng so với 8 KB), một độ dài khối hỏng làm mất hết tag hoặc cả file, FLAC có ID3

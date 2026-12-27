@@ -7,7 +7,7 @@
 | Trạng thái | accepted |
 | Tiến độ | **gần xong** (2026-09-29) — task 35/35, 31/33 AC xanh, full suite 1668 test (1 lỗi flaky ngoài vùng: `ServerUploadModelTests.idleTimerRestoredOnEveryExit`, chạy riêng xanh); còn: AC-c10 bộ nhớ đỉnh extension (Instruments trên máy thật), AC-c11 (thủ công hai máy thật) · plan [2026-09-28-fs-03-14](../_plans/2026-09-28-fs-03-14-lightroom-preset-exchange.md) |
 | Nguồn | phản hồi người dùng (chủ sở hữu sản phẩm) — phiên thiết kế 2026-09-27 |
-| Spec sinh ra từ đây | [FS-03.14](../02-functional-spec/FS-03-photo-editor/14-lightroom-preset-exchange.md) (+ 14a, 14b, 14c) |
+| Spec sinh ra từ đây | FS-03.14 (+ 14a, 14b, 14c) |
 
 Canvas, hàng "Presets" (màn PR1–PR9): [docs/design](../design/README.md).
 Liên quan: [editor-iphone-layout](2026-09-27-editor-iphone-layout.md) (chỗ đặt các nút) ·
@@ -26,11 +26,11 @@ Quyết định đầy đủ: `.planboard/editor-specs-decisions/DECISIONS.md`. 
 ## Problem — vấn đề
 
 - **Người dùng Lightroom không mang được preset sang.** ShotDex chỉ nhập được LUT `.cube`
-  ([EditorToolPanels.swift:115](../../ShotDex/Features/Editing/EditorToolPanels.swift)). Preset `.xmp`,
+  (EditorToolPanels.swift:115). Preset `.xmp`,
   `.lrtemplate` hay preset nhúng trong DNG (cách Lightroom Mobile chia sẻ) đều không đọc được — đây là rào cản
   lớn nhất khi đổi app, vì thư viện preset là thứ người chụp tích luỹ nhiều năm.
 - **Look của mình không mang đi đâu được.** My Looks chỉ có "Save Current"
-  ([EditorToolPanels.swift:107](../../ShotDex/Features/Editing/EditorToolPanels.swift)) và giữ lâu để xoá;
+  (EditorToolPanels.swift:107) và giữ lâu để xoá;
   không đổi tên, không sắp xếp, không xuất file, không gửi cho máy khác hay cho người khác.
 - **Nhận look từ người khác không có đường**: gửi qua AirDrop / Messages thì iOS không biết mở bằng app nào.
 

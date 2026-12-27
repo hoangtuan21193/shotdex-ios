@@ -427,7 +427,7 @@ final class PhotoEditingService {
     }
 
     /// The kit's inspection, with the decoder's refusal turned into the
-    /// message that names the camera and the iOS version (FS-03.04b §3).
+    /// message that names the camera and the iOS version (FS-28.04 §3).
     private func inspect(_ url: URL, typeHint: UTType, filename: String?) async throws -> PhotoRenderSourceInfo {
         do {
             return try await renderer.inspectSource(at: url, typeHint: typeHint)
@@ -694,7 +694,7 @@ final class PhotoEditingService {
     }
 
     /// Opens the picture Resize starts from: the one the user sees
-    /// (FS-03.07 §1). A photo edited in Photos, here or in another app starts
+    /// (FS-28.01 §1). A photo edited in Photos, here or in another app starts
     /// from the picture Photos made of that edit, never from the original
     /// under it: Delete Originals makes the copy the only one left.
     /// `quarterTurns` are those of an edit kept in ShotDex (FS-02.04 §9d),
@@ -719,7 +719,7 @@ final class PhotoEditingService {
                     throw PhotoEditingError.missingSource
                 }
                 // A pair whose RAW the decoder can't read is resized from its
-                // JPEG (FS-03.04b §4).
+                // JPEG (FS-28.04 §4).
                 let source = try await ReadableSource.load(
                     preferred: option, among: session.sourceOptions, isRAW: \.isRAW
                 ) { try await loadSource($0, in: session) }
@@ -1016,7 +1016,7 @@ final class PhotoEditingService {
         ) else {
             // A RAW Photos holds whole but the decoder refuses (a cut-off or
             // unknown file) reads as "only a preview here": it is the RAW
-            // message, not an iCloud one (FS-03.04b §3).
+            // message, not an iCloud one (FS-28.04 §3).
             if UTType(filenameExtension: url.pathExtension)?.conforms(to: .rawImage) == true,
                !PhotoRenderService.canDecodeRAW(at: url) {
                 throw RAWFileCamera.error(for: url, filename: url.lastPathComponent)

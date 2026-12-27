@@ -2,11 +2,11 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-03.15`](../02-functional-spec/FS-03-photo-editor/15-lightroom-parameter-parity.md) + [15a](../02-functional-spec/FS-03-photo-editor/15a-tone-color-calibration.md) · [15b](../02-functional-spec/FS-03-photo-editor/15b-detail-optics-transform.md) · [15c](../02-functional-spec/FS-03-photo-editor/15c-retouch-and-red-eye.md) · [15d](../02-functional-spec/FS-03-photo-editor/15d-mask-additions.md) · [15e](../02-functional-spec/FS-03-photo-editor/15e-lens-blur.md) — AC-1…AC-60 (Remove và R-1…R-4 ở 15c §6: **không lập kế hoạch**) |
+| Đặc tả | `FS-03.15` + 15a · 15b · 15c · 15d · 15e — AC-1…AC-60 (Remove và R-1…R-4 ở 15c §6: **không lập kế hoạch**) |
 | Intent | [2026-09-27-lightroom-parameter-parity](../_intents/2026-09-27-lightroom-parameter-parity.md) |
 | Quyết định | `.planboard/editor-specs-decisions/DECISIONS.md` D51–D70 (+ D71 cho ranh giới FS-03.16) |
 | Quyết định lệch | `.planboard/plans-deviations/DECISIONS.md` — E10–E15 (5 câu §0 + gộp pipeline) |
-| Liên quan | [13b](../02-functional-spec/FS-03-photo-editor/13b-edit-and-transform.md) / [13c](../02-functional-spec/FS-03-photo-editor/13c-mask-heal-markup.md) (chỗ đặt control) · [16*](../02-functional-spec/FS-03-photo-editor/16-lens-correction-sources.md) (ba slider độ mạnh của profile — ngoài phạm vi) · [FS-16](../02-functional-spec/FS-16-metal-kernels.md) (kernel Metal, golden) |
+| Liên quan | 13b / 13c (chỗ đặt control) · 16* (ba slider độ mạnh của profile — ngoài phạm vi) · [FS-16](../02-functional-spec/FS-16-metal-kernels.md) (kernel Metal, golden) |
 | Ngày | 2026-09-28 |
 | Trạng thái | **nháp — chờ duyệt**, 61 task; 5 câu ở §0 đã chốt (E10–E14), thêm E15 |
 

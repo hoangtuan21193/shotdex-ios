@@ -4,7 +4,7 @@ import Testing
 import UniformTypeIdentifiers
 @testable import ShotDex
 
-/// FS-03.04b §2: what the kit calls a RAW the decoder can't read.
+/// FS-28.04 §2: what the kit calls a RAW the decoder can't read.
 @Suite struct PhotoRenderServiceInspectTests {
     let folder: URL = {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("inspect-\(UUID().uuidString)")

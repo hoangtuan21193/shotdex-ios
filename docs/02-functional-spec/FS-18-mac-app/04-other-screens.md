@@ -371,7 +371,7 @@ Group Photos By và Open Photos (nhóm ảnh và cách mở ảnh chỉnh ở me
   có. Board sửa theo.
 - **RAW + JPEG Pairs** đã gỡ (2026-12-27) cùng trình sửa ảnh; Rotate chọn bên theo [01b](01b-menus-shortcuts-and-drag.md) §2.
 - **Export Defaults** — là thứ sheet Save and Export mở ra (`mac.export.defaults`); sheet rồi nhớ lựa chọn của chính
-  nó (FS-03.07b §3) — **cho tới khi người dùng đổi một mục ở đây**: đổi là xoá trí nhớ của sheet, lần mở sau theo
+  nó (FS-28.02 §3) — **cho tới khi người dùng đổi một mục ở đây**: đổi là xoá trí nhớ của sheet, lần mở sau theo
   Settings. Mở sheet mà không đổi gì không tính là nhớ. Chọn preset tự tạo ở Size lấy luôn định dạng và chất lượng của
   nó; ô File Names ghi khi Return hay rời ô, ô trống là tên gốc (`{original}`). Size (preset Resize, kể cả preset tự tạo), Format and Quality (một popup:
   Same as Original / JPEG / HEIC và 60–100%), File Names (mẫu token, dòng "Example: 2026-09-28_DSC04218.jpg" từ ảnh mẫu),
@@ -384,7 +384,7 @@ Group Photos By và Open Photos (nhóm ảnh và cách mở ảnh chỉnh ở me
   Text của sheet) rồi xoá. − mờ cho preset dựng sẵn và cho watermark có ảnh (ảnh đó các ảnh đã đóng dấu trong editor
   còn dùng — xoá ở Markup). Settings và sheet Export đọc lại preset mỗi khi bên kia ghi. Đếm "7 resize · 3 watermark"
   cạnh tiêu đề. Preset watermark được tạo ở Edit… của sheet Export.
-- Preset bị xoá mà Export Defaults hay sheet Export đang trỏ tới thì sheet về Original (FS-03.07b §3a).
+- Preset bị xoá mà Export Defaults hay sheet Export đang trỏ tới thì sheet về Original (FS-28.02 §3a).
 
 ### 3d. AI (rows 54–55, 2026-11-17, boards `MAC_SettingsAI`, `MAC_SettingsAIProvider`)
 
@@ -434,7 +434,7 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   canvas giữa, inspector 300 (Aspect Ratio, Size W×H, Border, Spacing, Corners, Background Fill + ô màu, Blur, Dim,
   Polaroid, Text, Export Size). Toolbar: "Collage" + "4 of 4 photos · 1:1 · Not saved yet" · Undo · Redo ·
   Show Original · inspector · **Export…**.
-- **Resize** ([FS-03.07](../FS-03-photo-editor/07-resize-and-compression.md)): toolbar inspector · Cancel ·
+- **Resize** ([FS-28.01](../FS-28-resize-export-raw/01-resize.md)): toolbar inspector · Cancel ·
   **Resize 8 Photos**; giữa là trước/sau 100% có vạch chia và bảng từng file (Source · Dimensions · Original ·
   Estimated · %); inspector: Size, Quality and Format, Metadata, Save To (mặc định Pictures › ShotDex Resized),
   Delete Originals (đích từng phần theo FS-19).
@@ -448,7 +448,7 @@ Hành vi theo [FS-08.07](../FS-08-settings/07-ai-providers.md); Mac dùng chung 
   chỗ khu chi tiết của cửa sổ như Editor; ◀ / Cancel / Esc về chỗ cũ — cả khi đang chạy: lượt vẫn chạy, chỉ **Stop**
   dừng nó. Đổi chỗ ở sidebar cũng vậy. Một lượt một lúc: Resize… khi một lượt còn chạy hỏi "A resize is still running".
 - **Toolbar:** ◀ · tiêu đề "Resize" + "8 photos · 194.3 MB from 4 sources" · Inspector (⌥⌘I) · Cancel · **Resize 8 Photos**
-  (viên accent chữ đen, ⌘↩). Bật Remove originals thì nút ghi "Resize 8 Photos and Remove Originals" (FS-03.07 §4, D4).
+  (viên accent chữ đen, ⌘↩). Bật Remove originals thì nút ghi "Resize 8 Photos and Remove Originals" (FS-28.01 §4, D4).
 - **Preview** trước/sau cao 372: trái bản gốc, phải **chính file sẽ ghi** (render, thu nhỏ theo preset, nén theo Quality
   rồi đọc lại) — 100% là giữa ảnh ở pixel thật, bên phải là cùng vùng đó của file nhỏ phóng lên cho bằng; Fit là cả ảnh.
   Vạch chia kéo được (VoiceOver: điều chỉnh ±5%). Nhãn: "Original · 7728×5152 · 44.1 MB", "Resized · 2048×1365 · JPEG 80% ·

@@ -4,7 +4,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07c AC-8 / FS-03.04b §4: a RAW the decoder reads renders; one it
+/// FS-28.03 AC-8 / FS-28.04 §4: a RAW the decoder reads renders; one it
 /// can't falls back to the pair's JPEG; alone, it goes to the summary —
 /// never a preview in its place.
 extension FileExportRunnerTests {

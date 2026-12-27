@@ -711,7 +711,7 @@ struct VideoCompressionScreen: View {
             } label: {
                 Text(VideoCompressionCopy.done)
                     .font(EditorTheme.font(.button, weight: .semibold))
-                    // Black on the amber, as Compression (FS-03.07 §4).
+                    // Black on the amber, as Compression (FS-28.01 §4).
                     .foregroundStyle(AppAccent.onFill)
                     .frame(maxWidth: .infinity)
                     .frame(height: AppTheme.Size.primaryActionHeight)

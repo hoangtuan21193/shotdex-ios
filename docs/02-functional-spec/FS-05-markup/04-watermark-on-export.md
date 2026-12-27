@@ -5,7 +5,7 @@
 · `Features/Shared/PhotoShareSheet.swift` · `Data/Sources/ShareExportPipeline.swift` · nguồn intent
 [user-wishes-research](../../_intents/2026-09-30-user-wishes-research.md) mục 6 · cập nhật 2026-10-05
 
-**Một câu:** chữ ký đã lưu trong Markup ([FS-05.03 §8](03-canvas-gestures-and-render.md#8-preset-watermark)) được
+**Một câu:** chữ ký đã lưu trong Markup ([FS-05.03 §7](03-canvas-gestures-and-render.md#7-preset-watermark)) được
 đóng lên ảnh ở mọi lối xuất ra file — Resize, Share, sheet xuất của ảnh server, xuất ra Files (đợt 2 mục 4) — mà
 không phải mở Markup từng tấm.
 
@@ -54,7 +54,7 @@ Files (đợt 2 mục 4) · upload lên server **khi** lượt đó gửi bản 
 
 - Điểm neo góc đặt góc tương ứng của khối cách hai cạnh ảnh đúng Margin. Neo giữa cạnh cách một cạnh, căn giữa theo
   chiều kia. Neo tâm thì bỏ qua Margin.
-- **Size theo cạnh ngắn**, như luật cỡ chữ "px của ảnh" ([FS-03.17 §5 D13](../FS-03-photo-editor/17-wide-design.md)):
+- **Size theo cạnh ngắn**, như luật cỡ chữ "px của ảnh":
   ảnh 1080 px và ảnh 6000 px nhìn giống nhau. Số px là của ảnh đang xem trước; ảnh khác cỡ trong mẻ theo cùng tỉ lệ.
 - Khối rộng hơn ảnh trừ hai Margin (chữ dài trên ảnh dọc 9:16) thì **thu đều cho vừa**, không cắt chữ, không xuống dòng.
 
@@ -137,7 +137,7 @@ dấu, phóng to chỗ dấu, và trên iPad lấy hết bề ngang cho ảnh.
 |---|---|
 | JPEG, HEIC, PNG, TIFF | cùng định dạng; JPEG và HEIC chất lượng 95% ở Share, chất lượng của form ở Resize và sheet xuất. HEIC ở No Metadata ra JPEG như FS-08.06 |
 | RAW | JPEG đủ cỡ, giải RAW theo mặc định như *Share as JPEG*. **Không hỏi** alert RAW của FS-08.06, vì RAW không mang dấu được; dòng thứ hai của đầu sheet ghi *"RAW sent as JPEG"* |
-| RAW iOS không đọc được | bỏ khỏi mẻ, nêu tên; cặp RAW+JPEG thì làm từ JPEG như [FS-03.07 §5](../FS-03-photo-editor/07-resize-and-compression.md) |
+| RAW iOS không đọc được | bỏ khỏi mẻ, nêu tên; cặp RAW+JPEG thì làm từ JPEG như [FS-28.01 §5](../FS-28-resize-export-raw/01-resize.md) |
 | Live Photo | ảnh tĩnh có dấu, như share hôm nay |
 | Video | đi nguyên; ghi chú *"Videos aren't watermarked"* ở đầu share sheet và ở summary |
 
@@ -146,7 +146,7 @@ dấu, phóng to chỗ dấu, và trên iPad lấy hết bề ngang cho ảnh.
   đóng thêm dấu; summary và đầu sheet ghi *"1 photo already had this watermark"*. Lớp dán từ preset mang theo id
   của preset. Lớp từ preset khác, hay lớp markup thường, không tính.
 - **Nhớ lựa chọn.** Cấu hình (preset, Position, Margin, Size, Opacity) **và** bật/tắt được nhớ, chung cho mọi lối có
-  form (Resize, xuất ra Files, sheet xuất ảnh server, upload bản render). Ngoại lệ có ghi ở FS-03.07 §1. *Vì chỉnh
+  form (Resize, xuất ra Files, sheet xuất ảnh server, upload bản render). Ngoại lệ có ghi ở FS-28.01 §1. *Vì chỉnh
   lại năm thứ mỗi lần là đúng cái người dùng than, và xem trước luôn vẽ dấu.* Share theo Settings (§4).
 - **Xem trước.** Resize vẽ dấu lên xem trước 320pt (một ảnh) và lên từng trang của carousel 250pt (cả mẻ), bằng
   đúng bộ raster của bản xuất. Share không có xem trước; đầu sheet nói tên dấu.
@@ -157,7 +157,7 @@ dấu, phóng to chỗ dấu, và trên iPad lấy hết bề ngang cho ảnh.
   caption or a logo, then choose Save as Preset."*
 - **Token rỗng hết** trên một ảnh (preset chỉ có `{lens}`, ảnh không có lens): ảnh đi không dấu và được nêu tên
   trong summary — không có gì để đóng, nhưng không im lặng.
-- **Huỷ giữa mẻ** và **hết chỗ trống**: như lối xuất đó hôm nay (FS-03.07 §5, FS-08.06 §5, FS-17.06 §4). Không có
+- **Huỷ giữa mẻ** và **hết chỗ trống**: như lối xuất đó hôm nay (FS-28.01 §5, FS-08.06 §5, FS-17.06 §4). Không có
   Undo: không gì trong thư viện bị đổi.
 
 ## 6. Dữ liệu và ràng buộc

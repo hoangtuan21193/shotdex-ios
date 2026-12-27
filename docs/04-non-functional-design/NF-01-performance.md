@@ -59,8 +59,7 @@
 | Chi phí sàn đường iCloud | ~1 MB/ảnh dù metadata chỉ ~64 KB |
 
 Nguồn: [BD-03](../01-basic-design/BD-03-metadata-indexing-flow/README.md),
-[FS-01.01](../02-functional-spec/FS-01-library/01-photo-grid-and-data-source.md),
-[FS-03.02](../02-functional-spec/FS-03-photo-editor/02-film-simulation-and-presets.md).
+[FS-01.01](../02-functional-spec/FS-01-library/01-photo-grid-and-data-source.md).
 
 ## 4. Ràng buộc còn treo
 

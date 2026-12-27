@@ -8,7 +8,7 @@ enum MacExportOutput: String, Codable, CaseIterable, Sendable {
     case files
 }
 
-/// What the Save and Export sheet remembers for next time (FS-03.07b §3):
+/// What the Save and Export sheet remembers for next time (FS-28.02 §3):
 /// the iPhone's export choices, the watermark row and which output. Metadata
 /// and Version are not here: they start at the Settings level and at Edited.
 struct MacExportChoices: Codable, Equatable, Sendable {

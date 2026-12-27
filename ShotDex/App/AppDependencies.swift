@@ -169,7 +169,7 @@ final class AppDependencies {
     let backupBackground: BackupBackgroundService
     /// The set of uploaded asset ids the grid badge reads, kept in memory.
     let serverUploadIndex: ServerUploadIndex
-    /// The photos whose RAW this iOS build can't read (FS-03.04b §3), kept
+    /// The photos whose RAW this iOS build can't read (FS-28.04 §3), kept
     /// in memory for the grid's glyph.
     let unsupportedRAWIndex: UnsupportedRAWIndex
     /// Pick/Reject flags and the star ratings not yet in Photos (FS-01.12).

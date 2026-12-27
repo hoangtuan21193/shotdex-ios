@@ -1,7 +1,7 @@
 import Foundation
 import ShotDexKit
 
-/// What the user is told about a RAW this iOS build can't read (FS-03.04b
+/// What the user is told about a RAW this iOS build can't read (FS-28.04
 /// §3): one sentence naming the camera and the iOS version, one saying what
 /// to do. The version comes from the system, never written in.
 struct UnsupportedRAWMessage: Equatable, Sendable {
@@ -33,7 +33,7 @@ struct UnsupportedRAWMessage: Equatable, Sendable {
     }
 
     var title: String {
-        String(localized: "Can't Edit This RAW", comment: "Alert title: iOS can't decode this RAW photo (FS-03.04b)")
+        String(localized: "Can't Edit This RAW", comment: "Alert title: iOS can't decode this RAW photo (FS-28.04)")
     }
 
     /// The two sentences.

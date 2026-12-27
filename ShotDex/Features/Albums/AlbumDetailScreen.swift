@@ -375,7 +375,7 @@ struct AlbumDetailScreen: View {
     private func presentCollage(_ model: AlbumDetailModel) {
         let imageIDs = selectedImageIDs(model)
         let assets = imageIDs.compactMap { model.assetsById[$0] }
-        // RAWs iOS can't read: asked once, before the collage opens (FS-03.04b AC-15).
+        // RAWs iOS can't read: asked once, before the collage opens (FS-28.04 AC-15).
         let unreadable = dependencies.unsupportedRAWIndex.assetIds
         Task { @MainActor in
             guard let kept = await SelectionCreatePrompt.resolve(pickedIds: imageIDs, assets: assets, unreadable: unreadable)

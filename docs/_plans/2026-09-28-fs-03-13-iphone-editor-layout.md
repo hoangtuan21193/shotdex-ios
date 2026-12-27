@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [FS-03.13](../02-functional-spec/FS-03-photo-editor/13-iphone-editor-layout.md) · [13a](../02-functional-spec/FS-03-photo-editor/13a-chrome-and-toolbar.md) · [13b](../02-functional-spec/FS-03-photo-editor/13b-edit-and-transform.md) · [13c](../02-functional-spec/FS-03-photo-editor/13c-mask-heal-markup.md) · [13d](../02-functional-spec/FS-03-photo-editor/13d-presets-batch-devices.md) — 45 AC |
+| Đặc tả | FS-03.13 · 13a · 13b · 13c · 13d — 45 AC |
 | Intent | [2026-09-27-editor-iphone-layout](../_intents/2026-09-27-editor-iphone-layout.md) |
 | Quyết định | `.planboard/editor-specs-decisions/DECISIONS.md` (D1–D33, D39, D45, D66, D68) |
 | Quyết định lệch | `.planboard/plans-deviations/DECISIONS.md` (E1–E5) |

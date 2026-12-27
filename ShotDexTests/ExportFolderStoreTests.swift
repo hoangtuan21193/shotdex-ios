@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.07b §4 / FS-03.07c AC-2: the folder Export… wrote to is there next
+/// FS-28.02 §4 / FS-28.03 AC-2: the folder Export… wrote to is there next
 /// time — a bookmark in the app's settings, five recents, renewed when it
 /// moves, dropped when it is gone, kept when its drive is unplugged.
 @Suite @MainActor struct ExportFolderStoreTests {

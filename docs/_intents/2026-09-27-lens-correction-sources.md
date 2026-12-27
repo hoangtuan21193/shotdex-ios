@@ -7,12 +7,12 @@
 | Trạng thái | accepted |
 | Tiến độ | **gần xong** (2026-09-30) — task 38/38, 35/36 AC xanh (AC-a9 xanh: người dùng chốt chấp nhận giải mã lại khi kéo Vignetting RAW); full suite 1589 test xanh trên iPhone 17 26.5 · còn: AC-a14 (OM, chưa có ORF có tham số), nửa E17 của AC-a9 (kéo Vignetting RAW vẫn giải mã lại — ⚠️ CẦN QUYẾT ở 16a §5), ảnh ARW/D800E/nguồn 3/JPEG Sony có thẻ trên sim, ≤ 8ms của AC-a18 (đo ở /verify), thang méo/CA Sony và Fuji chưa kiểm trên mẫu · plan [2026-09-28-fs-03-16](../_plans/2026-09-28-fs-03-16-lens-correction-sources.md) |
 | Nguồn | phản hồi người dùng (chủ sở hữu sản phẩm) — phiên thiết kế 2026-09-27 |
-| Spec sinh ra từ đây | [FS-03.16](../02-functional-spec/FS-03-photo-editor/16-lens-correction-sources.md) (+ 16a, 16b) |
+| Spec sinh ra từ đây | FS-03.16 (+ 16a, 16b) |
 
 Liên quan: [lightroom-preset-exchange](2026-09-27-lightroom-preset-exchange.md) (preset ghi
 `LensProfileDistortionScale/VignettingScale/ChromaticAberrationScale`) ·
 [lightroom-parameter-parity](2026-09-27-lightroom-parameter-parity.md) · nối tiếp quyết định Lensfun ở
-[FS-03.11](../02-functional-spec/FS-03-photo-editor/11-parity-with-lightroom.md) (2026-09-23).
+FS-03.11 (2026-09-23).
 
 ## Problem — vấn đề
 

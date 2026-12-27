@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Resize screen's main button says the whole job (FS-03.07 §4, D4;
+/// The Resize screen's main button says the whole job (FS-28.01 §4, D4;
 /// FS-21.02b §2, AC-39): with Delete Originals on, "Resize 8 Photos and
 /// Delete Originals" (one photo: "Resize and Delete Original"); off,
 /// "Resize 8 Photos" / "Save to Photos". The phone's pinned button and the

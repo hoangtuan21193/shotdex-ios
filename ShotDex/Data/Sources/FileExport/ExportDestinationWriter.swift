@@ -6,7 +6,7 @@ struct ExportWrittenFile: Sendable, Equatable {
     let bytes: Int64
 }
 
-/// Where an export writes (FS-03.07b §4, §6–7): a folder in Files, or a
+/// Where an export writes (FS-28.02 §4, §6–7): a folder in Files, or a
 /// folder on a saved connection. Paths are relative to the export folder.
 protocol ExportDestinationWriter: Sendable {
     /// The names already in `folder`, read once before the plan.
@@ -14,7 +14,7 @@ protocol ExportDestinationWriter: Sendable {
     /// Free bytes on the destination; nil when it doesn't say.
     func freeBytes() async -> Int64?
     /// Removes `.shotdex-part` files a run that was cut short left in `folder`
-    /// — only those (FS-03.07c §3).
+    /// — only those (FS-28.03 §3).
     func sweepLeftoverParts(in folder: String) async
     /// Writes one file: `produce` fills a local URL, the writer puts it under
     /// `<name>.shotdex-part`, checks it, then gives it its real name — over
@@ -30,14 +30,14 @@ protocol ExportDestinationWriter: Sendable {
 }
 
 /// A folder in Files — On My iPhone, iCloud Drive, Dropbox, a drive on the
-/// cable (FS-03.07b §4, §6). The file is made straight under its part name
+/// cable (FS-28.02 §4, §6). The file is made straight under its part name
 /// in the folder, never staged on this device first (§9), and renamed only
 /// once it is whole and opens. Every write goes through the system's file
 /// coordination, so a provider like Dropbox sees the new file.
 struct LocalFolderWriter: ExportDestinationWriter {
     let root: URL
     /// How long a coordinated rename may take before an unreachable folder
-    /// is called disconnected (FS-03.07c §3: the batch stops within 2 s,
+    /// is called disconnected (FS-28.03 §3: the batch stops within 2 s,
     /// never hangs on a drive that was pulled out).
     var watchdog: Duration = .seconds(2)
     /// The rename itself; a test hands in one that hangs.

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-17: the viewer's glyph opens a card naming the camera and
+/// FS-28.04 AC-17: the viewer's glyph opens a card naming the camera and
 /// the iOS version, saying the preview stays viewable; its target is 44pt.
 struct UnsupportedRAWViewerCardTests {
     @Test func cardNamesCameraVersionAndWhatStillWorks() {

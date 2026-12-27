@@ -19,7 +19,7 @@ struct IngestFolderTemplate: Sendable, Hashable, Codable {
 }
 
 /// Every name of a card import, worked out before the first byte (FS-20
-/// §7.1) by Export's own planner (FS-03.07b §5–6): the shared name tokens,
+/// §7.1) by Export's own planner (FS-28.02 §5–6): the shared name tokens,
 /// Keep Both always — an import never writes over a file — and the
 /// import's own folders.
 enum IngestPlan {

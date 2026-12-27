@@ -11,7 +11,7 @@
 
 1. The selection's ⋯ menu has its own **Compress Videos** row (after Resize), on Library,
    Album, Smart Album and On This Day; Mac: **Image › Compress Videos…**. It is enabled when the
-   selection holds at least one video. Resize (photos, FS-03 §7) is unchanged. Mixed photos and
+   selection holds at least one video. Resize (photos, [FS-28.01](FS-28-resize-export-raw/01-resize.md)) is unchanged. Mixed photos and
    videos → Compress Videos works on the videos alone, and the screen says how many photos were
    left out.
    Also from the **Utilities** tab, Library group, under Duplicates and Resize (2026-11-20, FS-06.01 §5b): the row

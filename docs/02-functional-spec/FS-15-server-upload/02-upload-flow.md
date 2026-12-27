@@ -39,7 +39,7 @@ Board: `PH_ServerUpload`, `IP_ServerUpload`, `DI_ServerUpload`, `DC_ServerUpload
 - Một connection hay nhiều, hàng Connection cùng một dạng menu (K30) — Add Connection… luôn ở một chỗ.
 - Nút **Upload** mờ khi 0 file sẽ đẩy. Loại file **không** lưu sang lần sau — mỗi lần đều chọn.
 - Sheet này chỉ đẩy file gốc. Bản đã đổi cỡ theo preset Resize lên server đi qua sheet **Export…**, không ghi lịch sử
-  upload ([FS-03.07b](../FS-03-photo-editor/07b-export-to-files.md) §7, chốt 2026-10-02, làm 2026-10-04 — `RemoteFolderWriter`).
+  upload ([FS-28.02](../FS-28-resize-export-raw/02-export-to-files.md) §7, chốt 2026-10-02, làm 2026-10-04 — `RemoteFolderWriter`).
 - **Folder** và **Date Folders** nhớ **theo từng connection**, ghi lại lúc bấm Upload. Connection mới: Date
   Folders **tắt**. Sửa ô Folder trong form connection thì quên folder đã nhớ — form thắng.
 - **All Originals** = mọi file gốc của asset (RAW, JPEG kèm, đoạn video Live Photo, video). **Originals +

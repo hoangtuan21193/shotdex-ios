@@ -4,7 +4,7 @@
 |---|---|
 | Đặc tả | [`FS-05.04`](../02-functional-spec/FS-05-markup/04-watermark-on-export.md) — 15 AC |
 | Intent | [2026-09-30-user-wishes-research](../_intents/2026-09-30-user-wishes-research.md) mục 6 (đợt 2) |
-| Phụ thuộc | [FS-03.07b](../02-functional-spec/FS-03-photo-editor/07b-export-to-files.md) / [plan](2026-10-02-export-to-files.md) — **task 15** chờ sheet Export (T2, T5, T15 của plan đó); **task 14** đi sau T1 của plan đó (cùng sửa sheet xuất server). Task 1–13 không chờ gì |
+| Phụ thuộc | [FS-03.07b](../02-functional-spec/FS-28-resize-export-raw/02-export-to-files.md) / [plan](2026-10-02-export-to-files.md) — **task 15** chờ sheet Export (T2, T5, T15 của plan đó); **task 14** đi sau T1 của plan đó (cùng sửa sheet xuất server). Task 1–13 không chờ gì |
 | Ngày | 2026-10-02 |
 | Trạng thái | **approved 2026-10-03** — 16 task. Quyết định ở §7 (đã vào FS-05.04 cùng commit duyệt) |
 

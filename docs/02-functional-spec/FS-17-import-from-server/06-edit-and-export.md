@@ -1,6 +1,6 @@
 # FS-17.06 — Sửa và dùng ảnh trên server, hỏi nơi lưu lúc xuất
 
-`FS-17.06` · `Features/ServerImport/` (menu, sheet xuất) · `Features/Editing/` · `Collage/` · `VideoStudio/`
+`FS-17.06` · `Features/ServerImport/` (menu, sheet xuất) · `Features/Markup/` · `Collage/`
 · `Creations/` · test `ShotDexTests/ServerEdit*Tests.swift` · cập nhật 2026-09-30 (đợt 1 và đợt 2 xong)
 
 **Một câu:** ảnh trong folder On Local Network / On Cloud có các lệnh làm được trên file như ảnh trong album. Bản
@@ -33,7 +33,6 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong
 ## 3. Menu
 
 *2026-12-27:* Edit và Paste Edits đã bỏ khỏi mọi lối vào ảnh server ([FS-05.05 §2](../FS-05-markup/05-open-and-save.md)).
-§5 còn mô tả trình sửa ảnh vì code chưa xoá; phiên tải bản tạm và sheet xuất vẫn dùng cho Markup và các lệnh còn lại.
 
 | Lối vào | Lệnh |
 |---|---|
@@ -57,20 +56,13 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong
 - Export EXIF chỉ đọc phần đầu file, như lúc vẽ thumbnail. Không tải trọn file.
 - Bản tạm nằm trong một thư mục tạm có tiền tố riêng. Lần khởi động sau quét đi các thư mục còn sót (NF-02 §2).
 
-## 5. Editor với ảnh từ server
+## 5. Phiên làm việc trên bản tạm
 
-- Editor mở như với ảnh trong library: cùng panel, cùng mask, lens profile đọc từ EXIF trong file.
-- Nút lưu (Save Copy / Save Changes, FS-03.06 §2) được thay bằng một nút **Export…** mở sheet xuất (§6).
-- Loạt nhiều ảnh chạy như FS-03.09b, và nút Export… xuất **mọi ảnh đã sửa** của loạt trong một lần hỏi nơi lưu.
-- Rời editor khi có sửa chưa xuất (Back, Cancel) thì hỏi như với ảnh library: "Discard this editing session?".
-  Discard thì xoá bản tạm và recipe. Editor che toàn màn hình nên không vuốt đóng được.
-- Rời mà chưa sửa gì thì không hỏi, chỉ xoá bản tạm. App bị giết thì bản tạm được dọn ở lần khởi động sau.
-- Recipe chỉ sống trong phiên và không bao giờ vào kho recipe của ảnh Photos.
-- Collage, Combine Photos, Resize và Markup cũng dùng bản tạm. Nút lưu của các màn đó mở cùng sheet xuất.
+- Markup, Collage, Combine Photos và Resize đều dùng bản tạm. Nút lưu là **Export…**, mở sheet xuất (§6).
+- Rời màn khi có gì chưa xuất thì hỏi trước; bỏ thì xoá bản tạm. Chưa làm gì thì không hỏi, chỉ xoá bản tạm.
+- Không gì của phiên vào kho recipe của ảnh Photos. App bị giết thì bản tạm được dọn ở lần khởi động sau.
 
 ### 5b. Collage, Combine Photos (đợt 2)
-
-*2026-12-27:* Create Video đã bỏ khỏi ảnh server ([FS-06.01b §5](../FS-06-collections/01b-album-management-and-creations.md#5-creations)).
 
 - Màn công cụ mở như với ảnh library, với các ảnh server đã tải. Nút lưu đổi thành **Export…**: công cụ render ra một
   file trong thư mục tạm, rồi mở sheet xuất ở chế độ **một file gộp** (§6b).
@@ -83,7 +75,7 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong
 - Rời công cụ khi đã làm gì đó thì hỏi "Discard?", như công cụ đó vẫn hỏi với ảnh library: Collage khi có
   bước undo nào, Combine khi đã có nét retouch. Chưa làm gì thì không hỏi. Cả hai đường đều xoá bản tạm.
 - Resize không mở màn sửa: tải xong là vào thẳng sheet xuất. Mọi lần xuất không gộp (Markup, Resize) có mục **Size**: preset của Resize **kể cả preset tự tạo**, Original đầu và mặc định, Resize mặc định
-  2048 px; preset có Format riêng thì đặt Format theo nó ([FS-03.07b](../FS-03-photo-editor/07b-export-to-files.md) §8,
+  2048 px; preset có Format riêng thì đặt Format theo nó ([FS-28.02](../FS-28-resize-export-raw/02-export-to-files.md) §8,
   chốt 2026-10-03, làm 2026-10-04 — `ServerExportSizes`, `ServerExportSizeTests`).
 
 ## 6. Sheet xuất
@@ -92,11 +84,11 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong
 |---|---|
 | **Original Folder** | tên connection + đường dẫn; mờ kèm lý do ở gốc SMB, hoặc khi folder cloud báo không ghi được |
 | **Photos Library** | asset mới **chỉ gồm bản render** JPEG/HEIC, như kết quả Resize — bản gốc không vào library; ngày chụp, vị trí lấy từ EXIF gốc; `.limited` vẫn tạo được |
-| **Other Folder…** | chọn connection đã lưu rồi duyệt tới folder, dùng bộ chọn folder của sheet upload (FS-15.02 §2). Dòng đầu **Folder in Files…**: trình chọn folder của hệ thống, cùng bookmark và danh sách gần đây của sheet Export… (FS-03.07b §8); bản render ghi qua tên tạm rồi đổi tên, tên `<gốc>_edited` |
+| **Other Folder…** | chọn connection đã lưu rồi duyệt tới folder, dùng bộ chọn folder của sheet upload (FS-15.02 §2). Dòng đầu **Folder in Files…**: trình chọn folder của hệ thống, cùng bookmark và danh sách gần đây của sheet Export… (FS-28.02 §8); bản render ghi qua tên tạm rồi đổi tên, tên `<gốc>_edited` |
 | **Share…** | share sheet, mở sau khi các đích khác đã xong |
 | Khi trùng bản gốc | chỉ hiện khi chọn Original Folder: **Save as New File** (mặc định) · **Replace Original** (Markup không có Replace Original) |
 | Định dạng | JPEG / HEIC; Replace Original luôn giữ định dạng của bản gốc |
-| Size | mọi lần xuất không gộp: preset của Resize **kể cả preset tự tạo**, mặc định Original (Resize: 2048 px); preset có Format riêng đặt Format theo nó (FS-03.07b §8) |
+| Size | mọi lần xuất không gộp: preset của Resize **kể cả preset tự tạo**, mặc định Original (Resize: 2048 px); preset có Format riêng đặt Format theo nó (FS-28.02 §8) |
 | Tóm tắt | `3 photos · JPEG` — cỡ file chỉ biết sau khi render nên không ước |
 
 - Chọn được một hay nhiều đích (dấu ✓). Nút **Export** mờ khi chưa chọn đích nào.
@@ -109,30 +101,30 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong
   lịch sử upload: dòng lịch sử gắn một asset trong Photos, mà bản xuất từ server không có.
 - Không thử ghi trước khi mở sheet. Server từ chối ghi thì đích đó báo "You can't write to this folder." kèm
   **Choose Another Folder**; bản tạm và recipe được giữ như mọi đích lỗi.
-- Mỗi đích chạy độc lập. Xong hết thì xoá bản tạm và recipe, đóng editor, rồi quay lại lưới. Lưới tải lại folder nếu
+- Mỗi đích chạy độc lập. Xong hết thì xoá bản tạm và recipe, đóng công cụ, rồi quay lại lưới. Lưới tải lại folder nếu
   có ghi vào đó.
 - Một đích lỗi (rớt mạng, server đầy) thì bản tạm và recipe được **giữ lại**. Sheet hiện kết quả từng đích kèm
   **Retry Failed**; rời sheet thì mới hỏi Discard (người dùng chốt 2026-09-29). Vì một lần rớt Wi‑Fi không được làm mất công sửa.
 
-### 6b. Chế độ một file gộp (Collage, Combine, Video)
+### 6b. Chế độ một file gộp (Collage, Combine)
 
 | Hàng | Nội dung |
 |---|---|
-| **Name** | ô nhập tên, mặc định `<tên ảnh đầu>_collage` · `_focus-stack` · `_panorama` · `_stack` · `_video`; đuôi `.jpg` / `.heic` / `.mp4` hiện cạnh ô, không sửa được (người dùng chốt 2026-09-30) |
+| **Name** | ô nhập tên, mặc định `<tên ảnh đầu>_collage` · `_focus-stack` · `_panorama` · `_stack`; đuôi `.jpg` / `.heic` hiện cạnh ô, không sửa được (người dùng chốt 2026-09-30) |
 | Save To | bốn đích như §6; Original Folder là folder của ảnh server đầu tiên |
 | Không có | Save as New File / Replace Original (không có bản gốc nào để thay), Format (công cụ đã chọn), Size |
-| Tóm tắt | `Collage · JPEG` · `Focus Stack · JPEG` · `Video · MP4` |
+| Tóm tắt | `Collage · JPEG` · `Focus Stack · JPEG` |
 
 - Tên rỗng, hoặc chỉ gồm `/ : \` và khoảng trắng, thì nút Export mờ. Ký tự `/ : \` bị bỏ khỏi tên.
 - Trùng tên ở đích thì thêm ` (2)`, ` (3)`…, như §6.
-- Photos Library nhận ảnh gộp như một ảnh, và video như một video.
+- Photos Library nhận ảnh gộp như một ảnh.
 
 ## 7. Ràng buộc
 
 | Mặt | Ràng buộc |
 |---|---|
 | Đĩa | loạt 20 RAW × 60 MB là 1.2 GB bản tạm. Kiểm trước, không tải dở rồi mới báo đầy |
-| Bộ nhớ | editor vẫn mỗi lần một bản gốc; preview loạt nằm trên đĩa (NF-02 §2, FS-03.09b §2) |
+| Bộ nhớ | mỗi lần một bản gốc (NF-02 §2) |
 | Mạng | một lệnh mỗi connection; tải theo khối ≤ 1 MB (FS-17 §5) |
 | Riêng tư | chỉ ghi vào folder người dùng chọn; cloud qua bookmark (FS-17.05) |
 | Thiết bị | iPhone 402×874 · iPad 1376×1032 · Duo trong 951×669 · Duo ngoài 466×678; sheet xuất là tier A |
@@ -147,7 +139,7 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong
 | AC-53 | chọn 3 ảnh | nhìn thanh trên, mở ⋯ | thanh trên có ⋯ và Done, không có Edit; ⋯ có các lệnh §3 của đợt này theo đúng thứ tự, tên + glyph trùng menu album | `ServerEditMenuTests.matchesAlbumMenu` + ảnh `…-ios26-20-selecting.png`, `…-ios26-21-selection-menu.png`, `…-ios18-20-selecting.png` |
 | AC-54 | `a.JPG` 12 MB, máy còn 2 GB | Markup | tải 1 file, màn Markup mở, server không có thay đổi nào (không ghi, không đổi tên) | `ServerEditSessionTests.downloadsOriginalOnly` |
 | AC-55 | 3 RAW × 60 MB, máy còn 1.1 GB | Resize | không tải byte nào, báo "about 80 MB more needed" (cần 1.18 GB) | `ServerEditSessionTests.spaceCheckBeforeDownload` |
-| AC-56 | đang tải ảnh 2/3 | Cancel | thư mục tạm bị xoá, quay lại lưới, không mở editor | `ServerEditSessionTests.cancelRemovesTemp` |
+| AC-56 | đang tải ảnh 2/3 | Cancel | thư mục tạm bị xoá, quay lại lưới, không mở màn nào | `ServerEditSessionTests.cancelRemovesTemp` |
 | AC-57 | editor, Exposure +1 | Cancel → Discard | bản tạm + recipe mất; mở lại `a.JPG` thì Exposure = 0 | `ServerEditSessionTests.discardDropsDraft` + ảnh `…-ios26-30-discard.png` |
 | AC-58 | editor, chưa sửa gì | Cancel | không hỏi, bản tạm bị xoá | `ServerEditSessionTests.cleanLeaveNoPrompt` |
 | AC-59 | thư mục tạm còn sót từ lần app bị giết | khởi động app | thư mục bị xoá | `TemporaryWorkspaceTests.aServerEditCopyLeftByAKilledAppIsSwept` |
@@ -162,7 +154,6 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong
 | AC-68 | chọn 2 ảnh | Export EXIF (CSV) | CSV 2 dòng; mỗi file chỉ đọc phần đầu (≤ 1 MB) | `ServerEditHandoffTests.readsHeadOnly` |
 | AC-69 | server tắt giữa lúc xuất (Original Folder), Photos đã xong | Export | Photos xong; Original Folder lỗi + Retry Failed; bản tạm + recipe còn | `ServerEditExportTests.failedDestinationKeepsDraft` |
 | AC-70 | iOS 26.5, 18.6, iPad, Duo trong | menu + sheet | không bị cắt, cùng lệnh ở hai nhánh | iPhone 17 Pro 26.5 + iPhone 16 Pro 18.6: ảnh ở các AC trên; iPad Pro 13 (26.5, dọc): ảnh `…-ipad-20-selecting.png`, `…-ipad-21-selection-menu.png`, `…-ipad-63-composed-sheet.png`; iPad Pro 13 ngang (2026-10-02, `ui-drive` `server-edit-ipad-landscape.json` + `Tools/sim-shot`): ảnh `2026-10-02-fs1706-ipad-land-21-selection-menu.png`, `…-ipad-land-63-composed-sheet.png`; Duo màn ngoài 466×678 (`server-edit-duo.json`, element dump): sheet gộp nằm trong x 24…382 trước rail 84pt, Export x 301…378, Cancel x 28; Duo màn trong ⚠️ chưa có (sim gập sau khi boot lại, simctl không mở được) |
-| ~~AC-72~~ | *(bỏ 2026-12-27: Paste Edits không còn trên ảnh server)* | | | |
 | AC-73 | 1 ảnh 600×400 | Resize, cạnh dài 300 → Export tới Original Folder | `a_edited.jpg` 300×200; `a.JPG` giữ nguyên | `ServerEditHandoffTests.resizeExportsThroughSheet` |
 | AC-74 | `a.JPG` có GPS, Share bỏ vị trí đang bật | Share | share sheet nhận file bản gốc đã bỏ GPS; đóng share sheet thì bản tạm bị xoá | `ServerEditHandoffTests.shareHandsOriginalAndCleansUp` |
 | AC-75 | `b.CR3` 6000×4000 | Copy | pasteboard có ảnh cạnh dài ≤ 4096 px; bản tạm bị xoá | `ServerEditHandoffTests.copyBoundsAndCleansUp` |
@@ -171,10 +162,8 @@ lệnh đó (AC-67, AC-76…84). Trong đợt 1 hai lệnh này không có trong
 | AC-78 | (đợt 2) sheet gộp | xoá hết ô Name, hoặc nhập `/` | nút Export mờ | `ServerComposedExportTests.composedNameIsCleaned` + `composedEmptyNameDisablesExport` |
 | AC-79 | (đợt 2) 3 JPEG server, ngày EXIF ngược thứ tự tên file | Combine → Focus Stack → Export… | khung xếp theo DateTimeOriginal; sheet mở với Name `…_focus-stack` | `ServerComposeToolTests.focusStackOrdersByEXIF` + `stackExposuresSavesAFileForTheSheet` + ảnh `…-ios26-69-focus-stack.png`, `…-ios26-70-focus-stack-sheet.png` |
 | AC-80 | (đợt 2) 2 khung server chồng nhau | Combine → Panorama → Export… | khung đọc từ file, không gọi PhotoKit; sheet mở với Name `…_panorama` | `ServerComposeToolTests.panoramaReadsFilesAndKeepsTheResultInTheRun` + ảnh `…-ios26-71-panorama.png`, `…-ios26-72-panorama-sheet.png` (ảnh mẫu không chồng nhau thật nên bản ghép là một dải) |
-| ~~AC-81~~ | *(bỏ 2026-12-27: không còn Create Video)* 3 ảnh server | Create Video → Export… → Photos Library + Original Folder | sheet không có Format/Size/Replace; Photos có 1 video mới; `DSCF1000_video.mp4` cạnh ảnh gốc, SHA khớp | `ServerComposeToolTests.videoOfServerPhotosExportsToAFile` + `ServerComposedExportTests.moviesAreRecognisedByExtension` + ảnh `…-ios26-65-video-studio.png`, `…-ios26-66-video-sheet.png`, `…-ios26-67-library-after-video.png`; chạy thật: `DSCF1000_video.mp4` lên share, Photos thêm 1 video 0:09 |
 | AC-82 | (đợt 2) collage 2 ảnh server + 1 ảnh library thêm qua picker | Export… → Original Folder | file ghi đúng; asset library không đổi; kéo thả file từ app khác không nhận | ảnh `…-ios26-73-collage-mixed.png`; chạy thật 2026-09-30: 2 ảnh server + 1 ảnh mây từ Recents → Original Folder ghi `DSCF1000_collage (2).jpg` 2048 px, Photos không thêm asset; kéo thả file ngoài bị từ chối: `ServerComposeToolTests.serverRunsRefuseFilesFromOtherApps` |
 | AC-83 | (đợt 2) collage đã đổi layout | Close | hỏi Discard; Discard thì thư mục tạm mất. Chưa làm gì thì Close không hỏi | `ServerComposeToolTests.collageAsksBeforeDiscardingOnlyAfterAChange` + ảnh `…-ios18-61-collage-discard.png`; chạy thật: Discard, Cancel không sửa và Close đều để lại 0 thư mục `ShotDexServerEdit-*` (iPhone 17 Pro, iPhone 16 Pro, iPad) |
-| AC-84 | (đợt 2) video 20 ảnh server 6000×4000 | dựng preview và xuất | mỗi khung đọc từ file ở cạnh dài ≤ cỡ render, không giải mã full-res | bỏ 2026-12-27: không còn dựng video ([FS-12](../FS-12-video-studio/README.md)) |
 
 **Chưa chứng minh được:** AC-70 trên màn trong của Duo.
 (AC-71 thuộc FS-17.03.)

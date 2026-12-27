@@ -3,7 +3,7 @@ import ShotDexKit
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-3: Edit on a RAW this iOS build can't read names the camera
+/// FS-28.04 AC-3: Edit on a RAW this iOS build can't read names the camera
 /// and the version, says what to do, and opens nothing.
 @MainActor
 struct UnsupportedRAWMessageTests {
@@ -64,18 +64,5 @@ struct UnsupportedRAWMessageTests {
             return option
         }
         #expect(loaded == "JPG")
-    }
-}
-
-/// FS-03.04b Q7: in a multi-photo run, Skip leaves an unreadable photo for
-/// the next one.
-@MainActor
-struct MultiPhotoEditSkipTests {
-    static func origin(_ name: String) -> PhotoEditOrigin {
-        let entry = RemoteEntry(name: name, isDirectory: false, size: 1, modified: nil)
-        return .serverFile(FetchedServerPhoto(
-            serverId: "S1", folder: "Trip", photo: ServerPhoto(files: [entry]),
-            files: [FetchedFile(file: entry, url: URL(fileURLWithPath: "/tmp/\(name)"), sha256: "")]
-        ))
     }
 }

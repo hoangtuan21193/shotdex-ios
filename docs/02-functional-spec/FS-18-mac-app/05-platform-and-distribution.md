@@ -52,7 +52,7 @@ tính năng qua Mac App Store, trong sandbox.
   mọi kernel so với **cùng** golden iOS ≤ 1/255; ảnh cả pipeline (đi qua noise reduction, sharpen, giải mã JPEG của
   Apple — khác nhau giữa macOS và iOS như giữa iOS 26 và 27) có golden riêng của Mac `-macos27`, vẫn ≤ 1/255
   (người dùng 2026-11-24, row 24i6).
-- Ảnh Photos: recipe nằm trong adjustment data của Photos ([FS-03.06](../FS-03-photo-editor/06-saving-recipe-and-live-photo.md))
+- Ảnh Photos: recipe nằm trong adjustment data của Photos ([FS-28.05 §2](../FS-28-resize-export-raw/05-earlier-edits.md))
   nên qua iCloud Photos sang iPhone vẫn mở đúng slider.
 - Ảnh thư mục/server: recipe nằm trong database theo id ảnh và trong vùng ShotDex của sidecar (FS-19). iPhone, iPad,
   Duo cũng có nguồn thư mục/ổ USB-C và server được index, nên mở cùng ổ hay NAS là thấy cùng slider.
@@ -72,10 +72,9 @@ vẫn làm được trên iPhone và iPad. Vì vậy các phần Mac thêm đi s
 
 | Phần | Sang iOS ở |
 |---|---|
-| popup Color Space khi xuất (D17) | FS-03.04, FS-03.07b — mọi thiết bị |
+| popup Color Space khi xuất (D17) | FS-28.02 — mọi thiết bị |
 | trục giờ trong ngày, thứ trong tuần (D18) | FS-07.01 §2 — mọi thiết bị |
 | công tắc Advance After của Cull | FS-01.12b |
-| ô tick theo nhóm trong Sync | FS-03.09b |
 | đầu nhóm ngày trong lưới | DESIGN.md §10.2 — ngoại lệ màn rộng (iPad, Duo trong), iPhone giữ lưới phẳng |
 
 ## 6. Kiểm thử

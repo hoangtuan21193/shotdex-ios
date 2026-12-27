@@ -29,7 +29,7 @@ Nút `Save to Photos` cao 50, chữ đen trên amber. Dưới nó là nút phụ
   rộng 360pt, nền `panelSolid`, chứa 5 hàng (Size và Format là segmented rộng cả cột) cùng dòng album, cuộn được khi
   thấp (669pt). Hành động chính nằm ở **mép phải toolbar** (FS-21.02b §2): Save to Photos (`Export…` cho ảnh
   server), capsule 44pt — không ghim đáy cột.
-  - Cùng ngưỡng và cùng bề rộng inspector với Resize ([FS-03.07 §4](FS-03-photo-editor/07-resize-and-compression.md)).
+  - Cùng ngưỡng và cùng bề rộng inspector với Resize ([FS-28.01 §4](FS-28-resize-export-raw/01-resize.md)).
   - **Đang lưu**: thẻ tiến độ chung (`JobProgressCard`, 380pt) ở giữa bản xem trước — "Saving Collage…"
     `.title3` semibold; khi đang tải bản gốc từ iCloud thì thanh xác định + dòng "Downloading from iCloud · 2 of 4 ·
     48%" (và thời gian còn lại), sau đó (vẽ + mã hoá, không có phân số) là spinner + "2048 × 2048 · JPEG". Nút toolbar

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.07b §5: every token, the missing ones left out with their
+/// FS-28.02 §5: every token, the missing ones left out with their
 /// separator, and names any drive takes.
 @Suite struct FileNameTemplateTests {
     static let utc = TimeZone(identifier: "UTC")!

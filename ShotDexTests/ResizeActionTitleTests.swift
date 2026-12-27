@@ -1,7 +1,7 @@
 import Testing
 @testable import ShotDex
 
-/// FS-03.07 §4 (D4, AC-1/AC-2) and FS-21 AC-39: the Resize button says the
+/// FS-28.01 §4 (D4, AC-1/AC-2) and FS-21 AC-39: the Resize button says the
 /// whole job, on the phone's pinned button and the iPad toolbar alike.
 struct ResizeActionTitleTests {
     @Test func sayingDeleteOriginalsWhenItDoes() {

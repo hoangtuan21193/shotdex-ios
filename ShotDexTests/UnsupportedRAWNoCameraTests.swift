@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-6: a RAW whose EXIF names no camera. The message falls back
+/// FS-28.04 AC-6: a RAW whose EXIF names no camera. The message falls back
 /// to the file's extension, and the tile carries no mark — not knowing the
 /// camera is not knowing it is unsupported.
 @MainActor

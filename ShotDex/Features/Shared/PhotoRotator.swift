@@ -139,7 +139,7 @@ final class PhotoRotator {
             let current = opened.recalledRecipe ?? .identity
             let next = PhotoRotation.rotated(current, direction)
             guard let option = opened.preferredSource(for: next) else { return .failed }
-            // A RAW this iOS cannot read turns on its JPEG twin (FS-03.04b §4).
+            // A RAW this iOS cannot read turns on its JPEG twin (FS-28.04 §4).
             let source = try await ReadableSource.load(preferred: option, among: opened.sourceOptions, isRAW: \.isRAW) {
                 try await service.loadSource($0, in: opened)
             }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// An *Export…* asked for from a selection's ⋯ or the viewer's ⋯
-/// (FS-03.07b §3); the root, or the viewer, presents it.
+/// (FS-28.02 §3); the root, or the viewer, presents it.
 struct FileExportRequest: Identifiable, Equatable {
     let model: FileExportModel
     var id: UUID { model.id }
@@ -9,7 +9,7 @@ struct FileExportRequest: Identifiable, Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
 }
 
-/// `Export…` in a selection's ⋯, right under Resize (FS-03.07c §1 item 1).
+/// `Export…` in a selection's ⋯, right under Resize (FS-28.03 §1 item 1).
 /// Dims with nothing picked rather than disappearing.
 struct FileExportSelectionRow: View {
     let ids: [String]

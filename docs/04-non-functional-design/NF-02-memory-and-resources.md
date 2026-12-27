@@ -15,7 +15,7 @@
   ([OV-02](../00-overview/OV-02-platform-and-technology.md)).
 - **Đường lưu không được giữ ảnh nén song song với ảnh đã render** — ở app là lãng phí, trong extension
   đang render nguồn 48MP là khác biệt giữa "lưu được" và "bị giết đúng lúc lưu"
-  ([FS-03.06](../02-functional-spec/FS-03-photo-editor/06-saving-recipe-and-live-photo.md)).
+  ([FS-28.05](../02-functional-spec/FS-28-resize-export-raw/05-earlier-edits.md)).
 
 ## 2. Dọn dẹp và tái dùng
 
@@ -26,14 +26,7 @@
 - **Giữ lại ba phiên sửa ảnh gần nhất** (ảnh đang xem và hai ảnh kề); phiên của ảnh đang trên canvas
   **không bao giờ bị đẩy ra**. Bộ nhớ đệm chỉ giữ **phần chuẩn bị của hệ thống và thư mục tạm**, không giữ ảnh
   đã giải mã, nên tốn ít và có trần. Kết thúc một phiên **không** xoá thứ còn trong bộ đệm (xoá thư mục tạm
-  thì lần mở sau không đọc được file nữa); toàn bộ được nhả khi rời editor.
-- **Preview của phiên nhiều ảnh nằm trên đĩa, không nằm trong RAM**
-  ([FS-03.09b](../02-functional-spec/FS-03-photo-editor/09b-batch-editing-and-reference.md) §2): vòng preload
-  vẽ mọi ảnh 2400px ra HEIC (~1 MB/ảnh) trong một thư mục tạm `ShotDexPhoto-Previews-*`, mỗi lần một ảnh,
-  và đóng session của ảnh đó ngay sau khi vẽ (trừ hai ảnh kề) — một session là một bản sao nguyên bản gốc.
-  RAM giữ **tối đa 3 preview đã giải mã**; thiếu bộ nhớ thì xả hết, file giữ nguyên. Đóng editor là xoá cả
-  thư mục; app bị giết giữa chừng thì lần khởi động sau quét đi (cùng tiền tố `ShotDexPhoto-`).
-
+  thì lần mở sau không đọc được file nữa); toàn bộ được nhả khi rời Markup.
 - **Một bộ đệm ảnh xem trước cho mọi nguồn** ([FS-19.01b](../02-functional-spec/FS-19-photo-sources/01b-offline-access-and-cache.md) §3):
   thumbnail và preview của ảnh thư mục, ổ ngoài, server nằm trong `Application Support/PreviewCache`, **không** trong
   Caches (hệ thống dọn Caches thì ổ đã rút mất luôn hình), và mang cờ loại khỏi sao lưu (đọc lại được hết). Trần

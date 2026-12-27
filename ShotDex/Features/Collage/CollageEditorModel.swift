@@ -197,7 +197,7 @@ final class CollageEditorModel {
     /// The library asset behind a pool id; nil for a server photo.
     func asset(id: String) -> PHAsset? { photo(id: id)?.asset }
 
-    /// RAWs this iOS build can't read (FS-03.04b §4). One in the collage
+    /// RAWs this iOS build can't read (FS-28.04 §4). One in the collage
     /// was taken in with Convert to JPEG, so it is drawn from its embedded
     /// preview, on the canvas and in the export.
     var embeddedPreviewIds: Set<String> = []

@@ -42,18 +42,14 @@ chờ phiên đó commit.
 | FS-01.12 §3/§4/§7 | ghi `.xmp` và đọc rating máy ảnh áp cho ảnh file; bảng cờ dùng chung mọi ảnh |
 | FS-01.12b | công tắc **Advance After**; tên lệnh xoá theo đích (Move/Delete/Hide N Rejected…) |
 | FS-02.01b §2 | `.` = Favorite; ← → lùi-tiến một khung trên video đang dừng |
-| FS-03.04, FS-03.07b | bỏ luật "không chọn không gian màu": popup Original/sRGB/P3/Adobe RGB mọi thiết bị |
-| FS-03.06 §2 | bản sao tên `<tên> (edited).jpg`, trùng thêm ` (2)`; nút iOS đổi thành **Save as Copy** |
-| FS-03.07b §5, 07c | một bộ token tên chung với nhập thẻ: Original Name · Original Number · Date · Time · Camera · Lens · Sequence · Text (Number → Sequence) **đã áp 2026-10-18** (FS-20 task 1) |
-| FS-03.09b | ô Sync theo nhóm khi Paste Settings |
-| FS-03.13a | Mac tự Done khi rời ảnh Photos, không hỏi bỏ thay đổi |
+| FS-28.02 | bỏ luật "không chọn không gian màu": popup Original/sRGB/P3/Adobe RGB mọi thiết bị |
+| FS-28.02 §5, 07c | một bộ token tên chung với nhập thẻ: Original Name · Original Number · Date · Time · Camera · Lens · Sequence · Text (Number → Sequence) **đã áp 2026-10-18** (FS-20 task 1) |
 | FS-06.01 | mục Hidden (ảnh ShotDex ẩn); album ShotDex cạnh album Photos; New Album theo nguồn |
 | FS-06.06b | Move N…, danh sách tick từng bản sao, hộp đỏ xoá hẳn; Merge file chỉ rating/cờ/keyword |
 | FS-07, FS-07.01 §2 | popup Source; placeholder cloud không tính; ảnh đếm một lần theo id; trục Giờ trong ngày, Thứ trong tuần |
 | FS-08 README, 02 | "Photo Library" → **Sources**; pane cache chung; bỏ pane Server Thumbnails |
 | FS-09 | thư viện trống có 3 cách thêm nguồn trên mọi thiết bị |
 | FS-10 | một dòng ngoại lệ trỏ sang FS-20 |
-| FS-12.17b §3 | phím A/B/T/N (Select Tool, Blade Tool, Add Text, Snapping) |
 | FS-15, FS-17 (README, 01, 06, AC) | server là nguồn được index mọi thiết bị; Import to Library → Save to Photos; FS-17.06 thay thế |
 
 ## 4. Quy trình và công cụ

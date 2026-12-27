@@ -3,7 +3,7 @@ import Testing
 @testable import ShotDex
 import ShotDexKit
 
-/// FS-03.07b §7–8 / FS-03.07c AC-14 (second half): Export… to a saved
+/// FS-28.02 §7–8 / FS-28.03 AC-14 (second half): Export… to a saved
 /// connection goes up with the upload's guarantees and writes no upload
 /// history; the server export sheet's Other Folder… has Folder in Files…
 /// with Export…'s own recents.

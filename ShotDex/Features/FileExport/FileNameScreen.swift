@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The File Name screen (FS-03.07b §5), pushed from the Name row: the three
+/// The File Name screen (FS-28.02 §5), pushed from the Name row: the three
 /// built-in templates with a checkmark, then Custom — a 44pt field, two rows
 /// of token chips, and the first photo's name, which changes as you type.
 struct FileNameScreen: View {

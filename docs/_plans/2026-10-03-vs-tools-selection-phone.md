@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [FS-12.04](../02-functional-spec/FS-12-video-studio/04-tools-and-inspector.md) (15 AC) · [FS-12.04b](../02-functional-spec/FS-12-video-studio/04b-command-rows.md) (11) · [FS-12.05 §3](../02-functional-spec/FS-12-video-studio/05-cutting-markers-and-fades.md) (13) · [FS-12.07](../02-functional-spec/FS-12-video-studio/07-phone-layout.md) (13) · [FS-12.06](../02-functional-spec/FS-12-video-studio/06-color-layer.md) "Đường vào" (không có AC riêng) — **52 AC** |
+| Đặc tả | FS-12.04 (15 AC) · FS-12.04b (11) · FS-12.05 §3 (13) · FS-12.07 (13) · FS-12.06 "Đường vào" (không có AC riêng) — **52 AC** |
 | Intent | [2026-10-03-video-studio-canvas-chrome](../_intents/2026-10-03-video-studio-canvas-chrome.md) — mảng **đầu tiên** của thứ tự xây |
 | Design | board trong repo: iPhone [`docs/design/iphone/project/`](../design/iphone/project/) · iPad [`docs/design/ipad/project/`](../design/ipad/project/) · Duo [`docs/design/duo/project/`](../design/duo/project/); board iPad vẽ lại kiểu Mac 2026-10-04 (commit `76df46d5`, xem khối M của [vs-wide-and-duo-layout](2026-10-03-vs-wide-and-duo-layout.md)). Board của plan này: `P1_Main` (tên cũ `Main`, đổi khi gộp canvas 2026-10-04), `P2_ClipSelected`, `P3_TextOverlay`, `P4_MusicChooser`, `P5_MusicTrack`, `P8_Main916`, `P9_ClipSelected916`, `P9_Collapsed`, `P10_TextOverlay916`, `P11_Ratio43(_Selected)`, `P12_Ratio219(_Selected)`; hàng lệnh còn đo trên `IL2–IL4`, `IP2`, `IP3`, `DI2`, `DI3`, `DC2`, `DC3` (bố cục của chúng thuộc plan màn rộng). Task đầu tiên có `design-parity` render thẳng board trong repo (`Tools/design-board render docs/design/<thiết bị>/project/<board>.dc.html`, shim `support.js` — [docs/design](../design/README.md)) |
 | Plan liên quan | **vs-wide-and-duo-layout** (FS-12.03/03b/07b — iPad, Duo trong, Duo ngoài) · [2026-10-02-video-photo-looks](2026-10-02-video-photo-looks.md) (FS-12.06c, đã duyệt, chờ khung) · plan Media (FS-12.09) · plan Video Settings/Export (FS-12.10/10b) · plan F1 chọn nhiều (FS-12.11), F2 nhịp (12), F3 ducking (13), F6 cắt từng khung (17/17b) |
@@ -24,7 +24,7 @@
   recipe phụ thuộc nó và chỉ thêm khoá, không viết bộ giải mã thứ hai.
 - **Lưu nháp (người dùng đổi 2026-10-03, thay câu trả lời "chỉ lưu khi Export"):** project video tự lưu thành nháp
   ~1 s sau mỗi thay đổi và ngay khi Back / xuống nền / đổi scene; Back không còn hỏi "Discard this video?"; Video
-  Projects hiện nháp lẫn bản đã xuất — spec mới [FS-12.18](../02-functional-spec/FS-12-video-studio/18-drafts.md)
+  Projects hiện nháp lẫn bản đã xuất — spec mới FS-12.18
   (12 AC), làm ở **khối N** của `vs-tools-selection-phone`, ngay sau task 4. FS-12.14 AC-12 và FS-12.16 AC-8 giữ
   nghĩa "rời rồi mở lại".
 - **Quyết định của plan này:** Q-1 … Q-11 duyệt đúng đề nghị. Đã sửa spec cùng commit duyệt: Q-7 → dòng âm lượng
@@ -194,7 +194,7 @@ Thứ tự chạy: **4 → khối N → 3 → 5 → 6 → 7 → 8** (task 4 là 
 | 7 | Băng trên phone: Back · Undo · Redo (đĩa 36 trắng 10%, x 10/50/90) · Video Settings (đĩa 36, glyph theo tỉ lệ, x 312) · Export (đĩa 36 accent, glyph tối, x 356); x 138–264 trống; bỏ băng dưới Back/readout/Export | 07 AC-6 | `phoneTopBandLeavesTheIslandClear` (khung từ hàm vị trí thuần); route dump; sim-shot có mask |
 | 8 | Panel Music trong khung (thay `VideoMusicChooserSheet` cho Add): tiêu đề 46 (icon 24 · "Add Music" 14,5 · ✕ 32), dòng **Video sound** 0–100 + "Original clip audio, whole project", "Add Music from Files…", MY MUSIC (dùng lại hàng nghe thử/waveform/xoá). Nội dung là view riêng để pool iPad (03b AC-7) dùng lại. Quick Adjust: Speed · Video sound | 04 AC-14 | route dump nút; sim-shot `P4_MusicChooser`; Replace nhạc vẫn dùng sheet tới plan Media |
 
-### Khối N — lưu nháp ([FS-12.18](../02-functional-spec/FS-12-video-studio/18-drafts.md), thêm lúc duyệt 2026-10-03; chạy ngay sau task 4)
+### Khối N — lưu nháp (FS-12.18, thêm lúc duyệt 2026-10-03; chạy ngay sau task 4)
 
 | # | Task | AC | Test / chứng minh |
 |---|---|---|---|

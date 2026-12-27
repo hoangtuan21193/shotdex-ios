@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-11: a verdict belongs to the iOS build that made it. After
+/// FS-28.04 AC-11: a verdict belongs to the iOS build that made it. After
 /// an update the camera is judged again at the next launch.
 @MainActor
 struct UnsupportedRAWNewBuildTests {

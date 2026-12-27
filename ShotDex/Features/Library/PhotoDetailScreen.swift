@@ -150,7 +150,7 @@ struct PhotoDetailScreen: View {
     /// Cull From Here (FS-01.12b §5): the viewer's list, from this photo.
     @State private var cullRequest: CullRequest?
     @State private var keepRequest: KeepRequest?
-    /// Export… of the photo on screen (FS-03.07b §3).
+    /// Export… of the photo on screen (FS-28.02 §3).
     @State private var fileExportRequest: FileExportRequest?
     @State private var markupRequest: MarkupRequest?
     @State private var compressionTarget: PhotoDetailActionTarget?
@@ -1704,7 +1704,7 @@ struct PhotoDetailScreen: View {
                 }
             }
         // Right under Resize, for photos and videos alike
-        // (FS-03.07c §1 item 1).
+        // (FS-28.03 §1 item 1).
         case .exportPhotos:
             if !isFilePhoto {
                 Button {

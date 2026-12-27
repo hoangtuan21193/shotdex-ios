@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where Export… keeps the choices it remembers (FS-03.07b §3, §9): the
+/// Where Export… keeps the choices it remembers (FS-28.02 §3, §9): the
 /// app's settings, never the database.
 struct FileExportSettingsStore {
     let defaults: UserDefaults

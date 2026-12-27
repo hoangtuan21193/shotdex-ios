@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b §2: matching EXIF names to the decoder's list, and the three
+/// FS-28.04 §2: matching EXIF names to the decoder's list, and the three
 /// steps that settle a camera.
 struct RAWDecoderVerdictTests {
     /// Entries as `CIRAWFilter.supportedCameraModels` spells them on iOS

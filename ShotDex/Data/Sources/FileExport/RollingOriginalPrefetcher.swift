@@ -8,7 +8,7 @@ protocol ExportPrefetching: Sendable {
     func cancelAll() async
 }
 
-/// iCloud originals for Export…, downloaded **rolling** (FS-03.07c §1 item 5,
+/// iCloud originals for Export…, downloaded **rolling** (FS-28.03 §1 item 5,
 /// the exception written into FS-02.06 §5): while one photo is written the
 /// next ones download, never more than 20 photos or 2 GB downloaded and not
 /// yet written. A photo whose download fails is that photo's problem — the

@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-12.06c`](../02-functional-spec/FS-12-video-studio/06c-photo-looks.md) (16 AC — AC-16 thêm lúc duyệt) · [FS-12.06b §3](../02-functional-spec/FS-12-video-studio/06b-scopes-luts-and-tracking.md) (LUT là một loại look) · [FS-12.08 §2](../02-functional-spec/FS-12-video-studio/08-model-and-v1-limits.md) (project/clip giữ ô look) |
+| Đặc tả | `FS-12.06c` (16 AC — AC-16 thêm lúc duyệt) · FS-12.06b §3 (LUT là một loại look) · FS-12.08 §2 (project/clip giữ ô look) |
 | Intent | [2026-09-30-user-wishes-research](../_intents/2026-09-30-user-wishes-research.md), mục 8 |
 | Design | board trong repo — `F5_P_*` ở [`docs/design/iphone/project/`](../design/iphone/project/) · `F5_IL_Looks`, `F5_IP_Looks` ở [`docs/design/ipad/project/`](../design/ipad/project/) · `F5_DI_*`, `F5_DC_*` ở [`docs/design/duo/project/`](../design/duo/project/); board iPad vẽ lại kiểu Mac 2026-10-04 (commit `76df46d5`, xem khối M của [vs-wide-and-duo-layout](2026-10-03-vs-wide-and-duo-layout.md)). Hàng F5: `F5_P_Looks` · `F5_P_ClipLook` · `F5_DC_Looks` · `F5_DC_ClipLook` · `F5_DI_Looks` · `F5_DI_ClipLook` · `F5_IL_Looks` · `F5_IP_Looks`; dòng LUT mất trên `ES_P/DC/DI/IL_ExportSettings` — **4 board ES_* phải đổi chữ** theo spec (Q2, việc của canvas) |
 | Phụ thuộc | intent [video-studio-canvas-chrome](../_intents/2026-10-03-video-studio-canvas-chrome.md) — khung Video Studio dựng lại theo canvas **trước** mọi task của plan này (người dùng chốt 2026-10-03) |

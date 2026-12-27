@@ -52,10 +52,10 @@ final class ServerExportModel {
     var format: ServerExportFormat = .jpeg
     var otherFolder: OtherFolder?
     /// Other Folder → Folder in Files…: a folder from the system picker, in
-    /// Export…'s recents (FS-03.07b §8). Wins over `otherFolder` once set.
+    /// Export…'s recents (FS-28.02 §8). Wins over `otherFolder` once set.
     var filesFolder: ExportFolder?
     /// The sizes every per-photo export offers — the Resize presets, the
-    /// user's own included, Original first (FS-03.07b §8). Empty for one
+    /// user's own included, Original first (FS-28.02 §8). Empty for one
     /// file a tool made, which goes out as it is.
     let sizePresets: [ResizePreset]
     /// The size picked. Original, except Resize, which starts at 2048 px.
@@ -500,7 +500,7 @@ extension ServerExportModel {
     }
 }
 
-/// The Size row of the server export sheet (FS-03.07b §8).
+/// The Size row of the server export sheet (FS-28.02 §8).
 enum ServerExportSizes {
     /// The presets as Resize lists them, Original first, each once.
     static func offered(_ presets: [ResizePreset]) -> [ResizePreset] {
@@ -510,7 +510,7 @@ enum ServerExportSizes {
 }
 
 extension ServerExportModel {
-    /// A render into a folder in Files the way Export… writes (FS-03.07b §6):
+    /// A render into a folder in Files the way Export… writes (FS-28.02 §6):
     /// under its part name, checked, renamed through file coordination, the
     /// next free name if one is taken. No upload history: the copy on disk
     /// is not a backup of the server's original (§7).

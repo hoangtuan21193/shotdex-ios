@@ -7,7 +7,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Image › Resize… ⌥⌘R (board `MAC_Compress`, FS-18.04 §4a, behaviour of
-/// FS-03.07): the selected photos at a smaller size, from wherever they are.
+/// FS-28.01): the selected photos at a smaller size, from wherever they are.
 /// Library photos go back to Photos as new pictures; folder, drive and NAS
 /// photos go to Pictures › ShotDex Resized (or a folder chosen), never into
 /// the folder they came from. Originals stay unless Remove originals is on.
@@ -271,7 +271,7 @@ final class MacResizeModel: Identifiable {
 
     /// The format a photo is written in: JPEG or HEIC as asked; Same as
     /// Original keeps HEIC as HEIC and makes everything else — RAW, PNG,
-    /// TIFF — JPEG (FS-03.07 §2).
+    /// TIFF — JPEG (FS-28.01 §2).
     func outputFormat(_ row: Row) -> PhotoOutputFormat {
         KitExportRenderer.format(for: FileExportItem(id: row.id, filename: row.name, captureDate: Date(), kind: .photo, files: []),
                                  requested: format)

@@ -26,7 +26,7 @@ struct ShareSource: Sendable, Equatable {
     /// in the app may still sit in the file's GPS, and it must not leave with
     /// the file at any level, All Metadata included (spec §3).
     var hasLocation = true
-    /// For a RAW: whether this device can decode it at all (FS-03.04b).
+    /// For a RAW: whether this device can decode it at all (FS-28.04).
     var isReadable = true
     /// The type of the file that would be handed over — the edited
     /// rendering's for an edited photo. `nil` when unknown.

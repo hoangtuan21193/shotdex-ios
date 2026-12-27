@@ -134,7 +134,7 @@ final class AppNavigation {
     /// The selection's *Caption & Keywords…* (FS-02.07 §5); the root presents it.
     var captionKeywordsRequest: CaptionKeywordsRequest?
 
-    /// The selection's *Export…* (FS-03.07b §3); the root presents it.
+    /// The selection's *Export…* (FS-28.02 §3); the root presents it.
     var fileExportRequest: FileExportRequest?
 
     /// Markup on a chosen photo (FS-05.05 §2); the root presents it.

@@ -3,7 +3,7 @@ import Photos
 import Testing
 @testable import ShotDex
 
-/// FS-03.04b AC-13: *Unsupported RAW* in the capture-kind submenu, in
+/// FS-28.04 AC-13: *Unsupported RAW* in the capture-kind submenu, in
 /// Library (SQL over the verdicts) and on an album screen (the index's ids).
 @MainActor
 struct UnsupportedRAWFilterTests {

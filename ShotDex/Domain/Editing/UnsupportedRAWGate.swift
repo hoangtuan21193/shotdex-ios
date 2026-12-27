@@ -1,7 +1,7 @@
 import Foundation
 
 /// Adding photos to a Collage or a Video Studio project when some are RAWs
-/// this iOS build can't read (FS-03.04b §4): ask once for the whole batch —
+/// this iOS build can't read (FS-28.04 §4): ask once for the whole batch —
 /// never fall back to the embedded preview silently.
 struct UnsupportedRAWGate: Equatable, Sendable {
     /// The batch, in order.

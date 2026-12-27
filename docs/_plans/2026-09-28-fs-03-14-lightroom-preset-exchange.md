@@ -2,11 +2,11 @@
 
 | Trường | Giá trị |
 |---|---|
-| Đặc tả | [`FS-03.14`](../02-functional-spec/FS-03-photo-editor/14-lightroom-preset-exchange.md) + [14a](../02-functional-spec/FS-03-photo-editor/14a-import-and-report.md) · [14b](../02-functional-spec/FS-03-photo-editor/14b-lightroom-mapping.md) · [14c](../02-functional-spec/FS-03-photo-editor/14c-export-share-receive.md) — 33 AC |
+| Đặc tả | `FS-03.14` + 14a · 14b · 14c — 33 AC |
 | Intent | [2026-09-27-lightroom-preset-exchange](../_intents/2026-09-27-lightroom-preset-exchange.md) (accepted) |
 | Quyết định | [`.planboard/editor-specs-decisions/DECISIONS.md`](../../.planboard/editor-specs-decisions/DECISIONS.md) — D20, D34–D50 |
 | Quyết định lệch | [`.planboard/plans-deviations/DECISIONS.md`](../../.planboard/plans-deviations/DECISIONS.md) — E6–E9 |
-| Liên quan | [13d §1](../02-functional-spec/FS-03-photo-editor/13d-presets-batch-devices.md) (chỗ đặt ô Import, menu giữ lâu — AC-38/39) · [FS-03.15](../02-functional-spec/FS-03-photo-editor/15-lightroom-parameter-parity.md) (thông số preset đổ vào; trường WB tuyệt đối E7 cùng vùng model) · [FS-03.04 §2](../02-functional-spec/FS-03-photo-editor/04-raw-and-render-graph.md) (WB của RAW) |
+| Liên quan | 13d §1 (chỗ đặt ô Import, menu giữ lâu — AC-38/39) · FS-03.15 (thông số preset đổ vào; trường WB tuyệt đối E7 cùng vùng model) · FS-03.04 §2 (WB của RAW) |
 | Ngày | 2026-09-28 |
 | Trạng thái | **nháp — chờ duyệt**; 4 dòng ⚠️ đã chốt 2026-09-28 (E6–E9, §3.1) |
 

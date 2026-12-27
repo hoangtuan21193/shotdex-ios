@@ -55,7 +55,7 @@ Utilities ở sidebar; job chạy trong helper login item cả khi app đã Quit
 
 | Mặt | Ràng buộc |
 |---|---|
-| Bộ nhớ | đọc/ghi theo khối 1 MB, một file tạm một lúc như FS-15.02 §4; video không bao giờ nằm cả trong RAM ([NF-02](../../04-non-functional-design/NF-02-memory.md)) |
+| Bộ nhớ | đọc/ghi theo khối 1 MB, một file tạm một lúc như FS-15.02 §4; video không bao giờ nằm cả trong RAM ([NF-02](../../04-non-functional-design/NF-02-memory-and-resources.md)) |
 | Đĩa | file tạm iCloud xoá ngay sau khi kiểm xong; còn < 2 GB trống thì job chờ, không tải thêm |
 | Hiệu năng | so nguồn với sổ cho 55.000 mục ≤ 3 s trên iPhone 17 (một truy vấn, không truy vấn từng mục) ([NF-01](../../04-non-functional-design/NF-01-performance.md)) |
 | Dữ liệu người dùng | job và sổ ở bảng riêng, không cột nào trong `photo_metadata` ([BD-02](../../01-basic-design/BD-02-database-design.md)) |

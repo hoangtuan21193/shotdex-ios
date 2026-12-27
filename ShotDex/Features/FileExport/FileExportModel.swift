@@ -3,7 +3,7 @@ import Observation
 import Photos
 import ShotDexKit
 
-/// The Export… sheet (FS-03.07b §3): what goes where, under which names.
+/// The Export… sheet (FS-28.02 §3): what goes where, under which names.
 /// Every rule lives here; the views only draw it.
 @MainActor
 @Observable
@@ -272,7 +272,7 @@ final class FileExportModel: Identifiable {
         template.isUsable && hasDestination
     }
 
-    /// A folder that opens (FS-03.07b §4), or a folder on a connection (§7).
+    /// A folder that opens (FS-28.02 §4), or a folder on a connection (§7).
     var hasDestination: Bool {
         if connection != nil { return true }
         if case .available = folderState { return true }
@@ -356,7 +356,7 @@ final class FileExportModel: Identifiable {
     }
 
     /// Export: reads the folder once, names the whole batch, asks about
-    /// Replace if it must, then runs (FS-03.07c §2).
+    /// Replace if it must, then runs (FS-28.03 §2).
     func start() {
         guard canExport, stage == .choosing, let environment, let (writer, scope) = destination() else { return }
         stage = .planning
@@ -423,7 +423,7 @@ final class FileExportModel: Identifiable {
     }
 
     /// Export Remaining: every planned file not written yet, under the
-    /// names planned (FS-03.07c §2).
+    /// names planned (FS-28.03 §2).
     func exportRemaining() {
         guard stage == .finished, let plan, let report else { return }
         run(Set(report.remaining(in: plan)))
@@ -494,7 +494,7 @@ struct FileExportEnvironment {
     var makeRemoteWriter: (@Sendable (FileServer, String) -> any ExportDestinationWriter)?
 }
 
-/// A folder on a saved connection as the destination (FS-03.07b §7).
+/// A folder on a saved connection as the destination (FS-28.02 §7).
 struct ExportConnection: Equatable {
     let server: FileServer
     let path: String
@@ -536,7 +536,7 @@ extension FileExportModel {
     }
 
     /// A folder on a saved connection: one login for the run, each file sent
-    /// through `ServerEditWriter` (FS-03.07b §7).
+    /// through `ServerEditWriter` (FS-28.02 §7).
     private static func remoteWriter(dependencies: AppDependencies) -> @Sendable (FileServer, String) -> any ExportDestinationWriter {
         let store = dependencies.fileServers
         return { server, path in
@@ -551,7 +551,7 @@ extension FileExportModel {
         }
     }
 
-    /// PhotoKit behind the rolling iCloud window (FS-03.07c §1 item 5): a
+    /// PhotoKit behind the rolling iCloud window (FS-28.03 §1 item 5): a
     /// photo the offline probe calls "in iCloud" downloads ahead of its turn.
     private static func prefetcher(fetcher: any OriginalFetching) -> RollingOriginalPrefetcher {
         RollingOriginalPrefetcher(
@@ -594,7 +594,7 @@ extension FileExportModel {
         let known = sizes.compactMap { $0 }
         selection.byteCount = known.isEmpty ? nil : known.reduce(0, +)
         selection.isByteEstimate = known.count < assetIds.count
-        // Export order: capture date, then original name (FS-03.07b §5).
+        // Export order: capture date, then original name (FS-28.02 §5).
         let first = assets.min { lhs, rhs in
             let left = lhs.creationDate ?? .distantPast, right = rhs.creationDate ?? .distantPast
             return left == right ? Self.filename(lhs) < Self.filename(rhs) : left < right

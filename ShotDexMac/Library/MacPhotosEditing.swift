@@ -48,7 +48,7 @@ final class MacPhotosLibraryEditor: MacPhotosEditing {
         let session = try await service.beginSession(for: asset, isOnCanvas: true)
         // A RAW + JPEG pair, as the iPhone's Rotate (FS-18.01b §2): an edit already made
         // keeps its file, a first one is made on the RAW — or on the JPEG where this
-        // macOS cannot read the RAW (FS-03.04b §4).
+        // macOS cannot read the RAW (FS-28.04 §4).
         guard let option = session.preferredSource(for: session.recalledRecipe) else { throw PhotoEditingError.missingSource }
         let source = try await ReadableSource.load(preferred: option, among: session.sourceOptions, isRAW: \.isRAW) {
             try await service.loadSource($0, in: session)

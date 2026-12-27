@@ -26,9 +26,7 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | FS-02.03 §3 section Status | Rating, Flag, Original · In iCloud | khung FS-21: Rating and Flag là section sửa được đầu inspector (như Mac FS-18.02 §6); Status chỉ còn Original · In iCloud |
 | FS-02.03 §3 · FS-02.03b §1–§2 | cột Photo Info 360, tiêu đề + Done, phím I | inspector không tiêu đề, đóng bằng toolbar; I và ⌥⌘I bật/tắt, ⌘I mở inspector tại Get Info (Get Info nằm trong inspector, row 22f2) |
 | FS-02.01b AC-7, AC-10, AC-12 | Esc, ←/→ trên viewer toàn màn | giữ phím, viewer trong cửa sổ, Esc về lưới |
-| FS-03.17 §3 (phần iPad) · FS-03.17a (cả file, người dùng 2026-11-22) | cột 280, băng đĩa, dải 6 công cụ, phẳng không gập | toolbar + segmented, inspector 360 gập được, Presets ở sidebar; 17a ghi "thay bởi FS-21" (row 19b làm) |
-| FS-03.18 §6 (băng rộng) | iPad: Back · … · Undo · Redo · Fit · `⋯` · Compare · Save, `⋯` tới khi FS-21 | Compare cuối ngay trước Save; `⋯` **chờ người dùng** (blocked-ask row 21) |
-| FS-03.07 §4 + AC-11, AC-13 | hai pane, cột 400, nút chính ghim đáy | inspector 360, nút chính trên toolbar; dọc giữ cột ([02b §2](02b-screens.md)) |
+| FS-28.01 §4 + AC-11, AC-13 | hai pane, cột 400, nút chính ghim đáy | inspector 360, nút chính trên toolbar; dọc giữ cột ([02b §2](02b-screens.md)) |
 | FS-06.01 §2–§5 | tab Collections, hero 260, tile 192 | hàng Albums trong sidebar mở trang album; hero 764×150, tile 159 |
 | FS-06.06 §7 · FS-06.06b §4 + AC-18 | ~~thẻ xếp gạch ≥ 400, thanh dưới giữa màn~~ | **không đổi nữa**: FS-06.06 màn rộng (người dùng 2026-11-16, một hàng, lọc 340 giữa) thắng bản "danh sách 360 + chi tiết" của FS-21; FS-21 chỉ đặt nó vào khung |
 | FS-07.01 §6 · FS-07.03 AC-12, AC-29, AC-30 | 3 cột ở iPad ngang 1344pt | 3 cột 328 ở 1016pt; `+` trên toolbar giữ hai mục |
@@ -40,7 +38,6 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | FS-11b §1–§2 + AC-1, AC-4 | hai pane, cột 400, Save/Share ghim đáy | inspector 360; Share… và Save to Photos trên toolbar; dọc giữ cột 360 |
 | FS-15 README · 02 §1, 02c | lối vào ⋯ › Upload to; Uploaded to Server trong Utilities | giữ, thêm ⇧⌘U; hàng On Server trong sidebar |
 | FS-17 README · 01 §1, §4 (regular) | iPad duyệt server rồi Import to Library | server là nguồn được index (FS-19); không Import to Library, Save to Photos là lệnh xuất |
-| FS-12.03 / 03b / 04b / 09 / 10 / 10b / 16 (hàng iPad) | số Video Studio iPad kiểu Mac (khối M, đã viết 10-04, code M1–M12 xong) | **FS-21 là chủ việc từ 2026-11-22** (khối M); số giữ ở FS-12, FS-21 [02b §5](02b-screens.md) trỏ tới; còn parity + F1–F7 |
 
 ## 2. DESIGN.md
 
@@ -76,7 +73,6 @@ Luật gộp: sửa trong cùng lượt với code của AC tương ứng (docs/
 | FS-06.06 / 06b (⋯ của nhóm Duplicates) | thêm Keep All N Photos |
 | FS-07.01b (⋯ của thẻ Statistics) | thêm đổi kiểu biểu đồ (donut/cột, cột/đường) |
 | FS-02 README · FS-02.03b §2 | Viewer và Photo Info theo sáng/tối, bỏ "luôn tối" — mọi thiết bị |
-| FS-03.13 · 13a · 13b · 17b · 17c | tên công cụ Edit → **Adjust**, Transform → **Crop**; bố cục iPhone, Duo giữ nguyên |
 | FS-08.01 §2–§3 · 01b §1 + AC-2, AC-3, AC-5, AC-6, AC-8 · FS-08.02 | mục Photo Library → **Sources** mọi thiết bị; pane không có thẻ Your library |
 | FS-09 §2 | câu 4 thẻ chào "Your photos stay where they are" mọi thiết bị |
 | FS-17 · FS-15 (iPhone, Duo) | server cũng là nguồn được index trên iPhone, Duo (FS-19) |

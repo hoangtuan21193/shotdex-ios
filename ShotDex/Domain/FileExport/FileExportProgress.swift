@@ -1,6 +1,6 @@
 import Foundation
 
-/// The running sheet's numbers (FS-03.07c §2): `Exporting 212 of 500`, the
+/// The running sheet's numbers (FS-28.03 §2): `Exporting 212 of 500`, the
 /// bytes and time left, and the file being made with its step.
 struct FileExportProgress: Sendable, Equatable {
     var total = 0

@@ -7,7 +7,7 @@ import ShotDexKit
 /// edit — carrying the RAW's metadata filtered by the share's level.
 enum ShareRAWRenderer {
     enum Failure: Error, Equatable {
-        /// iOS on this device cannot decode the RAW (FS-03.04b).
+        /// iOS on this device cannot decode the RAW (FS-28.04).
         case unreadable
         case cannotWrite
     }

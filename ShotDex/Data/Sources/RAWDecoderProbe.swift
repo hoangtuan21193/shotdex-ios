@@ -4,7 +4,7 @@ import Photos
 import ShotDexKit
 import UniformTypeIdentifiers
 
-/// What the verdict pass asks of the system (FS-03.04b §2), behind a
+/// What the verdict pass asks of the system (FS-28.04 §2), behind a
 /// protocol so tests can play a decoder that refuses everything.
 protocol RAWDecoderProbing: Sendable {
     /// `CIRAWFilter.supportedCameraModels`: 930 entries on iOS 26.5.

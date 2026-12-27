@@ -7,7 +7,7 @@
 | Trạng thái | accepted — người dùng 2026-10-14 |
 | Tiến độ | **chuyển sang Movik** (2026-10-16) — người dùng chốt ShotDex chỉ là app ảnh; Movies (FS-23) chép sang app riêng Movik, repo `movik-ios`, và gỡ hẳn khỏi ShotDex (code, test, Info.plist, VLCKit, docs FS-23, board phim; bảng phim xoá bằng `v39-dropMovies`). Phần AI Search của FS-08.07 ở lại ShotDex. File này giữ làm hồ sơ. Trước đó (2026-10-15): 36/36 task đã commit, 41/66 AC xanh |
 | Nguồn | phản hồi người dùng 2026-10-14 |
-| Spec sinh ra từ đây | [FS-23](../02-functional-spec/FS-23-offline-movies/README.md) · [FS-08.07](../02-functional-spec/FS-08-settings/07-ai-providers.md) |
+| Spec sinh ra từ đây | FS-23 · [FS-08.07](../02-functional-spec/FS-08-settings/07-ai-providers.md) |
 
 ## Problem — vấn đề
 

@@ -58,7 +58,7 @@ Utilities · dấu trên lưới · lịch sử upload trong Photo Info.
   thiếu 4 byte ở nhánh STATUS_PENDING, nên có lúc phân tích một gói chưa nhận đủ và **trap** (app chết) — tái hiện
   bằng Choose… share trên simulator; main đã sửa nhưng chưa có bản phát hành. Có bản mới thì quay về ghim theo phiên bản.
 - Loại các thư viện bọc libsmb2 / libssh: LGPL, không hợp phân phối qua App Store.
-- Cả hai chỉ app chính link; kit và extension không thấy chúng ([EX-01](../../03-extensions-and-integrations/EX-01-shotdexkit-and-edit-extension.md)).
+- Cả hai chỉ app chính link; kit và extension không thấy chúng ([EX-01](../../03-extensions-and-integrations/EX-01-shotdexkit.md)).
 
 ## 4. Dữ liệu
 
