@@ -515,7 +515,6 @@
 				Features/Shared/HitTarget.swift,
 				Features/Shared/ICloudDownloadRing.swift,
 				Features/Shared/LazyShareBatch.swift,
-				"Features/Shared/MetadataLevel+Labels.swift",
 				Features/Shared/NumericRangeField.swift,
 				Features/Shared/OriginalDownloadModal.swift,
 				Features/Shared/PhotoCommand.swift,

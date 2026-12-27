@@ -196,10 +196,13 @@ final class MacUIDriverTests: XCTestCase {
             let bar = app.menuBars.menuBarItems[top]
             guard bar.waitForExistence(timeout: 5) else { throw DriverError.notFound("menu \(top)") }
             bar.click()
+            // Each name inside the menu before it: Markup is in Image › Create and in Image › Editor.
+            var menu = bar
             for part in parts.dropFirst() {
-                let item = app.menuBars.menuItems[part]
+                let item = menu.menuItems[part]
                 guard item.waitForExistence(timeout: 5) else { throw DriverError.notFound("menu item \(part)") }
                 item.click()
+                menu = item
             }
         case "typeText":
             guard let text = step.text else { throw DriverError.missing("text") }

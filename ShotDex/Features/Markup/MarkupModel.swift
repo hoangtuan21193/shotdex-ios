@@ -408,8 +408,13 @@ final class MarkupModel {
         case .text:
             let text = resolved(layer.text).replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
             return text.isEmpty ? String(localized: "Empty text", comment: "Markup: name of a text layer with nothing in it") : text
-        case .image, .shape, .magnifier, .drawing: return "\(Self.kindName(of: layer)) \(number(of: layer))"
+        case .image, .shape, .magnifier, .drawing: return numberedName(of: layer)
         }
+    }
+
+    /// The user's name for the layer, else its kind and number: Text 1, Arrow 2.
+    func numberedName(of layer: PhotoOverlay) -> String {
+        layer.name.isEmpty ? "\(Self.kindName(of: layer)) \(number(of: layer))" : layer.name
     }
 
     /// What the layer is, whatever the user called it.
@@ -678,7 +683,32 @@ final class MarkupModel {
 
     /// Folder and server photos are never changed; nor is one Photos will not
     /// let go of, a shared album's.
-    var canChangePhoto: Bool { origin.asset?.canPerform(.content) == true }
+    var canChangePhoto: Bool {
+        #if DEBUG
+        if demoPhotos != nil { return true }
+        #endif
+        return origin.asset?.canPerform(.content) == true
+    }
+
+    /// The photo is one in Photos: a copy goes there, not beside a file.
+    var isInPhotos: Bool {
+        #if DEBUG
+        if demoPhotos != nil { return true }
+        #endif
+        return origin.asset != nil
+    }
+
+    #if DEBUG
+    /// The Mac demo's Photos library, which is files and never PhotoKit.
+    struct DemoPhotos {
+        /// Takes the copy just written; returns the new photo's id.
+        let add: @MainActor (URL) async throws -> String
+        /// Takes the edit and its drawn picture for the open photo.
+        let change: @MainActor (PhotoEditRecipe, URL) async throws -> String
+    }
+
+    @ObservationIgnored var demoPhotos: DemoPhotos?
+    #endif
 
     /// A new flat photo in Photos, or a new file beside a folder photo.
     /// Nil on failure: the layers stay, and `errorMessage` says why.
@@ -695,6 +725,11 @@ final class MarkupModel {
             case .fileCopy(let file):
                 let url = try await EditedCopyWriter(renderer: self.service.renderer)
                     .write(drawn, of: file.url, format: format, metadata: metadata)
+                #if DEBUG
+                if let demoPhotos = self.demoPhotos {
+                    return Saved(result: .copy(assetID: try await demoPhotos.add(url)), fellBackToJPEG: false)
+                }
+                #endif
                 return Saved(result: .file(url), fellBackToJPEG: format == .heic && !PhotoEditingService.supportsHEICEncoding)
             case .serverFile:
                 throw PhotoEditingError.unavailable
@@ -705,6 +740,13 @@ final class MarkupModel {
     /// Changes the photo itself. Photos keeps the original.
     func saveChanges() async -> Saved? {
         await save { session, source, recipe in
+            #if DEBUG
+            if let demoPhotos = self.demoPhotos, let file = self.origin.fileCopy {
+                let drawn = try await EditedCopyWriter(renderer: self.service.renderer)
+                    .write(recipe.expandingTokens(self.tokens), of: file.url, format: .jpeg)
+                return Saved(result: .changed(assetID: try await demoPhotos.change(recipe, drawn)), fellBackToJPEG: false)
+            }
+            #endif
             // The viewer adds the turn ShotDex keeps to what Photos holds:
             // take it out here, layers with it, or it would be there twice.
             let recipe = Self.turned(recipe, -self.shotDexTurns)

@@ -1,7 +1,6 @@
 import CoreGraphics
 import CoreImage
 import ImageIO
-import UniformTypeIdentifiers
 import Foundation
 import GRDB
 import os
@@ -1017,8 +1016,6 @@ final class MacEditorModel {
     /// A layer picked in the list or just added (not text): the photo takes the keys, so Delete reaches it.
     var givesCanvasKeys = 0
     var selectedOverlay: PhotoOverlay? { recipe.overlays.first { $0.id == selectedOverlayId } }
-    /// Where a signature or picture layer's image is kept (the kit's store, shared with the renderer).
-    nonisolated static let overlayImages = OverlayImageStore()
 
     /// Add Layer: a text, a shape or a magnifier in its kind's default place, picked.
     func addOverlay(_ overlay: PhotoOverlay) {
@@ -1035,20 +1032,7 @@ final class MacEditorModel {
     func addImageOverlay(from url: URL) {
         let photo = currentId, generation = self.generation
         Task { [weak self] in
-            let id: UUID? = await Task.detached(priority: .userInitiated) {
-                // At most 2048 px: the renderer keeps these images whole in its cache.
-                guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                      let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                          kCGImageSourceCreateThumbnailFromImageAlways: true,
-                          kCGImageSourceThumbnailMaxPixelSize: 2048,
-                          kCGImageSourceCreateThumbnailWithTransform: true,
-                      ] as CFDictionary) else { return nil }
-                let data = NSMutableData()
-                guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { return nil }
-                CGImageDestinationAddImage(destination, image, nil)
-                guard CGImageDestinationFinalize(destination) else { return nil }
-                return try? Self.overlayImages.store(pngData: data as Data)
-            }.value
+            let id = await MacMarkupImages.add(from: url)
             // Another photo opened meanwhile: the picture is not this one's.
             guard let self, photo == self.currentId, generation == self.generation else { return }
             guard let id else {

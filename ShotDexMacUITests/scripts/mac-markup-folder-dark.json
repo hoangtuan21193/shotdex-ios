@@ -1,0 +1,368 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexDemoSources",
+    "-ShotDexAppearance",
+    "dark"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "All Photos",
+   "type": "staticText",
+   "seconds": 15
+  },
+  {
+   "action": "wait",
+   "seconds": 4
+  },
+  {
+   "action": "resize",
+   "width": 1240,
+   "height": 780
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "resize",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "2026 Japan",
+   "type": "staticText",
+   "index": 0
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "click",
+   "x": 0.297,
+   "y": 0.273
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "menu",
+   "text": "Image>Create>Markup"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.add.text",
+   "seconds": 15
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "key",
+   "text": "i",
+   "modifiers": "option,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "assertMissing",
+   "label": "markup.add.text"
+  },
+  {
+   "action": "key",
+   "text": "i",
+   "modifiers": "option,cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "click",
+   "label": "markup.add.line"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "key",
+   "text": "z",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "assertMissing",
+   "label": "markup.row"
+  },
+  {
+   "action": "click",
+   "label": "markup.add.oval"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "key",
+   "text": "delete"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "assertMissing",
+   "label": "markup.row"
+  },
+  {
+   "action": "click",
+   "label": "markup.add.rectangle"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "click",
+   "label": "Red"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "markup.add.text"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "typeText",
+   "text": "Catalina\r"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "01-markup"
+  },
+  {
+   "action": "dump",
+   "name": "01-markup"
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.save.copy"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertMissing",
+   "label": "markup.save.changes"
+  },
+  {
+   "action": "click",
+   "label": "HEIC"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "screenshot",
+   "name": "02-save"
+  },
+  {
+   "action": "dump",
+   "name": "02-save"
+  },
+  {
+   "action": "click",
+   "label": "markup.save.copy"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "03-toast"
+  },
+  {
+   "action": "wait",
+   "seconds": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "04-grid"
+  },
+  {
+   "action": "dump",
+   "name": "04-grid"
+  },
+  {
+   "action": "doubleClick",
+   "x": 0.17,
+   "y": 0.273
+  },
+  {
+   "action": "waitFor",
+   "label": "viewer.markup",
+   "seconds": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "05-viewer"
+  },
+  {
+   "action": "dump",
+   "name": "05-viewer"
+  },
+  {
+   "action": "click",
+   "label": "viewer.markup"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.add.text",
+   "seconds": 15
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertMissing",
+   "label": "markup.row"
+  },
+  {
+   "action": "key",
+   "text": "[",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "viewer.markup"
+  },
+  {
+   "action": "click",
+   "label": "viewer.markup"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.add.text",
+   "seconds": 15
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "resize",
+   "width": 1024,
+   "height": 700
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "markup.add.text"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "typeText",
+   "text": "Catalina\r"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "06-small"
+  },
+  {
+   "action": "dump",
+   "name": "06-small"
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.save.copy"
+  },
+  {
+   "action": "click",
+   "label": "JPEG"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "click",
+   "label": "markup.save.cancel"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "resize",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "quit"
+  }
+ ]
+}

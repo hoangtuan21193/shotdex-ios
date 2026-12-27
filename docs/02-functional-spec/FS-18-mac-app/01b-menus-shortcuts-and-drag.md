@@ -33,7 +33,7 @@ phần theo ngữ cảnh.
 | View | Hide Sidebar ⌃⌘S · Show Inspector ⌥⌘I · Hide Toolbar ⌥⌘T · Customize Toolbar… · Play Slideshow ⌥⌘S · Enter Full Screen ⌃⌘F |
 | Image | Edit ⌘E · Compare ⌥⌘C · Quick Look Space · Get Info ⌘I · Rotate Counterclockwise ⌘R · Rotate Clockwise ⌥⌘R |
 | Image | Favorite . · Rating ▸ 0–5 · Pick P · Reject X · Clear Flag U · Start Culling Pass ⌥⌘P · Keywords… ⇧⌘K |
-| Image | Adjust Date and Time… · Adjust Location… · Editor ▸ · Create ▸ (Collage… · Video Project…) · Combine Photos ▸ (Focus Stack… · Panorama… · HDR… · Stack Exposures…) · Resize… |
+| Image | Adjust Date and Time… · Adjust Location… · Editor ▸ · Create ▸ (Collage… · Markup · Video Project…) · Combine Photos ▸ (Focus Stack… · Panorama… · HDR… · Stack Exposures…) · Resize… |
 | Image | Keep Only This · Merge N Groups… · Rescan Duplicates · Move N Rejected… (§1) · Duplicate ⌘D · Hide ⌘L · Move to Trash ⌘⌫ |
 | Go | Back ⌘[ · Forward ⌘] · Enclosing Album ⌘↑ · All Photos ⌥⌘1 · Favorites ⌥⌘2 · Videos ⌥⌘3 · RAW ⌥⌘4 · Recently Added ⌥⌘5 · Statistics ⌥⌘6 |
 | Go | Backup ⌥⌘B (FS-22.06) · On This Day · Albums · Duplicates · Collages · Video Projects · On Server · Go to Date… (không phím) |

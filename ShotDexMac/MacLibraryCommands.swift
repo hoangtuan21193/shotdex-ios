@@ -40,6 +40,9 @@ struct MacLibraryTarget {
     var chooseFrames: () -> Void
     /// Image › Create › Collage… (FS-18.04 §4c).
     var collage: () -> Void
+    /// Image › Create › Markup and the viewer's Markup (FS-05.05 §2): the
+    /// viewer's photo, else the one photo selected; nil with none, several or a video.
+    var markup: (() -> Void)? = nil
     /// File › New Video Project and Image › Create › Video Project…
     /// (FS-18.04 §5a): the selection, in grid order.
     var videoProject: () -> Void
@@ -376,6 +379,8 @@ struct MacImageCommands: Commands {
             Menu(String(localized: "Create", comment: "Mac menu: Image › Create (submenu)")) {
                 Button(String(localized: "Collage…", comment: "Mac menu: Image › Create › Collage…")) { library?.collage() }
                     .disabled(library?.hasSelection != true)
+                Button(MacCommand.markup.title) { library?.markup?() }
+                    .disabled(library?.markup == nil)
                 // With nothing selected it says what to select (FS-18.04 §5a).
                 Button(String(localized: "Video Project…", comment: "Mac menu: Image › Create › Video Project…")) { library?.videoProject() }
             }

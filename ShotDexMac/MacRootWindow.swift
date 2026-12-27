@@ -76,6 +76,11 @@ struct MacRootWindow: View {
     @State private var combine: MacCombineSession?
     /// Image › Create › Collage… open (board `MAC_Collage`).
     @State private var collage: MacCollageModel?
+    /// Image › Create › Markup and the viewer's Markup open (board `MAC_Markup`).
+    @State private var markup: MacMarkupSession?
+    @State private var isOpeningMarkup = false
+    /// The sidebar as it was before Markup over the grid hid it.
+    @State private var columnsBeforeMarkup: NavigationSplitViewVisibility?
     /// Image › Choose Frames… open (board `MAC_BurstFrames`).
     @State private var burstFrames: MacBurstFramesModel?
     /// Panorama… reading which photos can be frames: a second ask waits.
@@ -272,7 +277,7 @@ struct MacRootWindow: View {
     /// A page has the window and hides the sidebar itself (viewer, editor, a tool, a culling pass).
     private var pageOwnsWindow: Bool {
         viewerId != nil || editor != nil || resize != nil || videoCompress != nil || burstFrames != nil
-            || collage != nil || combine != nil || cullRequest != nil
+            || collage != nil || combine != nil || markup != nil || cullRequest != nil
     }
 
     /// The screen's inspector is open: the sidebar then needs 1280pt, not 1100.
@@ -311,12 +316,12 @@ struct MacRootWindow: View {
     private var root: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar
-                // The editor and a culling pass hide the sidebar for themselves and draw
-                // their own left-hand buttons (boards `MAC_Edit`, `MAC_Cull`): no sidebar
+                // The editor, Markup and a culling pass hide the sidebar for themselves and draw
+                // their own left-hand buttons (boards `MAC_Edit`, `MAC_Markup`, `MAC_Cull`): no sidebar
                 // toggle there — it would bring the Library's sidebar over the page, and
                 // its 44pt is what Move N Rejected… needs at 1024 (AC-1, AC-4). On the
                 // sidebar column: that is where the split view looks for the removal.
-                .toolbar(removing: editor != nil || cullRequest != nil ? .sidebarToggle : nil)
+                .toolbar(removing: editor != nil || cullRequest != nil || markup != nil ? .sidebarToggle : nil)
         } detail: {
             if let editor {
                 MacEditorPage(model: editor, showsInspector: $editorShowsInspector, zoom: $editorZoom, asksRevert: $asksEditorRevert,
@@ -342,6 +347,12 @@ struct MacRootWindow: View {
                     collagesRevision += 1
                 }
                     .id(collage.id)
+            } else if let markup {
+                MacMarkupPage(session: markup) { saved in
+                    self.markup = nil
+                    if let saved { markupSaved(saved, of: markup) }
+                }
+                    .id(markup.id)
             } else if let combine {
                 MacCombinePage(session: combine) { self.combine = nil }
                     .id(combine.id)
@@ -453,6 +464,17 @@ struct MacRootWindow: View {
                 columnVisibility = .detailOnly
             }
         }
+        // Over the viewer the sidebar is already hidden, and stays so on the way back.
+        .onChange(of: markup == nil) { _, closed in
+            if !closed {
+                guard viewerId == nil else { return }
+                columnsBeforeMarkup = columnVisibility
+                columnVisibility = .detailOnly
+            } else if let before = columnsBeforeMarkup {
+                columnVisibility = sidebarAfterPage(before)
+                columnsBeforeMarkup = nil
+            }
+        }
         .onChange(of: cullRequest == nil) { _, closed in
             guard closed, let before = columnsBeforeCull else { return }
             columnVisibility = sidebarAfterPage(before)
@@ -488,6 +510,7 @@ struct MacRootWindow: View {
             combine = nil
             collage?.close()
             collage = nil
+            markup = nil
             burstFrames = nil
             combineToken += 1
             if new?.isOpenedFromAlbums == true, old?.isOpenedFromAlbums != true { backTarget = old }
@@ -1685,7 +1708,7 @@ struct MacRootWindow: View {
         // A selection counts only where the grid or the viewer is on screen: on
         // Duplicates, Collages, a tool page… a selection kept from the grid must
         // not be trashed, hidden or shared by a menu key (review row 46).
-        let showsPhotos = editor == nil && resize == nil && combine == nil && collage == nil
+        let showsPhotos = editor == nil && resize == nil && combine == nil && collage == nil && markup == nil
             && videoCompress == nil && burstFrames == nil && commonPhotosRunId == nil
             && (viewerId != nil || (self.selection.map(isGridPlace) ?? false))
         let duplicates = dependencies.duplicates
@@ -1817,6 +1840,9 @@ struct MacRootWindow: View {
                     collage = model
                 }
             },
+            markup: showsPhotos ? MacLibraryTarget.exportedPhoto(viewer: viewerId, selection: ids).flatMap { id in
+                isVideo(id) ? nil : { openMarkup(id) }
+            } : nil,
             videoProject: {
                 MacVideoStudioRequest.newProject(ids: ids, dependencies: dependencies, openWindow: openWindow)
             },
@@ -1873,10 +1899,10 @@ struct MacRootWindow: View {
             },
             // The toolbars' ◀, Edit, Share and sidebar button, as menu rows (AC-17).
             // A tool page (Resize, Combine, a burst…) has its own ◀ and ⌘[: the menu row stays out of its way.
-            back: editor != nil || resize != nil || combine != nil || collage != nil || videoCompress != nil
+            back: editor != nil || resize != nil || combine != nil || collage != nil || markup != nil || videoCompress != nil
                 || burstFrames != nil || commonPhotosRunId != nil ? nil
                 : viewerId != nil ? { viewerId = nil } : canGoBack ? { goBack() } : nil,
-            edit: viewerId != nil && viewerEditable && editor == nil ? { openEditor() } : nil,
+            edit: viewerId != nil && viewerEditable && editor == nil && markup == nil ? { openEditor() } : nil,
             export: showsPhotos && MacLibraryTarget.exportedPhoto(viewer: viewerId, selection: ids) != nil
                 ? { MacLibraryTarget.exportedPhoto(viewer: viewerId, selection: ids).map(photoMenu.export) } : nil,
             share: showsPhotos && !(viewerId.map { [$0] } ?? ids).isEmpty
@@ -2540,6 +2566,90 @@ struct MacRootWindow: View {
         editor = model
     }
 
+    /// Markup on one photo (FS-05.05 §2). What cannot open is said, and
+    /// everything stays where it was.
+    private func openMarkup(_ id: String) {
+        guard markup == nil, editor == nil, !isOpeningMarkup else { NSSound.beep(); return }
+        isOpeningMarkup = true
+        let token = combineToken
+        Task {
+            defer { isOpeningMarkup = false }
+            do throws(MacMarkupSession.Refusal) {
+                let session = try await MacMarkupSession.make(photoId: id, dependencies: dependencies)
+                // Somewhere else by now: it does not open over it.
+                guard token == combineToken, !pageOwnsWindow || viewerId == id, editor == nil else { return }
+                markup = session
+            } catch {
+                MacMarkupSession.say(error)
+            }
+        }
+    }
+
+    /// Markup closed with something saved: a new photo in Photos opens in the
+    /// viewer; a file beside the original is said, and its folder read again.
+    private func markupSaved(_ saved: MarkupModel.Saved, of session: MacMarkupSession) {
+        var lines: [String] = []
+        switch saved.result {
+        case .changed: break
+        case .file(let url):
+            lines.append(String(localized: "Saved \(url.lastPathComponent) next to the original.",
+                                comment: "Editor banner after Save as Copy on a file photo"))
+            let copies = OpenCopyQueries(database: dependencies.database), sources = dependencies.sourcesModel, photoId = session.photoId
+            Task {
+                let source = await Task.detached { try? copies.openCopy(photoId: photoId)?.sourceId }.value
+                guard let source else { return }
+                await sources.readWhenFree(sourceId: source)
+                library?.reload()
+            }
+        case .copy(let id): showCopy(id)
+        }
+        if saved.fellBackToJPEG {
+            lines.append(String(localized: "This Mac can’t write HEIC, so the copy is a JPEG.",
+                                comment: "Mac Markup: HEIC was asked for and could not be written"))
+        }
+        guard !lines.isEmpty else { return }
+        let line = lines.joined(separator: " ")
+        Task {
+            // The save sheet is still going away, and only the front window
+            // takes a line: said again until it is up.
+            for _ in 0..<20 {
+                MacDependencies.showToast(line)
+                if MacToast.showingLine == line { return }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
+    }
+
+    /// The viewer on a photo that has only just come into Photos, once the
+    /// grid has it; an album or a filter may leave it out, and then it is said.
+    private func showCopy(_ id: String) {
+        guard let library else { return }
+        library.reload()
+        let token = combineToken
+        Task {
+            for _ in 0..<40 {
+                guard token == combineToken, markup == nil else { return }
+                if library.items.contains(where: { $0.assetId == id }) {
+                    // `viewerPositions` is built from the rows: without the
+                    // photo in it the viewer would step off it at once.
+                    if viewerId == nil { photoSelection?.set([id]) }
+                    for _ in 0..<40 where viewerPositions[id] == nil { try? await Task.sleep(for: .milliseconds(50)) }
+                    if viewerPositions[id] != nil { viewerId = id }
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            MacDependencies.showToast(String(localized: "Saved to Photos", comment: "Mac editor toolbar: Done wrote the edit a moment ago"))
+        }
+    }
+
+    private func isVideo(_ id: String) -> Bool {
+        guard let library, let position = viewerPositions[id] else { return false }
+        let flat = selection == .onThisDay ? position : library.items.count - 1 - position
+        guard library.items.indices.contains(flat), library.items[flat].assetId == id else { return false }
+        return MediaKind(storedValue: library.items[flat].mediaType) == .video
+    }
+
     /// The viewer's toolbar (board `MAC_Viewer`): back to the grid, then
     /// Fit ▾ · Favorite · Rotate · Share · inspector · Edit.
     @ToolbarContentBuilder
@@ -2571,6 +2681,12 @@ struct MacRootWindow: View {
                       systemImage: isFavorite ? "heart.fill" : "heart")
             }
             .help(MacCommand.favorite.help)
+            Button { if let viewerId { openMarkup(viewerId) } } label: {
+                Label(MacCommand.markup.title, systemImage: "pencil.tip.crop.circle")
+            }
+            .disabled(viewerId.map(isVideo) ?? true)
+            .help(MacCommand.markup.help)
+            .accessibilityIdentifier("viewer.markup")
             // Rotate comes with the Mac editor; a dead icon would weaken the live ones beside it.
             Menu {
                 ForEach(MacPhotoMenu.shareServices, id: \.title) { service in

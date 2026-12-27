@@ -49,6 +49,7 @@ enum MacDemoLibrary {
         LibraryPlace.albumAssetIds = { albumPhotoIds($0) }
         let dependencies = MacDependencies(database: database, photoLibrary: PhotoLibraryService(),
                                            originalCheck: originalCheckState.map { _ in originalCheckEnvironment(database) })
+        readsFiles(of: dependencies)
         // A database file kept from an earlier launch is seeded once.
         guard isNewFile else { return dependencies }
         // `emptyLibrary`: the first run has nothing — no rows, backups or
@@ -1005,7 +1006,65 @@ enum MacDemoLibrary {
                             displayPath: MacPhotoFiles.displayPath(url), provider: MacPhotoFiles.provider(url))
     }
 
+    /// Pictures that stand in for a photo's own: what Markup saved, and the
+    /// files of a folder added in the demo (`-ShotDexDemoSources`).
+    private static let replaced = OSAllocatedUnfairLock(initialState: [String: CGImage]())
+    /// The file of a photo that came from a folder added in the demo.
+    nonisolated(unsafe) private static var ownFile: (String) -> URL? = { _ in nil }
+
+    /// Not one of the demo's made-up photos: it has a file in a folder.
+    static func isOwnFile(_ id: String) -> Bool { !id.hasPrefix("demo-") }
+
+    @MainActor
+    private static func readsFiles(of dependencies: MacDependencies) {
+        let copies = OpenCopyQueries(database: dependencies.database), roots = dependencies.folderRoots
+        ownFile = { id in
+            guard let copy = try? copies.openCopy(photoId: id), let path = copy.relativePath else { return nil }
+            return roots.fileURL(sourceId: copy.sourceId, relativePath: path)
+        }
+    }
+
+    /// Photos for Markup in the demo: copies become photos of their own, a
+    /// change is kept for this launch, and the files stay in the temporary folder.
+    @MainActor
+    static func markupPhotos(photoId: String, dependencies: MacDependencies) -> MarkupModel.DemoPhotos {
+        MarkupModel.DemoPhotos(
+            add: { url in
+                let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ShotDexExportTest/Photos", isDirectory: true)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let target = folder.appendingPathComponent(url.lastPathComponent)
+                try? FileManager.default.removeItem(at: target)
+                try FileManager.default.moveItem(at: url, to: target)
+                guard var row = try LibraryQueries(database: dependencies.database).metadata(assetId: photoId),
+                      let image = MacViewerPhoto.read(target, maxPixel: 0) else { throw PhotoEditingError.cannotEncode }
+                row.assetId = "demo-saved-" + UUID().uuidString
+                row.originalFilename = target.lastPathComponent
+                try dependencies.metadataStore.saveBatch([row], cursorAssetId: nil)
+                let id = row.assetId
+                replaced.withLock { $0[id] = image }
+                return id
+            },
+            change: { recipe, url in
+                if ProcessInfo.processInfo.arguments.contains("-ShotDexDemoDoneFails") { throw PhotoEditingError.cannotEncode }
+                guard let image = MacViewerPhoto.read(url, maxPixel: 0) else { throw PhotoEditingError.cannotEncode }
+                try? FileManager.default.removeItem(at: url)
+                MacDemoPhotosEditor.commit(recipe, for: photoId)
+                replaced.withLock { $0[photoId] = image }
+                // The turn is in the picture now.
+                dependencies.rotations.set(photoId, recipe: nil)
+                dependencies.pictureChanged(photoId)
+                return photoId
+            }
+        )
+    }
+
     static func picture(for assetId: String) -> CGImage? {
+        if let image = replaced.withLock({ $0[assetId] }) { return image }
+        if isOwnFile(assetId) {
+            guard let image = ownFile(assetId).flatMap({ MacViewerPhoto.read($0, maxPixel: 0) }) else { return nil }
+            replaced.withLock { $0[assetId] = image }
+            return image
+        }
         guard !pictures.isEmpty else { return nil }
         let index = abs(assetId.hashValue == 0 ? 0 : Int(assetId.split(separator: "-").last.flatMap { Int($0) } ?? 0))
         let day = Int(assetId.split(separator: "-").dropFirst().first.flatMap { Int($0) } ?? 0)
@@ -1014,7 +1073,9 @@ enum MacDemoLibrary {
 
     /// The demo pictures as JPEG files (Quick Look, Share), one per id.
     static func pictureFiles(for ids: [String]) -> [URL] {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ShotDexDemo", isDirectory: true)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+            // Kept between launches: the large pictures are other photos.
+            ProcessInfo.processInfo.arguments.contains("-ShotDexDemoLargePhotos") ? "ShotDexDemoLarge" : "ShotDexDemo", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return ids.compactMap { id in
             let url = folder.appendingPathComponent("\(id).jpg")

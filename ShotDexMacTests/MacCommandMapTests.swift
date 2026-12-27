@@ -33,7 +33,7 @@ struct MacCommandMapTests {
         let expected: [(MacCommand, MacCommand.Toolbar)] = [
             (.back, .library), (.forward, .library), (.toggleSidebar, .library), (.asGrid, .library),
             (.asList, .library), (.filterAndSort, .library), (.share, .library), (.toggleInspector, .library),
-            (.back, .viewer), (.zoomToFit, .viewer), (.favorite, .viewer), (.share, .viewer), (.edit, .viewer),
+            (.back, .viewer), (.zoomToFit, .viewer), (.favorite, .viewer), (.share, .viewer), (.edit, .viewer), (.markup, .viewer),
             (.toggleSidebar, .editor), (.undo, .editor), (.redo, .editor), (.showOriginal, .editor),
             (.saveAndExport, .editor), (.revertToOriginal, .editor), (.editorDone, .editor), (.editorCrop, .editor),
             (.back, .cull), (.asLoupe, .cull), (.asGrid, .cull), (.rating, .cull), (.pick, .cull), (.reject, .cull),

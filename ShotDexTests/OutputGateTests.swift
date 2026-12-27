@@ -352,7 +352,6 @@ enum GateCallSites {
     static let notOnMac: [PaidAction: String] = [
         .viewerTrim: "no video trim on the Mac",
         .editorSaveAsCopy: "Save as Copy is in the Save and Export sheet (.photoExport)",
-        .markupSave: "no Markup screen on the Mac yet (FS-05, plan task 12)",
         .serverEditSave: "no editing of server photos on the Mac (FS-17.06 is iOS)",
     ]
 

@@ -129,7 +129,7 @@ AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn g
 | AC-46 | có 1 chữ ký đã lưu | Sign → chọn | thêm lớp chữ ký, tô và đổi cỡ được | `MarkupModelTests` + ảnh |
 | AC-47 | logo PNG nền trong | Image → chọn | nền vẫn trong ở bản lưu | `MarkupModelTests` |
 | AC-48 | Duo mở, đang ở lớp chữ | gập rồi mở máy | lớp, lựa chọn và Undo còn nguyên | máy ảo iPhone Duo 27.1, 2026-12-27: đang sửa ở màn ngoài rồi đổi cửa sổ sang 951×669 và 669×951 (`devicectl appResize`): lớp, lựa chọn, Undo còn nguyên. Bản lề thật: chưa |
-| AC-49 | iPhone, iPad, Duo trong, Duo ngoài, Mac | so màn Markup với board | mọi thứ board vẽ đều có, lệch ≤ 2pt; thứ thừa chỉ được là hàng thuộc tính ở §6 mà board không vẽ | `Tools/design-board compare`, 2026-12-27: iPhone, iPad ngang và dọc, Duo ngoài, Duo trong ngang và dọc; phần còn lệch ở dưới. Mac: chưa |
+| AC-49 | iPhone, iPad, Duo trong, Duo ngoài, Mac | so màn Markup với board | mọi thứ board vẽ đều có, lệch ≤ 2pt; thứ thừa chỉ được là hàng thuộc tính ở §6 mà board không vẽ | `Tools/design-board compare`, 2026-12-27: iPhone, iPad ngang và dọc, Duo ngoài, Duo trong ngang và dọc; phần còn lệch ở dưới. Mac: `mac-markup-dark.json`, cùng ngày |
 
 **Còn lệch board quá 2pt**, giữ có chủ ý (2026-12-27; vùng chạm 44pt lớn hơn hình vẽ thì không tính):
 
@@ -141,6 +141,8 @@ AC-26…AC-38 đo trên panel lớp cũ; hành vi giữ nguyên nên test còn g
 | Duo ngoài | sheet Save lệch 5–14pt, trải hết bề ngang | sheet của hệ thống |
 | iPhone | menu `⋯`: lệch 8pt ngang, 50–70pt dọc, hàng 42pt; ảnh thấp hơn 5pt | menu của hệ thống |
 | Duo trong, ngang | nút Presets thấp hơn 33pt | đo trong cửa sổ không có vùng an toàn dưới |
+| Mac | inspector cao hơn 4pt; nút trên toolbar lệch tới 91pt ngang, có thêm nút Activity | toolbar của macOS cao 52pt, board vẽ 60pt; Activity có ở mọi trang |
+| Mac | sheet Save ở giữa cửa sổ; hai ô JPEG, HEIC thấp hơn 6pt | sheet của macOS 26; `MacEditorSegments` dùng chung |
 
-**Chưa chứng minh được:** AC-46, AC-47, AC-49 trên Mac, bản lề thật của AC-48. Ảnh của AC-28…AC-37 trên màn Markup mới có
+**Chưa chứng minh được:** AC-46, AC-47, bản lề thật của AC-48. Ảnh của AC-28…AC-37 trên màn Markup mới có
 AC-28, AC-30, AC-32…AC-34, AC-36 (iPhone 17 26.5, 2026-12-27).

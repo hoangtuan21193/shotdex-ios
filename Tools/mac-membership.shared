@@ -63,3 +63,4 @@ Features/Markup/MarkupModel.swift
 Features/Settings/SubjectScanModel.swift
 # The shared lists' keys as SwiftUI's (FS-18.01b, AC-23): the Mac editor and menu bar use them too.
 Features/Shared/ShortcutKeyEquivalent.swift
+Features/Shared/MetadataLevel+Labels.swift

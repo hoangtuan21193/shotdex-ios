@@ -182,6 +182,8 @@ extension MacTheme {
         static let rowSelected = Color.white.opacity(0.10)
         /// Push buttons and list rows in the inspector (`controlRadius` is the small controls').
         static let buttonRadius: CGFloat = 8
+        /// An Add Layer tile (board `MAC_Markup`).
+        static let tileRadius: CGFloat = 10
         /// The mask overlay's red (the renderer's tint, as a swatch).
         static let maskOverlay = Color(red: 1, green: 0.23, blue: 0.19)
         /// A list row's little picture: corner and edge.

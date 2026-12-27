@@ -79,6 +79,9 @@ enum MacDemoSources {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // A read-only demo run left it locked: the copies below need it open.
         try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        // Copies an earlier run saved beside them (Markup).
+        for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        where file.lastPathComponent.contains("(edited") { try? FileManager.default.removeItem(at: file) }
         for name in ["Big Sur Coastline", "Catalina Rock", "Big Sur Mountains", "Catalina Coast", "Big Sur Road", "Catalina Sunset"] {
             let target = folder.appendingPathComponent(name + ".heic")
             if !FileManager.default.fileExists(atPath: target.path) {

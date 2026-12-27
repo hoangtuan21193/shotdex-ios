@@ -182,7 +182,7 @@ final class MacVideoStudioController {
                     service: service,
                     photoLibrary: dependencies.photoLibrary,
                     overlayFontRecents: fontRecents,
-                    overlayImages: MacEditorModel.overlayImages,
+                    overlayImages: MacMarkupImages.store,
                     creationStore: store,
                     restoring: restoring
                 )

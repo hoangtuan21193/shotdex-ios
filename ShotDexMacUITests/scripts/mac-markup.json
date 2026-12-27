@@ -1,0 +1,464 @@
+{
+ "steps": [
+  {
+   "action": "launch",
+   "arguments": [
+    "-ShotDexDemoLibrary",
+    "-ShotDexSection",
+    "viewer",
+    "-ShotDexExportTest",
+    "-ShotDexDemoLargePhotos",
+    "-ShotDexAppearance",
+    "light"
+   ]
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "resize",
+   "width": 1240,
+   "height": 780
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "resize",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "01-viewer-light"
+  },
+  {
+   "action": "dump",
+   "name": "01-viewer-light"
+  },
+  {
+   "action": "click",
+   "label": "viewer.markup"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.add.text",
+   "seconds": 15
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "assertExists",
+   "label": "No layers yet. Add text, a shape, an arrow or a magnifier below."
+  },
+  {
+   "action": "assertDisabled",
+   "label": "markup.save"
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.text"
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.image"
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.rectangle"
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.oval"
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.speechBubble"
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.arrow"
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.line"
+  },
+  {
+   "action": "assertExists",
+   "label": "markup.add.magnifier"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Pen"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Marker"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Sign"
+  },
+  {
+   "action": "assertMissing",
+   "label": "Presets"
+  },
+  {
+   "action": "screenshot",
+   "name": "02-empty"
+  },
+  {
+   "action": "dump",
+   "name": "02-empty"
+  },
+  {
+   "action": "click",
+   "label": "markup.add.arrow"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Orange"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "drag",
+   "label": "markup.canvas",
+   "dx": 180,
+   "dy": -90
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "03-arrow"
+  },
+  {
+   "action": "dump",
+   "name": "03-arrow"
+  },
+  {
+   "action": "click",
+   "label": "markup.add.text"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "typeText",
+   "text": "{camera} · {focal} · {aperture}\r"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "markup.font"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "Georgia",
+   "type": "menuItem"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "markup.larger"
+  },
+  {
+   "action": "click",
+   "label": "markup.larger"
+  },
+  {
+   "action": "click",
+   "label": "markup.larger"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "04-text"
+  },
+  {
+   "action": "dump",
+   "name": "04-text"
+  },
+  {
+   "action": "drag",
+   "label": "markup.handle.2",
+   "dx": 60,
+   "dy": 30
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "drag",
+   "label": "markup.rotate",
+   "dx": 50,
+   "dy": 10
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "screenshot",
+   "name": "05-turned"
+  },
+  {
+   "action": "dump",
+   "name": "05-turned"
+  },
+  {
+   "action": "click",
+   "label": "markup.undo"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.5
+  },
+  {
+   "action": "assertEnabled",
+   "label": "markup.redo"
+  },
+  {
+   "action": "key",
+   "text": "s",
+   "modifiers": "cmd"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.save.copy"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "06-save"
+  },
+  {
+   "action": "dump",
+   "name": "06-save"
+  },
+  {
+   "action": "click",
+   "label": "markup.save.copy"
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "07-copy-in-viewer-light"
+  },
+  {
+   "action": "dump",
+   "name": "07-copy-in-viewer-light"
+  },
+  {
+   "action": "key",
+   "text": "right"
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "menu",
+   "text": "Image>Create>Markup"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.add.text",
+   "seconds": 15
+  },
+  {
+   "action": "wait",
+   "seconds": 2
+  },
+  {
+   "action": "click",
+   "label": "markup.add.magnifier"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "markup.add.speechBubble"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "08-magnifier-under"
+  },
+  {
+   "action": "dump",
+   "name": "08-magnifier-under"
+  },
+  {
+   "action": "click",
+   "label": "markup.row",
+   "index": 1
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "09-magnifier-picked"
+  },
+  {
+   "action": "dump",
+   "name": "09-magnifier-picked"
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 0.7
+  },
+  {
+   "action": "key",
+   "text": "escape"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "10-discard"
+  },
+  {
+   "action": "dump",
+   "name": "10-discard"
+  },
+  {
+   "action": "click",
+   "label": "Keep Editing"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "click",
+   "label": "markup.save"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.save.changes"
+  },
+  {
+   "action": "click",
+   "label": "markup.save.changes"
+  },
+  {
+   "action": "waitFor",
+   "label": "Rating and Flag",
+   "type": "staticText",
+   "seconds": 20
+  },
+  {
+   "action": "wait",
+   "seconds": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "11-changed-in-viewer"
+  },
+  {
+   "action": "dump",
+   "name": "11-changed-in-viewer"
+  },
+  {
+   "action": "click",
+   "label": "viewer.markup"
+  },
+  {
+   "action": "waitFor",
+   "label": "markup.row",
+   "seconds": 15
+  },
+  {
+   "action": "wait",
+   "seconds": 1.5
+  },
+  {
+   "action": "screenshot",
+   "name": "12-reopened"
+  },
+  {
+   "action": "dump",
+   "name": "12-reopened"
+  },
+  {
+   "action": "click",
+   "label": "markup.back"
+  },
+  {
+   "action": "wait",
+   "seconds": 1
+  },
+  {
+   "action": "assertExists",
+   "label": "Rating and Flag",
+   "type": "staticText"
+  },
+  {
+   "action": "quit"
+  }
+ ]
+}

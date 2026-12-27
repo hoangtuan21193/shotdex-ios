@@ -184,7 +184,7 @@ struct MacViewerPhoto: View {
             if !isFirst { try? await Task.sleep(for: .milliseconds(80)) }
             guard !Task.isCancelled else { return }
         }
-        if let picture {
+        if let picture, !Self.readsDemoFile(id) {
             #if DEBUG
             // The demo's iCloud photo (`-ShotDexSection viewerCloud`).
             if let file = MacDemoLibrary.cloudFile(for: id), !dependencies.cloudDownloads.finished.contains(id) {
@@ -199,9 +199,13 @@ struct MacViewerPhoto: View {
         let pixels = zoom == .actual
             ? PHImageManagerMaximumSize
             : CGSize(width: max(size.width, 1) * displayScale, height: max(size.height, 1) * displayScale)
-        let wanted = id
-        // PhotoKit item: the rendition at the drawn size; the network is asked when it is only in iCloud.
-        if let found = await Task.detached(priority: .userInitiated, operation: { PhotoLibraryService.fetchAssets(ids: [wanted]).first }).value {
+        let wanted = id, database = dependencies.database, asksPhotos = picture == nil
+        // PhotoKit item, by the id of its Photos copy: a photo first met in a folder has its own: the rendition at the drawn size; the network is asked when it is only in iCloud.
+        if let found = await Task.detached(priority: .userInitiated, operation: { () -> PHAsset? in
+            guard asksPhotos else { return nil }
+            let assetId = (try? PhotoAliasResolver(database: database).libraryAssetId(for: wanted)) ?? nil
+            return PhotoLibraryService.fetchAssets(ids: [assetId ?? wanted]).first
+        }).value {
             guard !Task.isCancelled else { return }
             cancelRequest()
             requestId = dependencies.photoLibrary.requestThumbnail(for: found, targetSize: pixels, contentMode: .aspectFit, allowNetwork: true) { result in
@@ -227,6 +231,15 @@ struct MacViewerPhoto: View {
         }.value
         guard !Task.isCancelled else { return }
         if let read { image = read } else { failed = image == nil }
+    }
+
+    /// A photo of a folder added in the demo has a file: it is read as any folder photo's.
+    private static func readsDemoFile(_ id: String) -> Bool {
+        #if DEBUG
+        MacDemoLibrary.isOn && MacDemoLibrary.isOwnFile(id)
+        #else
+        false
+        #endif
     }
 
     /// The panel at once; the download a beat later, so arrowing past

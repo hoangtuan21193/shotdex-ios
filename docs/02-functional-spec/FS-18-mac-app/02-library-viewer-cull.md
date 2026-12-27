@@ -103,7 +103,7 @@ Luật lọc, tìm, sao/cờ, Compare giữ nguyên của iOS: [FS-01.03](../FS-
   thì đóng giữ nguyên lựa chọn. Gõ vào ô tìm thì rời viewer sang kết quả. Tiêu đề = tên
   file, dòng phụ = ngày giờ đầy đủ + "12 of 226" theo thứ tự lưới (mới nhất trước; On This Day cũ nhất trước — thứ tự dựng
   ngoài luồng chính khi hàng đổi, chỉ khi có ảnh chọn/đang xem). Toolbar: Zoom "Fit ▾" (Fit / Actual Size) · Favorite/
-  Unfavorite · Share (ảnh đang xem) · Show/Hide Inspector; **Edit** riêng ở mép phải (tắt, chờ editor Mac). Rotate ẩn tới khi
+  Unfavorite · Markup (FS-05.05; video thì mờ) · Share (ảnh đang xem) · Show/Hide Inspector; **Edit** riêng ở mép phải (tắt, chờ editor Mac). Rotate ẩn tới khi
   có editor. Ảnh: Fit vừa khung (lề 42/28), Actual Size cuộn
   hai chiều; PhotoKit theo cỡ vẽ (iCloud được tải), ảnh thư mục đọc file ngoài luồng chính, demo dùng ảnh demo.
   Filmstrip 88 cao, ô 64 r4, ảnh đang xem viền amber 2, chỉ dựng ±40 ảnh quanh ảnh mở; nhấp mở ảnh đó. Phím khi viewer

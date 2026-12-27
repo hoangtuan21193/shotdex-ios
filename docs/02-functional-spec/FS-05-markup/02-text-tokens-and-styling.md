@@ -88,6 +88,6 @@ Hàng màu: 6 ô màu · vạch ngăn · ô **custom** (vòng hue, lõi là màu
 | AC-53 | ô gõ đang mở | chạm chip token | token vào đúng chỗ con trỏ, dòng ON THIS PHOTO hiện giá trị | `MarkupScreenTests.aTokenGoesInAtTheCaret` + ảnh iPad Pro 13 ngang, 2026-12-27 |
 | AC-54 | lớp chữ vừa tạo, chưa gõ | Cancel | không còn lớp, không có bước Undo thừa | `MarkupModelTests.cancellingNewTextLeavesNothing` |
 | AC-55 | lớp dùng font không có trên máy | mở Markup | nhãn **Unavailable**, chữ hiện bằng font thay thế | test font |
-| AC-56 | Mac, chữ có token | gõ `{camera}` rồi lưu | ảnh trên màn và bản lưu hiện tên máy | test Mac + ảnh |
+| AC-56 | Mac, chữ có token | gõ `{camera}` rồi lưu | ảnh trên màn và bản lưu hiện tên máy | `MacMarkupTests.theSavedFileHasTheValues`, `theListReadsTheValues`, `mac-markup.json` |
 
-**Chưa chứng minh được:** AC-55 trên màn Markup; AC-56 (2026-12-27).
+**Chưa chứng minh được:** AC-55 trên màn Markup (2026-12-27).

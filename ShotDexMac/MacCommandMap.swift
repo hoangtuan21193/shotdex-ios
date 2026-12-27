@@ -24,6 +24,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
     // Image
     case edit, quickLook, getInfo, rotateCounterclockwise, rotateClockwise, favorite, rating
     case pick, reject, clearFlag, startCullingPass, hidePhotos, moveToTrash
+    case markup
     case editorAdjust, editorCrop, editorMask, editorHeal, editorMarkup, editorDone
     // Go
     case back, forward, goAllPhotos, goFavorites, goVideos, goRAW, goRecentlyAdded, goStatistics
@@ -47,7 +48,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         case .asGrid, .asList, .asLoupe, .filterAndSort, .toggleSidebar, .toggleInspector, .showOriginal,
              .cullShow, .zoomToFit, .actualSize, .gridZoomIn, .gridZoomOut, .playSlideshow, .enterFullScreen: .view
         case .edit, .quickLook, .getInfo, .rotateCounterclockwise, .rotateClockwise, .favorite, .rating,
-             .pick, .reject, .clearFlag, .startCullingPass, .hidePhotos, .moveToTrash,
+             .pick, .reject, .clearFlag, .startCullingPass, .hidePhotos, .moveToTrash, .markup,
              .editorAdjust, .editorCrop, .editorMask, .editorHeal, .editorMarkup, .editorDone: .image
         case .back, .forward, .goAllPhotos, .goFavorites, .goVideos, .goRAW, .goRecentlyAdded, .goStatistics,
              .goBackup, .chooseDate: .go
@@ -86,7 +87,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         case .share: [.library, .viewer]
         case .toggleInspector: [.library, .viewer, .editor]
         case .zoomToFit: [.viewer, .editor]
-        case .actualSize, .favorite, .edit: [.viewer]
+        case .actualSize, .favorite, .edit, .markup: [.viewer]
         case .undo: [.editor, .cull]
         case .moveToTrash: [.cull]
         case .redo, .showOriginal, .saveAndExport, .revertToOriginal, .editorAdjust, .editorCrop, .editorMask,
@@ -168,7 +169,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         case .videoStudio: Key(input: .character("v"), modifiers: [.option, .command])
         case .activity: Key(input: .character("0"), modifiers: [.option, .command])
         // No key (board): Rating's are its rows' 0–5; the editor's tool letters come with Image › Editor's keys.
-        case .newVideoProject, .share, .revertToOriginal, .advancedSearch, .asLoupe, .cullShow, .rating,
+        case .newVideoProject, .share, .revertToOriginal, .advancedSearch, .asLoupe, .cullShow, .rating, .markup,
              .editorAdjust, .editorCrop, .editorMask, .editorHeal, .editorMarkup, .chooseDate:
             nil
         }
@@ -220,6 +221,7 @@ enum MacCommand: String, CaseIterable, Identifiable, Sendable {
         case .gridZoomOut: String(localized: "Zoom Out", comment: "Mac menu: View › Zoom Out (the grid: smaller tiles, more columns)")
         case .playSlideshow: String(localized: "Play Slideshow", comment: "Mac toolbar")
         case .enterFullScreen: String(localized: "Enter Full Screen", comment: "Mac menu: View › Enter Full Screen")
+        case .markup: String(localized: "Markup", comment: "Mac menu: Image › Create › Markup, and the viewer's button: text, shapes, pictures and magnifiers on one photo")
         case .edit: String(localized: "Edit", comment: "Mac viewer toolbar: open the editor")
         case .quickLook: String(localized: "Quick Look", comment: "Mac menu: Image › Quick Look")
         case .getInfo: String(localized: "Get Info", comment: "Mac menu: Image › Get Info")
