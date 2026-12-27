@@ -87,33 +87,6 @@ struct PhotoLUTTests {
         #expect(PhotoEditRecipe().lutID == nil)
     }
 
-    /// AC-8. A broken `.cube` says what is wrong with it.
-    @Test func brokenCubeNamesTheProblem() {
-        let missingSize = LUTImportMessage.text(for: CubeLUTParser.Failure.noSize)
-        #expect(missingSize.contains("LUT_3D_SIZE"))
-        let short = LUTImportMessage.text(
-            for: CubeLUTParser.Failure.wrongRowCount(expected: 35_937, found: 12)
-        )
-        #expect(short.contains("35937") || short.contains("35,937"))
-        #expect(short.contains("12"))
-    }
-
-    /// AC-8. And it is refused before it is kept: no empty entry in the list.
-    @MainActor @Test func brokenCubeIsNotAdded() throws {
-        let store = ImportedLUTStore()
-        let before = store.luts.map(\.id)
-        let picked = FileManager.default.temporaryDirectory
-            .appendingPathComponent("broken-\(UUID().uuidString).cube")
-        try "0.0 0.0 0.0\n1.0 1.0 1.0\n".write(to: picked, atomically: true, encoding: .utf8)
-        defer { try? FileManager.default.removeItem(at: picked) }
-
-        #expect(throws: CubeLUTParser.Failure.noSize) {
-            try store.add(from: picked)
-        }
-        store.reload()
-        #expect(store.luts.map(\.id) == before)
-    }
-
     /// AC-9. The LUT's file is deleted: the recipe keeps its id and the render
     /// runs without a look — not with the film look it replaced.
     @Test func deletedLUTRendersWithoutALook() throws {

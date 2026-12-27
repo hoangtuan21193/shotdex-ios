@@ -124,26 +124,4 @@ struct RecipeLossyDecodingTests {
         #expect(result.adjustments.exposure == 0.4)
         #expect(result.masks.count == 2)
     }
-
-    @MainActor @Test func oneUnreadablePresetDoesNotEmptyMyLooks() throws {
-        let suite = "RecipeLossyDecodingTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-
-        let keep = LookPreset(name: "Keep", recipe: richRecipe())
-        let lose = LookPreset(name: "Lose", recipe: richRecipe())
-        let encodedPresets = try #require(
-            String(data: JSONEncoder().encode([keep, lose]), encoding: .utf8)
-        )
-        // Break only the second preset: its id is no longer a UUID.
-        let broken = encodedPresets.replacingOccurrences(
-            of: lose.id.uuidString,
-            with: "not-a-uuid"
-        )
-        defaults.set(Data(broken.utf8), forKey: SettingsKeys.lookPresets)
-
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("looks-\(UUID().uuidString)")
-        let store = LookPresetStore(directory: directory, defaults: defaults)
-        #expect(store.presets.map(\.name) == ["Keep"])
-    }
 }

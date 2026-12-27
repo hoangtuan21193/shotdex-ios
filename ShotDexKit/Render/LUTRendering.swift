@@ -3,10 +3,8 @@ import Foundation
 
 /// Where imported `.cube` files live, from their id alone.
 ///
-/// In the kit rather than the app's `ImportedLUTStore` because the photo
-/// renderer resolves a recipe's LUT id while it renders, off the main actor,
-/// and cannot ask a main-actor store. The store and the renderer agree on the
-/// path instead.
+/// Nothing imports one any more. The files stay because an edit saved with a
+/// LUT names it by id, and the renderer reads the table from here to draw it.
 public enum ImportedLUTFiles {
     public static func fileURL(for id: String) -> URL {
         directory().appendingPathComponent(id).appendingPathExtension("cube")

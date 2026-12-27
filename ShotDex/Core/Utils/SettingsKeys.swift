@@ -209,10 +209,6 @@ enum SettingsKeys {
     static let duplicateFreeBytes = "duplicates.lastFreeBytes"
     /// `["day": "2026-10-17", "bytes": Int]` — what Duplicates deleted today.
     static let duplicateFreedToday = "duplicates.freedToday"
-
-    /// JSON-encoded user looks — the presets saved from an edit and applied to
-    /// other photos. Look-only recipes, so they are small.
-    static let lookPresets = "editor.lookPresets"
 }
 
 extension MetadataLevel {

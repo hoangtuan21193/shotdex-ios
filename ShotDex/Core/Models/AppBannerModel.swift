@@ -43,7 +43,7 @@ final class AppBannerModel {
 
     init() {
         if Self.isSticky {
-            show("Golden added to My Looks", actionTitle: "Undo") {}
+            show("1 photo hidden", actionTitle: "Undo") {}
         }
     }
     #endif

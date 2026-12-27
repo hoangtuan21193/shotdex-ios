@@ -395,25 +395,4 @@ struct PhotoHealingTests {
             #expect(abs(result[core + channel] - 0.4) <= 2.0 / 255, "channel \(channel) = \(result[core + channel])")
         }
     }
-
-    /// AC-3. Healing belongs to one frame: Copy Edits, Paste, Sync Look and a
-    /// saved look never carry it, and pasting leaves the target's own spots.
-    @MainActor @Test func healingIsNeverCopied() {
-        var source = PhotoEditRecipe()
-        source.adjustments.exposure = 0.5
-        source.healing = [spot(mode: .heal, sourceX: 0.6, sourceY: 0.5)]
-        var target = PhotoEditRecipe()
-        let ownSpot = spot(mode: .clone, sourceX: 0.3, sourceY: 0.3)
-        target.healing = [ownSpot]
-
-        #expect(EditClipboard.look(of: source).healing.isEmpty)
-        #expect(EditorSyncScope.look.apply(source, onto: target).healing == [ownSpot])
-
-        let defaults = UserDefaults(suiteName: "PhotoHealingTests-\(UUID().uuidString)")!
-        let clipboard = EditClipboard(defaults: defaults)
-        clipboard.copy(from: source)
-        let pasted = clipboard.paste(onto: target)
-        #expect(pasted.healing == [ownSpot])
-        #expect(pasted.adjustments.exposure == 0.5)
-    }
 }
