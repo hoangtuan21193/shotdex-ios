@@ -8,15 +8,6 @@ import Testing
 /// saved edit has such a layer is not stamped with that preset again.
 @MainActor
 struct WatermarkAlreadyStampedTests {
-    @Test func applySignatureRecordsPreset() {
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        let credit = WatermarkFixture.credit(logo: UUID())
-        controller.applySignature(credit)
-        #expect(controller.recipe.overlays.count == 2)
-        #expect(controller.recipe.overlays.allSatisfy { $0.signaturePresetID == credit.id })
-        #expect(Set(controller.recipe.overlays.map(\.id)).isDisjoint(with: credit.layers.map(\.id)))
-    }
-
     @Test func thePresetIdRoundTripsAndIsOptional() throws {
         var layer = PhotoOverlay.text()
         layer.signaturePresetID = UUID()

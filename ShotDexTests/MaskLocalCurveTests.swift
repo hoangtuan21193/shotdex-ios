@@ -49,17 +49,4 @@ struct MaskLocalCurveTests {
         }
         #expect(worst <= 1, "right half moved \(worst)/255")
     }
-
-    /// The editor side: Edit Curve points the curve editor at the mask, the
-    /// photo's curve stays as it was, and an identity mask curve writes no key.
-    @MainActor @Test func editCurveWritesTheMaskCurve() throws {
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        controller.addMask(kind: .radialGradient)
-        controller.curveTargetMaskID = controller.selectedMaskID
-        controller.setCurve([CurvePoint(x: 0, y: 0), CurvePoint(x: 0.5, y: 0.4), CurvePoint(x: 1, y: 1)], for: .rgb)
-        #expect(controller.recipe.curve.isIdentity)
-        #expect(controller.recipe.masks.first?.curve?.rgb.count == 3)
-        controller.resetAllCurves()
-        #expect(controller.recipe.masks.first?.curve == nil)
-    }
 }

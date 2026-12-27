@@ -30,7 +30,7 @@ extension AccessStore: PaidWorkGating {
                                         work: work)
     }
 
-    /// The gate of an output of an editor session (FS-27 §5 "Chặn ở lúc bắt
+    /// The gate of an output of a Markup session (FS-27 §5 "Chặn ở lúc bắt
     /// đầu", AC-8, AC-27): a session that could save at some point since it
     /// opened saves without asking; otherwise the tap gate above. The
     /// in-flight guard covers both paths.

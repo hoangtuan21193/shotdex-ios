@@ -165,7 +165,7 @@ struct EditorPlainSliderRow: View {
     var detent: Double?
     /// Full-width trough gradient (color mixer / grading rows). When set, the
     /// gradient carries the meaning and the accent progress fill is suppressed —
-    /// the knob alone shows the value, mirroring `EditorSliderRow`'s trough
+    /// the knob alone shows the value, like the slider's trough
     /// gradients for warmth/tint.
     var trackGradient: LinearGradient?
     let onBeginDrag: () -> Void

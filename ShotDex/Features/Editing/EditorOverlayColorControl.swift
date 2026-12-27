@@ -2,8 +2,7 @@ import SwiftUI
 import UIKit
 import ShotDexKit
 
-/// What the colour controls keep while a colour is picked: the photo editor's
-/// chrome and Markup's.
+/// What the colour controls keep while a colour is picked (Markup's chrome).
 @MainActor
 protocol EditorColorPicking: AnyObject {
     var colorPalette: EditorColorPaletteRequest? { get set }
@@ -13,8 +12,6 @@ protocol EditorColorPicking: AnyObject {
     var recentColors: [OverlayColor] { get }
     func rememberRecentColor(_ color: OverlayColor)
 }
-
-extension EditorChromeModel: EditorColorPicking {}
 
 /// What the phone's colour palette is editing: the colour now, and how to write it.
 struct EditorColorPaletteRequest {

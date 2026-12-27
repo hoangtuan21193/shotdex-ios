@@ -460,7 +460,7 @@ private struct CursorGlow: ViewModifier {
     }
 }
 
-/// The whole-row gesture surface for a `EditorSliderRow`.
+/// The whole-row gesture surface for a slider row.
 ///
 /// One `UIView` carries every gesture the row needs so they never fight a SwiftUI
 /// tap layered on top:

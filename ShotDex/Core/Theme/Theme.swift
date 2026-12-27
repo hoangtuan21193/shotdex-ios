@@ -196,33 +196,10 @@ struct ToolsPalette: Equatable, Sendable {
 /// the rest of `EditorTheme`.)
 enum DataColors {
     static let clipping = Color(red: 1, green: 0.271, blue: 0.227)
-    static let shadowClipping = Color(red: 0.039, green: 0.518, blue: 1)
-    static let histogramRed = Color(red: 1, green: 0.271, blue: 0.227)
-    static let histogramGreen = Color(red: 0.204, green: 0.78, blue: 0.349)
-    static let histogramBlue = Color(red: 0.039, green: 0.518, blue: 1)
     /// A destructive glyph on a tool panel.
     static let toolDestructive = Color(red: 1, green: 0.42, blue: 0.369)
-    /// The colour sliders' troughs (FS-03): grey running to full colour for
-    /// Saturation and Vibrance, the two directions of a white-balance move.
-    static let saturationTrough: [Color] = [
-        Color(white: 0.45),
-        Color(red: 0.95, green: 0.45, blue: 0.35),
-        Color(red: 0.98, green: 0.82, blue: 0.25),
-        Color(red: 0.3, green: 0.78, blue: 0.5),
-        Color(red: 0.25, green: 0.55, blue: 0.98),
-    ]
-    static let temperatureTrough: [Color] = [Color(red: 0.24, green: 0.55, blue: 1), Color(red: 1, green: 0.6, blue: 0.2)]
-    static let tintTrough: [Color] = [Color(red: 0.2, green: 0.8, blue: 0.4), Color(red: 0.72, green: 0.36, blue: 1)]
-    /// Color grading: the Luminance trough (dark to light) and the Balance
-    /// trough (toward shadows / toward highlights).
-    static let luminanceTrough: [Color] = [Color(white: 0.1), Color(white: 0.95)]
-    static let balanceTrough: [Color] = [Color(white: 0.25), Color(white: 0.9)]
-    /// A grading wheel's tint while it sits at the centre: neutral grey.
-    static let neutralWheel = Color(white: 0.4)
     /// The soft grey glow at a colour wheel's centre.
     static let wheelCentre = Color(white: 0.5)
-    /// The RGB curve's strip dot: the composite channel, near white.
-    static let compositeChannel = Color(white: 0.91)
     /// The colour picker loupe's ring before it has read a pixel.
     static let unreadSample = Color(white: 0.2)
 }

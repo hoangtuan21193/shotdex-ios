@@ -14,15 +14,6 @@ private struct EditorPanelScrollsKey: EnvironmentKey {
     static let defaultValue = true
 }
 
-/// Whether a tool panel should draw its own title.
-///
-/// False in the wide sidebar, where the section header two rows up already says
-/// "Mask" — the panel repeating it in a larger font, sometimes uppercased and
-/// sometimes not, is the same name twice 44pt apart.
-private struct EditorPanelShowsTitleKey: EnvironmentKey {
-    static let defaultValue = true
-}
-
 /// Whether a slider row stacks its track under its label instead of sitting
 /// beside it.
 ///
@@ -65,10 +56,6 @@ extension EnvironmentValues {
         set { self[EditorPanelScrollsKey.self] = newValue }
     }
 
-    var editorPanelShowsTitle: Bool {
-        get { self[EditorPanelShowsTitleKey.self] }
-        set { self[EditorPanelShowsTitleKey.self] = newValue }
-    }
 }
 
 /// The columns of a panel-style row: the name, the control, the number. The
@@ -106,23 +93,6 @@ extension View {
         }
     }
 
-    /// Gives a layer `List` (masks, markup layers) the height of its rows where
-    /// panels may not scroll.
-    ///
-    /// A `List` is a scroll view and has no intrinsic height. The phone slab
-    /// hands it a fixed height to fill; the wide sidebar's stack offers none,
-    /// so the list drew as a 4pt sliver — "Layers · 3" over an empty panel,
-    /// measured on the 13" iPad. There it takes exactly its rows and the
-    /// sidebar's own scroll takes any overflow.
-    @ViewBuilder
-    func editorListSizedToRows(_ count: Int, rowHeight: CGFloat, scrolls: Bool) -> some View {
-        if scrolls {
-            self
-        } else {
-            frame(height: CGFloat(count) * rowHeight)
-                .scrollDisabled(true)
-        }
-    }
 }
 
 #endif

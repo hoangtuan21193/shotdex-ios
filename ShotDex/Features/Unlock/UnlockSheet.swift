@@ -13,50 +13,6 @@ extension View {
 }
 
 extension View {
-    /// The small lock in the top-trailing corner of a paid button (FS-27 §5
-    /// "Nói trước khi bấm": the button is never dimmed; boards `PH01_Edit`,
-    /// `P1_Main` … `locked`): 14pt, 3pt outside the corner.
-    func unlockDot(_ isShown: Bool) -> some View {
-        overlay(alignment: .topTrailing) {
-            if isShown {
-                UnlockDot().offset(x: 3, y: -3).allowsHitTesting(false)
-            }
-        }
-        .modifier(UnlockDotValue(isShown: isShown))
-    }
-}
-
-/// VoiceOver hears `Requires ShotDex Unlock` on the button while the dot is
-/// there; otherwise the button keeps its own value.
-private struct UnlockDotValue: ViewModifier {
-    let isShown: Bool
-
-    func body(content: Content) -> some View {
-        if isShown {
-            content.accessibilityValue(Text(verbatim: UnlockCopy.requiresUnlock))
-        } else {
-            content
-        }
-    }
-}
-
-/// The 14pt lock mark of `unlockDot` — VoiceOver reads it on the button it
-/// sits on, as part of that button's value.
-struct UnlockDot: View {
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        // Only on tier-D buttons (editor, Video Studio): a control-grey disc
-        // cut out of the black by a rim of the tools background.
-        IconDisc("lock.fill", side: 14, font: .system(size: 8, weight: .bold),
-                 // design-lint: allow raw-color — the tools disc is dark in every theme; tier D has no primary-text role
-                 glyph: Color.white, fill: theme.tools.control)
-            .overlay(Circle().strokeBorder(theme.tools.background, lineWidth: 1.5))
-            .accessibilityHidden(true)
-    }
-}
-
-extension View {
     /// The banner `ShotDex Unlock was refunded.`, once per refund (FS-27 §5,
     /// AC-8) — whenever the access state turns `refunded`, at launch included.
     func refundNotice(access: AccessStore, banner: AppBannerModel) -> some View {

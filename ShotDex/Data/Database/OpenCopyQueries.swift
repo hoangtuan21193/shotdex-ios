@@ -15,7 +15,6 @@ struct OpenCopy: Equatable, Sendable {
     /// copy keeps its recipe as it goes — "Edited · Saved", no Done (D16).
     var savesOnDone: Bool { kind == "photos" }
 
-    static let autosavedLabel = String(localized: "Edited · Saved", comment: "Editor toolbar: a file photo's recipe is saved as it changes")
 }
 
 struct OpenCopyQueries: Sendable {

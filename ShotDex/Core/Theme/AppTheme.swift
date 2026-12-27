@@ -131,9 +131,6 @@ enum AppTheme {
         /// reader to it (DESIGN.md §11). Long enough for the eye to find the
         /// row in a long list, short enough not to read as a selection.
         static let searchFlashDuration: Duration = .milliseconds(1200)
-        /// How long the automatic mask overlay stays after the finger lifts
-        /// (DESIGN.md §11, FS-03.13c §3).
-        static let maskOverlayFadeDelay: Duration = .milliseconds(1500)
         /// The iPad frame's sidebar comes back this long after the viewer
         /// closes: once the zoom has put the photo in its tile (≈ the system
         /// pop), so the grid narrows after it lands, not under it.

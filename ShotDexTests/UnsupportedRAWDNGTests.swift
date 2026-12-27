@@ -34,13 +34,10 @@ struct UnsupportedRAWDNGTests {
         #expect(error.localizedDescription == Self.text)
     }
 
-    /// Both alerts carry the button: the viewer's and the editor's.
-    @Test func bothAlertsOfferIt() throws {
-        let alert = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/UnsupportedRAWAlert.swift").joined(separator: "\n")
-        #expect(alert.contains("if shown.offersShareOriginal, let shareOriginal {"))
-        let editor = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/PhotoEditorScreen.swift").joined(separator: "\n")
-        #expect(editor.contains("if failure.offersShareOriginal, let shareOriginal {"))
-        let viewer = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Library/PhotoDetailScreen.swift").joined(separator: "\n")
-        #expect(viewer.contains(".unsupportedRAWAlert($unsupportedRAWMessage, shareOriginal: shareCurrentOriginal)"))
+    /// Markup's refusal carries the button, for a photo in Photos.
+    @Test func theRefusalOffersIt() throws {
+        let request = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Markup/MarkupRequest.swift").joined(separator: "\n")
+        #expect(request.contains("message.offersShareOriginal, let shareOriginal {"))
+        #expect(request.contains("unreadableRAW: [assetId]"))
     }
 }

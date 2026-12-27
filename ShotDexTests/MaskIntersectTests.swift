@@ -92,19 +92,6 @@ struct MaskIntersectTests {
         #expect(topGrey <= 0.05, "top grey \(topGrey)")
     }
 
-    /// The editor side: Intersect area adds a second area to the picked
-    /// mask, one undo step.
-    @MainActor @Test func intersectAreaJoinsTheSelectedMask() throws {
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        controller.addMask(kind: .linearGradient)
-        controller.addMaskArea(kind: .colorRange, operation: .intersect)
-        let mask = try #require(controller.recipe.masks.first)
-        #expect(controller.recipe.masks.count == 1)
-        #expect(mask.components.map(\.operation) == [.add, .intersect])
-        controller.undo()
-        #expect(controller.recipe.masks.first?.components.count == 1)
-    }
-
     /// A flat mask image of `value`.
     static func flat(_ value: Double) -> CIImage {
         CIImage(color: CIColor(red: value, green: value, blue: value))
@@ -113,8 +100,8 @@ struct MaskIntersectTests {
 
     /// AC-41. Areas combine in list order: Radial A (Add), Linear B
     /// (Intersect), then Radial C (Add) away from A — C is whole even where
-    /// B is 0, because it comes after the intersection. One Undo removes C.
-    @MainActor @Test func areasApplyInListOrder() async throws {
+    /// B is 0, because it comes after the intersection.
+    @Test func areasApplyInListOrder() async throws {
         var a = PhotoMaskComponent(kind: .radialGradient)
         a.center = NormalizedPoint(x: 0.25, y: 0.25)
         a.radiusX = 0.12; a.radiusY = 0.12; a.feather = 0
@@ -132,14 +119,6 @@ struct MaskIntersectTests {
         let inA = Self.mean(matte, x: 56..<72, y: 56..<72)
         #expect(inC >= 0.95, "C, below the Linear, is \(inC)")
         #expect(inA >= 0.95, "A, inside the Linear, is \(inA)")
-
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        controller.addMask(kind: .radialGradient)
-        controller.addMaskArea(kind: .linearGradient, operation: .intersect)
-        controller.addMaskArea(kind: .radialGradient, operation: .add)
-        #expect(controller.recipe.masks.first?.components.count == 3)
-        controller.undo()
-        #expect(controller.recipe.masks.first?.components.map(\.operation) == [.add, .intersect])
     }
 
     /// AC-41, E10. A Subtract of 0.5 over a mask at 0.8 leaves 0.4 — the

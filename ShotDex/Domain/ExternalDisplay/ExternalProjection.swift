@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 /// One thing the external screen can show (FS-26 §4). The iPad side reports
-/// these as the user moves through the Viewer, the Editor, Compare and
+/// these as the user moves through the Viewer, Compare and
 /// the slideshow; the external scene draws them.
 enum ExternalProjectionItem: Equatable, Sendable {
     /// A photo in the Viewer. `region` is the part of the photo visible on
@@ -11,8 +11,6 @@ enum ExternalProjectionItem: Equatable, Sendable {
     case photo(assetId: String, region: CGRect?)
     /// A video in the Viewer (row 28f plays it on the external scene).
     case video(assetId: String)
-    /// The edit in progress, without tool overlays (row 28g).
-    case edit(assetId: String)
     /// Compare A/B, the pair side by side (row 28g).
     case compare(a: String, b: String)
     /// The slideshow's current photo (row 28h).
@@ -92,7 +90,7 @@ extension ExternalProjectionItem {
     /// The photos this item puts on screen.
     var assetIds: Set<String> {
         switch self {
-        case .photo(let id, _), .video(let id), .edit(let id), .slideshow(let id): [id]
+        case .photo(let id, _), .video(let id), .slideshow(let id): [id]
         case .compare(let a, let b): [a, b]
         }
     }

@@ -21,10 +21,6 @@ enum UnlockCopy {
     static let close = String(localized: "Close", comment: "Unlock sheet: close button")
     /// VoiceOver for the lock mark next to a paid action (FS-27 §5, AC-19).
     static let requiresUnlock = String(localized: "Requires ShotDex Unlock", comment: "VoiceOver label of the small lock next to an action that needs the purchase")
-    /// The editor's pill, once per session after the free week (FS-27 §5, AC-22).
-    static let editorPill = String(localized: "Editing is free. Saving needs ShotDex Unlock.", comment: "Editor: short notice over the photo once per session when saving needs the purchase")
-    /// A file photo's edit held in the editor because saving needs the purchase (FS-27 §5) — iOS and Mac.
-    static let editedNotSaved = String(localized: "Edited · Not Saved", comment: "Editor toolbar, iOS and Mac: a file photo's edit is kept in the editor but not saved, because saving needs ShotDex Unlock; opens the Unlock sheet")
     /// The banner after a refund (AC-8), and the sheet's card then.
     static let refunded = String(localized: "ShotDex Unlock was refunded.", comment: "Banner and Unlock sheet card after the purchase was refunded")
 
@@ -79,7 +75,6 @@ enum UnlockCopy {
 
     static func sentence(_ reason: GateReason, device: Device) -> String {
         switch reason {
-        case .savingEdits: String(localized: "Saving edits needs ShotDex Unlock.", comment: "Unlock sheet card: Save, Export or Share in the editor, Paste Edits")
         case .savingRotatedPhotos: String(localized: "Saving rotated photos needs ShotDex Unlock.", comment: "Unlock sheet card: Rotate on photos, in the viewer or on a selection")
         case .savingTrimmedVideos: String(localized: "Saving trimmed videos needs ShotDex Unlock.", comment: "Unlock sheet card: Save in Trim, the viewer's video cutter")
         case .exportingEditedPhotos: String(localized: "Exporting edited photos needs ShotDex Unlock.", comment: "Unlock sheet card, Mac: Save and Export of photos that carry changes such as Markup or a rotation; originals are free")
@@ -102,7 +97,6 @@ enum UnlockCopy {
 
     static func followUp(_ followUp: GateFollowUp, subject: String?) -> String {
         switch followUp {
-        case .editsStayOpen: return String(localized: "Your edits stay open in the editor.", comment: "Unlock sheet card, under the sentence: closing the sheet keeps the edits")
         case .photosUnchanged: return String(localized: "Your photos weren't changed.", comment: "Unlock sheet card, under the sentence: Rotate or Save and Export did not touch the photos")
         case .workStaysOpen: return String(localized: "Nothing you made is lost.", comment: "Unlock sheet card, under the sentence: Collage, Combine or Resize keeps what was made")
         case .originalsKept: return String(localized: "Your videos weren't changed.", comment: "Unlock sheet card, under the sentence: Compress Videos or Trim did not start")

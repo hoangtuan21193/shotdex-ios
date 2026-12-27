@@ -114,7 +114,7 @@ enum SettingsKeys {
 
     /// How much metadata a photo takes with it when it leaves the app — a
     /// `MetadataLevel` raw value (FS-08.06 §4). The default for every way out:
-    /// Share, Save Copy, Paste Edits, Resize, drag. Unwritten means All
+    /// Share, Save as Copy, Resize, drag. Unwritten means All
     /// Metadata, like Photos: a photographer sharing with a client usually
     /// wants the camera, the lens and the place to go with the picture.
     static let shareMetadataLevel = "share.metadataLevel"
@@ -161,14 +161,12 @@ enum SettingsKeys {
     static let ingestCards = "ingest.cards"
     /// Card import choices: destination, folders, names, metadata, Eject (FS-20 §6).
     static let ingestSettings = "ingest.settings"
-    /// The Sync sheet's ticks, as `EditorSyncGroups` JSON (FS-03.09b §2).
-    static let editorSyncGroups = "editor.sync.groups"
 
     /// Per-source counters used by `_SHOTDEX_EDITED_N` and
     /// `_SHOTDEX_COMPRESSED_N` output filenames.
     static let outputFilenameIndexes = "export.outputFilenameIndexes"
 
-    /// JSON-encoded saved overlay layer sets — the editor's reusable signatures.
+    /// JSON-encoded saved overlay layer sets — Markup's presets, also the export watermarks.
     /// The images they reference live as files under `Application Support`.
     static let overlaySignatures = "editor.overlaySignatures"
 
@@ -215,16 +213,6 @@ enum SettingsKeys {
     /// JSON-encoded user looks — the presets saved from an edit and applied to
     /// other photos. Look-only recipes, so they are small.
     static let lookPresets = "editor.lookPresets"
-
-    /// Which side the editor's wide-screen tool sidebar sits on
-    /// (`EditorSidebarEdge` raw value). Unwritten means trailing, the side
-    /// Lightroom puts its develop panels on.
-    static let editorSidebarEdge = "editor.sidebarEdge"
-    /// Width of that sidebar in points, clamped to
-    /// `EditorLayoutMetrics.sidebarWidthRange`. Unwritten means the default width.
-    static let editorSidebarWidth = "editor.sidebarWidth"
-    /// Whether the sidebar is collapsed so the photo has the whole window.
-    static let editorSidebarHidden = "editor.sidebarHidden"
 }
 
 extension MetadataLevel {

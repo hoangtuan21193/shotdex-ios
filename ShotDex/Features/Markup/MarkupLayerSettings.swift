@@ -652,3 +652,14 @@ extension PhotoOverlay {
         return !OverlayImageStore().imageExists(id: imageID)
     }
 }
+
+extension OverlayTextAlignment {
+    /// What VoiceOver reads for each of the three alignment buttons.
+    var accessibilityName: String {
+        switch self {
+        case .leading: String(localized: "Align left", comment: "Editor text row: alignment button (VoiceOver)")
+        case .center: String(localized: "Align center", comment: "Editor text row: alignment button (VoiceOver)")
+        case .trailing: String(localized: "Align right", comment: "Editor text row: alignment button (VoiceOver)")
+        }
+    }
+}

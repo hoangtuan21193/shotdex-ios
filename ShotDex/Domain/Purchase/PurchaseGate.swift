@@ -6,18 +6,11 @@ import Foundation
 /// save, back up, download or sync is a new case here, never a check written
 /// at the call site. Words live in `UnlockCopy`; this only says which case.
 enum PaidAction: String, CaseIterable, Sendable, Hashable {
-    // Editor (FS-03): output of an edit.
-    case editorSave
-    case editorSaveAsCopy
-    case editorShare
-    /// Copy/Paste Edits onto other photos — saving into another photo.
-    case pasteEdits
+    // The Viewer.
     /// Rotate in the Viewer or on a selection (intent question 2).
     case viewerRotate
     /// Trim a video in the Viewer (intent question 2).
     case viewerTrim
-    /// Save an edit of a photo on a server (FS-17.06).
-    case serverEditSave
     // Other tools' output.
     /// Save and Export of an edited photo, Mac (FS-18.03 §4). The original
     /// and an unedited photo are free.
@@ -58,7 +51,6 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     /// The sentence the Unlock sheet opens with (FS-27 §3.2, second column).
     var reason: GateReason {
         switch self {
-        case .editorSave, .editorSaveAsCopy, .editorShare, .pasteEdits, .serverEditSave: .savingEdits
         case .photoExport: .exportingEditedPhotos
         case .viewerRotate: .savingRotatedPhotos
         case .viewerTrim: .savingTrimmedVideos
@@ -78,8 +70,7 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
     /// chặn": nothing is lost by closing the sheet).
     var followUp: GateFollowUp {
         switch self {
-        case .editorSave, .editorSaveAsCopy, .editorShare, .serverEditSave: .editsStayOpen
-        case .photoExport, .pasteEdits, .viewerRotate: .photosUnchanged
+        case .photoExport, .viewerRotate: .photosUnchanged
         case .collageSave, .markupSave, .combineSave, .resizeSave: .workStaysOpen
         case .viewerTrim, .compressVideos: .originalsKept
         case .backupNow, .backupContinue: .backupPaused
@@ -96,7 +87,6 @@ enum PaidAction: String, CaseIterable, Sendable, Hashable {
 
 /// The sentence on the Unlock sheet for a gated action — FS-27 §3.2.
 enum GateReason: String, CaseIterable, Sendable, Hashable {
-    case savingEdits
     case savingRotatedPhotos
     case savingTrimmedVideos
     case exportingEditedPhotos
@@ -113,7 +103,7 @@ enum GateReason: String, CaseIterable, Sendable, Hashable {
     /// The board state the sheet draws (`PH_Unlock` `state`).
     var kind: GateKind {
         switch self {
-        case .savingEdits, .savingRotatedPhotos, .savingTrimmedVideos, .exportingEditedPhotos,
+        case .savingRotatedPhotos, .savingTrimmedVideos, .exportingEditedPhotos,
              .savingCollages, .savingMarkup, .savingCombinedPhotos, .savingResizedCopies,
              .compressingVideos:
             .save
@@ -136,7 +126,6 @@ enum GateKind: String, CaseIterable, Sendable, Hashable {
 /// The second line of the gate card. Some name the thing they speak of —
 /// the backup job, the server, the source — when the gate passes one.
 enum GateFollowUp: String, CaseIterable, Sendable, Hashable {
-    case editsStayOpen
     case photosUnchanged
     case workStaysOpen
     case originalsKept
@@ -156,7 +145,7 @@ enum GateFollowUp: String, CaseIterable, Sendable, Hashable {
 /// none of it opens the sheet (AC-15) and a reviewer can see the line.
 enum FreeAction: String, CaseIterable, Sendable, Hashable {
     case browseLibrary, search, filter, statistics, viewer, info, slideshow, externalDisplay, widgets
-    case openEditor, useEditingTools, beforeAfter, undo, editDrafts
+    case useMarkup, undo
     case delete, recentlyDeleted, hide, revertToOriginal, reopenSavedEdits
     case shareOriginal
     case rate, flag, favorite, albums, smartAlbums, addToCollection, keywords, caption, adjustDateLocation
@@ -195,9 +184,9 @@ enum PurchaseGate {
 }
 
 /// A gate checked at the start of a piece of work, not at its end (FS-27 §5,
-/// AC-8, AC-27): an editor session that began while paid actions were
+/// AC-8, AC-27): a Markup session that began while paid actions were
 /// allowed may save its own output even if the week ends or the purchase is
-/// refunded meanwhile; the next session asks again. Only the editor keeps a
+/// refunded meanwhile; the next session asks again. Only Markup keeps a
 /// session — every other output (an export, a collage, a compress) is gated
 /// when it starts, and once started it runs to the end.
 struct GateSession: Sendable, Equatable {
@@ -220,31 +209,5 @@ struct GateSession: Sendable, Equatable {
     /// The decision for an output of this session.
     func decide(_ action: PaidAction, now state: AccessState) -> GateDecision {
         startedAllowed ? .proceed : PurchaseGate.decide(action, state: state)
-    }
-
-    /// A write the session makes on its own (a file photo's autosave, the
-    /// Mac's Done on leaving) waits: the purchase is not known to allow it
-    /// — locked, or still being read (it is written the moment the read
-    /// allows it). No sheet, no dot: those follow `savingNeedsUnlock`.
-    func holdsWrites(now state: AccessState) -> Bool {
-        !startedAllowed && !state.allowsPaidActions
-    }
-
-    /// Saving from this session opens the Unlock sheet now: the editor puts
-    /// the lock dot on Save and holds a file photo's autosave (FS-27 §5
-    /// "Nói trước khi bấm"). Never while the purchase is still being read.
-    func savingNeedsUnlock(now state: AccessState) -> Bool {
-        !startedAllowed && state.holdsPaidWork
-    }
-}
-
-/// The editor's one-time pill (FS-27 §5, AC-22): `Editing is free. Saving
-/// needs ShotDex Unlock.` for 4 s, once per editor session, the first time
-/// saving from that session would need the purchase.
-enum EditorUnlockPill {
-    static let duration: Duration = .seconds(4)
-
-    static func shows(session: GateSession, state: AccessState, alreadyShown: Bool) -> Bool {
-        !alreadyShown && session.savingNeedsUnlock(now: state)
     }
 }

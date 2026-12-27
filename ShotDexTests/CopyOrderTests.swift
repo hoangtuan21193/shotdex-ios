@@ -32,7 +32,6 @@ import ShotDexKit
         let second = try #require(try queries.openCopy(photoId: "A"))
         #expect(second.copyId == "A-t7")
         #expect(!second.savesOnDone)
-        #expect(OpenCopy.autosavedLabel == "Edited · Saved")
 
         // The rest of the order: a folder on the device beats Photos; iCloud
         // (a Photos item only there, a cloud placeholder) comes after the

@@ -323,68 +323,6 @@ struct PhotoHealingTests {
         #expect(spot.stroke?.first?.x == -0.2)
     }
 
-    /// AC-32. A spot on grey whose proposed source sits on a red band: New
-    /// Source moves it at least a radius away, clear of the spot, onto ground
-    /// like the spot's own — and one Undo puts the old source back.
-    @MainActor @Test func newSourcePicksAnotherPlace() throws {
-        let side = 128
-        var rgb = [Float](repeating: 0.5, count: side * side * 3)
-        for y in 0..<side {
-            for x in 76..<side {
-                let index = (y * side + x) * 3
-                rgb[index] = 0.9
-                rgb[index + 1] = 0.2
-                rgb[index + 2] = 0.2
-            }
-        }
-        let picture = HealingSourceFinder.Picture(width: side, height: side, rgb: rgb)
-
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        controller.setHealingRadius(0.05)
-        controller.addHealingSpot(at: NormalizedPoint(x: 0.5, y: 0.5))
-        let before = try #require(controller.recipe.healing.first)
-        #expect(before.source.x > 0.6, "the proposed source is on the red band")
-
-        #expect(controller.findNewSource(in: picture))
-        let after = try #require(controller.recipe.healing.first)
-        let moved = hypot(after.source.x - before.source.x, after.source.y - before.source.y)
-        #expect(moved >= before.radius, "moved \(moved)")
-        let fromSpot = hypot(after.source.x - after.center.x, after.source.y - after.center.y)
-        #expect(fromSpot >= after.radius * 2, "the copy clears the spot")
-        #expect(after.source.x * Double(side) < 76 - after.radius * Double(side) * 1.7, "on grey, not red")
-
-        controller.undo()
-        #expect(controller.recipe.healing.first?.source == before.source)
-    }
-
-    /// FS-03.15c AC-34. Six heal/clone spots and one Red Eye, pins off:
-    /// Clear All asks first (7 ≥ 2), takes all seven in one step, and one
-    /// Undo brings all seven back; with pins off only the picked spot has one.
-    @MainActor @Test func clearAllIsOneStep() {
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        controller.setHealingRadius(0.02)
-        for index in 0..<6 {
-            if index == 3 { controller.setHealingMode(.clone) }
-            controller.addHealingSpot(at: NormalizedPoint(x: 0.1 + Double(index) * 0.14, y: 0.3))
-        }
-        controller.addRedEye(at: NormalizedPoint(x: 0.5, y: 0.7), pupils: [])
-        #expect(controller.spotCount == 7)
-
-        controller.showsSpotPins = false
-        let picked = controller.recipe.healing[2].id
-        controller.selectedRedEyeID = nil
-        controller.selectedHealingSpotID = picked
-        #expect(controller.pinnedSpotIDs == [picked])
-        controller.showsSpotPins = true
-        #expect(controller.pinnedSpotIDs.count == 7)
-
-        #expect(controller.clearAllNeedsConfirmation)
-        controller.removeAllHealingSpots()
-        #expect(controller.spotCount == 0)
-        controller.undo()
-        #expect(controller.recipe.healing.count == 6 && controller.recipe.redEyes.count == 1)
-    }
-
     @Test func cloneFromDifferentGroundShows() {
         let cloned = PhotoRenderService.applyHealing(
             [spot(mode: .clone, sourceX: 0.5, sourceY: 0.35)],
@@ -423,34 +361,6 @@ struct PhotoHealingTests {
         #expect(degraded.healing.isEmpty, "the unreadable spot is dropped, not the recipe")
     }
 
-    /// AC-2. Dragging a spot's source moves the fill, and the whole drag is
-    /// one undo step, not one per frame.
-    @MainActor @Test func draggingTheSourceIsOneUndoStep() throws {
-        let controller = PhotoEditorController(
-            asset: PHAsset(),
-            sourceAlbum: nil,
-            service: PhotoEditingService()
-        )
-        controller.addHealingSpot(at: NormalizedPoint(x: 0.4, y: 0.4))
-        let spot = try #require(controller.recipe.healing.first)
-        #expect(controller.selectedHealingSpotID == spot.id)
-        #expect(spot.source != spot.center, "a source is proposed beside the spot")
-
-        controller.beginContinuousChange()
-        for step in 1...5 {
-            controller.updateHealingSpot(spot.id) {
-                $0.source = NormalizedPoint(x: 0.4, y: 0.4 + Double(step) * 0.05)
-            }
-        }
-        controller.endContinuousChange()
-        #expect(controller.recipe.healing.first?.source == NormalizedPoint(x: 0.4, y: 0.4 + 5 * 0.05))
-
-        controller.undo()
-        #expect(controller.recipe.healing.first?.source == spot.source, "one undo puts the source back")
-        controller.undo()
-        #expect(controller.recipe.healing.isEmpty, "and the next removes the spot")
-    }
-
     /// FS-03.15 AC-31. Opacity mixes the fill with what was there, in the
     /// linear working space: a Clone at 50 over 0.2 from 0.6 lands on 0.4.
     @Test func opacityBlendsHalfway() {
@@ -484,36 +394,6 @@ struct PhotoHealingTests {
         for channel in 0..<3 {
             #expect(abs(result[core + channel] - 0.4) <= 2.0 / 255, "channel \(channel) = \(result[core + channel])")
         }
-    }
-
-    @MainActor @Test func panelSlidersEditTheSelectedSpot() throws {
-        let controller = PhotoEditorController(
-            asset: PHAsset(),
-            sourceAlbum: nil,
-            service: PhotoEditingService()
-        )
-        controller.addHealingSpot(at: NormalizedPoint(x: 0.5, y: 0.5))
-        controller.setHealingMode(.clone)
-        controller.setHealingRadius(0.08)
-        controller.setHealingOpacity(0.5)
-        let spot = try #require(controller.recipe.healing.first)
-        #expect(spot.mode == .clone)
-        #expect(spot.radius == 0.08)
-        #expect(spot.opacity == 0.5)
-        controller.deleteSelectedHealingSpot()
-        #expect(controller.recipe.healing.isEmpty)
-    }
-
-    /// FS-03.13 AC-33. Three spots, the second picked, Delete Spot: two are
-    /// left and none is picked, so SELECTED SPOT dims.
-    @MainActor @Test func deletingASpotLeavesNonePicked() throws {
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        for x in [0.25, 0.5, 0.75] { controller.addHealingSpot(at: NormalizedPoint(x: x, y: 0.5)) }
-        controller.selectedHealingSpotID = controller.recipe.healing[1].id
-        controller.deleteSelectedHealingSpot()
-        #expect(controller.recipe.healing.count == 2)
-        #expect(controller.spotCount == 2)
-        #expect(controller.selectedHealingSpot == nil)
     }
 
     /// AC-3. Healing belongs to one frame: Copy Edits, Paste, Sync Look and a

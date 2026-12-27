@@ -44,16 +44,10 @@ struct EditSourceChoiceTests {
         #expect(!index.isCameraUnreadable(assetId: "unknown-photo"))
     }
 
-    /// The editor opens the file chosen, and the Source menu dims an
-    /// unreadable RAW and reports a failed switch instead of swallowing it.
-    @Test func editorHonoursTheChoice() throws {
-        let controller = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/PhotoEditorController.swift").joined(separator: "\n")
-        #expect(controller.contains("let chosen = requestedSource.flatMap { source in"))
-        let screen = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/PhotoEditorScreen.swift").joined(separator: "\n")
-        #expect(!screen.contains("try? await controller.selectSource(option)"))
-        #expect(screen.contains("let isDimmed = option.isRAW && controller.isRAWSourceUnreadable"))
-        let viewer = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Library/PhotoDetailScreen.swift").joined(separator: "\n")
-        #expect(viewer.contains("guard let source = await EditSourcePrompt.ask(choice) else { return }"))
+    /// Markup opens the file chosen.
+    @Test func markupHonoursTheChoice() throws {
+        let model = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Markup/MarkupModel.swift").joined(separator: "\n")
+        #expect(model.contains("options.first(where: { $0.source == requestedSource })"))
     }
 
     // MARK: AC-16 — moving a saved edit between the pair's files
@@ -106,13 +100,11 @@ struct EditSourceChoiceTests {
         #expect(EditSourceChoice.startingRecipe(saved: nil, opening: .rendered) == nil)
     }
 
-    /// Lần nào cũng hỏi: the viewer keeps no "last choice", and the editor
-    /// starts every load from the rule above.
+    /// Lần nào cũng hỏi: every opening of a pair asks, and no "last choice"
+    /// is kept.
     @Test func everyEditAsksAgain() throws {
-        let viewer = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Library/PhotoDetailScreen.swift").joined(separator: "\n")
-        #expect(viewer.contains("guard choice.isPair else {"))
-        #expect(!viewer.contains("lastEditSource"))
-        let controller = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/PhotoEditorController.swift").joined(separator: "\n")
-        #expect(controller.contains("var initialRecipe = EditSourceChoice.startingRecipe("))
+        let request = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Markup/MarkupRequest.swift").joined(separator: "\n")
+        #expect(request.contains("return await EditSourcePrompt.ask(choice).map(Picked.init)"))
+        #expect(!request.contains("lastEditSource"))
     }
 }

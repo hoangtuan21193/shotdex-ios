@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ShotDex
 
-/// FS-27 row 29f: the output gates — the editor keeps its edits behind the
+/// FS-27 row 29f: the output gates — Markup keeps its layers behind the
 /// Unlock sheet (AC-22), every tool's output asks while drafts stay free
 /// (AC-23), the start gate (AC-27) — and every row of the gate table has a
 /// tap or a pass that asks it, on iOS and the Mac (AC-14).
@@ -28,48 +28,33 @@ final class OutputGateTests {
         return (ran, request)
     }
 
-    // MARK: AC-22 — the editor after the week
+    // MARK: AC-22 — Markup after the week
 
-    @Test func editorKeepsEditsWhenGated() async {
+    @Test func markupKeepsLayersWhenGated() async {
         let store = await lockedStore()
-        var session = GateSession(startedWith: store.state)
-        // The lock dot, a held file-photo autosave, and the pill once.
-        #expect(session.savingNeedsUnlock(now: store.state))
-        #expect(EditorUnlockPill.shows(session: session, state: store.state, alreadyShown: false))
-        #expect(!EditorUnlockPill.shows(session: session, state: store.state, alreadyShown: true))
-        #expect(EditorUnlockPill.duration == .seconds(4))
-        #expect(UnlockCopy.editorPill == "Editing is free. Saving needs ShotDex Unlock.")
-        #expect(UnlockCopy.editedNotSaved == "Edited · Not Saved")
-        // Save, Save as Copy, a server photo's Export…: the sheet
-        // with `gateSave` and "your edits stay open"; nothing written.
-        for action in [PaidAction.editorSave, .editorSaveAsCopy, .serverEditSave] {
-            var saved = 0
-            var request: UnlockRequest?
-            await store.runPaid(action, session: session, present: { request = $0 }) { saved += 1 }
-            #expect(saved == 0, "\(action)")
-            #expect(request?.prompt == .gate(action, subject: nil), "\(action)")
-            #expect(action.reason.kind == .save && action.followUp == .editsStayOpen, "\(action)")
-            // Closing the sheet runs nothing: the edit and its Undo stay put.
-            let model = UnlockSheetModel(request: request!, access: store)
-            #expect(model.content.board == .gateSave)
-            model.closed()
-            #expect(!(await eventually(within: .milliseconds(100)) { saved > 0 }), "\(action)")
-        }
-        // Editing itself never asks: no editing tool is a row of the table.
-        for free in [FreeAction.openEditor, .useEditingTools, .beforeAfter, .undo, .editDrafts, .revertToOriginal] {
+        let session = GateSession(startedWith: store.state)
+        // Save as Copy and Save Changes: the sheet with `gateSave` and "your
+        // work stays open"; nothing written.
+        var saved = 0
+        var request: UnlockRequest?
+        await store.runPaid(.markupSave, session: session, present: { request = $0 }) { saved += 1 }
+        #expect(saved == 0)
+        #expect(request?.prompt == .gate(.markupSave, subject: nil))
+        #expect(PaidAction.markupSave.reason == .savingMarkup && PaidAction.markupSave.followUp == .workStaysOpen)
+        // Closing the sheet runs nothing: the layers and their Undo stay put.
+        let model = UnlockSheetModel(request: request!, access: store)
+        #expect(model.content.board == .gateSave)
+        model.closed()
+        #expect(!(await eventually(within: .milliseconds(100)) { saved > 0 }))
+        // Drawing itself never asks: no tool of it is a row of the table.
+        for free in [FreeAction.useMarkup, .undo, .revertToOriginal] {
             #expect(PaidAction(rawValue: free.rawValue) == nil, "\(free)")
         }
-        // Still being read: no dot, no pill, no held autosave.
-        session = GateSession(startedWith: .checking)
-        #expect(!session.savingNeedsUnlock(now: .checking))
-        #expect(!EditorUnlockPill.shows(session: session, state: .checking, alreadyShown: false))
-        // Owned: none of it.
-        #expect(!GateSession(startedWith: .unlocked(.purchased)).savingNeedsUnlock(now: .locked(.refunded)))
     }
 
-    /// AC-2 through the editor's own call: Save → sheet → buy → the save
+    /// AC-2 through Markup's own call: Save → sheet → buy → the save
     /// sheet opens by itself, once.
-    @Test func editorSaveResumesAfterPurchase() async {
+    @Test func markupSaveResumesAfterPurchase() async {
         var script = ScriptedPurchaseClient.Script()
         script.purchases = [.success(.completed(PurchaseEntitlementRulesTests.record()))]
         let (store, _) = gates.makeStore(script)
@@ -77,7 +62,7 @@ final class OutputGateTests {
         let session = GateSession(startedWith: store.state)
         var opened = 0
         var request: UnlockRequest?
-        await store.runPaid(.editorSave, session: session, present: { request = $0 }) { opened += 1 }
+        await store.runPaid(.markupSave, session: session, present: { request = $0 }) { opened += 1 }
         #expect(opened == 0)
         let model = UnlockSheetModel(request: request!, access: store)
         await model.primaryTapped()
@@ -97,7 +82,6 @@ final class OutputGateTests {
             (.resizeSave, .savingResizedCopies, .workStaysOpen),
             (.compressVideos, .compressingVideos, .originalsKept),
             (.photoExport, .exportingEditedPhotos, .photosUnchanged),
-            (.pasteEdits, .savingEdits, .photosUnchanged),
             (.viewerRotate, .savingRotatedPhotos, .photosUnchanged),
             (.viewerTrim, .savingTrimmedVideos, .originalsKept),
         ]
@@ -112,9 +96,6 @@ final class OutputGateTests {
         #expect(UnlockCopy.sentence(.savingCombinedPhotos, device: .iPhone) == "Saving combined photos needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.savingResizedCopies, device: .iPhone) == "Saving resized copies needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.compressingVideos, device: .iPhone) == "Compressing videos needs ShotDex Unlock.")
-        // An edit kept as a draft is the workspace, not an output.
-        #expect(PaidAction(rawValue: FreeAction.editDrafts.rawValue) == nil)
-        #expect(FreeAction.allCases.contains(.editDrafts))
     }
 
     // MARK: AC-27 — gate at the start, not at the end
@@ -137,13 +118,13 @@ final class OutputGateTests {
         }
         #expect(exported)
         #expect(store.state == .locked(.refunded))
-        // The editor session that was open before: still saves.
+        // The Markup session that was open before: still saves.
         let older = GateSession(startedWith: .unlocked(.purchased))  // opened while owned, before the refund above
-        let (ran, _) = await tap(.editorSave, on: store, session: older)
+        let (ran, _) = await tap(.markupSave, on: store, session: older)
         #expect(ran)
         // One opened after: the sheet.
         let newer = GateSession(startedWith: store.state)
-        let (ranNewer, request) = await tap(.editorSave, on: store, session: newer)
+        let (ranNewer, request) = await tap(.markupSave, on: store, session: newer)
         #expect(!ranNewer && request != nil)
         // Opened on day 7 while the purchase was still read: allowed from the
         // moment the week was seen, kept after it ends.
@@ -152,8 +133,7 @@ final class OutputGateTests {
         day7.observe(.trial(daysLeft: 0, endsAt: T.date(2026, 12, 8, 9)))
         day7.observe(.locked(.trialEnded))
         #expect(day7.startedAllowed)
-        #expect(day7.decide(.editorSave, now: .locked(.trialEnded)) == .proceed)
-        #expect(!day7.savingNeedsUnlock(now: .locked(.trialEnded)))
+        #expect(day7.decide(.markupSave, now: .locked(.trialEnded)) == .proceed)
         // A locked state seen first changes nothing until one allows.
         var locked = GateSession(startedWith: .locked(.trialEnded))
         locked.observe(.checking)
@@ -176,8 +156,8 @@ final class OutputGateTests {
             }
         }
         let locked = await lockedStore()
-        let (ran, request) = await tap(.editorSave, on: locked, session: nil)
-        #expect(!ran && request?.prompt == .gate(.editorSave, subject: nil))
+        let (ran, request) = await tap(.markupSave, on: locked, session: nil)
+        #expect(!ran && request?.prompt == .gate(.markupSave, subject: nil))
     }
 
     /// The session path keeps the tap path's guard: a second tap while the
@@ -186,17 +166,17 @@ final class OutputGateTests {
         let store = await lockedStore()
         let session = GateSession(startedWith: .unlocked(.purchased))
         var runs = 0
-        async let first: Bool = store.runPaid(.editorSaveAsCopy, session: session, present: { _ in }) {
+        async let first: Bool = store.runPaid(.markupSave, session: session, present: { _ in }) {
             runs += 1
             try? await Task.sleep(for: .milliseconds(100))
         }
         try? await Task.sleep(for: .milliseconds(20))
-        let second = await store.runPaid(.editorSaveAsCopy, session: session, present: { _ in }) { runs += 1 }
+        let second = await store.runPaid(.markupSave, session: session, present: { _ in }) { runs += 1 }
         #expect(await first)
         #expect(!second)
         #expect(runs == 1)
         // Free again once it finished.
-        #expect(await store.runPaid(.editorSaveAsCopy, session: session, present: { _ in }) { runs += 1 })
+        #expect(await store.runPaid(.markupSave, session: session, present: { _ in }) { runs += 1 })
         #expect(runs == 2)
     }
 
@@ -228,7 +208,7 @@ final class OutputGateTests {
         let store = await lockedStore()
         var saved = 0
         var request: UnlockRequest?
-        await store.runPaid(.editorSave, session: GateSession(startedWith: store.state),
+        await store.runPaid(.markupSave, session: GateSession(startedWith: store.state),
                             present: { request = $0 }) { saved += 1 }
         let model = UnlockSheetModel(request: request!, access: store)
         model.closed()
@@ -247,27 +227,19 @@ final class OutputGateTests {
                 var session = GateSession(startedWith: start)
                 session.observe(later)
                 #expect(!session.startedAllowed, "\(start) → \(later)")
-                #expect(session.holdsWrites(now: later))
-                #expect(session.savingNeedsUnlock(now: later) == later.holdsPaidWork)
             }
             for later in allowed {
                 var session = GateSession(startedWith: start)
                 session.observe(later)
                 session.observe(.locked(.refunded))
                 #expect(session.startedAllowed, "\(start) → \(later)")
-                #expect(!session.holdsWrites(now: .locked(.refunded)))
-                #expect(!session.savingNeedsUnlock(now: .locked(.refunded)))
             }
         }
         for start in allowed {
             var session = GateSession(startedWith: start)
             session.observe(.locked(.trialEnded))
-            #expect(session.startedAllowed && !session.holdsWrites(now: .checking))
+            #expect(session.startedAllowed)
         }
-        // The dot and the pill: only once locked, never while unread.
-        #expect(GateSession(startedWith: .checking).holdsWrites(now: .checking))
-        #expect(!GateSession(startedWith: .checking).savingNeedsUnlock(now: .checking))
-        #expect(UnlockCopy.requiresUnlock == "Requires ShotDex Unlock")
     }
 
     /// The scanner itself: a case counts only where a gate asks for it.
@@ -275,12 +247,12 @@ final class OutputGateTests {
         #expect(GateCallSites.asked(in: "Task { await access.runPaid(.collageSave, present: { r = $0 }) { go() } }") == [.collageSave])
         #expect(GateCallSites.asked(in: """
             let action: PaidAction? = isCopy
-                ? .editorSaveAsCopy
+                ? .markupSave
                 : .photoExport
             runPaid(action) { start() }
-            """) == [.editorSaveAsCopy, .photoExport])
+            """) == [.markupSave, .photoExport])
         #expect(GateCallSites.asked(in: """
-            controller.pasteEdits(from: clip)
+            controller.combineSave(from: clip)
             let a = 1
             let b = 2
             let c = 3
@@ -297,10 +269,10 @@ final class OutputGateTests {
 
             let other = .viewerRotate
             """) == [.keepServerPhoto, .copyFromDrive])
-        #expect(GateCallSites.asked(in: "case .pasteEdits: run(.pasteEdits, on: photos)").isEmpty)
+        #expect(GateCallSites.asked(in: "case .combineSave: run(.combineSave, on: photos)").isEmpty)
         #expect(GateCallSites.asked(in: "didNavigated(.collageSave)").isEmpty)
-        #expect(GateCallSites.asked(in: "runPaid(.collageSave) { model.pasteEdits(x) }") == [.collageSave])
-        #expect(GateCallSites.asked(in: "controller.pasteEdits()\nrunPaid(.resizeSave) { go() }") == [.resizeSave])
+        #expect(GateCallSites.asked(in: "runPaid(.collageSave) { model.combineSave(x) }") == [.collageSave])
+        #expect(GateCallSites.asked(in: "controller.combineSave()\nrunPaid(.resizeSave) { go() }") == [.resizeSave])
     }
 
     typealias T = TrialClockTests
@@ -336,20 +308,15 @@ final class OutputGateTests {
 enum GateCallSites {
     /// Rows of the table no screen offers yet, so nothing can ask them.
     static let noEntryPoint: [PaidAction: String] = [
-        .editorShare: "no Share of the edited photo in the editor on any device (FS-03)",
         .importFromServer: "no Import from Server screen; a server photo comes in through Save to Photos (row 29g)",
     ]
     /// Outputs the iOS app does not have.
     static let notOnIOS: [PaidAction: String] = [
-        .photoExport: "Save and Export is the Mac's sheet; iOS writes an edit through Save and Save as Copy",
+        .photoExport: "Save and Export is the Mac's sheet; iOS exports originals through Share, and Markup saves through .markupSave",
     ]
     /// Outputs the Mac app does not have.
     static let notOnMac: [PaidAction: String] = [
         .viewerTrim: "no video trim on the Mac",
-        .editorSave: "no photo editor on the Mac (FS-18 AC-299); Markup saves through .markupSave",
-        .editorSaveAsCopy: "no photo editor on the Mac; Save as Copy is in the Save and Export sheet (.photoExport)",
-        .serverEditSave: "no editing of server photos on the Mac (FS-17.06 is iOS)",
-        .pasteEdits: "no Copy or Paste Edits on the Mac since the photo editor left it (FS-18 AC-299)",
     ]
 
     /// A gate call: the tap gate, the work gate, or a sheet opened for a

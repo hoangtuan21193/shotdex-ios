@@ -6,9 +6,9 @@ import UIKit
 
 /// The external screen of FS-26, app-wide: whether a display is connected
 /// as a projection target, and what it shows. Built once in
-/// `AppDependencies`; the Viewer, Hidden and (rows 28e–28h) the Editor,
-/// Compare and the Slideshow report into it, and the external
-/// scene (`ExternalDisplaySceneDelegate`) draws `content`.
+/// `AppDependencies`; the Viewer, Hidden, Compare and the Slideshow report
+/// into it, and the external scene (`ExternalDisplaySceneDelegate`) draws
+/// `content`.
 ///
 /// Lives as long as the app, not the scene: the system disconnects the
 /// external scene when ShotDex goes to the background (it mirrors the
@@ -54,17 +54,7 @@ final class ExternalDisplayModel {
     /// unplug (AC-11).
     var isBlank: Bool {
         get { projection.isBlank }
-        set {
-            projection.isBlank = newValue
-            if newValue { dropEditFramesBehindBlack() }
-        }
-    }
-
-    /// Black is black: no display-sized edit frame is kept behind it (the
-    /// open editor renders one again when Blank goes off).
-    private func dropEditFramesBehindBlack() {
-        editFrame = nil
-        heldEdit = nil
+        set { projection.isBlank = newValue }
     }
 
     // MARK: Connection
@@ -95,11 +85,6 @@ final class ExternalDisplayModel {
         if displays.isEmpty {
             noticeDisconnectIfUnplugged()
             video = nil
-            // The edit frame is display-sized: not held for a screen that is
-            // gone. The editor renders it again on re-plug (it watches
-            // `isProjecting`); the photo itself stands in until then.
-            editFrame = nil
-            heldEdit = nil
         }
     }
 
@@ -210,70 +195,6 @@ final class ExternalDisplayModel {
         return ahead.next
     }
 
-    // MARK: Editor frame (FS-26 §4 Editor row, row 28g)
-
-    /// The edit in progress, rendered for the external screen by the open
-    /// editor (`ExternalEditProjector`): the edit without tool overlays, the
-    /// original while Before/After is held, the committed crop while Crop is
-    /// open. One display-sized image at most (FS-26 §7); kept after the
-    /// editor closes, so the screen stays on the edit (Q2) until something
-    /// else is shown.
-    struct EditFrame {
-        let assetId: String
-        let image: UIImage
-        let kind: ExternalEditFrameKind
-        /// The full frame (released finger), not a draft.
-        let isFinal: Bool
-    }
-
-    private(set) var editFrame: EditFrame?
-
-    /// A saved edit kept up after the screen went back to that same photo
-    /// (the Viewer under the editor reports it again), until the photo is
-    /// decoded again with the edit in it — never an edit thrown away
-    /// (`discardEdit`), never a draft or the original held.
-    private(set) var heldEdit: EditFrame?
-
-    /// The editor closed without saving: the edit leaves the screen at once
-    /// and the photo as it is goes back up (an edit thrown away is not left
-    /// up for the room).
-    func discardEdit(assetId: String) {
-        // Whatever reported first — the Viewer under the editor may have put
-        // the photo back already — the thrown-away edit is not held up.
-        if heldEdit?.assetId == assetId { heldEdit = nil }
-        guard projection.lastShown == .edit(assetId: assetId) else { return }
-        editFrame = nil
-        heldEdit = nil
-        show(.photo(assetId: assetId, region: nil))
-    }
-
-    /// The photo is drawn again from its own pixels: the held edit can go.
-    func releaseHeldEdit(assetId: String) {
-        if heldEdit?.assetId == assetId { heldEdit = nil }
-    }
-
-    /// The saved edit to draw over `assetId` while it decodes again.
-    func heldEdit(for assetId: String) -> EditFrame? {
-        guard case .item(.photo(let id, _)) = content, id == assetId, heldEdit?.assetId == assetId else { return nil }
-        return heldEdit
-    }
-
-    /// The editor of `assetId` has a frame for the external screen. Taken
-    /// only while a display shows ShotDex, no private album is open, and
-    /// the edit of that photo is what the screen shows.
-    func showEditFrame(_ image: UIImage, assetId: String, kind: ExternalEditFrameKind, isFinal: Bool) {
-        guard isProjecting, !projection.isInPrivateContext,
-              projection.lastShown == .edit(assetId: assetId) else { return }
-        editFrame = EditFrame(assetId: assetId, image: image, kind: kind, isFinal: isFinal)
-    }
-
-    /// The frame the external screen draws for `assetId`, when its edit is
-    /// on screen (not black, not blank).
-    func editFrame(for assetId: String) -> EditFrame? {
-        guard case .item(.edit(let id)) = content, id == assetId, editFrame?.assetId == assetId else { return nil }
-        return editFrame
-    }
-
     // MARK: Viewer video (FS-26 §4 Viewer video row, row 28f)
 
     /// The Viewer's player of a video, handed over so the external scene
@@ -330,18 +251,6 @@ final class ExternalDisplayModel {
         guard !projection.isInPrivateContext else { return }
         releaseVideo(unlessShowing: item)
         if case .slideshow = item {} else { slideshowAhead = nil }
-        if let frame = editFrame, item != .edit(assetId: frame.assetId) {
-            // Back to the same photo after the edit (saved): its last full
-            // frame stays up until the photo is decoded again.
-            if case .photo(let id, _) = item, id == frame.assetId, frame.isFinal, frame.kind == .edit {
-                heldEdit = frame
-            } else {
-                heldEdit = nil
-            }
-            editFrame = nil
-        } else if let held = heldEdit, item.assetIds != [held.assetId] {
-            heldEdit = nil
-        }
         projection.show(item)
     }
 
@@ -406,7 +315,6 @@ final class ExternalDisplayModel {
 
     func toggleBlank() {
         projection.toggleBlank()
-        if projection.isBlank { dropEditFramesBehindBlack() }
     }
 
     /// Hidden or deleted photos: never left up on the external screen.
@@ -420,8 +328,6 @@ final class ExternalDisplayModel {
             self.pendingItem = nil
         }
         if let video, ids.contains(video.assetId) { self.video = nil }
-        if let editFrame, ids.contains(editFrame.assetId) { self.editFrame = nil }
-        if let heldEdit, ids.contains(heldEdit.assetId) { self.heldEdit = nil }
         if let ahead = slideshowAhead, ids.contains(ahead.next) || ids.contains(ahead.slide) {
             slideshowAhead = nil
         }
@@ -440,11 +346,8 @@ final class ExternalDisplayModel {
         projection.enterPrivateContext(token)
         // Black while Hidden is open: the held clip's player goes (its
         // still stands in when Hidden closes; the Viewer hands a player
-        // over again when it plays). The edit frame goes too: a Hidden
-        // photo's edit is never kept.
+        // over again when it plays).
         video = nil
-        editFrame = nil
-        heldEdit = nil
         slideshowAhead = nil
     }
 

@@ -87,24 +87,6 @@ struct PhotoLUTTests {
         #expect(PhotoEditRecipe().lutID == nil)
     }
 
-    /// AC-7. A LUT and a film look are one choice: picking either clears the
-    /// other, so two looks never stack.
-    @MainActor @Test func lutAndFilmLookReplaceEachOther() {
-        let controller = PhotoEditorController(
-            asset: PHAsset(),
-            sourceAlbum: nil,
-            service: PhotoEditingService()
-        )
-        controller.chooseFilter(.vivid)
-        controller.chooseLUT("pack")
-        #expect(controller.recipe.lutID == "pack")
-        #expect(controller.recipe.filter == .original)
-
-        controller.chooseFilter(.vivid)
-        #expect(controller.recipe.lutID == nil)
-        #expect(controller.recipe.filter == .vivid)
-    }
-
     /// AC-8. A broken `.cube` says what is wrong with it.
     @Test func brokenCubeNamesTheProblem() {
         let missingSize = LUTImportMessage.text(for: CubeLUTParser.Failure.noSize)

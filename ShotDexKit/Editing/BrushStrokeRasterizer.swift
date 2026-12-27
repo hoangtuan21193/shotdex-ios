@@ -21,7 +21,7 @@ import Foundation
 /// a stroke painted at 800% read exactly as strongly as one painted at 100%.
 ///
 /// It also makes the stamp honest: it now ends at the full width, which is the outer
-/// ring `EditorBrushCursor` draws. The old Gaussian spilled past that ring.
+/// ring of the brush's cursor. The old Gaussian spilled past that ring.
 public enum BrushStrokeRasterizer {
     /// How much of a stamp's footprint stays fully opaque before the feather
     /// ramp begins.

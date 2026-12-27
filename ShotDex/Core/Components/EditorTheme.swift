@@ -90,7 +90,6 @@ enum EditorTheme {
     static let animation = AppTheme.Motion.standard
     static let panelSpring = AppTheme.Motion.panelSpring
 
-    static let panelTitle = EditorTheme.font(.title, weight: .semibold)
     static let groupLabel = EditorTheme.font(.caption, weight: .bold)
     static let rowLabel = EditorTheme.font(.footnote)
     static let rowValue = EditorTheme.font(.caption).monospacedDigit()
@@ -110,58 +109,7 @@ enum EditorTheme {
     // text size instead of ignoring it — which is the rule §13 asks for wherever
     // a fixed box holds real text.
     static let sidebarTitle = Font.system(.headline, design: .default).weight(.semibold)
-    static let sidebarGroupLabel = Font.system(.body, design: .default).weight(.semibold)
-    static let sidebarActionLabel = Font.system(.subheadline, design: .default).weight(.semibold)
-    /// The glyph in a 34pt band/sidebar disc. Matched to the icon, not to text,
-    /// so it stays inside its circle (DESIGN.md §7.1 allows this exception).
-    static let commandGlyph = EditorTheme.font(.subhead, weight: .medium)
 
-    /// Whether a coloured trough is **neutral where the slider's anchor is**.
-    ///
-    /// Temp and Tint are: their ramps are grey in the middle, which is where the
-    /// anchor sits, so "at rest" is legible from the track alone and the accent
-    /// fill can go. Saturation and Vibrance are not — their ramp is grey only at
-    /// the far left and brightest at the centre, exactly where the anchor is, so
-    /// with the fill suppressed a row at 0 and a row at +40 look the same and a
-    /// 4pt cursor is the whole readout. Those keep a thin white trail from the
-    /// anchor to the cursor.
-    static func troughIsNeutralAtAnchor(for kind: PhotoAdjustmentKind) -> Bool {
-        switch kind {
-        case .saturation, .vibrance: false
-        default: true
-        }
-    }
-
-    /// The colour rows get a coloured trough instead of the grey one, so what
-    /// the slider does is readable without moving the knob — the same four
-    /// tracks Lightroom tints in its Color panel. Temp and Tint show the two
-    /// directions of a white-balance correction; Saturation and Vibrance show
-    /// grey on the left running to full colour on the right, which is the whole
-    /// definition of both.
-    static func troughGradient(for kind: PhotoAdjustmentKind) -> LinearGradient? {
-        switch kind {
-        case .saturation, .vibrance:
-            LinearGradient(
-                colors: DataColors.saturationTrough,
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-        case .warmth, .rawTemperature:
-            LinearGradient(
-                colors: DataColors.temperatureTrough,
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-        case .tint, .rawTint:
-            LinearGradient(
-                colors: DataColors.tintTrough,
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-        default:
-            nil
-        }
-    }
 }
 
 /// Blurred dark glass used by every on-image control.

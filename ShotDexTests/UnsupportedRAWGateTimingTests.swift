@@ -27,16 +27,4 @@ struct UnsupportedRAWGateTimingTests {
         // Answering asked the decoder (and so PhotoKit) nothing.
         #expect(probe.asked == asked)
     }
-
-    /// The editor of a run, on such a photo: the failure without a load —
-    /// no session, no download fraction, no spinner.
-    @Test func editorFailsWithoutLoading() {
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        let message = UnsupportedRAWMessage.make(cameraName: "Sony ILCE-7M5", filename: nil, iOSVersion: "27.0")
-        controller.failWithoutLoading(.unsupportedRAW(message))
-        #expect(controller.loadFailure == .unsupportedRAW(message))
-        #expect(!controller.isLoading)
-        #expect(controller.downloadFraction == nil)
-        #expect(controller.loadedSource == nil)
-    }
 }

@@ -57,7 +57,7 @@ struct UnsupportedRAWShareTests {
             "ShotDex/App/AssetActionsCoordinator.swift", "ShotDex/Features/Library/LibraryScreen.swift",
             "ShotDex/Features/Albums/AlbumDetailScreen.swift", "ShotDex/Features/Albums/OnThisDayScreen.swift",
             "ShotDex/Features/Albums/SmartAlbumDetailScreen.swift", "ShotDex/Features/Library/PhotoDetailScreen.swift",
-            "ShotDex/Features/Editing/PhotoEditorScreen.swift",
+            "ShotDex/Features/Markup/MarkupRequest.swift",
         ] {
             let code = try AssetMetadataCarryOverTests.codeLines(of: path).joined(separator: "\n")
             #expect(code.contains("unreadableRAW:"), "\(path) shares without the unreadable set")

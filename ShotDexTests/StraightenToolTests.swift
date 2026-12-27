@@ -37,16 +37,4 @@ struct StraightenToolTests {
         #expect(StraightenToolMath.angle(current: -40, adding: -10) == -45)
         #expect(StraightenToolMath.angle(current: 2, adding: 3.5) == 5.5)
     }
-
-    /// Lifting the ruler is one history step, and Undo puts 0° back.
-    @MainActor @Test func aRulerIsOneStep() throws {
-        let c = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        let depth = c.historyTimeline.count
-        let correction = try #require(StraightenToolMath.correction(from: CGPoint(x: 60, y: 300), to: CGPoint(x: 340, y: 318)))
-        c.straighten(byRuler: correction)
-        #expect(abs(c.recipe.crop.straightenDegrees - 3.68) < 0.01)
-        #expect(c.historyTimeline.count == depth + 1)
-        c.undo()
-        #expect(c.recipe.crop.straightenDegrees == 0)
-    }
 }

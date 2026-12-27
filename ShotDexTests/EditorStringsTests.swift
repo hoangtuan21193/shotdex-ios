@@ -38,15 +38,4 @@ struct EditorStringsTests {
         )
         #expect(settings.contains("Lensfun") && settings.contains("CC-BY-SA 3.0"))
     }
-
-    /// 16b §2: the status line of every state, word for word.
-    @Test func statusLinesSayWhatCorrectsThePhoto() {
-        #expect(EditorLensProfileSection.statusLine(.found(lensName: "FE 24-70mm F2.8 GM II")) == "FE 24-70mm F2.8 GM II · Found from photo info")
-        #expect(EditorLensProfileSection.statusLine(.chosen(lensName: "Sigma 35mm")) == "Sigma 35mm · Chosen by you")
-        #expect(EditorLensProfileSection.statusLine(.correctedInCamera) == "Already corrected in camera")
-        #expect(EditorLensProfileSection.statusLine(.builtIn) == "Using the camera's built-in correction")
-        #expect(EditorLensProfileSection.statusLine(.noProfile) == "No profile for this lens yet")
-        #expect(EditorLensProfileSection.buttonTitle(.found(lensName: "x")) == "Change")
-        #expect(EditorLensProfileSection.buttonTitle(.noProfile) == "Choose Lens")
-    }
 }

@@ -72,11 +72,9 @@ struct EditorRenderQualityTests {
         #expect(released.cleanImage.width == 2_400)
     }
 
-    @Test @MainActor func draftNeverTouchesTheSavedRecipe() {
+    @Test func draftNeverTouchesTheSavedRecipe() {
         let recipe = Self.heavyRecipe()
         _ = recipe.interactiveDraft(editing: .exposure)
         #expect(recipe == Self.heavyRecipe())
-        #expect(PhotoEditorController.interactiveScale == 0.5)
-        #expect(PhotoEditorController.minimumDraftEdge == 640)
     }
 }

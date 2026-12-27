@@ -20,24 +20,6 @@ struct MaskKindParityTests {
         }
     }
 
-    /// AC-10. Choosing Background leaves an inverted Subject mask named for it.
-    @MainActor @Test func addingBackgroundMaskInvertsSubject() throws {
-        let controller = PhotoEditorController(
-            asset: PHAsset(),
-            sourceAlbum: nil,
-            service: PhotoEditingService()
-        )
-        controller.addMask(option: .background)
-        let mask = try #require(controller.recipe.masks.last)
-        #expect(mask.isInverted)
-        #expect(mask.components.map(\.kind) == [.subject])
-        #expect(mask.name == "Mask 1")
-        #expect(MaskAreaSummary.subtitle(for: mask) == "Background")
-
-        controller.addMask(option: .subject)
-        #expect(controller.recipe.masks.last?.isInverted == false)
-    }
-
     /// AC-10. The inverted mask and the one it inverts cover the frame
     /// exactly once between them — Background is the complement of Subject.
     @Test func invertedMaskIsTheComplement() throws {

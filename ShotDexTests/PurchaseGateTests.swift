@@ -65,11 +65,8 @@ final class PurchaseGateTests {
     /// FS-27 §3.2 row by row: each entry's sentence and board state.
     @Test func gateTableMatchesTheSpec() {
         let expected: [PaidAction: (GateReason, GateKind)] = [
-            .editorSave: (.savingEdits, .save), .editorSaveAsCopy: (.savingEdits, .save),
-            .photoExport: (.exportingEditedPhotos, .save), .editorShare: (.savingEdits, .save),
-            .pasteEdits: (.savingEdits, .save),
+            .photoExport: (.exportingEditedPhotos, .save),
             .viewerRotate: (.savingRotatedPhotos, .save), .viewerTrim: (.savingTrimmedVideos, .save),
-            .serverEditSave: (.savingEdits, .save),
             .collageSave: (.savingCollages, .save), .markupSave: (.savingMarkup, .save),
             .combineSave: (.savingCombinedPhotos, .save),
             .resizeSave: (.savingResizedCopies, .save), .compressVideos: (.compressingVideos, .save),
@@ -116,7 +113,6 @@ final class PurchaseGateTests {
 
     /// One sentence per reason and device, each the spec's, none empty.
     @Test func everyReasonHasItsSentence() {
-        #expect(UnlockCopy.sentence(.savingEdits, device: .iPhone) == "Saving edits needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.savingRotatedPhotos, device: .iPhone) == "Saving rotated photos needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.savingTrimmedVideos, device: .iPhone) == "Saving trimmed videos needs ShotDex Unlock.")
         #expect(UnlockCopy.sentence(.exportingEditedPhotos, device: .mac) == "Exporting edited photos needs ShotDex Unlock.")
@@ -165,7 +161,7 @@ final class PurchaseGateTests {
                                 now: { clock.now }, calendar: T.calendar(), ownerBuild: false)
         stores.append(store)
         #expect(store.state == .checking)
-        #expect(await store.decide(.editorSave) == .proceed)
+        #expect(await store.decide(.markupSave) == .proceed)
         #expect(client.read { $0.entitlementCalls } == 1)
     }
 
@@ -179,9 +175,9 @@ final class PurchaseGateTests {
         for action in FreeAction.allCases {
             #expect(PaidAction(rawValue: action.rawValue) == nil, "\(action)")
         }
-        // FS-27 §3.1: browsing, every editing tool, originals, organising,
+        // FS-27 §3.1: browsing, Markup, originals, organising,
         // adding a source and the purchase itself.
-        for name in ["browseLibrary", "useEditingTools", "revertToOriginal", "shareOriginal", "delete", "rate",
+        for name in ["browseLibrary", "useMarkup", "revertToOriginal", "shareOriginal", "delete", "rate",
                      "addSource", "indexPhotosLibrary", "openServerPhoto", "restorePurchases", "unlockSheet"] {
             #expect(FreeAction(rawValue: name) != nil, "\(name)")
         }
@@ -192,15 +188,15 @@ final class PurchaseGateTests {
     @Test func revocationLocksNextStartOnly() {
         // Opened while bought; refunded before Save: this session still saves.
         let open = GateSession(startedWith: .unlocked(.purchased))
-        #expect(open.decide(.editorSave, now: .locked(.refunded)) == .proceed)
+        #expect(open.decide(.markupSave, now: .locked(.refunded)) == .proceed)
         // Opened in the last day of the week, saved after it ended.
         let lastDay = GateSession(startedWith: .trial(daysLeft: 0, endsAt: T.date(2026, 12, 8, 9)))
         #expect(lastDay.decide(.collageSave, now: .locked(.trialEnded)) == .proceed)
         // The next session asks again.
         let next = GateSession(startedWith: .locked(.refunded))
-        #expect(next.decide(.editorSave, now: .locked(.refunded)) == .needsUnlock(.editorSave))
+        #expect(next.decide(.markupSave, now: .locked(.refunded)) == .needsUnlock(.markupSave))
         // …and is let through if ShotDex was bought meanwhile.
-        #expect(next.decide(.editorSave, now: .unlocked(.purchased)) == .proceed)
+        #expect(next.decide(.markupSave, now: .unlocked(.purchased)) == .proceed)
     }
 
     /// The banner says it once per refund; a new purchase arms it again.
@@ -256,9 +252,9 @@ final class PurchaseGateTests {
         script.purchases = [.success(.completed(PurchaseEntitlementRulesTests.record()))]
         let (store, client) = makeStore(script)
         await store.purchases.refreshEntitlement()
-        #expect(await store.decide(.editorSave) == .needsUnlock(.editorSave))
+        #expect(await store.decide(.markupSave) == .needsUnlock(.markupSave))
         var saves = 0
-        let model = UnlockSheetModel(request: UnlockRequest(prompt: .gate(.editorSave)) { saves += 1 }, access: store)
+        let model = UnlockSheetModel(request: UnlockRequest(prompt: .gate(.markupSave)) { saves += 1 }, access: store)
         #expect(model.content.board == .gateSave)
         await model.primaryTapped()
         #expect(model.isFinished)          // the sheet closes itself
@@ -274,7 +270,7 @@ final class PurchaseGateTests {
         model.accessChanged()
         try? await Task.sleep(for: .milliseconds(50))
         #expect(saves == 1)
-        #expect(await store.decide(.editorSave) == .proceed)
+        #expect(await store.decide(.markupSave) == .proceed)
     }
 
     /// Restore Purchases from a gate's sheet resumes the same way.
@@ -301,7 +297,7 @@ final class PurchaseGateTests {
         let (store, _) = makeStore(script)
         await store.purchases.refreshEntitlement()
         var saves = 0
-        let model = UnlockSheetModel(request: UnlockRequest(prompt: .gate(.editorSave)) { saves += 1 }, access: store)
+        let model = UnlockSheetModel(request: UnlockRequest(prompt: .gate(.markupSave)) { saves += 1 }, access: store)
         await model.primaryTapped()
         #expect(!model.isFinished)
         await model.restoreTapped()
@@ -552,7 +548,7 @@ extension PurchaseGateTests {
         let (store, _) = makeStore(script)
         await store.purchases.refreshEntitlement()
         var saves = 0
-        let model = UnlockSheetModel(request: UnlockRequest(prompt: .gate(.editorSave)) { saves += 1 }, access: store)
+        let model = UnlockSheetModel(request: UnlockRequest(prompt: .gate(.markupSave)) { saves += 1 }, access: store)
         model.closed()
         _ = await store.purchases.purchase()
         model.accessChanged()
@@ -576,8 +572,8 @@ extension PurchaseGateTests {
         }
         await store.purchases.refreshEntitlement()
         #expect(store.state == .locked(.refunded))
-        #expect(session.decide(.editorSave, now: store.state) == .proceed)
-        #expect(await store.decide(.editorSave) == .needsUnlock(.editorSave))
+        #expect(session.decide(.markupSave, now: store.state) == .proceed)
+        #expect(await store.decide(.markupSave) == .needsUnlock(.markupSave))
     }
 
     @Test func refundNoticeFlagKeepsAcrossNeutralStates() async {
@@ -657,7 +653,7 @@ extension PurchaseGateTests {
         await store.purchases.refreshEntitlement()
         await store.purchases.loadProduct()
         var saves = 0
-        let model = UnlockSheetModel(request: UnlockRequest(prompt: .gate(.editorSave)) { saves += 1 }, access: store)
+        let model = UnlockSheetModel(request: UnlockRequest(prompt: .gate(.markupSave)) { saves += 1 }, access: store)
         await model.primaryTapped()
         #expect(model.content.primary == .tryAgain)
         #expect(model.content.footer == .purchaseFailed(.network))
@@ -716,7 +712,7 @@ extension PurchaseGateTests {
                                 now: { clock.now }, calendar: T.calendar(), ownerBuild: false)
         stores.append(store)
         #expect(store.state == .unlocked(.purchased))
-        #expect(await store.decide(.editorSave) == .needsUnlock(.editorSave))
+        #expect(await store.decide(.markupSave) == .needsUnlock(.markupSave))
         #expect(client.read { $0.entitlementCalls } == 1)
     }
 

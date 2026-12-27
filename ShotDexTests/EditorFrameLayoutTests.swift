@@ -12,8 +12,7 @@ struct EditorFrameLayoutTests {
         #expect(!EditorFrameLayout.applies(isPad: false, isDuoInner: false, isWideEditor: true))
     }
 
-    @Test func toolsAreTheBoardsFiveWithoutPresets() {
-        #expect(EditorFrameLayout.tools == [.edit, .crop, .mask, .heal, .markup])
+    @Test func toolPickerIsTheBoardsWidth() {
         #expect(EditorFrameLayout.toolPickerWidth == 386)
     }
 

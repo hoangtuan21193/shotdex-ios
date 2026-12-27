@@ -157,19 +157,13 @@ final class DirectRemoteAccess: RemoteFileAccess, @unchecked Sendable {
         return (ServerPhotoCommandRun(command: .markup, server: server, access: DirectRemoteAccess(client), fetch: model), client)
     }
 
-    /// AC-57: Exposure +1 on a server photo, then Discard — the editor asks
-    /// first, the copy is deleted, and opening the photo again starts from
-    /// nothing: a server photo never recalls a recipe.
-    @Test func discardDropsDraft() async throws {
+    /// AC-57, AC-58: leaving deletes the copy with nothing written to the
+    /// server, and opening the photo again starts from nothing: a server
+    /// photo never recalls a recipe.
+    @Test func leavingDropsTheCopy() async throws {
         let (run, client) = try await fetchedRun()
-        let photo = try #require(run.photos.first)
+        #expect(run.photos.count == 1)
         let directory = try #require(run.fetch.workDirectory)
-        let editor = EditorSession(photos: [.serverFile(photo)])
-        var edited = PhotoEditRecipe.identity
-        edited.adjustments.exposure = 1
-        editor.store(edited, for: .serverFile(photo))
-        #expect(editor.hasUnsavedWork(canvasHasChanges: false))
-        #expect(editor.isServerRun)
 
         run.discardCopies()
 
@@ -181,21 +175,6 @@ final class DirectRemoteAccess: RemoteFileAccess, @unchecked Sendable {
         let session = try await service.beginSession(for: .serverFile(try #require(again.photos.first)))
         defer { service.releaseCachedSessions() }
         #expect(session.recalledRecipe == nil)
-        #expect(EditorSession(photos: [.serverFile(photo)]).draft(for: .serverFile(photo)) == nil)
-    }
-
-    /// AC-58: nothing edited — the editor closes without asking, and the
-    /// copy still goes.
-    @Test func cleanLeaveNoPrompt() async throws {
-        let (run, _) = try await fetchedRun()
-        let photo = try #require(run.photos.first)
-        let directory = try #require(run.fetch.workDirectory)
-        let editor = EditorSession(photos: [.serverFile(photo)])
-        #expect(!editor.hasUnsavedWork(canvasHasChanges: false))
-        #expect(editor.hasUnsavedWork(canvasHasChanges: true))
-
-        run.discardCopies()
-        #expect(!FileManager.default.fileExists(atPath: directory.path))
     }
 
     /// The same room rule as Import (FS-17.02 §1): free space unknown is not a
@@ -204,39 +183,5 @@ final class DirectRemoteAccess: RemoteFileAccess, @unchecked Sendable {
         #expect(DeviceSpaceCheck.shortfall(for: 180_000_000, free: nil) == nil)
         #expect(DeviceSpaceCheck.shortfall(for: 180_000_000, free: 1_180_000_000) == nil)
         #expect(DeviceSpaceCheck.shortfall(for: 180_000_000, free: 1_179_999_999) == 1)
-    }
-
-    /// AC-66: five photos, three edited — Export… sends those three with
-    /// their own edits, not the two left alone.
-    @Test func batchExportsEditedOnly() throws {
-        let photos = (0..<5).map { n -> FetchedServerPhoto in
-            let entry = entry("P\(n).JPG", 10)
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("P\(n).JPG")
-            return FetchedServerPhoto(serverId: "S1", folder: "Trip", photo: ServerPhoto(files: [entry]),
-                                      files: [FetchedFile(file: entry, url: url, sha256: "")])
-        }
-        let editor = EditorSession(photos: photos.map(PhotoEditOrigin.serverFile), startIndex: 4)
-        func edit(_ exposure: Double) -> PhotoEditRecipe {
-            var recipe = PhotoEditRecipe.identity
-            recipe.adjustments.exposure = exposure
-            return recipe
-        }
-        editor.store(edit(0.5), for: .serverFile(photos[0]))
-        editor.store(edit(1), for: .serverFile(photos[2]))
-
-        let selection = editor.exportSelection(canvasRecipe: edit(-1))
-
-        #expect(selection.map(\.photo.photo.primary.name) == ["P0.JPG", "P2.JPG", "P4.JPG"])
-        #expect(selection.map(\.recipe.adjustments.exposure) == [0.5, 1, -1])
-    }
-
-    /// Alone in its run and untouched, the photo still exports — a RAW
-    /// turned into a JPEG with no slider moved.
-    @Test func singleUntouchedPhotoStillExports() {
-        let entry = entry("R.CR3", 10)
-        let photo = FetchedServerPhoto(serverId: "S1", folder: "Trip", photo: ServerPhoto(files: [entry]),
-                                       files: [FetchedFile(file: entry, url: URL(fileURLWithPath: "/tmp/R.CR3"), sha256: "")])
-        let editor = EditorSession(photos: [.serverFile(photo)])
-        #expect(editor.exportSelection(canvasRecipe: .identity).map(\.photo.id) == [photo.id])
     }
 }

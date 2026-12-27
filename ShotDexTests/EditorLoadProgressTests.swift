@@ -9,7 +9,7 @@ import Testing
 @Suite(.serialized) struct EditorLoadProgressTests {
     /// AC-3. PhotoKit's progress reaches the stage; a source that is not the
     /// whole photo is an iCloud failure, never an edit of a preview.
-    @Test func progressReachesTheStageAndAShortSourceFails() throws {
+    @Test func progressIsReportedAndAShortSourceFails() throws {
         let service = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Data/Sources/PhotoEditingService.swift")
             .joined(separator: "\n")
         let request = try #require(service.range(of: "private func requestContentEditingInput("))
@@ -18,11 +18,6 @@ import Testing
         #expect(body.contains("asset.cancelContentEditingInputRequest(id)"))
         #expect(service.contains("try Self.checkComplete(input, of: asset)"))
         #expect(EditorLoadFailure.classify(OriginalFetchError.incomplete, accessIsLimited: false) == .iCloudDownload)
-
-        let stage = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/EditorImageStage.swift")
-            .joined(separator: "\n")
-        #expect(stage.contains("Text(\"Downloading from iCloud… \\(percent)%\")"))
-        #expect(stage.contains("ProgressView(value: min(1, max(0, fraction)))"))
     }
 
     /// AC-4. A session that finishes opening after the editor closed is

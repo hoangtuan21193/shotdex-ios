@@ -106,8 +106,8 @@ Save/Share/Retry; Combine (Panorama, HDR, Focus Stack); Resize; Compress Videos.
 Resize, Compress. Không có lối nào cho `importFromServer` (không có màn Import from Server — ảnh server vào máy bằng
 Save to Photos) — `GateCallSites.noEntryPoint`. Markup trên iOS giữ một `GateSession`: phiên mở
 khi được phép thì phiên đó lưu không hỏi; Markup trên Mac và các công cụ khác chặn lúc bấm. Phần của trình sửa ảnh
-(chấm khoá trên Save, pill, `Edited · Not Saved`, các hàng `editor*` của `PaidAction`) còn trong code nhưng không
-có đường tới; xoá cùng trình sửa ảnh. Các hàng `videoStudio*` đã xoá 2026-12-27.
+(chấm khoá trên Save, pill, `Edited · Not Saved`, các hàng `editor*`, `pasteEdits`, `serverEditSave` của `PaidAction`)
+và các hàng `videoStudio*` đã xoá 2026-12-27.
 
 ### 3.3 Câu còn treo — lý do của mặc định
 

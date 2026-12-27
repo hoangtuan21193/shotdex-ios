@@ -10,9 +10,7 @@ import SwiftUI
 /// 0.3 s crossfade between photos (cut under Reduce Motion), HDR on a display
 /// that reports extended range, and the Show Info line. Row 28f plays the
 /// Viewer's video on the Viewer's own player (a second layer), over the
-/// clip's still until its first frame is up. Row 28g draws the editor's frame
-/// (`ExternalDisplayModel.editFrame`, the photo itself until the first one is
-/// up) and Compare's A/B pair (`ExternalComparePair`). Row 28h draws the
+/// clip's still until its first frame is up. Row 28g draws Compare's A/B pair (`ExternalComparePair`). Row 28h draws the
 /// slideshow's photo as a Viewer photo (whole, crossfaded, Show Info) and
 /// decodes its next one ahead.
 struct ExternalScreenView: View {
@@ -54,12 +52,6 @@ struct ExternalScreenView: View {
                     // Compare A/B: a pair of its own, each half decoded at
                     // half the screen (FS-26 §4 Compare row, AC-7).
                     ExternalComparePair(a: pair.a, b: pair.b, pixels: pixels(for: proxy.size))
-                        .zIndex(1)
-                } else if let edit = editImage, let shownId = assetId {
-                    // The editor's frame replaces the photo in place: a
-                    // slider moves the picture, it does not dissolve it.
-                    fitted(edit, in: bounds)
-                        .id(shownId)
                         .zIndex(1)
                 } else if let image = loader.image, let shownId = loader.imageAssetId, assetId != nil {
                     photo(image, assetId: shownId, in: bounds)
@@ -109,11 +101,6 @@ struct ExternalScreenView: View {
                     // goes too, it is never kept behind the black.
                     loader.clear()
                 }
-            }
-            // A saved edit held over its photo goes once the photo itself is
-            // decoded sharp again (with the edit in it), or cannot be.
-            .onChange(of: heldEditSettled) { _, settled in
-                if settled, let assetId { model.releaseHeldEdit(assetId: assetId) }
             }
             .onChange(of: regionKey, initial: true) { _, key in
                 if key.isCurrent, let id = assetId { heldRegion = (id, key.region) }
@@ -283,39 +270,11 @@ struct ExternalScreenView: View {
         return (a, b)
     }
 
-    /// The editor's frame of the photo on screen, or a saved edit held while
-    /// the photo is decoded again after the editor closed.
-    private var editImage: UIImage? {
-        guard let assetId else { return nil }
-        if let frame = model.editFrame(for: assetId) { return frame.image }
-        guard !heldEditSettled else { return nil }
-        return model.heldEdit(for: assetId)?.image
-    }
-
-    /// The photo under a held edit is up sharp again, or failed for good.
-    private var heldEditSettled: Bool {
-        guard let assetId, model.heldEdit(for: assetId) != nil else { return false }
-        return (loader.imageAssetId == assetId && loader.isFinal) || loader.hasFailed
-    }
-
-    /// The editor's frame, fitted on black, no zoom region (the editor's
-    /// zoom is a working view, not the picture).
-    private func fitted(_ image: UIImage, in bounds: CGRect) -> some View {
-        let frame = ExternalProjectionGeometry.fit(image.size, in: bounds)
-        return Image(uiImage: image)
-            .resizable()
-            .interpolation(.high)
-            .allowedDynamicRange(dynamicRange)
-            .frame(width: frame.width, height: frame.height)
-            .offset(x: frame.minX, y: frame.minY)
-            .frame(width: bounds.width, height: bounds.height, alignment: .topLeading)
-    }
-
     /// The photo the screen shows now, or `nil` for black.
     private var assetId: String? {
         guard case .item(let item) = model.content else { return nil }
         switch item {
-        case .photo(let id, _), .video(let id), .edit(let id), .slideshow(let id):
+        case .photo(let id, _), .video(let id), .slideshow(let id):
             return id
         case .compare:
             return nil
@@ -372,9 +331,7 @@ struct ExternalScreenView: View {
     }
 
     private func request(in size: CGSize) -> ExternalPhotoLoader.Request? {
-        // The editor's frame replaces the photo: no second display-sized
-        // decode held under it (FS-26 §7, two at most).
-        guard let assetId, model.editFrame(for: assetId) == nil else { return nil }
+        guard let assetId else { return nil }
         return .init(assetId: assetId, pixelSize: pixels(for: size), turns: photoLibrary.turns.turns(of: assetId))
     }
 

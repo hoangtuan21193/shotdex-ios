@@ -56,8 +56,7 @@ struct EditorOverlayFrame {
     }
 }
 
-/// What the on-photo layer views read and change: the photo editor's
-/// controller and Markup's model.
+/// What the on-photo layer views read and change (Markup's model).
 @MainActor
 protocol OverlayLayerEditing: AnyObject {
     /// Back to front, as they are drawn.
@@ -73,15 +72,6 @@ protocol OverlayLayerEditing: AnyObject {
 }
 
 enum OverlayLayerGesture { case move, resize, rotate }
-
-extension PhotoEditorController: OverlayLayerEditing {
-    var overlayLayers: [PhotoOverlay] { recipe.overlays }
-    var pickedLayerID: UUID? { isOverlayBoxHidden ? nil : selectedOverlayID }
-    func pickLayer(_ id: UUID) { selectOverlay(id) }
-    func beginLayerGesture(_ gesture: OverlayLayerGesture) { beginOverlayGesture() }
-    func endLayerGesture(_ gesture: OverlayLayerGesture) { endOverlayGesture() }
-    func changePickedLayer(_ edit: (inout PhotoOverlay) -> Void) { updateSelectedOverlay(edit) }
-}
 
 /// Draws the overlay layers live while one of them is selected.
 ///

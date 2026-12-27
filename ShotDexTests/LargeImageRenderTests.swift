@@ -26,20 +26,21 @@ struct LargeImageRenderTests {
     /// Lens Blur 50, three brushed heal strokes, three masks — the heaviest
     /// recipe §5 names.
     static func heavyRecipe() -> PhotoEditRecipe {
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        controller.updateLensBlur { $0.amount = 0.5 }
+        var recipe = PhotoEditRecipe.identity
+        recipe.lensBlur.amount = 0.5
         for row in 0..<3 {
             let y = 0.2 + Double(row) * 0.25
-            controller.addHealingStroke(
+            if let spot = PhotoHealingSpot.stroke(
                 through: (0..<12).map { NormalizedPoint(x: 0.1 + Double($0) * 0.05, y: y) },
-                radius: 0.01
-            )
+                mode: .heal, radius: 0.01, feather: 0.5, opacity: 1, aspectRatio: 4.0 / 3
+            ) { recipe.healing.append(spot) }
         }
-        for option in [EditorNewMaskOption.radialGradient, .linearGradient, .luminanceRange] {
-            controller.addMask(option: option)
-            controller.setAdjustment(.exposure, value: 0.3)
+        for kind in [PhotoMaskComponentKind.radialGradient, .linearGradient, .luminanceRange] {
+            var mask = PhotoMask(name: "Mask", component: PhotoMaskComponent(kind: kind))
+            mask.adjustments.exposure = 0.3
+            recipe.masks.append(mask)
         }
-        return controller.recipe
+        return recipe
     }
 
     /// AC-4. The save — full-resolution render and JPEG encode — peaks at no

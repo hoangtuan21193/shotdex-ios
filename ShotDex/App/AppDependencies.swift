@@ -116,15 +116,6 @@ final class AppDependencies {
     let spotlight: SpotlightIndexer
     /// Collections the user pinned to the top of the Collections tab.
     let collectionPins: CollectionPinStore
-    /// Copied edits, carried between photos and across launches.
-    let editClipboard: EditClipboard
-    /// The user's own saved looks, beside the fixed film looks.
-    let lookPresets: LookPresetStore
-    /// `.cube` LUTs imported from Files — one list for the photo editor's
-    /// Presets and Video Studio's colour panel.
-    let importedLUTs: ImportedLUTStore
-    /// Importing presets and looks, and later receiving them (FS-03.14).
-    let lookExchange: LookExchangeModel
     /// The app-level banner every full-screen surface hosts (FS-03.14c §4).
     let banner: AppBannerModel
     /// The external screen (FS-26): connected display and what it shows.
@@ -569,10 +560,6 @@ final class AppDependencies {
             }
         )
         self.collectionPins = CollectionPinStore()
-        self.editClipboard = EditClipboard()
-        self.lookPresets = LookPresetStore()
-        self.importedLUTs = ImportedLUTStore()
-        self.lookExchange = LookExchangeModel(looks: lookPresets, luts: importedLUTs)
         let banner = AppBannerModel()
         self.banner = banner
         let purchases = PurchaseStore.live()

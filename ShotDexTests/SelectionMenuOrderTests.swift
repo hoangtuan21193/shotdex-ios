@@ -22,14 +22,3 @@ struct SelectionMenuOrderTests {
         #expect(!PhotoCommand.serverSelectionMenu.contains(.adjustLocation))
     }
 }
-
-/// The editor's tool names on iPhone and the Duo (FS-21 Q5, AC-54): Adjust
-/// and Crop, never Edit or Transform.
-struct EditorToolTitleTests {
-    @Test func toolsAreNamedAdjustAndCrop() {
-        #expect(EditorTool.allCases.map(\.title) == ["Presets", "Adjust", "Crop", "Mask", "Heal", "Markup"])
-        let titles = Set(EditorTool.allCases.map(\.title))
-        #expect(!titles.contains("Edit"))
-        #expect(!titles.contains("Transform"))
-    }
-}

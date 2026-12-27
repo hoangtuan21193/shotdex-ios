@@ -47,10 +47,4 @@ struct UnsupportedRAWEditorVerdictTests {
         #expect(try index.store.verdict(for: camera, build: F.release.build) == .readable)
         #expect(index.assetIds.isEmpty)
     }
-
-    @Test func editorReportsEveryRAWOpening() throws {
-        let screen = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/PhotoEditorScreen.swift").joined(separator: "\n")
-        #expect(screen.contains("recordEditorResult(assetId: assetId, decoded: false)"))
-        #expect(screen.contains("recordEditorResult(assetId: assetId, decoded: true)"))
-    }
 }

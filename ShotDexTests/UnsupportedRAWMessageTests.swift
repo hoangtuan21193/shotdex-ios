@@ -78,20 +78,4 @@ struct MultiPhotoEditSkipTests {
             files: [FetchedFile(file: entry, url: URL(fileURLWithPath: "/tmp/\(name)"), sha256: "")]
         ))
     }
-
-    @Test func skipGoesToTheNextPhotoOrBack() {
-        let session = EditorSession(photos: ["a.JPG", "b.ARW", "c.JPG"].map(Self.origin), startIndex: 1)
-        #expect(session.skipTarget == 2)
-        session.moveToPhoto(at: 2)
-        #expect(session.skipTarget == 1)
-        #expect(EditorSession(photos: [Self.origin("b.ARW")]).skipTarget == nil)
-    }
-
-    /// The editor offers Skip, not a close that would drop the run's edits.
-    @Test func alertOffersSkipInARun() throws {
-        let screen = try AssetMetadataCarryOverTests.codeLines(of: "ShotDex/Features/Editing/PhotoEditorScreen.swift")
-            .joined(separator: "\n")
-        #expect(screen.contains("if failure.isUnsupportedRAW, let skip {"))
-        #expect(screen.contains("newController.failWithoutLoading(.unsupportedRAW(message))"))
-    }
 }

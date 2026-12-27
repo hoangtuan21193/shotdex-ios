@@ -29,14 +29,5 @@ struct PresetImportTests {
         }
         await #expect(throws: PresetImporter.Cancelled.self) { try await read.value }
         #expect(store.presets == before)
-
-        // The editor's model: Cancel closes the sheet and leaves the shelf.
-        let model = LookExchangeModel(looks: store, luts: ImportedLUTStore())
-        model.startImport(urls)
-        #expect(model.isSheetPresented)
-        model.cancelImport()
-        try await Task.sleep(for: .milliseconds(300))
-        #expect(!model.isSheetPresented)
-        #expect(store.presets == before)
     }
 }

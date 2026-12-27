@@ -963,20 +963,6 @@ final class PhotoEditingService {
         )
     }
 
-    func supportsEditOutputFormat(
-        _ format: PhotoOutputFormat,
-        in session: PhotoEditingSession
-    ) -> Bool {
-        guard format != .preserve else { return true }
-        guard let contentInput = session.contentInput else {
-            // A server photo is written by ShotDex itself, not by Photos.
-            return format == .jpeg || (format == .heic && Self.supportsHEICEncoding)
-        }
-        return PHContentEditingOutput(
-            contentEditingInput: contentInput
-        ).supportedRenderedContentTypes.contains(format.uniformType)
-    }
-
     static var supportsHEICEncoding: Bool {
         let identifiers = CGImageDestinationCopyTypeIdentifiers() as? [String] ?? []
         return identifiers.contains(UTType.heic.identifier)

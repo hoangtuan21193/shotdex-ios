@@ -30,13 +30,10 @@ import Testing
         #expect(widths == widths.sorted(by: >))
         #expect(rings.allSatisfy { $0.alpha >= 0 && $0.alpha <= 1 })
 
-        // The widest pass is the full stamp — the outer ring `EditorBrushCursor`
-        // draws — and the last one is the core it draws inside it.
-        let full = EditorLayoutMetrics.brushDiameter(
-            size: 0.25,
-            in: CGRect(x: 0, y: 0, width: 1_600, height: 1_600)
-        )
-        let core = full * EditorLayoutMetrics.brushCoreScale(feather: 0.45)
+        // The widest pass is the full stamp, and the last one is the core
+        // inside it.
+        let full = CGFloat(0.25 * 1_600)
+        let core = full * BrushStrokeRasterizer.coreScale(feather: 0.45)
         #expect(abs(widths.first! - full) < full / Double(rings.count))
         #expect(abs(widths.last! - core) < 0.0001)
     }
@@ -54,7 +51,7 @@ import Testing
             shortEdge: 1_600
         )
         let zoomed = BrushStrokeRasterizer.rings(
-            size: EditorLayoutMetrics.paintedSize(0.25, zoomScale: 5),
+            size: 0.25 / 5,
             feather: 0.45,
             flow: 0.8,
             isEraser: false,
@@ -69,7 +66,7 @@ import Testing
         // pass for pass: what has to match is the *profile* both sample, so each is
         // checked against the same law — coverage `0.8 · smoothstep(t)` at a width
         // running from the full stamp down to the core.
-        let core = EditorLayoutMetrics.brushCoreScale(feather: 0.45)
+        let core = BrushStrokeRasterizer.coreScale(feather: 0.45)
         for rings in [atFit, zoomed] {
             let full = rings[0].lineWidth / (1 - (1 - core) / Double(rings.count))
             var covered = 0.0

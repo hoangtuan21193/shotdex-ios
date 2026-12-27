@@ -214,28 +214,6 @@ struct ExternalDisplayStatusPill: View {
     }
 }
 
-/// The Blank Display key where a tier-D tool has no External Display menu —
-/// ⇧B in the Editor (B is its Compare): one name per state, one action, one
-/// announcement (FS-26 §5, AC-20). The tool adds no button for it.
-@MainActor
-enum ExternalDisplayBlankKey {
-    /// The key's name in the ⌘ list: what it does next.
-    static func title(isBlank: Bool) -> String {
-        isBlank
-            ? String(localized: "Show External Display",
-                     comment: "Keyboard shortcut (⇧B in the photo editor) while the external display is blank: show the picture on it again")
-            : ExternalDisplayMenuItem.blankDisplay.title
-    }
-
-    /// Blank or show again, and say which (VoiceOver).
-    static func toggle(_ model: ExternalDisplayModel) {
-        model.toggleBlank()
-        AccessibilityNotification.Announcement(
-            ExternalDisplayStatusPill.statusText(isBlank: model.isBlank)
-        ).post()
-    }
-}
-
 extension View {
     /// `External Display Disconnected` (FS-26 §6; boards `IP_ExternalDisplay`,
     /// `PH_ExternalDisplay`, `DI_ExternalDisplay` state `disconnected`): an

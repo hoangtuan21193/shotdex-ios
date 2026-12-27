@@ -130,7 +130,6 @@ struct ExternalProjectionTests {
     @Test(arguments: [
         ExternalProjectionItem.photo(assetId: "A", region: nil),
         .video(assetId: "V"),
-        .edit(assetId: "E"),
         .compare(a: "A", b: "B"),
         .slideshow(assetId: "S"),
     ])

@@ -48,19 +48,4 @@ struct SpotVisualizerTests {
         #expect(high > low, "Threshold 80: \(high) white, 20: \(low)")
         #expect(high > 0)
     }
-
-    /// AC-33, the save: turning Visualize on changes nothing that is saved —
-    /// the recipe, which is all a save renders, stays exactly as it was — and
-    /// leaving Heal turns it off.
-    @MainActor @Test func visualizeIsDisplayOnly() {
-        let controller = PhotoEditorController(asset: PHAsset(), sourceAlbum: nil, service: PhotoEditingService())
-        controller.selectedTool = .heal
-        controller.addHealingSpot(at: NormalizedPoint(x: 0.4, y: 0.4))
-        let before = controller.recipe
-        controller.isVisualizingSpots = true
-        controller.spotVisualizeThreshold = 0.8
-        #expect(controller.recipe == before)
-        controller.selectedTool = .adjust
-        #expect(!controller.isVisualizingSpots)
-    }
 }
