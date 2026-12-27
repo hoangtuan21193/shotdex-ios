@@ -1,24 +1,5 @@
 import Foundation
 
-/// Strip the Filters tab groups a look under. Three generic strips rather than one
-/// per camera maker: a heading is a label on ShotDex's own UI, and naming brands
-/// there invites a trademark complaint the looks themselves do not.
-public enum FilmLookCategory: String, CaseIterable, Identifiable, Sendable {
-    case basic
-    case film
-    case monochrome
-
-    public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .basic: "Basic"
-        case .film: "Film"
-        case .monochrome: "B&W"
-        }
-    }
-}
-
 /// A film or camera look expressed as parameters rather than as a baked table, so
 /// every value here can be read, reasoned about and tested.
 ///

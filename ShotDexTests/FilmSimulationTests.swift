@@ -6,52 +6,16 @@ import Testing
 struct FilmSimulationTests {
     // MARK: Catalogue
 
-    @Test func everyFilterOutsideTheOriginalPresetsHasALook() {
-        for filter in PhotoFilter.allCases {
-            let look = FilmLookLibrary.look(for: filter)
-            if filter.category == .basic {
-                #expect(look == nil, "\(filter.rawValue) is a Core Image preset")
-            } else {
-                #expect(look != nil, "\(filter.rawValue) has no film look")
-            }
-        }
-    }
-
-    @Test func theCatalogueIsThreeStripsThatPartitionEveryLook() {
-        #expect(PhotoFilter.all(in: .basic).count == 10)
-        #expect(PhotoFilter.all(in: .film).count == 24)
-        #expect(PhotoFilter.all(in: .monochrome).count == 15)
-        // Categories partition the enum: nothing missing, nothing counted twice.
-        let grouped = FilmLookCategory.allCases.flatMap { PhotoFilter.all(in: $0) }
-        #expect(grouped.count == PhotoFilter.allCases.count)
-        #expect(Set(grouped) == Set(PhotoFilter.allCases))
-    }
-
-    @Test func theBlackAndWhiteStripHoldsExactlyTheMonochromeLooks() {
-        // The strips are sorted by what a look *is*, so a toned silver print sits
-        // with the black and white looks no matter which camera maker's it is.
-        for filter in PhotoFilter.all(in: .monochrome) {
-            #expect(
-                FilmLookLibrary.look(for: filter)?.isMonochrome == true,
-                "\(filter.rawValue) is in B&W but renders colour"
-            )
-        }
-        for filter in PhotoFilter.all(in: .film) {
-            #expect(
-                FilmLookLibrary.look(for: filter)?.isMonochrome != true,
-                "\(filter.rawValue) is in Film but renders monochrome"
-            )
-        }
-    }
-
-    @Test func namesAreUniqueAndFitTheirRow() {
-        #expect(Set(PhotoFilter.allCases.map(\.displayName)).count == PhotoFilter.allCases.count)
-        for filter in PhotoFilter.allCases {
-            #expect(!filter.tileName.isEmpty)
-            // Longer than this and a caption under a 60pt swatch has to shrink to
-            // the point of being unreadable.
-            #expect(filter.tileName.count <= 14, "\(filter.rawValue) caption is too long")
-        }
+    /// Ten looks are Core Image presets; the rest each have a film look, 24 in
+    /// colour and 15 monochrome.
+    @Test func everyFilterHasItsKindOfLook() {
+        let presets: Set<String> = [
+            "original", "vivid", "vividWarm", "vividCool", "dramatic", "dramaticWarm", "dramaticCool", "mono", "silvertone", "noir",
+        ]
+        let looks = PhotoFilter.allCases.map { FilmLookLibrary.look(for: $0) }
+        #expect(Set(PhotoFilter.allCases.filter { FilmLookLibrary.look(for: $0) == nil }.map(\.rawValue)) == presets)
+        #expect(looks.compactMap(\.self).filter { !$0.isMonochrome }.count == 24)
+        #expect(looks.compactMap(\.self).filter(\.isMonochrome).count == 15)
     }
 
     // MARK: Curve

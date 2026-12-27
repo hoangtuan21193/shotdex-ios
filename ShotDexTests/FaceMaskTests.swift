@@ -105,7 +105,7 @@ struct FaceMaskTests {
     /// A face-part mask read back from a saved recipe still decodes.
     @Test func facePartKindsRoundTrip() throws {
         for kind in [PhotoMaskComponentKind.faceSkin, .eyes, .lips] {
-            let mask = PhotoMask(name: kind.displayName, component: PhotoMaskComponent(kind: kind))
+            let mask = PhotoMask(name: kind.rawValue, component: PhotoMaskComponent(kind: kind))
             let decoded = try JSONDecoder().decode(PhotoMask.self, from: JSONEncoder().encode(mask))
             #expect(decoded.components.map(\.kind) == [kind])
         }

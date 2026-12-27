@@ -58,12 +58,6 @@ public struct PhotoLensProfileChoice: Codable, Equatable, Sendable {
         self.chromaticAberrationSource = chromaticAberrationSource
     }
 
-    /// Whether any aspect is corrected by ShotDex's own passes (sources 1 and
-    /// 2) — then Apple's built-in correction must be off (§3, never twice).
-    public var usesProfile: Bool {
-        [distortionSource, vignettingSource, chromaticAberrationSource].contains { $0 == .embedded || $0 == .lensfun }
-    }
-
     /// Apple's decoder correction is the choice: no aspect has a profile.
     public var usesAppleBuiltIn: Bool {
         [distortionSource, vignettingSource, chromaticAberrationSource].contains(.appleBuiltIn)

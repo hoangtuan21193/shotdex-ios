@@ -60,19 +60,6 @@ public struct ResolvedAutomaticMasks: @unchecked Sendable {
     public let images: [UUID: CGImage]
 }
 
-public struct ResolvedMaskThumbnails: @unchecked Sendable {
-    public let images: [UUID: CGImage]
-}
-
-public struct ResolvedFilterThumbnails: @unchecked Sendable {
-    public let images: [PhotoFilter: CGImage]
-}
-
-/// Swatches for imported LUTs, keyed by LUT id.
-public struct ResolvedLUTThumbnails: @unchecked Sendable {
-    public let images: [String: CGImage]
-}
-
 public struct PhotoRenderPreview: @unchecked Sendable {
     public let displayImage: CGImage
     public let cleanImage: CGImage
@@ -94,32 +81,6 @@ public actor PhotoRenderService {
         .name: "ShotDex Photo Renderer",
     ])
 
-    private struct RAWBaseSignature: Equatable {
-        public let exposure: Double
-        public let temperature: Double
-        public let tint: Double
-        /// The absolute white balance an imported look carries (E7).
-        public let absoluteKelvin: Double?
-        public let absoluteTint: Double?
-        public let luminanceNoise: Double
-        public let colorNoise: Double
-        public let sharpness: Double
-        public let lensCorrection: Double
-        /// Apple's decoder correction is the lens source (FS-03.16a §6).
-        public let usesAppleLensCorrection: Bool
-        /// The profile vignetting the decoder's linear slot runs: lens and
-        /// strength, nil when none.
-        public let profileVignetting: String?
-    }
-
-    private struct InteractiveBaseCache {
-        public let sourceURL: URL
-        public let rawSignature: RAWBaseSignature?
-        public let image: CGImage
-        public let colorSpace: CGColorSpace
-    }
-
-    private var interactiveBaseCache: InteractiveBaseCache?
     /// The decoded original of the photo being edited, at the settle
     /// render's size (FS-03.18 AC-5, A2). See `keptBaseImage`.
     private var keptBase: KeptBase?
@@ -134,8 +95,6 @@ public actor PhotoRenderService {
     /// has been used on in this session; cleared with the rest of the caches.
     private var disparityCache: [String: CIImage] = [:]
     private var filesWithoutDisparity: Set<String> = []
-    /// The preview's Lens Blur levels and mixed picture (FS-03.15e §2).
-    let lensBlurPreview = LensBlurPreviewCache()
     private var automaticMaskCacheOrder: [String] = []
     private static let automaticMaskCacheCapacity = 8
     /// Automatic masks (subject, sky, face parts) that came back with nothing —
@@ -144,20 +103,6 @@ public actor PhotoRenderService {
     /// empty matte rather than the whole render (it used to throw up to the
     /// editor's error alert, once per render, for as long as the mask existed).
     private var emptyAutomaticMaskKeys: Set<String> = []
-    private var emptyAutomaticComponents: Set<UUID> = []
-    private var foundAutomaticComponents: Set<UUID> = []
-
-    /// Components whose automatic mask came back empty on the last render that
-    /// asked for them. The editor reads it to say "Couldn't find a subject".
-    public func emptyAutomaticMaskComponentIDs() -> Set<UUID> {
-        emptyAutomaticComponents
-    }
-
-    /// Components whose automatic mask has been computed (found or empty) at
-    /// least once — the editor's "detecting" state ends when its id is here.
-    public func resolvedAutomaticMaskComponentIDs() -> Set<UUID> {
-        emptyAutomaticComponents.union(foundAutomaticComponents)
-    }
 
     // Mask kernels: `Kernels/MaskKernels.ci.metal`.
     public static let addMaskKernel = CoreImageKernelLibrary.kit.colorKernel(named: "addMask")
@@ -213,16 +158,12 @@ public actor PhotoRenderService {
         source: PhotoRenderSourceInfo,
         recipe: PhotoEditRecipe,
         maximumDimension: CGFloat,
-        showsMaskOverlay: Bool = false,
-        selectedMaskID: UUID? = nil,
         keepsDecodedOriginal: Bool = false
     ) throws -> CGImage {
         try renderPreviewImages(
             source: source,
             recipe: recipe,
             maximumDimension: maximumDimension,
-            showsMaskOverlay: showsMaskOverlay,
-            selectedMaskID: selectedMaskID,
             keepsDecodedOriginal: keepsDecodedOriginal
         ).displayImage
     }
@@ -231,8 +172,6 @@ public actor PhotoRenderService {
         source: PhotoRenderSourceInfo,
         recipe: PhotoEditRecipe,
         maximumDimension: CGFloat,
-        showsMaskOverlay: Bool = false,
-        selectedMaskID: UUID? = nil,
         keepsDecodedOriginal: Bool = false
     ) throws -> PhotoRenderPreview {
         let result = try renderPhoto(
@@ -241,135 +180,29 @@ public actor PhotoRenderService {
             maximumDimension: maximumDimension,
             keepsDecodedOriginal: keepsDecodedOriginal
         )
-        return try makePreviewImages(
-            result: result,
-            source: source,
-            recipe: recipe,
-            showsMaskOverlay: showsMaskOverlay,
-            selectedMaskID: selectedMaskID
-        )
+        return try makePreviewImages(result: result, recipe: recipe)
     }
 
-    public func installInteractiveBase(
-        _ image: CGImage,
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe
-    ) {
-        interactiveBaseCache = InteractiveBaseCache(
-            sourceURL: source.url,
-            rawSignature: rawBaseSignature(source: source, recipe: recipe),
-            image: image,
-            colorSpace: preservedColorSpace(
-                from: source.properties,
-                isRAW: source.isRAW
-            )
-        )
-    }
-
-    public func renderInteractivePreviewImages(
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe,
-        maximumDimension: CGFloat,
-        cachesBase: Bool,
-        showsMaskOverlay: Bool = false,
-        selectedMaskID: UUID? = nil
-    ) throws -> PhotoRenderPreview {
-        let baseResult = try makeInteractiveBaseImage(
-            source: source,
-            recipe: recipe,
-            maximumDimension: maximumDimension,
-            cachesBase: cachesBase
-        )
-        let result = try render(
-            baseResult: baseResult,
-            source: source,
-            recipe: recipe,
-            maximumDimension: nil,
-            reusesLensBlur: true
-        )
-        return try makePreviewImages(
-            result: result,
-            source: source,
-            recipe: recipe,
-            showsMaskOverlay: showsMaskOverlay,
-            selectedMaskID: selectedMaskID
-        )
-    }
-
-    private func makePreviewImages(
-        result: PhotoRenderResult,
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe,
-        showsMaskOverlay: Bool,
-        selectedMaskID: UUID?
-    ) throws -> PhotoRenderPreview {
-        guard let cleanImage = context.createCGImage(
-            result.image,
-            from: result.image.extent,
-            format: .RGBA8,
-            colorSpace: result.colorSpace
-        ) else {
-            throw PhotoEditingError.cannotRender
+    /// Overlays — drawing layers included — land on the display copy only: the
+    /// clean copy is what the eyedropper samples, and neither a scribble nor a
+    /// caption is a colour of the photo.
+    private func makePreviewImages(result: PhotoRenderResult, recipe: PhotoEditRecipe) throws -> PhotoRenderPreview {
+        func drawn(_ image: CIImage) throws -> CGImage {
+            guard let cgImage = context.createCGImage(image, from: image.extent, format: .RGBA8, colorSpace: result.colorSpace)
+            else { throw PhotoEditingError.cannotRender }
+            return cgImage
         }
-        var display = result.image
-        var isDisplayDistinct = false
-
-        if showsMaskOverlay,
-           let selectedMaskID,
-           let mask = recipe.masks.first(where: { $0.id == selectedMaskID }),
-           let renderedMask = try renderMask(
-               mask,
-               over: result.image,
-               rawSkyMatte: nil,
-               disparity: alignedDisparity(source: source, recipe: recipe, to: result.image.extent),
-               cacheIdentity: maskCacheIdentity(source: source, recipe: recipe)
-           ) {
-            // The tint answers "where is the mask", not "is its effect on" — it
-            // shows whenever the overlay is asked for, even with the effect
-            // unticked. The controller hides the overlay at the moment the effect
-            // is switched off, so an eye that is lit is always an explicit request.
-            // (An earlier build refused to tint an effect-off mask instead, which
-            // made the eye a button that sometimes did nothing.)
-            display = overlayMask(renderedMask, on: display)
-            isDisplayDistinct = true
-        }
-
-        // Overlays — drawing layers included — land on the display copy only, and
-        // after the mask tint: the clean copy is what the eyedropper samples and
-        // what the histogram is built from, and neither a scribble nor a caption is
-        // part of the photo's exposure.
-        if !recipe.overlays.isEmpty {
-            display = Self.applyOverlays(recipe.overlays, to: display)
-            isDisplayDistinct = true
-        }
-
-        guard isDisplayDistinct else {
-            return PhotoRenderPreview(
-                displayImage: cleanImage,
-                cleanImage: cleanImage
-            )
-        }
-        guard let displayImage = context.createCGImage(
-            display,
-            from: display.extent,
-            format: .RGBA8,
-            colorSpace: result.colorSpace
-        ) else {
-            throw PhotoEditingError.cannotRender
-        }
-        return PhotoRenderPreview(
-            displayImage: displayImage,
-            cleanImage: cleanImage
-        )
+        let clean = try drawn(result.image)
+        guard !recipe.overlays.isEmpty else { return PhotoRenderPreview(displayImage: clean, cleanImage: clean) }
+        return PhotoRenderPreview(displayImage: try drawn(Self.applyOverlays(recipe.overlays, to: result.image)), cleanImage: clean)
     }
 
     /// The finished photo, overlays included — every path that writes a file goes
     /// through here, so a saved photo can never be missing its watermark.
     ///
     /// The overlay composite lives here rather than inside `render(baseResult:)` so
-    /// the preview path can keep an overlay-free copy: the eyedropper and the
-    /// histogram read the *photo*, and a white credit line would otherwise be
-    /// sampled as a colour and spike the highlight end of the histogram.
+    /// the preview path can keep an overlay-free copy: the eyedropper reads the
+    /// *photo*, and a white credit line would otherwise be sampled as a colour.
     public func render(
         source: PhotoRenderSourceInfo,
         recipe: PhotoEditRecipe,
@@ -410,30 +243,17 @@ public actor PhotoRenderService {
         )
     }
 
-    /// `reusesLensBlur` is the slider path: Lens Blur comes from the
-    /// preview's eight prebuilt levels, and a frame whose Lens Blur did not
-    /// change reuses the last mixed picture.
     private func render(
         baseResult: BaseImageResult,
         source: PhotoRenderSourceInfo,
         recipe: PhotoEditRecipe,
-        maximumDimension: CGFloat?,
-        reusesLensBlur: Bool = false
+        maximumDimension: CGFloat?
     ) throws -> PhotoRenderResult {
         // The Lens Blur slot (pass 2), on the untouched picture: a
         // capture-time property being re-decided, not a look laid over the
         // result (FS-03.15e).
         let depth = recipe.lensBlur.isIdentity ? nil : lensBlurDepthMap(source: source, base: baseResult.image)
-        let unadjusted = reusesLensBlur
-            ? lensBlurPreview.image(
-                for: recipe.lensBlur,
-                base: baseResult.image,
-                depth: depth,
-                identity: "\(source.url.path)|\(String(describing: rawBaseSignature(source: source, recipe: recipe)))",
-                colorSpace: baseResult.colorSpace,
-                context: context
-            )
-            : LensBlurRenderer.apply(recipe.lensBlur, to: baseResult.image, depth: depth)
+        let unadjusted = LensBlurRenderer.apply(recipe.lensBlur, to: baseResult.image, depth: depth)
         var image = Self.applyPreMaskStages(
             of: recipe,
             source: source,
@@ -870,90 +690,6 @@ public actor PhotoRenderService {
         return cgImage
     }
 
-    /// Samples the display histogram of the whole image. It is never scoped to a
-    /// mask: the card has to keep describing the frame's exposure, otherwise it
-    /// changes meaning the moment a mask is opened.
-    public func histogram(
-        of image: CGImage,
-        binCount: Int = 64
-    ) -> PhotoHistogram {
-        let count = max(16, min(256, binCount))
-        let longestEdge = max(image.width, image.height)
-        guard longestEdge > 0 else { return .empty }
-        let sampleScale = min(1, 256 / CGFloat(longestEdge))
-        let width = max(1, Int((CGFloat(image.width) * sampleScale).rounded()))
-        let height = max(1, Int((CGFloat(image.height) * sampleScale).rounded()))
-        let bytesPerRow = width * 4
-        var pixels = [UInt8](repeating: 0, count: bytesPerRow * height)
-        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
-        let bitmapInfo = CGBitmapInfo.byteOrder32Big.rawValue
-            | CGImageAlphaInfo.premultipliedLast.rawValue
-        let didDraw = pixels.withUnsafeMutableBytes { bytes in
-            guard let baseAddress = bytes.baseAddress,
-                  let bitmapContext = CGContext(
-                      data: baseAddress,
-                      width: width,
-                      height: height,
-                      bitsPerComponent: 8,
-                      bytesPerRow: bytesPerRow,
-                      space: colorSpace,
-                      bitmapInfo: bitmapInfo
-                  )
-            else {
-                return false
-            }
-            bitmapContext.interpolationQuality = .low
-            bitmapContext.draw(
-                image,
-                in: CGRect(x: 0, y: 0, width: width, height: height)
-            )
-            return true
-        }
-        guard didDraw else {
-            return .empty
-        }
-
-        var red = [Double](repeating: 0, count: count)
-        var green = [Double](repeating: 0, count: count)
-        var blue = [Double](repeating: 0, count: count)
-        var sampleCount = 0.0
-        var clippedHighlights = 0.0
-        var clippedShadows = 0.0
-        for offset in stride(from: 0, to: pixels.count, by: 4) {
-            let r = Int(pixels[offset])
-            let g = Int(pixels[offset + 1])
-            let b = Int(pixels[offset + 2])
-            red[min(count - 1, r * count / 256)] += 1
-            green[min(count - 1, g * count / 256)] += 1
-            blue[min(count - 1, b * count / 256)] += 1
-            sampleCount += 1
-            if r >= 254 || g >= 254 || b >= 254 { clippedHighlights += 1 }
-            if r <= 1, g <= 1, b <= 1 { clippedShadows += 1 }
-        }
-        guard sampleCount > 0 else { return .empty }
-
-        // A white wall or clipped highlight can dominate one bin. Lightroom-
-        // style display histograms clip rare peaks and use a perceptual curve
-        // so the rest of the tonal distribution remains readable.
-        let populatedBins = (red + green + blue).filter { $0 > 0 }.sorted()
-        guard !populatedBins.isEmpty else { return .empty }
-        let percentileIndex = min(
-            populatedBins.count - 1,
-            Int(Double(populatedBins.count - 1) * 0.98)
-        )
-        let displayMaximum = max(1, populatedBins[percentileIndex])
-        func normalized(_ values: [Double]) -> [Double] {
-            values.map { sqrt(min(1, $0 / displayMaximum)) }
-        }
-        return PhotoHistogram(
-            red: normalized(red),
-            green: normalized(green),
-            blue: normalized(blue),
-            clippedHighlightFraction: clippedHighlights / sampleCount,
-            clippedShadowFraction: clippedShadows / sampleCount
-        )
-    }
-
     public func automaticMaskImages(
         source: PhotoRenderSourceInfo,
         recipe: PhotoEditRecipe,
@@ -1001,143 +737,6 @@ public actor PhotoRenderService {
         return ResolvedAutomaticMasks(images: images)
     }
 
-    /// Small per-mask previews for the mask list: the edited image with that
-    /// mask's real shape tinted. Rendered once per mask-set change, not per
-    /// slider frame.
-    public func maskThumbnails(
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe,
-        maximumDimension: CGFloat = 120
-    ) throws -> ResolvedMaskThumbnails {
-        guard !recipe.masks.isEmpty else { return ResolvedMaskThumbnails(images: [:]) }
-        // `renderPhoto`, so a caption sitting over the mask never appears in a 120pt
-        // matte swatch whose whole job is to show a shape.
-        let result = try renderPhoto(
-            source: source,
-            recipe: recipe,
-            maximumDimension: maximumDimension
-        )
-        let cacheIdentity = maskCacheIdentity(source: source, recipe: recipe)
-        // Lightroom-style matte swatch: the mask's red shape on flat grey, no
-        // photo underneath. Red-over-the-picture at 42pt was unreadable — the
-        // shape drowned in the image it was tinting.
-        let extent = result.image.extent
-        let backdrop = CIImage(color: CIColor(red: 0.16, green: 0.16, blue: 0.18))
-            .cropped(to: extent)
-        let fill = CIImage(color: CIColor(red: 1, green: 0.08, blue: 0.13))
-            .cropped(to: extent)
-        var images: [UUID: CGImage] = [:]
-        let thumbnailDisparity = alignedDisparity(source: source, recipe: recipe, to: result.image.extent)
-        for mask in recipe.masks {
-            guard let matte = try renderMask(
-                mask,
-                over: result.image,
-                rawSkyMatte: nil,
-                disparity: thumbnailDisparity,
-                cacheIdentity: cacheIdentity
-            ), let cgImage = context.createCGImage(
-                blend(adjusted: fill, original: backdrop, mask: matte),
-                from: extent,
-                format: .RGBA8,
-                colorSpace: result.colorSpace
-            ) else { continue }
-            images[mask.id] = cgImage
-        }
-        return ResolvedMaskThumbnails(images: images)
-    }
-
-    /// Swatches for the Filters tab: the photo being edited, at thumbnail size,
-    /// through every look asked for.
-    ///
-    /// Masks, Clean Up strokes and overlays are dropped rather than rendered — at
-    /// 150px they are invisible, and solving a Remove fill fifty times over would
-    /// cost seconds to show nothing. Everything that does change the colour of a swatch —
-    /// adjustments, the Color tab, the crop — is kept, so a swatch always predicts
-    /// what tapping it will do. Filter intensity is ignored on purpose: a swatch
-    /// shows the whole look, and the slider then dials it back.
-    public func filterThumbnails(
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe,
-        filters: [PhotoFilter],
-        maximumDimension: CGFloat = 150
-    ) throws -> ResolvedFilterThumbnails {
-        guard !filters.isEmpty else { return ResolvedFilterThumbnails(images: [:]) }
-        var base = recipe
-        base.filter = .original
-        base.lutID = nil
-        base.filterIntensity = 1
-        base.masks = []
-        base.overlays = []
-        let result = try renderPhoto(
-            source: source,
-            recipe: base,
-            maximumDimension: maximumDimension
-        )
-        // Flattened once: reusing the recipe's `CIImage` per look would make Core
-        // Image re-evaluate the whole adjustment chain fifty times over.
-        guard let flattened = context.createCGImage(
-            result.image,
-            from: result.image.extent,
-            format: .RGBA8,
-            colorSpace: result.colorSpace
-        ) else { return ResolvedFilterThumbnails(images: [:]) }
-        let unfiltered = CIImage(cgImage: flattened)
-        var images: [PhotoFilter: CGImage] = [:]
-        for filter in filters {
-            guard filter != .original else {
-                images[filter] = flattened
-                continue
-            }
-            guard let cgImage = context.createCGImage(
-                Self.applyFilter(filter, to: unfiltered),
-                from: unfiltered.extent,
-                format: .RGBA8,
-                colorSpace: result.colorSpace
-            ) else { continue }
-            images[filter] = cgImage
-        }
-        return ResolvedFilterThumbnails(images: images)
-    }
-
-    /// The photo through each imported LUT at full strength, for the My LUTs
-    /// row. Same flatten-once shape as `filterThumbnails`; a LUT whose file is
-    /// gone gets no swatch.
-    public func lutThumbnails(
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe,
-        lutIDs: [String],
-        maximumDimension: CGFloat = 150
-    ) throws -> ResolvedLUTThumbnails {
-        guard !lutIDs.isEmpty else { return ResolvedLUTThumbnails(images: [:]) }
-        var base = recipe
-        base.filter = .original
-        base.lutID = nil
-        base.filterIntensity = 1
-        base.masks = []
-        base.overlays = []
-        let result = try renderPhoto(source: source, recipe: base, maximumDimension: maximumDimension)
-        guard let flattened = context.createCGImage(
-            result.image,
-            from: result.image.extent,
-            format: .RGBA8,
-            colorSpace: result.colorSpace
-        ) else { return ResolvedLUTThumbnails(images: [:]) }
-        let unfiltered = CIImage(cgImage: flattened)
-        var images: [String: CGImage] = [:]
-        for id in lutIDs {
-            guard let table = ImportedLUTFiles.table(for: id),
-                  let cgImage = context.createCGImage(
-                      Self.applyLUT(table, intensity: 1, to: unfiltered),
-                      from: unfiltered.extent,
-                      format: .RGBA8,
-                      colorSpace: result.colorSpace
-                  )
-            else { continue }
-            images[id] = cgImage
-        }
-        return ResolvedLUTThumbnails(images: images)
-    }
-
     public func resolvedOutputFormat(
         requested: PhotoOutputFormat,
         sourceType: UTType,
@@ -1154,69 +753,6 @@ public actor PhotoRenderService {
         public var image: CIImage
         public let colorSpace: CGColorSpace
         public let rawSkyMatte: CIImage?
-        /// Portrait depth, loaded only when the recipe asks for depth blur —
-        /// reading it for every render would cost a second decode on photos
-        /// that never use it.
-        public var disparity: CIImage?
-        public var portraitMatte: CIImage?
-    }
-
-    private func makeInteractiveBaseImage(
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe,
-        maximumDimension: CGFloat,
-        cachesBase: Bool
-    ) throws -> BaseImageResult {
-        let signature = rawBaseSignature(source: source, recipe: recipe)
-        if let cache = interactiveBaseCache,
-           cache.sourceURL == source.url,
-           cache.rawSignature == signature {
-            var image = CIImage(
-                cgImage: cache.image,
-                options: [.colorSpace: cache.colorSpace]
-            )
-            image = scaleDown(image, maximumDimension: maximumDimension)
-            let cachedMaps = depthMaps(source: source, recipe: recipe)
-            return BaseImageResult(
-                image: image,
-                colorSpace: cache.colorSpace,
-                rawSkyMatte: nil,
-                disparity: cachedMaps.disparity,
-                portraitMatte: cachedMaps.matte
-            )
-        }
-
-        let baseResult = try makeBaseImage(
-            source: source,
-            recipe: recipe,
-            maximumDimension: maximumDimension
-        )
-        guard cachesBase,
-              let image = context.createCGImage(
-                  baseResult.image,
-                  from: baseResult.image.extent,
-                  format: .RGBA8,
-                  colorSpace: baseResult.colorSpace
-              )
-        else {
-            return baseResult
-        }
-        interactiveBaseCache = InteractiveBaseCache(
-            sourceURL: source.url,
-            rawSignature: signature,
-            image: image,
-            colorSpace: baseResult.colorSpace
-        )
-        return BaseImageResult(
-            image: CIImage(
-                cgImage: image,
-                options: [.colorSpace: baseResult.colorSpace]
-            ),
-            colorSpace: baseResult.colorSpace,
-            rawSkyMatte: nil,
-            disparity: baseResult.disparity,
-            portraitMatte: baseResult.portraitMatte
-        )
     }
 
     /// The photo's depth, normalized to 0 (farthest) … 1 (nearest), cropped the
@@ -1314,19 +850,6 @@ public actor PhotoRenderService {
         )
     }
 
-    /// The depth maps this render needs, or nothing when the recipe asks for
-    /// no lens blur.
-    private func depthMaps(
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe
-    ) -> (disparity: CIImage?, matte: CIImage?) {
-        guard !recipe.lensBlur.isIdentity else { return (nil, nil) }
-        return (
-            DepthImageReader.disparity(at: source.url),
-            DepthImageReader.matte(at: source.url)
-        )
-    }
-
     /// Whether the system RAW decoder reads this file (FS-03.04b §2).
     /// `CIRAWFilter(imageURL:)` never returns nil — measured on iOS 18.6,
     /// 26.5 and 27.0, it hands back an object even for a junk file — so the
@@ -1336,36 +859,6 @@ public actor PhotoRenderService {
     public static func canDecodeRAW(at url: URL) -> Bool {
         guard let image = CIRAWFilter(imageURL: url)?.outputImage else { return false }
         return !image.extent.isEmpty && !image.extent.isInfinite
-    }
-
-    /// A RAW's As Shot white balance — what the RAW White Balance slider
-    /// reads in Kelvin around. Nil for a file the decoder cannot open.
-    public static func asShotWhiteBalance(at url: URL) -> (kelvin: Double, tint: Double)? {
-        guard let raw = CIRAWFilter(imageURL: url) else { return nil }
-        return (Double(raw.neutralTemperature), Double(raw.neutralTint))
-    }
-
-    private func rawBaseSignature(
-        source: PhotoRenderSourceInfo,
-        recipe: PhotoEditRecipe
-    ) -> RAWBaseSignature? {
-        guard source.isRAW else { return nil }
-        let adjustments = recipe.adjustments
-        return RAWBaseSignature(
-            exposure: adjustments.exposure,
-            temperature: adjustments.rawTemperature,
-            tint: adjustments.rawTint,
-            absoluteKelvin: adjustments.rawWhiteBalanceKelvin,
-            absoluteTint: adjustments.rawWhiteBalanceTint,
-            luminanceNoise: adjustments.rawLuminanceNoise,
-            colorNoise: adjustments.rawColorNoise,
-            sharpness: adjustments.rawSharpness,
-            lensCorrection: adjustments.lensCorrection,
-            usesAppleLensCorrection: recipe.lensProfile?.usesAppleBuiltIn ?? true,
-            profileVignetting: Self.profileVignettingFilter(of: recipe, source: source).map { _ in
-                "\(recipe.lensProfile?.lensID ?? "")|\(adjustments.lensVignettingScale)"
-            }
-        )
     }
 
     private func makeBaseImage(
@@ -1462,14 +955,7 @@ public actor PhotoRenderService {
                     .insertingIntermediate(cache: false)
             }
         }
-        let maps = depthMaps(source: source, recipe: recipe)
-        return BaseImageResult(
-            image: image,
-            colorSpace: colorSpace,
-            rawSkyMatte: nil,
-            disparity: maps.disparity,
-            portraitMatte: maps.matte
-        )
+        return BaseImageResult(image: image, colorSpace: colorSpace, rawSkyMatte: nil)
     }
 
     // MARK: Kept original (FS-03.18 AC-5)
@@ -1539,14 +1025,7 @@ public actor PhotoRenderService {
         if let kept = keptBase,
            kept.sourceURL == source.url,
            kept.maximumDimension == maximumDimension {
-            let maps = depthMaps(source: source, recipe: recipe)
-            return BaseImageResult(
-                image: Self.keptImage(kept.image),
-                colorSpace: kept.colorSpace,
-                rawSkyMatte: nil,
-                disparity: maps.disparity,
-                portraitMatte: maps.matte
-            )
+            return BaseImageResult(image: Self.keptImage(kept.image), colorSpace: kept.colorSpace, rawSkyMatte: nil)
         }
         // Too large to keep (a deep zoom): decode as before, and leave what
         // is kept alone — the slot is not emptied for a picture that won't
@@ -1628,28 +1107,6 @@ public actor PhotoRenderService {
     }
 
     // MARK: Adjustment graph
-
-    /// Video Studio's chain, in the order it has always had: Black & White,
-    /// light, detail, dehaze, vignette, grain. Photos follow `renderPassOrder`
-    /// instead; video keeps this until FS-12 decides its own order (FS-03.15
-    /// decision E13).
-    public static func applyAdjustments(
-        _ adjustments: PhotoAdjustments,
-        to input: CIImage,
-        appliesExposure: Bool
-    ) -> CIImage {
-        var image = applyBlackAndWhite(adjustments, to: input)
-        image = applyLight(adjustments, to: image, appliesExposure: appliesExposure)
-        image = applyDetail(adjustments, to: image)
-        image = applyDehazePass(adjustments, to: image)
-        return applyEffects(adjustments, to: image)
-    }
-
-    /// Grey, with nothing else changed. Grading after it can split-tone.
-    static func applyBlackAndWhite(_ adjustments: PhotoAdjustments, to input: CIImage) -> CIImage {
-        guard adjustments.blackAndWhite >= 0.5 else { return input }
-        return filtered("CIColorControls", image: input, values: [kCIInputSaturationKey: 0])
-    }
 
     /// Light, white balance and presence.
     static func applyLight(
@@ -2679,7 +2136,6 @@ public actor PhotoRenderService {
             let person = component.personIndex ?? 0
             return try cachedAutomaticMask(
                 key: "\(cacheIdentity)|people|\(person)|\(part.rawValue)",
-                componentID: component.id,
                 image: image
             ) {
                 try peopleMask(person: person, part: part, image: image)
@@ -2688,7 +2144,6 @@ public actor PhotoRenderService {
             let kind = component.kind
             guard let hard = try cachedAutomaticMask(
                 key: "\(cacheIdentity)|face|\(kind.rawValue)",
-                componentID: component.id,
                 image: image,
                 build: { try faceMask(kind, image: image) }
             ) else { return nil }
@@ -2705,7 +2160,6 @@ public actor PhotoRenderService {
         case .subject:
             return try cachedAutomaticMask(
                 key: "\(cacheIdentity)|subject|\(component.id)",
-                componentID: component.id,
                 image: image
             ) {
                 try subjectMask(.subject, at: component.subjectPoint, image: image)
@@ -2714,7 +2168,6 @@ public actor PhotoRenderService {
             guard let point = component.objectPoint else { return nil }
             return try cachedAutomaticMask(
                 key: "\(cacheIdentity)|object|\(component.id)|\(point.x)|\(point.y)",
-                componentID: component.id,
                 image: image
             ) {
                 try subjectMask(.object, at: point, image: image)
@@ -2732,7 +2185,6 @@ public actor PhotoRenderService {
             }
             return try cachedAutomaticMask(
                 key: "\(cacheIdentity)|sky|\(component.id)",
-                componentID: component.id,
                 image: image
             ) {
                 try coreMLSkyMask(image: image)
@@ -2785,7 +2237,6 @@ public actor PhotoRenderService {
 
     private func cachedAutomaticMask(
         key: String,
-        componentID: UUID,
         image: CIImage,
         build: () throws -> CIImage?
     ) throws -> CIImage? {
@@ -2796,20 +2247,9 @@ public actor PhotoRenderService {
         func attempt() -> CIImage? {
             do { return try build() } catch { return nil }
         }
-        func markEmpty() -> CIImage? {
-            emptyAutomaticComponents.insert(componentID)
-            foundAutomaticComponents.remove(componentID)
-            return nil
-        }
-        func markFound(_ mask: CIImage) -> CIImage {
-            emptyAutomaticComponents.remove(componentID)
-            foundAutomaticComponents.insert(componentID)
-            return mask
-        }
-        if emptyAutomaticMaskKeys.contains(sizedKey) { return markEmpty() }
+        if emptyAutomaticMaskKeys.contains(sizedKey) { return nil }
         guard max(extent.width, extent.height) <= 3_000 else {
-            guard let mask = attempt() else { return markEmpty() }
-            return markFound(mask)
+            return attempt()
         }
         if automaticMaskCache[sizedKey] == nil, key.hasPrefix(Self.persistentMattePrefix),
            let saved = matteStore?.read(key) {
@@ -2825,14 +2265,14 @@ public actor PhotoRenderService {
             }
         }
         if let cached = automaticMaskCache[sizedKey] {
-            return markFound(cached
+            return cached
                 .transformed(
                     by: CGAffineTransform(
                         translationX: extent.minX - cached.extent.minX,
                         y: extent.minY - cached.extent.minY
                     )
                 )
-                .cropped(to: extent))
+                .cropped(to: extent)
         }
         guard let mask = attempt(),
               let cgImage = context.createCGImage(
@@ -2844,7 +2284,7 @@ public actor PhotoRenderService {
         else {
             if emptyAutomaticMaskKeys.count > 64 { emptyAutomaticMaskKeys.removeAll() }
             emptyAutomaticMaskKeys.insert(sizedKey)
-            return markEmpty()
+            return nil
         }
         let detached = CIImage(cgImage: cgImage)
         if key.hasPrefix(Self.persistentMattePrefix) { matteStore?.write(cgImage, for: key) }
@@ -2854,14 +2294,14 @@ public actor PhotoRenderService {
             let evicted = automaticMaskCacheOrder.removeFirst()
             automaticMaskCache.removeValue(forKey: evicted)
         }
-        return markFound(detached
+        return detached
             .transformed(
                 by: CGAffineTransform(
                     translationX: extent.minX,
                     y: extent.minY
                 )
             )
-            .cropped(to: extent))
+            .cropped(to: extent)
     }
 
     /// Where mattes worked out once are kept across launches; nil keeps them
@@ -2898,107 +2338,6 @@ public actor PhotoRenderService {
         (source.persistentIdentity.map { Self.persistentMattePrefix + $0 } ?? source.url.path) + "|estimatedDepth"
     }
 
-    /// Where this photo's Lens Blur depth comes from, without working
-    /// anything out.
-    public func lensBlurDepth(for source: PhotoRenderSourceInfo) -> LensBlurDepth {
-        if normalizedDisparity(at: source.url) != nil { return .captured }
-        let key = depthKey(for: source)
-        if failedDepthEstimates.contains(key) { return .failed }
-        if estimatedDepthCache[key] != nil { return .estimated }
-        if key.hasPrefix(Self.persistentMattePrefix), matteStore?.read(key) != nil { return .estimated }
-        return .none
-    }
-
-    /// Works the depth out now if the photo needs it — when the Lens Blur
-    /// group opens, so the first drag does not wait on the model.
-    public func prepareLensBlurDepth(for source: PhotoRenderSourceInfo) throws -> LensBlurDepth {
-        if normalizedDisparity(at: source.url) != nil { return .captured }
-        guard depthEstimator != nil else { return .none }
-        let options: [CIImageOption: Any] = [.applyOrientationProperty: true]
-        guard let image = CIImage(contentsOf: source.url, options: options) else { return .failed }
-        _ = lensBlurDepthMap(source: source, base: scaleDown(image, maximumDimension: Self.depthEstimationEdge))
-        return lensBlurDepth(for: source)
-    }
-
-    /// The Lens Blur depth map cropped the way the recipe crops the photo —
-    /// the frame the editor shows. Geometry is not replayed, as for the
-    /// Depth Range mask.
-    private func displayedLensBlurDepth(source: PhotoRenderSourceInfo, crop: PhotoCropRecipe) -> CIImage? {
-        guard let map = normalizedDisparity(at: source.url) ?? estimatedDepthCache[depthKey(for: source)]
-                ?? storedEstimatedDepth(for: source)
-        else { return nil }
-        // Up to the photo's own proportions first: a map is stored at its
-        // own size, and a crop is a share of the photo.
-        let photo = CGRect(x: 0, y: 0, width: max(source.pixelWidth, 1), height: max(source.pixelHeight, 1))
-        let cropped = Self.applyCrop(crop, to: LensBlurRenderer.stretched(map, onto: photo))
-        return cropped.extent.width > 0 && cropped.extent.height > 0 ? cropped : nil
-    }
-
-    /// The normalised depth under `point` (x right, y down, 0…1 of the frame
-    /// the editor shows), for tap-to-focus — nil when there is no depth yet.
-    public func lensBlurDepthValue(
-        at point: NormalizedPoint,
-        source: PhotoRenderSourceInfo,
-        crop: PhotoCropRecipe
-    ) -> Double? {
-        guard let map = displayedLensBlurDepth(source: source, crop: crop) else { return nil }
-        let extent = map.extent
-        let x = extent.minX + CGFloat(min(max(point.x, 0), 1)) * (extent.width - 1)
-        let y = extent.minY + CGFloat(1 - min(max(point.y, 0), 1)) * (extent.height - 1)
-        var pixel = [Float](repeating: 0, count: 4)
-        context.render(
-            map, toBitmap: &pixel, rowBytes: 16,
-            bounds: CGRect(x: floor(x), y: floor(y), width: 1, height: 1),
-            format: .RGBAf, colorSpace: nil
-        )
-        return Double(pixel[0])
-    }
-
-    private func storedEstimatedDepth(for source: PhotoRenderSourceInfo) -> CIImage? {
-        let key = depthKey(for: source)
-        guard key.hasPrefix(Self.persistentMattePrefix), let saved = matteStore?.read(key) else { return nil }
-        let image = CIImage(cgImage: saved, options: [.colorSpace: NSNull()])
-        estimatedDepthCache[key] = image
-        return image
-    }
-
-    /// Visualize Depth (FS-03.15e §1): the depth map in false colour, far
-    /// blue to near yellow, with the sharp band lit — a view, never saved.
-    /// Cropped like the photo, at `maximumDimension`.
-    public func lensBlurDepthPicture(
-        source: PhotoRenderSourceInfo,
-        recipe editRecipe: PhotoEditRecipe,
-        maximumDimension: CGFloat
-    ) -> CGImage? {
-        let recipe = editRecipe.lensBlur
-        guard let map = displayedLensBlurDepth(source: source, crop: editRecipe.crop),
-              let slice = LensBlurRenderer.sliceKernel
-        else { return nil }
-        let aspect = map.extent.width / map.extent.height
-        let size = aspect >= 1
-            ? CGSize(width: maximumDimension, height: (maximumDimension / aspect).rounded())
-            : CGSize(width: (maximumDimension * aspect).rounded(), height: maximumDimension)
-        let frame = CGRect(origin: .zero, size: size)
-        let depth = LensBlurRenderer.stretched(map, onto: frame)
-        let colored = depth.applyingFilter("CIFalseColor", parameters: [
-            "inputColor0": CIColor(red: 0.1, green: 0.15, blue: 0.45),
-            "inputColor1": CIColor(red: 1, green: 0.85, blue: 0.3),
-        ]).cropped(to: frame)
-        let low = min(recipe.focusFar, recipe.focusNear), high = max(recipe.focusFar, recipe.focusNear)
-        let white = CIImage(color: CIColor(red: 1, green: 1, blue: 1)).cropped(to: frame)
-        guard let band = slice.apply(
-            extent: frame,
-            arguments: [white, depth, CIVector(x: low, y: high >= 1 ? 1.0001 : high)]
-        ) else { return nil }
-        let lit = band.applyingFilter("CIColorMatrix", parameters: [
-            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0.45),
-            "inputRVector": CIVector(x: 0.45, y: 0, z: 0, w: 0),
-            "inputGVector": CIVector(x: 0, y: 0.45, z: 0, w: 0),
-            "inputBVector": CIVector(x: 0, y: 0, z: 0.45, w: 0),
-        ]).composited(over: colored)
-        return context.createCGImage(lit, from: frame)
-    }
-
     /// The depth Lens Blur uses: the capture's own map, else one the model
     /// worked out — once per photo, saved to the matte store and read back
     /// on the next open. A failure is remembered and answers nil, which
@@ -3031,7 +2370,7 @@ public actor PhotoRenderService {
     /// The automatic-matte cache with `build` standing in for Vision — what
     /// the tests use to count how often Vision would run.
     func automaticMatte(key: String, image: CIImage, build: () throws -> CIImage?) throws -> CIImage? {
-        try cachedAutomaticMask(key: key, componentID: UUID(), image: image, build: build)
+        try cachedAutomaticMask(key: key, image: image, build: build)
     }
 
     /// The matte of `mask` over `image`, for tests: no sky matte, no depth.
@@ -3235,21 +2574,6 @@ public actor PhotoRenderService {
         }
     }
 
-    /// Which semantic-matte parts the file at `url` can make — the People
-    /// rows that are live. Reads the auxiliary data headers only.
-    public static func availableSemanticParts(at url: URL) -> Set<PhotoPersonPart> {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return [] }
-        let types: [(PhotoPersonPart, CFString)] = [
-            (.hair, kCGImageAuxiliaryDataTypeSemanticSegmentationHairMatte),
-            (.bodySkin, kCGImageAuxiliaryDataTypeSemanticSegmentationSkinMatte),
-            (.teeth, kCGImageAuxiliaryDataTypeSemanticSegmentationTeethMatte),
-            (.glasses, kCGImageAuxiliaryDataTypeSemanticSegmentationGlassesMatte),
-        ]
-        return Set(types.compactMap { part, type in
-            CGImageSourceCopyAuxiliaryDataInfoAtIndex(source, 0, type) != nil ? part : nil
-        })
-    }
-
     /// Instance ids, largest first, at most four — Person 1…4 (FS-03.15d §3).
     static func peopleByArea(_ areas: [Int: Int]) -> [Int] {
         Array(areas.filter { $0.key > 0 && $0.value > 0 }
@@ -3273,16 +2597,6 @@ public actor PhotoRenderService {
             for x in 0..<width { areas[Int(row[x]), default: 0] += 1 }
         }
         return areas
-    }
-
-    /// How many people Vision separates in `image`, at most four — the
-    /// People list's Person rows. Zero when Vision finds none or cannot run.
-    public static func personCount(in image: CGImage) -> Int {
-        let request = VNGeneratePersonInstanceMaskRequest()
-        preferCPUOnSimulator(request)
-        let handler = VNImageRequestHandler(cgImage: image)
-        guard (try? handler.perform([request])) != nil, let observation = request.results?.first else { return 0 }
-        return peopleByArea(instanceAreas(observation.instanceMask)).count
     }
 
     /// A face-part mask over every face Vision finds in `image`.
@@ -3328,23 +2642,6 @@ public actor PhotoRenderService {
                 faceContour: points(landmarks.faceContour)
             )
         }
-    }
-
-    /// How many faces a picture has — the gate that greys out the three face
-    /// masks before they are made, rather than after they come back empty.
-    /// Rectangles only, on the small preview: a fraction of the landmark pass.
-    /// Nil when Vision could not run: that is "don't know", and must not be
-    /// told to the user as "no face found".
-    public static func faceCount(in image: CGImage) -> Int? {
-        let request = VNDetectFaceRectanglesRequest()
-        preferCPUOnSimulator(request)
-        let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        do {
-            try handler.perform([request])
-        } catch {
-            return nil
-        }
-        return request.results?.count ?? 0
     }
 
     /// The simulator has no Neural Engine, and Vision's default device there
@@ -3563,31 +2860,6 @@ public actor PhotoRenderService {
                 kCIInputMaskImageKey: mask,
             ]
         )
-    }
-
-    private func overlayMask(_ mask: CIImage, on image: CIImage) -> CIImage {
-        // Red, not the UI accent: the overlay has to be obviously a temporary
-        // stand-in for the selected area, and a blue tint reads as part of the
-        // photo's own colour once the user starts moving sliders.
-        //
-        // A flat 45% wash went muddy over dark subjects — the very places a mask
-        // is usually drawn. Screening a red in first lifts the shadows into the
-        // hue, then the vivid wash on top keeps it saturated everywhere, which is
-        // what makes Lightroom's overlay readable at a glance.
-        let glow = CIImage(
-            color: CIColor(red: 0.62, green: 0, blue: 0.02, alpha: 1)
-        ).cropped(to: image.extent)
-        let lifted = Self.filtered(
-            "CIScreenBlendMode",
-            image: glow,
-            values: [kCIInputBackgroundImageKey: image]
-        )
-        let tint = CIImage(
-            color: CIColor(red: 1, green: 0.08, blue: 0.13, alpha: 0.52)
-        ).cropped(to: image.extent)
-        let washed = tint.composited(over: lifted).cropped(to: image.extent)
-        let overlay = blend(adjusted: washed, original: image, mask: mask)
-        return overlay.cropped(to: image.extent)
     }
 
     /// Static so the Clean Up stage — which also runs from the Live Photo frame

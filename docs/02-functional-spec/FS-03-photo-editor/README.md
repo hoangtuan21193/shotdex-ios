@@ -10,6 +10,15 @@
 > file `.cube` còn được đọc để vẽ ảnh từng sửa bằng LUT đó (`PhotoLUTTests`). **Vẫn dùng:** [07 Resize](07-resize-and-compression.md),
 > [07b](07b-export-to-files.md) và [07c Xuất ra folder](07c-export-acceptance-criteria.md), và luật RAW ở [04b](04b-unsupported-raw.md).
 
+> **Ảnh sửa từ trước được vẽ thế nào** (2026-12-27). Ảnh trong thư mục và ổ đĩa **không có ảnh thành phẩm**: chỉ có recipe
+> trong `photo_recipes` và file `.xmp`, nên Save, Export, Resize và kéo ra Finder trên Mac, cùng Markup trên mọi máy, vẽ lại
+> ảnh gốc từ recipe. Ảnh trong Photos có ảnh thành phẩm, nhưng Markup và Rotate vẽ lại từ recipe rồi mới lưu. Vì vậy **mọi
+> tầng render, model bầu trời và độ sâu, bảng Lensfun và file `.cube` đều phải giữ**, và `PhotoEditRecipe.formatVersion`
+> vẫn là `1.0`: đổi nó thì Photos đưa lại ảnh đã sửa mà ShotDex không nhận ra. Khoá bằng `EarlierEditTests` (từng tầng vẫn
+> vẽ) và `MarkupSaveTests.anEarlierLookSurvivesSaveChangesRotateAndRevert`. Đã xoá vì chỉ màn hình editor gọi: render
+> nháp khi kéo và tám mức mờ Lens Blur, thumbnail mask, look và LUT, histogram, báo cháy sáng, Visualize Spots, tìm đồng tử, tự
+> tìm nguồn vá, bộ giải Upright (phép nắn đã giải nằm sẵn trong recipe và vẫn được vẽ).
+
 **Một câu:** editor ảnh đầy đủ — tone, màu, curve, look phim, mask cục bộ, markup — chạy trên cùng một lõi
 render với extension sửa ảnh và các màn khác.
 

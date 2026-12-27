@@ -320,7 +320,7 @@ public extension PhotoRenderService {
 
     /// How far one unit of Vertical moves each top corner out and each
     /// bottom corner in, as a fraction of the half-width (Horizontal the
-    /// same on the sides). `UprightAnalyzer.verticalKeystone` divides by it.
+    /// same on the sides).
     static let keystoneCornerShift = 0.25
 
     /// Where the keystone sends the frame's corners — bottom-left,
@@ -373,82 +373,5 @@ struct Homography: Sendable {
         let x = Double(point.x), y = Double(point.y)
         let w = m[6] * x + m[7] * y + m[8]
         return CGPoint(x: (m[0] * x + m[1] * y + m[2]) / w, y: (m[3] * x + m[4] * y + m[5]) / w)
-    }
-}
-
-/// Where Geometry sends a point of the photo: the same affine, keystone and
-/// Constrain Crop zoom `applyGeo` applies, followed point by point — so a
-/// guide drawn on the corrected picture can be taken back to the photo, and
-/// a guide on the photo shown where the correction put it (FS-03.15b §4).
-public struct GeoForwardMap: Sendable {
-    private let affine: CGAffineTransform?
-    private let homography: Homography?
-    private let inverseHomography: Homography?
-    private let zoom: CGAffineTransform?
-
-    public init(adjustments sliders: PhotoAdjustments, upright: PhotoUprightTransform, extent: CGRect) {
-        var adjustments = sliders
-        adjustments.geoRotate += upright.rotate
-        adjustments.geoVertical += upright.vertical
-        adjustments.geoHorizontal += upright.horizontal
-        adjustments.geoAspect += upright.aspect
-        adjustments.geoScale += upright.scale
-        adjustments.geoOffsetX += upright.offsetX
-        adjustments.geoOffsetY += upright.offsetY
-
-        let hasAffine = abs(adjustments.geoRotate) > 0.0001 || abs(adjustments.geoAspect) > 0.0001
-            || abs(adjustments.geoScale) > 0.0001 || abs(adjustments.geoOffsetX) > 0.0001
-            || abs(adjustments.geoOffsetY) > 0.0001
-        let hasKeystone = abs(adjustments.geoVertical) > 0.0001 || abs(adjustments.geoHorizontal) > 0.0001
-        var quad = PhotoRenderService.extentCorners(extent)
-        if hasAffine {
-            let transform = PhotoRenderService.geoAffine(adjustments, extent: extent)
-            affine = transform
-            quad = quad.map { $0.applying(transform) }
-        } else {
-            affine = nil
-        }
-        if hasKeystone {
-            let corners = PhotoRenderService.keystoneCorners(
-                vertical: adjustments.geoVertical,
-                horizontal: adjustments.geoHorizontal,
-                extent: extent
-            )
-            let source = PhotoRenderService.extentCorners(extent)
-            homography = Homography(from: source, to: corners)
-            inverseHomography = Homography(from: corners, to: source)
-            if let homography { quad = quad.map(homography.apply) }
-        } else {
-            homography = nil
-            inverseHomography = nil
-        }
-        if adjustments.geoConstrainCrop >= 0.5, hasAffine || hasKeystone {
-            let factor = PhotoRenderService.constrainZoom(quad: quad, extent: extent)
-            zoom = factor > 1.0001
-                ? CGAffineTransform(translationX: extent.midX, y: extent.midY)
-                    .scaledBy(x: factor, y: factor)
-                    .translatedBy(x: -extent.midX, y: -extent.midY)
-                : nil
-        } else {
-            zoom = nil
-        }
-    }
-
-    /// Photo point → corrected frame, both in the frame's own coordinates.
-    public func apply(_ point: CGPoint) -> CGPoint {
-        var p = point
-        if let affine { p = p.applying(affine) }
-        if let homography { p = homography.apply(p) }
-        if let zoom { p = p.applying(zoom) }
-        return p
-    }
-
-    /// Corrected frame → photo point.
-    public func inverse(_ point: CGPoint) -> CGPoint {
-        var p = point
-        if let zoom { p = p.applying(zoom.inverted()) }
-        if let inverseHomography { p = inverseHomography.apply(p) }
-        if let affine { p = p.applying(affine.inverted()) }
-        return p
     }
 }

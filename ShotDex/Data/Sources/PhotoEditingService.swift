@@ -68,10 +68,6 @@ final class PhotoEditingSession {
         guard let asset, let contentInput else { throw PhotoEditingError.unavailable }
         return (asset, contentInput)
     }
-    var hasRAWAndRenderedPair: Bool {
-        sourceOptions.contains(where: \.isRAW)
-            && sourceOptions.contains(where: { !$0.isRAW })
-    }
 
     func preferredSource(for recipe: PhotoEditRecipe?) -> PhotoEditSourceOption? {
         if let filename = recipe?.sourceFilename,

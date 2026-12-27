@@ -189,64 +189,6 @@ import Testing
     }
 }
 
-/// What the photo-editing extension may take on. Its memory ceiling is a
-/// fraction of the app's, and a mask, a drawing or an overlay each rasterize
-/// a bitmap the size of the whole image.
-@Suite struct ExtensionRecipeLimitTests {
-    @Test func aPlainRecipeHasNoFullExtentLayers() {
-        var recipe = PhotoEditRecipe.identity
-        recipe.filter = .vivid
-        recipe.adjustments.exposure = 0.4
-        #expect(!recipe.needsFullExtentLayers)
-    }
-
-    @Test func aMaskADrawingOrAnOverlayEachCount() {
-        var masked = PhotoEditRecipe.identity
-        masked.masks = [PhotoMask(name: "Brush", component: PhotoMaskComponent(kind: .brush))]
-        #expect(masked.needsFullExtentLayers)
-
-        var drawn = PhotoEditRecipe.identity
-        drawn.overlays = [.drawing(PhotoDrawing(data: Data("pk".utf8), canvasWidth: 100, canvasHeight: 100))]
-        #expect(drawn.needsFullExtentLayers)
-
-        var captioned = PhotoEditRecipe.identity
-        var caption = PhotoOverlay(kind: .text)
-        // An overlay with no text in it draws nothing, so it does not count —
-        // the rule is about layers the renderer would actually rasterize.
-        caption.text = "Reykjavík, 2026"
-        captioned.overlays = [caption]
-        #expect(captioned.needsFullExtentLayers)
-
-        var blankCaption = PhotoEditRecipe.identity
-        blankCaption.overlays = [PhotoOverlay(kind: .text)]
-        #expect(!blankCaption.needsFullExtentLayers, "an empty caption is not a layer")
-    }
-
-    /// A layer that would not be drawn costs the renderer nothing, so it must
-    /// not cost the user a continuable edit either.
-    @Test func hiddenLayersDoNotCount() {
-        var hiddenMask = PhotoEditRecipe.identity
-        var mask = PhotoMask(name: "Brush", component: PhotoMaskComponent(kind: .brush))
-        mask.isVisible = false
-        hiddenMask.masks = [mask]
-        #expect(!hiddenMask.needsFullExtentLayers)
-
-        var hiddenDrawing = PhotoEditRecipe.identity
-        var drawing = PhotoOverlay.drawing(PhotoDrawing(data: Data("pk".utf8), canvasWidth: 100, canvasHeight: 100))
-        drawing.isVisible = false
-        hiddenDrawing.overlays = [drawing]
-        #expect(!hiddenDrawing.needsFullExtentLayers)
-    }
-
-    /// An empty drawing is not a drawing — reverting every stroke must not
-    /// leave the photo locked out of the extension forever.
-    @Test func anEmptyDrawingDoesNotCount() {
-        var recipe = PhotoEditRecipe.identity
-        recipe.overlays = [.drawing(PhotoDrawing(data: Data(), canvasWidth: 100, canvasHeight: 100))]
-        #expect(!recipe.needsFullExtentLayers)
-    }
-}
-
 /// The segment-by-segment pressured path in `BrushStrokeRasterizer.draw`,
 /// rendered into the exact context shape `PhotoRenderService.brushMask` uses
 /// (8-bit DeviceGray, no alpha channel, background painted black) so a

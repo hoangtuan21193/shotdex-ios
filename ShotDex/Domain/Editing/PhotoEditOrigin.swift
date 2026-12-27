@@ -40,10 +40,6 @@ enum PhotoEditOrigin: Identifiable, Hashable {
         if case .serverFile(let photo) = self { photo } else { nil }
     }
 
-    /// True for a server photo: nothing in Photos to save to, revert or
-    /// recall a recipe from.
-    var isServerFile: Bool { serverFile != nil }
-
     var fileCopy: FileCopyPhoto? {
         if case .fileCopy(let file) = self { file } else { nil }
     }

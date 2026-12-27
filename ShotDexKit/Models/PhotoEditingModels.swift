@@ -2,28 +2,6 @@ import CoreGraphics
 import Foundation
 import UniformTypeIdentifiers
 
-public struct PhotoHistogram: Equatable, Sendable {
-    public var red: [Double]
-    public var green: [Double]
-    public var blue: [Double]
-    /// Fraction of sampled pixels at the top of the range, used by the editor's
-    /// clipping indicator. Kept out of the plotted bins so a clipped peak can be
-    /// flagged even after percentile normalization flattens it.
-    public var clippedHighlightFraction = 0.0
-    public var clippedShadowFraction = 0.0
-
-    public static let empty = PhotoHistogram(red: [], green: [], blue: [])
-
-    public var luminance: [Double] {
-        zip(zip(red, green), blue).map {
-            0.2126 * $0.0.0 + 0.7152 * $0.0.1 + 0.0722 * $0.1
-        }
-    }
-
-    public var hasClippedHighlights: Bool { clippedHighlightFraction > 0.001 }
-    public var hasClippedShadows: Bool { clippedShadowFraction > 0.001 }
-}
-
 public enum PhotoOutputFormat: String, Codable, CaseIterable, Identifiable, Sendable {
     case preserve
     case jpeg
@@ -246,134 +224,6 @@ public enum PhotoFilter: String, Codable, CaseIterable, Identifiable, Sendable {
     case cineStill800T
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .original: "Original"
-        case .vivid: "Vivid"
-        case .vividWarm: "Vivid Warm"
-        case .vividCool: "Vivid Cool"
-        case .dramatic: "Dramatic"
-        case .dramaticWarm: "Dramatic Warm"
-        case .dramaticCool: "Dramatic Cool"
-        case .mono: "Mono"
-        case .silvertone: "Silvertone"
-        case .noir: "Noir"
-        case .provia: "PROVIA / Standard"
-        case .velvia: "Velvia / Vivid"
-        case .astia: "ASTIA / Soft"
-        case .classicChrome: "Classic Chrome"
-        case .proNegHi: "PRO Neg. Hi"
-        case .proNegStd: "PRO Neg. Std"
-        case .classicNeg: "Classic Negative"
-        case .nostalgicNeg: "Nostalgic Neg."
-        case .eterna: "ETERNA / Cinema"
-        case .eternaBleachBypass: "ETERNA Bleach Bypass"
-        case .acros: "ACROS"
-        case .acrosYellow: "ACROS + Ye Filter"
-        case .acrosRed: "ACROS + R Filter"
-        case .acrosGreen: "ACROS + G Filter"
-        case .fujiMonochrome: "Monochrome"
-        case .fujiMonochromeYellow: "Monochrome + Ye Filter"
-        case .fujiMonochromeRed: "Monochrome + R Filter"
-        case .fujiMonochromeGreen: "Monochrome + G Filter"
-        case .fujiSepia: "Sepia"
-        case .hp5: "Ilford HP5 Plus"
-        case .triX: "Kodak Tri-X 400"
-        case .leicaChrome: "Leica Chrome"
-        case .leicaClassic: "Leica Classic"
-        case .leicaContemporary: "Leica Contemporary"
-        case .leicaEternal: "Leica Eternal"
-        case .leicaBlue: "Leica Blue"
-        case .leicaSelenium: "Leica Selenium"
-        case .leicaSepia: "Leica Sepia"
-        case .leicaBleach: "Leica Bleach"
-        case .leicaSilver: "Leica Silver"
-        case .leicaTeal: "Leica Teal"
-        case .leicaBrass: "Leica Brass"
-        case .leicaGregWilliams: "Leica Greg Williams"
-        case .portra400: "Kodak Portra 400"
-        case .gold200: "Kodak Gold 200"
-        case .kodachrome64: "Kodachrome 64"
-        case .ektar100: "Kodak Ektar 100"
-        case .superia400: "Fujicolor Superia 400"
-        case .cineStill800T: "CineStill 800T"
-        }
-    }
-
-    /// Caption under a swatch. A tile is about 60pt wide, so anything longer than
-    /// roughly twelve characters has to lose the part the strip's own heading
-    /// already says — the brand.
-    public var tileName: String {
-        switch self {
-        case .provia: "PROVIA"
-        case .velvia: "Velvia"
-        case .astia: "ASTIA"
-        case .classicChrome: "Cl. Chrome"
-        case .proNegHi: "Neg. Hi"
-        case .proNegStd: "Neg. Std"
-        case .classicNeg: "Cl. Neg."
-        case .nostalgicNeg: "Nostalgic"
-        case .eterna: "ETERNA"
-        case .eternaBleachBypass: "Bleach BP"
-        case .acrosYellow: "ACROS+Ye"
-        case .acrosRed: "ACROS+R"
-        case .acrosGreen: "ACROS+G"
-        case .fujiMonochrome: "Mono"
-        case .fujiMonochromeYellow: "Mono+Ye"
-        case .fujiMonochromeRed: "Mono+R"
-        case .fujiMonochromeGreen: "Mono+G"
-        case .hp5: "HP5"
-        case .triX: "Tri-X"
-        case .leicaChrome: "Chrome"
-        case .leicaClassic: "Classic"
-        case .leicaContemporary: "Contemp."
-        case .leicaEternal: "Eternal"
-        case .leicaBlue: "Blue"
-        case .leicaSelenium: "Selenium"
-        case .leicaSepia: "Sepia"
-        case .leicaBleach: "Bleach"
-        case .leicaSilver: "Silver"
-        case .leicaTeal: "Teal"
-        case .leicaBrass: "Brass"
-        case .leicaGregWilliams: "G. Williams"
-        case .portra400: "Portra 400"
-        case .gold200: "Gold 200"
-        case .kodachrome64: "Kodachrome"
-        case .ektar100: "Ektar 100"
-        case .superia400: "Superia"
-        case .cineStill800T: "800T"
-        default: displayName
-        }
-    }
-
-    public var category: FilmLookCategory {
-        switch self {
-        case .original, .vivid, .vividWarm, .vividCool, .dramatic, .dramaticWarm,
-             .dramaticCool, .mono, .silvertone, .noir:
-            .basic
-        case .provia, .velvia, .astia, .classicChrome, .proNegHi, .proNegStd,
-             .classicNeg, .nostalgicNeg, .eterna, .eternaBleachBypass,
-             .leicaChrome, .leicaClassic, .leicaContemporary, .leicaEternal,
-             .leicaBleach, .leicaTeal, .leicaBrass, .leicaGregWilliams,
-             .portra400, .gold200, .kodachrome64, .ektar100, .superia400,
-             .cineStill800T:
-            .film
-        // Sorted by what the look *is*, not who makes it: a toned silver print
-        // belongs beside the other black-and-white looks.
-        case .acros, .acrosYellow, .acrosRed, .acrosGreen, .fujiMonochrome,
-             .fujiMonochromeYellow, .fujiMonochromeRed, .fujiMonochromeGreen,
-             .fujiSepia, .hp5, .triX, .leicaBlue, .leicaSelenium, .leicaSepia,
-             .leicaSilver:
-            .monochrome
-        }
-    }
-
-    /// Ordered as declared, so a strip always shows its looks in the order the
-    /// camera's own menu does.
-    public static func all(in category: FilmLookCategory) -> [PhotoFilter] {
-        allCases.filter { $0.category == category }
-    }
 }
 
 public enum PhotoAdjustmentKind: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -469,159 +319,6 @@ public enum PhotoAdjustmentKind: String, Codable, CaseIterable, Identifiable, Se
 
     public var id: String { rawValue }
 
-    public var displayName: String {
-        switch self {
-        case .exposure: "Exposure"
-        case .brilliance: "Brilliance"
-        case .highlights: "Highlights"
-        case .shadows: "Shadows"
-        case .whites: "Whites"
-        case .contrast: "Contrast"
-        case .brightness: "Brightness"
-        case .blackPoint: "Black Point"
-        case .saturation: "Saturation"
-        case .vibrance: "Vibrance"
-        case .warmth: "Warmth"
-        case .tint: "Tint"
-        case .blackAndWhite: "Black & White"
-        case .sharpness: "Sharpness"
-        case .sharpenRadius: "Sharpen Radius"
-        case .sharpenDetail: "Sharpen Detail"
-        case .sharpenMasking: "Sharpen Masking"
-        case .definition: "Definition"
-        case .noiseReduction: "Luminance Noise"
-        case .noiseDetail: "Noise Detail"
-        case .noiseContrast: "Noise Contrast"
-        case .colorNoiseReduction: "Color Noise"
-        case .colorNoiseDetail: "Color Noise Detail"
-        case .colorNoiseSmoothness: "Color Noise Smoothness"
-        case .texture: "Texture"
-        case .clarity: "Clarity"
-        case .dehaze: "Dehaze"
-        case .vignette: "Vignette"
-        case .vignetteMidpoint: "Vignette Midpoint"
-        case .vignetteFeather: "Vignette Feather"
-        case .vignetteRoundness: "Vignette Roundness"
-        case .vignetteHighlights: "Vignette Highlights"
-        case .grain: "Grain"
-        case .grainSize: "Grain Size"
-        case .grainRoughness: "Grain Roughness"
-        case .chromaticAberration: "Remove Chromatic Aberration"
-        case .lensDistortionScale: "Profile Distortion"
-        case .lensVignettingScale: "Profile Vignetting"
-        case .lensChromaticAberrationScale: "Profile Chromatic Aberration"
-        case .lensManualDistortion: "Manual Distortion"
-        case .lensManualVignetting: "Manual Vignetting"
-        case .lensManualVignettingMidpoint: "Manual Vignetting Midpoint"
-        case .defringePurpleAmount: "Purple Fringe Amount"
-        case .defringePurpleHueMinimum: "Purple Fringe Hue Min"
-        case .defringePurpleHueMaximum: "Purple Fringe Hue Max"
-        case .defringeGreenAmount: "Green Fringe Amount"
-        case .defringeGreenHueMinimum: "Green Fringe Hue Min"
-        case .defringeGreenHueMaximum: "Green Fringe Hue Max"
-        case .geoVertical: "Vertical"
-        case .geoHorizontal: "Horizontal"
-        case .geoRotate: "Rotate"
-        case .geoAspect: "Aspect"
-        case .geoScale: "Scale"
-        case .geoOffsetX: "Offset X"
-        case .geoOffsetY: "Offset Y"
-        case .geoConstrainCrop: "Constrain Crop"
-        case .maskHue: "Hue"
-        case .maskMoire: "Moiré"
-        case .maskDefringe: "Defringe"
-        case .rawTemperature: "RAW White Balance"
-        case .rawTint: "RAW Tint"
-        case .rawLuminanceNoise: "RAW Luminance Noise"
-        case .rawColorNoise: "RAW Color Noise"
-        case .rawSharpness: "RAW Sharpening"
-        case .lensCorrection: "Lens Correction"
-        }
-    }
-
-    public var systemImage: String {
-        switch self {
-        case .exposure: "plusminus.circle"
-        case .brilliance: "wand.and.stars"
-        case .highlights: "sun.max"
-        case .shadows: "circle.lefthalf.filled"
-        case .whites: "sun.max.trianglebadge.exclamationmark"
-        case .contrast: "circle.righthalf.filled"
-        case .brightness: "sun.min"
-        case .blackPoint: "circle.fill"
-        case .saturation: "drop.fill"
-        case .vibrance: "paintpalette.fill"
-        case .warmth: "thermometer.sun"
-        case .tint: "eyedropper.halffull"
-        case .blackAndWhite: "circle.lefthalf.filled.inverse"
-        case .sharpness: "triangle"
-        case .sharpenRadius: "triangle.tophalf.filled"
-        case .sharpenDetail: "triangle.righthalf.filled"
-        case .sharpenMasking: "theatermask.and.paintbrush"
-        case .definition: "circle.dotted"
-        case .noiseReduction: "aqi.medium"
-        case .noiseDetail: "circle.dotted"
-        case .noiseContrast: "circle.lefthalf.filled"
-        case .colorNoiseReduction: "drop.halffull"
-        case .colorNoiseDetail: "drop.circle"
-        case .colorNoiseSmoothness: "humidity"
-        case .texture: "circle.grid.2x2"
-        case .clarity: "circle.hexagonpath"
-        case .dehaze: "sun.haze"
-        case .vignette: "viewfinder"
-        case .vignetteMidpoint: "smallcircle.circle"
-        case .vignetteFeather: "circle.dashed"
-        case .vignetteRoundness: "squareshape.dashed.squareshape"
-        case .vignetteHighlights: "sun.max.circle"
-        case .grain: "circle.grid.3x3.fill"
-        case .grainSize: "circle.grid.3x3"
-        case .grainRoughness: "circle.grid.3x3.circle"
-        case .chromaticAberration: "camera.aperture"
-        case .lensDistortionScale: "square.grid.3x3"
-        case .lensVignettingScale: "circle.lefthalf.filled"
-        case .lensChromaticAberrationScale: "circle.hexagongrid"
-        case .lensManualDistortion: "circle.grid.cross"
-        case .lensManualVignetting: "circle.dotted.circle"
-        case .lensManualVignettingMidpoint: "circle.circle"
-        case .defringePurpleAmount, .defringeGreenAmount: "circle.dashed"
-        case .defringePurpleHueMinimum, .defringeGreenHueMinimum: "arrow.left.to.line"
-        case .defringePurpleHueMaximum, .defringeGreenHueMaximum: "arrow.right.to.line"
-        case .geoVertical: "perspective"
-        case .geoHorizontal: "perspective"
-        case .geoRotate: "rotate.right"
-        case .geoAspect: "arrow.left.and.right.square"
-        case .geoScale: "arrow.up.left.and.arrow.down.right"
-        case .geoOffsetX: "arrow.left.and.right"
-        case .geoOffsetY: "arrow.up.and.down"
-        case .geoConstrainCrop: "crop"
-        case .maskHue: "paintpalette"
-        case .maskMoire: "circle.hexagongrid"
-        case .maskDefringe: "circle.dashed"
-        case .rawTemperature: "thermometer.medium"
-        case .rawTint: "slider.horizontal.2.square"
-        case .rawLuminanceNoise: "sparkles.rectangle.stack"
-        case .rawColorNoise: "circle.hexagongrid"
-        case .rawSharpness: "camera.filters"
-        case .lensCorrection: "camera.metering.center.weighted"
-        }
-    }
-
-    public var range: ClosedRange<Double> {
-        switch self {
-        case .lensCorrection, .grain, .grainSize, .grainRoughness,
-             .vignetteMidpoint, .vignetteFeather, .blackAndWhite,
-             .sharpenRadius, .sharpenDetail, .sharpenMasking, .colorNoiseReduction,
-             .noiseReduction, .noiseDetail, .noiseContrast, .colorNoiseDetail, .colorNoiseSmoothness,
-             .vignetteHighlights, .chromaticAberration,
-             .defringePurpleAmount, .defringePurpleHueMinimum, .defringePurpleHueMaximum,
-             .defringeGreenAmount, .defringeGreenHueMinimum, .defringeGreenHueMaximum,
-             .lensManualVignettingMidpoint, .geoConstrainCrop, .maskMoire, .maskDefringe: 0...1
-        case .lensDistortionScale, .lensVignettingScale, .lensChromaticAberrationScale: 0...2
-        case .exposure: -2...2
-        default: -1...1
-        }
-    }
-
     public var isRAWOnly: Bool {
         switch self {
         case .rawTemperature, .rawTint, .rawLuminanceNoise, .rawColorNoise,
@@ -630,13 +327,6 @@ public enum PhotoAdjustmentKind: String, Codable, CaseIterable, Identifiable, Se
         default:
             false
         }
-    }
-
-    /// On a RAW, a change here re-runs the decoder: its own parameters, the
-    /// Lens Correction switch (Apple's correction is a decoder flag) and the
-    /// profile's Vignetting, which runs in the decoder's linear slot.
-    public var affectsRAWDemosaic: Bool {
-        self == .exposure || isRAWOnly || self == .lensCorrection || self == .lensVignettingScale
     }
 }
 
@@ -1148,18 +838,6 @@ public enum CropAspect: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Side of the crop frame being dragged. Photos lets you grab an edge, not just a
-/// corner, so the frame can be trimmed one side at a time.
-public enum CropEdge: String, CaseIterable, Identifiable, Sendable {
-    case left
-    case right
-    case top
-    case bottom
-
-    public var id: String { rawValue }
-    public var isHorizontal: Bool { self == .left || self == .right }
-}
-
 public struct PhotoCropRecipe: Codable, Equatable, Sendable {
     public var rect = NormalizedRect.full
     public var aspect: CropAspect = .free
@@ -1177,7 +855,6 @@ public enum MaskBlendOperation: String, Codable, CaseIterable, Identifiable, Sen
     case intersect
 
     public var id: String { rawValue }
-    public var displayName: String { rawValue.capitalized }
 
     /// ⊕ / ⊖ / ⊗, the way the area rows mark them.
     public var symbolName: String {
@@ -1216,42 +893,6 @@ public enum PhotoMaskComponentKind: String, Codable, CaseIterable, Identifiable,
     public var isFacePart: Bool {
         self == .faceSkin || self == .eyes || self == .lips
     }
-
-    public var displayName: String {
-        switch self {
-        case .brush: "Brush"
-        case .linearGradient: "Linear Gradient"
-        case .radialGradient: "Radial Gradient"
-        case .subject: "Subject"
-        case .object: "Object"
-        case .people: "People"
-        case .sky: "Sky"
-        case .luminanceRange: "Luminance Range"
-        case .colorRange: "Color Range"
-        case .depthRange: "Depth Range"
-        case .faceSkin: "Face Skin"
-        case .eyes: "Eyes"
-        case .lips: "Lips"
-        }
-    }
-
-    public var systemImage: String {
-        switch self {
-        case .brush: "paintbrush.pointed"
-        case .linearGradient: "square.tophalf.filled"
-        case .radialGradient: "circle.dotted"
-        case .subject: "person.crop.rectangle"
-        case .object: "cube"
-        case .people: "person.2"
-        case .sky: "cloud.sun"
-        case .luminanceRange: "circle.lefthalf.striped.horizontal"
-        case .colorRange: "eyedropper"
-        case .depthRange: "square.3.layers.3d.down.right"
-        case .faceSkin: "face.smiling"
-        case .eyes: "eye"
-        case .lips: "mouth"
-        }
-    }
 }
 
 /// What part of a person a People area takes (FS-03.15d §3).
@@ -1259,28 +900,6 @@ public enum PhotoPersonPart: String, Codable, CaseIterable, Identifiable, Sendab
     case entire, faceSkin, bodySkin, eyes, lips, hair, teeth, glasses
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .entire: "Entire Person"
-        case .faceSkin: "Face Skin"
-        case .bodySkin: "Body Skin"
-        case .eyes: "Eyes"
-        case .lips: "Lips"
-        case .hair: "Hair"
-        case .teeth: "Teeth"
-        case .glasses: "Glasses"
-        }
-    }
-
-    /// Parts read off the semantic mattes an iPhone Portrait capture stores —
-    /// on any other photo they cannot be made.
-    public var needsSemanticMatte: Bool {
-        switch self {
-        case .hair, .bodySkin, .teeth, .glasses: true
-        default: false
-        }
-    }
 }
 
 public struct BrushStroke: Codable, Equatable, Sendable {
@@ -1493,22 +1112,6 @@ public struct PhotoEditRecipe: Codable, Equatable, Sendable {
     public var redEyes: [PhotoRedEyeSpot] = []
 
     public static let identity = PhotoEditRecipe()
-
-    /// Whether this recipe needs a full-extent bitmap layer of its own to
-    /// render — a mask, a drawing or an overlay.
-    ///
-    /// Each of those rasterizes into a `CGContext` the size of the whole
-    /// image: at 48MP that is ~195MB of RGBA for **one** layer, before the
-    /// source decode. An app doing that is close to the edge; an app
-    /// *extension*, whose ceiling is a fraction of an app's, is over it.
-    /// `ShotDexEdit` checks this before offering to continue an edit.
-    /// Counts only layers that would actually be drawn: a hidden mask or an
-    /// overlay with nothing visible in it costs the renderer nothing, and
-    /// declining those would lose the user a continuable edit for no reason.
-    public var needsFullExtentLayers: Bool {
-        masks.contains(where: \.isVisible)
-            || overlays.contains(where: \.hasVisibleEffect)
-    }
 
     public var isIdentity: Bool {
         adjustments.isIdentity

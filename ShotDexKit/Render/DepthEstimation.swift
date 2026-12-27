@@ -13,18 +13,6 @@ public protocol DepthEstimating: Sendable {
     func depth(of image: CGImage) throws -> CGImage
 }
 
-/// Where a photo's Lens Blur depth comes from — what the group's header says.
-public enum LensBlurDepth: Equatable, Sendable {
-    /// Nothing asked for depth yet, or there is no estimator.
-    case none
-    /// The capture's own map (Portrait mode and the like).
-    case captured
-    /// Worked out by the bundled model, now or on an earlier open.
-    case estimated
-    /// The model could not do it; Lens Blur leaves the photo as shot.
-    case failed
-}
-
 /// Depth Anything V2 Small, bundled as a compiled Core ML model.
 ///
 /// The model answers with relative inverse depth — bigger is nearer, with no

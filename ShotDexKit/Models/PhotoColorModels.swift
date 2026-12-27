@@ -10,10 +10,6 @@ public enum ColorMixerBand: String, Codable, CaseIterable, Identifiable, Sendabl
 
     public var id: String { rawValue }
 
-    public var displayName: String {
-        rawValue.prefix(1).uppercased() + rawValue.dropFirst()
-    }
-
     /// Band center hue in degrees on the 0–360 wheel.
     public var centerDegrees: Double {
         switch self {
@@ -35,10 +31,6 @@ public enum ColorMixerProperty: String, CaseIterable, Identifiable, Sendable {
     case hue, saturation, luminance
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        rawValue.prefix(1).uppercased() + rawValue.dropFirst()
-    }
 }
 
 /// Per-band HSL shifts. All values -1…1 (UI shows ±100); a full hue shift is
@@ -211,15 +203,6 @@ public enum ColorGradingRegion: String, Codable, CaseIterable, Identifiable, Sen
     case shadows, midtones, highlights, global
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .shadows: "Shadows"
-        case .midtones: "Midtones"
-        case .highlights: "Highlights"
-        case .global: "Global"
-        }
-    }
 }
 
 /// Lightroom-style split toning: a tint wheel plus luminance lift per

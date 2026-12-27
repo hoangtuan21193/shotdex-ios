@@ -240,14 +240,6 @@ public struct LensfunLens: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// A camera body in the embedded Lensfun table: which mount, which crop.
-public struct LensfunCamera: Codable, Equatable, Sendable {
-    public var maker: String
-    public var aliases: [String]
-    public var mount: String
-    public var cropFactor: Double
-}
-
 /// The embedded Lensfun table (`Resources/lensfun-profiles.json` — distortion,
 /// vignetting and TCA,
 /// built by `Tools/lensfun-to-json.py`). Lensfun is CC-BY-SA 3.0; the table is
@@ -257,11 +249,9 @@ public final class LensProfileLibrary: Sendable {
     public static let shared = LensProfileLibrary()
 
     public let lenses: [LensfunLens]
-    public let cameras: [LensfunCamera]
     private let lensesByID: [String: LensfunLens]
 
     private struct Payload: Decodable {
-        var cameras: [LensfunCamera]
         var lenses: [LensfunLens]
     }
 
@@ -273,21 +263,10 @@ public final class LensProfileLibrary: Sendable {
             .flatMap { try? Data(contentsOf: $0) }
         let payload = data.flatMap { try? JSONDecoder().decode(Payload.self, from: $0) }
         lenses = payload?.lenses ?? []
-        cameras = payload?.cameras ?? []
         lensesByID = Dictionary(lenses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     public func lens(id: String) -> LensfunLens? { lensesByID[id] }
-
-    /// The body EXIF names, matched case-insensitively on maker and any alias.
-    public func camera(make: String?, model: String?) -> LensfunCamera? {
-        guard let model = model?.trimmingCharacters(in: .whitespaces).lowercased(), !model.isEmpty else { return nil }
-        let make = make?.trimmingCharacters(in: .whitespaces).lowercased()
-        return cameras.first { camera in
-            (make == nil || camera.maker.lowercased() == make)
-                && camera.aliases.contains { $0.lowercased() == model }
-        }
-    }
 }
 
 extension PhotoRenderService {

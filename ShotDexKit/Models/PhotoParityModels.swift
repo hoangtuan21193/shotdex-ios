@@ -11,17 +11,6 @@ public enum PhotoUprightMode: String, Codable, CaseIterable, Identifiable, Senda
     case off, auto, level, vertical, full, guided
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .off: "Off"
-        case .auto: "Auto"
-        case .level: "Level"
-        case .vertical: "Vertical"
-        case .full: "Full"
-        case .guided: "Guided"
-        }
-    }
 }
 
 /// One line drawn along an edge that should be straight (Upright Guided).
@@ -88,16 +77,6 @@ public enum PhotoBokehShape: String, Codable, CaseIterable, Identifiable, Sendab
     case circle, bubble, blade, ring, catEye
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .circle: "Circle"
-        case .bubble: "Bubble"
-        case .blade: "5-Blade"
-        case .ring: "Ring"
-        case .catEye: "Cat Eye"
-        }
-    }
 }
 
 /// Lens Blur: how much, what the out-of-focus highlights look like, and the
@@ -117,20 +96,6 @@ public struct PhotoLensBlurRecipe: Codable, Equatable, Sendable {
     /// Only the amount makes a picture differ; a moved focus range with no
     /// blur changes nothing.
     public var isIdentity: Bool { amount == 0 }
-
-    /// How far either side of a tapped depth the sharp band reaches — the
-    /// ±10 of FS-03.15e §1.
-    public static let tapFocusHalfWidth = 0.1
-
-    /// The recipe re-focused on `depth` (0 far … 1 near): the band ±10
-    /// around it, kept inside the scale.
-    public func focused(atDepth depth: Double) -> PhotoLensBlurRecipe {
-        var copy = self
-        let d = min(max(depth, 0), 1)
-        copy.focusFar = max(0, d - Self.tapFocusHalfWidth)
-        copy.focusNear = min(1, d + Self.tapFocusHalfWidth)
-        return copy
-    }
 
     private enum CodingKeys: String, CodingKey {
         case amount, bokeh, focusNear, focusFar
@@ -152,14 +117,6 @@ public enum PhotoVignetteStyle: String, Codable, CaseIterable, Identifiable, Sen
     case highlightPriority, colorPriority, paintOverlay
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .highlightPriority: "Highlight Priority"
-        case .colorPriority: "Color Priority"
-        case .paintOverlay: "Paint Overlay"
-        }
-    }
 }
 
 // MARK: - Red Eye

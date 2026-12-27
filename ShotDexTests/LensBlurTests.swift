@@ -214,7 +214,7 @@ struct LensBlurTests {
         #expect(abs(after - before) / before < 0.15, "\(shape) moved the light's energy \(before) → \(after)")
     }
 
-    // MARK: AC-57, AC-58 — the preview's levels
+    // MARK: AC-56, AC-59 — estimated depth
 
     static let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
 
@@ -236,46 +236,6 @@ struct LensBlurTests {
         }
         return sum / count
     }
-
-    /// AC-58. Dragging Amount 20 → 80 over 30 values builds the eight levels
-    /// once and only mixes them after; at 80 the preview sits within 2/255 of
-    /// the save's layered render on average.
-    @Test func amountDragOnlyReblends() {
-        let cache = LensBlurPreviewCache()
-        let input = Self.stripes(), depth = Self.splitDepth()
-        var recipe = Self.recipe(amount: 0.2, far: 0.7, near: 1)
-        var last = input
-        for step in 0..<30 {
-            recipe.amount = 0.2 + 0.6 * Double(step) / 29
-            last = cache.image(for: recipe, base: input, depth: depth, identity: "stripes", colorSpace: Self.sRGB, context: CIContext())
-        }
-        #expect(cache.levelBuilds == 1)
-        #expect(cache.blends == 30)
-        let saved = LensBlurRenderer.apply(recipe, to: input, depth: depth)
-        let difference = Self.meanDifference(last, saved)
-        #expect(difference <= 2, "preview vs save: \(difference)/255")
-    }
-
-    /// AC-57. With Lens Blur let go, frames for any other slider reuse the
-    /// mixed picture: no level is built and nothing is mixed again. A new
-    /// focus band or bokeh does rebuild.
-    @Test func otherSlidersReuseTheBlendedResult() {
-        let cache = LensBlurPreviewCache()
-        let input = Self.stripes(), depth = Self.splitDepth()
-        var recipe = Self.recipe(amount: 0.5, far: 0.7, near: 1)
-        _ = cache.image(for: recipe, base: input, depth: depth, identity: "stripes", colorSpace: Self.sRGB, context: CIContext())
-        for _ in 0..<30 {
-            _ = cache.image(for: recipe, base: input, depth: depth, identity: "stripes", colorSpace: Self.sRGB, context: CIContext())
-        }
-        #expect(cache.levelBuilds == 1)
-        #expect(cache.blends == 1)
-
-        recipe.bokeh = .ring
-        _ = cache.image(for: recipe, base: input, depth: depth, identity: "stripes", colorSpace: Self.sRGB, context: CIContext())
-        #expect(cache.levelBuilds == 2)
-    }
-
-    // MARK: AC-56, AC-59 — estimated depth
 
     /// The model's stand-in: the test photo's near/far split, or an error.
     struct FakeEstimator: DepthEstimating {
@@ -303,8 +263,8 @@ struct LensBlurTests {
         return recipe
     }
 
-    /// AC-56. A JPEG with no depth map and Lens Blur 50: the model runs once,
-    /// the depth reads as estimated; reopened — a new renderer over the same
+    /// AC-56. A JPEG with no depth map and Lens Blur 50: the model runs once;
+    /// reopened — a new renderer over the same
     /// store — it runs 0 times and the far half is still blurred.
     @Test func noDepthPhotoIsEstimatedOnce() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("lensblur-\(UUID().uuidString)")
@@ -318,12 +278,10 @@ struct LensBlurTests {
         _ = try await first.render(source: source, recipe: Self.lensBlur(0.5))
         _ = try await first.render(source: source, recipe: Self.lensBlur(0.6))
         #expect(await first.depthEstimations == 1)
-        #expect(await first.lensBlurDepth(for: source) == .estimated)
 
         let reopened = PhotoRenderService()
         await reopened.setMatteStore(store)
         await reopened.setDepthEstimator(FakeEstimator())
-        #expect(await reopened.lensBlurDepth(for: source) == .estimated)
         let output = try await reopened.render(source: source, recipe: Self.lensBlur(0.5)).image
         #expect(await reopened.depthEstimations == 0, "reopening ran the model again")
         let input = try #require(CIImage(contentsOf: source.url))
@@ -331,8 +289,8 @@ struct LensBlurTests {
         #expect(far <= 0.4, "far half kept \(far) — the saved depth was not used")
     }
 
-    /// AC-59. The model fails: the photo renders as shot (± 1/255), the
-    /// depth reads as failed, and nothing throws.
+    /// AC-59. The model fails: the photo renders as shot (± 1/255), and
+    /// nothing throws.
     @Test func estimationFailureRendersTheOriginal() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("lensblur-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -342,7 +300,6 @@ struct LensBlurTests {
         let output = try await renderer.render(source: source, recipe: Self.lensBlur(0.5)).image
         let plain = try await renderer.render(source: source, recipe: .identity).image
         #expect(Self.meanDifference(output, plain) <= 1)
-        #expect(await renderer.lensBlurDepth(for: source) == .failed)
         #expect(await renderer.depthEstimations == 0)
     }
 
@@ -358,8 +315,6 @@ struct LensBlurTests {
         let depth = try estimator.depth(of: picture)
         #expect(depth.width > 100 && depth.height > 100)
     }
-
-    // MARK: AC-55 — tap to focus
 
     /// The saved recipe starts on the spec's default range, 60–100.
     @Test func defaultRangeIsSixtyToAHundred() {

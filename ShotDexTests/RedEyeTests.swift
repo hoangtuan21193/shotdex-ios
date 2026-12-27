@@ -5,7 +5,7 @@ import Testing
 @testable import ShotDexKit
 @testable import ShotDex
 
-/// FS-03.15c AC-35…AC-38 — Red Eye. Synthetic eyes only: no test here uses a
+/// FS-03.15c AC-35 — Red Eye. Synthetic eyes only: no test here uses a
 /// photo of a real face.
 struct RedEyeTests {
 
@@ -42,21 +42,10 @@ struct RedEyeTests {
         return values
     }
 
-    /// The pupil Vision would report for the drawn eye.
-    private static let pupil = RedEyeLocator.Pupil(
-        center: NormalizedPoint(x: 0.5, y: 0.5),
-        eyeWidth: irisRadius * 2 / Double(size)
-    )
-
-    /// AC-35. A tap 20px off the pupil lands on it, within 2px; inside the
-    /// pupil red drops to within 10/255 of green and blue; the iris is left
-    /// within 2/255.
-    @Test func tapCentresOnThePupil() {
-        let tap = NormalizedPoint(x: 0.5 + 20 / Double(Self.size), y: 0.5)
-        let spot = RedEyeLocator.spot(forTapAt: tap, pupils: [Self.pupil], aspect: 1)
-        let offBy = hypot(spot.center.x - 0.5, spot.center.y - 0.5) * Double(Self.size)
-        #expect(offBy <= 2, "spot centre \(offBy)px from the pupil")
-
+    /// AC-35. Inside the pupil red drops to within 10/255 of green and blue;
+    /// the iris is left within 2/255.
+    @Test func onlyThePupilLosesItsRed() {
+        let spot = PhotoRedEyeSpot(center: NormalizedPoint(x: 0.5, y: 0.5), radius: Self.irisRadius * 2 / Double(Self.size) * 0.45)
         let input = Self.eye()
         let before = Self.pixels(input)
         let after = Self.pixels(PhotoRenderService.applyRedEyes([spot], to: input))
@@ -77,60 +66,12 @@ struct RedEyeTests {
         #expect(worstIris <= 2 / 255, "iris moved \(worstIris * 255)/255")
     }
 
-    /// AC-36. No face — Vision finds nothing on a plain frame — or a pupil
-    /// too far from the finger: the spot sits exactly where the tap was, at
-    /// 1% of the short edge, and nothing is asked.
-    @Test func noFaceFallsBackToTheTap() throws {
-        let plain = try #require(CIContext().createCGImage(
-            CIImage(color: CIColor(red: 0.5, green: 0.5, blue: 0.5)).cropped(to: CGRect(x: 0, y: 0, width: 256, height: 256)),
-            from: CGRect(x: 0, y: 0, width: 256, height: 256)
-        ))
-        #expect(RedEyeLocator.pupils(in: plain).isEmpty)
-
-        let tap = NormalizedPoint(x: 0.3, y: 0.6)
-        let spot = RedEyeLocator.spot(forTapAt: tap, pupils: [], aspect: 1)
-        #expect(spot.center == tap)
-        #expect(spot.radius == RedEyeLocator.defaultRadius)
-        #expect(RedEyeLocator.defaultRadius == 0.01)
-
-        // A pupil well past three default radii does not pull the spot.
-        let far = RedEyeLocator.Pupil(center: NormalizedPoint(x: 0.5, y: 0.6), eyeWidth: 0.05)
-        let unpulled = RedEyeLocator.spot(forTapAt: tap, pupils: [far], aspect: 1)
-        #expect(unpulled.center == tap && unpulled.radius == RedEyeLocator.defaultRadius)
-    }
-
-    /// A picture with two drawn faces' pupils: a red pair and a dark brown
-    /// pair, in the 0…1 layout the pupils below use.
-    private static func twoFaces() -> (picture: HealingSourceFinder.Picture, red: [RedEyeLocator.Pupil], brown: [RedEyeLocator.Pupil]) {
-        let side = 512
-        var rgb = [Float](repeating: 0.6, count: side * side * 3)
-        let red = [NormalizedPoint(x: 0.25, y: 0.3), NormalizedPoint(x: 0.4, y: 0.3)]
-        let brown = [NormalizedPoint(x: 0.6, y: 0.7), NormalizedPoint(x: 0.75, y: 0.7)]
-        func paint(_ centre: NormalizedPoint, _ colour: (Float, Float, Float)) {
-            let cx = centre.x * Double(side), cy = centre.y * Double(side)
-            for y in 0..<side {
-                for x in 0..<side where hypot(Double(x) + 0.5 - cx, Double(y) + 0.5 - cy) <= 8 {
-                    let index = (y * side + x) * 3
-                    rgb[index] = colour.0; rgb[index + 1] = colour.1; rgb[index + 2] = colour.2
-                }
-            }
-        }
-        red.forEach { paint($0, (220 / 255, 40 / 255, 40 / 255)) }
-        brown.forEach { paint($0, (60 / 255, 40 / 255, 30 / 255)) }
-        let eyeWidth = 40.0 / Double(side)
-        return (
-            HealingSourceFinder.Picture(width: side, height: side, rgb: rgb),
-            red.map { RedEyeLocator.Pupil(center: $0, eyeWidth: eyeWidth) },
-            brown.map { RedEyeLocator.Pupil(center: $0, eyeWidth: eyeWidth) }
-        )
-    }
-
     /// The bug the Heal panel screenshot caught (2026-09-29): on a photo past
     /// the GPU's texture limit (the simulator library's 30000px panoramas),
     /// one heal spot turned the whole preview black — the base was scaled
     /// down lazily, so the heal kernel's region reached back into the full
-    /// original. Pixels far from the edits must match the plain preview, on
-    /// both preview paths, with and without a Red Eye spot.
+    /// original. Pixels far from the edits must match the plain preview,
+    /// with and without a Red Eye spot.
     @Test func healAndRedEyeLeaveTheRestOfTheFrame() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("redeye-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -149,12 +90,8 @@ struct RedEyeTests {
         var healOnly = recipe
         healOnly.redEyes = []
         let plain = try await renderer.renderPreviewImages(source: source, recipe: .identity, maximumDimension: 1600).cleanImage
-        for (step, recipe) in [healOnly, recipe, healOnly, recipe].enumerated() {
-            let edited = step < 2
-                ? try await renderer.renderPreviewImages(source: source, recipe: recipe, maximumDimension: 1600).cleanImage
-                : try await renderer.renderInteractivePreviewImages(
-                    source: source, recipe: recipe, maximumDimension: 1600, cachesBase: true
-                ).cleanImage
+        for (step, recipe) in [healOnly, recipe].enumerated() {
+            let edited = try await renderer.renderPreviewImages(source: source, recipe: recipe, maximumDimension: 1600).cleanImage
             #expect(edited.width == plain.width && edited.height == plain.height)
             let a = CIImage(cgImage: edited), b = CIImage(cgImage: plain)
             let w = edited.width, h = edited.height

@@ -226,20 +226,6 @@ struct PhotoHealingTests {
             let want = pixel(plain, 0.4, 0.5), got = pixel(cloned, 0.3, 0.5)
             #expect(zip(got, want).allSatisfy { abs($0 - $1) <= 4 }, "two spots \(dimension): clone \(got) vs source \(want)")
         }
-
-        // The slider/drag path: a cached base, re-rendered interactively.
-        let identity = try await renderer.renderPreview(source: info, recipe: PhotoEditRecipe(), maximumDimension: 600)
-        await renderer.installInteractiveBase(identity, source: info, recipe: PhotoEditRecipe())
-        for dimension in [600.0, 427.0] {
-            let plain = try await renderer.renderInteractivePreviewImages(
-                source: info, recipe: PhotoEditRecipe(), maximumDimension: dimension, cachesBase: false
-            ).cleanImage
-            let cloned = try await renderer.renderInteractivePreviewImages(
-                source: info, recipe: recipe, maximumDimension: dimension, cachesBase: false
-            ).cleanImage
-            let want = pixel(plain, 0.4, 0.5), got = pixel(cloned, 0.3, 0.5)
-            #expect(zip(got, want).allSatisfy { abs($0 - $1) <= 4 }, "interactive \(dimension): clone \(got) vs source \(want)")
-        }
     }
 
     /// Clone copies the source as it is, so from paler sky it shows — which is

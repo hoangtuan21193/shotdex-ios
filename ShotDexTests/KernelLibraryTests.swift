@@ -37,7 +37,6 @@ struct KernelLibraryTests {
             ("redEye", PhotoRenderService.redEyeKernel),
             ("lensBlurSlice", LensBlurRenderer.sliceKernel),
             ("lensBlurGather", LensBlurRenderer.gatherKernel),
-            ("lensBlurLevels", LensBlurRenderer.levelsKernel),
             ("lensCorrect", LensCorrectionPass.correctKernel),
             ("lensVignette", LensCorrectionPass.vignetteKernel),
             ("lensVignetteCurve", LensCorrectionPass.vignetteCurveKernel),
@@ -70,7 +69,7 @@ struct KernelLibraryTests {
             ("panoramaResolve", PanoramaCIBlender.resolveKernel),
             ("panoramaBoundaryWarp", PanoramaBoundaryWarp.warpKernel),
         ]
-        #expect(kernels.count == 57)
+        #expect(kernels.count == 56)
         for (name, kernel) in kernels {
             #expect(kernel != nil, "\(name) did not load")
         }

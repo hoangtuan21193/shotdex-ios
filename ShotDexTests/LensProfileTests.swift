@@ -18,7 +18,6 @@ struct LensProfileTests {
 
     @Test func theTableIsEmbedded() {
         #expect(LensProfileLibrary.shared.lenses.count > 1000)
-        #expect(LensProfileLibrary.shared.cameras.count > 500)
         // Ids are unique — the picker is a ForEach over them.
         let ids = LensProfileLibrary.shared.lenses.map(\.id)
         #expect(Set(ids).count == ids.count)

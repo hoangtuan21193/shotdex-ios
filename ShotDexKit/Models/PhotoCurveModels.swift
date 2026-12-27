@@ -21,15 +21,6 @@ public enum ToneCurveChannel: String, Codable, CaseIterable, Identifiable, Senda
     case blue
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .rgb: "RGB"
-        case .red: "Red"
-        case .green: "Green"
-        case .blue: "Blue"
-        }
-    }
 }
 
 /// A named starting shape for the point curve — one tap in the Curve panel.

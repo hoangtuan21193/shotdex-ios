@@ -9,13 +9,6 @@ public enum PhotoHealingMode: String, Codable, CaseIterable, Identifiable, Senda
     case clone
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .heal: "Heal"
-        case .clone: "Clone"
-        }
-    }
 }
 
 /// One spot of the Heal tool: a circle that is filled from another circle of

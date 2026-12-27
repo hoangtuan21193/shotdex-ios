@@ -48,7 +48,7 @@ struct KernelGoldenTests {
     /// AC-2 counts forty kernels; every one of them has a case.
     @Test func everyKernelHasACase() {
         let kernels = Set(KernelGoldenCase.all.map(\.kernel))
-        #expect(kernels.count == 57)
+        #expect(kernels.count == 56)
         #expect(Set(KernelGoldenCase.all.map(\.name)).count == KernelGoldenCase.all.count)
     }
 
@@ -245,9 +245,6 @@ extension KernelGoldenCase {
         color("lensVignette", { LensCorrectionPass.vignetteKernel }) {
             [$0(0), CIVector(x: extent.midX, y: extent.midY), Float(extent.width * 0.6),
              CIVector(x: -0.45, y: 0.1, z: -0.02), Float(1.5)]
-        },
-        color("lensBlurLevels", { LensBlurRenderer.levelsKernel }) {
-            [$0(0), $0(1), $0(2), $0(3), $0(0), $0(1), $0(2), $0(3), $0(1), Float(0.8), CIVector(x: 0.3, y: 0.7)]
         },
     ]
 

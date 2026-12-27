@@ -1,4 +1,3 @@
-import CoreImage
 import Foundation
 import Testing
 @testable import ShotDexKit
@@ -40,20 +39,11 @@ struct RawWhiteBalanceTests {
 
     /// A JPEG has no decoder white balance: the absolute pair changes none
     /// of its pixels.
-    @Test func jpegIgnoresAbsoluteWhiteBalance() throws {
-        let photo = CIImage(color: CIColor(red: 0.6, green: 0.45, blue: 0.3))
-            .cropped(to: CGRect(x: 0, y: 0, width: 32, height: 32))
-        var with = PhotoAdjustments()
-        with.rawWhiteBalanceKelvin = 3_000
-        with.rawWhiteBalanceTint = 60
-        let plain = PhotoRenderService.applyAdjustments(PhotoAdjustments(), to: photo, appliesExposure: true)
-        let changed = PhotoRenderService.applyAdjustments(with, to: photo, appliesExposure: true)
-        let context = CIContext(options: [.workingColorSpace: NSNull()])
-        func pixel(_ image: CIImage) -> [UInt8] {
-            var bytes = [UInt8](repeating: 0, count: 4)
-            context.render(image, toBitmap: &bytes, rowBytes: 4, bounds: CGRect(x: 16, y: 16, width: 1, height: 1), format: .RGBA8, colorSpace: nil)
-            return bytes
-        }
-        #expect(pixel(plain) == pixel(changed))
+    @Test func jpegIgnoresAbsoluteWhiteBalance() async throws {
+        var with = PhotoEditRecipe.identity
+        with.adjustments.rawWhiteBalanceKelvin = 3_000
+        with.adjustments.rawWhiteBalanceTint = 60
+        let plain = try await EarlierEditTests.draw(.identity), changed = try await EarlierEditTests.draw(with)
+        #expect(KeptOriginalTests.difference(plain, changed).maximum == 0)
     }
 }
